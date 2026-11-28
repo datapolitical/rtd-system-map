@@ -5974,6 +5974,12 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   ground metres so streets only split as the map zooms in. The page still
   keeps its own copies of five sizes until the lettering plan (#234) gives
   it the build's tables.
+- 2026-11-28: The whole-district fit leaves room for the search bar as well as the sheet buttons, and
+  centres the frame in the band between them (public/js/sheets/fit.js; #285, #211). Before, only the
+  buttons were counted, so on a short phone (iPhone SE) the north end ran under the search bar. The
+  fit is width-bound on taller phones, so their zoom does not change. Phones still open on sheet 1
+  (zoom 10), which shows ~0.6 degrees of latitude and cannot hold the district (~0.75 high, ~0.9 wide);
+  opening on the whole-district sheet instead is Chris's call and needs the loading picture rebuilt.
 
 ## Sources
 
