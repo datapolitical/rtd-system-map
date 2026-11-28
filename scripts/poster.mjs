@@ -80,7 +80,7 @@ try {
           for (const [name, tm] of Object.entries(map.style.tileManagers)) {
             if (!visible.has(name)) continue;
             const z = new Set(tm.getIds().map((id) => tm.getTileByID(id)?.tileID.canonical.z));
-            if (z.size === 1 && tm.getSource().type === 'vector') zooms[name] = [...z][0];
+            if (z.size === 1 && tm.getSource().type === 'vector') zooms[name.startsWith('ground-') ? 'ground' : name] = [...z][0];
           }
           return Object.fromEntries(Object.entries(zooms).sort(([a], [b]) => a.localeCompare(b)));
         });

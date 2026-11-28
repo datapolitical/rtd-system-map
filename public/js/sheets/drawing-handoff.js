@@ -3,13 +3,13 @@
 // one drawing at a time, even when the camera has crossed its nominal band.
 import { DRAWINGS, drawingAt } from './style.js';
 
-export const drawingSource = /^(?:sheet|routes)-(.+)$/;
+export const drawingId = ({ metadata }) => metadata?.['rtd:drawing'];
 
 function warm(needed, target, active, moving) {
   const index = DRAWINGS.indexOf(target);
   // Keep both neighbours ready for a reversal. If the camera skips ahead
   // while tiles are loading, finish the next step up from the visible drawing.
-  for (const drawing of DRAWINGS.slice(Math.max(0, index - 1), index + 2)) needed.add(drawing);
+  for (const drawing of DRAWINGS.slice(Math.max(0, index - 1), index + 3)) needed.add(drawing);
   const following = DRAWINGS[DRAWINGS.indexOf(active) + 1];
   if (following && following.zoom < target.zoom) needed.add(following);
   // Keep coarse coverage on a multi-band jump. The opening drawing has
@@ -20,9 +20,8 @@ function warm(needed, target, active, moving) {
   }
 }
 
-// Start looking for the next drawing a little before its canonical tile
-// zoom. Limit the amount of higher-detail data requested from a wide view.
-const canCover = (drawing, zoom) => drawing.whole || zoom >= drawing.zoom - 1.25;
+// Start before the boundary, while limiting how much closer detail a wide view requests.
+const canCover = (drawing, zoom) => drawing.whole || zoom >= drawing.zoom - 1.75;
 
 function coversViewport(manager) {
   if (!manager.used) return false;
@@ -34,21 +33,26 @@ function coversViewport(manager) {
 export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   let active = initial;
   let layers = new Map();
+  let hidden = new Set();
 
   function show(drawing) {
     active = drawing;
+    hidden = new Set();
     for (const [id, group] of layers) {
-      for (const layer of group) layer.minzoom = id === active.id ? 0 : 24;
+      const visible = id === active.id;
+      for (const layer of group) {
+        layer.minzoom = visible ? 0 : 24;
+        if (!visible) hidden.add(layer.id);
+      }
     }
   }
 
   function attachLayers(specs) {
-    for (const { id, source } of specs) {
-      const match = drawingSource.exec(source ?? '');
-      if (!match) continue;
-      const layer = map.getLayer(id);
+    for (const spec of specs) {
+      const drawing = drawingId(spec);
+      if (drawing === undefined) continue;
+      const layer = map.getLayer(spec.id);
       if (!layer) continue;
-      const drawing = Number(match[1]);
       if (!layers.has(drawing)) layers.set(drawing, []);
       const group = layers.get(drawing);
       if (group.includes(layer)) continue;
@@ -66,12 +70,8 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     const updateSources = style._updateSources.bind(style);
     const managers = style.tileManagers;
     for (const drawing of DRAWINGS) {
-      for (const set of ['sheet', 'routes']) {
+      for (const set of ['ground', 'sheet', 'routes']) {
         const manager = managers[`${set}-${drawing.id}`];
-        const tilesIn = manager.tilesIn.bind(manager);
-        // MapLibre's feature index includes prepared tiles regardless of the
-        // live layer's zoom gate. Picking and QA should see only visible ink.
-        manager.tilesIn = (...args) => drawing === active ? tilesIn(...args) : [];
         const update = manager.update.bind(manager);
         manager.update = (camera, ...args) => {
           if (!manager.used) return update(camera, ...args);
@@ -85,6 +85,14 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     }
     layers = new Map();
     attachLayers(map.getStyle().layers);
+    // Buckets for staged layers coexist in the feature index. Apply the same
+    // gate for hit testing that the renderer applies when drawing them.
+    const query = style.queryRenderedFeatures.bind(style);
+    style.queryRenderedFeatures = (geometry, options, ...args) => {
+      const requested = options?.layers ?? map.getLayersOrder();
+      const visible = [...requested].filter((id) => !hidden.has(id));
+      return query(geometry, { ...options, layers: visible }, ...args);
+    };
     // MapLibre sets manager.used from visible layers before this call. Add
     // the staged sources before tile selection, then choose the drawing
     // before the same frame's symbol placement and paint.
@@ -96,13 +104,14 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       for (const drawing of DRAWINGS) {
         const { id } = drawing;
         const used = needed.has(drawing) && layers.has(id) && canCover(drawing, camera.zoom);
+        managers[`ground-${id}`].used = used;
         managers[`sheet-${id}`].used = used;
         managers[`routes-${id}`].used = used && routes;
       }
       updateSources(camera, coordinates);
 
-      const covered = ({ id }) => layers.has(id) && coversViewport(managers[`sheet-${id}`]) &&
-        (!routes || coversViewport(managers[`routes-${id}`]));
+      const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
+        coversViewport(managers[`sheet-${id}`]) && (!routes || coversViewport(managers[`routes-${id}`]));
       if (target === active && covered(active)) return;
       const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom);
       const best = eligible.sort((a, b) => b.zoom - a.zoom).find(covered);

@@ -5,7 +5,7 @@ import { pickFrom, pickCard, routeList } from './pick.js';
 import { readView, writeView, drawsRoute } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
-import { drawingHandoff, drawingSource } from './drawing-handoff.js';
+import { drawingHandoff, drawingId } from './drawing-handoff.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -84,10 +84,15 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
 // `only`: the drawings to install before the opening view is shown.
 function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
-  // Allow the worker to prepare buckets on either side of a boundary.
-  // The live style gates each of these layers together in drawing-handoff.js.
+  // Land cover uses the continuous base source. Each drawing's roads and
+  // labels also read the ground tiles, at a stable zoom for that drawing.
+  for (const { id } of DRAWINGS) style.sources[`ground-${id}`] = { ...style.sources.ground };
   for (const layer of style.layers) {
-    if (drawingSource.test(layer.source ?? '')) Object.assign(layer, { minzoom: 0, maxzoom: 24 });
+    const id = drawingId(layer);
+    if (id === undefined) continue;
+    // Allow the worker to prepare buckets on either side of the live gate.
+    Object.assign(layer, { minzoom: 0, maxzoom: 24 });
+    if (layer.source === 'ground') layer.source = `ground-${id}`;
   }
   for (const source of Object.values(style.sources)) if (source.tiles) source.tiles = source.tiles.map((u) => `early://${u}`);
   return { ...style, glyphs: `early://${style.glyphs}` };

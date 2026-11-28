@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const bundle = readFileSync(new URL('../node_modules/maplibre-gl/dist/maplibre-gl.mjs', import.meta.url), 'utf8');
-const used = ['_updateSources', 'tileManagers', 'getIds', 'getTileByID', 'tilesIn', 'projectedCamera', 'holdingForSymbolFade', 'serialize'];
+const used = ['_updateSources', 'tileManagers', 'getIds', 'getTileByID', 'projectedCamera', 'holdingForSymbolFade', 'serialize'];
 
 test('MapLibre still has the internals used by drawing-handoff.js', () => {
   const missing = used.filter((name) => !bundle.includes(name));

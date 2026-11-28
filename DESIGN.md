@@ -3281,8 +3281,8 @@ are deferred, not ruled out. See "Open questions".
   - The page stages nearby drawings' tiles in MapLibre as soon as their
     tile zooms can cover the view. It keeps staging while the camera moves.
     At a drawing boundary, the outgoing lines and labels stay together until
-    the incoming drawing covers the viewport. Only one drawing contributes
-    transit ink and label placement in a frame. If a fast move outgrows the
+    the incoming transit and streets cover the viewport. Only one drawing
+    contributes transit, streets and label placement in a frame. If a fast move outgrows the
     previous drawing's coverage, the page can use a coarser covering drawing
     while the preferred tiles arrive. Pinch and scroll leave the camera at
     their resulting zoom. The plus and minus buttons ease by one level, up to
@@ -5900,9 +5900,9 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
 
 - 2026-11-28: Stage continuous drawings before their nominal boundary and
   keep the previous drawing visible until the incoming tiles cover the
-  viewport (#304). A throttled, cold-cache phone emulation at Alameda
-  exposed frames with ground but no transit when the zoom alone chose the
-  drawing.
+  viewport (#304). Cold, throttled pinches and eases at Alameda and
+  Boulder exposed frames with transit, streets and labels all absent when
+  the zoom alone chose the drawing.
 
 ## Sources
 
