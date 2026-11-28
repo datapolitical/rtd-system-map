@@ -9,7 +9,8 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DRAWINGS, drawingTileZooms } from '../public/js/sheets/style.js';
+import { DRAWINGS } from '../public/js/sheets/style.js';
+import { tileZoomProblems } from './lib/tile-zooms.mjs';
 import { dataCode, sheetsCode } from './lib/fingerprint.mjs';
 import { drawingFingerprint } from './sheets.mjs';
 import { groundNeeds, readPack } from './lib/basemap.mjs';
@@ -84,33 +85,7 @@ else {
 }
 // The tiles the page reads (scripts/tiles.mjs; git ignores them): each sheet, its route lines,
 // and the ground. Without them the site would upload with no map drawn.
-const tileRoot = path.join(ROOT, 'public/tiles');
-const entries = (dir) => readdir(dir, { withFileTypes: true, recursive: true }).catch((err) => {
-  if (err.code === 'ENOENT') return [];
-  throw err;
-});
-const rebuildTiles = 'run `node scripts/tiles.mjs`, then `npm run deploy`';
-if (!(await entries(path.join(tileRoot, 'ground'))).some((entry) => entry.isFile() && entry.name.endsWith('.pbf'))) {
-  problems.push(`public/tiles/ground is missing or empty: ${rebuildTiles}`);
-}
-for (const drawing of DRAWINGS) {
-  const { minzoom, maxzoom } = drawingTileZooms(drawing);
-  const expected = Array.from({ length: maxzoom - minzoom + 1 }, (_, i) => String(minzoom + i));
-  for (const set of ['sheet', 'routes']) {
-    const name = `${set}-${drawing.id}`;
-    const dir = path.join(tileRoot, name);
-    const files = await entries(dir);
-    const folders = new Set(files.filter((entry) => entry.isDirectory() && entry.parentPath === dir).map((entry) => entry.name));
-    const zooms = new Set(files.flatMap((entry) => {
-      if (!entry.isFile() || !/^\d+\.pbf$/.test(entry.name)) return [];
-      const [z, x, ...rest] = path.relative(dir, entry.parentPath).split(path.sep);
-      return /^\d+$/.test(z) && /^\d+$/.test(x ?? '') && !rest.length ? [z] : [];
-    }));
-    if (folders.size !== expected.length || zooms.size !== expected.length || expected.some((z) => !zooms.has(z) || !folders.has(z))) {
-      problems.push(`public/tiles/${name} needs tile zooms [${expected.join(', ')}], found [${[...zooms].sort((a, b) => a - b).join(', ')}] in folders [${[...folders].sort((a, b) => a - b).join(', ')}]: ${rebuildTiles}`);
-    }
-  }
-}
+problems.push(...await tileZoomProblems(path.join(ROOT, 'public/tiles')));
 // What Cloudflare Pages takes: 20,000 files a site on its free plan (developers.cloudflare.com/pages/platform/limits).
 const count = async (dir) => (await readdir(dir, { withFileTypes: true, recursive: true })).filter((d) => d.isFile()).length;
 const files = await count(path.join(ROOT, 'public'));
