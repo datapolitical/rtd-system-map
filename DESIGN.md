@@ -3278,10 +3278,15 @@ are deferred, not ruled out. See "Open questions".
     opening view waited for them. The glyphs are served as protobuf so
     Cloudflare compresses them (`public/_headers`). Measured 2026-11-12 on slow 4G (390 px phone, 4x
     CPU): drawn at 5.9 s, was 8.9 s; opening view settled at 6.5 s, was 12 s.
-  - While the camera rests, the page warms the nearest drawings' tiles in
-    MapLibre's cache. Pinch and scroll leave the camera at their resulting
-    zoom. The plus and minus buttons ease by one level, up to the camera
-    limits. A separate button fits the whole district.
+  - The page stages nearby drawings' tiles in MapLibre as soon as their
+    tile zooms can cover the view. It keeps staging while the camera moves.
+    At a drawing boundary, the outgoing lines and labels stay together until
+    the incoming drawing covers the viewport. Only one drawing contributes
+    transit ink and label placement in a frame. If a fast move outgrows the
+    previous drawing's coverage, the page can use a coarser covering drawing
+    while the preferred tiles arrive. Pinch and scroll leave the camera at
+    their resulting zoom. The plus and minus buttons ease by one level, up to
+    the camera limits. A separate button fits the whole district.
   - MapLibre builds a GL program for each kind of layer and each mix of
     paint values that are fixed for the layer or vary by feature, and
     building them holds up the first drawing. Every line, circle and symbol
@@ -5892,6 +5897,12 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   drawings (#158). The camera, share links and controls keep fractional
   zooms. The rail spines carry track slots so rail spacing can follow the
   camera between drawing boundaries.
+
+- 2026-11-28: Stage continuous drawings before their nominal boundary and
+  keep the previous drawing visible until the incoming tiles cover the
+  viewport (#304). A throttled, cold-cache phone emulation at Alameda
+  exposed frames with ground but no transit when the zoom alone chose the
+  drawing.
 
 ## Sources
 

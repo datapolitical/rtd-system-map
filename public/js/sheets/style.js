@@ -691,7 +691,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     return layers;
   };
   for (const [i, drawing] of drawings.entries()) {
-    if (only !== null && drawing.id !== only) continue;
+    if (only !== null && !only.includes(drawing.id)) continue;
     const base = layersFor(drawing, i, drawing.id);
     if (!continuous) {
       layers.push(...base);

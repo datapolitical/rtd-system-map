@@ -71,9 +71,14 @@ try {
         // Each tile set the view is drawn from and the zoom of its tiles there, for the page to
         // fetch them as it loads (index.html, data-early).
         const early = await page.evaluate(() => {
-          const managers = window.sheetsMap.style.tileManagers;
+          const map = window.sheetsMap;
+          const zoom = map.getZoom();
+          const visible = new Set(map.getStyle().layers
+            .filter(({ id, source }) => source && !map.getLayer(id).isHidden(zoom))
+            .map(({ source }) => source));
           const zooms = {};
-          for (const [name, tm] of Object.entries(managers)) {
+          for (const [name, tm] of Object.entries(map.style.tileManagers)) {
+            if (!visible.has(name)) continue;
             const z = new Set(tm.getIds().map((id) => tm.getTileByID(id)?.tileID.canonical.z));
             if (z.size === 1 && tm.getSource().type === 'vector') zooms[name] = [...z][0];
           }
