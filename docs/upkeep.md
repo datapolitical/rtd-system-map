@@ -53,6 +53,25 @@ is the contents of `~/.config/cloudflare/mini-sites.token` in the account that
 runs the build on mini, and `CLOUDFLARE_ACCOUNT_ID` is the Cloudflare account's
 ID. Neither is kept in the repository.
 
+### A preview that honours Range requests
+
+`*.rtd-system-map.pages.dev` answers a `Range` request with 200 and the whole
+file, so anything that reads slices (a PMTiles test, issue #297) can't be
+tested there. `preview-map.chrisfnicholson.com` is a custom domain on our
+zone whose proxied CNAME points at one branch alias, and a zone Cache Rule
+("Preview map respect origin") makes the edge cache it, so it answers 206.
+Production `map.` works the same way. Switch the branch with one command (it
+edits only that CNAME; the alias is the part before `.rtd-system-map.pages.dev`):
+
+```
+python3 -I /srv/projects/sites/preview-branch.py ALIAS   # or: show, main
+```
+
+Deploy the branch first (`npm run deploy`), switch, then check
+`curl -sI -H 'Range: bytes=0-99' https://preview-map.chrisfnicholson.com/data/labels.geojson`
+for `206` and `content-range`. Set up and checked 2026-11-28; details in the
+sites repo README.
+
 Cloudflare's Git integration no longer builds previews. Set it to stop
 building production too when this change is merged.
 
