@@ -661,6 +661,15 @@ export function overlapFaults(plan) {
   return faults;
 }
 
+// A child counts only if it starts on the next drawing and records why it took over.
+function handoverParents(plan) {
+  const nextZoom = new Map(plan.drawings.slice(1).map((d, i) => [plan.drawings[i].zoom, d.zoom]));
+  const ends = new Map(plan.labels.map((label) => [label.id, label.to]));
+  return new Set(plan.labels.filter((child) =>
+    child.parent && child.from === nextZoom.get(ends.get(child.parent)) && (child.why || child.stops[0]?.why)
+  ).map((child) => child.parent));
+}
+
 /**
  * Zooming in only adds. A label on one drawing is on the next, within MOVE_PX of its
  * place and no shorter in wording, unless the plan records why. A label that stops
@@ -670,9 +679,7 @@ export function carryFaults(plan) {
   const zooms = plan.drawings.map((d) => d.zoom);
   const last = zooms.at(-1);
   const faults = [];
-  // A label may hand over to one that starts at the next drawing, but only with a
-  // recorded reason (the plan says why the thing changed); the parent link alone is not one.
-  const handedOver = new Map(plan.labels.filter((l) => l.parent).map((l) => [l.parent, l]));
+  const handedOver = handoverParents(plan);
   for (const l of plan.labels) {
     const stops = new Set(l.stops.map((s) => s.zoom));
     for (const z of zooms) if (z > l.from && z < l.to && !stops.has(z)) faults.push({ kind: 'gap', id: l.id, zoom: z });
@@ -683,11 +690,7 @@ export function carryFaults(plan) {
       const now = s.text.replace(/\s+/g, ' ');
       if (now.length < was.length) faults.push({ kind: 'shorter', id: l.id, zoom: s.zoom, was, now });
     });
-    const child = handedOver.get(l.id);
-    const next = zooms[zooms.indexOf(l.to) + 1];
-    // A successor takes over only if it starts at the very next drawing and says why.
-    const takes = child && child.from === next && (child.why || child.stops[0]?.why);
-    if (l.to < last && !takes) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
+    if (l.to < last && !handedOver.has(l.id)) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
   }
   return faults;
 }
@@ -699,7 +702,7 @@ export function carryFaults(plan) {
  */
 export function droppedLabels(plan) {
   const last = plan.drawings.at(-1)?.zoom;
-  const parents = new Set(plan.labels.filter((l) => l.parent).map((l) => l.parent));
+  const parents = handoverParents(plan);
   return plan.labels.filter((l) => l.to < last && !parents.has(l.id)).map((l) => ({ id: l.id, kind: l.kind, zoom: l.to, why: l.why ?? null }));
 }
 
