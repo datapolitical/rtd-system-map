@@ -2,9 +2,7 @@
 // the opening view in each theme, for a phone and for a wider screen, taken from the site
 // itself so they are the map the page then draws. The page centres the picture on the
 // screen, as the map is centred, so one picture fits any screen up to its size. The view
-// they show goes in index.html (#poster's data-view), so a link to another view skips them,
-// and so do the map's bounds (data-bounds): a screen wider than the bounds allow round that
-// view has the map shifted in from the edge, and the page shifts the picture with it.
+// they show goes in index.html (#poster's data-view), so a link to another view skips them.
 //
 //   node scripts/poster.mjs [site]
 //
@@ -48,7 +46,6 @@ const programs = new Map();
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch();
 const views = new Set();
-const bounds = new Set();
 const drawings = new Set();
 const earlies = new Set();
 try {
@@ -64,10 +61,10 @@ try {
         await page.addStyleTag({ content: 'body > :not(main):not(#map), main > :not(#map) { display: none !important }' });
         if (!await page.locator('#map').isVisible()) throw new Error('The loading picture must contain the visible map');
         await page.waitForTimeout(500);
-        const [view, limits] = await page.evaluate(() => {
+        const view = await page.evaluate(() => {
           const m = window.sheetsMap;
           const { lat, lng } = m.getCenter();
-          return [`${+m.getZoom().toFixed(2)}/${lat.toFixed(8)}/${lng.toFixed(8)}`, m.getMaxBounds().toArray().flat().map((v) => +v.toFixed(8)).join(',')];
+          return `${+m.getZoom().toFixed(2)}/${lat.toFixed(8)}/${lng.toFixed(8)}`;
         });
         const drawing = await page.evaluate(() => window.sheetsDrawing);
         if (!drawing) throw new Error('The map has no drawing fingerprint');
@@ -85,7 +82,6 @@ try {
         earlies.add(JSON.stringify(early));
         drawings.add(drawing);
         views.add(view);
-        bounds.add(limits);
         const png = await page.screenshot();
         const image = await loadImage(png);
         const canvas = createCanvas(image.width, image.height);
@@ -104,19 +100,17 @@ try {
 if (earlies.size !== 1) throw new Error(`the pictures' views were drawn from different tiles: ${[...earlies].join(' | ')}`);
 if (drawings.size !== 1) throw new Error('The pictures were captured from different drawings');
 if (views.size !== 1) throw new Error(`the pictures show different views: ${[...views].join(', ')}`);
-if (bounds.size !== 1) throw new Error(`the map's bounds differ between pictures: ${[...bounds].join(' | ')}`);
 // Recorded with the drawing and MapLibre's version, which the publish check compares.
 const maplibre = JSON.parse(await readFile(new URL('../node_modules/maplibre-gl/package.json', import.meta.url), 'utf8')).version;
 await writeFile(new URL('../public/data/programs.json', import.meta.url), JSON.stringify({ drawing: [...drawings][0], maplibre, programs: [...programs.values()] }));
 console.log(`wrote public/data/programs.json (${programs.size} programs)`);
 const [view] = views;
-const [limits] = bounds;
 const [drawing] = drawings;
 const [early] = earlies;
 // The ground the pictures show: the site's own, which the publish check compares with basemap/.
 const ground = (await readPack())?.planet ?? '';
 const attr = (v) => String(v).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const html = await readFile(PAGE, 'utf8');
-if (!/<div id="poster"[^>]*>/.test(html)) throw new Error('index.html has no <div id="poster" data-view data-bounds> to write the view in');
-await writeFile(PAGE, html.replace(/<div id="poster"[^>]*>/, `<div id="poster" data-view="${view}" data-bounds="${limits}" data-drawing="${drawing}" data-ground="${attr(ground)}" data-early="${attr(early)}">`));
-console.log(`the view: ${view}; the bounds: ${limits}`);
+if (!/<div id="poster"[^>]*>/.test(html)) throw new Error('index.html has no <div id="poster" data-view> to write the view in');
+await writeFile(PAGE, html.replace(/<div id="poster"[^>]*>/, `<div id="poster" data-view="${view}" data-drawing="${drawing}" data-ground="${attr(ground)}" data-early="${attr(early)}">`));
+console.log(`the view: ${view}`);

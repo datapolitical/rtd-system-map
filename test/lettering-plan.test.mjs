@@ -41,6 +41,20 @@ test('a station name on two drawings is one label with a stop on each, in zoom o
   assert.equal(planFaults(plan).length, 0);
 });
 
+test('an intermediate drawing measures station symbols and route lists', () => {
+  const symbol = point({ kind: 'station', shape: 'bar', id: 7, angle: 90, markOffset: [2, 0] }, at(0, 0, 13));
+  const routeStack = point({ kind: 'bus-stack', cls: 'c15', label: '0,\n1', angle: 0 }, at(0, 200, 13));
+  const plan = letteringPlan([drawing(2.5, 13, [
+    symbol, name(7, '0.0', 'Depot', [0, 0]), list([-100, 60], [100, 60], '0, 1', '0 1'), routeStack,
+  ])]);
+  assert.equal(plan.labels.length, 3);
+  for (const label of plan.labels) {
+    const [stop] = label.stops;
+    assert.equal(stop.zoom, 13);
+    assert.ok([...stop.at, ...stop.room, stop.size].every(Number.isFinite));
+  }
+});
+
 test('the same drawing always makes the same plan', () => {
   const drawings = () => sheets([name(7, '0.0', 'Union Station', [0, 0]), list([-100, 20], [100, 20], '0, 1', '0 1')], [name(7, '0.0', 'Union Station', [0, 0])]);
   assert.deepEqual(letteringPlan(drawings()), letteringPlan(drawings()));

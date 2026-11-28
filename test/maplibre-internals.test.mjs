@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const bundle = readFileSync(new URL('../node_modules/maplibre-gl/dist/maplibre-gl.mjs', import.meta.url), 'utf8');
-const used = ['tileManagers', '_outOfViewCache', 'getIds', 'getTileByID', 'getSource', 'loadTile', 'unloadTile', 'overscaleFactor', 'hasData', 'getExpiryTimeout', 'getRenderableIds'];
+const used = ['tileManagers', '_outOfViewCache', 'getIds', 'getTileByID', 'getSource', 'loadTile', 'unloadTile', 'overscaleFactor', 'hasData', 'getExpiryTimeout'];
 
 test('MapLibre still has the internals the step warm-up uses', () => {
   const missing = used.filter((name) => !bundle.includes(name));
-  assert.deepEqual(missing, [], `MapLibre no longer has ${missing.join(', ')}: check main.js warm(), stepReady() and canWarm() against it`);
+  assert.deepEqual(missing, [], `MapLibre no longer has ${missing.join(', ')}: check main.js warm() against it`);
 });
