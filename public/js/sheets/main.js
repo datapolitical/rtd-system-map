@@ -1,7 +1,7 @@
 // The five sheets on a phone: one map that rests only at the sheets' zooms.
 // Pinch or scroll and it goes to the next sheet that way; the buttons step.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
-import { wholeFit } from './fit.js';
+import { wholeFit, roomFrom, WHOLE_SIDE } from './fit.js';
 import { SHEETS, OPENING, LOWEST, HIGHEST, edge, tilesUrl, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
 import { pickFrom, pickCard, routeList } from './pick.js';
 import { settle } from './settle.js';
@@ -46,7 +46,7 @@ const asked = ((v) => (v && v.center && !onMap(v.center) ? null : v))(readView(l
 const rests = [...zooms];
 // 44 px each side: the frame's sides are where frequent lines end, in a town whose name, centred on
 // its point, needs the room (Boulder; at 32 px its name ran off a phone's edge, Chris 2026-11-20).
-const SIDE = 44;
+const SIDE = WHOLE_SIDE;
 // On a short screen (a phone in Safari, its bars taking a quarter of it) the district rests as far
 // out as this to show all of it, a little smaller than it is drawn, rather than cut off its top.
 const WHOLE_LEAST = 0.25;
@@ -60,19 +60,8 @@ function fitWhole() {
 // The room the whole district has: the map's size less what the search bar covers at its top and
 // the sheet buttons at its foot (#285: the search bar was left out, so the north end ran under it).
 function wholeRoom() {
-  const box = document.getElementById('map');
-  return { width: box.clientWidth, height: box.clientHeight, top: finderHeight(), bottom: stepsHeight(), side: SIDE, pad: 16 };
-}
-function finderHeight() {
   const box = document.getElementById('map').getBoundingClientRect();
-  const finder = document.querySelector('#finder')?.getBoundingClientRect();
-  return finder ? Math.max(0, finder.bottom - box.top) : 0;
-}
-// How much of the map the sheet buttons sit over at its foot: the whole district keeps clear of them.
-function stepsHeight() {
-  const box = document.getElementById('map').getBoundingClientRect();
-  const steps = document.querySelector('#steps')?.getBoundingClientRect();
-  return steps ? Math.max(0, box.bottom - steps.top) : 0;
+  return roomFrom(box, document.querySelector('#finder .bar')?.getBoundingClientRect(), document.querySelector('#steps')?.getBoundingClientRect());
 }
 fitWhole();
 const start = nearest(asked?.zoom ?? zooms[OPENING]);
@@ -1312,7 +1301,7 @@ function goTo(r, from) {
   focus();
 }
 // The search script and RTD's files it reads load when the box is first used, never at page load.
-const finder = document.querySelector('#finder');
+const finder = document.querySelector('#finder .bar');
 finder?.addEventListener('focusin', () => import('../search/box.js').then(({ initSearch }) => initSearch({ root: finder, open: goTo })), { once: true });
 
 // --- The picture shown while the map loads (index.html, #poster) -----------------

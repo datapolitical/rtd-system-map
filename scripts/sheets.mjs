@@ -6,7 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { SHEETS, drawSheet, districtShape, sheetExtent } from './lib/sheets.mjs';
+import { SHEETS, drawSheet, districtShape, sheetExtent, withServedStops } from './lib/sheets.mjs';
 import { sheetsCode } from './lib/fingerprint.mjs';
 import { letteringPlan, planReport } from './lib/lettering-plan.mjs';
 import { listKey } from '../public/js/sheets/style.js';
@@ -66,7 +66,7 @@ export async function writeSheets(dir) {
       groups[group].at[sheet.id] = f.geometry.coordinates;
       return false;
     });
-    if (sheet.whole) frame = sheetExtent(drawn, sheet);
+    if (sheet.whole) frame = withServedStops(sheetExtent(drawn, sheet), data.stops);
     // Each route's whole line is drawn only for a picked route, so it is a file of its own that the
     // page asks for at the first pick (#193): about 40% of each sheet's bytes otherwise.
     const routeLines = drawn.features.filter((f) => f.properties.kind === 'route-line');
