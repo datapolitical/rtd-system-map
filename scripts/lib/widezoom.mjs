@@ -17,6 +17,7 @@
 //
 // Nothing about RTD's network is written down: the drawings and their pairs
 // come from `railTracks` on the built data.
+import { wholeFit } from '../../public/js/sheets/fit.js';
 import { SIZES, SHEETS, railTracks, railLines, stationMarks, toLonLat, offset } from './sheets.mjs';
 import { projection, simplify } from './geom.mjs';
 
@@ -321,15 +322,8 @@ export function referenceDrift(data, reference, zoom) {
  * (44 px: a town's name centred on its point, Boulder); `foot` is the sheet
  * buttons' height; `pad` is the space above and below (32 px).
  */
-export function frameFit(frame, { width, height, side = 44, foot = 0, pad = 32 }) {
-  const [w, s, e, n] = frame;
-  const y = (lat) => 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
-  const across = width - 2 * side;
-  const down = height - foot - pad;
-  return Math.min(
-    Math.log2(across / (512 * ((e - w) / 360))),
-    Math.log2(down / (512 * (y(s) - y(n)))),
-  );
+export function frameFit(frame, { width, height, side = 44, foot = 0, top = 0, pad = 32 }) {
+  return wholeFit(frame, { width, height, side, top, bottom: foot, pad: pad / 2 }).zoom;
 }
 
 /** A reference's features thinned to `px` at the closest zoom it serves (trial, `thinned`). */
