@@ -168,7 +168,7 @@ test('every script the pages run parses as a module (#152: a name declared twice
 });
 
 test('continuous drawings have exclusive bands, tiled sources and continuous rail pitch', async () => {
-  const { DRAWINGS, SHEETS, drawingAt, drawingTileZooms, sheetStyle } = await import('../public/js/sheets/style.js');
+  const { DRAWINGS, SHEETS, drawingAt, sheetStyle } = await import('../public/js/sheets/style.js');
   const { SIZES } = await import('../scripts/lib/sheets.mjs');
   const { validateStyleMin, createPropertyExpression, latest } = await import('@maplibre/maplibre-gl-style-spec');
   assert.deepEqual(DRAWINGS.map((d) => d.zoom), [8.75, 10, 11, 12, 13, 14, 15, 16]);
@@ -192,7 +192,8 @@ test('continuous drawings have exclusive bands, tiled sources and continuous rai
       for (const set of ['sheet', 'routes']) {
         const source = style.sources[`${set}-${at.id}`];
         assert.equal(source.type, 'vector');
-        assert.deepEqual({ minzoom: source.minzoom, maxzoom: source.maxzoom }, drawingTileZooms(at));
+        assert.ok(source.minzoom <= source.maxzoom);
+        if (i) assert.ok(source.maxzoom <= Math.floor(at.zoom) - 1, 'tiles can start loading before the boundary');
       }
       const zoom = at.zoom + 0.5;
       const width = read(rail.paint['line-width'], latest.paint_line['line-width'], zoom);

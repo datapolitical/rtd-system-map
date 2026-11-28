@@ -397,7 +397,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const n = sheet.id;
     const source = `sheet-${n}`;
     // Historical callers can still render the five anchored sheets.
-    const band = continuous ? { minzoom: i ? sheet.zoom : 0, maxzoom: drawings[i + 1]?.zoom ?? 24 } :
+    const band = continuous ? { minzoom: i ? sheet.zoom : 0, maxzoom: drawings[i + 1]?.zoom ?? 24, metadata: { 'rtd:drawing': n } } :
       { minzoom: i ? edge(i - 1) : 0, maxzoom: i < SHEETS.length - 1 ? edge(i) : 24 };
     const layer = (id, type, rest) => layers.push({ id: `${id}-${n}`, type, source, ...band, ...rest });
     const w = sample(RAIL, sizing);
@@ -691,7 +691,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     return layers;
   };
   for (const [i, drawing] of drawings.entries()) {
-    if (only !== null && drawing.id !== only) continue;
+    if (only !== null && !only.includes(drawing.id)) continue;
     const base = layersFor(drawing, i, drawing.id);
     if (!continuous) {
       layers.push(...base);

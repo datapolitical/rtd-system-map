@@ -11,6 +11,40 @@ The cards dated 2026-11-08 below predate this card (2026-11-10): they score
 Accurate and Legible 0 to 3 as rows and have no Coherence or Topographicity
 row. They are left as they were scored.
 
+## 2026-11-28 — Continuous zoom handoff at Alameda and Boulder
+
+Issue [#304](https://github.com/datapolitical/rtd-system-map/issues/304).
+On `34d9ff1`, all eight motion checks reproduced a full drawing loss.
+The dark Boulder pinch at zoom 13.18 showed land cover without transit,
+streets or labels. On `dc50b28`, no sampled frame lost the whole drawing
+or all transit, and no frame drew transit from two drawings.
+
+Playwright used a Chromium phone viewport, cold cache, blocked service
+worker, 400 ms network latency and 9 Mbit/s download. Both themes ran a
+synthetic touch pinch and a 1 s ease from 8.75 to 16 and back. The station
+centers came from built data. The logs name boundaries 10 through 16.
+Held counts include MapLibre's in-view and cached tiles, as a memory
+proxy in emulation. Frame logs and PNGs are under
+`qa/.scratch/zoom-handoff/` in the worker session.
+
+| Place | Theme | Motion | Whole-drawing gaps before → after | Tiles after zoom in → out, before | Tiles after zoom in → out, after |
+|---|---|---|---:|---:|---:|
+| Alameda | Light | Pinch | 24 → 0 | 46 → 24 | 38 → 38 |
+| Alameda | Light | 1 s easeTo | 23 → 0 | 41 → 35 | 37 → 37 |
+| Alameda | Dark | Pinch | 23 → 0 | 46 → 23 | 39 → 39 |
+| Alameda | Dark | 1 s easeTo | 27 → 0 | 41 → 35 | 36 → 36 |
+| Boulder | Light | Pinch | 11 → 0 | 49 → 49 | 40 → 40 |
+| Boulder | Light | 1 s easeTo | 10 → 0 | 44 → 44 | 36 → 36 |
+| Boulder | Dark | Pinch | 11 → 0 | 49 → 49 | 36 → 38 |
+| Boulder | Dark | 1 s easeTo | 11 → 0 | 44 → 44 | 36 → 36 |
+
+Alameda had text in every sampled frame. At Boulder, the retained coarse
+drawing sometimes carried no text into the close viewport. It still drew
+transit, and the intended drawing displayed labels when it arrived. The
+lettering design and physical-phone memory remain outside this check.
+This is a targeted motion regression result. The full design rubric was
+unmeasured.
+
 ## 2026-11-21: current-sheet and smooth-zoom evidence baseline
 
 **Verdict: incomplete; no overall pass.** This establishes current evidence

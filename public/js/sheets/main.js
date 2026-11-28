@@ -5,6 +5,7 @@ import { pickFrom, pickCard, routeList } from './pick.js';
 import { readView, writeView, drawsRoute } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
+import { drawingHandoff, drawingId } from './drawing-handoff.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -52,6 +53,7 @@ const view = readView(location.hash);
 const asked = view?.center && !onMap(view.center) ? null : view;
 const clampZoom = (z) => Math.max(LOWEST, Math.min(HIGHEST, z));
 const start = clampZoom(asked?.zoom ?? zooms[OPENING]);
+const initialDrawing = drawingAt(start);
 let routeLines = asked?.pick?.mode === 'bus';
 let openingZoom = !asked;
 const home = hub ? [hub[0], hub[1] - 0.035] : [(west + east) / 2, (south + north) / 2];
@@ -79,9 +81,19 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
   // The front page comes back with the tiles' own type (public/_headers): it is known by its "<".
   return { data: isTile(path) && notTile(data) ? new ArrayBuffer(0) : data };
 });
-// `only`: the one sheet whose layers the map starts with (below, "The other sheets' layers").
+// `only`: the drawings to install before the opening view is shown.
 function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
+  // Land cover uses the continuous base source. Each drawing's roads and
+  // labels also read the ground tiles, at a stable zoom for that drawing.
+  for (const { id } of DRAWINGS) style.sources[`ground-${id}`] = { ...style.sources.ground };
+  for (const layer of style.layers) {
+    const id = drawingId(layer);
+    if (id === undefined) continue;
+    // Allow the worker to prepare buckets on either side of the live gate.
+    Object.assign(layer, { minzoom: 0, maxzoom: 24 });
+    if (layer.source === 'ground') layer.source = `ground-${id}`;
+  }
   for (const source of Object.values(style.sources)) if (source.tiles) source.tiles = source.tiles.map((u) => `early://${u}`);
   return { ...style, glyphs: `early://${style.glyphs}` };
 }
@@ -94,13 +106,16 @@ function addOtherSheets() {
     if (!map.getLayer(all[i].id)) map.style.addLayer(all[i], before, { validate: false });
     before = all[i].id;
   }
+  handoff.attachLayers(all);
   map._update(true);
 }
 
 // The camera stays continuous between the district and the closest drawing.
 const map = new maplibregl.Map({
   container: 'map',
-  style: mapStyle(theme(), drawingAt(start).id),
+  // The district's first fallback with local lettering needs time to load
+  // before a fast pinch can take the region's few names off the screen.
+  style: mapStyle(theme(), initialDrawing.whole ? [initialDrawing.id, SHEETS[OPENING].id] : [initialDrawing.id]),
   validateStyle: false,
   center: asked?.center ?? home,
   zoom: start,
@@ -115,14 +130,16 @@ const map = new maplibregl.Map({
   // What a screen reader calls the map (#14). Its canvas takes focus, and Tab moves on from it.
   // A screen reader can't tap a chosen spot on it, so the label names the list that can (#135).
   locale: { 'Map.Title': 'Map of RTD bus and rail service. Tap a line, a station or a stop to hear what it is, or use the next button, List what\'s in view' },
-  // Room in the cache for every sheet's tiles around the view (warm, below), as well as the
-  // tiles of the places just looked at.
+  // Keep neighbouring drawings and recently viewed tiles in the same bounded cache.
   maxTileCacheZoomLevels: 12,
-  // Each sheet's tiles are cut at one zoom (style.js, tileZooms) and drawn larger closer in, as the
-  // GeoJSON was. MapLibre would otherwise ask for tiles no more than 4 zooms short of the
-  // deepest zoom and cut them out of the sheet's own on the phone.
+  // The site's vector tiles already have the per-source zooms the drawing needs.
   zoomLevelsToOverscale: undefined,
 });
+const handoff = drawingHandoff(map, initialDrawing, {
+  canWarm: () => initialDrawing.whole || window.sheetsReady,
+  routesVisible: () => routeLines,
+});
+const activeDrawing = handoff.active;
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // A theme change only recolours the drawing; keep its camera, card and route selection.
@@ -175,69 +192,6 @@ function readerHasIt() {
   for (const fn of later.splice(0)) fn();
 }
 for (const type of settleOn) addEventListener(type, readerHasIt, { capture: true, passive: true });
-
-// --- The other sheets' tiles, before the reader steps ------------------------------
-
-let tried = new WeakMap();
-// Warm the drawings on either side of the camera using the existing tile cache.
-function warm() {
-  const managers = map.style?.tileManagers;
-  const ground = managers?.ground;
-  const current = ground?.getTileByID?.(ground.getIds?.()[0]);
-  if (!current) return;
-  const here = map.getZoom();
-  const index = DRAWINGS.indexOf(drawingAt(here));
-  const neighbours = DRAWINGS.slice(Math.max(0, index - 1), index + 2);
-  for (const drawing of neighbours) {
-    const at = drawing.zoom > here ? drawing.zoom : Math.min(here, (DRAWINGS[DRAWINGS.indexOf(drawing) + 1]?.zoom ?? HIGHEST) - 0.001);
-    for (const id of ['ground', `sheet-${drawing.id}`, ...(routeLines ? [`routes-${drawing.id}`] : [])]) {
-      const manager = managers[id];
-      const source = manager?.getSource?.();
-      if (!source?.loadTile || !manager._outOfViewCache?.has) continue;
-      if (!tried.has(manager)) tried.set(manager, new Set());
-      for (const [over, z, x, y] of cover(source, at)) {
-        const tileID = new current.tileID.constructor(over, 0, z, x, y);
-        const keys = tried.get(manager);
-        if (keys.has(tileID.key) || manager.getTileByID(tileID.key) || manager._outOfViewCache.has(tileID)) continue;
-        keys.add(tileID.key);
-        const tile = new current.constructor(tileID, source.tileSize * tileID.overscaleFactor());
-        Promise.resolve(source.loadTile(tile)).then(() => {
-          if (tile.hasData() && !manager.getTileByID(tileID.key) && !manager._outOfViewCache.has(tileID) && map.style?.tileManagers?.[id] === manager) {
-            manager._outOfViewCache.add(tileID, tile, tile.getExpiryTimeout());
-          } else source.unloadTile?.(tile);
-        }, () => keys.delete(tileID.key));
-      }
-    }
-  }
-}
-// The tiles a source draws a view at `zoom` from, about the map's centre, as MapLibre picks
-// them for a map that is never tilted or turned: [overscaled zoom, zoom, x, y].
-function cover(source, zoom) {
-  const want = Math.floor(zoom + Math.log2(512 / (source.tileSize || 512)));
-  const z = Math.max(source.minzoom ?? 0, Math.min(want, source.maxzoom ?? want));
-  const over = z === source.maxzoom ? Math.max(z, want) : z;
-  const n = 2 ** z;
-  const size = (512 * 2 ** zoom) / n; // a tile's width on screen at that zoom
-  const { lng, lat } = map.getCenter();
-  const cx = ((lng + 180) / 360) * n;
-  const cy = ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2) * n;
-  const { clientWidth: w, clientHeight: h } = map.getContainer();
-  const tiles = [];
-  for (let x = Math.floor(cx - w / 2 / size); x <= Math.floor(cx + w / 2 / size); x++) {
-    for (let y = Math.max(0, Math.floor(cy - h / 2 / size)); y <= Math.min(n - 1, Math.floor(cy + h / 2 / size)); y++) tiles.push([over, z, x, y]);
-  }
-  return tiles;
-}
-const activeDrawing = () => drawingAt(map.getZoom());
-let warmedDrawing;
-map.on('movestart', () => { tried = new WeakMap(); warmedDrawing = undefined; });
-map.on('zoom', () => {
-  const drawing = activeDrawing();
-  if (!window.sheetsReady || drawing === warmedDrawing) return;
-  warmedDrawing = drawing;
-  warm();
-});
-map.on('idle', () => { if (window.sheetsReady) warm(); });
 
 // A screen reader hears what changed (#14): a zoom, a card, a pick. Cleared first, so the same
 // words said twice are said again.
@@ -1035,14 +989,19 @@ for (const button of document.querySelectorAll('#steps button')) button.addEvent
 // A pinch, drag or double tap reaches the map through the picture (index.html), and moves it.
 map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 
-// The opening view is drawn. The tiles of a step to either side (warm) come at once: every sheet's
-// tiles are there to read, cut when the site was published, so no sheet waits to be handed to the
-// map (sheetsAll, which the checks wait for, is set with sheetsReady). The rest of what the page
-// does for later (the offline copy) waits until the reader first touches the page, or until the
-// opening has been on the screen for SETTLE_MS, so none of it competes with the opening view on a
-// slow phone (DESIGN.md, "Quality floor").
+// Stage neighbouring drawings after the opening view is drawn, and keep
+// staging them as the camera moves. The offline copy waits until first
+// interaction or SETTLE_MS so it leaves the opening bandwidth to the map.
 map.once('load', addOtherSheets);
-map.once('idle', () => { window.sheetsReady = true; window.sheetsAll = true; warm(); window.dispatchEvent(new Event('sheetsready')); reveal(); if (touched) readerHasIt(); else setTimeout(readerHasIt, SETTLE_MS); });
+map.once('idle', () => {
+  window.sheetsReady = true;
+  window.sheetsAll = true;
+  map._update();
+  window.dispatchEvent(new Event('sheetsready'));
+  reveal();
+  if (touched) readerHasIt();
+  else setTimeout(readerHasIt, SETTLE_MS);
+});
 
 // --- Offline (sw.js) ------------------------------------------------------------------
 // Asked for only once the opening view is drawn and the reader has it (whenSettled), so it
@@ -1052,7 +1011,7 @@ map.once('idle', () => { window.sheetsReady = true; window.sheetsAll = true; war
 // Every tile, the sheets' and the ground's, is fetched by the page itself (the "early" protocol,
 // above), so the page's list of what it fetched holds them, and once the service worker has the
 // page it sees them itself. What is kept is what was looked at: every sheet's tiles around each
-// view the map rests at (warm makes the neighbouring sheets'), as the ground's always were.
+// view the map visits, including the neighbouring drawings staged by the handoff.
 const firstVisit = 'serviceWorker' in navigator && !navigator.serviceWorker.controller;
 if ('serviceWorker' in navigator) {
   whenSettled(async () => {

@@ -6,14 +6,14 @@
 // about to go live is what that build made with the code going live beside it.
 //
 //   node scripts/publish-check.mjs
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DRAWINGS } from '../public/js/sheets/style.js';
+import { tileZoomProblems } from './lib/tile-zooms.mjs';
 import { dataCode, sheetsCode } from './lib/fingerprint.mjs';
 import { drawingFingerprint } from './sheets.mjs';
 import { groundNeeds, readPack } from './lib/basemap.mjs';
-import { readdir } from 'node:fs/promises';
 import { sketch } from './sketch.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -85,10 +85,7 @@ else {
 }
 // The tiles the page reads (scripts/tiles.mjs; git ignores them): each sheet, its route lines,
 // and the ground. Without them the site would upload with no map drawn.
-for (const dir of ['ground', ...DRAWINGS.flatMap(({ id }) => [`sheet-${id}`, `routes-${id}`])]) {
-  const n = await readdir(path.join(ROOT, 'public/tiles', dir), { recursive: true }).then((e) => e.length, () => 0);
-  if (!n) problems.push(`public/tiles/${dir} is missing or empty: run \`node scripts/tiles.mjs\`, then \`npm run deploy\``);
-}
+problems.push(...await tileZoomProblems(path.join(ROOT, 'public/tiles')));
 // What Cloudflare Pages takes: 20,000 files a site on its free plan (developers.cloudflare.com/pages/platform/limits).
 const count = async (dir) => (await readdir(dir, { withFileTypes: true, recursive: true })).filter((d) => d.isFile()).length;
 const files = await count(path.join(ROOT, 'public'));

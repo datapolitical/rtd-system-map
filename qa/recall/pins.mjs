@@ -34,6 +34,7 @@ const VIEWS = {
   lincoln: '16/39.54560/-104.86955',
   airport: '16/39.84700/-104.67396',
   alameda: '16/39.70868/-104.99316',
+  boulderPinch: '13.18056/40.01703/-105.27653',
   broadway: '11/39.70050/-104.98950',
   // 2026-11-15, the signoff-fixes build (40f14d7), sheet 2 by County Line.
   countyLine: '12/39.57500/-104.84500',
@@ -203,6 +204,14 @@ const PINS = [
     pinned: 'Claude, from Chris\'s screenshot in the pick28 view, 2026-11-15',
     id: '117-names-clipped', place: 'Names at the screen\'s edges and under the card, sheet 1', view: 'pick28', at: [[-104.87026, 39.87444], [-105.11951, 39.74521], [-105.10715, 39.71616], [-104.85172, 39.68341], [-105.02132, 39.70982], [-105.05565, 39.60516]],
     said: 'Thornton Crossroads / 104th, Oak, Federal Ctr, Fl… cut at the edges; Alameda, Littleton / Downtown under the card and credit', kind: 'name-clipped', caught_by: ['name-clipped'], confidence: 'clear', radius: 20 },
+  { issue: 304, seen: '34d9ff1', latestBuild: '34d9ff1', looked: '2026-11-28',
+    latest: 'whole drawing absent in the throttled pinch frame on the parent of the handoff fix',
+    found: 'Chris, pinching into Boulder on an iPhone in dark mode, 2026-11-28 (issue #304)',
+    pinned: 'Codex, from the manual Playwright cold-pinch capture, 2026-11-28',
+    id: '304-boulder-drawing-flash', place: 'Downtown Boulder Station', view: 'boulderPinch',
+    at: [[-105.27653, 40.01703]], px: [[195, 332]], size: [390, 664],
+    said: 'Transit, streets and labels disappear while land cover remains during the pinch',
+    kind: 'drawing-gap', caught_by: ['drawing-gap'], confidence: 'clear', radius: 25 },
 ];
 
 // The picture point (CSS px in a phone capture of `view`) of a ground point.
@@ -235,7 +244,7 @@ const finds = PINS.map((p) => ({ ...p, px: p.px ?? p.at.map((q) => pixel(p.view,
   zoom: Number(VIEWS[p.view].split('/')[0]),
   points: p.at ?? p.px.map((px) => ground(p.view, px)),
   radius_px: p.radius,
-  capture: { view: VIEWS[p.view], size: [PHONE.width, PHONE.height], px: p.px },
+  capture: { view: VIEWS[p.view], size: p.size ?? [PHONE.width, PHONE.height], px: p.px },
   found_by: p.found ?? CHRIS,
   pinned_by: p.pinned ?? PINNED,
   confidence: p.confidence,
