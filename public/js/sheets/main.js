@@ -228,10 +228,16 @@ function cover(source, zoom) {
   }
   return tiles;
 }
-map.on('movestart', () => { tried = new WeakMap(); });
-map.on('idle', () => { if (window.sheetsReady) warm(); });
-
 const activeDrawing = () => drawingAt(map.getZoom());
+let warmedDrawing;
+map.on('movestart', () => { tried = new WeakMap(); warmedDrawing = undefined; });
+map.on('zoom', () => {
+  const drawing = activeDrawing();
+  if (!window.sheetsReady || drawing === warmedDrawing) return;
+  warmedDrawing = drawing;
+  warm();
+});
+map.on('idle', () => { if (window.sheetsReady) warm(); });
 
 // A screen reader hears what changed (#14): a zoom, a card, a pick. Cleared first, so the same
 // words said twice are said again.

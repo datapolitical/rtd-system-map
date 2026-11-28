@@ -109,3 +109,28 @@ test('a map double tap zooms one level about the tapped point', async ({ sheetPa
   expect(at[0]).toBeCloseTo(anchor[0], 4);
   expect(at[1]).toBeCloseTo(anchor[1], 4);
 });
+
+test('a continuous zoom sweep keeps a transit drawing visible through the handoffs', async ({ sheetPage }) => {
+  const { page } = sheetPage;
+  await open(sheetPage, DRAWINGS[0].zoom);
+  const frames = await page.evaluate(async () => {
+    const map = window.sheetsMap;
+    const { zooms, ids } = window.sheetsZooms;
+    const frames = [];
+    const measure = () => {
+      if (!map.isZooming()) return;
+      const at = map.getZoom();
+      const id = ids[Math.max(0, zooms.findLastIndex((z) => z <= at))];
+      const ink = map.queryRenderedFeatures({ layers: [`rail-${id}`, `bus-${id}`] }).length;
+      frames.push({ zoom: at, ink });
+    };
+    map.on('render', measure);
+    const ended = map.once('moveend');
+    map.easeTo({ zoom: 16.5, duration: 7000, easing: (t) => t });
+    await ended;
+    map.off('render', measure);
+    return frames;
+  });
+  expect(frames.length).toBeGreaterThan(DRAWINGS.length);
+  expect(frames.filter(({ ink }) => !ink)).toEqual([]);
+});
