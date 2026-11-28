@@ -3155,6 +3155,15 @@ network…" line at once; transit lines draw as soon as they arrive, even
 before every basemap tile is in. The attribution is a small "i" button on
 phones, not a full-width bar.
 
+The shipped MapLibre 6.19.0 bundles use class static blocks, which Safari
+on iOS first supported in 16.4.
+[WebKit release notes](https://webkit.org/blog/13966/webkit-features-in-safari-16-4/).
+
+If the map's startup module fails, the loading sketch stops and the status
+line tells riders on older iOS to update or open the map on a newer device.
+On other browsers the line asks the rider to reload the page. A different
+vendor build for iOS 15 would need device verification (#275).
+
 ## Installed on a phone
 
 The site is a web page and stays one. On a phone it should be
@@ -5980,6 +5989,10 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   ground metres so streets only split as the map zooms in. The page still
   keeps its own copies of five sizes until the lettering plan (#234) gives
   it the build's tables.
+- 2026-11-27: Replace the loading sketch with an update message when the
+  current map bundle fails to start on older iOS (#275). On an iPhone 7 with
+  iOS 15.8.4, MapLibre's class static blocks stopped the page before the map
+  could start. A Safari 15-targeted build still needs device verification.
 - 2026-11-28: The whole-district fit leaves room for the search bar as well as the sheet buttons, and
   centres the frame in the band between them (public/js/sheets/fit.js; #285, #211). Before, only the
   buttons were counted, so on a short phone (iPhone SE) the north end ran under the search bar. The
