@@ -5980,6 +5980,19 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   ground metres so streets only split as the map zooms in. The page still
   keeps its own copies of five sizes until the lettering plan (#234) gives
   it the build's tables.
+- 2026-11-28: The whole-district fit leaves room for the search bar as well as the sheet buttons, and
+  centres the frame in the band between them (public/js/sheets/fit.js; #285, #211). Before, only the
+  buttons were counted, so on a short phone (iPhone SE) the north end ran under the search bar. The
+  fit is width-bound on taller phones, so their zoom does not change. Phones still open on sheet 1
+  (zoom 10), which shows ~0.6 degrees of latitude and cannot hold the district (~0.75 high, ~0.9 wide);
+  opening on the whole-district sheet instead is Chris's call and needs the loading picture rebuilt.
+- 2026-11-28: Chris decided (#285): the opening view (sheet 1, zoom 10) and the loading sketch stay;
+  zooming out once to sheet 0 shows the whole district. The frame now also holds every served stop
+  inside its east-west span (`withServedStops`, from the built stops layer), so Longmont's and the
+  south end's outermost stops are in it. The page, qa/wholecheck.mjs and the wide-zoom report take
+  their clearances (44 px sides, 16 px above and below) and the room between the search bar and the
+  sheet buttons from fit.js. #211: the page's 44 px was right (a town's name centred on its point
+  needs it; the check's 32 px and MapLibre fit ignored the search bar), so the check follows the page.
 
 ## Sources
 

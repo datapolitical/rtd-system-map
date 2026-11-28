@@ -102,6 +102,23 @@ export function sheetExtent(drawn, sheet) {
   return [r(w), r(s), r(e), r(n)];
 }
 
+/**
+ * The frame widened north and south to hold every served stop inside its east-west span (#285):
+ * the drawing's own extent can stop a few px short of a stop the sheet leaves off (Longmont's
+ * northernmost). `stops` is the built stops layer; nothing here names a place.
+ */
+export function withServedStops(frame, stops) {
+  if (!frame || !stops) return frame;
+  let [w, s, e, n] = frame;
+  for (const f of stops.features ?? []) {
+    const c = f.geometry?.coordinates;
+    if (!c || typeof c[0] !== 'number' || c[0] < frame[0] || c[0] > frame[2]) continue;
+    s = Math.min(s, c[1]); n = Math.max(n, c[1]);
+  }
+  const r = (v) => Math.round(v * 1e5) / 1e5;
+  return [w, r(s), e, r(n)];
+}
+
 /** Sizes in pixels, by sheet id. The page draws with these; so does the build. A table with a
  * value per sheet also answers a fractional sheet id between two sheets, straight between their
  * values (running, below), so the build draws any zoom (#155). */

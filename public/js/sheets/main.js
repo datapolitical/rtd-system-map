@@ -1,6 +1,7 @@
 // The five sheets on a phone: one map that rests only at the sheets' zooms.
 // Pinch or scroll and it goes to the next sheet that way; the buttons step.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
+import { wholeFit, roomFrom, WHOLE_SIDE } from './fit.js';
 import { SHEETS, OPENING, LOWEST, HIGHEST, edge, tilesUrl, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
 import { pickFrom, pickCard, routeList } from './pick.js';
 import { settle } from './settle.js';
@@ -45,27 +46,22 @@ const asked = ((v) => (v && v.center && !onMap(v.center) ? null : v))(readView(l
 const rests = [...zooms];
 // 44 px each side: the frame's sides are where frequent lines end, in a town whose name, centred on
 // its point, needs the room (Boulder; at 32 px its name ran off a phone's edge, Chris 2026-11-20).
-const SIDE = 44;
+const SIDE = WHOLE_SIDE;
 // On a short screen (a phone in Safari, its bars taking a quarter of it) the district rests as far
 // out as this to show all of it, a little smaller than it is drawn, rather than cut off its top.
 const WHOLE_LEAST = 0.25;
 function fitWhole() {
   const i = SHEETS.findIndex((s) => s.whole);
   if (i < 0 || !wholeFrame) return;
-  const [w, s, e, n] = wholeFrame;
-  const y = (lat) => 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
-  const box = document.getElementById('map');
-  const across = box.clientWidth - 2 * SIDE;
-  const down = box.clientHeight - stepsHeight() - 32;
-  const fits = Math.min(Math.log2(across / (512 * ((e - w) / 360))), Math.log2(down / (512 * (y(s) - y(n)))));
+  const { zoom: fits } = wholeFit(wholeFrame, wholeRoom());
   const top = i < SHEETS.length - 1 ? edge(i) - 0.05 : zooms[i];
   rests[i] = Number.isFinite(fits) ? Math.max(zooms[i] - WHOLE_LEAST, Math.min(top, fits)) : zooms[i];
 }
-// How much of the map the sheet buttons sit over at its foot: the whole district keeps clear of them.
-function stepsHeight() {
+// The room the whole district has: the map's size less what the search bar covers at its top and
+// the sheet buttons at its foot (#285: the search bar was left out, so the north end ran under it).
+function wholeRoom() {
   const box = document.getElementById('map').getBoundingClientRect();
-  const steps = document.querySelector('#steps')?.getBoundingClientRect();
-  return steps ? Math.max(0, box.bottom - steps.top) : 0;
+  return roomFrom(box, document.querySelector('#finder .bar')?.getBoundingClientRect(), document.querySelector('#steps')?.getBoundingClientRect());
 }
 fitWhole();
 const start = nearest(asked?.zoom ?? zooms[OPENING]);
@@ -371,17 +367,9 @@ const frameCentre = wholeFrame && (() => {
   const mid = (y(s) + y(n)) / 2;
   return [(w + e) / 2, (2 * Math.atan(Math.exp(mid)) - Math.PI / 2) * (180 / Math.PI)];
 })();
-// How far above the screen's middle the frame's middle sits at `zoom`: none where the frame
-// clears the sheet buttons by 16 px centred on the whole screen, else just enough to clear them,
-// and at most half their height (centred in the screen above them), where it fits nowhere.
-function lift(zoom) {
-  const [, s, , n] = wholeFrame;
-  const y = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
-  const tall = (y(n) - y(s)) * 512 * 2 ** zoom;
-  const high = map.getContainer().clientHeight;
-  const under = stepsHeight();
-  return Math.min(under / 2, Math.max(0, high / 2 + tall / 2 - (high - under - 16)));
-}
+// Where the frame's middle sits against the screen's middle: in the middle of the map between the
+// search bar and the sheet buttons (fit.js).
+const frameOffset = () => wholeFit(wholeFrame, wholeRoom()).offset;
 // Where the reader was before stepping out to the whole district: the button back in returns
 // there, unless the reader has moved the map on the whole district since.
 let cameFrom = null;
@@ -407,7 +395,7 @@ function show(index, around, keep = false, duration = 380) {
   // The whole district's room is given before the move there, and taken back after the move off it.
   if (SHEETS[sheet].whole) map.setMaxBounds(roomy());
   else if (SHEETS[was]?.whole) map.once('moveend', () => { if (!SHEETS[sheet].whole) map.setMaxBounds(bounded); });
-  map.easeTo({ zoom: rests[sheet], ...(whole ? { center: frameCentre, offset: [0, -lift(rests[sheet])] } : back ? { center: back } : { around }), duration }, { settling: true });
+  map.easeTo({ zoom: rests[sheet], ...(whole ? { center: frameCentre, offset: [0, frameOffset()] } : back ? { center: back } : { around }), duration }, { settling: true });
   for (const [i, dot] of [...document.querySelectorAll('#sheets i')].entries()) dot.classList.toggle('on', i === sheet);
   document.querySelector('#out').disabled = sheet === 0;
   document.querySelector('#in').disabled = sheet === zooms.length - 1;
@@ -1200,7 +1188,7 @@ map.on('resize', () => {
   fitWhole();
   if (!SHEETS[sheet].whole) return;
   map.setMaxBounds(roomy());
-  if (framed) map.easeTo({ zoom: rests[sheet], center: frameCentre, offset: [0, -lift(rests[sheet])], duration: 0 }, { settling: true });
+  if (framed) map.easeTo({ zoom: rests[sheet], center: frameCentre, offset: [0, frameOffset()], duration: 0 }, { settling: true });
   else if (Math.abs(rests[sheet] - was) > 0.01) map.easeTo({ zoom: rests[sheet], duration: 0 }, { settling: true });
 });
 // An address edited in place, or a link to this page followed from itself.

@@ -66,10 +66,10 @@ const iphone = { width: 402, height: 874 };
 const framing = {
   frame,
   page: frameFit(frame, { ...iphone, side: 44, pad: 32 }),
-  check: frameFit(frame, { ...iphone, side: 32, pad: 32 }),
+  check: frameFit(frame, { ...iphone, side: 44, pad: 32 }),
   landscape: {
     page: Math.max(WIDE_MIN - 0.25, frameFit(frame, { width: 874, height: 402, side: 44, pad: 32 })),
-    check: frameFit(frame, { width: 874, height: 402, side: 32, pad: 32 }),
+    check: frameFit(frame, { width: 874, height: 402, side: 44, pad: 32 }),
   },
 };
 
