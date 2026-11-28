@@ -1,5 +1,6 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
+import { wholeFit, roomFrom } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
 import { pickFrom, pickCard, routeList } from './pick.js';
 import { readView, writeView, drawsRoute } from './address.js';
@@ -110,6 +111,22 @@ function addOtherSheets() {
   map._update(true);
 }
 
+// On a fast visit the sketch may still be drawing in. Show its finished lines before the map
+// constructor can block a frame. The timer lets startup proceed if the tab stops painting.
+const poster = document.querySelector('#poster');
+const sketch = poster?.querySelector('#sketch');
+const drawingIn = !document.hidden && sketch?.getAnimations({ subtree: true }).some((animation) => animation.playState === 'running');
+poster?.classList.add('settled');
+if (drawingIn) {
+  await new Promise((resolve) => {
+    const fallback = setTimeout(resolve, 50);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      clearTimeout(fallback);
+      resolve();
+    }));
+  });
+}
+
 // The camera stays continuous between the district and the closest drawing.
 const map = new maplibregl.Map({
   container: 'map',
@@ -203,18 +220,29 @@ function say(text) {
   clearTimeout(quiet);
   quiet = setTimeout(() => { voice.textContent = text; }, 60);
 }
-// The whole-district control fits the built network above the zoom controls.
+// The whole-district control fits the built network (the build's `frame`, with every served stop)
+// in the map between the search bar and the zoom buttons, as fit.js works it out (#152, #285).
 let framed = false;
+const frameCentre = wholeFrame && (() => {
+  const [w, s, e, n] = wholeFrame;
+  const y = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const mid = (y(s) + y(n)) / 2;
+  return [(w + e) / 2, (2 * Math.atan(Math.exp(mid)) - Math.PI / 2) * (180 / Math.PI)];
+})();
+function wholeRoom() {
+  const box = document.getElementById('map').getBoundingClientRect();
+  return roomFrom(box, document.querySelector('#finder .bar')?.getBoundingClientRect(), document.querySelector('#steps')?.getBoundingClientRect());
+}
 function showDistrict(duration = 380) {
   if (!wholeFrame) return;
-  const [w, s, e, n] = wholeFrame;
-  const box = map.getContainer().getBoundingClientRect();
-  const controls = document.querySelector('#steps').getBoundingClientRect();
-  map.fitBounds([[w, s], [e, n]], {
-    padding: { top: 16, bottom: Math.max(16, box.bottom - controls.top + 16), left: 44, right: 44 },
-    maxZoom: DRAWINGS[1].zoom - 0.05,
+  const { zoom, offset } = wholeFit(wholeFrame, wholeRoom());
+  const top = DRAWINGS[1].zoom - 0.05;
+  map.easeTo({
+    zoom: Number.isFinite(zoom) ? Math.max(LOWEST, Math.min(top, zoom)) : top,
+    center: frameCentre,
+    offset: [0, offset],
     duration,
-    linear: true,
+    easing: (t) => t,
   }, { district: true });
   framed = true;
 }
@@ -978,7 +1006,6 @@ finder?.addEventListener('focusin', () => import('../search/box.js').then(({ ini
 // It goes once the map has drawn the same view. The page only shows a picture whose
 // drawing fingerprint matches this build. A step the reader takes before then
 // clears it at once: the map is moving away from the view it shows.
-const poster = document.querySelector('#poster');
 function reveal() {
   if (!poster?.isConnected || poster.classList.contains('gone')) return;
   poster.classList.add('gone');

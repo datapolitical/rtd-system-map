@@ -184,7 +184,7 @@ export function longPress(el, onLong, { ms = HOLD_MS, slop = SLOP, setTimer = se
   let from = null;
   const cancel = () => { if (timer != null) clearTimer(timer); timer = null; from = null; };
   const start = (e, x, y) => {
-    if (e.target?.closest?.('a')) return false;
+    if (e.target?.closest?.('a, button')) return false;
     cancel();
     from = { x, y };
     timer = setTimer(() => { timer = null; from = null; onLong(); }, ms);
@@ -213,10 +213,28 @@ function wire() {
   credit.addEventListener('keydown', (e) => {
     if (e.target === credit && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetails(credit); }
   });
+  // A plain tap: a "Details" button at the end of the line. A long press on a 10 px line is hard to
+  // land and a phone may select the text instead (Chris, 2026-11-28), so the sheet has a visible way in.
+  const sep = document.createElement('span');
+  sep.className = 'sep';
+  sep.setAttribute('aria-hidden', 'true');
+  sep.textContent = '\u00b7';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'credit-details';
+  btn.textContent = 'Details';
+  btn.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:6px 4px;margin:-6px 0;text-decoration:underline;cursor:pointer;-webkit-tap-highlight-color:transparent';
+  btn.addEventListener('click', () => openDetails(btn));
+  credit.append(sep, btn);
+  // A link that opens it: any address with ?details.
+  if (new URLSearchParams(location.search).has('details')) {
+    const open = () => openDetails(btn);
+    if (window.sheetsReady) setTimeout(open, 1500); else window.addEventListener('sheetsready', () => setTimeout(open, 1500), { once: true });
+  }
   // Touch and mouse: a long press anywhere on the line but a link.
   longPress(credit, () => openDetails(credit));
   // The browser's own menu on a long press (desktop right-click, some phones): open the sheet instead.
-  credit.addEventListener('contextmenu', (e) => { if (e.target.closest?.('a')) return; e.preventDefault(); openDetails(credit); });
+  credit.addEventListener('contextmenu', (e) => { if (e.target.closest?.('a, button')) return; e.preventDefault(); openDetails(credit); });
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {

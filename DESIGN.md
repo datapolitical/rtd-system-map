@@ -2707,17 +2707,25 @@ How it is built:
   lettering across zooms. The plan is #129. (Corrected 2026-11-27; until
   then this said the change was the page's alone.)
 - **One lettering plan.** `npm run build:sheets` writes
-  `public/data/lettering-plan.json` beside the sheets (#234): every station
-  name, station letter, line letter and route list once, with what it says,
-  where its ink sits, its angle and size, the drawings it shows on, and the
-  label it took over from if any. Each label's ink box, measured from the
-  same glyph files the page loads, is the room it takes. `npm run
-  check:plan` reads the plan: no two labels' ink may overlap on a drawing,
-  and a label on one drawing must be on the next within 2 px and no shorter
-  unless the plan records why, as the consistency proposal sets out. The
-  sheets' own placement still leaves 110 overlapping pairs and 3,074
-  zoom changes for the plan's placement to resolve; the plan is the record
-  those later steps work from. Nothing on the page reads it yet.
+  `public/data/lettering-plan.json` beside the sheets (#234, #156): every station
+  name, station letter, line letter, hall name, bus-street name and route list
+  once, with what it says, where its ink sits, its angle and size, the drawings
+  it shows on, and the label it took over from if any. Each label's ink box,
+  measured from the same glyph files the page loads, is the room it takes. The
+  build carries labels from the widest drawing inward, rank by rank: an old
+  label keeps its ground before a new one of its rank, a label missing from the
+  fresh drawing stays while its room is clear, and a split route list hands
+  over to its detailed successor. If a route list or street name's old and fresh
+  places are both blocked, it tries the nearest clear place along its own
+  alignment, alternating directions and going no farther than its own length
+  (or 48 px for a short list); it never moves across the street. Every move is
+  recorded with its collision. `npm run check:plan` reads the plan: no two
+  labels' ink may overlap on a drawing, and a label on one drawing must be on
+  the next within 2 px and no shorter unless the plan records why, as the
+  consistency proposal sets out. On the five sheets, fresh placement leaves 125
+  overlapping pairs and 3,181 unexplained zoom changes; the carried plan has no
+  overlaps, unexplained changes or labels that go with nothing taking over.
+  Nothing on the page reads it yet (#158).
 - **Sizes run between the sheets; switches are zooms (#155).** Every size
   that has a value per sheet runs straight from one sheet's value to the
   next, so a drawing at one of today's five zooms is exactly today's drawing,
@@ -3302,13 +3310,14 @@ are deferred, not ruled out. See "Open questions".
   - While it loads, the sheets page shows RTD's rail lines on the map's
     ground, each in its own colour (as the map draws it in that theme) and
     where the map will draw it on the opening view, with the "Loading…"
-    line at the top. The whole network is there faint, and over it bright
-    pulses flow out from the hub (sheets.json) along every line, one every
-    360 px, moving 360 px in 2 s, each run timed by its distance from the
-    hub so they carry on from one run to the next, until the map has drawn
-    that view (or at once, if a button is pressed first); then the sketch
-    fades and the map lands on the same lines. With reduced motion the
-    lines are there whole and still. The sketch is part of the page (an inline SVG of
+    line at the top. The whole network is visible at first paint. Its ink
+    builds once from the hub, each run timed by its distance from the hub,
+    and settles into a finished drawing before MapLibre starts (#261). The
+    finished lines and loading label hold until the map has drawn that view
+    (or the rider moves off it); then the sketch fades and the map lands on
+    the same lines. With reduced motion the lines are whole and still from
+    first paint and the sketch clears immediately when the map is ready.
+    The sketch is part of the page (an inline SVG of
     about 14 KB, 4 KB compressed), so it is on screen with the first
     bytes and asks for nothing: the map's downloads have the whole
     connection from the start (#222). `scripts/sketch.mjs` writes it from
@@ -5860,6 +5869,11 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   same with no throttling (2.85 s, was 2.90 s); the lines on screen from
   first paint (0.4 s on slow 4G), where the picture showed at 3.1 s on
   slow 4G and 6.5 s at 0.65 Mbit/s.
+- 2026-11-27: The loading sketch's lines finish in one short ink reveal and
+  hold their colour with the steady loading label while the map starts (#261).
+  On an iPhone 8, the repeating pulses stalled during MapLibre startup and the
+  opacity-breathing trial still had visible stalls. The drawing now resolves
+  before the constructor, and the map takes over at the same position.
 - 2026-11-27: The build writes one lettering plan (#234, the groundwork in
   #129) for station names, station letters, line letters and route lists.
   The plan holds each label's wording, ink box, angle, size, the drawings it
@@ -5872,6 +5886,26 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   drawings are byte-identical, and the plan reports the 110 overlapping
   pairs and 3,074 unrecorded changes those placements leave. The plan is
   2,594 KB raw and 252 KB gzipped for 7,829 labels on 9,797 placements.
+- 2026-11-27: The lettering plan carries our own labels between drawings
+  (#156). It now includes bus-street names and both forms of hall lettering as
+  well as station names, station letters, line letters and route lists. Old
+  labels claim their previous ground before new labels of the same rank;
+  higher ranks still place first, a label absent from the fresh drawing is
+  retained while its ink fits, and nearby detailed route lists take over from
+  a merged list through an explicit parent link. A move or disappearance names
+  the labels it collided with. `check:plan` now fails on any overlap or
+  unrecorded change and reports every neighbouring pair. On the built sheets:
+  9,707 labels on 13,195 placements, 3,500 KB raw; zero overlaps and six
+  labels that go with no successor (reported as faults), against 125 and 3,181
+  with fresh placement. The five
+  sheet GeoJSON files are unchanged; the page still has to draw the plan
+  (#158), and arbitrary whole-zoom drawings need #155.
+- 2026-11-28: Carried route lists and street names no longer end merely because
+  their old and fresh places are blocked (#156, #271). They try the nearest clear
+  place along their own alignment, within one label length (48 px minimum), and
+  record the collision and move. Six real-data regressions pin the former drops;
+  the carried plan now has no overlaps, unexplained changes or successorless
+  drops. The page still has to draw the plan (#158).
 - 2026-11-27: Live predictions on stop and station cards (#13; Chris, about
   20:10 MST, with the relay change). An open card asks, since the sheets
   have no Live button. The relay sends a page only its own stops, and asks
@@ -5892,6 +5926,19 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   ground metres so streets only split as the map zooms in. The page still
   keeps its own copies of five sizes until the lettering plan (#234) gives
   it the build's tables.
+- 2026-11-28: The whole-district fit leaves room for the search bar as well as the sheet buttons, and
+  centres the frame in the band between them (public/js/sheets/fit.js; #285, #211). Before, only the
+  buttons were counted, so on a short phone (iPhone SE) the north end ran under the search bar. The
+  fit is width-bound on taller phones, so their zoom does not change. Phones still open on sheet 1
+  (zoom 10), which shows ~0.6 degrees of latitude and cannot hold the district (~0.75 high, ~0.9 wide);
+  opening on the whole-district sheet instead is Chris's call and needs the loading picture rebuilt.
+- 2026-11-28: Chris decided (#285): the opening view (sheet 1, zoom 10) and the loading sketch stay;
+  zooming out once to sheet 0 shows the whole district. The frame now also holds every served stop
+  inside its east-west span (`withServedStops`, from the built stops layer), so Longmont's and the
+  south end's outermost stops are in it. The page, qa/wholecheck.mjs and the wide-zoom report take
+  their clearances (44 px sides, 16 px above and below) and the room between the search bar and the
+  sheet buttons from fit.js. #211: the page's 44 px was right (a town's name centred on its point
+  needs it; the check's 32 px and MapLibre fit ignored the search bar), so the check follows the page.
 
 - 2026-11-28: The production page uses continuous zoom through the tiled
   drawings (#158). The camera, share links and controls keep fractional

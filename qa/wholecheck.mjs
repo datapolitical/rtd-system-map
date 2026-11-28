@@ -3,8 +3,8 @@
 //
 //   framed     stepping out shows the whole network: the sheet's frame (sheets.json) inside the
 //              screen above the controls, on phones from 360 px wide up and on a desktop
-//   rests      the whole district rests where the frame fits the screen 32 px clear at the sides and 16 above and below (MapLibre's
-//              own fit), no farther out than it is drawn and short of the next sheet's band
+//   rests      the whole district rests where the frame fits between the search bar and the sheet buttons, 44 px clear at the sides
+//              and 16 above and below (fit.js, the page's own maths), no farther out than it is drawn and short of the next sheet's band
 //   names      every station name the build set on sheet 0 is drawn (none dropped by MapLibre)
 //   towns      every town named lies inside RTD's district (sheets.json `district`)
 //   back       the + button returns to where the reader was before stepping out
@@ -86,37 +86,36 @@ const spill = (page) => page.evaluate((frame) => {
   const b = map.project([e, s]);
   return { left: Math.max(0, -a.x), top: Math.max(0, -a.y), right: Math.max(0, b.x - box.width), bottom: Math.max(0, b.y - (steps.top - box.top)) };
 }, sheets.frame);
-// Where the whole district should rest on this screen: MapLibre's fit of the frame above the
-// sheet buttons, 32 px clear at the sides and 16 above and below, held between the zoom it is drawn at and just short of sheet 1's band.
+// Where the whole district should rest on this screen: the frame fitted between the search bar and
+// the sheet buttons, 44 px clear at the sides and 16 above and below, held between the zoom it is drawn at and just short of sheet 1's band.
 const WHOLE = SHEETS.findIndex((x) => x.whole);
 const [drawnAt, top] = [SHEETS[WHOLE].zoom, edge(WHOLE)];
-const rest = (page) => page.evaluate(([[w, s, e, n], low, high]) => {
-  const map = window.sheetsMap;
-  const box = map.getContainer().getBoundingClientRect();
-  const under = Math.max(0, box.bottom - document.querySelector('#steps').getBoundingClientRect().top);
-  // MapLibre's fit stops at the map's zoom limit, which a step's wait narrows (main.js, limits):
-  // the fit is read with the limit lifted for the moment, so the wait cannot pass the check.
-  const max = map.getMaxZoom();
-  map.setMaxZoom(24);
-  const fit = map.cameraForBounds([[w, s], [e, n]], { padding: { top: 16, left: 32, right: 32, bottom: 16 + under } }).zoom;
-  map.setMaxZoom(max);
-  return Math.max(low, Math.min(high - 0.05, fit));
-}, [sheets.frame, drawnAt, top]);
+// The page's own fit (public/js/sheets/fit.js), run on this page's rectangles: the check and the page
+// share one source for the clearance (#211), including the search bar the old check left out.
+const fitSource = await (await fetch(`${base}/js/sheets/fit.js`)).text();
+const rest = async (page) => {
+  const room = await page.evaluate(() => {
+    const r = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && { top: b.top, bottom: b.bottom }; };
+    const m = document.getElementById('map').getBoundingClientRect();
+    return { box: { top: m.top, bottom: m.bottom, width: m.width, height: m.height }, finder: r('#finder .bar'), steps: r('#steps') };
+  });
+  const { wholeFit, roomFrom } = await import(`data:text/javascript;base64,${Buffer.from(fitSource).toString('base64')}`);
+  const { zoom } = wholeFit(sheets.frame, roomFrom(room.box, room.finder, room.steps));
+  return Math.max(drawnAt, Math.min(top - 0.05, zoom));
+};
 const whole = async (page, v) => Math.abs(v.zoom - await rest(page)) < 0.02 && v.zoom >= drawnAt - 0.01 && v.zoom < top;
 // Whether the frame is centred: its sides equally far from the screen's, and its top and bottom
-// too, unless that would bring it within 16 px of the sheet buttons; then it is lifted just clear
-// of them, and where it is too tall even for that, centred in the screen above them.
+// equally far from the search bar's foot and the sheet buttons' top (fit.js centres it in that band).
 const centring = (page) => page.evaluate((frame) => {
   const map = window.sheetsMap;
   const box = map.getContainer().getBoundingClientRect();
   const stepsTop = document.querySelector('#steps').getBoundingClientRect().top - box.top;
+  const finderFoot = (document.querySelector('#finder .bar')?.getBoundingClientRect().bottom ?? box.top) - box.top;
   const [w, s, e, n] = frame;
   const a = map.project([w, n]);
   const b = map.project([e, s]);
-  const m = { left: a.x, right: box.width - b.x, top: a.y, bottom: box.height - b.y, clear: stepsTop - b.y };
-  const across = Math.abs(m.left - m.right) <= 2;
-  const down = (Math.abs(m.top - m.bottom) <= 2 && m.clear >= 15) || (Math.abs(m.clear - 16) <= 2 && m.top < m.bottom) || (Math.abs(m.top - m.clear) <= 2 && m.clear < 16);
-  return { ok: across && down, text: Object.entries(m).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ') };
+  const m = { left: a.x, right: box.width - b.x, above: a.y - finderFoot, clear: stepsTop - b.y };
+  return { ok: Math.abs(m.left - m.right) <= 2 && Math.abs(m.above - m.clear) <= 2 && m.above >= 15 && m.clear >= 15, text: Object.entries(m).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ') };
 }, sheets.frame);
 const spillText = (s) => Object.entries(s).filter(([, v]) => v > 0.5).map(([k, v]) => `${k} ${v.toFixed(0)} px`).join(', ') || 'inside';
 const near = (a, b, tol = 1e-4) => Math.abs(a[0] - b[0]) < tol && Math.abs(a[1] - b[1]) < tol;

@@ -1,0 +1,94 @@
+// #285: the whole district fits between the search bar and the sheet buttons at phone sizes.
+// Run on the build's real frame (sheets.json), so nothing here names a place.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { wholeFit, frameEdges, roomFrom, WHOLE_SIDE, WHOLE_PAD } from '../public/js/sheets/fit.js';
+import { withServedStops } from '../scripts/lib/sheets.mjs';
+
+const file = new URL('../public/data/sheets.json', import.meta.url);
+const HAS = fs.existsSync(file);
+const frame = HAS ? JSON.parse(fs.readFileSync(file, 'utf8')).frame : null;
+const opts = { skip: HAS ? false : 'public/data is not built (npm run build:data)' };
+
+// The bars as public/index.html lays them out: the search bar is 44 px tall at --top =
+// max(12, top inset + 8); the sheet buttons are 44 px tall at bottom max(28, bottom inset + 20).
+// CSS px. Portrait insets: SE (no notch) 20 top, 0 bottom; 14 and 17 Pro Max 47/62 top, 34 bottom;
+// landscape: no top inset, 21 (home bar) at the foot, none on the SE.
+const bars = (insetTop, insetBottom) => ({ top: Math.max(12, insetTop + 8) + 44, bottom: Math.max(28, insetBottom + 20) + 44 });
+const PHONES = [
+  { name: 'iPhone SE', width: 375, height: 667, portrait: bars(20, 0), landscape: bars(0, 0) },
+  { name: 'iPhone 14', width: 390, height: 844, portrait: bars(47, 34), landscape: bars(0, 21) },
+  { name: 'iPhone 17 Pro Max', width: 440, height: 956, portrait: bars(62, 34), landscape: bars(0, 21) },
+];
+const SIDE = WHOLE_SIDE, PAD = WHOLE_PAD;
+const stopsFile = new URL('../public/data/stops.geojson', import.meta.url);
+const stops = HAS && fs.existsSync(stopsFile) ? JSON.parse(fs.readFileSync(stopsFile, 'utf8')).features.map((f) => f.geometry?.coordinates).filter(Boolean) : [];
+const my = (lat) => 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
+
+for (const p of PHONES) {
+  for (const [dir, width, height] of [['portrait', p.width, p.height], ['landscape', p.height, p.width]]) {
+    test(`${p.name} ${dir}: the whole district, every served stop included, is in the free area`, opts, () => {
+      const room = { width, height, ...p[dir], side: SIDE, pad: PAD };
+      const { zoom } = wholeFit(frame, room);
+      assert.ok(Number.isFinite(zoom));
+      const [w, s, e, n] = frame;
+      const wide = ((e - w) / 360) * 512 * 2 ** zoom;
+      const { north, south } = frameEdges(frame, room, zoom);
+      assert.ok(wide <= width - 2 * SIDE + 0.01, `${wide}px wide in ${width}`);
+      assert.ok(north >= room.top + PAD - 0.01, `north edge ${north} under the search bar (${room.top})`);
+      assert.ok(south <= height - room.bottom - PAD + 0.01, `south edge ${south} above the buttons`);
+      // Every stop inside the frame's east-west span (Longmont to the south end) lies in the free area.
+      const px = (lat) => (my(lat) - my(n)) * 512 * 2 ** zoom + north;
+      let checked = 0;
+      for (const [x, lat] of stops) {
+        if (x < w || x > e) continue;
+        checked++;
+        assert.ok(px(lat) >= room.top - 0.01 && px(lat) <= height - room.bottom + 0.01, `stop at ${x},${lat} is at ${px(lat)}`);
+      }
+      assert.ok(checked > 0, 'stops were checked');
+      // It touches one limit: nothing is left on the table.
+      const tightSide = Math.abs(wide - (width - 2 * SIDE)) < 0.01;
+      const tightTall = Math.abs(north - (room.top + PAD)) < 0.01 && Math.abs(south - (height - room.bottom - PAD)) < 0.01;
+      assert.ok(tightSide || tightTall);
+    });
+  }
+}
+
+test('the frame holds every stop inside its east-west span, so Longmont and the south end are in', opts, () => {
+  const [w, s, e, n] = frame;
+  const inSpan = stops.filter(([x]) => x >= w && x <= e);
+  assert.ok(inSpan.length > 1000);
+  assert.ok(Math.min(...inSpan.map((c) => c[1])) >= s - 1e-5);
+  assert.ok(Math.max(...inSpan.map((c) => c[1])) <= n + 1e-5);
+});
+
+test('withServedStops widens only north and south, and only to stops inside the span', () => {
+  const stops = { features: [[0.5, 5], [0.5, -4], [9, 50]].map((c) => ({ geometry: { type: 'Point', coordinates: c } })) };
+  assert.deepEqual(withServedStops([0, -1, 1, 1], stops), [0, -4, 1, 5]);
+  assert.deepEqual(withServedStops([0, -1, 1, 1], null), [0, -1, 1, 1]);
+});
+
+test('the check and the page frame from one source', () => {
+  const box = { top: 0, bottom: 800, width: 400, height: 800 };
+  const room = roomFrom(box, { bottom: 100 }, { top: 700 });
+  assert.deepEqual(room, { width: 400, height: 800, top: 100, bottom: 100, side: WHOLE_SIDE, pad: WHOLE_PAD });
+  const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  const check = fs.readFileSync(new URL('../qa/wholecheck.mjs', import.meta.url), 'utf8');
+  assert.match(main, /roomFrom\(/);
+  assert.match(check, /roomFrom\(/);
+});
+
+test('a taller screen fits the district closer; bars on it fit it farther out', opts, () => {
+  const a = wholeFit(frame, { width: 390, height: 844 }).zoom;
+  assert.ok(wholeFit(frame, { width: 390, height: 1000 }).zoom >= a);
+  assert.ok(wholeFit(frame, { width: 390, height: 844, top: 100, bottom: 90 }).zoom <= a);
+});
+
+test('the frame sits in the middle of the free band', opts, () => {
+  const room = { width: 390, height: 844, top: 109, bottom: 92 };
+  const { zoom, offset } = wholeFit(frame, room);
+  const { north, south } = frameEdges(frame, room, zoom);
+  assert.ok(Math.abs((north - room.top) - (844 - room.bottom - south)) < 0.01);
+  assert.equal(offset, (room.top - room.bottom) / 2);
+});
