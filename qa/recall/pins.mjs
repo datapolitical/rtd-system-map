@@ -241,9 +241,78 @@ const finds = PINS.map((p) => ({ ...p, px: p.px ?? p.at.map((q) => pixel(p.view,
   confidence: p.confidence,
 }));
 
+// The phone image has no saved camera coordinates. Match the visible circle
+// to the built mark, retaining that qualification instead of fabricating a
+// capture view or pixel-to-ground transform. The drawing fingerprint, rather
+// than an unverified git commit, identifies the recovered preview build.
+const zoomFixture = JSON.parse(fs.readFileSync(path.join(HERE, '../cross-zoom/fixtures/aurora-terminal.json'), 'utf8'));
+finds.push({
+  id: 'cross-zoom-quebec-terminal',
+  place: 'South Quebec Street near Leetsdale Drive',
+  said: 'the drawing puts a terminal circle on the shared 73 and 83 line in mid-street',
+  kind: 'false-terminal',
+  caught_by: ['terminal'],
+  seen_on: [zoomFixture.drawing],
+  latest: { build: zoomFixture.drawing, looked: '2026-11-28', status: 'seen on recovered preview drawing' },
+  theme: 'dark',
+  zoom: zoomFixture.zooms[0],
+  zoom_note: 'coarse drawing used by the regression control; the screenshot camera zoom is unknown',
+  points: zoomFixture.coarse.map((f) => f.geometry.coordinates),
+  radius_px: 8,
+  found_by: 'Chris, phone screenshot of the zoom preview, 2026-11-28',
+  pinned_by: 'Matched the screenshot circle to the nearby built mark and its named routes',
+  confidence: 'approximate screenshot-to-ground match; the screenshot camera position and exact zoom are not recorded',
+});
+
+const route11Fixture = JSON.parse(fs.readFileSync(path.join(HERE, '../cross-zoom/fixtures/monaco-route11.json'), 'utf8'));
+finds.push({
+  id: 'cross-zoom-11-monaco-detour',
+  place: 'South Monaco Parkway at Leetsdale Drive',
+  said: 'the wide drawing sends route 11 north along Monaco and onto Leetsdale, while the closer drawing and GTFS put it on Mississippi',
+  kind: 'false-corridor',
+  caught_by: ['corridor'],
+  seen_on: [route11Fixture.drawing],
+  latest: { build: route11Fixture.drawing, looked: '2026-11-28', status: 'seen on recovered preview drawing' },
+  theme: 'dark',
+  zoom: route11Fixture.zooms[0],
+  zoom_note: 'coarse drawing used by the regression control; the screenshot camera zoom is unknown',
+  points: [[-104.91275, 39.702917]],
+  radius_px: 8,
+  found_by: 'Chris, phone screenshot of the zoom preview, 2026-11-28',
+  pinned_by: 'Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed',
+  confidence: 'approximate screenshot-to-ground match; the screenshot camera position and exact zoom are not recorded',
+});
+
+const route135Fixture = JSON.parse(fs.readFileSync(path.join(HERE, '../cross-zoom/fixtures/route135-chambers.json'), 'utf8'));
+finds.push({
+  id: 'cross-zoom-135-chambers-detour',
+  place: 'South Chambers Road at Quincy Avenue',
+  said: 'the wide drawing sends route 135 north along Chambers with route 153 and then west; the closer drawing and GTFS take 135 diagonally across it',
+  kind: 'false-corridor',
+  caught_by: ['corridor'],
+  seen_on: [route135Fixture.drawing],
+  latest: { build: route135Fixture.drawing, looked: '2026-11-28', status: 'seen on recovered preview drawing' },
+  theme: 'dark',
+  zoom: route135Fixture.zooms[0],
+  zoom_note: 'coarse drawing used by the regression control; the screenshot camera zoom is unknown',
+  points: [[-104.810327, 39.638496]],
+  radius_px: 8,
+  found_by: 'Chris, phone screenshots of the zoom preview, 2026-11-28',
+  pinned_by: 'Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed',
+  confidence: 'approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded',
+});
+
+// Later finds are sometimes maintained directly in finds.json. Preserve them
+// when regenerating the historical pins instead of silently removing them.
+const currentFile = path.join(HERE, 'finds.json');
+const existing = fs.existsSync(currentFile) ? JSON.parse(fs.readFileSync(currentFile, 'utf8')).finds : [];
+const generated = new Map(finds.map((f) => [f.id, f]));
+const merged = existing.map((f) => generated.get(f.id) ?? f);
+const present = new Set(merged.map((f) => f.id));
+merged.push(...finds.filter((f) => !present.has(f.id)));
 const out = {
   about: 'Faults people found on the map, pinned to the ground. qa/recall/recall.mjs scores every check against them. Add a find whenever a person or the release walk sees a fault (qa/recall/README.md).',
-  finds,
+  finds: merged,
 };
 fs.writeFileSync(path.join(HERE, 'finds.json'), `${JSON.stringify(out, null, 2)}\n`);
-console.log(`wrote ${finds.length} finds to qa/recall/finds.json`);
+console.log(`wrote ${merged.length} finds to qa/recall/finds.json`);

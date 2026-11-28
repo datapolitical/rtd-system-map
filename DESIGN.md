@@ -2230,6 +2230,19 @@ suite still checks the original historical drawings.
 | 3 | 14 | Divided roads as one line, one-way pairs on their own streets, names of the main streets. |
 | 4 | 16 | Every stop, buildings, platforms apart from each other. |
 
+**Truth across zooms.** A zoomed-out drawing may leave information out, but
+what it does show must not be untrue at a closer zoom. A bus line makes
+claims about its route and corridor, the points it connects, its ends, its
+shared streets and junctions, its branches and loops, and the routes named by
+its labels. A closer drawing and the applicable GTFS shapes and trip endpoints
+are evidence for checking those claims. Compare positions using a tolerance
+expressed in pixels at the coarser drawing's zoom; an apparent difference
+within that tolerance is not by itself a contradiction. A missing feature at
+the closer zoom is not proof that the feature does not exist: check the source
+data, and report missing or ambiguous evidence separately. In particular, a
+geometric crossing alone does not establish a transfer or a junction, and a
+shape endpoint alone does not establish that every trip terminates there.
+
 **The whole district** (#152). Sheet 0 is one step out from sheet 1, where
 the page still opens: the whole rail network on one screen, with the bus
 streets, towns and freeways round it. It is drawn at zoom 8.75, where the
@@ -4183,6 +4196,12 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-11-28: Zoomed-out bus drawings may omit detail but must not make
+  claims contradicted by closer drawings and the underlying service data.
+  Check corridor, connection, endpoint, shared street, junction, branch,
+  loop and route-label claims, with tolerance at the coarse zoom and explicit
+  uncertainty when the evidence cannot settle a claim.
 
 - 2026-11-28: A station's capsule crosses its lines instead of reaching
   their centres: each end runs half a line's pitch past the outermost line
