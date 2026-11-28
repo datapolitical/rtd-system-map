@@ -7,11 +7,16 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { boxesOverlap, carryFaults, corners, droppedLabels, letteringPlan, overlapFaults, planFaults, planReport, Room } from '../scripts/lib/lettering-plan.mjs';
-import { toLonLat, toPx } from '../scripts/lib/sheets.mjs';
+import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 
 const DATA = fileURLToPath(new URL('../public/data/', import.meta.url));
 const HAVE_DATA = ['0', '1', '2', '3', '4'].every((n) => existsSync(`${DATA}sheet-${n}.geojson`));
 const NO_DATA = HAVE_DATA ? false : 'BUILT DATA MISSING: public/data/sheet-*.geojson is not here; run "node scripts/sheets.mjs" to run the plan tests';
+const realDrawings = () => SHEETS.map(({ id, zoom }) => ({
+  id, zoom, features: JSON.parse(readFileSync(`${DATA}sheet-${id}.geojson`, 'utf8')).features,
+}));
+let carriedReal;
+const realCarriedPlan = () => (carriedReal ??= letteringPlan(realDrawings(), { carry: true }));
 
 // A point on a drawing, `x` and `y` pixels from the middle of the sheets' area.
 const at = (x, y, zoom) => toLonLat([toPx([-105, 39.75], zoom)[0] + x, toPx([-105, 39.75], zoom)[1] + y], zoom);
@@ -241,8 +246,7 @@ test('bus street names and both kinds of hall lettering enter the plan with meas
 });
 
 test('the carried plan from the real map has no overlaps or unexplained changes', { skip: NO_DATA }, () => {
-  const drawings = [0, 1, 2, 3, 4].map((id) => ({ id, zoom: [8.75, 10, 12, 14, 16][id], features: JSON.parse(readFileSync(`${DATA}sheet-${id}.geojson`, 'utf8')).features }));
-  const plan = letteringPlan(drawings, { carry: true });
+  const plan = realCarriedPlan();
   assert.equal(planFaults(plan).length, 0);
   assert.equal(overlapFaults(plan).length, 0);
   // The six real no-successor faults found by the stricter rule are fixed by the
@@ -260,30 +264,28 @@ test('the carried plan from the real map has no overlaps or unexplained changes'
 // regression: the same label must continue on the very next drawing, not hand over
 // to a substitute or reappear after a gap.
 const realCarryCases = [
-  ['route-list:37#17', 16],
-  ['route-list:38#9', 16],
-  ['route-list:FF#12', 14],
-  ['street-name:Champa St#1', 16],
-  ['street-name:W 53rd Ave#1', 16],
-  ['street-name:W Coal Mine Ave#1', 16],
+  ['route-list', '37', [-104.824451, 39.763497], 14, 16],
+  ['route-list', '38', [-104.918313, 39.774223], 14, 16],
+  ['route-list', 'FF', [-104.831573, 39.752535], 12, 14],
+  ['street-name', 'Champa St', [-104.996795, 39.744517], 14, 16],
+  ['street-name', 'W 53rd Ave', [-105.078301, 39.792404], 14, 16],
+  ['street-name', 'W Coal Mine Ave', [-105.114464, 39.598160], 14, 16],
 ];
-let carriedReal;
-for (const [id, nextZoom] of realCarryCases) {
-  test(`real-data carry regression: ${id} continues at zoom ${nextZoom}`, { skip: NO_DATA }, () => {
-    if (!carriedReal) {
-      const drawings = [0, 1, 2, 3, 4].map((n) => ({ id: n, zoom: [8.75, 10, 12, 14, 16][n], features: JSON.parse(readFileSync(`${DATA}sheet-${n}.geojson`, 'utf8')).features }));
-      carriedReal = letteringPlan(drawings, { carry: true });
-    }
-    const label = carriedReal.labels.find((l) => l.id === id);
-    assert.ok(label, `${id} is present in the real plan`);
-    assert.ok(label.stops.some((s) => s.zoom === nextZoom), `${id} has a placement at ${nextZoom}`);
-    assert.ok(!carryFaults(carriedReal).some((f) => f.kind === 'gave-way' && f.id === id), `${id} does not vanish without a successor`);
+for (const [kind, text, place, zoom, nextZoom] of realCarryCases) {
+  test(`real-data carry regression: ${text} continues from ${zoom} to ${nextZoom}`, { skip: NO_DATA }, () => {
+    const [x, y] = toPx(place, zoom);
+    const nearby = realCarriedPlan().labels.filter((label) => label.kind === kind && label.stops.some((stop) => {
+      if (stop.zoom !== zoom || stop.text !== text) return false;
+      const [sx, sy] = toPx(stop.at, zoom);
+      return Math.hypot(x - sx, y - sy) <= 2;
+    }));
+    assert.equal(nearby.length, 1, `one ${text} label at the reported place at ${zoom}`);
+    assert.ok(nearby[0].stops.some((stop) => stop.zoom === nextZoom), `the same ${text} label has a placement at ${nextZoom}`);
   });
 }
 
 test('a planted overlap and a planted disappearance are caught on the real plan', { skip: NO_DATA }, () => {
-  const drawings = [0, 1, 2, 3, 4].map((id) => ({ id, zoom: [8.75, 10, 12, 14, 16][id], features: JSON.parse(readFileSync(`${DATA}sheet-${id}.geojson`, 'utf8')).features }));
-  const plan = letteringPlan(drawings);
+  const plan = letteringPlan(realDrawings());
   const at14 = plan.labels.filter((l) => !l.partOf && l.stops.some((s) => s.zoom === 14));
   const [a, b] = at14.filter((l) => l.kind === 'station-name').slice(0, 2);
   assert.ok(a && b);
@@ -309,9 +311,22 @@ test('a label that goes for lack of room with nothing taking over is listed as d
   plan.labels[0].why = 'no longer fits at zoom 14: overlaps station-name:9:0#1';
   assert.equal(carryFaults(plan).filter((f) => f.kind === 'gave-way').length, 1, 'the reason is recorded but is not a successor');
   assert.deepEqual(droppedLabels(plan).map((d) => d.id), [plan.labels[0].id], 'but it is still a drop');
-  // A label with a successor is a handover, not a drop.
-  const child = { ...plan.labels[0], id: 'x#2', parent: plan.labels[0].id, from: 14, to: 14 };
-  assert.deepEqual(droppedLabels({ ...plan, labels: [...plan.labels, child] }).map((d) => d.id), ['x#2'].filter(() => false).concat([]));
+  const parent = plan.labels[0];
+  const child = (id, zoom, why) => ({
+    ...parent, id, parent: parent.id, from: zoom, to: zoom, why,
+    stops: [{ ...parent.stops[0], zoom }],
+  });
+  plan.drawings.push(drawing(4, 16, []));
+  const immediate = child('x#2', 14, 'handover: a detailed label replaces it');
+  const later = child('x#3', 16, 'appears again at zoom 16');
+  const faultsForParent = (p) => carryFaults(p).filter((f) => f.id === parent.id).map((f) => f.kind);
+  const dropsForParent = (p) => droppedLabels(p).filter((d) => d.id === parent.id).map((d) => d.id);
+  const delayed = { ...plan, labels: [parent, { ...immediate, why: null }, later] };
+  assert.deepEqual(faultsForParent(delayed), ['gave-way']);
+  assert.deepEqual(dropsForParent(delayed), [parent.id]);
+  const handedOver = { ...plan, labels: [parent, immediate, later] };
+  assert.deepEqual(faultsForParent(handedOver), []);
+  assert.deepEqual(dropsForParent(handedOver), []);
 });
 
 test('every later interval of a label that comes back points at the one before it, never at itself', () => {
