@@ -9,6 +9,7 @@ import { gzipSync } from 'node:zlib';
 import { drawSheet, districtShape, sheetExtent, sheetAt, withServedStops } from './lib/sheets.mjs';
 import { sheetsCode } from './lib/fingerprint.mjs';
 import { chooseLabelSides, chooseNameSides, letteringPlan, planReport } from './lib/lettering-plan.mjs';
+import { writeGround } from './ground.mjs';
 import { DRAWINGS, listKey } from '../public/js/sheets/style.js';
 import { resolveVisualFixes, visualFixReport } from './lib/visual-fixes.mjs';
 import visualFixes from './visual-fixes.json' with { type: 'json' };
@@ -149,6 +150,9 @@ export async function writeSheets(dir) {
   await writeFile(path.join(dir, 'sheets.json'), JSON.stringify({ drawing: await drawingFingerprint(opening), code: await sheetsCode(), hub, stations: [...named], colors: [...colors], district, frame, groups: groups.filter(Boolean), visualFixes: fixReport,
     routes: { rail: [...drawnRoutes.rail].sort(), bus: [...drawnRoutes.bus].sort() },
     drawingLists }));
+  // The ground each sheet draws (#241): streets, water and parks chosen and simplified for that
+  // sheet's drawing, out of the committed OpenStreetMap pack (scripts/ground.mjs).
+  await writeGround();
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
