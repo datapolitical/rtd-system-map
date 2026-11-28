@@ -3,7 +3,7 @@ import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
 import { pickFrom, pickCard, routeList } from './pick.js';
 import { readView, writeView, drawsRoute } from './address.js';
-import { routeName, pickSaid, cardSaid, inkOn } from './say.js';
+import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
@@ -282,9 +282,16 @@ map.on('movestart', (e) => {
     openingZoom = false;
   }
 });
+let settledZoom = map.getZoom();
 map.on('moveend', (e) => {
   target = null;
-  if (e.zoomControl) say(`Zoom ${Number(map.getZoom().toFixed(2))}`);
+  const before = settledZoom;
+  const zoom = map.getZoom();
+  settledZoom = zoom;
+  // Report explicit controls and noticeable gesture changes once the camera settles.
+  // Camera adjustments to keep a search result or card in view have their own message.
+  const noticeable = Math.abs(zoom - before) >= 0.25 || drawingAt(zoom) !== drawingAt(before);
+  if (zoom !== before && (e.zoomControl || (e.originalEvent && noticeable))) say(zoomSaid(zoom));
 });
 zoomButtons();
 // Keep consecutive taps one zoom apart even when the preceding animation is
@@ -380,7 +387,7 @@ function keepVisible() {
   const to = clearPoint([p.x, p.y], box, blocks);
   if (to && Math.hypot(p.x - to[0], p.y - to[1]) > 1) map.panBy([p.x - to[0], p.y - to[1]], { duration: 0 });
 }
-function tell(what) {
+function tell(what, { pick = null, announce = true } = {}) {
   shown = what;
   // A card redrawn while the keyboard is in it (a route's, when RTD's name for it arrives) keeps the focus.
   const held = card.contains(document.activeElement);
@@ -388,6 +395,9 @@ function tell(what) {
   const { title, note, lead, groups = [] } = what;
   const routes = routesOf(what);
   const hint = hintFor(routes);
+  const sayCard = (details) => {
+    if (announce) say([pick && pickSaid(pick), cardSaid({ ...details, routes })].filter(Boolean).join('. '));
+  };
   // A picked route's own card: its chip and RTD's name on one line, its ends and how often it
   // runs under them, and nothing else, so it covers as little of the map as it can (DESIGN.md).
   card.classList.toggle('route', what.kind === 'route');
@@ -395,7 +405,7 @@ function tell(what) {
     // The route panel (js/panel/route.js): how often it runs through the week, its first and
     // last trips and RTD's timetable, folded under the card's two lines until asked for.
     const panel = what.entry && panelCode ? panelCode.routePanel(what.entry, timeWindows) : null;
-    if (what.entry && !panelCode) loadPanel().then(() => { if (shown === what) tell(what); }, () => {});
+    if (what.entry && !panelCode) loadPanel().then(() => { if (shown === what) tell(what, { announce: false }); }, () => {});
     card.classList.toggle('open', Boolean(panel) && panelOpen);
     card.innerHTML = `<div class="head"><div class="routes">${routes.map(chip).join('')}</div><b id="card-title" role="heading" aria-level="2">${esc(what.name)}</b></div>`
       + `${what.line ? `<span class="line">${detail(what.line)}</span>` : ''}`
@@ -403,7 +413,7 @@ function tell(what) {
         + `<div id="route-more"${panelOpen ? '' : ' hidden'}>${panelCode.routePanelHtml(panel)}</div>` : '')
       + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
     card.hidden = false;
-    say(cardSaid({ title: what.name, note: what.line, routes }));
+    sayCard({ title: what.name, note: what.line });
     keepFocus();
     requestAnimationFrame(keepVisible);
     return;
@@ -418,7 +428,7 @@ function tell(what) {
   showDepartures(what);
   card.classList.remove('list');
   card.hidden = false;
-  say(cardSaid({ title: card.querySelector('#card-title').textContent, note, lead, routes }));
+  sayCard({ title: card.querySelector('#card-title').textContent, note, lead });
   keepFocus();
   requestAnimationFrame(keepVisible);
 }
@@ -922,14 +932,14 @@ function frame(r) {
   map.jumpTo({ center, zoom });
   if (fit.zoom !== zoom) map.panBy([0, (pad.bottom - pad.top) / 2], { duration: 0 });
 }
-function openCard(p, { framed = false } = {}) {
+function openCard(p, { framed = false, entry } = {}) {
   if (!pickCard(p ?? {})) return;
-  const fill = (r = null) => {
+  const fill = (r, announce = false) => {
     if (picked !== p) return;
     const what = pickCard(p, r);
-    tell({ ...what, entry: r, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')] });
+    tell({ ...what, entry: r, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')] }, { pick: p, announce });
   };
-  fill();
+  fill(entry, true);
   // RTD's name for it, its ends and how often it runs come from the directory, read once.
   routeEntry(p).then((r) => { if (!r) return; fill(r); if (framed && picked === p) frame(r); });
   if (p.mode === 'rail' && !colorOf.has(p.route)) map.once('idle', () => routeEntry(p).then(fill));
@@ -970,7 +980,7 @@ function goTo(r, from) {
     }
     // The route is framed between the search bar and its card once the card is drawn.
     setPick(p);
-    openCard(p, { framed: true });
+    openCard(p, { framed: true, entry: r.entry });
     return focus();
   }
   if (!r.at) return;
