@@ -1301,7 +1301,7 @@ function goTo(r, from) {
   focus();
 }
 // The search script and RTD's files it reads load when the box is first used, never at page load.
-const finder = document.querySelector('#finder .bar');
+const finder = document.querySelector('#finder');
 finder?.addEventListener('focusin', () => import('../search/box.js').then(({ initSearch }) => initSearch({ root: finder, open: goTo })), { once: true });
 
 // --- The picture shown while the map loads (index.html, #poster) -----------------
