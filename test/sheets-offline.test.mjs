@@ -78,3 +78,10 @@ test('the route directory is available offline; unrelated pages are left alone',
   assert.equal(await (await answer).text(), 'saved');
   assert.equal(w.request('/classic/'), undefined);
 });
+
+test('tiles for intermediate drawings can be served from the offline cache', async () => {
+  const w = worker();
+  const answer = w.request('/tiles/sheet-2.5/12/853/1554.pbf');
+  w.network.reject(new Error('offline'));
+  assert.equal(await (await answer).text(), 'saved');
+});

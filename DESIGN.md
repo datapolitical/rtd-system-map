@@ -2192,20 +2192,14 @@ state; its icon and tooltip show the mode a tap will choose.
 
 ## Five sheets
 
-The site's front page and its only map: RTD's data drawn as fixed sheets, built to be
-finished before it is clever. Think of five printed maps of the district, each drawn
-for one scale on a phone, each complete: every rail line and every bus route
-is on every sheet. The page rests only on a sheet. A scroll or a pinch goes
-to the next sheet the way it was heading, however short it was (a tenth of
-a zoom level by wheel, a quarter by pinch, so two fingers dragging the map
-do not change it); carried more than a third of the way past that sheet it
-goes on to the one after. The move is counted from where the reader's zoom
-began, not from the sheet shown, so a second scroll that catches the map on
-its way to a sheet carries on to that sheet and never sends it back. Issue
-#117 holds the work. At a fixed sheet zoom, panning moves the drawing without
-repositioning, shortening or hiding its labels to fit the screen. Names may
-be cropped by the viewport, as on a printed map. Zooming selects another
-built drawing; choosing a route may select its built name alternatives.
+The five sheets are the cartographic anchors for the front page's continuous
+map. The build draws the whole district at 8.75 and the network at every
+whole zoom from 10 through 16. Each drawing serves from its own zoom to the
+next drawing and is published as vector tiles. The camera can rest anywhere.
+The page cuts between drawings and interpolates widths and type sizes. Rail
+uses shared track centre lines with offsets in screen pixels, so a pack's
+spacing and its station bars follow the zoom together. New stop and street
+labels grow over half a zoom. Wording and sides are assigned by each drawing.
 
 The sheets are `public/index.html`, the only deployed application. Classic is
 preserved on `classic-archive` at commit
@@ -2214,13 +2208,10 @@ preserved on `classic-archive` at commit
 `/classic/*` to `/`, preserving view fragments. The current page asks for
 files from the site's root, including at addresses the host answers with it.
 
-`main` holds the current sheets. Smooth-zoom work stays on
-`zoom-154-merge`, in its own worktree and `/zoom/` preview, until reviewed.
-Shared/current-map fixes land on main first and then merge into that branch.
-See `docs/development.md` for the workflow and separate verification commands.
-`npm run check` exercises the sheets. Historical browser checks and renderer
-fixtures live outside `public/`, under `qa/classic/`; the frozen-build recall
-suite still checks the original historical drawings.
+The trial remains on `zoom-154-merge` with its separate `/zoom/` entry point.
+`npm run check` exercises the production page in both themes, including both
+sides of drawing boundaries. Historical browser checks and renderer fixtures
+live outside `public/`, under `qa/classic/`.
 
 | Sheet | Zoom | What it adds |
 |---|---|---|
@@ -2230,58 +2221,12 @@ suite still checks the original historical drawings.
 | 3 | 14 | Divided roads as one line, one-way pairs on their own streets, names of the main streets. |
 | 4 | 16 | Every stop, buildings, platforms apart from each other. |
 
-**The whole district** (#152). Sheet 0 is one step out from sheet 1, where
-the page still opens: the whole rail network on one screen, with the bus
-streets, towns and freeways round it. It is drawn at zoom 8.75, where the
-rail network with its names (0.53° of longitude across) fills a phone's
-width from 360 px. It is the one sheet that does not always rest at the zoom
-it is drawn at: a phone is narrower than the network is tall, and a desktop
-is wider, so one zoom left the network small on one or the other. It rests
-as close as fits its frame (below) in the screen above the sheet buttons,
-44 px clear at the sides, where frequent lines end in a town whose name,
-centred on its point, needs the room (Boulder), and 16 px above and below,
-never farther out than 8.5 (a phone in Safari, its bars taking a quarter of
-its height, rests a little under 8.75 to show it all) and never past the
-point where sheet 1's band begins (`edge`, halfway between the two sheets'
-zooms, less 0.05). A 402 px phone rests at about 8.8 on its whole screen and about 8.7 in Safari; a desktop or a tablet
-stops at about 9.33 with room round the network. A turned phone or a
-resized window rests again for its new screen. It is the same procedure as
-the other sheets, with these differences, all set in `SIZES` and the page's
-tables:
+**The whole district** (#152, #158). The page still opens at 10. The
+whole-district button fits the network into the available view above the
+zoom controls, with 44 px at either side. A turned phone or a resized window
+fits it again if the rider has kept that view. An address can also open a
+specific centre and zoom in the whole-district drawing.
 
-- Stepping out to it by button, pinch or scroll frames the network,
-  wherever the reader was: side to side, the frequent bus network (streets
-  every 15 minutes or better), from Boulder to Parker; top to bottom, that
-  network and the rail lines, stations, letters, names and bus streets
-  within it (`wholeFrame`; the build writes it as `frame` in `sheets.json`),
-  so a town between its sides served by hourly buses (Longmont) is in. The
-  hourly bus streets out past its sides are left out: a few reach far past
-  the rest (Nederland), and framing them left the network small. A town's
-  name that would run off the screen there is left off until the reader
-  pans it into room (`townsOnScreen`, main.js): Parker sits at the frame's
-  corner, and its name was cut in half. The A line runs on past the
-  frame's east side to the airport, off the screen on a phone: its far
-  end's name is set on one row by the line where it goes off a phone's
-  screen (`namePointer.reach`, 14 px past the frame's side, inside the
-  32 px the page keeps there), on the frame's side of it, with an arrow
-  after it turned toward the end itself ("Denver Airport →"). The font has
-  no arrows, so the page draws it (`pointer-arrow`, main.js), held to the
-  name in pixels like its letters and inked like it. On a desktop, where
-  the end is on screen, the arrow points across to it. The +
-  button goes back to where the reader was, unless they moved the map on
-  sheet 0. A link that names a view on sheet 0 keeps its own centre. Its
-  address is written at the zoom the sheet is drawn at (`#8.75/…`), so a
-  link opens the same sheet on any screen. The network is centred on the
-  whole screen, side to side and top to bottom, and lifted only as far as
-  keeps it 16 px clear of the sheet buttons; a phone on its side, too short
-  for the network at zoom 8.75, centres it in the screen above them and
-  crops it evenly top and bottom. A turned phone or a resized window frames
-  it again, unless the reader has moved the map.
-- Only on sheet 0 can the reader pan half a screen past the routes' margin:
-  a phone held upright is taller than that margin at this zoom, and MapLibre
-  raises the zoom of a screen larger than its bounds. Back on the other
-  sheets the bounds are the routes' margin again, the ones the loading
-  picture is placed by.
 - The letters under a name are held to the name in pixels, at its station
   (`held`, `px`, `em`), and drawn as a disc image the page inks with the
   line's colour (`letter-chip`). A letter set on the ground, as on the other
@@ -3069,21 +3014,13 @@ The URL reflects what's open (`#route=15`, `#station=…`, `#here=lat,lon`) and
 when (`#at=sunday`, `#at=2026-11-27T18:00`, `#live`), so any view can be
 shared or bookmarked.
 
-On the sheets page (v1.0) there is no share button: the address is the link
-(#14, Chris 2026-11-14). It always holds the sheet, the centre and a picked
-route, `#14/39.72264/-104.99487/bus/ART` (MapLibre's `#zoom/lat/lon`, which
-the page read before, then the pick), rewritten in place with
-`history.replaceState` each time the map comes to rest or a route is picked,
-so Back still leaves the page. Opening it without a pick shows the same sheet and the centre to within half
-a pixel. Opening it with a pick shows the pick with the picked route's card
-open. Where the whole route fits on the link's sheet, it is framed whole in
-the map left clear above the card (`frame`, main.js) and the address
-rewritten to that view; a link to a closer sheet keeps its exact view, since
-it shows a place on the route. Closing the card clears the pick, as after a tap.
-A plain visit keeps its plain address until
-the view changes. An address that names no view or a centre off the map
-opens the opening view; a pick the sheets no longer draw is dropped. The rules
-are in `public/js/sheets/address.js`, with tests.
+The address is the share link (#14). It holds the current fractional zoom,
+centre and picked route, such as `#14.35/39.72264/-104.99487/bus/ART`.
+The page rewrites it in place when movement ends or a route is picked.
+Opening it restores the same view and optional route card. Closing the card
+clears the pick. A plain visit keeps its plain address until the view changes.
+An address that names no view or a centre off the map opens the default
+view. Routes removed from the build are dropped from old links.
 
 ### Link preview
 
@@ -3349,34 +3286,15 @@ are deferred, not ruled out. See "Open questions".
     opening view waited for them. The glyphs are served as protobuf so
     Cloudflare compresses them (`public/_headers`). Measured 2026-11-12 on slow 4G (390 px phone, 4x
     CPU): drawn at 5.9 s, was 8.9 s; opening view settled at 6.5 s, was 12 s.
-  - Once a sheets view is at rest (from the opening on), the page loads the neighbouring sheets' tiles for that view, and the
-    tiles of each whole zoom between them, into MapLibre's cache (nearest
-    zoom first, again after each move), so the first step to a sheet draws
-    at once instead of showing bare ground. Every zoom at once was about
-    twice the work, all of it handled on the phone's main thread.
-  - No step goes to a sheet before its drawing and those tiles are in. A
-    tap on + or −, or a double tap, waits for them with a "Loading…" line
-    at the top of the screen, then steps; a pinch or a scroll stops at the
-    edge of the sheet shown (in, short of the next whole zoom; out, at the
-    sheet's own zoom), shows the same line, and steps on once they are in.
-    While a step waits, its own tiles are the only ones asked for. After 8
-    seconds (a dropped connection) the step goes ahead anyway, and on that
-    sheet no step waits again. A tap made during the wait adds a step to
-    it (#210): two taps on + go two sheets on, up to the last sheet, one
-    sheet at a time, each step waiting for its sheet as above (a move of
-    two sheets at once drew bare ground on the way: 2 of 8 frames, and 9
-    of 14 for three); a tap on − takes one off, and back to the sheet shown
-    ends the wait. A tap on + or − counts when the finger lifts, not on
-    the click Safari makes of it: Safari makes no click of a tap within
-    about 300 ms of the last, so quick taps were lost (#210). A double tap
-    on the map still goes one sheet on. The + and − keys step as the
-    buttons do. A pinch or a
-    scroll that meets the sheet's edge just after the next sheet is ready,
-    before the edge is let out, steps on too (it was lost). Measured on a 9 Mbps connection (local copy,
-    412 px phone): a step 0.3 s after the opening waited 1.2 to 1.5 s and
-    drew no blank frame, where the page before drew 9 or 10 blank frames.
-    Those tiles start loading at the opening, not at the first touch, so
-    the next sheet is finished as soon as on the page before.
+  - The page stages nearby drawings' tiles in MapLibre as soon as their
+    tile zooms can cover the view. It keeps staging while the camera moves.
+    At a drawing boundary, the outgoing lines and labels stay together until
+    the incoming transit and streets cover the viewport. Only one drawing
+    contributes transit, streets and label placement in a frame. If a fast move outgrows the
+    previous drawing's coverage, the page can use a coarser covering drawing
+    while the preferred tiles arrive. Pinch and scroll leave the camera at
+    their resulting zoom. The plus and minus buttons ease by one level, up to
+    the camera limits. A separate button fits the whole district.
   - MapLibre builds a GL program for each kind of layer and each mix of
     paint values that are fixed for the layer or vary by feature, and
     building them holds up the first drawing. Every line, circle and symbol
@@ -3778,7 +3696,7 @@ The deployed page uses plain ES modules under `public/js/sheets/`:
 - `main.js`: startup, sheet transitions, selection, theme, offline loading and framing.
 - `style.js`: sheet scales, palettes, map sources and layers.
 - `pick.js`, `say.js`: hit testing, route cards and screen-reader wording.
-- `address.js`, `view.js`, `settle.js`: share links, visible space and zoom settling.
+- `address.js`, `view.js`: share links and keeping picked places visible.
 - `public/js/color.js` and `often.js`: shared colour and frequency helpers.
 
 `scripts/build-data.mjs` still builds the shared transit data, then
@@ -6021,6 +5939,17 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   their clearances (44 px sides, 16 px above and below) and the room between the search bar and the
   sheet buttons from fit.js. #211: the page's 44 px was right (a town's name centred on its point
   needs it; the check's 32 px and MapLibre fit ignored the search bar), so the check follows the page.
+
+- 2026-11-28: The production page uses continuous zoom through the tiled
+  drawings (#158). The camera, share links and controls keep fractional
+  zooms. The rail spines carry track slots so rail spacing can follow the
+  camera between drawing boundaries.
+
+- 2026-11-28: Stage continuous drawings before their nominal boundary and
+  keep the previous drawing visible until the incoming tiles cover the
+  viewport (#304). Cold, throttled pinches and eases at Alameda and
+  Boulder exposed frames with transit, streets and labels all absent when
+  the zoom alone chose the drawing.
 
 ## Sources
 

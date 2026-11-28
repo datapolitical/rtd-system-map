@@ -12,7 +12,7 @@
 //
 // Nothing here names RTD's network: every label comes from the built drawing, and
 // every size and offset comes from SIZES and the page's own style constants.
-import { SIZES, SHEETS, toPx, toLonLat, busWide } from './sheets.mjs';
+import { SIZES, toPx, toLonLat, busWide } from './sheets.mjs';
 import { textWidth } from '../glyphs.mjs';
 import { NUMBER_SIZE, ROW_HEIGHT, numberOffset } from '../../public/js/sheets/style.js';
 
@@ -112,8 +112,8 @@ export class Room {
 
 /** The ink centre and box of a line-placed label: its stretch's middle, the street's
  * offset to the side the build chose, and its own direction. */
-function alongStretch(path, { sheetId, cls, size, side = 1, stack = false, offset = true }) {
-  let pts = path.map((c) => toPx(c, SHEETS[sheetId].zoom));
+function alongStretch(path, { sheetId, zoom, cls, size, side = 1, stack = false, offset = true }) {
+  let pts = path.map((c) => toPx(c, zoom));
   if (pts.length < 2) return null;
   // Read left to right, as MapLibre turns a label along a line that runs the other way.
   if (pts[0][0] > pts.at(-1)[0] || (pts[0][0] === pts.at(-1)[0] && pts[0][1] > pts.at(-1)[1])) pts = [...pts].reverse();
@@ -157,9 +157,18 @@ export function planEntries({ id: sheetId, zoom, features }) {
   for (const f of features) {
     const p = f.properties;
     if (p.kind !== 'station' || p.shape !== 'bar') continue;
-    const [a, b] = f.geometry.coordinates.map((c) => toPx(c, zoom));
+    let mid;
+    if (f.geometry.type === 'Point') {
+      const [x, y] = toPx(f.geometry.coordinates, zoom);
+      const [dx, dy] = p.markOffset;
+      const angle = p.angle * Math.PI / 180;
+      mid = [x + dx * Math.cos(angle) - dy * Math.sin(angle), y + dx * Math.sin(angle) + dy * Math.cos(angle)];
+    } else {
+      const [a, b] = f.geometry.coordinates.map((c) => toPx(c, zoom));
+      mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    }
     const k = String(p.id);
-    bars.set(k, [...(bars.get(k) ?? []), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]);
+    bars.set(k, [...(bars.get(k) ?? []), mid]);
   }
   const barOf = (id, at) => {
     const pts = bars.get(String(id)) ?? [];
@@ -180,8 +189,8 @@ export function planEntries({ id: sheetId, zoom, features }) {
   }
   const nameLetter = SIZES.nameLetter[sheetId];
   const disc = SIZES.letterDisc[sheetId];
-  // The page draws no route list wider out than sheet 2 (style.js, NUMBER_SIZE).
-  const listSize = NUMBER_SIZE[sheetId];
+  // The page draws no route list wider out than sheet 2 (style.js).
+  const listSize = zoom >= 12 ? SIZES.busLabelSize[sheetId] : 0;
   const via = (p) => (p.alt ? null : p); // placements shown only while a route is picked
   for (const f of features) {
     const p = f.properties;
@@ -212,12 +221,13 @@ export function planEntries({ id: sheetId, zoom, features }) {
     // A line's letter on its disc.
     if (p.kind === 'letter' && !p.small) {
       const at = toPx(f.geometry.coordinates, zoom);
-      out.push({ kind: 'line-letter', key: `line-letter:${p.route}`, text: p.route, font: FONT.name, anchor: at, centre: at, angle: 0, size: disc * SIZES.letterText, room: [2 * disc, 2 * disc] });
+      const centre = p.px ? [at[0] + p.px[0], at[1] + p.px[1]] : at;
+      out.push({ kind: 'line-letter', key: `line-letter:${p.route}`, text: p.route, font: FONT.name, anchor: at, centre, angle: 0, size: (p.px ? disc - 1.5 : disc) * SIZES.letterText, room: [2 * disc, 2 * disc] });
     }
     // A route list: one row set along its street (`bus-label`), or two rows turned on
     // the street's middle (`bus-stack`).
     if (p.kind === 'bus-label' && listSize) {
-      const place = alongStretch(f.geometry.coordinates, { sheetId, cls: p.cls, size: listSize, side: p.side === -1 ? -1 : 1 });
+      const place = alongStretch(f.geometry.coordinates, { sheetId, zoom, cls: p.cls, size: listSize, side: p.side === -1 ? -1 : 1 });
       if (!place) continue;
       const street = p.street ? textWidth(p.street, FONT.street, listSize) + listSize : 0;
       const wide = street + textWidth(p.label, FONT.list, listSize, LETTER_SPACING);
@@ -243,7 +253,7 @@ export function planEntries({ id: sheetId, zoom, features }) {
     }
     // A bus street's own name, from RTD's stop names, beside the street like its list.
     if (p.kind === 'bus-street' && listSize) {
-      const place = alongStretch(f.geometry.coordinates, { sheetId, cls: p.cls, size: listSize, side: p.side === -1 ? -1 : 1 });
+      const place = alongStretch(f.geometry.coordinates, { sheetId, zoom, cls: p.cls, size: listSize, side: p.side === -1 ? -1 : 1 });
       if (!place) continue;
       out.push({
         kind: 'street-name', key: `street-name:${p.label}`, text: p.label, font: FONT.street,
@@ -254,7 +264,7 @@ export function planEntries({ id: sheetId, zoom, features }) {
     // What a hall is, down its axis. Unlike the old page layer, the plan owns its exact centre.
     if (p.kind === 'hall-name') {
       const size = SIZES.hallLetter;
-      const place = alongStretch(f.geometry.coordinates, { sheetId, size, offset: false });
+      const place = alongStretch(f.geometry.coordinates, { sheetId, zoom, size, offset: false });
       if (!place) continue;
       const text = String(p.text).toUpperCase();
       out.push({ kind: 'hall-name', key: `hall-name:${p.text}`, text, font: FONT.minor, anchor: place.mid, centre: place.centre,

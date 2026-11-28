@@ -2205,6 +2205,49 @@
       "found_by": "Chris, on his iPhone, on the #215 preview (hold-taps), 2026-11-25",
       "pinned_by": "Claude; an interaction fault: Safari makes no click of a tap within about 300 ms of the last, and the buttons stepped only on clicks. qa/checks/steps.spec.mjs ('two quick taps on +, as Safari delivers them') drops those clicks as Safari does; it fails on b074d26 and passes on the fix, 2026-11-25",
       "confidence": "clear"
+    },
+    {
+      "id": "304-boulder-drawing-flash",
+      "issue": 304,
+      "place": "Downtown Boulder Station",
+      "said": "Transit, streets and labels disappear while land cover remains during the pinch",
+      "kind": "drawing-gap",
+      "caught_by": [
+        "drawing-gap"
+      ],
+      "seen_on": [
+        "34d9ff1"
+      ],
+      "latest": {
+        "build": "34d9ff1",
+        "looked": "2026-11-28",
+        "status": "whole drawing absent in the throttled pinch frame on the parent of the handoff fix"
+      },
+      "theme": "dark",
+      "zoom": 13.18056,
+      "points": [
+        [
+          -105.27653,
+          40.01703
+        ]
+      ],
+      "radius_px": 25,
+      "capture": {
+        "view": "13.18056/40.01703/-105.27653",
+        "size": [
+          390,
+          664
+        ],
+        "px": [
+          [
+            195,
+            332
+          ]
+        ]
+      },
+      "found_by": "Chris, pinching into Boulder on an iPhone in dark mode, 2026-11-28 (issue #304)",
+      "pinned_by": "Codex, from the manual Playwright cold-pinch capture, 2026-11-28",
+      "confidence": "clear"
     }
   ]
 }

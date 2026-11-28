@@ -6,7 +6,6 @@ import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { SHEETS, OPENING } from '../public/js/sheets/style.js';
 
 const BASE = process.argv[2] ?? process.env.CHECK_URL ?? 'http://localhost:8788/';
 const OUT = process.argv[3] ?? 'qa/.scratch/a11y';
@@ -23,9 +22,9 @@ for (const theme of ['light', 'dark']) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  // At rest, and no step waiting for its sheet (main.js, sheetsHeld): a held step has not happened yet.
+  // Wait for both the camera and the tiles to settle.
   const settled = async () => {
-    await page.waitForFunction(() => window.sheetsMap?.isStyleLoaded() && window.sheetsMap.areTilesLoaded() && !window.sheetsMap.isMoving() && !window.sheetsHeld, null, { timeout: 60_000 });
+    await page.waitForFunction(() => window.sheetsMap?.isStyleLoaded() && window.sheetsMap.areTilesLoaded() && !window.sheetsMap.isMoving(), null, { timeout: 60_000 });
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   };
   let visits = 0;
@@ -36,8 +35,8 @@ for (const theme of ['light', 'dark']) {
     await settled();
   };
   await visit();
-  // What the live region says once a step that waits for its sheet has been taken.
-  const said = () => page.waitForFunction(() => !window.sheetsHeld, null, { timeout: 60_000 }).then(() => page.waitForTimeout(250)).then(() => page.locator('#say').textContent());
+  // The live region clears its old message before announcing a new one.
+  const said = () => page.waitForTimeout(250).then(() => page.locator('#say').textContent());
   const axe = async (label, include) => {
     let b = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']);
     if (include) b = b.include(include);
@@ -49,22 +48,17 @@ for (const theme of ['light', 'dark']) {
   const tree = await page.locator('body').ariaSnapshot();
   await writeFile(path.join(OUT, `${theme}-rest.yaml`), tree);
   check(theme, 'map canvas has a label', /region "Map of RTD bus and rail service/.test(tree) || /Map of RTD bus and rail service/.test(tree));
-  check(theme, 'sheet buttons named', /button "Wider sheet"/.test(tree) && /button "Closer sheet"/.test(tree));
-  // The page opens one step in from the whole district (#152): its sheet, of all of them.
-  const of = (i) => `Sheet ${i + 1} of ${SHEETS.length}`;
-  check(theme, 'which sheet is showing', tree.includes(`img "${of(OPENING)}"`));
+  check(theme, 'zoom controls named', ['Zoom in', 'Zoom out', 'Show whole district'].every((name) => tree.includes(`button "${name}"`)));
   await axe('at rest');
 
-  // Steps.
   await page.locator('#in').click();
-  check(theme, 'a step is said', (await said()) === of(OPENING + 1), await page.locator('#say').textContent());
-  check(theme, 'dots say the sheet', (await page.locator('#sheets').getAttribute('aria-label')) === of(OPENING + 1));
   await settled();
+  check(theme, 'a zoom is said', (await said()) === 'Zoom 11', await page.locator('#say').textContent());
 
   // A card: tap the first bus line found near the middle.
   const at = await page.evaluate(() => {
     const map = window.sheetsMap;
-    const layers = map.getStyle().layers.map((l) => l.id).filter((id) => /^bus-\d+$/.test(id));
+    const layers = map.getStyle().layers.map((l) => l.id).filter((id) => /^bus-\d+(?:\.\d+)?$/.test(id));
     const { clientWidth: w, clientHeight: h } = map.getContainer();
     for (let r = 0; r < 200; r += 6) {
       for (const [dx, dy] of [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r]]) {
@@ -117,10 +111,25 @@ for (const theme of ['light', 'dark']) {
   // A stop group, on a fresh page: the closest sheet, at the hub, a street whose stops are
   // lettered, its first point in the middle of the screen.
   await visit();
-  for (let i = 0; i < 3; i++) { await page.locator('#in').click(); await settled(); }
+  await page.locator('canvas').focus();
+  await page.keyboard.press('Equal');
+  await settled();
+  check(theme, 'a keyboard zoom on the map is said', (await said()) === 'Zoom 11');
+  await page.evaluate(() => {
+    window.zoomMessages = [];
+    const voice = document.querySelector('#say');
+    new MutationObserver(() => window.zoomMessages.push(voice.textContent)).observe(voice, { childList: true });
+  });
+  await page.keyboard.press('ArrowRight');
+  await settled();
+  await said();
+  check(theme, 'panning without a zoom leaves the announcement alone', await page.evaluate(() => window.zoomMessages.length === 0));
+  await page.locator('#whole').click();
+  await settled();
+  check(theme, 'the district reset is said', (await said()) === 'Whole district');
   await page.evaluate(async () => {
     const { hub } = await (await fetch('/data/sheets.json')).json();
-    window.sheetsMap.jumpTo({ center: hub });
+    window.sheetsMap.jumpTo({ center: hub, zoom: 16.55 });
   });
   await page.waitForTimeout(3000);
   const group = await page.evaluate(async () => {
@@ -200,6 +209,10 @@ for (const theme of ['light', 'dark']) {
   await page.keyboard.press('Tab');
   check(theme, 'search: Tab from the top of the page reaches the box first', await focused(() => document.activeElement?.id === 'search'));
   check(theme, 'search: focus is visible on the box', (await ringOn('#finder .bar')) === 'solid', await ringOn('#finder .bar'));
+  await page.locator('#search').fill('zzzzzzzzzz');
+  await page.waitForFunction(() => document.querySelector('#finder [role="status"]').textContent === 'No results for zzzzzzzzzz');
+  check(theme, 'search: an empty result is said', true);
+  await page.locator('#search').fill('');
   await page.keyboard.type(data.bus, { delay: 20 });
   await page.waitForSelector('#search-list .opt', { timeout: 30_000 });
   await page.waitForTimeout(600);
@@ -221,6 +234,11 @@ for (const theme of ['light', 'dark']) {
   check(theme, 'search: results are named options in a named listbox, in named groups', box.list === 'listbox' && box.listNamed && box.options > 0 && box.optionsNamed && box.groups, JSON.stringify(box));
   check(theme, 'search: the box names the active result', box.active && box.activeLabel.startsWith(`Route ${data.bus},`), box.activeLabel);
   check(theme, 'search: how many results is said', /^\d+ results?$/.test(box.said), box.said);
+  await page.locator('#search').fill(`${data.bus} `);
+  const searchStatus = page.locator('#finder [role="status"]');
+  const resetCount = (await searchStatus.textContent()) === '';
+  await page.waitForFunction((count) => document.querySelector('#finder [role="status"]').textContent === count, box.said);
+  check(theme, 'search: the same count is said again after editing the query', resetCount, box.said);
   check(theme, 'search: the focus stays in the box while results show', await focused(() => document.activeElement?.id === 'search'));
   await axe('search results open', '#finder');
   if (box.options > 1) {
@@ -235,6 +253,8 @@ for (const theme of ['light', 'dark']) {
   await page.waitForSelector('#card.route button.more', { timeout: 20_000 });
   await settled();
   check(theme, 'search: Enter opens the result and moves the focus to its card', await focused(() => document.querySelector('#card').contains(document.activeElement)));
+  const routeSaid = await said();
+  check(theme, 'search: opening a drawn route says the pick and card', routeSaid.startsWith(`Route ${data.bus} shown, the rest faded. `) && routeSaid.endsWith(`. Route ${data.bus}`), routeSaid);
 
   // The route panel, folded under the route's card.
   for (let i = 0; i < 4 && !(await focused(() => document.activeElement?.classList.contains('more'))); i++) await page.keyboard.press('Tab');
