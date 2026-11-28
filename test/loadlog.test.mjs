@@ -83,7 +83,8 @@ function rig() {
   const hold = () => { for (const [i, t] of [...timers]) { timers.delete(i); t.f(); } };
   return { fire, touch, hold, timers, opened };
 }
-const onLink = { target: { closest: (s) => (s === 'a' ? {} : null) } };
+const onLink = { target: { closest: (s) => (s.split(',').map((x) => x.trim()).includes('a') ? {} : null) } };
+const onButton = { target: { closest: (s) => (s.split(',').map((x) => x.trim()).includes('button') ? {} : null) } };
 
 test('a touch hold opens the sheet after the delay and blocks the selection', () => {
   const r = rig();
@@ -119,4 +120,11 @@ test('a mouse hold opens, and moving or releasing cancels; touch pointer events 
   r = rig(); r.fire('pointerdown', { pointerType: 'mouse', clientX: 5, clientY: 5 }); r.fire('pointerup', { pointerType: 'mouse' }); r.hold(); assert.equal(r.opened.length, 0);
   r = rig(); r.fire('pointerdown', { pointerType: 'touch', clientX: 5, clientY: 5 }); assert.equal(r.timers.size, 0);
   r = rig(); r.fire('touchstart', r.touch(5, 5)); r.fire('pointercancel', { pointerType: 'touch' }); assert.equal(r.timers.size, 1); // iOS's pointercancel must not end a touch hold
+});
+
+test('a press on the Details button starts nothing and is not prevented, so its tap still works', () => {
+  const r = rig();
+  const ev = r.fire('touchstart', { ...r.touch(10, 10), ...onButton });
+  assert.ok(!ev.defaultPrevented);
+  assert.equal(r.timers.size, 0);
 });
