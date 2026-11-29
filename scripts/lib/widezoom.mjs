@@ -243,24 +243,36 @@ function stats(values) {
  * shares where one's centreline lies within a pixel of the other's for at
  * least 20 px. Returns `[{ a, b, runA, runB }]`.
  */
-export function sharedPairs(reference) {
+export function sharedStretches(reference) {
   const pairs = [];
   for (let i = 0; i < reference.tracks.length; i++) {
     for (let j = i + 1; j < reference.tracks.length; j++) {
       const [a, b] = [reference.tracks[i], reference.tracks[j]];
       if (a.route === b.route) continue;
       const grid = segmentGrid([b.center]);
-      let run = 0, longest = 0, end = 0;
-      for (let i = 0; i < a.center.length; i++) {
-        if (nearestInGrid(grid, a.center[i], 1.5) <= 1.5) {
-          run += 1;
-          if (run > longest) [longest, end] = [run, i + 1];
-        } else run = 0;
+      let from = null;
+      for (let k = 0; k <= a.center.length; k++) {
+        const shared = k < a.center.length && nearestInGrid(grid, a.center[k], 1.5) <= 1.5;
+        if (shared && from === null) from = k;
+        if (!shared && from !== null) {
+          if (k - from >= 20) pairs.push({ a: a.route, b: b.route, runA: a.run, runB: b.run, from, to: k });
+          from = null;
+        }
       }
-      if (longest >= 20) pairs.push({ a: a.route, b: b.route, runA: a.run, runB: b.run, from: end - longest, to: end });
     }
   }
   return pairs;
+}
+
+// Preserve the historical report's longest-stretch-per-pair contract.
+export function sharedPairs(reference) {
+  const longest = new Map();
+  for (const pair of sharedStretches(reference)) {
+    const key = JSON.stringify([pair.a, pair.runA, pair.b, pair.runB]);
+    const previous = longest.get(key);
+    if (!previous || pair.to - pair.from > previous.to - previous.from) longest.set(key, pair);
+  }
+  return [...longest.values()];
 }
 
 /**

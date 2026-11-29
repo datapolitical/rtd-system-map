@@ -44,3 +44,16 @@ test('bounded shared-track search preserves threshold decisions', async () => {
   const tracks = [{ route: 'A', run: 0, center: center(0) }, { route: 'B', run: 0, center: center(1) }, { route: 'C', run: 0, center: center(4) }];
   assert.deepEqual(sharedPairs({ tracks }).map(({ a, b }) => [a, b]), [['A', 'B']]);
 });
+
+test('shared stretches retain separated overlaps while legacy pairs keep the longest', async () => {
+  const { sharedStretches, sharedPairs } = await import('../scripts/lib/widezoom.mjs');
+  const a = Array.from({ length: 100 }, (_, x) => [x, 0]);
+  const b = [...Array.from({ length: 30 }, (_, x) => [x, 0]), ...Array.from({ length: 30 }, (_, x) => [x + 60, 0])];
+  // Use a detour to make the two shared portions disconnected.
+  b.splice(30, 0, [29, 20], [60, 20]);
+  const reference = { tracks: [{ route: 'A', run: 0, center: a }, { route: 'B', run: 0, center: b }] };
+  const stretches = sharedStretches(reference);
+  assert.equal(stretches.length, 2);
+  assert.equal(sharedPairs(reference).length, 1);
+  assert.ok(stretches[0].to < stretches[1].from);
+});
