@@ -73,7 +73,21 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
   const plain = url.slice('early://'.length);
   const path = new URL(plain).pathname;
   if (pmtilesLoader && isTile(path)) {
-    return { data: await pmtilesLoader.tile(path, abort.signal) };
+    const cache = await caches.open('sheets-tiles-v3');
+    try {
+      const data = await pmtilesLoader.tile(path, abort.signal);
+      if (data.byteLength) {
+        await cache.put(plain, new Response(data));
+        const keys = await cache.keys();
+        for (const old of keys.slice(0, Math.max(0, keys.length - 3000))) await cache.delete(old);
+      }
+      return { data };
+    } catch (error) {
+      if (abort.signal.aborted) throw error;
+      const saved = await cache.match(plain);
+      if (saved) return { data: await saved.arrayBuffer() };
+      throw error;
+    }
   }
   const early = window.early?.[path];
   if (early) {
