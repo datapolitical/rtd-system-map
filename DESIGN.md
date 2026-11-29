@@ -2234,6 +2234,13 @@ data, and report missing or ambiguous evidence separately. In particular, a
 geometric crossing alone does not establish a transfer or a junction, and a
 shape endpoint alone does not establish that every trip terminates there.
 
+The selected bus route is checked against its own RTD source guide after
+street generalization, bridging and smoothing. Its whole path must stay
+inside a one-pixel source envelope at the drawing's zoom. Where it leaves
+that envelope, the build draws the source paths, simplified by at most a
+quarter pixel, with duplicate paths removed. This applies to every route
+from the data. Visual review of those source paths remains required on the Mac.
+
 **The whole district** (#152, #158). The page still opens at 10. The
 whole-district button fits the network into the available view above the
 zoom controls, with 44 px at either side. A turned phone or a resized window
@@ -4114,6 +4121,11 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-11-28: Selected bus paths are bounded to their own RTD source guide
+  after simplification; an unsupported path falls back to source geometry
+  (issue #310). Frozen selected-corridor examples exercise the build at every
+  drawing scale. Browser appearance and motion review remain explicit.
 
 - 2026-11-28: Zoomed-out bus drawings may omit detail but must not make
   claims contradicted by closer drawings and the underlying service data.

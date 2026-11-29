@@ -3920,7 +3920,7 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
   const pickLines = new Map();
   for (const [r, paths] of byRoute) {
     const made = routeLine(paths, { snap: SIZES.pickSnap, stub: SIZES.pickStub[sheet.id], apart: SIZES.pickApart[sheet.id], bridge: SIZES.pickBridge[sheet.id], sigma: SIZES.pickSmooth[sheet.id],
-      guide: guides.get(r) ?? [], far: SIZES.pickFar[sheet.id] });
+      guide: guides.get(r) ?? [], far: SIZES.pickFar[sheet.id], maxDrift: 1 });
     pickLines.set(r, made);
     for (const path of made.paths) features.push(feature({ kind: 'route-line', routes: r }, { type: 'LineString', coordinates: path.map(back) }));
   }

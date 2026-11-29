@@ -5,9 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { SegmentIndex, addLine, distanceToSegment, pixelTolerance, project, sampleLine, unproject, uncoveredIntervals } from '../qa/cross-zoom/geometry.mjs';
-import { compareCorridors, compareLabels, compareTerminals, gtfsEndpoints, pickedBusFeatures, rankCandidates, verifyKnownFinds } from '../qa/cross-zoom/corridors.mjs';
+import { compareCorridors, compareLabels, compareTerminals, gtfsEndpoints, pickedBusFeatures, rankCandidates, verifyKnownFinds, knownPlaceCounts } from '../qa/cross-zoom/corridors.mjs';
 import { compareTopology } from '../qa/cross-zoom/topology.mjs';
 import { compareMeetings } from '../qa/cross-zoom/meetings.mjs';
+import { drawSheet, sheetAt } from '../scripts/lib/sheets.mjs';
+import { DRAWINGS } from '../public/js/sheets/style.js';
 import { candidateStatus, summarizeCandidates, verifyReportInputs } from '../qa/cross-zoom/findings.mjs';
 
 const nearPin = (candidate, pin, zoom) => pin.points.some((point) => {
@@ -283,4 +285,37 @@ test('archived grouping rejects changed inputs and changed combined provenance',
     fs.writeFileSync(path.join(dir, 'input.json'), '{"changed":true}');
     assert.throws(() => verifyReportInputs(report, dir), /Input hash mismatch/);
   } finally { fs.rmSync(dir, { recursive: true }); }
+});
+
+for (const item of JSON.parse(fs.readFileSync(new URL('../qa/cross-zoom/fixtures/known.json', import.meta.url))).filter((item) => item.fixture.startsWith('selected-'))) {
+  test(`the build keeps ${item.pin} on its source corridor at every drawing scale`, () => {
+    const fixture = JSON.parse(fs.readFileSync(new URL(`../qa/cross-zoom/fixtures/${item.fixture}`, import.meta.url)));
+    const route = item.routes[0], all = (features) => ({ type: 'FeatureCollection', features });
+    const guide = { type: 'Feature', properties: { mode: 'bus', route }, geometry: { type: 'MultiLineString', coordinates: fixture.sourceSegments } };
+    const source = new SegmentIndex(500);
+    for (const line of fixture.sourceSegments) addLine(source, line);
+    const fine = fixture.sourceSegments.map((coordinates) => ({ properties: { kind: 'bus', routes: route }, geometry: { type: 'LineString', coordinates } }));
+    for (const { zoom } of DRAWINGS.slice(0, -1)) {
+      const sheet = sheetAt(zoom);
+      const streets = all(fixture.coarse.map((f) => ({ ...f, properties: { cls: 'c30', routes: route, n: 1, hw: 30, zoom: sheet.streets } })));
+      const drawn = drawSheet({ routes: all([guide]), streets, stations: all([]), stops: all([]), terminals: null }, sheet);
+      const picked = pickedBusFeatures(drawn.features);
+      assert.ok(picked.length, `route remains drawn at ${zoom}`);
+      const result = compareCorridors(picked, fine, new Map([[route, source]]), { zoom });
+      assert.equal(result.candidates.length, 0, `${route} source corridor at zoom ${zoom}`);
+    }
+  });
+}
+
+test('current-place counts catch the original fault and preserve missing evidence', () => {
+  const manifest = JSON.parse(fs.readFileSync(new URL('../qa/cross-zoom/fixtures/known.json', import.meta.url)));
+  const item = manifest.find((item) => item.fixture.startsWith('selected-'));
+  const fixture = JSON.parse(fs.readFileSync(new URL(`../qa/cross-zoom/fixtures/${item.fixture}`, import.meta.url)));
+  const source = new SegmentIndex(500); for (const line of fixture.sourceSegments) addLine(source, line);
+  const result = compareCorridors(fixture.coarse, fixture.finer, new Map([[item.routes[0], source]]), { zoom: fixture.zooms[0] });
+  const pair = { coarse: { zoom: fixture.zooms[0] }, finer: { zoom: fixture.zooms[1] }, pickedCorridors: result };
+  const find = (p) => knownPlaceCounts([p]).find((f) => f.id === item.pin);
+  assert.ok(find(pair).count > 0); assert.equal(find(pair).status, 'contradiction');
+  assert.equal(find({ ...pair, pickedCorridors: { candidates: [], unknownRoutes: [] } }).status, 'clean');
+  assert.equal(find({ ...pair, pickedCorridors: { candidates: [], unknownRoutes: item.routes } }).status, 'incomplete');
 });

@@ -234,7 +234,7 @@ export function pickedBusFeatures(features) {
     .map((f) => ({ ...f, properties: { ...f.properties, kind: 'bus' } }));
 }
 
-function addNearestStops(result, stops) {
+export function addNearestStops(result, stops) {
   const points = stops.filter((f) => f.geometry?.type === 'Point' && f.properties?.name)
     .map((f) => ({ name: f.properties.name, point: project(f.geometry.coordinates) }));
   for (const finding of result.candidates) {
@@ -315,6 +315,26 @@ export function verifyKnownFinds() {
   return results;
 }
 
+// Current-build observations are separate from frozen recall: a repaired
+// place must be clean while the original bad fixture must stay detectable.
+export function knownPlaceCounts(pairs) {
+  const manifest = JSON.parse(fs.readFileSync(new URL('./fixtures/known.json', import.meta.url), 'utf8'));
+  const finds = JSON.parse(fs.readFileSync(new URL('../recall/finds.json', import.meta.url), 'utf8')).finds;
+  return manifest.map((item) => {
+    const pin = finds.find((f) => f.id === item.pin);
+    const source = item.claim === 'terminal' ? 'terminals' : item.fixture.startsWith('selected-') ? 'pickedCorridors' : 'corridors';
+    const zooms = pairs.map((pair) => {
+      const candidates = (pair[source]?.candidates ?? []).filter((c) => item.routes.includes(c.route) && c.gtfsDistanceM != null && c.gtfsDistanceM > c.toleranceM && pin.points.some((point) => {
+        const p = project(point), q = project([c.lon, c.lat]);
+        return Math.hypot(p[0] - q[0], p[1] - q[1]) <= pixelTolerance(pair.coarse.zoom, pin.radius_px);
+      }));
+      return { zooms: [pair.coarse.zoom, pair.finer.zoom], count: candidates.length, unknownRoutes: (pair[source]?.unknownRoutes ?? []).filter((route) => item.routes.includes(route)) };
+    });
+    const count = zooms.reduce((n, z) => n + z.count, 0);
+    return { id: item.pin, routes: item.routes, source, count, status: count ? 'contradiction' : zooms.some((z) => z.unknownRoutes.length) ? 'incomplete' : 'clean', zooms, scope: 'GTFS-contradicting geometry near recovered anchor; visibility unmeasured' };
+  });
+}
+
 async function main() {
   const knownFinds = verifyKnownFinds();
   const dir = process.argv[2] ?? 'public/data';
@@ -358,6 +378,6 @@ async function main() {
     pairs.push({ coarse: a, finer: b, corridors, pickedCorridors, terminals, labels, topology, pickedTopology, meetings });
   }
   const { summarizeCandidates } = await import('./findings.mjs');
-  console.log(JSON.stringify({ drawing: built.drawing, drawingCode: built.code, inputFingerprint, inputHashes, gtfsSha256: sha256, knownFinds, summary: summarizeCandidates(pairs), ranking: rankCandidates(pairs), pairs }));
+  console.log(JSON.stringify({ drawing: built.drawing, drawingCode: built.code, inputFingerprint, inputHashes, gtfsSha256: sha256, knownFinds, places: knownPlaceCounts(pairs), summary: summarizeCandidates(pairs), ranking: rankCandidates(pairs), pairs }));
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main().catch((error) => { console.error(error.message); process.exitCode = 1; });
