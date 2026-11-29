@@ -13,4 +13,5 @@ await writeFile(output, JSON.stringify(report, null, 2) + '\n');
 const findings = report.results.flatMap((result) => result.findings);
 console.log(`${report.commit}${report.partial ? ' (partial)' : ''}: ${report.zooms.length} zooms: ${report.zooms.join(', ')}`);
 console.log(`${findings.length} findings. Report: ${output}`);
-if (findings.length) process.exitCode = 1;
+if (report.evidence?.mode === 'candidate') console.log('Candidate geometry only: rendered placement and pack calibration are not acceptance evidence.');
+if (findings.length || report.evidence?.mode === 'candidate') process.exitCode = 1;

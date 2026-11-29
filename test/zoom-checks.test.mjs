@@ -91,3 +91,10 @@ test('indexed rail gap matches direct nearest-segment measurements', async () =>
   assert.ok(Math.abs(got.min - Math.min(...direct)) < 1e-9);
   assert.ok(Math.abs(got.max - Math.max(...direct)) < 1e-9);
 });
+
+test('zoom reports retain explicit candidate evidence limitations', async () => {
+  const subject = build();
+  subject.evidence = { mode: 'candidate', limitations: ['symbols require renderer'] };
+  const report = await runZoomChecks(subject);
+  assert.deepEqual(report.evidence, subject.evidence);
+});

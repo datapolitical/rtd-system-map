@@ -98,3 +98,11 @@ can produce candidate adjacent pack paths and rail-end matches. Its pack
 matching and junction exclusions are diagnostic until corroborated against
 rendered views. Neither diagnostic replaces the complete build adapter or the
 full `check:zoom` acceptance run.
+
+`npm run check:zoom -- qa/zoom/production.mjs [report.json]` runs the
+production candidate adapter using `public/data` (or `ZOOM_DATA_DIR`). It
+reads the emitted drawings, bus and offset rail strokes, icon bars, candidate
+packs and route ends. Its output includes the build-data timestamp and an
+explicit `candidate` evidence mode. The command deliberately fails even if
+there are no findings until symbol placement and pack/junction matching have
+been calibrated; a candidate report is not an acceptance pass.

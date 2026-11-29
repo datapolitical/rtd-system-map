@@ -79,5 +79,5 @@ export async function runZoomChecks(build, { partial = false } = {}) {
     previous = labels;
   }
   if (!results.some((row) => row.counts.routeLists)) throw new Error('Build supplied no route lists at any zoom');
-  return { commit, minZoom, maxZoom, partial, zooms, results, cameras: captureViews(schedule, results, center, minZoom, maxZoom) };
+  return { commit, minZoom, maxZoom, partial, evidence: build.evidence ?? null, zooms, results, cameras: captureViews(schedule, results, center, minZoom, maxZoom) };
 }
