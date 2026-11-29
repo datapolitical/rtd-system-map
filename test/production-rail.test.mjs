@@ -121,3 +121,27 @@ test('production pack candidate preserves a clean gap and exposes a taper', asyn
   assert.ok(Math.abs(gap(0.5).gap - gap(0.5).minimum) < 1e-5);
   assert.ok(gap(0.25).gap < gap(0.25).minimum - 1);
 });
+
+test('production station bars decode and rotate their icon geometry', async () => {
+  const { productionBars } = await import('../qa/zoom/production-rail.mjs');
+  const zoom = 12, at = [-105, 40], origin = toWorld(at, zoom);
+  const f = { properties: { kind: 'station', shape: 'bar', id: 1, lines: 'A N', mark: 'station-bar-40-24', markOffset: [2, 0], angle: 90 }, geometry: { type: 'Point', coordinates: at } };
+  const [bar] = productionBars([f], zoom, zoom);
+  const points = bar.path.map((p) => toWorld(p, zoom));
+  assert.equal(bar.width, 6);
+  assert.deepEqual(bar.routes, ['A', 'N']);
+  assert.ok(Math.abs(points[0][1] - origin[1] + 8) < 1e-6);
+  assert.ok(Math.abs(points[1][1] - origin[1] - 12) < 1e-6);
+});
+
+test('production ends match only bars served by their route', async () => {
+  const { productionTracks, productionBars, productionEnds } = await import('../qa/zoom/production-rail.mjs');
+  const zoom = 12, origin = toWorld([-105, 40], zoom);
+  const p = (x, y) => toLonLat([origin[0] + x, origin[1] + y], zoom);
+  const rail = { properties: { kind: 'rail', route: 'A', slot: 0 }, geometry: { type: 'LineString', coordinates: [p(0, 0), p(100, 0)] } };
+  const bar = (id, x, lines) => ({ properties: { kind: 'station', shape: 'bar', id, lines, mark: 'station-bar-40-24', markOffset: [0, 0], angle: 90 }, geometry: { type: 'Point', coordinates: p(x, 0) } });
+  const ends = productionEnds(productionTracks([rail], zoom), productionBars([bar(1, 0, 'A'), bar(2, 100, 'B')], zoom, zoom), zoom, zoom);
+  assert.equal(ends[0].bar, 'bar:1:0');
+  assert.equal(ends[1].bar, 'bar:1:0');
+  assert.ok(ends[1].distance > 90);
+});

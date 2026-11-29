@@ -2,7 +2,7 @@
 // A drawing's coordinates are the shared track; MapLibre offsets each feature
 // by its slot times the continuously interpolated pitch.
 import { DRAWINGS, SHEETS, drawingAt } from '../../public/js/sheets/style.js';
-import { length, offset, resample, SIZES } from '../../scripts/lib/sheets.mjs';
+import { length, nearest, offset, resample, SIZES } from '../../scripts/lib/sheets.mjs';
 import { toWorld, toLonLat } from '../drawn/mercator.mjs';
 import { sharedStretches } from '../../scripts/lib/widezoom.mjs';
 
@@ -189,4 +189,51 @@ export function renderedPack(candidate, referenceZoom, zoom) {
   const { width, gap } = railInk(zoom);
   const paths = [candidate.a, candidate.b].map((track, i) => renderedTrackRange(track, ...candidate.ranges[i], referenceZoom, zoom));
   return { ids: [candidate.a.route, candidate.b.route], paths, widths: [width, width], minimum: gap };
+}
+
+// The production station icon is a rotated SDF capsule (main.js stationImage).
+// Its encoded span is in half pixels and its encoded width is in quarter pixels.
+export function productionBars(features, referenceZoom, zoom) {
+  const drawing = productionDrawing(referenceZoom);
+  const index = DRAWINGS.findIndex((d) => d.id === drawing.id);
+  const next = DRAWINGS[index + 1];
+  const end = next ? railInk(next.zoom).pitch / railInk(referenceZoom).pitch : 1;
+  const duration = next ? next.zoom - referenceZoom : 1;
+  const interpolate = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  return features.flatMap((feature, index) => {
+    const p = feature.properties;
+    if (p?.kind !== 'station' || p.shape !== 'bar') return [];
+    const match = /^station-bar-(\d+)-(\d+)$/.exec(p.mark ?? '');
+    if (!match || feature.geometry?.type !== 'Point' || !Array.isArray(p.markOffset) || !Number.isFinite(p.angle)) throw new Error(`Invalid production station bar ${index}`);
+    const introduced = referenceZoom > 10 && p.introduced === true;
+    const half = 1 + 0.5 / duration * (end - 1);
+    let scale = interpolate(1, end, (zoom - referenceZoom) / duration);
+    if (introduced && zoom < referenceZoom + 0.5) scale = interpolate(0.35, half, (zoom - referenceZoom) / 0.5);
+    else if (introduced && next) scale = interpolate(half, end, (zoom - referenceZoom - 0.5) / (duration - 0.5));
+    const angle = p.angle * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
+    const origin = toWorld(feature.geometry.coordinates, zoom);
+    const center = [origin[0] + (p.markOffset[0] * cos - p.markOffset[1] * sin) * scale,
+      origin[1] + (p.markOffset[0] * sin + p.markOffset[1] * cos) * scale];
+    const halfSpan = Number(match[1]) / 4 * scale;
+    const path = [-1, 1].map((side) => toLonLat([center[0] + side * halfSpan * cos, center[1] + side * halfSpan * sin], zoom));
+    // A dot needs a non-degenerate path for the checker's stroke contract.
+    if (!halfSpan) path[1] = toLonLat([center[0] + 1e-6, center[1]], zoom);
+    return [{ id: `bar:${p.id}:${index}`, kind: 'bar', station: p.id, routes: String(p.lines ?? '').split(/\s+/), path, width: Number(match[2]) / 4 * scale }];
+  });
+}
+
+// Each reconstructed run has two ends. Match only stations that serve its
+// route, leaving missing station matches explicit for the caller to report.
+export function productionEnds(tracks, bars, referenceZoom, zoom) {
+  return tracks.flatMap((track) => {
+    const path = renderedTrackRange(track, 0, Infinity, referenceZoom, zoom);
+    if (path.length < 2) throw new Error(`Empty production rail run ${track.route}:${track.run}`);
+    return [path[0], path.at(-1)].map((at, side) => {
+      const point = toWorld(at, zoom);
+      const candidates = bars.filter((bar) => bar.routes.includes(track.route)).map((bar) => ({ bar,
+        distance: nearest(bar.path.map((p) => toWorld(p, zoom)), point).d })).sort((a, b) => a.distance - b.distance);
+      return { id: `end:${track.route}:${track.run}:${side}`, at, bar: candidates[0]?.bar.id ?? null,
+        distance: candidates[0]?.distance ?? null };
+    });
+  });
 }
