@@ -7,9 +7,10 @@ each side of every handover within the range. The report lists the actual zooms,
 per-rule input counts, coordinates and review cameras. Any finding fails the run.
 Pass `--partial` for experiments that cover a narrower range.
 
-Main currently serves fixed sheets. The full-range drawing, tile and renderer
-work (#157, #236, #237 and #158) must supply the effective drawing data before
-this check can establish acceptance. The checker has clean and deliberately
+Main serves continuous zoom. The production build writes a version 2 carried
+lettering plan, while the page currently draws lettering from each drawing.
+An adapter for the page's actual lettering and stroke geometry is still needed
+before this check can establish production acceptance. The checker has clean and deliberately
 broken geometry controls in `test/zoom-checks.test.mjs`.
 
 ## Build input
@@ -60,8 +61,8 @@ round-ended segments. Tile and glyph rendering need browser evidence.
   diagnostic since those shapes can be intentional.
 - `npm run check:zoom-captures -- <report.json> <exact preview page URL>`
   captures the report's cameras in both themes. Use the preview for the same
-  build. The page must expose its ready MapLibre map as `window.__map` or the
-  trial's `window.zoomMap`. The runner verifies the actual camera, writes a
+  build. The production page exposes `window.sheetsMap`; the runner also accepts
+  `window.__map` or the trial's `window.zoomMap`. The runner verifies the actual camera, writes a
   review-page manifest and tests trial rail layer order. The images are for
   agent inspection and for the next review step.
 

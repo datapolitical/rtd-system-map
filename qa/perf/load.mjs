@@ -36,8 +36,8 @@ try {
     // FCP may just be the poster. Capture a rendered rail feature after the
     // renderer reports readiness, inside the actual canvas viewport.
     zoomOpening = await page.waitForFunction(() => {
-      const map = window.zoomMap ?? window.__map;
-      if (!map?.isStyleLoaded() || (window.zoomMap && !window.zoomShown)) return null;
+      const map = window.zoomMap ?? window.sheetsMap ?? window.__map;
+      if (!map?.isStyleLoaded() || (window.zoomMap && !window.zoomShown) || (window.sheetsMap && !window.sheetsReady)) return null;
       const rail = map.getStyle().layers.filter(({ id }) => /^(trial-)?rail(?:-[0-9]+)?$/.test(id)).map(({ id }) => id);
       const { clientWidth, clientHeight } = map.getCanvas();
       if (!rail.length || !map.queryRenderedFeatures([[0, 0], [clientWidth, clientHeight]], { layers: rail }).length) return null;

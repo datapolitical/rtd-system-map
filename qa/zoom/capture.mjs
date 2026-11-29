@@ -26,14 +26,14 @@ try {
     target.hash = `${cameras[0].zoom}/${startLat}/${startLon}`;
     target.searchParams.set('theme', theme);
     await page.goto(target.href, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => (window.zoomMap ?? window.__map)?.loaded(), null, { timeout: 60000 });
+    await page.waitForFunction(() => (window.zoomMap ?? window.sheetsMap ?? window.__map)?.loaded(), null, { timeout: 60000 });
     const items = [];
     for (const [i, camera] of cameras.entries()) {
       const { zoom, at: [lon, lat], reasons } = camera;
-      await page.evaluate(({ zoom, at }) => (window.zoomMap ?? window.__map).jumpTo({ center: at, zoom }), camera);
+      await page.evaluate(({ zoom, at }) => (window.zoomMap ?? window.sheetsMap ?? window.__map).jumpTo({ center: at, zoom }), camera);
       const actual = await page.waitForFunction(() => {
-        const map = window.zoomMap ?? window.__map;
-        if (!map?.loaded() || !map.areTilesLoaded() || map.isMoving() || window.zoomState?.fading) return null;
+        const map = window.zoomMap ?? window.sheetsMap ?? window.__map;
+        if (!map?.loaded() || (window.sheetsMap && !window.sheetsReady) || !map.areTilesLoaded() || map.isMoving() || window.zoomState?.fading) return null;
         if (window.zoomMap && (!window.zoomReady || Math.abs((window.zoomState?.zoom ?? Infinity) - map.getZoom()) > 1e-5)) return null;
         const { lng, lat } = map.getCenter();
         return { zoom: map.getZoom(), at: [lng, lat], layers: map.getStyle().layers.map(({ id }) => ({ id })) };
