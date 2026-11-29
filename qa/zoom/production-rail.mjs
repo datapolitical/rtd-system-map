@@ -4,6 +4,7 @@
 import { DRAWINGS, SHEETS, drawingAt } from '../../public/js/sheets/style.js';
 import { length, offset, resample, SIZES } from '../../scripts/lib/sheets.mjs';
 import { toWorld, toLonLat } from '../drawn/mercator.mjs';
+import { sharedStretches } from '../../scripts/lib/widezoom.mjs';
 
 function curve(table, zoom) {
   const hi = SHEETS.findIndex((s) => s.zoom >= zoom);
@@ -137,4 +138,55 @@ export function adjacentTrackMatches(a, b, matches, minimumSamples = 20) {
   }
   finish();
   return spans;
+}
+
+// Clip a reconstructed track by distance in its drawing's pixel coordinates,
+// after applying each emitted piece's actual slot at the requested zoom.
+// Offsetting the whole piece before clipping preserves its join geometry.
+export function renderedTrackRange(track, from, to, referenceZoom, zoom) {
+  const pitch = railInk(zoom).pitch;
+  const out = [];
+  let along = 0;
+  for (const piece of track.pieces) {
+    const reference = piece.geometry.coordinates.map((p) => toWorld(p, referenceZoom));
+    const rendered = offset(piece.geometry.coordinates.map((p) => toWorld(p, zoom)), piece.properties.slot * pitch);
+    for (let i = 1; i < reference.length; i++) {
+      const a = reference[i - 1], b = reference[i];
+      const segment = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (!segment) continue;
+      const start = Math.max(0, (from - along) / segment);
+      const end = Math.min(1, (to - along) / segment);
+      if (start <= end && end >= 0 && start <= 1) {
+        const point = (t) => rendered[i - 1].map((v, k) => v + (rendered[i][k] - v) * t);
+        const p = point(start), q = point(end);
+        if (!out.length || Math.hypot(out.at(-1)[0] - p[0], out.at(-1)[1] - p[1]) > 1e-7) out.push(p);
+        out.push(q);
+      }
+      along += segment;
+    }
+  }
+  return out.map((p) => toLonLat(p, zoom));
+}
+
+// Candidate packs, built once per drawing. Sampling thresholds here are
+// diagnostic and must be validated against real junction and handover views.
+export function productionPackCandidates(features, referenceZoom) {
+  const tracks = productionTracks(features, referenceZoom);
+  const packs = [];
+  for (const stretch of sharedStretches({ tracks })) {
+    const a = tracks.find((t) => t.route === stretch.a && t.run === stretch.runA);
+    const b = tracks.find((t) => t.route === stretch.b && t.run === stretch.runB);
+    const matches = alignTrackStretch(a.center, b.center, stretch);
+    for (const span of adjacentTrackMatches(a, b, matches)) {
+      const first = span[0], last = span.at(-1);
+      packs.push({ a, b, ranges: [[first.a, last.a], [Math.min(first.b, last.b), Math.max(first.b, last.b)]] });
+    }
+  }
+  return packs;
+}
+
+export function renderedPack(candidate, referenceZoom, zoom) {
+  const { width, gap } = railInk(zoom);
+  const paths = [candidate.a, candidate.b].map((track, i) => renderedTrackRange(track, ...candidate.ranges[i], referenceZoom, zoom));
+  return { ids: [candidate.a.route, candidate.b.route], paths, widths: [width, width], minimum: gap };
 }

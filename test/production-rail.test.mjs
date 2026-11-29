@@ -92,3 +92,32 @@ test('adjacent candidates retain tapers, reject wider packs and split discontinu
   assert.equal(spans[1][0].slotDelta, 0.8);
   assert.deepEqual(adjacentTrackMatches(a, b, matches.slice(0, 19)), []);
 });
+
+test('clipped production track range applies its emitted slot at target zoom', async () => {
+  const { productionTracks, renderedTrackRange } = await import('../qa/zoom/production-rail.mjs');
+  const zoom = 12, origin = toWorld([-105, 40], zoom);
+  const p = (x) => toLonLat([origin[0] + x, origin[1]], zoom);
+  const feature = { properties: { kind: 'rail', route: 'A', slot: 0.5 }, geometry: { type: 'LineString', coordinates: [p(0), p(100)] } };
+  const [track] = productionTracks([feature], zoom);
+  const path = renderedTrackRange(track, 20, 80, zoom, zoom).map((p) => toWorld(p, zoom));
+  assert.equal(path.length, 2);
+  assert.ok(Math.abs(path[0][0] - origin[0] - 20) < 1e-6);
+  assert.ok(Math.abs(path[1][0] - origin[0] - 80) < 1e-6);
+  assert.ok(path.every((p) => Math.abs(p[1] - origin[1] - 3) < 1e-6));
+});
+
+test('production pack candidate preserves a clean gap and exposes a taper', async () => {
+  const { productionPackCandidates, renderedPack } = await import('../qa/zoom/production-rail.mjs');
+  const { measureGap } = await import('../qa/zoom/rules.mjs');
+  const zoom = 12, origin = toWorld([-105, 40], zoom);
+  const point = (x) => toLonLat([origin[0] + x, origin[1]], zoom);
+  const feature = (route, slot) => ({ properties: { kind: 'rail', route, slot }, geometry: { type: 'LineString', coordinates: [point(0), point(100)] } });
+  const gap = (second) => {
+    const [candidate] = productionPackCandidates([feature('A', -0.5), feature('B', second)], zoom);
+    const pack = renderedPack(candidate, zoom, zoom);
+    const result = measureGap(...pack.paths.map((line) => [line.map((p) => toWorld(p, zoom))]), pack.widths[0]);
+    return { gap: result.gap, minimum: pack.minimum };
+  };
+  assert.ok(Math.abs(gap(0.5).gap - gap(0.5).minimum) < 1e-5);
+  assert.ok(gap(0.25).gap < gap(0.25).minimum - 1);
+});
