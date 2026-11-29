@@ -85,3 +85,10 @@ test('tiles for intermediate drawings can be served from the offline cache', asy
   w.network.reject(new Error('offline'));
   assert.equal(await (await answer).text(), 'saved');
 });
+
+test('the PMTiles archive manifest is available offline', async () => {
+  const w = worker();
+  const answer = w.request('/tiles/archives.json');
+  w.network.reject(new Error('offline'));
+  assert.equal(await (await answer).text(), 'saved');
+});

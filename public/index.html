@@ -360,6 +360,8 @@
   // "early"): each tile set it draws the view from, at the zoom of its tiles there (data-early,
   // which scripts/poster.mjs read off the map), for this screen. Not for a view a link names.
   (() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('tiles') === 'pmtiles' || params.has('pmtiles')) return;
     const poster = document.getElementById('poster');
     const [z, lat, lon] = poster.dataset.view.split('/').map(Number);
     if (location.hash.length > 1 || !Number.isFinite(lon)) return;

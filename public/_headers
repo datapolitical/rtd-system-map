@@ -10,6 +10,10 @@
   Cache-Control: no-cache
 
 # The map's tiles (scripts/tiles.mjs), the sheets' and the ground's: protobuf too, so Cloudflare
-# compresses them as it does the glyphs.
-/tiles/*
+# compresses them as it does the glyphs. Matched at 4 path segments so .pmtiles archives and
+# archives.json keep their own binary/JSON types without edge compression breaking byte ranges.
+/tiles/:set/:z/:x/:y
   Content-Type: application/x-protobuf
+
+/tiles/*.pmtiles
+  Content-Type: application/octet-stream

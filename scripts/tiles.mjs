@@ -15,6 +15,7 @@ import { GeoJSONVT } from '@maplibre/geojson-vt';
 import { fromGeojsonVt } from '@maplibre/vt-pbf';
 import { DRAWINGS, TILING, TILE_LAYER, drawingTileZooms, listKey } from '../public/js/sheets/style.js';
 import { readPack } from './lib/basemap.mjs';
+import { packTiles } from './pack-tiles.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DATA = path.join(ROOT, 'public/data');
@@ -103,5 +104,6 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   }
   const ground = await unpackGround();
   if (!ground) console.log('tiles: no basemap in basemap/ (run `npm run build:basemap`): the map draws no ground');
-  console.log(`Cut ${sheets} sheet tiles and unpacked ${ground} ground tiles into public/tiles`);
+  const packed = await packTiles(OUT);
+  console.log(`Cut ${sheets} sheet tiles and unpacked ${ground} ground tiles into public/tiles; packed ${packed.totalTiles} tiles into ${packed.archives.length} PMTiles archives`);
 }

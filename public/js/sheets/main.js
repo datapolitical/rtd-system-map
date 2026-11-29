@@ -23,9 +23,12 @@ const theme = () => root.dataset.theme ?? (scheme.matches ? 'dark' : 'light');
 const zooms = SHEETS.map((s) => s.zoom);
 
 // Both at once: neither needs the other (index.html has already asked for them).
-const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}] = await Promise.all([
+const search = new URLSearchParams(location.search);
+const usePmtiles = search.get('tiles') === 'pmtiles' || search.has('pmtiles');
+const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}, pmtilesLoader] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
+  usePmtiles ? import('./pmtiles.js').then((m) => m.createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href)) : null,
 ]);
 window.sheetsDrawing = drawing;
 const [[west, south], [east, north]] = meta.bounds.core;
@@ -69,6 +72,9 @@ const notTile = (data) => new Uint8Array(data)[0] === 0x3c;
 maplibregl.addProtocol('early', async ({ url }, abort) => {
   const plain = url.slice('early://'.length);
   const path = new URL(plain).pathname;
+  if (pmtilesLoader && isTile(path)) {
+    return { data: await pmtilesLoader.tile(path, abort.signal) };
+  }
   const early = window.early?.[path];
   if (early) {
     delete window.early[path];
