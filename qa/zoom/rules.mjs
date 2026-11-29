@@ -1,5 +1,6 @@
 import { bbox, clipSegment, segmentDistance, toLonLat, toWorld } from '../drawn/mercator.mjs';
 import { nearest, resample } from '../../scripts/lib/sheets.mjs';
+import { segmentGrid, nearestInGrid } from '../../scripts/lib/widezoom.mjs';
 
 export const MIN_ZOOM = 8.75;
 export const MAX_ZOOM = 16;
@@ -123,10 +124,11 @@ export function continuityFindings(before, after, zoom, handovers = []) {
 // path is visible. Paths must already be cut to the common pack stretch.
 export function measureGap(a, b, width, bounds = [-Infinity, -Infinity, Infinity, Infinity]) {
   let min = Infinity, max = -Infinity, at, samples = 0;
-  for (const [one, other] of [[a, b], [b, a]]) {
+  const grids = [segmentGrid(a), segmentGrid(b)];
+  for (const [one, grid] of [[a, grids[1]], [b, grids[0]]]) {
     for (const path of one) for (const point of resample(path, 2)) {
       if (point[0] < bounds[0] || point[0] > bounds[2] || point[1] < bounds[1] || point[1] > bounds[3]) continue;
-      const distance = Math.min(...other.map((line) => nearest(line, point).d));
+      const distance = nearestInGrid(grid, point);
       if (distance < min) { min = distance; at = point; }
       max = Math.max(max, distance);
       samples++;

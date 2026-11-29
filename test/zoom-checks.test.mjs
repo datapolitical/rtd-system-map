@@ -78,3 +78,16 @@ test('full run respects explicit visibility ends and frame-scoped handovers', as
   const report = await runZoomChecks(subject);
   assert.deepEqual(report.results.flatMap((row) => row.findings).filter((finding) => finding.kind.startsWith('label-')), []);
 });
+
+test('indexed rail gap matches direct nearest-segment measurements', async () => {
+  const { measureGap } = await import('../qa/zoom/rules.mjs');
+  const { nearest, resample } = await import('../scripts/lib/sheets.mjs');
+  const a = [[[0, 0], [20, 0], [40, 5]], [[50, 10], [70, 10]]];
+  const b = [[[0, 5], [20, 5], [40, 10]], [[50, 15], [70, 15]]];
+  const direct = [];
+  for (const [one, other] of [[a, b], [b, a]]) for (const line of one) for (const p of resample(line, 2)) direct.push(Math.min(...other.map((o) => nearest(o, p).d)));
+  const got = measureGap(a, b, 3);
+  assert.equal(got.samples, direct.length);
+  assert.ok(Math.abs(got.min - Math.min(...direct)) < 1e-9);
+  assert.ok(Math.abs(got.max - Math.max(...direct)) < 1e-9);
+});
