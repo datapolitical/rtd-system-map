@@ -1,0 +1,374 @@
+{
+  "source": "production 1855d8a data; QA 2692b11, iPhone 14 emulation Chromium 140 SwiftShader; queryRenderedFeatures",
+  "cases": [
+    {
+      "id": "street-name:Coffman St#1",
+      "name": "Coffman St",
+      "frames": [
+        {
+          "zoom": 14.99,
+          "at": [
+            -105.104115,
+            40.170304
+          ],
+          "features": [
+            {
+              "layer": "bus-stack-3",
+              "label": "287, 323, 324, 327,\nAL, BOLT, LD1, LX2",
+              "street": null
+            },
+            {
+              "layer": "bus-number-3",
+              "label": "323, 327",
+              "street": "Kimbark St"
+            },
+            {
+              "layer": "bus-street-3",
+              "label": "Coffman St",
+              "street": null
+            }
+          ]
+        },
+        {
+          "zoom": 15.01,
+          "at": [
+            -105.104115,
+            40.170304
+          ],
+          "features": [
+            {
+              "layer": "bus-number-3.5",
+              "label": "326",
+              "street": "9th Ave"
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "323, 327",
+              "street": "Kimbark St"
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "323, 327",
+              "street": "Kimbark St"
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "287, 324, AL, BOLT, LD1",
+              "street": "Main St"
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "287, 323, 324, 326, 327, AL, BOLT, LD1, LX2",
+              "street": null
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "287, 323, 324, 327, AL, BOLT, LD1, LX2",
+              "street": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "street-name:Colfax Ave#2",
+      "name": "Colfax Ave",
+      "frames": [
+        {
+          "zoom": 15.99,
+          "at": [
+            -104.830284,
+            39.740393
+          ],
+          "features": [
+            {
+              "layer": "bus-number-3.5",
+              "label": "FF",
+              "street": null
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "10, 15, 15L, 20, FF",
+              "street": null
+            },
+            {
+              "layer": "bus-street-3.5",
+              "label": "Colfax Ave",
+              "street": null
+            }
+          ]
+        },
+        {
+          "zoom": 16.01,
+          "at": [
+            -104.830284,
+            39.740393
+          ],
+          "features": [
+            {
+              "layer": "bus-number-4",
+              "label": "FF",
+              "street": null
+            },
+            {
+              "layer": "bus-number-4",
+              "label": "10, 15, 15L, 20, FF",
+              "street": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "street-name:Wewatta St#1",
+      "name": "Wewatta St",
+      "frames": [
+        {
+          "zoom": 15.99,
+          "at": [
+            -104.998045,
+            39.756407
+          ],
+          "features": [
+            {
+              "layer": "bus-stack-3.5",
+              "label": "FF,\nRX",
+              "street": null
+            },
+            {
+              "layer": "bus-stack-3.5",
+              "label": "0, 9, 15, 15L,\n23, 83, MetroRide",
+              "street": null
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "MetroRide",
+              "street": null
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "FF, RX",
+              "street": null
+            },
+            {
+              "layer": "bus-street-3.5",
+              "label": "Wewatta St",
+              "street": null
+            }
+          ]
+        },
+        {
+          "zoom": 16.01,
+          "at": [
+            -104.998045,
+            39.756407
+          ],
+          "features": [
+            {
+              "layer": "letter-4",
+              "label": "B",
+              "street": null
+            },
+            {
+              "layer": "letter-4",
+              "label": "G",
+              "street": null
+            },
+            {
+              "layer": "bus-number-4",
+              "label": "19, 52",
+              "street": null
+            },
+            {
+              "layer": "bus-number-4",
+              "label": "MetroRide",
+              "street": null
+            },
+            {
+              "layer": "bus-number-4",
+              "label": "FF, RX",
+              "street": null
+            },
+            {
+              "layer": "bus-number-4",
+              "label": "120X, FF, LD1, LX2",
+              "street": null
+            },
+            {
+              "layer": "bus-number-4",
+              "label": "52, 120X, FF, LD1, LX2, RX",
+              "street": null
+            },
+            {
+              "layer": "bus-number-4",
+              "label": "120X, FF, LD1, LX2",
+              "street": null
+            },
+            {
+              "layer": "bus-street-4",
+              "label": "Chestnut St",
+              "street": null
+            },
+            {
+              "layer": "bus-street-4",
+              "label": "19th St",
+              "street": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "street-name:15th St#2",
+      "name": "15th St",
+      "frames": [
+        {
+          "zoom": 15.99,
+          "at": [
+            -105.00795,
+            39.755654
+          ],
+          "features": [
+            {
+              "layer": "bus-number-3.5",
+              "label": "20, 28, 32, 44",
+              "street": null
+            },
+            {
+              "layer": "bus-street-3.5",
+              "label": "15th St",
+              "street": null
+            }
+          ]
+        },
+        {
+          "zoom": 16.01,
+          "at": [
+            -105.00795,
+            39.755654
+          ],
+          "features": [
+            {
+              "layer": "bus-number-4",
+              "label": "32, 44",
+              "street": null
+            },
+            {
+              "layer": "bus-number-4",
+              "label": "20, 28, 32, 44",
+              "street": null
+            },
+            {
+              "layer": "bus-street-4",
+              "label": "15th St",
+              "street": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "street-name:Arapahoe Rd#1",
+      "name": "Arapahoe Rd",
+      "frames": [
+        {
+          "zoom": 14.99,
+          "at": [
+            -104.807656,
+            39.595187
+          ],
+          "features": [
+            {
+              "layer": "bus-number-3",
+              "label": "169",
+              "street": null
+            },
+            {
+              "layer": "bus-street-3",
+              "label": "Arapahoe Rd",
+              "street": null
+            }
+          ]
+        },
+        {
+          "zoom": 15.01,
+          "at": [
+            -104.807656,
+            39.595187
+          ],
+          "features": [
+            {
+              "layer": "bus-number-3.5",
+              "label": "169",
+              "street": null
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "153, 169",
+              "street": "Arapahoe Rd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "street-name:S Allison Pkwy#1",
+      "name": "S Allison Pkwy",
+      "frames": [
+        {
+          "zoom": 14.99,
+          "at": [
+            -105.085885,
+            39.709489
+          ],
+          "features": [
+            {
+              "layer": "bus-number-3",
+              "label": "9, 11, 14, 76",
+              "street": null
+            },
+            {
+              "layer": "bus-number-3",
+              "label": "9, 76",
+              "street": "S Wadsworth Blvd"
+            }
+          ]
+        },
+        {
+          "zoom": 15.01,
+          "at": [
+            -105.085885,
+            39.709489
+          ],
+          "features": [
+            {
+              "layer": "bus-stack-3.5",
+              "label": "1, 3, 9,\n11, 14, 76",
+              "street": null
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "9, 11, 14, 76",
+              "street": null
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "3, 9, 11, 14, 76",
+              "street": null
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "3",
+              "street": "W Alameda Ave"
+            },
+            {
+              "layer": "bus-number-3.5",
+              "label": "9",
+              "street": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

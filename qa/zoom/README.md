@@ -107,3 +107,16 @@ packs and route ends. Its output includes the build-data timestamp and an
 explicit `candidate` evidence mode. The command deliberately fails even if
 there are no findings until symbol placement and pack/junction matching have
 been calibrated; a candidate report is not an acceptance pass.
+
+For a viewport-level rendered street comparison, run
+`node qa/zoom/rendered-streets.mjs <captures.json> <cases.json> <report.json>`.
+The cases file is an array of `{ "name", "before", "after" }` entries whose
+capture IDs come from the same capture run. The comparator requires the same
+camera and theme, a closer second zoom, and exactly one match in each view to
+report visibility in both. A street embedded in a route-list symbol counts as
+visible. Missing baselines and multiple instances are inconclusive, and all
+non-visible-in-both outcomes make the command fail. Matching text in a viewport
+is not proof of the same symbol instance or its glyph bounds. The frozen
+rendered controls in `test/fixtures/zoom-rendered-streets.json` cover three
+observed disappearances, two retained names (one in a route list), and one
+unobserved baseline.
