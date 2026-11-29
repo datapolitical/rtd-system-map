@@ -63,8 +63,9 @@ round-ended segments. Tile and glyph rendering need browser evidence.
   captures the report's cameras in both themes. Use the preview for the same
   build. The production page exposes `window.sheetsMap`; the runner also accepts
   `window.__map` or the trial's `window.zoomMap`. The runner verifies the actual camera, writes a
-  review-page manifest and tests trial rail layer order. The images are for
-  agent inspection and for the next review step.
+  review-page manifest, records MapLibre's rendered symbol features and tests
+  trial rail layer order. Returned feature geometry is source geometry, not
+  exact glyph bounds. The images are for agent inspection and review.
 
 ## Performance evidence
 

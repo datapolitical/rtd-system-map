@@ -15,6 +15,7 @@ const environment = `iPhone 14 emulation, Chromium ${browser.version()}, SwiftSh
 const sections = [];
 const findings = [];
 const errors = [];
+const symbols = [];
 await mkdir(out, { recursive: true });
 try {
   for (const theme of ['light', 'dark']) {
@@ -45,6 +46,14 @@ try {
         findings.push(...railOrderFindings(actual).map((f) => ({ ...f, theme, zoom })));
       }
       const id = `${theme}-${i + 1}`;
+      // queryRenderedFeatures reports symbols MapLibre placed in this viewport.
+      // Its geometry is source geometry, not glyph bounds or an anchor position.
+      const placed = await page.evaluate(() => {
+        const map = window.zoomMap ?? window.sheetsMap ?? window.__map;
+        const layers = map.getStyle().layers.filter((layer) => layer.type === 'symbol' && /^(name|letter|letter-chip|bus-number|bus-stack|bus-street|hall-label|hall-name|trial-)/.test(layer.id)).map((layer) => layer.id);
+        return layers.length ? map.queryRenderedFeatures({ layers }).map((f) => ({ layer: f.layer.id, properties: f.properties })) : [];
+      });
+      symbols.push({ id, zoom, at: actual.at, features: placed });
       const file = `${id}.png`;
       await page.screenshot({ path: path.join(out, file) });
       items.push({ id, title: `z${zoom} · ${theme}`, text: `${reasons.join(', ')} at ${lat}, ${lon}`, images: [file] });
@@ -57,6 +66,6 @@ try {
 }
 const manifest = { title: `Continuous zoom checks · ${commit}`, intro: environment, sections };
 await writeFile(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-await writeFile(path.join(out, 'captures.json'), JSON.stringify({ commit, partial, url, zooms, environment, cameras, findings, errors }, null, 2) + '\n');
+await writeFile(path.join(out, 'captures.json'), JSON.stringify({ commit, partial, url, zooms, environment, cameras, symbols, findings, errors }, null, 2) + '\n');
 console.log(`${sections.reduce((n, s) => n + s.items.length, 0)} captures for ${commit} in ${out} (${environment})`);
 if (findings.length || errors.length) process.exitCode = 1;
