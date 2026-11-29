@@ -73,21 +73,24 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
   const plain = url.slice('early://'.length);
   const path = new URL(plain).pathname;
   if (pmtilesLoader && isTile(path)) {
-    const cache = await caches.open('sheets-tiles-v3');
+    let data;
     try {
-      const data = await pmtilesLoader.tile(path, abort.signal);
-      if (data.byteLength) {
-        await cache.put(plain, new Response(data));
-        const keys = await cache.keys();
-        for (const old of keys.slice(0, Math.max(0, keys.length - 3000))) await cache.delete(old);
-      }
-      return { data };
+      data = await pmtilesLoader.tile(path, abort.signal);
     } catch (error) {
       if (abort.signal.aborted) throw error;
-      const saved = await cache.match(plain);
+      const saved = await caches.open('sheets-tiles-v3').then((cache) => cache.match(plain)).catch(() => null);
       if (saved) return { data: await saved.arrayBuffer() };
       throw error;
     }
+    if (data.byteLength) {
+      try {
+        const cache = await caches.open('sheets-tiles-v3');
+        await cache.put(plain, new Response(data));
+        const keys = await cache.keys();
+        for (const old of keys.slice(0, Math.max(0, keys.length - 3000))) await cache.delete(old);
+      } catch { /* Cache Storage can be unavailable or full; the downloaded tile still works. */ }
+    }
+    return { data };
   }
   const early = window.early?.[path];
   if (early) {

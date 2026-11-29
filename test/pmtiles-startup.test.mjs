@@ -45,3 +45,22 @@ test('map startup enables the archive loader only for the switch', () => {
     assert.equal(vm.runInNewContext(`${selection}\nusePmtiles`, { URLSearchParams, location: { search } }), expected, search);
   }
 });
+
+test('cache failures do not discard a successfully downloaded archive tile', async () => {
+  const source = main.match(/maplibregl\.addProtocol\('early',[\s\S]*?\n\}\);/)[0];
+  for (const failure of ['open', 'put', 'keys', 'delete']) {
+    let protocol;
+    const cache = {
+      put: async () => { if (failure === 'put') throw Error('quota'); },
+      keys: async () => { if (failure === 'keys') throw Error('storage'); return Array(3001).fill('old'); },
+      delete: async () => { if (failure === 'delete') throw Error('storage'); },
+    };
+    const context = { URL, Response, isTile: () => true,
+      caches: { open: async () => { if (failure === 'open') throw Error('storage'); return cache; } },
+      maplibregl: { addProtocol: (_, fn) => { protocol = fn; } },
+      pmtilesLoader: { tile: async () => new TextEncoder().encode('downloaded').buffer } };
+    vm.runInNewContext(source, context);
+    const result = await protocol({ url: 'early://https://map.test/tiles/ground/10/1/1.pbf' }, { signal: new AbortController().signal });
+    assert.equal(new TextDecoder().decode(result.data), 'downloaded', failure);
+  }
+});
