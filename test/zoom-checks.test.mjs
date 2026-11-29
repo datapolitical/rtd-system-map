@@ -98,3 +98,11 @@ test('zoom reports retain explicit candidate evidence limitations', async () => 
   const report = await runZoomChecks(subject);
   assert.deepEqual(report.evidence, subject.evidence);
 });
+
+test('frame-specific labels replace static plan placements', async () => {
+  const subject = build();
+  const frame = subject.frameAt;
+  subject.frameAt = (zoom) => ({ ...frame(zoom), labels: [label('dynamic'), label('dynamic-list', 0, 55, { kind: 'route-list' })] });
+  const report = await runZoomChecks(subject);
+  assert.ok(report.results.every((row) => row.counts.labels === 2 && row.counts.routeLists === 1));
+});

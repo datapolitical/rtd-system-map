@@ -30,3 +30,29 @@ export function fixedStationCandidates(features, referenceZoom, zoom) {
       room: [(box[2] - box[0]) * scale, (box[3] - box[1]) * scale] }];
   });
 }
+
+// Candidate center of a line-placed route or street label. The build records
+// its anchor and drawing-scale ink; the page keeps text-offset in ems while
+// text-size follows the zoom. MapLibre may place or suppress it elsewhere.
+export function scaledLineCandidate(label, referenceZoom, zoom) {
+  if (!['route-list', 'street-name'].includes(label.kind) || !label.anchor) return label;
+  const index = DRAWINGS.findIndex((d) => d.zoom === referenceZoom);
+  if (index < 0) throw new Error('Unknown drawing zoom');
+  const next = DRAWINGS[index + 1];
+  const start = label.size;
+  const end = next ? SIZES.busLabelSize[next.id] : start;
+  const duration = next ? next.zoom - referenceZoom : 1;
+  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  let size = lerp(start, end, (zoom - referenceZoom) / duration);
+  const entering = label.kind === 'route-list' ? referenceZoom === 12 : referenceZoom === 14;
+  if (entering) {
+    const half = start + 0.5 / duration * (end - start);
+    size = zoom < referenceZoom + 0.5 ? lerp(start * 0.35, half, (zoom - referenceZoom) / 0.5)
+      : next ? lerp(half, end, (zoom - referenceZoom - 0.5) / (duration - 0.5)) : start;
+  }
+  const originalAnchor = toWorld(label.anchor, referenceZoom), original = toWorld(label.at, referenceZoom);
+  const scale = size / start;
+  const offset = original.map((v, i) => (v - originalAnchor[i]) * scale);
+  const origin = toWorld(label.anchor, zoom);
+  return { ...label, size, offset, at: toLonLat(origin.map((v, i) => v + offset[i]), zoom), room: label.room.map((v) => v * scale) };
+}

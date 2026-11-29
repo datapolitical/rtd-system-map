@@ -5,6 +5,8 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { DRAWINGS, BUS_WIDTH, drawingAt } from '../../public/js/sheets/style.js';
 import { letteringPlan } from '../../scripts/lib/lettering-plan.mjs';
+import { planAt } from './plan.mjs';
+import { fixedStationCandidates, scaledLineCandidate } from './production-labels.mjs';
 import { productionRail, productionTracks, productionPackCandidates, renderedPack, productionBars, productionEnds } from './production-rail.mjs';
 
 const dir = path.resolve(process.env.ZOOM_DATA_DIR ?? 'public/data');
@@ -54,7 +56,26 @@ export default {
     const rails = productionRail(d.features, zoom).map((rail) => ({ ...rail, labelOwns: railLabels.get(rail.route) ?? [] }));
     const buses = d.features.flatMap((f, i) => f.properties.kind !== 'bus' ? [] : [{ id: `bus:${i}`, kind: 'bus',
       path: f.geometry.coordinates, width: busWidth(f.properties.cls, zoom) }]);
-    return { strokes: [...bars, ...rails, ...buses], packs: d.packs.map((p) => renderedPack(p, d.zoom, zoom)),
+    const labels = planAt(plan, zoom);
+    const fixed = new Map();
+    for (const name of fixedStationCandidates(d.features, d.zoom, zoom)) {
+      const station = name.id.split(':')[1];
+      if (!fixed.has(station)) fixed.set(station, []);
+      fixed.get(station).push(name);
+    }
+    const planned = new Map();
+    for (const label of labels.filter((l) => l.kind === 'station-name')) {
+      const station = label.id.split(':')[1];
+      if (!planned.has(station)) planned.set(station, []);
+      planned.get(station).push(label);
+    }
+    const names = labels.map((label) => {
+      if (label.kind !== 'station-name') return scaledLineCandidate(label, d.zoom, zoom);
+      const station = label.id.split(':')[1], candidate = fixed.get(station);
+      if (candidate?.length !== 1 || planned.get(station)?.length !== 1) return label;
+      return { ...label, ...candidate[0], id: label.id };
+    });
+    return { labels: names, strokes: [...bars, ...rails, ...buses], packs: d.packs.map((p) => renderedPack(p, d.zoom, zoom)),
       ends: productionEnds(d.tracks, bars, d.zoom, zoom) };
   },
 };

@@ -27,3 +27,15 @@ test('continuity keeps symbol offsets in pixels when zoom changes', async () => 
   after.offset = [before.offset[0] + 3, before.offset[1]];
   assert.equal(continuityFindings([before], [after], 12.1)[0].kind, 'label-moved');
 });
+
+test('line label candidates preserve screen offset and grow on entry', async () => {
+  const { scaledLineCandidate } = await import('../qa/zoom/production-labels.mjs');
+  const { toLonLat } = await import('../qa/drawn/mercator.mjs');
+  const anchor = [-105, 40], origin = toWorld(anchor, 12);
+  const label = { kind: 'route-list', anchor, at: toLonLat([origin[0], origin[1] - 10], 12), size: 8.5, room: [40, 10] };
+  const atEntry = scaledLineCandidate(label, 12, 12);
+  assert.ok(Math.abs(atEntry.offset[1] + 3.5) < 1e-6);
+  const later = scaledLineCandidate(label, 12, 12.5);
+  assert.ok(later.room[0] > atEntry.room[0]);
+  assert.ok(Math.abs(toWorld(later.at, 12.5)[1] - toWorld(anchor, 12.5)[1] - later.offset[1]) < 1e-6);
+});

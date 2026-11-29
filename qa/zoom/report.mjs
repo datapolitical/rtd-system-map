@@ -52,8 +52,9 @@ export async function runZoomChecks(build, { partial = false } = {}) {
   const results = [];
   let previous = [];
   for (const zoom of zooms) {
-    const { strokes, packs, ends, handovers = [] } = await frameAt(zoom);
-    const labels = planAt(plan, zoom);
+    const { strokes, packs, ends, handovers = [], labels: frameLabels } = await frameAt(zoom);
+    const labels = frameLabels ?? planAt(plan, zoom);
+    if (!Array.isArray(labels)) throw new Error(`Invalid lettering evidence at z${zoom}`);
     const bars = strokes.filter((s) => s.kind === 'bar');
     if (!labels.length || !bars.length || !strokes.some((s) => s.kind === 'rail') || !packs.length || !ends.length
       || strokes.some((s) => !s.id || !isPath(s.path) || !(s.width > 0 && Number.isFinite(s.width)))
