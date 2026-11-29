@@ -1,0 +1,6 @@
+{
+  "source": "Production data built 1855d8a; page 3c0ffc2; iPhone 14 emulation Chromium 140 SwiftShader; light screenshot rail-interior-candidate/light-1.png",
+  "interior": {"zoom": 14, "at": [-104.91147730846689, 39.640515296025406], "row": 996, "x": 565, "dpr": 3, "background": 6, "edgePixels": 1, "slopeMin": 0.35, "slopeMax": 0.5, "minimum": 2,
+    "rgb": [[183,19,24],[183,19,24],[183,19,24],[183,19,24],[207,105,107],[245,243,239],[245,243,239],[245,243,239],[245,243,239],[245,243,239],[245,243,239],[126,91,159],[85,38,131],[85,38,131],[85,38,131],[85,38,131],[85,38,131],[85,38,131],[85,38,131],[85,38,131],[85,38,131],[85,38,131]]},
+  "junction": {"zoom": 11.99, "at": [-104.99764866703612, 39.756286202813385], "routes": ["A", "N"], "occluded": true, "reason": "Union Station bar and branch obscure the common stretch; do not infer a pack gap from this viewport"}
+}

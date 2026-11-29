@@ -106,3 +106,12 @@ test('frame-specific labels replace static plan placements', async () => {
   const report = await runZoomChecks(subject);
   assert.ok(report.results.every((row) => row.counts.labels === 2 && row.counts.routeLists === 1));
 });
+
+test('uncalibrated production pack flags are explicitly indeterminate', async () => {
+  const subject = build({ broken: true });
+  subject.evidence = { mode: 'candidate' };
+  const report = await runZoomChecks(subject);
+  const flags = report.results.flatMap((row) => row.findings).filter((f) => f.kind.startsWith('rail-spacing'));
+  assert.ok(flags.length);
+  assert.ok(flags.every((f) => f.kind === 'rail-spacing-indeterminate' && f.provisionalKind === 'rail-spacing'));
+});

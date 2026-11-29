@@ -120,3 +120,13 @@ is not proof of the same symbol instance or its glyph bounds. The frozen
 rendered controls in `test/fixtures/zoom-rendered-streets.json` cover three
 observed disappearances, two retained names (one in a route list), and one
 unobserved baseline.
+
+The rail evidence helper classifies a bounded rendered gap as below minimum,
+at or above minimum, or indeterminate. A threshold crossed by the interval,
+unknown measurement bounds, clipping, or icon occlusion is indeterminate; it
+never relaxes the specified minimum. The frozen E/T raster cross-section shows
+separation but cannot resolve the 2 px threshold, and the Union Station A/N
+junction is bar-occluded. The historical tapered-pack pin remains a separate
+positive rendered-geometry replay. Production candidate reports label their
+uncalibrated spacing flags `rail-spacing-indeterminate`; they cannot pass
+acceptance until bounds, clipping and junction matching are established.

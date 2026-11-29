@@ -22,7 +22,7 @@ function captureViews(events, results, center, min, max) {
     const z = Number(zoom.toFixed(6));
     const steps = kind === 'handover' ? [z - 0.01, z, z + 0.01].map((v) => Number(v.toFixed(6))) : [z];
     const nearby = results.filter((row) => steps.includes(row.zoom));
-    const ranks = new Map([['label-overlap', 2], ['label-on-stroke', 2], ['label-disappeared', 3], ['label-moved', 4], ['rail-end', 4], ['rail-spacing', 5]]);
+    const ranks = new Map([['label-overlap', 2], ['label-on-stroke', 2], ['label-disappeared', 3], ['label-moved', 4], ['rail-end', 4], ['rail-spacing', 5], ['rail-spacing-indeterminate', 5]]);
     const fault = nearby.flatMap((row) => row.findings).sort((a, b) => ranks.get(b.kind) - ranks.get(a.kind))[0];
     const tightest = nearby.map((row) => row.tightest).filter(Boolean).sort((a, b) => a.gap - b.gap)[0];
     const location = fault?.at ?? at ?? tightest?.at ?? center;
@@ -72,7 +72,10 @@ export async function runZoomChecks(build, { partial = false } = {}) {
       const projected = paths.map((line) => [line.map((at) => toWorld(at, zoom))]);
       const gap = measureGap(...projected, (widths[0] + widths[1]) / 2);
       const finding = spacingFinding(gap, minimum, zoom, ids, paths[0][0]);
-      if (finding) findings.push(finding);
+      if (finding) findings.push(build.evidence?.mode === 'candidate'
+        ? { ...finding, kind: 'rail-spacing-indeterminate', provisionalKind: finding.kind,
+          reason: 'rendered uncertainty, clipping and junction status are not established' }
+        : finding);
       if (!tightest || gap.gap < tightest.gap) tightest = { gap: gap.gap, at: paths[0][0] };
     }
     const routeLists = labels.filter((label) => label.kind === 'route-list').length;
