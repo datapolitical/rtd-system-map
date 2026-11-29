@@ -103,8 +103,13 @@ export function continuityFindings(before, after, zoom, handovers = []) {
     if (!current) return [{ kind: 'label-disappeared', zoom, at: label.at, ids: [label.id] }];
     let px;
     if (label.at && current.at) {
-      const [x, y] = toWorld(label.at, zoom);
-      const [nx, ny] = toWorld(current.at, zoom);
+      // An offset attached to a symbol is in screen pixels, not ground
+      // coordinates. Reproject its anchor but keep that offset unscaled.
+      const position = (item) => item.anchor && item.offset
+        ? toWorld(item.anchor, zoom).map((v, i) => v + item.offset[i])
+        : toWorld(item.at, zoom);
+      const [x, y] = position(label);
+      const [nx, ny] = position(current);
       px = Math.hypot(nx - x, ny - y);
     }
     if (px > MOVE_PX || (label.anchorSide && current.anchorSide && label.anchorSide !== current.anchorSide)) {

@@ -83,3 +83,18 @@ from the report, pinch through both ways, including a fast pinch to 16.
 Record the device, OS, browser, connection, zooms, time and any blank,
 doubled or flickering frames. A software renderer can measure transfer
 and show static captures. Its frame times do not establish phone performance.
+
+## Production diagnostics in progress
+
+`node qa/zoom/production-names.mjs [data-dir] [report.json]` samples the
+fixed, unpicked station-name candidates from the production drawings. It
+compares geographic anchors at the closer zoom while retaining their offsets
+in CSS pixels. Multiple names for one station are reported as ambiguous and
+are not paired. These candidates do not establish which tile symbols MapLibre
+actually placed; they do not cover line-placed or variable-anchor labels.
+
+`production-rail.mjs` projects the emitted rail pieces and station icons and
+can produce candidate adjacent pack paths and rail-end matches. Its pack
+matching and junction exclusions are diagnostic until corroborated against
+rendered views. Neither diagnostic replaces the complete build adapter or the
+full `check:zoom` acceptance run.
