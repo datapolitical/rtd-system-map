@@ -21,3 +21,26 @@ test('production rail applies signed slot offsets in screen pixels', () => {
   assert.ok(Math.abs(ys[1] - 3) < 1e-6);
   assert.throws(() => productionRail([feature(undefined)], zoom));
 });
+
+test('production track reconstruction joins slot pieces but keeps separate runs', async () => {
+  const { productionTracks } = await import('../qa/zoom/production-rail.mjs');
+  const feature = (route, slot, coordinates) => ({ properties: { kind: 'rail', route, slot }, geometry: { type: 'LineString', coordinates } });
+  const p = [[-105, 40], [-104.999, 40], [-104.998, 40], [-104.9, 40]];
+  const tracks = productionTracks([feature('A', 0, p.slice(0, 2)), feature('A', 0.5, p.slice(1, 3)), feature('A', 0, p.slice(2, 4)), feature('B', 1, p.slice(0, 2))], 12);
+  assert.equal(tracks.length, 2);
+  assert.equal(tracks[0].pieces.length, 3);
+  assert.equal(tracks[1].route, 'B');
+  const separate = productionTracks([feature('A', 0, p.slice(0, 2)), feature('A', 0, p.slice(2, 4))], 12);
+  assert.deepEqual(separate.map((t) => t.run), [0, 1]);
+});
+
+test('bounded shared-track search preserves threshold decisions', async () => {
+  const { nearestInGrid, segmentGrid, sharedPairs } = await import('../scripts/lib/widezoom.mjs');
+  const grid = segmentGrid([[[0, 0], [100, 0]]]);
+  for (const p of [[50, 1], [50, 2], [0, -1], [500, 500]]) {
+    assert.equal(nearestInGrid(grid, p, 1.5) <= 1.5, nearestInGrid(grid, p) <= 1.5);
+  }
+  const center = (y) => Array.from({ length: 30 }, (_, x) => [x, y]);
+  const tracks = [{ route: 'A', run: 0, center: center(0) }, { route: 'B', run: 0, center: center(1) }, { route: 'C', run: 0, center: center(4) }];
+  assert.deepEqual(sharedPairs({ tracks }).map(({ a, b }) => [a, b]), [['A', 'B']]);
+});

@@ -212,14 +212,16 @@ export function segmentGrid(paths, cell = 24) {
   return { map, cell, key, span };
 }
 
-/** The nearest distance from `p` to any segment in a `segmentGrid`. */
-export function nearestInGrid(grid, p) {
+/** The nearest distance from `p` to any segment in a `segmentGrid`. With a
+ * finite limit, only the comparison against that limit is guaranteed. */
+export function nearestInGrid(grid, p, limit = Infinity) {
   const cx = Math.floor(p[0] / grid.cell), cy = Math.floor(p[1] / grid.cell);
   let best = Infinity;
   const { x0, x1, y0, y1 } = grid.span;
   // Out as far as the farthest occupied cell, so a lone far segment is found too.
   const last = Math.max(0, cx - x0, x1 - cx, cy - y0, y1 - cy);
-  for (let ring = 0; ring <= last; ring++) {
+  const rings = Number.isFinite(limit) ? Math.min(last, Math.ceil(limit / grid.cell) + 1) : last;
+  for (let ring = 0; ring <= rings; ring++) {
     for (let dx = -ring; dx <= ring; dx++) for (let dy = -ring; dy <= ring; dy++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
       for (const seg of grid.map.get(grid.key(cx + dx, cy + dy)) ?? []) best = Math.min(best, segmentDistance(p, [seg.a, seg.b]));
@@ -250,7 +252,7 @@ export function sharedPairs(reference) {
       const grid = segmentGrid([b.center]);
       let run = 0, longest = 0, end = 0;
       for (let i = 0; i < a.center.length; i++) {
-        if (nearestInGrid(grid, a.center[i]) <= 1.5) {
+        if (nearestInGrid(grid, a.center[i], 1.5) <= 1.5) {
           run += 1;
           if (run > longest) [longest, end] = [run, i + 1];
         } else run = 0;
