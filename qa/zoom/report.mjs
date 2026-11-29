@@ -60,7 +60,7 @@ export async function runZoomChecks(build, { partial = false } = {}) {
       || ends.some((e) => !e.id || !e.bar || !isPoint(e.at))) throw new Error(`Missing or invalid drawing evidence at z${zoom}`);
     const findings = [
       ...overlapFindings(labels, strokes, zoom),
-      ...continuityFindings(previous, labels, zoom, handovers),
+      ...continuityFindings(previous.filter((label) => label.until === undefined || label.until > zoom || handovers.some((handover) => handover.from === label.id)), labels, zoom, handovers),
       ...ends.map((end) => terminalFinding(end, bars, zoom)).filter(Boolean),
     ];
     let tightest;

@@ -65,3 +65,16 @@ test('full-range report has clean and failing geometry controls and review camer
   await assert.rejects(runZoomChecks({ ...build(), minZoom: 12 }), /covers 12 to 16/);
   await assert.rejects(runZoomChecks({ ...build(), frameAt: () => ({ strokes: [], packs: [], ends: [] }) }), /missing or invalid drawing evidence/i);
 });
+
+test('full run respects explicit visibility ends and frame-scoped handovers', async () => {
+  const subject = build();
+  subject.plan.labels.push(
+    { id: 'ended', kind: 'station-name', stops: [{ zoom: 8.75, until: 12, at: near(-500, -100, 12), room: [4, 4], angle: 0 }] },
+    { id: 'old', kind: 'station-name', stops: [{ zoom: 8.75, until: 13, at: near(0, -150, 13), room: [4, 4], angle: 0 }] },
+    { id: 'new', kind: 'station-name', stops: [{ zoom: 13, at: near(0, -150, 13), room: [4, 4], angle: 0 }] },
+  );
+  const frameAt = subject.frameAt;
+  subject.frameAt = (zoom) => ({ ...frameAt(zoom), handovers: zoom === 13 ? [{ from: 'old', to: 'new' }] : [] });
+  const report = await runZoomChecks(subject);
+  assert.deepEqual(report.results.flatMap((row) => row.findings).filter((finding) => finding.kind.startsWith('label-')), []);
+});
