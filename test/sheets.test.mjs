@@ -1261,24 +1261,6 @@ test('a weight gathered at a corner is not handed on down a route, and not taken
   assert.equal(split.find((s) => s.routes === '1 2 3').cls, 'c30');
 });
 
-test('a scroll or a pinch goes to the next sheet the way it was heading, and never back the way it came', async () => {
-  const { settle } = await import('../public/js/sheets/settle.js');
-  const zooms = SHEETS.map((s) => s.zoom);
-  const [a, b, c] = zooms;
-  const last = zooms.length - 1;
-  assert.equal(settle(zooms, 0, a, a + 0.15), 1, 'one notch of a wheel is enough');
-  assert.equal(settle(zooms, 1, b, b - 0.15), 0, 'and one notch back');
-  assert.equal(settle(zooms, 0, a, a + 0.05), 0, 'a slip changes nothing');
-  assert.equal(settle(zooms, 0, a, a + 0.2, { least: 0.25 }), 0, 'a pinch has to be firmer');
-  assert.equal(settle(zooms, 1, a + 0.9, a + 1.1), 1, 'caught on its way to a sheet, a scroll the same way carries on to it');
-  assert.equal(settle(zooms, 1, a + 0.9, a + 0.7), 0, 'and a scroll the other way turns back');
-  assert.equal(settle(zooms, 2, c - 0.05, c - 0.2), 1, 'a map all but arrived has arrived');
-  assert.equal(settle(zooms, 0, a, b + 0.3), 1, 'a little past a sheet rests on it');
-  assert.equal(settle(zooms, 0, a, b + 0.8), 2, 'well past, it goes on to the next');
-  assert.equal(settle(zooms, 0, a, a - 0.4), 0);
-  assert.equal(settle(zooms, last, zooms[last], zooms[last] + 0.4), last);
-});
-
 test('a list too long for one row is stacked in two beside a straight street, turned the way the street runs', async () => {
   const { stacked } = await import('../scripts/lib/sheets.mjs');
   const { sheetStyle } = await import('../public/js/sheets/style.js');

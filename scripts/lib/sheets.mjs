@@ -1,3 +1,4 @@
+import { railDrawing } from './zoom-rail.mjs';
 // The five sheets (DESIGN.md, "Five sheets"). The map is five finished
 // drawings, each for one fixed zoom on a phone, like five printed maps. This
 // turns the build's network into what one sheet draws: every rail line as one
@@ -3842,13 +3843,15 @@ export function placeStreetLetters(stretch, stops, solid, across = []) {
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
-export function drawSheet(data, sheet) {
+export function drawSheet(data, sheet, { continuous = false } = {}) {
   // A zoom draws the sheet between the two it falls between (#155): `drawSheet(data, 13)`.
   if (typeof sheet === 'number') sheet = sheetAt(sheet);
   const { routes, stations, streets, terminals, stops } = data;
-  const lines = railLines(routes, sheet);
   const walls = halls(terminals, sheet);
-  const marks = stationMarks(stations, lines, sheet, walls);
+  const markStations = (lines) => stationMarks(stations, lines, sheet, walls);
+  const rail = continuous ? railDrawing(railTracks(routes, sheet), sheet, markStations) : null;
+  const lines = rail?.lines ?? railLines(routes, sheet);
+  const marks = markStations(lines);
   const railIds = new Set((stations?.features ?? []).map((f) => String(f.properties.id)));
   const lat0 = streets.features.find((f) => f.geometry.type === 'LineString')?.geometry.coordinates[0][1] ?? 0;
   const endStops = (stops?.features ?? []).map((f) => ({ at: toPx(f.geometry.coordinates, sheet.zoom), routes: String(f.properties.lines ?? f.properties.routes ?? '').split(/[ ,]+/).filter(Boolean) }));
@@ -4112,7 +4115,8 @@ export function drawSheet(data, sheet) {
       features.push(feature({ kind: 'bus-street', cls: run.cls, label, lines, ...below }, { type: 'LineString', coordinates: run.path.map(back) }));
     }
   }
-  for (const l of lines) {
+  if (rail) features.push(...rail.features);
+  else for (const l of lines) {
     features.push(feature({ kind: 'rail', route: l.route, color: l.color }, { type: 'MultiLineString', coordinates: l.paths.map((p) => p.map(back)) }));
   }
   for (const m of marks) {
@@ -4120,11 +4124,29 @@ export function drawSheet(data, sheet) {
     // A bar is drawn as a short round-ended line; a single stop is a bar of no length: a dot.
     for (const [i, [a, b]] of [m.ends, ...m.more].entries()) {
       const single = dist(a, b) < 0.5;
-      features.push(feature({ ...properties, single, fat: !i && m.fat }, { type: 'LineString', coordinates: [back(a), back(single ? [a[0] + 0.5, a[1]] : b)] }));
+      const fat = !i && m.fat;
+      if (!rail) {
+        features.push(feature({ ...properties, single, fat }, { type: 'LineString', coordinates: [back(a), back(single ? [a[0] + 0.5, a[1]] : b)] }));
+        continue;
+      }
+      const mid = lerp(a, b, 0.5);
+      const { center, shift } = rail.attach(mid, String(m.lines).split(' '));
+      const angle = single ? 0 : Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      const markOffset = [shift[0] * cos + shift[1] * sin, shift[1] * cos - shift[0] * sin].map((v) => Math.round(v * 100) / 100);
+      const w = SIZES.rail[sheet.id];
+      const thin = single ? w + 1.4 : w * 0.72 + (m.hub ? 2.2 : 0);
+      const width = fat ? 1.6 * thin + 1 : thin;
+      const mark = `station-bar-${Math.round(dist(a, b) * 2)}-${Math.round(width * 4)}`;
+      features.push(feature({ ...properties, single, fat, angle: angle * 180 / Math.PI, markOffset, mark }, { type: 'Point', coordinates: back(center) }));
     }
   }
   for (const b of discs) {
-    features.push(feature({ kind: 'letter', route: b.route, color: b.color, ink: b.ink }, { type: 'Point', coordinates: back(b.at) }));
+    const { center, shift } = rail ? rail.attach(b.at, [b.route]) : { center: b.at, shift: [0, 0] };
+    const size = (SIZES.letterDisc[sheet.id] - 1.5) * SIZES.letterText;
+    const attached = rail ? { px: shift.map((v) => Math.round(v * 100) / 100),
+      em: [shift[0] / size, shift[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) } : {};
+    features.push(feature({ kind: 'letter', route: b.route, color: b.color, ink: b.ink, ...attached }, { type: 'Point', coordinates: back(center) }));
   }
   // A name with a second place for a picked route (names) says which picks it gives way to
   // (`under`), and each second place which picks show it (`alt`), as "|28|0|"; a name with no
@@ -4139,24 +4161,28 @@ export function drawSheet(data, sheet) {
       const nid = `${ni}.${k}`;
       const reach = [place.box, ...place.letters.map((b) => { const r = SIZES.nameLetter[sheet.id]; return [b.at[0] - r, b.at[1] - r, b.at[0] + r, b.at[1] + r]; })];
       const bx = [Math.min(...reach.map((b) => b[0])) - n.at[0], Math.min(...reach.map((b) => b[1])) - n.at[1], Math.max(...reach.map((b) => b[2])) - n.at[0], Math.max(...reach.map((b) => b[3])) - n.at[1]].map(fixed).join(',');
-      features.push(feature({ kind: 'station', shape: 'name', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines, minor: n.minor, text: place.text, anchor: place.anchor, offset: place.offset, justify: place.justify, nid, bx, ...tag },
-        { type: 'Point', coordinates: back(n.at) }));
+      const attachment = rail && !place.arrow ? rail.attach(n.at, String(m.lines).split(' ')) : { center: n.at, shift: [0, 0] };
+      const nameSize = n.minor ? SIZES.nameMinor : SIZES.name[sheet.id];
+      const offset = rail ? place.offset.map((v, i) => v + attachment.shift[i] / nameSize) : place.offset;
+      features.push(feature({ kind: 'station', shape: 'name', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines, minor: n.minor, text: place.text, anchor: place.anchor, offset, justify: place.justify, nid,
+        bx: rail ? bx.split(',').map((v, i) => fixed(Number(v) + attachment.shift[i % 2])).join(',') : bx, ...tag },
+        { type: 'Point', coordinates: back(attachment.center) }));
       // On the whole district a name's letters are held to it in pixels, at its station: the page
       // rests that sheet closer than it is drawn on a wider screen (#152, main.js), and a letter
       // placed on the ground would drift off its name there. `px` places the disc, `em` its letter
       // (in the letter's own size), and `held` marks it (style.js: letter-chip).
       const held = (b) => {
-        const d = [b.at[0] - n.at[0], b.at[1] - n.at[1]];
+        const d = b.at.map((v, i) => v - attachment.center[i]);
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };
       };
-      for (const b of place.letters) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...tag, ...(sheet.whole ? held(b) : {}) }, { type: 'Point', coordinates: back(sheet.whole ? n.at : b.at) }));
+      for (const b of place.letters) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...(rail ? { stationId: m.id } : {}), ...tag, ...(sheet.whole || rail ? held(b) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
       // A pointing name's arrow, held to it in pixels like its letters (style.js: pointer).
       if (place.arrow) features.push(feature({ kind: 'pointer', name: m.name, nid, ...tag, held: true, px: [place.arrow.at[0] - n.at[0], place.arrow.at[1] - n.at[1]].map(fixed), turn: place.arrow.turn }, { type: 'Point', coordinates: back(n.at) }));
     }
   }
   // Where a bus line ends, on the sheets that draw no stops: a mark on the end of the line.
-  if (sheet.id <= 3) for (const e of ends) features.push(feature({ kind: 'bus-end', cls: e.cls, routes: listed(e.routes), ...(isExpress(String(e.routes), express) ? { express: true } : {}), ...(isExpress(String(e.routes), airport) ? { airport: true } : {}) }, { type: 'Point', coordinates: back(e.at) }));
+  if (continuous ? sheet.zoom < SIZES.stopFrom : sheet.id <= 3) for (const e of ends) features.push(feature({ kind: 'bus-end', cls: e.cls, routes: listed(e.routes), ...(isExpress(String(e.routes), express) ? { express: true } : {}), ...(isExpress(String(e.routes), airport) ? { airport: true } : {}) }, { type: 'Point', coordinates: back(e.at) }));
   // A stop RTD letters by its group says its letter where its ring would be.
   for (const r of rings) features.push(feature({ kind: 'stop', id: r.id, name: r.letter ? stopName(r.name) : r.name, heading: r.heading, routes: r.routes.join(', '), ...(r.letter ? { letter: r.letter, li: letterIndex(tables.find((t) => t.streets.includes(stopStreet(r.name))), r.letter) } : {}) }, { type: 'Point', coordinates: back(r.at) }));
   const hub = marks.find((m) => m.hub);

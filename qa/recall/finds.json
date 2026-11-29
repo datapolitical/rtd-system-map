@@ -1903,7 +1903,7 @@
       "id": "117-names-clipped",
       "issue": 117,
       "place": "Names at the screen's edges and under the card, sheet 1",
-      "said": "Thornton Crossroads / 104th, Oak, Federal Ctr, Fl… cut at the edges; Alameda, Littleton / Downtown under the card and credit",
+      "said": "Thornton Crossroads / 104th, Oak, Federal Ctr, Fl\u2026 cut at the edges; Alameda, Littleton / Downtown under the card and credit",
       "kind": "name-clipped",
       "caught_by": [
         "name-clipped"
@@ -2295,6 +2295,49 @@
       "found_by": "Chris, phone screenshots of the zoom preview, 2026-11-28",
       "pinned_by": "Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed",
       "confidence": "approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded"
+    },
+    {
+      "id": "304-boulder-drawing-flash",
+      "issue": 304,
+      "place": "Downtown Boulder Station",
+      "said": "Transit, streets and labels disappear while land cover remains during the pinch",
+      "kind": "drawing-gap",
+      "caught_by": [
+        "drawing-gap"
+      ],
+      "seen_on": [
+        "34d9ff1"
+      ],
+      "latest": {
+        "build": "34d9ff1",
+        "looked": "2026-11-28",
+        "status": "whole drawing absent in the throttled pinch frame on the parent of the handoff fix"
+      },
+      "theme": "dark",
+      "zoom": 13.18056,
+      "points": [
+        [
+          -105.27653,
+          40.01703
+        ]
+      ],
+      "radius_px": 25,
+      "capture": {
+        "view": "13.18056/40.01703/-105.27653",
+        "size": [
+          390,
+          664
+        ],
+        "px": [
+          [
+            195,
+            332
+          ]
+        ]
+      },
+      "found_by": "Chris, pinching into Boulder on an iPhone in dark mode, 2026-11-28 (issue #304)",
+      "pinned_by": "Codex, from the manual Playwright cold-pinch capture, 2026-11-28",
+      "confidence": "clear"
     }
   ]
 }

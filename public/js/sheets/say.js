@@ -6,6 +6,9 @@ export const routeName = ({ mode, route }) => (mode === 'rail' ? `${route} Line`
 /** Which sheet is showing: "Sheet 2 of 4". */
 export const sheetName = (index, count) => `Sheet ${index + 1} of ${count}`;
 
+/** The settled continuous zoom, without trailing zeroes. */
+export const zoomSaid = (zoom) => `Zoom ${Number(zoom.toFixed(2))}`;
+
 /** Said when a route is picked or cleared: "Route 15 shown, the rest faded", or "Cleared". */
 export const pickSaid = (pick) => (pick ? `${routeName(pick)} shown, the rest faded` : 'Cleared');
 
