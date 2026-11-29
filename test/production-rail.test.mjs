@@ -57,3 +57,38 @@ test('shared stretches retain separated overlaps while legacy pairs keep the lon
   assert.equal(sharedPairs(reference).length, 1);
   assert.ok(stretches[0].to < stretches[1].from);
 });
+
+test('aligns shared tracks in either direction and rejects crossings', async () => {
+  const { alignTrackStretch } = await import('../qa/zoom/production-rail.mjs');
+  const a = Array.from({ length: 50 }, (_, x) => [x, 0]);
+  const b = Array.from({ length: 50 }, (_, x) => [x, 0.5]);
+  const forward = alignTrackStretch(a, b, { from: 0, to: 50 });
+  const reverse = alignTrackStretch(a, [...b].reverse(), { from: 0, to: 50 });
+  assert.equal(forward.length, 50);
+  assert.equal(reverse.length, 50);
+  assert.ok(forward.every((m) => m.direction === 1));
+  assert.ok(reverse.every((m) => m.direction === -1));
+  assert.ok(alignTrackStretch(a, Array.from({ length: 50 }, (_, y) => [25, y - 25]), { from: 0, to: 50 }).length < 2);
+});
+
+test('track samples retain the slot of their emitted piece', async () => {
+  const { productionTracks } = await import('../qa/zoom/production-rail.mjs');
+  const zoom = 12, origin = toWorld([-105, 40], zoom);
+  const p = (x) => toLonLat([origin[0] + x, origin[1]], zoom);
+  const feature = (slot, a, b) => ({ properties: { kind: 'rail', route: 'A', slot }, geometry: { type: 'LineString', coordinates: [p(a), p(b)] } });
+  const [track] = productionTracks([feature(-0.5, 0, 30), feature(0.5, 30, 60)], zoom);
+  assert.equal(track.slots[10], -0.5);
+  assert.equal(track.slots[40], 0.5);
+  assert.equal(track.slots.length, track.center.length);
+});
+
+test('adjacent candidates retain tapers, reject wider packs and split discontinuities', async () => {
+  const { adjacentTrackMatches } = await import('../qa/zoom/production-rail.mjs');
+  const a = { slots: Array(70).fill(0) };
+  const b = { slots: [...Array(25).fill(1), ...Array(20).fill(2), ...Array(25).fill(0.8)] };
+  const matches = Array.from({ length: 70 }, (_, i) => ({ a: i, b: i, direction: 1 }));
+  const spans = adjacentTrackMatches(a, b, matches);
+  assert.deepEqual(spans.map((s) => s.length), [25, 25]);
+  assert.equal(spans[1][0].slotDelta, 0.8);
+  assert.deepEqual(adjacentTrackMatches(a, b, matches.slice(0, 19)), []);
+});

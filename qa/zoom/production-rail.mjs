@@ -2,7 +2,7 @@
 // A drawing's coordinates are the shared track; MapLibre offsets each feature
 // by its slot times the continuously interpolated pitch.
 import { DRAWINGS, SHEETS, drawingAt } from '../../public/js/sheets/style.js';
-import { offset, resample, SIZES } from '../../scripts/lib/sheets.mjs';
+import { length, offset, resample, SIZES } from '../../scripts/lib/sheets.mjs';
 import { toWorld, toLonLat } from '../drawn/mercator.mjs';
 
 function curve(table, zoom) {
@@ -64,6 +64,77 @@ export function productionTracks(features, zoom) {
     track.coordinates.push(...coords.slice(track.coordinates.length ? 1 : 0));
     track.pieces.push(feature);
   }
-  return tracks.map(({ coordinates, ...track }) => ({ ...track,
-    center: resample(coordinates.map((p) => toWorld(p, zoom)), 1) }));
+  return tracks.map(({ coordinates, ...track }) => {
+    const center = resample(coordinates.map((p) => toWorld(p, zoom)), 1);
+    let end = 0;
+    const boundaries = track.pieces.map((piece) => {
+      end += length(piece.geometry.coordinates.map((p) => toWorld(p, zoom)));
+      return { end, slot: piece.properties.slot };
+    });
+    let piece = 0;
+    const slots = center.map((_, i) => {
+      while (piece < boundaries.length - 1 && i >= boundaries[piece].end) piece++;
+      return boundaries[piece].slot;
+    });
+    return { ...track, center, slots };
+  });
+}
+
+// Align a shared stretch with the second run in reference pixels. Samples are
+// approximately one pixel apart. A heading check rejects crossings; the
+// returned indices preserve direction so callers can trim both runs together.
+export function alignTrackStretch(a, b, { from, to }, tolerance = 1.5) {
+  const cell = 4;
+  const grid = new Map();
+  const key = (x, y) => `${x},${y}`;
+  for (let i = 0; i < b.length; i++) {
+    const [x, y] = b[i];
+    const k = key(Math.floor(x / cell), Math.floor(y / cell));
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push(i);
+  }
+  const heading = (path, i) => {
+    const p = path[Math.max(0, i - 1)], q = path[Math.min(path.length - 1, i + 1)];
+    const dx = q[0] - p[0], dy = q[1] - p[1], length = Math.hypot(dx, dy);
+    return length ? [dx / length, dy / length] : [0, 0];
+  };
+  const matches = [];
+  for (let i = from; i < to; i++) {
+    const p = a[i], h = heading(a, i);
+    const cx = Math.floor(p[0] / cell), cy = Math.floor(p[1] / cell);
+    let best = null;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      for (const j of grid.get(key(cx + dx, cy + dy)) ?? []) {
+        const q = b[j], g = heading(b, j);
+        const dot = h[0] * g[0] + h[1] * g[1];
+        const distance = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        if (Math.abs(dot) < 0.9 || distance > tolerance || (best && best.distance <= distance)) continue;
+        best = { a: i, b: j, distance, direction: Math.sign(dot) };
+      }
+    }
+    if (best) matches.push(best);
+  }
+  return matches;
+}
+
+// Keep contiguous, direction-consistent portions of a candidate whose slots
+// are no more than one and a half apart. The threshold excludes the next line
+// over in a wider pack while retaining tapered slots for measurement. This is
+// a candidate selector, not proof that a junction is a shared pack.
+export function adjacentTrackMatches(a, b, matches, minimumSamples = 20) {
+  const spans = [];
+  let span = [];
+  const finish = () => {
+    if (span.length >= minimumSamples) spans.push(span);
+    span = [];
+  };
+  for (const match of matches) {
+    const delta = Math.abs(a.slots[match.a] - match.direction * b.slots[match.b]);
+    const previous = span.at(-1);
+    if (delta > 1.5 || (previous && (match.a !== previous.a + 1 || match.direction !== previous.direction
+      || (match.b - previous.b) * match.direction < 0 || Math.abs(match.b - previous.b) > 3))) finish();
+    if (delta <= 1.5) span.push({ ...match, slotDelta: delta });
+  }
+  finish();
+  return spans;
 }
