@@ -23,9 +23,12 @@ const theme = () => root.dataset.theme ?? (scheme.matches ? 'dark' : 'light');
 const zooms = SHEETS.map((s) => s.zoom);
 
 // Both at once: neither needs the other (index.html has already asked for them).
-const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}] = await Promise.all([
+const search = new URLSearchParams(location.search);
+const usePmtiles = search.get('tiles') === 'pmtiles' || search.has('pmtiles');
+const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}, pmtilesLoader] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
+  usePmtiles ? import('./pmtiles.js').then((m) => m.createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href)) : null,
 ]);
 window.sheetsDrawing = drawing;
 const [[west, south], [east, north]] = meta.bounds.core;
@@ -69,6 +72,26 @@ const notTile = (data) => new Uint8Array(data)[0] === 0x3c;
 maplibregl.addProtocol('early', async ({ url }, abort) => {
   const plain = url.slice('early://'.length);
   const path = new URL(plain).pathname;
+  if (pmtilesLoader && isTile(path)) {
+    let data;
+    try {
+      data = await pmtilesLoader.tile(path, abort.signal);
+    } catch (error) {
+      if (abort.signal.aborted) throw error;
+      const saved = await caches.open('sheets-tiles-v3').then((cache) => cache.match(plain)).catch(() => null);
+      if (saved) return { data: await saved.arrayBuffer() };
+      throw error;
+    }
+    if (data.byteLength) {
+      try {
+        const cache = await caches.open('sheets-tiles-v3');
+        await cache.put(plain, new Response(data));
+        const keys = await cache.keys();
+        for (const old of keys.slice(0, Math.max(0, keys.length - 3000))) await cache.delete(old);
+      } catch { /* Cache Storage can be unavailable or full; the downloaded tile still works. */ }
+    }
+    return { data };
+  }
   const early = window.early?.[path];
   if (early) {
     delete window.early[path];

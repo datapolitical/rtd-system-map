@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { DRAWINGS, drawingTileZooms } from '../public/js/sheets/style.js';
-import { tileZoomProblems } from '../scripts/lib/tile-zooms.mjs';
+import { tileZoomProblems, pmtilesProblems } from '../scripts/lib/tile-zooms.mjs';
 
 const zoomsOf = (drawing) => {
   const { minzoom, maxzoom } = drawingTileZooms(drawing);
@@ -48,4 +48,20 @@ test('publish-check runs the tile zoom assertion', async () => {
   const { readFile } = await import('node:fs/promises');
   const source = await readFile(new URL('../scripts/publish-check.mjs', import.meta.url), 'utf8');
   assert.match(source, /problems\.push\(\.\.\.await tileZoomProblems\(/);
+  assert.match(source, /problems\.push\(\.\.\.await pmtilesProblems\(/);
+});
+
+test('pmtilesProblems accepts valid archives and rejects missing or empty manifests', async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'pmtiles-check-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  assert.equal((await pmtilesProblems(root)).length, 1);
+
+  await writeFile(path.join(root, 'archives.json'), JSON.stringify({ version: 1, archives: [{ file: 'a.pmtiles' }] }));
+  assert.equal((await pmtilesProblems(root)).length, 1);
+
+  await writeFile(path.join(root, 'a.pmtiles'), '');
+  assert.equal((await pmtilesProblems(root)).length, 1);
+
+  await writeFile(path.join(root, 'a.pmtiles'), 'PMTiles');
+  assert.deepEqual(await pmtilesProblems(root), []);
 });
