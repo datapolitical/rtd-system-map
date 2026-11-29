@@ -15,9 +15,9 @@ test('rendered E/T gap is separated but its nominal threshold is unresolved', ()
   assert.equal(classifyRailEvidence({ ...bounds, minimum: c.minimum, clipped: false, occluded: false }), 'indeterminate');
   assert.ok(bounds.lower < c.minimum && bounds.upper > c.minimum);
 });
-test('a real bar-occluded junction and unknown clipping remain indeterminate', () => {
-  assert.equal(classifyRailEvidence({ lower: 0, upper: 0.1, minimum: 2, clipped: false, occluded: controls.junction.occluded }), 'indeterminate');
-  assert.equal(classifyRailEvidence({ lower: 0, upper: 0.1, minimum: 2, clipped: true, occluded: false }), 'indeterminate');
+test('a real endpoint-clipped junction and icon occlusion remain indeterminate', () => {
+  assert.equal(classifyRailEvidence({ lower: 0, upper: 0.1, minimum: 2, clipped: controls.junction.clipped, occluded: false }), 'indeterminate');
+  assert.equal(classifyRailEvidence({ lower: 0, upper: 0.1, minimum: 2, clipped: false, occluded: true }), 'indeterminate');
   assert.throws(() => classifyRailEvidence({ lower: 0, upper: 1, minimum: 2 }), /explicit/);
 });
 test('frozen rendered-geometry tapered-pack pin still fires', () => {
