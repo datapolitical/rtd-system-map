@@ -311,6 +311,32 @@ finds.push({
   confidence: 'approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded',
 });
 
+const route483Fixture = JSON.parse(fs.readFileSync(path.join(HERE, '../cross-zoom/fixtures/route483-chambers.json'), 'utf8'));
+finds.push({
+  id: 'cross-zoom-483-chambers-detour',
+  place: 'South Chambers Road near Pheasant Run',
+  said: 'the widest drawing places route 483 on Chambers and Quincy, while the closer drawing and GTFS place it on a different corridor',
+  kind: 'false-corridor',
+  caught_by: ['corridor'],
+  seen_on: [route483Fixture.drawing],
+  latest: { build: route483Fixture.drawing, looked: '2026-11-28', status: 'seen on recovered preview drawing' },
+  theme: 'dark',
+  zoom: route483Fixture.zooms[0],
+  zoom_note: 'coarse drawing used by the regression control; the screenshot camera zoom is unknown',
+  points: [[-104.812654, 39.635414]],
+  radius_px: 8,
+  found_by: 'Chris, phone screenshots of the zoom preview, 2026-11-28',
+  pinned_by: 'Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed',
+  confidence: 'approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded',
+});
+
+// The selected-route examples in #310 have data-only controls, with their
+// anchors recovered from the captured build rather than a phone image.
+for (const name of fs.readdirSync(path.join(HERE, '../cross-zoom/fixtures')).filter((name) => /^selected-.*\.json$/.test(name))) {
+  const fixture = JSON.parse(fs.readFileSync(path.join(HERE, '../cross-zoom/fixtures', name), 'utf8'));
+  finds.push(fixture.pin);
+}
+
 // Later finds are sometimes maintained directly in finds.json. Preserve them
 // when regenerating the historical pins instead of silently removing them.
 const currentFile = path.join(HERE, 'finds.json');

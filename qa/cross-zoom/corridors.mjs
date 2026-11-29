@@ -3,11 +3,13 @@
 // checks, and a mismatch alone does not establish which source is correct.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as defaultStyle from '../../public/js/sheets/style.js';
 import { csvRows, loadGtfs, readCsv, shapePoints } from '../../scripts/lib/gtfs.mjs';
-import { SegmentIndex, addLine, pixelTolerance, project, sampleLine, unproject, uncoveredIntervals } from './geometry.mjs';
+import { SegmentIndex, addLine, pixelTolerance, project, unproject, uncoveredIntervals } from './geometry.mjs';
 import { compareTopology } from './topology.mjs';
+import { compareMeetings } from './meetings.mjs';
 
 const splitRoutes = (s = '') => s.split(/,\s*/).map((r) => r.trim()).filter(Boolean);
 const featureCollection = (file) => {
@@ -25,7 +27,7 @@ export function drawingPlan(dir, drawings = defaultStyle.DRAWINGS ?? defaultStyl
   });
 }
 
-function busIndexes(features, size) {
+export function busIndexes(features, size) {
   const indexes = new Map();
   for (const f of features) {
     if (f.properties?.kind !== 'bus' || f.geometry?.type !== 'LineString') continue;
@@ -123,9 +125,9 @@ export function compareTerminals(coarse, finer, endpoints, { zoom, pixels = 8 } 
   return { candidates, unknownRoutes: [...unknownRoutes].sort() };
 }
 
-// A line label can be placed anywhere on its eligible line; only report a
-// mismatch when none of that line is near the named route. Actual collision
-// placement/visibility is not available from the build geometry alone.
+// A line label can be placed anywhere on its eligible line. Report unsupported
+// portions as possible placements, not as proof the label was actually drawn:
+// collision placement/visibility is not available from build geometry alone.
 export function compareLabels(coarse, finer, gtfs, { zoom, pixels = 8 } = {}) {
   const tolerance = pixelTolerance(zoom, pixels), size = Math.max(tolerance, 250);
   const current = busIndexes(coarse, size), next = busIndexes(finer, size);
@@ -134,26 +136,35 @@ export function compareLabels(coarse, finer, gtfs, { zoom, pixels = 8 } = {}) {
     const { kind, label } = feature.properties ?? {};
     if (!['bus-label', 'bus-stack'].includes(kind) || !label) continue;
     const geometry = feature.geometry;
-    const samples = geometry?.type === 'LineString' ? sampleLine(geometry.coordinates, tolerance / 2)
+    const points = geometry?.type === 'LineString' ? geometry.coordinates.map(project)
       : geometry?.type === 'Point' ? [project(geometry.coordinates)] : [];
-    if (!samples.length) continue;
+    if (!points.length) continue;
     for (const route of splitRoutes(label)) {
       const drawn = current.get(route), fine = next.get(route), source = gtfs.get(route);
-      if (!fine || !source) { unknownRoutes.add(route); continue; }
-      if (!drawn) {
-        const [lon, lat] = unproject(samples[Math.floor(samples.length / 2)]), scale = Math.cos(lat * Math.PI / 180);
-        const point = project([lon, lat]);
-        candidates.push({ route, lon, lat, claim: 'label', coarseDistanceM: null, fineDistanceM: fine.nearest(point) * scale, gtfsDistanceM: source.nearest(point) * scale, toleranceM: tolerance * scale });
+      if (!fine || !source) unknownRoutes.add(route);
+      const emit = (point, path, mismatch) => {
+        const [lon, lat] = unproject(point), scale = Math.cos(lat * Math.PI / 180);
+        candidates.push({ route, lon, lat, claim: 'label', placement: 'unverified', mismatch, path: path.map(unproject), coarseDistanceM: drawn ? drawn.nearest(point) * scale : null, fineDistanceM: fine ? fine.nearest(point) * scale : null, gtfsDistanceM: source ? source.nearest(point) * scale : null, toleranceM: tolerance * scale });
+      };
+      if (points.length === 1) {
+        const mismatch = [['coarse', drawn], ['fine', fine], ['gtfs', source]].filter(([, index]) => index && index.nearest(points[0], tolerance) === Infinity).map(([name]) => name);
+        if (!drawn) mismatch.push('coarse');
+        if (mismatch.length) emit(points[0], points, mismatch);
         continue;
       }
-      if (samples.some((p) => drawn.nearest(p, tolerance) !== Infinity)) continue;
-      let closest = samples[0], distance = Infinity;
-      for (const p of samples) {
-        const d = drawn.nearest(p);
-        if (d < distance) { distance = d; closest = p; }
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        const gaps = [['coarse', drawn], ['fine', fine], ['gtfs', source]].map(([name, index]) => [name, index ? uncoveredIntervals(a, b, index, tolerance) : name === 'coarse' ? [[0, 1]] : []]);
+        const boundaries = [...new Set([0, 1, ...gaps.flatMap(([, intervals]) => intervals.flat())])].sort((a, b) => a - b);
+        for (let j = 1; j < boundaries.length; j++) {
+          const start = boundaries[j - 1], end = boundaries[j], t = (start + end) / 2;
+          const mismatch = gaps.filter(([, intervals]) => intervals.some(([lo, hi]) => t > lo && t < hi)).map(([name]) => name);
+          if (!mismatch.length || end - start < 1e-10) continue;
+          const first = [a[0] + (b[0] - a[0]) * start, a[1] + (b[1] - a[1]) * start];
+          const last = [a[0] + (b[0] - a[0]) * end, a[1] + (b[1] - a[1]) * end];
+          emit([(first[0] + last[0]) / 2, (first[1] + last[1]) / 2], [first, last], mismatch);
+        }
       }
-      const [lon, lat] = unproject(closest), scale = Math.cos(lat * Math.PI / 180);
-      candidates.push({ route, lon, lat, claim: 'label', coarseDistanceM: distance * scale, fineDistanceM: fine.nearest(closest) * scale, gtfsDistanceM: source.nearest(closest) * scale, toleranceM: tolerance * scale });
     }
   }
   return { candidates, unknownRoutes: [...unknownRoutes].sort() };
@@ -183,7 +194,8 @@ export function compareCorridors(coarse, finer, gtfs, { zoom, pixels = 2 } = {})
         if (longest) {
           const midpoint = [(longest.a[0] + longest.b[0]) / 2, (longest.a[1] + longest.b[1]) / 2];
           const [lon, lat] = unproject(midpoint), scale = Math.cos(lat * Math.PI / 180);
-          candidates.push({ route, lon, lat, claim: 'corridor', mismatch: group.mismatch, fineDistanceM: fine ? fine.nearest(midpoint) * scale : null, gtfsDistanceM: source ? source.nearest(midpoint) * scale : null, toleranceM: tolerance * scale, spanM: total * scale, path: group.points.map(unproject) });
+          const finePoint = fine && source ? fine.closestPoint(midpoint) : null;
+          candidates.push({ route, lon, lat, claim: 'corridor', mismatch: group.mismatch, fineDistanceM: fine ? fine.nearest(midpoint) * scale : null, gtfsDistanceM: source ? source.nearest(midpoint) * scale : null, fineGtfsDistanceM: finePoint ? source.nearest(finePoint) * scale : null, toleranceM: tolerance * scale, spanM: total * scale, path: group.points.map(unproject) });
         }
         group = null;
       };
@@ -234,6 +246,27 @@ function addNearestStops(result, stops) {
     }
     if (nearest) finding.nearestStop = { name: nearest.name, distanceM: distance * Math.cos(finding.lat * Math.PI / 180) };
   }
+}
+
+// Suggested review order, not a finding verdict. Visible end marks and
+// selected-route corridors receive priority; metadata-only and unplaced label
+// candidates need additional evidence before a rider claim is established.
+export function rankCandidates(pairs) {
+  const ranking = [];
+  for (const pair of pairs) for (const source of ['terminals', 'pickedCorridors', 'pickedTopology', 'labels', 'corridors', 'topology', 'meetings']) {
+    for (let index = 0; index < (pair[source]?.candidates.length ?? 0); index++) {
+      const c = pair[source].candidates[index];
+      const both = c.mismatch?.includes('fine') && c.mismatch?.includes('gtfs');
+      const agreement = c.fineGtfsDistanceM != null && c.fineGtfsDistanceM <= c.toleranceM;
+      const tier = source === 'terminals' ? 0 : source === 'pickedCorridors' && both && agreement ? 1
+        : source === 'pickedTopology' ? 2 : source === 'pickedCorridors' ? 3
+          : source === 'labels' ? 4 : source === 'corridors' && both ? 5 : 6;
+      const impactDistanceM = Math.max(c.spanM ?? 0, c.claimSpanM ?? 0, c.gtfsDistanceM ?? 0, c.fineDistanceM ?? 0);
+      ranking.push({ tier, impactDistanceM, zooms: [pair.coarse.zoom, pair.finer.zoom], source, index, route: c.route, claim: c.claim,
+        place: c.nearestStop?.name ?? null, lon: c.lon, lat: c.lat });
+    }
+  }
+  return ranking.sort((a, b) => a.tier - b.tier || b.impactDistanceM - a.impactDistanceM || a.zooms[0] - b.zooms[0] || a.route.localeCompare(b.route));
 }
 
 // Run the same checks over the small preserved extracts for each known find.
@@ -296,6 +329,9 @@ async function main() {
   if (!built.code || built.code !== actualCode) throw new Error(`Drawing code fingerprint mismatch (expected ${built.code ?? 'missing'}, got ${actualCode})`);
   const plan = drawingPlan(dir, style.DRAWINGS ?? style.SHEETS);
   if (plan.length < 2) throw new Error('At least two built drawing files are required');
+  const inputFiles = ['meta.json', 'sheets.json', 'routes.geojson', 'stops.geojson', ...plan.flatMap((p) => [`sheet-${p.id}.geojson`, `sheet-${p.id}-routes.geojson`])].sort();
+  const inputHashes = Object.fromEntries(inputFiles.map((name) => [name, createHash('sha256').update(fs.readFileSync(path.join(dir, name))).digest('hex')]));
+  const inputFingerprint = createHash('sha256').update(inputFiles.map((name) => `${name}\0${inputHashes[name]}\n`).join('')).digest('hex');
   const { text, sha256 } = await loadGtfs('', zip);
   const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
   const expected = meta.sources?.gtfs?.sha256;
@@ -316,9 +352,12 @@ async function main() {
     const terminals = compareTerminals(coarse, finer, endpoints, { zoom: a.zoom });
     const labels = compareLabels(coarse, finer, gtfs, { zoom: a.zoom });
     const topology = compareTopology(coarse, finer, gtfs, { zoom: a.zoom });
-    for (const result of [corridors, pickedCorridors, terminals, labels, topology]) addNearestStops(result, stops);
-    pairs.push({ coarse: a, finer: b, corridors, pickedCorridors, terminals, labels, topology });
+    const pickedTopology = compareTopology(pickedCoarse, pickedFine, gtfs, { zoom: a.zoom });
+    const meetings = compareMeetings(coarse, finer, gtfs, { zoom: a.zoom });
+    for (const result of [corridors, pickedCorridors, terminals, labels, topology, pickedTopology, meetings]) addNearestStops(result, stops);
+    pairs.push({ coarse: a, finer: b, corridors, pickedCorridors, terminals, labels, topology, pickedTopology, meetings });
   }
-  console.log(JSON.stringify({ drawing: built.drawing, drawingCode: built.code, gtfsSha256: sha256, knownFinds, pairs }));
+  const { summarizeCandidates } = await import('./findings.mjs');
+  console.log(JSON.stringify({ drawing: built.drawing, drawingCode: built.code, inputFingerprint, inputHashes, gtfsSha256: sha256, knownFinds, summary: summarizeCandidates(pairs), ranking: rankCandidates(pairs), pairs }));
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main().catch((error) => { console.error(error.message); process.exitCode = 1; });

@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { SegmentIndex, addLine, distanceToSegment, pixelTolerance, project, sampleLine, unproject, uncoveredIntervals } from '../qa/cross-zoom/geometry.mjs';
-import { compareCorridors, compareLabels, compareTerminals, gtfsEndpoints, pickedBusFeatures, verifyKnownFinds } from '../qa/cross-zoom/corridors.mjs';
+import { compareCorridors, compareLabels, compareTerminals, gtfsEndpoints, pickedBusFeatures, rankCandidates, verifyKnownFinds } from '../qa/cross-zoom/corridors.mjs';
 import { compareTopology } from '../qa/cross-zoom/topology.mjs';
+import { compareMeetings } from '../qa/cross-zoom/meetings.mjs';
+import { candidateStatus, summarizeCandidates, verifyReportInputs } from '../qa/cross-zoom/findings.mjs';
 
 const nearPin = (candidate, pin, zoom) => pin.points.some((point) => {
   const a = project(point), b = project([candidate.lon, candidate.lat]);
@@ -11,7 +16,7 @@ const nearPin = (candidate, pin, zoom) => pin.points.some((point) => {
 });
 
 test('all declared frozen screenshot finds are caught before a scan runs', () => {
-  assert.equal(verifyKnownFinds().length, 3);
+  assert.equal(verifyKnownFinds().length, 7);
 });
 
 test('a long line is tested between vertices and finds a displaced middle', () => {
@@ -30,6 +35,7 @@ test('index searches cell boundaries, and zoom tolerance halves per level', () =
   const index = new SegmentIndex(100);
   index.add([99, 5], [101, 5]);
   assert.equal(index.nearest([102, 6], 3), Math.SQRT2);
+  assert.deepEqual(index.closestPoint([102, 6]), [101, 5]);
   assert.equal(index.nearest([102, 6], 0.5), Infinity);
   assert.equal(pixelTolerance(13, 8), 2 * pixelTolerance(14, 8));
   const point = [-104.9, 39.7];
@@ -89,7 +95,15 @@ test('a picked route is checked even when ordinary strokes are correct', () => {
   const gtfs = new Map([['A', source]]);
   assert.equal(compareCorridors([feature('bus', straight)], [feature('bus', straight)], gtfs, { zoom: 15 }).candidates.length, 0);
   const picked = compareCorridors(pickedBusFeatures([feature('route-line', detour)]), pickedBusFeatures([feature('route-line', straight)]), gtfs, { zoom: 15 });
-  assert.ok(picked.candidates.some((candidate) => candidate.route === 'A'));
+  assert.ok(picked.candidates.some((candidate) => candidate.route === 'A' && candidate.fineGtfsDistanceM < 0.01));
+});
+
+test('the suggested review order distinguishes visible marks and selected routes from metadata', () => {
+  const item = (route, extra = {}) => ({ route, claim: 'corridor', lon: 0, lat: 0, ...extra });
+  const pair = { coarse: { zoom: 10 }, finer: { zoom: 11 }, terminals: { candidates: [item('A', { claim: 'terminal', gtfsDistanceM: 500 })] },
+    pickedCorridors: { candidates: [item('B', { mismatch: ['fine', 'gtfs'], spanM: 800, fineGtfsDistanceM: 1, toleranceM: 10 })] },
+    pickedTopology: { candidates: [] }, labels: { candidates: [] }, corridors: { candidates: [item('C', { mismatch: ['fine', 'gtfs'], spanM: 3000 })] }, topology: { candidates: [] } };
+  assert.deepEqual(rankCandidates([pair]).map((entry) => entry.route), ['A', 'B', 'C']);
 });
 
 test('a terminal mark is compared to trip endpoints, including short turns', () => {
@@ -114,13 +128,16 @@ test('a terminal mark is compared to trip endpoints, including short turns', () 
   assert.deepEqual(compareTerminals(coarse, fine, incomplete, { zoom: 15 }).unknownRoutes, ['A']);
 });
 
-test('a label only flags a route absent from its entire placement line', () => {
+test('a label reports unsupported placement portions without claiming actual visibility', () => {
   const route = { properties: { kind: 'bus', routes: 'A' }, geometry: { type: 'LineString', coordinates: [[-105, 39.7], [-104.99, 39.7]] } };
   const label = { properties: { kind: 'bus-label', label: 'A' }, geometry: { type: 'LineString', coordinates: [[-105, 39.702], [-104.99, 39.702]] } };
   const source = new SegmentIndex(500);
   addLine(source, route.geometry.coordinates);
-  assert.equal(compareLabels([route, label], [route], new Map([['A', source]]), { zoom: 15 }).candidates.length, 1);
+  const wrong = compareLabels([route, label], [route], new Map([['A', source]]), { zoom: 15 });
+  assert.ok(wrong.candidates.length && wrong.candidates.every((c) => c.placement === 'unverified'));
   label.geometry.coordinates[1] = [-104.99, 39.7];
+  assert.ok(compareLabels([route, label], [route], new Map([['A', source]]), { zoom: 15 }).candidates.length);
+  label.geometry.coordinates = route.geometry.coordinates;
   assert.equal(compareLabels([route, label], [route], new Map([['A', source]]), { zoom: 15 }).candidates.length, 0);
   const absent = compareLabels([label], [route], new Map([['A', source]]), { zoom: 15 });
   assert.equal(absent.candidates.length, 1);
@@ -185,4 +202,85 @@ test('a loop shown by the coarse drawing is checked against finer and GTFS paths
   }
   const split = compareTopology([feature(loop)], [feature(loop)], new Map([['A', splitSource]]), { zoom: 15 });
   assert.equal(split.candidates.filter((c) => c.claim === 'loop').length, 0);
+});
+
+test('a coarse connection is flagged when both endpoint components are disconnected', () => {
+  const feature = (coordinates) => ({ properties: { kind: 'bus', routes: 'A' }, geometry: { type: 'LineString', coordinates } });
+  const coarse = [feature([[-105, 39.7], [-104.99, 39.7]])];
+  const parts = [feature([[-105, 39.7], [-104.997, 39.7]]), feature([[-104.993, 39.7], [-104.99, 39.7]])];
+  const source = new SegmentIndex(500);
+  for (const part of parts) addLine(source, part.geometry.coordinates);
+  const disconnected = compareTopology(coarse, parts, new Map([['A', source]]), { zoom: 15 });
+  assert.ok(disconnected.candidates.some((c) => c.claim === 'connection' && c.mismatch.includes('fine') && c.mismatch.includes('gtfs')));
+  const connectedSource = new SegmentIndex(500);
+  addLine(connectedSource, coarse[0].geometry.coordinates);
+  assert.equal(compareTopology(coarse, coarse, new Map([['A', connectedSource]]), { zoom: 15 }).candidates.filter((c) => c.claim === 'connection').length, 0);
+});
+
+test('a drawn route meeting is checked geometrically without asserting a transfer', () => {
+  const feature = (route, coordinates) => ({ properties: { kind: 'bus', routes: route }, geometry: { type: 'LineString', coordinates } });
+  const a = feature('A', [[-105, 39.7], [-104.995, 39.7]]);
+  const b = feature('B', [[-104.995, 39.7], [-104.995, 39.705]]);
+  const shifted = feature('B', [[-104.993, 39.7], [-104.993, 39.705]]);
+  const ia = new SegmentIndex(500), ib = new SegmentIndex(500);
+  addLine(ia, a.geometry.coordinates); addLine(ib, shifted.geometry.coordinates);
+  const bad = compareMeetings([a, b], [a, shifted], new Map([['A', ia], ['B', ib]]), { zoom: 15 });
+  assert.ok(bad.candidates.some((c) => c.claim === 'meeting' && c.transfer === 'not-inferred' && c.mismatch.includes('fine') && c.mismatch.includes('gtfs')));
+  const correct = new SegmentIndex(500); addLine(correct, b.geometry.coordinates);
+  assert.equal(compareMeetings([a, b], [a, b], new Map([['A', ia], ['B', correct]]), { zoom: 15 }).candidates.length, 0);
+});
+
+test('a junction on the middle of a through-line is connected without noding bare crossings', () => {
+  const feature = (route, coordinates) => ({ properties: { kind: 'bus', routes: route }, geometry: { type: 'LineString', coordinates } });
+  const through = feature('A', [[-105, 39.7], [-104.99, 39.7]]);
+  const spur = feature('B', [[-104.995, 39.7], [-104.995, 39.71]]);
+  const shifted = feature('B', [[-104.99, 39.705], [-104.99, 39.71]]);
+  const a = new SegmentIndex(100), b = new SegmentIndex(100);
+  addLine(a, through.geometry.coordinates); addLine(b, shifted.geometry.coordinates);
+  const mismatch = compareMeetings([through, spur], [through, shifted], new Map([['A', a], ['B', b]]), { zoom: 16 });
+  assert.ok(mismatch.candidates.some((c) => c.mismatch.length === 2));
+  const crossing = feature('B', [[-104.995, 39.69], [-104.995, 39.71]]);
+  assert.equal(compareMeetings([through, crossing], [through, shifted], new Map([['A', a], ['B', b]]), { zoom: 16 }).candidates.length, 0);
+  const source = new SegmentIndex(100);
+  addLine(source, through.geometry.coordinates); addLine(source, spur.geometry.coordinates);
+  const coarse = feature('A', [[-105, 39.7], [-104.995, 39.7], [-104.995, 39.71]]);
+  const fine = [through, { ...spur, properties: { kind: 'bus', routes: 'A' } }];
+  assert.equal(compareTopology([coarse], fine, new Map([['A', source]]), { zoom: 16 }).candidates.filter((c) => c.claim === 'connection').length, 0);
+});
+
+test('a label attached to its coarse route still checks the closer drawing and GTFS', () => {
+  const line = (kind, y) => ({ properties: { kind, routes: 'A', label: 'A' }, geometry: { type: 'LineString', coordinates: [[-105, y], [-104.99, y]] } });
+  const source = new SegmentIndex(100); addLine(source, line('bus', 39.71).geometry.coordinates);
+  const result = compareLabels([line('bus', 39.7), line('bus-label', 39.7)], [line('bus', 39.71)], new Map([['A', source]]), { zoom: 16 });
+  assert.ok(result.candidates.some((c) => c.mismatch.includes('fine') && c.mismatch.includes('gtfs')));
+  assert.ok(result.candidates.every((c) => c.placement === 'unverified'));
+});
+
+test('deduplication retains every occurrence and ranks corroborated selected geometry', () => {
+  const c = { claim: 'corridor', route: 'A', lon: -105, lat: 39.7, path: [[-105, 39.7], [-104.999, 39.7]], fineDistanceM: 100, gtfsDistanceM: 100, fineGtfsDistanceM: 1, toleranceM: 10, spanM: 80 };
+  const pair = { coarse: { zoom: 14 }, finer: { zoom: 15 }, pickedCorridors: { candidates: [c, { ...c }] }, corridors: { candidates: [{ ...c }] } };
+  const report = summarizeCandidates([pair, { ...pair, coarse: { zoom: 15 }, finer: { zoom: 16 } }]);
+  assert.equal(report.rawCandidates, 6); assert.equal(report.groups, 1); assert.equal(report.duplicateOccurrences, 5);
+  assert.equal(report.findings[0].occurrences.length, 6); assert.equal(report.findings[0].status, 'confirmed');
+  assert.equal(report.findings[0].impactDistanceM, 100);
+  assert.equal(candidateStatus({ ...c, fineGtfsDistanceM: 50 }, 'pickedCorridors'), 'source-disagreement');
+  assert.equal(candidateStatus({ ...c, gtfsDistanceM: null }, 'pickedCorridors'), 'missing-evidence');
+  assert.equal(candidateStatus({ ...c, claim: 'branch' }, 'pickedTopology'), 'needs-topology-evidence');
+  assert.equal(candidateStatus({ ...c, claim: 'label' }, 'labels'), 'browser-required');
+  const separate = summarizeCandidates([{ ...pair, pickedCorridors: { candidates: [c, { ...c, lon: -104.98, path: [[-104.98, 39.7], [-104.979, 39.7]] }] }, corridors: { candidates: [] } }]);
+  assert.equal(separate.groups, 2);
+});
+
+test('archived grouping rejects changed inputs and changed combined provenance', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cross-zoom-inputs-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'input.json'), '{}');
+    const hash = createHash('sha256').update('{}').digest('hex');
+    const combined = createHash('sha256').update(`input.json\0${hash}\n`).digest('hex');
+    const report = { inputHashes: { 'input.json': hash }, inputFingerprint: combined };
+    assert.equal(verifyReportInputs(report, dir), combined);
+    assert.throws(() => verifyReportInputs({ ...report, inputFingerprint: 'wrong' }, dir), /Combined/);
+    fs.writeFileSync(path.join(dir, 'input.json'), '{"changed":true}');
+    assert.throws(() => verifyReportInputs(report, dir), /Input hash mismatch/);
+  } finally { fs.rmSync(dir, { recursive: true }); }
 });

@@ -1903,7 +1903,7 @@
       "id": "117-names-clipped",
       "issue": 117,
       "place": "Names at the screen's edges and under the card, sheet 1",
-      "said": "Thornton Crossroads / 104th, Oak, Federal Ctr, Fl\u2026 cut at the edges; Alameda, Littleton / Downtown under the card and credit",
+      "said": "Thornton Crossroads / 104th, Oak, Federal Ctr, Fl… cut at the edges; Alameda, Littleton / Downtown under the card and credit",
       "kind": "name-clipped",
       "caught_by": [
         "name-clipped"
@@ -2338,6 +2338,102 @@
       "found_by": "Chris, pinching into Boulder on an iPhone in dark mode, 2026-11-28 (issue #304)",
       "pinned_by": "Codex, from the manual Playwright cold-pinch capture, 2026-11-28",
       "confidence": "clear"
+    },
+    {
+      "id": "cross-zoom-483-chambers-detour",
+      "place": "South Chambers Road near Pheasant Run",
+      "said": "the widest drawing places route 483 on Chambers and Quincy, while the closer drawing and GTFS place it on a different corridor",
+      "kind": "false-corridor",
+      "caught_by": [
+        "corridor"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "latest": {
+        "build": "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308",
+        "looked": "2026-11-28",
+        "status": "seen on recovered preview drawing"
+      },
+      "theme": "dark",
+      "zoom": 8.75,
+      "zoom_note": "coarse drawing used by the regression control; the screenshot camera zoom is unknown",
+      "points": [
+        [
+          -104.812654,
+          39.635414
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Chris, phone screenshots of the zoom preview, 2026-11-28",
+      "pinned_by": "Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed",
+      "confidence": "approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded"
+    },
+    {
+      "id": "cross-zoom-selected-23",
+      "place": "W 14th Ave & Newland St",
+      "said": "selected route 23 follows an unsupported corridor",
+      "kind": "false-corridor",
+      "caught_by": [
+        "corridor"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "zoom": 8.75,
+      "points": [
+        [
+          -105.0688465,
+          39.73884150020845
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Issue #310, verified against the captured drawings and matching GTFS feed",
+      "confidence": "data verification; no recorded screenshot camera"
+    },
+    {
+      "id": "cross-zoom-selected-80",
+      "place": "Washington St & 78th Pl",
+      "said": "selected route 80 follows an unsupported corridor",
+      "kind": "false-corridor",
+      "caught_by": [
+        "corridor"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "zoom": 8.75,
+      "points": [
+        [
+          -104.97904383694208,
+          39.84034645547116
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Issue #310, verified against the captured drawings and matching GTFS feed",
+      "confidence": "data verification; no recorded screenshot camera"
+    },
+    {
+      "id": "cross-zoom-selected-206",
+      "place": "Baseline Rd & Meadowbrook Dr",
+      "said": "selected route 206 follows an unsupported corridor",
+      "kind": "false-corridor",
+      "caught_by": [
+        "corridor"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "zoom": 8.75,
+      "points": [
+        [
+          -105.244606,
+          40.00090951087241
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Issue #310, verified against the captured drawings and matching GTFS feed",
+      "confidence": "data verification; no recorded screenshot camera"
     }
   ]
 }

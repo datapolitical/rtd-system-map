@@ -23,6 +23,12 @@ export function distanceToSegment(p, a, b) {
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
 
+export function closestPointOnSegment(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], denom = dx * dx + dy * dy;
+  const t = denom ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / denom)) : 0;
+  return [a[0] + t * dx, a[1] + t * dy];
+}
+
 // The grid indexes each segment in every cell it intersects. It is deliberately
 // conservative at cell boundaries: exact distances are checked after lookup.
 export class SegmentIndex {
@@ -83,6 +89,17 @@ export class SegmentIndex {
       }
     }
     return seen;
+  }
+  closestPoint(p) {
+    const distance = this.nearest(p);
+    if (distance == null) return null;
+    const segments = distance <= 16 * this.cellSize ? this.nearSegment(p, p, distance + 1e-6) : this.segments;
+    let closest = null, best = Infinity;
+    for (const [a, b] of segments) {
+      const q = closestPointOnSegment(p, a, b), d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (d < best) { best = d; closest = q; }
+    }
+    return closest;
   }
 }
 
