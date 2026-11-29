@@ -14,7 +14,7 @@
 // every size and offset comes from SIZES and the page's own style constants.
 import { SIZES, toPx, toLonLat, busWide } from './sheets.mjs';
 import { textWidth } from '../glyphs.mjs';
-import { NUMBER_SIZE, ROW_HEIGHT, numberOffset } from '../../public/js/sheets/style.js';
+import { ROW_HEIGHT, numberOffset } from '../../public/js/sheets/style.js';
 
 /** Every kind of our own lettering on the sheets. The base map's names follow in #235. */
 export const KINDS = ['station-name', 'station-letter', 'line-letter', 'hall-label', 'route-list', 'hall-name', 'street-name'];
@@ -491,7 +491,7 @@ export function carryLettering(freshPlan) {
         case 'station-letter': return SIZES.nameLetter[drawing.id] * SIZES.letterText;
         case 'line-letter': return SIZES.letterDisc[drawing.id] * SIZES.letterText;
         case 'route-list':
-        case 'street-name': return NUMBER_SIZE[drawing.id];
+        case 'street-name': return SIZES.busLabelSize[drawing.id];
         case 'hall-label': return SIZES.name[drawing.id] - 2;
         case 'hall-name': return SIZES.hallLetter;
         default: throw new Error(`No size rule for ${old.label.kind}`);
@@ -616,7 +616,9 @@ export function carryLettering(freshPlan) {
     before = current;
   }
   const out = [...labels.values()].filter((l) => l.stops.length).sort((a, b) => a.id.localeCompare(b.id));
+  const placedIds = new Set(out.map((label) => label.id));
   for (const l of out) {
+    if (l.parent && !placedIds.has(l.parent)) l.parent = null;
     l.stops.sort((a, b) => a.zoom - b.zoom);
     l.from = l.stops[0].zoom;
     l.to = l.stops.at(-1).zoom;

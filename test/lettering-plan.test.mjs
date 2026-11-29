@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { boxesOverlap, carryFaults, corners, droppedLabels, letteringPlan, overlapFaults, planFaults, planReport, Room } from '../scripts/lib/lettering-plan.mjs';
+import { DRAWINGS } from '../public/js/sheets/style.js';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 
 const DATA = fileURLToPath(new URL('../public/data/', import.meta.url));
@@ -347,4 +348,24 @@ test('every later interval of a label that comes back points at the one before i
   const plan = letteringPlan(sheets([name(7, '0.0', 'Depot', [0, 0])], [name(7, '0.0', 'Depot', [0, 0])]), { carry: true });
   for (const l of plan.labels) assert.notEqual(l.parent, l.id, `${l.id} is not its own parent`);
   assert.equal(planFaults(plan).length, 0);
+});
+
+
+test('a retained route list has finite ink size at intermediate drawings', () => {
+  const plan = letteringPlan([
+    drawing(2, 12, [list([-100, 40], [100, 40], '0, 1', '0 1')]),
+    drawing(2.5, 13, []),
+    drawing(3, 14, []),
+  ], { carry: true });
+  const label = plan.labels.find((item) => item.kind === 'route-list');
+  assert.deepEqual(label.stops.map((stop) => stop.zoom), [12, 13, 14]);
+  assert.ok(label.stops.every((stop) => Number.isFinite(stop.size) && stop.size > 0 && stop.room.every((value) => Number.isFinite(value) && value > 0)));
+  assert.equal(planFaults(plan).length, 0);
+});
+
+
+test('the carried production plan has valid sizes and parent links on every drawing', { skip: !DRAWINGS.every(({ id }) => existsSync(`${DATA}sheet-${id}.geojson`)) }, () => {
+  const drawings = DRAWINGS.map(({ id, zoom }) => ({ id, zoom, features: JSON.parse(readFileSync(`${DATA}sheet-${id}.geojson`, 'utf8')).features }));
+  const plan = letteringPlan(drawings, { carry: true });
+  assert.deepEqual(planFaults(plan), []);
 });
