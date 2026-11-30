@@ -3840,6 +3840,24 @@ export function placeStreetLetters(stretch, stops, solid, across = []) {
   return out;
 }
 
+/** Keep an end mark only for routes with a nearby scheduled trip endpoint, when
+ * complete endpoint evidence exists. The reach includes the permitted stop
+ * and loop simplification distances, or eight pixels if that is greater;
+ * unknown or incomplete routes keep their existing mark. */
+export function supportedBusEnds(ends, tripEnds, sheet) {
+  if (!tripEnds) return ends;
+  return ends.flatMap((end) => {
+    const lat = toLonLat(end.at, sheet.zoom)[1];
+    const reach = Math.max(8, (SIZES.busEndMetres + SIZES.busEndKeep) / metresPerPixel(lat, sheet.zoom));
+    const routes = String(end.routes).split(' ').filter((route) => {
+      const points = tripEnds[route];
+      if (!Array.isArray(points) || !points.length || points.some((p) => !Array.isArray(p) || p.length < 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1]) || Math.abs(p[0]) > 180 || Math.abs(p[1]) >= 90)) return true;
+      return points.some((p) => dist(end.at, toPx(p, sheet.zoom)) <= reach);
+    });
+    return routes.length ? [{ ...end, routes: routes.join(' ') }] : [];
+  });
+}
+
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
@@ -4182,7 +4200,7 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
     }
   }
   // Where a bus line ends, on the sheets that draw no stops: a mark on the end of the line.
-  if (continuous ? sheet.zoom < SIZES.stopFrom : sheet.id <= 3) for (const e of ends) features.push(feature({ kind: 'bus-end', cls: e.cls, routes: listed(e.routes), ...(isExpress(String(e.routes), express) ? { express: true } : {}), ...(isExpress(String(e.routes), airport) ? { airport: true } : {}) }, { type: 'Point', coordinates: back(e.at) }));
+  if (continuous ? sheet.zoom < SIZES.stopFrom : sheet.id <= 3) for (const e of supportedBusEnds(ends, data.busTripEnds, sheet)) features.push(feature({ kind: 'bus-end', cls: e.cls, routes: listed(e.routes), ...(isExpress(String(e.routes), express) ? { express: true } : {}), ...(isExpress(String(e.routes), airport) ? { airport: true } : {}) }, { type: 'Point', coordinates: back(e.at) }));
   // A stop RTD letters by its group says its letter where its ring would be.
   for (const r of rings) features.push(feature({ kind: 'stop', id: r.id, name: r.letter ? stopName(r.name) : r.name, heading: r.heading, routes: r.routes.join(', '), ...(r.letter ? { letter: r.letter, li: letterIndex(tables.find((t) => t.streets.includes(stopStreet(r.name))), r.letter) } : {}) }, { type: 'Point', coordinates: back(r.at) }));
   const hub = marks.find((m) => m.hub);

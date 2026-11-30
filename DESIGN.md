@@ -2503,13 +2503,19 @@ How it is built:
   colour that would need more (lime, gold, orange, sky blue on cream) keeps
   RTD's colour and gets a thin casing of itself, darker. Pure white is for
   station marks. A stop's ring on sheet 4 is wider than the busiest street.
-  A bus line never ends in the open. Where it ends (no other street, rail
+  A bus line may end on a ring. Where it ends (no other street, rail
   station or bus station's hall meets it) and a stop of one of its routes is
   within 320 m, it is led on to that stop and ends on a ring there: ground
   inside, in the line's own ink, a little wider than the line. Lines that
   end at one stop, or at stops a ring's width apart (gates either side of a
-  highway), share one ring. An end with none of its stops that near is a
-  spur in the data, and the run back to the street it leaves is not drawn
+  highway), share one ring. A nearby through stop alone does not establish a
+  terminus: where complete GTFS trip endpoints are available, a ring carries
+  only routes with an endpoint within eight pixels or 570 m, whichever is
+  greater (the stop reach plus permitted loop simplification). All scheduled trips count,
+  including short turns and both directions. Incomplete or missing endpoint
+  evidence leaves the route's ring unchanged. The street itself is unchanged
+  when an unsupported ring is suppressed. An end with none of its stops that
+  near is a spur in the data, and the run back to the street it leaves is not drawn
   when it is shorter than 1.6 km. Sheet 4 draws every stop, so its lines
   already end on one.
 - **The express** (the Flatiron Flyer, FF) is drawn in rose. Which routes

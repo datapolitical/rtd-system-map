@@ -187,3 +187,75 @@ No visual acceptance is claimed.
 - Regenerate browser-produced `programs.json`, loading pictures, icons and
   sharing image as required by the build, then rerun the publish check.
   This is not deployment approval.
+
+## Quebec/Leetsdale terminal correction
+
+The false 73/83 ring is on RTD stop 19500, S Quebec Street at Arkansas
+Avenue. `termini` had treated a nearby stop served by the route as evidence
+that the route ended there. The matching feed has 275 route 73 trips, 59
+83D trips and 229 83L trips, all with resolved first and last stops. Including
+short turns, the closest 73 endpoint is stop 16178, approximately 650 m from
+the ring; the closest 83D/83L endpoint is Nine Mile, approximately 6,192 m
+away. The feed SHA-256 is the one recorded above.
+
+The build now records every scheduled trip's first and last stop, grouped by
+map route. If a route's trip endpoints are incomplete, no endpoint evidence is
+recorded for it. A ring retains a route when an endpoint is within eight pixels
+or 570 ground metres, whichever is greater; 570 m is the existing 320 m stop
+reach plus the 250 m permitted simplification of a terminal loop. Missing or
+invalid evidence leaves the mark unchanged. Filtering happens only when the
+end marks are emitted; it does not move or remove streets. This conservative
+allowance is wider than the detector's eight-pixel candidate tolerance at some
+zooms, so other terminal candidates can remain.
+
+The matched-source eight-drawing rebuild and targeted seven-pair scan found:
+
+| Verified case | Before | After |
+|---|---:|---:|
+| 73/83 Quebec terminal | 4 | 0 |
+| 483 Chambers corridor | 4 | 4 |
+| 11 Monaco corridor | 6 | 6 |
+| 135 Chambers/Quincy corridor | 4 | 4 |
+| Selected 23, 80, 206 | 0 | 0 |
+
+The three fixed selected-route controls and the Quebec terminal each have zero
+scoped contradictions on all seven pairs. All non-terminal features are
+identical to the preserved calibrated baseline on all eight drawings; each
+selected-route file matches the prior PR build's recorded SHA-256. The
+lettering plan is byte-identical as well. An independent check against all
+GTFS trip endpoints preserved 206 route-end claims within the conservative
+allowance and removed 86 claims outside it (counts are per drawing, not unique
+places). The pointwise coverage check found zero newly missing source samples
+at every zoom, including route 76. This does not establish visual acceptance
+or resolve the other terminal candidates.
+
+The rebuild reused the archived source snapshot and added endpoint metadata
+from the matching feed; it was not a fresh `build:data` run, and its data-code
+fingerprint is consequently old. During the long drawing run, the endpoint
+extractor and drawing guard were tightened to treat malformed input as unknown.
+Re-extraction using the final code produced identical endpoint metadata, and
+all 108 routes' endpoint arrays pass the final guard, so those defensive changes
+cannot alter this snapshot's drawings. The sheet-code fingerprint and all scan
+input hashes were checked. A fresh data build is required before publishing.
+The endpoint metadata adds about 3.3 KB gzip to this snapshot's `meta.json`.
+
+The frozen Quebec regression exercises the actual drawing path, keeps the
+street, preserves a real short turn on every zoom, and preserves unknown or
+incomplete evidence. Three controls fail when the guard is removed. A separate
+trace showed `unslivered` adding 11 to 83/65 and 135 to 153/139 near the two
+remaining corridor anchors. No folding or membership trial is included in this
+fix. Browser appearance, labels, motion and image/program regeneration remain
+for the Mac, as specified in issue #310.
+
+The complete fingerprint-checked scan reported 38,984 raw candidates, 12,848
+spatial groups and 57 corroborated geometry groups, down from 39,070, 12,899
+and 108 after the first batch. Independent `findings.mjs` remeasurement against
+the hashed inputs and matching GTFS archive passed for the remaining groups.
+The scan still has 161 browser-dependent label groups, 1,616 requiring
+topology/service evidence and 11,014 metadata-only groups; those categories
+are not confirmed fault counts. The rebuilt drawing fingerprint is
+`42b6b0dd07d34e82bd32fdaea3b944cfcf3a1c2243604a931c270849c9c35a88`,
+the drawing-code fingerprint is
+`242254ec331b751febec9dc2662d9faf257440d1649d07cef8b9d65e384be5af`,
+and the complete scan-input fingerprint is
+`86b2aea71edc3a64382e1841b00ccfc97c63e7a9f5a58960552974a30bc6c65b`.
