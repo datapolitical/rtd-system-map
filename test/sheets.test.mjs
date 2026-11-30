@@ -319,14 +319,17 @@ test('a turnaround whose data stops short of the street it leaves from is drawn 
 
 test('two ways round a strip too thin to see into are drawn as one street with the routes of both', () => {
   const street = (cls, routes, coords) => line({ mode: 'bus', cls, routes, n: 1, hw: 15, zoom: 'far' }, coords);
-  const drawn = busStreets(all([
+  const streets = all([
     street('c15', '1', [at(0, 0), at(100, 0)]),
     street('c15', '1', [at(100, 0), at(130, 0)]),
     street('c15', '1', [at(130, 0), at(230, 0)]),
     // Route 2 leaves the street and comes back to it a block later, nine pixels to one side at most.
     street('c60', '2', [at(100, 0), at(115, -9)]),
     street('c60', '2', [at(115, -9), at(130, 0)]),
-  ]), sheet);
+  ]);
+  const drawn = busStreets(streets, sheet);
+  const guides = all(streets.features.map((f) => ({ ...f, properties: { mode: 'bus', route: f.properties.routes } })));
+  assert.deepEqual(busStreets(streets, sheet, [], [], [], guides), drawn, 'source guides keep the thin strip behavior');
   assert.ok(drawn.every((s) => s.path.every((p) => Math.abs(p[1] - origin[1]) < 1)), 'no notch is left beside the street');
   const middle = drawn.find((s) => length(s.path) < 40);
   assert.deepEqual(middle.routes.split(' ').sort(), ['1', '2']);

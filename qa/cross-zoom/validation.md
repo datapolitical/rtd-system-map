@@ -259,3 +259,57 @@ the drawing-code fingerprint is
 `242254ec331b751febec9dc2662d9faf257440d1649d07cef8b9d65e384be5af`,
 and the complete scan-input fingerprint is
 `86b2aea71edc3a64382e1841b00ccfc97c63e7a9f5a58960552974a30bc6c65b`.
+
+## Route 11 junction at Monaco/Leetsdale: zoom-10 increment
+
+A fresh RTD source build at PR head `41dadd1` produced all eight drawings using
+the matching GTFS archive above. The route and street sources hash to
+`b5960013c506ec8c085aec8cb83abfdf3ff4be4eee5ebd16e5b93af975ccfda7` and
+`4d992330aea99235143b0f145c3a4f0dfc1f0c7867ef612aa1b7ebd024473f95`.
+The updated drawing code was then run against those same fresh inputs for all
+eight drawings. Baseline and candidate scan-input fingerprints are
+`ba53ae519d60b3a5a87a7b9b92beeb1ce62d9c93d8b220d97c88638b9a5e7765` and
+`0a5e19b561a080e60f7cfa00d1f9fbf36e6527b295aff12cb6fe8988fc53f5bc`.
+The candidate's drawing-code fingerprint is
+`053ec961a238ad23ffccee11cf5d419c0454b96e573b2fb209f447d5708ed489`.
+
+The strip at this junction had a shared connector and separate 83 and 65 legs;
+folding the 11 branch added 11 to both legs. A conservative topology and source
+guide check retains that branch when both legs leave the guide. It has no
+route- or place-specific exception, and missing guidance leaves the existing
+strip rule in force. In the zoom-10 drawing, two false shared strokes become
+three separate source-aligned strokes. Their GTFS-derived source weights are
+83: c15/15 minutes, 65: c30/30 minutes, and 11: c30/30 minutes. The matching
+GTFS shape distances at their midpoints are about 70, 1 and 33 projected
+metres respectively. The frozen RTD extract checks the false 83 and 65 legs,
+the 11 branch and all three weights; the branch assertion fails with the guard
+removed. A separate test keeps an ordinary thin strip unchanged with guides.
+
+Across all eight drawings, no sampled source point became newly uncovered;
+12 route 11 points were recovered at zoom 10. Every bus-end feature and all
+selected-route features are identical as sets. The selected-route file at
+zoom 10 changes feature order but not features; other selected files are
+byte-identical. Only the zoom-10 ordinary drawing changes: the two bus strokes
+become three, and one route 65 label moves from around 39.745 to 39.716 north.
+Actual label placement and visibility require the Mac. The four previously
+fixed examples remain clean in the seven-pair scan. Route 11's scoped count
+falls from 6 to 2: its zoom-10/11 count falls from 2 to 0, while two findings
+remain in the zoom-8.75/10 pair. Route 135 remains 4 and route 483 remains 4.
+The full candidate scan has 38,977 raw candidates, 12,844 groups and 57
+corroborated terminal groups; independent remeasurement checked 75 observations
+against hashed inputs and matching GTFS. Other classifications remain separate
+from confirmed faults.
+
+The fresh baseline and candidate lettering plans report the same nine
+`gave-way` audit records. Eight street-name labels at zoom 15 have recorded
+collision reasons at zoom 16; one 116X/CV/EV route list at zoom 13 records a
+handover reason but no linked successor at zoom 14. The current page does not
+yet render this plan directly. Actual visibility and handoffs require Mac
+inspection, including the moved route 65 label.
+
+Focused tests and historical recall pass. After refreshing this session's
+ignored generated data and regenerating its loading sketch, the full host suite
+passes 774/774. Local tile generation passes. The publish check still requires
+Mac regeneration of browser-produced `programs.json` and the page's opening
+view, followed by a fresh check. No browser, server, merge or deployment was
+used on mini.

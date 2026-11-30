@@ -1829,6 +1829,11 @@ width plus 30 m. What a sheet may leave off or draw simpler, by design:
   lies within the street drawn (the fold distance plus a street's width): a
   route is never drawn on another real street, even if keeping it on its
   own adds a small jog;
+- a junction branch is kept when a shared connector and two different
+  single-route legs would otherwise fold its route onto both legs, and both
+  legs leave its own RTD source guide by more than 2.5 pixels; a missing guide
+  leaves the ordinary strip rule unchanged. This guards the source-backed
+  route 11 branch at Monaco/Leetsdale without applying a route or place rule;
 - a divided road drawn down its middle, and corners rounded within the fold
   distance. On sheet 4, 67% of drawn route lies on its street (within half
   its drawn width), 31% down the middle of a divided road and 2% rounded.
