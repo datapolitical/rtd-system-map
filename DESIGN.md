@@ -1834,6 +1834,11 @@ width plus 30 m. What a sheet may leave off or draw simpler, by design:
   legs leave its own RTD source guide by more than 2.5 pixels; a missing guide
   leaves the ordinary strip rule unchanged. This guards the source-backed
   route 11 branch at Monaco/Leetsdale without applying a route or place rule;
+- another branch is kept when both alternative streets are individually
+  readable, exactly one end shares onward service with one alternative, and
+  both alternatives leave the branch's source guide by more than 2.5 pixels.
+  The test uses whole sides rather than how RTD cut them into edges; this
+  protects the route 135 branch at Chambers/Quincy on zoom 10;
 - a divided road drawn down its middle, and corners rounded within the fold
   distance. On sheet 4, 67% of drawn route lies on its street (within half
   its drawn width), 31% down the middle of a divided road and 2% rounded.

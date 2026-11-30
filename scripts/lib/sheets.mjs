@@ -1694,6 +1694,18 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null) {
           && other.every((side) => side.some((r) => resample(r.o.st.path, 1).filter((p) => paths.every((path) => nearest(path, p).d > 2.5)).length >= 2))) continue;
       }
     }
+    // Keep a source-backed branch when two readable streets go another way and
+    // exactly one end shares onward service with one of them. The test is on
+    // complete sides, so cutting a side into more edges does not change it.
+    if (guides && !ladder && keep.length === 2 && drop.length === 1 && keep.every((side) => long(side) > slim)) {
+      const moved = routesOf(drop[0].map((r) => r.o)), other = keep.map((side) => routesOf(side.map((r) => r.o)));
+      if (moved.length === 1 && other.every((rs) => rs.length === 1) && new Set([moved[0], ...other.flat()]).size === 3) {
+        const route = moved[0], paths = guides.get(route), last = drop[0].at(-1);
+        const ends = [drop[0][0].from, last.o.a === last.from ? last.o.b : last.o.a];
+        const shared = ends.filter((k) => live(k).filter((x) => !inRing.has(x)).some((x) => { const rs = routesOf([x]); return rs.includes(route) && other.flat().some((r) => rs.includes(r)); }));
+        if (shared.length === 1 && paths?.length && keep.every((side) => side.some((r) => resample(r.o.st.path, 1).filter((p) => paths.every((path) => nearest(path, p).d > 2.5)).length >= 2))) continue;
+      }
+    }
     if (ladder) {
       const gone1 = drop[0];
       const n = sides.length;

@@ -313,3 +313,40 @@ passes 774/774. Local tile generation passes. The publish check still requires
 Mac regeneration of browser-produced `programs.json` and the page's opening
 view, followed by a fresh check. No browser, server, merge or deployment was
 used on mini.
+
+## Route 135 at Chambers/Quincy: zoom-10 increment
+
+The next source-guided guard retains a branch when its two alternative streets
+are each longer than the slim-strip width, only one end shares onward service
+with an alternative, and both alternatives leave the branch's own guide by
+more than 2.5 pixels. It judges whole sides, not the number of edges RTD used
+to cut them. A frozen RTD extract checks the 135 branch, the separate 153 and
+139 legs, their c60/60, c15/15 and c60/60 source weights, and the genuinely
+shared 135/139 c30/30 stretch. The control fails when this guard is removed and
+still passes when source streets are split into more pieces.
+
+All eight drawings were redrawn from the fresh, matching-feed source described
+above and compared with the route 11 increment. No source sample became newly
+uncovered; 14 route 135 samples were recovered at zoom 10. Every bus-end
+feature and all selected-route features are unchanged as sets; the zoom-10
+selected-route file changes order only. Only zoom 10's ordinary drawing
+changes: four strokes become six and two labels (153 and 139) move. Source
+street frequencies and matching GTFS shapes support the changed route 135,
+139 and 153 memberships and weights at their measured midpoints. The existing
+thin-strip and route 11 controls pass.
+
+In the seven-pair scan, route 135's zoom-10/11 count falls from 2 to 0. Its
+widest/zoom-10 count rises from 2 to 4 because the corrected finer drawing now
+exposes more of the still-wrong widest drawing. Thus its total remains 4; this
+is a partial correction, not completion of the 135 example. Route 11 remains
+2 in the widest pair and 483 remains 4. All four previously fixed anchors stay
+clean. The candidate has 38,974 raw candidates, 12,843 groups and 57
+corroborated terminal groups; categories are not interchangeable fault
+counts. The scan-input fingerprint is
+`e703bbcd9df41bc323f6770b244e2ee8f6e8ed0306c2ef4f11654a7ab4864fc6`, and
+the drawing-code fingerprint is
+`7b2e4ebfb46daed7415841eba4a2cb65d0a4df923038c27394160d06a9801d16`.
+Independent GTFS remeasurement passed for the confirmed observations. The
+refreshed full host suite passes 777/777; see the PR for CI and recall status.
+The moved 153 and 139 labels, as well as appearance and handoffs, require the
+Mac visual checks described in #310.
