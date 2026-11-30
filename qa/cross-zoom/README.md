@@ -82,3 +82,25 @@ node --test test/cross-zoom-geometry.test.mjs
 
 The historical `check:recall` suite only scores its frozen Classic builds; it
 does not score this current-map fixture or establish zoom-map acceptance.
+
+## Coverage regression check
+
+Compare two complete builds made from the same source and GTFS archive:
+
+```sh
+node qa/cross-zoom/coverage.mjs /path/to/before/data /path/to/after/data /path/to/matching-gtfs.zip
+```
+
+The command verifies the route-source bytes and the GTFS archive hash against
+both builds before checking every available drawing. It samples the built RTD
+route geometry at up to 150 projected metres and compares each point with the
+same route's ordinary bus strokes within two screen pixels. For each route it
+reports the missing samples before and after, newly missing samples, and
+recovered samples. Inspect newly missing samples even when the total improves:
+recoveries elsewhere can hide a loss. The frozen route 76 test captures one
+such loss from the rejected distance-cap trial.
+
+This is a sampled coverage control, not a test of labels, terminal marks,
+frequency weights, topology or appearance. The route geometry is the source
+being sampled; the matching GTFS hash establishes build provenance, not an
+independent measurement of every sample against GTFS.
