@@ -1710,10 +1710,14 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
     }
     if (drop.flat().some((r) => held.has(r.o))) continue;
     // The same branch where a leg of the junction is too short to read as a
-    // street of its own: the branch follows its source and each leg leaves it.
-    // The branch is then held against the wider strips round the junction, which
-    // would otherwise take it onto another street again.
-    if (guides && !ladder && keep.length === 2 && drop.length === 1 && keep.some((side) => long(side) <= slim)) {
+    // street of its own (up to a pixel over the slim width): the branch follows
+    // its source and each leg leaves it, and at most one end shares onward
+    // service with a leg. The branch is then held against the wider strips round
+    // the junction, which would otherwise take it onto another street again.
+    // Allowing no shared end and the extra pixel (route 11 at Monaco/Leetsdale)
+    // moves a few neighbouring source samples just past two pixels, up to 2.16;
+    // accepted 2026-12-04 (DESIGN.md, decision log).
+    if (guides && !ladder && keep.length === 2 && drop.length === 1 && keep.some((side) => long(side) <= slim + 1)) {
       const moved = routesOf(drop[0].map((r) => r.o)), other = keep.map((side) => routesOf(side.map((r) => r.o)));
       if (moved.length === 1 && other.every((rs) => rs.length === 1) && new Set([moved[0], ...other.flat()]).size === 3) {
         const route = moved[0], paths = guides.get(route), last = drop[0].at(-1);
@@ -1721,7 +1725,7 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
         const onward = (k) => live(k).filter((x) => !inRing.has(x));
         const shared = ends.filter((k) => onward(k).some((x) => { const rs = routesOf([x]); return rs.includes(route) && other.flat().some((r) => rs.includes(r)); }));
         const away = (side) => Math.max(...side.flatMap((r) => resample(r.o.st.path, 1)).map((p) => Math.min(...paths.map((path) => nearest(path, p).d))));
-        if (shared.length === 1 && paths?.length && away(drop[0]) <= 2 && keep.every((side) => away(side) > 2.5)) {
+        if (shared.length <= 1 && paths?.length && away(drop[0]) <= 2 && keep.every((side) => away(side) > 2.5)) {
           for (const r of drop[0]) held.add(r.o);
           // The legs and their streets onward from the junction may be eased toward their source.
           const legs = keep.flat().map((r) => r.o);

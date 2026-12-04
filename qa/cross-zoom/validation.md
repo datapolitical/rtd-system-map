@@ -461,3 +461,56 @@ after. Because no source coverage may be lost, this is not applied.
 Unverified, needs a Mac: the zoom-8.75 appearance of the 135 fork and the
 slightly reshaped 139 line east of it, in both themes and with 135, 139, 153
 and 483 selected; the moved bus label; and the handoff from zoom 8.75 to 10.
+
+## Widest drawing: route 11 fixed, coverage exception accepted (2026-12-04)
+
+Chris looked at real-map before/after screenshots of Monaco/Leetsdale at zoom
+8.75 (light theme, rendered on mini from the snapshot below) and accepted the
+fix held back above. The short-leg junction rule now also applies where
+neither end shares onward service and a leg is up to one pixel over the slim
+width (DESIGN.md).
+
+All eight drawings were redrawn from the same saved source snapshot as the
+two entries above (feed SHA-256
+`a80cf0a40b2d282811d7ce9417395a01bdebc052e03791bf5058541f5acb2867`) and
+compared with the `0ad7d28` drawings. This was not a fresh `build:data` run.
+Scan-input fingerprint
+`de86339c6167e251ae32463039cb5f6982bdeb910b31c7250a771efcf9849bd5`, drawing
+code `c48cfdb22e0266b18b7f860efc22d12567fb2bbff9f401818f464bee1287480d`.
+
+| Scoped contradictions, all seven zoom pairs | Before | After |
+|---|---:|---:|
+| 11: South Monaco Parkway at Leetsdale Drive | 2 | 0 |
+| 135, 483, 73/83 Quebec, selected 23, 80 and 206 | 0 | 0 |
+
+- Zoom 8.75: 28 bus strokes and 2 route-list stacks are replaced by 32
+  strokes, 3 stacks and 3 bus labels. Route 11 runs along Mississippi; route 65 is one
+  connected line on Monaco.
+- Zoom 10: the same rule now also keeps two other source-backed branches.
+  Route 83 near 39.672, -104.866 gets its own
+  diagonal, off the 105 and 21 legs (class 30, its own frequency); route FF
+  near 39.800, -104.931 gets its own short piece, off the 48 and 49 legs. Six
+  bus labels move with them. Zooms 11 to 16 and all selected-route files are
+  identical (zoom 8.75 selected file differs in order only).
+- Source samples about every 150 m, all bus routes, two-pixel tolerance:
+  zoom 8.75 recovers 87 (65: 67, 11: 10, 10: 8, 6: 2) and moves four past the
+  tolerance, the accepted exception: route 10 at 39.73290,-104.90643
+  (1.954 to 2.160 px), 3 and 3L at 39.71120,-104.91937 (1.997 to 2.000), PD
+  at 39.67005,-104.92722 (1.995 to 2.036). Zoom 10 recovers 2 route 83
+  samples and loses none. No other zoom changes.
+- Full scan: 38,932 raw candidates (previously 38,960), 12,824 groups
+  (12,837), 57 confirmed terminal groups (57).
+- `test/route11-monaco-strip.test.mjs` on a frozen extract
+  (`test/fixtures/route11-monaco.json`): the branch tests fail on `0ad7d28`
+  and pass now; the exception test holds moved samples to at most 2.2 px and
+  two per route. With route 11's source streets cut in two, 11 still keeps
+  its branch, but 65 then takes Quebec for a short stretch instead of Monaco:
+  65's place there depends on how RTD cuts the streets, so that control
+  checks route 11 only.
+- `npm test` 785/787; the two failures (loading sketch, stop frame) are the
+  same stale-local-data failures as on the previous head. `check:recall`:
+  nothing worse than baseline.
+
+Unverified, needs a Mac or later browser check: the zoom-10 appearance of the
+moved 83 and FF pieces and their six labels, both themes; dark theme at
+Monaco/Leetsdale; handoff from zoom 8.75 to 10 there.
