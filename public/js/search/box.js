@@ -95,11 +95,16 @@ export function initSearch({ root, open }) {
     input.setAttribute('aria-expanded', String(on));
     if (on && active >= 0) input.setAttribute('aria-activedescendant', `so-${active}`);
     else input.removeAttribute('aria-activedescendant');
+    if (!on) {
+      clearTimeout(announceTimer);
+      live.textContent = '';
+    }
   }
 
   // The count is said once typing settles, not on every key.
   function announce(text) {
     clearTimeout(announceTimer);
+    live.textContent = '';
     announceTimer = setTimeout(() => { live.textContent = text; }, 450);
   }
 
@@ -112,7 +117,6 @@ export function initSearch({ root, open }) {
       listbox.innerHTML = '';
       setOpen(false);
       setActive(-1);
-      announce('');
       return;
     }
     setOpen(true);
@@ -126,8 +130,6 @@ export function initSearch({ root, open }) {
     const chosen = result(item, index);
     input.value = '';
     refresh();
-    clearTimeout(announceTimer);
-    live.textContent = '';
     open(chosen, input);
   }
 

@@ -1,3 +1,4 @@
+import { railDrawing } from './zoom-rail.mjs';
 // The five sheets (DESIGN.md, "Five sheets"). The map is five finished
 // drawings, each for one fixed zoom on a phone, like five printed maps. This
 // turns the build's network into what one sheet draws: every rail line as one
@@ -100,6 +101,23 @@ export function sheetExtent(drawn, sheet) {
   const [e, s] = toLonLat([box[2], box[3]], sheet.zoom);
   const r = (v) => Math.round(v * 1e5) / 1e5;
   return [r(w), r(s), r(e), r(n)];
+}
+
+/**
+ * The frame widened north and south to hold every served stop inside its east-west span (#285):
+ * the drawing's own extent can stop a few px short of a stop the sheet leaves off (Longmont's
+ * northernmost). `stops` is the built stops layer; nothing here names a place.
+ */
+export function withServedStops(frame, stops) {
+  if (!frame || !stops) return frame;
+  let [w, s, e, n] = frame;
+  for (const f of stops.features ?? []) {
+    const c = f.geometry?.coordinates;
+    if (!c || typeof c[0] !== 'number' || c[0] < frame[0] || c[0] > frame[2]) continue;
+    s = Math.min(s, c[1]); n = Math.max(n, c[1]);
+  }
+  const r = (v) => Math.round(v * 1e5) / 1e5;
+  return [w, r(s), e, r(n)];
 }
 
 /** Sizes in pixels, by sheet id. The page draws with these; so does the build. A table with a
@@ -521,6 +539,22 @@ export function chained(pieces, reach = 1.5, turned = (p) => [...p].reverse()) {
  * the slot changes the line slides across over `ease` pixels, not in a step.
  */
 export function railLines(routes, sheet) {
+  const { joined, tracks, pitch } = railTracks(routes, sheet);
+  return joined.map(({ route, color }, k) => ({
+    route,
+    color,
+    paths: tracks[k].map((t) => simplify(rounded(slotted(t, pitch, SIZES.ease), SIZES.round[sheet.id]))),
+  }));
+}
+
+/**
+ * The shared, rounded track before its lines move sideways: `{ joined, tracks, pitch }`.
+ * `tracks[k][n]` is `{ pts, track }`: `pts` samples each data point once a pixel apart with
+ * its slot as a third number, and `track` is the shared centreline they are all set beside.
+ * The wide zooms (#236) read this to reuse one reference drawing across a band of zooms,
+ * where the page sets the spacing; `railLines` moves the lines onto their slots for a sheet.
+ */
+export function railTracks(routes, sheet) {
   const pitch = SIZES.rail[sheet.id] + SIZES.gap[sheet.id];
   const lines = new Map();
   for (const f of routes.features) {
@@ -540,11 +574,7 @@ export function railLines(routes, sheet) {
   carriedOn(joined, sheet, pitch);
   const tracks = joined.map(({ runs }) => runs.map((run) => tracked(run, pitch)));
   shareTracks(tracks, sheet, pitch);
-  return joined.map(({ route, color }, k) => ({
-    route,
-    color,
-    paths: tracks[k].map((t) => simplify(rounded(slotted(t, pitch, SIZES.ease), SIZES.round[sheet.id]))),
-  }));
+  return { joined, tracks, pitch };
 }
 
 /**
@@ -860,6 +890,20 @@ export function stationMarks(stations, lines, sheet, walls = []) {
       const near = (left) => left < 3 * pitch || left <= walk;
       h.end = near(h.along) && open(0) ? 0 : near(h.total - h.along) && open(1) ? 1 : null;
     }
+    // Lines that pass without stopping: their nearest drawn point, so a bar can
+    // be kept short of them. A bar must cross every line that stops there, and
+    // never reach one that doesn't: both are rules, not lists of stations
+    // (DESIGN.md, "Prominence follows rules").
+    const passing = [];
+    for (const l of byRoute.values()) {
+      if (hits.some((h) => h.line === l)) continue;
+      let best = null;
+      l.paths.forEach((path) => {
+        const h = nearest(path, at);
+        if (!best || h.d < best.d) best = h;
+      });
+      if (best && best.d <= walk) passing.push(best.at);
+    }
     // Platforms apart from each other get a bar each; the bar with the most lines carries the name.
     const groups = [];
     for (const h of hits) {
@@ -934,7 +978,30 @@ export function stationMarks(stations, lines, sheet, walls = []) {
       const byLetter = (x, y) => x.line.route.localeCompare(y.line.route, 'en', { numeric: true });
       g.ending = sets.map((set) => set.filter((h) => h.at).sort(byLetter)).filter((set) => set.length).sort((x, y) => byLetter(x[0], y[0]))
         .flat().map((h) => ({ route: h.line.route, color: h.line.color }));
-      return [Math.min(...ss), Math.max(...ss)].map((v) => [c[0] + n[0] * v, c[1] + n[1] * v]);
+      // A bar ends past each outer line, never at its centre: at the centre half of the
+      // rail shows beyond the bar, and a station of three lines reads as its middle line
+      // alone (#206: Dry Creek's bar ended at the R and T centres and read as E only).
+      // It reaches half a pitch out, clearing its own rail by half a gap — and never
+      // further: half a pitch short of a line in the next slot, so a bar crosses the
+      // lines that stop there and no other. Where a line passes within that reach
+      // without stopping, the bar stops half a gap short of its rail instead — but
+      // never so short it fails to cross its own. A single line keeps its dot.
+      const [rail, gap] = [SIZES.rail[sheet.id], SIZES.gap[sheet.id]];
+      const side = (dir) => {
+        const outer = dir > 0 ? Math.max(...ss) : Math.min(...ss);
+        // One line across, or two meeting back to back at one fat mark, is a dot, not a bar.
+        if (Math.max(...ss) - Math.min(...ss) < 0.5) return outer;
+        let out = outer + dir * (pitch / 2);
+        for (const p of passing) {
+          const s = (p[0] - c[0]) * n[0] + (p[1] - c[1]) * n[1];
+          if ((s - outer) * dir <= 0 || Math.abs(s - outer) > 2 * pitch) continue;
+          const short = s - dir * (rail / 2 + gap / 2);
+          out = dir > 0 ? Math.min(out, short) : Math.max(out, short);
+        }
+        const least = outer + dir * (rail / 2 + gap / 4);
+        return dir > 0 ? Math.max(out, least) : Math.min(out, least);
+      };
+      return [side(-1), side(1)].map((v) => [c[0] + n[0] * v, c[1] + n[1] * v]);
     });
     const ends = bars[0];
     marks.push({ id: q.id, name: q.label ?? q.name, hub: !!q.hub, end: !!q.end, lines: q.lines, count: hits.length, ends, span: dist(ends[0], ends[1]), more: bars.slice(1), fat: !!groups[0].fat,
@@ -3776,13 +3843,15 @@ export function placeStreetLetters(stretch, stops, solid, across = []) {
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
-export function drawSheet(data, sheet) {
+export function drawSheet(data, sheet, { continuous = false } = {}) {
   // A zoom draws the sheet between the two it falls between (#155): `drawSheet(data, 13)`.
   if (typeof sheet === 'number') sheet = sheetAt(sheet);
   const { routes, stations, streets, terminals, stops } = data;
-  const lines = railLines(routes, sheet);
   const walls = halls(terminals, sheet);
-  const marks = stationMarks(stations, lines, sheet, walls);
+  const markStations = (lines) => stationMarks(stations, lines, sheet, walls);
+  const rail = continuous ? railDrawing(railTracks(routes, sheet), sheet, markStations) : null;
+  const lines = rail?.lines ?? railLines(routes, sheet);
+  const marks = markStations(lines);
   const railIds = new Set((stations?.features ?? []).map((f) => String(f.properties.id)));
   const lat0 = streets.features.find((f) => f.geometry.type === 'LineString')?.geometry.coordinates[0][1] ?? 0;
   const endStops = (stops?.features ?? []).map((f) => ({ at: toPx(f.geometry.coordinates, sheet.zoom), routes: String(f.properties.lines ?? f.properties.routes ?? '').split(/[ ,]+/).filter(Boolean) }));
@@ -4046,7 +4115,8 @@ export function drawSheet(data, sheet) {
       features.push(feature({ kind: 'bus-street', cls: run.cls, label, lines, ...below }, { type: 'LineString', coordinates: run.path.map(back) }));
     }
   }
-  for (const l of lines) {
+  if (rail) features.push(...rail.features);
+  else for (const l of lines) {
     features.push(feature({ kind: 'rail', route: l.route, color: l.color }, { type: 'MultiLineString', coordinates: l.paths.map((p) => p.map(back)) }));
   }
   for (const m of marks) {
@@ -4054,11 +4124,29 @@ export function drawSheet(data, sheet) {
     // A bar is drawn as a short round-ended line; a single stop is a bar of no length: a dot.
     for (const [i, [a, b]] of [m.ends, ...m.more].entries()) {
       const single = dist(a, b) < 0.5;
-      features.push(feature({ ...properties, single, fat: !i && m.fat }, { type: 'LineString', coordinates: [back(a), back(single ? [a[0] + 0.5, a[1]] : b)] }));
+      const fat = !i && m.fat;
+      if (!rail) {
+        features.push(feature({ ...properties, single, fat }, { type: 'LineString', coordinates: [back(a), back(single ? [a[0] + 0.5, a[1]] : b)] }));
+        continue;
+      }
+      const mid = lerp(a, b, 0.5);
+      const { center, shift } = rail.attach(mid, String(m.lines).split(' '));
+      const angle = single ? 0 : Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      const markOffset = [shift[0] * cos + shift[1] * sin, shift[1] * cos - shift[0] * sin].map((v) => Math.round(v * 100) / 100);
+      const w = SIZES.rail[sheet.id];
+      const thin = single ? w + 1.4 : w * 0.72 + (m.hub ? 2.2 : 0);
+      const width = fat ? 1.6 * thin + 1 : thin;
+      const mark = `station-bar-${Math.round(dist(a, b) * 2)}-${Math.round(width * 4)}`;
+      features.push(feature({ ...properties, single, fat, angle: angle * 180 / Math.PI, markOffset, mark }, { type: 'Point', coordinates: back(center) }));
     }
   }
   for (const b of discs) {
-    features.push(feature({ kind: 'letter', route: b.route, color: b.color, ink: b.ink }, { type: 'Point', coordinates: back(b.at) }));
+    const { center, shift } = rail ? rail.attach(b.at, [b.route]) : { center: b.at, shift: [0, 0] };
+    const size = (SIZES.letterDisc[sheet.id] - 1.5) * SIZES.letterText;
+    const attached = rail ? { px: shift.map((v) => Math.round(v * 100) / 100),
+      em: [shift[0] / size, shift[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) } : {};
+    features.push(feature({ kind: 'letter', route: b.route, color: b.color, ink: b.ink, ...attached }, { type: 'Point', coordinates: back(center) }));
   }
   // A name with a second place for a picked route (names) says which picks it gives way to
   // (`under`), and each second place which picks show it (`alt`), as "|28|0|"; a name with no
@@ -4073,24 +4161,28 @@ export function drawSheet(data, sheet) {
       const nid = `${ni}.${k}`;
       const reach = [place.box, ...place.letters.map((b) => { const r = SIZES.nameLetter[sheet.id]; return [b.at[0] - r, b.at[1] - r, b.at[0] + r, b.at[1] + r]; })];
       const bx = [Math.min(...reach.map((b) => b[0])) - n.at[0], Math.min(...reach.map((b) => b[1])) - n.at[1], Math.max(...reach.map((b) => b[2])) - n.at[0], Math.max(...reach.map((b) => b[3])) - n.at[1]].map(fixed).join(',');
-      features.push(feature({ kind: 'station', shape: 'name', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines, minor: n.minor, text: place.text, anchor: place.anchor, offset: place.offset, justify: place.justify, nid, bx, ...tag },
-        { type: 'Point', coordinates: back(n.at) }));
+      const attachment = rail && !place.arrow ? rail.attach(n.at, String(m.lines).split(' ')) : { center: n.at, shift: [0, 0] };
+      const nameSize = n.minor ? SIZES.nameMinor : SIZES.name[sheet.id];
+      const offset = rail ? place.offset.map((v, i) => v + attachment.shift[i] / nameSize) : place.offset;
+      features.push(feature({ kind: 'station', shape: 'name', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines, minor: n.minor, text: place.text, anchor: place.anchor, offset, justify: place.justify, nid,
+        bx: rail ? bx.split(',').map((v, i) => fixed(Number(v) + attachment.shift[i % 2])).join(',') : bx, ...tag },
+        { type: 'Point', coordinates: back(attachment.center) }));
       // On the whole district a name's letters are held to it in pixels, at its station: the page
       // rests that sheet closer than it is drawn on a wider screen (#152, main.js), and a letter
       // placed on the ground would drift off its name there. `px` places the disc, `em` its letter
       // (in the letter's own size), and `held` marks it (style.js: letter-chip).
       const held = (b) => {
-        const d = [b.at[0] - n.at[0], b.at[1] - n.at[1]];
+        const d = b.at.map((v, i) => v - attachment.center[i]);
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };
       };
-      for (const b of place.letters) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...tag, ...(sheet.whole ? held(b) : {}) }, { type: 'Point', coordinates: back(sheet.whole ? n.at : b.at) }));
+      for (const b of place.letters) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...(rail ? { stationId: m.id } : {}), ...tag, ...(sheet.whole || rail ? held(b) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
       // A pointing name's arrow, held to it in pixels like its letters (style.js: pointer).
       if (place.arrow) features.push(feature({ kind: 'pointer', name: m.name, nid, ...tag, held: true, px: [place.arrow.at[0] - n.at[0], place.arrow.at[1] - n.at[1]].map(fixed), turn: place.arrow.turn }, { type: 'Point', coordinates: back(n.at) }));
     }
   }
   // Where a bus line ends, on the sheets that draw no stops: a mark on the end of the line.
-  if (sheet.id <= 3) for (const e of ends) features.push(feature({ kind: 'bus-end', cls: e.cls, routes: listed(e.routes), ...(isExpress(String(e.routes), express) ? { express: true } : {}), ...(isExpress(String(e.routes), airport) ? { airport: true } : {}) }, { type: 'Point', coordinates: back(e.at) }));
+  if (continuous ? sheet.zoom < SIZES.stopFrom : sheet.id <= 3) for (const e of ends) features.push(feature({ kind: 'bus-end', cls: e.cls, routes: listed(e.routes), ...(isExpress(String(e.routes), express) ? { express: true } : {}), ...(isExpress(String(e.routes), airport) ? { airport: true } : {}) }, { type: 'Point', coordinates: back(e.at) }));
   // A stop RTD letters by its group says its letter where its ring would be.
   for (const r of rings) features.push(feature({ kind: 'stop', id: r.id, name: r.letter ? stopName(r.name) : r.name, heading: r.heading, routes: r.routes.join(', '), ...(r.letter ? { letter: r.letter, li: letterIndex(tables.find((t) => t.streets.includes(stopStreet(r.name))), r.letter) } : {}) }, { type: 'Point', coordinates: back(r.at) }));
   const hub = marks.find((m) => m.hub);

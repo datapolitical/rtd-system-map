@@ -2,7 +2,7 @@
 
 | Branch | Role | Entry point |
 |---|---|---|
-| `main` | Current map; normal fixes land through small branches | `/`, running `public/js/sheets/main.js` |
+| `main` | Production continuous map | `/`, running `public/js/sheets/main.js` |
 | `zoom-154-merge` | Smooth-zoom trial | `/zoom/`, running `public/js/zoom/main.js` |
 | `classic-archive` | Preserved Classic application | `/classic/`, running `public/js/main.js` in that archive |
 
@@ -52,7 +52,7 @@ npm run check:sheets
 npm run check:a11y
 ```
 
-`npm run check` runs Chromium in light and dark: health at every sheet scale,
+`npm run check` runs Chromium in light and dark: health at and between drawing boundaries,
 route selection, theme switching, reload, Escape and old Classic links.
 `check:sheets` is the longer existing sheet regression script.
 `npm run check:evidence` collects fingerprinted version-specific views and
@@ -60,7 +60,7 @@ whole-feature diagnostics; [evaluation.md](evaluation.md) defines their scope
 and limitations. It does not award overall acceptance.
 Set `CHECK_URL` to a particular preview when testing that build. The nightly
 workflow runs only sheet health; the branch-preview workflow remains disabled
-until deliberately enabled. Neither reports smooth-zoom acceptance.
+until deliberately enabled. The nightly job covers production page health.
 
 ## Smooth zoom
 

@@ -273,8 +273,18 @@ meant writing an algorithm for any network to tidy a single station).
   RTD's changes still flow through with nobody involved.
 - A general rule is still preferred where one place is a case of a pattern.
 
-Not built yet: neither the file nor the build's reading of it exists (#64).
-Until it does, every cleanup is still a rule in the build.
+The file is `scripts/visual-fixes.json`, read by the sheet build. Each entry
+must explain the visual fault and link its issue. A missing RTD id or changed
+geometry fingerprint skips and reports it; malformed entries and conflicting
+pins stop the build. The first supported entry pins a station name's side by
+RTD station id. Its optional inclusive `zooms: { "from": ..., "to": ... }`
+range covers every zoom between its ends; without one, the pin lasts the
+label's whole life. A station id that more than one source feature carries is
+ambiguous and skips like a missing one. `sheets.json` reports live and skipped
+entries (`applied: false`: the build resolves pins but draws none of them). Applying
+those pins to the zoomable map's lettering plan waits for #234 and #156;
+until then the register stays empty and every cleanup is still a rule in the
+build.
 
 ### Rule 2: we rebuild; Cloudflare only publishes
 
@@ -1247,12 +1257,25 @@ carry the sense of place:
 - **Landmarks people give directions by** from zoom 14: hospitals, campuses,
   stadiums, museums, theaters, libraries, city halls, and the larger parks
   (parks in green italics). Names only, no icons.
+- **Landmark grounds** are tinted, both themes: a hospital's, a campus's or a
+  stadium's grounds, and the airport, in a pale warm wash. Which grounds count
+  is a rule over OpenStreetMap's tags, not a list of places: an OpenMapTiles
+  `landuse` area whose class is `hospital`, `university`, `college` or
+  `stadium`, or an `aeroway` area whose class is `aerodrome` (the airport). A
+  new or renamed place RTD serves is picked up the next time the ground tiles
+  are rebuilt. The wash stays close to the land's lightness, so a transit line
+  drawn over it keeps its 3:1 contrast.
+- **Buildings** from zoom 16: only the major ones. Ordinary building outlines
+  are dropped; what stays are the buildings tall enough to be points of
+  reference — a `render_height` of 24 m or more, OpenMapTiles' reading of OSM's
+  `height`/`building:levels` tags. Nothing names a building: a new tower shows
+  on the next tile rebuild.
 - **Relief** for the foothills, soft hillshade from free elevation tiles,
   because "the mountains are west" is how the region orients itself. It loads
   after the network so it never delays it.
 
 It drops what competes with transit: basemap railways (they look like RTD's
-lines), POI icons, and road colors.
+lines), POI icons, road colors, and ordinary building outlines.
 
 ### Rail line colors
 
@@ -1295,7 +1318,7 @@ screen in V2 step 3.
 
 | State | How it's drawn |
 |---|---|
-| Served | no mark below zoom 9 (stations a few pixels apart read as noise); from 9 to 10.25 a small tick across the track, or a dot (see "From far out"); from 11 a white capsule with an ink edge laid across the track, as wide as the lines it serves and turned to the track's direction (a circle where one line stops), crossfading with the tick from 10.25 to 11. The hub has a ring from 9.75 |
+| Served | no mark below zoom 9 (stations a few pixels apart read as noise); from 9 to 10.25 a small tick across the track, or a dot (see "From far out"); from 11 a white capsule with an ink edge laid across the track, as wide as the lines it serves and half a line's pitch past each of them, so it crosses every line that stops there and never reaches one that passes without stopping (a circle where one line stops), turned to the track's direction, crossfading with the tick from 10.25 to 11. The hub has a ring from 9.75 |
 | Returning | hollow gray ring and gray label, both from zoom 13. Panel: "Trains return Nov 23" |
 | No current service | hollow gray ring and gray label, both from zoom 13. Panel: "No train service right now" |
 
@@ -1607,7 +1630,8 @@ which lines share which track is a fact, never listed: improve the algorithm
 first. (This is a studied problem; see LOOM by Bast, Brosi and Storandt.)
 Where one place still draws badly, a visual fix for it may go in the fixes
 file "Rule 1" describes, tied to RTD's data so it drops out when RTD changes
-the place (not built yet, #64).
+the place (#64). Geometry edits still need an applying build pass; the
+register's first supported override is a station-name pin.
 
 ### Bus routes
 
@@ -2168,20 +2192,14 @@ state; its icon and tooltip show the mode a tap will choose.
 
 ## Five sheets
 
-The site's front page and its only map: RTD's data drawn as fixed sheets, built to be
-finished before it is clever. Think of five printed maps of the district, each drawn
-for one scale on a phone, each complete: every rail line and every bus route
-is on every sheet. The page rests only on a sheet. A scroll or a pinch goes
-to the next sheet the way it was heading, however short it was (a tenth of
-a zoom level by wheel, a quarter by pinch, so two fingers dragging the map
-do not change it); carried more than a third of the way past that sheet it
-goes on to the one after. The move is counted from where the reader's zoom
-began, not from the sheet shown, so a second scroll that catches the map on
-its way to a sheet carries on to that sheet and never sends it back. Issue
-#117 holds the work. At a fixed sheet zoom, panning moves the drawing without
-repositioning, shortening or hiding its labels to fit the screen. Names may
-be cropped by the viewport, as on a printed map. Zooming selects another
-built drawing; choosing a route may select its built name alternatives.
+The five sheets are the cartographic anchors for the front page's continuous
+map. The build draws the whole district at 8.75 and the network at every
+whole zoom from 10 through 16. Each drawing serves from its own zoom to the
+next drawing and is published as vector tiles. The camera can rest anywhere.
+The page cuts between drawings and interpolates widths and type sizes. Rail
+uses shared track centre lines with offsets in screen pixels, so a pack's
+spacing and its station bars follow the zoom together. New stop and street
+labels grow over half a zoom. Wording and sides are assigned by each drawing.
 
 The sheets are `public/index.html`, the only deployed application. Classic is
 preserved on `classic-archive` at commit
@@ -2190,13 +2208,10 @@ preserved on `classic-archive` at commit
 `/classic/*` to `/`, preserving view fragments. The current page asks for
 files from the site's root, including at addresses the host answers with it.
 
-`main` holds the current sheets. Smooth-zoom work stays on
-`zoom-154-merge`, in its own worktree and `/zoom/` preview, until reviewed.
-Shared/current-map fixes land on main first and then merge into that branch.
-See `docs/development.md` for the workflow and separate verification commands.
-`npm run check` exercises the sheets. Historical browser checks and renderer
-fixtures live outside `public/`, under `qa/classic/`; the frozen-build recall
-suite still checks the original historical drawings.
+The trial remains on `zoom-154-merge` with its separate `/zoom/` entry point.
+`npm run check` exercises the production page in both themes, including both
+sides of drawing boundaries. Historical browser checks and renderer fixtures
+live outside `public/`, under `qa/classic/`.
 
 | Sheet | Zoom | What it adds |
 |---|---|---|
@@ -2206,58 +2221,12 @@ suite still checks the original historical drawings.
 | 3 | 14 | Divided roads as one line, one-way pairs on their own streets, names of the main streets. |
 | 4 | 16 | Every stop, buildings, platforms apart from each other. |
 
-**The whole district** (#152). Sheet 0 is one step out from sheet 1, where
-the page still opens: the whole rail network on one screen, with the bus
-streets, towns and freeways round it. It is drawn at zoom 8.75, where the
-rail network with its names (0.53° of longitude across) fills a phone's
-width from 360 px. It is the one sheet that does not always rest at the zoom
-it is drawn at: a phone is narrower than the network is tall, and a desktop
-is wider, so one zoom left the network small on one or the other. It rests
-as close as fits its frame (below) in the screen above the sheet buttons,
-44 px clear at the sides, where frequent lines end in a town whose name,
-centred on its point, needs the room (Boulder), and 16 px above and below,
-never farther out than 8.5 (a phone in Safari, its bars taking a quarter of
-its height, rests a little under 8.75 to show it all) and never past the
-point where sheet 1's band begins (`edge`, halfway between the two sheets'
-zooms, less 0.05). A 402 px phone rests at about 8.8 on its whole screen and about 8.7 in Safari; a desktop or a tablet
-stops at about 9.33 with room round the network. A turned phone or a
-resized window rests again for its new screen. It is the same procedure as
-the other sheets, with these differences, all set in `SIZES` and the page's
-tables:
+**The whole district** (#152, #158). The page still opens at 10. The
+whole-district button fits the network into the available view above the
+zoom controls, with 44 px at either side. A turned phone or a resized window
+fits it again if the rider has kept that view. An address can also open a
+specific centre and zoom in the whole-district drawing.
 
-- Stepping out to it by button, pinch or scroll frames the network,
-  wherever the reader was: side to side, the frequent bus network (streets
-  every 15 minutes or better), from Boulder to Parker; top to bottom, that
-  network and the rail lines, stations, letters, names and bus streets
-  within it (`wholeFrame`; the build writes it as `frame` in `sheets.json`),
-  so a town between its sides served by hourly buses (Longmont) is in. The
-  hourly bus streets out past its sides are left out: a few reach far past
-  the rest (Nederland), and framing them left the network small. A town's
-  name that would run off the screen there is left off until the reader
-  pans it into room (`townsOnScreen`, main.js): Parker sits at the frame's
-  corner, and its name was cut in half. The A line runs on past the
-  frame's east side to the airport, off the screen on a phone: its far
-  end's name is set on one row by the line where it goes off a phone's
-  screen (`namePointer.reach`, 14 px past the frame's side, inside the
-  32 px the page keeps there), on the frame's side of it, with an arrow
-  after it turned toward the end itself ("Denver Airport →"). The font has
-  no arrows, so the page draws it (`pointer-arrow`, main.js), held to the
-  name in pixels like its letters and inked like it. On a desktop, where
-  the end is on screen, the arrow points across to it. The +
-  button goes back to where the reader was, unless they moved the map on
-  sheet 0. A link that names a view on sheet 0 keeps its own centre. Its
-  address is written at the zoom the sheet is drawn at (`#8.75/…`), so a
-  link opens the same sheet on any screen. The network is centred on the
-  whole screen, side to side and top to bottom, and lifted only as far as
-  keeps it 16 px clear of the sheet buttons; a phone on its side, too short
-  for the network at zoom 8.75, centres it in the screen above them and
-  crops it evenly top and bottom. A turned phone or a resized window frames
-  it again, unless the reader has moved the map.
-- Only on sheet 0 can the reader pan half a screen past the routes' margin:
-  a phone held upright is taller than that margin at this zoom, and MapLibre
-  raises the zoom of a screen larger than its bounds. Back on the other
-  sheets the bounds are the routes' margin again, the ones the loading
-  picture is placed by.
 - The letters under a name are held to the name in pixels, at its station
   (`held`, `px`, `em`), and drawn as a disc image the page inks with the
   line's colour (`letter-chip`). A letter set on the ground, as on the other
@@ -2340,9 +2309,9 @@ they are. The pick is MapLibre global state (`bus`, `rail`) that each sheet's
 layers read, so it holds on every sheet and through zooms with no tile made
 again (`public/js/sheets/style.js`, `pick.js`).
 
-If the settled view has a picked bus but its composed line did not draw,
-the map highlights that bus's matching street pieces already in the sheet
-(#288). The composed geometry takes precedence whenever it draws.
+If the settled view has a picked bus but its composed line did not draw, the
+map highlights that bus's matching street pieces already in the drawing on
+screen (#288). The composed geometry takes precedence whenever it draws.
 
 How it is built:
 
@@ -2741,6 +2710,26 @@ How it is built:
   between lines. Each drawing places its lettering fresh, so the build plans
   lettering across zooms. The plan is #129. (Corrected 2026-11-27; until
   then this said the change was the page's alone.)
+- **One lettering plan.** `npm run build:sheets` writes
+  `public/data/lettering-plan.json` beside the sheets (#234, #156): every station
+  name, station letter, line letter, hall name, bus-street name and route list
+  once, with what it says, where its ink sits, its angle and size, the drawings
+  it shows on, and the label it took over from if any. Each label's ink box,
+  measured from the same glyph files the page loads, is the room it takes. The
+  build carries labels from the widest drawing inward, rank by rank: an old
+  label keeps its ground before a new one of its rank, a label missing from the
+  fresh drawing stays while its room is clear, and a split route list hands
+  over to its detailed successor. If a route list or street name's old and fresh
+  places are both blocked, it tries the nearest clear place along its own
+  alignment, alternating directions and going no farther than its own length
+  (or 48 px for a short list); it never moves across the street. Every move is
+  recorded with its collision. `npm run check:plan` reads the plan: no two
+  labels' ink may overlap on a drawing, and a label on one drawing must be on
+  the next within 2 px and no shorter unless the plan records why, as the
+  consistency proposal sets out. On the five sheets, fresh placement leaves 125
+  overlapping pairs and 3,181 unexplained zoom changes; the carried plan has no
+  overlaps, unexplained changes or labels that go with nothing taking over.
+  Nothing on the page reads it yet (#158).
 - **Sizes run between the sheets; switches are zooms (#155).** Every size
   that has a value per sheet runs straight from one sheet's value to the
   next, so a drawing at one of today's five zooms is exactly today's drawing,
@@ -3029,21 +3018,13 @@ The URL reflects what's open (`#route=15`, `#station=…`, `#here=lat,lon`) and
 when (`#at=sunday`, `#at=2026-11-27T18:00`, `#live`), so any view can be
 shared or bookmarked.
 
-On the sheets page (v1.0) there is no share button: the address is the link
-(#14, Chris 2026-11-14). It always holds the sheet, the centre and a picked
-route, `#14/39.72264/-104.99487/bus/ART` (MapLibre's `#zoom/lat/lon`, which
-the page read before, then the pick), rewritten in place with
-`history.replaceState` each time the map comes to rest or a route is picked,
-so Back still leaves the page. Opening it without a pick shows the same sheet and the centre to within half
-a pixel. Opening it with a pick shows the pick with the picked route's card
-open. Where the whole route fits on the link's sheet, it is framed whole in
-the map left clear above the card (`frame`, main.js) and the address
-rewritten to that view; a link to a closer sheet keeps its exact view, since
-it shows a place on the route. Closing the card clears the pick, as after a tap.
-A plain visit keeps its plain address until
-the view changes. An address that names no view or a centre off the map
-opens the opening view; a pick the sheets no longer draw is dropped. The rules
-are in `public/js/sheets/address.js`, with tests.
+The address is the share link (#14). It holds the current fractional zoom,
+centre and picked route, such as `#14.35/39.72264/-104.99487/bus/ART`.
+The page rewrites it in place when movement ends or a route is picked.
+Opening it restores the same view and optional route card. Closing the card
+clears the pick. A plain visit keeps its plain address until the view changes.
+An address that names no view or a centre off the map opens the default
+view. Routes removed from the build are dropped from old links.
 
 ### Link preview
 
@@ -3309,34 +3290,15 @@ are deferred, not ruled out. See "Open questions".
     opening view waited for them. The glyphs are served as protobuf so
     Cloudflare compresses them (`public/_headers`). Measured 2026-11-12 on slow 4G (390 px phone, 4x
     CPU): drawn at 5.9 s, was 8.9 s; opening view settled at 6.5 s, was 12 s.
-  - Once a sheets view is at rest (from the opening on), the page loads the neighbouring sheets' tiles for that view, and the
-    tiles of each whole zoom between them, into MapLibre's cache (nearest
-    zoom first, again after each move), so the first step to a sheet draws
-    at once instead of showing bare ground. Every zoom at once was about
-    twice the work, all of it handled on the phone's main thread.
-  - No step goes to a sheet before its drawing and those tiles are in. A
-    tap on + or −, or a double tap, waits for them with a "Loading…" line
-    at the top of the screen, then steps; a pinch or a scroll stops at the
-    edge of the sheet shown (in, short of the next whole zoom; out, at the
-    sheet's own zoom), shows the same line, and steps on once they are in.
-    While a step waits, its own tiles are the only ones asked for. After 8
-    seconds (a dropped connection) the step goes ahead anyway, and on that
-    sheet no step waits again. A tap made during the wait adds a step to
-    it (#210): two taps on + go two sheets on, up to the last sheet, one
-    sheet at a time, each step waiting for its sheet as above (a move of
-    two sheets at once drew bare ground on the way: 2 of 8 frames, and 9
-    of 14 for three); a tap on − takes one off, and back to the sheet shown
-    ends the wait. A tap on + or − counts when the finger lifts, not on
-    the click Safari makes of it: Safari makes no click of a tap within
-    about 300 ms of the last, so quick taps were lost (#210). A double tap
-    on the map still goes one sheet on. The + and − keys step as the
-    buttons do. A pinch or a
-    scroll that meets the sheet's edge just after the next sheet is ready,
-    before the edge is let out, steps on too (it was lost). Measured on a 9 Mbps connection (local copy,
-    412 px phone): a step 0.3 s after the opening waited 1.2 to 1.5 s and
-    drew no blank frame, where the page before drew 9 or 10 blank frames.
-    Those tiles start loading at the opening, not at the first touch, so
-    the next sheet is finished as soon as on the page before.
+  - The page stages nearby drawings' tiles in MapLibre as soon as their
+    tile zooms can cover the view. It keeps staging while the camera moves.
+    At a drawing boundary, the outgoing lines and labels stay together until
+    the incoming transit and streets cover the viewport. Only one drawing
+    contributes transit, streets and label placement in a frame. If a fast move outgrows the
+    previous drawing's coverage, the page can use a coarser covering drawing
+    while the preferred tiles arrive. Pinch and scroll leave the camera at
+    their resulting zoom. The plus and minus buttons ease by one level, up to
+    the camera limits. A separate button fits the whole district.
   - MapLibre builds a GL program for each kind of layer and each mix of
     paint values that are fixed for the layer or vary by feature, and
     building them holds up the first drawing. Every line, circle and symbol
@@ -3352,13 +3314,14 @@ are deferred, not ruled out. See "Open questions".
   - While it loads, the sheets page shows RTD's rail lines on the map's
     ground, each in its own colour (as the map draws it in that theme) and
     where the map will draw it on the opening view, with the "Loading…"
-    line at the top. The whole network is there faint, and over it bright
-    pulses flow out from the hub (sheets.json) along every line, one every
-    360 px, moving 360 px in 2 s, each run timed by its distance from the
-    hub so they carry on from one run to the next, until the map has drawn
-    that view (or at once, if a button is pressed first); then the sketch
-    fades and the map lands on the same lines. With reduced motion the
-    lines are there whole and still. The sketch is part of the page (an inline SVG of
+    line at the top. The whole network is visible at first paint. Its ink
+    builds once from the hub, each run timed by its distance from the hub,
+    and settles into a finished drawing before MapLibre starts (#261). The
+    finished lines and loading label hold until the map has drawn that view
+    (or the rider moves off it); then the sketch fades and the map lands on
+    the same lines. With reduced motion the lines are whole and still from
+    first paint and the sketch clears immediately when the map is ready.
+    The sketch is part of the page (an inline SVG of
     about 14 KB, 4 KB compressed), so it is on screen with the first
     bytes and asks for nothing: the map's downloads have the whole
     connection from the start (#222). `scripts/sketch.mjs` writes it from
@@ -3737,7 +3700,7 @@ The deployed page uses plain ES modules under `public/js/sheets/`:
 - `main.js`: startup, sheet transitions, selection, theme, offline loading and framing.
 - `style.js`: sheet scales, palettes, map sources and layers.
 - `pick.js`, `say.js`: hit testing, route cards and screen-reader wording.
-- `address.js`, `view.js`, `settle.js`: share links, visible space and zoom settling.
+- `address.js`, `view.js`: share links and keeping picked places visible.
 - `public/js/color.js` and `often.js`: shared colour and frequency helpers.
 
 `scripts/build-data.mjs` still builds the shared transit data, then
@@ -4142,6 +4105,29 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-11-28: A station's capsule crosses its lines instead of reaching
+  their centres: each end runs half a line's pitch past the outermost line
+  that stops there, which clears that line's rail by half a gap and leaves
+  the next slot's line untouched, so at a three-line station the capsule
+  reads as serving all three, not the middle one alone (Dry Creek's read
+  as E only, #206). Where a line passes within that reach without
+  stopping, the end is drawn half a gap short of its rail instead, and
+  never so short it fails to cross its own lines; one line, or two meeting
+  back to back, keep their round mark. Marks still need room, so a few
+  stations a few pixels apart swap which one is marked on the two widest
+  sheets.
+
+- 2026-11-27: Landmark grounds are tinted and ordinary building outlines are
+  dropped (#243). What counts as a landmark ground is a rule over OSM's tags,
+  not a list of places: OpenMapTiles `landuse` `hospital`/`university`/
+  `college`/`stadium`, and `aeroway` `aerodrome` (the airport). A building
+  stays only when its `render_height` is 24 m or more, OpenMapTiles' reading
+  of `height`/`building:levels`, so towers and other tall reference points
+  stay while ordinary outlines go. The tint is a pale warm wash close to the
+  land's lightness, so transit lines keep their 3:1 contrast over it. Schools,
+  kindergartens, libraries, theme parks and zoos are not tinted yet — left as
+  an open question.
 
 - 2026-11-17: Chris requested a light/dark toggle in the lower-right corner
   of the sheets. Use a 44 px sun/moon button aligned with the zoom controls,
@@ -5887,6 +5873,43 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   same with no throttling (2.85 s, was 2.90 s); the lines on screen from
   first paint (0.4 s on slow 4G), where the picture showed at 3.1 s on
   slow 4G and 6.5 s at 0.65 Mbit/s.
+- 2026-11-27: The loading sketch's lines finish in one short ink reveal and
+  hold their colour with the steady loading label while the map starts (#261).
+  On an iPhone 8, the repeating pulses stalled during MapLibre startup and the
+  opacity-breathing trial still had visible stalls. The drawing now resolves
+  before the constructor, and the map takes over at the same position.
+- 2026-11-27: The build writes one lettering plan (#234, the groundwork in
+  #129) for station names, station letters, line letters and route lists.
+  The plan holds each label's wording, ink box, angle, size, the drawings it
+  shows on, and its parent when a label takes over from another. One `Room`
+  record holds the room each label takes, and two checks read the plan: no
+  two labels overlap on a drawing, and zooming in only adds (a label stays
+  within 2 px and is no shorter, unless the plan records why). Placing from
+  the plan and the page drawing it need the zoom branch's model (#156,
+  #158), so the sheets' own placement is unchanged: the build output's
+  drawings are byte-identical, and the plan reports the 110 overlapping
+  pairs and 3,074 unrecorded changes those placements leave. The plan is
+  2,594 KB raw and 252 KB gzipped for 7,829 labels on 9,797 placements.
+- 2026-11-27: The lettering plan carries our own labels between drawings
+  (#156). It now includes bus-street names and both forms of hall lettering as
+  well as station names, station letters, line letters and route lists. Old
+  labels claim their previous ground before new labels of the same rank;
+  higher ranks still place first, a label absent from the fresh drawing is
+  retained while its ink fits, and nearby detailed route lists take over from
+  a merged list through an explicit parent link. A move or disappearance names
+  the labels it collided with. `check:plan` now fails on any overlap or
+  unrecorded change and reports every neighbouring pair. On the built sheets:
+  9,707 labels on 13,195 placements, 3,500 KB raw; zero overlaps and six
+  labels that go with no successor (reported as faults), against 125 and 3,181
+  with fresh placement. The five
+  sheet GeoJSON files are unchanged; the page still has to draw the plan
+  (#158), and arbitrary whole-zoom drawings need #155.
+- 2026-11-28: Carried route lists and street names no longer end merely because
+  their old and fresh places are blocked (#156, #271). They try the nearest clear
+  place along their own alignment, within one label length (48 px minimum), and
+  record the collision and move. Six real-data regressions pin the former drops;
+  the carried plan now has no overlaps, unexplained changes or successorless
+  drops. The page still has to draw the plan (#158).
 - 2026-11-27: Live predictions on stop and station cards (#13; Chris, about
   20:10 MST, with the relay change). An open card asks, since the sheets
   have no Live button. The relay sends a page only its own stops, and asks
@@ -5907,6 +5930,30 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   ground metres so streets only split as the map zooms in. The page still
   keeps its own copies of five sizes until the lettering plan (#234) gives
   it the build's tables.
+- 2026-11-28: The whole-district fit leaves room for the search bar as well as the sheet buttons, and
+  centres the frame in the band between them (public/js/sheets/fit.js; #285, #211). Before, only the
+  buttons were counted, so on a short phone (iPhone SE) the north end ran under the search bar. The
+  fit is width-bound on taller phones, so their zoom does not change. Phones still open on sheet 1
+  (zoom 10), which shows ~0.6 degrees of latitude and cannot hold the district (~0.75 high, ~0.9 wide);
+  opening on the whole-district sheet instead is Chris's call and needs the loading picture rebuilt.
+- 2026-11-28: Chris decided (#285): the opening view (sheet 1, zoom 10) and the loading sketch stay;
+  zooming out once to sheet 0 shows the whole district. The frame now also holds every served stop
+  inside its east-west span (`withServedStops`, from the built stops layer), so Longmont's and the
+  south end's outermost stops are in it. The page, qa/wholecheck.mjs and the wide-zoom report take
+  their clearances (44 px sides, 16 px above and below) and the room between the search bar and the
+  sheet buttons from fit.js. #211: the page's 44 px was right (a town's name centred on its point
+  needs it; the check's 32 px and MapLibre fit ignored the search bar), so the check follows the page.
+
+- 2026-11-28: The production page uses continuous zoom through the tiled
+  drawings (#158). The camera, share links and controls keep fractional
+  zooms. The rail spines carry track slots so rail spacing can follow the
+  camera between drawing boundaries.
+
+- 2026-11-28: Stage continuous drawings before their nominal boundary and
+  keep the previous drawing visible until the incoming tiles cover the
+  viewport (#304). Cold, throttled pinches and eases at Alameda and
+  Boulder exposed frames with transit, streets and labels all absent when
+  the zoom alone chose the drawing.
 
 - 2026-11-28: A picked bus still highlights its streets when its composed
   line fails to draw (#288). The settled sheet already has those street

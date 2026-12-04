@@ -19,7 +19,7 @@ test('a selected route survives theme changes and reload; Escape clears it', asy
   expect(sheetResponse.ok()).toBe(true);
   const { hub } = await sheetResponse.json();
   const route = meta.rail[0].route;
-  await sheetPage.goto(`#12/${hub[1]}/${hub[0]}/rail/${encodeURIComponent(route)}`);
+  await sheetPage.goto(`#12.35/${hub[1]}/${hub[0]}/rail/${encodeURIComponent(route)}`);
   await page.waitForFunction((value) => window.sheetsPick?.route === value, route);
   await expect(page.locator('#card')).toBeVisible();
   await page.locator('#theme-toggle').click();
@@ -28,6 +28,7 @@ test('a selected route survives theme changes and reload; Escape clears it', asy
   await page.reload({ waitUntil: 'domcontentloaded' });
   await sheetPage.settled();
   expect(await page.evaluate(() => window.sheetsPick?.route)).toBe(route);
+  expect(await page.evaluate(() => window.sheetsMap.getZoom())).toBeCloseTo(12.35, 5);
   await page.keyboard.press('Escape');
   await expect(page.locator('#card')).toBeHidden();
   expect(await page.evaluate(() => window.sheetsPick)).toBeNull();
@@ -68,11 +69,11 @@ test('an old Classic link redirects to the current map and keeps its view', asyn
   const response = await page.request.get('/data/sheets.json');
   expect(response.ok()).toBe(true);
   const { hub } = await response.json();
-  const hash = `#12/${hub[1]}/${hub[0]}`;
+  const hash = `#12.35/${hub[1]}/${hub[0]}`;
   await page.goto(`/classic/${hash}`, { waitUntil: 'domcontentloaded' });
   await sheetPage.settled();
   expect(new URL(page.url()).pathname).toBe('/');
-  expect(new URL(page.url()).hash.split('/')[0]).toBe('#12');
+  expect(new URL(page.url()).hash.split('/')[0]).toBe('#12.35');
   const center = await page.evaluate(() => window.sheetsMap.getCenter().toArray());
   expect(center[0]).toBeCloseTo(hub[0], 3);
   expect(center[1]).toBeCloseTo(hub[1], 3);

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluate } from '../public/js/evaluate.js';
 import { SHEETS, sheetStyle, PALETTES, STATE, mix } from '../public/js/sheets/style.js';
-import { pickFrom, pickCard, routeList } from '../public/js/sheets/pick.js';
+import { pickFrom, pickCard, routeList, busFallback } from '../public/js/sheets/pick.js';
 import fs from 'node:fs';
 import { createExpression } from '@maplibre/maplibre-gl-style-spec';
 
@@ -23,6 +23,32 @@ test("a drawn route list reads as its routes, a stacked one too, and a tap names
   assert.match(pickFrom({ bus: { routes: 'FF1', n: 1, hw: 15, express: true } }).note, /^Express · /);
   assert.match(pickFrom({ bus: { routes: 'AT', n: 1, hw: 60, airport: true } }).note, /^Airport bus · /, 'an airport bus says so, never RTD\'s category');
   assert.doesNotMatch(pickFrom({ bus: { routes: 'AT', n: 1, hw: 60, airport: true } }).note, /SKYRIDE|SkyRide|BRT|rapid/i);
+});
+
+test("a picked bus whose line didn't draw is highlighted on the streets of the drawing on screen, half steps too", () => {
+  const state = { busFallbackSheet: -1 };
+  let lines = [];
+  const asked = [];
+  const map = {
+    queryRenderedFeatures: ({ layers }) => (asked.push(...layers), lines),
+    getGlobalState: () => state,
+    setGlobalStateProperty: (k, v) => { state[k] = v; },
+  };
+  const bus = { mode: 'bus', route: '40' };
+  busFallback(map, bus, 2.5);
+  assert.deepEqual(asked, ['pick-bus-2.5']);
+  assert.equal(state.busFallbackSheet, 2.5);
+  const style = sheetStyle('dark', [], [], { continuous: true });
+  const street = { kind: 'bus', routes: '20, 40' };
+  const on = (id) => evaluate(layer(style, `pick-street-${id}`).filter, { props: street, state: { ...none, bus: '40', ...state } });
+  assert.equal(on(2.5), true);
+  assert.equal(on(2), false, 'only the drawing on screen');
+  lines = [{}];
+  busFallback(map, bus, 2.5);
+  assert.equal(state.busFallbackSheet, -1, 'the composed line takes over');
+  busFallback(map, { mode: 'rail', route: 'W' }, 3);
+  busFallback(map, null, 3);
+  assert.equal(asked.length, 2);
 });
 
 test('a picked route holds on every sheet: its pieces are drawn on top, the rest fades toward the ground', () => {

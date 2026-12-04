@@ -10,6 +10,18 @@ export const routeList = (text) => String(text ?? '').split(/,\s*/).map((r) => r
 const railTitle = (routes) => routes.length === 1 ? `${routes[0]} Line` : `${routes.slice(0, -1).join(', ')} and ${routes.at(-1)} Lines`;
 
 /**
+ * The drawing on screen already knows which buses use each street. If a picked bus's separate
+ * route line never drew there (for example, its tile failed), highlight those streets instead
+ * (style.js, pick-street); the line takes over whenever it draws. Run once the map is idle.
+ */
+export function busFallback(map, picked, drawing) {
+  if (picked?.mode !== 'bus') return;
+  const hasLine = map.queryRenderedFeatures({ layers: [`pick-bus-${drawing}`] }).length > 0;
+  const fallback = hasLine ? -1 : drawing;
+  if (map.getGlobalState().busFallbackSheet !== fallback) map.setGlobalStateProperty('busFallbackSheet', fallback);
+}
+
+/**
  * The card for the features under a tap, nearest kind first: a station, a line letter, a rail
  * line, a stop, a street's route numbers, a bus street. `null` when the tap is on empty ground.
  * Returns `{ title, note, rail: [route], bus: 'list' }`; `title` is HTML.
