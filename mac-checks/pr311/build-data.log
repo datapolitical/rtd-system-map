@@ -1,0 +1,69 @@
+
+> build:data
+> node scripts/vendor.mjs && node scripts/build-data.mjs && node scripts/tiles.mjs && node scripts/poster-build.mjs
+
+Copied 6 files and drew 18 glyph files in public/vendor
+Checking counts against 2026-11-28T11:22:20.845Z
+Reading RTD's map and downloading GTFS…
+  web map: System Map v2026 (941d6614b0cf4ece851cad9960e295e7), 11 layers
+Downloading layers…
+  stations: 77 from LightrailStations
+  facilities: 104 from Facilities where ((CLASS <> 'STN') AND (CLASS <> 'DWT')) OR (CLASS = 'BUS' OR PID = 14 OR PID = 23 OR PID = 31 OR PID = 38 OR PID = 39 OR PID = 53 OR PID = 57 OR PID = 62 OR PID = 64 OR PID = 88 OR PID = 89 OR PID = 95 OR PID = 118 OR PID = 184 OR PID = 220 OR PID = 221 OR PID = 222 OR PID = 226 OR PID = 228 OR PID = 229 OR PID = 250 OR PID = 256)
+  stops: 7555 from BusStops_Active
+  flexride: 13 from FlexRide
+  boundary: 1 from RTDBoundary where (BND <> 'IN')
+  routes: 131 from BusRoutes
+Measuring frequency…
+  typical weekday: 2026-12-07 (MT, WK)
+  typical saturday: 2026-12-05 (SA)
+  typical sunday: 2026-12-06 (SU)
+  stops no trip calls at on the typical days (not drawn): 27
+  rail drawn from GTFS shapes: A, B, C, D, E, G, N, R, T, W
+  rail station shapes: 67 stations (1 with a station building, 10 with a canopy)
+  bus routes in stretches: 31 of 108 split, 165 stretches
+    10 2, 100 2, 11 2, 120L 2, 121 2, 145X 3, 15 4, 15L 2, 169 2, 169L 2, 225 6, 228 2, 23 3, 3 2, 31 3, 51 2, 59 2, 65 4, 8 2, 83 4, 9 4, AB 4, AL 3, AT 2, FF 8, MetroRide 2, GS 2, JUMP 3, LD1 3, LX2 2, RX 2
+  Denver Airport Station: its lines end under the roof, 15 m short of the platform's end
+  Union Station Transit Center: marks in line with the hall between its platforms (its own moved 74 m)
+  platforms and roofs drawn as far as the mark their lines end at: 10 marks; wholly past a mark, not drawn: 5
+  rail letters left past a line's end, not drawn: 3 (E, B, W)
+  rail letters up against the mark their line ends at, not drawn: 18 (A, B, C, G, N, R, W, E, T)
+  stations marked at more than one platform group: Union Station, Peoria
+  stops only trains call at (platforms, not drawn as stops): 140
+  bus terminals drawn as their halls: Union Station Transit Center (bus_station, below ground, 13 gates), Wade Blank Civic Center Station (bus_station, below ground, 4 gates), Downtown Boulder Station (bus_station, 4 gates)
+  stops by a hall with no line left to stand on, shown with the hall: 3
+  departures: 1613104 at 7509 stops (36 more where trips only end), in 256 files of about 22 KB; 67 stations' platforms
+visual fixes: 0 live pins (resolved only, not yet applied to any drawing), 0 skipped
+sheet 0 (zoom 8.75): 321 rail lines, 8 station names (13 placed again for a pick), 22 letters, 891 bus streets
+sheet 1 (zoom 10): 355 rail lines, 43 station names (25 placed again for a pick), 38 letters, 1491 bus streets
+sheet 1.5 (zoom 11): 381 rail lines, 65 station names (44 placed again for a pick), 50 letters, 1899 bus streets
+sheet 2 (zoom 12): 391 rail lines, 67 station names (23 placed again for a pick), 61 letters, 2317 bus streets
+sheet 2.5 (zoom 13): 393 rail lines, 67 station names (16 placed again for a pick), 102 letters, 2697 bus streets
+sheet 3 (zoom 14): 393 rail lines, 67 station names (11 placed again for a pick), 163 letters, 3085 bus streets
+sheet 3.5 (zoom 15): 393 rail lines, 68 station names (9 placed again for a pick), 257 letters, 3582 bus streets
+sheet 4 (zoom 16): 393 rail lines, 68 station names (4 placed again for a pick), 455 letters, 4659 bus streets
+lettering plan: 11324 labels on 22510 drawings (2 hall-label, 1 hall-name, 702 line-letter, 8599 route-list, 18 station-letter, 68 station-name, 1934 street-name), 5342 KB raw and 394 KB gzipped; 0 overlapping label pairs and 9 unrecorded zoom changes
+
+Wrote public/data in 371.8 s
+  77 stations, 104 facilities, 7528 stops, 13 flexride, 1 boundary, 117 routes, 9 rail, 67 stations_served, 972 busnames, 4851 streets, 1 terminals, 2 terminals_under, 160 structures
+  tiers: frequent 28, every30 43, hourly 45, limited 6, peak 20, none 4, infrequent 13
+  streets by class: c3 9 (5.1 km), c5 40 (35 km), c10 258 (140.6 km), c15 1033 (669.2 km), c30 1544 (1387.1 km), c60 1967 (2545 km)
+  street graph: 24158 nodes, 25227 edges, 4851 streets; 35 loose ends, 24 within 30 m of their own route's line
+  13 FlexRide outlines in the route layer left to the FlexRide zones
+  stations with no trains this week: 16th Street / California Station, Colfax at Auraria Station, 16th Street / Stout Station, Theatre District / Convention Center, 18th St / California Station, 25th St / Welton Station, 27th St / Welton Station, 30th / Downing Station, 18th St / Stout Station, 20th St / Welton Station
+  not drawn, one-way trains on other lines' track: D
+  shown by their timetable name: BOND as Bound, FMR as MetroRide, FREE as FreeRide, LD as LD1
+  GTFS routes not on RTD's map: 131
+  realtime route names learned from 1349 trips: 101C is C, 101E is E, 101T is T, 103W is W, 107R is R, 113B is B, 113G is G, 117N is N, 225D is 225, 225T is 225, 228A is 228, 228F is 228, 83D is 83, 83L is 83, AB1 is AB, AB2 is AB, BOND is Bound, FF1 is FF, FF2 is FF, FF4 is FF, FF5 is FF, FMR is MetroRide, FREE is FreeRide, NB1 is NB
+Cut 7427 sheet tiles and unpacked 7733 ground tiles into public/tiles
+wrote public/poster/phone-light.webp (102 KB)
+wrote public/poster/wide-light-1x.webp (69 KB)
+wrote public/poster/wide-light-2x.webp (172 KB)
+wrote public/poster/phone-dark.webp (90 KB)
+wrote public/poster/wide-dark-1x.webp (59 KB)
+wrote public/poster/wide-dark-2x.webp (146 KB)
+wrote public/data/programs.json (13 programs)
+the view: 10/39.71928900/-105.00178900
+wrote the loading sketch into public/index.html (13.6 KB)
+wrote /Users/myagent/mac-jobs/5/wt/public/og.png (og:image ?v=5688ab6437)
+icons: icons/favicon-32.png, icons/apple-touch-icon.png, icons/icon-192.png, icons/icon-512.png, icons/icon-maskable-512.png, manifest.webmanifest (downtown, dark ground)
+poster: pictures taken from this build
