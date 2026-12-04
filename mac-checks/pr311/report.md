@@ -6,9 +6,15 @@ Build: the first build:sheets left the publish check failing (public/data/meta.j
 
 Captures: crops/ (centre 240 css px square, per place and theme, unpicked and picked) and sheets/ (whole-phone contact sheets incl. 4 frames of a 9 s ease from 8.75 to 10). Full-size captures stay in qa/.scratch/pr311 (ignored).
 
+Added when folded into PR #311: the crops here are reduced to half size. The sheets/ captures and the build log named below are not carried into the PR; they are on branch mac/pr311-visual at 1c6ad91.
+
 Dark theme: I looked at the dark captures for 23, 73/83, 11/83 and 135/153 (sheet). Dark 80, 206 and 483 were not opened one by one; their PASS lines rest on the light captures and on dark using the same geometry and labels.
 
 Not verified: the animation frames are 1.5 s apart under software GL, so a flash shorter than that would not show. Pixel-level overlap of labels was judged by eye on crops.
+
+## Correction on the hollow ring (checked on mini, 2026-12-04)
+
+The two 73/83 lines below are wrong about the ring. Georeferencing the zoom-10 crop against Iliff and Yale stations puts it at about 39.692, -104.903: the old false end mark at Quebec/Arkansas itself, not 0.018 degrees south of it. It is not a route 73 terminal (see qa/cross-zoom/validation.md). A fresh data build on mini from the same GTFS version has no end mark there in the zoom-10 or zoom-11 drawings or tiles. Why these captures show it is not established; the likeliest reading is that they show drawings from the first build, before busTripEnds. So the removal of that mark has not been seen on screen, and these captures should not be taken as showing the rebuilt data.
 
 ## Results (one line per place and theme)
 

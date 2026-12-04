@@ -514,3 +514,32 @@ code `c48cfdb22e0266b18b7f860efc22d12567fb2bbff9f401818f464bee1287480d`.
 Unverified, needs a Mac or later browser check: the zoom-10 appearance of the
 moved 83 and FF pieces and their six labels, both themes; dark theme at
 Monaco/Leetsdale; handoff from zoom 8.75 to 10 there.
+
+## Fresh data rescan and the Quebec ring (2026-12-04, mini)
+
+A data build without the browser steps (`vendor`, `build-data`, `tiles`) at
+`51e4e08`, GTFS `Sep26-37419-23-24-20261203-104401` (SHA-256
+`bad63717cd9343504e464b37ba032302a4dc7f8c06244941686a1441f98b65d1`), then the
+full seven-pair scan (input fingerprint
+`ab274d1051e8bfb96b37b002c95815d3fb1937bc3eea071b0f0f1d09f76f5c2e`, drawing
+code `c48cfdb22e0266b18b7f860efc22d12567fb2bbff9f401818f464bee1287480d`):
+
+- All seven known places (73/83 Quebec, 11, 135, 483, selected 23, 80 and 206)
+  have 0 scoped contradictions on all seven zoom pairs.
+- 38,927 raw candidates, 12,824 groups, 57 confirmed terminal groups.
+
+The Mac captures in `mac-checks/pr311/` show a hollow ring at about 39.692,
+-104.903 at zoom 10 and 11.5. It is not a route 73 terminal: the feed's 550
+route 73 trips start or end only at Belleview Station, Central Park Station,
+Quebec & Leetsdale (2 trips end there) and Quebec & Alameda (2 start there).
+It sits where the old false 73/83 mark was, about 650 m from the nearest of
+those. The fresh zoom-10 and zoom-11 drawings have no bus-end mark there, and
+no point feature there was found in the tiles; redrawing the same data without
+`busTripEnds` puts a "73, 83" mark back at 39.69201, -104.90337. The captures
+therefore do not match this build, and the mark's removal is still unseen on
+screen.
+
+The opening view committed from the Mac records drawing `2fa6897a…`; the same
+step on mini's fresh data gives `69fd0611…` (and `7c3f14ee…` without
+`busTripEnds`). The difference is not explained. Whoever deploys must run the
+publish check against the data being deployed.
