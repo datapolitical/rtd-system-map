@@ -1839,6 +1839,14 @@ width plus 30 m. What a sheet may leave off or draw simpler, by design:
   both alternatives leave the branch's source guide by more than 2.5 pixels.
   The test uses whole sides rather than how RTD cut them into edges; this
   protects the route 135 branch at Chambers/Quincy on zoom 10;
+- one route's own branch is also kept where a leg of its three-sided junction
+  is no longer than the slim-strip width: the branch lies within 2 pixels of
+  its source guide, each of the two legs carries one other route and gets more
+  than 2.5 pixels from that guide, and exactly one end shares onward service
+  with a leg. The branch is then held against the wider strips round the
+  junction, and a leg route's single-route sides there may ease toward their
+  source as below. This protects the route 135 branch at Chambers/Quincy on
+  the widest drawing;
 - one route's own branch is kept, not moved onto a chain of other streets,
   when it runs on none of the retained sides, those sides carry three distinct
   route sets (of one, two and two routes, one pair sharing none) and at least
@@ -4146,6 +4154,12 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-04: On the widest drawing route 135's branch is kept at a junction
+  with short legs and held against the wider strips round it (issue #310). The
+  matching case for route 11, where neither end shares onward service, is not
+  applied: it clears the contradiction but moves four source samples just past
+  the two-pixel coverage tolerance.
 
 - 2026-12-04: A route's own branch is also kept where a chain of other
   routes' streets would otherwise take it over (issue #310, route 483 at

@@ -399,3 +399,65 @@ code `f11051a77dfc7aec7124ece978ca9a410aa6b2b0bfb2d5a18a77e896415097d7`.
 Unverified, needs a Mac: the zoom-8.75 appearance of the new 483 fork and the
 adjusted 153 line in both themes and with 483, 153, 135 and 139 selected,
 label visibility there, and the handoff from zoom 8.75 to 10.
+
+## Widest drawing: route 135 fixed, route 11 held back (2026-12-04)
+
+The widest drawing (zoom 8.75) sent route 135 up Chambers with 153 and west
+along Quincy. Its junction there is a triangle with legs of about 4 and 5
+pixels, too short for the zoom-10 guard, and a wider four-sided strip around it
+would take the branch again, so the kept branch is now held against later
+strips. The conditions are in DESIGN.md; they read route memberships and each
+route's source guide.
+
+All eight drawings were redrawn from the same saved source snapshot as the
+route 483 entry (feed SHA-256
+`a80cf0a40b2d282811d7ce9417395a01bdebc052e03791bf5058541f5acb2867`) and
+compared with its drawings. This was not a fresh `build:data` run. Scan-input
+fingerprint `852fdae809a7ed9aea1dfa0bfd676531a008db05cd8fecef48c84f92709187d0`,
+drawing code
+`5e604004efbfeb23eb1ad628d854e45cd7153e1da2348f73fa5f234e0d675a31`.
+
+| Scoped contradictions, all seven zoom pairs | Before | After |
+|---|---:|---:|
+| 135: South Chambers Road at Quincy Avenue | 4 | 0 |
+| 11: South Monaco Parkway at Leetsdale Drive | 2 | 2 |
+| 483, 73/83 Quebec, selected 23, 80 and 206 | 0 | 0 |
+
+- Only the zoom-8.75 ordinary drawing changes: four bus strokes become five
+  and one bus label moves. All selected-route files, every non-bus mark apart
+  from that label, and zooms 10 to 16 are identical.
+- Source samples about every 150 m, all bus routes, two-pixel tolerance: none
+  became uncovered at any zoom; at zoom 8.75, 11 route 135 samples and one
+  route 139 sample were recovered. No route gains a break at zoom 8.75.
+- Frequency: the new 135 branch is class 60 and the Chambers stroke is now 153
+  alone at class 15, as their source streets. The shared 135/139 stretch on
+  Quincy changes from class 60 to 30, matching its source (the earlier note
+  above); the 139 stretch east of the fork stays class 60.
+- Full scan: 38,960 raw candidates (previously 38,964), 12,837 groups (12,838),
+  57 confirmed terminal groups (57). The separate GTFS remeasurement of the
+  confirmed observations was not rerun.
+- `test/chambers-widest-strip.test.mjs`: both branch tests fail on the previous
+  head. `check:recall` passes with nothing worse than the baseline. The local
+  full run passes 782/784; the two failures (loading sketch, stop frame) also
+  occur on the previous head with the same local generated data.
+- On current data the earlier route 483 chain-of-streets guard no longer
+  matches at zoom 8.75, because the held 135 branch leaves 483's side alone.
+  483 stays clean. Its frozen test still passes; whether to remove that guard
+  is left for a follow-up.
+- A plain line plot of the junction, before and after, shows no new gap, jog,
+  hook or braid. It is not a browser rendering.
+
+Route 11 at Monaco/Leetsdale is the same kind of triangle, but neither end
+shares onward service and its legs are just over the slim width. Allowing both
+(at most one shared end; legs up to slim + 1 pixels) takes 11 from 2 to 0, puts
+route 65 back on Monaco as one connected line (67 samples recovered, plus 10 on
+route 11, 8 on 10 and 2 on 6), and moves four samples just past two pixels:
+route 10 at 39.73290,-104.90643 (1.954 to 2.160 px), 3 and 3L at
+39.71120,-104.91937 (1.997 to 2.000) and PD at 39.67005,-104.92722 (1.995 to
+2.036). The route 10 sample was within tolerance only of a drawn route 10
+stretch on Quebec, beside a Quebec–Monaco link that is missing both before and
+after. Because no source coverage may be lost, this is not applied.
+
+Unverified, needs a Mac: the zoom-8.75 appearance of the 135 fork and the
+slightly reshaped 139 line east of it, in both themes and with 135, 139, 153
+and 483 selected; the moved bus label; and the handoff from zoom 8.75 to 10.

@@ -1586,6 +1586,8 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
   const where = new Map();
   for (const e of edges) for (const [k, p] of [[e.a, e.st.path[0]], [e.b, e.st.path.at(-1)]]) if (!where.has(k)) where.set(k, p);
   const gone = new Set();
+  // Branches kept as their own street: no later, wider strip may take them away.
+  const held = new Set();
   const rank = (o) => CLASS_ORDER.indexOf(o.st.cls);
   const live = (k) => (at.get(k) ?? []).filter((o) => !gone.has(o));
   const routesOf = (list) => [...new Set(list.flatMap((o) => String(o.st.routes).split(' ')))];
@@ -1704,6 +1706,32 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
         const ends = [drop[0][0].from, last.o.a === last.from ? last.o.b : last.o.a];
         const shared = ends.filter((k) => live(k).filter((x) => !inRing.has(x)).some((x) => { const rs = routesOf([x]); return rs.includes(route) && other.flat().some((r) => rs.includes(r)); }));
         if (shared.length === 1 && paths?.length && keep.every((side) => side.some((r) => resample(r.o.st.path, 1).filter((p) => paths.every((path) => nearest(path, p).d > 2.5)).length >= 2))) continue;
+      }
+    }
+    if (drop.flat().some((r) => held.has(r.o))) continue;
+    // The same branch where a leg of the junction is too short to read as a
+    // street of its own: the branch follows its source and each leg leaves it.
+    // The branch is then held against the wider strips round the junction, which
+    // would otherwise take it onto another street again.
+    if (guides && !ladder && keep.length === 2 && drop.length === 1 && keep.some((side) => long(side) <= slim)) {
+      const moved = routesOf(drop[0].map((r) => r.o)), other = keep.map((side) => routesOf(side.map((r) => r.o)));
+      if (moved.length === 1 && other.every((rs) => rs.length === 1) && new Set([moved[0], ...other.flat()]).size === 3) {
+        const route = moved[0], paths = guides.get(route), last = drop[0].at(-1);
+        const ends = [drop[0][0].from, last.o.a === last.from ? last.o.b : last.o.a];
+        const onward = (k) => live(k).filter((x) => !inRing.has(x));
+        const shared = ends.filter((k) => onward(k).some((x) => { const rs = routesOf([x]); return rs.includes(route) && other.flat().some((r) => rs.includes(r)); }));
+        const away = (side) => Math.max(...side.flatMap((r) => resample(r.o.st.path, 1)).map((p) => Math.min(...paths.map((path) => nearest(path, p).d))));
+        if (shared.length === 1 && paths?.length && away(drop[0]) <= 2 && keep.every((side) => away(side) > 2.5)) {
+          for (const r of drop[0]) held.add(r.o);
+          // The legs and their streets onward from the junction may be eased toward their source.
+          const legs = keep.flat().map((r) => r.o);
+          const beyond = legs.flatMap((o) => [o.a, o.b]).flatMap(onward);
+          for (const o of new Set([...legs, ...beyond])) {
+            const rs = routesOf([o]);
+            if (rs.length === 1 && other.flat().includes(rs[0])) protectedSides.push({ route: rs[0], path: o.st.path.map((p) => [...p]) });
+          }
+          continue;
+        }
       }
     }
     // A third route can take its own branch across a chain of shared streets.
