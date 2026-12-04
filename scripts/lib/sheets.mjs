@@ -3843,7 +3843,7 @@ export function placeStreetLetters(stretch, stops, solid, across = []) {
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
-export function drawSheet(data, sheet, { continuous = false } = {}) {
+export function drawSheet(data, sheet, { continuous = false, wider = null } = {}) {
   // A zoom draws the sheet between the two it falls between (#155): `drawSheet(data, 13)`.
   if (typeof sheet === 'number') sheet = sheetAt(sheet);
   const { routes, stations, streets, terminals, stops } = data;
@@ -3967,15 +3967,19 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
   // Lettering keeps off the squares: a list's or a name's stretch with its lettering on its side
   // (labelSide's `up`, or below) and its halo, off each square.
   const squareRoom = SIZES.group.badge / 2 + SIZES.groupStreetRim + 2;
-  const onSquare = (path, rows = 1) => {
-    if (!squares.length) return false;
+  // The room beside a stretch that its lettering takes, as points.
+  const beside = (path, rows = 1) => {
     const [a, b] = [path[0], path.at(-1)];
     const run = a[0] > b[0] ? [a[0] - b[0], a[1] - b[1]] : [b[0] - a[0], b[1] - a[1]];
     const l = Math.hypot(...run) || 1;
     const k = side(path, rows) < 0 ? -1 : 1;
     const up = [(k * run[1]) / l, (-k * run[0]) / l];
     const tall = 4 + 2.5 + (0.72 + SIZES.busRowHeight * (rows - 1)) * size + 2;
-    const pts = resample(path, 2).flatMap((p) => [0, 0.25, 0.5, 0.75, 1].map((f) => [p[0] + up[0] * tall * f, p[1] + up[1] * tall * f]));
+    return resample(path, 2).flatMap((p) => [0, 0.25, 0.5, 0.75, 1].map((f) => [p[0] + up[0] * tall * f, p[1] + up[1] * tall * f]));
+  };
+  const onSquare = (path, rows = 1) => {
+    if (!squares.length) return false;
+    const pts = beside(path, rows);
     return squares.some((q) => pts.some((p) => Math.abs(p[0] - q.at[0]) < squareRoom && Math.abs(p[1] - q.at[1]) < squareRoom));
   };
   // Bus stops with the street each is on, in the sheet's pixels, asked for once.
@@ -4011,6 +4015,8 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
   const wordsWide = (text) => String(text).length * size * 0.58;
   const named = [];
   const listedRuns = [];
+  // What a name carried in from the wider drawing is placed against (carryNames, at the end).
+  let carrying = null;
   // Every list set, as drawn: its stretch, its rows and its street's class (the tables keep off them).
   const numbered = [];
   for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows))) {
@@ -4103,17 +4109,21 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
     // A street named at the head of a list nearby is not named again there.
     const again = (name, path) => { const m = pointAlong(path, length(path) / 2); return named.some((o) => o.name === name && dist(o.at, m) < SIZES.streetEvery[sheet.id]); };
     // Nor on a stop: a name slides along its street to a stretch between stops.
-    for (const run of labelRuns(byName, SIZES.streetEvery[sheet.id], wide, (path) => oneTile(path) && side(path, 1) !== 0 && !listedOn(path) && !onStop(path) && !onSquare(path, 1), { slide: true })) {
-      if (run.rows !== 1 || run.routes === NONE || run.routes.includes(' ')) continue;
-      const label = run.routes.replace(/ /g, ' ');
-      if (again(label, run.path)) continue;
+    const nameStreet = (run, label) => {
       const below = side(run.path, 1) < 0 ? { side: -1 } : {};
       // The routes on the street it names (`lines`, a list as labels give one), so the page shows
       // the name with them while one is picked, as it shows their numbers.
       const mid = pointAlong(run.path, length(run.path) / 2);
       const lines = inOrder([...new Set(bus.filter((st) => boxed(st.path, mid, 1) && nearest(st.path, mid).d < 1).flatMap((st) => String(st.routes).split(' ').filter(Boolean)))]).join(', ');
       features.push(feature({ kind: 'bus-street', cls: run.cls, label, lines, ...below }, { type: 'LineString', coordinates: run.path.map(back) }));
+    };
+    for (const run of labelRuns(byName, SIZES.streetEvery[sheet.id], wide, (path) => oneTile(path) && side(path, 1) !== 0 && !listedOn(path) && !onStop(path) && !onSquare(path, 1), { slide: true })) {
+      if (run.rows !== 1 || run.routes === NONE || run.routes.includes(' ')) continue;
+      const label = run.routes.replace(/\u00a0/g, ' ');
+      if (again(label, run.path)) continue;
+      nameStreet(run, label);
     }
+    carrying = { streets: byName.filter((st) => st.routes !== NONE), wide, listedOn, nameStreet };
   }
   if (rail) features.push(...rail.features);
   else for (const l of lines) {
@@ -4185,6 +4195,126 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
   if (continuous ? sheet.zoom < SIZES.stopFrom : sheet.id <= 3) for (const e of ends) features.push(feature({ kind: 'bus-end', cls: e.cls, routes: listed(e.routes), ...(isExpress(String(e.routes), express) ? { express: true } : {}), ...(isExpress(String(e.routes), airport) ? { airport: true } : {}) }, { type: 'Point', coordinates: back(e.at) }));
   // A stop RTD letters by its group says its letter where its ring would be.
   for (const r of rings) features.push(feature({ kind: 'stop', id: r.id, name: r.letter ? stopName(r.name) : r.name, heading: r.heading, routes: r.routes.join(', '), ...(r.letter ? { letter: r.letter, li: letterIndex(tables.find((t) => t.streets.includes(stopStreet(r.name))), r.letter) } : {}) }, { type: 'Point', coordinates: back(r.at) }));
+  // Zooming in does not lose a street's name (#159): each one the wider drawing showed is named
+  // here within half this drawing's name spacing of its place, or the drawing records what is in
+  // the way. Placed last, so a carried name also keeps off this drawing's station names and line
+  // letters, which the page sets before it.
+  let nameHandover = null;
+  if (wider && carrying) {
+    const boxes = features.flatMap(({ properties: p, geometry }) => {
+      if (p.kind === 'station' && p.shape === 'name' && !p.alt) {
+        const at = toPx(geometry.coordinates, sheet.zoom);
+        const [x0, y0, x1, y1] = String(p.bx).split(',').map(Number);
+        return [[at[0] + x0, at[1] + y0, at[0] + x1, at[1] + y1]];
+      }
+      if (p.kind === 'letter' && !p.small) {
+        const at = toPx(geometry.coordinates, sheet.zoom).map((v, i) => v + (p.px?.[i] ?? 0));
+        const r = SIZES.letterDisc[sheet.id];
+        return [[at[0] - r, at[1] - r, at[0] + r, at[1] + r]];
+      }
+      return [];
+    });
+    const onLettering = (path) => {
+      const pts = beside(path);
+      return boxes.some(([x0, y0, x1, y1]) => pts.some(([x, y]) => x > x0 && x < x1 && y > y0 && y < y1));
+    };
+    const handover = carryNames(namesOn(wider, sheet.zoom), namesOn({ features }, sheet.zoom), carrying.streets, {
+      within: SIZES.streetEvery[sheet.id] / 2,
+      width: carrying.wide,
+      blocked: [
+        ['a tile edge', (path) => !oneTile(path)],
+        ['no clear side of the street', (path) => side(path, 1) === 0],
+        ['a route list', carrying.listedOn],
+        ["a stop's ring", onStop],
+        ["a lettered stop's square", (path) => onSquare(path, 1)],
+        ['a station name or line letter', onLettering],
+      ],
+    });
+    for (const { run, label } of handover.add) carrying.nameStreet(run, label);
+    nameHandover = handover.log.map((e) => ({ ...e, from: wider.zoom, to: sheet.zoom, at: back(e.at).map((v) => Math.round(v * 1e6) / 1e6) }));
+  }
   const hub = marks.find((m) => m.hub);
-  return { type: 'FeatureCollection', hub: hub ? back(lerp(hub.ends[0], hub.ends[1], 0.5)) : null, features };
+  return { type: 'FeatureCollection', hub: hub ? back(lerp(hub.ends[0], hub.ends[1], 0.5)) : null, features, ...(nameHandover ? { nameHandover } : {}) };
+}
+
+/** The street names a drawing shows, alone or leading a route list, each at its stretch's
+ * middle in the pixels of `zoom`. */
+export function namesOn(drawing, zoom) {
+  return drawing.features.flatMap(({ properties: p, geometry }) => {
+    const name = p.kind === 'bus-street' ? p.label : p.kind === 'bus-label' ? p.street : null;
+    if (!name) return [];
+    const path = geometry.coordinates.map((c) => toPx(c, zoom));
+    return [{ name, at: pointAlong(path, length(path) / 2) }];
+  });
+}
+
+// One street however a drawing's stops spell it: without its direction or its kind.
+const bareStreet = (name) => String(name).replace(/\s+/g, ' ').replace(/^[NSEW] /, '').replace(STREET_KIND, '');
+
+/**
+ * Carries street names from a wider drawing into a closer one. A `wanted` name (`{ name, at }`)
+ * is `kept` where `placed` already names that street within `within` pixels. Otherwise it is set
+ * again (`carried`) on this drawing's own pieces of that street (`streets`, each with the name its
+ * stops give as `routes`), at the clear stretch nearest its old place; a name is never put on a
+ * piece the closer drawing's stops don't name so. Where no stretch will do it `gave-way`, with
+ * what stood in the way. `blocked` lists `[reason, test(path)]`; `width(street)` is a name's room.
+ * Returns `{ add: [{ run, label }], log }`.
+ */
+export function carryNames(wanted, placed, streets, { within, width, blocked }) {
+  const names = placed.map((o) => ({ key: bareStreet(o.name), at: o.at }));
+  const byStreet = new Map();
+  for (const st of streets) {
+    const key = bareStreet(st.routes);
+    byStreet.set(key, [...(byStreet.get(key) ?? []), st]);
+  }
+  const chains = new Map();
+  const add = [], log = [];
+  for (const { name, at } of wanted) {
+    const key = bareStreet(name);
+    if (names.some((o) => o.key === key && dist(o.at, at) <= within)) { log.push({ name, at, outcome: 'kept' }); continue; }
+    const mine = byStreet.get(key) ?? [];
+    if (!chains.has(key)) chains.set(key, through(mine).map(({ chain, paths }) => ({ of: chain.map((j) => mine[j]), paths, path: paths.flatMap((p, k) => (k ? p.slice(1) : p)) })));
+    const tries = [];
+    let near = false, held = false;
+    for (const c of chains.get(key)) {
+      if (!boxed(c.path, at, within) || nearest(c.path, at).d > within) continue;
+      near = true;
+      const total = length(c.path);
+      // The piece at a distance along the chain: its name and class are the label's.
+      const pieceAt = (d) => { let s = 0; for (const [i, p] of c.paths.entries()) { s += length(p); if (d <= s) return c.of[i]; } return c.of.at(-1); };
+      for (let x = 0; x <= total + 1e-6; x += SIZES.labelSlide) {
+        const street = pieceAt(x);
+        const need = width(street);
+        if (total < need) continue;
+        held = true;
+        const span = Math.min(total, need * 1.15);
+        const mid = Math.min(total - span / 2, Math.max(span / 2, x));
+        const d = dist(pointAlong(c.path, mid), at);
+        if (d <= within) tries.push({ d, mid, span, path: c.path, street });
+      }
+    }
+    const why = new Map();
+    let set = false;
+    for (const t of tries.sort((a, b) => a.d - b.d)) {
+      let path = partOf(t.path, t.mid - t.span / 2, t.mid + t.span / 2);
+      if (path.length < 2) continue;
+      const [a, b] = [path[0], path.at(-1)];
+      if (a[0] > b[0] + 1e-6 || (Math.abs(a[0] - b[0]) <= 1e-6 && a[1] < b[1])) path = [...path].reverse();
+      const stop = blocked.find(([, test]) => test(path));
+      if (stop) { why.set(stop[0], (why.get(stop[0]) ?? 0) + 1); continue; }
+      const label = t.street.routes.replace(/\u00a0/g, ' ');
+      add.push({ run: { path, cls: t.street.cls }, label });
+      names.push({ key, at: pointAlong(path, length(path) / 2) });
+      log.push({ name, at, outcome: 'carried' });
+      set = true;
+      break;
+    }
+    if (set) continue;
+    const reason = !near ? "no street here takes this name from this drawing's stops"
+      : !held ? 'the street takes this name on too short a stretch to hold it'
+        : !why.size ? 'no stretch that holds the name comes near enough'
+          : `every stretch near it is taken by ${[...why].sort((a, b) => b[1] - a[1]).map(([r]) => r).join(', ')}`;
+    log.push({ name, at, outcome: 'gave-way', reason });
+  }
+  return { add, log };
 }

@@ -59,9 +59,20 @@ export async function writeSheets(dir) {
   const planKinds = new Set(['station', 'letter', 'bus-label', 'bus-stack', 'bus-street', 'hall-label', 'hall-name']);
   const planDrawings = [];
   const introducedAt = new Map();
+  // Widest first: each drawing is handed the one before it, whose street names it keeps (#159).
+  let wider = null;
+  const streetNames = [];
   for (const { zoom } of DRAWINGS) {
     const sheet = sheetAt(zoom);
-    const drawn = drawSheet(data, sheet, { continuous: true });
+    const drawn = drawSheet(data, sheet, { continuous: true, wider });
+    wider = { zoom: sheet.zoom, features: drawn.features };
+    const { nameHandover = [] } = drawn;
+    delete drawn.nameHandover;
+    streetNames.push(...nameHandover);
+    if (nameHandover.length) {
+      const n = (outcome) => nameHandover.filter((e) => e.outcome === outcome).length;
+      console.log(`street names into zoom ${sheet.zoom}: ${n('kept')} kept, ${n('carried')} carried, ${n('gave-way')} gave way`);
+    }
     drawn.features = drawn.features.filter((f) => {
       if (f.properties.kind !== 'group-key') return true;
       const { group, title, rows } = f.properties;
@@ -101,6 +112,8 @@ export async function writeSheets(dir) {
   // ones, and every move, handover or disappearance has its reason in the plan.
   const plan = letteringPlan(planDrawings, { carry: true });
   const report = planReport(plan);
+  // What became of each wider drawing's street names; the page never asks for the plan.
+  plan.streetNames = streetNames;
   const raw = JSON.stringify(plan);
   await writeFile(path.join(dir, 'lettering-plan.json'), raw);
   console.log(`lettering plan: ${report.labels} labels on ${report.stops} drawings (${Object.entries(report.byKind).map(([k, n]) => `${n} ${k}`).join(', ')}), ${
