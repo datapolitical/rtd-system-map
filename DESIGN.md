@@ -1839,6 +1839,15 @@ width plus 30 m. What a sheet may leave off or draw simpler, by design:
   both alternatives leave the branch's source guide by more than 2.5 pixels.
   The test uses whole sides rather than how RTD cut them into edges; this
   protects the route 135 branch at Chambers/Quincy on zoom 10;
+- one route's own branch is kept, not moved onto a chain of other streets,
+  when it runs on none of the retained sides, those sides carry three distinct
+  route sets (of one, two and two routes, one pair sharing none) and at least
+  two sides leave the branch's source guide by more than 2.5 pixels. A
+  neighboring single-route side may then move at most 0.15 pixels toward its
+  own guide, only where no sampled point gets farther from it or drops out of
+  two-pixel coverage. This protects the route 483 branch at Chambers/Pheasant
+  Run on the widest drawing; the test is deliberately narrow because broader
+  ones removed valid coverage elsewhere;
 - a divided road drawn down its middle, and corners rounded within the fold
   distance. On sheet 4, 67% of drawn route lies on its street (within half
   its drawn width), 31% down the middle of a divided road and 2% rounded.
@@ -4137,6 +4146,11 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-04: A route's own branch is also kept where a chain of other
+  routes' streets would otherwise take it over (issue #310, route 483 at
+  Chambers/Pheasant Run), with a sub-pixel adjustment of the neighboring line
+  so that no covered source point is lost.
 
 - 2026-11-28: Selected bus paths are bounded to their own RTD source guide
   after simplification; an unsupported path falls back to source geometry

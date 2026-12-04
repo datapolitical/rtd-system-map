@@ -350,3 +350,52 @@ Independent GTFS remeasurement passed for the confirmed observations. The
 refreshed full host suite passes 777/777; see the PR for CI and recall status.
 The moved 153 and 139 labels, as well as appearance and handoffs, require the
 Mac visual checks described in #310.
+
+## Route 483 at Chambers/Pheasant Run (2026-12-04)
+
+The widest drawing moved route 483 east along Quincy and down Chambers. It now
+forks off where 135 and 139 turn east and runs to its shared 153 stretch, as
+its RTD source street does. The rule reads only route memberships and each
+route's source guide; the conditions are in DESIGN.md.
+
+All eight drawings were redrawn twice from one saved source snapshot (feed
+SHA-256 `a80cf0a40b2d282811d7ce9417395a01bdebc052e03791bf5058541f5acb2867`),
+with the previous head (`0ef22c2`) and with this change. This was not a fresh
+`build:data` run. The previous-head scan reproduces the scan-input fingerprint
+recorded above (`e703bbcd…`). After: scan-input fingerprint
+`3f6b14fc6096b87f691c14c79d1efdb73f5df96d8604c60ac0f1592803b0455d`, drawing
+code `f11051a77dfc7aec7124ece978ca9a410aa6b2b0bfb2d5a18a77e896415097d7`.
+
+| Scoped contradictions, all seven zoom pairs | Before | After |
+|---|---:|---:|
+| 483: South Chambers Road near Pheasant Run | 4 | 0 |
+| 11: South Monaco Parkway at Leetsdale Drive | 2 | 2 |
+| 135: South Chambers Road at Quincy Avenue | 4 | 4 |
+| 73/83 Quebec, selected 23, 80 and 206 | 0 | 0 |
+
+- Only the zoom-8.75 drawing changes: six bus strokes become seven. Zooms 10
+  to 16 are identical. End marks, labels and selected-route features are
+  identical as sets at every zoom.
+- Source samples about every 150 m, all bus routes, two-pixel tolerance: none
+  became uncovered at any zoom; at zoom 8.75, 72 route 483 and 10 route 153
+  samples were recovered.
+- Frequency: the new 483 stroke is 60-minute, as its source street. The
+  135/139/483 stretch north of the fork changes from class 60 to 30, now
+  matching its source street. Other changed strokes keep their class. The
+  135/139 stretch on Quincy is still drawn as class 60 where its source street
+  says 30; this predates the change.
+- Full scan: 38,964 raw candidates (previously 38,974), 12,838 groups (12,843)
+  and 57 corroborated terminal groups (57). 75 confirmation observations were
+  remeasured against the matching feed.
+- `test/route483-strip.test.mjs`: the two branch tests fail on the previous
+  head; the coverage test fails without the 0.15-pixel adjustment (route 153
+  loses source points at the tolerance edge). `check:recall` passes with
+  nothing worse than the baseline. The local full run passes 779/781; the two
+  failures (loading sketch, stop frame) also occur on the previous head with
+  the same stale local generated data.
+- A plain line plot of the stretch, before and after, shows no new gap, jog,
+  hook or braid. It is not a browser rendering.
+
+Unverified, needs a Mac: the zoom-8.75 appearance of the new 483 fork and the
+adjusted 153 line in both themes and with 483, 153, 135 and 139 selected,
+label visibility there, and the handoff from zoom 8.75 to 10.

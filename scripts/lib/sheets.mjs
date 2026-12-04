@@ -1578,7 +1578,7 @@ function cornered(streets) {
  * its routes, and a street that met the way not drawn is led across to the one that is. A thin
  * loop that hangs from one corner is made one closed street, for `unlooped` to draw.
  */
-function unslivered(streets, most, slim, snap, fold = Infinity, guides = null) {
+function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, protectedSides = []) {
   const edges = cornered(streets);
   const at = new Map();
   const add = (e) => { for (const k of new Set([e.a, e.b])) at.set(k, [...(at.get(k) ?? []), e]); };
@@ -1704,6 +1704,27 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null) {
         const ends = [drop[0][0].from, last.o.a === last.from ? last.o.b : last.o.a];
         const shared = ends.filter((k) => live(k).filter((x) => !inRing.has(x)).some((x) => { const rs = routesOf([x]); return rs.includes(route) && other.flat().some((r) => rs.includes(r)); }));
         if (shared.length === 1 && paths?.length && keep.every((side) => side.some((r) => resample(r.o.st.path, 1).filter((p) => paths.every((path) => nearest(path, p).d > 2.5)).length >= 2))) continue;
+      }
+    }
+    // A third route can take its own branch across a chain of shared streets.
+    // Do not transfer it onto the chain when the retained sides leave its guide.
+    // Repeated membership sets are collapsed, so cutting a side does not matter.
+    if (guides && !ladder && keep.length >= 3 && drop.length === 1) {
+      const moved = routesOf(drop[0].map((r) => r.o));
+      const sideMembers = keep.map((side) => routesOf(side.map((r) => r.o)));
+      const members = [...new Map(sideMembers.map((rs) => [JSON.stringify([...rs].sort()), rs])).values()];
+      const sizes = members.map((rs) => rs.length).sort((a, b) => a - b).join(',');
+      const overlap = members.flatMap((rs, i) => members.slice(i + 1).map((other) => rs.filter((r) => other.includes(r)).length)).sort((a, b) => a - b).join(',');
+      if (moved.length === 1 && members.length === 3 && sizes === '1,2,2' && overlap === '0,1,1' && members.every((rs) => !rs.includes(moved[0]))) {
+        const paths = guides.get(moved[0]);
+        const farSides = paths?.length ? keep.filter((side) => side.some((r) => resample(r.o.st.path, 1).filter((p) => paths.every((path) => nearest(path, p).d > 2.5)).length >= 2)) : [];
+        if (paths?.length && farSides.length >= 2) {
+          for (const side of keep) {
+            const rs = routesOf(side.map((r) => r.o));
+            if (rs.length === 1) for (const r of side) protectedSides.push({ route: rs[0], path: r.o.st.path.map((p) => [...p]) });
+          }
+          continue;
+        }
       }
     }
     if (ladder) {
@@ -2209,6 +2230,7 @@ const CLASS_ORDER = ['c60', 'c30', 'c15', 'c10', 'c5', 'c3'];
  */
 export function busStreets(streets, sheet, walls = [], marks = [], lines = [], guides = null) {
   const guidePaths = new Map();
+  const protectedSides = [];
   for (const f of guides?.features ?? []) {
     if (f.properties.mode !== 'bus') continue;
     const parts = f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : f.geometry.type === 'LineString' ? [f.geometry.coordinates] : [];
@@ -2529,11 +2551,37 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // A ring gathered to the point where its streets meet takes its routes no farther than busEndKeep
   // from where they run: half round it is its reach at most.
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
-  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
+  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
-  return gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]), SIZES.busTurn[sheet.id]), marks, SIZES.busBridgeMetres * perMetre, walls), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]), SIZES.busTurn[sheet.id]), marks, SIZES.busBridgeMetres * perMetre, walls), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  // Retaining a branch changes which corners can be rounded. On a neighboring
+  // single-route side, ease the line at most 0.15 px toward its source when it
+  // already stands more than 1.5 px away. Keep the endpoints fixed and decline
+  // the adjustment if it would move a sampled line point away from its guide
+  // or uncover a sampled guide point previously within two pixels.
+  return result.map((street) => {
+    const paths = guidePaths.get(street.routes);
+    const sides = protectedSides.filter((side) => side.route === street.routes);
+    if (!paths?.length || !sides.length) return street;
+    const points = resample(street.path, 1);
+    if (points.filter((p) => sides.some((side) => nearest(side.path, p).d < 0.75)).length < points.length / 2) return street;
+    const pulls = points.slice(1, -1).map((p) => ({ p, hit: paths.map((path) => nearest(path, p)).sort((a, b) => a.d - b.d)[0] })).filter((x) => x.hit.d > 1.5);
+    if (!pulls.length) return street;
+    const vector = pulls.reduce((v, { p, hit }) => [v[0] + (hit.at[0] - p[0]) / hit.d, v[1] + (hit.at[1] - p[1]) / hit.d], [0, 0]);
+    const magnitude = Math.hypot(...vector);
+    if (magnitude < 1e-6) return street;
+    const path = points.map((p, i) => {
+      if (!i || i === points.length - 1) return p;
+      const shift = 0.15 * Math.sin(Math.PI * i / (points.length - 1));
+      return [p[0] + shift * vector[0] / magnitude, p[1] + shift * vector[1] / magnitude];
+    });
+    const sourceDistance = (p) => Math.min(...paths.map((guide) => nearest(guide, p).d));
+    if (points.some((p, i) => sourceDistance(path[i]) > sourceDistance(p) + 1e-6)) return street;
+    if (paths.some((guide) => resample(guide, 0.25).some((p) => nearest(street.path, p).d <= 2 && nearest(path, p).d > 2))) return street;
+    return { ...street, path };
+  });
 }
 
 /**
