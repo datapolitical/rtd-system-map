@@ -4102,6 +4102,20 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
 
 ## Decision log
 
+- 2026-12-04: A bus route list may move along its own line so a street name
+  carried from the wider drawing keeps its place across a zoom handover (#159;
+  Chris's decision). This replaces "a list is never moved off its place for a
+  name". Names that need no move are set first. A list moves only where it is
+  the one thing holding a name's stretch, and only to a spot on its own line
+  that stays legible: within half its list spacing of where it was, showing
+  the same routes, on one tile, clear of stop rings, lettered squares, station
+  names, line letters, rail, other lists and other names, no nearer another
+  list of the same routes, and, where it leads with its street's name, still
+  in one block under that name without costing any name already settled. If
+  every list in the way cannot move so, none does: the earlier priority stands
+  and the lettering plan records why the name gave way. No list is ever
+  dropped, and nothing is listed per street.
+
 - 2026-11-28: A station's capsule crosses its lines instead of reaching
   their centres: each end runs half a line's pitch past the outermost line
   that stops there, which clears that line's rail by half a gap and leaves

@@ -57,6 +57,52 @@ test("a closer drawing names a street where the wider drawing did, though its ow
   assert.deepEqual(drawn.nameHandover.map((e) => e.outcome), ['carried']);
 });
 
+// A short street whose route list sits on the only stretch a carried name could take.
+const crowded = (len) => {
+  const sheet = sheetAt(16);
+  const origin = toPx([-105, 39.75], sheet.zoom).map((v) => Math.floor(v / SIZES.sourceTile) * SIZES.sourceTile + 8);
+  const at = (x, y = 0) => toLonLat([origin[0] + x, origin[1] + 100 + y], sheet.zoom);
+  const cuts = [];
+  for (let x = 0; x < len; x += 40) cuts.push([x, Math.min(len, x + 40)]);
+  const data = {
+    routes: all([]), stations: all([]), terminals: null,
+    streets: all(cuts.map(([a, b]) => ({ type: 'Feature', properties: { mode: 'bus', cls: 'c15', routes: '15', n: 1, hw: 15 }, geometry: { type: 'LineString', coordinates: [at(a), at(b)] } }))),
+    stops: all([-14, len + 14].map((x, i) => ({ type: 'Feature', properties: { id: String(i), name: 'Test St & Cross Ave', lines: '15' }, geometry: { type: 'Point', coordinates: at(x, 6) } }))),
+  };
+  const wider = { zoom: 15, features: [{ type: 'Feature', properties: { kind: 'bus-street', label: 'Test St' }, geometry: { type: 'LineString', coordinates: [at(len / 2 - 25), at(len / 2 + 25)] } }] };
+  const across = (f) => f.geometry.coordinates.map((c) => toPx(c, sheet.zoom)[0] - origin[0]);
+  const of = (drawn, kind) => drawn.features.filter((f) => f.properties.kind === kind);
+  return { alone: drawSheet(data, sheet, { continuous: true }), drawn: drawSheet(data, sheet, { continuous: true, wider }), across, of };
+};
+
+test('a route list shifts along its own line so a carried street name keeps its place', () => {
+  const { alone, drawn, across, of } = crowded(120);
+  assert.equal(of(alone, 'bus-street').length, 0, 'the drawing alone leaves the name out');
+  assert.deepEqual(drawn.nameHandover.map((e) => [e.outcome, e.listsMoved]), [['carried', 1]]);
+  assert.equal(of(drawn, 'bus-label').length, of(alone, 'bus-label').length, 'no list is dropped');
+  const [was] = of(alone, 'bus-label'), [now] = of(drawn, 'bus-label'), [name] = of(drawn, 'bus-street');
+  assert.equal(now.properties.label, was.properties.label);
+  const lat = was.geometry.coordinates[0][1];
+  assert.ok(now.geometry.coordinates.every((c) => Math.abs(c[1] - lat) <= 2e-5), 'still on its line');
+  assert.notDeepEqual(across(now), across(was));
+  assert.ok(across(now)[0] >= 0 && across(now).at(-1) <= 134, 'between the street\'s own stops');
+  assert.ok(across(now)[0] > across(name).at(-1) || across(now).at(-1) < across(name)[0], 'clear of the name');
+});
+
+test('a route list with no other legible spot on its line stays, and the name gives way', () => {
+  const { alone, drawn, of } = crowded(100);
+  assert.deepEqual(of(drawn, 'bus-label'), of(alone, 'bus-label'));
+  assert.equal(of(drawn, 'bus-street').length, 0);
+  assert.equal(drawn.nameHandover[0].reason, 'every stretch near it is taken by a route list; no route list in the way has another legible spot on its line');
+});
+
+test('lists move only for a stretch nothing else holds', () => {
+  let asked = 0;
+  const out = carryNames([{ name: 'Test St', at: [200, 0] }], [], [street('Test St', 0, 600)],
+    { ...options([['a route list', () => true], ["a stop's ring", () => true]]), makeWay: () => { asked += 1; return false; } });
+  assert.deepEqual([asked, out.add.length, out.log[0].reason], [0, 0, 'every stretch near it is taken by a route list']);
+});
+
 const built = async (name) => { try { return JSON.parse(await readFile(new URL(`../public/data/${name}`, import.meta.url), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 
 test('built drawings: every street name stays on the next drawing, or the plan says why not', async (t) => {
