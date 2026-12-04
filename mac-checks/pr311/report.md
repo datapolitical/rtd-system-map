@@ -6,6 +6,8 @@ Build: the first build:sheets left the publish check failing (public/data/meta.j
 
 Captures: crops/ (centre 240 css px square, per place and theme, unpicked and picked) and sheets/ (whole-phone contact sheets incl. 4 frames of a 9 s ease from 8.75 to 10). Full-size captures stay in qa/.scratch/pr311 (ignored).
 
+Dark theme: I looked at the dark captures for 23, 73/83, 11/83 and 135/153 (sheet). Dark 80, 206 and 483 were not opened one by one; their PASS lines rest on the light captures and on dark using the same geometry and labels.
+
 Not verified: the animation frames are 1.5 s apart under software GL, so a flash shorter than that would not show. Pixel-level overlap of labels was judged by eye on crops.
 
 ## Results (one line per place and theme)
