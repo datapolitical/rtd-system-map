@@ -1047,8 +1047,13 @@ test('a selected line gets its own nearby platform label', () => {
   assert.ok(first, 'the first bar also gets a selected placement');
   assert.ok(gap(first.box, [0, 5]) < gap(first.box, [70, 5]));
   // Either bar's pick keeps the other bar's letters up, so neither bar goes unlabelled.
-  assert.deepEqual([...first.railLetters].sort(), ['A', 'B', 'C']);
-  assert.deepEqual([...picked.railLetters].sort(), ['A', 'B', 'C']);
+  assert.deepEqual([...first.railOthers].sort(), ['C']);
+  assert.deepEqual([...picked.railOthers].sort(), ['A', 'B']);
+  // Without their name, letters under or beside a bar move up into its row.
+  for (const n of [first, picked]) {
+    if (n.anchor.startsWith('bottom')) assert.deepEqual(n.bare, n.letters);
+    else assert.ok(n.bare[0].at[1] < n.letters[0].at[1] && n.bare[0].at[1] > n.box[1]);
+  }
 
   // Bus streets under it do not shorten a picked platform's name, as they do the ordinary one's.
   const streets = Array.from({ length: 81 }, (_, i) => ({ cls: 'c15', routes: '', path: [[-400, i * 5 - 200], [400, i * 5 - 200]] }));

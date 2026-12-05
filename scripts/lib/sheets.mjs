@@ -1456,9 +1456,10 @@ export function names(marks, lines, discs, sheet, streets = []) {
   for (const n of set.filter((x) => x.railAlt.length)) {
     const primary = set.find((x) => x.mark === n.mark && x.barIndex === 0 && !x.railAlt.length);
     if (primary) primary.railUnder.push(...n.railAlt);
-    // The other bars keep their letters while this bar's name is up (and it keeps its own while
-    // theirs is), so no bar is left unlabelled; the name itself is written once.
-    n.railLetters = set.filter((x) => x.mark === n.mark).flatMap((x) => x.railAlt);
+    // While another bar's line is picked this bar keeps its letters, so no bar is left unlabelled;
+    // the name itself is written once. Alone under a bar, the letters move up into the name's row.
+    n.railOthers = set.filter((x) => x !== n && x.mark === n.mark).flatMap((x) => x.railAlt);
+    n.bare = n.anchor.startsWith('bottom') ? n.letters : n.letters.map((l) => ({ ...l, at: [l.at[0], n.box[1] + r] }));
   }
   // A picked route reads whole on every sheet: a name set on a route's street has a second
   // place, off that route, which the page shows while that route is picked (style.js, name).
@@ -4497,7 +4498,8 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };
       };
-      for (const b of place.letters) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...(rail ? { stationId: m.id } : {}), ...tag, ...(n.railAlt.length ? { railAlt: bars(n.railLetters) } : {}), ...(sheet.whole || rail ? held(b) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
+      const rows = [[place.letters, tag], ...(n.railOthers?.length ? [[n.bare, { railAlt: bars(n.railOthers) }]] : [])];
+      for (const [row, shown] of rows) for (const b of row) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...(rail ? { stationId: m.id } : {}), ...shown, ...(sheet.whole || rail ? held(b) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
       // A pointing name's arrow, held to it in pixels like its letters (style.js: pointer).
       if (place.arrow) features.push(feature({ kind: 'pointer', name: m.name, nid, ...tag, held: true, px: [place.arrow.at[0] - n.at[0], place.arrow.at[1] - n.at[1]].map(fixed), turn: place.arrow.turn }, { type: 'Point', coordinates: back(n.at) }));
     }
