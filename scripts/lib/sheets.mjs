@@ -1275,8 +1275,13 @@ export function farEnds(marks) {
  * letter and name already set. Important stations choose first. A name with
  * nowhere clear to go is left for a closer sheet, unless it is the hub or a
  * line's end. Returns `{ mark, text, anchor, offset, justify }`, offset in ems.
+ *
+ * `prior(mark, mid, picked)` says the side the wider drawing named this bar on (#156): a name keeps
+ * that side while it still fits there, which is to say clear of every other name, of rail and
+ * marks, of the frame, and not strayed from its station. Only when no place on that side is
+ * clear does it choose afresh, so a name crosses the tracks once, not at every handover.
  */
-export function names(marks, lines, discs, sheet, streets = []) {
+export function names(marks, lines, discs, sheet, streets = [], prior = null) {
   const rail = SIZES.rail[sheet.id];
   const cell = 3;
   // What a name must not sit on, and how much each costs: rail and marks most, then busy
@@ -1298,6 +1303,14 @@ export function names(marks, lines, discs, sheet, streets = []) {
     let n = 0;
     for (let x = Math.floor(box[0] / cell); x <= Math.floor(box[2] / cell); x++) {
       for (let y = Math.floor(box[1] / cell); y <= Math.floor(box[3] / cell); y++) n += ink.get(`${x},${y}`) ?? 0;
+    }
+    return n;
+  };
+  // Rail and mark ink in a box: what a name may not keep its side on.
+  const hardInk = (box) => {
+    let n = 0;
+    for (let x = Math.floor(box[0] / cell); x <= Math.floor(box[2] / cell); x++) {
+      for (let y = Math.floor(box[1] / cell); y <= Math.floor(box[3] / cell); y++) if ((ink.get(`${x},${y}`) ?? 0) >= 4) n++;
     }
     return n;
   };
@@ -1368,6 +1381,7 @@ export function names(marks, lines, discs, sheet, streets = []) {
     const mine = String(m.lines ?? '').split(' ');
     const before = bars.filter((o) => o.m !== m && String(o.m.lines ?? '').split(' ').some((l) => mine.includes(l))).map((o) => o.pts[1])
       .reduce((near, p) => (!near || dist(p, c) < dist(near, c) ? p : near), null);
+    const was = !pointer && prior ? prior(m, mid, railAlt.length > 0) : null;
     const last = !pointer && bar.ending.length > 0 && bar.ending.length === m.count && before;
     // `extra` adds a cost to a box (a picked route under it, below); `self` is the name being moved.
     const placed = (text, extra = null, self = null) => {
@@ -1407,8 +1421,10 @@ export function names(marks, lines, discs, sheet, streets = []) {
           // The text stands clear of the arrow, which sits level with its first row.
           const tx = at[0] - pointer * arrowRoom;
           const arrow = pointer ? [at[0] - pointer * (SIZES.namePointer.arrow / 2), y0 + (size * 1.12) / 2] : null;
-          const candidate = { text, score, hits, box, anchor, tall, extraScore, arrow, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
-          if (!best || score < best.score) best = candidate;
+          // Where the wider drawing named it, and it still fits there as it fits nowhere less well.
+          const keep = Boolean(was) && anchor === was && !extra && hits === 0 && !strays && hardInk(box) === 0 && spill(box) === 0;
+          const candidate = { text, score, hits, box, anchor, tall, extraScore, arrow, keep, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
+          if (!best || (candidate.keep !== best.keep ? candidate.keep : score < best.score)) best = candidate;
         }
       }
       return best;
@@ -1423,11 +1439,12 @@ export function names(marks, lines, discs, sheet, streets = []) {
     const choose = (extra = null, self = null) => {
       let best = placed(texts[0], extra, self);
       for (const text of [...new Set(texts)].slice(1)) {
-        // A picked platform's name gives way only to a name or a station: under a rail pick the
-        // bus streets it covers are faded, and the name reads as the one it replaced.
-        if (railAlt.length ? !best.hits : best.score < SIZES.nameShorten) break;
+        // A name that keeps the wider drawing's side is settled. A picked platform's name otherwise
+        // gives way only to a name or a station: under a rail pick the bus streets it covers are
+        // faded, and the name reads as the one it replaced.
+        if (best.keep || (railAlt.length ? !best.hits : best.score < SIZES.nameShorten)) break;
         const tried = placed(text, extra, self);
-        if (tried.score < best.score - 1) best = tried;
+        if (tried.keep || tried.score < best.score - 1) best = tried;
       }
       return best;
     };
@@ -4239,7 +4256,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   const sides = new Map();
   const nearBus = streetIndex(bus);
   const side = (path, rows) => { if (!sides.has(path)) sides.set(path, labelSide({ path }, bus, size, rows, nearBus)); return sides.get(path); };
-  const stationNames = names(marks, lines, discs, sheet, bus);
+  const stationNames = names(marks, lines, discs, sheet, bus, wider ? namePriors(wider, sheet.zoom) : null);
   // On the sheets between the table's and the stops', each lettered stop's letter in a square on
   // its street, placed before the route lists and street names, which keep off it (placeStreetLetters).
   let squares = [];
@@ -4709,6 +4726,31 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   }
   const hub = marks.find((m) => m.hub);
   return { type: 'FeatureCollection', hub: hub ? back(lerp(hub.ends[0], hub.ends[1], 0.5)) : null, features, ...(nameHandover ? { nameHandover } : {}) };
+}
+
+/**
+ * The side each station's name stands on in a wider drawing, as a lookup for `names`: given a
+ * mark and a bar's middle in the pixels of `zoom`, the anchor of that station's own name nearest
+ * the bar, or null. A platform's name shown under a rail pick (`picked`) takes its side only from
+ * such a name, and the ordinary name only from an ordinary one: they stand at different bars.
+ * Second places for a picked route and pointing names are not carried.
+ */
+export function namePriors(wider, zoom) {
+  const byId = new Map();
+  for (const { properties: p, geometry } of wider.features) {
+    if (p.kind !== 'station' || p.shape !== 'name' || p.alt || p.edge) continue;
+    if (!byId.has(p.id)) byId.set(p.id, []);
+    byId.get(p.id).push({ at: toPx(geometry.coordinates, zoom), anchor: p.anchor, picked: Boolean(p.railAlt) });
+  }
+  return (m, mid, picked = false) => {
+    let best = null;
+    for (const o of byId.get(m.id) ?? []) {
+      if (o.picked !== picked) continue;
+      const d = Math.hypot(o.at[0] - mid[0], o.at[1] - mid[1]);
+      if (!best || d < best.d) best = { d, anchor: o.anchor };
+    }
+    return best && best.d < 60 ? best.anchor : null;
+  };
 }
 
 /** The street names a drawing shows, alone or leading a route list, each at its stretch's

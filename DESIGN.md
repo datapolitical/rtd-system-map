@@ -6170,6 +6170,19 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   line fails to draw (#288). The settled sheet already has those street
   pieces and their route lists, so it can show the pick while the separate
   route geometry is unavailable.
+- 2026-12-05: A station name keeps the side it had on the wider drawing while it
+  still fits there (#156). `names()` is handed each name's anchor from the
+  previous drawing and prefers it if the box is clear of other names, rail and
+  marks, the frame, and its station's strays; only then does it choose afresh.
+  Across the nine drawings the first-side changes fall from 178 to 10 (Union,
+  Broadway, Alameda, Englewood and Yale no longer swap at every handover).
+  Where no side fits at both zooms the name moves once (Union at z10 to z11:
+  the W line's rail takes the left side); the fade for that single move is the
+  page's job and is not drawn yet. A platform name
+  shown under a rail pick (#328) takes its side only from such a name on the
+  wider drawing, and the ordinary name only from an ordinary one; it stays
+  written out on a side it keeps or where nothing but faded bus streets is
+  under it.
 
 ## Sources
 
