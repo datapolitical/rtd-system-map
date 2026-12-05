@@ -6173,16 +6173,18 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
 - 2026-12-05: A station name keeps the side it had on the wider drawing while it
   still fits there (#156). `names()` is handed each name's anchor from the
   previous drawing and prefers it if the box is clear of other names, rail and
-  marks, the frame, and its station's strays; only then does it choose afresh.
-  Across the nine drawings the first-side changes fall from 178 to 10 (Union,
-  Broadway, Alameda, Englewood and Yale no longer swap at every handover).
-  Where no side fits at both zooms the name moves once (Union at z10 to z11:
-  the W line's rail takes the left side); the fade for that single move is the
-  page's job and is not drawn yet. A platform name
+  marks, drawn bus streets, the frame, and its station's strays; only then does
+  it choose afresh. Keeping a side may only help: the kept layout is held against
+  the one made with nothing to follow, and a side is given up wherever it would
+  cost that layout a name, put a name on a bus street it was clear of, move a
+  name for a bus pick it stood still for, or take a name from beside one of a
+  station's bars. Letting names keep sides over bus streets had left only 10
+  first-side changes across the drawings, but put station names on streets and
+  moved far more of them under a bus pick; with that ruled out, about 80 of the
+  179 changes remain (measured on RTD's data of 2026-11-28). A platform name
   shown under a rail pick (#328) takes its side only from such a name on the
-  wider drawing, and the ordinary name only from an ordinary one; it stays
-  written out on a side it keeps or where nothing but faded bus streets is
-  under it.
+  wider drawing, and the ordinary name only from an ordinary one. The fade for
+  a name that does move is the page's job and is not drawn yet.
 
 ## Sources
 

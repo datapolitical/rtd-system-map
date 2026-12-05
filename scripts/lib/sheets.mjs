@@ -181,6 +181,12 @@ export const SIZES = {
   nameBeside: 20,
   // A station's other bar this far from its first is named too, so each end of a long station says what it is.
   nameAgain: 120,
+  // A side kept from the wider drawing is given up (names, #156) where it takes a name from beside a
+  // station's bar: one within `nameBarNear` px of it that would stand `nameBarSlack` px farther off.
+  // A name that comes off worse without keeping a side itself gives up those kept within `nameKeptReach` px.
+  nameBarNear: 30,
+  nameBarSlack: 12,
+  nameKeptReach: 40,
   // Where two or more lines end at a bar, its name carries their letters in a row: each disc this big, this far apart.
   nameLetter: { 0: 5.2, 1: 5.6, 2: 6, 3: 6.6, 4: 7.4 },
   // A letter's size on its disc, as a share of the disc's radius, and how far below the middle it sits (ems): style.js, letter.
@@ -1280,9 +1286,93 @@ export function farEnds(marks) {
  * that side while it still fits there, which is to say clear of every other name, of rail and
  * marks, of the frame, and not strayed from its station. Only when no place on that side is
  * clear does it choose afresh, so a name crosses the tracks once, not at every handover.
+ *
+ * Keeping a side may only ever help: a side is not kept on a drawn bus street, and the sides are
+ * then held against the drawing made with no wider one to follow. Wherever a kept side would cost
+ * a name that drawing has, put one on a bus street it was clear of, move one for a bus pick it
+ * stood still for, or take one away from a bar it stood beside, that side is given up and the
+ * names are placed again.
  */
 export function names(marks, lines, discs, sheet, streets = [], prior = null) {
+  const plain = placeNames(marks, lines, discs, sheet, streets);
+  if (!prior) return plain;
+  const refused = new Set();
+  for (;;) {
+    const kept = placeNames(marks, lines, discs, sheet, streets, prior, refused);
+    const give = givenUp(plain, kept, streets, sheet);
+    if (!give.length) return kept;
+    for (const key of give) refused.add(key);
+  }
+}
+
+/** Which of a drawing's names one is: its station, the bar, and whether it shows only under a rail pick. */
+const nameKey = (mark, bar, picked) => `${mark.id} ${bar}${picked ? ' picked' : ''}`;
+
+/** The drawn bus streets under a box: each route's streets, and how many px of street lie in it. */
+function underName(streets, sheet) {
+  const sampled = streets.map((st) => {
+    const pts = resample(st.path, 1);
+    const w = busWide(st.cls, sheet) / 2 + 1.5;
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    return { pts, w, routes: String(st.routes ?? '').split(' ').filter(Boolean), box: [Math.min(...xs) - w, Math.min(...ys) - w, Math.max(...xs) + w, Math.max(...ys) + w] };
+  });
+  return (box) => {
+    const routes = new Set();
+    let n = 0;
+    for (const { pts, w, routes: mine, box: b } of sampled) {
+      if (b[2] <= box[0] || b[0] >= box[2] || b[3] <= box[1] || b[1] >= box[3]) continue;
+      let here = 0;
+      for (const p of pts) if (p[0] > box[0] - w && p[0] < box[2] + w && p[1] > box[1] - w && p[1] < box[3] + w) here++;
+      if (here) { n += here; for (const r of mine) routes.add(r); }
+    }
+    return { n, routes };
+  };
+}
+
+/**
+ * The kept sides to give up, as `nameKey`s: those that leave the drawing `kept` worse anywhere
+ * than `plain`, the same names placed with no wider drawing to follow. The side at fault is the
+ * name's own where it kept one, else a kept side close enough to have taken its room; where
+ * neither is, every kept side goes, and the drawing is the plain one.
+ */
+function givenUp(plain, kept, streets, sheet) {
+  const holding = kept.filter((n) => n.kept);
+  if (!holding.length) return [];
+  const under = underName(streets, sheet);
+  const byKey = new Map(kept.map((n) => [n.key, n]));
+  const moves = (n) => new Set(n.alts.flatMap((a) => a.routes));
+  const gap = (box, p) => Math.hypot(Math.max(box[0] - p[0], 0, p[0] - box[2]), Math.max(box[1] - p[1], 0, p[1] - box[3]));
+  const worse = (was, now) => {
+    if (!now) return true;
+    const [a, b] = [under(was.box), under(now.box)];
+    if (b.n > a.n || [...b.routes].some((r) => !a.routes.has(r))) return true;
+    const before = moves(was);
+    if ([...moves(now)].some((r) => !before.has(r))) return true;
+    // At a station of several bars, a bar the name stood beside keeps it that close.
+    const bars = was.mark.bars ?? [];
+    return bars.length > 1 && bars.some((bar) => {
+      const mid = lerp(bar.ends[0], bar.ends[1], 0.5);
+      const d = gap(was.box, mid);
+      return d <= SIZES.nameBarNear && gap(now.box, mid) > d + SIZES.nameBarSlack;
+    });
+  };
+  const apart = (a, b) => Math.hypot(Math.max(a[0] - b[2], 0, b[0] - a[2]), Math.max(a[1] - b[3], 0, b[1] - a[3]));
+  const give = new Set();
+  for (const was of plain) {
+    const now = byKey.get(was.key);
+    if (!worse(was, now)) continue;
+    if (now?.kept) { give.add(now.key); continue; }
+    const spots = [was, ...(now ? [now] : [])].flatMap((n) => [n.box, ...n.alts.map((a) => a.box)]);
+    const near = holding.filter((n) => n.mark === was.mark || spots.some((box) => apart(box, n.box) <= SIZES.nameKeptReach));
+    for (const n of near.length ? near : holding) give.add(n.key);
+  }
+  return [...give];
+}
+
+/** `names`, one pass: a side the wider drawing gave is tried unless its name is in `refused`. */
+function placeNames(marks, lines, discs, sheet, streets, prior = null, refused = null) {
   const rail = SIZES.rail[sheet.id];
+  const under = prior ? underName(streets, sheet) : null;
   const cell = 3;
   // What a name must not sit on, and how much each costs: rail and marks most, then busy
   // bus streets, then quiet ones.
@@ -1381,7 +1471,8 @@ export function names(marks, lines, discs, sheet, streets = [], prior = null) {
     const mine = String(m.lines ?? '').split(' ');
     const before = bars.filter((o) => o.m !== m && String(o.m.lines ?? '').split(' ').some((l) => mine.includes(l))).map((o) => o.pts[1])
       .reduce((near, p) => (!near || dist(p, c) < dist(near, c) ? p : near), null);
-    const was = !pointer && prior ? prior(m, mid, railAlt.length > 0) : null;
+    const key = nameKey(m, bi, railAlt.length > 0);
+    const was = !pointer && prior && !refused?.has(key) ? prior(m, mid, railAlt.length > 0) : null;
     const last = !pointer && bar.ending.length > 0 && bar.ending.length === m.count && before;
     // `extra` adds a cost to a box (a picked route under it, below); `self` is the name being moved.
     const placed = (text, extra = null, self = null) => {
@@ -1421,8 +1512,9 @@ export function names(marks, lines, discs, sheet, streets = [], prior = null) {
           // The text stands clear of the arrow, which sits level with its first row.
           const tx = at[0] - pointer * arrowRoom;
           const arrow = pointer ? [at[0] - pointer * (SIZES.namePointer.arrow / 2), y0 + (size * 1.12) / 2] : null;
-          // Where the wider drawing named it, and it still fits there as it fits nowhere less well.
-          const keep = Boolean(was) && anchor === was && !extra && hits === 0 && !strays && hardInk(box) === 0 && spill(box) === 0;
+          // Where the wider drawing named it, and it still fits there: clear of everything above,
+          // and of every drawn bus street.
+          const keep = Boolean(was) && anchor === was && !extra && hits === 0 && !strays && hardInk(box) === 0 && spill(box) === 0 && under(box).n === 0;
           const candidate = { text, score, hits, box, anchor, tall, extraScore, arrow, keep, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
           if (!best || (candidate.keep !== best.keep ? candidate.keep : score < best.score)) best = candidate;
         }
@@ -1466,7 +1558,7 @@ export function names(marks, lines, discs, sheet, streets = [], prior = null) {
     };
     const { hits, ...chosen } = finish(best);
     const entry = { mark: m, at: c, minor, ...chosen, alts: [], left: [], railAlt, railUnder: [], barIndex: bi };
-    Object.defineProperty(entry, 'retry', { value: (extra) => finish(choose(extra, entry)) });
+    Object.defineProperties(entry, { retry: { value: (extra) => finish(choose(extra, entry)) }, key: { value: key }, kept: { value: Boolean(best.keep) } });
     set.push(entry);
   }
   // Suppress the combined name only for alternate placements that were actually made.

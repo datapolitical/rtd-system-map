@@ -156,6 +156,86 @@ test('a name keeps the side the wider drawing gave it while it fits, and crosses
   if (onRail) assert.equal(names(marks, lines, [], sheet, [], () => onRail)[0].anchor, fresh.anchor, `${onRail} sits on the line and is not kept`);
 });
 
+// Station marks by hand, `x`, `y` from `origin`: bars lying along x, 12 px long.
+const barAt = (x, y, ending = []) => ({ ends: [[origin[0] + x - 6, origin[1] + y], [origin[0] + x + 6, origin[1] + y]], ending });
+const handMark = (id, name, spots, more = {}) => {
+  const bars = spots.map(([x, y]) => barAt(x, y));
+  return { id, name, lines: 'A', count: 1, hub: false, end: false, ends: bars[0].ends, more: bars.slice(1).map((b) => b.ends), bars, ...more };
+};
+const sideNames = ['left', 'right', 'bottom-left', 'top-left', 'bottom-right', 'top-right', 'top', 'bottom'];
+const crosses = (box, y) => box[1] < origin[1] + y && box[3] > origin[1] + y;
+const streetAlong = (y, x0, x1, routes = '5') => ({ cls: 'c15', routes, path: [[origin[0] + x0, origin[1] + y], [origin[0] + x1, origin[1] + y]] });
+const nameKeys = (set) => set.map((n) => `${n.mark.id}.${n.barIndex}`).sort();
+const pickMoves = (set) => set.flatMap((n) => n.alts.flatMap((a) => a.routes.map((r) => `${n.mark.id}.${n.barIndex}:${r}`)));
+
+test('a side is not kept on a drawn bus street, so no pick moves a name that stood still (#156)', () => {
+  const marks = [handMark(1, 'Mill', [[0, 0]], { end: true })];
+  const [fresh] = names(marks, [], [], sheet);
+  // A side that stands wholly above the station, and a street through it that the fresh place is clear of.
+  const [side] = ['bottom', 'bottom-left', 'bottom-right'].filter((a) => a !== fresh.anchor);
+  const [clear] = names(marks, [], [], sheet, [], () => side);
+  assert.equal(clear.anchor, side, 'on open ground the side is kept');
+  const y = (clear.box[1] + clear.box[3]) / 2 - origin[1];
+  // One street through it: the name keeps the side only by standing clear of the street.
+  const [past] = names(marks, [], [], sheet, [streetAlong(y, -150, 150)], () => side);
+  assert.ok(!crosses(past.box, y), 'the name is off the street');
+  // Streets at every distance on that side: none of its places is clear, so the side is given up.
+  const streets = Array.from({ length: 16 }, (_, i) => streetAlong(-8 - 6 * i, -150, 150));
+  const [plain] = names(marks, [], [], sheet, streets);
+  const [kept] = names(marks, [], [], sheet, streets, () => side);
+  assert.deepEqual([kept.anchor, kept.box], [plain.anchor, plain.box], 'it stands where it would with no side to keep');
+  assert.deepEqual(pickMoves([kept]), pickMoves([plain]));
+});
+
+test('a kept side never costs a name, a bus street or a pick move the plain drawing is clear of (#156)', () => {
+  // Stations crowded among bus streets, every station asked to keep every side in turn.
+  const marks = [
+    handMark(1, 'Mill Street', [[0, 0]], { end: true }), handMark(2, 'Orchard Avenue', [[70, 22]]), handMark(3, 'Garden Center', [[-60, 26]]),
+    handMark(4, 'Foundry', [[12, 48]]), handMark(5, 'Depot Junction', [[-25, -34]]),
+  ];
+  const streets = [streetAlong(-58, -200, 200, '5 9'), streetAlong(72, -200, 200, '11'), { cls: 'c30', routes: '24', path: [[origin[0] + 108, origin[1] - 200], [origin[0] + 108, origin[1] + 200]] }];
+  const plain = names(marks, [], [], sheet, streets);
+  const onStreet = (n) => streets.filter((st) => st.path[0][1] === st.path[1][1]
+    ? crosses(n.box, st.path[0][1] - origin[1]) : n.box[0] < st.path[0][0] && n.box[2] > st.path[0][0]).map((st) => st.routes);
+  let kept = 0;
+  for (const first of sideNames) for (const rest of sideNames) {
+    const got = names(marks, [], [], sheet, streets, (m) => (m.id === 1 ? first : rest));
+    for (const key of nameKeys(plain)) assert.ok(nameKeys(got).includes(key), `${first}/${rest}: name ${key} is still drawn`);
+    for (const n of got) {
+      const was = plain.find((o) => o.mark === n.mark);
+      if (was) for (const routes of onStreet(n)) assert.ok(onStreet(was).includes(routes), `${first}/${rest}: ${n.mark.name} is not put on route ${routes}`);
+    }
+    for (const move of pickMoves(got)) assert.ok(pickMoves(plain).includes(move), `${first}/${rest}: ${move} is a new pick move`);
+    kept += got.filter((n) => n.kept && n.anchor !== plain.find((o) => o.mark === n.mark)?.anchor).length;
+  }
+  assert.ok(kept > 20, `sides are still kept where that costs nothing (${kept})`);
+});
+
+test('a kept side never takes the room another station\'s name needs (#156)', () => {
+  const marks = [handMark(1, 'Mill Street', [[0, 0]], { end: true }), handMark(2, 'Orchard Avenue', [[-32, -9]]), handMark(3, 'Garden Center', [[-9, -2]])];
+  const plain = names(marks, [], [], sheet);
+  assert.equal(plain.length, 3);
+  const asked = { 1: 'bottom-left', 2: 'left', 3: 'bottom-left' };
+  const got = names(marks, [], [], sheet, [], (m) => asked[m.id]);
+  assert.deepEqual(nameKeys(got), nameKeys(plain), 'every name the plain drawing has is drawn');
+});
+
+test('at a station of two bars a kept side never takes the name from beside the other bar (#156)', () => {
+  const gap = (box, [x, y]) => Math.hypot(Math.max(box[0] - origin[0] - x, 0, origin[0] + x - box[2]), Math.max(box[1] - origin[1] - y, 0, origin[1] + y - box[3]));
+  let held = 0;
+  for (const second of [[-50, -12], [50, -12], [-50, 14], [50, 14], [0, -40], [0, 40]]) {
+    const marks = [handMark(1, 'Union Station', [[0, 0], second], { end: true })];
+    const [plain] = names(marks, [], [], sheet);
+    if (gap(plain.box, second) > SIZES.nameBarNear) continue;
+    for (const side of sideNames) {
+      const [got] = names(marks, [], [], sheet, [], () => side);
+      assert.ok(gap(got.box, second) <= gap(plain.box, second) + SIZES.nameBarSlack, `${second} asked ${side}: the name stays by the other bar`);
+      if (got.anchor !== side) held++;
+    }
+  }
+  assert.ok(held > 0, 'some side was given up for the other bar');
+});
+
 test('namePriors reads the wider drawing: a station name\'s side, nearest its own bar, never a picked route\'s second place', () => {
   const wider = { zoom: 11, features: [
     { type: 'Feature', properties: { kind: 'station', shape: 'name', id: 7, anchor: 'right' }, geometry: { type: 'Point', coordinates: toLonLat([100, 100], 11) } },
