@@ -2475,6 +2475,19 @@ How it is built:
   A street whose loose end stops a short walk (110 m) from a rail
   station's mark, heading for it, is led on to the mark: a route that turns
   round at a station ends at the station, not in the open beside it.
+  Routes that turn into a station are drawn reaching it on every drawing
+  (#308). The rules above judge a turn into a station's bays by its length
+  on the sheet, so on a wider sheet it passed for a barb or too small a
+  ring, and the street it left seemed to drive past the station. Each
+  station a drawing marks is held against RTD's streets: where one of its
+  bus routes passes a stop of that route within 250 m of the station (the
+  street within 60 m of the stop) at least 5 px nearer than anything the
+  drawing shows of the route, the way there from the drawn line is added
+  from RTD's geometry, simplified to 1 px, no heavier than its lightest
+  stretch. Only parts that stand clear of the lines already drawn (6 px at
+  their farthest) are added, so nothing is doubled into a braid, and nothing
+  is added into a bus station's hall. Under 5 px of gain, as at Southmoor on
+  zoom 11, the line is left as it is.
   An end at a bus station's hall is not led on: that is where its buses go.
   A last stop behind a line's end (more than 100° round from the way the
   line ends, where the line ran on past it round a loop drawn simpler) is
@@ -4155,6 +4168,14 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-04: Southmoor keeps its honest line widths (issue #308; Chris's
+  choice). Chris then raised that zoom 13 does not draw the turn into the
+  station, so the bright line ends beside it and the routes look to drive
+  past. General rule, from RTD's stations, stops and streets and not a patch
+  for one place: routes that turn into a station are drawn reaching it on
+  each drawing that marks the station, without widening or brightening
+  anything (see the rule under the sheets' bus streets).
 
 - 2026-12-04: Bus lines carry no end mark (issue #309). Chris: "Those circle
   dots at the end of a line don't really make sense from a map perspective, and
