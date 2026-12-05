@@ -6174,17 +6174,21 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   still fits there (#156). `names()` is handed each name's anchor from the
   previous drawing and prefers it if the box is clear of other names, rail and
   marks, drawn bus streets, the frame, and its station's strays; only then does
-  it choose afresh. Keeping a side may only help: the kept layout is held against
-  the one made with nothing to follow, and a side is given up wherever it would
-  cost that layout a name, put a name on a bus street it was clear of, move a
-  name for a bus pick it stood still for, or take a name from beside one of a
-  station's bars. Letting names keep sides over bus streets had left only 10
-  first-side changes across the drawings, but put station names on streets and
-  moved far more of them under a bus pick; with that ruled out, about 80 of the
-  179 changes remain (measured on RTD's data of 2026-11-28). A platform name
-  shown under a rail pick (#328) takes its side only from such a name on the
-  wider drawing, and the ordinary name only from an ordinary one. The fade for
-  a name that does move is the page's job and is not drawn yet.
+  it choose afresh. The bus streets are tested for as long as the drawing is on
+  screen, not only at its own zoom: a name keeps its pixels about its station
+  while the streets spread from it, and names clear at a drawing's own zoom had
+  a street run into them before the next. Keeping a side may only help: the kept
+  layout is held against the one made with nothing to follow, and a side is
+  given up wherever it would cost that layout a name, put a name on a bus street
+  it was clear of at any of those zooms, move a name for a bus pick it stood
+  still for, or take a name from beside one of a station's bars. Letting names
+  keep sides over bus streets had left only 10 first-side changes across the
+  drawings, but put station names on streets and moved far more of them under a
+  bus pick; with that ruled out, about 90 of the 179 changes remain (measured on
+  RTD's data of 2026-11-28). A platform name shown under a rail pick (#328)
+  takes its side only from such a name on the wider drawing, and the ordinary
+  name only from an ordinary one. The fade for a name that does move is the
+  page's job and is not drawn yet.
 
 ## Sources
 

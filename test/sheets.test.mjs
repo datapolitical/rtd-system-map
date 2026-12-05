@@ -187,6 +187,26 @@ test('a side is not kept on a drawn bus street, so no pick moves a name that sto
   assert.deepEqual(pickMoves([kept]), pickMoves([plain]));
 });
 
+test('a side is not kept where a bus street comes under it before the next drawing (#156)', () => {
+  const marks = [handMark(1, 'Yale', [[0, 0]], { end: true })];
+  const [fresh] = names(marks, [], [], sheet);
+  const [side] = ['left', 'right'].filter((a) => a !== fresh.anchor);
+  const [open] = names(marks, [], [], sheet, [], () => side);
+  assert.equal(open.anchor, side, 'on open ground the side is kept');
+  // A street between the station and the name, clear of it at the drawing's own zoom. Zooming in,
+  // the street spreads from the station and the name does not, so the street runs into the name.
+  const near = (side === 'left' ? open.box[0] : open.box[2]) - origin[0];
+  const x = near - Math.sign(near) * 4;
+  assert.ok(Math.abs(x) < Math.abs(near) && Math.abs(2 * x) > Math.abs(near), 'the street starts short of the name and reaches it');
+  const streets = [{ cls: 'c15', routes: '46', path: [[origin[0] + x, origin[1] - 400], [origin[0] + x, origin[1] + 400]] }];
+  const run = (name, spread) => name.box[0] - origin[0] < x * spread && name.box[2] - origin[0] > x * spread;
+  const zooms = [1, 1.25, 1.5, 1.75, 2];
+  assert.ok(!run(open, 1) && zooms.some((z) => run(open, z)), 'the open-ground place is clear at first and not later');
+  const [plain] = names(marks, [], [], sheet, streets);
+  const [got] = names(marks, [], [], sheet, streets, () => side);
+  for (const z of zooms) assert.ok(!run(got, z) || run(plain, z), `at ${z} times the name has no street the plain place is clear of`);
+});
+
 test('a kept side never costs a name, a bus street or a pick move the plain drawing is clear of (#156)', () => {
   // Stations crowded among bus streets, every station asked to keep every side in turn.
   const marks = [

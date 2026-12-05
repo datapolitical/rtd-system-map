@@ -10,6 +10,7 @@ import { railDrawing } from './zoom-rail.mjs';
 // RTD's changes redraw all of them and another sheet is one more row in SHEETS.
 import { commonNames } from './common-names.mjs';
 import { textWidth } from '../glyphs.mjs';
+import { DRAWINGS, LOWEST, HIGHEST } from '../../public/js/sheets/style.js';
 import { routeLine } from './routeline.mjs';
 
 /** The sheets: the zoom each is drawn for and which set of bus streets it uses. Sheet 0 is the
@@ -1287,18 +1288,19 @@ export function farEnds(marks) {
  * marks, of the frame, and not strayed from its station. Only when no place on that side is
  * clear does it choose afresh, so a name crosses the tracks once, not at every handover.
  *
- * Keeping a side may only ever help: a side is not kept on a drawn bus street, and the sides are
+ * Keeping a side may only ever help: a side is not kept where a drawn bus street lies under it
+ * at any zoom its drawing serves (`pinOf` is the point the page holds a name to), and the sides are
  * then held against the drawing made with no wider one to follow. Wherever a kept side would cost
  * a name that drawing has, put one on a bus street it was clear of, move one for a bus pick it
  * stood still for, or take one away from a bar it stood beside, that side is given up and the
  * names are placed again.
  */
-export function names(marks, lines, discs, sheet, streets = [], prior = null) {
-  const plain = placeNames(marks, lines, discs, sheet, streets);
+export function names(marks, lines, discs, sheet, streets = [], prior = null, pinOf = (at) => at) {
+  const plain = placeNames(marks, lines, discs, sheet, streets, null, null, pinOf);
   if (!prior) return plain;
   const refused = new Set();
   for (;;) {
-    const kept = placeNames(marks, lines, discs, sheet, streets, prior, refused);
+    const kept = placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf);
     const give = givenUp(plain, kept, streets, sheet);
     if (!give.length) return kept;
     for (const key of give) refused.add(key);
@@ -1308,25 +1310,54 @@ export function names(marks, lines, discs, sheet, streets = [], prior = null) {
 /** Which of a drawing's names one is: its station, the bar, and whether it shows only under a rail pick. */
 const nameKey = (mark, bar, picked) => `${mark.id} ${bar}${picked ? ' picked' : ''}`;
 
-/** The drawn bus streets under a box: each route's streets, and how many px of street lie in it. */
+/**
+ * Moments through a drawing's time on screen, from its own zoom until the next drawing takes over:
+ * how far the ground has spread about a name's point (`spread`), how much its names have grown
+ * toward the next drawing's size (`grown`), and how far along to that drawing's widths it is (`t`).
+ * The widest drawing is also on screen further out (style.js: LOWEST, HIGHEST, the layers' bands).
+ */
+function onScreen(sheet) {
+  const next = DRAWINGS.find((d) => d.zoom > sheet.zoom + 1e-9);
+  const ahead = next ? sheetAt(next.zoom) : sheet;
+  const until = next?.zoom ?? Math.max(HIGHEST, sheet.zoom);
+  const from = sheet.zoom <= DRAWINGS[0].zoom ? Math.min(LOWEST, sheet.zoom) : sheet.zoom;
+  const growth = SIZES.name[ahead.id] / SIZES.name[sheet.id];
+  return { ahead, moments: Array.from({ length: 11 }, (_, i) => {
+    const zoom = from + ((until - from) * i) / 10;
+    const t = next ? Math.max(0, (zoom - sheet.zoom) / (until - sheet.zoom)) : 0;
+    return { spread: 2 ** (zoom - sheet.zoom), grown: 1 + (growth - 1) * t, t };
+  }) };
+}
+
+/**
+ * The drawn bus streets under a name while its drawing is on screen. A name keeps its pixels
+ * about its point (`pin`) while the streets spread from there, so a place clear at the drawing's
+ * own zoom may have a street run into it before the next drawing. At each of `onScreen`'s
+ * moments: the routes whose streets lie under the box, and how many px of street do.
+ */
 function underName(streets, sheet) {
+  const { ahead, moments } = onScreen(sheet);
   const sampled = streets.map((st) => {
     const pts = resample(st.path, 1);
-    const w = busWide(st.cls, sheet) / 2 + 1.5;
+    const wide = [busWide(st.cls, sheet) / 2 + 1.5, busWide(st.cls, ahead) / 2 + 1.5];
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    return { pts, w, routes: String(st.routes ?? '').split(' ').filter(Boolean), box: [Math.min(...xs) - w, Math.min(...ys) - w, Math.max(...xs) + w, Math.max(...ys) + w] };
+    return { pts, wide, routes: String(st.routes ?? '').split(' ').filter(Boolean), box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
   });
-  return (box) => {
+  return (box, pin, minor = false) => moments.map(({ spread, grown, t }) => {
+    const g = minor ? 1 : grown;
+    // The name's box on screen at this moment, in the drawing's own pixels.
+    const seen = box.map((v, i) => pin[i % 2] + ((v - pin[i % 2]) * g) / spread);
     const routes = new Set();
     let n = 0;
-    for (const { pts, w, routes: mine, box: b } of sampled) {
-      if (b[2] <= box[0] || b[0] >= box[2] || b[3] <= box[1] || b[1] >= box[3]) continue;
+    for (const { pts, wide, routes: mine, box: b } of sampled) {
+      const w = (wide[0] + (wide[1] - wide[0]) * t) / spread;
+      if (b[2] + w <= seen[0] || b[0] - w >= seen[2] || b[3] + w <= seen[1] || b[1] - w >= seen[3]) continue;
       let here = 0;
-      for (const p of pts) if (p[0] > box[0] - w && p[0] < box[2] + w && p[1] > box[1] - w && p[1] < box[3] + w) here++;
+      for (const p of pts) if (p[0] > seen[0] - w && p[0] < seen[2] + w && p[1] > seen[1] - w && p[1] < seen[3] + w) here++;
       if (here) { n += here; for (const r of mine) routes.add(r); }
     }
     return { n, routes };
-  };
+  });
 }
 
 /**
@@ -1344,8 +1375,8 @@ function givenUp(plain, kept, streets, sheet) {
   const gap = (box, p) => Math.hypot(Math.max(box[0] - p[0], 0, p[0] - box[2]), Math.max(box[1] - p[1], 0, p[1] - box[3]));
   const worse = (was, now) => {
     if (!now) return true;
-    const [a, b] = [under(was.box), under(now.box)];
-    if (b.n > a.n || [...b.routes].some((r) => !a.routes.has(r))) return true;
+    const [a, b] = [under(was.box, was.pin, was.minor), under(now.box, now.pin, now.minor)];
+    if (b.some((x, i) => x.n > a[i].n || [...x.routes].some((r) => !a[i].routes.has(r)))) return true;
     const before = moves(was);
     if ([...moves(now)].some((r) => !before.has(r))) return true;
     // At a station of several bars, a bar the name stood beside keeps it that close.
@@ -1370,7 +1401,7 @@ function givenUp(plain, kept, streets, sheet) {
 }
 
 /** `names`, one pass: a side the wider drawing gave is tried unless its name is in `refused`. */
-function placeNames(marks, lines, discs, sheet, streets, prior = null, refused = null) {
+function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf) {
   const rail = SIZES.rail[sheet.id];
   const under = prior ? underName(streets, sheet) : null;
   const cell = 3;
@@ -1473,6 +1504,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior = null, refused =
       .reduce((near, p) => (!near || dist(p, c) < dist(near, c) ? p : near), null);
     const key = nameKey(m, bi, railAlt.length > 0);
     const was = !pointer && prior && !refused?.has(key) ? prior(m, mid, railAlt.length > 0) : null;
+    // The point the page holds the name to: on the rail, the middle of its tracks (zoom-rail.mjs).
+    const pin = pointer ? c : pinOf(c, mine);
     const last = !pointer && bar.ending.length > 0 && bar.ending.length === m.count && before;
     // `extra` adds a cost to a box (a picked route under it, below); `self` is the name being moved.
     const placed = (text, extra = null, self = null) => {
@@ -1513,8 +1546,9 @@ function placeNames(marks, lines, discs, sheet, streets, prior = null, refused =
           const tx = at[0] - pointer * arrowRoom;
           const arrow = pointer ? [at[0] - pointer * (SIZES.namePointer.arrow / 2), y0 + (size * 1.12) / 2] : null;
           // Where the wider drawing named it, and it still fits there: clear of everything above,
-          // and of every drawn bus street.
-          const keep = Boolean(was) && anchor === was && !extra && hits === 0 && !strays && hardInk(box) === 0 && spill(box) === 0 && under(box).n === 0;
+          // and of every drawn bus street for as long as the drawing is on screen.
+          const keep = Boolean(was) && anchor === was && !extra && hits === 0 && !strays && hardInk(box) === 0 && spill(box) === 0
+            && under(box, pin, minor).every((x) => !x.n);
           const candidate = { text, score, hits, box, anchor, tall, extraScore, arrow, keep, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
           if (!best || (candidate.keep !== best.keep ? candidate.keep : score < best.score)) best = candidate;
         }
@@ -1558,7 +1592,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior = null, refused =
     };
     const { hits, ...chosen } = finish(best);
     const entry = { mark: m, at: c, minor, ...chosen, alts: [], left: [], railAlt, railUnder: [], barIndex: bi };
-    Object.defineProperties(entry, { retry: { value: (extra) => finish(choose(extra, entry)) }, key: { value: key }, kept: { value: Boolean(best.keep) } });
+    Object.defineProperties(entry, { retry: { value: (extra) => finish(choose(extra, entry)) }, key: { value: key }, kept: { value: Boolean(best.keep) }, pin: { value: pin } });
     set.push(entry);
   }
   // Suppress the combined name only for alternate placements that were actually made.
@@ -4348,7 +4382,8 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   const sides = new Map();
   const nearBus = streetIndex(bus);
   const side = (path, rows) => { if (!sides.has(path)) sides.set(path, labelSide({ path }, bus, size, rows, nearBus)); return sides.get(path); };
-  const stationNames = names(marks, lines, discs, sheet, bus, wider ? namePriors(wider, sheet.zoom) : null);
+  const stationNames = names(marks, lines, discs, sheet, bus, wider ? namePriors(wider, sheet.zoom) : null,
+    rail ? (at, routes) => rail.attach(at, routes).center : undefined);
   // On the sheets between the table's and the stops', each lettered stop's letter in a square on
   // its street, placed before the route lists and street names, which keep off it (placeStreetLetters).
   let squares = [];
