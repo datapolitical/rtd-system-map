@@ -377,3 +377,75 @@ test('every later interval of a label that comes back points at the one before i
   for (const l of plan.labels) assert.notEqual(l.parent, l.id, `${l.id} is not its own parent`);
   assert.equal(planFaults(plan).length, 0);
 });
+
+test('a returning route list has no parent when its first placement was blocked', () => {
+  const routeList = list([-100, 2], [100, 2], '0, 1', '0 1');
+  const drawings = [
+    drawing(2, 12, [name(7, '0.0', 'Depot', [0, 0]), routeList]),
+    drawing(3, 14, []),
+    drawing(4, 16, [routeList]),
+  ];
+  const plan = letteringPlan(drawings, { carry: true });
+  const lists = plan.labels.filter((l) => l.kind === 'route-list');
+  assert.equal(lists.length, 1);
+  assert.deepEqual(lists[0].stops.map((s) => s.zoom), [16]);
+  assert.equal(lists[0].parent, null);
+  assert.deepEqual(planFaults(plan), []);
+});
+
+test('a combined route list can take over a standalone name where their ink meets', () => {
+  const street = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-100, 0, 12), at(100, 0, 12)]);
+  const routes = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const routeList = list([-100, -4], [100, -4], routes.join(', '), routes.join(' '), { street: 'Test St' });
+  const plan = letteringPlan(sheets([street], [routeList]), { carry: true });
+  const old = plan.labels.find((l) => l.kind === 'street-name');
+  const combined = plan.labels.find((l) => l.kind === 'route-list');
+  assert.equal(old.to, 12);
+  assert.equal(combined.parent, old.id);
+  assert.equal(combined.stops[0].street, 'Test St');
+  assert.match(combined.stops[0].why, /handover/);
+  assert.deepEqual(carryFaults(plan), []);
+  assert.deepEqual(overlapFaults(plan), []);
+});
+
+test('a street name the drawing moves past 48 px stays one carried label', () => {
+  // On 12 the name sits mid-street; on 14 the same street names it 60 px (at 14) to
+  // the right, farther than a route list may carry but within SIZES.streetEvery / 2.
+  const street12 = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-100, 0, 12), at(100, 0, 12)]);
+  const street14 = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-40, 0, 14), at(160, 0, 14)]);
+  const plan = letteringPlan(sheets([street12], [street14]), { carry: true });
+  const names = plan.labels.filter((l) => l.kind === 'street-name');
+  assert.equal(names.length, 1, 'one name carried, not one gone and one added');
+  assert.deepEqual(names[0].stops.map((s) => s.zoom), [12, 14]);
+  assert.deepEqual(carryFaults(plan), []);
+});
+
+// A street name at 12 whose ground a route list takes at 14 without showing the name.
+const displacedName = (streetNames) => {
+  const street = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-100, 0, 12), at(100, 0, 12)]);
+  const routes = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const routeList = list([-100, -4], [100, -4], routes.join(', '), routes.join(' '));
+  return letteringPlan(sheets([street], [routeList]), { carry: true, streetNames });
+};
+const log = (outcome, name = 'Test St', x = 0) => ({ name, at: at(x, 0, 14), outcome, from: 12, to: 14, reason: 'every stretch near it is taken by a route list' });
+
+test('a list that takes a name\'s place without showing the name is not its successor', () => {
+  for (const streetNames of [[], [log('kept')], [log('gave-way', 'Other St')], [log('gave-way', 'Test St', 300)]]) {
+    const plan = displacedName(streetNames);
+    const old = plan.labels.find((l) => l.kind === 'street-name');
+    assert.equal(plan.labels.find((l) => l.kind === 'route-list').parent, null);
+    assert.equal(old.loss, undefined);
+    assert.deepEqual(carryFaults(plan).map((f) => [f.kind, f.id]), [['gave-way', old.id]]);
+  }
+});
+
+test('a name the drawing itself gave up is recorded and listed as lost, not handed over', () => {
+  const plan = displacedName([log('gave-way')]);
+  const old = plan.labels.find((l) => l.kind === 'street-name');
+  assert.equal(plan.labels.find((l) => l.kind === 'route-list').parent, null);
+  assert.match(old.why, /^lost at zoom 14: the drawing gave this street name up \(every stretch/);
+  assert.deepEqual(planReport(plan).losses.map((l) => [l.text, l.zoom]), [['Test St', 14]]);
+  assert.deepEqual(droppedLabels(plan).map((d) => d.id), [old.id], 'and it still counts as a drop');
+  assert.deepEqual(carryFaults(plan), []);
+  assert.deepEqual(overlapFaults(plan), []);
+});

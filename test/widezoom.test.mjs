@@ -98,14 +98,22 @@ test('a reference drawing is exactly a fresh one at its own zoom, and is close e
 
 test('the whole-district fit uses the space DESIGN.md sets, not MapLibre\u2019s default', { skip: !HAS_DATA && NO_DATA }, () => {
   const frame = read('sheets.json').frame;
+  const [west, , east] = frame;
   const iphone = { width: 402, height: 874 };
   // #211: the page frames the whole district 44 px clear at the sides (#152,
-  // Boulder's name), qa/wholecheck.mjs expects 32. The two are ~0.1 zoom apart,
-  // and these are the numbers the v1.1 check reported.
+  // Boulder's name), qa/wholecheck.mjs expects 32. The two are ~0.1 zoom apart.
   const page = frameFit(frame, { ...iphone, side: 44, pad: 32 });
   const check = frameFit(frame, { ...iphone, side: 32, pad: 32 });
-  assert.ok(Math.abs(page - 8.833) < 0.001, `page fit ${page}`);
-  assert.ok(Math.abs(check - 8.940) < 0.001, `check fit ${check}`);
+  // The fit is the district's width inside the space left by the side clearance:
+  // a world is 512 px at zoom 0 and 360 degrees go around it. Derive it from the
+  // frame so RTD's newer data, which reaches farther east, moves the expected
+  // zoom with the bounds instead of breaking a hardcoded 8.833.
+  const fit = (side) => Math.log2((iphone.width - 2 * side) / (512 * ((east - west) / 360)));
+  assert.ok(Math.abs(page - fit(44)) < 1e-9, `page fit ${page}, expected ${fit(44)}`);
+  assert.ok(Math.abs(check - fit(32)) < 1e-9, `check fit ${check}, expected ${fit(32)}`);
+  // The horizontal fit binds at both clearances, so the district sits exactly
+  // `side` px from each edge (even margins, nothing clipped): the wider side
+  // lowers the zoom by the two clearances' difference and no more.
   assert.ok(check - page > 0.1 && check - page < 0.11);
 });
 
