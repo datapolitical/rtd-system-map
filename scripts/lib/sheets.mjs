@@ -4405,13 +4405,17 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       const lines = inOrder([...new Set(bus.filter((st) => boxed(st.path, mid, 1) && nearest(st.path, mid).d < 1).flatMap((st) => String(st.routes).split(' ').filter(Boolean)))]).join(', ');
       features.push(feature({ kind: 'bus-street', cls: run.cls, label, lines, ...below, ...(spare ? { spare: true } : {}) }, { type: 'LineString', coordinates: run.path.map(back) }));
     };
-    for (const run of labelRuns(byName, SIZES.streetEvery[sheet.id], wide, (path) => oneTile(path) && side(path, 1) !== 0 && !listedOn(path) && !onStop(path) && !onSquare(path, 1), { slide: true })) {
-      if (run.rows !== 1 || run.routes === NONE || run.routes.includes(' ')) continue;
-      const label = run.routes.replace(/\u00a0/g, ' ');
-      if (again(label, run.path)) continue;
-      nameStreet(run, label);
+    const namedStreets = byName.filter((st) => st.routes !== NONE);
+    const fits = (path) => oneTile(path) && side(path, 1) !== 0 && !listedOn(path) && !onStop(path) && !onSquare(path, 1);
+    // A bus can follow a straight alignment through a change of street name.
+    // Use the repeat spacing separately for each name on that alignment.
+    for (const [name, streets] of Map.groupBy(namedStreets, (st) => st.routes)) {
+      const label = name.replace(/\u00a0/g, ' ');
+      for (const run of labelRuns(streets, SIZES.streetEvery[sheet.id], wide, fits, { slide: true })) {
+        if (!again(label, run.path)) nameStreet(run, label);
+      }
     }
-    carrying = { streets: byName.filter((st) => st.routes !== NONE), wide, listedOn, relist, nameStreet };
+    carrying = { streets: namedStreets, wide, listedOn, relist, nameStreet };
   }
   if (rail) features.push(...rail.features);
   else for (const l of lines) {

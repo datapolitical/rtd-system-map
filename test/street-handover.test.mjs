@@ -42,6 +42,24 @@ test('a name that cannot be set gives way with its reason, and is never put on a
   assert.match(short.log[0].reason, /too short/);
 });
 
+test('a straight bus run names both streets where the street name changes', () => {
+  const sheet = sheetAt(14);
+  const origin = toPx([-105, 39.75], sheet.zoom).map((v) => Math.floor(v / SIZES.sourceTile) * SIZES.sourceTile + 100);
+  const at = (x, y = 0) => toLonLat([origin[0] + x, origin[1] + y], sheet.zoom);
+  const road = (from, to) => ({ type: 'Feature', properties: { mode: 'bus', cls: 'c15', routes: '1', n: 1, hw: 15 },
+    geometry: { type: 'LineString', coordinates: [at(from), at(to)] } });
+  const stop = (x, name) => ({ type: 'Feature', properties: { id: String(x), name: `${name} & Cross Ave`, lines: '1' },
+    geometry: { type: 'Point', coordinates: at(x, 3) } });
+  const data = {
+    routes: all([]), stations: all([]), terminals: null,
+    streets: all([road(0, 166), road(166, 371)]),
+    stops: all([stop(30, 'First St'), stop(75, 'First St'), stop(260, 'Second St'), stop(320, 'Second St')]),
+  };
+  const names = namesOn(drawSheet(data, sheet, { continuous: true }), sheet.zoom).sort((a, b) => a.at[0] - b.at[0]);
+  assert.deepEqual(names.map((n) => n.name), ['First St', 'Second St']);
+  assert.ok(names[0].at[0] < origin[0] + 166 && names[1].at[0] > origin[0] + 166);
+});
+
 test("a closer drawing names a street where the wider drawing did, though its own spacing would not", () => {
   const sheet = sheetAt(16);
   const origin = toPx([-105, 39.75], sheet.zoom).map((v) => Math.floor(v / SIZES.sourceTile) * SIZES.sourceTile + 8);

@@ -385,7 +385,7 @@ function stop(e, drawing, before) {
   return {
     sheet: drawing.id, zoom: drawing.zoom, at, anchor: lonlat(e.anchor, drawing.zoom),
     angle: ROUND((e.angle * 180) / Math.PI, 10), size: ROUND(e.size), room: e.room.map((v) => ROUND(v)), text: e.text,
-    moved, ...(e.why ? { why: e.why } : {}),
+    moved, ...(e.street ? { street: e.street } : {}), ...(e.why ? { why: e.why } : {}),
   };
 }
 
@@ -437,6 +437,16 @@ function *alignmentPlacements(stop, zoom) {
  */
 export function carryLettering(freshPlan) {
   const labels = new Map();
+  const freshLabels = new Map(freshPlan.labels.map((label) => [label.id, label]));
+  const placedAs = new Map();
+  // Fresh ids may be absorbed by a carried copy or blocked on every drawing.
+  // Follow the lineage back to an interval that actually got a placement.
+  const placedParent = (id) => {
+    for (let parent = id; parent; parent = freshLabels.get(parent)?.parent) {
+      if (placedAs.has(parent)) return placedAs.get(parent);
+    }
+    return null;
+  };
   let before = [];
   const lastZoom = freshPlan.drawings.at(-1)?.zoom;
   for (const drawing of freshPlan.drawings) {
@@ -502,10 +512,11 @@ export function carryLettering(freshPlan) {
       current.push({ label, stop });
       if (held) stop.carried = true;
     };
-    const finish = (label, stop) => {
+    const finish = (label, stop, freshId) => {
       label.stops.push(stop);
       label.to = drawing.zoom;
       labels.set(label.id, label);
+      if (freshId) placedAs.set(freshId, label.id);
     };
     const ranks = [...new Set([...before, ...fresh].map((x) => RANK[x.label.kind]))].sort((a, b) => a - b);
     for (const rank of ranks) {
@@ -528,7 +539,11 @@ export function carryLettering(freshPlan) {
       };
       delete held.carried;
       delete held.why;
-      if (now) delete held.retained;
+      if (now) {
+        delete held.retained;
+        if (now.stop.street) held.street = now.stop.street;
+        else delete held.street;
+      }
       let why = null;
       if (now && now.stop.text.replace(/\s+/g, ' ').length < old.stop.text.replace(/\s+/g, ' ').length)
         why = `handover: the closer drawing changes the wording at zoom ${drawing.zoom}`;
@@ -536,7 +551,7 @@ export function carryLettering(freshPlan) {
       if (!hits.length) {
         if (why) held.why = why;
         take(source, held, true);
-        finish(source, held);
+        finish(source, held, now?.label.id);
         if (now) used.add(now.label.id);
         continue;
       }
@@ -548,7 +563,7 @@ export function carryLettering(freshPlan) {
         const freshHits = source.partOf ? [] : room.hits(stopBox(moved, drawing.zoom));
         if (!freshHits.length) {
           take(source, moved, false);
-          finish(source, moved);
+          finish(source, moved, now.label.id);
           used.add(now.label.id);
           continue;
         }
@@ -565,7 +580,7 @@ export function carryLettering(freshPlan) {
             candidate.moved = ROUND(distanceAt(old.stop.at, candidate.at, drawing.zoom));
             candidate.why = `${fullReason}; moved along its alignment to clear the overlap`;
             take(source, candidate, false);
-            finish(source, candidate);
+            finish(source, candidate, now?.label.id);
             if (now) used.add(now.label.id);
             placed = true;
             break;
@@ -574,6 +589,19 @@ export function carryLettering(freshPlan) {
         }
         if (placed) continue;
       }
+      // If a standalone name cannot continue, a new list on the same ground
+      // can take over only if its heading shows that same street name.
+      if (source.kind === 'street-name' && !now) {
+        const replacement = hits.map((hit) => labels.get(hit.id)).find((label) =>
+          label?.kind === 'route-list' && label.from === drawing.zoom && !label.parent && label.stops[0].street === old.stop.text);
+        if (replacement) {
+          const reason = `handover: a route list includes this street name at zoom ${drawing.zoom}`;
+          replacement.parent = source.id;
+          replacement.stops[0].why = reason;
+          source.why = reason;
+          continue;
+        }
+      }
       source.why = fullReason;
     }
 
@@ -581,7 +609,7 @@ export function carryLettering(freshPlan) {
     const additions = fresh.filter((f) => !used.has(f.label.id) && RANK[f.label.kind] === rank).sort((a, b) => a.label.from - b.label.from || a.label.id.localeCompare(b.label.id));
     for (const item of additions) {
       let id = item.label.id;
-      let parent = item.label.parent;
+      let parent = placedParent(item.label.parent);
       let why = null;
       for (const [oldId, handover] of handovers) if (handover.child.label.id === id) {
         parent = oldId;
@@ -598,7 +626,6 @@ export function carryLettering(freshPlan) {
         why ??= `appears again at zoom ${drawing.zoom} after its previous interval ended`;
       }
       const label = labels.get(id) ?? { ...item.label, id, parent, stops: [] };
-      label.parent = parent;
       label.stops = labels.get(id)?.stops ?? [];
       label.from = label.stops[0]?.zoom ?? drawing.zoom;
       const stop = { ...item.stop, ...(why ? { why } : {}) };
@@ -610,7 +637,7 @@ export function carryLettering(freshPlan) {
         continue;
       }
       take(label, stop, false);
-      finish(label, stop);
+      finish(label, stop, item.label.id);
     }
     }
     before = current;

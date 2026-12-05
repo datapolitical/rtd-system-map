@@ -348,3 +348,33 @@ test('every later interval of a label that comes back points at the one before i
   for (const l of plan.labels) assert.notEqual(l.parent, l.id, `${l.id} is not its own parent`);
   assert.equal(planFaults(plan).length, 0);
 });
+
+test('a returning route list has no parent when its first placement was blocked', () => {
+  const routeList = list([-100, 2], [100, 2], '0, 1', '0 1');
+  const drawings = [
+    drawing(2, 12, [name(7, '0.0', 'Depot', [0, 0]), routeList]),
+    drawing(3, 14, []),
+    drawing(4, 16, [routeList]),
+  ];
+  const plan = letteringPlan(drawings, { carry: true });
+  const lists = plan.labels.filter((l) => l.kind === 'route-list');
+  assert.equal(lists.length, 1);
+  assert.deepEqual(lists[0].stops.map((s) => s.zoom), [16]);
+  assert.equal(lists[0].parent, null);
+  assert.deepEqual(planFaults(plan), []);
+});
+
+test('a combined route list can take over a standalone name where their ink meets', () => {
+  const street = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-100, 0, 12), at(100, 0, 12)]);
+  const routes = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const routeList = list([-100, -4], [100, -4], routes.join(', '), routes.join(' '), { street: 'Test St' });
+  const plan = letteringPlan(sheets([street], [routeList]), { carry: true });
+  const old = plan.labels.find((l) => l.kind === 'street-name');
+  const combined = plan.labels.find((l) => l.kind === 'route-list');
+  assert.equal(old.to, 12);
+  assert.equal(combined.parent, old.id);
+  assert.equal(combined.stops[0].street, 'Test St');
+  assert.match(combined.stops[0].why, /handover/);
+  assert.deepEqual(carryFaults(plan), []);
+  assert.deepEqual(overlapFaults(plan), []);
+});
