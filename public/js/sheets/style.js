@@ -238,8 +238,6 @@ export const numberOffset = (n, width) => -((width / 2 + 1.5) / sample(NUMBER_SI
 export const ROW_HEIGHT = 1.15;
 // The ring is wider than the busiest street on that sheet (BUS_WIDTH[4].c3), so it reads as a mark on it, not a hole in it.
 export const STOP_RING = { radius: 4, stroke: 1.5 };
-// Where a bus line ends on the sheets that draw no stops: a ring this thick, around the line's end.
-export const BUS_END = { stroke: 1.4 };
 export const STOP_ROOM = 2 * (STOP_RING.radius + STOP_RING.stroke / 2) + 2;
 
 // A stop-group table is a key on the screen (main.js, placeKey; index.html, #key): a plate in the
@@ -449,12 +447,6 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // highway style. A quiet one stays a plain line, so neither looks more frequent than it is.
     layer('marked-dash', 'line', { filter: kind('bus', ['all', ['any', onExpress, onAirport], frequent]), layout: { 'line-cap': 'butt', 'line-join': 'round' },
       paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': Math.max(0.8, w * 0.16), 'line-dasharray': [3, 2.5] } });
-    // Where a bus line ends: a ring on its end, ground inside, in the line's own ink, a little
-    // wider than the line, so the line stops on something (a stop) rather than in the open.
-    if (n < 4) layer('bus-end', 'circle', { filter: kind('bus-end'), paint: {
-      'circle-radius': ['+', ['/', byClass(widths), 2], BUS_END.stroke + 0.9], 'circle-color': c.ground,
-      'circle-stroke-color': whole(ink, rose, air), 'circle-stroke-width': BUS_END.stroke } });
-
     // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses
     // end on. It is drawn over them, so a street ends flat on the wall, not in a round blob across it.
     layer('hall', 'fill', { filter: kind('hall'), paint: { 'fill-color': c.hall } });

@@ -262,7 +262,9 @@ finds.push({
   kind: 'false-terminal',
   caught_by: ['terminal'],
   seen_on: [zoomFixture.drawing],
-  latest: { build: zoomFixture.drawing, looked: '2026-11-28', status: 'seen on recovered preview drawing' },
+  // Moot on drawings made after 2026-12-04: bus lines carry no end mark at all (#309;
+  // test/bus-ends.test.mjs). Kept as the record of the fault on the drawing it was seen on.
+  latest: { build: zoomFixture.drawing, looked: '2026-12-04', status: 'seen on recovered preview drawing; moot since bus end marks were removed (#309)' },
   theme: 'dark',
   zoom: zoomFixture.zooms[0],
   zoom_note: 'coarse drawing used by the regression control; the screenshot camera zoom is unknown',

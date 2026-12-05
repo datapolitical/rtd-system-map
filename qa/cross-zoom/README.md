@@ -104,3 +104,10 @@ This is a sampled coverage control, not a test of labels, terminal marks,
 frequency weights, topology or appearance. The route geometry is the source
 being sampled; the matching GTFS hash establishes build provenance, not an
 independent measurement of every sample against GTFS.
+
+## Bus end marks (removed 2026-12-04, #309)
+
+Drawings no longer carry `bus-end` features, so the terminal comparison finds
+nothing on them and its zero is not evidence about where lines end. It is kept
+to score drawings made before the removal. `test/bus-ends.test.mjs` fails if a
+drawing or a style layer puts a mark on a bus line's end again.

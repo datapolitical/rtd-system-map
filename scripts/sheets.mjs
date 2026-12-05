@@ -26,7 +26,6 @@ export async function writeSheets(dir) {
   const read = async (name) => JSON.parse(await readFile(path.join(dir, `${name}.geojson`), 'utf8'));
   // Bus stations' halls are drawn where the build found them; a build without them draws none.
   const data = { routes: await read('routes'), stations: await read('stations'), streets: await read('streets'), terminals: await read('terminals').catch(() => null), stops: await read('stops').catch(() => null) };
-  data.busTripEnds = JSON.parse(await readFile(path.join(dir, 'meta.json'), 'utf8').catch(() => 'null'))?.busTripEnds ?? null;
   // Visual overrides are resolved once against RTD's source geometry, not once per drawing: one
   // fingerprint therefore covers every zoom the pin names. #234/#156 will consume the live pins
   // when the lettering plan places them; an empty register leaves every drawing unchanged.

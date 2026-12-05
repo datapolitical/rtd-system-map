@@ -2236,8 +2236,8 @@
       ],
       "latest": {
         "build": "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308",
-        "looked": "2026-11-28",
-        "status": "seen on recovered preview drawing"
+        "looked": "2026-12-04",
+        "status": "seen on recovered preview drawing; moot since bus end marks were removed (#309)"
       },
       "theme": "dark",
       "zoom": 10,

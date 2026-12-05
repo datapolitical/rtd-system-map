@@ -2538,21 +2538,14 @@ How it is built:
   colour that would need more (lime, gold, orange, sky blue on cream) keeps
   RTD's colour and gets a thin casing of itself, darker. Pure white is for
   station marks. A stop's ring on sheet 4 is wider than the busiest street.
-  A bus line may end on a ring. Where it ends (no other street, rail
-  station or bus station's hall meets it) and a stop of one of its routes is
-  within 320 m, it is led on to that stop and ends on a ring there: ground
-  inside, in the line's own ink, a little wider than the line. Lines that
-  end at one stop, or at stops a ring's width apart (gates either side of a
-  highway), share one ring. A nearby through stop alone does not establish a
-  terminus: where complete GTFS trip endpoints are available, a ring carries
-  only routes with an endpoint within eight pixels or 570 m, whichever is
-  greater (the stop reach plus permitted loop simplification). All scheduled trips count,
-  including short turns and both directions. Incomplete or missing endpoint
-  evidence leaves the route's ring unchanged. The street itself is unchanged
-  when an unsupported ring is suppressed. An end with none of its stops that
-  near is a spur in the data, and the run back to the street it leaves is not drawn
-  when it is shorter than 1.6 km. Sheet 4 draws every stop, so its lines
-  already end on one.
+  A bus line ends plainly, with its own round end: no ring or other mark
+  (#309, 2026-12-04). Where it ends (no other street, rail station or bus
+  station's hall meets it) and a stop of one of its routes is within 320 m,
+  it is still led on to that stop, and lines that end at one stop, or at
+  stops a few pixels apart (gates either side of a highway), meet at one
+  point. An end with none of its stops that near is a spur in the data, and
+  the run back to the street it leaves is not drawn when it is shorter than
+  1.6 km. Stop and station symbols are unchanged.
 - **The express** (the Flatiron Flyer, FF) is drawn in rose. Which routes
   get it follows RTD's route category: the routes in the service category
   RTD files the FF under in its routes layer, read by the build
@@ -2562,7 +2555,7 @@ How it is built:
   (Chris), never by RTD's category name. A street the FF runs on is marked
   `express` and drawn exactly as any bus street of its frequency (the same
   band and spine, or plain line on a quieter stretch, the same widths,
-  steps and order among the buses, the same end ring), with only the hue
+  steps and order among the buses, the same plain end), with only the hue
   changed: rose (OKLCh hue 355°) in place of the blue, at the same
   lightness and chroma. No casing and no station dots: it is a bus, not a
   rail line (Chris: a rail-like drawing "looks too much like a rail line,
@@ -4162,6 +4155,16 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-04: Bus lines carry no end mark (issue #309). Chris: "Those circle
+  dots at the end of a line don't really make sense from a map perspective, and
+  we really shouldn't be using them", and "Fix all three first" before the
+  continuous-zoom deploy. The ring is removed from every drawing; lines are
+  still led to their last stop. The trip-endpoint check that only decided
+  which rings to keep (issue #310) is removed with it, including
+  `busTripEnds` in `meta.json`; the cross-zoom scan's terminal comparison
+  stays for older drawings and finds nothing on new ones. This replaces the
+  ring in the 2026-11-13 entry below; the rest of that entry stands.
 
 - 2026-12-04: Chris accepted the route 11 fix at Monaco/Leetsdale on the
   widest drawing (issue #310), after real-map before/after screenshots: the
