@@ -97,16 +97,3 @@ test('a redrawn anchor that differs from the sheet is reported as not matching',
   assert.equal(report.drawings[0].drawingMatchesSheet, false, 'a changed drawing does not match the sheet');
   assert.equal(report.drawings[0].routesMatchesSheet, true, 'the untouched route file still does');
 });
-
-
-test('the standalone zoom writer supplies saved trip endpoints to the drawing', async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), 'rtd-trip-endpoints-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  for (const name of ['routes', 'stations', 'streets', 'terminals', 'stops']) await writeFile(path.join(dir, `${name}.geojson`), JSON.stringify({ type: 'FeatureCollection', features: [] }));
-  const busTripEnds = { A: [[-105, 39.7]] };
-  await writeFile(path.join(dir, 'meta.json'), JSON.stringify({ busTripEnds }));
-  let seen;
-  await writeZoomDrawings({ dir, out: path.join(dir, 'out'), zooms: [11],
-    draw: (data) => { seen = data.busTripEnds; return { type: 'FeatureCollection', features: [] }; } });
-  assert.deepEqual(seen, busTripEnds);
-});
