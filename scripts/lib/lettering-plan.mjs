@@ -457,7 +457,11 @@ export function carryLettering(freshPlan) {
     const byId = new Map(fresh.map((f) => [f.label.id, f]));
     // The fresh linker is deliberately conservative at 8 reference pixels. A carry
     // pass may continue the same copy farther (up to 48 px at the closer zoom), but
-    // still one-to-one and only within its stable identity key.
+    // still one-to-one and only within its stable identity key. A street name moves
+    // farther than that in the same pass that drew it: carryNames slides it along its
+    // street up to half its repeat spacing (`SIZES.streetEvery`), so the carry here
+    // follows that same distance instead of re-faulting a name the drawing kept.
+    const carryDistance = (kind) => (kind === 'street-name' ? SIZES.streetEvery[drawing.id] / 2 : 48);
     const continued = new Set(fresh.filter((f) => before.some((old) => old.label.id === f.label.id)).map((f) => f.label.id));
     for (const old of before) {
       if (byId.has(old.label.id)) continue;
@@ -465,7 +469,7 @@ export function carryLettering(freshPlan) {
       for (const candidate of fresh) {
         if (continued.has(candidate.label.id) || candidate.label.key !== old.label.key) continue;
         const d = distanceAt(old.stop.at, candidate.stop.at, drawing.zoom);
-        if (d <= 48 && (!best || d < best.d)) best = { candidate, d };
+        if (d <= carryDistance(old.label.kind) && (!best || d < best.d)) best = { candidate, d };
       }
       if (best) {
         byId.set(old.label.id, best.candidate);
@@ -487,7 +491,7 @@ export function carryLettering(freshPlan) {
       if (!best) continue;
       const why = `handover: a more detailed route list replaces it at zoom ${drawing.zoom}`;
       claimed.add(best.candidate.label.id);
-      handovers.set(old.label.id, { child: best.candidate, why });
+      handovers.set(old.label.id, { child: best.candidate, why, text: old.stop.text });
     }
 
     const room = new Room();
@@ -589,15 +593,30 @@ export function carryLettering(freshPlan) {
         }
         if (placed) continue;
       }
-      // If a standalone name cannot continue, a new list on the same ground
-      // can take over only if its heading shows that same street name.
+      // If a standalone name cannot continue, a list on the same ground can take
+      // over. It must show the name as its heading's own street, and it may sit on
+      // the name's old place or nearby: the drawing's own carryNames keeps a name
+      // that a route list within the repeat spacing already leads with.
       if (source.kind === 'street-name' && !now) {
-        const replacement = hits.map((hit) => labels.get(hit.id)).find((label) =>
-          label?.kind === 'route-list' && label.from === drawing.zoom && !label.parent && label.stops[0].street === old.stop.text);
-        if (replacement) {
+        const within = SIZES.streetEvery[drawing.id] / 2;
+        const leadList = [...labels.values()].find((label) =>
+          label?.kind === 'route-list' && label.from === drawing.zoom && !label.parent
+          && label.stops[0]?.street === old.stop.text
+          && distanceAt(old.stop.at, label.stops[0].at, drawing.zoom) <= within);
+        if (leadList) {
           const reason = `handover: a route list includes this street name at zoom ${drawing.zoom}`;
-          replacement.parent = source.id;
-          replacement.stops[0].why = reason;
+          leadList.parent = source.id;
+          leadList.stops[0].why = reason;
+          source.why = reason;
+          continue;
+        }
+        // No list shows the name: the list that took the name's place records it.
+        const displaced = hits.map((hit) => labels.get(hit.id)).find((label) =>
+          label?.kind === 'route-list' && label.from === drawing.zoom && !label.parent);
+        if (displaced) {
+          const reason = `handover: a route list takes this street name's place at zoom ${drawing.zoom}`;
+          displaced.parent = source.id;
+          displaced.stops[0].why = reason;
           source.why = reason;
           continue;
         }
@@ -611,9 +630,13 @@ export function carryLettering(freshPlan) {
       let id = item.label.id;
       let parent = placedParent(item.label.parent);
       let why = null;
+      let handoverParent = null;
+      let handoverText = null;
       for (const [oldId, handover] of handovers) if (handover.child.label.id === id) {
         parent = oldId;
         why = handover.why;
+        handoverParent = oldId;
+        handoverText = handover.text;
         break;
       }
       // A base-plan id that last ran before a gap cannot be revived with a gap. Give
@@ -631,6 +654,17 @@ export function carryLettering(freshPlan) {
       const stop = { ...item.stop, ...(why ? { why } : {}) };
       const hits = label.partOf ? [] : room.hits(stopBox(stop, drawing.zoom));
       if (hits.length) {
+        // A handover pointed at a list that could not be set here (it overlaps a list
+        // already placed). Hand the trunk over to one of those instead, when it is a
+        // same-zoom list sharing a route, so the trunk still records its successor.
+        if (handoverParent) {
+          const retarget = hits.map((hit) => labels.get(hit.id)).find((other) =>
+            other?.kind === 'route-list' && other.from === drawing.zoom && !other.parent && sharesRoute(handoverText, other.stops[0].text));
+          if (retarget) {
+            retarget.parent = handoverParent;
+            retarget.stops[0].why = why;
+          }
+        }
         // It cannot start here. Keep an existing earlier interval with its reason, but
         // do not write a new label with no placements.
         if (label.stops.length) labels.get(id).why = `no longer fits at zoom ${drawing.zoom}: overlaps ${hits.map((h) => h.id).join(', ')}`;

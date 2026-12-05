@@ -407,3 +407,30 @@ test('a combined route list can take over a standalone name where their ink meet
   assert.deepEqual(carryFaults(plan), []);
   assert.deepEqual(overlapFaults(plan), []);
 });
+
+test('a street name the drawing moves past 48 px stays one carried label', () => {
+  // On 12 the name sits mid-street; on 14 the same street names it 60 px (at 14) to
+  // the right, farther than a route list may carry but within SIZES.streetEvery / 2.
+  const street12 = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-100, 0, 12), at(100, 0, 12)]);
+  const street14 = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-40, 0, 14), at(160, 0, 14)]);
+  const plan = letteringPlan(sheets([street12], [street14]), { carry: true });
+  const names = plan.labels.filter((l) => l.kind === 'street-name');
+  assert.equal(names.length, 1, 'one name carried, not one gone and one added');
+  assert.deepEqual(names[0].stops.map((s) => s.zoom), [12, 14]);
+  assert.deepEqual(carryFaults(plan), []);
+});
+
+test('a route list that took a name\'s place records it even without showing the name', () => {
+  const street = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-100, 0, 12), at(100, 0, 12)]);
+  const routes = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const routeList = list([-100, -4], [100, -4], routes.join(', '), routes.join(' '));
+  const plan = letteringPlan(sheets([street], [routeList]), { carry: true });
+  const old = plan.labels.find((l) => l.kind === 'street-name');
+  const listLabel = plan.labels.find((l) => l.kind === 'route-list');
+  assert.equal(old.to, 12);
+  assert.equal(listLabel.parent, old.id);
+  assert.match(listLabel.stops[0].why, /takes this street name's place/);
+  assert.match(old.why, /takes this street name's place/);
+  assert.deepEqual(carryFaults(plan), []);
+  assert.deepEqual(overlapFaults(plan), []);
+});
