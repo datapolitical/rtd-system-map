@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { forkedFamilies, forkedStops, splitForks } from '../scripts/lib/forks.mjs';
 import { matchGtfs } from '../scripts/lib/gtfs.mjs';
+import { commonNames } from '../scripts/lib/common-names.mjs';
+import { SHEETS, drawSheet, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
+import { pickFrom } from '../public/js/sheets/pick.js';
 
 // About 85 m per 0.001 of longitude and 111 m per 0.001 of latitude here.
 const P = (e, n) => [-105 + e * 0.001, 39.75 + n * 0.001];
@@ -76,4 +79,20 @@ test('the build separates forked families before anything reads their routes', a
   const at = (text) => build.indexOf(text);
   assert.ok(at('splitForks(geo.routes') > 0 && at('splitForks(geo.routes') < at('riderNames(matches)'));
   assert.ok(at('forkedStops(geo.stops') > 0 && at('forkedStops(geo.stops') < at('stopLines(p.routes'));
+});
+
+test('a street too short for both separated names gives their common name, and still means both', () => {
+  const sheet = { ...SHEETS.find((s) => s.id === 3), streets: 'near' };
+  const origin = toPx([-105, 39.75], sheet.zoom);
+  const at = (x) => toLonLat([origin[0] + x, origin[1]], sheet.zoom);
+  const all = (features) => ({ type: 'FeatureCollection', features });
+  const routes = ['7LOCAL', '7DETOUR'].map((route) => ({ type: 'Feature', properties: { mode: 'bus', route, code: '7' }, geometry: { type: 'LineString', coordinates: [at(0), at(600)] } }));
+  const lists = (length) => drawSheet({ routes: all(routes), stations: all([]), terminals: null, streets: all([
+    { type: 'Feature', properties: { mode: 'bus', cls: 'c15', routes: '7LOCAL 7DETOUR', n: 2, hw: 15, zoom: 'near' }, geometry: { type: 'LineString', coordinates: [at(0), at(length)] } },
+  ]) }, sheet).features.filter((f) => /^bus-(label|stack)$/.test(f.properties.kind)).map((f) => f.properties);
+  assert.deepEqual([...new Set(lists(600).map((p) => p.label))], ['7DETOUR, 7LOCAL'], 'where there is room, both names');
+  const short = Array.from({ length: 60 }, (_, i) => 20 + i * 2).map(lists).find((l) => l.length);
+  assert.deepEqual([short[0].label, short[0].routes], ['7', '7DETOUR, 7LOCAL']);
+  assert.equal(pickFrom({ label: short[0] }).bus, '7DETOUR, 7LOCAL');
+  assert.deepEqual([commonNames(routes).shorter('3 7LOCAL'), commonNames(routes).shorter('3 7DETOUR 7LOCAL 9')], ['3 7LOCAL', '3 7 9'], 'one line alone keeps its own name');
 });

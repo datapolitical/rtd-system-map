@@ -922,8 +922,11 @@ member stays with the rest of the family as one more line; a family with only
 one such member, or none, stays one line. Each separated line keeps the map's
 code as `code`, so a search for it finds them all, and RTD's stop lists are
 rewritten to the lines whose trips call there (`scripts/lib/forks.mjs`, with
-no route named). The build prints each family it separates. Line styles are
-the same as any bus route's (#306).
+no route named). The build prints each family it separates. A street's list
+names each separated line that runs there; only where a list naming all of a
+family can't be set does it give their common name, the map's code, once
+(`scripts/lib/common-names.mjs`), and a pick or a tap still means both. Line
+styles are the same as any bus route's (#306).
 
 **Routes go by their timetable names.** ArcGIS `ROUTE` is RTD's own code
 for a route, and it is not always the name riders know: the map layer's
