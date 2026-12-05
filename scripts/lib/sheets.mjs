@@ -3393,27 +3393,33 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     const span = (lo, hi) => runs.slice(lo, hi + 1).reduce((s, r) => s + r.len, 0);
     // One row along the street where the stretch can grow to hold it, as every other street reads;
     // two stacked only where it can't.
-    const fits = (lo, hi, rows) => span(lo, hi) >= width({ routes: union(lo, hi) }, rows);
-    const grow = (from, rows) => {
+    const fits = (lo, hi, rows, form) => span(lo, hi) >= width({ routes: form(union(lo, hi)) }, rows);
+    const grow = (from, rows, form) => {
       let [lo, hi] = [from, from];
-      while (!fits(lo, hi, rows)) {
+      while (!fits(lo, hi, rows, form)) {
         const ways = [lo > 0 && [lo - 1, hi], hi < runs.length - 1 && [lo, hi + 1]].filter(Boolean);
         if (!ways.length) return null;
         [lo, hi] = ways.sort((x, y) => union(...x).length - union(...y).length || span(...y) - span(...x))[0];
       }
       return [lo, hi];
     };
+    // Each seed with its list in full, and where that sets nothing, in its shorter form.
+    const forms = [(list) => list, ...(shorter ? [shorter] : [])];
     for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
       if (set.some((o) => Math.abs(o - (seed.at + seed.len / 2)) < every)) continue;
-      const [lo, hi] = grow(runs.indexOf(seed), 1) ?? grow(runs.indexOf(seed), 2) ?? [];
-      if (lo === undefined || lo === hi) continue;
-      const part = runs.slice(lo, hi + 1);
-      setRun({
-        list: union(lo, hi), at: part[0].at, len: span(lo, hi),
-        path: part.flatMap((r, k) => (k ? r.path.slice(1) : r.path)),
-        pieces: part.flatMap((r) => r.pieces.map((q) => ({ from: q.from + r.at - part[0].at, len: q.len }))),
-        of: part.flatMap((r) => r.of),
-      });
+      const before = out.length;
+      for (const form of forms) {
+        const [lo, hi] = grow(runs.indexOf(seed), 1, form) ?? grow(runs.indexOf(seed), 2, form) ?? [];
+        if (lo === undefined || lo === hi) continue;
+        const part = runs.slice(lo, hi + 1);
+        place({
+          list: form(union(lo, hi)), at: part[0].at, len: span(lo, hi),
+          path: part.flatMap((r, k) => (k ? r.path.slice(1) : r.path)),
+          pieces: part.flatMap((r) => r.pieces.map((q) => ({ from: q.from + r.at - part[0].at, len: q.len }))),
+          of: part.flatMap((r) => r.of),
+        });
+        if (out.length > before) break;
+      }
     }
   }
   return out;
