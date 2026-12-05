@@ -2,7 +2,7 @@
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
-import { pickFrom, pickCard, routeList } from './pick.js';
+import { pickFrom, pickCard, routeList, busFallback } from './pick.js';
 import { readView, writeView, drawsRoute } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
@@ -327,6 +327,7 @@ whenSettled(() => loadPanel().catch(() => {}));
 let timeWindows = {}; // the hours the build measured each frequency in (directory.json, windows)
 function setPick(p) {
   picked = p;
+  if (map.getGlobalState().busFallbackSheet !== -1) map.setGlobalStateProperty('busFallbackSheet', -1);
   // A picked bus route is drawn from its sheets' route lines, whose layers show only now (#193).
   if (p?.mode === 'bus' && !routeLines) {
     routeLines = true;
@@ -339,6 +340,7 @@ function setPick(p) {
   remember();
   markKey();
 }
+map.on('idle', () => busFallback(map, picked, activeDrawing().id));
 function chip(r) {
   const on = picked?.mode === r.mode && picked.route === r.route;
   const look = r.mode === 'rail' ? ` style="background:${esc(r.color)};color:${esc(inkOn(r.color))}"` : '';
