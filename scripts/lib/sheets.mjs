@@ -4252,13 +4252,14 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     // A street named at the head of a list nearby is not named again there.
     const again = (name, path) => { const m = pointAlong(path, length(path) / 2); return named.some((o) => o.name === name && dist(o.at, m) < SIZES.streetEvery[sheet.id]); };
     // Nor on a stop: a name slides along its street to a stretch between stops.
-    const nameStreet = (run, label) => {
+    // `spare`: a name that only fills free room (fillNames), as it stays on closer drawings.
+    const nameStreet = (run, label, spare = false) => {
       const below = side(run.path, 1) < 0 ? { side: -1 } : {};
       // The routes on the street it names (`lines`, a list as labels give one), so the page shows
       // the name with them while one is picked, as it shows their numbers.
       const mid = pointAlong(run.path, length(run.path) / 2);
       const lines = inOrder([...new Set(bus.filter((st) => boxed(st.path, mid, 1) && nearest(st.path, mid).d < 1).flatMap((st) => String(st.routes).split(' ').filter(Boolean)))]).join(', ');
-      features.push(feature({ kind: 'bus-street', cls: run.cls, label, lines, ...below }, { type: 'LineString', coordinates: run.path.map(back) }));
+      features.push(feature({ kind: 'bus-street', cls: run.cls, label, lines, ...below, ...(spare ? { spare: true } : {}) }, { type: 'LineString', coordinates: run.path.map(back) }));
     };
     for (const run of labelRuns(byName, SIZES.streetEvery[sheet.id], wide, (path) => oneTile(path) && side(path, 1) !== 0 && !listedOn(path) && !onStop(path) && !onSquare(path, 1), { slide: true })) {
       if (run.rows !== 1 || run.routes === NONE || run.routes.includes(' ')) continue;
@@ -4525,12 +4526,12 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       blocked,
       makeWay,
     });
-    for (const { run, label } of handover.add) carrying.nameStreet(run, label);
+    for (const { run, label, spare } of handover.add) carrying.nameStreet(run, label, spare);
     nameHandover = handover.log.map((e) => ({ ...e, from: wider.zoom, to: sheet.zoom, at: back(e.at).map((v) => Math.round(v * 1e6) / 1e6) }));
     }
     if (carrying) {
       fillNames(namesOn({ features }, sheet.zoom), carrying.streets, {
-        screen: SIZES.nameScreen, width: carrying.wide, set: carrying.nameStreet,
+        screen: SIZES.nameScreen, width: carrying.wide, set: (run, label) => carrying.nameStreet(run, label, true),
         ok: (path) => !blocked.some(([, test]) => test(path)) && !onName(inked(path, 1)),
       });
     }
@@ -4546,7 +4547,7 @@ export function namesOn(drawing, zoom) {
     const name = p.kind === 'bus-street' ? p.label : p.kind === 'bus-label' ? p.street : null;
     if (!name) return [];
     const path = geometry.coordinates.map((c) => toPx(c, zoom));
-    return [{ name, at: pointAlong(path, length(path) / 2) }];
+    return [{ name, at: pointAlong(path, length(path) / 2), ...(p.spare ? { spare: true } : {}) }];
   });
 }
 
@@ -4655,13 +4656,13 @@ export function carryNames(wanted, placed, streets, { within, width, blocked, ma
   const chains = new Map();
   const add = [], log = [], stuck = [];
   const shown = (key, at) => names.some((o) => o.key === key && dist(o.at, at) <= within);
-  const carry = (entry, key, t, extra = {}) => {
+  const carry = (entry, key, t, spare, extra = {}) => {
     const label = t.street.routes.replace(/\u00a0/g, ' ');
-    add.push({ run: { path: t.path, cls: t.street.cls }, label });
+    add.push({ run: { path: t.path, cls: t.street.cls }, label, ...(spare ? { spare: true } : {}) });
     names.push({ key, at: pointAlong(t.path, length(t.path) / 2) });
     Object.assign(entry, { outcome: 'carried', ...extra });
   };
-  for (const { name, at } of wanted) {
+  for (const { name, at, spare } of wanted) {
     const key = bareStreet(name);
     const entry = { name, at };
     log.push(entry);
@@ -4698,7 +4699,7 @@ export function carryNames(wanted, placed, streets, { within, width, blocked, ma
       const stretch = { path, street: t.street };
       const stop = blocked.find(([, test]) => test(path));
       if (stop) { why.set(stop[0], (why.get(stop[0]) ?? 0) + 1); stretches.push(stretch); continue; }
-      carry(entry, key, stretch);
+      carry(entry, key, stretch, spare);
       set = true;
       break;
     }
@@ -4708,10 +4709,10 @@ export function carryNames(wanted, placed, streets, { within, width, blocked, ma
         : !why.size ? 'no stretch that holds the name comes near enough'
           : `every stretch near it is taken by ${[...why].sort((a, b) => b[1] - a[1]).map(([r]) => r).join(', ')}`;
     Object.assign(entry, { outcome: 'gave-way', reason });
-    if (stretches.length) stuck.push({ entry, key, stretches });
+    if (stretches.length) stuck.push({ entry, key, stretches, spare });
   }
   // The lists move only once every name that needs no move is set, so none is set on a name's room.
-  if (makeWay) for (const { entry, key, stretches } of stuck) {
+  if (makeWay) for (const { entry, key, stretches, spare } of stuck) {
     const done = (outcome, extra) => { delete entry.reason; Object.assign(entry, { outcome, ...extra }); };
     if (shown(key, entry.at)) { done('kept'); continue; }
     const holds = (renamed) => {
@@ -4730,7 +4731,7 @@ export function carryNames(wanted, placed, streets, { within, width, blocked, ma
       if (!way) continue;
       for (const m of way.renamed) { const o = names.find((n) => n.key === bareStreet(m.name) && dist(m.from, n.at) < 0.01); if (o) o.at = m.to; }
       delete entry.reason;
-      carry(entry, key, stretch, { listsMoved: way.moved, ...(way.stacked ? { listsStacked: way.stacked } : {}) });
+      carry(entry, key, stretch, spare, { listsMoved: way.moved, ...(way.stacked ? { listsStacked: way.stacked } : {}) });
       break;
     }
     if (asked && entry.outcome === 'gave-way') entry.reason += '; no route list in the way has another legible spot on its line';

@@ -4173,7 +4173,8 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   come within half the list spacing of another list of the same routes. And where
   bus streets are named, a stretch of a named street that a phone screen
   (390 px of the drawing) could lie along and show no whole name is named,
-  in free room only: nothing moves or gives way for these names.
+  in free room only: nothing moves or gives way for these names, the base
+  map's place names included.
 
 - 2026-12-04: A bus route list may move along its own line so a street name
   carried from the wider drawing keeps its place across a zoom handover (#159;

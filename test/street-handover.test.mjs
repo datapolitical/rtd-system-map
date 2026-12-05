@@ -16,6 +16,11 @@ test('a name the closer drawing already shows near its place is kept, not double
   assert.equal(out.log[0].outcome, 'kept');
 });
 
+test('a name that only filled free room stays spare when carried closer', () => {
+  const out = carryNames([{ name: 'Test St', at: [200, 0], spare: true }], [], [street('Test St', 0, 600)], options());
+  assert.equal(out.add[0].spare, true);
+});
+
 test('a missing name is carried to the clear stretch of its own street nearest its old place', () => {
   const blocked = [['a route list', (path) => path[0][0] < 230 && path.at(-1)[0] > 170]];
   const out = carryNames([{ name: 'Test St', at: [200, 0] }], [], [street('Test St', 0, 600)], options(blocked));
