@@ -1324,18 +1324,24 @@ export function names(marks, lines, discs, sheet, streets = []) {
   // A far end too near the hub to be named on its own is left to the hub's name, so the hub's row
   // carries that line's letter (the B, whose far end at Westminster is a few px out, #168).
   const farLines = (m) => new Set([...farOf].filter(([, x]) => (x.m === m && x.named) || (m.hub && !x.named)).map(([route]) => route));
-  for (const m of [...marks].sort((a, b) => rank(a) - rank(b) || a.id - b.id)) for (const [bi, bar] of (m.bars ?? [{ ends: m.ends, ending: [] }]).entries()) {
+  // Place ordinary names first; conditional names must not reserve their room.
+  for (const conditional of [false, true]) for (const m of [...marks].sort((a, b) => rank(a) - rank(b) || a.id - b.id)) for (const [bi, bar] of (m.bars ?? [{ ends: m.ends, ending: [] }]).entries()) {
     const mid = lerp(bar.ends[0], bar.ends[1], 0.5);
     const again = (b) => dist(lerp(b.ends[0], b.ends[1], 0.5), lerp(m.ends[0], m.ends[1], 0.5)) >= SIZES.nameAgain;
-    if (bi && !again(bar)) continue;
+    // A nearby second bar shares the ordinary name, but a line ending there needs
+    // its own placement when picked: the combined row otherwise points to the first bar.
+    const nearby = (m.bars ?? [bar]).filter((b, i) => !i || !again(b));
+    const shared = nearby.length > 1 && nearby.slice(1).some((b) => b.ending.length);
+    const railAlt = conditional && shared && nearby.includes(bar) ? bar.ending.map((l) => l.route).filter((route) => !farOnly || farLines(m).has(route)) : [];
+    if (conditional ? !railAlt.length : bi && !again(bar)) continue;
     const must = m.hub || (farOnly ? farLines(m).size > 0 : m.end);
     if (farOnly && !must) continue;
     // The letters of the lines that end here together, which no letter on the line can sit near.
     // A bar too near the first for a name of its own has its letters on the first's.
-    const ending = (bi ? bar.ending : (m.bars ?? [bar]).filter((b, i) => !i || !again(b)).flatMap((b) => b.ending))
+    const ending = (bi || railAlt.length ? bar.ending : (m.bars ?? [bar]).filter((b, i) => !i || !again(b)).flatMap((b) => b.ending))
       .filter((l) => !farOnly || farLines(m).has(l.route));
     // On the whole district every far end carries its lines' letters: no letter fits on the lines there.
-    const row = ending.length >= 2 || (farOnly && ending.length) ? ending : [];
+    const row = ending.length >= 2 || ((farOnly || railAlt.length) && ending.length) ? ending : [];
     // Where not every name fits, the hub and line ends are lettered larger than the rest.
     const minor = !must && sheet.zoom < SIZES.nameAllFrom;
     const size = minor ? SIZES.nameMinor : SIZES.name[sheet.id];
@@ -1386,11 +1392,14 @@ export function names(marks, lines, discs, sheet, streets = []) {
           const ty = dy > 0 ? at[1] : dy < 0 ? y0 + tall : y0 + tall / 2;
           const lettering = [x0, y0, x0 + w, y0 + tall];
           // A name set on its line away from its station points the way; it is no station's name there.
-          const strays = !pointer && strayed(lettering, bars.find((o) => o.m === m).pts, bars.filter((o) => o.m !== m).map((o) => o.pts));
+          const barPoints = (b) => [b.ends[0], lerp(b.ends[0], b.ends[1], 0.5), b.ends[1]];
+          const own = railAlt.length ? barPoints(bar) : bars.find((o) => o.m === m).pts;
+          const other = [...bars.filter((o) => o.m !== m).map((o) => o.pts), ...(railAlt.length ? (m.bars ?? []).filter((b) => b !== bar).map(barPoints) : [])];
+          const strays = !pointer && strayed(lettering, own, other);
           // On the whole district the hub stands among close stations on every side, so every place
           // strays: there the cost grows with how much nearer the other station is than its own.
           const graded = sheet.whole && strays ? strayBy(lettering, bars.find((o) => o.m === m).pts, bars.filter((o) => o.m !== m).map((o) => o.pts)) : 0;
-          const hits = set.filter((o) => o !== self && touch(box, o.box)).length + (strays && !sheet.whole ? 1 : 0);
+          const hits = set.filter((o) => o !== self && !(o.mark === m && (railAlt.length || o.railAlt?.length)) && touch(box, o.box)).length + (strays && !sheet.whole ? 1 : 0);
           const beyond = last && ((c[0] - before[0]) * dx + (c[1] - before[1]) * dy) / n / dist(c, before) > 0.9;
           const crowded = last && dist(c, before) < tall && !beyond;
           const extraScore = extra ? extra(box) : 0;
@@ -1414,7 +1423,9 @@ export function names(marks, lines, discs, sheet, streets = []) {
     const choose = (extra = null, self = null) => {
       let best = placed(texts[0], extra, self);
       for (const text of [...new Set(texts)].slice(1)) {
-        if (best.score < SIZES.nameShorten) break;
+        // A picked platform's name gives way only to a name or a station: under a rail pick the
+        // bus streets it covers are faded, and the name reads as the one it replaced.
+        if (railAlt.length ? !best.hits : best.score < SIZES.nameShorten) break;
         const tried = placed(text, extra, self);
         if (tried.score < best.score - 1) best = tried;
       }
@@ -1437,9 +1448,18 @@ export function names(marks, lines, discs, sheet, streets = []) {
       return result;
     };
     const { hits, ...chosen } = finish(best);
-    const entry = { mark: m, at: c, minor, ...chosen, alts: [], left: [] };
+    const entry = { mark: m, at: c, minor, ...chosen, alts: [], left: [], railAlt, railUnder: [], barIndex: bi };
     Object.defineProperty(entry, 'retry', { value: (extra) => finish(choose(extra, entry)) });
     set.push(entry);
+  }
+  // Suppress the combined name only for alternate placements that were actually made.
+  for (const n of set.filter((x) => x.railAlt.length)) {
+    const primary = set.find((x) => x.mark === n.mark && x.barIndex === 0 && !x.railAlt.length);
+    if (primary) primary.railUnder.push(...n.railAlt);
+    // While another bar's line is picked this bar keeps its letters, so no bar is left unlabelled;
+    // the name itself is written once. Alone under a bar, the letters move up into the name's row.
+    n.railOthers = set.filter((x) => x !== n && x.mark === n.mark).flatMap((x) => x.railAlt);
+    n.bare = n.anchor.startsWith('bottom') ? n.letters : n.letters.map((l) => ({ ...l, at: [l.at[0], n.box[1] + r] }));
   }
   // A picked route reads whole on every sheet: a name set on a route's street has a second
   // place, off that route, which the page shows while that route is picked (style.js, name).
@@ -1451,13 +1471,15 @@ export function names(marks, lines, discs, sheet, streets = []) {
   const near = (box, pad) => (st) => { const [x0, x1, y0, y1] = bounds.get(st); return x1 > box[0] - pad && x0 < box[2] + pad && y1 > box[1] - pad && y0 < box[3] + pad; };
   const covers = (box, pts) => pts.filter(([p, w]) => p[0] > box[0] - w && p[0] < box[2] + w && p[1] > box[1] - w && p[1] < box[3] + w).length;
   for (const n of set) {
+    // Bus and rail picks are exclusive; the conditional rail name is never shown for a bus pick.
+    if (n.railAlt.length) continue;
     const under = new Set(streets.filter(near(n.box, 12)).filter((st) => covers(n.box, resample(st.path, 1).map((p) => [p, reach(st)])) > 0)
       .flatMap((st) => String(st.routes).split(' ').filter(Boolean)));
     for (const route of [...under].sort()) {
       const pts = streets.filter((st) => String(st.routes).split(' ').includes(route)).filter(near(n.box, 400)).flatMap((st) => resample(st.path, 1).map((p) => [p, reach(st)]));
       const before = covers(n.box, pts);
       // Nor on another name's second place for the same route.
-      const moved = set.flatMap((o) => (o === n ? [] : o.alts.filter((a) => a.routes.includes(route)).map((a) => a.box)));
+      const moved = set.flatMap((o) => (o === n || o.railAlt.length ? [] : o.alts.filter((a) => a.routes.includes(route)).map((a) => a.box)));
       const clash = (box) => moved.filter((b) => touch(box, b)).length;
       const alt = n.retry((box) => 60 * covers(box, pts) + 1000 * clash(box));
       const after = covers(alt.box, pts);
@@ -4234,6 +4256,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     for (const m of marks) for (const bar of [m.ends, ...(m.more ?? [])]) if (near(bar, 20)) solid.line(bar, SIZES.rail[sheet.id] + 2.5);
     for (const d of discs) solid.dot(d.at, SIZES.letterDisc[sheet.id] + 0.5);
     for (const n of stationNames) {
+      if (n.railAlt.length) continue;
       solid.box(n.box, 0.5);
       for (const b of n.letters) solid.dot(b.at, SIZES.nameLetter[sheet.id] + 0.5);
     }
@@ -4458,8 +4481,9 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   const fixed = (v) => Math.round(v * 10) / 10;
   for (const [ni, n] of stationNames.entries()) {
     const m = n.mark;
-    const under = { ...(n.alts.length ? { under: bars(n.alts.flatMap((a) => a.routes)) } : {}), ...(n.left.length ? { cover: bars(n.left) } : {}) };
-    for (const [k, [place, tag]] of [[n, under], ...n.alts.map((a) => [a, { alt: bars(a.routes) }])].entries()) {
+    const railTag = { ...(n.railAlt.length ? { railAlt: bars(n.railAlt) } : {}), ...(n.railUnder.length ? { railUnder: bars(n.railUnder) } : {}) };
+    const under = { ...railTag, ...(n.alts.length ? { under: bars(n.alts.flatMap((a) => a.routes)) } : {}), ...(n.left.length ? { cover: bars(n.left) } : {}) };
+    for (const [k, [place, tag]] of [[n, under], ...n.alts.map((a) => [a, { ...railTag, alt: bars(a.routes) }])].entries()) {
       const nid = `${ni}.${k}`;
       const reach = [place.box, ...place.letters.map((b) => { const r = SIZES.nameLetter[sheet.id]; return [b.at[0] - r, b.at[1] - r, b.at[0] + r, b.at[1] + r]; })];
       const bx = [Math.min(...reach.map((b) => b[0])) - n.at[0], Math.min(...reach.map((b) => b[1])) - n.at[1], Math.max(...reach.map((b) => b[2])) - n.at[0], Math.max(...reach.map((b) => b[3])) - n.at[1]].map(fixed).join(',');
@@ -4478,7 +4502,8 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };
       };
-      for (const b of place.letters) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...(rail ? { stationId: m.id } : {}), ...tag, ...(sheet.whole || rail ? held(b) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
+      const rows = [[place.letters, tag], ...(n.railOthers?.length ? [[n.bare, { railAlt: bars(n.railOthers) }]] : [])];
+      for (const [row, shown] of rows) for (const b of row) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...(rail ? { stationId: m.id } : {}), ...shown, ...(sheet.whole || rail ? held(b) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
       // A pointing name's arrow, held to it in pixels like its letters (style.js: pointer).
       if (place.arrow) features.push(feature({ kind: 'pointer', name: m.name, nid, ...tag, held: true, px: [place.arrow.at[0] - n.at[0], place.arrow.at[1] - n.at[1]].map(fixed), turn: place.arrow.turn }, { type: 'Point', coordinates: back(n.at) }));
     }
@@ -4492,7 +4517,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   let nameHandover = null;
   {
     const boxes = features.flatMap(({ properties: p, geometry }) => {
-      if (p.kind === 'station' && p.shape === 'name' && !p.alt) {
+      if (p.kind === 'station' && p.shape === 'name' && !p.alt && !p.railAlt) {
         const at = toPx(geometry.coordinates, sheet.zoom);
         const [x0, y0, x1, y1] = String(p.bx).split(',').map(Number);
         return [[at[0] + x0, at[1] + y0, at[0] + x1, at[1] + y1]];

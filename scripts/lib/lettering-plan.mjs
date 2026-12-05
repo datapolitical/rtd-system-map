@@ -195,7 +195,7 @@ export function planEntries({ id: sheetId, zoom, features }) {
   const disc = SIZES.letterDisc[sheetId];
   // The page draws no route list wider out than sheet 2 (style.js).
   const listSize = zoom >= 12 ? SIZES.busLabelSize[sheetId] : 0;
-  const via = (p) => (p.alt ? null : p); // placements shown only while a route is picked
+  const via = (p) => (p.alt || p.railAlt ? null : p); // placements shown only while a route is picked
   for (const f of features) {
     const p = f.properties;
     // A station's name, and the row of letters under it: the build already measured the
