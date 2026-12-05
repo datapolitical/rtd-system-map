@@ -302,7 +302,11 @@ export const onBus = (prop = 'routes') => ['all', ['!=', BUS, ''], listed(prop =
 // (`under`, "|28|0|"), the second shows only for them (`alt`).
 const tagged = (prop) => ['coalesce', ['get', prop], ''];
 const picks = (prop) => ['in', ['concat', '|', BUS, '|'], tagged(prop)];
-export const namePlace = ['case', ['!=', tagged('alt'), ''], picks('alt'), ['!', picks('under')]];
+// A nearby platform's own placement appears only for the lines ending there.
+const railPicks = (prop) => ['in', ['concat', '|', RAIL_PICK, '|'], tagged(prop)];
+export const namePlace = ['all',
+  ['case', ['!=', tagged('alt'), ''], picks('alt'), ['!', picks('under')]],
+  ['case', ['!=', tagged('railAlt'), ''], railPicks('railAlt'), ['!', railPicks('railUnder')]]];
 // Where a name has no place off a picked route (`cover`), its halo widens to knock the route out
 // under the lettering, as a printed map does, so both read.
 export const nameCovers = picks('cover');

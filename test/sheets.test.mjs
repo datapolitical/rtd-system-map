@@ -1023,8 +1023,29 @@ test("where lines end together at a bar its name carries their letters, and a st
   assert.deepEqual(twice.map((n) => n.letters.map((l) => l.route).join('')), ['AB', 'EW']);
   const close = { ...far, bars: [far.bars[0], { ...far.bars[1], ends: marks[0].ends.map((p) => [p[0] - 20, p[1]]) }] };
   const once = names([close], lines, [], sheet);
-  assert.equal(once.length, 1);
-  assert.equal(once[0].letters.map((l) => l.route).join(''), 'ABEW');
+  assert.equal(once.filter((n) => !n.railAlt.length).length, 1);
+  assert.equal(once.find((n) => !n.railAlt.length).letters.map((l) => l.route).join(''), 'ABEW');
+});
+
+test('a selected line gets its own nearby platform label', () => {
+  const ink = (route) => ({ route, color: '#57C1E9' });
+  const mark = { id: 1, name: 'Central', hub: true, end: true, lines: 'A B C', count: 3,
+    ends: [[0, 0], [0, 10]], more: [[[70, 0], [70, 10]]],
+    bars: [{ ends: [[0, 0], [0, 10]], ending: [ink('A'), ink('B')] },
+      { ends: [[70, 0], [70, 10]], ending: [ink('C')] }] };
+  const placed = names([mark], [], [], sheet);
+  const usual = placed.find((n) => !n.railAlt.length);
+  const picked = placed.find((n) => n.railAlt?.includes('C'));
+  assert.ok(picked, 'a selected line at the other bar has a placement');
+  assert.deepEqual(usual.railUnder, ['A', 'B', 'C']);
+  assert.deepEqual(usual.letters.map((l) => l.route), ['A', 'B', 'C']);
+  assert.deepEqual(picked.letters.map((l) => l.route), ['C']);
+  assert.deepEqual(picked.at, [70, 5], 'the picked label is attached to its own bar');
+  const gap = (box, p) => Math.hypot(Math.max(box[0] - p[0], 0, p[0] - box[2]), Math.max(box[1] - p[1], 0, p[1] - box[3]));
+  assert.ok(gap(picked.box, [70, 5]) < gap(picked.box, [0, 5]), 'the label reads closer to its own bar');
+  const first = placed.find((n) => n.railAlt?.includes('A'));
+  assert.ok(first, 'the first bar also gets a selected placement');
+  assert.ok(gap(first.box, [0, 5]) < gap(first.box, [70, 5]));
 });
 
 test('a long hall says what it is down its length; a place that shares a station\'s name is not lettered twice; a label is never a list cut short', async () => {
