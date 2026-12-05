@@ -59,6 +59,7 @@ export function measureDrawing(drawn, elapsedMs = 0) {
 async function readSources(dir) {
   const data = {};
   for (const name of SOURCE_NAMES) data[name] = JSON.parse(await readFile(path.join(dir, `${name}.geojson`), 'utf8'));
+  data.busTripEnds = JSON.parse(await readFile(path.join(dir, 'meta.json'), 'utf8').catch(() => 'null'))?.busTripEnds ?? null;
   return data;
 }
 
