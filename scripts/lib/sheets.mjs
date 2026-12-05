@@ -1423,7 +1423,9 @@ export function names(marks, lines, discs, sheet, streets = []) {
     const choose = (extra = null, self = null) => {
       let best = placed(texts[0], extra, self);
       for (const text of [...new Set(texts)].slice(1)) {
-        if (best.score < SIZES.nameShorten) break;
+        // A picked platform's name gives way only to a name or a station: under a rail pick the
+        // bus streets it covers are faded, and the name reads as the one it replaced.
+        if (railAlt.length ? !best.hits : best.score < SIZES.nameShorten) break;
         const tried = placed(text, extra, self);
         if (tried.score < best.score - 1) best = tried;
       }
@@ -1454,6 +1456,9 @@ export function names(marks, lines, discs, sheet, streets = []) {
   for (const n of set.filter((x) => x.railAlt.length)) {
     const primary = set.find((x) => x.mark === n.mark && x.barIndex === 0 && !x.railAlt.length);
     if (primary) primary.railUnder.push(...n.railAlt);
+    // The other bars keep their letters while this bar's name is up (and it keeps its own while
+    // theirs is), so no bar is left unlabelled; the name itself is written once.
+    n.railLetters = set.filter((x) => x.mark === n.mark).flatMap((x) => x.railAlt);
   }
   // A picked route reads whole on every sheet: a name set on a route's street has a second
   // place, off that route, which the page shows while that route is picked (style.js, name).
@@ -4492,7 +4497,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };
       };
-      for (const b of place.letters) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...(rail ? { stationId: m.id } : {}), ...tag, ...(sheet.whole || rail ? held(b) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
+      for (const b of place.letters) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...(rail ? { stationId: m.id } : {}), ...tag, ...(n.railAlt.length ? { railAlt: bars(n.railLetters) } : {}), ...(sheet.whole || rail ? held(b) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
       // A pointing name's arrow, held to it in pixels like its letters (style.js: pointer).
       if (place.arrow) features.push(feature({ kind: 'pointer', name: m.name, nid, ...tag, held: true, px: [place.arrow.at[0] - n.at[0], place.arrow.at[1] - n.at[1]].map(fixed), turn: place.arrow.turn }, { type: 'Point', coordinates: back(n.at) }));
     }

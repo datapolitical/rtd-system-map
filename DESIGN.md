@@ -4198,6 +4198,11 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
 
 ## Decision log
 
+- 2026-12-05: Where a picked rail line's name moves to its own platform bar
+  (Union Station), the name stays written out unless the full form would land
+  on another name or station; covering faded bus streets is no reason to
+  shorten it. The other bar keeps its line letters, without a second name, so
+  neither bar goes unlabelled (#328).
 - 2026-12-04: Tapping a line to show all its stops, so a rider can pick one
   and see its next arrivals, is definitely wanted, and is the first thing to
   build after the continuous-zoom deploy (#323). Today's sheets ring a picked

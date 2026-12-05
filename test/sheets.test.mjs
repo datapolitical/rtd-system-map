@@ -1046,6 +1046,15 @@ test('a selected line gets its own nearby platform label', () => {
   const first = placed.find((n) => n.railAlt?.includes('A'));
   assert.ok(first, 'the first bar also gets a selected placement');
   assert.ok(gap(first.box, [0, 5]) < gap(first.box, [70, 5]));
+  // Either bar's pick keeps the other bar's letters up, so neither bar goes unlabelled.
+  assert.deepEqual([...first.railLetters].sort(), ['A', 'B', 'C']);
+  assert.deepEqual([...picked.railLetters].sort(), ['A', 'B', 'C']);
+
+  // Bus streets under it do not shorten a picked platform's name, as they do the ordinary one's.
+  const streets = Array.from({ length: 81 }, (_, i) => ({ cls: 'c15', routes: '', path: [[-400, i * 5 - 200], [400, i * 5 - 200]] }));
+  const busy = names([{ ...mark, name: 'Central Station' }], [], [], sheet, streets);
+  assert.match(busy.find((n) => !n.railAlt.length).text, /Stn/);
+  for (const n of busy.filter((x) => x.railAlt.length)) assert.match(n.text, /Station/);
 });
 
 test('a long hall says what it is down its length; a place that shares a station\'s name is not lettered twice; a label is never a list cut short', async () => {
