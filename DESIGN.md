@@ -1829,6 +1829,37 @@ width plus 30 m. What a sheet may leave off or draw simpler, by design:
   lies within the street drawn (the fold distance plus a street's width): a
   route is never drawn on another real street, even if keeping it on its
   own adds a small jog;
+- a junction branch is kept when a shared connector and two different
+  single-route legs would otherwise fold its route onto both legs, and both
+  legs leave its own RTD source guide by more than 2.5 pixels; a missing guide
+  leaves the ordinary strip rule unchanged. This guards the source-backed
+  route 11 branch at Monaco/Leetsdale without applying a route or place rule;
+- another branch is kept when both alternative streets are individually
+  readable, exactly one end shares onward service with one alternative, and
+  both alternatives leave the branch's source guide by more than 2.5 pixels.
+  The test uses whole sides rather than how RTD cut them into edges; this
+  protects the route 135 branch at Chambers/Quincy on zoom 10;
+- one route's own branch is also kept where a leg of its three-sided junction
+  is no longer than the slim-strip width plus one pixel: the branch lies
+  within 2 pixels of its source guide, each of the two legs carries one other
+  route and gets more than 2.5 pixels from that guide, and at most one end
+  shares onward service with a leg. The branch is then held against the wider
+  strips round the junction, and a leg route's single-route sides there may
+  ease toward their source as below. This protects the route 135 branch at
+  Chambers/Quincy and the route 11 branch along Mississippi at
+  Monaco/Leetsdale on the widest drawing. The route 11 case is a recorded
+  exception to source coverage: four neighbouring source samples (routes 10,
+  3, 3L and PD) move just past the two-pixel tolerance, to at most 2.16
+  pixels (decision log, 2026-12-04);
+- one route's own branch is kept, not moved onto a chain of other streets,
+  when it runs on none of the retained sides, those sides carry three distinct
+  route sets (of one, two and two routes, one pair sharing none) and at least
+  two sides leave the branch's source guide by more than 2.5 pixels. A
+  neighboring single-route side may then move at most 0.15 pixels toward its
+  own guide, only where no sampled point gets farther from it or drops out of
+  two-pixel coverage. This protects the route 483 branch at Chambers/Pheasant
+  Run on the widest drawing; the test is deliberately narrow because broader
+  ones removed valid coverage elsewhere;
 - a divided road drawn down its middle, and corners rounded within the fold
   distance. On sheet 4, 67% of drawn route lies on its street (within half
   its drawn width), 31% down the middle of a divided road and 2% rounded.
@@ -2221,6 +2252,26 @@ live outside `public/`, under `qa/classic/`.
 | 3 | 14 | Divided roads as one line, one-way pairs on their own streets, names of the main streets. |
 | 4 | 16 | Every stop, buildings, platforms apart from each other. |
 
+**Truth across zooms.** A zoomed-out drawing may leave information out, but
+what it does show must not be untrue at a closer zoom. A bus line makes
+claims about its route and corridor, the points it connects, its ends, its
+shared streets and junctions, its branches and loops, and the routes named by
+its labels. A closer drawing and the applicable GTFS shapes and trip endpoints
+are evidence for checking those claims. Compare positions using a tolerance
+expressed in pixels at the coarser drawing's zoom; an apparent difference
+within that tolerance is not by itself a contradiction. A missing feature at
+the closer zoom is not proof that the feature does not exist: check the source
+data, and report missing or ambiguous evidence separately. In particular, a
+geometric crossing alone does not establish a transfer or a junction, and a
+shape endpoint alone does not establish that every trip terminates there.
+
+The selected bus route is checked against its own RTD source guide after
+street generalization, bridging and smoothing. Its whole path must stay
+inside a one-pixel source envelope at the drawing's zoom. Where it leaves
+that envelope, the build draws the source paths, simplified by at most a
+quarter pixel, with duplicate paths removed. This applies to every route
+from the data. Visual review of those source paths remains required on the Mac.
+
 **The whole district** (#152, #158). The page still opens at 10. The
 whole-district button fits the network into the available view above the
 zoom controls, with 44 px at either side. A turned phone or a resized window
@@ -2483,13 +2534,19 @@ How it is built:
   colour that would need more (lime, gold, orange, sky blue on cream) keeps
   RTD's colour and gets a thin casing of itself, darker. Pure white is for
   station marks. A stop's ring on sheet 4 is wider than the busiest street.
-  A bus line never ends in the open. Where it ends (no other street, rail
+  A bus line may end on a ring. Where it ends (no other street, rail
   station or bus station's hall meets it) and a stop of one of its routes is
   within 320 m, it is led on to that stop and ends on a ring there: ground
   inside, in the line's own ink, a little wider than the line. Lines that
   end at one stop, or at stops a ring's width apart (gates either side of a
-  highway), share one ring. An end with none of its stops that near is a
-  spur in the data, and the run back to the street it leaves is not drawn
+  highway), share one ring. A nearby through stop alone does not establish a
+  terminus: where complete GTFS trip endpoints are available, a ring carries
+  only routes with an endpoint within eight pixels or 570 m, whichever is
+  greater (the stop reach plus permitted loop simplification). All scheduled trips count,
+  including short turns and both directions. Incomplete or missing endpoint
+  evidence leaves the route's ring unchanged. The street itself is unchanged
+  when an unsupported ring is suppressed. An end with none of its stops that
+  near is a spur in the data, and the run back to the street it leaves is not drawn
   when it is shorter than 1.6 km. Sheet 4 draws every stop, so its lines
   already end on one.
 - **The express** (the Flatiron Flyer, FF) is drawn in rose. Which routes
@@ -4101,6 +4158,38 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-04: Chris accepted the route 11 fix at Monaco/Leetsdale on the
+  widest drawing (issue #310), after real-map before/after screenshots: the
+  short-leg junction rule also applies where neither end shares onward service
+  and a leg is up to a pixel over the slim width. Route 11 stays on
+  Mississippi and route 65 is one line on Monaco. Accepted exception: four
+  source samples (routes 10, 3, 3L, PD) move from just under to just past the
+  two-pixel coverage tolerance, at most 2.16 pixels; the route 10 one was
+  covered only by a stretch drawn on Quebec. This supersedes the "not applied"
+  half of the entry below.
+
+- 2026-12-04: On the widest drawing route 135's branch is kept at a junction
+  with short legs and held against the wider strips round it (issue #310). The
+  matching case for route 11, where neither end shares onward service, is not
+  applied: it clears the contradiction but moves four source samples just past
+  the two-pixel coverage tolerance.
+
+- 2026-12-04: A route's own branch is also kept where a chain of other
+  routes' streets would otherwise take it over (issue #310, route 483 at
+  Chambers/Pheasant Run), with a sub-pixel adjustment of the neighboring line
+  so that no covered source point is lost.
+
+- 2026-11-28: Selected bus paths are bounded to their own RTD source guide
+  after simplification; an unsupported path falls back to source geometry
+  (issue #310). Frozen selected-corridor examples exercise the build at every
+  drawing scale. Browser appearance and motion review remain explicit.
+
+- 2026-11-28: Zoomed-out bus drawings may omit detail but must not make
+  claims contradicted by closer drawings and the underlying service data.
+  Check corridor, connection, endpoint, shared street, junction, branch,
+  loop and route-label claims, with tolerance at the coarse zoom and explicit
+  uncertainty when the evidence cannot settle a claim.
 
 - 2026-11-28: A station's capsule crosses its lines instead of reaching
   their centres: each end runs half a line's pitch past the outermost line

@@ -1578,7 +1578,7 @@ function cornered(streets) {
  * its routes, and a street that met the way not drawn is led across to the one that is. A thin
  * loop that hangs from one corner is made one closed street, for `unlooped` to draw.
  */
-function unslivered(streets, most, slim, snap, fold = Infinity) {
+function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, protectedSides = []) {
   const edges = cornered(streets);
   const at = new Map();
   const add = (e) => { for (const k of new Set([e.a, e.b])) at.set(k, [...(at.get(k) ?? []), e]); };
@@ -1586,6 +1586,8 @@ function unslivered(streets, most, slim, snap, fold = Infinity) {
   const where = new Map();
   for (const e of edges) for (const [k, p] of [[e.a, e.st.path[0]], [e.b, e.st.path.at(-1)]]) if (!where.has(k)) where.set(k, p);
   const gone = new Set();
+  // Branches kept as their own street: no later, wider strip may take them away.
+  const held = new Set();
   const rank = (o) => CLASS_ORDER.indexOf(o.st.cls);
   const live = (k) => (at.get(k) ?? []).filter((o) => !gone.has(o));
   const routesOf = (list) => [...new Set(list.flatMap((o) => String(o.st.routes).split(' ')))];
@@ -1678,6 +1680,85 @@ function unslivered(streets, most, slim, snap, fold = Infinity) {
     // Drawn as one only where the side not drawn lies within the street drawn: farther than that it
     // is another street, and a route drawn on it would be on a street it doesn't take.
     if (drop.some((side) => side.some((r) => resample(r.o.st.path, 1).some((p) => kept.every((k) => nearest(k, p).d > fold))))) continue;
+    // A small junction can make a route's own branch look like one side of a strip.
+    // If its connector also carries a route on one retained leg, but both retained
+    // legs leave its source guide by more than 2.5 pixels, keep the branch. Without
+    // a source guide, leave the ordinary strip rule alone.
+    if (guides && !ladder && keep.length === 3 && drop.length === 1 && drop[0].length === 1 && keep.every((side) => side.length === 1)) {
+      const moved = routesOf(drop[0].map((r) => r.o));
+      if (moved.length === 1) {
+        const route = moved[0], paths = guides.get(route);
+        const shared = keep.filter((side) => routesOf(side.map((r) => r.o)).includes(route));
+        const other = keep.filter((side) => !routesOf(side.map((r) => r.o)).includes(route));
+        if (paths?.length && shared.length === 1 && other.length === 2 && other.every((side) => routesOf(side.map((r) => r.o)).length === 1)
+          && new Set(other.flatMap((side) => routesOf(side.map((r) => r.o)))).size === 2
+          && other.some((side) => routesOf(side.map((r) => r.o)).some((r) => routesOf(shared[0].map((x) => x.o)).includes(r)))
+          && other.every((side) => side.some((r) => resample(r.o.st.path, 1).filter((p) => paths.every((path) => nearest(path, p).d > 2.5)).length >= 2))) continue;
+      }
+    }
+    // Keep a source-backed branch when two readable streets go another way and
+    // exactly one end shares onward service with one of them. The test is on
+    // complete sides, so cutting a side into more edges does not change it.
+    if (guides && !ladder && keep.length === 2 && drop.length === 1 && keep.every((side) => long(side) > slim)) {
+      const moved = routesOf(drop[0].map((r) => r.o)), other = keep.map((side) => routesOf(side.map((r) => r.o)));
+      if (moved.length === 1 && other.every((rs) => rs.length === 1) && new Set([moved[0], ...other.flat()]).size === 3) {
+        const route = moved[0], paths = guides.get(route), last = drop[0].at(-1);
+        const ends = [drop[0][0].from, last.o.a === last.from ? last.o.b : last.o.a];
+        const shared = ends.filter((k) => live(k).filter((x) => !inRing.has(x)).some((x) => { const rs = routesOf([x]); return rs.includes(route) && other.flat().some((r) => rs.includes(r)); }));
+        if (shared.length === 1 && paths?.length && keep.every((side) => side.some((r) => resample(r.o.st.path, 1).filter((p) => paths.every((path) => nearest(path, p).d > 2.5)).length >= 2))) continue;
+      }
+    }
+    if (drop.flat().some((r) => held.has(r.o))) continue;
+    // The same branch where a leg of the junction is too short to read as a
+    // street of its own (up to a pixel over the slim width): the branch follows
+    // its source and each leg leaves it, and at most one end shares onward
+    // service with a leg. The branch is then held against the wider strips round
+    // the junction, which would otherwise take it onto another street again.
+    // Allowing no shared end and the extra pixel (route 11 at Monaco/Leetsdale)
+    // moves a few neighbouring source samples just past two pixels, up to 2.16;
+    // accepted 2026-12-04 (DESIGN.md, decision log).
+    if (guides && !ladder && keep.length === 2 && drop.length === 1 && keep.some((side) => long(side) <= slim + 1)) {
+      const moved = routesOf(drop[0].map((r) => r.o)), other = keep.map((side) => routesOf(side.map((r) => r.o)));
+      if (moved.length === 1 && other.every((rs) => rs.length === 1) && new Set([moved[0], ...other.flat()]).size === 3) {
+        const route = moved[0], paths = guides.get(route), last = drop[0].at(-1);
+        const ends = [drop[0][0].from, last.o.a === last.from ? last.o.b : last.o.a];
+        const onward = (k) => live(k).filter((x) => !inRing.has(x));
+        const shared = ends.filter((k) => onward(k).some((x) => { const rs = routesOf([x]); return rs.includes(route) && other.flat().some((r) => rs.includes(r)); }));
+        const away = (side) => Math.max(...side.flatMap((r) => resample(r.o.st.path, 1)).map((p) => Math.min(...paths.map((path) => nearest(path, p).d))));
+        if (shared.length <= 1 && paths?.length && away(drop[0]) <= 2 && keep.every((side) => away(side) > 2.5)) {
+          for (const r of drop[0]) held.add(r.o);
+          // The legs and their streets onward from the junction may be eased toward their source.
+          const legs = keep.flat().map((r) => r.o);
+          const beyond = legs.flatMap((o) => [o.a, o.b]).flatMap(onward);
+          for (const o of new Set([...legs, ...beyond])) {
+            const rs = routesOf([o]);
+            if (rs.length === 1 && other.flat().includes(rs[0])) protectedSides.push({ route: rs[0], path: o.st.path.map((p) => [...p]) });
+          }
+          continue;
+        }
+      }
+    }
+    // A third route can take its own branch across a chain of shared streets.
+    // Do not transfer it onto the chain when the retained sides leave its guide.
+    // Repeated membership sets are collapsed, so cutting a side does not matter.
+    if (guides && !ladder && keep.length >= 3 && drop.length === 1) {
+      const moved = routesOf(drop[0].map((r) => r.o));
+      const sideMembers = keep.map((side) => routesOf(side.map((r) => r.o)));
+      const members = [...new Map(sideMembers.map((rs) => [JSON.stringify([...rs].sort()), rs])).values()];
+      const sizes = members.map((rs) => rs.length).sort((a, b) => a - b).join(',');
+      const overlap = members.flatMap((rs, i) => members.slice(i + 1).map((other) => rs.filter((r) => other.includes(r)).length)).sort((a, b) => a - b).join(',');
+      if (moved.length === 1 && members.length === 3 && sizes === '1,2,2' && overlap === '0,1,1' && members.every((rs) => !rs.includes(moved[0]))) {
+        const paths = guides.get(moved[0]);
+        const farSides = paths?.length ? keep.filter((side) => side.some((r) => resample(r.o.st.path, 1).filter((p) => paths.every((path) => nearest(path, p).d > 2.5)).length >= 2)) : [];
+        if (paths?.length && farSides.length >= 2) {
+          for (const side of keep) {
+            const rs = routesOf(side.map((r) => r.o));
+            if (rs.length === 1) for (const r of side) protectedSides.push({ route: rs[0], path: r.o.st.path.map((p) => [...p]) });
+          }
+          continue;
+        }
+      }
+    }
     if (ladder) {
       const gone1 = drop[0];
       const n = sides.length;
@@ -2179,7 +2260,14 @@ const CLASS_ORDER = ['c60', 'c30', 'c15', 'c10', 'c5', 'c3'];
  * read takes the class of the stretches it joins (a street doesn't blink
  * between weights), and loops and stubs smaller than a few pixels go.
  */
-export function busStreets(streets, sheet, walls = [], marks = [], lines = []) {
+export function busStreets(streets, sheet, walls = [], marks = [], lines = [], guides = null) {
+  const guidePaths = new Map();
+  const protectedSides = [];
+  for (const f of guides?.features ?? []) {
+    if (f.properties.mode !== 'bus') continue;
+    const parts = f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : f.geometry.type === 'LineString' ? [f.geometry.coordinates] : [];
+    for (const path of parts) (guidePaths.get(f.properties.route) ?? guidePaths.set(f.properties.route, []).get(f.properties.route)).push(path.map((c) => toPx(c, sheet.zoom)));
+  }
   const edges = streets.features
     // A stretch marked for one set of sheets is drawn only on those; one with no mark is the same on all.
     .filter((f) => (f.properties.zoom ?? sheet.streets) === sheet.streets && f.geometry.type === 'LineString')
@@ -2495,11 +2583,37 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = []) {
   // A ring gathered to the point where its streets meet takes its routes no farther than busEndKeep
   // from where they run: half round it is its reach at most.
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
-  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id]), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
+  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
-  return gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]), SIZES.busTurn[sheet.id]), marks, SIZES.busBridgeMetres * perMetre, walls), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]), SIZES.busTurn[sheet.id]), marks, SIZES.busBridgeMetres * perMetre, walls), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  // Retaining a branch changes which corners can be rounded. On a neighboring
+  // single-route side, ease the line at most 0.15 px toward its source when it
+  // already stands more than 1.5 px away. Keep the endpoints fixed and decline
+  // the adjustment if it would move a sampled line point away from its guide
+  // or uncover a sampled guide point previously within two pixels.
+  return result.map((street) => {
+    const paths = guidePaths.get(street.routes);
+    const sides = protectedSides.filter((side) => side.route === street.routes);
+    if (!paths?.length || !sides.length) return street;
+    const points = resample(street.path, 1);
+    if (points.filter((p) => sides.some((side) => nearest(side.path, p).d < 0.75)).length < points.length / 2) return street;
+    const pulls = points.slice(1, -1).map((p) => ({ p, hit: paths.map((path) => nearest(path, p)).sort((a, b) => a.d - b.d)[0] })).filter((x) => x.hit.d > 1.5);
+    if (!pulls.length) return street;
+    const vector = pulls.reduce((v, { p, hit }) => [v[0] + (hit.at[0] - p[0]) / hit.d, v[1] + (hit.at[1] - p[1]) / hit.d], [0, 0]);
+    const magnitude = Math.hypot(...vector);
+    if (magnitude < 1e-6) return street;
+    const path = points.map((p, i) => {
+      if (!i || i === points.length - 1) return p;
+      const shift = 0.15 * Math.sin(Math.PI * i / (points.length - 1));
+      return [p[0] + shift * vector[0] / magnitude, p[1] + shift * vector[1] / magnitude];
+    });
+    const sourceDistance = (p) => Math.min(...paths.map((guide) => nearest(guide, p).d));
+    if (points.some((p, i) => sourceDistance(path[i]) > sourceDistance(p) + 1e-6)) return street;
+    if (paths.some((guide) => resample(guide, 0.25).some((p) => nearest(street.path, p).d <= 2 && nearest(path, p).d > 2))) return street;
+    return { ...street, path };
+  });
 }
 
 /**
@@ -3840,6 +3954,24 @@ export function placeStreetLetters(stretch, stops, solid, across = []) {
   return out;
 }
 
+/** Keep an end mark only for routes with a nearby scheduled trip endpoint, when
+ * complete endpoint evidence exists. The reach includes the permitted stop
+ * and loop simplification distances, or eight pixels if that is greater;
+ * unknown or incomplete routes keep their existing mark. */
+export function supportedBusEnds(ends, tripEnds, sheet) {
+  if (!tripEnds) return ends;
+  return ends.flatMap((end) => {
+    const lat = toLonLat(end.at, sheet.zoom)[1];
+    const reach = Math.max(8, (SIZES.busEndMetres + SIZES.busEndKeep) / metresPerPixel(lat, sheet.zoom));
+    const routes = String(end.routes).split(' ').filter((route) => {
+      const points = tripEnds[route];
+      if (!Array.isArray(points) || !points.length || points.some((p) => !Array.isArray(p) || p.length < 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1]) || Math.abs(p[0]) > 180 || Math.abs(p[1]) >= 90)) return true;
+      return points.some((p) => dist(end.at, toPx(p, sheet.zoom)) <= reach);
+    });
+    return routes.length ? [{ ...end, routes: routes.join(' ') }] : [];
+  });
+}
+
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
@@ -3855,7 +3987,7 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
   const railIds = new Set((stations?.features ?? []).map((f) => String(f.properties.id)));
   const lat0 = streets.features.find((f) => f.geometry.type === 'LineString')?.geometry.coordinates[0][1] ?? 0;
   const endStops = (stops?.features ?? []).map((f) => ({ at: toPx(f.geometry.coordinates, sheet.zoom), routes: String(f.properties.lines ?? f.properties.routes ?? '').split(/[ ,]+/).filter(Boolean) }));
-  const { streets: bus, ends } = termini(busStreets(streets, sheet, walls, marks, lines), endStops, 1 / metresPerPixel(lat0, sheet.zoom),
+  const { streets: bus, ends } = termini(busStreets(streets, sheet, walls, marks, lines, routes), endStops, 1 / metresPerPixel(lat0, sheet.zoom),
     marks.flatMap((m) => [m.ends, ...(m.more ?? [])]), walls);
   // On the whole district a line's letter is under its far end's name, not on the line (names).
   const lettered = sheet.zoom < SIZES.nameFarUntil ? new Set([...farEnds(marks)].filter(([, x]) => x.named).map(([route]) => route)) : new Set();
@@ -3920,7 +4052,7 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
   const pickLines = new Map();
   for (const [r, paths] of byRoute) {
     const made = routeLine(paths, { snap: SIZES.pickSnap, stub: SIZES.pickStub[sheet.id], apart: SIZES.pickApart[sheet.id], bridge: SIZES.pickBridge[sheet.id], sigma: SIZES.pickSmooth[sheet.id],
-      guide: guides.get(r) ?? [], far: SIZES.pickFar[sheet.id] });
+      guide: guides.get(r) ?? [], far: SIZES.pickFar[sheet.id], maxDrift: 1 });
     pickLines.set(r, made);
     for (const path of made.paths) features.push(feature({ kind: 'route-line', routes: r }, { type: 'LineString', coordinates: path.map(back) }));
   }
@@ -4182,7 +4314,7 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
     }
   }
   // Where a bus line ends, on the sheets that draw no stops: a mark on the end of the line.
-  if (continuous ? sheet.zoom < SIZES.stopFrom : sheet.id <= 3) for (const e of ends) features.push(feature({ kind: 'bus-end', cls: e.cls, routes: listed(e.routes), ...(isExpress(String(e.routes), express) ? { express: true } : {}), ...(isExpress(String(e.routes), airport) ? { airport: true } : {}) }, { type: 'Point', coordinates: back(e.at) }));
+  if (continuous ? sheet.zoom < SIZES.stopFrom : sheet.id <= 3) for (const e of supportedBusEnds(ends, data.busTripEnds, sheet)) features.push(feature({ kind: 'bus-end', cls: e.cls, routes: listed(e.routes), ...(isExpress(String(e.routes), express) ? { express: true } : {}), ...(isExpress(String(e.routes), airport) ? { airport: true } : {}) }, { type: 'Point', coordinates: back(e.at) }));
   // A stop RTD letters by its group says its letter where its ring would be.
   for (const r of rings) features.push(feature({ kind: 'stop', id: r.id, name: r.letter ? stopName(r.name) : r.name, heading: r.heading, routes: r.routes.join(', '), ...(r.letter ? { letter: r.letter, li: letterIndex(tables.find((t) => t.streets.includes(stopStreet(r.name))), r.letter) } : {}) }, { type: 'Point', coordinates: back(r.at) }));
   const hub = marks.find((m) => m.hub);

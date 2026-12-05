@@ -550,3 +550,47 @@ export function lineEnds(text, lineOf, services = []) {
   }
   return result;
 }
+
+/**
+ * Every scheduled trip's first and last stop, grouped by the map's route.
+ * Include short turns and all services. A route with any incomplete trip is
+ * omitted, so missing evidence never suppresses a drawing's end mark.
+ */
+export function tripEndpoints(text, lineOf = (id) => id) {
+  const trips = new Map(), incomplete = new Set();
+  for (const t of readCsv(text['trips.txt'])) {
+    const line = lineOf(t.route_id);
+    if (!line) continue;
+    if (!t.trip_id) { incomplete.add(line); continue; }
+    if (trips.has(t.trip_id)) { incomplete.add(line); incomplete.add(trips.get(t.trip_id)); continue; }
+    trips.set(t.trip_id, line);
+  }
+  const stops = new Map(readCsv(text['stops.txt']).flatMap((s) => {
+    const lon = Number(s.stop_lon), lat = Number(s.stop_lat);
+    return s.stop_lon && s.stop_lat && Number.isFinite(lon) && Number.isFinite(lat) && Math.abs(lon) <= 180 && Math.abs(lat) < 90 ? [[s.stop_id, [lon, lat]]] : [];
+  }));
+  const rows = csvRows(text['stop_times.txt'] ?? '');
+  const header = rows.next().value ?? [];
+  const [tripCol, stopCol, seqCol] = ['trip_id', 'stop_id', 'stop_sequence'].map((name) => header.indexOf(name));
+  if ([tripCol, stopCol, seqCol].includes(-1)) return {};
+  const ends = new Map();
+  for (const row of rows) {
+    const line = trips.get(row[tripCol]);
+    if (!line) continue;
+    const sequence = Number(row[seqCol]);
+    if (!row[seqCol] || !Number.isInteger(sequence) || sequence < 0) { incomplete.add(line); continue; }
+    const e = ends.get(row[tripCol]) ?? { min: Infinity, max: -Infinity };
+    if ((sequence === e.min && row[stopCol] !== e.first) || (sequence === e.max && row[stopCol] !== e.last)) incomplete.add(line);
+    if (sequence < e.min) { e.min = sequence; e.first = row[stopCol]; }
+    if (sequence > e.max) { e.max = sequence; e.last = row[stopCol]; }
+    ends.set(row[tripCol], e);
+  }
+  const points = new Map();
+  for (const [trip, line] of trips) {
+    const e = ends.get(trip);
+    if (!e || !stops.has(e.first) || !stops.has(e.last)) { incomplete.add(line); continue; }
+    if (!points.has(line)) points.set(line, new Map());
+    for (const stop of [e.first, e.last]) points.get(line).set(stop, stops.get(stop));
+  }
+  return Object.fromEntries([...points].filter(([line]) => !incomplete.has(line)).map(([line, stops]) => [line, [...stops.values()]]));
+}
