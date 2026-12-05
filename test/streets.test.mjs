@@ -24,6 +24,7 @@ const km = (f) => {
 };
 const streets = (routes) => busStreets(routes, new Map(), { precision: 6 });
 const withRoutes = (out, list) => out.filter((f) => f.properties.routes === list);
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 test('rate is the rider\'s: evenly spaced buses give their plain rate, a bunched pair about one', () => {
   const every15 = Array.from({ length: 24 }, (_, i) => 9 * 3600 + i * 900);
@@ -285,4 +286,21 @@ test('a divided road is one road though some routes run up one carriageway only'
   // not enough: two streets, as before.
   const { streets: apart } = buildStreets(lines, new Map([['10', [oneWay(0)]], ['16', [oneWay(0)]]]), { precision: 6 });
   assert.ok(apart.every((f) => !f.properties.zoom), 'unmeasured: left as two lines');
+});
+
+test('a divided road whose carriageways are drawn at different spacing is still one line, not a sliver loop', () => {
+  // One carriageway straight (two points), the other with a vertex the merge
+  // leaves a couple of metres off the middle line: they must fall on one
+  // line, not a loop that doubles back on itself (#319, route 73 on S Quebec
+  // St near Leetsdale).
+  const every = (min) => Array.from({ length: 24 }, (_, i) => 9 * 3600 + i * min * 60);
+  const both = (x, y) => ({ at: at([x, y]), dir: [1, 0], tier: 'frequent', with: every(15), against: every(15) });
+  const lines = [route('30', [[0, 0], [2, 0]]), route('30', [[2, 0.015], [1, 0.02], [0, 0.015]])];
+  const loads = new Map([['30', [both(1, 0), both(1, 0.015)]]]);
+  const { streets: out } = buildStreets(lines, loads, { precision: 6 });
+  const far = out.filter((f) => f.properties.routes === '30' && f.properties.zoom === 'far');
+  assert.equal(far.length, 1, `one line down the middle, not ${far.length}`);
+  const c = far[0].geometry.coordinates;
+  assert.ok(dist(c[0], c.at(-1)) / KM > 1, 'one line end to end, not a loop back to its start');
+  assert.ok(Math.abs(km(far[0]) - 2) < 0.1, `${km(far[0]).toFixed(2)} km: one 2 km line, not a loop of two`);
 });

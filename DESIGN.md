@@ -2499,6 +2499,23 @@ How it is built:
   A street whose loose end stops a short walk (110 m) from a rail
   station's mark, heading for it, is led on to the mark: a route that turns
   round at a station ends at the station, not in the open beside it.
+  Routes that turn into a station are drawn reaching it on every drawing
+  (#308). The rules above judge a turn into a station's bays by its length
+  on the sheet, so on a wider sheet it passed for a barb or too small a
+  ring, and the street it left seemed to drive past the station. Each
+  station a drawing marks is held against RTD's streets: where one of its
+  bus routes passes a stop of that route within 250 m of the station (the
+  street within 60 m of the stop) at least 5 px and 30 m nearer than
+  anything the drawing shows of the route, the way there from the drawn
+  line is added from RTD's geometry, simplified to 2 px so a bay loop's
+  wiggles don't smudge, no heavier than its lightest stretch or than the
+  drawn line it leaves. The busiest ways are added first, so a quieter one
+  is cut back to where it leaves them. Only parts that stand clear of the
+  lines already drawn (6 px at their farthest) are added, so nothing is
+  doubled into a braid, and nothing is added into a bus station's hall.
+  Close in, where 5 px is only a few metres of a bay, the 30 m holds, so
+  no scrap hangs off a loop already drawn. Under 5 px of gain, as at
+  Southmoor on zoom 11, the line is left as it is.
   An end at a bus station's hall is not led on: that is where its buses go.
   A last stop behind a line's end (more than 100° round from the way the
   line ends, where the line ran on past it round a loop drawn simpler) is
@@ -2562,21 +2579,14 @@ How it is built:
   colour that would need more (lime, gold, orange, sky blue on cream) keeps
   RTD's colour and gets a thin casing of itself, darker. Pure white is for
   station marks. A stop's ring on sheet 4 is wider than the busiest street.
-  A bus line may end on a ring. Where it ends (no other street, rail
-  station or bus station's hall meets it) and a stop of one of its routes is
-  within 320 m, it is led on to that stop and ends on a ring there: ground
-  inside, in the line's own ink, a little wider than the line. Lines that
-  end at one stop, or at stops a ring's width apart (gates either side of a
-  highway), share one ring. A nearby through stop alone does not establish a
-  terminus: where complete GTFS trip endpoints are available, a ring carries
-  only routes with an endpoint within eight pixels or 570 m, whichever is
-  greater (the stop reach plus permitted loop simplification). All scheduled trips count,
-  including short turns and both directions. Incomplete or missing endpoint
-  evidence leaves the route's ring unchanged. The street itself is unchanged
-  when an unsupported ring is suppressed. An end with none of its stops that
-  near is a spur in the data, and the run back to the street it leaves is not drawn
-  when it is shorter than 1.6 km. Sheet 4 draws every stop, so its lines
-  already end on one.
+  A bus line ends plainly, with its own round end: no ring or other mark
+  (#309, 2026-12-04). Where it ends (no other street, rail station or bus
+  station's hall meets it) and a stop of one of its routes is within 320 m,
+  it is still led on to that stop, and lines that end at one stop, or at
+  stops a few pixels apart (gates either side of a highway), meet at one
+  point. An end with none of its stops that near is a spur in the data, and
+  the run back to the street it leaves is not drawn when it is shorter than
+  1.6 km. Stop and station symbols are unchanged.
 - **The express** (the Flatiron Flyer, FF) is drawn in rose. Which routes
   get it follows RTD's route category: the routes in the service category
   RTD files the FF under in its routes layer, read by the build
@@ -2586,7 +2596,7 @@ How it is built:
   (Chris), never by RTD's category name. A street the FF runs on is marked
   `express` and drawn exactly as any bus street of its frequency (the same
   band and spine, or plain line on a quieter stretch, the same widths,
-  steps and order among the buses, the same end ring), with only the hue
+  steps and order among the buses, the same plain end), with only the hue
   changed: rose (OKLCh hue 355°) in place of the blue, at the same
   lightness and chroma. No casing and no station dots: it is a bus, not a
   rail line (Chris: a rail-like drawing "looks too much like a rail line,
@@ -4199,6 +4209,24 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   Live tiers (redrawing lines by what runs in the next 90 minutes, #12) is off
   the roadmap: possibly useful, not planned. #12 stays open with no milestone.
 
+- 2026-12-04: Southmoor keeps its honest line widths (issue #308; Chris's
+  choice). Chris then raised that zoom 13 does not draw the turn into the
+  station, so the bright line ends beside it and the routes look to drive
+  past. General rule, from RTD's stations, stops and streets and not a patch
+  for one place: routes that turn into a station are drawn reaching it on
+  each drawing that marks the station, without widening or brightening
+  anything (see the rule under the sheets' bus streets).
+
+- 2026-12-04: Bus lines carry no end mark (issue #309). Chris: "Those circle
+  dots at the end of a line don't really make sense from a map perspective, and
+  we really shouldn't be using them", and "Fix all three first" before the
+  continuous-zoom deploy. The ring is removed from every drawing; lines are
+  still led to their last stop. The trip-endpoint check that only decided
+  which rings to keep (issue #310) is removed with it, including
+  `busTripEnds` in `meta.json`; the cross-zoom scan's terminal comparison
+  stays for older drawings and finds nothing on new ones. This replaces the
+  ring in the 2026-11-13 entry below; the rest of that entry stands.
+
 - 2026-12-04: An old link to a route since drawn as separate lines (`/bus/83`)
   opens a card offering each of them, rather than nothing (#306). Offered as a
   choice, not both highlighted: the map's pick is one route.
@@ -4213,6 +4241,7 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   Chris picked two solid lines over a dashed 83D: each branch at its own
   every-30 width, thinner than the shared every-15 trunk, labelled where it
   runs alone. No new line style.
+
 
 - 2026-12-04: Three general rules from the phone-size check of the carried
   names (#159). A one-row route list that a tile's edge cuts into pieces each

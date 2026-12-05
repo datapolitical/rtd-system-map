@@ -6,7 +6,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { writeSheets } from './sheets.mjs';
 import path from 'node:path';
 import { discoverLayers, downloadLayer } from './lib/arcgis.mjs';
-import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, tripEndpoints, WINDOWS } from './lib/gtfs.mjs';
+import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS } from './lib/gtfs.mjs';
 import { RT_FEEDS, liveRoutes } from './lib/realtime.mjs';
 import { coreBounds } from './lib/core.mjs';
 import { directory } from './lib/directory.mjs';
@@ -775,8 +775,6 @@ async function main() {
         end: feedInfo.feed_end_date ?? null,
       },
     },
-    // Complete scheduled trip endpoints, including short turns, for end-mark validation.
-    busTripEnds: tripEndpoints(gtfs.text, (id) => (busLines.has(groupOf.get(id)) ? groupOf.get(id) : null)),
     dates: Object.fromEntries(Object.entries(dates).map(([k, d]) => [k, d.date])),
     // The hours frequency is measured over, so the page can say so.
     window: { from: clock(MIDDAY[0]), to: clock(MIDDAY[1]) },
