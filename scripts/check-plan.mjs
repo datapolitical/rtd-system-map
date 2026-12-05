@@ -26,6 +26,8 @@ list('By kind', Object.entries(report.byKind));
 console.log(`  ${(Buffer.byteLength(raw) / 1e3).toFixed(0)} KB raw, ${(gzipSync(raw).length / 1e3).toFixed(0)} KB gzipped; ${report.conditional} placements shown only while a route is picked`);
 console.log('Neighbouring drawings: before -> after; carried (of which retained despite no fresh placement), moved, handovers, gave way, added');
 for (const t of report.transitions) console.log(`  ${t.from} -> ${t.to}: ${t.before} -> ${t.after}; ${t.carried} (${t.retained} retained), ${t.moved} moved, ${t.handovers} handovers, ${t.gaveWay} gave way, ${t.added} added`);
+console.log(`Street names lost between drawings (the drawing gave them up; riders lose them here): ${report.losses.length}`);
+for (const l of report.losses) console.log(`  ${l.text} at ${l.at.map((v) => v.toFixed(5)).join(',')}, zoom ${l.from} -> ${l.zoom}: ${l.reason}`);
 list('Overlapping label pairs (must be none)', report.overlap.byPair);
 list('Zoom changes without a recorded reason (must be none)', report.carry.byKind);
 const faults = planFaults(plan);
@@ -38,4 +40,4 @@ if (report.overlap.count || report.carry.count) {
   console.error(`The carried plan is inconsistent: ${report.overlap.count} overlaps and ${report.carry.count} unrecorded changes`);
   process.exit(1);
 }
-console.log('The plan is whole and consistent: unique ids, ink on every stop, no overlaps, and every zoom change explained.');
+console.log('The plan is whole and consistent: unique ids, ink on every stop, no overlaps, and every zoom change explained (lost street names are listed above).');

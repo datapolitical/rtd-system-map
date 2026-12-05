@@ -110,7 +110,7 @@ export async function writeSheets(dir) {
   }
   // One carried lettering plan (#234, #156): old labels claim their ground before new
   // ones, and every move, handover or disappearance has its reason in the plan.
-  const plan = letteringPlan(planDrawings, { carry: true });
+  const plan = letteringPlan(planDrawings, { carry: true, streetNames });
   const report = planReport(plan);
   // What became of each wider drawing's street names; the page never asks for the plan.
   plan.streetNames = streetNames;
@@ -118,7 +118,7 @@ export async function writeSheets(dir) {
   await writeFile(path.join(dir, 'lettering-plan.json'), raw);
   console.log(`lettering plan: ${report.labels} labels on ${report.stops} drawings (${Object.entries(report.byKind).map(([k, n]) => `${n} ${k}`).join(', ')}), ${
     (Buffer.byteLength(raw) / 1e3).toFixed(0)} KB raw and ${(gzipSync(raw).length / 1e3).toFixed(0)} KB gzipped; ${
-    report.overlap.count} overlapping label pairs and ${report.carry.count} unrecorded zoom changes`);
+    report.overlap.count} overlapping label pairs, ${report.carry.count} unrecorded zoom changes and ${report.losses.length} street names lost`);
   // RTD's district, for the towns the whole-district sheet names (#152). A build without it names every town.
   const district = districtShape(await read('boundary').catch(() => null));
   await writeFile(path.join(dir, 'sheets.json'), JSON.stringify({ drawing: await drawingFingerprint(opening), code: await sheetsCode(), hub, stations: [...named], colors: [...colors], district, frame, groups: groups.filter(Boolean), visualFixes: fixReport,
