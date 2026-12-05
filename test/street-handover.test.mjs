@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { carryNames, drawSheet, namesOn, sheetAt, toPx, toLonLat, SIZES } from '../scripts/lib/sheets.mjs';
+import { carryNames, drawSheet, fillNames, namesOn, sheetAt, toPx, toLonLat, SIZES } from '../scripts/lib/sheets.mjs';
 import { DRAWINGS } from '../public/js/sheets/style.js';
 
 const all = (features) => ({ type: 'FeatureCollection', features });
@@ -43,12 +43,12 @@ test("a closer drawing names a street where the wider drawing did, though its ow
   const at = (x, y = 0) => toLonLat([origin[0] + x, origin[1] + 100 + y], sheet.zoom);
   const data = {
     routes: all([]), stations: all([]), terminals: null,
-    streets: all([{ type: 'Feature', properties: { mode: 'bus', cls: 'c15', routes: '15', n: 1, hw: 15 }, geometry: { type: 'LineString', coordinates: [at(0), at(1000)] } }]),
+    streets: all([{ type: 'Feature', properties: { mode: 'bus', cls: 'c15', routes: '15', n: 1, hw: 15 }, geometry: { type: 'LineString', coordinates: [at(0), at(600)] } }]),
     stops: all([350, 480, 620].map((x, i) => ({ type: 'Feature', properties: { id: String(i), name: 'Test St & Cross Ave', lines: '15' }, geometry: { type: 'Point', coordinates: at(x, 6) } }))),
   };
   const within = SIZES.streetEvery[sheet.id] / 2;
-  const old = [origin[0] + 415, origin[1] + 100];
-  const wider = { zoom: 15, features: [{ type: 'Feature', properties: { kind: 'bus-street', label: 'Test St' }, geometry: { type: 'LineString', coordinates: [at(390), at(440)] } }] };
+  const old = [origin[0] + 515, origin[1] + 100];
+  const wider = { zoom: 15, features: [{ type: 'Feature', properties: { kind: 'bus-street', label: 'Test St' }, geometry: { type: 'LineString', coordinates: [at(490), at(540)] } }] };
   const near = (drawn) => namesOn(drawn, sheet.zoom).filter((n) => n.name === 'Test St' && Math.hypot(n.at[0] - old[0], n.at[1] - old[1]) <= within);
   const alone = drawSheet(data, sheet, { continuous: true });
   assert.equal(near(alone).length, 0, 'the drawing alone leaves it out');
@@ -58,7 +58,7 @@ test("a closer drawing names a street where the wider drawing did, though its ow
 });
 
 // A short street whose route list sits on the only stretch a carried name could take.
-const crowded = (len) => {
+const crowded = (len, routes = '15', old = len / 2) => {
   const sheet = sheetAt(16);
   const origin = toPx([-105, 39.75], sheet.zoom).map((v) => Math.floor(v / SIZES.sourceTile) * SIZES.sourceTile + 8);
   const at = (x, y = 0) => toLonLat([origin[0] + x, origin[1] + 100 + y], sheet.zoom);
@@ -66,10 +66,10 @@ const crowded = (len) => {
   for (let x = 0; x < len; x += 40) cuts.push([x, Math.min(len, x + 40)]);
   const data = {
     routes: all([]), stations: all([]), terminals: null,
-    streets: all(cuts.map(([a, b]) => ({ type: 'Feature', properties: { mode: 'bus', cls: 'c15', routes: '15', n: 1, hw: 15 }, geometry: { type: 'LineString', coordinates: [at(a), at(b)] } }))),
-    stops: all([-14, len + 14].map((x, i) => ({ type: 'Feature', properties: { id: String(i), name: 'Test St & Cross Ave', lines: '15' }, geometry: { type: 'Point', coordinates: at(x, 6) } }))),
+    streets: all(cuts.map(([a, b]) => ({ type: 'Feature', properties: { mode: 'bus', cls: 'c15', routes, n: 1, hw: 15 }, geometry: { type: 'LineString', coordinates: [at(a), at(b)] } }))),
+    stops: all([-14, len + 14].map((x, i) => ({ type: 'Feature', properties: { id: String(i), name: 'Test St & Cross Ave', lines: routes }, geometry: { type: 'Point', coordinates: at(x, 6) } }))),
   };
-  const wider = { zoom: 15, features: [{ type: 'Feature', properties: { kind: 'bus-street', label: 'Test St' }, geometry: { type: 'LineString', coordinates: [at(len / 2 - 25), at(len / 2 + 25)] } }] };
+  const wider = { zoom: 15, features: [{ type: 'Feature', properties: { kind: 'bus-street', label: 'Test St' }, geometry: { type: 'LineString', coordinates: [at(old - 25), at(old + 25)] } }] };
   const across = (f) => f.geometry.coordinates.map((c) => toPx(c, sheet.zoom)[0] - origin[0]);
   const of = (drawn, kind) => drawn.features.filter((f) => f.properties.kind === kind);
   return { alone: drawSheet(data, sheet, { continuous: true }), drawn: drawSheet(data, sheet, { continuous: true, wider }), across, of };
@@ -96,11 +96,51 @@ test('a route list with no other legible spot on its line stays, and the name gi
   assert.equal(drawn.nameHandover[0].reason, 'every stretch near it is taken by a route list; no route list in the way has another legible spot on its line');
 });
 
+test('a long list with nowhere to slide stacks its rows so a carried name keeps its place', () => {
+  const { alone, drawn, of } = crowded(220, '120X FF LD1 LX2');
+  assert.deepEqual([of(alone, 'bus-label').length, of(alone, 'bus-street').length], [1, 0]);
+  assert.deepEqual(drawn.nameHandover.map((e) => [e.outcome, e.listsStacked]), [['carried', 1]]);
+  assert.deepEqual([of(drawn, 'bus-label').length, of(drawn, 'bus-stack').length, of(drawn, 'bus-street').length], [0, 1, 1]);
+  assert.equal(of(drawn, 'bus-stack')[0].properties.label.replace('\n', ' '), of(alone, 'bus-label')[0].properties.label, 'every route still listed');
+});
+
 test('lists move only for a stretch nothing else holds', () => {
   let asked = 0;
   const out = carryNames([{ name: 'Test St', at: [200, 0] }], [], [street('Test St', 0, 600)],
     { ...options([['a route list', () => true], ["a stop's ring", () => true]]), makeWay: () => { asked += 1; return false; } });
   assert.deepEqual([asked, out.add.length, out.log[0].reason], [0, 0, 'every stretch near it is taken by a route list']);
+});
+
+test('a stretch a phone screen could lie along with no whole name is named, in free room only', () => {
+  const placed = [{ name: 'Test St', at: [100, 0] }, { name: 'Test St', at: [700, 0] }];
+  const opts = { screen: 390, width: () => 70, ok: () => true };
+  const added = fillNames(placed, [street('Test St', 0, 800)], opts);
+  const at = added.map((a) => (a.run.path[0][0] + a.run.path.at(-1)[0]) / 2);
+  assert.equal(at.length, 1);
+  assert.ok(Math.abs(at[0] - 400) <= 4, 'nearest the middle of the gap');
+  assert.deepEqual(fillNames(placed, [street('Test St', 0, 800)], { ...opts, ok: () => false }), [], 'nothing where no room is free');
+  assert.deepEqual(fillNames([{ name: 'Test St', at: [200, 0] }], [street('Test St', 0, 400)], opts), [], 'a short stretch is left');
+  // Broken at a junction: neither way is long enough alone, the unnamed run across the break is.
+  const broken = [street('Test St', 0, 300), { ...street('Test St', 460, 760), path: [[460, 40], [760, 40]] }];
+  const across = fillNames([{ name: 'Test St', at: [60, 0] }, { name: 'Test St', at: [640, 40] }], broken, opts);
+  assert.ok(across.length >= 1, 'named across the break');
+});
+
+// One street on a drawing, its route list set by the drawing's own spacing, laid so that a tile's edge cuts the list.
+test('a route list a tile edge cuts too short to set slides along its own line', () => {
+  const sheet = sheetAt(15);
+  const edge = Math.ceil(toPx([-105, 39.75], sheet.zoom)[0] / SIZES.sourceTile) * SIZES.sourceTile;
+  const y = toPx([-105, 39.75], sheet.zoom)[1];
+  // The list of a 200 px street sits at its middle: here, on the edge itself.
+  const at = (x) => toLonLat([edge - 100 + x, y], sheet.zoom);
+  const data = {
+    routes: all([]), stations: all([]), terminals: null, stops: all([]),
+    streets: all([{ type: 'Feature', properties: { mode: 'bus', cls: 'c15', routes: '15 15L', n: 2, hw: 15 }, geometry: { type: 'LineString', coordinates: [at(0), at(200)] } }]),
+  };
+  const lists = drawSheet(data, sheet, { continuous: true }).features.filter((f) => f.properties.kind === 'bus-label');
+  assert.equal(lists.length, 1);
+  const x = lists[0].geometry.coordinates.map((c) => toPx(c, sheet.zoom)[0] - edge);
+  assert.ok(Math.max(...x) <= 0.1 || Math.min(...x) >= -0.1, `whole on one side of the edge: ${x}`);
 });
 
 const built = async (name) => { try { return JSON.parse(await readFile(new URL(`../public/data/${name}`, import.meta.url), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };

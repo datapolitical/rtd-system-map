@@ -4102,6 +4102,16 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
 
 ## Decision log
 
+- 2026-12-04: Three general rules from the phone-size check of the carried
+  names (#159). A one-row route list that a tile's edge cuts into pieces each
+  too short for its figures is never set by the page, so it slides along its
+  own line to a legible stretch within one tile. Where a list in a carried
+  name's way has no spot to slide to in one row, it may stack its routes in two
+  rows on its own line, under the same limits; no route leaves it. And where
+  bus streets are named, a stretch of a named street that a phone screen
+  (390 px of the drawing) could lie along and show no whole name is named,
+  in free room only: nothing moves or gives way for these names.
+
 - 2026-12-04: A bus route list may move along its own line so a street name
   carried from the wider drawing keeps its place across a zoom handover (#159;
   Chris's decision). This replaces "a list is never moved off its place for a
