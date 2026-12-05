@@ -2,8 +2,8 @@
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
-import { pickFrom, pickCard, routeList, busFallback } from './pick.js';
-import { readView, writeView, drawsRoute } from './address.js';
+import { pickFrom, pickCard, familyCard, routeList, busFallback } from './pick.js';
+import { readView, writeView, drawsRoute, renamedRoutes } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId } from './drawing-handoff.js';
@@ -898,9 +898,9 @@ addEventListener('hashchange', (event) => {
 // A picked route in the address opens its card too, as a tap on it would: closing the card
 // clears the pick, the same as after a tap. A rail line's chip takes its colour from the map.
 let directory = null;
-const routeEntry = (p) => (directory ??= fetch(new URL('../../data/directory.json', import.meta.url)).then((r) => (r.ok ? r.json() : { routes: [] })).catch(() => ({ routes: [] }))
-  .then((d) => { timeWindows = d.windows ?? {}; return d; }))
-  .then((d) => d.routes.find((r) => r.route === p.route && r.mode === p.mode) ?? null);
+const readDirectory = () => (directory ??= fetch(new URL('../../data/directory.json', import.meta.url)).then((r) => (r.ok ? r.json() : { routes: [] })).catch(() => ({ routes: [] }))
+  .then((d) => { timeWindows = d.windows ?? {}; return d; }));
+const routeEntry = (p) => readDirectory().then((d) => d.routes.find((r) => r.route === p.route && r.mode === p.mode) ?? null);
 // A picked route framed whole in the map left clear above its card.
 // Route search frames it at the closest zoom that leaves room for the card.
 function frame(r) {
@@ -928,17 +928,28 @@ function openCard(p, { framed = false, entry } = {}) {
   routeEntry(p).then((r) => { if (!r) return; fill(r); if (framed && picked === p) frame(r); });
   if (p.mode === 'rail' && !colorOf.has(p.route)) map.once('idle', () => routeEntry(p).then(fill));
 }
-// A picked route the address names is set once the map has its style, and kept only if the
-// sheets still draw it (sheets.json, routes): an old link to a route RTD has dropped opens on the
-// plain map.
+// A picked route the address names is set once the map has its style, if the sheets still draw
+// it (sheets.json, routes). An old name for routes they draw under names of their own (a family
+// now separate routes, #306) picks the one, or offers each on a card. An old link to a route RTD
+// has dropped opens on the plain map.
+let addresses = 0; // the addresses applied: a late directory answers only the newest
 function applyAddressPick(p) {
-  if (p && drawsRoute(drawnRoutes, p)) {
-    setPick(p);
-    openCard(p);
-  } else {
-    close();
-    setPick(null); // also removes an invalid route from the address when no card was open
-  }
+  const asking = ++addresses;
+  const open = (q) => { setPick(q); openCard(q); };
+  if (p && drawsRoute(drawnRoutes, p)) return open(p);
+  close();
+  setPick(null); // also removes an invalid route from the address when no card was open
+  if (!p) return;
+  readDirectory().then((d) => {
+    // The reader has since opened something else: theirs stays.
+    if (asking !== addresses || picked || !card.hidden) return;
+    const names = renamedRoutes(d.routes, drawnRoutes, p);
+    if (names.length === 1) return open({ mode: p.mode, route: names[0] });
+    if (!names.length) return;
+    const what = familyCard(p.route, names);
+    selectedAt = null;
+    tell({ ...what, routes: buses(what.bus) });
+  });
 }
 if (asked?.pick) map.once('load', () => applyAddressPick(asked.pick));
 

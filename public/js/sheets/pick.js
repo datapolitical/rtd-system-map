@@ -55,5 +55,13 @@ export function pickCard({ mode, route } = {}, r = null) {
   return { ...base, kind: 'route', name, line: [goes.join(' – '), freq(r)].filter(Boolean).join(' · ') };
 }
 
+/**
+ * The card an address naming a family now drawn as separate routes opens on (main.js): nothing is
+ * picked, and each of them is offered. `{ title, note, bus: 'list' }`.
+ */
+export function familyCard(name, routes) {
+  return { title: esc(`Route ${name}`), note: 'Bus · now separate routes', bus: routes.join(', ') };
+}
+
 /** An end as a card says it: "Olde Town Arvada Station" -> "Olde Town Arvada"; Union Station keeps its name. */
 export const routeEnd = (name) => (/union/i.test(name) ? String(name) : String(name).replace(/\s+Station$/i, ''));

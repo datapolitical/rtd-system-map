@@ -7,7 +7,9 @@ import { forkedFamilies, forkedStops, splitForks } from '../scripts/lib/forks.mj
 import { matchGtfs } from '../scripts/lib/gtfs.mjs';
 import { commonNames } from '../scripts/lib/common-names.mjs';
 import { SHEETS, drawSheet, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
-import { pickFrom } from '../public/js/sheets/pick.js';
+import { familyCard, pickFrom, routeList } from '../public/js/sheets/pick.js';
+import { readView, renamedRoutes } from '../public/js/sheets/address.js';
+import { buildIndex, find } from '../public/js/search/find.js';
 
 // About 85 m per 0.001 of longitude and 111 m per 0.001 of latitude here.
 const P = (e, n) => [-105 + e * 0.001, 39.75 + n * 0.001];
@@ -95,4 +97,21 @@ test('a street too short for both separated names gives their common name, and s
   assert.deepEqual([short[0].label, short[0].routes], ['7', '7DETOUR, 7LOCAL']);
   assert.equal(pickFrom({ label: short[0] }).bus, '7DETOUR, 7LOCAL');
   assert.deepEqual([commonNames(routes).shorter('3 7LOCAL'), commonNames(routes).shorter('3 7DETOUR 7LOCAL 9')], ['3 7LOCAL', '3 7 9'], 'one line alone keeps its own name');
+});
+
+test('an old link or search by the family name still reaches every route it was split into', () => {
+  const { features } = run([['7U', 'upper'], ['7L', 'lower']], ['7U', '7L']);
+  // As directory.json lists them (scripts/lib/directory.mjs), beside a route that never split.
+  const directory = [...features.map((f) => ({ route: f.properties.route, code: f.properties.code, mode: 'bus' })), { route: '8', mode: 'bus' }];
+  const drawn = { bus: directory.map((r) => r.route), rail: [] };
+  const { pick } = readView('#14/39.75000/-104.99000/bus/7');
+  const names = renamedRoutes(directory, drawn, pick);
+  assert.deepEqual(names.sort(), ['7L', '7U']);
+  const card = familyCard(pick.route, names);
+  assert.equal(card.title, 'Route 7');
+  assert.deepEqual(routeList(card.bus), names);
+  assert.deepEqual(find(buildIndex({ directory: { routes: directory } }), '7').routes.map((m) => m.e.r.route).sort(), ['7L', '7U']);
+  assert.deepEqual(renamedRoutes(directory, drawn, { mode: 'rail', route: '7' }), []);
+  assert.deepEqual(renamedRoutes(directory, drawn, { mode: 'bus', route: '9' }), [], 'a name no route came from keeps no pick');
+  assert.deepEqual(renamedRoutes(directory, { bus: ['7L'] }, pick), ['7L'], 'only routes the sheets draw are offered');
 });

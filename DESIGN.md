@@ -928,6 +928,14 @@ family can't be set does it give their common name, the map's code, once
 (`scripts/lib/common-names.mjs`), and a pick or a tap still means both. Line
 styles are the same as any bus route's (#306).
 
+**An old name still works.** An address or saved link naming a route the
+sheets no longer draw is looked up as a `code` in the directory: where one
+drawn route carries it, that route is picked ("BOND" for the Bound); where
+several do (a family drawn apart), the map opens at the link's view with a
+card that offers each, nothing picked, since picking one for the reader would
+be a guess. Search for the code finds them all. Where one of the separated
+lines goes by the code itself, the code is that line.
+
 **Routes go by their timetable names.** ArcGIS `ROUTE` is RTD's own code
 for a route, and it is not always the name riders know: the map layer's
 `BOND` is the Bound, `FMR` the MetroRide, `FREE` the FreeRide, `LD` the LD1.
@@ -4178,6 +4186,10 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-04: An old link to a route since drawn as separate lines (`/bus/83`)
+  opens a card offering each of them, rather than nothing (#306). Offered as a
+  choice, not both highlighted: the map's pick is one route.
 
 - 2026-12-04: Chris decided that RTD's one route 83 is two lines, 83L and
   83D, each with its own identity, labels and pick, before the continuous-zoom
