@@ -2483,11 +2483,13 @@ How it is built:
   bus routes passes a stop of that route within 250 m of the station (the
   street within 60 m of the stop) at least 5 px nearer than anything the
   drawing shows of the route, the way there from the drawn line is added
-  from RTD's geometry, simplified to 1 px, no heavier than its lightest
-  stretch. Only parts that stand clear of the lines already drawn (6 px at
-  their farthest) are added, so nothing is doubled into a braid, and nothing
-  is added into a bus station's hall. Under 5 px of gain, as at Southmoor on
-  zoom 11, the line is left as it is.
+  from RTD's geometry, simplified to 2 px so a bay loop's wiggles don't
+  smudge, no heavier than its lightest stretch or than the drawn line it
+  leaves. The busiest ways are added first, so a quieter one is cut back
+  to where it leaves them. Only parts that stand clear of the lines
+  already drawn (6 px at their farthest) are added, so nothing is doubled
+  into a braid, and nothing is added into a bus station's hall. Under 5 px
+  of gain, as at Southmoor on zoom 11, the line is left as it is.
   An end at a bus station's hall is not led on: that is where its buses go.
   A last stop behind a line's end (more than 100° round from the way the
   line ends, where the line ran on past it round a loop drawn simpler) is

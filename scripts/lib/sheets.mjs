@@ -2273,7 +2273,7 @@ const CLASS_ORDER = ['c60', 'c30', 'c15', 'c10', 'c5', 'c3'];
  * station. So each station a sheet marks is held against RTD's own streets: where a route of the
  * station comes, at one of its stops there, at least `stationWayGain` px nearer the station than
  * anything the sheet draws of that route, the way there from the drawn street is drawn too, along
- * RTD's geometry and no heavier than the lightest stretch of it. Only the parts of the way that
+ * RTD's geometry and no heavier than the lightest stretch of it or than the line it leaves. Only the parts of the way that
  * stand clear of the lines already drawn are added. A way that would run to a bus
  * station's hall is left out: the hall is where those buses are drawn going. `bus` is the sheet's streets in
  * px; `stops` are `{ at, routes }` in px; returns the streets to add, each with its `station`.
@@ -2314,6 +2314,7 @@ export function stationWays(bus, streets, stations, marks, stops, sheet, walls =
     const local = stops.filter((s) => dist(s.at, here) <= near);
     if (!local.length) continue;
     const around = all.filter((n) => dist(n.at, here) <= near + beside);
+    const found = [];
     for (const route of String(f.properties.buses ?? '').split(/[ ,]+/).filter(Boolean)) {
       const bays = local.filter((s) => s.routes.includes(route));
       if (!bays.length) continue;
@@ -2321,7 +2322,7 @@ export function stationWays(bus, streets, stations, marks, stops, sheet, walls =
       const [bay] = around.filter((n) => n.ways.some((w) => w.routes.has(route)) && bays.some((s) => dist(s.at, n.at) <= beside))
         .sort((a, b) => dist(a.at, here) - dist(b.at, here));
       if (!bay) continue;
-      const drawn = [...bus, ...added].filter((st) => String(st.routes).split(' ').includes(route));
+      const drawn = bus.filter((st) => String(st.routes).split(' ').includes(route));
       if (!drawn.length) continue;
       const reached = Math.min(...drawn.map((st) => nearest(st.path, here).d));
       if (reached - dist(bay.at, here) < SIZES.stationWayGain) continue;
@@ -2346,6 +2347,24 @@ export function stationWays(bus, streets, stations, marks, stops, sheet, walls =
       const used = [];
       for (let n = end.n; n; n = best.get(n).from) { path.push(n.at); if (best.get(n).way) used.push(best.get(n).way); }
       path[0] = end.at;
+      if (!used.length) continue;
+      // Never heavier than RTD draws any stretch of the way, nor than the line it leaves.
+      const feed = drawn.filter((st) => nearest(st.path, end.at).d <= SIZES.busSnap).reduce((a, b) => (rank(b.cls) > rank(a.cls) ? b : a));
+      const own = used.reduce((a, b) => (rank(b.cls) < rank(a.cls) ? b : a));
+      const light = rank(feed.cls) < rank(own.cls) ? { ...own, cls: feed.cls, hw: feed.hw } : own;
+      found.push({ path, used, light, own, reached });
+    }
+    // The busiest ways first: a quieter way that shares one is then the part cut away, so a
+    // bright way is never left as a scrap hanging off a dim one.
+    found.sort((a, b) => rank(b.light.cls) - rank(a.light.cls) || rank(b.own.cls) - rank(a.own.cls));
+    for (const { path, used, light, reached } of found) {
+      const routes = [...light.routes].filter((r) => used.every((w) => w.routes.has(r)));
+      // Routes that travel the whole of a way already added are listed on it.
+      for (const way of added.filter((w) => w.station === id && resample(w.path, 1).every((p) => nearest(path, p).d <= SIZES.busSnap))) {
+        const all = [...new Set([...way.routes.split(' '), ...routes])];
+        way.routes = all.join(' ');
+        way.n = all.length;
+      }
       // Only what stands clear of every line already drawn is added: a way that runs along one
       // would double it into a braid. Each clear stretch is led back onto the lines it leaves.
       const inked = [...bus, ...added];
@@ -2363,13 +2382,14 @@ export function stationWays(bus, streets, stations, marks, stops, sheet, walls =
         }
         i = k;
       }
+      // A way already added for one of these routes counts as drawn: no spur is hung off it
+      // that brings the route no nearer.
+      const have = Math.min(reached, ...added.filter((w) => w.station === id && w.routes.split(' ').some((r) => routes.includes(r))).map((w) => nearest(w.path, here).d));
       for (const run of runs) {
         if (length(run) < SIZES.stationWayGain) continue;
-        if (reached - nearest(run, here).d < SIZES.stationWayGain) continue;
+        if (have - nearest(run, here).d < SIZES.stationWayGain) continue;
         if (walls.some((w) => run.some((p) => nearest(w.ring, p).d <= SIZES.hallReach))) continue;
-        const light = used.reduce((a, b) => (rank(b.cls) < rank(a.cls) ? b : a));
-        const routes = [...light.routes].filter((r) => used.every((w) => w.routes.has(r)));
-        added.push({ cls: light.cls, routes: routes.join(' '), n: routes.length, hw: light.hw, path: simplify(run, 1), station: id });
+        added.push({ cls: light.cls, routes: routes.join(' '), n: routes.length, hw: light.hw, path: simplify(run, 2), station: id });
       }
     }
   }

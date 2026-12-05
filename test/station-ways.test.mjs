@@ -70,8 +70,8 @@ test('the way in is no heavier than RTD draws it, and adds no route', () => {
 test('nothing is added where the station has no such route or no stop at the end of the turn', () => {
   const sheet = { zoom: 13, streets: 'near' };
   const input = data();
-  const drawn = [{ routes: '35 65', path: [at(255, 600), at(...CORNER)].map((c) => toPx(c, 13)) },
-    { routes: '65', path: [at(...CORNER), at(255, -700)].map((c) => toPx(c, 13)) }];
+  const drawn = [{ cls: 'c10', routes: '35 65', path: [at(255, 600), at(...CORNER)].map((c) => toPx(c, 13)) },
+    { cls: 'c30', routes: '65', path: [at(...CORNER), at(255, -700)].map((c) => toPx(c, 13)) }];
   const marks = [{ id: 1 }];
   const stops = (d) => d.stops.features.map((f) => ({ at: toPx(f.geometry.coordinates, 13), routes: f.properties.lines.split(' ') }));
   const run = (d, bus = drawn) => stationWays(bus, d.streets, d.stations, marks, stops(d), sheet);
@@ -81,6 +81,8 @@ test('nothing is added where the station has no such route or no stop at the end
   assert.equal(way.routes, '35 65');
   assert.deepEqual(run(data({ buses: '' })), []);
   assert.deepEqual(run(data({ stopAt: [600, 600] })), []);
+  // Where the drawing shows the street more quietly, the way in is no brighter than it.
+  assert.equal(run(input, [{ ...drawn[0], cls: 'c60' }, { ...drawn[1], cls: 'c60' }])[0].cls, 'c60');
   // A drawing that already brings the routes there is left as it is.
   assert.deepEqual(run(input, [...drawn, way]), []);
   // A station the drawing doesn't mark gets nothing.
