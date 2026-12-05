@@ -19,6 +19,7 @@ import { stationService } from './lib/stations.mjs';
 import { stationMarks } from './lib/stationmarks.mjs';
 import { alongWalk, groupPlatforms, groupPoints, meters, platformMarks, walkPoint } from './lib/platforms.mjs';
 import { busStretches } from './lib/stretches.mjs';
+import { forkedFamilies, forkedStops, splitForks } from './lib/forks.mjs';
 import { buildStreets } from './lib/streets.mjs';
 import { BUILDING_R, terminalFootprints } from './lib/footprints.mjs';
 import { extendLineToPlatforms, hallRoofs, platformsToMarks, stationStructures } from './lib/structures.mjs';
@@ -163,8 +164,16 @@ async function main() {
   const flexLines = geo.routes.filter((f) => flexCodes.has(f.properties.route)).length;
   geo.routes = geo.routes.filter((f) => !flexCodes.has(f.properties.route));
   const drawn = new Set(geo.routes.map((f) => f.properties.route));
+  const timezone = readCsv(gtfs.text['agency.txt'])[0]?.agency_timezone || 'America/Denver';
+  const today = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date())}T00:00:00Z`);
+  const dates = representativeDates(gtfs.text, today);
   const matches = new Map(); // RTD's map code -> its GTFS routes
   for (const { properties: p } of geo.routes) if (!matches.has(p.route)) matches.set(p.route, matchGtfs(p, gtfsRoutes, drawn));
+  // A line RTD draws once whose timetable routes each leave the others' way and run all day is
+  // drawn as that many lines (#306).
+  const forked = forkedFamilies(gtfs.text, dates, matches);
+  geo.routes = splitForks(geo.routes, matches, forked);
+  console.log(`  drawn as separate lines: ${[...forked.forks].map(([code, list]) => `${code} -> ${list.map((m) => m.name).join(', ')}`).join('; ') || 'none'}`);
   // From here on a route goes by the name riders know it by ("Bound"), and
   // keeps the map's code for it ("BOND") only so a search for the code finds it.
   const nameOf = riderNames(matches);
@@ -186,9 +195,6 @@ async function main() {
   const live = await liveRoutes(gtfs.text, groupOf);
 
   console.log('Measuring frequency…');
-  const timezone = readCsv(gtfs.text['agency.txt'])[0]?.agency_timezone || 'America/Denver';
-  const today = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date())}T00:00:00Z`);
-  const dates = representativeDates(gtfs.text, today);
   // The same pass over stop_times keeps each drawn route's trips' stops, for
   // measuring bus frequency stretch by stretch below.
   const stopTimes = new Map();
@@ -197,6 +203,15 @@ async function main() {
     keep: (t) => Boolean(t.shape_id && groupOf.has(t.route_id)),
   });
   for (const [kind, d] of Object.entries(dates)) console.log(`  typical ${kind}: ${d.date} (${d.services.join(', ')})`);
+  // RTD's stops list a separated family by its map code: each stop gets the routes calling there.
+  const calls = new Map(); // stop id -> the separated routes calling
+  const separated = new Set([...forked.forks.values()].flatMap((list) => list.map((m) => m.name)));
+  for (const t of readCsv(gtfs.text['trips.txt'])) {
+    const route = groupOf.get(t.route_id);
+    if (!separated.has(route)) continue;
+    for (const stop of stopTimes.get(t.trip_id)?.stops ?? []) (calls.get(stop) ?? calls.set(stop, new Set()).get(stop)).add(route);
+  }
+  forkedStops(geo.stops, forked.forks, calls);
   // A stop no trip calls at on the typical days isn't drawn or listed: RTD's stops
   // layer can still list a route that no longer serves it (#168).
   {

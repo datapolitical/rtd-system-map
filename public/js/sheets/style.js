@@ -293,10 +293,12 @@ const BUS = ['global-state', 'bus'];
 const RAIL_PICK = ['global-state', 'rail'];
 export const PICKED = ['any', ['!=', BUS, ''], ['!=', RAIL_PICK, '']];
 // The picked route is one of a list: "0, 1, 15L" (a stacked list breaks a row after a comma).
-const listed = (prop, pick) => ['any',
-  ['in', ['concat', ' ', pick, ','], ['concat', ' ', ['get', prop], ',']],
-  ['in', ['concat', '\n', pick, ','], ['concat', ' ', ['get', prop], ',']]];
-export const onBus = (prop = 'routes') => ['all', ['!=', BUS, ''], listed(prop, BUS)];
+const listed = (value, pick) => ['any',
+  ['in', ['concat', ' ', pick, ','], ['concat', ' ', value, ',']],
+  ['in', ['concat', '\n', pick, ','], ['concat', ' ', value, ',']]];
+// A street's list that gives separated lines by their common name (#306) carries the routes it
+// is as `routes`; any other list is its own.
+export const onBus = (prop = 'routes') => ['all', ['!=', BUS, ''], listed(prop === 'label' ? ['coalesce', ['get', 'routes'], ['get', 'label']] : ['get', prop], BUS)];
 // A station's name and its letters where a picked bus route would run under them have a second
 // place off that route (scripts/lib/sheets.mjs, names): the first gives way to the picks it names
 // (`under`, "|28|0|"), the second shows only for them (`alt`).

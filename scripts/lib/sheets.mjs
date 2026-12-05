@@ -8,6 +8,7 @@ import { railDrawing } from './zoom-rail.mjs';
 // Every rule here is in screen pixels at the sheet's zoom, and none names a
 // place, a line or a sheet. A sheet is this procedure run at its zoom, so
 // RTD's changes redraw all of them and another sheet is one more row in SHEETS.
+import { commonNames } from './common-names.mjs';
 import { textWidth } from '../glyphs.mjs';
 import { routeLine } from './routeline.mjs';
 
@@ -3322,7 +3323,7 @@ export function through(streets) {
  * down where it would sit is moved along its run, a few pixels at a time, nearest first and
  * within a block before across one, to the first place `ok` takes.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null } = {}) {
   const out = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
   for (const { chain, paths } of through(streets)) {
@@ -3376,7 +3377,14 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
         }
       }
     };
-    for (const run of [...runs].sort((a, b) => b.len - a.len)) place(run);
+    // A list that can't be set anywhere on its run may still be set in a shorter form (`shorter`).
+    const setRun = (run) => {
+      const before = out.length;
+      place(run);
+      const short = out.length === before && shorter ? shorter(run.list) : run.list;
+      if (short !== run.list) place({ ...run, list: short });
+    };
+    for (const run of [...runs].sort((a, b) => b.len - a.len)) setRun(run);
     // Where routes join and leave a street block by block (downtown's one-way pairs), no run of
     // one list may hold it. There a label runs on across runs and lists every route on the
     // stretch it is lettered along, grown from the longest unlabelled run a run at a time,
@@ -3385,27 +3393,33 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     const span = (lo, hi) => runs.slice(lo, hi + 1).reduce((s, r) => s + r.len, 0);
     // One row along the street where the stretch can grow to hold it, as every other street reads;
     // two stacked only where it can't.
-    const fits = (lo, hi, rows) => span(lo, hi) >= width({ routes: union(lo, hi) }, rows);
-    const grow = (from, rows) => {
+    const fits = (lo, hi, rows, form) => span(lo, hi) >= width({ routes: form(union(lo, hi)) }, rows);
+    const grow = (from, rows, form) => {
       let [lo, hi] = [from, from];
-      while (!fits(lo, hi, rows)) {
+      while (!fits(lo, hi, rows, form)) {
         const ways = [lo > 0 && [lo - 1, hi], hi < runs.length - 1 && [lo, hi + 1]].filter(Boolean);
         if (!ways.length) return null;
         [lo, hi] = ways.sort((x, y) => union(...x).length - union(...y).length || span(...y) - span(...x))[0];
       }
       return [lo, hi];
     };
+    // Each seed with its list in full, and where that sets nothing, in its shorter form.
+    const forms = [(list) => list, ...(shorter ? [shorter] : [])];
     for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
       if (set.some((o) => Math.abs(o - (seed.at + seed.len / 2)) < every)) continue;
-      const [lo, hi] = grow(runs.indexOf(seed), 1) ?? grow(runs.indexOf(seed), 2) ?? [];
-      if (lo === undefined || lo === hi) continue;
-      const part = runs.slice(lo, hi + 1);
-      place({
-        list: union(lo, hi), at: part[0].at, len: span(lo, hi),
-        path: part.flatMap((r, k) => (k ? r.path.slice(1) : r.path)),
-        pieces: part.flatMap((r) => r.pieces.map((q) => ({ from: q.from + r.at - part[0].at, len: q.len }))),
-        of: part.flatMap((r) => r.of),
-      });
+      const before = out.length;
+      for (const form of forms) {
+        const [lo, hi] = grow(runs.indexOf(seed), 1, form) ?? grow(runs.indexOf(seed), 2, form) ?? [];
+        if (lo === undefined || lo === hi) continue;
+        const part = runs.slice(lo, hi + 1);
+        place({
+          list: form(union(lo, hi)), at: part[0].at, len: span(lo, hi),
+          path: part.flatMap((r, k) => (k ? r.path.slice(1) : r.path)),
+          pieces: part.flatMap((r) => r.pieces.map((q) => ({ from: q.from + r.at - part[0].at, len: q.len }))),
+          of: part.flatMap((r) => r.of),
+        });
+        if (out.length > before) break;
+      }
     }
   }
   return out;
@@ -4061,6 +4075,9 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     for (const path of made.paths) features.push(feature({ kind: 'route-line', routes: r }, { type: 'LineString', coordinates: path.map(back) }));
   }
   // What is labelled along the streets: on a table's streets, only the routes it doesn't name.
+  const common = commonNames(routes.features);
+  // A list giving a common name says which routes it is, for a pick or a tap.
+  const allRoutes = (list) => (common.full(list) === String(list) ? {} : { routes: listed(common.full(list)) });
   const toLabel = bus.flatMap((s) => {
     const on = groupOf.get(s);
     if (!on) return [s];
@@ -4157,7 +4174,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   let carrying = null;
   // Every list set, as drawn: its stretch, its rows and its street's class (the tables keep off them).
   const numbered = [];
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows))) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows), { shorter: common.shorter })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     if (run.rows === 1) {
@@ -4166,7 +4183,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       // never moved off a place it had.
       let lead = null;
       if (naming) {
-        const name = runStreet({ path: run.path, routes: run.routes }, onStreets(), reach, SIZES.streetAhead[sheet.id]);
+        const name = runStreet({ path: run.path, routes: common.full(run.routes) }, onStreets(), reach, SIZES.streetAhead[sheet.id]);
         const piece = run.run.pieces.find((q) => q.from <= run.run.mid && run.run.mid <= q.from + q.len) ?? { from: 0, len: length(run.run.path) };
         const span = (wordsWide(name ?? '') + size * SIZES.nameGap + listed(run.routes).length * size * 0.5 + 2 * SIZES.busLabelAir) * 1.15;
         if (name && span <= piece.len) {
@@ -4180,7 +4197,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       if (lead) named.push({ name: lead.name, at: pointAlong(lead.path, length(lead.path) / 2) });
       lists.push({ run, rows: 1, path: lead?.path ?? run.path, on: run.path, lead: lead?.name ?? null, at: features.length });
       numbered.push({ path: lead?.path ?? run.path, rows: 1, cls: run.cls, side: below.side ?? 1 });
-      features.push(feature({ kind: 'bus-label', cls: run.cls, label: listed(run.routes), n: run.n, ...below, ...(lead ? { street: lead.name } : {}) },
+      features.push(feature({ kind: 'bus-label', cls: run.cls, label: listed(run.routes), ...allRoutes(run.routes), n: run.n, ...below, ...(lead ? { street: lead.name } : {}) },
         { type: 'LineString', coordinates: (lead?.path ?? run.path).map(back) }));
       continue;
     }
@@ -4188,7 +4205,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     lists.push({ run, rows: run.rows, path: run.path, on: run.path, lead: null, at: features.length });
     numbered.push({ path: run.path, rows: run.rows, cls: run.cls, side: below.side ?? 1 });
     const [a, b] = [run.path[0], run.path.at(-1)];
-    features.push(feature({ kind: 'bus-stack', cls: run.cls, label: stacked(run.routes).join('\n'), n: run.n, angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
+    features.push(feature({ kind: 'bus-stack', cls: run.cls, label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), n: run.n, angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
       { type: 'Point', coordinates: back(pointAlong(run.path, length(run.path) / 2)) }));
   }
   // A list's lettering, on the side of its street the page sets it (labelSide's `up`, or below):
@@ -4446,7 +4463,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         if (lists.some((o) => o !== q && touching(ink, inkOfList(o)))) continue;
         if (onName(ink)) continue;
         if (shows !== routesAlong(path)) continue;
-        if (q.lead && runStreet({ path, routes: q.run.routes }, onStreets(), reach, SIZES.streetAhead[sheet.id]) !== q.lead) continue;
+        if (q.lead && runStreet({ path, routes: common.full(q.run.routes) }, onStreets(), reach, SIZES.streetAhead[sheet.id]) !== q.lead) continue;
         return { path, ink, rows };
       }
       return null;

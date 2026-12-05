@@ -33,6 +33,15 @@ export function writeView({ zoom, center: [lon, lat], pick }) {
   return pick && MODES.includes(pick.mode) && ROUTE.test(pick.route) ? `${at}/${pick.mode}/${encodeURIComponent(pick.route)}` : at;
 }
 
+/**
+ * The drawn routes an old name now stands for: those whose `code` in RTD's directory
+ * (directory.json, routes) it is. A family drawn as separate lines (#306) gives each of them, a
+ * route shown by its rider name ("BOND") gives that one, and any other name gives none.
+ */
+export function renamedRoutes(directory, drawn, { mode, route }) {
+  return (directory ?? []).filter((r) => r.mode === mode && r.code === route && drawsRoute(drawn, r)).map((r) => r.route);
+}
+
 /** Whether the sheets draw a route: `drawn` is the build's list of them (sheets.json, routes). */
 export function drawsRoute(drawn, { mode, route }) {
   return (mode === 'rail' ? drawn?.rail : drawn?.bus)?.includes(route) ?? false;
