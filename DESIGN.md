@@ -4186,7 +4186,9 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   the feed of that day only 83 does. In 225 (225D), 228 (228A), AB (AB1), AT
   (AT) and NB (NB1) only one member does, in FF none; they stay one line.
   Whether one such member should be enough is open, and Chris's to decide.
-  No new line style.
+  Chris picked two solid lines over a dashed 83D: each branch at its own
+  every-30 width, thinner than the shared every-15 trunk, labelled where it
+  runs alone. No new line style.
 
 - 2026-12-04: Three general rules from the phone-size check of the carried
   names (#159). A one-row route list that a tile's edge cuts into pieces each
