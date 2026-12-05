@@ -14,7 +14,7 @@
 // every size and offset comes from SIZES and the page's own style constants.
 import { SIZES, toPx, toLonLat, busWide } from './sheets.mjs';
 import { textWidth } from '../glyphs.mjs';
-import { NUMBER_SIZE, ROW_HEIGHT, numberOffset } from '../../public/js/sheets/style.js';
+import { NUMBER_SIZE, ROW_HEIGHT, numberOffset, sample } from '../../public/js/sheets/style.js';
 
 /** Every kind of our own lettering on the sheets. The base map's names follow in #235. */
 export const KINDS = ['station-name', 'station-letter', 'line-letter', 'hall-label', 'route-list', 'hall-name', 'street-name'];
@@ -501,7 +501,7 @@ export function carryLettering(freshPlan) {
         case 'station-letter': return SIZES.nameLetter[drawing.id] * SIZES.letterText;
         case 'line-letter': return SIZES.letterDisc[drawing.id] * SIZES.letterText;
         case 'route-list':
-        case 'street-name': return NUMBER_SIZE[drawing.id];
+        case 'street-name': return sample(NUMBER_SIZE, drawing.id);
         case 'hall-label': return SIZES.name[drawing.id] - 2;
         case 'hall-name': return SIZES.hallLetter;
         default: throw new Error(`No size rule for ${old.label.kind}`);

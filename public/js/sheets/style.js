@@ -23,7 +23,7 @@ export const DRAWINGS = [
 export const drawingAt = (zoom) => DRAWINGS.findLast((drawing) => drawing.zoom <= zoom) ?? DRAWINGS[0];
 export const drawingTileZooms = ({ zoom, whole }) => ({ minzoom: whole ? 0 : Math.floor(zoom) - 1, maxzoom: Math.floor(zoom) - 1 });
 
-const sample = (table, index) => {
+export const sample = (table, index) => {
   const lo = Math.floor(index);
   const hi = Math.ceil(index);
   return table[lo] + (table[hi] - table[lo]) * (index - lo);
