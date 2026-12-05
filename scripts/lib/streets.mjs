@@ -469,7 +469,12 @@ function nodeParts(lines, stretches, tolerance, movedTolerance = tolerance) {
         if (seen.has(id) || id === a || id === b) continue;
         seen.add(id);
         const c = closest(nodes[id], A, B);
-        if (c.t > 0 && c.t < 1 && c.d <= tolerance) found.push({ id, t: c.t });
+        // A node that moved to a divided road's middle line joins a segment
+        // within the same reach that joins it to its neighbours, so the two
+        // carriageways of one road fall on one line instead of a sliver loop
+        // where their vertices don't line up.
+        const reach = movedNodes.has(id) ? movedTolerance : tolerance;
+        if (c.t > 0 && c.t < 1 && c.d <= reach) found.push({ id, t: c.t });
       }
     }
     return found.sort((x, y) => x.t - y.t).map((x) => x.id);
