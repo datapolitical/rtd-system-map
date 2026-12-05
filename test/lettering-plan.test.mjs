@@ -244,6 +244,35 @@ test('a handover reason belongs only to the stop where the handover happens', ()
   assert.equal(child.stops[1].carried, true);
 });
 
+test('a route list or street name retained on a fractional drawing keeps the interpolated size', () => {
+  // A route list and a street name on the whole sheet, then gone from the closer
+  // drawings. The fractional drawings (ids 2.5 and 3.5, zooms 13 and 15) have no
+  // fresh stop, so the carry pass reads their size from the page's NUMBER_SIZE
+  // table: interpolated between the neighbouring sheets, as the page's sample() does.
+  const street = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test Street', lines: '0' }, [at(-100, 100, 12), at(100, 100, 12)]);
+  const plan = letteringPlan([
+    drawing(2, 12, [list([-100, 0], [100, 0], '0, 1', '0 1'), street]),
+    drawing(2.5, 13, []),
+    drawing(3, 14, []),
+    drawing(3.5, 15, []),
+    drawing(4, 16, []),
+  ], { carry: true });
+  const carried = plan.labels.filter((l) => l.kind === 'route-list' || l.kind === 'street-name');
+  assert.equal(carried.length, 2, 'one route list and one street name');
+  for (const label of carried) {
+    assert.deepEqual(label.stops.map((s) => s.zoom), [12, 13, 14, 15, 16], `${label.kind} is retained at every drawing`);
+    for (const stop of label.stops) {
+      assert.ok([...stop.room, stop.size].every(Number.isFinite), `${label.kind} at ${stop.zoom} has finite ink, not NaN`);
+      assert.ok(stop.room[0] > 0 && stop.room[1] > 0, `${label.kind} at ${stop.zoom} has real room`);
+    }
+    // NUMBER_SIZE is { 2: 8.5, 3: 10, 4: 11.5 }; sample(NUMBER_SIZE, 2.5) is 9.25
+    // and sample(NUMBER_SIZE, 3.5) is 10.75, each rounded to a tenth in the stop.
+    assert.equal(label.stops.find((s) => s.zoom === 13).size, 9.3, `${label.kind} keeps the interpolated zoom-13 size`);
+    assert.equal(label.stops.find((s) => s.zoom === 15).size, 10.8, `${label.kind} keeps the interpolated zoom-15 size`);
+  }
+  assert.equal(planFaults(plan).length, 0);
+});
+
 test('bus street names and both kinds of hall lettering enter the plan with measured ink', () => {
   const features = [
     lineString({ kind: 'bus-street', cls: 'c15', label: 'Test Street', lines: '0' }, [at(-100, 0, 12), at(100, 0, 12)]),
