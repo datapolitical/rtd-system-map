@@ -14,7 +14,7 @@
 // every size and offset comes from SIZES and the page's own style constants.
 import { SIZES, toPx, toLonLat, busWide } from './sheets.mjs';
 import { textWidth } from '../glyphs.mjs';
-import { NUMBER_SIZE, ROW_HEIGHT, numberOffset } from '../../public/js/sheets/style.js';
+import { NUMBER_SIZE, ROW_HEIGHT, numberOffset, sample } from '../../public/js/sheets/style.js';
 
 /** Every kind of our own lettering on the sheets. The base map's names follow in #235. */
 export const KINDS = ['station-name', 'station-letter', 'line-letter', 'hall-label', 'route-list', 'hall-name', 'street-name'];
@@ -27,6 +27,10 @@ export const LINK_PX = 8;
 /** The rule from the proposal: a label at one drawing is at the next within this many
  * pixels of its place, or the plan records why it moved. */
 export const MOVE_PX = 2;
+/** How near, in the closer drawing's pixels, the drawing's own record of a street name
+ * it gave up must be to the plan's name: the record is on the street's centreline, the
+ * plan's place beside it. */
+const LOSS_PX = 32;
 const FONT = { name: 'Overpass SemiBold', minor: 'Overpass Medium', list: 'Overpass SemiBold', street: 'Overpass Regular' };
 const LETTER_SPACING = 0.02;
 const ROUND = (v, by = 10) => Math.round(v * by) / by;
@@ -191,7 +195,7 @@ export function planEntries({ id: sheetId, zoom, features }) {
   const disc = SIZES.letterDisc[sheetId];
   // The page draws no route list wider out than sheet 2 (style.js).
   const listSize = zoom >= 12 ? SIZES.busLabelSize[sheetId] : 0;
-  const via = (p) => (p.alt ? null : p); // placements shown only while a route is picked
+  const via = (p) => (p.alt || p.railAlt ? null : p); // placements shown only while a route is picked
   for (const f of features) {
     const p = f.properties;
     // A station's name, and the row of letters under it: the build already measured the
@@ -305,7 +309,7 @@ const groundPx = ([lon, lat]) => toPx([lon, lat], REFERENCE_ZOOM);
  * list) must be to be carried; single-copy labels (a station's name) carry by identity
  * however far they move, and the move itself is what the check measures.
  */
-export function letteringPlan(drawings, { link = LINK_PX, carry = false } = {}) {
+export function letteringPlan(drawings, { link = LINK_PX, carry = false, streetNames = [] } = {}) {
   const sorted = [...drawings].sort((a, b) => a.zoom - b.zoom);
   const labels = new Map();
   const counts = new Map();
@@ -370,7 +374,7 @@ export function letteringPlan(drawings, { link = LINK_PX, carry = false } = {}) 
   const out = [...labels.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (const l of out) l.stops.sort((a, b) => a.zoom - b.zoom);
   const plan = { version: 1, referenceZoom: REFERENCE_ZOOM, kinds: KINDS, conditional, drawings: stats, labels: out };
-  return carry ? carryLettering(plan) : plan;
+  return carry ? carryLettering(plan, { streetNames }) : plan;
 }
 
 /** One stop: where the label's ink sits on this drawing, and how far it moved. */
@@ -435,7 +439,7 @@ function *alignmentPlacements(stop, zoom) {
  * zoom rules in #155; until then a move caused only by those drawings changing is
  * left for that integration, not guessed here.
  */
-export function carryLettering(freshPlan) {
+export function carryLettering(freshPlan, { streetNames = [] } = {}) {
   const labels = new Map();
   const freshLabels = new Map(freshPlan.labels.map((label) => [label.id, label]));
   const placedAs = new Map();
@@ -457,7 +461,11 @@ export function carryLettering(freshPlan) {
     const byId = new Map(fresh.map((f) => [f.label.id, f]));
     // The fresh linker is deliberately conservative at 8 reference pixels. A carry
     // pass may continue the same copy farther (up to 48 px at the closer zoom), but
-    // still one-to-one and only within its stable identity key.
+    // still one-to-one and only within its stable identity key. A street name moves
+    // farther than that in the same pass that drew it: carryNames slides it along its
+    // street up to half its repeat spacing (`SIZES.streetEvery`), so the carry here
+    // follows that same distance instead of re-faulting a name the drawing kept.
+    const carryDistance = (kind) => (kind === 'street-name' ? SIZES.streetEvery[drawing.id] / 2 : 48);
     const continued = new Set(fresh.filter((f) => before.some((old) => old.label.id === f.label.id)).map((f) => f.label.id));
     for (const old of before) {
       if (byId.has(old.label.id)) continue;
@@ -465,7 +473,7 @@ export function carryLettering(freshPlan) {
       for (const candidate of fresh) {
         if (continued.has(candidate.label.id) || candidate.label.key !== old.label.key) continue;
         const d = distanceAt(old.stop.at, candidate.stop.at, drawing.zoom);
-        if (d <= 48 && (!best || d < best.d)) best = { candidate, d };
+        if (d <= carryDistance(old.label.kind) && (!best || d < best.d)) best = { candidate, d };
       }
       if (best) {
         byId.set(old.label.id, best.candidate);
@@ -487,7 +495,7 @@ export function carryLettering(freshPlan) {
       if (!best) continue;
       const why = `handover: a more detailed route list replaces it at zoom ${drawing.zoom}`;
       claimed.add(best.candidate.label.id);
-      handovers.set(old.label.id, { child: best.candidate, why });
+      handovers.set(old.label.id, { child: best.candidate, why, text: old.stop.text });
     }
 
     const room = new Room();
@@ -501,7 +509,7 @@ export function carryLettering(freshPlan) {
         case 'station-letter': return SIZES.nameLetter[drawing.id] * SIZES.letterText;
         case 'line-letter': return SIZES.letterDisc[drawing.id] * SIZES.letterText;
         case 'route-list':
-        case 'street-name': return NUMBER_SIZE[drawing.id];
+        case 'street-name': return sample(NUMBER_SIZE, drawing.id);
         case 'hall-label': return SIZES.name[drawing.id] - 2;
         case 'hall-name': return SIZES.hallLetter;
         default: throw new Error(`No size rule for ${old.label.kind}`);
@@ -589,16 +597,33 @@ export function carryLettering(freshPlan) {
         }
         if (placed) continue;
       }
-      // If a standalone name cannot continue, a new list on the same ground
-      // can take over only if its heading shows that same street name.
+      // If a standalone name cannot continue, a list on the same ground can take
+      // over. It must show the name as its heading's own street, and it may sit on
+      // the name's old place or nearby: the drawing's own carryNames keeps a name
+      // that a route list within the repeat spacing already leads with.
       if (source.kind === 'street-name' && !now) {
-        const replacement = hits.map((hit) => labels.get(hit.id)).find((label) =>
-          label?.kind === 'route-list' && label.from === drawing.zoom && !label.parent && label.stops[0].street === old.stop.text);
-        if (replacement) {
+        const within = SIZES.streetEvery[drawing.id] / 2;
+        const leadList = [...labels.values()].find((label) =>
+          label?.kind === 'route-list' && label.from === drawing.zoom && !label.parent
+          && label.stops[0]?.street === old.stop.text
+          && distanceAt(old.stop.at, label.stops[0].at, drawing.zoom) <= within);
+        if (leadList) {
           const reason = `handover: a route list includes this street name at zoom ${drawing.zoom}`;
-          replacement.parent = source.id;
-          replacement.stops[0].why = reason;
+          leadList.parent = source.id;
+          leadList.stops[0].why = reason;
           source.why = reason;
+          continue;
+        }
+        // No list shows the name, so it is gone from this drawing. That is a loss, not
+        // a handover, and it is recorded as one only where the drawing's own record of
+        // the names it carried says it gave this one up here, with its reason.
+        const gaveUp = streetNames.find((e) =>
+          e.to === drawing.zoom && e.outcome === 'gave-way'
+          && e.name.replace(/\s+/g, ' ') === old.stop.text.replace(/\s+/g, ' ')
+          && distanceAt(old.stop.at, e.at, drawing.zoom) <= LOSS_PX);
+        if (gaveUp) {
+          source.loss = { zoom: drawing.zoom, reason: gaveUp.reason };
+          source.why = `lost at zoom ${drawing.zoom}: the drawing gave this street name up (${gaveUp.reason}); ${fullReason}`;
           continue;
         }
       }
@@ -611,9 +636,13 @@ export function carryLettering(freshPlan) {
       let id = item.label.id;
       let parent = placedParent(item.label.parent);
       let why = null;
+      let handoverParent = null;
+      let handoverText = null;
       for (const [oldId, handover] of handovers) if (handover.child.label.id === id) {
         parent = oldId;
         why = handover.why;
+        handoverParent = oldId;
+        handoverText = handover.text;
         break;
       }
       // A base-plan id that last ran before a gap cannot be revived with a gap. Give
@@ -631,6 +660,17 @@ export function carryLettering(freshPlan) {
       const stop = { ...item.stop, ...(why ? { why } : {}) };
       const hits = label.partOf ? [] : room.hits(stopBox(stop, drawing.zoom));
       if (hits.length) {
+        // A handover pointed at a list that could not be set here (it overlaps a list
+        // already placed). Hand the trunk over to one of those instead, when it is a
+        // same-zoom list sharing a route, so the trunk still records its successor.
+        if (handoverParent) {
+          const retarget = hits.map((hit) => labels.get(hit.id)).find((other) =>
+            other?.kind === 'route-list' && other.from === drawing.zoom && !other.parent && sharesRoute(handoverText, other.stops[0].text));
+          if (retarget) {
+            retarget.parent = handoverParent;
+            retarget.stops[0].why = why;
+          }
+        }
         // It cannot start here. Keep an existing earlier interval with its reason, but
         // do not write a new label with no placements.
         if (label.stops.length) labels.get(id).why = `no longer fits at zoom ${drawing.zoom}: overlaps ${hits.map((h) => h.id).join(', ')}`;
@@ -710,7 +750,8 @@ function handoverParents(plan) {
 /**
  * Zooming in only adds. A label on one drawing is on the next, within MOVE_PX of its
  * place and no shorter in wording, unless the plan records why. A label that stops
- * before the last drawing without a label taking over from it is a fault too.
+ * before the last drawing without a label taking over from it is a fault too, unless
+ * it is a street name the drawing itself gave up (`loss`, which `planReport` lists).
  */
 export function carryFaults(plan) {
   const zooms = plan.drawings.map((d) => d.zoom);
@@ -727,7 +768,8 @@ export function carryFaults(plan) {
       const now = s.text.replace(/\s+/g, ' ');
       if (now.length < was.length) faults.push({ kind: 'shorter', id: l.id, zoom: s.zoom, was, now });
     });
-    if (l.to < last && !handedOver.has(l.id)) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
+    const lost = l.kind === 'street-name' && l.loss?.reason && l.loss.zoom === zooms[zooms.indexOf(l.to) + 1];
+    if (l.to < last && !handedOver.has(l.id) && !lost) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
   }
   return faults;
 }
@@ -760,7 +802,7 @@ export function transitionReport(plan) {
       retained: after.filter((x) => x.stop.retained).length,
       moved: after.filter((x) => x.stop.why?.startsWith('no longer fits')).length,
       handovers: ended.filter((l) => l.why?.startsWith('handover')).length,
-      gaveWay: ended.filter((l) => l.why?.startsWith('no longer fits')).length,
+      gaveWay: ended.filter((l) => l.loss || l.why?.startsWith('no longer fits')).length,
       added: plan.labels.filter((l) => l.from === to).length,
     });
   }
@@ -787,6 +829,7 @@ export function planReport(plan) {
     conditional: plan.conditional,
     transitions: transitionReport(plan),
     bytes,
+    losses: plan.labels.filter((l) => l.loss).map((l) => ({ id: l.id, text: l.stops.at(-1).text, from: l.to, zoom: l.loss.zoom, at: l.stops.at(-1).at, reason: l.loss.reason })),
     overlap: { count: overlap.length, byPair: tally(overlap, (f) => [f.aKind, f.bKind].sort().join(' / ')), byZoom: tally(overlap, (f) => `z${f.zoom}`) },
     carry: { count: carry.length, byKind: tally(carry, (f) => f.kind), byZoom: tally(carry, (f) => `z${f.zoom}`) },
   };

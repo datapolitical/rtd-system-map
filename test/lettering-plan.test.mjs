@@ -244,6 +244,35 @@ test('a handover reason belongs only to the stop where the handover happens', ()
   assert.equal(child.stops[1].carried, true);
 });
 
+test('a route list or street name retained on a fractional drawing keeps the interpolated size', () => {
+  // A route list and a street name on the whole sheet, then gone from the closer
+  // drawings. The fractional drawings (ids 2.5 and 3.5, zooms 13 and 15) have no
+  // fresh stop, so the carry pass reads their size from the page's NUMBER_SIZE
+  // table: interpolated between the neighbouring sheets, as the page's sample() does.
+  const street = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test Street', lines: '0' }, [at(-100, 100, 12), at(100, 100, 12)]);
+  const plan = letteringPlan([
+    drawing(2, 12, [list([-100, 0], [100, 0], '0, 1', '0 1'), street]),
+    drawing(2.5, 13, []),
+    drawing(3, 14, []),
+    drawing(3.5, 15, []),
+    drawing(4, 16, []),
+  ], { carry: true });
+  const carried = plan.labels.filter((l) => l.kind === 'route-list' || l.kind === 'street-name');
+  assert.equal(carried.length, 2, 'one route list and one street name');
+  for (const label of carried) {
+    assert.deepEqual(label.stops.map((s) => s.zoom), [12, 13, 14, 15, 16], `${label.kind} is retained at every drawing`);
+    for (const stop of label.stops) {
+      assert.ok([...stop.room, stop.size].every(Number.isFinite), `${label.kind} at ${stop.zoom} has finite ink, not NaN`);
+      assert.ok(stop.room[0] > 0 && stop.room[1] > 0, `${label.kind} at ${stop.zoom} has real room`);
+    }
+    // NUMBER_SIZE is { 2: 8.5, 3: 10, 4: 11.5 }; sample(NUMBER_SIZE, 2.5) is 9.25
+    // and sample(NUMBER_SIZE, 3.5) is 10.75, each rounded to a tenth in the stop.
+    assert.equal(label.stops.find((s) => s.zoom === 13).size, 9.3, `${label.kind} keeps the interpolated zoom-13 size`);
+    assert.equal(label.stops.find((s) => s.zoom === 15).size, 10.8, `${label.kind} keeps the interpolated zoom-15 size`);
+  }
+  assert.equal(planFaults(plan).length, 0);
+});
+
 test('bus street names and both kinds of hall lettering enter the plan with measured ink', () => {
   const features = [
     lineString({ kind: 'bus-street', cls: 'c15', label: 'Test Street', lines: '0' }, [at(-100, 0, 12), at(100, 0, 12)]),
@@ -375,6 +404,48 @@ test('a combined route list can take over a standalone name where their ink meet
   assert.equal(combined.parent, old.id);
   assert.equal(combined.stops[0].street, 'Test St');
   assert.match(combined.stops[0].why, /handover/);
+  assert.deepEqual(carryFaults(plan), []);
+  assert.deepEqual(overlapFaults(plan), []);
+});
+
+test('a street name the drawing moves past 48 px stays one carried label', () => {
+  // On 12 the name sits mid-street; on 14 the same street names it 60 px (at 14) to
+  // the right, farther than a route list may carry but within SIZES.streetEvery / 2.
+  const street12 = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-100, 0, 12), at(100, 0, 12)]);
+  const street14 = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-40, 0, 14), at(160, 0, 14)]);
+  const plan = letteringPlan(sheets([street12], [street14]), { carry: true });
+  const names = plan.labels.filter((l) => l.kind === 'street-name');
+  assert.equal(names.length, 1, 'one name carried, not one gone and one added');
+  assert.deepEqual(names[0].stops.map((s) => s.zoom), [12, 14]);
+  assert.deepEqual(carryFaults(plan), []);
+});
+
+// A street name at 12 whose ground a route list takes at 14 without showing the name.
+const displacedName = (streetNames) => {
+  const street = lineString({ kind: 'bus-street', cls: 'c15', label: 'Test St' }, [at(-100, 0, 12), at(100, 0, 12)]);
+  const routes = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const routeList = list([-100, -4], [100, -4], routes.join(', '), routes.join(' '));
+  return letteringPlan(sheets([street], [routeList]), { carry: true, streetNames });
+};
+const log = (outcome, name = 'Test St', x = 0) => ({ name, at: at(x, 0, 14), outcome, from: 12, to: 14, reason: 'every stretch near it is taken by a route list' });
+
+test('a list that takes a name\'s place without showing the name is not its successor', () => {
+  for (const streetNames of [[], [log('kept')], [log('gave-way', 'Other St')], [log('gave-way', 'Test St', 300)]]) {
+    const plan = displacedName(streetNames);
+    const old = plan.labels.find((l) => l.kind === 'street-name');
+    assert.equal(plan.labels.find((l) => l.kind === 'route-list').parent, null);
+    assert.equal(old.loss, undefined);
+    assert.deepEqual(carryFaults(plan).map((f) => [f.kind, f.id]), [['gave-way', old.id]]);
+  }
+});
+
+test('a name the drawing itself gave up is recorded and listed as lost, not handed over', () => {
+  const plan = displacedName([log('gave-way')]);
+  const old = plan.labels.find((l) => l.kind === 'street-name');
+  assert.equal(plan.labels.find((l) => l.kind === 'route-list').parent, null);
+  assert.match(old.why, /^lost at zoom 14: the drawing gave this street name up \(every stretch/);
+  assert.deepEqual(planReport(plan).losses.map((l) => [l.text, l.zoom]), [['Test St', 14]]);
+  assert.deepEqual(droppedLabels(plan).map((d) => d.id), [old.id], 'and it still counts as a drop');
   assert.deepEqual(carryFaults(plan), []);
   assert.deepEqual(overlapFaults(plan), []);
 });

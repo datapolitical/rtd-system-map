@@ -172,6 +172,22 @@ test('a station name keeps off a picked route: moved where it can be, under a ti
   }
 });
 
+test('a selected line shows the name and letters at its own platform', () => {
+  for (const theme of ['light', 'dark']) for (const continuous of [false, true]) {
+    const style = sheetStyle(theme, [], ['#57C1E9'], { continuous });
+    for (const id of ['name-2', 'letter-2', ...(continuous ? ['letter-chip-2'] : ['letter-disc-2'])]) {
+      const props = id.startsWith('name') ? { kind: 'station', shape: 'name' } : { kind: 'letter', small: true, ...(id.startsWith('letter-chip') ? { held: true } : {}) };
+      const shows = (tag, rail) => evaluate(layer(style, id).filter, { props: { ...props, ...tag }, state: { ...none, rail } });
+      assert.equal(shows({ railUnder: '|C|' }, ''), true);
+      assert.equal(shows({ railUnder: '|C|' }, 'C'), false);
+      assert.equal(shows({ railUnder: '|C|' }, 'C1'), true);
+      assert.equal(shows({ railAlt: '|C|' }, ''), false);
+      assert.equal(shows({ railAlt: '|C|' }, 'C'), true);
+      assert.equal(shows({ railAlt: '|C|' }, 'A'), false);
+    }
+  }
+});
+
 test('a picked route has no other line\'s letter on it (#153)', () => {
   // Chris: a faded E disc sat on the shared track and covered the picked T line.
   const style = sheetStyle('dark', [], ['#57C1E9']);
