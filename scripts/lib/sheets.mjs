@@ -202,7 +202,7 @@ export const SIZES = {
   // A run of bus street shorter than this from a corner into streets drawn at most half as wide
   // reads as a stub, not a street: it takes their weight (`unstubbed`).
   busTick: 14,
-  // A bus line ends on a mark: the stop of its routes it ends at, if one is this near its end.
+  // A bus line runs to the stop of its routes it ends at, if one is this near its end.
   // A loose end with none of its stops this near is a spur in the data, and a spur shorter than
   // busSpurMetres back to the street it leaves is not drawn.
   busEndMetres: 320,
@@ -210,6 +210,17 @@ export const SIZES = {
   // must see where the bus goes (#117).
   busEndKeep: 250,
   busSpurMetres: 1600,
+  // Routes drawn reaching their station (`stationWays`, #308): a station's stops are within
+  // stationStopMetres of it, and its street passes within stationBayMetres of one; a way in is
+  // drawn where it brings the route at least stationWayGain px nearer, and is at most
+  // stationWayMetres long.
+  stationStopMetres: 250,
+  stationBayMetres: 60,
+  stationWayMetres: 600,
+  stationWayGain: 5,
+  // And at least this much nearer on the ground: close in, 5 px is a few metres of a bay, and a
+  // scrap that short hangs off a loop already drawn.
+  stationWayGainMetres: 30,
   // Two ways round that enclose a strip thinner than this are drawn as one street.
   busSlim: 6,
   // A street's end this near another street is on it.
@@ -2260,6 +2271,138 @@ export function inkOn(color) {
 const CLASS_ORDER = ['c60', 'c30', 'c15', 'c10', 'c5', 'c3'];
 
 /**
+ * Routes that turn into a station are drawn reaching it (#308). The rules that tidy bus streets
+ * judge a turn into a station's bays by its length on the sheet alone: folded to one street it is
+ * a short dead end, or a small ring, and goes, and the street it left then seems to drive past the
+ * station. So each station a sheet marks is held against RTD's own streets: where a route of the
+ * station comes, at one of its stops there, at least `stationWayGain` px and
+ * `stationWayGainMetres` nearer the station than
+ * anything the sheet draws of that route, the way there from the drawn street is drawn too, along
+ * RTD's geometry and no heavier than the lightest stretch of it or than the line it leaves. Only the parts of the way that
+ * stand clear of the lines already drawn are added. A way that would run to a bus
+ * station's hall is left out: the hall is where those buses are drawn going. `bus` is the sheet's streets in
+ * px; `stops` are `{ at, routes }` in px; returns the streets to add, each with its `station`.
+ */
+export function stationWays(bus, streets, stations, marks, stops, sheet, walls = []) {
+  const lines = (streets?.features ?? []).filter((f) => (f.properties.zoom ?? sheet.streets) === sheet.streets && f.geometry.type === 'LineString');
+  if (!lines.length || !marks.length) return [];
+  const perMetre = 1 / metresPerPixel(lines[0].geometry.coordinates[0][1], sheet.zoom);
+  // RTD's streets as a graph of their points: a street may meet another anywhere along it.
+  const nodes = new Map();
+  const node = (c) => {
+    const k = `${c[0].toFixed(6)},${c[1].toFixed(6)}`;
+    return nodes.get(k) ?? nodes.set(k, { at: toPx(c, sheet.zoom), ways: [] }).get(k);
+  };
+  for (const f of lines) {
+    const { cls, hw, routes } = f.properties;
+    const mine = new Set(String(routes).split(/[ ,]+/).filter(Boolean));
+    const pts = f.geometry.coordinates.map(node);
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]];
+      if (a === b) continue;
+      const step = { cls, hw, routes: mine, len: dist(a.at, b.at) };
+      a.ways.push({ ...step, to: b });
+      b.ways.push({ ...step, to: a });
+    }
+  }
+  const all = [...nodes.values()];
+  const near = SIZES.stationStopMetres * perMetre;
+  const beside = SIZES.stationBayMetres * perMetre;
+  const longest = SIZES.stationWayMetres * perMetre;
+  const rank = (c) => CLASS_ORDER.indexOf(c);
+  const gain = Math.max(SIZES.stationWayGain, SIZES.stationWayGainMetres * perMetre);
+  const byId = new Map((stations?.features ?? []).map((f) => [f.properties.id, f]));
+  const added = [];
+  for (const id of [...new Set(marks.map((m) => m.id))]) {
+    const f = byId.get(id);
+    if (!f) continue;
+    const here = toPx(f.geometry.coordinates, sheet.zoom);
+    const local = stops.filter((s) => dist(s.at, here) <= near);
+    if (!local.length) continue;
+    const around = all.filter((n) => dist(n.at, here) <= near + beside);
+    const found = [];
+    for (const route of String(f.properties.buses ?? '').split(/[ ,]+/).filter(Boolean)) {
+      const bays = local.filter((s) => s.routes.includes(route));
+      if (!bays.length) continue;
+      // The point nearest the station where this route's street passes one of its stops there.
+      const [bay] = around.filter((n) => n.ways.some((w) => w.routes.has(route)) && bays.some((s) => dist(s.at, n.at) <= beside))
+        .sort((a, b) => dist(a.at, here) - dist(b.at, here));
+      if (!bay) continue;
+      const drawn = bus.filter((st) => String(st.routes).split(' ').includes(route));
+      if (!drawn.length) continue;
+      const reached = Math.min(...drawn.map((st) => nearest(st.path, here).d));
+      if (reached - dist(bay.at, here) < gain) continue;
+      // The shortest way along the route's streets from there to one the sheet draws it on.
+      const best = new Map([[bay, { d: 0 }]]);
+      const open = [bay];
+      let end = null;
+      while (open.length && !end) {
+        open.sort((a, b) => best.get(b).d - best.get(a).d);
+        const n = open.pop();
+        const hit = drawn.map((st) => nearest(st.path, n.at)).sort((a, b) => a.d - b.d)[0];
+        if (hit.d <= SIZES.busSnap) { end = { n, at: hit.at }; break; }
+        for (const w of n.ways) {
+          const d = best.get(n).d + w.len;
+          if (!w.routes.has(route) || d > longest || d >= (best.get(w.to)?.d ?? Infinity)) continue;
+          if (!best.has(w.to)) open.push(w.to);
+          best.set(w.to, { d, from: n, way: w });
+        }
+      }
+      if (!end) continue;
+      const path = [];
+      const used = [];
+      for (let n = end.n; n; n = best.get(n).from) { path.push(n.at); if (best.get(n).way) used.push(best.get(n).way); }
+      path[0] = end.at;
+      if (!used.length) continue;
+      // Never heavier than RTD draws any stretch of the way, nor than the line it leaves.
+      const feed = drawn.filter((st) => nearest(st.path, end.at).d <= SIZES.busSnap).reduce((a, b) => (rank(b.cls) > rank(a.cls) ? b : a));
+      const own = used.reduce((a, b) => (rank(b.cls) < rank(a.cls) ? b : a));
+      const light = rank(feed.cls) < rank(own.cls) ? { ...own, cls: feed.cls, hw: feed.hw } : own;
+      found.push({ path, used, light, own, reached });
+    }
+    // The busiest ways first: a quieter way that shares one is then the part cut away, so a
+    // bright way is never left as a scrap hanging off a dim one.
+    found.sort((a, b) => rank(b.light.cls) - rank(a.light.cls) || rank(b.own.cls) - rank(a.own.cls));
+    for (const { path, used, light, reached } of found) {
+      const routes = [...light.routes].filter((r) => used.every((w) => w.routes.has(r)));
+      // Routes that travel the whole of a way already added are listed on it.
+      for (const way of added.filter((w) => w.station === id && resample(w.path, 1).every((p) => nearest(path, p).d <= SIZES.busSnap))) {
+        const all = [...new Set([...way.routes.split(' '), ...routes])];
+        way.routes = all.join(' ');
+        way.n = all.length;
+      }
+      // Only what stands clear of every line already drawn is added: a way that runs along one
+      // would double it into a braid. Each clear stretch is led back onto the lines it leaves.
+      const inked = [...bus, ...added];
+      const onto = (p) => inked.map((st) => nearest(st.path, p)).sort((a, b) => a.d - b.d)[0];
+      const points = resample(path, 1).map((p) => ({ p, hit: onto(p) }));
+      const runs = [];
+      for (let i = 0; i < points.length; i++) {
+        if (points[i].hit.d <= SIZES.busSnap) continue;
+        let k = i;
+        while (k + 1 < points.length && points[k + 1].hit.d > SIZES.busSnap) k++;
+        const run = points.slice(i, k + 1);
+        if (Math.max(...run.map((x) => x.hit.d)) >= SIZES.busSlim) {
+          const to = (x) => (x ? [x.hit.at] : []);
+          runs.push([...to(points[i - 1]), ...run.map((x) => x.p), ...to(points[k + 1])]);
+        }
+        i = k;
+      }
+      // A way already added for one of these routes counts as drawn: no spur is hung off it
+      // that brings the route no nearer.
+      const have = Math.min(reached, ...added.filter((w) => w.station === id && w.routes.split(' ').some((r) => routes.includes(r))).map((w) => nearest(w.path, here).d));
+      for (const run of runs) {
+        if (length(run) < SIZES.stationWayGain) continue;
+        if (have - nearest(run, here).d < gain) continue;
+        if (walls.some((w) => run.some((p) => nearest(w.ring, p).d <= SIZES.hallReach))) continue;
+        added.push({ cls: light.cls, routes: routes.join(' '), n: routes.length, hw: light.hw, path: simplify(run, 2), station: id });
+      }
+    }
+  }
+  return added;
+}
+
+/**
  * The sheet's bus streets in pixels, `{ cls, routes, path }`. Every street with
  * service is here. Two things are tidied for the scale: a stretch too short to
  * read takes the class of the stretches it joins (a street doesn't blink
@@ -2869,10 +3012,11 @@ export function noded(streets, snap, reach = snap) {
 
 /**
  * Where bus lines end. Each loose end (no other street meets it, and it stops on no rail
- * station's bar and no hall) is where a route turns round, and is drawn ending on a mark at it,
- * when a stop of one of its routes is within `busEndMetres`. One with none of its stops near is
- * where the data stops short or wanders off a street: the run from it back to the street it
- * leaves goes, when shorter than `busSpurMetres`. Returns the streets and the ends' marks.
+ * station's bar and no hall) is where a route turns round, and is led to a stop of its routes
+ * when one is within `busEndMetres`; nothing is drawn on the end (#309). One with none of its
+ * stops near is where the data stops short or wanders off a street: the run from it back to the
+ * street it leaves goes, when shorter than `busSpurMetres`. Returns the streets and, as `ends`,
+ * the points they were led to.
  */
 export function termini(streets, stops, perMetre, bars = [], walls = []) {
   // With no stops to go by, every end is left as the data has it.
@@ -2893,7 +3037,7 @@ export function termini(streets, stops, perMetre, bars = [], walls = []) {
       if (live.some((o) => o !== st && onPath(p, o.path) < 1.5)) continue;
       if (bars.some((b) => onPath(p, b) <= room + SIZES.rail[1])) continue;
       if (walls.some((w) => onPath(p, w.ring) <= room)) continue;
-      // An end already on its mark is done: a line ended level with one stop isn't led on to the next.
+      // An end already led to its point is done: a line ended level with one stop isn't led on to the next.
       if (ends.some((e) => dist(e.at, p) < 0.5)) continue;
       out.push({ st, end, p });
     }
@@ -2934,7 +3078,7 @@ export function termini(streets, stops, perMetre, bars = [], walls = []) {
           else ends.push({ at: level.at, cls: x.st.cls, routes: x.st.routes });
           continue;
         }
-        // Led on to the stop itself, so lines that end at one stop share one mark.
+        // Led on to the stop itself, so lines that end at one stop meet at one point.
         const to = ends.find((e) => dist(e.at, stop.at) < 2 * SIZES.stopRing) ?? null;
         const at = to ? to.at : stop.at;
         if (dist(at, x.p) >= 0.5) { if (x.end) x.st.path.push(at); else x.st.path.unshift(at); }
@@ -2943,7 +3087,7 @@ export function termini(streets, stops, perMetre, bars = [], walls = []) {
         continue;
       }
       // A stop of its routes a little farther off (its loop drawn simpler took the end that far from
-      // it, up to busEndKeep) is still where it ends: the end is drawn as it is, without a mark.
+      // it, up to busEndKeep) is still where it ends: the end is drawn as it is.
       if (stops.some((s) => s.routes.some((r) => mine.has(r)) && dist(s.at, x.p) <= reach + SIZES.busEndKeep * perMetre)) continue;
       // Back along the street from the loose end to the first corner where streets part.
       const run = [x.st];
@@ -2962,7 +3106,7 @@ export function termini(streets, stops, perMetre, bars = [], walls = []) {
     }
     if (!gone.size) break;
     live = live.filter((st) => !gone.has(st));
-    // A mark set on a run that went goes with it.
+    // A point set on a run that went goes with it.
     for (let i = ends.length - 1; i >= 0; i--) if (!live.some((st) => [st.path[0], st.path.at(-1)].some((q) => dist(q, ends[i].at) < 1))) ends.splice(i, 1);
   }
   return { streets: live, ends };
@@ -3972,24 +4116,6 @@ export function placeStreetLetters(stretch, stops, solid, across = []) {
   return out;
 }
 
-/** Keep an end mark only for routes with a nearby scheduled trip endpoint, when
- * complete endpoint evidence exists. The reach includes the permitted stop
- * and loop simplification distances, or eight pixels if that is greater;
- * unknown or incomplete routes keep their existing mark. */
-export function supportedBusEnds(ends, tripEnds, sheet) {
-  if (!tripEnds) return ends;
-  return ends.flatMap((end) => {
-    const lat = toLonLat(end.at, sheet.zoom)[1];
-    const reach = Math.max(8, (SIZES.busEndMetres + SIZES.busEndKeep) / metresPerPixel(lat, sheet.zoom));
-    const routes = String(end.routes).split(' ').filter((route) => {
-      const points = tripEnds[route];
-      if (!Array.isArray(points) || !points.length || points.some((p) => !Array.isArray(p) || p.length < 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1]) || Math.abs(p[0]) > 180 || Math.abs(p[1]) >= 90)) return true;
-      return points.some((p) => dist(end.at, toPx(p, sheet.zoom)) <= reach);
-    });
-    return routes.length ? [{ ...end, routes: routes.join(' ') }] : [];
-  });
-}
-
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
@@ -4005,8 +4131,10 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   const railIds = new Set((stations?.features ?? []).map((f) => String(f.properties.id)));
   const lat0 = streets.features.find((f) => f.geometry.type === 'LineString')?.geometry.coordinates[0][1] ?? 0;
   const endStops = (stops?.features ?? []).map((f) => ({ at: toPx(f.geometry.coordinates, sheet.zoom), routes: String(f.properties.lines ?? f.properties.routes ?? '').split(/[ ,]+/).filter(Boolean) }));
-  const { streets: bus, ends } = termini(busStreets(streets, sheet, walls, marks, lines, routes), endStops, 1 / metresPerPixel(lat0, sheet.zoom),
+  const { streets: tidy } = termini(busStreets(streets, sheet, walls, marks, lines, routes), endStops, 1 / metresPerPixel(lat0, sheet.zoom),
     marks.flatMap((m) => [m.ends, ...(m.more ?? [])]), walls);
+  const turnsIn = stationWays(tidy, streets, stations, marks, endStops, sheet, walls);
+  const bus = [...tidy, ...turnsIn.map(({ station, ...street }) => street)];
   // On the whole district a line's letter is under its far end's name, not on the line (names).
   const lettered = sheet.zoom < SIZES.nameFarUntil ? new Set([...farEnds(marks)].filter(([, x]) => x.named).map(([route]) => route)) : new Set();
   const discs = letters(lines, marks, sheet).filter((d) => !lettered.has(d.route));
@@ -4109,7 +4237,6 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       solid.box(n.box, 0.5);
       for (const b of n.letters) solid.dot(b.at, SIZES.nameLetter[sheet.id] + 0.5);
     }
-    for (const e of ends) solid.dot(e.at, busWide(e.cls, sheet) / 2 + 2.8);
     for (const hall of walls) solid.room(hall.ring, 0.5);
     for (const q of squares) solid.box(q.box, SIZES.groupStreetApart);
     const stops = g.table.stops.filter((x) => x.street === s.street).map((x) => ({ ...x, group: ti, px: toPx(x.feature.geometry.coordinates, sheet.zoom) }));
@@ -4352,8 +4479,6 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       if (place.arrow) features.push(feature({ kind: 'pointer', name: m.name, nid, ...tag, held: true, px: [place.arrow.at[0] - n.at[0], place.arrow.at[1] - n.at[1]].map(fixed), turn: place.arrow.turn }, { type: 'Point', coordinates: back(n.at) }));
     }
   }
-  // Where a bus line ends, on the sheets that draw no stops: a mark on the end of the line.
-  if (continuous ? sheet.zoom < SIZES.stopFrom : sheet.id <= 3) for (const e of supportedBusEnds(ends, data.busTripEnds, sheet)) features.push(feature({ kind: 'bus-end', cls: e.cls, routes: listed(e.routes), ...(isExpress(String(e.routes), express) ? { express: true } : {}), ...(isExpress(String(e.routes), airport) ? { airport: true } : {}) }, { type: 'Point', coordinates: back(e.at) }));
   // A stop RTD letters by its group says its letter where its ring would be.
   for (const r of rings) features.push(feature({ kind: 'stop', id: r.id, name: r.letter ? stopName(r.name) : r.name, heading: r.heading, routes: r.routes.join(', '), ...(r.letter ? { letter: r.letter, li: letterIndex(tables.find((t) => t.streets.includes(stopStreet(r.name))), r.letter) } : {}) }, { type: 'Point', coordinates: back(r.at) }));
   // What is left for the street lettering once everything else is set (#159): a list the page
