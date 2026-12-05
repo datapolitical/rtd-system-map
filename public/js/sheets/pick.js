@@ -31,7 +31,9 @@ export function pickFrom({ station, letter, rail = [], stop, label, bus } = {}) 
   if (letter) return { title: esc(railTitle([letter.route])), note: 'Rail', rail: [letter.route] };
   if (rail.length) return { title: esc(railTitle(rail.map((r) => r.route))), note: 'Rail', rail: rail.map((r) => r.route) };
   if (stop) return { title: esc(stop.name), note: ['Bus stop', stop.heading].filter(Boolean).join(' · '), bus: stop.routes };
-  if (label) return { title: routeList(label.label).length > 1 ? 'Routes on this street' : 'Route', note: 'Bus', bus: label.label };
+  // A list giving separated lines by their common name means the routes it carries.
+  const named = label && (label.routes ?? label.label);
+  if (label) return { title: routeList(named).length > 1 ? 'Routes on this street' : 'Route', note: 'Bus', bus: named };
   if (bus) {
     const often = bus.hw ? `A bus about every ${Math.round(bus.hw)} minutes on this street, weekday midday` : 'Bus';
     return { title: bus.n > 1 ? 'Routes on this street' : 'Route', bus: bus.routes, note: bus.express ? `Express · ${often}` : bus.airport ? `Airport bus · ${often}` : often };
@@ -51,6 +53,14 @@ export function pickCard({ mode, route } = {}, r = null) {
   const name = mode === 'rail' ? `${route} Line` : String(r.name ?? '');
   const goes = (r.goes ?? []).map((g) => routeEnd(g.name));
   return { ...base, kind: 'route', name, line: [goes.join(' – '), freq(r)].filter(Boolean).join(' · ') };
+}
+
+/**
+ * The card an address naming a family now drawn as separate routes opens on (main.js): nothing is
+ * picked, and each of them is offered. `{ title, note, bus: 'list' }`.
+ */
+export function familyCard(name, routes) {
+  return { title: esc(`Route ${name}`), note: 'Bus · now separate routes', bus: routes.join(', ') };
 }
 
 /** An end as a card says it: "Olde Town Arvada Station" -> "Olde Town Arvada"; Union Station keeps its name. */
