@@ -4166,6 +4166,33 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   stays for older drawings and finds nothing on new ones. This replaces the
   ring in the 2026-11-13 entry below; the rest of that entry stands.
 
+- 2026-12-04: Three general rules from the phone-size check of the carried
+  names (#159). A one-row route list that a tile's edge cuts into pieces each
+  too short for its figures is never set by the page, so it slides along its
+  own line to a legible stretch within one tile. Where a list in a carried
+  name's way has no spot to slide to in one row, it may stack its routes in two
+  rows on its own line, under the same limits; no route leaves it. A cut list,
+  and a list in a carried name's way with no other spot in either form, may
+  come within half the list spacing of another list of the same routes. And where
+  bus streets are named, a stretch of a named street that a phone screen
+  (390 px of the drawing) could lie along and show no whole name is named,
+  in free room only: nothing moves or gives way for these names, the base
+  map's place names included.
+
+- 2026-12-04: A bus route list may move along its own line so a street name
+  carried from the wider drawing keeps its place across a zoom handover (#159;
+  Chris's decision). This replaces "a list is never moved off its place for a
+  name". Names that need no move are set first. A list moves only where it is
+  the one thing holding a name's stretch, and only to a spot on its own line
+  that stays legible: within half its list spacing of where it was, showing
+  the same routes, on one tile, clear of stop rings, lettered squares, station
+  names, line letters, rail, other lists and other names, no nearer another
+  list of the same routes, and, where it leads with its street's name, still
+  in one block under that name without costing any name already settled. If
+  every list in the way cannot move so, none does: the earlier priority stands
+  and the lettering plan records why the name gave way. No list is ever
+  dropped, and nothing is listed per street.
+
 - 2026-12-04: Chris accepted the route 11 fix at Monaco/Leetsdale on the
   widest drawing (issue #310), after real-map before/after screenshots: the
   short-leg junction rule also applies where neither end shares onward service

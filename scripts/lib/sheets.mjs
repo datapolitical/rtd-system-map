@@ -267,6 +267,10 @@ export const SIZES = {
   stopRoom: 7.25,
   // A street's name that would sit on a stop is tried this many pixels at a time along its street.
   labelSlide: 4,
+  // A phone's screen across, in a drawing's pixels where the drawing begins: no stretch of a
+  // named bus street that such a screen could show goes without its name where there is free
+  // room (fillNames).
+  nameScreen: 390,
   // A street's name keeps a line of its type and this much more (the page's padding) off every route list.
   nameListPad: 6,
   // Between a street's name and the list it leads, this many ems.
@@ -3958,7 +3962,7 @@ export function placeStreetLetters(stretch, stops, solid, across = []) {
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
-export function drawSheet(data, sheet, { continuous = false } = {}) {
+export function drawSheet(data, sheet, { continuous = false, wider = null } = {}) {
   // A zoom draws the sheet between the two it falls between (#155): `drawSheet(data, 13)`.
   if (typeof sheet === 'number') sheet = sheetAt(sheet);
   const { routes, stations, streets, terminals, stops } = data;
@@ -4081,15 +4085,19 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
   // Lettering keeps off the squares: a list's or a name's stretch with its lettering on its side
   // (labelSide's `up`, or below) and its halo, off each square.
   const squareRoom = SIZES.group.badge / 2 + SIZES.groupStreetRim + 2;
-  const onSquare = (path, rows = 1) => {
-    if (!squares.length) return false;
+  // The room beside a stretch that its lettering takes, as points.
+  const beside = (path, rows = 1) => {
     const [a, b] = [path[0], path.at(-1)];
     const run = a[0] > b[0] ? [a[0] - b[0], a[1] - b[1]] : [b[0] - a[0], b[1] - a[1]];
     const l = Math.hypot(...run) || 1;
     const k = side(path, rows) < 0 ? -1 : 1;
     const up = [(k * run[1]) / l, (-k * run[0]) / l];
     const tall = 4 + 2.5 + (0.72 + SIZES.busRowHeight * (rows - 1)) * size + 2;
-    const pts = resample(path, 2).flatMap((p) => [0, 0.25, 0.5, 0.75, 1].map((f) => [p[0] + up[0] * tall * f, p[1] + up[1] * tall * f]));
+    return resample(path, 2).flatMap((p) => [0, 0.25, 0.5, 0.75, 1].map((f) => [p[0] + up[0] * tall * f, p[1] + up[1] * tall * f]));
+  };
+  const onSquare = (path, rows = 1) => {
+    if (!squares.length) return false;
+    const pts = beside(path, rows);
     return squares.some((q) => pts.some((p) => Math.abs(p[0] - q.at[0]) < squareRoom && Math.abs(p[1] - q.at[1]) < squareRoom));
   };
   // Bus stops with the street each is on, in the sheet's pixels, asked for once.
@@ -4125,6 +4133,10 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
   const wordsWide = (text) => String(text).length * size * 0.58;
   const named = [];
   const listedRuns = [];
+  // Each list with what it takes to set it elsewhere on its own line (makeWay, below).
+  const lists = [];
+  // What a name carried in from the wider drawing is placed against (carryNames, at the end).
+  let carrying = null;
   // Every list set, as drawn: its stretch, its rows and its street's class (the tables keep off them).
   const numbered = [];
   for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows))) {
@@ -4148,12 +4160,14 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
         }
       }
       if (lead) named.push({ name: lead.name, at: pointAlong(lead.path, length(lead.path) / 2) });
+      lists.push({ run, rows: 1, path: lead?.path ?? run.path, on: run.path, lead: lead?.name ?? null, at: features.length });
       numbered.push({ path: lead?.path ?? run.path, rows: 1, cls: run.cls, side: below.side ?? 1 });
       features.push(feature({ kind: 'bus-label', cls: run.cls, label: listed(run.routes), n: run.n, ...below, ...(lead ? { street: lead.name } : {}) },
         { type: 'LineString', coordinates: (lead?.path ?? run.path).map(back) }));
       continue;
     }
     // Two rows stacked beside the street: one piece of lettering, turned the way the street runs.
+    lists.push({ run, rows: run.rows, path: run.path, on: run.path, lead: null, at: features.length });
     numbered.push({ path: run.path, rows: run.rows, cls: run.cls, side: below.side ?? 1 });
     const [a, b] = [run.path[0], run.path.at(-1)];
     features.push(feature({ kind: 'bus-stack', cls: run.cls, label: stacked(run.routes).join('\n'), n: run.n, angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
@@ -4207,7 +4221,10 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
     // are on a grid, every two pixels, so each try asks only the lists near it.
     const clearOf = size / 2;
     const listGrid = new Map();
-    for (const q of listedRuns) for (const p of resample(q, 2)) { const k = `${Math.floor(p[0] / cell)},${Math.floor(p[1] / cell)}`; listGrid.set(k, [...(listGrid.get(k) ?? []), p]); }
+    const filed = (q) => resample(q, 2).map((p) => { const k = `${Math.floor(p[0] / cell)},${Math.floor(p[1] / cell)}`; const here = listGrid.get(k) ?? listGrid.set(k, []).get(k); here.push(p); return [k, p]; });
+    const onGrid = listedRuns.map(filed);
+    // A list moved along its line is on its new stretch, not its old one.
+    const relist = (i, path) => { for (const [k, p] of onGrid[i]) listGrid.get(k).splice(listGrid.get(k).indexOf(p), 1); onGrid[i] = filed(path); };
     const listedOn = (path) => resample(path, 2).some(([x, y]) => {
       for (let gx = Math.floor((x - clearOf) / cell); gx <= Math.floor((x + clearOf) / cell); gx++)
         for (let gy = Math.floor((y - clearOf) / cell); gy <= Math.floor((y + clearOf) / cell); gy++)
@@ -4217,17 +4234,22 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
     // A street named at the head of a list nearby is not named again there.
     const again = (name, path) => { const m = pointAlong(path, length(path) / 2); return named.some((o) => o.name === name && dist(o.at, m) < SIZES.streetEvery[sheet.id]); };
     // Nor on a stop: a name slides along its street to a stretch between stops.
-    for (const run of labelRuns(byName, SIZES.streetEvery[sheet.id], wide, (path) => oneTile(path) && side(path, 1) !== 0 && !listedOn(path) && !onStop(path) && !onSquare(path, 1), { slide: true })) {
-      if (run.rows !== 1 || run.routes === NONE || run.routes.includes(' ')) continue;
-      const label = run.routes.replace(/ /g, ' ');
-      if (again(label, run.path)) continue;
+    // `spare`: a name that only fills free room (fillNames), as it stays on closer drawings.
+    const nameStreet = (run, label, spare = false) => {
       const below = side(run.path, 1) < 0 ? { side: -1 } : {};
       // The routes on the street it names (`lines`, a list as labels give one), so the page shows
       // the name with them while one is picked, as it shows their numbers.
       const mid = pointAlong(run.path, length(run.path) / 2);
       const lines = inOrder([...new Set(bus.filter((st) => boxed(st.path, mid, 1) && nearest(st.path, mid).d < 1).flatMap((st) => String(st.routes).split(' ').filter(Boolean)))]).join(', ');
-      features.push(feature({ kind: 'bus-street', cls: run.cls, label, lines, ...below }, { type: 'LineString', coordinates: run.path.map(back) }));
+      features.push(feature({ kind: 'bus-street', cls: run.cls, label, lines, ...below, ...(spare ? { spare: true } : {}) }, { type: 'LineString', coordinates: run.path.map(back) }));
+    };
+    for (const run of labelRuns(byName, SIZES.streetEvery[sheet.id], wide, (path) => oneTile(path) && side(path, 1) !== 0 && !listedOn(path) && !onStop(path) && !onSquare(path, 1), { slide: true })) {
+      if (run.rows !== 1 || run.routes === NONE || run.routes.includes(' ')) continue;
+      const label = run.routes.replace(/\u00a0/g, ' ');
+      if (again(label, run.path)) continue;
+      nameStreet(run, label);
     }
+    carrying = { streets: byName.filter((st) => st.routes !== NONE), wide, listedOn, relist, nameStreet };
   }
   if (rail) features.push(...rail.features);
   else for (const l of lines) {
@@ -4297,6 +4319,402 @@ export function drawSheet(data, sheet, { continuous = false } = {}) {
   }
   // A stop RTD letters by its group says its letter where its ring would be.
   for (const r of rings) features.push(feature({ kind: 'stop', id: r.id, name: r.letter ? stopName(r.name) : r.name, heading: r.heading, routes: r.routes.join(', '), ...(r.letter ? { letter: r.letter, li: letterIndex(tables.find((t) => t.streets.includes(stopStreet(r.name))), r.letter) } : {}) }, { type: 'Point', coordinates: back(r.at) }));
+  // What is left for the street lettering once everything else is set (#159): a list the page
+  // cannot set slides along its line; then, where bus streets are named, the wider drawing's names
+  // are carried in, and long stretches still unnamed are named. Placed last, so each also keeps off
+  // this drawing's station names and line letters, which the page sets before it.
+  let nameHandover = null;
+  {
+    const boxes = features.flatMap(({ properties: p, geometry }) => {
+      if (p.kind === 'station' && p.shape === 'name' && !p.alt) {
+        const at = toPx(geometry.coordinates, sheet.zoom);
+        const [x0, y0, x1, y1] = String(p.bx).split(',').map(Number);
+        return [[at[0] + x0, at[1] + y0, at[0] + x1, at[1] + y1]];
+      }
+      if (p.kind === 'letter' && !p.small) {
+        const at = toPx(geometry.coordinates, sheet.zoom).map((v, i) => v + (p.px?.[i] ?? 0));
+        const r = SIZES.letterDisc[sheet.id];
+        return [[at[0] - r, at[1] - r, at[0] + r, at[1] + r]];
+      }
+      return [];
+    });
+    const boxGrid = new Map();
+    for (const b of boxes) for (let gx = Math.floor(b[0] / cell); gx <= Math.floor(b[2] / cell); gx++)
+      for (let gy = Math.floor(b[1] / cell); gy <= Math.floor(b[3] / cell); gy++) { const k = `${gx},${gy}`; (boxGrid.get(k) ?? boxGrid.set(k, []).get(k)).push(b); }
+    const onLettering = (path, rows = 1) => beside(path, rows).some(([x, y]) =>
+      boxGrid.get(`${Math.floor(x / cell)},${Math.floor(y / cell)}`)?.some(([x0, y0, x1, y1]) => x > x0 && x < x1 && y > y0 && y < y1));
+    // A route list gives a carried name its stretch by moving along its own line (#159), if
+    // there is a legible spot for it there: within its own share of the list spacing, showing
+    // the same routes, on one tile, and clear of everything a name keeps off, of rail, and of
+    // every other list and name. Where there is none, the list stays and the name gives way.
+    const clearOf = size / 2;
+    const inked = (path, rows) => {
+      const pts = [...resample(path, 2), ...beside(path, rows)];
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      return { pts, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+    };
+    const touching = (a, b) => a.box[0] < b.box[2] + clearOf && b.box[0] < a.box[2] + clearOf && a.box[1] < b.box[3] + clearOf && b.box[1] < a.box[3] + clearOf
+      && a.pts.some((p) => b.pts.some((q) => Math.abs(p[0] - q[0]) < clearOf && Math.abs(p[1] - q[1]) < clearOf));
+    const inkOfList = (q) => (q.ink ??= inked(q.path, q.rows));
+    const nameInk = new Map();
+    const inkOfName = (f) => nameInk.get(f) ?? nameInk.set(f, inked(f.geometry.coordinates.map((c) => toPx(c, sheet.zoom)), 1)).get(f);
+    // Whether a stretch's lettering would touch a street name already set: the names are on a grid,
+    // taken in as they are added to the drawing.
+    const nameGrid = new Map();
+    let filedNames = 0;
+    const cells = ([x0, y0, x1, y1]) => {
+      const keys = [];
+      for (let gx = Math.floor((x0 - clearOf) / cell); gx <= Math.floor((x1 + clearOf) / cell); gx++)
+        for (let gy = Math.floor((y0 - clearOf) / cell); gy <= Math.floor((y1 + clearOf) / cell); gy++) keys.push(`${gx},${gy}`);
+      return keys;
+    };
+    const onName = (ink) => {
+      for (; filedNames < features.length; filedNames++) {
+        const f = features[filedNames];
+        if (f.properties.kind === 'bus-street') for (const k of cells(inkOfName(f).box)) (nameGrid.get(k) ?? nameGrid.set(k, []).get(k)).push(f);
+      }
+      return cells(ink.box).some((k) => nameGrid.get(k)?.some((f) => touching(ink, inkOfName(f))));
+    };
+    const railRoom = SIZES.rail[sheet.id] / 2 + 1;
+    // Rail's segments on a grid, so each point asks only the ones near it.
+    let railGrid = null;
+    const filedRail = () => {
+      const grid = new Map();
+      for (const l of lines) for (const path of l.paths) for (let i = 1; i < path.length; i++) {
+        const seg = [path[i - 1], path[i]];
+        for (const k of cells([Math.min(seg[0][0], seg[1][0]), Math.min(seg[0][1], seg[1][1]), Math.max(seg[0][0], seg[1][0]), Math.max(seg[0][1], seg[1][1])])) (grid.get(k) ?? grid.set(k, []).get(k)).push(seg);
+      }
+      return grid;
+    };
+    const onRail = (pts) => pts.some((p) => (railGrid ??= filedRail()).get(`${Math.floor(p[0] / cell)},${Math.floor(p[1] / cell)}`)?.some(([a, b]) => toSegment(p, a, b).d < railRoom));
+    const nearList = streetIndex(toLabel);
+    // The routes of the streets a stretch runs along (a cross street touches it only once).
+    const routesAlong = (path) => {
+      const pts = resample(path, 4);
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const near = nearList.near([Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) + 1, Math.max(...ys) + 1]);
+      return inOrder([...new Set(near.filter((st) => pts.filter((p) => boxed(st.path, p, 1) && nearest(st.path, p).d < 1).length >= Math.min(3, pts.length))
+        .flatMap((st) => String(st.routes).split(' ').filter(Boolean)))]).join(' ');
+    };
+    const middle = (path) => pointAlong(path, length(path) / 2);
+    const relocated = (q, name, rows = q.rows, twins = SIZES.busLabelEvery[sheet.id]) => {
+      const { path: line, pieces, mid } = q.run.run;
+      const total = length(line), every = SIZES.busLabelEvery[sheet.id];
+      const span = rows === q.rows ? length(q.path) : Math.min(total, width({ routes: q.run.routes }, rows) * 1.15);
+      if (total < span || span < width({ routes: q.run.routes }, rows)) return null;
+      const shows = routesAlong(q.path);
+      const peers = lists.filter((o) => o !== q && o.run.routes === q.run.routes).map((o) => middle(o.path));
+      const tries = [];
+      for (let x = span / 2; x <= total - span / 2 + 1e-6; x += SIZES.labelSlide) {
+        if (Math.abs(x - mid) > every / 2) continue;
+        const block = pieces.some((p) => p.from <= x - span / 2 + 1e-6 && x + span / 2 <= p.from + p.len + 1e-6);
+        // A list led by its street's name stays within one block, as it was set.
+        if (q.lead && !block) continue;
+        tries.push({ x, block });
+      }
+      for (const { x } of tries.sort((a, b) => b.block - a.block || Math.abs(a.x - mid) - Math.abs(b.x - mid))) {
+        let path = partOf(line, x - span / 2, x + span / 2);
+        if (path.length < 2) continue;
+        const [a, b] = [path[0], path.at(-1)];
+        if (a[0] > b[0] + 1e-6 || (Math.abs(a[0] - b[0]) <= 1e-6 && a[1] < b[1])) path = [...path].reverse();
+        if (rows > 1 && path.some((p) => toSegment(p, path[0], path.at(-1)).d > 2)) continue;
+        if (!oneTile(path) || side(path, rows) === 0 || onStop(path) || onSquare(path, rows) || onLettering(path, rows)) continue;
+        const m = middle(path);
+        if (peers.some((o) => dist(m, o) < Math.min(twins, dist(middle(q.path), o)) - 1e-6)) continue;
+        const ink = inked(path, rows);
+        if (name && touching(ink, name) || onRail(ink.pts)) continue;
+        if (lists.some((o) => o !== q && touching(ink, inkOfList(o)))) continue;
+        if (onName(ink)) continue;
+        if (shows !== routesAlong(path)) continue;
+        if (q.lead && runStreet({ path, routes: q.run.routes }, onStreets(), reach, SIZES.streetAhead[sheet.id]) !== q.lead) continue;
+        return { path, ink, rows };
+      }
+      return null;
+    };
+    // Sets a list on a stretch of its line: the feature, and everything that asks where it is.
+    const setList = (q, { path, ink, rows }) => {
+      const i = lists.indexOf(q);
+      const f = features[q.at];
+      const below = side(path, rows) < 0;
+      const { side: _, ...properties } = f.properties;
+      if (below) properties.side = -1;
+      let geometry = { type: 'LineString', coordinates: path.map(back) };
+      if (rows > 1) {
+        Object.assign(properties, { kind: 'bus-stack', label: stacked(q.run.routes).join('\n') });
+        const [a, b] = [path[0], path.at(-1)];
+        properties.angle = Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10;
+        geometry = { type: 'Point', coordinates: back(pointAlong(path, length(path) / 2)) };
+      }
+      features[q.at] = feature(properties, geometry);
+      Object.assign(q, { path, on: path, ink, rows });
+      carrying?.relist(i, path);
+    };
+    // The page sets a one-row list along its line one tile at a time, the line cut at the tile's
+    // edge: a list cut into pieces that each fall short of its figures is never drawn. It slides
+    // along its line to a stretch within one tile, where there is a legible one.
+    const cut = (q) => {
+      if (q.rows > 1 || oneTile(q.path)) return false;
+      const tile = (p) => p.map((v) => Math.floor(v / SIZES.sourceTile)).join();
+      let longest = 0, run = 0, last = null;
+      for (const p of resample(q.path, 1)) {
+        run = last && tile(p) === tile(last) ? run + dist(p, last) : 0;
+        longest = Math.max(longest, run);
+        last = p;
+      }
+      return longest < width({ routes: q.run.routes }) - 2 * SIZES.busLabelAir;
+    };
+    for (const q of lists.filter(cut)) {
+      // The page draws nothing where it is, so it may come nearer a twin: to half the spacing.
+      const to = relocated(q, null, 1, SIZES.busLabelEvery[sheet.id] / 2);
+      if (to) setList(q, to);
+    }
+    // Moves every list on a name's stretch out of its way, or none of them. `holds(renamed)` says
+    // whether the names already settled stay so with a list's leading name at its new place.
+    // A one-row list with nowhere to slide may stack its rows, which frees the length of its line.
+    const makeWay = (path, holds) => {
+      const name = inked(path, 1);
+      const along = resample(path, 2);
+      const inWay = lists.filter((q) => resample(q.on, 2).some((p) => along.some((o) => Math.hypot(o[0] - p[0], o[1] - p[1]) < clearOf)));
+      const done = [];
+      const undo = () => { for (const { q, was, feature: f } of done.reverse()) { features[q.at] = f; carrying.relist(lists.indexOf(q), was.on); Object.assign(q, was); } return false; };
+      for (const q of inWay) {
+        const stacks = q.rows === 1 && !q.lead && String(q.run.routes).includes(' ');
+        // First as far from a twin as it was set; failing that in either form, to half the spacing.
+        const to = [SIZES.busLabelEvery[sheet.id], SIZES.busLabelEvery[sheet.id] / 2].reduce((found, twins) =>
+          found ?? relocated(q, name, q.rows, twins) ?? (stacks ? relocated(q, name, 2, twins) : null), null);
+        if (!to) return undo();
+        done.push({ q, was: { path: q.path, on: q.on, ink: q.ink, rows: q.rows }, feature: features[q.at] });
+        setList(q, to);
+      }
+      const renamed = done.filter(({ q }) => q.lead).map(({ q, was }) => ({ name: q.lead, from: middle(was.path), to: middle(q.path) }));
+      if (!inWay.length || carrying.listedOn(path) || !holds(renamed)) return undo();
+      const stackedNow = done.filter(({ q, was }) => q.rows > was.rows).length;
+      return { moved: done.length, stacked: stackedNow, renamed };
+    };
+    const blocked = carrying && [
+      ['a tile edge', (path) => !oneTile(path)],
+      ['no clear side of the street', (path) => side(path, 1) === 0],
+      ['a route list', carrying.listedOn],
+      ["a stop's ring", onStop],
+      ["a lettered stop's square", (path) => onSquare(path, 1)],
+      ['a station name or line letter', (path) => onLettering(path)],
+    ];
+    if (wider && carrying) {
+    const handover = carryNames(namesOn(wider, sheet.zoom), namesOn({ features }, sheet.zoom), carrying.streets, {
+      within: SIZES.streetEvery[sheet.id] / 2,
+      width: carrying.wide,
+      blocked,
+      makeWay,
+    });
+    for (const { run, label, spare } of handover.add) carrying.nameStreet(run, label, spare);
+    nameHandover = handover.log.map((e) => ({ ...e, from: wider.zoom, to: sheet.zoom, at: back(e.at).map((v) => Math.round(v * 1e6) / 1e6) }));
+    }
+    if (carrying) {
+      fillNames(namesOn({ features }, sheet.zoom), carrying.streets, {
+        screen: SIZES.nameScreen, width: carrying.wide, set: (run, label) => carrying.nameStreet(run, label, true),
+        ok: (path) => !blocked.some(([, test]) => test(path)) && !onName(inked(path, 1)),
+      });
+    }
+  }
   const hub = marks.find((m) => m.hub);
-  return { type: 'FeatureCollection', hub: hub ? back(lerp(hub.ends[0], hub.ends[1], 0.5)) : null, features };
+  return { type: 'FeatureCollection', hub: hub ? back(lerp(hub.ends[0], hub.ends[1], 0.5)) : null, features, ...(nameHandover ? { nameHandover } : {}) };
+}
+
+/** The street names a drawing shows, alone or leading a route list, each at its stretch's
+ * middle in the pixels of `zoom`. */
+export function namesOn(drawing, zoom) {
+  return drawing.features.flatMap(({ properties: p, geometry }) => {
+    const name = p.kind === 'bus-street' ? p.label : p.kind === 'bus-label' ? p.street : null;
+    if (!name) return [];
+    const path = geometry.coordinates.map((c) => toPx(c, zoom));
+    return [{ name, at: pointAlong(path, length(path) / 2), ...(p.spare ? { spare: true } : {}) }];
+  });
+}
+
+// One street however a drawing's stops spell it: without its direction or its kind.
+const bareStreet = (name) => String(name).replace(/\s+/g, ' ').replace(/^[NSEW] /, '').replace(STREET_KIND, '');
+
+/**
+ * Names the long unnamed stretches of named streets (#159): wherever a street runs so far without
+ * a name (`placed`, each `{ name, at }`) that a screen `screen` pixels wide could lie along it and
+ * show no whole one, it is named there, at the stretch `ok` takes nearest the middle of the gap.
+ * Only free room is used: nothing moves for these. `streets` and `width` are as carryNames'.
+ * Each is handed to `set(run, label)` as it is placed, so `ok` sees it from then on. Returns
+ * `[{ run, label }]`.
+ */
+export function fillNames(placed, streets, { screen, width, ok, set: setName = () => {} }) {
+  const names = placed.map((o) => ({ key: bareStreet(o.name), at: o.at }));
+  const byStreet = new Map();
+  for (const st of streets) {
+    const key = bareStreet(st.routes);
+    byStreet.set(key, [...(byStreet.get(key) ?? []), st]);
+  }
+  const add = [];
+  for (const [key, mine] of byStreet) {
+    for (const { chain, paths } of through(mine)) {
+      const path = paths.flatMap((p, k) => (k ? p.slice(1) : p));
+      const total = length(path);
+      const pieceAt = (d) => { let s = 0; for (const [i, p] of paths.entries()) { s += length(p); if (d <= s) return mine[chain[i]]; } return mine[chain.at(-1)]; };
+      // Where along this street each of its names already is.
+      const along = (at) => {
+        let s = 0, best = null;
+        for (let i = 1; i < path.length; i++) {
+          const near = toSegment(at, path[i - 1], path[i]);
+          const l = dist(path[i - 1], path[i]);
+          if (near.d <= 2 && (!best || near.d < best.d)) best = { d: near.d, x: s + Math.min(l, dist(path[i - 1], at)) };
+          s += l;
+        }
+        return best?.x;
+      };
+      const same = names.filter((o) => o.key === key).map((o) => ({ at: o.at, x: boxed(path, o.at, 2) ? along(o.at) : undefined }));
+      const set = same.filter((o) => o.x !== undefined).map((o) => o.x).sort((a, b) => a - b);
+      // A street broken at a junction runs on unnamed past this way's end, as far as the next
+      // name of it elsewhere, where one is within a screen.
+      const beyond = (end) => {
+        const d = Math.min(...same.filter((o) => o.x === undefined).map((o) => dist(o.at, end) - width(pieceAt(0)) / 2));
+        return d < screen ? Math.max(0, d) : 0;
+      };
+      const gaps = [];
+      let from = -beyond(path[0]);
+      for (const x of set) {
+        const half = width(pieceAt(x)) / 2;
+        gaps.push([from, x - half]);
+        from = x + half;
+      }
+      gaps.push([from, total + beyond(path.at(-1))]);
+      while (gaps.length) {
+        const [lo, hi] = gaps.shift();
+        const middle = (lo + hi) / 2;
+        const tries = [];
+        for (let x = Math.max(0, lo); x <= Math.min(total, hi) + 1e-6; x += SIZES.labelSlide) tries.push(x);
+        for (const x of tries.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))) {
+          const street = pieceAt(x);
+          const need = width(street);
+          if (hi - lo <= screen - need) continue;
+          const [low, high] = [Math.max(0, lo), Math.min(total, hi)];
+          const span = Math.min(high - low, need * 1.15);
+          if (span < need || x - span / 2 < low - 1e-6 || x + span / 2 > high + 1e-6) continue;
+          let part = partOf(path, x - span / 2, x + span / 2);
+          if (part.length < 2) continue;
+          const [a, b] = [part[0], part.at(-1)];
+          if (a[0] > b[0] + 1e-6 || (Math.abs(a[0] - b[0]) <= 1e-6 && a[1] < b[1])) part = [...part].reverse();
+          const at = pointAlong(part, length(part) / 2);
+          // Nor again beside a name of this street on another of its ways (a one-way pair).
+          if (names.some((o) => o.key === key && dist(o.at, at) < screen / 2) || !ok(part)) continue;
+          const label = street.routes.replace(/\u00a0/g, ' ');
+          add.push({ run: { path: part, cls: street.cls }, label });
+          setName(add.at(-1).run, label);
+          names.push({ key, at });
+          gaps.push([lo, x - span / 2], [x + span / 2, hi]);
+          break;
+        }
+      }
+    }
+  }
+  return add;
+}
+
+/**
+ * Carries street names from a wider drawing into a closer one. A `wanted` name (`{ name, at }`)
+ * is `kept` where `placed` already names that street within `within` pixels. Otherwise it is set
+ * again (`carried`) on this drawing's own pieces of that street (`streets`, each with the name its
+ * stops give as `routes`), at the clear stretch nearest its old place; a name is never put on a
+ * piece the closer drawing's stops don't name so. Names that find no clear stretch then try again,
+ * where a route list is all that holds one: `makeWay(path, holds)` moves the lists there along
+ * their own lines and says `{ moved, renamed }`, or false and leaves them (`holds(renamed)` turns
+ * down a move that would take a leading name away from where it is counted on). Where no stretch
+ * will do it `gave-way`, with what stood in the way. `blocked` lists `[reason, test(path)]`;
+ * `width(street)` is a name's room. Returns `{ add: [{ run, label }], log }`.
+ */
+export function carryNames(wanted, placed, streets, { within, width, blocked, makeWay = null }) {
+  const names = placed.map((o) => ({ key: bareStreet(o.name), at: o.at }));
+  const byStreet = new Map();
+  for (const st of streets) {
+    const key = bareStreet(st.routes);
+    byStreet.set(key, [...(byStreet.get(key) ?? []), st]);
+  }
+  const chains = new Map();
+  const add = [], log = [], stuck = [];
+  const shown = (key, at) => names.some((o) => o.key === key && dist(o.at, at) <= within);
+  const carry = (entry, key, t, spare, extra = {}) => {
+    const label = t.street.routes.replace(/\u00a0/g, ' ');
+    add.push({ run: { path: t.path, cls: t.street.cls }, label, ...(spare ? { spare: true } : {}) });
+    names.push({ key, at: pointAlong(t.path, length(t.path) / 2) });
+    Object.assign(entry, { outcome: 'carried', ...extra });
+  };
+  for (const { name, at, spare } of wanted) {
+    const key = bareStreet(name);
+    const entry = { name, at };
+    log.push(entry);
+    if (shown(key, at)) { entry.outcome = 'kept'; continue; }
+    const mine = byStreet.get(key) ?? [];
+    if (!chains.has(key)) chains.set(key, through(mine).map(({ chain, paths }) => ({ of: chain.map((j) => mine[j]), paths, path: paths.flatMap((p, k) => (k ? p.slice(1) : p)) })));
+    const tries = [];
+    let near = false, held = false;
+    for (const c of chains.get(key)) {
+      if (!boxed(c.path, at, within) || nearest(c.path, at).d > within) continue;
+      near = true;
+      const total = length(c.path);
+      // The piece at a distance along the chain: its name and class are the label's.
+      const pieceAt = (d) => { let s = 0; for (const [i, p] of c.paths.entries()) { s += length(p); if (d <= s) return c.of[i]; } return c.of.at(-1); };
+      for (let x = 0; x <= total + 1e-6; x += SIZES.labelSlide) {
+        const street = pieceAt(x);
+        const need = width(street);
+        if (total < need) continue;
+        held = true;
+        const span = Math.min(total, need * 1.15);
+        const mid = Math.min(total - span / 2, Math.max(span / 2, x));
+        const d = dist(pointAlong(c.path, mid), at);
+        if (d <= within) tries.push({ d, mid, span, path: c.path, street });
+      }
+    }
+    const why = new Map();
+    const stretches = [];
+    let set = false;
+    for (const t of tries.sort((a, b) => a.d - b.d)) {
+      let path = partOf(t.path, t.mid - t.span / 2, t.mid + t.span / 2);
+      if (path.length < 2) continue;
+      const [a, b] = [path[0], path.at(-1)];
+      if (a[0] > b[0] + 1e-6 || (Math.abs(a[0] - b[0]) <= 1e-6 && a[1] < b[1])) path = [...path].reverse();
+      const stretch = { path, street: t.street };
+      const stop = blocked.find(([, test]) => test(path));
+      if (stop) { why.set(stop[0], (why.get(stop[0]) ?? 0) + 1); stretches.push(stretch); continue; }
+      carry(entry, key, stretch, spare);
+      set = true;
+      break;
+    }
+    if (set) continue;
+    const reason = !near ? "no street here takes this name from this drawing's stops"
+      : !held ? 'the street takes this name on too short a stretch to hold it'
+        : !why.size ? 'no stretch that holds the name comes near enough'
+          : `every stretch near it is taken by ${[...why].sort((a, b) => b[1] - a[1]).map(([r]) => r).join(', ')}`;
+    Object.assign(entry, { outcome: 'gave-way', reason });
+    if (stretches.length) stuck.push({ entry, key, stretches, spare });
+  }
+  // The lists move only once every name that needs no move is set, so none is set on a name's room.
+  if (makeWay) for (const { entry, key, stretches, spare } of stuck) {
+    const done = (outcome, extra) => { delete entry.reason; Object.assign(entry, { outcome, ...extra }); };
+    if (shown(key, entry.at)) { done('kept'); continue; }
+    const holds = (renamed) => {
+      const after = names.map((o) => {
+        const r = renamed.find((m) => bareStreet(m.name) === o.key && dist(m.from, o.at) < 0.01);
+        return r ? { key: o.key, at: r.to } : o;
+      });
+      return log.every((e) => e.outcome === 'gave-way' || after.some((o) => o.key === bareStreet(e.name) && dist(o.at, e.at) <= within));
+    };
+    let asked = false;
+    for (const stretch of stretches) {
+      const holding = blocked.filter(([, test]) => test(stretch.path));
+      if (holding.length !== 1 || holding[0][0] !== 'a route list') continue;
+      asked = true;
+      const way = makeWay(stretch.path, holds);
+      if (!way) continue;
+      for (const m of way.renamed) { const o = names.find((n) => n.key === bareStreet(m.name) && dist(m.from, n.at) < 0.01); if (o) o.at = m.to; }
+      delete entry.reason;
+      carry(entry, key, stretch, spare, { listsMoved: way.moved, ...(way.stacked ? { listsStacked: way.stacked } : {}) });
+      break;
+    }
+    if (asked && entry.outcome === 'gave-way') entry.reason += '; no route list in the way has another legible spot on its line';
+  }
+  return { add, log };
 }
