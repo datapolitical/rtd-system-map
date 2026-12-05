@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors } from '../scripts/lib/sheets.mjs';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
@@ -137,6 +137,36 @@ test('a name sits clear of the lines and of other names', () => {
   for (const n of set) assert.ok(n.box[3] < origin[1] - 2 || n.box[1] > origin[1] + 2, `${n.text} is off the line`);
   const [a, b] = set.map((n) => n.box);
   assert.ok(a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1], 'the two names do not touch');
+});
+
+test('a name keeps the side the wider drawing gave it while it fits, and crosses once when it does not (#156)', () => {
+  const rail = line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(0, 0), at(300, 0)]);
+  const lines = railLines(all([rail]), sheet);
+  const marks = stationMarks(all([point({ id: 1, name: 'Mill', served: true, lines: 'A', end: true }, at(150, 0))]), lines, sheet);
+  const fresh = names(marks, lines, [], sheet)[0];
+  const other = ['left', 'right', 'bottom-left', 'top-left', 'bottom-right', 'top-right', 'top', 'bottom'].filter((a) => a !== fresh.anchor);
+  // Every side that is clear of the line, by what a fresh placement would have chosen on its own.
+  const clearSides = other.filter((a) => names(marks, lines, [], sheet, [], () => a)[0].anchor === a);
+  assert.ok(clearSides.length > 0, 'some other side fits on open ground');
+  for (const side of clearSides) {
+    assert.equal(names(marks, lines, [], sheet, [], () => side)[0].anchor, side, `the wider drawing's ${side} is kept`);
+  }
+  // A side that sits on the rail does not fit: the name chooses afresh, once.
+  const onRail = other.find((a) => !clearSides.includes(a));
+  if (onRail) assert.equal(names(marks, lines, [], sheet, [], () => onRail)[0].anchor, fresh.anchor, `${onRail} sits on the line and is not kept`);
+});
+
+test('namePriors reads the wider drawing: a station name\'s side, nearest its own bar, never a picked route\'s second place', () => {
+  const wider = { zoom: 11, features: [
+    { type: 'Feature', properties: { kind: 'station', shape: 'name', id: 7, anchor: 'right' }, geometry: { type: 'Point', coordinates: toLonLat([100, 100], 11) } },
+    { type: 'Feature', properties: { kind: 'station', shape: 'name', id: 7, anchor: 'left', alt: '|5|' }, geometry: { type: 'Point', coordinates: toLonLat([100, 100], 11) } },
+    { type: 'Feature', properties: { kind: 'station', shape: 'name', id: 8, anchor: 'top' }, geometry: { type: 'Point', coordinates: toLonLat([100, 100], 11) } },
+  ] };
+  const prior = namePriors(wider, 12);
+  const mid = toPx(toLonLat([100, 100], 11), 12);
+  assert.equal(prior({ id: 7 }, mid), 'right');
+  assert.equal(prior({ id: 9 }, mid), null, 'a station the wider drawing did not name');
+  assert.equal(prior({ id: 7 }, [mid[0] + 500, mid[1]]), null, 'a bar far from the old name is another bar');
 });
 
 test('every bus street is drawn; one with no sheet mark is on every sheet; a blip takes the class of the stretches beside it', () => {
