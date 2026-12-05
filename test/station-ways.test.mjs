@@ -48,9 +48,10 @@ function reach(features, route, zoom) {
 }
 
 test('every drawing from the street sheets in shows the routes turning into the station', () => {
+  // The bays are 153 m out and the rule closes any shortfall of 30 m or more; unturned, the street is 260 m out.
   for (const zoom of [12, 13, 14, 15, 16]) {
     const { features } = drawSheet(data(), zoom, { continuous: true });
-    for (const route of ['35', '65']) assert.ok(reach(features, route, zoom) < 175, `zoom ${zoom}: route ${route} reaches ${Math.round(reach(features, route, zoom))} m from the station`);
+    for (const route of ['35', '65']) assert.ok(reach(features, route, zoom) < 185, `zoom ${zoom}: route ${route} reaches ${Math.round(reach(features, route, zoom))} m from the station`);
   }
 });
 
@@ -83,6 +84,12 @@ test('nothing is added where the station has no such route or no stop at the end
   assert.deepEqual(run(data({ stopAt: [600, 600] })), []);
   // Where the drawing shows the street more quietly, the way in is no brighter than it.
   assert.equal(run(input, [{ ...drawn[0], cls: 'c60' }, { ...drawn[1], cls: 'c60' }])[0].cls, 'c60');
+  // Close in, a few metres more into the bays is no turn into the station, however many px it is.
+  const short = [...drawn, { cls: 'c10', routes: '35 65', path: [at(...CORNER), at(175, 50)].map((c) => toPx(c, 16)) }];
+  const close = { zoom: 16, streets: 'near' };
+  const px16 = short.map((s, i) => (i < 2 ? { ...s, path: (i ? [at(...CORNER), at(255, -700)] : [at(255, 600), at(...CORNER)]).map((c) => toPx(c, 16)) } : s));
+  const stops16 = input.stops.features.map((f) => ({ at: toPx(f.geometry.coordinates, 16), routes: f.properties.lines.split(' ') }));
+  assert.deepEqual(stationWays(px16, input.streets, input.stations, marks, stops16, close), []);
   // A drawing that already brings the routes there is left as it is.
   assert.deepEqual(run(input, [...drawn, way]), []);
   // A station the drawing doesn't mark gets nothing.

@@ -218,6 +218,9 @@ export const SIZES = {
   stationBayMetres: 60,
   stationWayMetres: 600,
   stationWayGain: 5,
+  // And at least this much nearer on the ground: close in, 5 px is a few metres of a bay, and a
+  // scrap that short hangs off a loop already drawn.
+  stationWayGainMetres: 30,
   // Two ways round that enclose a strip thinner than this are drawn as one street.
   busSlim: 6,
   // A street's end this near another street is on it.
@@ -2272,7 +2275,8 @@ const CLASS_ORDER = ['c60', 'c30', 'c15', 'c10', 'c5', 'c3'];
  * judge a turn into a station's bays by its length on the sheet alone: folded to one street it is
  * a short dead end, or a small ring, and goes, and the street it left then seems to drive past the
  * station. So each station a sheet marks is held against RTD's own streets: where a route of the
- * station comes, at one of its stops there, at least `stationWayGain` px nearer the station than
+ * station comes, at one of its stops there, at least `stationWayGain` px and
+ * `stationWayGainMetres` nearer the station than
  * anything the sheet draws of that route, the way there from the drawn street is drawn too, along
  * RTD's geometry and no heavier than the lightest stretch of it or than the line it leaves. Only the parts of the way that
  * stand clear of the lines already drawn are added. A way that would run to a bus
@@ -2306,6 +2310,7 @@ export function stationWays(bus, streets, stations, marks, stops, sheet, walls =
   const beside = SIZES.stationBayMetres * perMetre;
   const longest = SIZES.stationWayMetres * perMetre;
   const rank = (c) => CLASS_ORDER.indexOf(c);
+  const gain = Math.max(SIZES.stationWayGain, SIZES.stationWayGainMetres * perMetre);
   const byId = new Map((stations?.features ?? []).map((f) => [f.properties.id, f]));
   const added = [];
   for (const id of [...new Set(marks.map((m) => m.id))]) {
@@ -2326,7 +2331,7 @@ export function stationWays(bus, streets, stations, marks, stops, sheet, walls =
       const drawn = bus.filter((st) => String(st.routes).split(' ').includes(route));
       if (!drawn.length) continue;
       const reached = Math.min(...drawn.map((st) => nearest(st.path, here).d));
-      if (reached - dist(bay.at, here) < SIZES.stationWayGain) continue;
+      if (reached - dist(bay.at, here) < gain) continue;
       // The shortest way along the route's streets from there to one the sheet draws it on.
       const best = new Map([[bay, { d: 0 }]]);
       const open = [bay];
@@ -2388,7 +2393,7 @@ export function stationWays(bus, streets, stations, marks, stops, sheet, walls =
       const have = Math.min(reached, ...added.filter((w) => w.station === id && w.routes.split(' ').some((r) => routes.includes(r))).map((w) => nearest(w.path, here).d));
       for (const run of runs) {
         if (length(run) < SIZES.stationWayGain) continue;
-        if (have - nearest(run, here).d < SIZES.stationWayGain) continue;
+        if (have - nearest(run, here).d < gain) continue;
         if (walls.some((w) => run.some((p) => nearest(w.ring, p).d <= SIZES.hallReach))) continue;
         added.push({ cls: light.cls, routes: routes.join(' '), n: routes.length, hw: light.hw, path: simplify(run, 2), station: id });
       }

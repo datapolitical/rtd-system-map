@@ -2505,15 +2505,17 @@ How it is built:
   ring, and the street it left seemed to drive past the station. Each
   station a drawing marks is held against RTD's streets: where one of its
   bus routes passes a stop of that route within 250 m of the station (the
-  street within 60 m of the stop) at least 5 px nearer than anything the
-  drawing shows of the route, the way there from the drawn line is added
-  from RTD's geometry, simplified to 2 px so a bay loop's wiggles don't
-  smudge, no heavier than its lightest stretch or than the drawn line it
-  leaves. The busiest ways are added first, so a quieter one is cut back
-  to where it leaves them. Only parts that stand clear of the lines
-  already drawn (6 px at their farthest) are added, so nothing is doubled
-  into a braid, and nothing is added into a bus station's hall. Under 5 px
-  of gain, as at Southmoor on zoom 11, the line is left as it is.
+  street within 60 m of the stop) at least 5 px and 30 m nearer than
+  anything the drawing shows of the route, the way there from the drawn
+  line is added from RTD's geometry, simplified to 2 px so a bay loop's
+  wiggles don't smudge, no heavier than its lightest stretch or than the
+  drawn line it leaves. The busiest ways are added first, so a quieter one
+  is cut back to where it leaves them. Only parts that stand clear of the
+  lines already drawn (6 px at their farthest) are added, so nothing is
+  doubled into a braid, and nothing is added into a bus station's hall.
+  Close in, where 5 px is only a few metres of a bay, the 30 m holds, so
+  no scrap hangs off a loop already drawn. Under 5 px of gain, as at
+  Southmoor on zoom 11, the line is left as it is.
   An end at a bus station's hall is not led on: that is where its buses go.
   A last stop behind a line's end (more than 100° round from the way the
   line ends, where the line ran on past it round a loop drawn simpler) is
