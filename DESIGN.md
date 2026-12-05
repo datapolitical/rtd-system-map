@@ -900,10 +900,10 @@ Routes are matched between ArcGIS and GTFS in this order:
    short name is `FreeRide`.
 2. As a family RTD draws as one line, such as `FF` for FF1 to FF5. Family
    members share the map route's prefix and have exactly the same route name.
-   A route RTD's map draws on its own is never another's family member, so
-   225D and 225T stay their own lines while ATA, which has AT's name, joins
-   AT. A family's frequency is measured across all its members, as riders on
-   the shared trunk experience it.
+   A route RTD's map draws on its own is never another's family member. A
+   family's frequency is measured across all its members, as riders on the
+   shared trunk experience it, unless the family is drawn as separate lines
+   (below).
 3. Map routes that share a code with a FlexRide zone (`BMFX` and so on) are
    on-demand service with no timetable. The zone layer draws them, and they
    are left out of the route lines and the match check.
@@ -911,6 +911,19 @@ Routes are matched between ArcGIS and GTFS in this order:
 The build reports any map route that still doesn't match, and stops if more
 than 5% don't. It reports any GTFS route RTD's map doesn't draw (none today)
 without stopping.
+
+**Family members that are lines of their own are drawn apart.** Where two or
+more members of a bus family each go more than 500 m from every other
+member's way and each run all day (on the typical weekday, in each direction,
+never more than 3 hours between departures from 9 to 6), each of them is its
+own route: its own line, clipped from RTD's line to where it runs, its own
+frequency, lists, pick, card, directory entry and departures. Any other
+member stays with the rest of the family as one more line; a family with only
+one such member, or none, stays one line. Each separated line keeps the map's
+code as `code`, so a search for it finds them all, and RTD's stop lists are
+rewritten to the lines whose trips call there (`scripts/lib/forks.mjs`, with
+no route named). The build prints each family it separates. Line styles are
+the same as any bus route's (#306).
 
 **Routes go by their timetable names.** ArcGIS `ROUTE` is RTD's own code
 for a route, and it is not always the name riders know: the map layer's
@@ -4162,6 +4175,15 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-04: Chris decided that RTD's one route 83 is two lines, 83L and
+  83D, each with its own identity, labels and pick, before the continuous-zoom
+  deploy (#306). The general rule: a family is drawn apart where two or more
+  members each leave the others' way by more than 500 m and run all day. On
+  the feed of that day only 83 does. In 225 (225D), 228 (228A), AB (AB1), AT
+  (AT) and NB (NB1) only one member does, in FF none; they stay one line.
+  Whether one such member should be enough is open, and Chris's to decide.
+  No new line style.
 
 - 2026-12-04: Three general rules from the phone-size check of the carried
   names (#159). A one-row route list that a tile's edge cuts into pieces each
