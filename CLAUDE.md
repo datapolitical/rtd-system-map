@@ -24,7 +24,7 @@ RTD's data at build time so RTD's changes flow through with no code change
   made by the code beside it. `npm run deploy` runs that check and uploads
   `public/` to Cloudflare Pages: from a branch it makes a preview at
   `<branch>.rtd-system-map.pages.dev`, from `main` it publishes the live site.
-  A merge publishes nothing. The smooth-zoom trial is never committed.
+  A merge publishes nothing.
   `refresh/watch.mjs` sends the phone alert when RTD changes.
 - `npm run dev` serves the site locally with `wrangler pages dev` on port 8788;
   `npm run dev:live` runs the Live relay (a Durable Object in `live/`) beside
@@ -67,11 +67,9 @@ we are" section from them (closed issues show as done).
   out, with a work log kept as it happens. Rebuilding for RTD's new data and
   what watches the live site are in [docs/upkeep.md](docs/upkeep.md).
 - Read [docs/development.md](docs/development.md) for the branch boundaries.
-  `main` owns the current sheet map; `zoom-154-merge` owns smooth-zoom
-  experiments; `classic-archive` preserves the earlier application. Do not
-  merge the archive back into main or restore Classic under `public/`.
-  Fix shared/current-map faults on main first, then bring main into the
-  smooth-zoom branch. Its preview and checks must explicitly exercise `/zoom/`.
+  `main` owns the one continuous map; `classic-archive` preserves the earlier
+  application. Do not merge the archive back into main or restore Classic
+  under `public/`. The smooth-zoom trial is retired; `/zoom/` is gone, with no redirect.
 - `npm run check` checks the current sheet map. `check:classic*` requires an
   explicitly selected archive server and never substitutes for a current-map check.
 

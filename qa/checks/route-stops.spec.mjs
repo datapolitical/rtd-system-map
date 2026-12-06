@@ -68,12 +68,16 @@ for (const mode of ['bus', 'rail']) test(`${mode}: a line's stops open its arriv
   await expect.poll(() => page.evaluate(() => window.sheetsMap.queryRenderedFeatures({ layers: ['route-stops'] }).length)).toBe(0);
 });
 
-test('tapping a drawn bus line reveals stops, and /zoom/ runs the continuous map', async ({ sheetPage }) => {
+test('tapping a drawn bus line away from any rail station reveals stops', async ({ sheetPage }) => {
   const { page, theme } = sheetPage;
   const { features } = await (await page.request.get('/data/route-stops.geojson')).json();
-  const stop = features.find((f) => f.properties.mode === 'bus');
+  const rail = features.filter((f) => f.properties.mode === 'rail').map((f) => f.geometry.coordinates);
+  // A bus stop at a rail station would put a rail line under the tap, so take one well clear of every station.
+  const clear = (f) => rail.every(([x, y]) => Math.hypot(f.geometry.coordinates[0] - x, f.geometry.coordinates[1] - y) > 0.01);
+  const stop = features.find((f) => f.properties.mode === 'bus' && clear(f));
+  expect(stop, 'a bus stop clear of every rail station').toBeTruthy();
   const [lon, lat] = stop.geometry.coordinates;
-  await page.goto(`/zoom/?theme=${theme}#14.3/${lat}/${lon}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`/?theme=${theme}#14.3/${lat}/${lon}`, { waitUntil: 'domcontentloaded' });
   await sheetPage.settled();
   const n = drawingAt(14.3).id;
   const line = await page.evaluate((n) => {
