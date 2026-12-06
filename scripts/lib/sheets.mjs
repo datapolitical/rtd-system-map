@@ -2720,9 +2720,16 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // the point where it meets its street, but only while short on the ground too (busEndKeep).
   const keepEnd = SIZES.busEndKeep * perMetre;
   const stub = Math.min(2.5 * SIZES.busSpeck, keepEnd);
-  // Close ends alone do not make a ring: a subpixel through-link also has close ends.
-  // A ring goes out and back, traveling substantially farther than its end-to-end distance.
-  const ringed = (e) => dist(e.path[0], e.path.at(-1)) < 1 && length(e.path) > 2 * dist(e.path[0], e.path.at(-1)) && Math.max(...e.path.map((p) => dist(p, e.path[0]))) < Math.min(2.4 * SIZES.busSpeck, keepEnd);
+  // A subpixel link through a street also has close ends. Keep it until noding joins its
+  // corners: deleting it first can leave its neighbors welded to different corners. Each
+  // end must meet another street, and the path must not go out and back like a real loop.
+  const endsOn = new Map();
+  for (const e of kept) for (const p of [e.path[0], e.path.at(-1)]) {
+    const k = key(p);
+    (endsOn.get(k) ?? endsOn.set(k, new Set()).get(k)).add(e);
+  }
+  const throughLinks = new Set(kept.filter((e) => length(e.path) <= 2 * dist(e.path[0], e.path.at(-1)) && [e.path[0], e.path.at(-1)].every((p) => endsOn.get(key(p)).size > 1)));
+  const ringed = (e) => !throughLinks.has(e) && dist(e.path[0], e.path.at(-1)) < 1 && Math.max(...e.path.map((p) => dist(p, e.path[0]))) < Math.min(2.4 * SIZES.busSpeck, keepEnd);
   for (const ring of kept.filter(ringed)) {
     const to = ring.path[0];
     const round = ring.unrounded;
