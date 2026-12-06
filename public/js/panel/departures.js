@@ -84,8 +84,9 @@ const LIVE_NEAR = 90;
  * clock, in, live }] }]`, one per route and destination, soonest first, each with its next `each`
  * departures within `within` minutes; `known` is false when the date is outside the timetable.
  * `first(route)` puts some routes ahead (a station's trains before its buses).
+ * `only(route)` restricts a picked line's card without changing trip matching or service dates.
  */
-export function upcoming(records, index, now, { each = 2, within = 180, first = () => false, live = null } = {}) {
+export function upcoming(records, index, now, { each = 2, within = 180, first = () => false, only = () => true, live = null } = {}) {
   const today = servicesOn(index, now.date);
   const yesterday = servicesOn(index, addDays(now.date, -1));
   // Where now is within its minute, so a prediction's minutes are counted from the second, not the minute's start.
@@ -97,7 +98,7 @@ export function upcoming(records, index, now, { each = 2, within = 180, first = 
   records.forEach((record, r) => {
     (record?.d ?? []).forEach(([pattern, gaps], j) => {
       const [route, name, headsign, service] = index.patterns[pattern] ?? [];
-      if (route === undefined) return;
+      if (route === undefined || !only(route)) return;
       const trips = live?.trips?.[r]?.[j]?.[0] === pattern ? live.trips[r][j][1] : null;
       // Today's trips at their own time; yesterday's that run past midnight, a day earlier.
       for (const [runs, shift] of [[today?.has(service), 0], [yesterday?.has(service), -1440]]) {
