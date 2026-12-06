@@ -19,6 +19,21 @@ export function pathOf(url) {
   try { const u = new URL(url, 'https://x.invalid'); return u.host === 'x.invalid' ? u.pathname : `${u.host}${u.pathname}`; } catch { return String(url).split('?')[0]; }
 }
 
+function savedCopies(resources) {
+  let n = 0;
+  for (const e of resources) {
+    if (e.deliveryType === 'cache' || e.deliveryType === 'cache-storage') { n++; continue; }
+    // Safari may omit deliveryType. Worker involvement with no transfer, or a body with no
+    // transfer from the browser cache, still identifies a saved response. A worker can also
+    // fetch from the network, so workerStart alone is not enough.
+    if (e.transferSize === 0 && (e.workerStart > 0 || e.encodedBodySize > 0 || e.decodedBodySize > 0)) { n++; continue; }
+    if (e.transferSize > 0) continue;
+    // Missing sizes and all-zero (e.g. cross-origin masked) timings cannot establish a total.
+    return null;
+  }
+  return n;
+}
+
 // One run from what the browser measured. `seen` is { nav, paint, resources, ready, screen, ... }.
 export function makeRun(seen) {
   const res = (seen.resources ?? []).filter((e) => e.responseEnd <= seen.ready + 1);
@@ -49,8 +64,8 @@ export function makeRun(seen) {
       activation: round(seen.nav?.activationStart), // prerendered pages only
       type: seen.nav?.type ?? null, // navigate, reload, back_forward, prerender
       hidden: seen.hidden == null ? null : Boolean(seen.hidden), // hidden at any point before ready
-      // Files answered from a saved copy (the browser's or the service worker's), where Safari says.
-      cached: res.some((e) => 'deliveryType' in e) ? res.filter((e) => e.deliveryType === 'cache').length : null,
+      // Files answered from a saved copy (the browser's or the service worker's), if knowable.
+      cached: savedCopies(res),
     },
     files,
     net: seen.net ?? null,
@@ -87,7 +102,7 @@ export function formatRun(run, label = '') {
     `Map ready: ${sec(run.ready)}`,
     `First paint ${msText(s.paint)}, page arrived ${msText(s.arrived)}, parsed ${msText(s.parsed)}, first sheet drawn ${msText(s.sheet)}`,
     `Requests: ${run.requests?.n ?? '–'}, ${run.requests?.kb ?? '–'} KB`,
-    ...(run.start ? [`Start: service worker reached ${msText(run.start.worker)}, request left ${msText(run.start.request)}, first byte ${msText(run.start.response)}, ${run.start.type ?? 'type unknown'}, hidden before ready: ${run.start.hidden == null ? 'unknown' : run.start.hidden ? 'yes' : 'no'}, from saved copy: ${run.start.cached ?? 'not reported'}`] : []),
+    ...(run.start ? [`Start: service worker reached ${msText(run.start.worker)}, request left ${msText(run.start.request)}, first byte ${msText(run.start.response)}, ${run.start.type ?? 'type unknown'}, hidden before ready: ${run.start.hidden == null ? 'unknown' : run.start.hidden ? 'yes' : 'no'}, from saved copy: ${run.start.cached ?? 'unknown'}`] : []),
     `Connection: ${run.net ? [run.net.type, run.net.downlink != null && `${run.net.downlink} Mbit/s`, run.net.rtt != null && `${run.net.rtt} ms round trip`, run.net.saveData && 'data saver on'].filter(Boolean).join(', ') || 'not reported' : 'not reported'}`,
     `Screen: ${run.screen ?? '–'}, ${run.theme ?? '–'} theme`,
     `Build: ${run.build ?? 'unknown'}`,
