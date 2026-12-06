@@ -2489,7 +2489,9 @@ How it is built:
   loose end to the first corner where streets part, however many pieces it
   is in, and under 250 m) is left off; this is the one thing not drawn.
   A turnaround loop too small to read as a ring is drawn as the point where
-  its streets meet, and a street that runs straight through that point
+  its streets meet. Close ends alone do not make a loop: its path must travel
+  more than twice its end-to-end distance, so a through-link shorter than a
+  pixel is kept until its corners are joined. A street that runs straight through that point
   stays straight: the point is on it, not beside it. A turnaround drawn as
   a loop too slim to see into is one street out to its far end. Its way out
   and way back are paired by nearness, not by distance along each, so a way
@@ -6176,6 +6178,13 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   checks no longer need a separate `/zoom/` pass. The `zoom-154-merge` branch
   is no longer a working branch. `preview-map` points at main again, and its
   Range-request purpose is unchanged.
+
+- 2026-12-06: Keep subpixel through-links when collapsing tiny bus turnarounds.
+  Treating any street with ends less than a pixel apart as a loop removed
+  short open links before noding; the remaining ends then welded to different
+  corners, breaking the Flatiron Flyer on the whole-district drawing. A loop
+  must also travel more than twice its end-to-end distance. The rule uses
+  geometry alone, with a synthetic continuity regression at zooms 8.75 and 10.
 
 ## Sources
 
