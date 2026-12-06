@@ -21,7 +21,7 @@ const TILE_CAP = 3000; // per generation, about 30 MB at the most; the oldest go
 const BATCH = 6;
 
 // The sheets page and what it fetches. Other pages (the classic map) are left to the network.
-const OWN = /^\/(?:|zoom\/?|index\.html|js\/.+|vendor\/.+|data\/(?:meta\.json|sheets\.json|directory\.json|programs\.json|facilities\.geojson|stops\.geojson|route-stops\.geojson|departures\/[\w-]+\.json))$/;
+const OWN = /^\/(?:|index\.html|js\/.+|vendor\/.+|data\/(?:meta\.json|sheets\.json|directory\.json|programs\.json|facilities\.geojson|stops\.geojson|route-stops\.geojson|departures\/[\w-]+\.json))$/;
 const TILE = /^\/tiles\/[\w.-]+\/\d+\/\d+\/\d+\.pbf$/;
 
 const kind = (url) => {
