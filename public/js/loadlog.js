@@ -38,6 +38,20 @@ export function makeRun(seen) {
       sheet: round(seen.ready), // the opening sheet drawn
     },
     requests: { n: res.length, kb: round(res.reduce((s, e) => s + (e.transferSize || 0), 0) / 1024) },
+    // Where the time before the page parsed went (issue: slow return visit, 2026-12-05): when the
+    // service worker was reached, when the request left, when the first byte came, and whether the
+    // page was in the background, prerendered or restored. All times are ms from the navigation start.
+    start: {
+      worker: round(seen.nav?.workerStart), // 0 when no service worker was there to start
+      fetch: round(seen.nav?.fetchStart),
+      request: round(seen.nav?.requestStart),
+      response: round(seen.nav?.responseStart),
+      activation: round(seen.nav?.activationStart), // prerendered pages only
+      type: seen.nav?.type ?? null, // navigate, reload, back_forward, prerender
+      hidden: seen.hidden == null ? null : Boolean(seen.hidden), // hidden at any point before ready
+      // Files answered from a saved copy (the browser's or the service worker's), where Safari says.
+      cached: res.some((e) => 'deliveryType' in e) ? res.filter((e) => e.deliveryType === 'cache').length : null,
+    },
     files,
     net: seen.net ?? null,
     screen: seen.screen ?? null,
@@ -73,6 +87,7 @@ export function formatRun(run, label = '') {
     `Map ready: ${sec(run.ready)}`,
     `First paint ${msText(s.paint)}, page arrived ${msText(s.arrived)}, parsed ${msText(s.parsed)}, first sheet drawn ${msText(s.sheet)}`,
     `Requests: ${run.requests?.n ?? '–'}, ${run.requests?.kb ?? '–'} KB`,
+    ...(run.start ? [`Start: service worker reached ${msText(run.start.worker)}, request left ${msText(run.start.request)}, first byte ${msText(run.start.response)}, ${run.start.type ?? 'type unknown'}, hidden before ready: ${run.start.hidden == null ? 'unknown' : run.start.hidden ? 'yes' : 'no'}, from saved copy: ${run.start.cached ?? 'not reported'}`] : []),
     `Connection: ${run.net ? [run.net.type, run.net.downlink != null && `${run.net.downlink} Mbit/s`, run.net.rtt != null && `${run.net.rtt} ms round trip`, run.net.saveData && 'data saver on'].filter(Boolean).join(', ') || 'not reported' : 'not reported'}`,
     `Screen: ${run.screen ?? '–'}, ${run.theme ?? '–'} theme`,
     `Build: ${run.build ?? 'unknown'}`,
@@ -98,6 +113,11 @@ function read() {
   try { return parseRuns(localStorage.getItem(KEY)); } catch { return []; }
 }
 
+// Was the page in the background at any point before it was ready? (A tab opened or woken behind
+// another is slow for reasons that are not the map's.)
+let wasHidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') wasHidden = true; });
+
 function record() {
   const nav = performance.getEntriesByType('navigation')[0];
   const conn = navigator.connection;
@@ -105,6 +125,7 @@ function record() {
     at: new Date().toISOString().slice(0, 16) + 'Z',
     ready: performance.now(),
     nav,
+    hidden: wasHidden,
     paint: performance.getEntriesByType('paint').find((p) => p.name === 'first-contentful-paint')?.startTime,
     resources: performance.getEntriesByType('resource'),
     net: conn ? { type: conn.effectiveType ?? null, downlink: conn.downlink ?? null, rtt: conn.rtt ?? null, saveData: Boolean(conn.saveData) } : null,

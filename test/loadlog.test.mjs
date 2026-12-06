@@ -21,7 +21,7 @@ test('a run drops query strings and addresses, and holds no personal fields', ()
   assert.equal(pathOf('/data/a.json?x=1'), '/data/a.json');
   const run = makeRun(seen());
   assert.ok(!JSON.stringify(run).includes('secret'));
-  assert.deepEqual(Object.keys(run).sort(), ['agent', 'at', 'build', 'files', 'net', 'ready', 'repeat', 'requests', 'screen', 'stages', 'theme', 'v']);
+  assert.deepEqual(Object.keys(run).sort(), ['agent', 'at', 'build', 'files', 'net', 'ready', 'repeat', 'requests', 'screen', 'stages', 'start', 'theme', 'v']);
 });
 
 test('a run stays small however many requests there were', () => {
@@ -127,4 +127,12 @@ test('a press on the Details button starts nothing and is not prevented, so its 
   const ev = r.fire('touchstart', { ...r.touch(10, 10), ...onButton });
   assert.ok(!ev.defaultPrevented);
   assert.equal(r.timers.size, 0);
+});
+
+test('the start block says where the time before parsing went, and the export prints it', () => {
+  const run = makeRun(seen(3, { nav: { workerStart: 40, fetchStart: 35, requestStart: 1200, responseStart: 1300, responseEnd: 1317, domInteractive: 2905, type: 'navigate' }, hidden: false }));
+  assert.deepEqual(run.start, { worker: 40, fetch: 35, request: 1200, response: 1300, activation: null, type: 'navigate', hidden: false, cached: null });
+  assert.ok(formatRun(run).includes('Start: service worker reached 40 ms, request left 1200 ms, first byte 1300 ms, navigate, hidden before ready: no'));
+  const old = { ...run }; delete old.start;
+  assert.ok(!formatRun(old).includes('Start:'), 'a run saved before this still prints');
 });
