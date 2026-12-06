@@ -281,13 +281,13 @@ const origin3 = toPx([-105, 39.75], near.zoom);
 const at3 = (x, y) => toLonLat([origin3[0] + x, origin3[1] + y], near.zoom);
 const hall = (id, corners) => ({ type: 'Feature', properties: { id, name: `Hall ${id}` }, geometry: { type: 'Polygon', coordinates: [[...corners, corners[0]]] } });
 
-test('subpixel links in a through street are not mistaken for turnaround loops', () => {
+test('nearby street ends stay connected when welding pulls them to distant corners', () => {
   const whole = SHEETS.find((s) => s.whole);
   const origin = toPx([-100, 40], whole.zoom);
   const at = ([x, y]) => toLonLat([origin[0] + x, origin[1] + y], whole.zoom);
   // One continuous street, with a few short surveyed links and some reversed pieces.
-  // Dropping its two subpixel links lets neighboring ends weld to different corners,
-  // opening a gap much larger than either missing link on the widest drawing.
+  // Tidying its two subpixel links leaves nearby ends to weld to different corners,
+  // opening a gap much larger than either short link on the widest drawing.
   const paths = [
     [[0, -8], [0, -20]], [[0.2, -6.2], [0, -8]],
     [[-0.1, -2.9], [0.2, -6.2]], [[-0.2, -1.3], [-0.1, -2.9]],
