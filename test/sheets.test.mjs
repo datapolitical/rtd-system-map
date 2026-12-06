@@ -420,6 +420,38 @@ test('an end a hair off a street just short of its corner is led on to that corn
   assert.equal(meets(drawn, [70, 0]), 3, 'the side street meets the corner');
 });
 
+test('a short zigzag of one street between two corners keeps the street whole', () => {
+  // The Flatiron Flyer's street just north of Union Station, on the zoom-10 sheet: links a pixel
+  // or two long, the same point an end of two of them. Welded one street at a time, that point went to
+  // a corner for one link and to another, six pixels away, for the next: every link then began and ended
+  // at one corner and was dropped, and the street broke in two with a hole between.
+  const drawn = noded([
+    st([[109244.6, 198873.8], [109243.2, 198882.4]]),
+    st([[109243.2, 198882.4], [109243.9, 198884.7]]),
+    st([[109243.9, 198884.7], [109242.3, 198886.3]]),
+    st([[109242.3, 198886.3], [109242.2, 198887.3]]),
+    st([[109242.2, 198888.4], [109242.3, 198890.8]]),
+    st([[109242.2, 198888.4], [109242.2, 198887.3]]),
+    st([[109242.3, 198890.8], [109242.3, 198893.1]]),
+    st([[109242.3, 198893.1], [109242.2, 198900]]),
+  ], 3, 4);
+  // Walk from the street's upper end to its lower: every piece left must be joined to the next.
+  const at = new Map();
+  for (const s of drawn) for (const p of [s.path[0], s.path.at(-1)]) {
+    const k = p.join();
+    at.set(k, [...(at.get(k) ?? []), s]);
+  }
+  const seen = new Set([drawn[0].path[0].join()]);
+  for (let grown = true; grown;) {
+    grown = false;
+    for (const s of drawn) {
+      const [a, b] = [s.path[0].join(), s.path.at(-1).join()];
+      if (seen.has(a) !== seen.has(b)) { seen.add(a); seen.add(b); grown = true; }
+    }
+  }
+  assert.ok(seen.has([109242.2, 198900].join()), 'the street still runs from its upper end to its lower');
+});
+
 test('a turnaround loop carries only the routes that go round it, not those on a block of its stem', () => {
   const street = (cls, routes, coords) => line({ mode: 'bus', cls, routes, n: 1, hw: 15, zoom: 'far' }, coords);
   const drawn = busStreets(all([
