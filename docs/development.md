@@ -8,7 +8,7 @@
 Classic was archived at `811135ffe4230f598082667c7fda20994d1bd97d`.
 The archive preserves the complete source snapshot, including the shared data
 build and original checks. It is a source archive, not a separate hosting service.
-Main redirects old `/classic/` and `/zoom/` links to the current map, preserving the view fragment and query.
+Main redirects old `/classic/` links to the current map, preserving the view fragment and query.
 The smooth-zoom trial is retired: main is the one continuous map, so checks need no separate `/zoom/` pass.
 
 ## Parallel work
