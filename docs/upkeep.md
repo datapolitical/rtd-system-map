@@ -39,9 +39,8 @@ refuses to upload when it fails, or when the worktree has uncommitted changes
 (`--allow-dirty` overrides that). It also refuses unless `HEAD` is the commit
 GitHub has for the branch (push first, or pull if behind; `--dry-run` reports
 this without failing), and, from `main`, when `public/` holds ignored files
-beyond the built site (such as `public/data/zoom-prototype/` or
-`public/data.next/`); on a branch those are listed as "also uploading (preview
-only)" and sent, so a trial can be previewed. It writes `public/deploy-manifest.json`
+beyond the built site (such as `public/data.next/`); on a branch those are listed as "also uploading (preview
+only)" and sent, so an experiment can be previewed. It writes `public/deploy-manifest.json`
 (commit, branch, dirty or not, when the data was built) and runs
 `wrangler pages deploy public` for the project `rtd-system-map`, with the
 current branch name and commit. A branch other than `main` becomes a preview
@@ -70,7 +69,7 @@ python3 -I /srv/projects/sites/preview-branch.py ALIAS   # or: show, main
 Deploy the branch first (`npm run deploy`), switch, then check
 `curl -sI -H 'Range: bytes=0-99' https://preview-map.chrisfnicholson.com/data/labels.geojson`
 for `206` and `content-range`. Set up and checked 2026-11-28; details in the
-sites repo README.
+sites repo README. It rests on `main` when no branch needs it (switched back 2026-12-05).
 
 Cloudflare's Git integration no longer builds previews. Set it to stop
 building production too when this change is merged.
@@ -78,7 +77,7 @@ building production too when this change is merged.
 A fresh checkout has no `public/data` or `public/poster`, so run
 `npm run build:data` (about six minutes) before `npm run deploy`, `npm run dev`
 or the tests that read the built map; those tests skip when it is missing.
-The smooth-zoom trial's build is never committed or deployed from `main`.
+The smooth-zoom trial is retired (2026-12-05); `/zoom/` redirects to `/`.
 
 ## When the basemap should be newer
 

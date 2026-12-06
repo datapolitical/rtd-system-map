@@ -1,4 +1,7 @@
 /classic / 302
 /classic/* / 302
+# The smooth-zoom trial is retired; its old links open the map. The browser keeps the #view.
+/zoom / 302
+/zoom/* / 302
 # Browsers that ask for /favicon.ico get the icon (scripts/icons.mjs).
 /favicon.ico /icons/favicon-32.png 200

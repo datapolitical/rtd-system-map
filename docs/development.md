@@ -3,18 +3,17 @@
 | Branch | Role | Entry point |
 |---|---|---|
 | `main` | Production continuous map | `/`, running `public/js/sheets/main.js` |
-| `zoom-154-merge` | Smooth-zoom trial | `/zoom/`, running `public/js/zoom/main.js` |
 | `classic-archive` | Preserved Classic application | `/classic/`, running `public/js/main.js` in that archive |
 
 Classic was archived at `811135ffe4230f598082667c7fda20994d1bd97d`.
 The archive preserves the complete source snapshot, including the shared data
 build and original checks. It is a source archive, not a separate hosting service.
-Main redirects old `/classic/` links to the current map, preserving the view fragment.
+Main redirects old `/classic/` and `/zoom/` links to the current map, preserving the view fragment and query.
+The smooth-zoom trial is retired: main is the one continuous map, so checks need no separate `/zoom/` pass.
 
 ## Parallel work
 
-Use a separate Git worktree for each active branch. Keep the existing smooth-zoom
-worktree on its branch. Do not change another session's checkout or copy its
+Use a separate Git worktree for each active branch. Do not change another session's checkout or copy its
 generated data back into main.
 
 Each worktree runs its own `npm ci`. Never link `node_modules` to another
@@ -24,11 +23,7 @@ Before installing in a worktree someone else set up, run `ls -ld node_modules`;
 if it is a link, remove the link itself (`rm node_modules`, no trailing slash)
 and then run `npm ci`.
 
-Make current-map and generally applicable data fixes on a small branch from
-`origin/main`, test them, and merge through a pull request. Then merge the
-updated `origin/main` into the smooth-zoom branch. Resolve shared-engine
-conflicts there and run both the normal tests and the trial's checks.
-Trial-specific changes stay on that branch until reviewed.
+Make fixes on a small branch from `origin/main`, test them, and merge through a pull request.
 
 The implementation agent owns routine visual and interaction review, follows
 the evidence requirements in [verification.md](verification.md), and fixes
@@ -62,16 +57,6 @@ Set `CHECK_URL` to a particular preview when testing that build. The nightly
 workflow runs only sheet health; the branch-preview workflow remains disabled
 until deliberately enabled. The nightly job covers production page health.
 
-## Smooth zoom
-
-In the trial worktree, follow `docs/zoom-prototype.md`, which exists only on
-`zoom-154-merge` (PR #224), not on main. Its additional commands
-are `npm run prototype:zoom`, `npm run check:zoom` and
-`npm run check:zoom-spacing`. A normal `npm run build` does not generate the
-trial bundle. Select its generated `/zoom/` preview explicitly and report
-which commit, themes and zoom range were checked. Current-map checks do not
-establish that the trial works.
-
 ## Classic and historical checks
 
 To run the preserved application in a separate worktree:
@@ -99,4 +84,4 @@ CHECK_URL=http://127.0.0.1:8877 npm run check:classic
 
 `npm run check:recall` still checks frozen historical builds. Shared geometry,
 frequency, realtime protocol and data-processing code remain available for the
-current map and planned smooth-zoom features.
+the current map.
