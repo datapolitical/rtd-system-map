@@ -1053,6 +1053,19 @@ map.once('idle', () => {
 // page it sees them itself. What is kept is what was looked at: every sheet's tiles around each
 // view the map visits, including the neighbouring drawings staged by the handoff.
 const firstVisit = 'serviceWorker' in navigator && !navigator.serviceWorker.controller;
+// The worker saved a newer build behind the scenes: offer it, never swap it under the reader.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data?.type !== 'update' || document.getElementById('update')) return;
+    const button = document.createElement('button');
+    button.id = 'update';
+    button.type = 'button';
+    button.textContent = 'A newer map is ready. Reload';
+    button.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:20;padding:10px 16px;border-radius:999px;border:1px solid currentColor;background:Canvas;color:CanvasText;font:600 14px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)';
+    button.addEventListener('click', () => location.reload());
+    document.body.append(button);
+  });
+}
 if ('serviceWorker' in navigator) {
   whenSettled(async () => {
     try {
@@ -1067,6 +1080,8 @@ if ('serviceWorker' in navigator) {
       };
       // Search's scripts too, which the page fetches only when the box is used: so it works offline the first time.
       hand(firstVisit ? ['../../data/directory.json', '../search/box.js', '../search/find.js'].map((f) => new URL(f, import.meta.url).href) : []);
+      // A return visit was served from saved copies; now that it has drawn, look for a newer build.
+      if (navigator.serviceWorker.controller) reg.active?.postMessage({ type: 'revalidate' });
       // What came in between, until the worker sees requests itself.
       if (!navigator.serviceWorker.controller) {
         const more = () => hand();

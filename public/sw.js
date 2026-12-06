@@ -1,18 +1,24 @@
-// The sheets page offline (DESIGN.md, "Quality floor", Offline; issue #14). After one visit the
-// page opens with no connection: its own files from the last time they were fetched, and the
-// tiles (each sheet's and the ground's) of the places looked at.
+// The sheets page offline and on return visits (DESIGN.md, "Quality floor", Offline; issue #14).
+// After one visit the page opens at once from saved copies, with or without a connection: its own
+// files and the tiles (each sheet's and the ground's) of the places looked at.
 //
-// Everything goes to the network first and to this cache only when the network fails, so a new
-// deploy reaches everyone online on their next load and nobody is held on an old version. The
-// tiles are kept apart, so there is a limit to how many. Anything else, the Live relay among it,
-// is never touched here.
+// Saved copies are served FIRST and never waited behind the network (a slow or late connection
+// used to hold a return visit for seconds). Freshness is handled behind the scenes, by build:
+//   - The saved files form one generation (one page cache and one tile cache). A page and
+//     everything it fetches come from the same generation, so two builds never mix.
+//   - Once a visit has drawn, the page asks for a check (message "revalidate"). The worker
+//     re-fetches every saved file, and only if something changed does it save the whole set as
+//     the next generation, all or nothing. It then tells the page ("update"), which offers a reload.
+//   - The next navigation switches to the next generation before answering, so a new deploy
+//     reaches riders on the visit after the check, or at once on that reload.
+//   - A first visit, or a file never saved, goes to the network as before.
+// Anything else, the Live relay among it, is never touched here, so live arrival times are
+// always the relay's own. (The departures files are the timetable, part of the build.)
 
-// v1 also held each sheet's whole drawing, which the page no longer reads: a new name lets it go.
-const PAGE = 'sheets-page-v2';
-// v1 held OpenFreeMap's tiles, before the site served its own: a new name lets it go.
-const TILES = 'sheets-tiles-v3';
-const TILE_CAP = 3000; // about 30 MB at the most; the oldest go first
-const NETWORK_WAIT_MS = 2500;
+const STATE = 'sheets-state'; // one entry: which generations exist
+const STATE_KEY = '/__sheets-state';
+const TILE_CAP = 3000; // per generation, about 30 MB at the most; the oldest go first
+const BATCH = 6;
 
 // The sheets page and what it fetches. Other pages (the classic map) are left to the network.
 const OWN = /^\/(?:|index\.html|js\/.+|vendor\/.+|data\/(?:meta\.json|sheets\.json|directory\.json|programs\.json|facilities\.geojson|stops\.geojson|departures\/[\w-]+\.json))$/;
@@ -22,14 +28,44 @@ const kind = (url) => {
   if (url.origin !== location.origin) return null;
   return TILE.test(url.pathname) ? 'tile' : OWN.test(url.pathname) ? 'own' : null;
 };
+const pageName = (id) => `sheets-p-${id}`;
+const tileName = (id) => `sheets-t-${id}`;
+const cacheFor = (id, k) => (k === 'tile' ? tileName(id) : pageName(id));
+
+// --- Which generation is current -----------------------------------------------------------
+let memo;
+const state = () => (memo ??= (async () => {
+  try {
+    const hit = await (await caches.open(STATE)).match(location.origin + STATE_KEY);
+    return hit ? await hit.json() : {};
+  } catch { return {}; }
+})());
+const save = async (s) => {
+  memo = Promise.resolve(s);
+  await (await caches.open(STATE)).put(location.origin + STATE_KEY, new Response(JSON.stringify(s), { headers: { 'content-type': 'application/json' } }));
+};
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+let creating;
+async function current() {
+  const s = await state();
+  if (s.current) return s;
+  return (creating ??= (async () => { const made = { ...s, current: newId() }; await save(made); return made; })());
+}
+const dropGeneration = async (id) => { if (id) { await caches.delete(pageName(id)); await caches.delete(tileName(id)); } };
+
+// What generation a page belongs to, so its later requests come from the same one.
+const clients = new Map();
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    // A cache this version doesn't name is an old one's.
-    for (const name of await caches.keys()) if (name.startsWith('sheets-') && ![PAGE, TILES].includes(name)) await caches.delete(name);
-    // The page's request leaves at once instead of waiting for this worker to start.
-    await self.registration.navigationPreload?.enable();
+    const s = await state();
+    const live = new Set([STATE, ...[s.current, s.next, s.prev].filter(Boolean).flatMap((id) => [pageName(id), tileName(id)])]);
+    // A cache this version doesn't name is an old one's (older workers' too).
+    for (const name of await caches.keys()) if (name.startsWith('sheets-') && !live.has(name)) await caches.delete(name);
+    // Nothing is fetched on a page's behalf any more: its saved copy is served first.
+    await self.registration?.navigationPreload?.disable();
     await self.clients.claim();
   })());
 });
@@ -40,38 +76,35 @@ async function keep(cacheName, request, response) {
   if (!response || response.status !== 200 || response.redirected || !['basic', 'cors', 'default'].includes(response.type)) return;
   // Not the front page the host answers a tile it doesn't have with, which comes with the tiles'
   // own type (_headers): it is known by its "<".
-  if (cacheName === TILES && new Uint8Array(await response.clone().arrayBuffer())[0] === 0x3c) return;
+  if (cacheName.startsWith('sheets-t-') && new Uint8Array(await response.clone().arrayBuffer())[0] === 0x3c) return;
   const cache = await caches.open(cacheName);
   await cache.put(request, response);
-  if (cacheName === TILES && ++puts % 100 === 0) {
+  if (cacheName.startsWith('sheets-t-') && ++puts % 100 === 0) {
     const keys = await cache.keys();
     for (const old of keys.slice(0, Math.max(0, keys.length - TILE_CAP))) await cache.delete(old);
   }
 }
 
-async function networkFirst(event, key, cacheName = PAGE) {
-  const refresh = (async () => {
-    const response = (await event.preloadResponse) ?? (await fetch(event.request));
-    if (response.ok) await keep(cacheName, key, response.clone());
-    return response;
-  })();
-  // If the saved copy wins, a slow but successful response still updates it for next time.
-  event.waitUntil(refresh.then(() => {}, () => {}));
-  let timer;
-  try {
-    const response = await Promise.race([refresh, new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error('Network did not answer in time')), NETWORK_WAIT_MS);
-    })]);
-    if (!response.ok) {
-      const cached = await caches.match(key, { ignoreSearch: event.request.mode === 'navigate' });
-      if (cached) return cached;
-    }
-    return response;
-  } catch (error) {
-    const cached = await caches.match(key, { ignoreSearch: event.request.mode === 'navigate' });
-    if (cached) return cached;
-    return refresh; // without a saved copy, a slow first visit still gets its answer
-  } finally { clearTimeout(timer); }
+// The saved copy at once; the network only for what was never saved.
+async function saved(event, key, k) {
+  const nav = event.request.mode === 'navigate';
+  let s = await state();
+  if (nav && s.next) {
+    // A complete newer build is waiting: this visit starts on it.
+    await dropGeneration(s.prev);
+    s = { current: s.next, prev: s.current };
+    await save(s);
+  }
+  s = s.current ? s : await current();
+  const earlier = !nav && clients.get(event.clientId);
+  const id = earlier && [s.current, s.prev].includes(earlier) ? earlier : s.current;
+  if (nav && event.resultingClientId) clients.set(event.resultingClientId, id);
+  const name = cacheFor(id, k);
+  const hit = await (await caches.open(name)).match(key);
+  if (hit) return hit;
+  const response = await fetch(event.request);
+  if (response.ok) event.waitUntil(keep(name, key, response.clone()).catch(() => {}));
+  return response;
 }
 
 self.addEventListener('fetch', (event) => {
@@ -81,16 +114,60 @@ self.addEventListener('fetch', (event) => {
   const k = kind(url);
   if (!k) return;
   // The page is kept under its plain address: the theme a link forces is read by the page itself.
-  if (request.mode === 'navigate') event.respondWith(networkFirst(event, new Request(url.origin + url.pathname)));
-  else event.respondWith(networkFirst(event, request, k === 'tile' ? TILES : PAGE));
+  const key = request.mode === 'navigate' ? new Request(url.origin + url.pathname) : request;
+  event.respondWith(saved(event, key, k));
 });
+
+// --- Checking for a new build, behind the scenes ----------------------------------------------
+const sameBytes = async (a, b) => {
+  const tagA = a.headers.get('etag');
+  const tagB = b.headers.get('etag');
+  if (tagA && tagB) return tagA === tagB;
+  const [x, y] = await Promise.all([a.clone().arrayBuffer(), b.clone().arrayBuffer()]);
+  if (x.byteLength !== y.byteLength) return false;
+  const p = new Uint8Array(x);
+  const q = new Uint8Array(y);
+  for (let i = 0; i < p.length; i++) if (p[i] !== q[i]) return false;
+  return true;
+};
+
+let checking;
+const revalidate = () => (checking ??= run().catch(() => {}).finally(() => { checking = null; }));
+async function run() {
+  const s = await state();
+  if (!s.current || s.next) return;
+  const cache = await caches.open(pageName(s.current));
+  const urls = (await cache.keys()).map((r) => r.url);
+  if (!urls.length) return;
+  const fresh = [];
+  let changed = false;
+  for (let i = 0; i < urls.length; i += BATCH) {
+    fresh.push(...await Promise.all(urls.slice(i, i + BATCH).map(async (url) => {
+      const response = await fetch(new Request(url, { cache: 'no-cache' }));
+      if (response.status !== 200 || response.redirected) throw new Error('Not a whole new build');
+      if (!await sameBytes(await cache.match(url), response)) changed = true;
+      return [url, response];
+    })));
+  }
+  if (!changed) return;
+  // All or nothing: the next generation exists only once every file of it is saved.
+  const next = newId();
+  try {
+    const target = await caches.open(pageName(next));
+    for (const [url, response] of fresh) await target.put(url, response);
+  } catch (error) { await dropGeneration(next); throw error; }
+  await save({ ...(await state()), next });
+  for (const client of await self.clients.matchAll({ type: 'window' })) client.postMessage({ type: 'update' });
+}
 
 // The files the first visit fetched before this worker was there to keep them: the page lists
 // them once it has drawn (js/sheets/main.js), and they are kept here, mostly from the browser's
-// own cache.
+// own cache. The page also asks here for the check above, once it has drawn.
 self.addEventListener('message', (event) => {
+  if (event.data?.type === 'revalidate') { event.waitUntil(revalidate()); return; }
   if (event.data?.type !== 'keep' || !Array.isArray(event.data.urls)) return;
   event.waitUntil((async () => {
+    const { current: id } = await current();
     for (const href of event.data.urls) {
       let url;
       try { url = new URL(href, location.origin); } catch { continue; }
@@ -98,8 +175,9 @@ self.addEventListener('message', (event) => {
       if (!k) continue;
       url.hash = '';
       const request = new Request(url.href, { mode: 'cors', credentials: 'omit' });
-      if (await caches.match(request)) continue;
-      try { await keep(k === 'tile' ? TILES : PAGE, request, await fetch(request)); } catch { /* offline again: the next visit keeps it */ }
+      const name = cacheFor(id, k);
+      if (await (await caches.open(name)).match(request)) continue;
+      try { await keep(name, request, await fetch(request)); } catch { /* offline again: the next visit keeps it */ }
     }
   })());
 });
