@@ -18,8 +18,15 @@
 // deployed site says which commit it came from, then runs
 // `wrangler pages deploy`. Credentials come from the environment:
 // CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (docs/upkeep.md).
+//
+// After a successful deploy from main it also refreshes the canonical build on
+// this machine, /srv/projects/rtd-system-map/public (override with
+// RTD_CANONICAL_PUBLIC; "none" turns it off): data/, poster/, tiles/ and
+// vendor/ are replaced with what was just deployed, so the one copy other
+// work builds from is never older than the live site. It keeps no backups;
+// rolling back means Cloudflare's previous deployments.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { cp, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -51,6 +58,40 @@ export function judgePublicExtras(ignored, branch) {
     ['public/poster/', 'public/tiles/', 'public/vendor/'].some((dir) => p.startsWith(dir));
   const extras = ignored.filter((p) => !expected(p));
   return { extras, refuse: branch === 'main' && extras.length > 0 };
+}
+
+// Folders copied to the canonical build after a production deploy.
+export const CANONICAL_FOLDERS = ['data', 'poster', 'tiles', 'vendor'];
+export const DEFAULT_CANONICAL_PUBLIC = '/srv/projects/rtd-system-map/public';
+
+// Replace each CANONICAL_FOLDERS folder in `dest` with the one in `src`. Each
+// is copied beside its target first and renamed over it, so a failed copy
+// leaves the old folder. Returns the folders copied. Does nothing when `dest`
+// does not exist or is the same folder as `src`.
+export async function refreshCanonical(src, dest) {
+  let s, d;
+  try {
+    [s, d] = await Promise.all([stat(src), stat(dest)]);
+  } catch {
+    return [];
+  }
+  if (s.ino === d.ino && s.dev === d.dev) return [];
+  const done = [];
+  for (const name of CANONICAL_FOLDERS) {
+    const from = path.join(src, name);
+    try {
+      await stat(from);
+    } catch {
+      continue;
+    }
+    const next = path.join(dest, `.${name}.new`);
+    await rm(next, { recursive: true, force: true });
+    await cp(from, next, { recursive: true });
+    await rm(path.join(dest, name), { recursive: true, force: true });
+    await rename(next, path.join(dest, name));
+    done.push(name);
+  }
+  return done;
 }
 
 function fail(message) {
@@ -139,6 +180,18 @@ async function main() {
     ['pages', 'deploy', 'public', '--project-name', PROJECT, '--branch', branch, '--commit-hash', sha, '--commit-message', subject, ...(dirty ? ['--commit-dirty=true'] : [])],
     { cwd: ROOT, stdio: 'inherit' },
   );
+  if (up.status === 0 && branch === 'main') {
+    const dest = process.env.RTD_CANONICAL_PUBLIC ?? DEFAULT_CANONICAL_PUBLIC;
+    if (dest !== 'none') {
+      try {
+        const done = await refreshCanonical(path.join(ROOT, 'public'), dest);
+        console.log(done.length ? `Refreshed ${dest}: ${done.join(', ')}` : `Canonical build not refreshed (${dest} missing or this checkout)`);
+      } catch (e) {
+        console.error(`Deployed, but refreshing ${dest} failed: ${e.message}`);
+        process.exit(1);
+      }
+    }
+  }
   process.exit(up.status ?? 1);
 }
 

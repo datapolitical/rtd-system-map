@@ -88,3 +88,26 @@ test('a branch accepts extras and lists them', () => {
 test('a branch with the normal set has no extras', () => {
   assert.deepEqual(judgePublicExtras(normal, 'deploy-from-mini'), { extras: [], refuse: false });
 });
+
+test('refreshCanonical replaces the four built folders and leaves the rest', async () => {
+  const { mkdtemp: mk, readFile: rf, writeFile: wf, mkdir: md, rm: rmf } = await import('node:fs/promises');
+  const { refreshCanonical, CANONICAL_FOLDERS } = await import('../scripts/deploy.mjs');
+  const dir = await mk(path.join(tmpdir(), 'canon-'));
+  try {
+    const src = path.join(dir, 'src');
+    const dest = path.join(dir, 'dest');
+    for (const root of [src, dest]) for (const f of CANONICAL_FOLDERS) await md(path.join(root, f), { recursive: true });
+    await wf(path.join(src, 'data', 'meta.json'), 'new');
+    await wf(path.join(dest, 'data', 'meta.json'), 'old');
+    await wf(path.join(dest, 'data', 'stale.json'), 'stale');
+    await wf(path.join(dest, 'index.html'), 'keep');
+    assert.deepEqual(await refreshCanonical(src, dest), CANONICAL_FOLDERS);
+    assert.equal(await rf(path.join(dest, 'data', 'meta.json'), 'utf8'), 'new');
+    await assert.rejects(rf(path.join(dest, 'data', 'stale.json')));
+    assert.equal(await rf(path.join(dest, 'index.html'), 'utf8'), 'keep');
+    assert.deepEqual(await refreshCanonical(src, src), []);
+    assert.deepEqual(await refreshCanonical(src, path.join(dir, 'missing')), []);
+  } finally {
+    await rmf(dir, { recursive: true, force: true });
+  }
+});

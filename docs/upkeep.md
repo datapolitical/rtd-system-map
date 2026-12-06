@@ -47,6 +47,13 @@ current branch name and commit. A branch other than `main` becomes a preview
 at `<branch>.rtd-system-map.pages.dev`; `main` becomes the live site. Open
 `/deploy-manifest.json` on the site to see which commit it is.
 
+After a successful deploy from `main`, the script also replaces `data/`,
+`poster/`, `tiles/` and `vendor/` in the canonical build on mini,
+`/srv/projects/rtd-system-map/public` (set `RTD_CANONICAL_PUBLIC` to another
+folder, or `none` to skip), with what it just uploaded. That folder is the one
+copy to build from; keep no backup folders. To roll back the live site, use
+Cloudflare's previous deployments, not a local copy.
+
 Wrangler reads its credentials from the environment: `CLOUDFLARE_API_TOKEN`
 is the contents of `~/.config/cloudflare/mini-sites.token` in the account that
 runs the build on mini, and `CLOUDFLARE_ACCOUNT_ID` is the Cloudflare account's
