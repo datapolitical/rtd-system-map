@@ -12,6 +12,7 @@ import { letteringPlan, planReport } from './lib/lettering-plan.mjs';
 import { DRAWINGS, listKey } from '../public/js/sheets/style.js';
 import { resolveVisualFixes, visualFixReport } from './lib/visual-fixes.mjs';
 import visualFixes from './visual-fixes.json' with { type: 'json' };
+import { selectableStops } from '../public/js/route-stops.js';
 
 // The picture must match both the built transit drawing and the code that inks it.
 export async function drawingFingerprint(sheet) {
@@ -103,6 +104,9 @@ export async function writeSheets(dir) {
     for (const f of drawn.features) if (f.properties.shape === 'name') named.add(f.properties.name);
     for (const f of drawn.features) if (f.properties.kind === 'rail') colors.add(f.properties.color);
     await writeFile(path.join(dir, `sheet-${sheet.id}.geojson`), JSON.stringify(drawn));
+    if (sheet.id === DRAWINGS.at(-1).id) {
+      await writeFile(path.join(dir, 'route-stops.geojson'), JSON.stringify(selectableStops(drawn, data.stations, data.stops, data.routes)));
+    }
     planDrawings.push({ id: sheet.id, zoom: sheet.zoom, features: drawn.features.filter((f) => planKinds.has(f.properties.kind)) });
     drawingLists[sheet.id] = listsOf([...drawn.features, ...routeLines]);
     const count = (kind) => drawn.features.filter((f) => f.properties.kind === kind).length;

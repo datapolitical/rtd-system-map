@@ -79,6 +79,16 @@ test('the route directory is available offline; unrelated pages are left alone',
   assert.equal(w.request('/classic/'), undefined);
 });
 
+test('selected stops and the zoom entry use the same offline cache', async () => {
+  for (const path of ['/data/route-stops.geojson', '/zoom', '/zoom/']) {
+    const w = worker();
+    const answer = w.request(path);
+    assert.ok(answer, `${path} is handled by the worker`);
+    w.network.reject(new Error('offline'));
+    assert.equal(await (await answer).text(), 'saved');
+  }
+});
+
 test('tiles for intermediate drawings can be served from the offline cache', async () => {
   const w = worker();
   const answer = w.request('/tiles/sheet-2.5/12/853/1554.pbf');
