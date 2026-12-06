@@ -69,7 +69,7 @@ we are" section from them (closed issues show as done).
 - Read [docs/development.md](docs/development.md) for the branch boundaries.
   `main` owns the one continuous map; `classic-archive` preserves the earlier
   application. Do not merge the archive back into main or restore Classic
-  under `public/`. The smooth-zoom trial is retired; `/zoom/` redirects to `/`.
+  under `public/`. The smooth-zoom trial is retired; `/zoom/` is gone, with no redirect.
 - `npm run check` checks the current sheet map. `check:classic*` requires an
   explicitly selected archive server and never substitutes for a current-map check.
 

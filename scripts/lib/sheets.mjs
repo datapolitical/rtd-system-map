@@ -2907,9 +2907,17 @@ export function noded(streets, snap, reach = snap) {
     corners.push(c);
     return c;
   };
+  // One place is one corner: ends at the very same point go to the same corner, whichever street
+  // is read first. Else a point on the chain of welded ends reaches one corner for one street and,
+  // read after a nearer corner exists, another for the next, and the links between them (each short,
+  // each seeming to start and end at one corner) are all dropped, leaving a hole in the street.
+  const placed = new Map();
   const weldEnd = (p) => {
+    const at = `${p[0]},${p[1]}`;
+    if (placed.has(at)) return placed.get(at);
     const c = weld(p);
     welded.set(cellOf(p), [...(welded.get(cellOf(p)) ?? []), { p: [...p], c }]);
+    placed.set(at, c);
     return c;
   };
   for (const path of paths) {

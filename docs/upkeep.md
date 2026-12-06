@@ -77,7 +77,7 @@ building production too when this change is merged.
 A fresh checkout has no `public/data` or `public/poster`, so run
 `npm run build:data` (about six minutes) before `npm run deploy`, `npm run dev`
 or the tests that read the built map; those tests skip when it is missing.
-The smooth-zoom trial is retired (2026-12-05); `/zoom/` redirects to `/`.
+The smooth-zoom trial is retired (2026-12-05); `/zoom/` is gone, with no redirect.
 
 ## When the basemap should be newer
 

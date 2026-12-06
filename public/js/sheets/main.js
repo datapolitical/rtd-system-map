@@ -7,6 +7,7 @@ import { readView, writeView, drawsRoute, renamedRoutes } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId } from './drawing-handoff.js';
+import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -66,6 +67,10 @@ const home = hub ? [hub[0], hub[1] - 0.035] : [(west + east) / 2, (south + north
 // empty: the host answers a file it doesn't have with the front page.
 const isTile = (path) => path.startsWith('/tiles/');
 const notTile = (data) => new Uint8Array(data)[0] === 0x3c;
+let routeStopData = { type: 'FeatureCollection', features: [] };
+const readRouteStops = routeStopSource(new URL('../../data/route-stops.geojson', import.meta.url));
+let stopRequest = 0;
+let stopStatus = '';
 maplibregl.addProtocol('early', async ({ url }, abort) => {
   const plain = url.slice('early://'.length);
   const path = new URL(plain).pathname;
@@ -85,6 +90,8 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
 // `only`: the drawings to install before the opening view is shown.
 function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
+  style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
+  style.layers.push(...routeStopLayers(PALETTES[t]));
   // Land cover uses the continuous base source. Each drawing's roads and
   // labels also read the ground tiles, at a stable zoom for that drawing.
   for (const { id } of DRAWINGS) style.sources[`ground-${id}`] = { ...style.sources.ground };
@@ -317,7 +324,8 @@ let redrawDepartures = null;
 const searchBar = document.querySelector('#finder .bar');
 const searchBox = document.querySelector('#search');
 // The place search found, ringed on the map until the next tap (goTo, below).
-const found = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'found' }) });
+const found = new maplibregl.Marker({ anchor: 'center', element: Object.assign(document.createElement('div'), { className: 'found' }) });
+let foundPlace = null;
 let panelOpen = false; // the route panel's fold (tell)
 // The route panel's words (js/panel/route.js) are not the opening view's: they load once it has
 // settled, or with the first route's card if that comes sooner.
@@ -337,8 +345,33 @@ function setPick(p) {
   map.setGlobalStateProperty('rail', p?.mode === 'rail' ? p.route : '');
   window.sheetsPick = p;
   document.documentElement.classList.toggle('picked', !!p);
+  showRouteStops(p);
   remember();
   markKey();
+}
+function stopHint() {
+  return stopStatus === 'loading' ? 'Loading stops…' : stopStatus === 'error' ? 'Stops aren’t loading. Tap this line again to retry.'
+    : routeStopData.features.length ? 'Tap a stop for next arrivals' : 'No stops listed for this line';
+}
+function updateStopHint() {
+  const hint = card.querySelector('[data-stop-hint]');
+  if (hint) hint.textContent = stopHint();
+}
+async function showRouteStops(p) {
+  const request = ++stopRequest;
+  routeStopData = { type: 'FeatureCollection', features: [] };
+  map.getSource('route-stops')?.setData(routeStopData);
+  stopStatus = p ? 'loading' : '';
+  updateStopHint();
+  if (!p) return;
+  try {
+    const data = await readRouteStops(p);
+    if (request !== stopRequest) return;
+    routeStopData = data;
+    map.getSource('route-stops')?.setData(data);
+    stopStatus = 'ready';
+  } catch { if (request !== stopRequest) return; stopStatus = 'error'; }
+  updateStopHint();
 }
 map.on('idle', () => busFallback(map, picked, activeDrawing().id));
 function chip(r) {
@@ -374,8 +407,14 @@ function keepVisible() {
 function tell(what, { pick = null, announce = true } = {}) {
   shown = what;
   // A card redrawn while the keyboard is in it (a route's, when RTD's name for it arrives) keeps the focus.
+  // It goes back to the same route's button when the redrawn card has one, not to the card's first.
   const held = card.contains(document.activeElement);
-  const keepFocus = () => { if (held && !card.contains(document.activeElement)) (card.querySelector('button:not(.close)') ?? card.querySelector('button.close'))?.focus({ preventScroll: true }); };
+  const heldChip = held ? document.activeElement.closest?.('button[data-route]') : null;
+  const keepFocus = () => {
+    if (!held || card.contains(document.activeElement)) return;
+    const same = heldChip && [...card.querySelectorAll('button[data-route]')].find((b) => b.dataset.mode === heldChip.dataset.mode && b.dataset.route === heldChip.dataset.route);
+    (same ?? card.querySelector('button:not(.close)') ?? card.querySelector('button.close'))?.focus({ preventScroll: true });
+  };
   const { title, note, lead, groups = [] } = what;
   const routes = routesOf(what);
   const hint = hintFor(routes);
@@ -385,6 +424,8 @@ function tell(what, { pick = null, announce = true } = {}) {
   // A picked route's own card: its chip and RTD's name on one line, its ends and how often it
   // runs under them, and nothing else, so it covers as little of the map as it can (DESIGN.md).
   card.classList.toggle('route', what.kind === 'route');
+  const arrivals = what.station != null || what.stops?.length;
+  card.classList.toggle('arrival', Boolean(arrivals));
   if (what.kind === 'route') {
     // The route panel (js/panel/route.js): how often it runs through the week, its first and
     // last trips and RTD's timetable, folded under the card's two lines until asked for.
@@ -393,10 +434,14 @@ function tell(what, { pick = null, announce = true } = {}) {
     card.classList.toggle('open', Boolean(panel) && panelOpen);
     card.innerHTML = `<div class="head"><div class="routes">${routes.map(chip).join('')}</div><b id="card-title" role="heading" aria-level="2">${esc(what.name)}</b></div>`
       + `${what.line ? `<span class="line">${detail(what.line)}</span>` : ''}`
+      + `<span class="hint" data-stop-hint>${stopHint()}</span>`
       + (panel ? `<button type="button" class="more" aria-expanded="${panelOpen}" aria-controls="route-more">Times through the week<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5.5 8 4.5 4.5L14.5 8"/></svg></button>`
         + `<div id="route-more"${panelOpen ? '' : ' hidden'}>${panelCode.routePanelHtml(panel)}</div>` : '')
       + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
     card.hidden = false;
+    clearInterval(departuresTimer);
+    redrawDepartures = null;
+    liveWatch?.watch([]);
     sayCard({ title: what.name, note: what.line });
     keepFocus();
     requestAnimationFrame(keepVisible);
@@ -404,11 +449,12 @@ function tell(what, { pick = null, announce = true } = {}) {
   }
   // Each letter is said as its stop ("Stop A"), then its routes.
   const rows = groups.length ? `<div class="rows">${groups.map((g, i) => `<i class="g${i % GROUP_INK.light.length}"><span class="sr">Stop </span>${esc(g.letter)}</i><div class="routes">${g.routes.map(chip).join('')}</div>`).join('')}</div>` : '';
-  const list = what.routes?.length ? `${what.also ? `<span>${esc(what.also)}</span>` : ''}<div class="routes">${what.routes.map(chip).join('')}</div>` : '';
+  const list = !arrivals && what.routes?.length ? `${what.also ? `<span>${esc(what.also)}</span>` : ''}<div class="routes">${what.routes.map(chip).join('')}</div>` : '';
   // A plain card says what it is before its routes; a stop-group card leads with its letters.
   const said = note ? `<span>${detail(note)}</span>` : '';
-  card.innerHTML = `<b id="card-title" role="heading" aria-level="2">${title}</b>${lead ? `<span>${esc(lead)}</span>` : ''}${groups.length ? '' : said}${rows}${list}${groups.length ? said : ''}<span class="hint">${hint}</span>`
-    + '<div class="departures" hidden></div><button type="button" class="close" aria-label="Close">\u00d7</button>';
+  card.innerHTML = `<b id="card-title" role="heading" aria-level="2">${title}</b>${lead ? `<span>${esc(lead)}</span>` : ''}${groups.length ? '' : said}${arrivals ? '' : rows}${list}${groups.length ? said : ''}${arrivals ? '' : `<span class="hint">${hint}</span>`}`
+    + '<div class="departures" hidden></div>'
+    + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
   showDepartures(what);
   card.classList.remove('list');
   card.hidden = false;
@@ -423,10 +469,18 @@ function close({ focus = false } = {}) {
   if (redrawDepartures) { redrawDepartures = null; liveWatch?.watch([]); }
   shown = null;
   selectedAt = null;
+  foundPlace = null;
+  clearInterval(departuresTimer);
   if (picked) { setPick(null); say(pickSaid(null)); }
   if (focus) (opener ?? map.getCanvas()).focus({ preventScroll: true });
 }
 card.addEventListener('click', (e) => {
+  if (e.target.closest('button.all-departures')) {
+    shown.moreDepartures = !shown.moreDepartures;
+    redrawDepartures?.();
+    card.querySelector('button.all-departures')?.focus({ preventScroll: true });
+    return;
+  }
   // The route panel's fold: open or shut, it stays that way for the next route too.
   const more = e.target.closest('button.more');
   if (more) {
@@ -453,10 +507,34 @@ card.addEventListener('click', (e) => {
   for (const row of card.querySelectorAll('.rows > .routes')) row.previousElementSibling.classList.toggle('selected', !!row.querySelector('[aria-pressed="true"]'));
   const hint = card.querySelector('.hint');
   if (shown && hint) hint.textContent = hintFor(routesOf(shown));
+  if (shown && card.classList.contains('arrival')) {
+    shown.departureRoute = picked?.route;
+    // A chip pressed inside the departures box is redrawn with the box, so the box stays open and the
+    // chip gets its focus back when it is drawn (the keyboard must be able to press it again to clear).
+    const inBox = Boolean(b.closest('.departures'));
+    if (!inBox) shown.moreDepartures = false;
+    shown.focusChip = inBox ? p : null;
+    showDepartures(shown);
+  }
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { found.remove(); close({ focus: card.contains(document.activeElement) }); } });
 // Panning only moves the sheet. Names keep the places chosen by the build.
 map.on('idle', keepVisible);
+// A handoff can settle after the search's first idle. Re-anchor to the visible mark each time,
+// including later zooms and a theme change, rather than keeping the original survey point.
+function alignFound() {
+  if (!foundPlace || !selectedAt || !found.getElement().isConnected) return;
+  const n = activeDrawing().id;
+  const ids = ['route-stops', ...(foundPlace.kind === 'stop' ? ['stop', 'pick-stop', 'group-stop'] : ['station']).map((k) => `${k}-${n}`)]
+    .filter((id) => map.getLayer(id));
+  const mark = map.queryRenderedFeatures({ layers: ids }).find((f) => String(f.properties.id) === String(foundPlace.id)
+    && (f.properties.mode ? (f.properties.mode === 'rail' ? 'station' : 'stop') === foundPlace.kind : true));
+  if (!mark) return;
+  const at = markCenter(mark);
+  found.setLngLat(at);
+  selectedAt = at;
+}
+map.on('idle', alignFound);
 // On the whole district a town's name that would run off the screen is left off, not cut (Chris,
 // 2026-11-20, of Boulder and Parker at a phone's edges): each town's name is measured where it is
 // centred on its point (style.js, place: its size, capitals and spacing) and kept only whole on
@@ -527,8 +605,13 @@ const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }))
 map.on('click', (e) => {
   opener = null;
   found.remove();
+  foundPlace = null;
   selectedAt = e.lngLat;
   const n = activeDrawing().id;
+  const touch = [[e.point.x - 22, e.point.y - 22], [e.point.x + 22, e.point.y + 22]];
+  const selectedStop = nearestStop(map.getLayer('route-stops') ? map.queryRenderedFeatures(touch, { layers: ['route-stops'] }) : [], e.point, (at) => map.project(at));
+  if (selectedStop) return placeCard({ [selectedStop.properties.mode === 'rail' ? 'station' : 'stop']: selectedStop.properties,
+    feature: selectedStop, departureRoute: picked?.route });
   const reach = 9;
   const box = [[e.point.x - reach, e.point.y - reach], [e.point.x + reach, e.point.y + reach]];
   const hit = (ids) => map.queryRenderedFeatures(box, { layers: ids.map((id) => `${id}-${n}`).filter((id) => map.getLayer(id)) });
@@ -539,7 +622,9 @@ map.on('click', (e) => {
   const lettered = station ? null : hit(['group-stop', 'pick-letter', 'stop-letter'])[0]?.properties;
   if (lettered?.letter) return placeCard({ lettered });
   const bus = hit(['bus']).map((f) => f.properties).sort((a, b) => b.n - a.n)[0];
-  const stop = hit(['stop'])[0]?.properties;
+  const stopMark = nearestStop(hit(['stop', 'pick-stop']), e.point, (at) => map.project(at));
+  const stop = stopMark?.properties;
+  if (stop) return placeCard({ stop, feature: stopMark });
   const what = pickFrom({
     station,
     letter: hit(['letter'])[0]?.properties,
@@ -549,11 +634,7 @@ map.on('click', (e) => {
     bus,
   });
   if (!what) {
-    card.hidden = true;
-    shown = null;
-    if (picked) say(pickSaid(null));
-    setPick(null);
-    return;
+    return close();
   }
   if (what.bus === bus?.routes && bus?.groups) {
     return tell({ title: esc(bus.street), lead: 'Routes by the letter of their stop', groups: groupList(bus.groups),
@@ -594,10 +675,12 @@ const loadDepartures = async () => {
 // What a tapped place's card asks the timetable for: a station's platforms, or one stop.
 const leaves = ({ station, stop }) => (station?.id != null ? { station: station.id } : stop?.id != null ? { stops: [String(stop.id)] } : {});
 let departuresTimer = 0;
+let departureRequest = 0;
 const departureChip = (row) => {
-  const color = drawnRoutes?.rail?.includes(row.route) ? colorOf.get(row.route) : null;
+  const mode = drawnRoutes?.rail?.includes(row.route) ? 'rail' : 'bus';
+  const color = mode === 'rail' ? colorOf.get(row.route) : null;
   const look = color ? ` class="chip rail" style="background:${esc(color)};color:${esc(inkOn(color))}"` : ' class="chip"';
-  return `<b${look}><span class="sr">${color ? '' : 'Route '}</span>${esc(row.name)}<span class="sr">${color ? ' Line' : ''}</span></b>`;
+  return `<button type="button"${look} data-mode="${mode}" data-route="${esc(row.route)}" aria-pressed="${picked?.mode === mode && picked.route === row.route}"><span class="sr">${color ? '' : 'Route '}</span>${esc(row.name)}<span class="sr">${color ? ' Line' : ''}</span></button>`;
 };
 // RTD's live predictions for the card's stops (js/panel/live.js), asked of the site's relay only
 // while a stop's or a station's card is open. Without them (an older relay, a feed that fails, a
@@ -614,22 +697,27 @@ const loadLive = async () => {
 // How long live times may take to arrive before the card says they aren't loading.
 const LIVE_WAIT_MS = 20_000;
 async function showDepartures(what) {
+  const request = ++departureRequest;
   clearInterval(departuresTimer);
   redrawDepartures = null;
   const box = card.querySelector('.departures');
   if (!box || (what.station == null && !what.stops?.length)) { liveWatch?.watch([]); return; }
+  box.innerHTML = '<p class="none">Loading departures…</p>';
+  box.hidden = false;
+  liveWatch?.watch([]);
   try {
     const { upcoming, clockIn, departuresHtml, accessible } = await loadDepartures();
     const { index, records, ids } = await departures.stops({ stops: what.stops ?? [], station: what.station ?? null });
-    if (shown !== what || !box.isConnected) return;
+    if (request !== departureRequest || shown !== what || !box.isConnected) return;
     // A stop's own line under its departures: its number, and whether a wheelchair can board there.
-    const about = what.stops?.length === 1 ? [`Stop ${what.stops[0]}`, accessible(records[0])].filter(Boolean).join(' · ') : '';
+    const about = what.stops?.length === 1 ? [what.note?.includes(what.stops[0]) ? '' : `Stop ${what.stops[0]}`, accessible(records[0])].filter(Boolean).join(' · ') : '';
     const live = records.length ? await loadLive().catch(() => null) : null;
-    if (shown !== what || !box.isConnected) return;
+    if (request !== departureRequest || shown !== what || !box.isConnected) return;
     const asked = Date.now();
     let trips = null; // each departure's trip, read once predictions arrive
     let tripsAsked = false;
     const draw = () => {
+      if (request !== departureRequest || shown !== what || !box.isConnected) return;
       const now = Date.now();
       const state = live ? liveWatch.state() : null;
       const isFresh = Boolean(live && state && live.fresh(state, now));
@@ -639,21 +727,34 @@ async function showDepartures(what) {
       }
       const next = records.length ? upcoming(records, index, clockIn(new Date(now), index.tz), {
         first: (route) => Boolean(drawnRoutes?.rail?.includes(route)),
+        only: (route) => !what.departureRoute || route === what.departureRoute,
         live: isFresh && trips ? live.liveFor(state, ids, trips, index, now) : null,
       }) : null;
       // Which kind of time is shown is always said. Live times were tried and are not here: said too.
       const failed = live && !isFresh && (state?.problem || now - asked > LIVE_WAIT_MS);
-      const kind = next?.live ? 'Minutes are RTD’s live predictions. Clock times are scheduled.' : failed && next?.rows.length ? 'Live times aren’t loading. These are scheduled.' : '';
-      box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures, ${next?.live ? 'live' : 'scheduled'}</span>`
-        + (next ? departuresHtml(next, { chip: departureChip }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
+      const kind = next?.live ? 'Minutes live · clock times scheduled' : failed && next?.rows.length ? 'Scheduled · live times unavailable' : '';
+      const most = what.moreDepartures ? Infinity : 3;
+      const lines = routesOf(what);
+      const expand = (next?.rows.length ?? 0) > 3 || lines.length > 1;
+      // A redraw while the keyboard is in the box (a live update, or a chip pressed) keeps its place.
+      const heldChip = box.contains(document.activeElement) ? document.activeElement.closest('button[data-route]') : null;
+      const keep = what.focusChip ?? (heldChip ? { mode: heldChip.dataset.mode, route: heldChip.dataset.route } : null);
+      const heldMore = box.contains(document.activeElement) && document.activeElement.matches('button.all-departures');
+      what.focusChip = null;
+      box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures${what.departureRoute ? ` · ${esc(what.departureRoute)}` : ''}, ${next?.live ? 'live' : 'scheduled'}</span>`
+        + (next ? departuresHtml(next, { chip: departureChip, most }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
+        + (expand ? `<button type="button" class="all-departures" aria-expanded="${Boolean(what.moreDepartures)}">${what.moreDepartures ? 'Show less' : next?.rows.length > 3 ? 'All departures and lines' : 'Lines here'}</button>` : '')
+        + (what.moreDepartures && lines.length > 1 ? `<div class="routes">${lines.map(chip).join('')}</div>` : '')
         + (kind ? `<p class="kind">${esc(kind)}</p>` : '')
         + (about ? `<p class="about">${detail(about)}</p>` : '');
       box.dataset.kind = next?.live ? 'live' : 'scheduled';
       box.hidden = false;
+      const back = keep && [...box.querySelectorAll('button[data-route]')].find((c) => c.dataset.mode === keep.mode && c.dataset.route === keep.route);
+      (back ?? (heldMore ? box.querySelector('button.all-departures') : null))?.focus({ preventScroll: true });
     };
     draw();
+    redrawDepartures = () => { if (shown === what && box.isConnected && !card.hidden) draw(); };
     if (live) {
-      redrawDepartures = () => { if (shown === what && box.isConnected && !card.hidden) draw(); };
       liveWatch.watch(ids);
     }
     departuresTimer = setInterval(() => {
@@ -661,20 +762,26 @@ async function showDepartures(what) {
       else { clearInterval(departuresTimer); if (redrawDepartures) { redrawDepartures = null; liveWatch?.watch([]); } }
     }, 15_000);
   } catch {
-    if (shown !== what || !box.isConnected) return;
+    if (request !== departureRequest || shown !== what || !box.isConnected) return;
     box.innerHTML = '<p class="none">Departure times aren’t loading. Check your connection.</p>';
     box.hidden = false;
   }
 }
 
 // A station's or a stop's card, from a tap or from the list of what's in view.
-function placeCard({ station, lettered, stop }, { focus = false } = {}) {
+function placeCard({ station, lettered, stop, feature, departureRoute }, { focus = false } = {}) {
+  if (feature) {
+    selectedAt = markCenter(feature);
+    foundPlace = { id: feature.properties.id, kind: station ? 'station' : 'stop' };
+    found.getElement().classList.toggle('stop', !station);
+    found.setLngLat(selectedAt).addTo(map);
+  }
   if (lettered) {
     tell({ title: esc(lettered.name), note: `Bus stop ${lettered.letter}${lettered.heading ? ` · ${lettered.heading}` : ''}`,
       groups: groupList(`${lettered.letter} ${routeList(lettered.routes).join(' ')}`), ...leaves({ stop: lettered }) });
   } else {
     const what = pickFrom({ station, stop });
-    tell({ title: what.title, note: what.note, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')], ...leaves({ station, stop }) });
+    tell({ title: what.title, note: what.note, departureRoute, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')], ...leaves({ station, stop }) });
   }
   // Opened from the list, the card takes the focus its button had: the button is gone.
   if (focus) (card.querySelector('button:not(.close)') ?? card.querySelector('button.close')).focus();
@@ -835,11 +942,16 @@ function inView() {
   const drawn = (id) => (map.getLayer(`${id}-${n}`) ? map.queryRenderedFeatures({ layers: [`${id}-${n}`] }).map((f) => f.properties) : []);
   const once = (list, key) => [...new Map(list.map((p) => [key(p), p])).values()];
   for (const p of drawn('rail')) if (p.color) colorOf.set(p.route, p.color);
-  const stations = once(drawn('station'), (p) => p.name).sort(byName).map((station) => ({ name: station.name, station }));
-  const stops = [
+  const selected = map.queryRenderedFeatures({ layers: ['route-stops'] }).map((feature) => {
+    const p = feature.properties;
+    return { name: [p.name, p.heading].filter(Boolean).join(', '), [p.mode === 'rail' ? 'station' : 'stop']: p, feature, departureRoute: picked?.route };
+  });
+  const stations = once([...drawn('station').map((station) => ({ name: station.name, station })), ...selected.filter((p) => p.station)], (p) => p.station.id ?? p.name).sort(byName);
+  const stops = once([
     ...once(drawn('group-stop').filter((p) => p.letter), (p) => `${p.name}|${p.letter}`).map((lettered) => ({ name: `${lettered.name}, stop ${lettered.letter}`, lettered })),
     ...once(drawn('stop'), (p) => `${p.name}|${p.heading}`).map((stop) => ({ name: [stop.name, stop.heading].filter(Boolean).join(', '), stop })),
-  ].sort(byName);
+    ...selected.filter((p) => p.stop),
+  ], (p) => p.stop?.id ?? p.name).sort(byName);
   const lines = rails([...new Set(drawn('rail').map((p) => p.route))]).sort(byRoute);
   const routes = [...new Set(drawn('bus').flatMap((p) => routeList(p.routes)))].map((route) => ({ mode: 'bus', route })).sort(byRoute);
   return { places: [...stations, ...stops], stations: stations.length, routes: [...lines, ...routes], lines: lines.length };
@@ -847,6 +959,11 @@ function inView() {
 function showList() {
   selectedAt = null;
   found.remove();
+  foundPlace = null;
+  clearInterval(departuresTimer);
+  redrawDepartures = null;
+  liveWatch?.watch([]);
+  card.classList.remove('route', 'arrival');
   const { places, stations, routes, lines } = inView();
   shown = { list: true, places, routes };
   opener = listButton;
@@ -918,14 +1035,16 @@ function frame(r) {
 }
 function openCard(p, { framed = false, entry } = {}) {
   if (!pickCard(p ?? {})) return;
+  let routeCard = null;
   const fill = (r, announce = false) => {
-    if (picked !== p) return;
+    if (picked !== p || (routeCard && shown !== routeCard)) return;
     const what = pickCard(p, r);
-    tell({ ...what, entry: r, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')] }, { pick: p, announce });
+    routeCard = { ...what, entry: r, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')] };
+    tell(routeCard, { pick: p, announce });
   };
   fill(entry, true);
   // RTD's name for it, its ends and how often it runs come from the directory, read once.
-  routeEntry(p).then((r) => { if (!r) return; fill(r); if (framed && picked === p) frame(r); });
+  routeEntry(p).then((r) => { if (!r) return; fill(r); if (framed && picked === p && shown === routeCard) frame(r); });
   if (p.mode === 'rail' && !colorOf.has(p.route)) map.once('idle', () => routeEntry(p).then(fill));
 }
 // A picked route the address names is set once the map has its style, if the sheets still draw
@@ -983,28 +1102,13 @@ function goTo(r, from) {
   if (picked) { setPick(null); say(pickSaid(null)); }
   map.easeTo({ center: r.at, zoom: Math.max(map.getZoom(), want), duration: 380 });
   selectedAt = r.at;
+  found.getElement().classList.toggle('stop', r.kind === 'stop');
   found.setLngLat(r.at).addTo(map);
   // The sheet draws a stop's or a station's mark where the build placed it, beside its street,
   // which is not always RTD's own point for it. Once the sheet has drawn, the ring and the
   // card's place move onto the mark itself, so the ring sits round what it names.
-  if (r.kind !== 'place' && r.id != null) {
-    const ring = found.getElement();
-    map.once('idle', () => {
-      if (!ring.isConnected || selectedAt !== r.at) return;
-      const n = activeDrawing().id;
-      const layers = (r.kind === 'stop' ? ['stop', 'group-stop'] : ['station']).map((k) => `${k}-${n}`).filter((id) => map.getLayer(id));
-      const mark = layers.length ? map.queryRenderedFeatures({ layers }).find((f) => String(f.properties.id) === String(r.id)) : null;
-      if (!mark) return;
-      // A stop's mark is a point; a station's is a drawn shape, ringed round its middle.
-      const points = mark.geometry.coordinates.flat(Infinity);
-      const xs = points.filter((_, i) => i % 2 === 0);
-      const ys = points.filter((_, i) => i % 2 === 1);
-      const at = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
-      found.setLngLat(at);
-      selectedAt = at;
-      keepVisible();
-    });
-  }
+  foundPlace = r.kind !== 'place' && r.id != null ? { id: r.id, kind: r.kind } : null;
+  map.once('idle', () => { alignFound(); keepVisible(); });
   // A stop or a station search found shows its next departures, as one tapped does (leaves).
   tell({ title: esc(r.name), note: r.note, also: r.lead, routes: r.routes.map((x) => (x.mode === 'rail' ? { ...x, color: colorOf.get(x.route) ?? x.color ?? '#888888' } : x)),
     ...leaves({ station: r.kind === 'station' ? r : null, stop: r.kind === 'stop' ? r : null }) });
@@ -1053,6 +1157,19 @@ map.once('idle', () => {
 // page it sees them itself. What is kept is what was looked at: every sheet's tiles around each
 // view the map visits, including the neighbouring drawings staged by the handoff.
 const firstVisit = 'serviceWorker' in navigator && !navigator.serviceWorker.controller;
+// The worker saved a newer build behind the scenes: offer it, never swap it under the reader.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data?.type !== 'update' || document.getElementById('update')) return;
+    const button = document.createElement('button');
+    button.id = 'update';
+    button.type = 'button';
+    button.textContent = 'A newer map is ready. Reload';
+    button.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:20;padding:10px 16px;border-radius:999px;border:1px solid currentColor;background:Canvas;color:CanvasText;font:600 14px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)';
+    button.addEventListener('click', () => location.reload());
+    document.body.append(button);
+  });
+}
 if ('serviceWorker' in navigator) {
   whenSettled(async () => {
     try {
@@ -1067,6 +1184,8 @@ if ('serviceWorker' in navigator) {
       };
       // Search's scripts too, which the page fetches only when the box is used: so it works offline the first time.
       hand(firstVisit ? ['../../data/directory.json', '../search/box.js', '../search/find.js'].map((f) => new URL(f, import.meta.url).href) : []);
+      // A return visit was served from saved copies; now that it has drawn, look for a newer build.
+      if (navigator.serviceWorker.controller) reg.active?.postMessage({ type: 'revalidate' });
       // What came in between, until the worker sees requests itself.
       if (!navigator.serviceWorker.controller) {
         const more = () => hand();

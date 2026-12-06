@@ -112,6 +112,14 @@ test('the holiday shows its own timetable; a day with no service shows none', ()
   assert.match(departuresHtml(none), /No departures in the next 3 hours/);
 });
 
+test('a picked line shows only its own departures, preserving both directions and timetable names', () => {
+  const next = upcoming([record('100')], index, at('20261130', 7, 55), { only: (route) => route === '9' });
+  assert.deepEqual(next.rows.map((r) => [r.route, r.name, r.headsign]), [
+    ['9', '9', 'Downtown'], ['9', '9', 'Uptown'], ['9', '9L', 'Downtown'],
+  ]);
+  assert.deepEqual(upcoming([record('100')], index, at('20261130', 7, 55), { only: (route) => route === 'R' }).rows, []);
+});
+
 test('a service day runs past midnight: last night\'s late trips are still to come', () => {
   // 11:45pm Monday: the 11:50pm, then the 12:10am that belongs to Monday's service.
   assert.deepEqual(flat(upcoming([record('100')], index, at('20261130', 23, 45))), ['9 Downtown 11:50pm,12:10am']);

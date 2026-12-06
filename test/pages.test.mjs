@@ -21,7 +21,7 @@ test('the sheet map is the only deployed application; old Classic links redirect
     assert.ok(!fs.existsSync(path.join(PUBLIC, 'js', name)), `${name} is not deployed`);
   }
   const redirects = fs.readFileSync(path.join(PUBLIC, '_redirects'), 'utf8');
-  for (const from of ['/classic', '/classic/*', '/zoom', '/zoom/*']) assert.ok(redirects.split('\n').includes(`${from} / 302`));
+  for (const from of ['/classic', '/classic/*']) assert.ok(redirects.split('\n').includes(`${from} / 302`));
 });
 
 test('each page asks only for files the site has', () => {
