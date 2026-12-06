@@ -407,8 +407,14 @@ function keepVisible() {
 function tell(what, { pick = null, announce = true } = {}) {
   shown = what;
   // A card redrawn while the keyboard is in it (a route's, when RTD's name for it arrives) keeps the focus.
+  // It goes back to the same route's button when the redrawn card has one, not to the card's first.
   const held = card.contains(document.activeElement);
-  const keepFocus = () => { if (held && !card.contains(document.activeElement)) (card.querySelector('button:not(.close)') ?? card.querySelector('button.close'))?.focus({ preventScroll: true }); };
+  const heldChip = held ? document.activeElement.closest?.('button[data-route]') : null;
+  const keepFocus = () => {
+    if (!held || card.contains(document.activeElement)) return;
+    const same = heldChip && [...card.querySelectorAll('button[data-route]')].find((b) => b.dataset.mode === heldChip.dataset.mode && b.dataset.route === heldChip.dataset.route);
+    (same ?? card.querySelector('button:not(.close)') ?? card.querySelector('button.close'))?.focus({ preventScroll: true });
+  };
   const { title, note, lead, groups = [] } = what;
   const routes = routesOf(what);
   const hint = hintFor(routes);
@@ -503,7 +509,11 @@ card.addEventListener('click', (e) => {
   if (shown && hint) hint.textContent = hintFor(routesOf(shown));
   if (shown && card.classList.contains('arrival')) {
     shown.departureRoute = picked?.route;
-    shown.moreDepartures = false;
+    // A chip pressed inside the departures box is redrawn with the box, so the box stays open and the
+    // chip gets its focus back when it is drawn (the keyboard must be able to press it again to clear).
+    const inBox = Boolean(b.closest('.departures'));
+    if (!inBox) shown.moreDepartures = false;
+    shown.focusChip = inBox ? p : null;
     showDepartures(shown);
   }
 });
@@ -726,6 +736,11 @@ async function showDepartures(what) {
       const most = what.moreDepartures ? Infinity : 3;
       const lines = routesOf(what);
       const expand = (next?.rows.length ?? 0) > 3 || lines.length > 1;
+      // A redraw while the keyboard is in the box (a live update, or a chip pressed) keeps its place.
+      const heldChip = box.contains(document.activeElement) ? document.activeElement.closest('button[data-route]') : null;
+      const keep = what.focusChip ?? (heldChip ? { mode: heldChip.dataset.mode, route: heldChip.dataset.route } : null);
+      const heldMore = box.contains(document.activeElement) && document.activeElement.matches('button.all-departures');
+      what.focusChip = null;
       box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures${what.departureRoute ? ` · ${esc(what.departureRoute)}` : ''}, ${next?.live ? 'live' : 'scheduled'}</span>`
         + (next ? departuresHtml(next, { chip: departureChip, most }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
         + (expand ? `<button type="button" class="all-departures" aria-expanded="${Boolean(what.moreDepartures)}">${what.moreDepartures ? 'Show less' : next?.rows.length > 3 ? 'All departures and lines' : 'Lines here'}</button>` : '')
@@ -734,6 +749,8 @@ async function showDepartures(what) {
         + (about ? `<p class="about">${detail(about)}</p>` : '');
       box.dataset.kind = next?.live ? 'live' : 'scheduled';
       box.hidden = false;
+      const back = keep && [...box.querySelectorAll('button[data-route]')].find((c) => c.dataset.mode === keep.mode && c.dataset.route === keep.route);
+      (back ?? (heldMore ? box.querySelector('button.all-departures') : null))?.focus({ preventScroll: true });
     };
     draw();
     redrawDepartures = () => { if (shown === what && box.isConnected && !card.hidden) draw(); };

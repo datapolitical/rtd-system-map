@@ -99,3 +99,31 @@ test('tapping a drawn bus line away from any rail station reveals stops', async 
   expect(await page.evaluate(() => window.sheetsPick?.mode)).toBe('bus');
   await expect.poll(() => page.evaluate(() => window.sheetsMap.queryRenderedFeatures({ layers: ['route-stops'] }).length)).toBeGreaterThan(0);
 });
+
+// A route chip pressed by keyboard inside a stop card's departures box keeps focus (the box redraws), so Enter clears the pick.
+test('a route chip pressed in a stop card keeps keyboard focus and Enter clears the pick', async ({ sheetPage }) => {
+  test.setTimeout(240_000);
+  const { page, theme } = sheetPage;
+  const { features } = await (await page.request.get('/data/route-stops.geojson')).json();
+  const stop = features.find((f) => f.properties.mode === 'bus' && String(f.properties.routes).split(/[\s,]+/).filter(Boolean).length > 1);
+  expect(stop, 'a bus stop that more than one route serves').toBeTruthy();
+  const [lon, lat] = stop.geometry.coordinates;
+  await page.goto(`/?theme=${theme}#16.3/${lat}/${lon}`, { waitUntil: 'domcontentloaded' });
+  await sheetPage.settled();
+  const [x, y] = await page.evaluate((at) => { const p = window.sheetsMap.project(at); return [p.x, p.y]; }, stop.geometry.coordinates);
+  await page.touchscreen.tap(x, y);
+  await expect(page.locator('#card.arrival')).toBeVisible();
+  await expect(page.locator('#card .departures')).not.toContainText('Loading');
+  const more = page.locator('#card button.all-departures');
+  await more.focus();
+  await page.keyboard.press('Enter');
+  const chip = page.locator('#card .departures button[data-route]').first();
+  await expect(chip).toBeVisible();
+  const route = await chip.getAttribute('data-route');
+  await chip.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate((r) => document.activeElement?.dataset?.route === r && document.activeElement.getAttribute('aria-pressed') === 'true', route)).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.sheetsPick ?? null)).toBeNull();
+  await expect.poll(() => page.evaluate(() => document.activeElement?.closest('#card') !== null)).toBe(true);
+});
