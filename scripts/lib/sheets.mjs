@@ -2753,11 +2753,31 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // A ring gathered to the point where its streets meet takes its routes no farther than busEndKeep
   // from where they run: half round it is its reach at most.
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
-  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
+  const separated = [];
+  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join) }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
   const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]), SIZES.busTurn[sheet.id]), marks, SIZES.busBridgeMetres * perMetre, walls), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  // Restore joins only after the loop/strip cleanup: letting a new link close a strip
+  // during that cleanup can move its other routes onto the wrong side. Its source ends
+  // were neighbors before welding; find their final ends and keep all existing streets.
+  const restored = new Set();
+  for (const join of separated.sort((a, b) => b.routes.split(' ').length - a.routes.split(' ').length)) {
+    const routes = join.routes.split(' ');
+    const on = result.filter((s) => routes.every((r) => s.routes.split(' ').includes(r)));
+    const tips = on.flatMap((s) => [s.path[0], s.path.at(-1)]);
+    const ends = join.path.map((p) => tips.reduce((best, q) => !best || dist(p, q) < dist(p, best) ? q : best, null));
+    if (ends.some((p, i) => !p || dist(p, join.path[i]) > SIZES.busSnap) || dist(...ends) <= 2 * SIZES.busSnap) continue;
+    const key = ends.map((p) => p.join()).sort().join('/');
+    if (restored.has(key)) continue;
+    const points = resample(ends, 1);
+    if (points.every((p) => on.some((s) => nearest(s.path, p).d <= SIZES.busSnap))) continue;
+    // A join may not take any of its routes off the source corridor.
+    if (routes.some((r) => guidePaths.has(r) && points.some((p) => !guidePaths.get(r).some((path) => nearest(path, p).d <= SIZES.busSnap)))) continue;
+    restored.add(key);
+    result.push(...walled([{ ...join, path: ends }], walls));
+  }
   // Retaining a branch changes which corners can be rounded. On a neighboring
   // single-route side, ease the line at most 0.15 px toward its source when it
   // already stands more than 1.5 px away. Keep the endpoints fixed and decline
@@ -2885,7 +2905,7 @@ export function unstubbed(streets, sheet, most) {
  * meet at one point. Every later rule reads the drawing by its corners, so it sees what the
  * eye sees: a strip, a ring or a stub is found however the data was cut.
  */
-export function noded(streets, snap, reach = snap) {
+export function noded(streets, snap, reach = snap, { onGap = null } = {}) {
   const paths = streets.map((st) => st.path.map((p) => [...p]));
   // Ends within `snap` of each other are one corner, at the first of them.
   const corners = [];
@@ -2923,6 +2943,36 @@ export function noded(streets, snap, reach = snap) {
   for (const path of paths) {
     path[0] = weldEnd(path[0]);
     path[path.length - 1] = weldEnd(path.at(-1));
+  }
+  // Snapping can move originally neighboring ends to different, distant corners. Keep
+  // their join when they carry the same service: a chain of short links must not become
+  // a hole just because its two sides reached different bounded clusters of ends.
+  if (onGap) {
+    const cornerId = new Map(corners.map((c, i) => [c, i]));
+    const linkKey = (a, b) => [cornerId.get(a), cornerId.get(b)].sort((x, y) => x - y).join('/');
+    const linked = new Set(paths.map((path, si) => `${linkKey(path[0], path.at(-1))}|${streets[si].routes}`));
+    const endsAt = new Map();
+    const joins = [];
+    paths.forEach((path, si) => {
+      const st = streets[si];
+      for (const end of [0, 1]) {
+        const p = end ? st.path.at(-1) : st.path[0];
+        const c = end ? path.at(-1) : path[0];
+        const [x, y] = [Math.floor(p[0] / 16), Math.floor(p[1] / 16)];
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const other of endsAt.get(`${x + dx},${y + dy}`) ?? []) {
+          if (other.si === si || c === other.c || dist(p, other.p) > snap || dist(c, other.c) <= Math.max(reach, 2 * snap)) continue;
+          const on = streets[other.si];
+          if (!st.routes || st.routes !== on.routes || st.cls !== on.cls || st.hw !== on.hw) continue;
+          const k = `${linkKey(c, other.c)}|${st.routes}`;
+          if (linked.has(k)) continue;
+          linked.add(k);
+          joins.push({ ...st, path: [c, other.c] });
+        }
+        const k = cellOf(p);
+        endsAt.set(k, [...(endsAt.get(k) ?? []), { p, c, si }]);
+      }
+    });
+    for (const join of joins) onGap(join);
   }
   const nearCorner = (p) => {
     const [x, y] = [Math.floor(p[0] / 16), Math.floor(p[1] / 16)];

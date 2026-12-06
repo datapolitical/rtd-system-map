@@ -281,6 +281,41 @@ const origin3 = toPx([-105, 39.75], near.zoom);
 const at3 = (x, y) => toLonLat([origin3[0] + x, origin3[1] + y], near.zoom);
 const hall = (id, corners) => ({ type: 'Feature', properties: { id, name: `Hall ${id}` }, geometry: { type: 'Polygon', coordinates: [[...corners, corners[0]]] } });
 
+test('nearby street ends stay connected when welding pulls them to distant corners', () => {
+  const whole = SHEETS.find((s) => s.whole);
+  const origin = toPx([-100, 40], whole.zoom);
+  const at = ([x, y]) => toLonLat([origin[0] + x, origin[1] + y], whole.zoom);
+  // One continuous street, with a few short surveyed links and some reversed pieces.
+  // Tidying its two subpixel links leaves nearby ends to weld to different corners,
+  // opening a gap much larger than either short link on the widest drawing.
+  const paths = [
+    [[0, -8], [0, -20]], [[0.2, -6.2], [0, -8]],
+    [[-0.1, -2.9], [0.2, -6.2]], [[-0.2, -1.3], [-0.1, -2.9]],
+    [[-0.2, -1.3], [-0.3, 1.4]], [[-0.3, 1.4], [0, 2]],
+    [[0, 2], [0.1, 4.3]], [[0.3, 4.8], [0.1, 4.3]],
+    [[0.3, 4.8], [-0.3, 7.5]], [[0.4, 9.8], [-0.3, 7.5]],
+    [[0.4, 9.8], [-0.3, 11.8]], [[-0.3, 11.8], [-0.2, 13.9]],
+    [[-0.2, 13.9], [-0.2, 15.9]], [[-0.2, 15.9], [0, 27.9]],
+  ];
+  const streets = all(paths.map((path) => line({ cls: 'c15', routes: '1', n: 1, hw: 15, zoom: 'far' }, path.map(at))));
+  const guides = all(streets.features.map((f) => ({ ...f, properties: { mode: 'bus', route: '1' } })));
+  for (const sheet of SHEETS.filter((s) => s.whole || s.opens)) {
+    const drawn = busStreets(streets, sheet, [], [], [], guides);
+    const key = (p) => p.map((v) => v.toFixed(5)).join();
+    const seen = new Set([key(drawn[0].path[0])]);
+    for (let grown = true; grown;) {
+      grown = false;
+      for (const s of drawn) {
+        const [a, b] = [key(s.path[0]), key(s.path.at(-1))];
+        if (seen.has(a) !== seen.has(b)) { seen.add(a).add(b); grown = true; }
+      }
+    }
+    assert.ok(drawn.every((s) => seen.has(key(s.path[0]))), `the street stays connected at zoom ${sheet.zoom}`);
+    const middle = toPx(at([-0.3, 1.4]), sheet.zoom);
+    assert.ok(drawn.some((s) => nearest(s.path, middle).d < 2), `the street still passes its middle at zoom ${sheet.zoom}`);
+  }
+});
+
 test("a bus station's hall is drawn where it is wide enough to see, and a street that stops at its wall ends on it", () => {
   const terminals = all([
     hall(1, [at3(100, -10), at3(160, -10), at3(160, 10), at3(100, 10)]),
