@@ -298,8 +298,9 @@ test('nearby street ends stay connected when welding pulls them to distant corne
     [[-0.2, 13.9], [-0.2, 15.9]], [[-0.2, 15.9], [0, 27.9]],
   ];
   const streets = all(paths.map((path) => line({ cls: 'c15', routes: '1', n: 1, hw: 15, zoom: 'far' }, path.map(at))));
+  const guides = all(streets.features.map((f) => ({ ...f, properties: { mode: 'bus', route: '1' } })));
   for (const sheet of SHEETS.filter((s) => s.whole || s.opens)) {
-    const drawn = busStreets(streets, sheet);
+    const drawn = busStreets(streets, sheet, [], [], [], guides);
     const key = (p) => p.map((v) => v.toFixed(5)).join();
     const seen = new Set([key(drawn[0].path[0])]);
     for (let grown = true; grown;) {
