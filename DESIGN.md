@@ -6193,6 +6193,8 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
   checks no longer need a separate `/zoom/` pass. The `zoom-154-merge` branch
   is no longer a working branch. `preview-map` points at main again, and its
   Range-request purpose is unchanged.
+- 2026-12-05: `/zoom/` and `/zoom` now have no redirect at all (Chris: no
+  legacy users need one); the line above is superseded.
 
 ## Sources
 
