@@ -1797,6 +1797,21 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
         }
       }
     }
+    // A side that carries one route along that route's own source guide is not
+    // drawn away onto streets that leave the guide: the route would be on a
+    // street it does not take. Keep it when every retained side departs the
+    // guide, and hold it against wider strips round the junction.
+    if (guides && !ladder && drop.length === 1 && keep.length >= 2) {
+      const moved = routesOf(drop[0].map((r) => r.o));
+      const paths = moved.length === 1 ? guides.get(moved[0]) : null;
+      if (paths?.length) {
+        const away = (side) => Math.max(...side.flatMap((r) => resample(r.o.st.path, 1)).map((p) => Math.min(...paths.map((path) => nearest(path, p).d))));
+        if (away(drop[0]) <= 2 && keep.every((side) => away(side) > 2.5)) {
+          for (const r of drop[0]) held.add(r.o);
+          continue;
+        }
+      }
+    }
     if (ladder) {
       const gone1 = drop[0];
       const n = sides.length;

@@ -4214,6 +4214,16 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
 
 ## Decision log
 
+- 2026-12-06: In the widest drawing, a strip's side that carries a single route
+  along that route's own RTD guide is no longer merged away when every other
+  side leaves the guide by more than 2.5 px (issue #310; route 483 at
+  Chambers/Pheasant Run, route 11 at Monaco/Leetsdale, on the 2026-12-06 data).
+  It applies wherever the pattern occurs, not only at those places: on the
+  2026-12-06 widest drawing it keeps 32 more strokes (834 to 866 strokes, about
+  4% more line length), in each case a route drawn 3 to 14 px (hundreds of
+  metres) from where it runs. The older place-specific rules still act first.
+  Whether that extra line weight is worth the truth is Chris's call.
+
 - 2026-12-05: Picking a line shows all its stops, and tapping the nearest stop
   opens that line's next departures without clearing its highlight (#323).
   Physical stop IDs and service membership come from built data; bus-stop
