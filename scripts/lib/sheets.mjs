@@ -2251,6 +2251,14 @@ export function evened(streets, most) {
       const bridged = l && r && l.cls === r.cls && rank(l) > rank(x) && [...routesOf(x)].every((t) => routesOf(l).has(t) && routesOf(r).has(t));
       const into = bridged ? l : [!r || (l && l.len >= r.len) ? l : r, l, r].find((y) => may(x, y));
       if (!into) { kept.add(x); continue; }
+      // No street turns off along a bridged gap, so what runs on both sides of it runs through it too:
+      // it is named, and drawn, as that line (an express keeps its colour across the gap).
+      if (bridged) {
+        const through = [...routesOf(l)].filter((t) => routesOf(r).has(t)).join(' ');
+        const { hw, n } = l.edges[0].st;
+        for (const e of x.edges) e.st = { ...e.st, routes: through, hw, n };
+        x.lists = new Set([through]);
+      }
       into.edges.push(...x.edges);
       into.len += x.len;
       for (const list of x.lists) into.lists.add(list);

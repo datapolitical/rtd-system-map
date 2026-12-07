@@ -699,6 +699,7 @@ test('a quiet piece between two pieces of one frequent line, on their routes, ta
     st([[12, 0], [19, 0]], { cls: 'c15', routes: 'FF LD1 80' }),
   ], 32);
   assert.deepEqual(out.map((s) => s.cls), ['c15', 'c15', 'c15'], 'the express line is drawn whole');
+  assert.ok(String(out[1].routes).split(' ').includes('FF'), 'and is named as that line across the gap');
   // ...but a quiet piece with a route the line does not carry is a real change, and a short heavy
   // piece at the end of a quiet street still loses its tick.
   const other = evened([
