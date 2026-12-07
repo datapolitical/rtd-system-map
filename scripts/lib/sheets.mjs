@@ -2249,8 +2249,9 @@ export function evened(streets, most) {
       else stretches.push({ cls: e.st.cls, edges: [e], len: e.len, lists: new Set([e.st.routes]) });
     }
     const rank = (x) => CLASS_ORDER.indexOf(x.cls);
-    // x may take y's weight: a lighter one always, a heavier one only from the same routes.
-    const may = (x, y) => y && (rank(y) < rank(x) || (x.lists.size === 1 && y.lists.size === 1 && y.lists.has([...x.lists][0])));
+    // x may take y's weight: a lighter one only if y is the longer (a stretch no longer than the one
+    // beside it is not a tick on it), a heavier one only from the same routes.
+    const may = (x, y) => y && ((rank(y) < rank(x) && y.len >= x.len) || (x.lists.size === 1 && y.lists.size === 1 && y.lists.has([...x.lists][0])));
     const kept = new Set();
     while (stretches.length > 1) {
       const open = stretches.filter((x) => !kept.has(x));
@@ -2259,8 +2260,21 @@ export function evened(streets, most) {
       if (x.len >= most) break;
       const i = stretches.indexOf(x);
       const [l, r] = [stretches[i - 1], stretches[i + 1]];
-      const into = [!r || (l && l.len >= r.len) ? l : r, l, r].find((y) => may(x, y));
+      // A stretch with the same weight and the same routes on both sides is a gap in one street, not a
+      // change of service: its routes all go on both ways, so it takes their weight (the quiet piece of
+      // a ramp between two pieces of one express line, drawn as a break in it).
+      const routesOf = (y) => new Set([...y.lists].flatMap((t) => String(t).split(/[ ,]+/)));
+      const bridged = l && r && l.cls === r.cls && rank(l) > rank(x) && [...routesOf(x)].every((t) => routesOf(l).has(t) && routesOf(r).has(t));
+      const into = bridged ? l : [!r || (l && l.len >= r.len) ? l : r, l, r].find((y) => may(x, y));
       if (!into) { kept.add(x); continue; }
+      // No street turns off along a bridged gap, so what runs on both sides of it runs through it too:
+      // it is named, and drawn, as that line (an express keeps its colour across the gap).
+      if (bridged) {
+        const through = [...routesOf(l)].filter((t) => routesOf(r).has(t)).join(' ');
+        const { hw, n } = l.edges[0].st;
+        for (const e of x.edges) e.st = { ...e.st, routes: through, hw, n };
+        x.lists = new Set([through]);
+      }
       into.edges.push(...x.edges);
       into.len += x.len;
       for (const list of x.lists) into.lists.add(list);
@@ -2683,7 +2697,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   const endAt = [...corners.values()].map((all) => [all.reduce((x, q) => x + q[0], 0) / all.length, all.reduce((y, q) => y + q[1], 0) / all.length]);
   const endGrid = new Map();
   for (const p of endAt) { const k = `${Math.floor(p[0] / 8)},${Math.floor(p[1] / 8)}`; endGrid.set(k, [...(endGrid.get(k) ?? []), p]); }
-  const endsNear = (p) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => (endGrid.get(`${Math.floor(p[0] / 8) + dx},${Math.floor(p[1] / 8) + dy}`) ?? []).some((q) => dist(p, q) < 0.5)));
+  const endsNear = (p, within = 0.5) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => (endGrid.get(`${Math.floor(p[0] / 8) + dx},${Math.floor(p[1] / 8) + dy}`) ?? []).some((q) => dist(p, q) < within)));
   for (const e of kept) {
     const path = [...e.moved];
     for (const i of [0, path.length - 1]) {
@@ -2705,7 +2719,10 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     });
     // Rounded in parts between the corners where other streets end on it, so a corner stays put
     // (rounded through, the tip of a street drawn out and back moves off the street it meets there).
-    const fixed = path.map((p, i) => (i > 0 && i < path.length - 1 && endsNear(p) ? i : -1)).filter((i) => i > 0);
+    // On the street-level sheets a street that meets this one at a corner it cut, a pixel or so off the line,
+    // holds that corner too (else rounding drops the tip of a street drawn out and back, leaving a gap).
+    const hold = sheet.streets === 'near' ? 1.6 : 0.5;
+    const fixed = path.map((p, i) => (i > 0 && i < path.length - 1 && endsNear(p, hold) ? i : -1)).filter((i) => i > 0);
     e.path = [0, ...fixed].flatMap((from, n) => { const part = rounded(path.slice(from, (n < fixed.length ? fixed[n] : path.length - 1) + 1), cell); return n ? part.slice(1) : part; });
     e.len = length(e.path);
     // Where the folded routes start and stop along it, by point (the joined-on tails at either end
