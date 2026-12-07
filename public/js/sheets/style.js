@@ -430,8 +430,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // Bus streets, quietest first so the busiest are on top; the frequent steps get a rim of ground to sit clear.
     const order = ['c60', 'c30', 'c15', 'c10', 'c5', 'c3'];
     const frequent = ['in', ['get', 'cls'], ['literal', ['c15', 'c10', 'c5', 'c3']]];
-    // Route lines: the bus blue a good deal stronger, so it reads as a line drawn on the map, not a road's grey-blue.
-    const ink = LINES ? busInk(theme, n, colors, busHue(colors), { chroma: 1.6, quiet: 1.5, lift: 0 }) : busInk(theme, n, colors);
+    // Route lines: the frequent steps' blue stronger, so they read as lines drawn on the map, not a road's
+    // grey-blue; the quiet step keeps today's tone (stronger, the hourly grid became a bright mesh).
+    const ink = LINES ? busInk(theme, n, colors, busHue(colors), { chroma: 1.35, quiet: 1 / 1.35, lift: 0 }) : busInk(theme, n, colors);
     const rose = expressInk(theme, n);
     const air = airportInk(theme, n);
     // A quiet street is a line in its ink; a frequent one is its band (busWash), with its spine on top.
@@ -501,10 +502,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (cased.length) layer('rail-casing', 'line', { filter: kind('rail', ['in', ['get', 'color'], ['literal', cased.map((x) => x.color)]]), layout: FLAT,
       paint: { 'line-color': railCasing, 'line-width': w + 2 * sample(CASING, sizing) } });
     layer('rail', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': railLine, 'line-width': w } });
-    if (LINES) {
-      // Route lines: the express is drawn again over rail, on its rim, so where it runs in the rail
-      // corridor (into Union Station) it is not lost under the tracks.
-      const onExpress = ['==', ['get', 'express'], true];
+    if (LINES && n >= 2) {
+      // Route lines: from zoom 12 the express is drawn again over rail, on its rim, so where it runs in
+      // the rail corridor (into Union Station) it is not lost under the tracks. Below 12 it made a knot
+      // across the rail fan. Not where the airport buses share its street: those are drawn side by side.
+      const onExpress = ['all', ['==', ['get', 'express'], true], ['!=', ['get', 'airport'], true]];
       const xw = ['max', byClass(Object.fromEntries(Object.entries(widths).map(([k, x]) => [k, BUS_STEP[k] ? x * 0.62 : x]))), w * 0.45];
       const rose = expressInk(theme, n);
       layer('express-over-rim', 'line', { filter: kind('bus', onExpress), layout: ROUND, paint: { 'line-color': c.ground, 'line-width': ['+', xw, 1.6] } });

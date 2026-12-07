@@ -1,6 +1,6 @@
 // Captures for the bus-look trial (#346, #348, #349, #350): today's map and looks a, b, c
 // (?bus=), light and dark, iPhone 14 size in Chromium (never WebKit). Needs `npm run dev` on 8788.
-// Usage: node mac-checks/bus-look/cap.mjs [outdir]
+// Usage: node mac-checks/bus-look/cap.mjs [outdir] [looks, e.g. b,c]
 import { chromium, devices } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 const out = process.argv[2] ?? 'qa/.scratch/bus-look';
@@ -14,7 +14,7 @@ const views = {
   union13: [13, 39.755, -105.00],     // FF into Union Station
   union14: [14, 39.7536, -105.0],
 };
-const looks = ['now', 'a', 'b', 'c'];
+const looks = (process.argv[3] ?? 'now,a,b,c').split(',');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const theme of ['dark', 'light']) {
   const ctx = await b.newContext({ ...phone, colorScheme: theme, serviceWorkers: 'block' });
