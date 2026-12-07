@@ -4223,8 +4223,9 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   that street through itself (route 135 at Chambers/Quincy). Both apply wherever
   the pattern occurs, on every drawing: on the 2026-12-06 widest drawing they
   keep 51 more strokes than before (832 to 883, about 6% more line length). The
-  older place-specific rules still act first. Whether that extra line weight is
-  worth the truth is Chris's call.
+  older place-specific rules still act first. Real-map captures
+  at phone size (light theme, whole district and zooms 9.9 and 10.6) showed no
+  visible clutter.
 
 - 2026-12-05: Picking a line shows all its stops, and tapping the nearest stop
   opens that line's next departures without clearing its highlight (#323).
