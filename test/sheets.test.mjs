@@ -690,6 +690,25 @@ test('along a street nothing else meets, a short stretch a class apart takes its
   assert.deepEqual(real.map((s) => s.cls), ['c10', 'c30'], 'a change of service over a long stretch is kept');
 });
 
+test('a quiet piece between two pieces of one frequent line, on their routes, takes their weight: no break in an express line', () => {
+  // US 36 at an interchange on the opening sheet: a few pixels of the crossing street's weight
+  // sit between two short pieces of the express line, and each would otherwise be taken for a tick.
+  const out = evened([
+    st([[0, 0], [8, 0]], { cls: 'c15', routes: 'FF LD1 80' }),
+    st([[8, 0], [12, 0]], { cls: 'c60', routes: '80' }),
+    st([[12, 0], [19, 0]], { cls: 'c15', routes: 'FF LD1 80' }),
+  ], 32);
+  assert.deepEqual(out.map((s) => s.cls), ['c15', 'c15', 'c15'], 'the express line is drawn whole');
+  // ...but a quiet piece with a route the line does not carry is a real change, and a short heavy
+  // piece at the end of a quiet street still loses its tick.
+  const other = evened([
+    st([[0, 0], [8, 0]], { cls: 'c15', routes: 'FF' }),
+    st([[8, 0], [12, 0]], { cls: 'c60', routes: '9' }),
+    st([[12, 0], [19, 0]], { cls: 'c15', routes: 'FF' }),
+  ], 32);
+  assert.ok(other[1].cls === 'c60', 'a piece of other routes is not made an express line');
+});
+
 test('a slim loop whose way back wanders longer than its way out, with a small bulge, is still one street out to a round end', () => {
   // Out along y = 0; back along y = 3 with a bulge to y = 9 for six pixels and a few extra
   // yards of wander; a round turnaround at the far end.
