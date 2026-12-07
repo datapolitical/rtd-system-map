@@ -89,7 +89,9 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
 });
 // `only`: the drawings to install before the opening view is shown.
 function mapStyle(t, only = null) {
-  const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
+  const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only,
+    // PROTOTYPE (#346-#350): ?bus=a|b|c tries a look for the bus lines (style.js, sheetStyle).
+    bus: new URL(location.href).searchParams.get('bus') ?? '' });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
   // Land cover uses the continuous base source. Each drawing's roads and
