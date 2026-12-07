@@ -1797,6 +1797,22 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
         }
       }
     }
+    // A side that carries one route along that route's own source guide is not
+    // drawn away onto streets that leave the guide: the route would be on a
+    // street it does not take. The route goes round every retained side, so keep
+    // the branch when any of them departs the guide, and hold it against wider
+    // strips round the junction.
+    if (guides && !ladder && drop.length === 1 && keep.length >= 2) {
+      const moved = routesOf(drop[0].map((r) => r.o));
+      const paths = moved.length === 1 ? guides.get(moved[0]) : null;
+      if (paths?.length) {
+        const away = (side) => Math.max(...side.flatMap((r) => resample(r.o.st.path, 1)).map((p) => Math.min(...paths.map((path) => nearest(path, p).d))));
+        if (away(drop[0]) <= 2 && keep.some((side) => away(side) > 2.5)) {
+          for (const r of drop[0]) held.add(r.o);
+          continue;
+        }
+      }
+    }
     if (ladder) {
       const gone1 = drop[0];
       const n = sides.length;
@@ -2233,8 +2249,9 @@ export function evened(streets, most) {
       else stretches.push({ cls: e.st.cls, edges: [e], len: e.len, lists: new Set([e.st.routes]) });
     }
     const rank = (x) => CLASS_ORDER.indexOf(x.cls);
-    // x may take y's weight: a lighter one always, a heavier one only from the same routes.
-    const may = (x, y) => y && (rank(y) < rank(x) || (x.lists.size === 1 && y.lists.size === 1 && y.lists.has([...x.lists][0])));
+    // x may take y's weight: a lighter one only if y is the longer (a stretch no longer than the one
+    // beside it is not a tick on it), a heavier one only from the same routes.
+    const may = (x, y) => y && ((rank(y) < rank(x) && y.len >= x.len) || (x.lists.size === 1 && y.lists.size === 1 && y.lists.has([...x.lists][0])));
     const kept = new Set();
     while (stretches.length > 1) {
       const open = stretches.filter((x) => !kept.has(x));
@@ -2243,8 +2260,21 @@ export function evened(streets, most) {
       if (x.len >= most) break;
       const i = stretches.indexOf(x);
       const [l, r] = [stretches[i - 1], stretches[i + 1]];
-      const into = [!r || (l && l.len >= r.len) ? l : r, l, r].find((y) => may(x, y));
+      // A stretch with the same weight and the same routes on both sides is a gap in one street, not a
+      // change of service: its routes all go on both ways, so it takes their weight (the quiet piece of
+      // a ramp between two pieces of one express line, drawn as a break in it).
+      const routesOf = (y) => new Set([...y.lists].flatMap((t) => String(t).split(/[ ,]+/)));
+      const bridged = l && r && l.cls === r.cls && rank(l) > rank(x) && [...routesOf(x)].every((t) => routesOf(l).has(t) && routesOf(r).has(t));
+      const into = bridged ? l : [!r || (l && l.len >= r.len) ? l : r, l, r].find((y) => may(x, y));
       if (!into) { kept.add(x); continue; }
+      // No street turns off along a bridged gap, so what runs on both sides of it runs through it too:
+      // it is named, and drawn, as that line (an express keeps its colour across the gap).
+      if (bridged) {
+        const through = [...routesOf(l)].filter((t) => routesOf(r).has(t)).join(' ');
+        const { hw, n } = l.edges[0].st;
+        for (const e of x.edges) e.st = { ...e.st, routes: through, hw, n };
+        x.lists = new Set([through]);
+      }
       into.edges.push(...x.edges);
       into.len += x.len;
       for (const list of x.lists) into.lists.add(list);
@@ -2667,7 +2697,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   const endAt = [...corners.values()].map((all) => [all.reduce((x, q) => x + q[0], 0) / all.length, all.reduce((y, q) => y + q[1], 0) / all.length]);
   const endGrid = new Map();
   for (const p of endAt) { const k = `${Math.floor(p[0] / 8)},${Math.floor(p[1] / 8)}`; endGrid.set(k, [...(endGrid.get(k) ?? []), p]); }
-  const endsNear = (p) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => (endGrid.get(`${Math.floor(p[0] / 8) + dx},${Math.floor(p[1] / 8) + dy}`) ?? []).some((q) => dist(p, q) < 0.5)));
+  const endsNear = (p, within = 0.5) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => (endGrid.get(`${Math.floor(p[0] / 8) + dx},${Math.floor(p[1] / 8) + dy}`) ?? []).some((q) => dist(p, q) < within)));
   for (const e of kept) {
     const path = [...e.moved];
     for (const i of [0, path.length - 1]) {
@@ -2689,7 +2719,10 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     });
     // Rounded in parts between the corners where other streets end on it, so a corner stays put
     // (rounded through, the tip of a street drawn out and back moves off the street it meets there).
-    const fixed = path.map((p, i) => (i > 0 && i < path.length - 1 && endsNear(p) ? i : -1)).filter((i) => i > 0);
+    // On the street-level sheets a street that meets this one at a corner it cut, a pixel or so off the line,
+    // holds that corner too (else rounding drops the tip of a street drawn out and back, leaving a gap).
+    const hold = sheet.streets === 'near' ? 1.6 : 0.5;
+    const fixed = path.map((p, i) => (i > 0 && i < path.length - 1 && endsNear(p, hold) ? i : -1)).filter((i) => i > 0);
     e.path = [0, ...fixed].flatMap((from, n) => { const part = rounded(path.slice(from, (n < fixed.length ? fixed[n] : path.length - 1) + 1), cell); return n ? part.slice(1) : part; });
     e.len = length(e.path);
     // Where the folded routes start and stop along it, by point (the joined-on tails at either end
@@ -2754,7 +2787,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // from where they run: half round it is its reach at most.
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
   const separated = [];
-  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join) }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
+  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
@@ -2905,7 +2938,7 @@ export function unstubbed(streets, sheet, most) {
  * meet at one point. Every later rule reads the drawing by its corners, so it sees what the
  * eye sees: a strip, a ring or a stub is found however the data was cut.
  */
-export function noded(streets, snap, reach = snap, { onGap = null } = {}) {
+export function noded(streets, snap, reach = snap, { onGap = null, guides = null } = {}) {
   const paths = streets.map((st) => st.path.map((p) => [...p]));
   // Ends within `snap` of each other are one corner, at the first of them.
   const corners = [];
@@ -3076,7 +3109,10 @@ export function noded(streets, snap, reach = snap, { onGap = null } = {}) {
     const path = paths[si];
     const total = before[si].at(-1);
     const at = [{ along: 0, at: path[0] }];
-    for (const cut of cuts[si].sort((p, q) => p.along - q.along)) if (cut.at !== at.at(-1).at && cut.at !== path.at(-1)) at.push(cut);
+    // A corner can move after a street is found to pass it. One that has moved out of reach, to
+    // where a route of this street does not go, no longer bends the street through itself.
+    const astray = (c) => guides && nearest(path, c).d > snap && String(st.routes).split(' ').some((r) => guides.get(r)?.every((g) => nearest(g, c).d > 2.5));
+    for (const cut of cuts[si].sort((p, q) => p.along - q.along)) if (cut.at !== at.at(-1).at && cut.at !== path.at(-1) && !astray(cut.at)) at.push(cut);
     at.push({ along: total, at: path.at(-1) });
     for (let i = 1; i < at.length; i++) {
       const piece = at.length === 2 ? [...path] : partOf(path, at[i - 1].along, at[i].along);

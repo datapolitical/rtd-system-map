@@ -4214,6 +4214,19 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
 
 ## Decision log
 
+- 2026-12-06: Bus strokes are not moved off a route's own RTD guide in two more
+  cases (issue #310). A strip's side that carries a single route along its guide
+  is no longer merged away when any other side leaves the guide by more than
+  2.5 px, since the route would be drawn round all of them (route 483 at
+  Chambers/Pheasant Run, route 11 at Monaco/Leetsdale). And a corner that has
+  moved out of snap reach, to where a street's route does not go, no longer bends
+  that street through itself (route 135 at Chambers/Quincy). Both apply wherever
+  the pattern occurs, on every drawing: on the 2026-12-06 widest drawing they
+  keep 51 more strokes than before (832 to 883, about 6% more line length). The
+  older place-specific rules still act first. Real-map captures
+  at phone size (light theme, whole district and zooms 9.9 and 10.6) showed no
+  visible clutter.
+
 - 2026-12-05: Picking a line shows all its stops, and tapping the nearest stop
   opens that line's next departures without clearing its highlight (#323).
   Physical stop IDs and service membership come from built data; bus-stop
