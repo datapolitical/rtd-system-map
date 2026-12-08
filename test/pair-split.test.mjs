@@ -1,10 +1,11 @@
-// #346 (prototype, mini/ff-ab-us36): where a route that keeps its own line (the airport buses, RTD's
+// #346: where a route that keeps its own line (the airport buses, RTD's
 // SkyRide category, passed as `apart`) shares a street with other all-day routes, the street graph
 // measures how often the apart routes come on their own and how often the rest come without them,
 // so the page can draw them side by side, each as wide as its own buses.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildStreets } from '../scripts/lib/streets.mjs';
+import { sideLines } from '../scripts/lib/pairs.mjs';
 import { classOf } from '../public/js/frequency.js';
 
 const KM = 1 / 111.32;
@@ -29,4 +30,22 @@ test('no split where the street has no apart route, or nothing but apart routes'
   assert.equal(plain[0].properties.split, undefined);
   const alone = buildStreets([route('A', [[0, 0], [1000, 0]])], loads, { precision: 6, apart: new Set(['A']) }).streets;
   assert.equal(alone[0].properties.split, undefined);
+});
+
+const piece = (path) => ({ path, acls: 'c30', xcls: 'c15', routes: ['A'] });
+
+test('the line beside the express is one run, on the south side whichever way the pieces were drawn', () => {
+  const runs = sideLines([piece([[0, 0], [100, 0]]), piece([[200, 0], [100, 0]])]);
+  assert.equal(runs.length, 1);
+  assert.deepEqual(runs[0].path, [[0, 0], [100, 0], [200, 0]]);
+});
+
+test('a sliver that leads nowhere gets no stub; one that joins the line or leads on to the airport street does', () => {
+  const sliver = piece([[100, 0], [100, 8]]);
+  const through = [piece([[0, 0], [100, 0]]), piece([[100, 0], [200, 0]])];
+  assert.equal(sideLines([...through, sliver]).length, 1);
+  assert.equal(sideLines([...through, sliver], [[[100, 8], [100, 90]]]).length, 2);
+  const link = sideLines([piece([[0, 0], [100, 0]]), piece([[100, 0], [108, 0]]), piece([[108, 0], [200, 0]])]);
+  assert.equal(link.length, 1);
+  assert.equal(link[0].path.length, 4);
 });

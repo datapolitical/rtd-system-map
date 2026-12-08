@@ -336,10 +336,6 @@ const unless = (hit, full, faded) => ['case', ['any', ['!', PICKED], hit], full,
 const FONT = { regular: ['Overpass Regular'], medium: ['Overpass Medium'], semibold: ['Overpass SemiBold'], bold: ['Overpass ExtraBold'] };
 const byClass = (table) => ['match', ['get', 'cls'], ...Object.entries(table).flat(), Object.values(table)[0]];
 const byKey = (key, table) => ['match', key, ...Object.entries(table).flat(), Object.values(table)[0]];
-// PROTOTYPE (#346; mini/ff-ab-us36, not for merge): `?ffab=1` draws a street the express shares with an
-// airport bus as two lines, the express (and the street's other routes) where it is today and the airport
-// buses beside it in indigo, each as wide as its own buses (`xcls`, `acls` from the build). Off, the map is today's.
-const PAIR = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ffab') === '1';
 const kind = (k, ...more) => ['all', ['==', ['get', 'kind'], k], ...more];
 const ROUND = { 'line-cap': 'round', 'line-join': 'round' };
 // Rail ends square, so a line stops at its last station's mark and doesn't poke past it.
@@ -430,8 +426,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
 
     // Bus streets, quietest first so the busiest are on top; the frequent steps get a rim of ground to sit clear.
     const order = ['c60', 'c30', 'c15', 'c10', 'c5', 'c3'];
-    // With the pair drawn (PAIR), the express line of a shared street is as wide as its buses without the airport's.
-    const rc = PAIR ? ['coalesce', ['get', 'xcls'], ['get', 'cls']] : ['get', 'cls'];
+    // Where an airport bus shares a street with the express (`pair`), the two are drawn side by side (#346):
+    // the street's line is then as wide as its buses without the airport's (`xcls`, from the build).
+    const rc = ['coalesce', ['get', 'xcls'], ['get', 'cls']];
     const frequent = ['in', rc, ['literal', ['c15', 'c10', 'c5', 'c3']]];
     const ink = busInk(theme, n, colors);
     const rose = expressInk(theme, n);
@@ -448,33 +445,31 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       inks(fadeTable(blue, FADE.line), fadeTable(red, FADE.line), fadeTable(indigo, FADE.line)), inks(blue, red, indigo)];
     layer('bus-rim', 'line', { filter: kind('bus', frequent), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 1.6] } });
-    // The airport buses' own line beside a street they share with the express (PAIR): on the right of
+    // The airport buses' own line beside a street they share with the express: on the right of
     // the street's direction, a rail gap of ground from it, as wide as the airport buses alone.
-    const isPair = ['==', ['get', 'pair'], true];
     const ac = ['get', 'acls'];
     const airFrequent = ['in', ac, ['literal', ['c15', 'c10', 'c5', 'c3']]];
-    const aside = ['coalesce', ['get', 'aside'], 1];
-    const airOffset = ['*', aside, ['+', ['/', byKey(rc, widths), 2], gap, ['/', byKey(ac, widths), 2]]];
+    const airOffset = ['+', ['/', byKey(rc, widths), 2], gap, ['/', byKey(ac, widths), 2]];
     const airWhole = (table) => ['case', PICKED, byKey(ac, fadeTable(table, FADE.line)), byKey(ac, table)];
-    if (PAIR) layer('pair-rim', 'line', { filter: kind('bus', isPair), layout: ROUND,
+    layer('pair-rim', 'line', { filter: kind('bus-pair'), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', byKey(ac, widths), 1.6], 'line-offset': airOffset } });
     layer('bus', 'line', { filter: kind('bus'), layout: { ...ROUND, 'line-sort-key': ['match', rc, ...order.flatMap((k, j) => [k, j]), 0] },
       // The picked route's own streets are drawn again on top (pick-bus, below), so all of them fade here.
       paint: { 'line-color': whole(body, roseBody, airBody), 'line-width': byKey(rc, widths) } });
-    if (PAIR) layer('pair-air', 'line', { filter: kind('bus', isPair), layout: ROUND,
+    layer('pair-air', 'line', { filter: kind('bus-pair'), layout: ROUND,
       paint: { 'line-color': airWhole(airBody), 'line-width': byKey(ac, widths), 'line-offset': airOffset } });
     // The frequent steps' spine: the step's ink down the band's middle, a share of its width, so the
     // busiest streets keep their extra width in spine and band alike.
     const spine = Object.fromEntries(Object.entries(widths).map(([k, x]) => [k, x * (BUS_STEP[k] === 1 ? BUS_SPINE.mid : BUS_SPINE.top)]));
     layer('bus-spine', 'line', { filter: kind('bus', frequent), layout: ROUND,
       paint: { 'line-color': whole(ink, rose, air), 'line-width': byKey(rc, spine) } });
-    if (PAIR) layer('pair-air-spine', 'line', { filter: kind('bus', isPair, airFrequent), layout: ROUND,
+    layer('pair-air-spine', 'line', { filter: kind('bus-pair', airFrequent), layout: ROUND,
       paint: { 'line-color': airWhole(air), 'line-width': byKey(ac, spine), 'line-offset': airOffset } });
     // The express and the airport buses where they run often: a thin pale dashed line down the spine,
     // highway style. A quiet one stays a plain line, so neither looks more frequent than it is.
     layer('marked-dash', 'line', { filter: kind('bus', ['all', ['any', onExpress, onAirport], frequent]), layout: { 'line-cap': 'butt', 'line-join': 'round' },
       paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': Math.max(0.8, w * 0.16), 'line-dasharray': [3, 2.5] } });
-    if (PAIR) layer('pair-air-dash', 'line', { filter: kind('bus', isPair, airFrequent), layout: { 'line-cap': 'butt', 'line-join': 'round' },
+    layer('pair-air-dash', 'line', { filter: kind('bus-pair', airFrequent), layout: { 'line-cap': 'butt', 'line-join': 'round' },
       paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': Math.max(0.8, w * 0.16), 'line-dasharray': [3, 2.5], 'line-offset': airOffset } });
     // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses
     // end on. It is drawn over them, so a street ends flat on the wall, not in a round blob across it.
@@ -564,14 +559,14 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // the labels below keep clear of them; they keep clear of each other.
     const markOpacity = unless(onBus(), 1, 1 - FADE.line);
     const along = { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 150, 1: 160, 2: 200, 3: 260, 4: 320 }, sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
-    const planeAt = (sign) => byKey(rc, Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
-      [x, byKey(ac, Object.fromEntries(Object.entries(widths).map(([y, wy]) => [y, ['literal', [0, sign * (wx / 2 + gap + wy / 2)]]])))])));
+    const planeAt = byKey(rc, Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
+      [x, byKey(ac, Object.fromEntries(Object.entries(widths).map(([y, wy]) => [y, ['literal', [0, wx / 2 + gap + wy / 2]]])))])));
     // Below the shields, so the express's shields are placed first and the planes fit between them.
-    // The plane rides on the airport buses' own line beside the express (PAIR); never flipped, so its
+    // The plane rides on the airport buses' own line beside the express; never flipped, so its
     // offset stays on the same side as the line's.
-    if (PAIR) layer('pair-plane', 'symbol', { filter: kind('bus', isPair),
+    layer('pair-plane', 'symbol', { filter: kind('bus-pair'),
       layout: { ...along, 'icon-image': `airport-plane-${theme}`, 'icon-rotation-alignment': 'map', 'icon-keep-upright': false,
-        'icon-offset': ['case', ['==', aside, -1], planeAt(-1), planeAt(1)] },
+        'icon-offset': planeAt },
       paint: { 'icon-opacity': markOpacity } });
     layer('express-shield', 'symbol', { filter: kind('bus', onExpress),
       layout: { ...along, 'icon-image': `express-shield-${theme}`, 'icon-rotation-alignment': 'viewport',
@@ -605,12 +600,12 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // marks that keep lettering off the picked route; here it gives way while that route is picked.
     const notPicked = ['!', onBus('label')];
     // Beside the street, on the side the build chose (`side` -1: below), `more` ems farther for a stack's
-    // middle. Beside a pair (PAIR), clear of both lines: the street's line, the gap and the airport line.
+    // middle. Beside a pair, clear of both lines: the street's line, the gap and the airport line.
     const liftBeside = (more) => {
       const one = (sign) => byClass(Object.fromEntries(Object.entries(widths).map(([k, w]) => [k, ['literal', [0, sign * (numberLift(w) - more)]]])));
       const two = (sign) => byKey(['get', 'xcls'], Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
         [x, byKey(['get', 'acls'], Object.fromEntries(Object.entries(widths).map(([a, wa]) => [a, ['literal', [0, sign * (numberLift(wx + 2 * gap + 2 * wa) - more)]]])))])));
-      const side = (sign) => (PAIR ? ['case', ['has', 'acls'], two(sign), one(sign)] : one(sign));
+      const side = (sign) => ['case', ['has', 'acls'], two(sign), one(sign)];
       return ['case', ['==', ['get', 'side'], -1], side(-1), side(1)];
     };
     const busNumber = (filter) => ({ filter,

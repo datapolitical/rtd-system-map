@@ -2621,7 +2621,14 @@ How it is built:
   the airport train. Where it runs often it gets the same dashed spine as
   the express; along it, a small plane seen from above, nose along the line,
   on a disc of ground. Where an airport bus shares a street with the
-  express, the street stays rose. A tap says "Airport bus", never RTD's
+  express, they are two lines side by side, as rail lines are (#346): the
+  express (with its shields and the street's other routes) stays where it
+  is, and the airport buses ride beside it, a rail gap of ground away, in
+  their own indigo with their planes. Each line's width comes from its own
+  frequency in RTD's schedule, and neither is drawn wider than the street it
+  splits. Which streets pair follows from the data, never a corridor list.
+  Ink buses sharing a street, one box of numbers per street and buses under
+  rail are unchanged. A tap says "Airport bus", never RTD's
   category name. The shields and planes are placed before the labels, so
   labels and stop names keep clear of them, and they never stack.
 - **Every route is drawn.** A bus street too short to read at a sheet's scale
@@ -6243,6 +6250,19 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   acceptance requirement is waived and no release tag is authorized. Reason:
   the continuous map launched December 5 and line stops/arrivals shipped
   December 6, so the work lists should describe what remains on that map.
+
+- 2026-12-08: Where an airport bus shares a street with the express, draw
+  them side by side, replacing "the street stays rose" (Chris adopted it,
+  ask set ff-ab). Folding one coloured service inside another hid the bus
+  to the airport for the whole shared run; ink buses sharing a street stay
+  one line. Checked on the maps themselves for that question:
+  [TriMet Frequent Service](https://www.tri-met.org/maps/pdf/frequentservice.pdf)
+  (FX2 keeps its own line beside MAX),
+  [Metro Transit METRO, Dec 2025](https://www.metrotransit.org/media/ns4igy1k/metro_diagrammap.pdf)
+  (C and D, Gold and B, run parallel) and
+  [Halifax, effective 2026-11-30](https://www.halifax.ca/sites/default/files/documents/transportation/halifax-transit/halifax-transit-system-map-effective-nov-30-2026.pdf)
+  (plain routes bundle, Regional Express keeps its own style). RTD's own
+  Rail and Flatiron Flyer map (May 2022) drew FF as its own line.
 
 ## Sources
 
