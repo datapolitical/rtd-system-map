@@ -37,6 +37,24 @@ export function sideLines(pieces, alone = []) {
       break;
     }
   }
+  // But where the line would break off short of itself, the slivers that carry it back are kept after all.
+  const touching = (n) => [...pieces].filter((p) => ends(p.path).includes(n));
+  for (const p of [...kept]) for (const [i, from] of ends(p.path).entries()) {
+    if (onward.has(from) || touching(from).filter((q) => kept.has(q)).length > 1) continue;
+    const reached = new Set([from, ends(p.path)[1 - i]]);
+    const todo = [{ node: from, way: [] }];
+    while (todo.length) {
+      const { node, way } = todo.shift();
+      if (way.length && [...kept].some((q) => ends(q.path).includes(node))) { for (const q of way) kept.add(q); break; }
+      for (const q of touching(node)) {
+        if (kept.has(q) || spanOf(q.path) >= SLIVER) continue;
+        const far = ends(q.path).find((n) => n !== node);
+        if (!far || reached.has(far)) continue;
+        reached.add(far);
+        todo.push({ node: far, way: [...way, q] });
+      }
+    }
+  }
   // At each node, carry the straightest pairs of ends on into each other.
   const at = new Map();
   for (const p of kept) for (const end of [0, 1]) {

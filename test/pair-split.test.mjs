@@ -49,3 +49,10 @@ test('a sliver that leads nowhere gets no stub; one that joins the line or leads
   assert.equal(link.length, 1);
   assert.equal(link[0].path.length, 4);
 });
+
+test('a sliver left out as a second way round is kept where the line would otherwise break off', () => {
+  // Two ways between x = 100 and x = 108: only one sliver is needed to join them, but a long piece ends at each.
+  const runs = sideLines([piece([[0, 0], [100, 0]]), piece([[108, 0], [200, 0]]), piece([[100, 0], [108, 0]]),
+    piece([[0, 0], [50, 40]]), piece([[50, 40], [200, 0]])]);
+  assert.ok(runs.some((r) => r.path.some(([x]) => x === 100) && r.path.some(([x]) => x === 108)));
+});
