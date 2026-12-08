@@ -21,6 +21,7 @@ import { alongWalk, groupPlatforms, groupPoints, meters, platformMarks, walkPoin
 import { busStretches } from './lib/stretches.mjs';
 import { forkedFamilies, forkedStops, splitForks } from './lib/forks.mjs';
 import { buildStreets } from './lib/streets.mjs';
+import { airportRoutes } from './lib/sheets.mjs';
 import { BUILDING_R, terminalFootprints } from './lib/footprints.mjs';
 import { extendLineToPlatforms, hallRoofs, platformsToMarks, stationStructures } from './lib/structures.mjs';
 import { clipAtHalls, shortenAtHall, stopsOfHalls } from './lib/halls.mjs';
@@ -732,6 +733,8 @@ async function main() {
     precision: PRECISION,
     places: [...geo.stations, ...geo.facilities].map((f) => f.geometry.coordinates),
     stops: geo.stops.map((f) => f.geometry.coordinates),
+    // The airport buses (RTD's SkyRide category) keep their own line where they share a street (#346).
+    apart: airportRoutes({ features: geo.routes }),
   });
   geo.streets = built.streets;
   // No line through a hall: each ends where it meets one, where its buses go in.
