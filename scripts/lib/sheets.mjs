@@ -4328,6 +4328,32 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     const more = on ? { street: shortened(on.street), groups: groupRows(blockRows(s, on)), others: listed(String(s.routes).split(' ').filter((r) => !on.g.all.has(r)).join(' ')) } : {};
     features.push(feature({ kind: 'bus', cls: s.cls, routes: listed(s.routes), n: s.n, hw: s.hw, ...(isExpress(s.routes, airport) ? { airport: true } : {}), ...(isExpress(s.routes, express) ? { express: true, shield: inOrder(String(s.routes).split(/[ ,]+/).filter((r) => express.has(r))).join(' ') } : {}), ...pairOf(s), ...more }, { type: 'LineString', coordinates: s.path.map(back) }));
   }
+  // The airport line rides on one side of the express all along a run of shared streets: the page offsets
+  // it to the right of each piece's direction, and RTD's pieces run either way, so each piece gets `aside`
+  // (1 or -1), carried from piece to piece where they meet. Without it the line crossed over at every joint.
+  {
+    const pairs = features.filter((f) => f.properties.kind === 'bus' && f.properties.pair);
+    const at = (c) => { const [x, y] = toPx(c, sheet.zoom); return `${Math.round(x)},${Math.round(y)}`; };
+    const ends = new Map();
+    pairs.forEach((f, i) => { const cs = f.geometry.coordinates; for (const [k, e] of [[at(cs[0]), 'a'], [at(cs.at(-1)), 'b']]) (ends.get(k) ?? ends.set(k, []).get(k)).push({ i, e }); });
+    const side = new Array(pairs.length);
+    pairs.forEach((f, i) => {
+      if (side[i]) return;
+      const cs = f.geometry.coordinates;
+      side[i] = cs.at(-1)[0] >= cs[0][0] ? 1 : -1; // a run's first piece: as if drawn west to east
+      const todo = [i];
+      while (todo.length) {
+        const k = todo.pop();
+        const ks = pairs[k].geometry.coordinates;
+        for (const [node, mine] of [[at(ks[0]), 'a'], [at(ks.at(-1)), 'b']]) for (const { i: j, e } of ends.get(node) ?? []) {
+          if (j === k || side[j]) continue;
+          side[j] = e === mine ? -side[k] : side[k]; // end meets start: same way; end meets end: the other way
+          todo.push(j);
+        }
+      }
+    });
+    pairs.forEach((f, i) => { f.properties.aside = side[i]; });
+  }
   // Each route's picked line: its streets on this sheet composed into one clean path (routeLine).
   const byRoute = new Map();
   const guides = new Map();

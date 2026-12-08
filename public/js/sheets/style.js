@@ -453,7 +453,8 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const isPair = ['==', ['get', 'pair'], true];
     const ac = ['get', 'acls'];
     const airFrequent = ['in', ac, ['literal', ['c15', 'c10', 'c5', 'c3']]];
-    const airOffset = ['+', ['/', byKey(rc, widths), 2], gap, ['/', byKey(ac, widths), 2]];
+    const aside = ['coalesce', ['get', 'aside'], 1];
+    const airOffset = ['*', aside, ['+', ['/', byKey(rc, widths), 2], gap, ['/', byKey(ac, widths), 2]]];
     const airWhole = (table) => ['case', PICKED, byKey(ac, fadeTable(table, FADE.line)), byKey(ac, table)];
     if (PAIR) layer('pair-rim', 'line', { filter: kind('bus', isPair), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', byKey(ac, widths), 1.6], 'line-offset': airOffset } });
@@ -563,19 +564,21 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // the labels below keep clear of them; they keep clear of each other.
     const markOpacity = unless(onBus(), 1, 1 - FADE.line);
     const along = { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 150, 1: 160, 2: 200, 3: 260, 4: 320 }, sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
+    const planeAt = (sign) => byKey(rc, Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
+      [x, byKey(ac, Object.fromEntries(Object.entries(widths).map(([y, wy]) => [y, ['literal', [0, sign * (wx / 2 + gap + wy / 2)]]])))])));
+    // Below the shields, so the express's shields are placed first and the planes fit between them.
+    // The plane rides on the airport buses' own line beside the express (PAIR); never flipped, so its
+    // offset stays on the same side as the line's.
+    if (PAIR) layer('pair-plane', 'symbol', { filter: kind('bus', isPair),
+      layout: { ...along, 'icon-image': `airport-plane-${theme}`, 'icon-rotation-alignment': 'map', 'icon-keep-upright': false,
+        'icon-offset': ['case', ['==', aside, -1], planeAt(-1), planeAt(1)] },
+      paint: { 'icon-opacity': markOpacity } });
     layer('express-shield', 'symbol', { filter: kind('bus', onExpress),
       layout: { ...along, 'icon-image': `express-shield-${theme}`, 'icon-rotation-alignment': 'viewport',
         'text-field': ['get', 'shield'], 'text-font': FONT.bold, 'text-size': 7, 'text-letter-spacing': -0.02, 'text-rotation-alignment': 'viewport', 'text-padding': 6 },
       paint: { 'text-color': theme === 'dark' ? c.ground : '#ffffff', 'icon-opacity': markOpacity, 'text-opacity': markOpacity } });
     layer('airport-plane', 'symbol', { filter: kind('bus', onAirport),
       layout: { ...along, 'icon-image': `airport-plane-${theme}`, 'icon-rotation-alignment': 'map' },
-      paint: { 'icon-opacity': markOpacity } });
-    // The plane rides on the airport buses' own line beside the express (PAIR); never flipped, so its
-    // offset stays on the same side as the line's.
-    if (PAIR) layer('pair-plane', 'symbol', { filter: kind('bus', isPair),
-      layout: { ...along, 'icon-image': `airport-plane-${theme}`, 'icon-rotation-alignment': 'map', 'icon-keep-upright': false,
-        'icon-offset': byKey(rc, Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
-          [x, byKey(ac, Object.fromEntries(Object.entries(widths).map(([y, wy]) => [y, ['literal', [0, wx / 2 + gap + wy / 2]]])))]))) },
       paint: { 'icon-opacity': markOpacity } });
     // Bus streets' names from sheet 3, beside the street like its route numbers and placed after them
     // (scripts/lib/sheets.mjs names them from their stops), quieter than the numbers.
