@@ -4274,7 +4274,12 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       if (!best || d < best.d) best = { d, m };
     }
     const x = best?.m.split;
-    return x ? { pair: true, acls: x.a, ahw: x.ahw, xcls: x.x, xhw: x.xhw } : { pair: true, acls: st.cls, ahw: st.hw, xcls: st.cls, xhw: st.hw };
+    if (!x) return { pair: true, acls: st.cls, ahw: st.hw, xcls: st.cls, xhw: st.hw };
+    // Neither line is drawn busier than the street it splits (the measured street may be a neighbour).
+    const cap = (cls, hw) => (CLASS_ORDER.indexOf(cls) > CLASS_ORDER.indexOf(st.cls) ? [st.cls, Math.max(hw ?? 0, st.hw ?? 0) || null] : [cls, hw]);
+    const [acls, ahw] = cap(x.a, x.ahw);
+    const [xcls, xhw] = cap(x.x, x.xhw);
+    return { pair: true, acls, ahw, xcls, xhw };
   };
   // A list beside such a street is set clear of both lines (the page lifts it by the airport line too).
   const labelPair = (run) => { const p = pairOf({ routes: run.routes, path: run.path, cls: run.cls }); return p.pair ? { acls: p.acls, xcls: p.xcls } : {}; };
