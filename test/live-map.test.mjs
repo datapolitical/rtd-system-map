@@ -38,6 +38,9 @@ test('loading, transport, feed and protocol failures are plain and retain the la
   assert.equal(statusAt(10, { latest: snapshot(undefined, { problem: { feeds: ['alerts'] } }) }).line, null, 'Live 1 does not claim to display alerts');
   assert.match(statusAt(10, { incompatible: true }).line, /Reload/);
   assert.match(statusAt(10, { unavailable: true }).line, /can’t be drawn/);
+  assert.match(statusAt(10, { preparing: true }).line, /Loading/);
+  assert.equal(statusAt(10, { preparing: true }).pulse, false);
+  assert.match(statusAt(10, { preparing: true, waited: WAIT_MS }).line, /can’t be drawn/);
   assert.match(statusAt(10, { latest: snapshot([]) }).line, /No live positions/);
 });
 

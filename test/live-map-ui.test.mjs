@@ -45,6 +45,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   assert.equal(map.sources.size, 0, 'tiles still loading');
   const at = Math.floor(Date.now() / 1000);
   socket.onmessage({ data: JSON.stringify({ v: 1, kind: 'snapshot', at: at * 1000, vehicles: { at, list: [['v', 'X', 't', 0, -105, 40, 90, at]] } }) });
+  assert.equal(status.textContent, 'Loading live positions…', 'a fresh feed does not claim vehicles are drawn before the layer is ready');
   map.emit('idle');
   const source = () => map.getSource('live-vehicles');
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');

@@ -110,7 +110,7 @@ export function initLive(map, { meta, directory, theme }) {
   function refresh() {
     if (!on) return;
     const state = feed.state();
-    const info = liveStatus({ ...state, unavailable });
+    const info = liveStatus({ ...state, unavailable, preparing: !routes || !tracks || !map.getSource('live-vehicles') });
     label.textContent = info.text;
     button.classList.toggle('pulsing', info.pulse);
     button.classList.toggle('stale', !info.pulse);

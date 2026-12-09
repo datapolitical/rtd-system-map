@@ -16,7 +16,7 @@ export const NOTE_MS = 7000;
 /** Age uses the feed's own timestamp; receipt of an old cached snapshot cannot freshen it. */
 export const positionAge = (latest, now) => latest?.vehicles?.at > 0 ? Math.max(0, now / 1000 - latest.vehicles.at) : null;
 
-export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false }) {
+export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false, preparing = false }) {
   const age = positionAge(latest, now);
   const stale = age != null && age > STALE_S;
   const problem = failed || latest?.problem?.feeds?.includes('vehicles');
@@ -24,10 +24,11 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
   if (incompatible) line = 'Live needs a newer version of this page. Reload to get it.';
   else if (unavailable) line = 'Live positions can’t be drawn right now. Try Live again.';
   else if (problem) line = age == null ? 'Live positions aren’t loading right now.' : 'Live positions aren’t loading. Showing the last positions.';
-  else if (stale) line = `Live positions are ${pillText(age).slice(6)}. Waiting for an update.`;
+  else if (stale) line = `Live positions last updated ${pillText(age).slice(6)}. Waiting for an update.`;
+  else if (preparing) line = waited < WAIT_MS ? 'Loading live positions…' : 'Live positions can’t be drawn right now. Try Live again.';
   else if (age == null) line = waited < WAIT_MS ? 'Loading live positions…' : 'Live positions aren’t loading right now.';
   else if (!latest.vehicles.list.length) line = 'No live positions reported right now.';
-  return { age, stale, line, pulse: age != null && !stale && !problem && !incompatible && !unavailable, text: pillText(age) };
+  return { age, stale, line, pulse: age != null && !stale && !problem && !incompatible && !unavailable && !preparing, text: pillText(age) };
 }
 
 /** Only vehicles on a known route with a recent individual report belong in a snapshot. */
