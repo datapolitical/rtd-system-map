@@ -1,0 +1,70 @@
+// Live 1's drawing and status rules. All route facts come from the build.
+import { band, pillText, zoomNote } from './age.js';
+import { POLL_MS, STALE_S, routeOf, vehicle } from './realtime.js';
+import { offTrack } from './track.js';
+
+export const TRAINS_FROM = 9.75;
+export const BUSES_FROM = 13;
+export const NUMBERS_FROM = 14.5;
+export const OFF_TRACK_M = 200;
+export const OFF_TRACK_OPACITY = 0.45;
+export const QUIET_MS = POLL_MS * 4;
+export const WAIT_MS = 10_000;
+export const REST_MS = 600;
+export const NOTE_MS = 7000;
+
+/** Age uses the feed's time, with the relay's clock offset supplied by the connection. */
+export const positionAge = (latest, now) => latest?.vehicles?.at > 0 ? Math.max(0, now / 1000 - latest.vehicles.at) : null;
+
+export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false }) {
+  const age = positionAge(latest, now);
+  const stale = age != null && age > STALE_S;
+  const problem = failed || latest?.problem?.feeds?.includes('vehicles');
+  let line = null;
+  if (incompatible) line = 'Live needs a newer version of this page. Reload to get it.';
+  else if (unavailable) line = 'Live positions can’t be drawn right now. Try Live again.';
+  else if (problem) line = age == null ? 'Live positions aren’t loading right now.' : 'Live positions aren’t loading. Showing the last positions.';
+  else if (stale) line = `Live positions are ${pillText(age).slice(6)}. Waiting for an update.`;
+  else if (age == null) line = waited < WAIT_MS ? 'Loading live positions…' : 'Live positions aren’t loading right now.';
+  else if (!latest.vehicles.list.length) line = 'No live positions reported right now.';
+  return { age, stale, line, pulse: age != null && !stale && !problem && !incompatible && !unavailable, text: pillText(age) };
+}
+
+/** Only vehicles on a known route with a recent individual report belong in a snapshot. */
+export function vehicleFeatures(latest, routes, aliases, tracks) {
+  const snapshot = latest?.vehicles;
+  const features = [];
+  for (const row of snapshot?.list ?? []) {
+    const v = vehicle(row);
+    if (!Number.isFinite(v.lon) || !Number.isFinite(v.lat) || Math.abs(v.lon) > 180 || Math.abs(v.lat) > 90 || !(v.at > 0) || snapshot.at - v.at > STALE_S) continue;
+    const route = routeOf(v.route, aliases, (r) => routes.has(r));
+    const r = routes.get(route);
+    if (!r || !['rail', 'bus'].includes(r.mode)) continue;
+    const off = r.mode === 'rail' && offTrack(tracks, route, v.lon, v.lat, OFF_TRACK_M);
+    features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [v.lon, v.lat] }, properties: {
+      id: v.id, route, mode: r.mode, bearing: Number.isFinite(v.bearing) ? v.bearing : 0, off,
+    } });
+  }
+  return features;
+}
+
+/** Debounced, expiring guidance; a loading/failure line always has priority. */
+export function zoomGuidance() {
+  let noted = -1, resting = 0, expires = 0, line = null;
+  return {
+    reset() { noted = -1; resting = 0; expires = 0; line = null; },
+    moved(now) { resting = now + REST_MS; },
+    read(zoom, now, { blocked = false, moving = false } = {}) {
+      if (blocked) { noted = -1; line = null; return null; }
+      if (now >= expires) line = null;
+      if (moving || now < resting) return line;
+      const next = band(zoom, TRAINS_FROM, BUSES_FROM);
+      if (next !== noted) {
+        noted = next;
+        line = zoomNote(zoom, TRAINS_FROM, BUSES_FROM);
+        expires = now + NOTE_MS;
+      }
+      return line;
+    },
+  };
+}

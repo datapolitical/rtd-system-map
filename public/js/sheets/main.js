@@ -396,7 +396,7 @@ function keepVisible() {
   if (!selectedAt || card.hidden || !map.isStyleLoaded()) return;
   const box = map.getContainer().getBoundingClientRect();
   const p = map.project(selectedAt);
-  const blocks = [card, document.querySelector('#steps'), document.querySelector('#credit'), themeButton, searchBar]
+  const blocks = [card, document.querySelector('#steps'), document.querySelector('#credit'), themeButton, searchBar, document.querySelector('#live-button'), document.querySelector('#live-status.shown')]
     .filter((el) => el && !el.hidden).map((el) => {
       const r = el.getBoundingClientRect();
       return { left: r.left - box.left, top: r.top - box.top, right: r.right - box.left, bottom: r.bottom - box.top };
@@ -835,7 +835,8 @@ function slotRect(slot) {
   const box = map.getContainer().getBoundingClientRect();
   const steps = document.querySelector('#steps').getBoundingClientRect();
   const toggle = themeButton.getBoundingClientRect();
-  const top = parseFloat(getComputedStyle(document.querySelector('#inview')).top) || 12;
+  const live = document.querySelector('#live-status.shown') ?? document.querySelector('#live-button');
+  const top = live.getBoundingClientRect().bottom - box.top + 12;
   const w = keyBox.offsetWidth;
   const h = keyBox.offsetHeight;
   const left = slot.endsWith('left') ? steps.left - box.left : toggle.right - box.left - w;
@@ -1018,6 +1019,24 @@ let directory = null;
 const readDirectory = () => (directory ??= fetch(new URL('../../data/directory.json', import.meta.url)).then((r) => (r.ok ? r.json() : { routes: [] })).catch(() => ({ routes: [] }))
   .then((d) => { timeWindows = d.windows ?? {}; return d; }));
 const routeEntry = (p) => readDirectory().then((d) => d.routes.find((r) => r.route === p.route && r.mode === p.mode) ?? null);
+// Positions are optional: keep Live's code off the opening map's critical path.
+const liveButton = document.querySelector('#live-button');
+const startLive = async () => {
+  liveButton.disabled = true;
+  const status = document.querySelector('#live-status');
+  status.textContent = 'Loading live positions…';
+  status.classList.add('shown');
+  try {
+    const { initLive } = await import('../live.js');
+    initLive(map, { meta, directory: readDirectory, theme });
+    liveButton.removeEventListener('click', startLive);
+    liveButton.click();
+  } catch {
+    status.textContent = 'Live positions aren’t loading right now. Try Live again.';
+  } finally { liveButton.disabled = false; }
+};
+liveButton.addEventListener('click', startLive);
+liveButton.disabled = false;
 // A picked route framed whole in the map left clear above its card.
 // Route search frames it at the closest zoom that leaves room for the card.
 function frame(r) {

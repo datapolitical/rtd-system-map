@@ -465,6 +465,19 @@ goes after a few seconds. A loading or failure line takes its place.
 If RTD's live feeds fail, Live still shows the schedule for now and says
 plainly that positions and alerts aren't loading.
 
+**Live 1 (#324)** adds positions to the continuous map; the 90-minute
+frequency drawing, not-running hairlines, alerts and vehicle panels follow
+later. Line widths still show the usual schedule. The Live button sits
+below search, stays available at every zoom and names the age of the feed's
+positions. Old positions stay in place with their age and a persistent plain
+warning, rather than silently disappearing. A loading/failure warning replaces
+zoom guidance until the feed recovers. The zoom guidance waits 600 ms after
+zooming stops and fades after seven seconds; panning does not repeat it.
+Arrows glide only between reported positions (700 ms), with no extrapolation;
+reduced motion disables the glide and pulse. Their rim separates vehicles
+from the network in both themes; trains carry an upright route letter, and
+bus numbers yield to each other when they overlap.
+
 *Done when:* someone can say within 10 seconds which lines near a named place
 are running often right now, and whether any of them has a problem.
 
@@ -4222,6 +4235,15 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-09: Live 1 (#324) puts the always-available pill below search and
+  keeps last-known positions when the feed goes stale, with the age on the
+  pill, a dim, still dot, and a persistent warning. Correctness and a calm map
+  take priority: never suggest an old position is moving now, never let a
+  zoom hint conceal a feed failure, and keep usual schedule widths until
+  Live 2 implements the 90-minute redraw. This follows the progressive zoom
+  detail and single-map approach described above for TransLink and TriMet;
+  no new network facts are set by hand.
 
 - 2026-12-08: The map's typical weekday, Saturday and Sunday come from the
   schedule in effect at build time. RTD's 2026-12-03 feed carried the

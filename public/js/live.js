@@ -1,0 +1,172 @@
+// Live 1: positions over the continuous map. Frequency still describes the usual schedule.
+import { liveFeed } from './live-feed.js';
+import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, BUSES_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
+import { trackIndex } from './track.js';
+import { PALETTES, railInk } from './sheets/style.js';
+
+const empty = () => ({ type: 'FeatureCollection', features: [] });
+const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
+
+/** Reinstalled above the drawing after a theme change; zoom gates apply continuously. */
+export function vehicleLayers(theme) {
+  const p = PALETTES[theme];
+  const common = {
+    'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map',
+    'icon-allow-overlap': true, 'icon-ignore-placement': true,
+    'text-font': ['Overpass ExtraBold'], 'text-rotation-alignment': 'viewport',
+    'text-optional': true,
+  };
+  return [
+    { id: 'live-buses', type: 'symbol', source: 'live-vehicles', minzoom: BUSES_FROM,
+      filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common,
+        'icon-image': 'live-bus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.8, 16, 1.05],
+        'text-field': ['step', ['zoom'], '', NUMBERS_FROM, ['get', 'route']],
+        'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 1],
+      }, paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 1.5 } },
+    { id: 'live-trains', type: 'symbol', source: 'live-vehicles', minzoom: TRAINS_FROM,
+      filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
+        'icon-image': ['concat', 'live-rail-', ['get', 'route']],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.3],
+        'text-field': ['get', 'route'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9.75, 9, 16, 13],
+      }, paint: { 'text-color': ['get', 'ink'], 'icon-opacity': offOpacity, 'text-opacity': offOpacity } },
+  ];
+}
+
+// A rounded directional mark, derived from the existing vehicle symbol. Its rim separates
+// it from the line below; the route letter remains upright while the arrow turns.
+function arrow(color, rim, train) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 56;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  const r = train ? 8 : 5.5, c = 14, tip = c - r * 1.5;
+  const spread = Math.acos(r / (c - tip));
+  ctx.beginPath();
+  ctx.moveTo(c, tip);
+  ctx.arc(c, c, r, -Math.PI / 2 - spread, -Math.PI / 2 + spread, true);
+  ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = train ? 3 : 4;
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.fill();
+  return ctx.getImageData(0, 0, 56, 56);
+}
+
+export function initLive(map, { meta, directory, theme }) {
+  const button = document.querySelector('#live-button');
+  const label = button.querySelector('.live-text');
+  const status = document.querySelector('#live-status');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const guidance = zoomGuidance();
+  const url = new URL('/live/stream', location.href);
+  url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  let on = false, timer = null, rest = null, noteTimer = null, frame = null, unavailable = false;
+  let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
+  const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
+  const draw = (data) => { positions = data; map.getSource('live-vehicles')?.setData(data); };
+
+  function install() {
+    if (!routes) return;
+    const p = PALETTES[theme()];
+    if (!map.hasImage('live-bus')) map.addImage('live-bus', arrow(p.name, p.ground, false), { pixelRatio: 2 });
+    for (const [id, r] of routes) if (r.mode === 'rail') {
+      const name = `live-rail-${id}`;
+      const ink = r.color ? railInk(theme(), r.color) : { line: p.name, ink: p.ground };
+      if (!map.hasImage(name)) map.addImage(name, arrow(ink.line, p.ground, true), { pixelRatio: 2 });
+    }
+    if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
+    for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
+    // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
+    drawnLatest = null;
+    if (on) refresh();
+  }
+
+  function redraw(latest) {
+    if (!routes || !tracks || drawnLatest === latest) return;
+    drawnLatest = latest;
+    const next = vehicleFeatures(latest, routes, meta.live?.routes ?? {}, tracks);
+    for (const f of next) {
+      const r = routes.get(f.properties.route);
+      f.properties.ink = r.color ? railInk(theme(), r.color).ink : PALETTES[theme()].ground;
+    }
+    const from = new Map(positions.features.map((f) => [f.properties.id, f.geometry.coordinates]));
+    cancelAnimationFrame(frame);
+    if (reduced.matches || !from.size || !next.length) return draw({ type: 'FeatureCollection', features: next });
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / 700), k = 1 - (1 - t) ** 2;
+      draw({ type: 'FeatureCollection', features: next.map((f) => {
+        const was = from.get(f.properties.id), to = f.geometry.coordinates;
+        return !was ? f : { ...f, geometry: { type: 'Point', coordinates: to.map((v, i) => was[i] + (v - was[i]) * k) } };
+      }) });
+      if (t < 1 && on) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  function refresh() {
+    if (!on) return;
+    const state = feed.state();
+    const info = liveStatus({ ...state, unavailable });
+    label.textContent = info.text;
+    button.classList.toggle('pulsing', info.pulse);
+    button.classList.toggle('stale', !info.pulse);
+    const note = guidance.read(map.getZoom(), Date.now(), { blocked: Boolean(info.line), moving: map.isZooming() });
+    const line = info.line ?? note ?? '';
+    if (status.textContent !== line) {
+      status.textContent = line;
+      clearTimeout(noteTimer);
+      if (note && !info.line) noteTimer = setTimeout(refresh, NOTE_MS);
+    }
+    status.classList.toggle('shown', Boolean(line));
+    redraw(state.latest);
+  }
+
+  async function load() {
+    unavailable = false;
+    dataRequest ??= Promise.all([
+      directory().then((d) => { if (!d.routes?.length) throw new Error('No route directory'); return new Map(d.routes.map((r) => [r.route, r])); }),
+      fetch(new URL('../data/routes.geojson', import.meta.url)).then((r) => { if (!r.ok) throw new Error('No tracks'); return r.json(); }).then(trackIndex),
+    ]).catch((error) => { dataRequest = null; throw error; });
+    try {
+      [routes, tracks] = await dataRequest;
+      if (map.isStyleLoaded()) install();
+      refresh();
+    } catch { unavailable = true; refresh(); }
+  }
+
+  function toggle() {
+    on = !on;
+    button.setAttribute('aria-pressed', String(on));
+    guidance.reset();
+    if (on) {
+      feed.pause(document.hidden);
+      feed.start();
+      load();
+      refresh();
+      timer = setInterval(() => { feed.check(); refresh(); }, 5000);
+    } else {
+      feed.stop();
+      clearInterval(timer);
+      clearTimeout(rest);
+      clearTimeout(noteTimer);
+      cancelAnimationFrame(frame);
+      drawnLatest = null;
+      draw(empty());
+      button.classList.remove('pulsing', 'stale');
+      label.textContent = 'Live';
+      status.textContent = '';
+      status.classList.remove('shown');
+    }
+  }
+  button.addEventListener('click', toggle);
+  map.on('zoom', () => { if (on) { guidance.moved(Date.now()); clearTimeout(rest); } });
+  map.on('zoomend', () => { if (on) { guidance.moved(Date.now()); rest = setTimeout(refresh, REST_MS); } });
+  map.on('style.load', install);
+  map.on('load', install);
+  document.addEventListener('visibilitychange', () => { feed.pause(document.hidden); if (!document.hidden) { feed.check(); refresh(); } });
+  map.on('remove', () => { feed.stop(); clearInterval(timer); clearTimeout(rest); clearTimeout(noteTimer); cancelAnimationFrame(frame); });
+  button.disabled = false;
+}
