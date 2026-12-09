@@ -494,6 +494,18 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (cased.length) layer('rail-casing', 'line', { filter: kind('rail', ['in', ['get', 'color'], ['literal', cased.map((x) => x.color)]]), layout: FLAT,
       paint: { 'line-color': railCasing, 'line-width': w + 2 * sample(CASING, sizing) } });
     layer('rail', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': railLine, 'line-width': w } });
+    if (n >= 2) {
+      // A coloured named service (the express) keeps its own line where it runs in the rail corridor, so it
+      // is not lost under the tracks on the way to its station (#348): drawn again over rail, on a rim of
+      // ground, below the stations and their marks. Ink buses stay under rail. From the third sheet (zoom 12):
+      // further out the express across the rail fan is a knot.
+      layer('bus-over-rim', 'line', { filter: kind('bus', onExpress), layout: ROUND,
+        paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 1.6] } });
+      layer('bus-over', 'line', { filter: kind('bus', onExpress), layout: ROUND,
+        paint: { 'line-color': whole(body, roseBody, airBody), 'line-width': byKey(rc, widths) } });
+      layer('bus-over-spine', 'line', { filter: kind('bus', ['all', onExpress, frequent]), layout: ROUND,
+        paint: { 'line-color': whole(ink, rose, air), 'line-width': byKey(rc, spine) } });
+    }
 
     // The picked bus route, whole, over everything but the stations: one weight and one ink from
     // end to end on a rim of ground, drawn from its route line (the build's routeLine: its streets
