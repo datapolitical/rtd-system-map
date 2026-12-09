@@ -39,19 +39,44 @@ refuses to upload when it fails, or when the worktree has uncommitted changes
 (`--allow-dirty` overrides that). It also refuses unless `HEAD` is the commit
 GitHub has for the branch (push first, or pull if behind; `--dry-run` reports
 this without failing), and, from `main`, when `public/` holds ignored files
-beyond the built site (such as `public/data/zoom-prototype/` or
-`public/data.next/`); on a branch those are listed as "also uploading (preview
-only)" and sent, so a trial can be previewed. It writes `public/deploy-manifest.json`
+beyond the built site (such as `public/data.next/`); on a branch those are listed as "also uploading (preview
+only)" and sent, so an experiment can be previewed. It writes `public/deploy-manifest.json`
 (commit, branch, dirty or not, when the data was built) and runs
 `wrangler pages deploy public` for the project `rtd-system-map`, with the
 current branch name and commit. A branch other than `main` becomes a preview
 at `<branch>.rtd-system-map.pages.dev`; `main` becomes the live site. Open
 `/deploy-manifest.json` on the site to see which commit it is.
 
+After a successful deploy from `main`, the script also replaces `data/`,
+`poster/`, `tiles/` and `vendor/` in the canonical build on mini,
+`/srv/projects/rtd-system-map/public` (set `RTD_CANONICAL_PUBLIC` to another
+folder, or `none` to skip), with what it just uploaded. That folder is the one
+copy to build from; keep no backup folders. To roll back the live site, use
+Cloudflare's previous deployments, not a local copy.
+
 Wrangler reads its credentials from the environment: `CLOUDFLARE_API_TOKEN`
 is the contents of `~/.config/cloudflare/mini-sites.token` in the account that
 runs the build on mini, and `CLOUDFLARE_ACCOUNT_ID` is the Cloudflare account's
 ID. Neither is kept in the repository.
+
+### A preview that honours Range requests
+
+`*.rtd-system-map.pages.dev` answers a `Range` request with 200 and the whole
+file, so anything that reads slices (a PMTiles test, issue #297) can't be
+tested there. `preview-map.chrisfnicholson.com` is a custom domain on our
+zone whose proxied CNAME points at one branch alias, and a zone Cache Rule
+("Preview map respect origin") makes the edge cache it, so it answers 206.
+Production `map.` works the same way. Switch the branch with one command (it
+edits only that CNAME; the alias is the part before `.rtd-system-map.pages.dev`):
+
+```
+python3 -I /srv/projects/sites/preview-branch.py ALIAS   # or: show, main
+```
+
+Deploy the branch first (`npm run deploy`), switch, then check
+`curl -sI -H 'Range: bytes=0-99' https://preview-map.chrisfnicholson.com/data/labels.geojson`
+for `206` and `content-range`. Set up and checked 2026-11-28; details in the
+sites repo README. It rests on `main` when no branch needs it (switched back 2026-12-05).
 
 Cloudflare's Git integration no longer builds previews. Set it to stop
 building production too when this change is merged.
@@ -59,7 +84,7 @@ building production too when this change is merged.
 A fresh checkout has no `public/data` or `public/poster`, so run
 `npm run build:data` (about six minutes) before `npm run deploy`, `npm run dev`
 or the tests that read the built map; those tests skip when it is missing.
-The smooth-zoom trial's build is never committed or deployed from `main`.
+The smooth-zoom trial is retired (2026-12-05); `/zoom/` is gone, with no redirect.
 
 ## When the basemap should be newer
 

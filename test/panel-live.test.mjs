@@ -64,6 +64,12 @@ test('a prediction takes its own departure\'s place, as minutes; the rest stay s
   assert.equal(u.rows[0].times[0].clock, '8:04am');
 });
 
+test('a line-filtered card keeps its own live predictions and omits other routes', () => {
+  const u = upcoming([record], index, now, { only: (route) => route === '9', live: live({ times: [['1001', at(8, 4), '9']] }) });
+  assert.deepEqual(flat(u), ['9 9 min*,8:30am']);
+  assert.equal(u.live, true);
+});
+
 test('minutes to a prediction are counted from the second, not from the start of the minute', () => {
   // 7:55:45. RTD says 8:04:00, which is 8 min 15 s away: "8 min", not the "9 min" of counting from 7:55:00.
   const n = { ...now, seconds: 45 };

@@ -20,15 +20,11 @@ affiliated with RTD.
 To report a problem or send a change, start with
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The front page is five sheets, each drawn for one scale. Live vehicles and the
-earlier map's other features are planned for the smooth-zoom replacement. The
-earlier Classic application is preserved on the
-[`classic-archive` branch](https://github.com/datapolitical/rtd-system-map/tree/classic-archive).
-Old `/classic/` links redirect to the current map.
-
-Development has two active tracks: the current map on `main`, and the
-smooth-zoom trial on `zoom-154-merge`. See
-[the development guide](docs/development.md) for the branches, folders and checks.
+The front page zooms continuously through built drawings, from the whole
+district to individual stops. The earlier Classic application is preserved
+on the [`classic-archive` branch](https://github.com/datapolitical/rtd-system-map/tree/classic-archive).
+Old `/classic/` links redirect to the current map. The development guide
+covers the [production page and the earlier zoom trial](docs/development.md).
 
 **How it's built: [the design specification](DESIGN.md)**, also [in the
 wiki](https://github.com/datapolitical/rtd-system-map/wiki), one page per

@@ -6,17 +6,18 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { SHEETS, drawSheet, districtShape, sheetExtent, withServedStops } from './lib/sheets.mjs';
+import { drawSheet, districtShape, sheetExtent, sheetAt, withServedStops } from './lib/sheets.mjs';
 import { sheetsCode } from './lib/fingerprint.mjs';
 import { letteringPlan, planReport } from './lib/lettering-plan.mjs';
-import { listKey } from '../public/js/sheets/style.js';
+import { DRAWINGS, listKey } from '../public/js/sheets/style.js';
 import { resolveVisualFixes, visualFixReport } from './lib/visual-fixes.mjs';
 import visualFixes from './visual-fixes.json' with { type: 'json' };
+import { selectableStops } from '../public/js/route-stops.js';
 
 // The picture must match both the built transit drawing and the code that inks it.
 export async function drawingFingerprint(sheet) {
   const hash = createHash('sha256');
-  for (const name of ['sheets/style.js', 'sheets/main.js', 'sheets/view.js', 'color.js']) {
+  for (const name of ['sheets/style.js', 'sheets/main.js', 'sheets/drawing-handoff.js', 'sheets/view.js', 'color.js']) {
     hash.update(await readFile(new URL(`../public/js/${name}`, import.meta.url)));
   }
   return hash.update(JSON.stringify(sheet)).digest('hex');
@@ -46,19 +47,33 @@ export async function writeSheets(dir) {
   const groups = [];
   // Every list a feature carries (a label's offset), by property: a tile can't hold a list, so the
   // tiles name each by its text and the page looks it up here (public/js/sheets/style.js, listKey).
-  const lists = {};
+  const drawingLists = {};
   // The routes a sheet that draws every route draws (sheet 2), for an address that names one: the
   // page keeps the pick only if the sheets still draw it (public/js/sheets/address.js, drawsRoute).
   const drawnRoutes = { rail: new Set(), bus: new Set() };
   const listsOf = (features) => {
+    const lists = {};
     for (const f of features) for (const [k, v] of Object.entries(f.properties)) if (Array.isArray(v)) (lists[k] ??= new Map()).set(listKey(v), v);
+    return Object.fromEntries(Object.entries(lists).map(([k, m]) => [k, [...m.values()]]));
   };
-  // The labels each drawing sets, for the lettering plan (#234): its station names and
-  // their rows of letters, its lines' letters, and its route lists.
-  const planKinds = new Set(['station', 'letter', 'bus-label', 'bus-stack']);
+  // Every kind of our own lettering goes into the plan (#234, #156).
+  const planKinds = new Set(['station', 'letter', 'bus-label', 'bus-stack', 'bus-street', 'hall-label', 'hall-name']);
   const planDrawings = [];
-  for (const sheet of SHEETS) {
-    const drawn = drawSheet(data, sheet);
+  const introducedAt = new Map();
+  // Widest first: each drawing is handed the one before it, whose street names it keeps (#159).
+  let wider = null;
+  const streetNames = [];
+  for (const { zoom } of DRAWINGS) {
+    const sheet = sheetAt(zoom);
+    const drawn = drawSheet(data, sheet, { continuous: true, wider });
+    wider = { zoom: sheet.zoom, features: drawn.features };
+    const { nameHandover = [] } = drawn;
+    delete drawn.nameHandover;
+    streetNames.push(...nameHandover);
+    if (nameHandover.length) {
+      const n = (outcome) => nameHandover.filter((e) => e.outcome === outcome).length;
+      console.log(`street names into zoom ${sheet.zoom}: ${n('kept')} kept, ${n('carried')} carried, ${n('gave-way')} gave way`);
+    }
     drawn.features = drawn.features.filter((f) => {
       if (f.properties.kind !== 'group-key') return true;
       const { group, title, rows } = f.properties;
@@ -66,6 +81,13 @@ export async function writeSheets(dir) {
       groups[group].at[sheet.id] = f.geometry.coordinates;
       return false;
     });
+    for (const { properties: p } of drawn.features) {
+      const kind = p.kind === 'station' ? p.shape : p.stationId != null ? 'name' : null;
+      if (!kind) continue;
+      const key = `${kind}:${p.stationId ?? p.id}`;
+      if (!introducedAt.has(key)) introducedAt.set(key, zoom);
+      if (introducedAt.get(key) === zoom) p.introduced = true;
+    }
     if (sheet.whole) frame = withServedStops(sheetExtent(drawn, sheet), data.stops);
     // Each route's whole line is drawn only for a picked route, so it is a file of its own that the
     // page asks for at the first pick (#193): about 40% of each sheet's bytes otherwise.
@@ -82,27 +104,30 @@ export async function writeSheets(dir) {
     for (const f of drawn.features) if (f.properties.shape === 'name') named.add(f.properties.name);
     for (const f of drawn.features) if (f.properties.kind === 'rail') colors.add(f.properties.color);
     await writeFile(path.join(dir, `sheet-${sheet.id}.geojson`), JSON.stringify(drawn));
+    if (sheet.id === DRAWINGS.at(-1).id) {
+      await writeFile(path.join(dir, 'route-stops.geojson'), JSON.stringify(selectableStops(drawn, data.stations, data.stops, data.routes)));
+    }
     planDrawings.push({ id: sheet.id, zoom: sheet.zoom, features: drawn.features.filter((f) => planKinds.has(f.properties.kind)) });
-    listsOf(drawn.features);
-    listsOf(routeLines);
+    drawingLists[sheet.id] = listsOf([...drawn.features, ...routeLines]);
     const count = (kind) => drawn.features.filter((f) => f.properties.kind === kind).length;
     console.log(`sheet ${sheet.id} (zoom ${sheet.zoom}): ${count('rail')} rail lines, ${drawn.features.filter((f) => f.properties.shape === 'name' && !f.properties.alt && !f.properties.edge).length} station names (${drawn.features.filter((f) => f.properties.shape === 'name' && f.properties.alt && !f.properties.edge).length} placed again for a pick), ${drawn.features.filter((f) => f.properties.kind === 'letter' && !f.properties.edge).length} letters, ${count('bus')} bus streets`);
   }
-  // One lettering plan for the whole map (#234): every label, where its ink sits, and the
-  // drawings it shows on. The page will draw this and decide nothing; until then the checks
-  // report what the sheets' own placement leaves for MapLibre to resolve.
-  const plan = letteringPlan(planDrawings);
+  // One carried lettering plan (#234, #156): old labels claim their ground before new
+  // ones, and every move, handover or disappearance has its reason in the plan.
+  const plan = letteringPlan(planDrawings, { carry: true, streetNames });
   const report = planReport(plan);
+  // What became of each wider drawing's street names; the page never asks for the plan.
+  plan.streetNames = streetNames;
   const raw = JSON.stringify(plan);
   await writeFile(path.join(dir, 'lettering-plan.json'), raw);
   console.log(`lettering plan: ${report.labels} labels on ${report.stops} drawings (${Object.entries(report.byKind).map(([k, n]) => `${n} ${k}`).join(', ')}), ${
     (Buffer.byteLength(raw) / 1e3).toFixed(0)} KB raw and ${(gzipSync(raw).length / 1e3).toFixed(0)} KB gzipped; ${
-    report.overlap.count} overlapping label pairs and ${report.carry.count} zoom changes to fix by placing from the plan`);
+    report.overlap.count} overlapping label pairs, ${report.carry.count} unrecorded zoom changes and ${report.losses.length} street names lost`);
   // RTD's district, for the towns the whole-district sheet names (#152). A build without it names every town.
   const district = districtShape(await read('boundary').catch(() => null));
   await writeFile(path.join(dir, 'sheets.json'), JSON.stringify({ drawing: await drawingFingerprint(opening), code: await sheetsCode(), hub, stations: [...named], colors: [...colors], district, frame, groups: groups.filter(Boolean), visualFixes: fixReport,
     routes: { rail: [...drawnRoutes.rail].sort(), bus: [...drawnRoutes.bus].sort() },
-    lists: Object.fromEntries(Object.entries(lists).sort(([a], [b]) => a.localeCompare(b)).map(([k, m]) => [k, [...m.keys()].sort().map((key) => m.get(key))])) }));
+    drawingLists }));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

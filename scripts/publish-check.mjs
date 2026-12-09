@@ -6,14 +6,14 @@
 // about to go live is what that build made with the code going live beside it.
 //
 //   node scripts/publish-check.mjs
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHEETS } from './lib/sheets.mjs';
+import { DRAWINGS } from '../public/js/sheets/style.js';
+import { tileZoomProblems } from './lib/tile-zooms.mjs';
 import { dataCode, sheetsCode } from './lib/fingerprint.mjs';
 import { drawingFingerprint } from './sheets.mjs';
 import { groundNeeds, readPack } from './lib/basemap.mjs';
-import { readdir } from 'node:fs/promises';
 import { sketch } from './sketch.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,10 +33,11 @@ const meta = await json('meta.json');
 const sheets = await json('sheets.json');
 // What the page loads: these, and one file per sheet.
 await json('directory.json');
+await json('route-stops.geojson');
 // What a stop's or a station's card loads for its next departures (scripts/lib/departures.mjs).
 await json('departures/index.json');
 const drawn = {};
-for (const sheet of SHEETS) drawn[sheet.id] = await json(`sheet-${sheet.id}.geojson`);
+for (const sheet of DRAWINGS) drawn[sheet.id] = await json(`sheet-${sheet.id}.geojson`);
 
 if (meta && meta.code !== (await dataCode())) {
   problems.push('the data build\'s code (scripts/build-data.mjs and what it imports) changed since public/data was built: run `npm run build:data`, then `npm run deploy`');
@@ -44,7 +45,7 @@ if (meta && meta.code !== (await dataCode())) {
 if (sheets && sheets.code !== (await sheetsCode())) {
   problems.push('the sheets\' code (scripts/sheets.mjs and what it imports) changed since they were drawn: run `npm run build:sheets`, then `npm run deploy` (commit public/index.html if the build changed it)');
 }
-const opens = SHEETS.find((s) => s.opens);
+const opens = DRAWINGS.find((s) => s.opens);
 if (sheets && drawn[opens.id] && sheets.drawing !== (await drawingFingerprint(drawn[opens.id]))) {
   problems.push('the page\'s drawing code (public/js/sheets/, color.js) changed since the sheets were drawn: run `npm run build:sheets`, then `npm run deploy` (commit public/index.html if the build changed it)');
 }
@@ -85,10 +86,7 @@ else {
 }
 // The tiles the page reads (scripts/tiles.mjs; git ignores them): each sheet, its route lines,
 // and the ground. Without them the site would upload with no map drawn.
-for (const dir of ['ground', ...SHEETS.flatMap((_, i) => [`sheet-${i}`, `routes-${i}`])]) {
-  const n = await readdir(path.join(ROOT, 'public/tiles', dir), { recursive: true }).then((e) => e.length, () => 0);
-  if (!n) problems.push(`public/tiles/${dir} is missing or empty: run \`node scripts/tiles.mjs\`, then \`npm run deploy\``);
-}
+problems.push(...await tileZoomProblems(path.join(ROOT, 'public/tiles')));
 // What Cloudflare Pages takes: 20,000 files a site on its free plan (developers.cloudflare.com/pages/platform/limits).
 const count = async (dir) => (await readdir(dir, { withFileTypes: true, recursive: true })).filter((d) => d.isFile()).length;
 const files = await count(path.join(ROOT, 'public'));

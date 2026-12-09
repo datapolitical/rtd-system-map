@@ -1,0 +1,123 @@
+// Stage the incoming drawing in MapLibre's own tile managers. The worker can
+// prepare its lines and labels early. The renderer and symbol placement use
+// one drawing at a time, even when the camera has crossed its nominal band.
+import { DRAWINGS, drawingAt } from './style.js';
+
+export const drawingId = ({ metadata }) => metadata?.['rtd:drawing'];
+
+function warm(needed, target, active, moving) {
+  const index = DRAWINGS.indexOf(target);
+  // Keep both neighbours ready for a reversal. If the camera skips ahead
+  // while tiles are loading, finish the next step up from the visible drawing.
+  for (const drawing of DRAWINGS.slice(Math.max(0, index - 1), index + 3)) needed.add(drawing);
+  const following = DRAWINGS[DRAWINGS.indexOf(active) + 1];
+  if (following && following.zoom < target.zoom) needed.add(following);
+  // Keep coarse coverage on a multi-band jump. The opening drawing has
+  // local lettering even when the district drawing's labels are offscreen.
+  if (moving) {
+    needed.add(DRAWINGS[0]);
+    needed.add(DRAWINGS[1]);
+  }
+}
+
+// Start before the boundary, while limiting how much closer detail a wide view requests.
+const canCover = (drawing, zoom) => drawing.whole || zoom >= drawing.zoom - 1.75;
+
+function coversViewport(manager) {
+  if (!manager.used) return false;
+  // MapLibre can hold tiles for symbol fade after they leave the viewport.
+  const tiles = manager.getIds().map((id) => manager.getTileByID(id)).filter((tile) => !tile.holdingForSymbolFade());
+  return tiles.length > 0 && tiles.every((tile) => tile.hasData());
+}
+
+export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
+  let active = initial;
+  let layers = new Map();
+  let hidden = new Set();
+
+  function show(drawing) {
+    active = drawing;
+    hidden = new Set();
+    for (const [id, group] of layers) {
+      const visible = id === active.id;
+      for (const layer of group) {
+        layer.minzoom = visible ? 0 : 24;
+        if (!visible) hidden.add(layer.id);
+      }
+    }
+  }
+
+  function attachLayers(specs) {
+    for (const spec of specs) {
+      const drawing = drawingId(spec);
+      if (drawing === undefined) continue;
+      const layer = map.getLayer(spec.id);
+      if (!layer) continue;
+      if (!layers.has(drawing)) layers.set(drawing, []);
+      const group = layers.get(drawing);
+      if (group.includes(layer)) continue;
+      // Only the live layer's gate changes. Keep the worker's wide range
+      // when MapLibre serializes layers again (for example, on a route pick).
+      const serialize = layer.serialize.bind(layer);
+      layer.serialize = () => ({ ...serialize(), minzoom: 0 });
+      group.push(layer);
+    }
+    show(active);
+  }
+
+  map.on('style.load', () => {
+    const style = map.style;
+    const updateSources = style._updateSources.bind(style);
+    const managers = style.tileManagers;
+    for (const drawing of DRAWINGS) {
+      for (const set of ['ground', 'sheet', 'routes']) {
+        const manager = managers[`${set}-${drawing.id}`];
+        const update = manager.update.bind(manager);
+        manager.update = (camera, ...args) => {
+          if (!manager.used) return update(camera, ...args);
+          // Select stable overscaled tile IDs for each drawing. Keep the
+          // real camera matrices for coverage, and parse the buckets at the
+          // drawing's zoom so warmed tiles are ready to paint at its boundary.
+          update({ ...camera, zoom: Math.floor(drawing.zoom) }, ...args);
+          manager.projectedCamera = camera;
+        };
+      }
+    }
+    layers = new Map();
+    attachLayers(map.getStyle().layers);
+    // Buckets for staged layers coexist in the feature index. Apply the same
+    // gate for hit testing that the renderer applies when drawing them.
+    const query = style.queryRenderedFeatures.bind(style);
+    style.queryRenderedFeatures = (geometry, options, ...args) => {
+      const requested = options?.layers ?? map.getLayersOrder();
+      const visible = [...requested].filter((id) => !hidden.has(id));
+      return query(geometry, { ...options, layers: visible }, ...args);
+    };
+    // MapLibre sets manager.used from visible layers before this call. Add
+    // the staged sources before tile selection, then choose the drawing
+    // before the same frame's symbol placement and paint.
+    style._updateSources = (camera, coordinates) => {
+      const target = drawingAt(camera.zoom);
+      const needed = new Set([active, target]);
+      if (canWarm()) warm(needed, target, active, map.isMoving() || active !== target);
+      const routes = routesVisible();
+      for (const drawing of DRAWINGS) {
+        const { id } = drawing;
+        const used = needed.has(drawing) && layers.has(id) && canCover(drawing, camera.zoom);
+        managers[`ground-${id}`].used = used;
+        managers[`sheet-${id}`].used = used;
+        managers[`routes-${id}`].used = used && routes;
+      }
+      updateSources(camera, coordinates);
+
+      const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
+        coversViewport(managers[`sheet-${id}`]) && (!routes || coversViewport(managers[`routes-${id}`]));
+      if (target === active && covered(active)) return;
+      const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom);
+      const best = eligible.sort((a, b) => b.zoom - a.zoom).find(covered);
+      if (best && (best === target || best.zoom > active.zoom || !covered(active))) show(best);
+    };
+  });
+
+  return { active: () => active, attachLayers };
+}

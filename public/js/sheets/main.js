@@ -1,13 +1,13 @@
-// The five sheets on a phone: one map that rests only at the sheets' zooms.
-// Pinch or scroll and it goes to the next sheet that way; the buttons step.
+// The production drawings on one continuous camera.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
-import { wholeFit, roomFrom, WHOLE_SIDE } from './fit.js';
-import { SHEETS, OPENING, LOWEST, HIGHEST, edge, tilesUrl, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
-import { pickFrom, pickCard, routeList } from './pick.js';
-import { settle } from './settle.js';
-import { readView, writeView, drawsRoute } from './address.js';
-import { routeName, sheetName, pickSaid, cardSaid, inkOn } from './say.js';
+import { wholeFit, roomFrom } from './fit.js';
+import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
+import { pickFrom, pickCard, familyCard, routeList, busFallback } from './pick.js';
+import { readView, writeView, drawsRoute, renamedRoutes } from './address.js';
+import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
+import { drawingHandoff, drawingId } from './drawing-handoff.js';
+import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -24,58 +24,16 @@ const theme = () => root.dataset.theme ?? (scheme.matches ? 'dark' : 'light');
 const zooms = SHEETS.map((s) => s.zoom);
 
 // Both at once: neither needs the other (index.html has already asked for them).
-const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, routes: drawnRoutes = null } = {}] = await Promise.all([
+const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
 ]);
 window.sheetsDrawing = drawing;
 const [[west, south], [east, north]] = meta.bounds.core;
 
-// Only the sheet the page opens on loads first: the others are most of the page's weight and
-// none of them shows until the reader zooms (DESIGN.md, "Quality floor"). The page opens on
-// sheet 1, one step in from the whole district, unless its address names another (address.js: `#zoom/lat/lon/mode/route`).
-// An address that names no view, or a centre off the map, opens the page as a plain visit does.
+// An address keeps its fractional camera, including old links at sheet zooms.
 const [[minLon, minLat], [maxLon, maxLat]] = meta.bounds.routes;
-const onMap = (c) => c && c[0] >= minLon - 0.3 && c[0] <= maxLon + 0.3 && c[1] >= minLat - 0.3 && c[1] <= maxLat + 0.3;
-const asked = ((v) => (v && v.center && !onMap(v.center) ? null : v))(readView(location.hash));
-// The zoom each sheet rests at. Each rests at the zoom it is drawn for, but the whole district
-// (#152): it is drawn for a phone's width, and a wider screen comes as close as holds the rail
-// network (the build's `frame`) in the map above the sheet buttons, SIDE px clear at the sides, up
-// to just short of where the next sheet's band begins (style.js, edge). Chris, 2026-11-18: the
-// district at one zoom was too far out on a phone, and a desktop's screen is wider than it is tall.
-const rests = [...zooms];
-// 44 px each side: the frame's sides are where frequent lines end, in a town whose name, centred on
-// its point, needs the room (Boulder; at 32 px its name ran off a phone's edge, Chris 2026-11-20).
-const SIDE = WHOLE_SIDE;
-// On a short screen (a phone in Safari, its bars taking a quarter of it) the district rests as far
-// out as this to show all of it, a little smaller than it is drawn, rather than cut off its top.
-const WHOLE_LEAST = 0.25;
-function fitWhole() {
-  const i = SHEETS.findIndex((s) => s.whole);
-  if (i < 0 || !wholeFrame) return;
-  const { zoom: fits } = wholeFit(wholeFrame, wholeRoom());
-  const top = i < SHEETS.length - 1 ? edge(i) - 0.05 : zooms[i];
-  rests[i] = Number.isFinite(fits) ? Math.max(zooms[i] - WHOLE_LEAST, Math.min(top, fits)) : zooms[i];
-}
-// The room the whole district has: the map's size less what the search bar covers at its top and
-// the sheet buttons at its foot (#285: the search bar was left out, so the north end ran under it).
-function wholeRoom() {
-  const box = document.getElementById('map').getBoundingClientRect();
-  return roomFrom(box, document.querySelector('#finder .bar')?.getBoundingClientRect(), document.querySelector('#steps')?.getBoundingClientRect());
-}
-fitWhole();
-const start = nearest(asked?.zoom ?? zooms[OPENING]);
-// The picked bus route's lines (style.js, pick-bus): shown, and their tiles loaded, only once a bus
-// route is picked or the address picks one (#193).
-let routeLines = asked?.pick?.mode === 'bus';
-// The page opens on the hub, a little above the middle so the lines south of it show.
-const home = hub ? [hub[0], hub[1] - 0.035] : [(west + east) / 2, (south + north) / 2];
-let openingSteps = !asked;
-
-// How far the reader can pan: the routes and a margin (`bounded`, which the loading picture's
-// placing assumes: index.html, data-bounds). On the whole district (#152) they reach half a
-// screen further each way, so any part of the network can be brought to the middle and the
-// screen always fits at zoom 8: MapLibre raises the zoom of a screen larger than its bounds.
+// Keep the district pannable and let the viewport fit at the minimum zoom.
 const bounded = [[minLon - 0.3, minLat - 0.3], [maxLon + 0.3, maxLat + 0.3]];
 function roomy() {
   const x = (lon) => (lon + 180) / 360;
@@ -83,11 +41,24 @@ function roomy() {
   const lon = (u) => u * 360 - 180;
   const lat = (v) => (360 / Math.PI) * Math.atan(Math.exp((0.5 - v) * 2 * Math.PI)) - 90;
   const box = document.getElementById('map');
-  const world = 512 * 2 ** zooms[0];
+  const world = 512 * 2 ** LOWEST;
   const [halfX, halfY] = [box.clientWidth / world / 2, box.clientHeight / world / 2];
   const [[w, s], [e, n]] = bounded;
   return [[lon(x(w) - halfX), lat(y(s) + halfY)], [lon(x(e) + halfX), lat(y(n) - halfY)]];
 }
+
+const onMap = ([lon, lat]) => {
+  const [[w, s], [e, n]] = roomy();
+  return lon >= w && lon <= e && lat >= s && lat <= n;
+};
+const view = readView(location.hash);
+const asked = view?.center && !onMap(view.center) ? null : view;
+const clampZoom = (z) => Math.max(LOWEST, Math.min(HIGHEST, z));
+const start = clampZoom(asked?.zoom ?? zooms[OPENING]);
+const initialDrawing = drawingAt(start);
+let routeLines = asked?.pick?.mode === 'bus';
+let openingZoom = !asked;
+const home = hub ? [hub[0], hub[1] - 0.035] : [(west + east) / 2, (south + north) / 2];
 
 // The glyphs and tiles of the opening view, fetched by the page's head (index.html, early) as it
 // loads, are handed to the map here, so the first drawing doesn't wait for requests the map makes
@@ -96,6 +67,10 @@ function roomy() {
 // empty: the host answers a file it doesn't have with the front page.
 const isTile = (path) => path.startsWith('/tiles/');
 const notTile = (data) => new Uint8Array(data)[0] === 0x3c;
+let routeStopData = { type: 'FeatureCollection', features: [] };
+const readRouteStops = routeStopSource(new URL('../../data/route-stops.geojson', import.meta.url));
+let stopRequest = 0;
+let stopStatus = '';
 maplibregl.addProtocol('early', async ({ url }, abort) => {
   const plain = url.slice('early://'.length);
   const path = new URL(plain).pathname;
@@ -112,19 +87,26 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
   // The front page comes back with the tiles' own type (public/_headers): it is known by its "<".
   return { data: isTile(path) && notTile(data) ? new ArrayBuffer(0) : data };
 });
-// `only`: the one sheet whose layers the map starts with (below, "The other sheets' layers").
+// `only`: the drawings to install before the opening view is shown.
 function mapStyle(t, only = null) {
-  const style = sheetStyle(t, stations, colors, { district, routeLines, lists });
+  const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
+  style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
+  style.layers.push(...routeStopLayers(PALETTES[t]));
+  // Land cover uses the continuous base source. Each drawing's roads and
+  // labels also read the ground tiles, at a stable zoom for that drawing.
+  for (const { id } of DRAWINGS) style.sources[`ground-${id}`] = { ...style.sources.ground };
+  for (const layer of style.layers) {
+    const id = drawingId(layer);
+    if (id === undefined) continue;
+    // Allow the worker to prepare buckets on either side of the live gate.
+    Object.assign(layer, { minzoom: 0, maxzoom: 24 });
+    if (layer.source === 'ground') layer.source = `ground-${id}`;
+  }
   for (const source of Object.values(style.sources)) if (source.tiles) source.tiles = source.tiles.map((u) => `early://${u}`);
-  const other = (l) => /^(sheet|routes)-\d+$/.test(l.source ?? '') && l.source.split('-')[1] !== String(only);
-  const layers = only === null ? style.layers : style.layers.filter((l) => !other(l));
-  return { ...style, layers, glyphs: `early://${style.glyphs}` };
+  return { ...style, glyphs: `early://${style.glyphs}` };
 }
-// The other sheets' layers. The map starts with the ground's and the opening sheet's, a quarter of
-// the style's rules, which the phone reads twice before it draws (on the page and in each map
-// worker: on Chris's iPhone 66-139 ms in a worker, 2026-11-25). The rest go in when the opening
-// is drawn, in the style's own order, so every sheet is drawn as before. The tests check the style
-// against MapLibre's rules (test/pages.test.mjs), so the map doesn't check them again.
+// Install the remaining drawing bands after MapLibre has drawn the opening view.
+// test/pages.test.mjs validates the style with MapLibre's style spec.
 function addOtherSheets() {
   const all = mapStyle(theme()).layers;
   let before;
@@ -132,6 +114,7 @@ function addOtherSheets() {
     if (!map.getLayer(all[i].id)) map.style.addLayer(all[i], before, { validate: false });
     before = all[i].id;
   }
+  handoff.attachLayers(all);
   map._update(true);
 }
 
@@ -151,17 +134,18 @@ if (drawingIn) {
   });
 }
 
-// How far out and in the map goes (style.js, LOWEST and HIGHEST); a step waiting for its tiles
-// limits it less far (limits()).
+// The camera stays continuous between the district and the closest drawing.
 const map = new maplibregl.Map({
   container: 'map',
-  style: mapStyle(theme(), SHEETS[start].id),
+  // The district's first fallback with local lettering needs time to load
+  // before a fast pinch can take the region's few names off the screen.
+  style: mapStyle(theme(), initialDrawing.whole ? [initialDrawing.id, SHEETS[OPENING].id] : [initialDrawing.id]),
   validateStyle: false,
   center: asked?.center ?? home,
-  zoom: rests[start],
+  zoom: start,
   minZoom: LOWEST,
   maxZoom: HIGHEST,
-  maxBounds: SHEETS[start].whole ? roomy() : bounded,
+  maxBounds: roomy(),
   dragRotate: false,
   pitchWithRotate: false,
   touchPitch: false,
@@ -170,14 +154,16 @@ const map = new maplibregl.Map({
   // What a screen reader calls the map (#14). Its canvas takes focus, and Tab moves on from it.
   // A screen reader can't tap a chosen spot on it, so the label names the list that can (#135).
   locale: { 'Map.Title': 'Map of RTD bus and rail service. Tap a line, a station or a stop to hear what it is, or use the next button, List what\'s in view' },
-  // Room in the cache for every sheet's tiles around the view (warm, below), as well as the
-  // tiles of the places just looked at.
+  // Keep neighbouring drawings and recently viewed tiles in the same bounded cache.
   maxTileCacheZoomLevels: 12,
-  // Each sheet's tiles are cut at one zoom (style.js, tileZooms) and drawn larger closer in, as the
-  // GeoJSON was. MapLibre would otherwise ask for tiles no more than 4 zooms short of the
-  // deepest zoom and cut them out of the sheet's own on the phone.
+  // The site's vector tiles already have the per-source zooms the drawing needs.
   zoomLevelsToOverscale: undefined,
 });
+const handoff = drawingHandoff(map, initialDrawing, {
+  canWarm: () => initialDrawing.whole || window.sheetsReady,
+  routesVisible: () => routeLines,
+});
+const activeDrawing = handoff.active;
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // A theme change only recolours the drawing; keep its camera, card and route selection.
@@ -231,125 +217,7 @@ function readerHasIt() {
 }
 for (const type of settleOn) addEventListener(type, readerHasIt, { capture: true, passive: true });
 
-// --- The other sheets' tiles, before the reader steps ------------------------------
-
-// MapLibre makes a sheet's tiles only once the zoom reaches that sheet, so the first step to
-// each sheet showed bare ground for a moment (black in the dark theme) until they came. While
-// the map rests, every other sheet's tiles for this view are made and put in its cache, where
-// a step finds them. This reaches into MapLibre's tile managers: it has no way to ask for
-// another zoom's tiles. If a MapLibre update takes away what it uses (canWarm), steps go at
-// once, as they would with plain MapLibre, and the flash comes back; without that check every
-// first step to a sheet would wait the whole HOLD_MS for tiles that never come.
-// test/maplibre-internals.test.mjs fails when an update renames them. Worth keeping: on mini,
-// 2026-11-26, a step 3 s after the map appeared showed 0 blank frames and finished in 0.79 s,
-// against about 13 of 20 frames blank and 1.02 s without it (DESIGN.md decision log).
-let tried = new WeakMap(); // tile manager -> tiles asked for while the map has rested here
-map.on('movestart', () => { tried = new WeakMap(); });
-// Any tile the map has made, for MapLibre's Tile and OverscaledTileID, which it does not export.
-function aTile() {
-  const tm = map.style?.tileManagers?.ground;
-  return tm?.getTileByID?.(tm.getIds?.()[0] ?? '');
-}
-// Whether MapLibre still has every part warm() and stepReady() reach into. Taken as yes until the
-// map has drawn, since a step waits for that anyway.
-function canWarm() {
-  if (!window.sheetsReady) return true;
-  const tm = map.style?.tileManagers?.ground;
-  const cache = tm?._outOfViewCache;
-  const tile = aTile();
-  return typeof tm?.getIds === 'function' && typeof tm.getTileByID === 'function' && typeof tm.getSource?.()?.loadTile === 'function'
-    && typeof cache?.has === 'function' && typeof cache.add === 'function'
-    && typeof tile?.tileID?.overscaleFactor === 'function' && typeof tile.hasData === 'function' && typeof tile.getExpiryTimeout === 'function';
-}
-// A step passes through every whole zoom between two sheets, and at each one the sheet whose
-// band it is in shows, drawn from that zoom's tiles: these are the tiles, the basemap's and
-// that sheet's, for each of `levels`.
-function* stepTiles(levels) {
-  const managers = map.style?.tileManagers;
-  const TileID = aTile()?.tileID.constructor;
-  if (!TileID) return;
-  for (const t of levels) {
-    const s = SHEETS.findLast((sh, i) => !i || edge(i - 1) <= t);
-    for (const id of ['ground', `sheet-${s.id}`]) {
-      const tm = managers[id];
-      const source = tm?.getSource();
-      if (!source?.loadTile || !tm._outOfViewCache) continue;
-      for (const [over, z, x, y] of cover(source, t)) yield { id, s, tm, source, tileID: new TileID(over, 0, z, x, y) };
-    }
-  }
-}
-// `levels`: those of a step to either neighbouring sheet, unless a step waits (held), when only
-// its own, so they come first.
-function warm(levels = held ? between(sheet, held.to) : stepLevels()) {
-  const Tile = aTile()?.constructor;
-  if (!Tile) return;
-  // Nearest the map's first: on reaching a sheet, the map rests again and its neighbours' come
-  // then. (Every zoom at once was about twice the work, all on the phone's main thread.)
-  const here = map.getZoom();
-  levels.sort((a, b) => Math.abs(a - here) - Math.abs(b - here));
-  for (const { id, tm, source, tileID } of stepTiles(levels)) {
-    if (!tried.has(tm)) tried.set(tm, new Set());
-    if (tried.get(tm).has(tileID.key) || tm.getTileByID(tileID.key) || tm._outOfViewCache.has(tileID)) continue;
-    tried.get(tm).add(tileID.key);
-    // Made apart from the tiles in view, which the map's tidying would drop half-loaded,
-    // then put in the cache that a step takes its tiles from.
-    const tile = new Tile(tileID, source.tileSize * tileID.overscaleFactor());
-    Promise.resolve(source.loadTile(tile)).then(() => {
-      if (tile.hasData() && !tm.getTileByID(tileID.key) && !tm._outOfViewCache.has(tileID) && map.style?.tileManagers?.[id] === tm) {
-        tm._outOfViewCache.add(tileID, tile, tile.getExpiryTimeout());
-      } else source.unloadTile?.(tile);
-    }, () => {});
-  }
-}
-// Whether a step from this sheet to sheet `to` has every tile it passes through, so none of
-// it would show bare ground.
-function stepReady(to) {
-  if (to === sheet || !SHEETS[to]) return true;
-  if (!window.sheetsReady) return false;
-  let any = false;
-  for (const { tm, tileID } of stepTiles(between(sheet, to))) {
-    if (!tm.getTileByID(tileID.key)?.hasData() && !tm._outOfViewCache.has(tileID)) return false;
-    any = true;
-  }
-  return any;
-}
-// The whole zooms a step from sheet `a` to sheet `b` passes through, and from this sheet to either neighbour.
-function between(a, b) {
-  const levels = [];
-  for (let t = Math.floor(Math.min(rests[a], rests[b])); t <= Math.max(rests[a], rests[b]); t++) levels.push(t);
-  return levels;
-}
-function stepLevels() {
-  return between(Math.max(0, sheet - 1), Math.min(rests.length - 1, sheet + 1));
-}
-// The tiles a source draws a view at `zoom` from, about the map's centre, as MapLibre picks
-// them for a map that is never tilted or turned: [overscaled zoom, zoom, x, y].
-function cover(source, zoom) {
-  const want = Math.floor(zoom + Math.log2(512 / (source.tileSize || 512)));
-  const z = Math.max(source.minzoom ?? 0, Math.min(want, source.maxzoom ?? want));
-  const over = z === source.maxzoom ? Math.max(z, want) : z;
-  const n = 2 ** z;
-  const size = (512 * 2 ** zoom) / n; // a tile's width on screen at that zoom
-  const { lng, lat } = map.getCenter();
-  const cx = ((lng + 180) / 360) * n;
-  const cy = ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2) * n;
-  const { clientWidth: w, clientHeight: h } = map.getContainer();
-  const tiles = [];
-  for (let x = Math.floor(cx - w / 2 / size); x <= Math.floor(cx + w / 2 / size); x++) {
-    for (let y = Math.max(0, Math.floor(cy - h / 2 / size)); y <= Math.min(n - 1, Math.floor(cy + h / 2 / size)); y++) tiles.push([over, z, x, y]);
-  }
-  return tiles;
-}
-// From the opening on: a step soon after it is as quick as one later (Chris, 2026-11-25).
-map.on('idle', () => { if (window.sheetsReady) warm(); });
-
-// --- Resting only on a sheet -------------------------------------------------
-
-let sheet = nearest(map.getZoom());
-function nearest(zoom) {
-  return rests.reduce((best, z, i) => (Math.abs(z - zoom) < Math.abs(rests[best] - zoom) ? i : best), 0);
-}
-// A screen reader hears what changed (#14): a sheet, a card, a pick. Cleared first, so the same
+// A screen reader hears what changed (#14): a zoom, a card, a pick. Cleared first, so the same
 // words said twice are said again.
 const voice = document.querySelector('#say');
 let quiet = 0;
@@ -359,251 +227,84 @@ function say(text) {
   clearTimeout(quiet);
   quiet = setTimeout(() => { voice.textContent = text; }, 60);
 }
-// The middle of what the whole-district sheet draws (the build's `frame`), in the map's own
-// (Mercator) terms, so the network sits in the middle of the screen however far north it reaches.
+// The whole-district control fits the built network (the build's `frame`, with every served stop)
+// in the map between the search bar and the zoom buttons, as fit.js works it out (#152, #285).
+let framed = false;
 const frameCentre = wholeFrame && (() => {
   const [w, s, e, n] = wholeFrame;
   const y = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
   const mid = (y(s) + y(n)) / 2;
   return [(w + e) / 2, (2 * Math.atan(Math.exp(mid)) - Math.PI / 2) * (180 / Math.PI)];
 })();
-// Where the frame's middle sits against the screen's middle: in the middle of the map between the
-// search bar and the sheet buttons (fit.js).
-const frameOffset = () => wholeFit(wholeFrame, wholeRoom()).offset;
-// Where the reader was before stepping out to the whole district: the button back in returns
-// there, unless the reader has moved the map on the whole district since.
-let cameFrom = null;
-// Whether the whole district is as stepping out framed it: a turned phone frames it again.
-let framed = false;
-// `keep`: a link names this view's centre, so stepping to the whole district keeps it.
-// `duration`: the move's length; none at the opening (below).
-function show(index, around, keep = false, duration = 380) {
-  const was = sheet;
-  sheet = Math.max(0, Math.min(zooms.length - 1, index));
-  const dots = document.querySelector('#sheets');
-  dots.setAttribute('aria-label', sheetName(sheet, zooms.length));
-  if (sheet !== was) say(sheetName(sheet, zooms.length));
-  // A step goes the whole way: the limits a wait put on are for the reader's own zooms.
-  if (sheet !== was) { map.setMinZoom(LOWEST); map.setMaxZoom(HIGHEST); }
-  // Stepping out to the whole district shows all of it, wherever the reader was (#152).
-  const whole = SHEETS[sheet].whole && frameCentre && sheet !== was && !keep;
-  const back = !whole && cameFrom && SHEETS[was]?.whole && sheet === was + 1 && !around ? cameFrom : null;
-  if (whole) cameFrom = map.getCenter().toArray();
-  else if (!SHEETS[sheet].whole) cameFrom = null;
-  if (whole) framed = true;
-  else if (!SHEETS[sheet].whole || keep) framed = false;
-  // The whole district's room is given before the move there, and taken back after the move off it.
-  if (SHEETS[sheet].whole) map.setMaxBounds(roomy());
-  else if (SHEETS[was]?.whole) map.once('moveend', () => { if (!SHEETS[sheet].whole) map.setMaxBounds(bounded); });
-  map.easeTo({ zoom: rests[sheet], ...(whole ? { center: frameCentre, offset: [0, frameOffset()] } : back ? { center: back } : { around }), duration }, { settling: true });
-  for (const [i, dot] of [...document.querySelectorAll('#sheets i')].entries()) dot.classList.toggle('on', i === sheet);
-  document.querySelector('#out').disabled = sheet === 0;
-  document.querySelector('#in').disabled = sheet === zooms.length - 1;
+function wholeRoom() {
+  const box = document.getElementById('map').getBoundingClientRect();
+  return roomFrom(box, document.querySelector('#finder .bar')?.getBoundingClientRect(), document.querySelector('#steps')?.getBoundingClientRect());
 }
-// After a pinch or a scroll: on to the next sheet the way it was heading (settle.js). The
-// page's own move to a sheet is marked, and every other zoom is the reader's: MapLibre does
-// not say whose a zoom is on a single notch of a scroll wheel. A pinch has to be a little
-// firmer than a scroll, so two fingers dragging the map do not change it.
-let input = {};
-map.getContainer().addEventListener('wheel', (e) => { input = { wheel: [e.clientX, e.clientY] }; }, { passive: true, capture: true });
-map.getContainer().addEventListener('touchstart', () => { input = { touch: true }; }, { passive: true, capture: true });
-let last = map.getZoom();
-let began = null;
-map.on('zoomstart', (e) => {
-  if (!e.settling && began === null) began = last;
+function showDistrict(duration = 380) {
+  if (!wholeFrame) return;
+  const { zoom, offset } = wholeFit(wholeFrame, wholeRoom());
+  const top = DRAWINGS[1].zoom - 0.05;
+  map.easeTo({
+    zoom: Number.isFinite(zoom) ? Math.max(LOWEST, Math.min(top, zoom)) : top,
+    center: frameCentre,
+    offset: [0, offset],
+    duration,
+    easing: (t) => t,
+  }, { district: true });
+  framed = true;
+}
+const out = document.querySelector('#out');
+const closer = document.querySelector('#in');
+const whole = document.querySelector('#whole');
+whole.disabled = !wholeFrame;
+whole.addEventListener('click', () => { showDistrict(); say('Whole district'); });
+let target = null;
+function zoomButtons() {
+  out.disabled = map.getZoom() <= map.getMinZoom() + 0.001;
+  closer.disabled = map.getZoom() >= map.getMaxZoom() - 0.001;
+}
+map.on('zoom', zoomButtons);
+map.on('movestart', (e) => {
+  if (!e.district) framed = false;
+  if (e.originalEvent || e.district) {
+    target = null;
+    openingZoom = false;
+  }
 });
-map.on('zoom', () => { last = map.getZoom(); });
-map.on('zoomend', (e) => {
-  if (e.settling || began === null) return;
-  const to = settle(rests, sheet, began, map.getZoom(), { least: input.touch ? 0.25 : 0.1 });
-  began = null;
-  aim = null; // the reader's own zoom says where the map goes now
-  // A scroll zooms about the pointer, and so does the rest of the way.
-  const box = map.getContainer().getBoundingClientRect();
-  step(to, input.wheel ? map.unproject([input.wheel[0] - box.left, input.wheel[1] - box.top]) : undefined);
+let settledZoom = map.getZoom();
+map.on('moveend', (e) => {
+  target = null;
+  const before = settledZoom;
+  const zoom = map.getZoom();
+  settledZoom = zoom;
+  // Report explicit controls and noticeable gesture changes once the camera settles.
+  // Camera adjustments to keep a search result or card in view have their own message.
+  const noticeable = Math.abs(zoom - before) >= 0.25 || drawingAt(zoom) !== drawingAt(before);
+  if (zoom !== before && (e.zoomControl || (e.originalEvent && noticeable))) say(zoomSaid(zoom));
 });
-// A double tap or double click shows the next sheet, about the point tapped. MapLibre's own
-// handlers recognise it (Safari never makes a dblclick of a double tap); the one-level step
-// they start is turned into the move to the next sheet straight away, so the map makes one
-// move, not two.
-map.on('zoomstart', (e) => {
-  const o = e.originalEvent;
-  if (e.settling || !o || !['touchend', 'dblclick'].includes(o.type)) return;
-  const p = o.changedTouches?.[0] ?? o;
-  const box = map.getContainer().getBoundingClientRect();
-  const around = map.unproject([p.clientX - box.left, p.clientY - box.top]);
-  began = null;
-  requestAnimationFrame(() => nudge(1, around));
-});
-// + and - step when a finger lifts off them, not on the click Safari makes of a tap: of two quick
-// taps, Safari on the iPhone makes no click of the second (it waits for a double tap; on the home
-// screen, any tap within about 300 ms of the last), so quick taps were lost (#210, Chris
-// 2026-11-25). A click that follows a counted tap is not counted again; a click with no tap
-// before it (a mouse, a key, a screen reader) steps as before.
-const stepButtons = [['#in', 1], ['#out', -1]].map(([id, dir]) => [document.querySelector(id), dir]);
-let tappedAt = -Infinity;
-const press = (dir) => nudge(dir, dir > 0 && !cameFrom && openingSteps && hub ? hub : undefined);
-for (const [button, dir] of stepButtons) {
+zoomButtons();
+// Keep consecutive taps one zoom apart even when the preceding animation is
+// still in flight. Safari may suppress the click after a quick second tap.
+for (const [button, direction] of [[out, -1], [closer, 1]]) {
+  let tappedAt = -Infinity;
+  const move = () => {
+    const zoom = clampZoom((target ?? map.getZoom()) + direction);
+    map.easeTo({ zoom, around: direction > 0 && openingZoom ? hub : undefined, duration: 380 }, { zoomControl: true });
+    target = map.isMoving() ? zoom : null;
+  };
   button.addEventListener('pointerup', (e) => {
     if (e.pointerType === 'mouse' || button.disabled || !e.isPrimary) return;
-    const box = button.getBoundingClientRect(); // a finger slid off the button is not a tap
+    const box = button.getBoundingClientRect();
     if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return;
     tappedAt = performance.now();
     reveal();
-    press(dir);
+    move();
   });
-  button.addEventListener('click', () => {
-    if (performance.now() - tappedAt < 800) return; // the click Safari makes of a tap already counted
-    press(dir);
+  button.addEventListener('click', (e) => {
+    if (e.detail && performance.now() - tappedAt < 800) return;
+    move();
   });
-  button.addEventListener('dblclick', (e) => e.preventDefault());
 }
-
-// --- No step before the next sheet is ready ----------------------------------------
-
-// A step to a sheet whose tiles have not all come showed bare ground for a moment (black in the
-// dark theme), most often in the first seconds of a visit. So the map waits for them (Chris,
-// 2026-11-25): a tap on + or -, or a double tap, holds the step and shows "Loading…" until
-// they are there, then steps. A pinch or a scroll stops at the edge of the sheet shown, with
-// the same line, and steps on the same way. HOLD_MS at most: if the tiles never come (the
-// connection dropped), the step goes ahead as it did before.
-const HOLD_MS = 8000;
-const waitLine = document.querySelector('#wait');
-let showing = 0;
-function waiting(on) {
-  clearTimeout(showing);
-  // Not for a wait too short to see.
-  if (on) showing = setTimeout(() => { waitLine.hidden = false; }, 120);
-  else waitLine.hidden = true;
-}
-let held = null; // { to, around, since }: the sheet a step waits for
-let givenUp = -1; // the sheet on which a wait ran out: no more waits there
-// ?hold=off steps at once, as the page did before, to compare the two (js/steptest.js).
-const NO_HOLD = new URLSearchParams(location.search).get('hold') === 'off';
-function step(index, around) {
-  const to = Math.max(0, Math.min(zooms.length - 1, index));
-  if (to === sheet) return show(to, around); // back to the sheet shown: a wait goes on
-  if (NO_HOLD || givenUp === sheet || !canWarm() || stepReady(to)) {
-    held = null;
-    waiting(false);
-    return show(to, around);
-  }
-  if (map.isMoving()) map.stop(); // a double tap's own zoom, which would go on to the limit
-  hold({ to, around });
-}
-function hold(h) {
-  held = { ...h, since: held?.to === h.to ? held.since : performance.now() };
-  waiting(true);
-  watch();
-}
-// A tap on + or -, a double tap, or the + and - keys: one sheet on from where the map is going,
-// not from the sheet shown. So a tap during a wait or a step adds a step (two taps go two sheets
-// on, #210), up to the first or last sheet, and a tap the other way takes one off; back to the
-// sheet shown ends a wait. The map goes there one sheet at a time, each step as any other, which
-// waits for its sheet: a move of several sheets at once drew bare ground on the way.
-let aim = null; // the sheet the taps ask for, until the map is there
-let aimAround;
-function nudge(dir, around) {
-  aim = Math.max(0, Math.min(zooms.length - 1, (aim ?? held?.to ?? sheet) + dir));
-  aimAround = around;
-  onward();
-}
-// Our own step under way: the next waits for it to end.
-let stepping = false;
-map.on('movestart', (e) => { stepping = !!e.settling; });
-map.on('moveend', () => {
-  stepping = false;
-  // After the map's own handlers are done with the move; a move cut off by the next is not an end.
-  requestAnimationFrame(() => { if (!map.isMoving()) onward(); });
-});
-function onward() {
-  if (aim === null || held?.to === aim) return;
-  if (aim === sheet) {
-    aim = null;
-    if (held) { // a tap on - during a wait for +
-      held = null;
-      waiting(false);
-      show(sheet);
-    }
-    return;
-  }
-  const next = sheet + Math.sign(aim - sheet);
-  if (held?.to === next || (stepping && map.isMoving())) return;
-  step(next, aimAround);
-}
-// For the checks: whether a step waits for its sheet, or more steps are to come (qa/a11y.mjs,
-// qa/wholecheck.mjs). The map rests while it waits.
-Object.defineProperty(window, 'sheetsHeld', { get: () => !!held || (aim !== null && aim !== sheet) });
-// Pinch or scroll at the edge of the sheet's limits: a step like any other, which waits. The
-// limits are let out a moment after the next sheet is ready (watch); a scroll that meets them
-// in that moment steps at once, and a pinch once the fingers are off, where both were lost.
-function pushed(dir) {
-  const to = sheet + dir;
-  if (held || !SHEETS[to] || givenUp === sheet || !canWarm()) return;
-  const z = map.getZoom();
-  if (!(dir > 0 ? z >= map.getMaxZoom() - 0.01 : z <= map.getMinZoom() + 0.01)) return;
-  if (stepReady(to) && !map.isMoving()) step(to);
-  else hold({ to });
-}
-map.getContainer().addEventListener('wheel', (e) => { if (e.deltaY) pushed(e.deltaY < 0 ? 1 : -1); }, { passive: true });
-let spread = 0;
-const apart = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-map.getContainer().addEventListener('touchstart', (e) => { spread = e.touches.length === 2 ? apart(e.touches) : 0; }, { passive: true });
-map.getContainer().addEventListener('touchmove', (e) => {
-  if (!spread || e.touches.length !== 2) return;
-  const r = apart(e.touches) / spread;
-  if (r > 1.05 || r < 0.95) pushed(r > 1 ? 1 : -1);
-}, { passive: true });
-// The + and - keys step as the buttons do, so a key pressed during a wait counts as a tap does.
-// Taken before MapLibre's own keyboard zoom sees them, which would zoom one level and settle.
-map.getContainer().addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
-  const dir = ['+', '='].includes(e.key) ? 1 : ['-', '_'].includes(e.key) ? -1 : 0;
-  if (!dir) return;
-  e.stopPropagation();
-  e.preventDefault();
-  nudge(dir);
-}, { capture: true });
-// The sheet's limits: no further than its own tiles reach, toward a neighbour not yet ready. A
-// pinch in can go almost to the next whole zoom (the same tiles, larger), and then steps on
-// once the next sheet is ready; out, there is nothing to show past the sheet's own zoom.
-function limits() {
-  const r = rests[sheet];
-  const loose = NO_HOLD || givenUp === sheet || !canWarm();
-  const max = loose || stepReady(sheet + 1) ? HIGHEST : Math.min(edge(sheet), Math.floor(r) + 1) - 0.001;
-  const min = loose || stepReady(sheet - 1) ? LOWEST : Math.max(edge(sheet - 1), Math.floor(r));
-  // Drawn in only at rest on the sheet, so the map never jumps; let out at once.
-  const still = !map.isMoving() && Math.abs(map.getZoom() - r) < 0.01;
-  if (max > map.getMaxZoom() || (max < map.getMaxZoom() && still)) map.setMaxZoom(max);
-  if (min < map.getMinZoom() || (min > map.getMinZoom() && still)) map.setMinZoom(min);
-  return map.getMaxZoom() < HIGHEST || map.getMinZoom() > LOWEST;
-}
-// While the map is limited or a step waits: make the tiles, and look for them.
-let watching = 0;
-function watch() {
-  if (watching) return;
-  watching = setInterval(() => {
-    if (!map.isMoving()) warm();
-    if (held && !map.isMoving()) { // after a pinch, once the fingers are off
-      const over = performance.now() - held.since > HOLD_MS;
-      if (over) givenUp = sheet;
-      if (over || stepReady(held.to)) {
-        const { to, around } = held;
-        held = null;
-        waiting(false);
-        show(to, around);
-      }
-    }
-    if (!limits() && !held) { clearInterval(watching); watching = 0; }
-  }, 150);
-}
-map.on('idle', () => { if (window.sheetsReady && limits()) watch(); });
-map.on('movestart', (e) => { if (e.originalEvent) openingSteps = false; });
-map.on('dragstart', () => { if (SHEETS[sheet].whole) cameFrom = null; framed = false; });
-// The opening is already at its sheet's zoom: no move. A move, even to where the map is, keeps
-// MapLibre from calling the map ready until it ends, 380 ms after the page starts (on Chris's
-// iPhone, 2026-11-25, it held a reload's opening 120 ms after everything was drawn).
-show(sheet, undefined, false, 0);
 
 // --- What is this? Tap a line, a station or a stop --------------------------------
 // The card names what is under the finger; each route on it is a button, and picking one
@@ -623,7 +324,8 @@ let redrawDepartures = null;
 const searchBar = document.querySelector('#finder .bar');
 const searchBox = document.querySelector('#search');
 // The place search found, ringed on the map until the next tap (goTo, below).
-const found = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'found' }) });
+const found = new maplibregl.Marker({ anchor: 'center', element: Object.assign(document.createElement('div'), { className: 'found' }) });
+let foundPlace = null;
 let panelOpen = false; // the route panel's fold (tell)
 // The route panel's words (js/panel/route.js) are not the opening view's: they load once it has
 // settled, or with the first route's card if that comes sooner.
@@ -633,6 +335,7 @@ whenSettled(() => loadPanel().catch(() => {}));
 let timeWindows = {}; // the hours the build measured each frequency in (directory.json, windows)
 function setPick(p) {
   picked = p;
+  if (map.getGlobalState().busFallbackSheet !== -1) map.setGlobalStateProperty('busFallbackSheet', -1);
   // A picked bus route is drawn from its sheets' route lines, whose layers show only now (#193).
   if (p?.mode === 'bus' && !routeLines) {
     routeLines = true;
@@ -642,9 +345,35 @@ function setPick(p) {
   map.setGlobalStateProperty('rail', p?.mode === 'rail' ? p.route : '');
   window.sheetsPick = p;
   document.documentElement.classList.toggle('picked', !!p);
+  showRouteStops(p);
   remember();
   markKey();
 }
+function stopHint() {
+  return stopStatus === 'loading' ? 'Loading stops…' : stopStatus === 'error' ? 'Stops aren’t loading. Tap this line again to retry.'
+    : routeStopData.features.length ? 'Tap a stop for next arrivals' : 'No stops listed for this line';
+}
+function updateStopHint() {
+  const hint = card.querySelector('[data-stop-hint]');
+  if (hint) hint.textContent = stopHint();
+}
+async function showRouteStops(p) {
+  const request = ++stopRequest;
+  routeStopData = { type: 'FeatureCollection', features: [] };
+  map.getSource('route-stops')?.setData(routeStopData);
+  stopStatus = p ? 'loading' : '';
+  updateStopHint();
+  if (!p) return;
+  try {
+    const data = await readRouteStops(p);
+    if (request !== stopRequest) return;
+    routeStopData = data;
+    map.getSource('route-stops')?.setData(data);
+    stopStatus = 'ready';
+  } catch { if (request !== stopRequest) return; stopStatus = 'error'; }
+  updateStopHint();
+}
+map.on('idle', () => busFallback(map, picked, activeDrawing().id));
 function chip(r) {
   const on = picked?.mode === r.mode && picked.route === r.route;
   const look = r.mode === 'rail' ? ` style="background:${esc(r.color)};color:${esc(inkOn(r.color))}"` : '';
@@ -675,45 +404,61 @@ function keepVisible() {
   const to = clearPoint([p.x, p.y], box, blocks);
   if (to && Math.hypot(p.x - to[0], p.y - to[1]) > 1) map.panBy([p.x - to[0], p.y - to[1]], { duration: 0 });
 }
-function tell(what) {
+function tell(what, { pick = null, announce = true } = {}) {
   shown = what;
   // A card redrawn while the keyboard is in it (a route's, when RTD's name for it arrives) keeps the focus.
+  // It goes back to the same route's button when the redrawn card has one, not to the card's first.
   const held = card.contains(document.activeElement);
-  const keepFocus = () => { if (held && !card.contains(document.activeElement)) (card.querySelector('button:not(.close)') ?? card.querySelector('button.close'))?.focus({ preventScroll: true }); };
+  const heldChip = held ? document.activeElement.closest?.('button[data-route]') : null;
+  const keepFocus = () => {
+    if (!held || card.contains(document.activeElement)) return;
+    const same = heldChip && [...card.querySelectorAll('button[data-route]')].find((b) => b.dataset.mode === heldChip.dataset.mode && b.dataset.route === heldChip.dataset.route);
+    (same ?? card.querySelector('button:not(.close)') ?? card.querySelector('button.close'))?.focus({ preventScroll: true });
+  };
   const { title, note, lead, groups = [] } = what;
   const routes = routesOf(what);
   const hint = hintFor(routes);
+  const sayCard = (details) => {
+    if (announce) say([pick && pickSaid(pick), cardSaid({ ...details, routes })].filter(Boolean).join('. '));
+  };
   // A picked route's own card: its chip and RTD's name on one line, its ends and how often it
   // runs under them, and nothing else, so it covers as little of the map as it can (DESIGN.md).
   card.classList.toggle('route', what.kind === 'route');
+  const arrivals = what.station != null || what.stops?.length;
+  card.classList.toggle('arrival', Boolean(arrivals));
   if (what.kind === 'route') {
     // The route panel (js/panel/route.js): how often it runs through the week, its first and
     // last trips and RTD's timetable, folded under the card's two lines until asked for.
     const panel = what.entry && panelCode ? panelCode.routePanel(what.entry, timeWindows) : null;
-    if (what.entry && !panelCode) loadPanel().then(() => { if (shown === what) tell(what); }, () => {});
+    if (what.entry && !panelCode) loadPanel().then(() => { if (shown === what) tell(what, { announce: false }); }, () => {});
     card.classList.toggle('open', Boolean(panel) && panelOpen);
     card.innerHTML = `<div class="head"><div class="routes">${routes.map(chip).join('')}</div><b id="card-title" role="heading" aria-level="2">${esc(what.name)}</b></div>`
       + `${what.line ? `<span class="line">${detail(what.line)}</span>` : ''}`
+      + `<span class="hint" data-stop-hint>${stopHint()}</span>`
       + (panel ? `<button type="button" class="more" aria-expanded="${panelOpen}" aria-controls="route-more">Times through the week<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5.5 8 4.5 4.5L14.5 8"/></svg></button>`
         + `<div id="route-more"${panelOpen ? '' : ' hidden'}>${panelCode.routePanelHtml(panel)}</div>` : '')
       + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
     card.hidden = false;
-    say(cardSaid({ title: what.name, note: what.line, routes }));
+    clearInterval(departuresTimer);
+    redrawDepartures = null;
+    liveWatch?.watch([]);
+    sayCard({ title: what.name, note: what.line });
     keepFocus();
     requestAnimationFrame(keepVisible);
     return;
   }
   // Each letter is said as its stop ("Stop A"), then its routes.
   const rows = groups.length ? `<div class="rows">${groups.map((g, i) => `<i class="g${i % GROUP_INK.light.length}"><span class="sr">Stop </span>${esc(g.letter)}</i><div class="routes">${g.routes.map(chip).join('')}</div>`).join('')}</div>` : '';
-  const list = what.routes?.length ? `${what.also ? `<span>${esc(what.also)}</span>` : ''}<div class="routes">${what.routes.map(chip).join('')}</div>` : '';
+  const list = !arrivals && what.routes?.length ? `${what.also ? `<span>${esc(what.also)}</span>` : ''}<div class="routes">${what.routes.map(chip).join('')}</div>` : '';
   // A plain card says what it is before its routes; a stop-group card leads with its letters.
   const said = note ? `<span>${detail(note)}</span>` : '';
-  card.innerHTML = `<b id="card-title" role="heading" aria-level="2">${title}</b>${lead ? `<span>${esc(lead)}</span>` : ''}${groups.length ? '' : said}${rows}${list}${groups.length ? said : ''}<span class="hint">${hint}</span>`
-    + '<div class="departures" hidden></div><button type="button" class="close" aria-label="Close">\u00d7</button>';
+  card.innerHTML = `<b id="card-title" role="heading" aria-level="2">${title}</b>${lead ? `<span>${esc(lead)}</span>` : ''}${groups.length ? '' : said}${arrivals ? '' : rows}${list}${groups.length ? said : ''}${arrivals ? '' : `<span class="hint">${hint}</span>`}`
+    + '<div class="departures" hidden></div>'
+    + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
   showDepartures(what);
   card.classList.remove('list');
   card.hidden = false;
-  say(cardSaid({ title: card.querySelector('#card-title').textContent, note, lead, routes }));
+  sayCard({ title: card.querySelector('#card-title').textContent, note, lead });
   keepFocus();
   requestAnimationFrame(keepVisible);
 }
@@ -724,10 +469,18 @@ function close({ focus = false } = {}) {
   if (redrawDepartures) { redrawDepartures = null; liveWatch?.watch([]); }
   shown = null;
   selectedAt = null;
+  foundPlace = null;
+  clearInterval(departuresTimer);
   if (picked) { setPick(null); say(pickSaid(null)); }
   if (focus) (opener ?? map.getCanvas()).focus({ preventScroll: true });
 }
 card.addEventListener('click', (e) => {
+  if (e.target.closest('button.all-departures')) {
+    shown.moreDepartures = !shown.moreDepartures;
+    redrawDepartures?.();
+    card.querySelector('button.all-departures')?.focus({ preventScroll: true });
+    return;
+  }
   // The route panel's fold: open or shut, it stays that way for the next route too.
   const more = e.target.closest('button.more');
   if (more) {
@@ -754,19 +507,43 @@ card.addEventListener('click', (e) => {
   for (const row of card.querySelectorAll('.rows > .routes')) row.previousElementSibling.classList.toggle('selected', !!row.querySelector('[aria-pressed="true"]'));
   const hint = card.querySelector('.hint');
   if (shown && hint) hint.textContent = hintFor(routesOf(shown));
+  if (shown && card.classList.contains('arrival')) {
+    shown.departureRoute = picked?.route;
+    // A chip pressed inside the departures box is redrawn with the box, so the box stays open and the
+    // chip gets its focus back when it is drawn (the keyboard must be able to press it again to clear).
+    const inBox = Boolean(b.closest('.departures'));
+    if (!inBox) shown.moreDepartures = false;
+    shown.focusChip = inBox ? p : null;
+    showDepartures(shown);
+  }
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { found.remove(); close({ focus: card.contains(document.activeElement) }); } });
 // Panning only moves the sheet. Names keep the places chosen by the build.
 map.on('idle', keepVisible);
+// A handoff can settle after the search's first idle. Re-anchor to the visible mark each time,
+// including later zooms and a theme change, rather than keeping the original survey point.
+function alignFound() {
+  if (!foundPlace || !selectedAt || !found.getElement().isConnected) return;
+  const n = activeDrawing().id;
+  const ids = ['route-stops', ...(foundPlace.kind === 'stop' ? ['stop', 'pick-stop', 'group-stop'] : ['station']).map((k) => `${k}-${n}`)]
+    .filter((id) => map.getLayer(id));
+  const mark = map.queryRenderedFeatures({ layers: ids }).find((f) => String(f.properties.id) === String(foundPlace.id)
+    && (f.properties.mode ? (f.properties.mode === 'rail' ? 'station' : 'stop') === foundPlace.kind : true));
+  if (!mark) return;
+  const at = markCenter(mark);
+  found.setLngLat(at);
+  selectedAt = at;
+}
+map.on('idle', alignFound);
 // On the whole district a town's name that would run off the screen is left off, not cut (Chris,
 // 2026-11-20, of Boulder and Parker at a phone's edges): each town's name is measured where it is
 // centred on its point (style.js, place: its size, capitals and spacing) and kept only whole on
 // the screen. Panning brings it back where it fits.
 let edgeClause = null;
 function townsOnScreen() {
-  const n = SHEETS[sheet].id;
+  const n = activeDrawing().id;
   const id = `place-${n}`;
-  if (!SHEETS[sheet].whole || !map.getLayer(id)) return;
+  if (!activeDrawing().whole || !map.getLayer(id)) return;
   let filter = map.getFilter(id);
   const had = edgeClause && JSON.stringify(filter.at(-1)) === JSON.stringify(edgeClause);
   if (had) filter = filter.slice(0, -1);
@@ -798,7 +575,7 @@ const groundStreet = ['let', 'short', shortStreet(['let', 'label', ['to-string',
 const streetBase = new Map();
 let streetKey = '';
 function streetsOnScreen() {
-  const n = SHEETS[sheet].id;
+  const n = activeDrawing().id;
   const id = `street-name-${n}`;
   if (!map.getLayer(id)) return;
   if (!streetBase.has(id)) streetBase.set(id, map.getFilter(id));
@@ -821,15 +598,20 @@ new ResizeObserver(keepVisible).observe(card);
 // Each line's colour, as the sheets draw it (a station lists its lines by letter only).
 const colorOf = new Map();
 map.on('idle', () => {
-  for (const f of map.querySourceFeatures(`sheet-${SHEETS[sheet].id}`, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
+  for (const f of map.querySourceFeatures(`sheet-${activeDrawing().id}`, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
 map.on('click', (e) => {
   opener = null;
   found.remove();
+  foundPlace = null;
   selectedAt = e.lngLat;
-  const n = SHEETS[sheet].id;
+  const n = activeDrawing().id;
+  const touch = [[e.point.x - 22, e.point.y - 22], [e.point.x + 22, e.point.y + 22]];
+  const selectedStop = nearestStop(map.getLayer('route-stops') ? map.queryRenderedFeatures(touch, { layers: ['route-stops'] }) : [], e.point, (at) => map.project(at));
+  if (selectedStop) return placeCard({ [selectedStop.properties.mode === 'rail' ? 'station' : 'stop']: selectedStop.properties,
+    feature: selectedStop, departureRoute: picked?.route });
   const reach = 9;
   const box = [[e.point.x - reach, e.point.y - reach], [e.point.x + reach, e.point.y + reach]];
   const hit = (ids) => map.queryRenderedFeatures(box, { layers: ids.map((id) => `${id}-${n}`).filter((id) => map.getLayer(id)) });
@@ -840,7 +622,9 @@ map.on('click', (e) => {
   const lettered = station ? null : hit(['group-stop', 'pick-letter', 'stop-letter'])[0]?.properties;
   if (lettered?.letter) return placeCard({ lettered });
   const bus = hit(['bus']).map((f) => f.properties).sort((a, b) => b.n - a.n)[0];
-  const stop = hit(['stop'])[0]?.properties;
+  const stopMark = nearestStop(hit(['stop', 'pick-stop']), e.point, (at) => map.project(at));
+  const stop = stopMark?.properties;
+  if (stop) return placeCard({ stop, feature: stopMark });
   const what = pickFrom({
     station,
     letter: hit(['letter'])[0]?.properties,
@@ -850,11 +634,7 @@ map.on('click', (e) => {
     bus,
   });
   if (!what) {
-    card.hidden = true;
-    shown = null;
-    if (picked) say(pickSaid(null));
-    setPick(null);
-    return;
+    return close();
   }
   if (what.bus === bus?.routes && bus?.groups) {
     return tell({ title: esc(bus.street), lead: 'Routes by the letter of their stop', groups: groupList(bus.groups),
@@ -895,10 +675,12 @@ const loadDepartures = async () => {
 // What a tapped place's card asks the timetable for: a station's platforms, or one stop.
 const leaves = ({ station, stop }) => (station?.id != null ? { station: station.id } : stop?.id != null ? { stops: [String(stop.id)] } : {});
 let departuresTimer = 0;
+let departureRequest = 0;
 const departureChip = (row) => {
-  const color = drawnRoutes?.rail?.includes(row.route) ? colorOf.get(row.route) : null;
+  const mode = drawnRoutes?.rail?.includes(row.route) ? 'rail' : 'bus';
+  const color = mode === 'rail' ? colorOf.get(row.route) : null;
   const look = color ? ` class="chip rail" style="background:${esc(color)};color:${esc(inkOn(color))}"` : ' class="chip"';
-  return `<b${look}><span class="sr">${color ? '' : 'Route '}</span>${esc(row.name)}<span class="sr">${color ? ' Line' : ''}</span></b>`;
+  return `<button type="button"${look} data-mode="${mode}" data-route="${esc(row.route)}" aria-pressed="${picked?.mode === mode && picked.route === row.route}"><span class="sr">${color ? '' : 'Route '}</span>${esc(row.name)}<span class="sr">${color ? ' Line' : ''}</span></button>`;
 };
 // RTD's live predictions for the card's stops (js/panel/live.js), asked of the site's relay only
 // while a stop's or a station's card is open. Without them (an older relay, a feed that fails, a
@@ -915,22 +697,27 @@ const loadLive = async () => {
 // How long live times may take to arrive before the card says they aren't loading.
 const LIVE_WAIT_MS = 20_000;
 async function showDepartures(what) {
+  const request = ++departureRequest;
   clearInterval(departuresTimer);
   redrawDepartures = null;
   const box = card.querySelector('.departures');
   if (!box || (what.station == null && !what.stops?.length)) { liveWatch?.watch([]); return; }
+  box.innerHTML = '<p class="none">Loading departures…</p>';
+  box.hidden = false;
+  liveWatch?.watch([]);
   try {
     const { upcoming, clockIn, departuresHtml, accessible } = await loadDepartures();
     const { index, records, ids } = await departures.stops({ stops: what.stops ?? [], station: what.station ?? null });
-    if (shown !== what || !box.isConnected) return;
+    if (request !== departureRequest || shown !== what || !box.isConnected) return;
     // A stop's own line under its departures: its number, and whether a wheelchair can board there.
-    const about = what.stops?.length === 1 ? [`Stop ${what.stops[0]}`, accessible(records[0])].filter(Boolean).join(' · ') : '';
+    const about = what.stops?.length === 1 ? [what.note?.includes(what.stops[0]) ? '' : `Stop ${what.stops[0]}`, accessible(records[0])].filter(Boolean).join(' · ') : '';
     const live = records.length ? await loadLive().catch(() => null) : null;
-    if (shown !== what || !box.isConnected) return;
+    if (request !== departureRequest || shown !== what || !box.isConnected) return;
     const asked = Date.now();
     let trips = null; // each departure's trip, read once predictions arrive
     let tripsAsked = false;
     const draw = () => {
+      if (request !== departureRequest || shown !== what || !box.isConnected) return;
       const now = Date.now();
       const state = live ? liveWatch.state() : null;
       const isFresh = Boolean(live && state && live.fresh(state, now));
@@ -940,21 +727,34 @@ async function showDepartures(what) {
       }
       const next = records.length ? upcoming(records, index, clockIn(new Date(now), index.tz), {
         first: (route) => Boolean(drawnRoutes?.rail?.includes(route)),
+        only: (route) => !what.departureRoute || route === what.departureRoute,
         live: isFresh && trips ? live.liveFor(state, ids, trips, index, now) : null,
       }) : null;
       // Which kind of time is shown is always said. Live times were tried and are not here: said too.
       const failed = live && !isFresh && (state?.problem || now - asked > LIVE_WAIT_MS);
-      const kind = next?.live ? 'Minutes are RTD’s live predictions. Clock times are scheduled.' : failed && next?.rows.length ? 'Live times aren’t loading. These are scheduled.' : '';
-      box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures, ${next?.live ? 'live' : 'scheduled'}</span>`
-        + (next ? departuresHtml(next, { chip: departureChip }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
+      const kind = next?.live ? 'Minutes live · clock times scheduled' : failed && next?.rows.length ? 'Scheduled · live times unavailable' : '';
+      const most = what.moreDepartures ? Infinity : 3;
+      const lines = routesOf(what);
+      const expand = (next?.rows.length ?? 0) > 3 || lines.length > 1;
+      // A redraw while the keyboard is in the box (a live update, or a chip pressed) keeps its place.
+      const heldChip = box.contains(document.activeElement) ? document.activeElement.closest('button[data-route]') : null;
+      const keep = what.focusChip ?? (heldChip ? { mode: heldChip.dataset.mode, route: heldChip.dataset.route } : null);
+      const heldMore = box.contains(document.activeElement) && document.activeElement.matches('button.all-departures');
+      what.focusChip = null;
+      box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures${what.departureRoute ? ` · ${esc(what.departureRoute)}` : ''}, ${next?.live ? 'live' : 'scheduled'}</span>`
+        + (next ? departuresHtml(next, { chip: departureChip, most }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
+        + (expand ? `<button type="button" class="all-departures" aria-expanded="${Boolean(what.moreDepartures)}">${what.moreDepartures ? 'Show less' : next?.rows.length > 3 ? 'All departures and lines' : 'Lines here'}</button>` : '')
+        + (what.moreDepartures && lines.length > 1 ? `<div class="routes">${lines.map(chip).join('')}</div>` : '')
         + (kind ? `<p class="kind">${esc(kind)}</p>` : '')
         + (about ? `<p class="about">${detail(about)}</p>` : '');
       box.dataset.kind = next?.live ? 'live' : 'scheduled';
       box.hidden = false;
+      const back = keep && [...box.querySelectorAll('button[data-route]')].find((c) => c.dataset.mode === keep.mode && c.dataset.route === keep.route);
+      (back ?? (heldMore ? box.querySelector('button.all-departures') : null))?.focus({ preventScroll: true });
     };
     draw();
+    redrawDepartures = () => { if (shown === what && box.isConnected && !card.hidden) draw(); };
     if (live) {
-      redrawDepartures = () => { if (shown === what && box.isConnected && !card.hidden) draw(); };
       liveWatch.watch(ids);
     }
     departuresTimer = setInterval(() => {
@@ -962,20 +762,26 @@ async function showDepartures(what) {
       else { clearInterval(departuresTimer); if (redrawDepartures) { redrawDepartures = null; liveWatch?.watch([]); } }
     }, 15_000);
   } catch {
-    if (shown !== what || !box.isConnected) return;
+    if (request !== departureRequest || shown !== what || !box.isConnected) return;
     box.innerHTML = '<p class="none">Departure times aren’t loading. Check your connection.</p>';
     box.hidden = false;
   }
 }
 
 // A station's or a stop's card, from a tap or from the list of what's in view.
-function placeCard({ station, lettered, stop }, { focus = false } = {}) {
+function placeCard({ station, lettered, stop, feature, departureRoute }, { focus = false } = {}) {
+  if (feature) {
+    selectedAt = markCenter(feature);
+    foundPlace = { id: feature.properties.id, kind: station ? 'station' : 'stop' };
+    found.getElement().classList.toggle('stop', !station);
+    found.setLngLat(selectedAt).addTo(map);
+  }
   if (lettered) {
     tell({ title: esc(lettered.name), note: `Bus stop ${lettered.letter}${lettered.heading ? ` · ${lettered.heading}` : ''}`,
       groups: groupList(`${lettered.letter} ${routeList(lettered.routes).join(' ')}`), ...leaves({ stop: lettered }) });
   } else {
     const what = pickFrom({ station, stop });
-    tell({ title: what.title, note: what.note, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')], ...leaves({ station, stop }) });
+    tell({ title: what.title, note: what.note, departureRoute, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')], ...leaves({ station, stop }) });
   }
   // Opened from the list, the card takes the focus its button had: the button is gone.
   if (focus) (card.querySelector('button:not(.close)') ?? card.querySelector('button.close')).focus();
@@ -1019,7 +825,7 @@ function keyStops() {
   const box = map.getContainer();
   const w = box.clientWidth;
   const h = box.clientHeight;
-  const id = SHEETS[sheet].id;
+  const id = activeDrawing().id;
   return stopGroups.map((g) => (g.at?.[id] ?? []).map((c) => map.project(c)).filter((p) => p.x >= 0 && p.y >= 0 && p.x <= w && p.y <= h));
 }
 // Each corner's rectangle for the key, in the map's pixels: the top corners under the top edge
@@ -1132,15 +938,20 @@ const listButton = document.querySelector('#inview');
 const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
 const byRoute = (a, b) => a.route.localeCompare(b.route, undefined, { numeric: true });
 function inView() {
-  const n = SHEETS[sheet].id;
+  const n = activeDrawing().id;
   const drawn = (id) => (map.getLayer(`${id}-${n}`) ? map.queryRenderedFeatures({ layers: [`${id}-${n}`] }).map((f) => f.properties) : []);
   const once = (list, key) => [...new Map(list.map((p) => [key(p), p])).values()];
   for (const p of drawn('rail')) if (p.color) colorOf.set(p.route, p.color);
-  const stations = once(drawn('station'), (p) => p.name).sort(byName).map((station) => ({ name: station.name, station }));
-  const stops = [
+  const selected = map.queryRenderedFeatures({ layers: ['route-stops'] }).map((feature) => {
+    const p = feature.properties;
+    return { name: [p.name, p.heading].filter(Boolean).join(', '), [p.mode === 'rail' ? 'station' : 'stop']: p, feature, departureRoute: picked?.route };
+  });
+  const stations = once([...drawn('station').map((station) => ({ name: station.name, station })), ...selected.filter((p) => p.station)], (p) => p.station.id ?? p.name).sort(byName);
+  const stops = once([
     ...once(drawn('group-stop').filter((p) => p.letter), (p) => `${p.name}|${p.letter}`).map((lettered) => ({ name: `${lettered.name}, stop ${lettered.letter}`, lettered })),
     ...once(drawn('stop'), (p) => `${p.name}|${p.heading}`).map((stop) => ({ name: [stop.name, stop.heading].filter(Boolean).join(', '), stop })),
-  ].sort(byName);
+    ...selected.filter((p) => p.stop),
+  ], (p) => p.stop?.id ?? p.name).sort(byName);
   const lines = rails([...new Set(drawn('rail').map((p) => p.route))]).sort(byRoute);
   const routes = [...new Set(drawn('bus').flatMap((p) => routeList(p.routes)))].map((route) => ({ mode: 'bus', route })).sort(byRoute);
   return { places: [...stations, ...stops], stations: stations.length, routes: [...lines, ...routes], lines: lines.length };
@@ -1148,6 +959,11 @@ function inView() {
 function showList() {
   selectedAt = null;
   found.remove();
+  foundPlace = null;
+  clearInterval(departuresTimer);
+  redrawDepartures = null;
+  liveWatch?.watch([]);
+  card.classList.remove('route', 'arrival');
   const { places, stations, routes, lines } = inView();
   shown = { list: true, places, routes };
   opener = listButton;
@@ -1169,27 +985,21 @@ function showList() {
 listButton?.addEventListener('click', showList);
 
 // --- The address is the share link (address.js) ----------------------------------
-// It holds the sheet, the centre and the picked route, rewritten in place as the map comes to
+// It holds the actual zoom, the centre and the picked route, rewritten as the map comes to
 // rest: no history entry per move, so Back still leaves the page. Opening it shows the same view.
 
 // A plain visit keeps its plain address until the view changes: it is the opening view, and the
 // loading picture is fetched early only for an address without one (index.html).
 const opening = writeView({ zoom: zooms[OPENING], center: home });
 function remember() {
-  const hash = writeView({ zoom: zooms[sheet], center: map.getCenter().toArray(), pick: picked });
+  const hash = writeView({ zoom: map.getZoom(), center: map.getCenter().toArray(), pick: picked });
   if (hash === location.hash || (!location.hash && hash === opening)) return;
   history.replaceState(history.state, '', hash);
 }
 map.on('moveend', remember);
-// A turned phone or a resized window on the whole district needs room for its new screen.
-// It may also rest at a different zoom there (rests, above).
 map.on('resize', () => {
-  const was = rests[sheet];
-  fitWhole();
-  if (!SHEETS[sheet].whole) return;
   map.setMaxBounds(roomy());
-  if (framed) map.easeTo({ zoom: rests[sheet], center: frameCentre, offset: [0, frameOffset()], duration: 0 }, { settling: true });
-  else if (Math.abs(rests[sheet] - was) > 0.01) map.easeTo({ zoom: rests[sheet], duration: 0 }, { settling: true });
+  if (framed) showDistrict(0);
 });
 // An address edited in place, or a link to this page followed from itself.
 addEventListener('hashchange', (event) => {
@@ -1197,25 +1007,20 @@ addEventListener('hashchange', (event) => {
   // address that was followed, so its view wins over that intervening map update.
   const v = readView(new URL(event.newURL).hash);
   if (!v || (v.center && !onMap(v.center))) return;
-  openingSteps = false;
+  openingZoom = false;
   selectedAt = null;
-  if (v.center) map.jumpTo({ center: v.center });
-  show(nearest(v.zoom), undefined, Boolean(v.center));
+  map.jumpTo({ zoom: clampZoom(v.zoom), ...(v.center ? { center: v.center } : {}) });
   applyAddressPick(v.pick);
 });
 // A picked route in the address opens its card too, as a tap on it would: closing the card
 // clears the pick, the same as after a tap. A rail line's chip takes its colour from the map.
 let directory = null;
-const routeEntry = (p) => (directory ??= fetch(new URL('../../data/directory.json', import.meta.url)).then((r) => (r.ok ? r.json() : { routes: [] })).catch(() => ({ routes: [] }))
-  .then((d) => { timeWindows = d.windows ?? {}; return d; }))
-  .then((d) => d.routes.find((r) => r.route === p.route && r.mode === p.mode) ?? null);
-// A picked route framed whole in the map left clear above its card (DESIGN.md, "the address"):
-// on the link's own sheet, its middle in the middle of that clear area, where it fits there. A
-// link to a closer sheet than the whole route fits on keeps its view: it shows a place on the route.
-// A route search found has no view of its own to keep: `step` moves to the closest sheet that
-// shows all of it in that clear area, measured with its card as drawn (the route panel open or
-// shut), and centres it there.
-function frame(r, { step = false } = {}) {
+const readDirectory = () => (directory ??= fetch(new URL('../../data/directory.json', import.meta.url)).then((r) => (r.ok ? r.json() : { routes: [] })).catch(() => ({ routes: [] }))
+  .then((d) => { timeWindows = d.windows ?? {}; return d; }));
+const routeEntry = (p) => readDirectory().then((d) => d.routes.find((r) => r.route === p.route && r.mode === p.mode) ?? null);
+// A picked route framed whole in the map left clear above its card.
+// Route search frames it at the closest zoom that leaves room for the card.
+function frame(r) {
   const [w, s, e, n] = r.bbox ?? [];
   if (![w, s, e, n].every(Number.isFinite)) return;
   const box = map.getContainer().getBoundingClientRect();
@@ -1223,36 +1028,47 @@ function frame(r, { step = false } = {}) {
   const pad = { top: (searchBar ? searchBar.getBoundingClientRect().bottom - box.top : 0) + 16, left: 16, right: 16, bottom: Math.max(16, box.bottom - over + 12) };
   const fit = map.cameraForBounds([[w, s], [e, n]], { padding: pad });
   if (!fit) return;
-  if (step) {
-    const to = Math.max(0, rests.findLastIndex((z) => z <= fit.zoom + 0.05));
-    if (to !== sheet) show(to, undefined, true, 0);
-  } else if (fit.zoom < rests[sheet] - 0.05) return;
-  map.jumpTo({ center: [(w + e) / 2, (s + n) / 2], zoom: rests[sheet] }, { settling: true });
-  map.panBy([0, (pad.bottom - pad.top) / 2], { duration: 0 }, { settling: true });
+  const zoom = clampZoom(fit.zoom);
+  const center = fit.zoom === zoom ? fit.center : [(w + e) / 2, (s + n) / 2];
+  map.jumpTo({ center, zoom });
+  if (fit.zoom !== zoom) map.panBy([0, (pad.bottom - pad.top) / 2], { duration: 0 });
 }
-function openCard(p, { framed = false, step = false } = {}) {
+function openCard(p, { framed = false, entry } = {}) {
   if (!pickCard(p ?? {})) return;
-  const fill = (r = null) => {
-    if (picked !== p) return;
+  let routeCard = null;
+  const fill = (r, announce = false) => {
+    if (picked !== p || (routeCard && shown !== routeCard)) return;
     const what = pickCard(p, r);
-    tell({ ...what, entry: r, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')] });
+    routeCard = { ...what, entry: r, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')] };
+    tell(routeCard, { pick: p, announce });
   };
-  fill();
+  fill(entry, true);
   // RTD's name for it, its ends and how often it runs come from the directory, read once.
-  routeEntry(p).then((r) => { if (!r) return; fill(r); if (framed && picked === p) frame(r, { step }); });
+  routeEntry(p).then((r) => { if (!r) return; fill(r); if (framed && picked === p && shown === routeCard) frame(r); });
   if (p.mode === 'rail' && !colorOf.has(p.route)) map.once('idle', () => routeEntry(p).then(fill));
 }
-// A picked route the address names is set once the map has its style, and kept only if the
-// sheets still draw it (sheets.json, routes): an old link to a route RTD has dropped opens on the
-// plain map.
+// A picked route the address names is set once the map has its style, if the sheets still draw
+// it (sheets.json, routes). An old name for routes they draw under names of their own (a family
+// now separate routes, #306) picks the one, or offers each on a card. An old link to a route RTD
+// has dropped opens on the plain map.
+let addresses = 0; // the addresses applied: a late directory answers only the newest
 function applyAddressPick(p) {
-  if (p && drawsRoute(drawnRoutes, p)) {
-    setPick(p);
-    openCard(p, { framed: true });
-  } else {
-    close();
-    setPick(null); // also removes an invalid route from the address when no card was open
-  }
+  const asking = ++addresses;
+  const open = (q) => { setPick(q); openCard(q); };
+  if (p && drawsRoute(drawnRoutes, p)) return open(p);
+  close();
+  setPick(null); // also removes an invalid route from the address when no card was open
+  if (!p) return;
+  readDirectory().then((d) => {
+    // The reader has since opened something else: theirs stays.
+    if (asking !== addresses || picked || !card.hidden) return;
+    const names = renamedRoutes(d.routes, drawnRoutes, p);
+    if (names.length === 1) return open({ mode: p.mode, route: names[0] });
+    if (!names.length) return;
+    const what = familyCard(p.route, names);
+    selectedAt = null;
+    tell({ ...what, routes: buses(what.bus) });
+  });
 }
 if (asked?.pick) map.once('load', () => applyAddressPick(asked.pick));
 
@@ -1262,6 +1078,7 @@ if (asked?.pick) map.once('load', () => applyAddressPick(asked.pick));
 // is the only part of search the zoomable map replaces.
 const STREET_ZOOM = 13; // a station or a Park-n-Ride is shown at least this close, where its streets read
 function goTo(r, from) {
+  openingZoom = false;
   opener = from;
   found.remove();
   const focus = () => (card.querySelector('button:not(.close)') ?? card.querySelector('button.close'))?.focus({ preventScroll: true });
@@ -1275,42 +1092,23 @@ function goTo(r, from) {
       tell({ ...what, entry: r.entry, routes: [] });
       return focus();
     }
-    // Shown on the closest sheet that holds all of it between the search bar and its card: frame
-    // measures the card once it is drawn, so the sheet is chosen there, not guessed here.
+    // The route is framed between the search bar and its card once the card is drawn.
     setPick(p);
-    openCard(p, { framed: true, step: true });
+    openCard(p, { framed: true, entry: r.entry });
     return focus();
   }
   if (!r.at) return;
-  // Stops are drawn on the closest sheets only; a station or a Park-n-Ride on every one.
-  const stops = SHEETS.findIndex((sh) => map.getLayer(`stop-${sh.id}`));
-  const want = r.kind === 'stop' ? (stops < 0 ? SHEETS.length - 1 : stops) : Math.max(0, zooms.findIndex((z) => z >= STREET_ZOOM));
+  const want = r.kind === 'stop' ? 16.5 : STREET_ZOOM;
   if (picked) { setPick(null); say(pickSaid(null)); }
-  map.jumpTo({ center: r.at });
-  show(Math.max(sheet, want), undefined, true);
+  map.easeTo({ center: r.at, zoom: Math.max(map.getZoom(), want), duration: 380 });
   selectedAt = r.at;
+  found.getElement().classList.toggle('stop', r.kind === 'stop');
   found.setLngLat(r.at).addTo(map);
   // The sheet draws a stop's or a station's mark where the build placed it, beside its street,
   // which is not always RTD's own point for it. Once the sheet has drawn, the ring and the
   // card's place move onto the mark itself, so the ring sits round what it names.
-  if (r.kind !== 'place' && r.id != null) {
-    const ring = found.getElement();
-    map.once('idle', () => {
-      if (!ring.isConnected || selectedAt !== r.at) return;
-      const n = SHEETS[sheet].id;
-      const layers = (r.kind === 'stop' ? ['stop', 'group-stop'] : ['station']).map((k) => `${k}-${n}`).filter((id) => map.getLayer(id));
-      const mark = layers.length ? map.queryRenderedFeatures({ layers }).find((f) => String(f.properties.id) === String(r.id)) : null;
-      if (!mark) return;
-      // A stop's mark is a point; a station's is a drawn shape, ringed round its middle.
-      const points = mark.geometry.coordinates.flat(Infinity);
-      const xs = points.filter((_, i) => i % 2 === 0);
-      const ys = points.filter((_, i) => i % 2 === 1);
-      const at = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
-      found.setLngLat(at);
-      selectedAt = at;
-      keepVisible();
-    });
-  }
+  foundPlace = r.kind !== 'place' && r.id != null ? { id: r.id, kind: r.kind } : null;
+  map.once('idle', () => { alignFound(); keepVisible(); });
   // A stop or a station search found shows its next departures, as one tapped does (leaves).
   tell({ title: esc(r.name), note: r.note, also: r.lead, routes: r.routes.map((x) => (x.mode === 'rail' ? { ...x, color: colorOf.get(x.route) ?? x.color ?? '#888888' } : x)),
     ...leaves({ station: r.kind === 'station' ? r : null, stop: r.kind === 'stop' ? r : null }) });
@@ -1335,13 +1133,19 @@ for (const button of document.querySelectorAll('#steps button')) button.addEvent
 // A pinch, drag or double tap reaches the map through the picture (index.html), and moves it.
 map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 
-// The opening view is drawn. The tiles of a step to either side (warm) come at once: every sheet's
-// tiles are there to read, cut when the site was published, so no sheet waits to be handed to the
-// map (sheetsAll, which the checks wait for, is set with sheetsReady). The rest of what the page
-// does for later (the offline copy) waits until the reader first touches the page, or until the
-// opening has been on the screen for SETTLE_MS, so none of it competes with the opening view on a
-// slow phone (DESIGN.md, "Quality floor").
-map.once('idle', () => { addOtherSheets(); window.sheetsReady = true; window.sheetsAll = true; window.dispatchEvent(new Event('sheetsready')); reveal(); if (touched) readerHasIt(); else setTimeout(readerHasIt, SETTLE_MS); });
+// Stage neighbouring drawings after the opening view is drawn, and keep
+// staging them as the camera moves. The offline copy waits until first
+// interaction or SETTLE_MS so it leaves the opening bandwidth to the map.
+map.once('load', addOtherSheets);
+map.once('idle', () => {
+  window.sheetsReady = true;
+  window.sheetsAll = true;
+  map._update();
+  window.dispatchEvent(new Event('sheetsready'));
+  reveal();
+  if (touched) readerHasIt();
+  else setTimeout(readerHasIt, SETTLE_MS);
+});
 
 // --- Offline (sw.js) ------------------------------------------------------------------
 // Asked for only once the opening view is drawn and the reader has it (whenSettled), so it
@@ -1351,8 +1155,21 @@ map.once('idle', () => { addOtherSheets(); window.sheetsReady = true; window.she
 // Every tile, the sheets' and the ground's, is fetched by the page itself (the "early" protocol,
 // above), so the page's list of what it fetched holds them, and once the service worker has the
 // page it sees them itself. What is kept is what was looked at: every sheet's tiles around each
-// view the map rests at (warm makes the neighbouring sheets'), as the ground's always were.
+// view the map visits, including the neighbouring drawings staged by the handoff.
 const firstVisit = 'serviceWorker' in navigator && !navigator.serviceWorker.controller;
+// The worker saved a newer build behind the scenes: offer it, never swap it under the reader.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data?.type !== 'update' || document.getElementById('update')) return;
+    const button = document.createElement('button');
+    button.id = 'update';
+    button.type = 'button';
+    button.textContent = 'A newer map is ready. Reload';
+    button.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:20;padding:10px 16px;border-radius:999px;border:1px solid currentColor;background:Canvas;color:CanvasText;font:600 14px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)';
+    button.addEventListener('click', () => location.reload());
+    document.body.append(button);
+  });
+}
 if ('serviceWorker' in navigator) {
   whenSettled(async () => {
     try {
@@ -1367,6 +1184,8 @@ if ('serviceWorker' in navigator) {
       };
       // Search's scripts too, which the page fetches only when the box is used: so it works offline the first time.
       hand(firstVisit ? ['../../data/directory.json', '../search/box.js', '../search/find.js'].map((f) => new URL(f, import.meta.url).href) : []);
+      // A return visit was served from saved copies; now that it has drawn, look for a newer build.
+      if (navigator.serviceWorker.controller) reg.active?.postMessage({ type: 'revalidate' });
       // What came in between, until the worker sees requests itself.
       if (!navigator.serviceWorker.controller) {
         const more = () => hand();
@@ -1473,7 +1292,26 @@ function arrowImage(id) {
   }
   return { width: w, height: h, data };
 }
+// A station bar's capsule is rasterized once, then scaled with the pitch.
+function stationImage(id) {
+  const match = /^(divider-)?station-bar-(\d+)-(\d+)$/.exec(id);
+  if (!match) return null;
+  const span = Number(match[2]);
+  const radius = match[1] ? 1.2 : Number(match[3]) / 4;
+  const width = Math.ceil(span + radius * 2 + 12);
+  const height = Math.ceil(radius * 2 + 12);
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const dx = Math.max(0, Math.abs(x + 0.5 - width / 2) - span / 2);
+    const d = Math.hypot(dx, y + 0.5 - height / 2);
+    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (radius - d) * 16))], (y * width + x) * 4);
+  }
+  return { width, height, data };
+}
+
 map.setMissingStyleImageResolver((id) => {
+  const station = !map.hasImage(id) && stationImage(id);
+  if (station) return map.addImage(id, station, { pixelRatio: 2, sdf: true });
   const arrow = !map.hasImage(id) && arrowImage(id);
   if (arrow) return map.addImage(id, arrow, { pixelRatio: 2, sdf: true });
   const disc = !map.hasImage(id) && discImage(id);
@@ -1484,4 +1322,4 @@ map.setMissingStyleImageResolver((id) => {
   if (image) map.addImage(id, image, { pixelRatio: ratio });
 });
 window.sheetsMap = map;
-window.sheetsZooms = { zooms, rests, ids: SHEETS.map((s) => s.id) }; // for js/steptest.js
+window.sheetsZooms = { zooms: DRAWINGS.map((d) => d.zoom), ids: DRAWINGS.map((d) => d.id) };

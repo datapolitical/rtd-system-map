@@ -21,7 +21,7 @@ test('a run drops query strings and addresses, and holds no personal fields', ()
   assert.equal(pathOf('/data/a.json?x=1'), '/data/a.json');
   const run = makeRun(seen());
   assert.ok(!JSON.stringify(run).includes('secret'));
-  assert.deepEqual(Object.keys(run).sort(), ['agent', 'at', 'build', 'files', 'net', 'ready', 'repeat', 'requests', 'screen', 'stages', 'theme', 'v']);
+  assert.deepEqual(Object.keys(run).sort(), ['agent', 'at', 'build', 'files', 'net', 'ready', 'repeat', 'requests', 'screen', 'stages', 'start', 'theme', 'v']);
 });
 
 test('a run stays small however many requests there were', () => {
@@ -36,6 +36,61 @@ test('a run stays small however many requests there were', () => {
 test('requests that finished after the map was ready are left out', () => {
   const run = makeRun(seen(3, { ready: 130 }));
   assert.equal(run.requests.n, 2);
+});
+
+test('saved-copy count includes browser cache and all 34 Cache Storage responses, beyond the file list', () => {
+  const sample = seen(34);
+  sample.resources = sample.resources.map((e) => ({ ...e, transferSize: 0, deliveryType: 'cache-storage' }));
+  sample.resources.push({ ...sample.resources[0], deliveryType: 'cache' });
+  const run = makeRun(sample);
+  assert.equal(run.start.cached, 35);
+  assert.equal(run.files.length, MAX_FILES);
+  assert.match(formatRun(run), /from saved copy: 35/);
+});
+
+test('Safari worker responses count without deliveryType; an empty deliveryType also uses timing', () => {
+  for (const delivery of [{}, { deliveryType: '' }]) {
+    const sample = seen(34);
+    sample.resources = sample.resources.map((e) => ({ ...e, ...delivery, workerStart: 10, transferSize: 0 }));
+    assert.equal(makeRun(sample).start.cached, 34);
+  }
+});
+
+test('worker involvement alone does not count a network response as a saved copy', () => {
+  const sample = seen(3);
+  sample.resources = sample.resources.map((e) => ({ ...e, workerStart: 10, deliveryType: '' }));
+  const run = makeRun(sample);
+  assert.equal(run.start.cached, 0);
+  assert.match(formatRun(run), /from saved copy: 0/);
+});
+
+test('browser-cache body sizes work without deliveryType or a service worker', () => {
+  for (const size of ['encodedBodySize', 'decodedBodySize']) {
+    const sample = seen(1);
+    sample.resources[0] = { ...sample.resources[0], transferSize: 0, workerStart: 0, [size]: 2048 };
+    assert.equal(makeRun(sample).start.cached, 1);
+  }
+});
+
+test('unavailable or masked cache evidence makes the total unknown, even in a partially known run', () => {
+  for (const facts of [{}, { deliveryType: '' }, { deliveryType: '', transferSize: 0, workerStart: 0, encodedBodySize: 0, decodedBodySize: 0 }]) {
+    const sample = seen(2);
+    sample.resources[0] = { ...sample.resources[0], deliveryType: 'cache' };
+    sample.resources[1] = { name: 'https://other.test/masked', startTime: 10, responseEnd: 120, ...facts };
+    const run = makeRun(sample);
+    assert.equal(run.start.cached, null);
+    assert.match(formatRun(run), /from saved copy: unknown/);
+    assert.doesNotMatch(formatRun(run), /from saved copy: 0/);
+  }
+});
+
+test('saved-copy count uses the same ready cutoff as the request total', () => {
+  const sample = seen(3, { ready: 130 });
+  sample.resources = sample.resources.map((e) => ({ ...e, deliveryType: 'cache-storage', transferSize: 0 }));
+  const run = makeRun(sample);
+  assert.equal(run.requests.n, 2);
+  assert.equal(run.start.cached, 2);
+  assert.equal(makeRun(seen(0)).start.cached, 0);
 });
 
 test('slowest requests come first', () => {
@@ -83,7 +138,8 @@ function rig() {
   const hold = () => { for (const [i, t] of [...timers]) { timers.delete(i); t.f(); } };
   return { fire, touch, hold, timers, opened };
 }
-const onLink = { target: { closest: (s) => (s === 'a' ? {} : null) } };
+const onLink = { target: { closest: (s) => (s.split(',').map((x) => x.trim()).includes('a') ? {} : null) } };
+const onButton = { target: { closest: (s) => (s.split(',').map((x) => x.trim()).includes('button') ? {} : null) } };
 
 test('a touch hold opens the sheet after the delay and blocks the selection', () => {
   const r = rig();
@@ -119,4 +175,19 @@ test('a mouse hold opens, and moving or releasing cancels; touch pointer events 
   r = rig(); r.fire('pointerdown', { pointerType: 'mouse', clientX: 5, clientY: 5 }); r.fire('pointerup', { pointerType: 'mouse' }); r.hold(); assert.equal(r.opened.length, 0);
   r = rig(); r.fire('pointerdown', { pointerType: 'touch', clientX: 5, clientY: 5 }); assert.equal(r.timers.size, 0);
   r = rig(); r.fire('touchstart', r.touch(5, 5)); r.fire('pointercancel', { pointerType: 'touch' }); assert.equal(r.timers.size, 1); // iOS's pointercancel must not end a touch hold
+});
+
+test('a press on the Details button starts nothing and is not prevented, so its tap still works', () => {
+  const r = rig();
+  const ev = r.fire('touchstart', { ...r.touch(10, 10), ...onButton });
+  assert.ok(!ev.defaultPrevented);
+  assert.equal(r.timers.size, 0);
+});
+
+test('the start block says where the time before parsing went, and the export prints it', () => {
+  const run = makeRun(seen(3, { nav: { workerStart: 40, fetchStart: 35, requestStart: 1200, responseStart: 1300, responseEnd: 1317, domInteractive: 2905, type: 'navigate' }, hidden: false }));
+  assert.deepEqual(run.start, { worker: 40, fetch: 35, request: 1200, response: 1300, activation: null, type: 'navigate', hidden: false, cached: 0 });
+  assert.ok(formatRun(run).includes('Start: service worker reached 40 ms, request left 1200 ms, first byte 1300 ms, navigate, hidden before ready: no'));
+  const old = { ...run }; delete old.start;
+  assert.ok(!formatRun(old).includes('Start:'), 'a run saved before this still prints');
 });

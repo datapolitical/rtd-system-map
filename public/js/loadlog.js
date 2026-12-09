@@ -19,6 +19,21 @@ export function pathOf(url) {
   try { const u = new URL(url, 'https://x.invalid'); return u.host === 'x.invalid' ? u.pathname : `${u.host}${u.pathname}`; } catch { return String(url).split('?')[0]; }
 }
 
+function savedCopies(resources) {
+  let n = 0;
+  for (const e of resources) {
+    if (e.deliveryType === 'cache' || e.deliveryType === 'cache-storage') { n++; continue; }
+    // Safari may omit deliveryType. Worker involvement with no transfer, or a body with no
+    // transfer from the browser cache, still identifies a saved response. A worker can also
+    // fetch from the network, so workerStart alone is not enough.
+    if (e.transferSize === 0 && (e.workerStart > 0 || e.encodedBodySize > 0 || e.decodedBodySize > 0)) { n++; continue; }
+    if (e.transferSize > 0) continue;
+    // Missing sizes and all-zero (e.g. cross-origin masked) timings cannot establish a total.
+    return null;
+  }
+  return n;
+}
+
 // One run from what the browser measured. `seen` is { nav, paint, resources, ready, screen, ... }.
 export function makeRun(seen) {
   const res = (seen.resources ?? []).filter((e) => e.responseEnd <= seen.ready + 1);
@@ -38,6 +53,20 @@ export function makeRun(seen) {
       sheet: round(seen.ready), // the opening sheet drawn
     },
     requests: { n: res.length, kb: round(res.reduce((s, e) => s + (e.transferSize || 0), 0) / 1024) },
+    // Where the time before the page parsed went (issue: slow return visit, 2026-12-05): when the
+    // service worker was reached, when the request left, when the first byte came, and whether the
+    // page was in the background, prerendered or restored. All times are ms from the navigation start.
+    start: {
+      worker: round(seen.nav?.workerStart), // 0 when no service worker was there to start
+      fetch: round(seen.nav?.fetchStart),
+      request: round(seen.nav?.requestStart),
+      response: round(seen.nav?.responseStart),
+      activation: round(seen.nav?.activationStart), // prerendered pages only
+      type: seen.nav?.type ?? null, // navigate, reload, back_forward, prerender
+      hidden: seen.hidden == null ? null : Boolean(seen.hidden), // hidden at any point before ready
+      // Files answered from a saved copy (the browser's or the service worker's), if knowable.
+      cached: savedCopies(res),
+    },
     files,
     net: seen.net ?? null,
     screen: seen.screen ?? null,
@@ -73,6 +102,7 @@ export function formatRun(run, label = '') {
     `Map ready: ${sec(run.ready)}`,
     `First paint ${msText(s.paint)}, page arrived ${msText(s.arrived)}, parsed ${msText(s.parsed)}, first sheet drawn ${msText(s.sheet)}`,
     `Requests: ${run.requests?.n ?? '–'}, ${run.requests?.kb ?? '–'} KB`,
+    ...(run.start ? [`Start: service worker reached ${msText(run.start.worker)}, request left ${msText(run.start.request)}, first byte ${msText(run.start.response)}, ${run.start.type ?? 'type unknown'}, hidden before ready: ${run.start.hidden == null ? 'unknown' : run.start.hidden ? 'yes' : 'no'}, from saved copy: ${run.start.cached ?? 'unknown'}`] : []),
     `Connection: ${run.net ? [run.net.type, run.net.downlink != null && `${run.net.downlink} Mbit/s`, run.net.rtt != null && `${run.net.rtt} ms round trip`, run.net.saveData && 'data saver on'].filter(Boolean).join(', ') || 'not reported' : 'not reported'}`,
     `Screen: ${run.screen ?? '–'}, ${run.theme ?? '–'} theme`,
     `Build: ${run.build ?? 'unknown'}`,
@@ -98,6 +128,11 @@ function read() {
   try { return parseRuns(localStorage.getItem(KEY)); } catch { return []; }
 }
 
+// Was the page in the background at any point before it was ready? (A tab opened or woken behind
+// another is slow for reasons that are not the map's.)
+let wasHidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') wasHidden = true; });
+
 function record() {
   const nav = performance.getEntriesByType('navigation')[0];
   const conn = navigator.connection;
@@ -105,6 +140,7 @@ function record() {
     at: new Date().toISOString().slice(0, 16) + 'Z',
     ready: performance.now(),
     nav,
+    hidden: wasHidden,
     paint: performance.getEntriesByType('paint').find((p) => p.name === 'first-contentful-paint')?.startTime,
     resources: performance.getEntriesByType('resource'),
     net: conn ? { type: conn.effectiveType ?? null, downlink: conn.downlink ?? null, rtt: conn.rtt ?? null, saveData: Boolean(conn.saveData) } : null,
@@ -184,7 +220,7 @@ export function longPress(el, onLong, { ms = HOLD_MS, slop = SLOP, setTimer = se
   let from = null;
   const cancel = () => { if (timer != null) clearTimer(timer); timer = null; from = null; };
   const start = (e, x, y) => {
-    if (e.target?.closest?.('a')) return false;
+    if (e.target?.closest?.('a, button')) return false;
     cancel();
     from = { x, y };
     timer = setTimer(() => { timer = null; from = null; onLong(); }, ms);
@@ -213,10 +249,28 @@ function wire() {
   credit.addEventListener('keydown', (e) => {
     if (e.target === credit && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetails(credit); }
   });
+  // A plain tap: a "Details" button at the end of the line. A long press on a 10 px line is hard to
+  // land and a phone may select the text instead (Chris, 2026-11-28), so the sheet has a visible way in.
+  const sep = document.createElement('span');
+  sep.className = 'sep';
+  sep.setAttribute('aria-hidden', 'true');
+  sep.textContent = '\u00b7';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'credit-details';
+  btn.textContent = 'Details';
+  btn.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:6px 4px;margin:-6px 0;text-decoration:underline;cursor:pointer;-webkit-tap-highlight-color:transparent';
+  btn.addEventListener('click', () => openDetails(btn));
+  credit.append(sep, btn);
+  // A link that opens it: any address with ?details.
+  if (new URLSearchParams(location.search).has('details')) {
+    const open = () => openDetails(btn);
+    if (window.sheetsReady) setTimeout(open, 1500); else window.addEventListener('sheetsready', () => setTimeout(open, 1500), { once: true });
+  }
   // Touch and mouse: a long press anywhere on the line but a link.
   longPress(credit, () => openDetails(credit));
   // The browser's own menu on a long press (desktop right-click, some phones): open the sheet instead.
-  credit.addEventListener('contextmenu', (e) => { if (e.target.closest?.('a')) return; e.preventDefault(); openDetails(credit); });
+  credit.addEventListener('contextmenu', (e) => { if (e.target.closest?.('a, button')) return; e.preventDefault(); openDetails(credit); });
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {

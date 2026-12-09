@@ -13,7 +13,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { GeoJSONVT } from '@maplibre/geojson-vt';
 import { fromGeojsonVt } from '@maplibre/vt-pbf';
-import { SHEETS, TILING, TILE_LAYER, tileZooms, listKey } from '../public/js/sheets/style.js';
+import { DRAWINGS, TILING, TILE_LAYER, drawingTileZooms, listKey } from '../public/js/sheets/style.js';
 import { readPack } from './lib/basemap.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -87,15 +87,19 @@ export async function unpackGround(out = OUT) {
 if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   // npm install runs this (postinstall), and a fresh checkout has no built data: public/data is
   // made on our machine by npm run build:data and is not in git. Nothing to cut yet.
-  if (!(await readFile(path.join(DATA, 'meta.json')).then(() => true, () => false))) {
+  if (!(await readFile(path.join(DATA, 'sheets.json')).then(() => true, () => false))) {
     console.log('tiles: public/data is not built here (run `npm run build:data`); nothing cut');
+    process.exit(0);
+  }
+  if (!(await readFile(path.join(DATA, 'sheet-1.5.geojson')).then(() => true, () => false))) {
+    console.log('tiles: the smooth zoom drawings are not built here (run `npm run build:sheets`); nothing cut');
     process.exit(0);
   }
   await rm(OUT, { recursive: true, force: true });
   let sheets = 0;
-  for (const [i, s] of SHEETS.entries()) {
-    sheets += await cut(path.join(DATA, `sheet-${s.id}.geojson`), `sheet-${s.id}`, tileZooms(i));
-    sheets += await cut(path.join(DATA, `sheet-${s.id}-routes.geojson`), `routes-${s.id}`, tileZooms(i));
+  for (const s of DRAWINGS) {
+    sheets += await cut(path.join(DATA, `sheet-${s.id}.geojson`), `sheet-${s.id}`, drawingTileZooms(s));
+    sheets += await cut(path.join(DATA, `sheet-${s.id}-routes.geojson`), `routes-${s.id}`, drawingTileZooms(s));
   }
   const ground = await unpackGround();
   if (!ground) console.log('tiles: no basemap in basemap/ (run `npm run build:basemap`): the map draws no ground');

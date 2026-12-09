@@ -28,6 +28,7 @@
     "check:report": "playwright show-report qa/report",
     "check:classic:map": "node qa/checks/report.mjs",
     "check:recall": "node qa/recall/recall.mjs",
+    "check:cross-zoom": "node qa/cross-zoom/corridors.mjs",
     "check:accuracy": "node qa/accuracy.mjs",
     "check:evidence": "node qa/evaluation/run.mjs",
     "check:plan": "node scripts/check-plan.mjs",

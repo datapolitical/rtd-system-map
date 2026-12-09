@@ -281,6 +281,41 @@ const origin3 = toPx([-105, 39.75], near.zoom);
 const at3 = (x, y) => toLonLat([origin3[0] + x, origin3[1] + y], near.zoom);
 const hall = (id, corners) => ({ type: 'Feature', properties: { id, name: `Hall ${id}` }, geometry: { type: 'Polygon', coordinates: [[...corners, corners[0]]] } });
 
+test('nearby street ends stay connected when welding pulls them to distant corners', () => {
+  const whole = SHEETS.find((s) => s.whole);
+  const origin = toPx([-100, 40], whole.zoom);
+  const at = ([x, y]) => toLonLat([origin[0] + x, origin[1] + y], whole.zoom);
+  // One continuous street, with a few short surveyed links and some reversed pieces.
+  // Tidying its two subpixel links leaves nearby ends to weld to different corners,
+  // opening a gap much larger than either short link on the widest drawing.
+  const paths = [
+    [[0, -8], [0, -20]], [[0.2, -6.2], [0, -8]],
+    [[-0.1, -2.9], [0.2, -6.2]], [[-0.2, -1.3], [-0.1, -2.9]],
+    [[-0.2, -1.3], [-0.3, 1.4]], [[-0.3, 1.4], [0, 2]],
+    [[0, 2], [0.1, 4.3]], [[0.3, 4.8], [0.1, 4.3]],
+    [[0.3, 4.8], [-0.3, 7.5]], [[0.4, 9.8], [-0.3, 7.5]],
+    [[0.4, 9.8], [-0.3, 11.8]], [[-0.3, 11.8], [-0.2, 13.9]],
+    [[-0.2, 13.9], [-0.2, 15.9]], [[-0.2, 15.9], [0, 27.9]],
+  ];
+  const streets = all(paths.map((path) => line({ cls: 'c15', routes: '1', n: 1, hw: 15, zoom: 'far' }, path.map(at))));
+  const guides = all(streets.features.map((f) => ({ ...f, properties: { mode: 'bus', route: '1' } })));
+  for (const sheet of SHEETS.filter((s) => s.whole || s.opens)) {
+    const drawn = busStreets(streets, sheet, [], [], [], guides);
+    const key = (p) => p.map((v) => v.toFixed(5)).join();
+    const seen = new Set([key(drawn[0].path[0])]);
+    for (let grown = true; grown;) {
+      grown = false;
+      for (const s of drawn) {
+        const [a, b] = [key(s.path[0]), key(s.path.at(-1))];
+        if (seen.has(a) !== seen.has(b)) { seen.add(a).add(b); grown = true; }
+      }
+    }
+    assert.ok(drawn.every((s) => seen.has(key(s.path[0]))), `the street stays connected at zoom ${sheet.zoom}`);
+    const middle = toPx(at([-0.3, 1.4]), sheet.zoom);
+    assert.ok(drawn.some((s) => nearest(s.path, middle).d < 2), `the street still passes its middle at zoom ${sheet.zoom}`);
+  }
+});
+
 test("a bus station's hall is drawn where it is wide enough to see, and a street that stops at its wall ends on it", () => {
   const terminals = all([
     hall(1, [at3(100, -10), at3(160, -10), at3(160, 10), at3(100, 10)]),
@@ -319,14 +354,17 @@ test('a turnaround whose data stops short of the street it leaves from is drawn 
 
 test('two ways round a strip too thin to see into are drawn as one street with the routes of both', () => {
   const street = (cls, routes, coords) => line({ mode: 'bus', cls, routes, n: 1, hw: 15, zoom: 'far' }, coords);
-  const drawn = busStreets(all([
+  const streets = all([
     street('c15', '1', [at(0, 0), at(100, 0)]),
     street('c15', '1', [at(100, 0), at(130, 0)]),
     street('c15', '1', [at(130, 0), at(230, 0)]),
     // Route 2 leaves the street and comes back to it a block later, nine pixels to one side at most.
     street('c60', '2', [at(100, 0), at(115, -9)]),
     street('c60', '2', [at(115, -9), at(130, 0)]),
-  ]), sheet);
+  ]);
+  const drawn = busStreets(streets, sheet);
+  const guides = all(streets.features.map((f) => ({ ...f, properties: { mode: 'bus', route: f.properties.routes } })));
+  assert.deepEqual(busStreets(streets, sheet, [], [], [], guides), drawn, 'source guides keep the thin strip behavior');
   assert.ok(drawn.every((s) => s.path.every((p) => Math.abs(p[1] - origin[1]) < 1)), 'no notch is left beside the street');
   const middle = drawn.find((s) => length(s.path) < 40);
   assert.deepEqual(middle.routes.split(' ').sort(), ['1', '2']);
@@ -415,6 +453,38 @@ test('an end a hair off a street just short of its corner is led on to that corn
   // Too near the corner for the street to be cut there, and too far from the corner to be one with it.
   const drawn = noded([st([[0, 0], [70, 0]]), st([[70, 0], [140, 0]]), st([[68, 2.8], [68, 80]])], 3, 7);
   assert.equal(meets(drawn, [70, 0]), 3, 'the side street meets the corner');
+});
+
+test('a short zigzag of one street between two corners keeps the street whole', () => {
+  // The Flatiron Flyer's street just north of Union Station, on the zoom-10 sheet: links a pixel
+  // or two long, the same point an end of two of them. Welded one street at a time, that point went to
+  // a corner for one link and to another, six pixels away, for the next: every link then began and ended
+  // at one corner and was dropped, and the street broke in two with a hole between.
+  const drawn = noded([
+    st([[109244.6, 198873.8], [109243.2, 198882.4]]),
+    st([[109243.2, 198882.4], [109243.9, 198884.7]]),
+    st([[109243.9, 198884.7], [109242.3, 198886.3]]),
+    st([[109242.3, 198886.3], [109242.2, 198887.3]]),
+    st([[109242.2, 198888.4], [109242.3, 198890.8]]),
+    st([[109242.2, 198888.4], [109242.2, 198887.3]]),
+    st([[109242.3, 198890.8], [109242.3, 198893.1]]),
+    st([[109242.3, 198893.1], [109242.2, 198900]]),
+  ], 3, 4);
+  // Walk from the street's upper end to its lower: every piece left must be joined to the next.
+  const at = new Map();
+  for (const s of drawn) for (const p of [s.path[0], s.path.at(-1)]) {
+    const k = p.join();
+    at.set(k, [...(at.get(k) ?? []), s]);
+  }
+  const seen = new Set([drawn[0].path[0].join()]);
+  for (let grown = true; grown;) {
+    grown = false;
+    for (const s of drawn) {
+      const [a, b] = [s.path[0].join(), s.path.at(-1).join()];
+      if (seen.has(a) !== seen.has(b)) { seen.add(a); seen.add(b); grown = true; }
+    }
+  }
+  assert.ok(seen.has([109242.2, 198900].join()), 'the street still runs from its upper end to its lower');
 });
 
 test('a turnaround loop carries only the routes that go round it, not those on a block of its stem', () => {
@@ -618,6 +688,26 @@ test('along a street nothing else meets, a short stretch a class apart takes its
     st([[100, 100], [200, 100]], { cls: 'c30', routes: '2' }),
   ], 32);
   assert.deepEqual(real.map((s) => s.cls), ['c10', 'c30'], 'a change of service over a long stretch is kept');
+});
+
+test('a quiet piece between two pieces of one frequent line, on their routes, takes their weight: no break in an express line', () => {
+  // US 36 at an interchange on the opening sheet: a few pixels of the crossing street's weight
+  // sit between two short pieces of the express line, and each would otherwise be taken for a tick.
+  const out = evened([
+    st([[0, 0], [8, 0]], { cls: 'c15', routes: 'FF LD1 80' }),
+    st([[8, 0], [12, 0]], { cls: 'c60', routes: '80' }),
+    st([[12, 0], [19, 0]], { cls: 'c15', routes: 'FF LD1 80' }),
+  ], 32);
+  assert.deepEqual(out.map((s) => s.cls), ['c15', 'c15', 'c15'], 'the express line is drawn whole');
+  assert.ok(String(out[1].routes).split(' ').includes('FF'), 'and is named as that line across the gap');
+  // ...but a quiet piece with a route the line does not carry is a real change, and a short heavy
+  // piece at the end of a quiet street still loses its tick.
+  const other = evened([
+    st([[0, 0], [8, 0]], { cls: 'c15', routes: 'FF' }),
+    st([[8, 0], [12, 0]], { cls: 'c60', routes: '9' }),
+    st([[12, 0], [19, 0]], { cls: 'c15', routes: 'FF' }),
+  ], 32);
+  assert.ok(other[1].cls === 'c60', 'a piece of other routes is not made an express line');
 });
 
 test('a slim loop whose way back wanders longer than its way out, with a small bulge, is still one street out to a round end', () => {
@@ -1020,8 +1110,43 @@ test("where lines end together at a bar its name carries their letters, and a st
   assert.deepEqual(twice.map((n) => n.letters.map((l) => l.route).join('')), ['AB', 'EW']);
   const close = { ...far, bars: [far.bars[0], { ...far.bars[1], ends: marks[0].ends.map((p) => [p[0] - 20, p[1]]) }] };
   const once = names([close], lines, [], sheet);
-  assert.equal(once.length, 1);
-  assert.equal(once[0].letters.map((l) => l.route).join(''), 'ABEW');
+  assert.equal(once.filter((n) => !n.railAlt.length).length, 1);
+  assert.equal(once.find((n) => !n.railAlt.length).letters.map((l) => l.route).join(''), 'ABEW');
+});
+
+test('a selected line gets its own nearby platform label', () => {
+  const ink = (route) => ({ route, color: '#57C1E9' });
+  const mark = { id: 1, name: 'Central', hub: true, end: true, lines: 'A B C', count: 3,
+    ends: [[0, 0], [0, 10]], more: [[[70, 0], [70, 10]]],
+    bars: [{ ends: [[0, 0], [0, 10]], ending: [ink('A'), ink('B')] },
+      { ends: [[70, 0], [70, 10]], ending: [ink('C')] }] };
+  const placed = names([mark], [], [], sheet);
+  const usual = placed.find((n) => !n.railAlt.length);
+  const picked = placed.find((n) => n.railAlt?.includes('C'));
+  assert.ok(picked, 'a selected line at the other bar has a placement');
+  assert.deepEqual(usual.railUnder, ['A', 'B', 'C']);
+  assert.deepEqual(usual.letters.map((l) => l.route), ['A', 'B', 'C']);
+  assert.deepEqual(picked.letters.map((l) => l.route), ['C']);
+  assert.deepEqual(picked.at, [70, 5], 'the picked label is attached to its own bar');
+  const gap = (box, p) => Math.hypot(Math.max(box[0] - p[0], 0, p[0] - box[2]), Math.max(box[1] - p[1], 0, p[1] - box[3]));
+  assert.ok(gap(picked.box, [70, 5]) < gap(picked.box, [0, 5]), 'the label reads closer to its own bar');
+  const first = placed.find((n) => n.railAlt?.includes('A'));
+  assert.ok(first, 'the first bar also gets a selected placement');
+  assert.ok(gap(first.box, [0, 5]) < gap(first.box, [70, 5]));
+  // Either bar's pick keeps the other bar's letters up, so neither bar goes unlabelled.
+  assert.deepEqual([...first.railOthers].sort(), ['C']);
+  assert.deepEqual([...picked.railOthers].sort(), ['A', 'B']);
+  // Without their name, letters under or beside a bar move up into its row.
+  for (const n of [first, picked]) {
+    if (n.anchor.startsWith('bottom')) assert.deepEqual(n.bare, n.letters);
+    else assert.ok(n.bare[0].at[1] < n.letters[0].at[1] && n.bare[0].at[1] > n.box[1]);
+  }
+
+  // Bus streets under it do not shorten a picked platform's name, as they do the ordinary one's.
+  const streets = Array.from({ length: 81 }, (_, i) => ({ cls: 'c15', routes: '', path: [[-400, i * 5 - 200], [400, i * 5 - 200]] }));
+  const busy = names([{ ...mark, name: 'Central Station' }], [], [], sheet, streets);
+  assert.match(busy.find((n) => !n.railAlt.length).text, /Stn/);
+  for (const n of busy.filter((x) => x.railAlt.length)) assert.match(n.text, /Station/);
 });
 
 test('a long hall says what it is down its length; a place that shares a station\'s name is not lettered twice; a label is never a list cut short', async () => {
@@ -1259,24 +1384,6 @@ test('a weight gathered at a corner is not handed on down a route, and not taken
   // Routes 1 and 2 meet a street with both and one more, but route 2 can also turn off: the wider street keeps its weight.
   const split = gathered([st([[0, 100], [100, 100]], { routes: '1 2', cls: 'c10' }), st([[100, 100], [200, 100]], { routes: '1 2 3', cls: 'c30' }), st([[100, 100], [100, 200]], { routes: '2 9', cls: 'c60' })]);
   assert.equal(split.find((s) => s.routes === '1 2 3').cls, 'c30');
-});
-
-test('a scroll or a pinch goes to the next sheet the way it was heading, and never back the way it came', async () => {
-  const { settle } = await import('../public/js/sheets/settle.js');
-  const zooms = SHEETS.map((s) => s.zoom);
-  const [a, b, c] = zooms;
-  const last = zooms.length - 1;
-  assert.equal(settle(zooms, 0, a, a + 0.15), 1, 'one notch of a wheel is enough');
-  assert.equal(settle(zooms, 1, b, b - 0.15), 0, 'and one notch back');
-  assert.equal(settle(zooms, 0, a, a + 0.05), 0, 'a slip changes nothing');
-  assert.equal(settle(zooms, 0, a, a + 0.2, { least: 0.25 }), 0, 'a pinch has to be firmer');
-  assert.equal(settle(zooms, 1, a + 0.9, a + 1.1), 1, 'caught on its way to a sheet, a scroll the same way carries on to it');
-  assert.equal(settle(zooms, 1, a + 0.9, a + 0.7), 0, 'and a scroll the other way turns back');
-  assert.equal(settle(zooms, 2, c - 0.05, c - 0.2), 1, 'a map all but arrived has arrived');
-  assert.equal(settle(zooms, 0, a, b + 0.3), 1, 'a little past a sheet rests on it');
-  assert.equal(settle(zooms, 0, a, b + 0.8), 2, 'well past, it goes on to the next');
-  assert.equal(settle(zooms, 0, a, a - 0.4), 0);
-  assert.equal(settle(zooms, last, zooms[last], zooms[last] + 0.4), last);
 });
 
 test('a list too long for one row is stacked in two beside a straight street, turned the way the street runs', async () => {

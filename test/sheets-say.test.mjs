@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { routeName, sheetName, pickSaid, cardSaid, contrast, inkOn } from '../public/js/sheets/say.js';
+import { routeName, sheetName, zoomSaid, pickSaid, cardSaid, contrast, inkOn } from '../public/js/sheets/say.js';
 
 test('routes, sheets and picks are said in words (#14)', () => {
   assert.equal(routeName({ mode: 'bus', route: '15L' }), 'Route 15L');
@@ -67,4 +67,11 @@ test("a search result's second line meets AA on the highlighted row, in both the
 test('visual separators are phrased as punctuation in speech', () => {
   assert.equal(cardSaid({ title: 'Route 15', note: 'Colfax · Every 10 min' }), 'Route 15. Colfax, Every 10 min');
   assert.equal(cardSaid({ title: 'Stop', note: 'Bus stop · Southwest-bound' }), 'Stop. Bus stop, Southwest-bound');
+});
+
+test('zoomSaid reads the settled zoom without trailing zeroes', () => {
+  assert.equal(zoomSaid(11), 'Zoom 11');
+  assert.equal(zoomSaid(11.5), 'Zoom 11.5');
+  assert.equal(zoomSaid(11.254), 'Zoom 11.25');
+  assert.equal(zoomSaid(8.75), 'Zoom 8.75');
 });

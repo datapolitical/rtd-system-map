@@ -4,77 +4,150 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
-function worker(cached = new Response('saved')) {
-  const network = deferred();
+const ORIGIN = 'https://map.test';
+const urlOf = (x) => (typeof x === 'string' ? x : x.url);
+
+// A worker run against in-memory caches and a scripted network. `site` maps a path to its body now.
+function worker(site = {}, { offline = false } = {}) {
+  const stores = new Map();
   const events = new Map();
-  const timers = new Map();
-  const background = [];
-  const writes = [];
-  let timerId = 0;
+  const posted = [];
+  const fetched = [];
+  const state = { site: { ...site }, offline };
+  const open = (name) => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const m = stores.get(name);
+    return {
+      match: async (r) => m.get(urlOf(r))?.clone(),
+      put: async (r, res) => { m.set(urlOf(r), res.clone()); },
+      keys: async () => [...m.keys()].map((u) => new Request(u)),
+      delete: async (r) => m.delete(urlOf(r)),
+    };
+  };
   const context = vm.createContext({
-    URL, Request, location: { origin: 'https://map.test' },
-    self: { addEventListener: (name, fn) => events.set(name, fn) },
-    setTimeout: (fn, ms) => { const id = ++timerId; timers.set(id, { fn, ms }); return id; },
-    clearTimeout: (id) => timers.delete(id),
-    fetch: () => network.promise,
-    caches: { match: async () => cached?.clone(), open: async () => ({ put: async (_, response) => writes.push(await response.text()) }) },
+    URL, Request, Response, Uint8Array, Date, Math, JSON, Promise, Map, Set, Error,
+    location: { origin: ORIGIN },
+    self: {
+      addEventListener: (name, fn) => events.set(name, fn),
+      registration: {}, skipWaiting() {},
+      clients: { claim: async () => {}, matchAll: async () => [{ postMessage: (m) => posted.push(m) }] },
+    },
+    fetch: async (request) => {
+      const path = new URL(urlOf(request)).pathname;
+      fetched.push(path);
+      if (state.offline) throw new Error('offline');
+      if (!(path in state.site)) return new Response('missing', { status: 404 });
+      return new Response(state.site[path], { status: 200, headers: { etag: `"${state.site[path]}"` } });
+    },
+    caches: { open: async (n) => open(n), keys: async () => [...stores.keys()], delete: async (n) => stores.delete(n) },
   });
   vm.runInContext(source, context);
-  return {
-    network, writes, timers, background,
-    request(path = '/') {
+  const background = [];
+  const w = {
+    state, posted, fetched, stores,
+    async ask(path = '/', { navigate = false, clientId = 'tab' } = {}) {
+      const request = new Request(`${ORIGIN}${path}`);
+      Object.defineProperty(request, 'mode', { value: navigate ? 'navigate' : 'cors' });
       let answer;
-      events.get('fetch')({ request: new Request(`https://map.test${path}`), preloadResponse: Promise.resolve(undefined),
+      events.get('fetch')({ request, clientId, resultingClientId: navigate ? clientId : undefined,
         respondWith: (p) => { answer = p; }, waitUntil: (p) => background.push(p) });
-      return answer;
+      return answer && (await answer).text();
     },
-    timeout() { for (const t of timers.values()) { assert.ok(t.ms <= 3000); t.fn(); } },
+    handled: (path) => { let r; events.get('fetch')({ request: new Request(`${ORIGIN}${path}`), respondWith: () => { r = true; }, waitUntil() {} }); return Boolean(r); },
+    async message(data) { events.get('message')({ data, waitUntil: (p) => background.push(p) }); await w.settle(); },
+    async settle() { await Promise.all(background.splice(0)); },
   };
+  return w;
+}
+const BUILD_A = { '/': 'page A', '/js/a.js': 'script A', '/data/meta.json': 'meta A' };
+
+// The first visit's files are handed over by the page once it has drawn.
+async function seed(w, paths = Object.keys(BUILD_A)) {
+  await w.message({ type: 'keep', urls: paths.map((p) => ORIGIN + p) });
 }
 
-test('a stalled connection uses the saved copy within a few seconds and later refreshes it', async () => {
-  const w = worker();
-  const answer = w.request();
-  w.timeout();
-  assert.equal(await (await answer).text(), 'saved');
-  w.network.resolve(new Response('new deploy'));
-  await Promise.all(w.background);
-  assert.deepEqual(w.writes, ['new deploy']);
+test('a return visit is answered from saved copies without waiting for the network', async () => {
+  const w = worker(BUILD_A);
+  await seed(w);
+  w.fetched.length = 0;
+  w.state.site = {}; // a network that would answer nothing; it must not even be asked
+  assert.equal(await w.ask('/', { navigate: true }), 'page A');
+  assert.equal(await w.ask('/js/a.js'), 'script A');
+  assert.equal(await w.ask('/data/meta.json'), 'meta A');
+  assert.equal(w.fetched.length, 0);
 });
 
-test('a quick new deploy wins over the saved copy and refreshes the offline copy', async () => {
-  const w = worker();
-  const answer = w.request('/js/sheets/main.js');
-  w.network.resolve(new Response('new deploy'));
-  assert.equal(await (await answer).text(), 'new deploy');
-  await Promise.all(w.background);
-  assert.deepEqual(w.writes, ['new deploy']);
-  assert.equal(w.timers.size, 0);
+test('offline, saved copies still open the page', async () => {
+  const w = worker(BUILD_A);
+  await seed(w);
+  w.state.offline = true;
+  assert.equal(await w.ask('/', { navigate: true }), 'page A');
+  await w.message({ type: 'revalidate' });
+  assert.equal(await w.ask('/', { navigate: true }), 'page A');
+  assert.equal(w.posted.length, 0);
 });
 
-test('a slow first visit without a saved copy still waits for its network answer', async () => {
-  const w = worker(null);
-  const answer = w.request();
-  w.timeout();
-  w.network.resolve(new Response('first visit'));
-  assert.equal(await (await answer).text(), 'first visit');
+test('a first visit, or a file never saved, goes to the network and is then kept', async () => {
+  const w = worker(BUILD_A);
+  assert.equal(await w.ask('/', { navigate: true }), 'page A');
+  await w.settle();
+  w.state.offline = true;
+  assert.equal(await w.ask('/', { navigate: true }), 'page A');
+  w.state.offline = false;
+  w.state.site['/js/late.js'] = 'late';
+  assert.equal(await w.ask('/js/late.js'), 'late');
 });
 
-test('network failures and temporary server errors use the saved copy', async () => {
-  for (const fail of [true, false]) {
-    const w = worker();
-    const answer = w.request();
-    if (fail) w.network.reject(new Error('offline'));
-    else w.network.resolve(new Response('unavailable', { status: 503 }));
-    assert.equal(await (await answer).text(), 'saved');
-  }
+test('a new deploy is saved whole behind the scenes and reaches the next navigation', async () => {
+  const w = worker(BUILD_A);
+  await seed(w);
+  w.state.site = { '/': 'page B', '/js/a.js': 'script B', '/data/meta.json': 'meta B' };
+  assert.equal(await w.ask('/', { navigate: true, clientId: 'one' }), 'page A'); // this visit still opens at once
+  await w.message({ type: 'revalidate' });
+  assert.equal(JSON.stringify(w.posted), '[{"type":"update"}]');
+  // The page already open keeps getting its own build, never half of each.
+  assert.equal(await w.ask('/js/a.js', { clientId: 'one' }), 'script A');
+  // The next navigation starts on the new build, all of it.
+  assert.equal(await w.ask('/', { navigate: true, clientId: 'two' }), 'page B');
+  assert.equal(await w.ask('/js/a.js', { clientId: 'two' }), 'script B');
+  assert.equal(await w.ask('/data/meta.json', { clientId: 'two' }), 'meta B');
 });
 
-test('the route directory is available offline; unrelated pages are left alone', async () => {
-  const w = worker();
-  const answer = w.request('/data/directory.json');
-  w.timeout();
-  assert.equal(await (await answer).text(), 'saved');
-  assert.equal(w.request('/classic/'), undefined);
+test('data never mixes two builds: a check that cannot finish changes nothing', async () => {
+  const w = worker(BUILD_A);
+  await seed(w);
+  w.state.site = { '/': 'page B', '/js/a.js': 'script B' }; // meta.json now missing: half a deploy
+  await w.message({ type: 'revalidate' });
+  assert.equal(w.posted.length, 0);
+  w.state.offline = true;
+  assert.equal(await w.ask('/', { navigate: true }), 'page A');
+  assert.equal(await w.ask('/js/a.js'), 'script A');
+  assert.equal(await w.ask('/data/meta.json'), 'meta A');
+});
+
+test('an unchanged build is not saved again and no update is announced', async () => {
+  const w = worker(BUILD_A);
+  await seed(w);
+  const before = [...w.stores.keys()].sort();
+  await w.message({ type: 'revalidate' });
+  assert.equal(w.posted.length, 0);
+  assert.deepEqual([...w.stores.keys()].sort(), before);
+});
+
+test('tiles come from saved copies too, kept apart from the page files', async () => {
+  const w = worker({ ...BUILD_A, '/tiles/sheet-2.5/12/853/1554.pbf': 'tile' });
+  await seed(w);
+  assert.equal(await w.ask('/tiles/sheet-2.5/12/853/1554.pbf'), 'tile'); // never saved: network, then kept
+  await w.settle();
+  w.state.offline = true;
+  assert.equal(await w.ask('/tiles/sheet-2.5/12/853/1554.pbf'), 'tile');
+  assert.ok([...w.stores.keys()].some((n) => n.startsWith('sheets-t-')));
+});
+
+test('the live relay, the classic map and other pages are left alone', () => {
+  const w = worker(BUILD_A);
+  assert.equal(w.handled('/classic/'), false);
+  assert.equal(w.handled('/live/arrivals'), false);
+  assert.equal(w.handled('/api/live.json'), false);
+  assert.equal(w.handled('/data/departures/A.json'), true);
 });
