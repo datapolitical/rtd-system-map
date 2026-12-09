@@ -47,6 +47,14 @@ npm run check      # current sheet map: health, interactions and old-link redire
 npm run check:sheets # the longer sheet-map regression checks
 ```
 
+For parallel worktrees, set `PORT` and `LIVE_PORT` in both terminals, for example
+`PORT=8790 LIVE_PORT=8791 npm run dev` and
+`PORT=8790 LIVE_PORT=8791 npm run dev:live`. QA/check commands use `PORT` too;
+explicit URL arguments and `CHECK_URL` take precedence. The defaults remain
+8788/8789. Each worktree has its own Wrangler discovery registry, shared by
+its page server and Live relay, so Live still connects automatically. Inspector
+ports are assigned automatically. Stop both servers when finished.
+
 `npm run check` needs `npm run dev` running and Playwright's Chromium
 (`npx playwright install chromium`). The current map's checks need no Live relay.
 `CHECK_URL` selects a preview instead. See [the checks guide](qa/checks/README.md).

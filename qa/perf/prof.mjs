@@ -1,3 +1,4 @@
+import { checkURL } from '../../scripts/lib/ports.mjs';
 // CPU profile of one cold load (no throttling), self time grouped by script and function.
 import { chromium, devices } from 'playwright';
 // Browser: CHROMIUM=/path/to/chrome to pick one; SOFTWARE_GL=1 for machines
@@ -11,7 +12,7 @@ const cdp = await ctx.newCDPSession(page);
 await cdp.send('Profiler.enable');
 await cdp.send('Profiler.setSamplingInterval', { interval: 500 });
 await cdp.send('Profiler.start');
-await page.goto(process.argv[2] || 'https://rtd-system-map.pages.dev/', { waitUntil: 'load' });
+await page.goto(process.argv[2] || checkURL(process.env, 'https://rtd-system-map.pages.dev/'), { waitUntil: 'load' });
 await page.waitForLoadState('networkidle', { timeout: 60000 }).catch(() => {});
 await page.waitForTimeout(2000);
 const { profile } = await cdp.send('Profiler.stop');
