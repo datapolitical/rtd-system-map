@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { directionSummary, tierOf } from '../scripts/lib/gtfs.mjs';
+import { directionSummary, representativeDates, tierOf } from '../scripts/lib/gtfs.mjs';
 
 const day = (fields) => ({ trips: 6, middayDepartures: 0, headway: null, morning: false, evening: false, ...fields });
 
@@ -43,4 +43,23 @@ test('a timetable drifting a minute or two keeps its headway', () => {
   const drift = [30, 29, 31, 33, 30, 29, 31, 33, 30, 29, 31];
   assert.equal(directionSummary(departures(drift)).headway, 30);
   assert.equal(tierAt(drift), 'every30');
+});
+
+test('a schedule published ahead of time does not become the typical day before it starts', () => {
+  const calendar = [
+    'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+    'NOW_WK,1,1,1,1,1,0,0,20260927,20270102',
+    'NOW_SA,0,0,0,0,0,1,0,20260927,20270102',
+    'NOW_SU,0,0,0,0,0,0,1,20260927,20270102',
+    'NEXT_WK,1,1,1,1,1,0,0,20270103,20270327',
+    'NEXT_SA,0,0,0,0,0,1,0,20270103,20270327',
+    'NEXT_SU,0,0,0,0,0,0,1,20270103,20270327',
+  ].join('\n');
+  const text = { 'calendar.txt': calendar, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  // Most of the next eight weeks belong to the next schedule, but it hasn't started.
+  const dates = representativeDates(text, new Date('2026-12-08T12:00:00Z'));
+  assert.deepEqual(Object.values(dates).map((d) => d.services), [['NOW_WK'], ['NOW_SA'], ['NOW_SU']]);
+  // Once it starts, it is the one shown.
+  const after = representativeDates(text, new Date('2027-01-04T12:00:00Z'));
+  assert.deepEqual(Object.values(after).map((d) => d.services), [['NEXT_WK'], ['NEXT_SA'], ['NEXT_SU']]);
 });
