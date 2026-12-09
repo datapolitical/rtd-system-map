@@ -8,6 +8,7 @@ import { railDrawing } from './zoom-rail.mjs';
 // Every rule here is in screen pixels at the sheet's zoom, and none names a
 // place, a line or a sheet. A sheet is this procedure run at its zoom, so
 // RTD's changes redraw all of them and another sheet is one more row in SHEETS.
+import { sideLines } from './pairs.mjs';
 import { commonNames } from './common-names.mjs';
 import { textWidth } from '../glyphs.mjs';
 import { routeLine } from './routeline.mjs';
@@ -4257,6 +4258,32 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   const express = expressRoutes(routes);
   const airport = airportRoutes(routes);
   const back = (p) => toLonLat(p, sheet.zoom);
+  // Where an airport bus shares a street with the express, the two are drawn side by side (#346), each
+  // as wide as its own buses: the classes the street graph measured for the airport routes alone and for
+  // the rest (`split`), read from the nearest measured street carrying the same airport routes.
+  const measured = streets.features.filter((f) => f.properties.split && f.geometry.type === 'LineString')
+    .map((f) => ({ split: f.properties.split, routes: new Set(String(f.properties.routes).split(' ')), path: f.geometry.coordinates.map((c) => toPx(c, sheet.zoom)) }));
+  const pairOf = (st) => {
+    const mine = String(st.routes).split(/[ ,]+/);
+    const air = mine.filter((r) => airport.has(r));
+    if (!air.length || !mine.some((r) => express.has(r))) return {};
+    const mid = st.path[Math.floor(st.path.length / 2)];
+    let best = null;
+    for (const m of measured) {
+      if (!air.every((r) => m.routes.has(r))) continue;
+      const d = nearest(m.path, mid).d;
+      if (!best || d < best.d) best = { d, m };
+    }
+    const x = best?.m.split;
+    if (!x) return { pair: true, acls: st.cls, ahw: st.hw, xcls: st.cls, xhw: st.hw };
+    // Neither line is drawn busier than the street it splits (the measured street may be a neighbour).
+    const cap = (cls, hw) => (CLASS_ORDER.indexOf(cls) > CLASS_ORDER.indexOf(st.cls) ? [st.cls, Math.max(hw ?? 0, st.hw ?? 0) || null] : [cls, hw]);
+    const [acls, ahw] = cap(x.a, x.ahw);
+    const [xcls, xhw] = cap(x.x, x.xhw);
+    return { pair: true, acls, ahw, xcls, xhw };
+  };
+  // A list beside such a street is set clear of both lines (the page lifts it by the airport line too).
+  const labelPair = (run) => { const p = pairOf({ routes: run.routes, path: run.path, cls: run.cls }); return p.pair ? { acls: p.acls, xcls: p.xcls } : {}; };
   const feature = (properties, geometry) => ({ type: 'Feature', properties, geometry });
   const features = [];
   for (const h of walls) {
@@ -4300,7 +4327,21 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   for (const s of bus) {
     const on = groupOf.get(s);
     const more = on ? { street: shortened(on.street), groups: groupRows(blockRows(s, on)), others: listed(String(s.routes).split(' ').filter((r) => !on.g.all.has(r)).join(' ')) } : {};
-    features.push(feature({ kind: 'bus', cls: s.cls, routes: listed(s.routes), n: s.n, hw: s.hw, ...(isExpress(s.routes, airport) ? { airport: true } : {}), ...(isExpress(s.routes, express) ? { express: true, shield: inOrder(String(s.routes).split(/[ ,]+/).filter((r) => express.has(r))).join(' ') } : {}), ...more }, { type: 'LineString', coordinates: s.path.map(back) }));
+    features.push(feature({ kind: 'bus', cls: s.cls, routes: listed(s.routes), n: s.n, hw: s.hw, ...(isExpress(s.routes, airport) ? { airport: true } : {}), ...(isExpress(s.routes, express) ? { express: true, shield: inOrder(String(s.routes).split(/[ ,]+/).filter((r) => express.has(r))).join(' ') } : {}), ...pairOf(s), ...more }, { type: 'LineString', coordinates: s.path.map(back) }));
+  }
+  // The airport buses' own line beside the express, composed into long runs (pairs.mjs).
+  {
+    const shared = [];
+    const alone = [];
+    for (const s of bus) {
+      const p = pairOf(s);
+      const mine = String(s.routes).split(/[ ,]+/).filter((r) => airport.has(r));
+      if (p.pair) shared.push({ path: s.path, acls: p.acls, xcls: p.xcls, routes: mine });
+      else if (mine.length) alone.push(s.path);
+    }
+    for (const run of sideLines(shared, alone)) {
+      features.push(feature({ kind: 'bus-pair', routes: listed(run.routes.join(' ')), acls: run.acls, xcls: run.xcls }, { type: 'LineString', coordinates: run.path.map(back) }));
+    }
   }
   // Each route's picked line: its streets on this sheet composed into one clean path (routeLine).
   const byRoute = new Map();
@@ -4441,7 +4482,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       if (lead) named.push({ name: lead.name, at: pointAlong(lead.path, length(lead.path) / 2) });
       lists.push({ run, rows: 1, path: lead?.path ?? run.path, on: run.path, lead: lead?.name ?? null, at: features.length });
       numbered.push({ path: lead?.path ?? run.path, rows: 1, cls: run.cls, side: below.side ?? 1 });
-      features.push(feature({ kind: 'bus-label', cls: run.cls, label: listed(run.routes), ...allRoutes(run.routes), n: run.n, ...below, ...(lead ? { street: lead.name } : {}) },
+      features.push(feature({ kind: 'bus-label', cls: run.cls, label: listed(run.routes), ...allRoutes(run.routes), n: run.n, ...below, ...labelPair(run), ...(lead ? { street: lead.name } : {}) },
         { type: 'LineString', coordinates: (lead?.path ?? run.path).map(back) }));
       continue;
     }
@@ -4449,7 +4490,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     lists.push({ run, rows: run.rows, path: run.path, on: run.path, lead: null, at: features.length });
     numbered.push({ path: run.path, rows: run.rows, cls: run.cls, side: below.side ?? 1 });
     const [a, b] = [run.path[0], run.path.at(-1)];
-    features.push(feature({ kind: 'bus-stack', cls: run.cls, label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), n: run.n, angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
+    features.push(feature({ kind: 'bus-stack', cls: run.cls, label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), n: run.n, ...labelPair(run), angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
       { type: 'Point', coordinates: back(pointAlong(run.path, length(run.path) / 2)) }));
   }
   // A list's lettering, on the side of its street the page sets it (labelSide's `up`, or below):
