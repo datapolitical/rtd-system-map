@@ -182,6 +182,10 @@ export const SIZES = {
   nameBeside: 20,
   // A station's other bar this far from its first is named too, so each end of a long station says what it is.
   nameAgain: 120,
+  // A station several lines stop at (none ending) carries its lines' letters in its name unless every one has its own letter this near.
+  nameThrough: 50,
+  // ...and only on the drawings close enough to read a station (zoom 14 and nearer), where names are not already crowded.
+  nameThroughFrom: 14,
   // Where two or more lines end at a bar, its name carries their letters in a row: each disc this big, this far apart.
   nameLetter: { 0: 5.2, 1: 5.6, 2: 6, 3: 6.6, 4: 7.4 },
   // A letter's size on its disc, as a share of the disc's radius, and how far below the middle it sits (ems): style.js, letter.
@@ -1342,7 +1346,18 @@ export function names(marks, lines, discs, sheet, streets = []) {
     const ending = (bi || railAlt.length ? bar.ending : (m.bars ?? [bar]).filter((b, i) => !i || !again(b)).flatMap((b) => b.ending))
       .filter((l) => !farOnly || farLines(m).has(l.route));
     // On the whole district every far end carries its lines' letters: no letter fits on the lines there.
-    const row = ending.length >= 2 || ((farOnly || railAlt.length) && ending.length) ? ending : [];
+    let row = ending.length >= 2 || ((farOnly || railAlt.length) && ending.length) ? ending : [];
+    // A station several lines stop at, none of them ending, says which: a line whose letter is not
+    // within `nameThrough` of the bar (its letters sit where it runs alone) leaves a rider guessing
+    // from colour alone (#206, Dry Creek), so the name carries the letters of every line stopping.
+    if (!row.length && !farOnly && sheet.zoom >= SIZES.nameThroughFrom && m.count >= 2) {
+      const stops = String(m.lines ?? '').split(' ').filter(Boolean);
+      const made = stops.map((route) => lines.find((l) => l.route === route)).filter(Boolean);
+      const near = (route) => discs.some((d) => d.route === route && dist(d.at, mid) < SIZES.nameThrough);
+      if (made.length >= 2 && made.length === stops.length && !made.every((l) => near(l.route))) {
+        row = made.map((l) => ({ route: l.route, color: l.color })).sort((x, y) => x.route.localeCompare(y.route, 'en', { numeric: true }));
+      }
+    }
     // Where not every name fits, the hub and line ends are lettered larger than the rest.
     const minor = !must && sheet.zoom < SIZES.nameAllFrom;
     const size = minor ? SIZES.nameMinor : SIZES.name[sheet.id];
