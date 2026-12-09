@@ -14,7 +14,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
     const classes = new Set(), listeners = new Map();
     return { textContent: '', disabled: true, setAttribute() {}, querySelector: () => label,
       addEventListener: (name, fn) => listeners.set(name, fn), click: () => listeners.get('click')(),
-      classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name), remove: (...names) => names.forEach((n) => classes.delete(n)) } };
+      classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name), add: (...names) => names.forEach((n) => classes.add(n)), contains: (name) => classes.has(name), remove: (...names) => names.forEach((n) => classes.delete(n)) } };
   };
   const label = element(), button = element(), status = element();
   const context = { scale() {}, beginPath() {}, moveTo() {}, arc() {}, closePath() {}, stroke() {}, fill() {},
@@ -49,16 +49,21 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   map.emit('idle');
   const source = () => map.getSource('live-vehicles');
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
-  assert.equal(map.layers.size, 2);
+  assert.equal(map.layers.size, 3);
+  assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
   assert.match(label.textContent, /Live, just now/);
   theme = 'dark';
   map.sources.clear(); map.layers.clear(); // setStyle's diff removes runtime sources/layers, retains images
   live.styleChanged();
-  assert.equal(map.layers.size, 2);
+  assert.equal(map.layers.size, 3);
   assert.equal(source().data.features.length, 1);
   assert.equal(map.updated, 2, 'bus and rail image pixels are refreshed for the new theme');
   button.click();
   assert.equal(source().data.features.length, 0);
   assert.equal(label.textContent, 'Live');
   assert.equal(status.textContent, '');
+  button.click();
+  assert.equal(source().data.features.length, 0, 'a new activation cannot redraw the last session’s snapshot');
+  assert.equal(label.textContent, 'Live');
+  assert.equal(status.textContent, 'Loading live positions…');
 });

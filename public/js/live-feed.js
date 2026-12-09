@@ -53,7 +53,7 @@ export function liveFeed(url, { changed = () => {}, Socket = globalThis.WebSocke
   };
   return {
     start() { if (active) return; active = true; since = clock(); heard = null; failed = false; incompatible = false; connect(); },
-    stop() { active = false; disconnect(); },
+    stop() { active = false; disconnect(); latest = null; },
     pause(value) { paused = value; if (paused) disconnect(); else connect(); },
     check() {
       if (active && !paused && socket && clock() - Math.max(heard ?? 0, connectedAt) > QUIET_MS) {

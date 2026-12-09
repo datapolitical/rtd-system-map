@@ -20,6 +20,7 @@ const scheme = matchMedia('(prefers-color-scheme: dark)');
 const root = document.documentElement;
 let manualTheme = root.dataset.themeManual === 'true';
 const theme = () => root.dataset.theme ?? (scheme.matches ? 'dark' : 'light');
+let liveView = null;
 // The zoom each sheet is drawn for: what an address says, whatever the screen.
 const zooms = SHEETS.map((s) => s.zoom);
 
@@ -92,6 +93,11 @@ function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
+  const live = liveView?.styleParts(t);
+  if (live) {
+    Object.assign(style.sources, live.sources);
+    style.layers.push(...live.layers);
+  }
   // Land cover uses the continuous base source. Each drawing's roads and
   // labels also read the ground tiles, at a stable zoom for that drawing.
   for (const { id } of DRAWINGS) style.sources[`ground-${id}`] = { ...style.sources.ground };
@@ -168,7 +174,6 @@ map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // A theme change only recolours the drawing; keep its camera, card and route selection.
 const themeButton = document.querySelector('#theme-toggle');
-let liveView = null;
 function themeButtonState() {
   const dark = theme() === 'dark';
   themeButton.setAttribute('aria-pressed', String(dark));
@@ -397,7 +402,7 @@ function keepVisible() {
   if (!selectedAt || card.hidden || !map.isStyleLoaded()) return;
   const box = map.getContainer().getBoundingClientRect();
   const p = map.project(selectedAt);
-  const blocks = [card, document.querySelector('#steps'), document.querySelector('#credit'), themeButton, searchBar, document.querySelector('#live-button'), document.querySelector('#live-status.shown')]
+  const blocks = [card, document.querySelector('#steps'), document.querySelector('#credit'), themeButton, searchBar, document.querySelector('#live-button'), document.querySelector('#live-status.shown, #live-status.fading')]
     .filter((el) => el && !el.hidden).map((el) => {
       const r = el.getBoundingClientRect();
       return { left: r.left - box.left, top: r.top - box.top, right: r.right - box.left, bottom: r.bottom - box.top };
@@ -836,7 +841,7 @@ function slotRect(slot) {
   const box = map.getContainer().getBoundingClientRect();
   const steps = document.querySelector('#steps').getBoundingClientRect();
   const toggle = themeButton.getBoundingClientRect();
-  const live = document.querySelector('#live-status.shown') ?? document.querySelector('#live-button');
+  const live = document.querySelector('#live-status.shown, #live-status.fading') ?? document.querySelector('#live-button');
   const top = live.getBoundingClientRect().bottom - box.top + 12;
   const w = keyBox.offsetWidth;
   const h = keyBox.offsetHeight;
@@ -904,11 +909,12 @@ function placeKey() {
     keyShown(false);
     keyBox.classList.add('still');
     keyBox.dataset.slot = keySlot;
-    keyBox.style.left = `${r.left}px`;
-    keyBox.style.top = `${r.top}px`;
     void keyBox.offsetWidth;
     keyBox.classList.remove('still');
   }
+  // Status height can change without changing the chosen corner.
+  keyBox.style.left = `${r.left}px`;
+  keyBox.style.top = `${r.top}px`;
   keyShown(true);
 }
 if (keyBox) {
@@ -1022,19 +1028,24 @@ const readDirectory = () => (directory ??= fetch(new URL('../../data/directory.j
 const routeEntry = (p) => readDirectory().then((d) => d.routes.find((r) => r.route === p.route && r.mode === p.mode) ?? null);
 // Positions are optional: keep Live's code off the opening map's critical path.
 const liveButton = document.querySelector('#live-button');
+let startingLive = false;
 const startLive = async () => {
-  liveButton.disabled = true;
+  if (startingLive) return;
+  startingLive = true;
+  liveButton.setAttribute('aria-busy', 'true');
   const status = document.querySelector('#live-status');
   status.textContent = 'Loading live positions…';
   status.classList.add('shown');
+  placeKey();
   try {
     const { initLive } = await import('../live.js');
-    liveView = initLive(map, { meta, directory: readDirectory, theme });
+    liveView = initLive(map, { meta, directory: readDirectory, theme, changed: placeKey });
     liveButton.removeEventListener('click', startLive);
     liveButton.click();
   } catch {
     status.textContent = 'Live positions aren’t loading right now. Try Live again.';
-  } finally { liveButton.disabled = false; }
+    placeKey();
+  } finally { startingLive = false; liveButton.setAttribute('aria-busy', 'false'); }
 };
 liveButton.addEventListener('click', startLive);
 liveButton.disabled = false;

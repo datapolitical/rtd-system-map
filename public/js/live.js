@@ -3,6 +3,7 @@ import { liveFeed } from './live-feed.js';
 import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, BUSES_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
+import { statusLine } from './live-status.js';
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
@@ -20,7 +21,12 @@ export function vehicleLayers(theme) {
     { id: 'live-buses', type: 'symbol', source: 'live-vehicles', minzoom: BUSES_FROM,
       filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common,
         'icon-image': 'live-bus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.8, 16, 1.05],
-        'text-field': ['step', ['zoom'], '', NUMBERS_FROM, ['get', 'route']],
+      } },
+    // Symbol layout expressions use integer zooms. A layer gate uses the actual camera,
+    // so numbers really begin at 14.5, rather than waiting for layout zoom 15.
+    { id: 'live-bus-numbers', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
+      filter: ['==', ['get', 'mode'], 'bus'], layout: {
+        'text-font': ['Overpass ExtraBold'], 'text-field': ['get', 'route'],
         'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 1],
       }, paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 1.5 } },
     { id: 'live-trains', type: 'symbol', source: 'live-vehicles', minzoom: TRAINS_FROM,
@@ -28,6 +34,7 @@ export function vehicleLayers(theme) {
         'icon-image': ['concat', 'live-rail-', ['get', 'route']],
         'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.3],
         'text-field': ['get', 'route'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9.75, 9, 16, 13],
+        'text-allow-overlap': true, 'text-ignore-placement': true,
       }, paint: { 'text-color': ['get', 'ink'], 'icon-opacity': offOpacity, 'text-opacity': offOpacity } },
   ];
 }
@@ -54,16 +61,18 @@ function arrow(color, rim, train) {
   return ctx.getImageData(0, 0, 56, 56);
 }
 
-export function initLive(map, { meta, directory, theme }) {
+export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   const button = document.querySelector('#live-button');
   const label = button.querySelector('.live-text');
   const status = document.querySelector('#live-status');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const message = statusLine(status, { changed, reduced: () => reduced.matches });
   const guidance = zoomGuidance();
   const url = new URL('/live/stream', location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
   let on = false, timer = null, rest = null, noteTimer = null, frame = null, unavailable = false;
   let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
+  let said = status.textContent;
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
   const draw = (data) => { positions = data; map.getSource('live-vehicles')?.setData(data); };
 
@@ -116,12 +125,12 @@ export function initLive(map, { meta, directory, theme }) {
     button.classList.toggle('stale', !info.pulse);
     const note = guidance.read(map.getZoom(), Date.now(), { blocked: Boolean(info.line), moving: map.isZooming() });
     const line = info.line ?? note ?? '';
-    if (status.textContent !== line) {
-      status.textContent = line;
+    if (said !== line) {
+      said = line;
+      message.set(line);
       clearTimeout(noteTimer);
       if (note && !info.line) noteTimer = setTimeout(refresh, NOTE_MS);
     }
-    status.classList.toggle('shown', Boolean(line));
     redraw(state.latest);
   }
 
@@ -159,8 +168,8 @@ export function initLive(map, { meta, directory, theme }) {
       draw(empty());
       button.classList.remove('pulsing', 'stale');
       label.textContent = 'Live';
-      status.textContent = '';
-      status.classList.remove('shown');
+      said = '';
+      message.set('', { immediate: true });
     }
   }
   button.addEventListener('click', toggle);
@@ -169,7 +178,11 @@ export function initLive(map, { meta, directory, theme }) {
   map.on('style.load', install);
   map.on('load', install);
   document.addEventListener('visibilitychange', () => { feed.pause(document.hidden); if (!document.hidden) { feed.check(); refresh(); } });
-  map.on('remove', () => { feed.stop(); clearInterval(timer); clearTimeout(rest); clearTimeout(noteTimer); cancelAnimationFrame(frame); });
+  map.on('remove', () => { feed.stop(); message.dispose(); clearInterval(timer); clearTimeout(rest); clearTimeout(noteTimer); cancelAnimationFrame(frame); });
   button.disabled = false;
-  return { styleChanged: install };
+  return {
+    styleChanged: install,
+    // Keep the source and its layers in a theme diff so the renderer can retain its tiles.
+    styleParts: (t) => routes ? { sources: { 'live-vehicles': { type: 'geojson', data: positions } }, layers: vehicleLayers(t) } : null,
+  };
 }

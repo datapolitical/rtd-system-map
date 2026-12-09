@@ -89,13 +89,19 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
   for (const theme of ['light', 'dark']) {
     const layers = vehicleLayers(theme);
     assert.deepEqual(validateStyleMin({ version: 8, glyphs: 'https://example.com/{fontstack}/{range}.pbf', sources: { 'live-vehicles': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } }, layers }), []);
-    const [bus, train] = layers;
+    const bus = layers.find((l) => l.id === 'live-buses');
+    const numbers = layers.find((l) => l.id === 'live-bus-numbers');
+    const train = layers.find((l) => l.id === 'live-trains');
     assert.equal(train.minzoom, 9.75);
     assert.equal(bus.minzoom, 13);
-    assert.deepEqual(bus.layout['text-field'], ['step', ['zoom'], '', NUMBERS_FROM, ['get', 'route']]);
+    assert.equal(bus.layout['text-field'], undefined);
+    assert.equal(numbers.minzoom, NUMBERS_FROM, 'actual fractional camera gate, independent of integer symbol layout zoom');
+    assert.deepEqual(numbers.layout['text-field'], ['get', 'route']);
     assert.equal(train.paint['icon-opacity'][2], 0.45);
     assert.deepEqual(train.paint['text-opacity'], train.paint['icon-opacity']);
     assert.equal(train.layout['text-rotation-alignment'], 'viewport');
+    assert.equal(train.layout['text-allow-overlap'], true, 'a rendered train cannot lose its route to a label collision');
+    assert.equal(train.layout['text-ignore-placement'], true);
   }
 });
 
@@ -151,6 +157,26 @@ test('a failure keeps positions, retries, and a valid snapshot recovers', () => 
   h.sockets[1].send(snapshot());
   assert.equal(h.feed.state().failed, false);
   assert.equal(h.jobs.size, 0);
+});
+
+test('explicit opt-out clears positions; a new activation waits for its own first snapshot', () => {
+  const h = harness();
+  h.feed.start();
+  h.sockets[0].send(snapshot());
+  assert.ok(h.feed.state().latest);
+  h.feed.pause(true);
+  assert.ok(h.feed.state().latest, 'hiding retains last-known positions within the same session');
+  h.feed.stop();
+  assert.equal(h.feed.state().latest, null);
+  h.feed.pause(false);
+  h.feed.start();
+  assert.equal(h.feed.state().latest, null);
+  assert.equal(liveStatus(h.feed.state()).text, 'Live');
+  assert.equal(liveStatus(h.feed.state()).pulse, false);
+  h.sockets[0].send(snapshot());
+  assert.equal(h.feed.state().latest, null, 'a retired socket cannot refill the cache');
+  h.sockets.at(-1).send(snapshot());
+  assert.equal(liveStatus(h.feed.state()).text, 'Live, just now');
 });
 
 test('malformed and incompatible messages never replace the last usable snapshot', () => {
