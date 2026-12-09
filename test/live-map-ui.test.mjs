@@ -7,8 +7,9 @@ import { initLive } from '../public/js/live.js';
 // DOM stubs do not stand in for visual or browser accessibility acceptance (Mac captures do).
 test('enabling during tile loading and changing theme restore vehicles with recolored images', async (t) => {
   const saved = new Map();
+  let map = null;
   const replace = (name, value) => { saved.set(name, Object.getOwnPropertyDescriptor(globalThis, name)); Object.defineProperty(globalThis, name, { configurable: true, writable: true, value }); };
-  t.after(() => { for (const [name, descriptor] of saved) { if (descriptor) Object.defineProperty(globalThis, name, descriptor); else delete globalThis[name]; } });
+  t.after(() => { map?.emit('remove'); for (const [name, descriptor] of saved) { if (descriptor) Object.defineProperty(globalThis, name, descriptor); else delete globalThis[name]; } });
   const element = () => {
     const classes = new Set(), listeners = new Map();
     return { textContent: '', disabled: true, setAttribute() {}, querySelector: () => label,
@@ -35,8 +36,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
     addSource(id, source) { this.sources.set(id, { ...source, setData(data) { this.data = data; } }); }
     getLayer(id) { return this.layers.get(id); } addLayer(layer) { this.layers.set(layer.id, layer); }
   }
-  const map = new TestMap();
-  t.after(() => map.emit('remove'));
+  map = new TestMap();
   let theme = 'light';
   const live = initLive(map, { meta: {}, directory: async () => ({ routes: [{ route: 'X', mode: 'rail', color: '#ffcc22' }] }), theme: () => theme });
   assert.equal(button.disabled, false);
