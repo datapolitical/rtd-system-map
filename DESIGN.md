@@ -249,7 +249,9 @@ The code knows how to draw *kinds* of things, never *specific* things.
 - **Frequency is recomputed on every build** from whatever schedule RTD
   currently publishes. Representative dates (a typical weekday, Saturday, and
   Sunday) are chosen from the feed's own calendar, skipping holidays and
-  one-off exceptions, so a new runboard needs no configuration. Live is
+  one-off exceptions, so a new runboard needs no configuration. They come
+  from the schedule in effect when the map is built, not one the feed carries
+  for later. Live is
   worked out in the page from the published schedule and calendar, so the
   time of day, holidays, and service changes need no configuration either.
 
@@ -4220,6 +4222,14 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-08: The map's typical weekday, Saturday and Sunday come from the
+  schedule in effect at build time. RTD's 2026-12-03 feed carried the
+  2027-01-03 schedule early; it held most of the next eight weeks, so the
+  "most common pattern" rule drew January's weekdays beside December's
+  Saturday (route ART lost its weekday service on the map). Each kind of day
+  now stops looking at the first date that shares no service with the first one
+  found. A rebuild is needed on or after a schedule's start date to show it.
 
 - 2026-12-06: Bus strokes are not moved off a route's own RTD guide in two more
   cases (issue #310). A strip's side that carries a single route along its guide
