@@ -3599,6 +3599,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       along += len;
     });
     const set = [];
+    const setBy = [];
     const place = (run) => {
       const top = run.of.reduce((a, b) => (CLASS_ORDER.indexOf(b.cls) > CLASS_ORDER.indexOf(a.cls) ? b : a));
       const label = { ...top, routes: run.list };
@@ -3633,6 +3634,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           if (rows > 1 && path.some((q) => toSegment(q, path[0], path.at(-1)).d > 2)) continue;
           if (!ok(path, rows)) continue;
           set.push(run.at + mid);
+          setBy.push(run.list);
           out.push({ path, rows, routes: run.list, cls: top.cls, n: Math.max(...run.of.map((o) => o.n ?? 0)), run: { path: run.path, pieces: run.pieces, mid } });
           break;
         }
@@ -3667,7 +3669,10 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     // Each seed with its list in full, and where that sets nothing, in its shorter form.
     const forms = [(list) => list, ...(shorter ? [shorter] : [])];
     for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
-      if (set.some((o) => Math.abs(o - (seed.at + seed.len / 2)) < every)) continue;
+      // Only a list that says all of this seed's routes keeps it off: another list near it on the street
+      // (a shorter one, or one of other routes) doesn't make this one a repeat.
+      const says = (list) => seed.list.split(' ').every((r) => list.split(' ').includes(r));
+      if (set.some((o, k) => Math.abs(o - (seed.at + seed.len / 2)) < every && says(setBy[k]))) continue;
       const before = out.length;
       for (const form of forms) {
         const [lo, hi] = grow(runs.indexOf(seed), 1, form) ?? grow(runs.indexOf(seed), 2, form) ?? [];
