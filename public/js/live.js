@@ -70,11 +70,12 @@ export function initLive(map, { meta, directory, theme }) {
   function install() {
     if (!routes) return;
     const p = PALETTES[theme()];
-    if (!map.hasImage('live-bus')) map.addImage('live-bus', arrow(p.name, p.ground, false), { pixelRatio: 2 });
+    const image = (name, pixels) => map.hasImage(name) ? map.updateImage(name, pixels) : map.addImage(name, pixels, { pixelRatio: 2 });
+    image('live-bus', arrow(p.name, p.ground, false));
     for (const [id, r] of routes) if (r.mode === 'rail') {
       const name = `live-rail-${id}`;
       const ink = r.color ? railInk(theme(), r.color) : { line: p.name, ink: p.ground };
-      if (!map.hasImage(name)) map.addImage(name, arrow(ink.line, p.ground, true), { pixelRatio: 2 });
+      image(name, arrow(ink.line, p.ground, true));
     }
     if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
     for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
@@ -133,6 +134,7 @@ export function initLive(map, { meta, directory, theme }) {
     try {
       [routes, tracks] = await dataRequest;
       if (map.isStyleLoaded()) install();
+      else map.once('idle', install);
       refresh();
     } catch { unavailable = true; refresh(); }
   }
@@ -169,4 +171,5 @@ export function initLive(map, { meta, directory, theme }) {
   document.addEventListener('visibilitychange', () => { feed.pause(document.hidden); if (!document.hidden) { feed.check(); refresh(); } });
   map.on('remove', () => { feed.stop(); clearInterval(timer); clearTimeout(rest); clearTimeout(noteTimer); cancelAnimationFrame(frame); });
   button.disabled = false;
+  return { styleChanged: install };
 }

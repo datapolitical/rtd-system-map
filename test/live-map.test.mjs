@@ -111,9 +111,8 @@ function harness() {
     retry: () => { const j = [...jobs][0]; jobs.delete(j); j.fn(); } };
 }
 
-test('ticks preserve the snapshot; relay clock offset handles a skewed client clock', () => {
+test('ticks preserve the snapshot and its age increases without new positions', () => {
   const h = harness();
-  h.advance(3600_000);
   h.feed.start();
   h.sockets[0].send(snapshot());
   assert.equal(positionAge(h.feed.state().latest, h.feed.state().now), 0);
@@ -123,6 +122,17 @@ test('ticks preserve the snapshot; relay clock offset handles a skewed client cl
   assert.equal(h.feed.state().latest.vehicles.at, at);
   h.advance(120_000);
   assert.equal(liveStatus(h.feed.state()).stale, true);
+});
+
+test('the relay waking with an old stored snapshot cannot make old positions look fresh', () => {
+  const h = harness();
+  h.advance(3600_000);
+  h.feed.start();
+  h.sockets[0].send(snapshot());
+  assert.equal(positionAge(h.feed.state().latest, h.feed.state().now), 3600);
+  assert.equal(liveStatus(h.feed.state()).stale, true);
+  h.sockets[0].send({ v: 1, kind: 'tick', at: at * 1000 });
+  assert.equal(liveStatus(h.feed.state()).pulse, false);
 });
 
 test('a failure keeps positions, retries, and a valid snapshot recovers', () => {

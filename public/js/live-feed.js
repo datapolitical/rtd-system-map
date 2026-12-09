@@ -4,7 +4,7 @@ import { QUIET_MS } from './live-state.js';
 
 export function liveFeed(url, { changed = () => {}, Socket = globalThis.WebSocket, clock = Date.now, later = setTimeout, cancel = clearTimeout } = {}) {
   let socket = null, retry = null, active = false, paused = false, attempts = 0;
-  let latest = null, heard = null, since = 0, connectedAt = 0, skew = 0, failed = false, incompatible = false;
+  let latest = null, heard = null, since = 0, connectedAt = 0, failed = false, incompatible = false;
   const disconnect = () => {
     cancel(retry);
     retry = null;
@@ -37,7 +37,6 @@ export function liveFeed(url, { changed = () => {}, Socket = globalThis.WebSocke
           return;
         }
         heard = clock();
-        skew = heard - m.at;
         if (state) latest = m;
         failed = false;
         incompatible = false;
@@ -63,6 +62,7 @@ export function liveFeed(url, { changed = () => {}, Socket = globalThis.WebSocke
         connect();
       }
     },
-    state: () => ({ latest, now: clock() - skew, waited: clock() - since, failed, incompatible }),
+    // `m.at` is the relay's last poll, possibly an old stored snapshot, not its clock now.
+    state: () => ({ latest, now: clock(), waited: clock() - since, failed, incompatible }),
   };
 }

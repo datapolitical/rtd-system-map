@@ -13,7 +13,7 @@ export const WAIT_MS = 10_000;
 export const REST_MS = 600;
 export const NOTE_MS = 7000;
 
-/** Age uses the feed's time, with the relay's clock offset supplied by the connection. */
+/** Age uses the feed's own timestamp; receipt of an old cached snapshot cannot freshen it. */
 export const positionAge = (latest, now) => latest?.vehicles?.at > 0 ? Math.max(0, now / 1000 - latest.vehicles.at) : null;
 
 export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false }) {

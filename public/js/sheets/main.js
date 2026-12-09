@@ -168,6 +168,7 @@ map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // A theme change only recolours the drawing; keep its camera, card and route selection.
 const themeButton = document.querySelector('#theme-toggle');
+let liveView = null;
 function themeButtonState() {
   const dark = theme() === 'dark';
   themeButton.setAttribute('aria-pressed', String(dark));
@@ -179,8 +180,8 @@ function changeTheme(next) {
   document.querySelector('meta[name="theme-color"]').content = PALETTES[next].ground;
   themeButtonState();
   reveal();
+  map.once('styledata', () => { setPick(picked); liveView?.styleChanged(); });
   map.setStyle(mapStyle(next));
-  map.once('styledata', () => setPick(picked));
 }
 themeButtonState();
 themeButton.disabled = false;
@@ -1028,7 +1029,7 @@ const startLive = async () => {
   status.classList.add('shown');
   try {
     const { initLive } = await import('../live.js');
-    initLive(map, { meta, directory: readDirectory, theme });
+    liveView = initLive(map, { meta, directory: readDirectory, theme });
     liveButton.removeEventListener('click', startLive);
     liveButton.click();
   } catch {
