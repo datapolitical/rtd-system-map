@@ -6,7 +6,7 @@ import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { statusLine } from './live-status.js';
 import { alertFeatures, stoppedRoutes } from './live-alerts.js';
-import { applyLiveNow, clearLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll } from './live-now.js';
+import { applyLiveNow, clearLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
 import { clockIn } from './panel/departures.js';
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
@@ -159,9 +159,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     const stationsDrawn = new Map([...stationPoints].map(([id, st]) => [id, platformMarks.has(id) ? { ...st, at: platformMarks.get(id) } : st]));
     alertData = alertFeatures(latest?.alerts, { routes, routeFeatures: routeFeatureList, stops: stopPoints, stations: stationsDrawn, aliases: meta.live?.routes ?? {} });
     map.getSource('live-alerts')?.setData(alertData);
-    // TODO(live-2a): no hook exists on main yet to draw a stopped route as not running.
-    // stoppedRoutes(alertData) names them; call the 2a worker's not-running hook here when it lands.
-    void stoppedRoutes;
+    setStoppedAll(stoppedRoutes(alertData));
   }
 
   function redraw(latest) {
@@ -244,6 +242,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       clearTimeout(noteTimer);
       cancelAnimationFrame(frame);
       drawnLatest = null; drawnAlertsAt = null; alertData = empty(); map.getSource('live-alerts')?.setData(empty()); alertPopup?.remove(); alertPopup = null;
+      setStoppedAll([]);
       clearLiveNow(map);
       nowTiers = null; nowMinute = -1;
       delete globalThis.__rtdLiveNow;
