@@ -26,21 +26,34 @@ export function labelLayerIds(style) {
     && l.layout?.visibility !== 'none').map((l) => l.id);
 }
 
-/** Sets `side` on each bus feature in view; the rest keep what they had. Returns how many moved. */
+const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
+/** Sets `side` on each bus feature in view; the rest keep what they had. Returns how many moved.
+ * A number also keeps off every pin in view and off the numbers already placed, so a crowd
+ * reads as separate numbers rather than "1212"; a pin with no clear side shows none. */
 export function placeNumbers(map, features, radius) {
   const style = map.getStyle?.();
   const layers = labelLayerIds(style);
   const c = map.getCanvas?.();
   if (!c || !map.project || !map.queryRenderedFeatures) return 0;
   const W = c.clientWidth, H = c.clientHeight;
-  const hits = (b) => layers.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers }).length > 0;
-  let changed = 0;
+  const mapHits = (b) => layers.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers }).length > 0;
+  const inView = [];
   for (const f of features) {
-    if (f.properties.mode !== 'bus') continue;
+    if (f.properties.mode !== 'bus' && f.properties.mode !== 'rail') continue;
     const { x, y } = map.project(f.geometry.coordinates);
     if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
-    const side = chooseSide(x, y, f.properties.route, hits, { radius });
-    if (f.properties.side !== side) { f.properties.side = side; changed++; }
+    inView.push({ f, x, y });
   }
+  const pins = inView.map(({ x, y }) => [x - radius, y - radius, x + radius, y + radius]);
+  const placed = [];
+  let changed = 0;
+  inView.forEach(({ f, x, y }, i) => {
+    if (f.properties.mode !== 'bus') return;
+    const hits = (b) => mapHits(b) || placed.some((q) => meets(b, q)) || pins.some((q, j) => j !== i && meets(b, q));
+    const side = chooseSide(x, y, f.properties.route, hits, { radius });
+    if (side !== 'x') placed.push(numberBox(side, x, y, f.properties.route, { radius }));
+    if (f.properties.side !== side) { f.properties.side = side; changed++; }
+  });
   return changed;
 }

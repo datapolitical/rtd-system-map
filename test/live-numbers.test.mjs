@@ -53,3 +53,21 @@ test('placeNumbers sets each in-view bus side from the map and skips off-screen 
   assert.equal(features[1].properties.side, undefined);
   assert.equal(features[2].properties.side, undefined);
 });
+
+test('numbers keep off other pins and off each other', () => {
+  const features = [
+    { properties: { mode: 'bus', route: '15' }, geometry: { coordinates: [1, 1] } },
+    { properties: { mode: 'bus', route: '15' }, geometry: { coordinates: [2, 1] } },
+  ];
+  // two pins 16 px apart: each number must clear the other pin and the other number
+  const map = {
+    getStyle: () => ({ layers: [] }),
+    getCanvas: () => ({ clientWidth: 390, clientHeight: 844 }),
+    project: ([x]) => ({ x: 100 + (x - 1) * 16, y: 100 }),
+    queryRenderedFeatures: () => [],
+  };
+  placeNumbers(map, features, 6);
+  const [a, b] = features.map((f) => numberBox(f.properties.side, 100 + (f === features[1] ? 16 : 0), 100, '15', { radius: 6 }));
+  assert.equal(overlaps(a, b), false);
+  assert.ok(features.every((f) => f.properties.side !== 'x'));
+});
