@@ -158,3 +158,14 @@ test('a line mark gets a copy in front of each sheet\'s lines and behind its lab
     ['place-1', 'live-alert-routes-place-1', 9.75, 11], ['place-2', 'live-alert-routes-place-2', 11, 13], ['place-3', 'live-alert-routes-place-3', 13, 24]]);
   assert.deepEqual(belowLabels([{ id: 'a', type: 'symbol' }], def), [{ before: 'a', layer: def }], 'no place labels: the plain layer');
 });
+
+test('with drawing metadata a mark goes behind the first label after the drawing\'s last line, so station and landmark names stay on top', () => {
+  const d = (n, extra) => ({ metadata: { 'rtd:drawing': n }, ...extra });
+  const base = [
+    d(1, { id: 'roads-1', type: 'line', minzoom: 0, maxzoom: 11 }), d(1, { id: 'rail-1', type: 'line', minzoom: 0, maxzoom: 11 }), d(1, { id: 'station-name-1', type: 'symbol', minzoom: 0, maxzoom: 11 }), d(1, { id: 'place-1', type: 'symbol', minzoom: 0, maxzoom: 11 }),
+    d(2, { id: 'roads-2', type: 'line', minzoom: 11, maxzoom: 24 }), d(2, { id: 'street-name-2', type: 'symbol', minzoom: 11, maxzoom: 24 }), d(2, { id: 'rail-2', type: 'line', minzoom: 11, maxzoom: 24 }), d(2, { id: 'landmark-2', type: 'symbol', minzoom: 11, maxzoom: 24 }),
+  ];
+  const out = belowLabels(base, { id: 'live-alert-routes', minzoom: 9.75 });
+  assert.deepEqual(out.map((x) => [x.before, x.layer.id, x.layer.minzoom, x.layer.maxzoom]), [
+    ['station-name-1', 'live-alert-routes-1', 9.75, 11], ['landmark-2', 'live-alert-routes-2', 11, 24]]);
+});

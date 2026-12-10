@@ -291,7 +291,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'RTD alert'; el.append(a); }
     alertPopup?.remove();
     const wide = Math.max(200, Math.min(300, innerWidth - 48));
-    alertPopup = new maplibregl.Popup({ className: 'live-alert-box', closeOnClick: true, maxWidth: `${wide}px`, offset: 18 }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);
+    alertPopup = new maplibregl.Popup({ className: 'live-alert-box', anchor: e.point.y < innerHeight / 2 ? 'top' : 'bottom', closeOnClick: true, maxWidth: `${wide}px`, offset: 18 }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);
     // MapLibre does not pan a popup into view: keep it on screen with a margin (top clears search/Live controls).
     // Fit on 'open' (layout settled) with rAF/timeout retries: a plain rAF raced the popup's
     // positioning on repeat taps and left later popups clipped (Mac job 114).

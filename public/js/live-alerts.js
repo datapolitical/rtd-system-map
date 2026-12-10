@@ -62,18 +62,29 @@ export function routeMidpoint(feature) {
 }
 
 /**
- * Where a mark that sits under the labels goes. The sheets stack one drawing per zoom band,
- * each with its own lines and then its own place labels, so a single layer under the first
- * label would sit beneath every later sheet's rail and bus lines (Mac job 134: route marks
- * hidden at z14). So the mark gets one copy per place-label layer, in front of that sheet's
- * lines and behind its labels, limited to that sheet's zooms. `layer` is the definition;
- * returns [{ before, layer }]. With no place labels at all: one layer before the first symbol.
+ * Where a mark that sits under the labels goes. The sheets stack one drawing per zoom band
+ * (layer metadata 'rtd:drawing'), each with its own lines and then its own labels, so one layer
+ * under the first label would sit beneath every later sheet's rail and bus lines (Mac job 134:
+ * route marks hidden at z14). So the mark gets one copy per drawing, in front of that drawing's
+ * last line and behind its first label after it (station, street, place and landmark names all
+ * paint over it), limited to that drawing's zooms. `layer` is the definition; returns
+ * [{ before, layer }]. Without drawing metadata: one copy per place-label layer, or one layer
+ * before the first symbol.
  */
 export function belowLabels(base, layer) {
+  const groups = new Map();
+  base.forEach((l, i) => { const n = l.metadata?.['rtd:drawing']; if (n !== undefined) { if (!groups.has(n)) groups.set(n, []); groups.get(n).push({ l, i }); } });
+  const copy = (id, at, min, max) => ({ ...layer, id, minzoom: Math.max(layer.minzoom ?? 0, min ?? 0), maxzoom: max ?? 24 });
+  const out = [];
+  for (const [n, rows] of groups) {
+    const lastShape = rows.findLast(({ l }) => l.type !== 'symbol');
+    const first = rows.find(({ l, i }) => l.type === 'symbol' && (!lastShape || i > lastShape.i));
+    if (first) out.push({ before: first.l.id, layer: copy(`${layer.id}-${n}`, first, first.l.minzoom, first.l.maxzoom) });
+  }
+  if (out.length) return out.filter((x) => x.layer.minzoom < x.layer.maxzoom);
   const places = base.filter((l) => l.id.startsWith('place-'));
   if (!places.length) return [{ before: alertBefore(base), layer }];
-  return places.map((p) => ({ before: p.id, layer: { ...layer, id: `${layer.id}-${p.id}`, minzoom: Math.max(layer.minzoom ?? 0, p.minzoom ?? 0), maxzoom: p.maxzoom ?? 24 } }))
-    .filter((x) => x.layer.minzoom < x.layer.maxzoom);
+  return places.map((p) => ({ before: p.id, layer: copy(`${layer.id}-${p.id}`, p, p.minzoom, p.maxzoom) })).filter((x) => x.layer.minzoom < x.layer.maxzoom);
 }
 
 /** An alert's link as an https URL, or null: RTD's text comes through the relay, so nothing else is offered. */

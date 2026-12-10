@@ -132,3 +132,14 @@ test('onStoppedAll hands back its unsubscribe, and Live code no longer hangs off
   const { readFile } = await import('node:fs/promises');
   for (const f of ['live-now.js', 'live.js', 'sheets/pick.js']) assert.doesNotMatch(await readFile(new URL(`../public/js/${f}`, import.meta.url), 'utf8'), /__rtdLive/, f);
 });
+
+test('the half-step drawings (rail-1.5) are restyled too, not left drawn', () => {
+  const layers = ['rail-1', 'rail-1.5', 'rail-rim-2.5', 'letter-1.5'].map((id) => ({ id, type: id.startsWith('letter') ? 'symbol' : 'line', paint: { 'line-width': 5 }, filter: ['==', ['get', 'kind'], 'x'] }));
+  const map = { getStyle: () => ({ layers }), getLayer: (id) => layers.find((l) => l.id === id),
+    setPaintProperty(id, prop, value) { layers.find((x) => x.id === id).paint[prop] = value; },
+    setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; } };
+  applyLiveNow(map, new Map([['A', { running: false }]]), new Map([['A', 'rail']]));
+  assert.equal(JSON.stringify(layers.find((l) => l.id === 'rail-1.5').paint['line-opacity']).includes('"A"'), true);
+  assert.equal(JSON.stringify(layers.find((l) => l.id === 'letter-1.5').filter).includes('"A"'), true);
+  clearLiveNow(map);
+});

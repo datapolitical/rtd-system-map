@@ -122,7 +122,7 @@ const PAINT = ['line-width', 'line-opacity'];
 function capture(map) {
   saved = new Map();
   for (const layer of map.getStyle()?.layers ?? []) {
-    if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+$/.test(layer.id)) continue;
+    if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
     saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
   }
 }
@@ -176,7 +176,7 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
   for (const layer of map.getStyle().layers) {
     const orig = saved.get(layer.id);
     if (!orig) continue;
-    const kind = layer.id.replace(/-\d+$/, '');
+    const kind = layer.id.replace(/-\d+(\.\d+)?$/, '');
     if (kind === 'rail' || kind === 'rail-rim' || kind === 'rail-casing') {
       const idle = notRunningRail.length ? ['in', ['get', 'route'], ['literal', notRunningRail]] : false;
       if (kind === 'rail') {
