@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX } from '../scripts/lib/sheets.mjs';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
@@ -1553,6 +1553,28 @@ test("a name level with another station's bar, and not with its own, reads as th
   assert.ok(!strayed([12, -34, 98, -12], mine, [bar(-80, -25)]));
   // And nearer another bar than its own it is the other's.
   assert.ok(strayed([12, -34, 98, -12], mine, [bar(14, -40)]));
+});
+
+test('nearer: a letter row nearer another bar than its own reads as the other\'s', () => {
+  const bar = (x, y) => [[x - 2.5, y], [x, y], [x + 2.5, y]];
+  // Letters hanging below a name beside its own bar: nearer their own, although level with a farther bar in y.
+  assert.equal(nearer([12, 14, 98, 27], bar(0, 0), [bar(-11, -25)]), false);
+  // The W-letter end of the row sitting right above another station's bar.
+  assert.ok(nearer([-120, -34, -20, -21], bar(0, 0), [bar(-80, -20)]));
+});
+
+test('strayBy costs a name level with another station as much as sitting on it', () => {
+  const bar = (x, y) => [[x - 2.5, y], [x, y], [x + 2.5, y]];
+  const [mine, before] = [bar(0, 0), bar(-11, -25)];
+  // Level with the other bar while not with its own: it reads as the other's, as bad as sitting on it.
+  assert.ok(strayBy([12, -34, 98, -12], mine, [before]) > 14, 'level with the other costs the distance to its own');
+  // Beside its own bar it is its own, however near the other: no cost.
+  assert.equal(strayBy([9, -11, 95, 11], mine, [before]), 0);
+  // Far above the diagonal with no bar level with it, it is still its own.
+  assert.equal(strayBy([12, -34, 98, -12], mine, [bar(-30, -70)]), 0);
+  // Nearer another bar than its own, the cost is the excess, never more than its own distance.
+  const nearer = strayBy([12, -34, 98, -12], mine, [bar(14, -40)]);
+  assert.ok(nearer > 0 && nearer < 15, `nearer costs its excess, got ${nearer}`);
 });
 
 test('a label run takes its street from the names of the stops its routes serve beside it', async () => {

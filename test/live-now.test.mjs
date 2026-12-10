@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, setStoppedAll, expand } from '../public/js/live-now.js';
+
+// 2026-12-07 is a Monday. Synthetic feed tables in the build's departures shape.
+const index = (exceptions = []) => ({
+  tz: 'America/Denver',
+  services: {
+    WK: { days: '1111100', from: '20260101', to: '20261231' },
+    SU: { days: '0000001', from: '20260101', to: '20261231' },
+  },
+  exceptions,
+  patterns: [
+    ['15', '15', 'Downtown', 'WK'],
+    ['15', '15', 'Ruby', 'WK'],
+    ['A', 'A', 'Airport', 'WK'],
+    ['99', '99', 'Peak only', 'WK'],
+    ['15', '15', 'Downtown', 'SU'],
+  ],
+});
+const every = (from, to, step) => { const out = []; for (let t = from; t <= to; t += step) out.push(t); return out; };
+const byPattern = new Map([
+  [0, every(360, 1500, 15)],
+  [1, every(361, 1501, 15)],
+  [2, every(300, 1620, 60)],
+  [3, [300, 360]],
+  [4, every(600, 1200, 60)],
+]);
+const now = { date: '20261207', minutes: 21 * 60 }; // 9pm Monday
+
+test('tiers at 9pm: running waits, and an idle route says when it starts', () => {
+  const tiers = routeTiers(index(), byPattern, now, { stopped: new Set() });
+  assert.equal(tiers.get('15').cls, 'c15');
+  assert.equal(tiers.get('15').wait, 15);
+  assert.equal(nowPhrase(tiers.get('15')), 'Every 15 min now');
+  assert.equal(tiers.get('A').running, true);
+  assert.equal(tiers.get('99').running, false);
+  assert.equal(nowPhrase(tiers.get('99')), 'Not running now, starts 5:00am');
+});
+
+test('the feed calendar rules: a holiday exception swaps in Sunday service', () => {
+  const holiday = routeTiers(index([['20261207', 'WK', 2], ['20261207', 'SU', 1]]), byPattern, now, { stopped: new Set() });
+  // Sunday's 15 ends at 1200 (8pm): nothing in the 9pm window, next trip is tomorrow's WK? No WK tomorrow is Tuesday service — the exception is only today.
+  assert.equal(holiday.get('15').running, false);
+  assert.match(nowPhrase(holiday.get('15')), /^Not running now, starts /);
+});
+
+test('a route whose alert stops all service draws as not running (the hook)', () => {
+  setStoppedAll(['A']);
+  try {
+    const tiers = routeTiers(index(), byPattern, now);
+    assert.equal(tiers.get('A').running, false);
+    assert.equal(tiers.get('A').stopped, true);
+    assert.equal(nowPhrase(tiers.get('A')), 'Not running now');
+  } finally { setStoppedAll([]); }
+});
+
+test('patternTimes keeps one series per pattern, unexpanded gaps in', () => {
+  const files = [{ s1: { d: [[0, [600, 60, 60]]] }, s2: { d: [[0, [480, 60, 60]]] } }];
+  assert.deepEqual(patternTimes(files).get(0), [480, 540, 600]);
+  assert.deepEqual(expand([480, 60, 60]), [480, 540, 600]);
+});
+
+test('a second apply (the minute roll) restores and recaptures without throwing', () => {
+  const layers = [{ id: 'rail-2', type: 'line', paint: { 'line-width': 5 }, filter: ['==', ['get', 'kind'], 'rail'] }];
+  const map = {
+    getStyle: () => ({ layers }), getLayer: (id) => layers.find((l) => l.id === id),
+    setPaintProperty(id, prop, value) { if (value === undefined) throw new TypeError('undefined paint'); layers.find((x) => x.id === id).paint[prop] = value; },
+    setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; },
+  };
+  const modes = new Map([['A', 'rail']]);
+  applyLiveNow(map, new Map([['A', { running: false }]]), modes);
+  applyLiveNow(map, new Map([['A', { running: true }]]), modes); // must not throw, tiers update
+  assert.equal(layers[0].paint['line-width'][0], 'case');
+  clearLiveNow(map);
+  assert.equal(layers[0].paint['line-width'], 5);
+  assert.equal(layers[0].paint['line-opacity'], 1);
+});
+
+test('apply then clear restores the static map exactly (Live-off parity)', () => {
+  const busWidth = ['match', ['get', 'cls'], 'c30', 2, 'c60', 1.4, 1.4];
+  const letterFilter = ['==', ['get', 'kind'], 'letter'];
+  const layers = [
+    { id: 'bus-2', type: 'line', paint: { 'line-width': busWidth }, filter: ['==', ['get', 'kind'], 'bus'] },
+    { id: 'rail-2', type: 'line', paint: { 'line-width': 5 }, filter: ['==', ['get', 'kind'], 'rail'] },
+    { id: 'letter-2', type: 'symbol', paint: {}, filter: letterFilter },
+  ];
+  const map = {
+    getStyle: () => ({ layers }),
+    getLayer: (id) => layers.find((l) => l.id === id),
+    setPaintProperty(id, prop, value) { const l = layers.find((x) => x.id === id); if (value === undefined || (l.type !== 'line' && prop.startsWith('line-'))) throw new TypeError("Cannot read properties of undefined (reading 'value')"); l.paint[prop] = value; },
+    setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; },
+  };
+  const tiers = routeTiers(index(), byPattern, now, { stopped: new Set(['A']) });
+  applyLiveNow(map, tiers, new Map([['A', 'rail'], ['15', 'bus'], ['99', 'bus']]));
+  assert.equal(layers[1].paint['line-width'][0], 'case');
+  assert.notDeepEqual(layers[2].filter, letterFilter);
+  clearLiveNow(map);
+  assert.deepEqual(layers[0].paint['line-width'], busWidth);
+  // Unset at capture: restored to the spec default (MapLibre throws on undefined).
+  assert.equal(layers[0].paint['line-opacity'], 1);
+  assert.equal(layers[1].paint['line-width'], 5);
+  assert.deepEqual(layers[2].filter, letterFilter);
+});

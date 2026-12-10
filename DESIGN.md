@@ -992,9 +992,10 @@ site relays them, and the relay pushes rather than being polled: one
 Cloudflare Durable Object (`live/`, class `LiveRoom`) fetches the feeds
 while anyone has Live on and sends each change to every open page over a
 WebSocket (`/live/stream`, a Pages Function that hands the socket to the
-object; same-origin only). The object polls RTD every 15 seconds, asks for
+object; same-origin only). The object polls RTD for vehicles every 10 seconds
+(see "Vehicle positions: GraphQL first" below; predictions stay at 15), asks for
 alerts once a minute, stores the latest decoded state, and stops polling when
-the last page leaves, so RTD sees at most four requests a minute from the
+the last page leaves, so RTD sees a fixed, small number of requests a minute from the
 whole site, and nothing at all when nobody is watching. A page that connects
 gets the current state at once; one that sees nothing new gets a small tick
 so it knows the relay is alive. The object decodes the protobuf
@@ -1018,6 +1019,34 @@ down at build time teaches nothing that day without failing the build. The
 page puts a vehicle on its route by that table, and for an id the build never
 saw, tries the pattern the table shows (the leading number removed) if that
 names a route on the map; otherwise the vehicle isn't drawn.
+
+**Vehicle positions: GraphQL first, public feed as the fallback** (decided
+2026-12-09). When the Worker has the secret `RTD_GRAPHQL_API_KEY`, it reads
+vehicles from RTD's GraphQL `vehiclesInBounds` (`live/src/graphql.mjs`) every
+10 seconds (`VEHICLE_POLL_MS`), in seven tiles that cover the district. Those
+positions are about three times fresher than the public feed (each vehicle
+reports every 10-15 seconds against about 30) and carry headsign, direction and
+occupancy; the relay passes on the same columns as before. The key is the one
+RTD's NextRide app uses, not a public API, and can be rotated without notice;
+browsers are refused by it, so only the relay calls it. It lives only in
+Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
+- **One source per cycle.** If there is no key, or any tile errors, times out
+  (10 seconds) or comes back `truncated` (a query silently stops at 500
+  vehicles), the whole cycle uses `VehiclePosition.pb` instead; the two are
+  never mixed. With no key the relay behaves exactly as it did before.
+- Each cycle logs one line: `live vehicles: source=graphql count=N`, or
+  `live vehicles: source=public reason=no-key` or
+  `reason=graphql-failed detail=<what> (tile <name>)`. A truncated tile's name
+  says where the grid needs splitting.
+- Only vehicles with a trip are drawn (GraphQL also returns parked and garage
+  vehicles, about 713 against about 380). A `2070` timestamp means "no fix time":
+  the vehicle is kept, dated to the snapshot, and listed in the snapshot's
+  `uncertain` ids. GraphQL's `routeId` is the route's short name, which differs
+  from GTFS for a few routes (BOUND is BOND), so the page's route table must
+  learn those names (not done yet: the build learns names from the GTFS-RT feeds only); `*LX` routes are unpublished tripper
+  buses with no headsign.
+- Polling still stops when nobody has Live open, so at most 8,640 alarm runs a
+  day, inside Cloudflare's free plan. TripUpdate and Alerts are unchanged.
 
 What each feed is used for:
 
@@ -3237,6 +3266,18 @@ network…" line at once; transit lines draw as soon as they arrive, even
 before every basemap tile is in. The attribution is a small "i" button on
 phones, not a full-width bar.
 
+The shipped MapLibre 6.19.0 bundles use class static blocks, which Safari
+on iOS first supported in 16.4.
+[WebKit release notes](https://webkit.org/blog/13966/webkit-features-in-safari-16-4/).
+
+If the map's startup module fails, the loading sketch stops and the status
+line says so. A parse error means the browser is too old to run the map, so
+the line asks the rider to update their device or open the map on a newer
+one; any other failure asks the rider to reload. The choice follows the
+failure itself, never the user-agent version, so it covers any browser too
+old to parse the bundle, not only older iOS. A different vendor build for
+iOS 15 would still need device verification (#275).
+
 ## Installed on a phone
 
 The site is a web page and stays one. On a phone it should be
@@ -3807,7 +3848,7 @@ RTD GTFS ──────────────────────┼�
   Live tiers are computed in the page from the schedule summary and the
   clock, so the server never does per-visitor work. The relay is one Durable
   Object that polls RTD while anyone has Live on and pushes to every page
-  over WebSockets, so RTD sees at most four requests a minute however many
+  over WebSockets, so RTD sees at most a few dozen requests a minute however many
   people are watching, and the site's cost is a request per connection, not
   per poll (see "Live data").
 - MapLibre GL JS for the map, plain ES modules, no framework. MapLibre
@@ -4247,6 +4288,15 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
 
 ## Decision log
 
+- 2026-12-09: Live 2a (#369) draws the next 90 minutes: per-route tiers from
+  the departures tables and the feed's calendar (no schedule summary build
+  was added; one series per pattern stands for its trips), bus streets at
+  their strongest running route's width, idle lines as faint hairlines whose
+  panel says when they start again, rail hairlines without their letter.
+  Turning Live off restores the captured paint and filters exactly. A
+  `setStoppedAll` hook (`public/js/live-now.js`) lets the alerts worker draw
+  a stopped line as not running; alerts themselves are not implemented here.
+
 - 2026-12-09: Mac verification of Live 1 found missing bus numbers at 14.5,
   two visible Union Station train arrows without letters, a retained snapshot
   after opt-out, warnings over the stop-group key, and lost first-activation
@@ -4275,6 +4325,14 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   hardcoded: the dates come from the feed's own `calendar.txt`. The alert is a
   normal rebuild alert, sent once; after a rebuild on the new schedule the
   check is quiet again.
+- 2026-12-09: A station name is judged as its whole label, text plus the row of
+  line letters under it (the letters on nearness: directly over another
+  station's bar they read as its own; levelling the whole taller box pushed
+  good places away at closer zooms), and a name level with another station's bar while not
+  level with its own costs as much on the whole-district sheet as sitting on
+  that other station (#225). Judging the text alone let Union Station's name
+  sit low enough to line up with 10th & Osage, and its W letter above
+  Decatur-Federal, so each read as the other station's.
 
 - 2026-12-08: The map's typical weekday, Saturday and Sunday come from the
   schedule in effect at build time. RTD's 2026-12-03 feed carried the
@@ -6253,6 +6311,14 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   ground metres so streets only split as the map zooms in. The page still
   keeps its own copies of five sizes until the lettering plan (#234) gives
   it the build's tables.
+- 2026-11-27: Replace the loading sketch with an update message when the
+  current map bundle fails to start on older iOS (#275). On an iPhone 7 with
+  iOS 15.8.4, MapLibre's class static blocks stopped the page before the map
+  could start. The page decides what to say from the failure itself — a parse
+  error means the browser is too old to run the map, anything else asks to
+  reload — not from the user-agent version, so the message is honest for any
+  browser, not only iOS. A Safari 15-targeted build still needs device
+  verification.
 - 2026-11-28: The whole-district fit leaves room for the search bar as well as the sheet buttons, and
   centres the frame in the band between them (public/js/sheets/fit.js; #285, #211). Before, only the
   buttons were counted, so on a short phone (iPhone SE) the north end ran under the search bar. The
