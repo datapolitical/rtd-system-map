@@ -41,6 +41,28 @@ export function routeAliases(entities, tripRoute, routeOf) {
 }
 
 /**
+ * The other names RTD's own data gives each GTFS route: its short name and the
+ * last part of its NextRide `route_url` (GraphQL's `routeId`), in upper case,
+ * since GraphQL says BOUND where GTFS says "Bound" (route id BOND). Only names
+ * that no route already uses as an id (the page tries an alias before an id),
+ * and only for routes on the map.
+ */
+export function routeNames(routesText, groupOf) {
+  const used = new Set([...groupOf.keys(), ...groupOf.values()]);
+  const names = {};
+  for (const r of readCsv(routesText ?? '')) {
+    const route = groupOf.get(r.route_id);
+    if (!route) continue;
+    const url = (r.route_url || '').split('/').filter(Boolean).pop();
+    for (const name of [r.route_short_name, url]) {
+      if (!name) continue;
+      for (const n of new Set([name, name.toUpperCase()])) if (!used.has(n) && !(n in names)) names[n] = route;
+    }
+  }
+  return names;
+}
+
+/**
  * The route table for `meta.live`: every GTFS route id that belongs to a map
  * route under another name, plus what the realtime feeds call them right now.
  * The feeds are read with a failure kept local: Live must never break the
@@ -60,5 +82,5 @@ export async function liveRoutes(text, groupOf, { base = RT_FEEDS, fetchBytes = 
     }
   }
   const learned = routeAliases(entities, tripRoute, (id) => groupOf.get(id) ?? null);
-  return { routes: { ...routes, ...learned.aliases }, learned: Object.keys(learned.aliases).sort(), conflicts: learned.conflicts, seen: learned.seen, failed };
+  return { routes: { ...routeNames(text['routes.txt'], groupOf), ...routes, ...learned.aliases }, learned: Object.keys(learned.aliases).sort(), conflicts: learned.conflicts, seen: learned.seen, failed };
 }

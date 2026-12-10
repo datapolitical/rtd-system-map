@@ -12,7 +12,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { POLL_MS, VEHICLE_POLL_MS, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
-import { chooseVehicles, fetchGraphqlVehicles } from './graphql.mjs';
+import { chooseVehicles, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
 
 // Where RTD publishes the feeds, unless the Worker's FEEDS var says otherwise.
 const RTD_FEEDS = 'https://open-data.rtd-denver.com/files/gtfs-rt/rtd/';
@@ -24,6 +24,10 @@ const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
 export class LiveRoom extends DurableObject {
+  // Memory only: reset when the object restarts, which is also when route names are logged again.
+  backoff = makeBackoff();
+  seenRoutes = new Set();
+
   async fetch(request) {
     const { pathname } = new URL(request.url);
     if (pathname === '/stream' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') return this.connect(new URL(request.url).searchParams.get('for') === 'card');
@@ -119,6 +123,8 @@ export class LiveRoom extends DurableObject {
   vehicles() {
     return chooseVehicles({
       key: this.env.RTD_GRAPHQL_API_KEY,
+      backoff: this.backoff,
+      seenRoutes: this.seenRoutes,
       fetchGraphql: (key) => fetchGraphqlVehicles({ key }),
       fetchPublic: async () => vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb'))),
     });
