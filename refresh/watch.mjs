@@ -18,8 +18,10 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { scheduleDue, whatChanged } from './check.mjs';
+import { checkSite, markersFromIndexHtml, siteTransition } from './site-check.mjs';
 
 const SITE = (process.env.RTD_SITE_URL ?? 'https://rtd-system-map.pages.dev').replace(/\/$/, '');
+const PUBLIC_URL = (process.env.RTD_PUBLIC_URL ?? 'https://map.chrisfnicholson.com/').replace(/\/?$/, '/');
 const STATE = process.env.RTD_WATCH_STATE ?? path.join(homedir(), '.local', 'state', 'rtd-map-watch', 'sent.json');
 const dryRun = process.argv.includes('--dry-run');
 
@@ -52,6 +54,46 @@ async function alert(title, message) {
   });
   console.log(`alert: ${res.status}`);
   return res.ok;
+}
+
+// The public address answers, and serves the map (issue #189): a DNS,
+// certificate or deploy failure there is invisible to the data checks below.
+// Markers come from the built index.html beside this script, so a changed
+// page changes the check with no code edit. State lives in the same sent.json
+// as the data-change alert, under `site`, and only advances once an alert is
+// sent (or there is nothing to send), so a transition alerts exactly once.
+async function saveState(patch) {
+  const cur = JSON.parse(await readFile(STATE, 'utf8').catch(() => 'null'));
+  await mkdir(path.dirname(STATE), { recursive: true });
+  await writeFile(`${STATE}.next`, JSON.stringify({ ...(cur ?? {}), ...patch }, null, 2));
+  await rename(`${STATE}.next`, STATE);
+}
+
+let markers = [];
+try {
+  markers = markersFromIndexHtml(await readFile(new URL('../public/index.html', import.meta.url), 'utf8'));
+} catch {
+  console.log('site: no built index.html beside watch.mjs; checking status only');
+}
+const site = await checkSite({ url: PUBLIC_URL, markers });
+const prior = JSON.parse(await readFile(STATE, 'utf8').catch(() => 'null'));
+const transition = siteTransition(prior?.site?.down, site.up);
+if (!site.up) console.log(`site: DOWN at ${PUBLIC_URL} (${site.reason})`);
+if (transition === 'down') {
+  console.log(`site: alerting once that ${PUBLIC_URL} stopped answering`);
+  if (!dryRun && (await alert('RTD map: public address is down', `${PUBLIC_URL} stopped answering: ${site.reason}.\nThe hourly check will alert once more when it recovers.`))) {
+    await saveState({ site: { down: true, at: new Date().toISOString(), reason: site.reason } });
+  }
+} else if (transition === 'recovered') {
+  console.log(`site: alerting once that ${PUBLIC_URL} is answering again`);
+  if (!dryRun && (await alert('RTD map: public address recovered', `${PUBLIC_URL} is answering again and serves the map.`))) {
+    await saveState({ site: { down: false, at: new Date().toISOString() } });
+  }
+} else if (site.up && prior?.site?.down === false && prior?.site) {
+  // Already recorded up; nothing to persist.
+} else if (site.up && !prior?.site && !dryRun) {
+  // First sighting, answering: record up so a later recovery alerts once.
+  await saveState({ site: { down: false, at: new Date().toISOString() } });
 }
 
 const res = await fetch(`${SITE}/data/meta.json`, fresh);
@@ -94,7 +136,6 @@ if (sent?.key === key) {
 const message = [`The map is out of date (built ${meta.built.slice(0, 10)}):`, ...changes.map((c) => `• ${c}`), '', 'Nothing was rebuilt. When ready: npm run build:data, check it, commit.'].join('\n');
 const title = sourceChanges.length === 0 ? 'RTD map: a schedule takes effect' : schedule ? 'RTD map: new data and a schedule takes effect' : 'RTD map: new RTD data';
 if (await alert(title, message)) {
-  await mkdir(path.dirname(STATE), { recursive: true });
-  await writeFile(`${STATE}.next`, JSON.stringify({ key, at: new Date().toISOString(), built: meta.built, changes }, null, 2));
-  await rename(`${STATE}.next`, STATE);
+  // Merge, not replace: the same file also holds the public-address state.
+  await saveState({ key, at: new Date().toISOString(), built: meta.built, changes });
 }
