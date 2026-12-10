@@ -57,10 +57,27 @@ export function locateLayers(data) {
 }
 
 const CHOICE_KEY = 'rtd-locate-choice';
-export function initLocate(map, { button, status = null, geolocation, permissions, storage } = {}) {
+export const appleMobile = () => {
+  try {
+    const ua = globalThis.navigator?.userAgent ?? '';
+    const ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && (globalThis.navigator?.maxTouchPoints ?? 0) > 1);
+    const standalone = globalThis.matchMedia?.('(display-mode: standalone)')?.matches || globalThis.navigator?.standalone === true;
+    return Boolean(ios && (/Safari/i.test(ua) || standalone));
+  } catch { return false; }
+};
+export function initLocate(map, { button, status = null, tip = null, tipClose = null, isAppleMobile, geolocation, permissions, storage } = {}) {
   const store = storage ?? (() => { try { return globalThis.localStorage; } catch { return null; } })();
   const remember = (on) => { try { store?.setItem(CHOICE_KEY, on ? 'on' : 'off'); } catch {} };
   const rememberedOn = () => { try { return store?.getItem(CHOICE_KEY) === 'on'; } catch { return false; } };
+  const TIP_KEY = 'rtd-locate-tip';
+  const tipSeen = () => { try { return store?.getItem(TIP_KEY) === 'seen'; } catch { return false; } };
+  const hideTip = () => { if (tip) tip.hidden = true; };
+  const maybeShowTip = () => {
+    if (!tip || tipSeen()) return;
+    if (!(isAppleMobile ? isAppleMobile() : appleMobile())) return;
+    tip.hidden = false;
+  };
+  tipClose?.addEventListener?.('click', () => { try { store?.setItem(TIP_KEY, 'seen'); } catch {} hideTip(); });
   const geo = () => geolocation ?? globalThis.navigator?.geolocation;
   const perms = () => permissions ?? globalThis.navigator?.permissions;
   let data = null, active = false, suppressClick = false, timer = null, watchId = null, lastCentre = null;
@@ -91,7 +108,7 @@ export function initLocate(map, { button, status = null, geolocation, permission
     data = locateData({ longitude, latitude, accuracy, heading });
     active = true;
     if (map.getSource('my-location')) map.getSource('my-location').setData(data); else ensure();
-    setButton(); say('You are shown as the blue dot.');
+    setButton(); say('You are shown as the blue dot.'); maybeShowTip();
     lastCentre = [longitude, latitude];
     if (centre && map.easeTo) map.easeTo({ center: lastCentre });
   };

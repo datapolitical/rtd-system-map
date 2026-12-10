@@ -144,3 +144,50 @@ test('locate.js sends nothing and stores no coordinates; geometry sane', () => {
   assert.ok(headingCone(-104.99, 39.75, 90, 10).length > 3);
   assert.match(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /id="locate-toggle"/);
 });
+
+test('iOS tip: shows once after first success on Apple mobile, dismiss stores only "seen"', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage();
+  const tip = { hidden: true }, tipClose = fakeButton();
+  const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose, isAppleMobile: () => true, geolocation: geo, permissions: perms('prompt'), storage });
+  await view.ready;
+  assert.equal(tip.hidden, true, 'no tip before success');
+  button.click();
+  assert.equal(tip.hidden, false, 'tip after first successful locate');
+  tipClose.click();
+  assert.equal(tip.hidden, true, 'dismiss hides');
+  assert.deepEqual(storage.writes.at(-1), ['rtd-locate-tip', 'seen'], 'only "seen" stored for the tip');
+});
+
+test('iOS tip: never shows on other browsers, nor when already seen, nor repeatedly', async () => {
+  for (const [apple, initial] of [[false, {}], [true, { 'rtd-locate-tip': 'seen' }]]) {
+    const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage(initial);
+    const tip = { hidden: true };
+    const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose: fakeButton(), isAppleMobile: () => apple, geolocation: geo, permissions: perms('prompt'), storage });
+    await view.ready;
+    button.click(); // success
+    assert.equal(tip.hidden, true, `apple=${apple} initial=${JSON.stringify(initial)}`);
+  }
+  // not repeatedly: second fix within same page does not re-add writes beyond choice
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage();
+  const tip = { hidden: true };
+  const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose: fakeButton(), isAppleMobile: () => true, geolocation: geo, permissions: perms('prompt'), storage });
+  await view.ready;
+  button.click();
+  const before = storage.writes.filter(([k]) => k === 'rtd-locate-tip').length;
+  geo.ok({ coords: { longitude: -104.99, latitude: 39.75, accuracy: 20, heading: null } });
+  assert.equal(storage.writes.filter(([k]) => k === 'rtd-locate-tip').length, before, 'tip written only on dismiss, not per fix');
+});
+
+test('tip text matches the verified iOS path exactly', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /To stop iPhone asking each time: tap aA in the address bar, Website Settings, Location, Allow\./);
+});
+
+test('remembered-on + granted auto-starts with no prompt (on load)', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('granted'), storage: fakeStorage({ 'rtd-locate-choice': 'on' }) });
+  await view.ready;
+  assert.equal(geo.watches, 1, 'watch started silently');
+  assert.equal(geo.gets, 0);
+  assert.equal(view.active, true);
+});

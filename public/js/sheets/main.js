@@ -180,7 +180,7 @@ const activeDrawing = handoff.active;
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // Locate (#386): opt-in only; nothing is asked of the browser until its button is tapped.
-locateView = initLocate(map, { button: document.querySelector('#locate-toggle'), status: document.querySelector('#locate-status') });
+locateView = initLocate(map, { button: document.querySelector('#locate-toggle'), status: document.querySelector('#locate-status'), tip: document.querySelector('#locate-tip'), tipClose: document.querySelector('#locate-tip-close') });
 // A theme change only recolours the drawing; keep its camera, card and route selection.
 const themeButton = document.querySelector('#theme-toggle');
 function themeButtonState() {
