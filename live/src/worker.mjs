@@ -13,10 +13,12 @@ import { DurableObject } from 'cloudflare:workers';
 import { POLL_MS, VEHICLE_POLL_MS, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
 import { chooseVehicles, fetchGraphqlVehicles } from './graphql.mjs';
+import { attemptSend, initialAlertState, pushoverSender, recordCycle } from './alerts.mjs';
 
 // Where RTD publishes the feeds, unless the Worker's FEEDS var says otherwise.
 const RTD_FEEDS = 'https://open-data.rtd-denver.com/files/gtfs-rt/rtd/';
 const STATE_KEY = 'state';
+const ALERT_STATE_KEY = 'alert-state';
 const FETCH_TIMEOUT_MS = 10_000;
 // Secret (never in the repo): RTD_GRAPHQL_API_KEY. Without it the relay uses the public feed only.
 
@@ -112,16 +114,40 @@ export class LiveRoom extends DurableObject {
       }
     }
     await this.ctx.storage.setAlarm(Date.now() + VEHICLE_POLL_MS);
+    // After publishing, so a slow or stuck push can never delay this cycle's
+    // vehicles (and attemptSend is time-boxed anyway). Persisted because the
+    // object hibernates and restarts.
+    await this.trackAlert();
+  }
+
+  async alertState() {
+    if (!this._alertState) this._alertState = (await this.ctx.storage.get(ALERT_STATE_KEY)) ?? initialAlertState();
+    return this._alertState;
+  }
+
+  async trackAlert() {
+    const state = await this.alertState();
+    const sender = pushoverSender({ token: this.env.PUSHOVER_APP_TOKEN, user: this.env.PUSHOVER_USER_KEY });
+    if (!sender && !this._alertOffLogged) {
+      this._alertOffLogged = true;
+      console.log('live alert: alerting off (PUSHOVER_APP_TOKEN/PUSHOVER_USER_KEY missing)');
+    }
+    await attemptSend(state, { sender, now: Date.now() });
+    await this.ctx.storage.put(ALERT_STATE_KEY, state);
   }
 
   // This cycle's vehicles, from one source: RTD's GraphQL when the key is set
   // and every tile comes back whole, else the public feed. Logs which.
-  vehicles() {
-    return chooseVehicles({
+  async vehicles() {
+    const state = await this.alertState();
+    const vehicles = await chooseVehicles({
       key: this.env.RTD_GRAPHQL_API_KEY,
       fetchGraphql: (key) => fetchGraphqlVehicles({ key }),
       fetchPublic: async () => vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb'))),
+      onOutcome: (o) => recordCycle(state, o, Date.now()),
     });
+    await this.ctx.storage.put(ALERT_STATE_KEY, state);
+    return vehicles;
   }
 
   async fetchFeed(name) {

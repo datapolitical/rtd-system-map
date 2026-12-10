@@ -1047,6 +1047,17 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   buses with no headsign.
 - Polling still stops when nobody has Live open, so at most 8,640 alarm runs a
   day, inside Cloudflare's free plan. TripUpdate and Alerts are unchanged.
+- **Backup-feed alerts** (`live/src/alerts.mjs`, decided 2026-12-09). The relay
+  keeps the last 30 vehicle cycles' sources in Durable Object storage and
+  pushes Chris a Pushover when at least 24 of the last 30 fell back to the
+  public feed (whatever the reason; one bad request never alerts), then
+  nothing more while it stays bad. After 30 GraphQL cycles in a row it sends
+  one recovery push and resets, so a later outage alerts again. A polling gap
+  over 10 minutes clears the window. Sends are time-boxed at 5 seconds, run
+  after the cycle has published, retry at most once a minute after a failure,
+  and never log the Pushover token, user key or request body. Without
+  `PUSHOVER_APP_TOKEN`/`PUSHOVER_USER_KEY` alerting is off (logged once per
+  object start) and the relay behaves as before.
 
 What each feed is used for:
 

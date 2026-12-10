@@ -156,18 +156,22 @@ export async function fetchGraphqlVehicles({ key, fetchImpl = fetch, nowMs = Dat
  *   live vehicles: source=public reason=graphql-failed detail=truncated (tile aurora)
  * `fetchPublic()` resolves to `{ at, list }` (and may reject, which is the caller's).
  */
-export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = console.log }) {
+export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = console.log, onOutcome = null }) {
+  const outcome = (o) => { try { onOutcome?.(o); } catch { /* bookkeeping must not break a cycle */ } };
   if (!key) {
     log('live vehicles: source=public reason=no-key');
+    outcome({ source: 'public', reason: 'no-key', detail: 'no-key' });
     return fetchPublic();
   }
   try {
     const vehicles = await fetchGraphql(key);
     log(`live vehicles: source=graphql count=${vehicles.list.length}`);
+    outcome({ source: 'graphql', reason: null, detail: null });
     return vehicles;
   } catch (e) {
     const detail = e instanceof SourceError ? e.message : 'unexpected error';
     log(`live vehicles: source=public reason=graphql-failed detail=${detail}`);
+    outcome({ source: 'public', reason: 'graphql-failed', detail });
     return fetchPublic();
   }
 }
