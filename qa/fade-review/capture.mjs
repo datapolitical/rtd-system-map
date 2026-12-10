@@ -25,10 +25,20 @@ const args = process.argv.slice(2);
 const doPerf = !args.includes('--captures-only');
 const doCaps = !args.includes('--perf-only');
 
-const PLACES = {
+const PLACES = process.env.TREATMENTS ? {
+  // #385 treatment review: coordinates are the served stops' own (route-stops.geojson):
+  // Union Station, and the A Line's 61st / Pena and 40th / Airport - Gateway Park stations.
+  union: { lat: 39.7536, lon: -105.0007, label: 'Union Station', zooms: [10, 12, 14] },
+  aline: { lat: 39.788, lon: -104.786, label: 'A Line, 61st / Pena to 40th / Airport', zooms: [10, 12] },
+  pena: { lat: 39.8068, lon: -104.784, label: '61st / Pena', zooms: [14] },
+  airport: { lat: 39.7699, lon: -104.7876, label: '40th / Airport - Gateway Park', zooms: [14] },
+} : {
   downtown: { lat: 39.745, lon: -104.99, label: 'Downtown' },
   colorado: { lat: 39.717, lon: -104.939, label: 'Colorado / Alameda' },
 };
+const OUT = process.env.OUT_DIR ? path.resolve(process.env.OUT_DIR) : HERE;
+fs.mkdirSync(OUT, { recursive: true });
+const TREATMENT_LIST = (process.env.TREATMENTS || '').split(',').filter(Boolean);
 const MIN_VEHICLES = Number(process.env.MIN_VEHICLES || 100); // a weekday-service snapshot; lower only for a first look at night
 const CAP_ZOOMS = [10, 12, 14];
 const FADES = (process.env.FADES || '1,0.55,0.35').split(',').map(Number);
@@ -305,13 +315,14 @@ try {
         console.log(`recorded ${data.features.length} real vehicles`);
       } else data = JSON.parse(fs.readFileSync(snapPath, 'utf8')).data;
       for (const [placeName, place] of Object.entries(PLACES)) {
-        for (const zoom of CAP_ZOOMS) {
-          for (const fade of FADES) {
+        for (const zoom of place.zooms ?? CAP_ZOOMS) {
+          for (const fade of TREATMENT_LIST.length ? TREATMENT_LIST : FADES) {
+            const treatment = TREATMENT_LIST.length ? fade : null;
             // Fresh fixture before each shot: a real feed snapshot (~10s poll)
             // may overwrite the source between shots. Inject, verify the source
             // is still the fixture and live layers render in-viewport, shoot to
             // a buffer, and re-check the source after — retake if overwritten.
-            const file = `${placeName}-${zoom}-${theme}-fade${fade}.png`;
+            const file = `${placeName}-${zoom}-${theme}-${treatment ? treatment : `fade${fade}`}.png`;
             let count = 0, taken = false;
             // Warm the tiles for this view first (the settle can take ~10s at
             // a new zoom); injecting before it lets a feed poll overwrite the
@@ -327,7 +338,8 @@ try {
                 for (const f of d.features) if (f.properties.mode === 'rail') f.properties.ink = col.get(f.properties.route) ? railInk(theme, col.get(f.properties.route)).ink : '#f7f3ea';
                 return window.__rtdLiveSet(d);
               }, { d: data, theme });
-              if (!await applyFade(page, fade)) throw new Error(`line fade ${fade} did not reach bus line opacity (${placeName} z${zoom} ${theme})`);
+              if (treatment) await page.evaluate((t) => window.__rtdSetTreatment(t), treatment);
+              else if (!await applyFade(page, fade)) throw new Error(`line fade ${fade} did not reach bus line opacity (${placeName} z${zoom} ${theme})`);
               await settle(page);
               if (!await sourceIsFixture(page)) continue;
               count = await renderedCount(page);
@@ -342,7 +354,7 @@ try {
               if (await cardVisible(page)) throw new Error(`stop/route card still open for ${file}`);
               const buf = await page.screenshot({ scale: 'css' });
               if (!await sourceIsFixture(page)) continue; // overwritten mid-shot: retake
-              fs.writeFileSync(path.join(HERE, file), buf);
+              fs.writeFileSync(path.join(OUT, file), buf);
               taken = true;
             }
             if (!taken && process.env.SKIP_EMPTY) {
@@ -375,7 +387,7 @@ if (doPerf) {
 if (doCaps) {
   // A single-theme rerun merges into the existing manifest rather than
   // discarding the other theme's entries.
-  const manifestPath = path.join(HERE, 'manifest.json');
+  const manifestPath = path.join(OUT, 'manifest.json');
   let shots = manifest;
   if (manifest.length < 36 && !process.env.SKIP_EMPTY && fs.existsSync(manifestPath)) {
     const prior = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).shots || [];

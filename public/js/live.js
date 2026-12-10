@@ -7,6 +7,7 @@ import { PALETTES, railInk } from './sheets/style.js';
 import { statusLine } from './live-status.js';
 import { applyLiveNow, clearLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll } from './live-now.js';
 import { clockIn } from './panel/departures.js';
+import { applyBadges, clearBadges, treatmentFor, DEFAULT_TREATMENT } from './live-badges.js';
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
@@ -69,7 +70,7 @@ const NUMBER_PX = 11.5;
 // it from the line below; the route letter remains upright while the arrow turns.
 // `r` is the body radius and `reach` how far the heading tip sits from the centre, both in
 // CSS px; the dot images are drawn at their own size instead of shrinking the pin.
-function arrow(color, rim, { r, reach, rimWidth, box = 28 }) {
+function arrow(color, rim, { r, reach, rimWidth, box = 28 }, ring = null) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = box * 2;
   const ctx = canvas.getContext('2d');
@@ -81,6 +82,11 @@ function arrow(color, rim, { r, reach, rimWidth, box = 28 }) {
   ctx.arc(c, c, r, -Math.PI / 2 - spread, -Math.PI / 2 + spread, true);
   ctx.closePath();
   ctx.lineJoin = 'round';
+  if (ring) { // contrast outline outside the ground rim, so a train never reads as a badge
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = rimWidth + 2 * ring.width;
+    ctx.stroke();
+  }
   ctx.strokeStyle = rim;
   ctx.lineWidth = rimWidth;
   ctx.stroke();
@@ -91,6 +97,7 @@ function arrow(color, rim, { r, reach, rimWidth, box = 28 }) {
 export const MARKS = {
   pin: { r: 5.5, reach: 1.5, rimWidth: 3 },
   trainPin: { r: 8, reach: 1.5, rimWidth: 3 },
+  trainPinArrow: { r: 7, reach: 2.3, rimWidth: 3 },
   dot: { r: 4, reach: 2.1, rimWidth: 2, box: 20 },
   trainDot: { r: 6.5, reach: 2.1, rimWidth: 2, box: 30 },
 };
@@ -104,6 +111,12 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   const guidance = zoomGuidance();
   const url = new URL('/live/stream', location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  // Badge/train treatment (#385); 'none' until Chris picks, so nothing changes by default.
+  let treatment = DEFAULT_TREATMENT;
+  function styleBadges() {
+    applyBadges(map, treatment);
+    if (map.getLayer('live-trains')) map.setLayoutProperty('live-trains', 'icon-ignore-placement', !treatmentFor(treatment).badge.clear);
+  }
   let on = false, timer = null, rest = null, noteTimer = null, frame = null, unavailable = false;
   let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
@@ -142,11 +155,15 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     for (const [id, r] of routes) if (r.mode === 'rail') {
       const name = `live-rail-${id}`;
       const ink = r.color ? railInk(theme(), r.color) : { line: p.name, ink: p.ground };
-      image(name, arrow(ink.line, p.ground, MARKS.trainPin));
-      image(`live-raildot-${id}`, arrow(ink.line, p.ground, MARKS.trainDot));
+      const t = treatmentFor(treatment).train;
+      const ring = t.ring ? { color: p.name, width: t.ring } : null;
+      const room = ring ? { box: 28 + 2 * Math.ceil(t.ring) + 8 } : {};
+      image(name, arrow(ink.line, p.ground, { ...(t.shape === 'arrow' ? MARKS.trainPinArrow : MARKS.trainPin), ...room }, ring));
+      image(`live-raildot-${id}`, arrow(ink.line, p.ground, { ...MARKS.trainDot, ...(ring ? { box: MARKS.trainDot.box + 2 * Math.ceil(t.ring) + 4 } : {}) }, ring));
     }
     if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
     for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
+    if (on) styleBadges();
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;
     if (on) { recomputeNow(); refresh(); }
@@ -182,6 +199,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     });
   }
 
+  globalThis.__rtdSetTreatment = (name) => { treatment = name; if (routes && map.getSource('live-vehicles')) install(); return on; };
   // QA hook (like __rtdSetLineFade): draw a recorded snapshot through the same path as a feed update.
   globalThis.__rtdLiveSet = (data) => { if (!on) return false; draw(data); numbersQueued = false; scheduleNumbers(); return true; };
 
@@ -237,6 +255,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       cancelAnimationFrame(frame);
       drawnLatest = null;
       clearLiveNow(map);
+      clearBadges(map);
       nowTiers = null; nowMinute = -1;
       delete globalThis.__rtdLiveNow;
       draw(empty());
