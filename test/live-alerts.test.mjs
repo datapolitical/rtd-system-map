@@ -85,6 +85,10 @@ test('mentioning an elevator in free text does not make a closure an elevator ba
   assert.equal(alertKind(closure), 'closed');
   assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.NO_SERVICE, header: 'Stop closed, use the elevator' })), 'closed');
   assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.OTHER_EFFECT, header: 'Elevator out of service at 48th Ave' })), 'elevator');
+  // The real shape (Mac job 128): the elevator is named mid-headline, the effect is OTHER.
+  assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.OTHER_EFFECT, header: 'Pecos Junction Station Elevator unavailable' })), 'elevator');
+  assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.NO_SERVICE, header: 'Station closed, elevator out' })), 'closed', 'no service on a stop is a closure');
+  assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.DETOUR, header: 'Use the elevator at 49th Ave' })), 'closed', 'naming an elevator is not saying it is out');
 });
 
 test('routeMidpoint is on the line at half its length, on one branch', () => {
@@ -137,4 +141,11 @@ test('a long alert text scrolls inside the popup and its close button is thumb-s
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /\.live-alert-popup p \{[^}]*max-height: \d+em;[^}]*overflow-y: auto/);
   assert.match(html, /\.live-alert-box \.maplibregl-popup-close-button \{[^}]*width: 32px; height: 32px/);
+});
+
+test('a closed and an elevator mark on one stop do not sit on each other', async () => {
+  const { alertLayers } = await import('../public/js/live.js');
+  const at = (id) => { const l = alertLayers().find((x) => x.id === id).layout; return l['icon-offset'].map((v) => v * l['icon-size']); };
+  const [c, e] = [at('live-alert-closed'), at('live-alert-elevator')];
+  assert.ok(Math.hypot(c[0] - e[0], c[1] - e[1]) >= 14, 'centres are at least a badge diameter apart');
 });

@@ -51,9 +51,10 @@ export function alertLayers() {
   // above street names and below place/station labels, so names paint over it and are never
   // covered. Its icon always draws (all-yield hid every one at z10); only its tag text is
   // collision-aware (text-optional) and yields to names. It is smaller while the whole metro
-  // is on screen. Closed-stop and elevator marks sit above everything but vehicles: they are
-  // offset beside their station, and under the station pill and rail line they were invisible
-  // though the renderer counted them (Mac job 128).
+  // is on screen. Closed-stop and elevator marks sit above everything but vehicles: they sit
+  // beside their station (closed up-right, elevator down-right, so both on one stop stay
+  // readable); on it, under the pill and rail line, they were invisible though the renderer
+  // counted them (Mac job 128).
   const common = { 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-size': 1 };
   return [
     { id: 'live-alert-routes', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
@@ -61,9 +62,9 @@ export function alertLayers() {
         'text-font': ['Overpass ExtraBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9.5, 13, 11], 'text-anchor': 'left', 'text-offset': [1.1, -0.4], 'text-allow-overlap': false, 'text-ignore-placement': false },
       paint: { 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
     { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.72, 'icon-offset': [1.4, -1.4] } },
+      filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.72, 'icon-offset': [10, -10] } },
     { id: 'live-alert-elevator', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'elevator'], layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.85, 'icon-offset': [1, -1] } },
+      filter: ['==', ['get', 'kind'], 'elevator'], layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.85, 'icon-offset': [10, 10] } },
   ];
 }
 

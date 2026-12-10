@@ -14,10 +14,12 @@ export const EFFECT = { NO_SERVICE: 1, REDUCED_SERVICE: 2, SIGNIFICANT_DELAYS: 3
 export const SERVICE_EFFECTS = new Set([EFFECT.NO_SERVICE, EFFECT.REDUCED_SERVICE, EFFECT.SIGNIFICANT_DELAYS, EFFECT.DETOUR, EFFECT.MODIFIED_SERVICE]);
 
 // An elevator outage is named in RTD's own text (the feed has no elevator effect); it applies
-// to the stops it names, which are the station's platforms. Only the headline counts, and it
-// must be about the elevator ("Elevator out of service at ..."): a closure whose text merely
-// says to use the elevator stays a closure.
-export const isElevatorOutage = (a) => /^\W*elevators?\b|\belevator outage\b/i.test(a?.header ?? '');
+// to the stops it names, which are the station's platforms. Only the headline counts, it must
+// name the elevator AND say it is out ("Pecos Junction Station Elevator unavailable", job 128),
+// and a no-service alert on a stop is a closure whatever else it says: a closure whose text
+// merely says to use the elevator stays a closure.
+export const isElevatorOutage = (a) => a?.effect !== EFFECT.NO_SERVICE && /\belevators?\b/i.test(a?.header ?? '')
+  && /\b(unavailable|out of service|outage|not working|out|closed|down|under repair|maintenance)\b/i.test(a.header);
 
 /**
  * What one alert draws, if anything: 'elevator' on its stops, 'closed' for a stop or
