@@ -58,6 +58,7 @@ export function alertLayers() {
 function badge(kind, ground) {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 56;
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
+  ctx.lineTo ??= () => {}; ctx.fillText ??= () => {};
   ctx.beginPath(); ctx.arc(14, 14, 10, 0, Math.PI * 2);
   ctx.fillStyle = '#d97706'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = ground; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
