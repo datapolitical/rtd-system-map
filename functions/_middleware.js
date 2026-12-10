@@ -11,8 +11,11 @@ const BARE_PAGES_HOST = 'rtd-system-map.pages.dev';
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  if (url.hostname !== BARE_PAGES_HOST) return context.next();
+  // A trailing dot is the same host spelled differently; canonicalise it too.
+  if (url.hostname.replace(/\.$/, '') !== BARE_PAGES_HOST) return context.next();
   if (context.request.method !== 'GET' && context.request.method !== 'HEAD') return context.next();
   const target = `https://${CANONICAL_HOST}${url.pathname}${url.search}`;
-  return new Response(null, { status: 301, headers: { Location: target } });
+  // Bounded caching: a 301 can otherwise be held indefinitely by a browser,
+  // which would outlive any future decision to undo this mapping.
+  return new Response(null, { status: 301, headers: { Location: target, 'Cache-Control': 'public, max-age=86400' } });
 }

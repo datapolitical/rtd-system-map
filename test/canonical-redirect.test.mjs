@@ -45,7 +45,28 @@ test('the canonical host itself is not redirected (no loop)', async () => {
   assert.equal(response.status, 200);
 });
 
-test('non-GET/HEAD on the bare host passes through', async () => {
-  const { nextCalled } = await run('https://rtd-system-map.pages.dev/live/stream', 'POST');
+test('non-GET/HEAD on the bare host passes through with the downstream response unaltered', async () => {
+  const { response, nextCalled } = await run('https://rtd-system-map.pages.dev/live/stream', 'POST');
   assert.equal(nextCalled, true);
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'next');
+});
+
+test('HEAD on the bare host redirects like GET', async () => {
+  const { response, nextCalled } = await run('https://rtd-system-map.pages.dev/', 'HEAD');
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get('location'), 'https://map.chrisfnicholson.com/');
+  assert.equal(nextCalled, false);
+});
+
+test('the redirect carries a bounded Cache-Control', async () => {
+  const { response } = await run('https://rtd-system-map.pages.dev/');
+  assert.match(response.headers.get('cache-control') ?? '', /max-age=\d+/);
+});
+
+test('a trailing-dot spelling of the bare host redirects too', async () => {
+  const { response, nextCalled } = await run('https://rtd-system-map.pages.dev./?view=downtown');
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get('location'), 'https://map.chrisfnicholson.com/?view=downtown');
+  assert.equal(nextCalled, false);
 });
