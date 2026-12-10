@@ -29,6 +29,7 @@ const PLACES = process.env.TREATMENTS ? {
   // #385 treatment review: coordinates are the served stops' own (route-stops.geojson):
   // Union Station, and the A Line's 61st / Pena and 40th / Airport - Gateway Park stations.
   union: { lat: 39.7536, lon: -105.0007, label: 'Union Station', zooms: [10, 12, 14] },
+  fivepoints: { lat: 39.77, lon: -104.974, label: 'Five Points: 38th / Blake, 40th / Colorado, Union Station area', zooms: [10, 12] },
   aline: { lat: 39.788, lon: -104.786, label: 'A Line, 61st / Pena to 40th / Airport', zooms: [10, 12] },
   pena: { lat: 39.8068, lon: -104.784, label: '61st / Pena', zooms: [14] },
   airport: { lat: 39.7699, lon: -104.7876, label: '40th / Airport - Gateway Park', zooms: [14] },
