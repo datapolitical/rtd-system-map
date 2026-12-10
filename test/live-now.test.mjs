@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, forgetLiveNow, onStoppedAll, setStoppedAll, expand } from '../public/js/live-now.js';
+import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, forgetLiveNow, idleWidth, onStoppedAll, setStoppedAll, expand } from '../public/js/live-now.js';
 
 // 2026-12-07 is a Monday. Synthetic feed tables in the build's departures shape.
 const index = (exceptions = []) => ({
@@ -142,4 +142,26 @@ test('the half-step drawings (rail-1.5) are restyled too, not left drawn', () =>
   assert.equal(JSON.stringify(layers.find((l) => l.id === 'rail-1.5').paint['line-opacity']).includes('"A"'), true);
   assert.equal(JSON.stringify(layers.find((l) => l.id === 'letter-1.5').filter).includes('"A"'), true);
   clearLiveNow(map);
+});
+
+test('an idle rail line goes to a hairline under a zoom-curved width too (the styles\' own shape)', async () => {
+  const { validateStyleMin } = await import('@maplibre/maplibre-gl-style-spec');
+  const curve = ['interpolate', ['linear'], ['zoom'], 10, 3.6, 11, 4];
+  const idle = ['in', ['get', 'route'], ['literal', ['A']]];
+  const w = idleWidth(curve, idle, 1);
+  assert.deepEqual(w.slice(0, 3), ['interpolate', ['linear'], ['zoom']]);
+  assert.deepEqual(w[4], ['case', idle, 1, 3.6]);
+  assert.deepEqual(w[6], ['case', idle, 1, 4]);
+  assert.deepEqual(idleWidth(5, idle, 1), ['case', idle, 1, 5]);
+  assert.equal(idleWidth(['+', 1, 2], idle, 1), null);
+  const style = { version: 8, sources: { s: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } }, layers: [{ id: 'r', type: 'line', source: 's', paint: { 'line-width': w } }] };
+  assert.deepEqual(validateStyleMin(style), [], 'MapLibre accepts it');
+  const layers = [{ id: 'rail-1.5', type: 'line', paint: { 'line-width': curve }, filter: ['all'] }, { id: 'rail-rim-1.5', type: 'line', paint: { 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 7, 12, 7.6] }, filter: ['all'] }];
+  const map = { getStyle: () => ({ layers }), getLayer: (id) => layers.find((l) => l.id === id),
+    setPaintProperty(id, prop, value) { layers.find((x) => x.id === id).paint[prop] = value; }, setFilter() {} };
+  applyLiveNow(map, new Map([['A', { running: false }]]), new Map([['A', 'rail']]));
+  assert.equal(JSON.stringify(layers[0].paint['line-width']).includes('"case"'), true);
+  assert.equal(JSON.stringify(layers[1].paint['line-width']).includes('2.4'), true);
+  clearLiveNow(map);
+  assert.deepEqual(layers[0].paint['line-width'], curve);
 });

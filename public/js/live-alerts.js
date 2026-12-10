@@ -79,7 +79,9 @@ export function belowLabels(base, layer) {
   for (const [n, rows] of groups) {
     const lastShape = rows.findLast(({ l }) => l.type !== 'symbol');
     const first = rows.find(({ l, i }) => l.type === 'symbol' && (!lastShape || i > lastShape.i));
-    if (first) out.push({ before: first.l.id, layer: copy(`${layer.id}-${n}`, first, first.l.minzoom, first.l.maxzoom) });
+    // The drawing's zooms are its lines' (its label layers carry no band: 0 to 24, Mac job 138).
+    const band = lastShape?.l ?? first?.l ?? {};
+    if (first) out.push({ before: first.l.id, layer: copy(`${layer.id}-${n}`, first, band.minzoom, band.maxzoom) });
   }
   if (out.length) return out.filter((x) => x.layer.minzoom < x.layer.maxzoom);
   const places = base.filter((l) => l.id.startsWith('place-'));

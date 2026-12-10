@@ -168,4 +168,7 @@ test('with drawing metadata a mark goes behind the first label after the drawing
   const out = belowLabels(base, { id: 'live-alert-routes', minzoom: 9.75 });
   assert.deepEqual(out.map((x) => [x.before, x.layer.id, x.layer.minzoom, x.layer.maxzoom]), [
     ['station-name-1', 'live-alert-routes-1', 9.75, 11], ['landmark-2', 'live-alert-routes-2', 11, 24]]);
+  // Label layers carry no band (0 to 24): the copy takes its drawing's lines' zooms (Mac job 138).
+  const wide = base.map((l) => l.type === 'symbol' ? { ...l, minzoom: 0, maxzoom: 24 } : l);
+  assert.deepEqual(belowLabels(wide, { id: 'live-alert-routes', minzoom: 9.75 }).map((x) => [x.layer.minzoom, x.layer.maxzoom]), [[9.75, 11], [11, 24]]);
 });

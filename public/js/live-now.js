@@ -144,6 +144,21 @@ function restore(map) {
   saved = null;
 }
 
+/**
+ * A width with `hair` swapped in for the idle routes. A zoom curve keeps its zoom as the top-level
+ * input and swaps each stop's value, because MapLibre only allows ['zoom'] at the top of an
+ * interpolate/step (a ['case'] around the curve is invalid). Null for any other shape.
+ */
+export function idleWidth(w, idle, hair) {
+  if (typeof w === 'number') return ['case', idle, hair, w];
+  if (Array.isArray(w) && w[0] === 'interpolate' && JSON.stringify(w[2]) === '["zoom"]') {
+    const out = w.slice(0, 3);
+    for (let i = 3; i + 1 < w.length; i += 2) out.push(w[i], ['case', idle, hair, w[i + 1]]);
+    return out;
+  }
+  return null;
+}
+
 /** The per-class widths (and fallback) of a `['match', ['get', key], cls, width, …]` expression, or null. */
 function classWidths(expr) {
   if (!Array.isArray(expr) || expr[0] !== 'match') return null;
@@ -180,12 +195,12 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
     if (kind === 'rail' || kind === 'rail-rim' || kind === 'rail-casing') {
       const idle = notRunningRail.length ? ['in', ['get', 'route'], ['literal', notRunningRail]] : false;
       if (kind === 'rail') {
-        const w = orig.paint['line-width'];
-        if (typeof w === 'number') map.setPaintProperty(layer.id, 'line-width', ['case', idle, 1, w]);
+        const w = idleWidth(orig.paint['line-width'], idle, 1);
+        if (w) map.setPaintProperty(layer.id, 'line-width', w);
         map.setPaintProperty(layer.id, 'line-opacity', ['case', idle, 0.35, 1]);
       } else if (kind === 'rail-rim') {
-        const w = orig.paint['line-width'];
-        if (typeof w === 'number') map.setPaintProperty(layer.id, 'line-width', ['case', idle, 2.4, w]);
+        const w = idleWidth(orig.paint['line-width'], idle, 2.4);
+        if (w) map.setPaintProperty(layer.id, 'line-width', w);
       } else map.setPaintProperty(layer.id, 'line-opacity', ['case', idle, 0, 1]);
       continue;
     }
