@@ -972,9 +972,10 @@ site relays them, and the relay pushes rather than being polled: one
 Cloudflare Durable Object (`live/`, class `LiveRoom`) fetches the feeds
 while anyone has Live on and sends each change to every open page over a
 WebSocket (`/live/stream`, a Pages Function that hands the socket to the
-object; same-origin only). The object polls RTD every 15 seconds, asks for
+object; same-origin only). The object polls RTD for vehicles every 10 seconds
+(see "Vehicle positions: GraphQL first" below; predictions stay at 15), asks for
 alerts once a minute, stores the latest decoded state, and stops polling when
-the last page leaves, so RTD sees at most four requests a minute from the
+the last page leaves, so RTD sees a fixed, small number of requests a minute from the
 whole site, and nothing at all when nobody is watching. A page that connects
 gets the current state at once; one that sees nothing new gets a small tick
 so it knows the relay is alive. The object decodes the protobuf
@@ -998,6 +999,34 @@ down at build time teaches nothing that day without failing the build. The
 page puts a vehicle on its route by that table, and for an id the build never
 saw, tries the pattern the table shows (the leading number removed) if that
 names a route on the map; otherwise the vehicle isn't drawn.
+
+**Vehicle positions: GraphQL first, public feed as the fallback** (decided
+2026-12-09). When the Worker has the secret `RTD_GRAPHQL_API_KEY`, it reads
+vehicles from RTD's GraphQL `vehiclesInBounds` (`live/src/graphql.mjs`) every
+10 seconds (`VEHICLE_POLL_MS`), in seven tiles that cover the district. Those
+positions are about three times fresher than the public feed (each vehicle
+reports every 10-15 seconds against about 30) and carry headsign, direction and
+occupancy; the relay passes on the same columns as before. The key is the one
+RTD's NextRide app uses, not a public API, and can be rotated without notice;
+browsers are refused by it, so only the relay calls it. It lives only in
+Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
+- **One source per cycle.** If there is no key, or any tile errors, times out
+  (10 seconds) or comes back `truncated` (a query silently stops at 500
+  vehicles), the whole cycle uses `VehiclePosition.pb` instead; the two are
+  never mixed. With no key the relay behaves exactly as it did before.
+- Each cycle logs one line: `live vehicles: source=graphql count=N`, or
+  `live vehicles: source=public reason=no-key` or
+  `reason=graphql-failed detail=<what> (tile <name>)`. A truncated tile's name
+  says where the grid needs splitting.
+- Only vehicles with a trip are drawn (GraphQL also returns parked and garage
+  vehicles, about 713 against about 380). A `2070` timestamp means "no fix time":
+  the vehicle is kept, dated to the snapshot, and listed in the snapshot's
+  `uncertain` ids. GraphQL's `routeId` is the route's short name, which differs
+  from GTFS for a few routes (BOUND is BOND), so the page's route table must
+  learn those names (not done yet: the build learns names from the GTFS-RT feeds only); `*LX` routes are unpublished tripper
+  buses with no headsign.
+- Polling still stops when nobody has Live open, so at most 8,640 alarm runs a
+  day, inside Cloudflare's free plan. TripUpdate and Alerts are unchanged.
 
 What each feed is used for:
 
@@ -3783,7 +3812,7 @@ RTD GTFS ──────────────────────┼�
   Live tiers are computed in the page from the schedule summary and the
   clock, so the server never does per-visitor work. The relay is one Durable
   Object that polls RTD while anyone has Live on and pushes to every page
-  over WebSockets, so RTD sees at most four requests a minute however many
+  over WebSockets, so RTD sees at most a few dozen requests a minute however many
   people are watching, and the site's cost is a request per connection, not
   per poll (see "Live data").
 - MapLibre GL JS for the map, plain ES modules, no framework. MapLibre

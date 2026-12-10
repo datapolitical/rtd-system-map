@@ -10,13 +10,15 @@
 //   npx wrangler deploy --config live/wrangler.toml
 
 import { DurableObject } from 'cloudflare:workers';
-import { POLL_MS, emptyState, message, predictionsByStop, refresh, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
+import { POLL_MS, VEHICLE_POLL_MS, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
+import { chooseVehicles, fetchGraphqlVehicles } from './graphql.mjs';
 
 // Where RTD publishes the feeds, unless the Worker's FEEDS var says otherwise.
 const RTD_FEEDS = 'https://open-data.rtd-denver.com/files/gtfs-rt/rtd/';
 const STATE_KEY = 'state';
 const FETCH_TIMEOUT_MS = 10_000;
+// Secret (never in the repo): RTD_GRAPHQL_API_KEY. Without it the relay uses the public feed only.
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -91,8 +93,9 @@ export class LiveRoom extends DurableObject {
       await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
       return;
     }
+    // Vehicles are polled faster than the cards' predictions (see VEHICLE_POLL_MS).
     const state = await this.state();
-    const next = await refresh(state, { fetchBytes: (name) => this.fetchFeed(name), decode: decodeFeed });
+    const next = await refresh(state, { fetchBytes: (name) => this.fetchFeed(name), decode: decodeFeed, fetchVehicles: () => this.vehicles() });
     // Stored before anyone sees it, so a viewer connecting now can't get a
     // snapshot older than the update everyone else just got.
     await this.ctx.storage.put(STATE_KEY, next);
@@ -108,7 +111,17 @@ export class LiveRoom extends DurableObject {
         }
       }
     }
-    await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
+    await this.ctx.storage.setAlarm(Date.now() + VEHICLE_POLL_MS);
+  }
+
+  // This cycle's vehicles, from one source: RTD's GraphQL when the key is set
+  // and every tile comes back whole, else the public feed. Logs which.
+  vehicles() {
+    return chooseVehicles({
+      key: this.env.RTD_GRAPHQL_API_KEY,
+      fetchGraphql: (key) => fetchGraphqlVehicles({ key }),
+      fetchPublic: async () => vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb'))),
+    });
   }
 
   async fetchFeed(name) {
