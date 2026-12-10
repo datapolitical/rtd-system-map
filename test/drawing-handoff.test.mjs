@@ -9,7 +9,7 @@ const [first, second, third, fourth] = DRAWINGS;
 const last = DRAWINGS.length - 1;
 
 // A MapLibre stand-in with just what drawingHandoff reaches into.
-function fakeMap(zoom, initial) {
+function fakeMap(zoom, initial, { moving = true } = {}) {
   const sets = ['ground', 'sheet', 'routes'];
   const managers = Object.fromEntries(DRAWINGS.flatMap(({ id }) => sets.map((set) => [`${set}-${id}`, {
     used: false, getIds: () => [], getTileByID: () => null, update() {},
@@ -20,7 +20,7 @@ function fakeMap(zoom, initial) {
   const map = {
     style, on: (type, fn) => { handlers[type] = fn; },
     getLayer: (id) => layers.find((l) => l.id === id), getLayersOrder: () => layers.map((l) => l.id),
-    getStyle: () => ({ layers: layers.map((l) => l.spec) }), isMoving: () => true,
+    getStyle: () => ({ layers: layers.map((l) => l.spec) }), isMoving: () => moving,
   };
   const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false });
   handlers['style.load']();
@@ -28,6 +28,14 @@ function fakeMap(zoom, initial) {
 }
 
 const sheetUsed = (managers) => DRAWINGS.filter(({ id }) => managers[`sheet-${id}`].used);
+
+test('an untouched opening requests only its drawing, even after the other layers attach', () => {
+  for (const drawing of DRAWINGS) {
+    const { managers, update } = fakeMap(drawing.zoom, drawing, { moving: false });
+    update(drawing.zoom);
+    assert.deepEqual(sheetUsed(managers), [drawing]);
+  }
+});
 
 test('on a fast zoom the staged drawings ahead and behind are requested before the boundary', () => {
   const zoom = third.zoom - 0.25; // just below the third drawing's boundary

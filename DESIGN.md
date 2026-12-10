@@ -3496,8 +3496,12 @@ are deferred, not ruled out. See "Open questions".
     opening view waited for them. The glyphs are served as protobuf so
     Cloudflare compresses them (`public/_headers`). Measured 2026-11-12 on slow 4G (390 px phone, 4x
     CPU): drawn at 5.9 s, was 8.9 s; opening view settled at 6.5 s, was 12 s.
-  - The page stages nearby drawings' tiles in MapLibre as soon as their
-    tile zooms can cover the view. It keeps staging while the camera moves.
+  - The opening requests only the visible drawing's tiles. Opening preload
+    responses are shared by all their sources, with a separate transferable
+    buffer for each consumer. The page stages nearby drawings' tiles in
+    MapLibre while the camera moves, as soon as their tile zooms can cover
+    the view. The first-visit offline handoff reads tiles only from the HTTP
+    cache; an absent entry waits for a later controlled request.
     At a drawing boundary, the outgoing lines and labels stay together until
     the incoming transit and streets cover the viewport. Only one drawing
     contributes transit, streets and label placement in a frame. If a fast move outgrows the
@@ -6429,6 +6433,12 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   was hidden for about 250 m into Union Station and never met the mark. Ink
   buses stay under rail. Below zoom 12 it stays under rail (a knot across
   the rail fan in the trial); revisit if the zoom 10 to 11 overview needs it.
+
+- 2026-12-10: First-visit tile requests (#194): share opening preload bytes
+  across tile sources without transferring away the saved buffer; stage
+  neighbouring drawings only during camera movement or an unfinished handoff.
+  The offline tile handoff uses HTTP-cache-only reads so registration cannot
+  download the same tile again. Opening glyph, tile and shader preparation stays.
 
 ## Sources
 

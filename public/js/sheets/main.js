@@ -77,9 +77,11 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
   const path = new URL(plain).pathname;
   const early = window.early?.[path];
   if (early) {
-    delete window.early[path];
     const data = await early;
-    if (data) return { data };
+    // The continuous ground and a drawing's ground can ask for the same tile.
+    // Keep the opening promise for both; each worker transfer needs its own buffer.
+    if (data) return { data: data.slice(0) };
+    delete window.early[path];
   }
   const response = await fetch(plain, { signal: abort.signal });
   if (isTile(path) && !response.ok) return { data: new ArrayBuffer(0) };
@@ -1164,8 +1166,8 @@ for (const button of document.querySelectorAll('#steps button')) button.addEvent
 // A pinch, drag or double tap reaches the map through the picture (index.html), and moves it.
 map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 
-// Stage neighbouring drawings after the opening view is drawn, and keep
-// staging them as the camera moves. The offline copy waits until first
+// Install neighbouring layers after the opening view is drawn; their tiles
+// are staged only as the camera moves. The offline copy waits until first
 // interaction or SETTLE_MS so it leaves the opening bandwidth to the map.
 map.once('load', addOtherSheets);
 map.once('idle', () => {

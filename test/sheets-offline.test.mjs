@@ -13,7 +13,8 @@ function worker(site = {}, { offline = false } = {}) {
   const events = new Map();
   const posted = [];
   const fetched = [];
-  const state = { site: { ...site }, offline };
+  const requests = [];
+  const state = { site: { ...site }, httpCache: {}, offline };
   const open = (name) => {
     if (!stores.has(name)) stores.set(name, new Map());
     const m = stores.get(name);
@@ -34,6 +35,10 @@ function worker(site = {}, { offline = false } = {}) {
     },
     fetch: async (request) => {
       const path = new URL(urlOf(request)).pathname;
+      requests.push(request);
+      if (request.cache === 'only-if-cached') {
+        return path in state.httpCache ? new Response(state.httpCache[path]) : new Response(null, { status: 504 });
+      }
       fetched.push(path);
       if (state.offline) throw new Error('offline');
       if (!(path in state.site)) return new Response('missing', { status: 404 });
@@ -44,7 +49,7 @@ function worker(site = {}, { offline = false } = {}) {
   vm.runInContext(source, context);
   const background = [];
   const w = {
-    state, posted, fetched, stores,
+    state, posted, fetched, requests, stores,
     async ask(path = '/', { navigate = false, clientId = 'tab' } = {}) {
       const request = new Request(`${ORIGIN}${path}`);
       Object.defineProperty(request, 'mode', { value: navigate ? 'navigate' : 'cors' });
@@ -142,6 +147,30 @@ test('tiles come from saved copies too, kept apart from the page files', async (
   w.state.offline = true;
   assert.equal(await w.ask('/tiles/sheet-2.5/12/853/1554.pbf'), 'tile');
   assert.ok([...w.stores.keys()].some((n) => n.startsWith('sheets-t-')));
+});
+
+test('first-visit tile handoff can only read the HTTP cache, never download a tile again', async () => {
+  const path = '/tiles/ground/10/213/388.pbf';
+  const w = worker();
+  w.state.httpCache[path] = 'cached tile';
+  await seed(w, [path]);
+  assert.equal(w.requests.length, 1);
+  assert.equal(w.requests[0].cache, 'only-if-cached');
+  assert.equal(w.requests[0].mode, 'same-origin');
+  assert.deepEqual(w.fetched, []);
+  w.state.offline = true;
+  assert.equal(await w.ask(path), 'cached tile');
+});
+
+test('a tile missing from the HTTP cache waits for an ordinary controlled request', async () => {
+  const path = '/tiles/ground/10/213/388.pbf';
+  const w = worker({ [path]: 'tile from network' });
+  await seed(w, [path]);
+  assert.deepEqual(w.fetched, [], 'the keep handoff must not use the network on a cache miss');
+  assert.equal(await w.ask(path), 'tile from network');
+  await w.settle();
+  w.state.offline = true;
+  assert.equal(await w.ask(path), 'tile from network');
 });
 
 test('the live relay, the classic map and other pages are left alone', () => {
