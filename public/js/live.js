@@ -112,10 +112,13 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   const url = new URL('/live/stream', location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
   // Badge/train treatment (#385); 'none' until Chris picks, so nothing changes by default.
-  let treatment = DEFAULT_TREATMENT;
+  let treatment = DEFAULT_TREATMENT, trainsCollide = false;
   function styleBadges() {
     applyBadges(map, treatment);
-    if (map.getLayer('live-trains')) map.setLayoutProperty('live-trains', 'icon-ignore-placement', !treatmentFor(treatment).badge.clear);
+    // Trains join collision only while a treatment has badges give way; otherwise layout is as drawn.
+    const clear = Boolean(treatmentFor(treatment).badge.clear);
+    if ((clear || trainsCollide) && map.getLayer('live-trains')) map.setLayoutProperty('live-trains', 'icon-ignore-placement', !clear);
+    trainsCollide = clear;
   }
   let on = false, timer = null, rest = null, noteTimer = null, frame = null, unavailable = false;
   let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
