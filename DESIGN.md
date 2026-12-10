@@ -310,8 +310,8 @@ when we choose   npm run build:data on our machine (download, checks, sheets,
   in between. Each new map is built here, its pictures checked, and anything
   the new data draws badly fixed before it is committed. The alert says what
   changed and is sent once per change.
-- The data is built here and uploaded, not committed (`public/data/`, with the
-  loading pictures in `public/poster/`; `public/index.html` is committed).
+- The data is built here and uploaded, not committed (`public/data/`;
+  `public/index.html` is committed).
   `npm run deploy` runs the publish check (`npm run build`,
   `scripts/publish-check.mjs`), which downloads nothing, and uploads
   `public/` to Cloudflare Pages with wrangler; a merge publishes nothing. It
@@ -3534,12 +3534,11 @@ are deferred, not ruled out. See "Open questions".
     the built rail lines, the opening view and the map's colour rule
     (`railInk`), as part of the build's picture step; the publish check
     fails if it is not of the built lines. A link to another view gets the
-    line on plain ground. The build still takes the pictures of the
-    opening view (`scripts/poster.mjs`, `public/poster/`): the same step
-    records the opening view and its tile zooms (`data-view`,
-    `data-early`), the drawing programs, and the drawing and ground
-    fingerprints the publish check reads, but the page no longer shows or
-    asks for the pictures.
+    line on plain ground. The build no longer takes loading pictures of
+    the opening view (the page stopped asking for them in #249; stopped
+    writing them in #250): `scripts/poster.mjs` still records the opening
+    view and its tile zooms (`data-view`, `data-early`), the drawing
+    programs, and the drawing and ground fingerprints the publish check reads.
   - MapLibre and the Overpass font are served from the site itself: no extra
     connections to a CDN or Google before the map can start.
   - Symbols are drawn on canvases kept in memory, not on the GPU
@@ -6199,6 +6198,10 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   after the publish check, and a merge publishes nothing. Reason: the built
   files were most of what each pull request changed, and Cloudflare's build
   only re-checked what mini had already built.
+- 2026-12-10: The build no longer writes the loading pictures in
+  `public/poster/` (the page stopped asking for them in #249); the poster step
+  still records the opening view, fingerprints, early tiles and programs.
+  Reason: dead output uploaded and kept on disk for nothing (#250).
 - 2026-11-27: Live, the route panel and route tracing, stop and station
   panels with next departures and alerts, and search come to today's sheets
   first, in a new milestone, v1.3 (#162, #13, #22, #238), built so the
