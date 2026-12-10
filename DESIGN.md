@@ -4232,6 +4232,12 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   hardcoded: the dates come from the feed's own `calendar.txt`. The alert is a
   normal rebuild alert, sent once; after a rebuild on the new schedule the
   check is quiet again.
+- 2026-12-09: A station name is judged as its whole label, text plus the row of
+  line letters under it, and a name level with another station's bar while not
+  level with its own costs as much on the whole-district sheet as sitting on
+  that other station (#225). Judging the text alone let Union Station's name
+  sit low enough to line up with 10th & Osage, and its W letter above
+  Decatur-Federal, so each read as the other station's.
 
 - 2026-12-08: The map's typical weekday, Saturday and Sunday come from the
   schedule in effect at build time. RTD's 2026-12-03 feed carried the

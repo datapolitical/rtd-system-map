@@ -1213,11 +1213,20 @@ export function letters(lines, marks, sheet) {
  * above or below it) while it is neither with its own: the eye reads a name with the bar it
  * lines up with. A bar is a list of points, three to each of its strokes: end, middle, end.
  */
-/** How much nearer a name's box stands to another station than to its own, in px (0 when nearer its own). */
+/** How much a name's box reads as another station's, in px (0 when it reads as its own): the
+ * excess of how near another bar is over its own, and — when it is level with another bar
+ * while not level with its own — the distance to its own, as bad as sitting on the other. */
 export function strayBy(box, mine, others) {
   const gap = (pts) => Math.min(...pts.map((p) => Math.hypot(Math.max(box[0] - p[0], 0, p[0] - box[2]), Math.max(box[1] - p[1], 0, p[1] - box[3]))));
+  const lined = (pts) => pts.some((p, i) => i % 3 === 1 && ((p[1] >= box[1] && p[1] <= box[3]) || (p[0] >= box[0] && p[0] <= box[2])));
   const own = gap(mine);
-  return Math.max(0, ...others.map((pts) => own - gap(pts)));
+  const mineLined = lined(mine);
+  return Math.max(0, ...others.map((pts) => {
+    const d = gap(pts);
+    if (d < own) return own - d;
+    if (!mineLined && lined(pts) && d < 2 * own) return own;
+    return 0;
+  }));
 }
 
 export function strayed(box, mine, others) {
@@ -1406,15 +1415,18 @@ export function names(marks, lines, discs, sheet, streets = []) {
           const box = [x0, y0, x0 + w, y0 + h];
           // The name keeps its own anchor: where the row makes the box taller, the text sits at its top.
           const ty = dy > 0 ? at[1] : dy < 0 ? y0 + tall : y0 + tall / 2;
-          const lettering = [x0, y0, x0 + w, y0 + tall];
           // A name set on its line away from its station points the way; it is no station's name there.
           const barPoints = (b) => [b.ends[0], lerp(b.ends[0], b.ends[1], 0.5), b.ends[1]];
           const own = railAlt.length ? barPoints(bar) : bars.find((o) => o.m === m).pts;
           const other = [...bars.filter((o) => o.m !== m).map((o) => o.pts), ...(railAlt.length ? (m.bars ?? []).filter((b) => b !== bar).map(barPoints) : [])];
-          const strays = !pointer && strayed(lettering, own, other);
-          // On the whole district the hub stands among close stations on every side, so every place
-          // strays: there the cost grows with how much nearer the other station is than its own.
-          const graded = sheet.whole && strays ? strayBy(lettering, bars.find((o) => o.m === m).pts, bars.filter((o) => o.m !== m).map((o) => o.pts)) : 0;
+          // A name must not read as another station's (strayed): nearer one of the others'
+          // bars than its own, or level with another bar while not level with its own. The
+          // row of letters is part of the name, so the check reads the whole label box, not
+          // the text alone (its W letter above Decatur-Federal read as that station's, #225).
+          const strays = !pointer && strayed(box, own, other);
+          // On the whole district the hub stands among close stations on every side, so every
+          // place strays: there the cost grows with how much the label reads as another's.
+          const graded = sheet.whole && strays ? strayBy(box, bars.find((o) => o.m === m).pts, bars.filter((o) => o.m !== m).map((o) => o.pts)) : 0;
           const hits = set.filter((o) => o !== self && !(o.mark === m && (railAlt.length || o.railAlt?.length)) && touch(box, o.box)).length + (strays && !sheet.whole ? 1 : 0);
           const beyond = last && ((c[0] - before[0]) * dx + (c[1] - before[1]) * dy) / n / dist(c, before) > 0.9;
           const crowded = last && dist(c, before) < tall && !beyond;
