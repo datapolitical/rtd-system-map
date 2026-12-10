@@ -88,3 +88,25 @@ test('points and polygons are byte-identical, even with a stroke kind', async (t
     { ...feature('rail', []), geometry: { type: 'Polygon', coordinates: [[at, at, end, [end[0], at[1]], at]] } },
   ], (a, b, before, after) => assert.deepEqual(after, Buffer.from(before)));
 });
+
+test('straight rail interiors are omitted while bus and label segmentation stays intact', async (t) => {
+  // Constant latitude becomes an exactly horizontal integer tile path. The
+  // middle is redundant geometry, even though all three vertices are distinct.
+  const middle = [at[0] + 0.00025, at[1]];
+  const last = [at[0] + 0.0005, at[1]];
+  await compare(t, ['rail', 'bus', 'bus-pair', 'route-line', 'bus-label'].map((kind) => feature(kind, [at, middle, last])), (a, b, before, after) => {
+    const rail = geometry(a.feature(0));
+    assert.equal(rail[0].length, 3, 'the old encoder ships the redundant interior');
+    assert.deepEqual(geometry(b.feature(0)), [[rail[0][0], rail[0][2]]], 'rail keeps the exact segment endpoints');
+    for (let i = 1; i < a.length; i++) assert.deepEqual(geometry(b.feature(i)), geometry(a.feature(i)), 'bus, dash and lettering paths keep their interior vertices');
+    assert.ok(after.length < before.length);
+  });
+});
+
+test('rail compaction preserves a reversal, a bend and a closed path', async (t) => {
+  const right = [at[0] + 0.0005, at[1]];
+  const top = [right[0], at[1] + 0.0005];
+  await compare(t, [feature('rail', [at, right, at]), feature('rail', [at, right, top, at])], (a, b, before, after) => {
+    assert.deepEqual(after, Buffer.from(before), 'turning vertices and closure are never omitted');
+  });
+});
