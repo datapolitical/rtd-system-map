@@ -135,7 +135,10 @@ function restore(map) {
   if (!saved) return;
   for (const [id, orig] of saved) {
     if (!map.getLayer(id)) continue;
-    for (const p of PAINT) map.setPaintProperty(id, p, orig.paint[p]);
+    // MapLibre throws on an undefined paint value, so a property that was unset is restored
+    // to its style-spec default (line-opacity and line-width both default to 1): the same
+    // picture, and the only way back (Mac check, 2026-12-09: Live-off parity).
+    for (const p of PAINT) map.setPaintProperty(id, p, orig.paint[p] ?? 1);
     if (orig.filter !== undefined) map.setFilter(id, orig.filter);
   }
   saved = null;

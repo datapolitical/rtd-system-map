@@ -61,6 +61,22 @@ test('patternTimes keeps one series per pattern, unexpanded gaps in', () => {
   assert.deepEqual(expand([480, 60, 60]), [480, 540, 600]);
 });
 
+test('a second apply (the minute roll) restores and recaptures without throwing', () => {
+  const layers = [{ id: 'rail-2', type: 'line', paint: { 'line-width': 5 }, filter: ['==', ['get', 'kind'], 'rail'] }];
+  const map = {
+    getStyle: () => ({ layers }), getLayer: (id) => layers.find((l) => l.id === id),
+    setPaintProperty(id, prop, value) { if (value === undefined) throw new TypeError('undefined paint'); layers.find((x) => x.id === id).paint[prop] = value; },
+    setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; },
+  };
+  const modes = new Map([['A', 'rail']]);
+  applyLiveNow(map, new Map([['A', { running: false }]]), modes);
+  applyLiveNow(map, new Map([['A', { running: true }]]), modes); // must not throw, tiers update
+  assert.equal(layers[0].paint['line-width'][0], 'case');
+  clearLiveNow(map);
+  assert.equal(layers[0].paint['line-width'], 5);
+  assert.equal(layers[0].paint['line-opacity'], 1);
+});
+
 test('apply then clear restores the static map exactly (Live-off parity)', () => {
   const busWidth = ['match', ['get', 'cls'], 'c30', 2, 'c60', 1.4, 1.4];
   const letterFilter = ['==', ['get', 'kind'], 'letter'];
@@ -72,7 +88,7 @@ test('apply then clear restores the static map exactly (Live-off parity)', () =>
   const map = {
     getStyle: () => ({ layers }),
     getLayer: (id) => layers.find((l) => l.id === id),
-    setPaintProperty(id, prop, value) { const l = layers.find((x) => x.id === id); if (value === undefined) delete l.paint[prop]; else l.paint[prop] = value; },
+    setPaintProperty(id, prop, value) { if (value === undefined) throw new TypeError("Cannot read properties of undefined (reading 'value')"); const l = layers.find((x) => x.id === id); l.paint[prop] = value; },
     setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; },
   };
   const tiers = routeTiers(index(), byPattern, now, { stopped: new Set(['A']) });
@@ -81,7 +97,8 @@ test('apply then clear restores the static map exactly (Live-off parity)', () =>
   assert.notDeepEqual(layers[2].filter, letterFilter);
   clearLiveNow(map);
   assert.deepEqual(layers[0].paint['line-width'], busWidth);
-  assert.equal(layers[0].paint['line-opacity'], undefined);
+  // Unset at capture: restored to the spec default (MapLibre throws on undefined).
+  assert.equal(layers[0].paint['line-opacity'], 1);
   assert.equal(layers[1].paint['line-width'], 5);
   assert.deepEqual(layers[2].filter, letterFilter);
 });
