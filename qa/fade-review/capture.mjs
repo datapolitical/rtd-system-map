@@ -76,7 +76,7 @@ function fixture(directory, routesGeo, seed = 20261209, count = 800) {
 
 /** The real vehicles the page itself drew from the live relay, read back from its source. */
 async function recordReal(page) {
-  await page.waitForFunction(() => (window.sheetsMap.getSource('live-vehicles')?._data?.features?.length ?? 0) >= MIN_VEHICLES, null, { timeout: 120_000 });
+  await page.waitForFunction((min) => (window.sheetsMap.getSource('live-vehicles')?._data?.features?.length ?? 0) >= min, MIN_VEHICLES, { timeout: 120_000 });
   const data = await page.evaluate(() => JSON.parse(JSON.stringify(window.sheetsMap.getSource('live-vehicles')._data)));
   for (const f of data.features) f.properties.id = `frozen-${f.properties.id}`;
   return data;
