@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EFFECT, alertKind, alertFeatures, alertBefore, isElevatorOutage, routeMidpoint, safeHttps, stoppedRoutes } from '../public/js/live-alerts.js';
+import { EFFECT, alertKind, alertFeatures, alertBefore, belowLabels, isElevatorOutage, routeMidpoint, safeHttps, stoppedRoutes } from '../public/js/live-alerts.js';
 
 const routes = new Map([['E', { mode: 'rail', name: 'E Line' }], ['0', { mode: 'bus', name: 'Broadway' }]]);
 const routeFeatures = [
@@ -148,4 +148,13 @@ test('a closed and an elevator mark on one stop do not sit on each other', async
   const at = (id) => { const l = alertLayers().find((x) => x.id === id).layout; return l['icon-offset'].map((v) => v * l['icon-size']); };
   const [c, e] = [at('live-alert-closed'), at('live-alert-elevator')];
   assert.ok(Math.hypot(c[0] - e[0], c[1] - e[1]) >= 14, 'centres are at least a badge diameter apart');
+});
+
+test('a line mark gets a copy in front of each sheet\'s lines and behind its labels, in that sheet\'s zooms', () => {
+  const def = { id: 'live-alert-routes', minzoom: 9.75 };
+  const base = [{ id: 'rail-1', type: 'line' }, { id: 'place-1', type: 'symbol', minzoom: 0, maxzoom: 11 }, { id: 'rail-2', type: 'line' }, { id: 'place-2', type: 'symbol', minzoom: 11, maxzoom: 13 }, { id: 'place-3', type: 'symbol', minzoom: 13, maxzoom: 24 }];
+  const out = belowLabels(base, def);
+  assert.deepEqual(out.map((x) => [x.before, x.layer.id, x.layer.minzoom, x.layer.maxzoom]), [
+    ['place-1', 'live-alert-routes-place-1', 9.75, 11], ['place-2', 'live-alert-routes-place-2', 11, 13], ['place-3', 'live-alert-routes-place-3', 13, 24]]);
+  assert.deepEqual(belowLabels([{ id: 'a', type: 'symbol' }], def), [{ before: 'a', layer: def }], 'no place labels: the plain layer');
 });

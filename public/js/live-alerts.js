@@ -61,6 +61,21 @@ export function routeMidpoint(feature) {
   return line.at(-1);
 }
 
+/**
+ * Where a mark that sits under the labels goes. The sheets stack one drawing per zoom band,
+ * each with its own lines and then its own place labels, so a single layer under the first
+ * label would sit beneath every later sheet's rail and bus lines (Mac job 134: route marks
+ * hidden at z14). So the mark gets one copy per place-label layer, in front of that sheet's
+ * lines and behind its labels, limited to that sheet's zooms. `layer` is the definition;
+ * returns [{ before, layer }]. With no place labels at all: one layer before the first symbol.
+ */
+export function belowLabels(base, layer) {
+  const places = base.filter((l) => l.id.startsWith('place-'));
+  if (!places.length) return [{ before: alertBefore(base), layer }];
+  return places.map((p) => ({ before: p.id, layer: { ...layer, id: `${layer.id}-${p.id}`, minzoom: Math.max(layer.minzoom ?? 0, p.minzoom ?? 0), maxzoom: p.maxzoom ?? 24 } }))
+    .filter((x) => x.layer.minzoom < x.layer.maxzoom);
+}
+
 /** An alert's link as an https URL, or null: RTD's text comes through the relay, so nothing else is offered. */
 export function safeHttps(url) {
   try { const u = new URL(url); return u.protocol === 'https:' ? u.href : null; } catch { return null; }

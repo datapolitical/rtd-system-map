@@ -5,7 +5,7 @@ import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, BUSES_FROM, NUM
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { statusLine } from './live-status.js';
-import { alertFeatures, alertBefore, safeHttps, stoppedRoutes } from './live-alerts.js';
+import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
 import { applyLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
@@ -155,9 +155,12 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
     image('live-alert', badge('route', p.ground)); image('live-alert-closed', badge('closed', p.ground)); image('live-alert-elevator', badge('elevator', p.ground));
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
-    // Same placement rule as the style the page builds (alertBefore, shared with main.js's mapStyle).
-    const before = alertBefore(typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : []);
-    for (const layer of alertLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer, underLabels(layer) && before && map.getLayer(before) ? before : undefined);
+    // Same placement rule as the style the page builds (belowLabels, shared with main.js's mapStyle).
+    const base = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
+    for (const layer of alertLayers()) {
+      if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
+      for (const { before, layer: copy } of belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
+    }
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;
     if (on) { recomputeNow(); refresh(); }
@@ -273,9 +276,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   map.on('remove', () => { stopListening(); feed.stop(); message.dispose(); clearInterval(timer); clearTimeout(rest); clearTimeout(noteTimer); cancelAnimationFrame(frame); });
   button.disabled = false;
   function alertTap(e) {
-    if (!on || !map.getLayer('live-alert-routes')) return false;
+    const marks = [...(typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => id.startsWith('live-alert-routes')) : []), 'live-alert-routes', 'live-alert-closed', 'live-alert-elevator'].filter((id, i, all) => all.indexOf(id) === i && map.getLayer(id));
+    if (!on || !marks.length) return false;
     const box = [[e.point.x - 18, e.point.y - 18], [e.point.x + 18, e.point.y + 18]];
-    const hit = map.queryRenderedFeatures(box, { layers: ['live-alert-routes', 'live-alert-closed', 'live-alert-elevator'].filter((id) => map.getLayer(id)) })[0];
+    const hit = map.queryRenderedFeatures(box, { layers: marks })[0];
     if (!hit) return false;
     const p = hit.properties;
     const el = document.createElement('div'); el.className = 'live-alert-popup';
@@ -310,14 +314,12 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     // The style was replaced: what live-now captured belonged to the old one (clear it first).
     styleChanged: () => { forgetLiveNow(); install(); },
     // Keep the source and its layers in a theme diff so the renderer can retain its tiles.
-    // A line's alert mark goes under the base layers' labels (names win; Mac job 116) at `at`
-    // in `base`; closed/elevator marks and vehicles go on top. The one placement rule for the
-    // under-label layer: alertBefore (live-alerts.js).
+    // A line's alert mark goes behind each sheet's labels (names win; Mac job 116) and in front of
+    // that sheet's lines (belowLabels); closed/elevator marks and vehicles go on top.
     styleParts: (t, base = []) => {
       if (!routes) return null;
-      const before = alertBefore(base);
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData } },
-        under: alertLayers().filter(underLabels), over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t)], at: before ? base.findIndex((l) => l.id === before) : -1 };
+        under: alertLayers().filter(underLabels).flatMap((l) => belowLabels(base, l)), over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t)] };
     },
   };
 }

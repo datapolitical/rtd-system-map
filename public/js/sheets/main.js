@@ -96,9 +96,12 @@ function mapStyle(t, only = null) {
   const live = liveView?.styleParts(t, style.layers);
   if (live) {
     Object.assign(style.sources, live.sources);
-    // Alert marks sit under the map's label symbols so they yield to labels in collisions
-    // (Mac job 116); vehicle marks stay on top. Where is decided in live.js (alertBefore).
-    if (live.at >= 0) style.layers.splice(live.at, 0, ...live.under); else style.layers.push(...live.under);
+    // A line's alert mark sits behind each sheet's labels and in front of its lines; the rest on top
+    // (live.js belowLabels).
+    for (const { before, layer } of live.under) {
+      const at = before ? style.layers.findIndex((l) => l.id === before) : -1;
+      if (at >= 0) style.layers.splice(at, 0, layer); else style.layers.push(layer);
+    }
     style.layers.push(...live.over);
   }
   // Land cover uses the continuous base source. Each drawing's roads and
