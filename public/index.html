@@ -147,6 +147,17 @@
     box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); cursor: pointer; touch-action: manipulation; user-select: none; }
   #theme-toggle:disabled { opacity: 0.5; cursor: default; }
   #theme-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+  /* Locate (#386): beside the zoom steps, same card, shadow and 44px target; stacked above them so the zoom group stays a zoom group. */
+  #locate-toggle { all: unset; position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(80px, calc(env(safe-area-inset-bottom) + 72px));
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--ink);
+    box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-touch-callout: none; }
+  #locate-toggle[aria-pressed="true"] { color: #1a73e8; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28), inset 0 0 0 1.5px color-mix(in srgb, #1a73e8 55%, transparent); }
+  #locate-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+  #locate-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  #locate-status { position: absolute; left: max(64px, calc(env(safe-area-inset-left) + 48px)); bottom: max(88px, calc(env(safe-area-inset-bottom) + 80px));
+    max-width: min(70vw, 320px); margin: 0; padding: 7px 11px; border-radius: 10px; background: var(--card); color: var(--ink);
+    box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; line-height: 1.35; }
+  #locate-status:empty { display: none; }
   #theme-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   #theme-toggle .sun, :root[data-theme="dark"] #theme-toggle .moon { display: none; }
   :root[data-theme="dark"] #theme-toggle .sun { display: block; }
@@ -424,6 +435,10 @@
     }
   })();
 </script>
+<button id="locate-toggle" type="button" aria-label="Show my location" aria-pressed="false" title="Show my location">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+</button>
+<p id="locate-status" role="status"></p>
 <div id="steps" role="group" aria-label="Map zoom">
   <button id="out" aria-label="Zoom out">&minus;</button>
   <button id="whole" type="button" aria-label="Show whole district" title="Show whole district">

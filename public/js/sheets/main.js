@@ -8,6 +8,7 @@ import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId } from './drawing-handoff.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
+import { initLocate } from '../locate.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -21,6 +22,7 @@ const root = document.documentElement;
 let manualTheme = root.dataset.themeManual === 'true';
 const theme = () => root.dataset.theme ?? (scheme.matches ? 'dark' : 'light');
 let liveView = null;
+let locateView = null;
 // The zoom each sheet is drawn for: what an address says, whatever the screen.
 const zooms = SHEETS.map((s) => s.zoom);
 
@@ -98,6 +100,11 @@ function mapStyle(t, only = null) {
     Object.assign(style.sources, live.sources);
     style.layers.push(...live.layers);
   }
+  const mine = locateView?.styleParts();
+  if (mine) {
+    Object.assign(style.sources, mine.sources);
+    style.layers.push(...mine.layers);
+  }
   // Land cover uses the continuous base source. Each drawing's roads and
   // labels also read the ground tiles, at a stable zoom for that drawing.
   for (const { id } of DRAWINGS) style.sources[`ground-${id}`] = { ...style.sources.ground };
@@ -172,6 +179,8 @@ const handoff = drawingHandoff(map, initialDrawing, {
 const activeDrawing = handoff.active;
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
+// Locate (#386): opt-in only; nothing is asked of the browser until its button is tapped.
+locateView = initLocate(map, { button: document.querySelector('#locate-toggle'), status: document.querySelector('#locate-status') });
 // A theme change only recolours the drawing; keep its camera, card and route selection.
 const themeButton = document.querySelector('#theme-toggle');
 function themeButtonState() {
@@ -185,7 +194,7 @@ function changeTheme(next) {
   document.querySelector('meta[name="theme-color"]').content = PALETTES[next].ground;
   themeButtonState();
   reveal();
-  map.once('styledata', () => { setPick(picked); liveView?.styleChanged(); });
+  map.once('styledata', () => { setPick(picked); liveView?.styleChanged(); locateView?.styleChanged(); });
   map.setStyle(mapStyle(next));
 }
 themeButtonState();
