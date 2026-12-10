@@ -105,6 +105,7 @@
 <!-- Everything the opening view needs is asked for here, at once, instead of each file waiting
      for the one that names it (DESIGN.md, "Quality floor"). Its tiles are fetched by the script
      after the placeholder, which knows the view. -->
+<link rel="modulepreload" href="/js/sheets/main.js">
 <link rel="modulepreload" href="/vendor/maplibre-gl.mjs">
 <link rel="modulepreload" href="/js/sheets/style.js">
 <link rel="modulepreload" href="/js/sheets/drawing-handoff.js">
@@ -347,6 +348,8 @@
   #poster.gone { opacity: 0; pointer-events: none; }
   #loading { position: absolute; left: 50%; top: var(--under); transform: translateX(-50%); margin: 0; padding: 7px 15px 6px;
     background: var(--card); color: var(--ink); border-radius: 16px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+  #poster.failed #sketch { display: none; }
+  #poster.failed #loading { box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); white-space: normal; text-align: center; }
   @media (prefers-reduced-motion: reduce) { #poster, #key { transition: none; } #sketch path:not(.base) { animation: none; } }
 </style>
 </head>
@@ -435,7 +438,17 @@
 <p id="say" class="sr" role="status"></p>
 </main>
 <footer id="credit">Unofficial. Data: RTD<span class="sep" aria-hidden="true">·</span><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span class="sep" aria-hidden="true">·</span><a href="https://openfreemap.org">OpenFreeMap</a></footer>
-<script type="module" src="/js/sheets/main.js"></script>
+<script type="module">
+  import { startupFailure } from '/js/sheets/startup.js';
+  // Catch parse errors in dependencies as well as failures while the map starts.
+  // The message follows the failure itself (a parse error means the browser is too
+  // old), never a user-agent version.
+  import('/js/sheets/main.js').catch((error) => {
+    document.getElementById('poster').classList.add('failed');
+    document.getElementById('loading').textContent = startupFailure(error);
+    console.error(error);
+  });
+</script>
 <script type="module" src="/js/loadlog.js"></script>
 </body>
 </html>
