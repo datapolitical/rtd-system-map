@@ -6458,6 +6458,9 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   network. [PDF](https://repository.essex.ac.uk/17832/1/Roberts_Rose_TRA_2017.pdf);
   Roberts, Gray & Lesnik (2017), preference versus performance.
   [PDF](https://repository.essex.ac.uk/17237/1/1-s2.0-S1071581916300751-main.pdf)
+- Transit layout survey: Wu, Niedermann, Takahashi, Roberts & Nöllenburg
+  (2020). A survey on transit map layout. *Computer Graphics Forum* 39(3).
+  [PDF](https://www.ac.tuwien.ac.at/files/pub/metromapsurvey-2020.pdf)
 - Hochmair, Vienna route-choice experiment.
   [Summary](https://nextcity.org/urbanist-news/frequency-and-real-time-info-help-transit-riders-most)
 - RTD (2016). Transit Service Policies & Standards, revised July 22, 2016.
@@ -6491,6 +6494,17 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   [Listing](https://timetableworld.com/?p=29405)
 - Bast, Brosi & Storandt (2018). Efficient generation of geographically
   accurate transit maps (LOOM).
+- LOOM code: [ad-freiburg/loom](https://github.com/ad-freiburg/loom);
+  [SIGSPATIAL 2018 paper](https://ad-publications.informatik.uni-freiburg.de/SIGSPATIAL_transitmaps_2018.pdf);
+  Brosi & Bast (2024), large-scale generation from OSM, *The Cartographic
+  Journal*.
+  [PDF](https://ad-publications.cs.uni-freiburg.de/Large-Scale_Generation_of_Transit_Maps_from_OpenStreetMap_Data.pdf)
+- Dubrau, A. (2016). How we built the world's prettiest auto-generated
+  transit maps. [Transit blog](https://blog.transitapp.com/how-we-built-the-worlds-prettiest-auto-generated-transit-maps-12d0c6fa502f)
+- Fink, Pupyrev & Wolff (2015). Ordering metro lines by block crossings.
+  *JGAA* 19(1). [arXiv](https://arxiv.org/abs/1305.0069)
+- Pupyrev, Nachmanson, Bereg & Holroyd (2011). Edge routing with ordered
+  bundles. [arXiv](https://arxiv.org/pdf/1209.4227)
 - Online maps surveyed (2026-11-01): TransLink's
   [interactive map](https://experience.arcgis.com/experience/258b7d75a1d146e7bd4570bdbdf3713d)
   and [system maps](https://www.translink.ca/schedules-and-maps/transit-system-maps);
@@ -6525,4 +6539,3 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   ([MDPI](https://www.mdpi.com/2220-9964/11/6/338));
   Mapbox, [optimize map label placement](https://docs.mapbox.com/help/dive-deeper/optimize-map-label-placement/)
   and Mapbox Streets v8's zoom tiers.
-  [PDF](https://ad-publications.informatik.uni-freiburg.de/SIGSPATIAL_transitmaps_2018.pdf)
