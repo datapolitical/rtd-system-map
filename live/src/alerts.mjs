@@ -79,6 +79,14 @@ export function recordCycle(state, outcome, now) {
   state.lastCycleAt = now;
   state.consecutiveGraphql = outcome.source === 'graphql' ? state.consecutiveGraphql + 1 : 0;
 
+  // GraphQL is back before the alert went out: it is stale, and would otherwise
+  // arrive after recovery and block the recovery message behind it.
+  if (state.pending?.kind === 'alert' && state.consecutiveGraphql >= RECOVER_AT) {
+    state.pending = null;
+    state.lastAttemptAt = null;
+    state.alertFailedSince = null;
+  }
+
   if (!state.pending) {
     if (!state.alerted) {
       const fails = state.window.filter((o) => o.source === 'public');
@@ -91,6 +99,21 @@ export function recordCycle(state, outcome, now) {
     }
   }
   return state;
+}
+
+/**
+ * Whether `state` is worth writing to storage now: the push bookkeeping
+ * changed, the count of fallback cycles in the window changed, or the last
+ * cycle time has moved on by half the gap (so a restart doesn't read a quiet
+ * gap that isn't one). A steady run (healthy, or in a settled outage) writes
+ * about every five minutes, not every cycle. Returns what to remember as
+ * `saved` after writing, or null for no write. `saved` is null before the first write.
+ */
+export function needsWrite(state, saved) {
+  const fails = state.window.filter((o) => o.source === 'public').length;
+  const key = JSON.stringify([state.alerted, state.alertFailedSince, state.pending, state.lastAttemptAt, fails, state.alerted ? Math.min(state.consecutiveGraphql, RECOVER_AT) : 0]);
+  if (saved && saved.key === key && state.lastCycleAt - saved.lastCycleAt < GAP_MS / 2) return null;
+  return { key, lastCycleAt: state.lastCycleAt };
 }
 
 async function withTimeout(promise, ms) {

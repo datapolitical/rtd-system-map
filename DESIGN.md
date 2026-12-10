@@ -993,7 +993,8 @@ Cloudflare Durable Object (`live/`, class `LiveRoom`) fetches the feeds
 while anyone has Live on and sends each change to every open page over a
 WebSocket (`/live/stream`, a Pages Function that hands the socket to the
 object; same-origin only). The object polls RTD for vehicles every 10 seconds
-(see "Vehicle positions: GraphQL first" below; predictions stay at 15), asks for
+(see "Vehicle positions: GraphQL first" below), sends the cards' predictions on the
+same 10-second beat (the TripUpdate feed itself is read at most once every 15), asks for
 alerts once a minute, stores the latest decoded state, and stops polling when
 the last page leaves, so RTD sees a fixed, small number of requests a minute from the
 whole site, and nothing at all when nobody is watching. A page that connects
@@ -1042,9 +1043,20 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   vehicles, about 713 against about 380). A `2070` timestamp means "no fix time":
   the vehicle is kept, dated to the snapshot, and listed in the snapshot's
   `uncertain` ids. GraphQL's `routeId` is the route's short name, which differs
-  from GTFS for a few routes (BOUND is BOND), so the page's route table must
-  learn those names (not done yet: the build learns names from the GTFS-RT feeds only); `*LX` routes are unpublished tripper
-  buses with no headsign.
+  from GTFS for a few routes (BOUND where GTFS says "Bound", route id BOND), so the
+  build adds each GTFS route's short name and the last part of its NextRide
+  `route_url` (upper-cased) to `meta.live.routes` (`routeNames` in
+  `scripts/lib/realtime.mjs`; derived, never listed by hand). The page logs each
+  realtime route name it can't place once per page load, and the relay logs each
+  GraphQL route name it sees once per object start (names only). `*LX` routes are
+  unpublished tripper buses with no headsign and are not on the map.
+- **Back-off.** After a 401/403 or a bad reply (a rotated key), GraphQL is skipped
+  for 5 minutes, doubling to 30 while it keeps failing, and the public feed serves
+  meanwhile (log: `reason=backoff`). The first 401/403 aborts the other tiles'
+  requests. The wait is in memory, so a restarted object tries once straight away.
+- The snapshot's `at` is never more than 60 seconds ahead of the relay's clock,
+  so one vehicle with a bogus future time can't date the whole snapshot. The
+  `uncertain` list is sent but nothing in the page reads it yet.
 - Polling still stops when nobody has Live open, so at most 8,640 alarm runs a
   day, inside Cloudflare's free plan. TripUpdate and Alerts are unchanged.
 - **Backup-feed alerts** (`live/src/alerts.mjs`, decided 2026-12-09). The relay
@@ -1058,6 +1070,15 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   and never log the Pushover token, user key or request body. Without
   `PUSHOVER_APP_TOKEN`/`PUSHOVER_USER_KEY` alerting is off (logged once per
   object start) and the relay behaves as before.
+  A back-off cycle (above) counts as a fallback cycle, carrying the failure that
+  started it. The state is written at most once per cycle, and only when the
+  push bookkeeping or the count of fallback cycles changed or five minutes have
+  passed, so a steady run costs about 300 writes a day, not 8,640. A pending
+  alert still unsent when GraphQL has been back for 30 cycles is dropped, so it
+  can't arrive after recovery. A failure in alert bookkeeping is logged and
+  never fails the cycle. Known behaviour: an outage that lasts through a polling
+  gap over 10 minutes (nobody has Live open) clears the window and the "already
+  alerted" flag, so it can alert again when polling resumes.
 
 What each feed is used for:
 
@@ -4298,6 +4319,15 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-09: Live 2a (#369) draws the next 90 minutes: per-route tiers from
+  the departures tables and the feed's calendar (no schedule summary build
+  was added; one series per pattern stands for its trips), bus streets at
+  their strongest running route's width, idle lines as faint hairlines whose
+  panel says when they start again, rail hairlines without their letter.
+  Turning Live off restores the captured paint and filters exactly. A
+  `setStoppedAll` hook (`public/js/live-now.js`) lets the alerts worker draw
+  a stopped line as not running; alerts themselves are not implemented here.
 
 - 2026-12-09: Mac verification of Live 1 found missing bus numbers at 14.5,
   two visible Union Station train arrows without letters, a retained snapshot

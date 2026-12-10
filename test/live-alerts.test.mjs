@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attemptSend, initialAlertState, pushoverSender, recordCycle } from '../live/src/alerts.mjs';
-import { chooseVehicles } from '../live/src/graphql.mjs';
+import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from '../live/src/alerts.mjs';
+import { SourceError, chooseVehicles, makeBackoff } from '../live/src/graphql.mjs';
 
 const T0 = Date.UTC(2026, 11, 9, 16, 0, 0); // 9:00 AM Denver
 const fail = (detail = 'HTTP 500 (tile aurora)', reason = 'graphql-failed') => ({ source: 'public', reason, detail });
@@ -156,4 +156,56 @@ test('chooseVehicles reports its outcome without changing its result', async () 
   const got = await chooseVehicles({ key: 'k', fetchGraphql: async () => { throw new Error('x'); }, fetchPublic: async () => pub, log() {}, onOutcome: (o) => outcomes.push(o) });
   assert.equal(got, pub);
   assert.deepEqual(outcomes, [{ source: 'public', reason: 'graphql-failed', detail: 'unexpected error' }]);
+});
+
+test('8: a pending alert that cannot be sent is dropped once GraphQL has been back for 30 cycles, and no stale push follows', async () => {
+  const bad = fakeSender({ ok: false, status: 500 });
+  const state = initialAlertState();
+  await drive(state, Array(24).fill(fail()), bad.sender);
+  assert.equal(state.pending?.kind, 'alert', 'the send is failing, so the alert stays pending');
+  const good = fakeSender();
+  await drive(state, Array(29).fill(ok), bad.sender, { start: T0 + 300_000 });
+  assert.equal(state.pending?.kind, 'alert', 'not yet recovered');
+  await drive(state, [ok], bad.sender, { start: T0 + 600_000 });
+  assert.equal(state.pending, null, 'dropped on recovery');
+  assert.equal(state.alerted, false);
+  await drive(state, Array(40).fill(ok), good.sender, { start: T0 + 700_000 });
+  assert.equal(good.sent.length, 0, 'no alert and no recovery push for an outage the owner was never told about');
+  await drive(state, Array(24).fill(fail()), good.sender, { start: T0 + 1_200_000 });
+  assert.equal(good.sent.length, 1, 'a new outage still alerts');
+});
+
+test('9: state is written only when it changed: a healthy hour is a handful of writes, a settled outage too', async () => {
+  const { sender } = fakeSender();
+  const state = initialAlertState();
+  let saved = null;
+  let writes = 0;
+  let now = T0;
+  const cycle = async (o) => {
+    recordCycle(state, o, now);
+    await attemptSend(state, { sender, now, log() {} });
+    const w = needsWrite(state, saved);
+    if (w) { writes++; saved = w; }
+    now += 10_000;
+  };
+  for (let i = 0; i < 360; i++) await cycle(ok); // an hour, healthy
+  assert.ok(writes <= 14, `healthy hour wrote ${writes}`);
+  const before = writes;
+  for (let i = 0; i < 60; i++) await cycle(fail()); // outage, alert goes out and the window settles
+  const during = writes - before;
+  assert.ok(during >= 2, 'the crossing and the alert are written');
+  const settled = writes;
+  for (let i = 0; i < 360; i++) await cycle(fail()); // an hour, settled outage
+  assert.ok(writes - settled <= 14, `settled hour wrote ${writes - settled}`);
+  assert.equal(needsWrite(state, null) !== null, true, 'with nothing saved yet, it writes');
+});
+
+test('10: a back-off cycle still counts as a fallback for the alert, with the failure that caused it', async () => {
+  const state = initialAlertState();
+  const backoff = makeBackoff(() => 0);
+  const base = { key: 'k', backoff, log() {}, fetchPublic: async () => ({ at: 1, list: [] }), onOutcome: (o) => recordCycle(state, o, 0) };
+  await chooseVehicles({ ...base, fetchGraphql: async () => { throw new SourceError('HTTP 401', 'aurora', 401); } });
+  await chooseVehicles({ ...base, fetchGraphql: async () => assert.fail('skipped during back-off') });
+  assert.deepEqual(state.window.map((o) => o.source), ['public', 'public']);
+  assert.equal(state.window[1].detail, 'HTTP 401 (tile aurora)');
 });

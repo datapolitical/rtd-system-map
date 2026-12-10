@@ -4,6 +4,8 @@ import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, BUSES_FROM, NUM
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { statusLine } from './live-status.js';
+import { applyLiveNow, clearLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll } from './live-now.js';
+import { clockIn } from './panel/departures.js';
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
@@ -72,6 +74,29 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
   let on = false, timer = null, rest = null, noteTimer = null, frame = null, unavailable = false;
   let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
+  // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
+  let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1;
+  async function loadNow() {
+    nowRequest ??= (async () => {
+      const base = new URL('../data/departures/', import.meta.url);
+      const index = await fetch(new URL('index.json', base)).then((r) => { if (!r.ok) throw new Error('No departures index'); return r.json(); });
+      const files = await Promise.all(Array.from({ length: index.files ?? 0 }, (_, k) =>
+        fetch(new URL(`${k}.json`, base)).then((r) => { if (!r.ok) throw new Error('No departures'); return r.json(); })));
+      nowData = { index, byPattern: patternTimes(files) };
+      return nowData;
+    })().catch((error) => { nowRequest = null; throw error; });
+    return nowRequest;
+  }
+  function recomputeNow() {
+    if (!on || !nowData || typeof map.getStyle !== 'function' || !map.getStyle()) return;
+    const now = clockIn(new Date(), nowData.index.tz);
+    nowMinute = now.minutes;
+    nowTiers = routeTiers(nowData.index, nowData.byPattern, now);
+    const modes = routes ? new Map([...routes].map(([id, r]) => [id, r.mode])) : new Map();
+    applyLiveNow(map, nowTiers, modes);
+    globalThis.__rtdLiveNow = { phrases: Object.fromEntries([...nowTiers].map(([r, t]) => [r, nowPhrase(t)])) };
+  }
+  onStoppedAll(() => { nowData && recomputeNow(); });
   let said = status.textContent;
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
   const draw = (data) => { positions = data; map.getSource('live-vehicles')?.setData(data); };
@@ -90,7 +115,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;
-    if (on) refresh();
+    if (on) { recomputeNow(); refresh(); }
   }
 
   function redraw(latest) {
@@ -132,6 +157,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       if (note && !info.line) noteTimer = setTimeout(refresh, NOTE_MS);
     }
     redraw(state.latest);
+    if (on && nowData && nowMinute !== clockIn(new Date(), nowData.index.tz).minutes) recomputeNow();
   }
 
   async function load() {
@@ -156,6 +182,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       feed.pause(document.hidden);
       feed.start();
       load();
+      loadNow().then(() => recomputeNow()).catch(() => {});
       refresh();
       timer = setInterval(() => { feed.check(); refresh(); }, 5000);
     } else {
@@ -165,6 +192,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       clearTimeout(noteTimer);
       cancelAnimationFrame(frame);
       drawnLatest = null;
+      clearLiveNow(map);
+      nowTiers = null; nowMinute = -1;
+      delete globalThis.__rtdLiveNow;
       draw(empty());
       button.classList.remove('pulsing', 'stale');
       label.textContent = 'Live';

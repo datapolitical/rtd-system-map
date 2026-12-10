@@ -52,7 +52,9 @@ export function pickCard({ mode, route } = {}, r = null) {
   // lines: its chip and RTD's name for it, then its two ends and how often it runs.
   const name = mode === 'rail' ? `${route} Line` : String(r.name ?? '');
   const goes = (r.goes ?? []).map((g) => routeEnd(g.name));
-  return { ...base, kind: 'route', name, line: [goes.join(' – '), freq(r)].filter(Boolean).join(' · ') };
+  // With Live on, the route says how it runs now (live-now.js, #369); otherwise its usual tier.
+  const livePhrase = globalThis.__rtdLiveNow?.phrases?.[route];
+  return { ...base, kind: 'route', name, line: [goes.join(' – '), livePhrase ?? freq(r)].filter(Boolean).join(' · ') };
 }
 
 /**

@@ -12,8 +12,8 @@
 import { DurableObject } from 'cloudflare:workers';
 import { POLL_MS, VEHICLE_POLL_MS, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
-import { chooseVehicles, fetchGraphqlVehicles } from './graphql.mjs';
-import { attemptSend, initialAlertState, pushoverSender, recordCycle } from './alerts.mjs';
+import { chooseVehicles, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
+import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
 
 // Where RTD publishes the feeds, unless the Worker's FEEDS var says otherwise.
 const RTD_FEEDS = 'https://open-data.rtd-denver.com/files/gtfs-rt/rtd/';
@@ -26,6 +26,10 @@ const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
 export class LiveRoom extends DurableObject {
+  // Memory only: reset when the object restarts, which is also when route names are logged again.
+  backoff = makeBackoff();
+  seenRoutes = new Set();
+
   async fetch(request) {
     const { pathname } = new URL(request.url);
     if (pathname === '/stream' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') return this.connect(new URL(request.url).searchParams.get('for') === 'card');
@@ -117,11 +121,20 @@ export class LiveRoom extends DurableObject {
     // After publishing, so a slow or stuck push can never delay this cycle's
     // vehicles (and attemptSend is time-boxed anyway). Persisted because the
     // object hibernates and restarts.
-    await this.trackAlert();
+    try {
+      await this.trackAlert();
+    } catch (e) {
+      // Alert bookkeeping must never fail the alarm: Cloudflare would re-run it, repeating a full GraphQL cycle.
+      console.log(`live alert: tracking failed (${e?.name ?? 'error'})`);
+    }
   }
 
   async alertState() {
-    if (!this._alertState) this._alertState = (await this.ctx.storage.get(ALERT_STATE_KEY)) ?? initialAlertState();
+    if (!this._alertState) {
+      const stored = await this.ctx.storage.get(ALERT_STATE_KEY);
+      this._alertState = stored ?? initialAlertState();
+      this._alertSaved = stored ? needsWrite(stored, null) : null;
+    }
     return this._alertState;
   }
 
@@ -133,21 +146,31 @@ export class LiveRoom extends DurableObject {
       console.log('live alert: alerting off (PUSHOVER_APP_TOKEN/PUSHOVER_USER_KEY missing)');
     }
     await attemptSend(state, { sender, now: Date.now() });
-    await this.ctx.storage.put(ALERT_STATE_KEY, state);
+    // The one write of a cycle, and only when something worth keeping changed.
+    const write = needsWrite(state, this._alertSaved);
+    if (write) {
+      await this.ctx.storage.put(ALERT_STATE_KEY, state);
+      this._alertSaved = write;
+    }
   }
 
   // This cycle's vehicles, from one source: RTD's GraphQL when the key is set
   // and every tile comes back whole, else the public feed. Logs which.
   async vehicles() {
-    const state = await this.alertState();
-    const vehicles = await chooseVehicles({
+    let state = null;
+    try {
+      state = await this.alertState();
+    } catch {
+      /* alert bookkeeping is skipped this cycle; the vehicles are not */
+    }
+    return chooseVehicles({
       key: this.env.RTD_GRAPHQL_API_KEY,
+      backoff: this.backoff,
+      seenRoutes: this.seenRoutes,
       fetchGraphql: (key) => fetchGraphqlVehicles({ key }),
       fetchPublic: async () => vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb'))),
-      onOutcome: (o) => recordCycle(state, o, Date.now()),
+      onOutcome: (o) => state && recordCycle(state, o, Date.now()),
     });
-    await this.ctx.storage.put(ALERT_STATE_KEY, state);
-    return vehicles;
   }
 
   async fetchFeed(name) {
