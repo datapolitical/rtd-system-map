@@ -34,17 +34,22 @@ const each = (c, f) => (typeof c[0] === 'number' ? f(c) : c.forEach((d) => each(
 
 // MapLibre's LineBucket discards consecutive equal vertices before drawing. Do
 // that after the cut's integer rounding, so the phone need not parse them (#193).
-// Keep lettering paths: their segmentation is part of symbol placement. Do not
-// simplify collinear points, change precision, or join separate parts.
+// Keep separate lettering paths (bus-label, bus-street, hall-name) intact. Bus
+// paths also feed style.js's keep-off-bus, express-shield, airport-plane and
+// pair-plane symbols: pixel comparisons must cover those and the line layers.
+// Keep this allowlist conservative when the style adds kinds or consumers.
+// Do not simplify collinear points, change precision, or join separate parts.
 const STROKES = new Set(['bus', 'bus-pair', 'rail', 'route-line']);
 function trimRepeatedVertices(tile) {
-  for (const f of tile.features) {
-    if (f.type !== 2 || !STROKES.has(f.tags?.kind)) continue;
-    f.geometry = f.geometry.map((line) => {
+  // getTile returns the index's cached object; leave it available for another
+  // encoder (including a wrapped tile alias) exactly as the index made it.
+  return { ...tile, features: tile.features.map((f) => {
+    if (f.type !== 2 || !STROKES.has(f.tags?.kind)) return f;
+    return { ...f, geometry: f.geometry.map((line) => {
       const kept = line.filter((p, i) => !i || p[0] !== line[i - 1][0] || p[1] !== line[i - 1][1]);
       return kept.length >= 2 ? kept : line;
-    });
-  }
+    }) };
+  }) };
 }
 
 /** Reads a drawing for cutting: a list (a label's offset) goes in as its text, the way the style
@@ -73,9 +78,8 @@ export async function cutData(data, name, { minzoom, maxzoom }, out = OUT) {
       for (let y = lat2y(n, z) - 1; y <= lat2y(s, z) + 1; y++) {
         const tile = index.getTile(z, x, y);
         if (!tile?.features.length) continue;
-        trimRepeatedVertices(tile);
         await mkdir(path.join(out, name, `${z}`, `${x}`), { recursive: true });
-        await writeFile(path.join(out, name, `${z}`, `${x}`, `${y}.pbf`), fromGeojsonVt({ [TILE_LAYER]: tile }, { version: 2, extent: EXTENT }));
+        await writeFile(path.join(out, name, `${z}`, `${x}`, `${y}.pbf`), fromGeojsonVt({ [TILE_LAYER]: trimRepeatedVertices(tile) }, { version: 2, extent: EXTENT }));
         written++;
       }
     }

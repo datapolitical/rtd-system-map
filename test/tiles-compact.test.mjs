@@ -60,7 +60,7 @@ for (const kind of ['bus', 'bus-pair', 'rail', 'route-line']) test(`${kind}: rep
   });
 });
 
-test('line lettering and unknown kinds keep every original vertex', async (t) => {
+test('separate label kinds and unknown kinds keep every original vertex', async (t) => {
   await compare(t, ['bus-label', 'bus-street', 'hall-name', 'future-kind'].map((kind) => feature(kind, [at, at, end, end])), (a, b, before, after) => {
     assert.deepEqual(after, Buffer.from(before), 'symbol segmentation and future kinds are unchanged');
   });
