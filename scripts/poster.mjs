@@ -50,6 +50,7 @@ try {
         await page.goto(site, { timeout: 60_000 });
         await page.waitForFunction(() => window.sheetsReady && window.sheetsMap.loaded(), null, { timeout: 90_000 });
         for (const p of await page.evaluate(() => window.linkedPrograms)) if (p.vertex && p.fragment) programs.set(`${p.vertex}\0${p.fragment}`, p);
+        if (!await page.locator('#map').isVisible()) throw new Error('The map is not visible at the opening view');
         await page.waitForTimeout(500);
         const view = await page.evaluate(() => {
           const m = window.sheetsMap;

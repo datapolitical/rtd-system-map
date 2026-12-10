@@ -36,6 +36,8 @@ qa/recall/out/
 # Built on our machine by npm run build:data / build:sheets and uploaded with
 # npm run deploy; never committed (docs/upkeep.md).
 public/data/
+# Kept ignored so a leftover loading picture from a pre-#250 build is refused by the deploy check.
+public/poster/
 # Written by npm run deploy (scripts/deploy.mjs).
 public/deploy-manifest.json
 # The zoom trial is never committed.

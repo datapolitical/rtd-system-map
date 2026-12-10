@@ -43,7 +43,9 @@ test('the listing opens the build\'s folders, so what is in them is judged', asy
   const root = await mkdtemp(path.join(tmpdir(), 'deploy-extras-'));
   try {
     execFileSync('git', ['init', '-q'], { cwd: root });
-    await writeFile(path.join(root, '.gitignore'), 'public/data/\n');
+    await writeFile(path.join(root, '.gitignore'), 'public/data/\npublic/poster/\n');
+    await mkdir(path.join(root, 'public/poster'), { recursive: true });
+    await writeFile(path.join(root, 'public/poster/phone-light.webp'), 'stale');
     for (const dir of BUILT_DATA_FOLDERS) {
       await mkdir(path.join(root, 'public/data', dir, 'trial'), { recursive: true });
       await writeFile(path.join(root, 'public/data', dir, 'index.json'), '{}');
@@ -56,11 +58,11 @@ test('the listing opens the build\'s folders, so what is in them is judged', asy
     await writeFile(path.join(root, 'public/index.html'), '');
     execFileSync('git', ['add', '.gitignore', 'public/index.html'], { cwd: root });
     const listed = (await ignoredUnderPublic(root)).sort();
-    const want = ['public/data/meta.json', 'public/data/zoom-prototype/', ...BUILT_DATA_FOLDERS.flatMap((dir) => [`public/data/${dir}/index.json`, `public/data/${dir}/trial/`])].sort();
+    const want = ['public/data/meta.json', 'public/data/zoom-prototype/', 'public/poster/', ...BUILT_DATA_FOLDERS.flatMap((dir) => [`public/data/${dir}/index.json`, `public/data/${dir}/trial/`])].sort();
     assert.deepEqual(listed, want);
     const r = judgePublicExtras(listed, 'main');
     assert.equal(r.refuse, true);
-    assert.deepEqual(r.extras.sort(), ['public/data/zoom-prototype/', ...BUILT_DATA_FOLDERS.map((dir) => `public/data/${dir}/trial/`)].sort());
+    assert.deepEqual(r.extras.sort(), ['public/data/zoom-prototype/', 'public/poster/', ...BUILT_DATA_FOLDERS.map((dir) => `public/data/${dir}/trial/`)].sort());
   } finally {
     await rm(root, { recursive: true, force: true });
   }
