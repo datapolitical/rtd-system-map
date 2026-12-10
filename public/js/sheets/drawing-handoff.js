@@ -99,6 +99,9 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     style._updateSources = (camera, coordinates) => {
       const target = drawingAt(camera.zoom);
       const needed = new Set([active, target]);
+      // The district's names can leave the viewport on a fast cold zoom.
+      // Its first local drawing is required fallback coverage, not speculation.
+      if (active.whole) needed.add(DRAWINGS[1]);
       // Installing hidden layers after load must not download future views.
       // Keep pre-boundary preparation and fallback coverage during a move/handoff.
       const moving = map.isMoving() || active !== target;

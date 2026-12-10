@@ -3496,7 +3496,9 @@ are deferred, not ruled out. See "Open questions".
     opening view waited for them. The glyphs are served as protobuf so
     Cloudflare compresses them (`public/_headers`). Measured 2026-11-12 on slow 4G (390 px phone, 4x
     CPU): drawn at 5.9 s, was 8.9 s; opening view settled at 6.5 s, was 12 s.
-  - The opening requests only the visible drawing's tiles. Opening preload
+  - The opening requests only the visible drawing's tiles, except a whole-district
+    opening also prepares its first local drawing for lettering coverage during
+    a fast cold zoom. Opening preload
     responses are shared by all their sources, with a separate transferable
     buffer for each consumer. The page stages nearby drawings' tiles in
     MapLibre while the camera moves, as soon as their tile zooms can cover
@@ -6437,6 +6439,8 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
 - 2026-12-10: First-visit tile requests (#194): share opening preload bytes
   across tile sources without transferring away the saved buffer; stage
   neighbouring drawings only during camera movement or an unfinished handoff.
+  The whole-district drawing still prepares its first local lettering fallback
+  before a fast cold zoom; it is required coverage, not a speculative next view.
   The offline tile handoff uses HTTP-cache-only reads so registration cannot
   download the same tile again. Opening glyph, tile and shader preparation stays.
 

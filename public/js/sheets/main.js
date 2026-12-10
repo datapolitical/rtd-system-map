@@ -1179,8 +1179,9 @@ for (const button of document.querySelectorAll('#steps button')) button.addEvent
 map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 
 // Install neighbouring layers after the opening view is drawn; their tiles
-// are staged only as the camera moves. The offline copy waits until first
-// interaction or SETTLE_MS so it leaves the opening bandwidth to the map.
+// wait for camera movement, except the district's local lettering fallback.
+// The offline copy waits until first interaction or SETTLE_MS so it leaves
+// the opening bandwidth to the map.
 map.once('load', addOtherSheets);
 map.once('idle', () => {
   window.sheetsReady = true;

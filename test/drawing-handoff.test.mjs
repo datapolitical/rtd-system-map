@@ -29,12 +29,18 @@ function fakeMap(zoom, initial, { moving = true } = {}) {
 
 const sheetUsed = (managers) => DRAWINGS.filter(({ id }) => managers[`sheet-${id}`].used);
 
-test('an untouched opening requests only its drawing, even after the other layers attach', () => {
-  for (const drawing of DRAWINGS) {
+test('an untouched local opening requests only its drawing, even after the other layers attach', () => {
+  for (const drawing of DRAWINGS.filter((drawing) => !drawing.whole)) {
     const { managers, update } = fakeMap(drawing.zoom, drawing, { moving: false });
     update(drawing.zoom);
     assert.deepEqual(sheetUsed(managers), [drawing]);
   }
+});
+
+test('a district opening prepares its local lettering fallback before a cold fast zoom', () => {
+  const { managers, update } = fakeMap(first.zoom, first, { moving: false });
+  update(first.zoom);
+  assert.deepEqual(sheetUsed(managers), [first, second]);
 });
 
 test('on a fast zoom the staged drawings ahead and behind are requested before the boundary', () => {

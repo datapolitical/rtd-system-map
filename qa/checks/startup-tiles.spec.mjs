@@ -40,3 +40,19 @@ test('cold opening shares its tiles and defers neighbouring drawings until movem
     await expect.poll(() => requests.some((path) => path.startsWith(`/tiles/sheet-${next.id}/`))).toBe(true);
   }
 });
+
+test('a district opening prepares only its local lettering fallback', async ({ page }, testInfo) => {
+  const response = await page.request.get('/data/sheets.json');
+  expect(response.ok()).toBe(true);
+  const { hub } = await response.json();
+  const [district, local] = DRAWINGS;
+  const sources = new Set();
+  page.on('request', (request) => {
+    const source = new URL(request.url()).pathname.match(/^\/tiles\/(sheet-[^/]+)\//)?.[1];
+    if (source) sources.add(source);
+  });
+  await page.goto(`/#${district.zoom}/${hub[1]}/${hub[0]}`);
+  await page.waitForFunction(() => window.sheetsReady);
+  await testInfo.attach('district-opening-sources', { body: JSON.stringify([...sources]), contentType: 'application/json' });
+  expect([...sources].sort()).toEqual([`sheet-${district.id}`, `sheet-${local.id}`].sort());
+});
