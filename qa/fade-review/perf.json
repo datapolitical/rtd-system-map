@@ -5,47 +5,47 @@
  "vehicles": 800,
  "zooms": {
   "z9": {
-   "frames": 294,
+   "frames": 288,
    "ms": 5000,
-   "meanMs": 17.06,
-   "p95Ms": 22,
-   "maxMs": 48,
-   "fps": 58.6
+   "meanMs": 17.42,
+   "p95Ms": 25,
+   "maxMs": 34,
+   "fps": 57.4
   },
   "z10": {
-   "frames": 286,
+   "frames": 298,
    "ms": 5000,
-   "meanMs": 17.52,
+   "meanMs": 16.83,
    "p95Ms": 19,
-   "maxMs": 77,
-   "fps": 57.1
+   "maxMs": 36,
+   "fps": 59.4
   },
   "z11": {
    "frames": 294,
    "ms": 5000,
    "meanMs": 17.01,
    "p95Ms": 19,
-   "maxMs": 48,
+   "maxMs": 41,
    "fps": 58.8
   }
  },
  "update10s": {
-  "frames": 601,
+  "frames": 575,
   "ms": 10000,
-  "meanMs": 16.66,
-  "p95Ms": 18,
-  "maxMs": 41,
-  "fps": 60,
+  "meanMs": 17.42,
+  "p95Ms": 19,
+  "maxMs": 338,
+  "fps": 57.4,
   "setDataStallsMs": [
    0,
-   0,
-   0
+   1,
+   1
   ],
   "replacements": 3
  },
  "fallback": {
   "needed": false,
-  "worstP95Ms": 22
+  "worstP95Ms": 25
  },
  "fallbackNeeded": false
 }

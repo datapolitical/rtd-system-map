@@ -76,8 +76,8 @@ function fixture(directory, routesGeo, seed = 20261209, count = 800) {
 
 /** The real vehicles the page itself drew from the live relay, read back from its source. */
 async function recordReal(page) {
-  await page.waitForFunction((min) => (window.sheetsMap.getSource('live-vehicles')?._data?.features?.length ?? 0) >= min, MIN_VEHICLES, { timeout: 120_000 });
-  const data = await page.evaluate(() => JSON.parse(JSON.stringify(window.sheetsMap.getSource('live-vehicles')._data)));
+  await page.waitForFunction((min) => (window.sheetsMap.getSource('live-vehicles')?.serialize().data?.features?.length ?? 0) >= min, MIN_VEHICLES, { timeout: 120_000 });
+  const data = await page.evaluate(() => JSON.parse(JSON.stringify(window.sheetsMap.getSource('live-vehicles').serialize().data)));
   for (const f of data.features) f.properties.id = `frozen-${f.properties.id}`;
   return data;
 }
@@ -244,6 +244,7 @@ async function applyFade(page, v) {
 const browser = await webkit.launch();
 const perf = { engine: 'webkit', viewport: '390x844', base: BASE, vehicles: 800, zooms: {}, update10s: null, fallback: null };
 const manifest = [];
+const skipped = [];
 
 try {
   const directory = await (await fetch(`${BASE}/data/directory.json`)).json();
@@ -319,6 +320,12 @@ try {
               fs.writeFileSync(path.join(HERE, file), buf);
               taken = true;
             }
+            if (!taken && process.env.SKIP_EMPTY) {
+              // Night first look: no real vehicle is inside this view. Record the skip; never invent one.
+              skipped.push({ file, place: placeName, zoom, theme, fade, reason: 'no real vehicle inside the view' });
+              console.log('skipped (no real vehicle in view)', file);
+              continue;
+            }
             if (!taken) throw new Error(`no live features rendered for ${placeName} z${zoom} ${theme} fade${fade}`);
             const label = `${place.label} · zoom ${zoom} · ${theme} · line fade ${fade}`;
             manifest.push({ file, label, place: placeName, lat: place.lat, lon: place.lon, zoom, theme, fade, liveLayersRendered: count });
@@ -345,7 +352,7 @@ if (doCaps) {
   // discarding the other theme's entries.
   const manifestPath = path.join(HERE, 'manifest.json');
   let shots = manifest;
-  if (manifest.length < 36 && fs.existsSync(manifestPath)) {
+  if (manifest.length < 36 && !process.env.SKIP_EMPTY && fs.existsSync(manifestPath)) {
     const prior = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).shots || [];
     const fresh = new Set(manifest.map((s) => s.file));
     shots = [...prior.filter((s) => !fresh.has(s.file)), ...manifest].sort((a, b) => a.file.localeCompare(b.file));
@@ -355,6 +362,7 @@ if (doCaps) {
     engine: 'webkit (Playwright), iPhone viewport 390x844',
     note: 'Live on (button pressed, LiveNow restyle applied); REAL vehicle positions recorded from the live relay (real-snapshot.json) and redrawn through the page\'s own draw path (__rtdLiveSet), source verified still-fixture and queryRenderedFeatures>0 in-viewport before each shot (retaken if a feed poll overwrote mid-shot); fade via window.__rtdSetLineFade. The stop-group key box at downtown z12+ is the map\'s own #key overlay, not a picked card.',
     shots,
+    skipped,
   }, null, 1) + '\n');
   console.log(`wrote manifest.json with ${shots.length} shots`);
 }
