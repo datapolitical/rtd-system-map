@@ -4227,6 +4227,16 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
 
 ## Decision log
 
+- 2026-12-09: The hourly check (Rule 2) now also alerts when a schedule the
+  feed already carried takes effect, so the map is rebuilt on the change date
+  even though the feed bytes are unchanged (issue #357). It reads the live
+  site's departures index (`/data/departures/index.json`), the calendar the map
+  was built from, and reports the earliest service period that starts after the
+  build's sampled day once that day arrives. Nothing about the change date is
+  hardcoded: the dates come from the feed's own `calendar.txt`. The alert is a
+  normal rebuild alert, sent once; after a rebuild on the new schedule the
+  check is quiet again.
+
 - 2026-12-08: The map's typical weekday, Saturday and Sunday come from the
   schedule in effect at build time. RTD's 2026-12-03 feed carried the
   2027-01-03 schedule early; it held most of the next eight weeks, so the
