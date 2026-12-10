@@ -1,11 +1,12 @@
-// The loading pictures, taken in the build that deploys them (DESIGN.md, "Quality floor"):
-// the site just built in public/ is served on this machine and scripts/poster.mjs takes its
-// pictures from it, so the picture and the drawing it fronts always go live together.
+// The opening-view recording, taken in the build that deploys it: the site just built in
+// public/ is served on this machine and scripts/poster.mjs records its view, drawing,
+// early tiles and programs from it, so they always go live with the drawing they front.
+// (No loading pictures are written any more; the page shows an inline sketch, #250.)
 //
 //   node scripts/poster-build.mjs
 //
-// A browser that won't install or start leaves the build as it is: the page then hides a
-// picture whose fingerprint doesn't match the drawing, and shows "Loading…" on plain ground.
+// A browser that won't install or start leaves the build as it is: the page then falls back
+// to its defaults and shows "Loading…" on plain ground.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -15,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../public/', import.meta.url));
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
-  '.geojson': 'application/geo+json', '.css': 'text/css', '.pbf': 'application/x-protobuf', '.webp': 'image/webp',
+  '.geojson': 'application/geo+json', '.css': 'text/css', '.pbf': 'application/x-protobuf',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm',
 };
 
@@ -51,4 +52,4 @@ try {
 } finally {
   server.close();
 }
-console.log(done ? 'poster: pictures taken from this build' : 'poster: no pictures from this build; the page shows "Loading…" on plain ground until a build takes them');
+console.log(done ? 'poster: opening view recorded from this build' : 'poster: opening view not recorded from this build; the page shows "Loading…" on plain ground until a build records it');

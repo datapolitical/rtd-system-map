@@ -9,7 +9,6 @@ import { BUILT_DATA_FOLDERS, ignoredUnderPublic, judgePublicExtras } from '../sc
 const normal = [
   'public/data/meta.json',
   'public/data/sheet-a.geojson',
-  'public/poster/a.png',
   'public/tiles/ground.bin',
   'public/vendor/maplibre-gl.js',
   'public/deploy-manifest.json',
@@ -89,9 +88,16 @@ test('a branch with the normal set has no extras', () => {
   assert.deepEqual(judgePublicExtras(normal, 'deploy-from-mini'), { extras: [], refuse: false });
 });
 
-test('refreshCanonical replaces the four built folders and leaves the rest', async () => {
+test('main refuses a leftover loading picture under public/poster/', () => {
+  const r = judgePublicExtras([...normal, 'public/poster/phone-light.webp'], 'main');
+  assert.equal(r.refuse, true);
+  assert.deepEqual(r.extras, ['public/poster/phone-light.webp']);
+});
+
+test('refreshCanonical replaces the built folders and leaves the rest', async () => {
   const { mkdtemp: mk, readFile: rf, writeFile: wf, mkdir: md, rm: rmf } = await import('node:fs/promises');
   const { refreshCanonical, CANONICAL_FOLDERS } = await import('../scripts/deploy.mjs');
+  assert.deepEqual(CANONICAL_FOLDERS, ['data', 'tiles', 'vendor']);
   const dir = await mk(path.join(tmpdir(), 'canon-'));
   try {
     const src = path.join(dir, 'src');
