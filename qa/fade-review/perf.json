@@ -1,0 +1,51 @@
+{
+ "engine": "webkit",
+ "viewport": "390x844",
+ "base": "http://127.0.0.1:8790",
+ "vehicles": 800,
+ "zooms": {
+  "z9": {
+   "frames": 294,
+   "ms": 5000,
+   "meanMs": 17.06,
+   "p95Ms": 22,
+   "maxMs": 48,
+   "fps": 58.6
+  },
+  "z10": {
+   "frames": 286,
+   "ms": 5000,
+   "meanMs": 17.52,
+   "p95Ms": 19,
+   "maxMs": 77,
+   "fps": 57.1
+  },
+  "z11": {
+   "frames": 294,
+   "ms": 5000,
+   "meanMs": 17.01,
+   "p95Ms": 19,
+   "maxMs": 48,
+   "fps": 58.8
+  }
+ },
+ "update10s": {
+  "frames": 601,
+  "ms": 10000,
+  "meanMs": 16.66,
+  "p95Ms": 18,
+  "maxMs": 41,
+  "fps": 60,
+  "setDataStallsMs": [
+   0,
+   0,
+   0
+  ],
+  "replacements": 3
+ },
+ "fallback": {
+  "needed": false,
+  "worstP95Ms": 22
+ },
+ "fallbackNeeded": false
+}
