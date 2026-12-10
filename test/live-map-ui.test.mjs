@@ -17,7 +17,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
       classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name), add: (...names) => names.forEach((n) => classes.add(n)), contains: (name) => classes.has(name), remove: (...names) => names.forEach((n) => classes.delete(n)) } };
   };
   const label = element(), button = element(), status = element();
-  const context = { scale() {}, beginPath() {}, moveTo() {}, arc() {}, closePath() {}, stroke() {}, fill() {},
+  const context = { scale() {}, beginPath() {}, moveTo() {}, lineTo() {}, fillText() {}, arc() {}, closePath() {}, stroke() {}, fill() {},
     getImageData: () => ({ width: 56, height: 56, data: new Uint8ClampedArray(56 * 56 * 4) }) };
   replace('document', { hidden: false, addEventListener() {}, querySelector: (q) => q === '#live-button' ? button : status, createElement: () => ({ getContext: () => context }) });
   replace('location', { href: 'https://example.com/', protocol: 'https:' });

@@ -162,13 +162,13 @@
   .live-alert-popup { font: 14px/1.45 system-ui, sans-serif; color: var(--ink); max-width: 260px; }
   .live-alert-popup p { margin: 6px 0; white-space: pre-wrap; }
   .live-alert-popup a { color: var(--ink); text-decoration: underline; }
-  .maplibregl-popup { z-index: 60; }
-  .maplibregl-popup-content { background: var(--card); color: var(--ink); border-radius: 12px; box-shadow: 0 2px 14px rgb(0 0 0 / .25); }
-  .maplibregl-popup-close-button { color: var(--ink); }
-  .maplibregl-popup-anchor-top .maplibregl-popup-tip, .maplibregl-popup-anchor-top-left .maplibregl-popup-tip, .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--card); }
-  .maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--card); }
-  .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--card); }
-  .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--card); }
+  .live-alert-box.maplibregl-popup { z-index: 60; }
+  .live-alert-box .maplibregl-popup-content { background: var(--card); color: var(--ink); border-radius: 12px; box-shadow: 0 2px 14px rgb(0 0 0 / .25); }
+  .live-alert-box .maplibregl-popup-close-button { color: var(--ink); }
+  .live-alert-box.maplibregl-popup-anchor-top .maplibregl-popup-tip, .live-alert-box.maplibregl-popup-anchor-top-left .maplibregl-popup-tip, .live-alert-box.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--card); }
+  .live-alert-box.maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .live-alert-box.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, .live-alert-box.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--card); }
+  .live-alert-box.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--card); }
+  .live-alert-box.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--card); }
   #live-status { display: table; margin: 8px 0 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px;
     background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.18); font-size: 13px; line-height: 1.35; opacity: 0; transition: opacity 220ms ease-out; }
   #live-status.shown { opacity: 1; }

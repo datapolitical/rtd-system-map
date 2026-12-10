@@ -25,10 +25,12 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
   if (incompatible) line = 'Live needs a newer version of this page. Reload to get it.';
   else if (unavailable) line = 'Live positions can’t be drawn right now. Try Live again.';
   else if (problem) line = age == null ? 'Live positions aren’t loading right now.' : 'Live positions aren’t loading. Showing the last positions.';
-  else if (alertsProblem) line = 'Live alerts aren’t loading right now. Positions are unaffected.';
   else if (stale) line = `Live positions last updated ${pillText(age).slice(6)}. Waiting for an update.`;
   else if (preparing) line = waited < WAIT_MS ? 'Loading live positions…' : 'Live positions can’t be drawn right now. Try Live again.';
   else if (age == null) line = waited < WAIT_MS ? 'Loading live positions…' : 'Live positions aren’t loading right now.';
+  // Last, and only with alerts on the map to go stale: a feed hiccup that leaves nothing to
+  // draw is not worth a line, and positions being late or missing matter more.
+  else if (alertsProblem && latest.alerts?.list?.length) line = 'Live alerts aren’t loading right now. Positions are unaffected.';
   else if (!latest.vehicles.list.length) line = 'No live positions reported right now.';
   return { age, stale, line, pulse: age != null && !stale && !problem && !incompatible && !unavailable && !preparing, text: pillText(age) };
 }

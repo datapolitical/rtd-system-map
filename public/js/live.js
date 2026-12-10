@@ -5,8 +5,9 @@ import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, BUSES_FROM, NUM
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { statusLine } from './live-status.js';
-import { alertFeatures, stoppedRoutes } from './live-alerts.js';
-import { applyLiveNow, clearLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
+import { alertFeatures, alertBefore, safeHttps, stoppedRoutes } from './live-alerts.js';
+import { applyLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
+import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
@@ -45,16 +46,17 @@ export function vehicleLayers(theme) {
 
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export function alertLayers() {
-  // Placement (Mac jobs 116/118): alert layers sit above street-name labels and below
-  // place/station labels. Route badges/tags are collision-aware and yield to place
-  // labels and vehicles; closed-stop/elevator marks always draw (a rider at that
-  // station needs them) but place/station labels paint over them.
-  // (The previous all-yield version hid ~90% of marks at z10-12; job 118.)
+  // Placement (Mac jobs 116/118/124): alert layers sit above street-name labels and below
+  // place/station labels, so names always paint over a mark and are never covered by one.
+  // Every mark's icon draws (a rider needs to see that a line or a station has trouble, and
+  // all-yield hid every route mark at z10); only a route's tag text is collision-aware
+  // (text-optional): it shows where there is room and drops where a name needs the space.
+  // The route icon is smaller while the whole metro is on screen.
   const common = { 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-size': 1 };
   return [
     { id: 'live-alert-routes', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'route'], layout: { ...common, 'icon-image': 'live-alert', 'text-field': ['get', 'route'],
-        'text-font': ['Overpass ExtraBold'], 'text-size': 11, 'text-anchor': 'left', 'text-offset': [1.1, -0.4], 'text-allow-overlap': false, 'text-ignore-placement': false },
+      filter: ['==', ['get', 'kind'], 'route'], layout: { ...common, 'icon-image': 'live-alert', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 13, 1], 'text-optional': true, 'text-field': ['get', 'route'],
+        'text-font': ['Overpass ExtraBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9.5, 13, 11], 'text-anchor': 'left', 'text-offset': [1.1, -0.4], 'text-allow-overlap': false, 'text-ignore-placement': false },
       paint: { 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
     { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
       filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.72, 'icon-offset': [1.4, -1.4] } },
@@ -66,7 +68,6 @@ export function alertLayers() {
 function badge(kind, ground) {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 56;
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-  ctx.lineTo ??= () => {}; ctx.fillText ??= () => {};
   ctx.beginPath(); ctx.arc(14, 14, 10, 0, Math.PI * 2);
   ctx.fillStyle = '#d97706'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = ground; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
@@ -130,9 +131,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     nowTiers = routeTiers(nowData.index, nowData.byPattern, now);
     const modes = routes ? new Map([...routes].map(([id, r]) => [id, r.mode])) : new Map();
     applyLiveNow(map, nowTiers, modes);
-    globalThis.__rtdLiveNow = { phrases: Object.fromEntries([...nowTiers].map(([r, t]) => [r, nowPhrase(t)])) };
+    setLivePhrases(Object.fromEntries([...nowTiers].map(([r, t]) => [r, nowPhrase(t)])));
   }
-  onStoppedAll(() => { nowData && recomputeNow(); });
+  const stopListening = onStoppedAll(() => { nowData && recomputeNow(); });
   let said = status.textContent;
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
   const draw = (data) => { positions = data; map.getSource('live-vehicles')?.setData(data); };
@@ -151,9 +152,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
     image('live-alert', badge('route', p.ground)); image('live-alert-closed', badge('closed', p.ground)); image('live-alert-elevator', badge('elevator', p.ground));
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
-    const styleLayers = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
-    const firstSymbol = styleLayers.find((l) => l.id.startsWith('place-')) ?? styleLayers.find((l) => l.type === 'symbol');
-    for (const layer of alertLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer, firstSymbol && map.getLayer(firstSymbol.id) && !layer.id.startsWith('live-vehicle') ? firstSymbol.id : undefined);
+    // Same placement rule as the style the page builds (alertBefore, shared with main.js's mapStyle).
+    const before = alertBefore(typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : []);
+    for (const layer of alertLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer, before && map.getLayer(before) ? before : undefined);
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;
     if (on) { recomputeNow(); refresh(); }
@@ -252,7 +253,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       setStoppedAll([]);
       clearLiveNow(map);
       nowTiers = null; nowMinute = -1;
-      delete globalThis.__rtdLiveNow;
+      setLivePhrases(null);
       draw(empty());
       button.classList.remove('pulsing', 'stale');
       label.textContent = 'Live';
@@ -266,7 +267,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   map.on('style.load', install);
   map.on('load', install);
   document.addEventListener('visibilitychange', () => { feed.pause(document.hidden); if (!document.hidden) { feed.check(); refresh(); } });
-  map.on('remove', () => { feed.stop(); message.dispose(); clearInterval(timer); clearTimeout(rest); clearTimeout(noteTimer); cancelAnimationFrame(frame); });
+  map.on('remove', () => { stopListening(); feed.stop(); message.dispose(); clearInterval(timer); clearTimeout(rest); clearTimeout(noteTimer); cancelAnimationFrame(frame); });
   button.disabled = false;
   function alertTap(e) {
     if (!on || !map.getLayer('live-alert-routes')) return false;
@@ -278,10 +279,12 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     const title = document.createElement('b'); title.textContent = p.header || p.name || 'Service alert';
     const body = document.createElement('p'); body.textContent = p.description || p.header || '';
     el.append(title, body);
-    if (p.url) { const a = document.createElement('a'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'RTD alert'; el.append(a); }
+    // RTD's text arrives through the relay: only an https link is offered.
+    const link = safeHttps(p.url);
+    if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'RTD alert'; el.append(a); }
     alertPopup?.remove();
     const wide = Math.max(200, Math.min(300, innerWidth - 48));
-    alertPopup = new maplibregl.Popup({ closeOnClick: true, maxWidth: `${wide}px`, offset: 18 }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);
+    alertPopup = new maplibregl.Popup({ className: 'live-alert-box', closeOnClick: true, maxWidth: `${wide}px`, offset: 18 }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);
     // MapLibre does not pan a popup into view: keep it on screen with a margin (top clears search/Live controls).
     // Fit on 'open' (layout settled) with rAF/timeout retries: a plain rAF raced the popup's
     // positioning on repeat taps and left later popups clipped (Mac job 114).
@@ -301,8 +304,16 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   }
   return {
     alertTap,
-    styleChanged: install,
+    // The style was replaced: what live-now captured belonged to the old one (clear it first).
+    styleChanged: () => { forgetLiveNow(); install(); },
     // Keep the source and its layers in a theme diff so the renderer can retain its tiles.
-    styleParts: (t) => routes ? { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData } }, layers: [...alertLayers(), ...vehicleLayers(t)] } : null,
+    // Alert marks go under the base layers' labels (so labels win collisions; Mac job 116) at
+    // `at` in `base`, vehicles on top. The one placement rule: alertBefore (live-alerts.js).
+    styleParts: (t, base = []) => {
+      if (!routes) return null;
+      const before = alertBefore(base);
+      return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData } },
+        under: alertLayers(), over: vehicleLayers(t), at: before ? base.findIndex((l) => l.id === before) : -1 };
+    },
   };
 }

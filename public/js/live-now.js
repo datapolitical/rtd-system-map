@@ -10,9 +10,8 @@
 // window goes to a faint hairline with no tag. Turning Live off restores every paint
 // property and filter exactly as captured, so the static map is unchanged.
 //
-// Alerts hook (not implemented here, for the alerts worker): call
-// `setStoppedAll(['A', '15'])` — or `window.__rtdLiveStopAll([...])` — with the routes whose
-// alert stops all their service; they draw as not running until the set changes.
+// Alerts hook: live.js calls `setStoppedAll(['A', '15'])` with the routes whose alert stops
+// all their service; they draw as not running until the set changes.
 import { servicesOn, addDays, clock } from './panel/departures.js';
 
 export const WINDOW_MIN = 90;
@@ -28,7 +27,6 @@ export function setStoppedAll(routes) {
   for (const fn of stoppedListeners) fn();
 }
 export function onStoppedAll(fn) { stoppedListeners.add(fn); return () => stoppedListeners.delete(fn); }
-globalThis.__rtdLiveStopAll = setStoppedAll;
 
 // The tier classes the sheet map draws streets in, by the wait in minutes (DESIGN.md tiers:
 // frequent every 15 or better, then 16-30, then 31+; the street steps split frequent).
@@ -69,7 +67,6 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.
 export function routeTiers(index, byPattern, now, { windowMin = WINDOW_MIN, stopped = stoppedAll } = {}) {
   const dayServices = [];
   for (let ahead = -1; ahead <= 7; ahead++) dayServices.push([ahead, servicesOn(index, addDays(now.date, ahead))]);
-  const onDay = (ahead) => dayServices.find(([a]) => a === ahead)?.[1] ?? null;
   // Departures (counting from `now`, today-relative) of one pattern on each offset day.
   const departures = [];
   for (const [ahead, services] of dayServices) {
@@ -99,8 +96,6 @@ export function routeTiers(index, byPattern, now, { windowMin = WINDOW_MIN, stop
         waits.push(after === undefined ? 61 : after - inWindow[0]);
       }
     }
-    const today = onDay(0);
-    void today;
     if (stopped.has(route)) tiers.set(route, { cls: 'none', wait: null, running: false, next, stopped: true });
     else if (!waits.length) tiers.set(route, { cls: 'none', wait: null, running: false, next });
     else {
@@ -219,8 +214,15 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
   }
 }
 
-/** Put the static map back exactly as it was (Live off, or the style changed under Live). */
+/** Put the static map back exactly as it was (Live off). */
 export function clearLiveNow(map) { restore(map); }
+
+/**
+ * The style was replaced (a theme change): the captured originals belong to the old style's
+ * layers, so drop them rather than restoring them onto the new layers. The next applyLiveNow
+ * captures the new style's own paint.
+ */
+export function forgetLiveNow() { saved = null; }
 
 /** Every layer id the restyle may have touched is back to its captured paint and filter. */
 export function liveNowSaved() { return saved ? new Map(saved) : null; }

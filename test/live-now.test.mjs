@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, setStoppedAll, expand } from '../public/js/live-now.js';
+import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, forgetLiveNow, onStoppedAll, setStoppedAll, expand } from '../public/js/live-now.js';
 
 // 2026-12-07 is a Monday. Synthetic feed tables in the build's departures shape.
 const index = (exceptions = []) => ({
@@ -101,4 +101,34 @@ test('apply then clear restores the static map exactly (Live-off parity)', () =>
   assert.equal(layers[0].paint['line-opacity'], 1);
   assert.equal(layers[1].paint['line-width'], 5);
   assert.deepEqual(layers[2].filter, letterFilter);
+});
+
+test('a replaced style is not restored from the old style\'s captures', () => {
+  const fake = (width) => {
+    const layers = [{ id: 'rail-2', type: 'line', paint: { 'line-width': width }, filter: ['==', ['get', 'kind'], 'rail'] }];
+    return { layers, getStyle: () => ({ layers }), getLayer: (id) => layers.find((l) => l.id === id),
+      setPaintProperty(id, prop, value) { layers.find((x) => x.id === id).paint[prop] = value; },
+      setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; } };
+  };
+  const modes = new Map([['A', 'rail']]);
+  const tiers = new Map([['A', { running: false }]]);
+  const before = fake(5);
+  applyLiveNow(before, tiers, modes);
+  const after = fake(7); // the new (theme) style's own layers
+  forgetLiveNow();
+  applyLiveNow(after, tiers, modes);
+  clearLiveNow(after);
+  assert.equal(after.layers[0].paint['line-width'], 7, 'the new style gets its own width back, not the old style\'s 5');
+});
+
+test('onStoppedAll hands back its unsubscribe, and Live code no longer hangs off globalThis', async () => {
+  let calls = 0;
+  const off = onStoppedAll(() => { calls++; });
+  setStoppedAll(['Q']); assert.equal(calls, 1);
+  off();
+  setStoppedAll([]); assert.equal(calls, 1, 'a removed listener is not called');
+  assert.equal(globalThis.__rtdLiveStopAll, undefined);
+  assert.equal(globalThis.__rtdLiveNow, undefined);
+  const { readFile } = await import('node:fs/promises');
+  for (const f of ['live-now.js', 'live.js', 'sheets/pick.js']) assert.doesNotMatch(await readFile(new URL(`../public/js/${f}`, import.meta.url), 'utf8'), /__rtdLive/, f);
 });

@@ -93,16 +93,13 @@ function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
-  const live = liveView?.styleParts(t);
+  const live = liveView?.styleParts(t, style.layers);
   if (live) {
     Object.assign(style.sources, live.sources);
-    // Alert marks sit under the map's label symbols so they yield to labels in
-    // collisions (Mac job 116); vehicle marks stay on top.
-    const alerts = live.layers.filter((l) => l.id.startsWith('live-alert'));
-    const vehicles = live.layers.filter((l) => !l.id.startsWith('live-alert'));
-    const at = style.layers.findIndex((l) => l.id.startsWith('place-')); const symAt = at >= 0 ? at : style.layers.findIndex((l) => l.type === 'symbol');
-    if (symAt >= 0) style.layers.splice(symAt, 0, ...alerts); else style.layers.push(...alerts);
-    style.layers.push(...vehicles);
+    // Alert marks sit under the map's label symbols so they yield to labels in collisions
+    // (Mac job 116); vehicle marks stay on top. Where is decided in live.js (alertBefore).
+    if (live.at >= 0) style.layers.splice(live.at, 0, ...live.under); else style.layers.push(...live.under);
+    style.layers.push(...live.over);
   }
   // Land cover uses the continuous base source. Each drawing's roads and
   // labels also read the ground tiles, at a stable zoom for that drawing.

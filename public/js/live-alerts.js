@@ -13,10 +13,11 @@ export const EFFECT = { NO_SERVICE: 1, REDUCED_SERVICE: 2, SIGNIFICANT_DELAYS: 3
 // major delays (and reduced/modified service, which change what runs).
 export const SERVICE_EFFECTS = new Set([EFFECT.NO_SERVICE, EFFECT.REDUCED_SERVICE, EFFECT.SIGNIFICANT_DELAYS, EFFECT.DETOUR, EFFECT.MODIFIED_SERVICE]);
 
-const textOf = (a) => `${a.header ?? ''} ${a.description ?? ''}`;
-// An elevator outage is named in RTD's own text (the feed has no elevator effect);
-// it applies to the stops it names, which are the station's platforms.
-export const isElevatorOutage = (a) => /elevator/i.test(textOf(a));
+// An elevator outage is named in RTD's own text (the feed has no elevator effect); it applies
+// to the stops it names, which are the station's platforms. Only the headline counts, and it
+// must be about the elevator ("Elevator out of service at ..."): a closure whose text merely
+// says to use the elevator stays a closure.
+export const isElevatorOutage = (a) => /^\W*elevators?\b|\belevator outage\b/i.test(a?.header ?? '');
 
 /**
  * What one alert draws, if anything: 'elevator' on its stops, 'closed' for a stop or
@@ -36,13 +37,35 @@ export function alertKind(a) {
 
 const point = (coordinates, properties) => ({ type: 'Feature', geometry: { type: 'Point', coordinates }, properties });
 
-/** A point halfway along a route's drawn geometry (its bullet/tag country), or null. */
+// Length in a flat approximation (longitude scaled by latitude): only ratios matter here.
+const span = (a, b) => Math.hypot((b[0] - a[0]) * Math.cos(((a[1] + b[1]) / 2) * Math.PI / 180), b[1] - a[1]);
+const lengthOf = (line) => line.reduce((n, c, i) => i ? n + span(line[i - 1], c) : 0, 0);
+
+/**
+ * The point halfway along a route's drawn line, or null. A route drawn in several branches
+ * takes its longest one, so the mark sits on the line itself and never between branches.
+ */
 export function routeMidpoint(feature) {
-  const lines = feature?.geometry?.type === 'LineString' ? [feature.geometry.coordinates]
-    : feature?.geometry?.type === 'MultiLineString' ? feature.geometry.coordinates : [];
-  const coords = lines.flat();
-  return coords.length ? coords[Math.floor(coords.length / 2)] : null;
+  const lines = (feature?.geometry?.type === 'LineString' ? [feature.geometry.coordinates]
+    : feature?.geometry?.type === 'MultiLineString' ? feature.geometry.coordinates : []).filter((l) => l?.length);
+  if (!lines.length) return null;
+  const line = lines.reduce((best, l) => lengthOf(l) > lengthOf(best) ? l : best);
+  let left = lengthOf(line) / 2;
+  for (let i = 1; i < line.length; i++) {
+    const d = span(line[i - 1], line[i]);
+    if (left <= d && d > 0) { const k = left / d; return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * k, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * k]; }
+    left -= d;
+  }
+  return line.at(-1);
 }
+
+/** An alert's link as an https URL, or null: RTD's text comes through the relay, so nothing else is offered. */
+export function safeHttps(url) {
+  try { const u = new URL(url); return u.protocol === 'https:' ? u.href : null; } catch { return null; }
+}
+
+/** The layer id the alert layers go in front of: the map's first place label, else its first symbol. */
+export const alertBefore = (layers) => (layers.find((l) => l.id.startsWith('place-')) ?? layers.find((l) => l.type === 'symbol'))?.id;
 
 /**
  * GeoJSON features for every drawn alert. `routes` is a Map route->directory entry,
@@ -50,14 +73,19 @@ export function routeMidpoint(feature) {
  * `stations` a Map stop id -> { at, name } for rail stations (a closed station
  * platform and its station share the stop id space the feed names).
  * Elevator and closed marks carry cross: true (elevator: a small badge, closed: an X).
- * A route alert that stops all service carries stopAll: true — the 2a not-running
- * hook does not exist on main yet, so live.js leaves a TODO at that seam.
+ * A route alert carries stopAll: true only when it is NO_SERVICE, names the route by itself
+ * (not one trip, stop or direction of it) and is in its active period at `now` (seconds);
+ * live.js hands those to live-now.js's not-running hook.
  */
-export function alertFeatures(alerts, { routes, routeFeatures = [], stops = new Map(), stations = new Map(), aliases = {} } = {}) {
+export function alertFeatures(alerts, { routes, routeFeatures = [], stops = new Map(), stations = new Map(), aliases = {}, now = Date.now() / 1000 } = {}) {
   const byRoute = new Map(routeFeatures.map((f) => [f.properties?.route, f]));
   const features = [];
-  const seen = new Set();
-  const push = (f) => { const k = JSON.stringify([f.properties.kind, f.properties.route, f.properties.stop, f.geometry.coordinates]); if (!seen.has(k)) { seen.add(k); features.push(f); } };
+  const seen = new Map();
+  // A second alert on the same mark adds nothing to draw, but it may be the one that stops the route.
+  const push = (f) => {
+    const k = JSON.stringify([f.properties.kind, f.properties.route, f.properties.stop, f.geometry.coordinates]);
+    if (!seen.has(k)) { seen.set(k, f); features.push(f); } else if (f.properties.stopAll) seen.get(k).properties.stopAll = true;
+  };
   for (const a of alerts?.list ?? []) {
     const kind = alertKind(a);
     if (!kind) continue;
@@ -68,7 +96,7 @@ export function alertFeatures(alerts, { routes, routeFeatures = [], stops = new 
         if (!route) continue;
         const at = routeMidpoint(byRoute.get(route));
         if (!at) continue;
-        push(point(at, { ...base, route, stop: '', stopAll: a.effect === EFFECT.NO_SERVICE, name: routes.get(route)?.name ?? route }));
+        push(point(at, { ...base, route, stop: '', stopAll: a.effect === EFFECT.NO_SERVICE && (a.routeOnly ?? []).includes(raw) && (a.from == null || a.from <= now) && (a.to == null || a.to >= now), name: routes.get(route)?.name ?? route }));
       }
     } else {
       // One elevator badge per alert: a station names several platforms, and a badge

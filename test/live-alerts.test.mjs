@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EFFECT, alertKind, alertFeatures, stoppedRoutes } from '../public/js/live-alerts.js';
+import { EFFECT, alertKind, alertFeatures, alertBefore, isElevatorOutage, routeMidpoint, safeHttps, stoppedRoutes } from '../public/js/live-alerts.js';
 
 const routes = new Map([['E', { mode: 'rail', name: 'E Line' }], ['0', { mode: 'bus', name: 'Broadway' }]]);
 const routeFeatures = [
@@ -25,7 +25,7 @@ test('closed stops win over route marks; unknown routes and stops are skipped', 
   assert.equal(alertKind(alert({ routes: ['E'], stops: ['42'], effect: EFFECT.NO_SERVICE })), 'closed');
   assert.equal(alertKind(alert({ stops: ['42'], effect: EFFECT.DETOUR })), 'closed');
   const fc = alertFeatures({ list: [
-    alert({ routes: ['101E'], effect: EFFECT.NO_SERVICE, header: 'No service' }),
+    alert({ routes: ['101E'], routeOnly: ['101E'], effect: EFFECT.NO_SERVICE, header: 'No service' }),
     alert({ id: '2', routes: ['ZZZ'], effect: EFFECT.DETOUR }),
     alert({ id: '3', stops: ['999'], effect: EFFECT.NO_SERVICE }),
     alert({ id: '4', stops: ['251'], effect: EFFECT.NO_SERVICE, header: 'Station closed' }),
@@ -33,7 +33,7 @@ test('closed stops win over route marks; unknown routes and stops are skipped', 
   assert.equal(fc.features.length, 2);
   assert.equal(fc.features[0].properties.route, 'E');
   assert.equal(fc.features[0].properties.stopAll, true);
-  assert.deepEqual(fc.features[0].geometry.coordinates, [-104.9, 39.8]);
+  assert.ok(Math.abs(fc.features[0].geometry.coordinates[0] - -104.9) < 1e-3 && Math.abs(fc.features[0].geometry.coordinates[1] - 39.8) < 1e-3, 'halfway along the line');
   assert.equal(fc.features[1].properties.kind, 'closed');
   assert.deepEqual(stoppedRoutes(fc), ['E']);
 });
@@ -49,4 +49,79 @@ test('an elevator outage in RTD text marks its station, whatever the effect', ()
 test('empty and missing alerts draw nothing', () => {
   assert.deepEqual(alertFeatures(null, env).features, []);
   assert.deepEqual(alertFeatures({ list: [] }, env).features, []);
+});
+
+const stopped = (list, extra = {}) => stoppedRoutes(alertFeatures({ list }, { ...env, ...extra }));
+
+test('a trip-, stop- or direction-level NO_SERVICE alert does not stop its whole route', () => {
+  assert.deepEqual(stopped([alert({ routes: ['E'], routeOnly: [], trips: ['t1'], effect: EFFECT.NO_SERVICE })]), [], 'one trip canceled');
+  const fc = alertFeatures({ list: [alert({ routes: ['E'], routeOnly: [], trips: ['t1'], effect: EFFECT.NO_SERVICE })] }, env);
+  assert.equal(fc.features.length, 1, 'the route still gets its warning mark');
+  assert.equal(fc.features[0].properties.stopAll, false);
+  assert.deepEqual(stopped([alert({ routes: ['E'], stops: [], routeOnly: [], effect: EFFECT.NO_SERVICE })]), [], 'direction-level: not route-only');
+  assert.deepEqual(stopped([alert({ routes: ['E'], effect: EFFECT.NO_SERVICE })]), [], 'an older payload without routeOnly stops nothing');
+  assert.deepEqual(stopped([alert({ routes: ['E', '0'], routeOnly: ['0'], effect: EFFECT.NO_SERVICE })]), ['0'], 'only the route-only one of two');
+  assert.deepEqual(stopped([alert({ routes: ['E'], routeOnly: ['E'], effect: EFFECT.DETOUR })]), [], 'a detour is not no service');
+});
+
+test('a route-only NO_SERVICE alert stops the route only within its active period', () => {
+  const a = (from, to) => alert({ routes: ['E'], routeOnly: ['E'], effect: EFFECT.NO_SERVICE, from, to });
+  assert.deepEqual(stopped([a(null, null)], { now: 1000 }), ['E']);
+  assert.deepEqual(stopped([a(900, 1100)], { now: 1000 }), ['E']);
+  assert.deepEqual(stopped([a(1100, 2000)], { now: 1000 }), [], 'not started yet');
+  assert.deepEqual(stopped([a(100, 900)], { now: 1000 }), [], 'already ended');
+});
+
+test('a later route-only alert on a marked route still stops it', () => {
+  assert.deepEqual(stopped([
+    alert({ id: '1', routes: ['E'], routeOnly: [], trips: ['t'], effect: EFFECT.NO_SERVICE }),
+    alert({ id: '2', routes: ['E'], routeOnly: ['E'], effect: EFFECT.NO_SERVICE }),
+  ]), ['E']);
+});
+
+test('mentioning an elevator in free text does not make a closure an elevator badge', () => {
+  const closure = alert({ stops: ['251'], effect: EFFECT.NO_SERVICE, header: 'Station closed', description: 'Use the elevator at 49th Ave to reach the other platform.' });
+  assert.equal(isElevatorOutage(closure), false);
+  assert.equal(alertKind(closure), 'closed');
+  assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.NO_SERVICE, header: 'Stop closed, use the elevator' })), 'closed');
+  assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.OTHER_EFFECT, header: 'Elevator out of service at 48th Ave' })), 'elevator');
+});
+
+test('routeMidpoint is on the line at half its length, on one branch', () => {
+  const line = (coordinates) => ({ geometry: { type: 'LineString', coordinates } });
+  // Vertices bunched at one end: the middle vertex is not the middle of the line.
+  const near = (p, x, y) => assert.ok(Math.abs(p[0] - x) < 1e-6 && Math.abs(p[1] - y) < 1e-6, JSON.stringify(p));
+  near(routeMidpoint(line([[0, 0], [0.1, 0], [0.2, 0], [4, 0]])), 2, 0);
+  const multi = { geometry: { type: 'MultiLineString', coordinates: [[[0, 0], [0, 1]], [[5, 0], [5, 4]], [[9, 9], [9, 9.5]]] } };
+  near(routeMidpoint(multi), 5, 2);
+  assert.equal(routeMidpoint(null), null);
+  assert.equal(routeMidpoint(line([])), null);
+});
+
+test('only https links are offered in the popup', () => {
+  assert.equal(safeHttps('https://www.rtd-denver.com/alert'), 'https://www.rtd-denver.com/alert');
+  for (const bad of ['javascript:alert(1)', 'http://rtd-denver.com', 'data:text/html,x', '//evil.example/x', '/relative', '', undefined]) assert.equal(safeHttps(bad), null, String(bad));
+});
+
+test('alertBefore: the first place label, else the first symbol, else nothing', () => {
+  assert.equal(alertBefore([{ id: 'a', type: 'line' }, { id: 'street', type: 'symbol' }, { id: 'place-x', type: 'symbol' }]), 'place-x');
+  assert.equal(alertBefore([{ id: 'a', type: 'line' }, { id: 'street', type: 'symbol' }]), 'street');
+  assert.equal(alertBefore([{ id: 'a', type: 'line' }]), undefined);
+});
+
+test('popup styles are scoped to the Live alert popup, so other popups look as before', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const selectors = [...html.matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((m) => m[1].split(',')).map((s) => s.trim()).filter((s) => s.includes('maplibregl-popup'));
+  assert.ok(selectors.length > 0);
+  for (const s of selectors) assert.match(s, /^\.live-alert-box[ .]/, s);
+});
+
+test('route alert marks always draw their icon; their tag text yields to names', async () => {
+  const { alertLayers } = await import('../public/js/live.js');
+  const layer = alertLayers().find((l) => l.id === 'live-alert-routes');
+  assert.equal(layer.layout['icon-allow-overlap'], true);
+  assert.equal(layer.layout['text-optional'], true);
+  assert.equal(layer.layout['text-allow-overlap'], false);
+  assert.ok(typeof layer.minzoom === 'number' && layer.minzoom <= 10);
 });
