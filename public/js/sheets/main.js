@@ -68,6 +68,15 @@ const home = hub ? [hub[0], hub[1] - 0.035] : [(west + east) / 2, (south + north
 // empty: the host answers a file it doesn't have with the front page.
 const isTile = (path) => path.startsWith('/tiles/');
 const notTile = (data) => new Uint8Array(data)[0] === 0x3c;
+const readEarly = async (plain, signal) => {
+  const path = new URL(plain).pathname;
+  const response = await fetch(plain, { signal });
+  if (isTile(path) && !response.ok) return new ArrayBuffer(0);
+  if (!response.ok) throw new Error(`${response.status} ${plain}`);
+  const data = await response.arrayBuffer();
+  // The front page comes back with the tiles' own type (public/_headers): it is known by its "<".
+  return isTile(path) && notTile(data) ? new ArrayBuffer(0) : data;
+};
 let routeStopData = { type: 'FeatureCollection', features: [] };
 const readRouteStops = routeStopSource(new URL('../../data/route-stops.geojson', import.meta.url));
 let stopRequest = 0;
@@ -80,15 +89,18 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
     const data = await early;
     // The continuous ground and a drawing's ground can ask for the same tile.
     // Keep the opening promise for both; each worker transfer needs its own buffer.
+    // This is only the fixed startup set from index.html, never later views.
     if (data) return { data: data.slice(0) };
-    delete window.early[path];
+    // A failed page preload needs one shared retry, independent of either
+    // consumer's cancellation, just like the original page-owned preload.
+    const retry = window.early[path] === early ? (window.early[path] = readEarly(plain)) : window.early[path];
+    try { return { data: (await retry).slice(0) }; }
+    catch (error) {
+      if (window.early[path] === retry) delete window.early[path];
+      throw error;
+    }
   }
-  const response = await fetch(plain, { signal: abort.signal });
-  if (isTile(path) && !response.ok) return { data: new ArrayBuffer(0) };
-  if (!response.ok) throw new Error(`${response.status} ${plain}`);
-  const data = await response.arrayBuffer();
-  // The front page comes back with the tiles' own type (public/_headers): it is known by its "<".
-  return { data: isTile(path) && notTile(data) ? new ArrayBuffer(0) : data };
+  return { data: await readEarly(plain, abort.signal) };
 });
 // `only`: the drawings to install before the opening view is shown.
 function mapStyle(t, only = null) {

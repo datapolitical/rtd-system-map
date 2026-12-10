@@ -37,7 +37,8 @@ function worker(site = {}, { offline = false } = {}) {
       const path = new URL(urlOf(request)).pathname;
       requests.push(request);
       if (request.cache === 'only-if-cached') {
-        return path in state.httpCache ? new Response(state.httpCache[path]) : new Response(null, { status: 504 });
+        if (!(path in state.httpCache)) throw new TypeError('HTTP cache miss');
+        return new Response(state.httpCache[path]);
       }
       fetched.push(path);
       if (state.offline) throw new Error('offline');

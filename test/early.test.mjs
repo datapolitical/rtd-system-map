@@ -42,3 +42,27 @@ test('a failed preload can still be fetched by the map', async () => {
   assert.deepEqual([...new Uint8Array((await request(path)).data)], [4]);
   assert.equal(fetched, 1);
 });
+
+test('concurrent consumers of a failed preload share one retry and separate buffers', async () => {
+  const path = '/tiles/ground/10/213/388.pbf';
+  let fetched = 0;
+  const request = protocol({ [path]: Promise.resolve(null) }, async () => {
+    fetched++;
+    return new Response(new Uint8Array([7]));
+  });
+  const [first, second] = await Promise.all([request(path), request(path)]);
+  structuredClone(first.data, { transfer: [first.data] });
+  assert.deepEqual([...new Uint8Array(second.data)], [7]);
+  assert.equal(fetched, 1);
+});
+
+test('a rejected shared retry does not poison later requests', async () => {
+  const path = '/tiles/ground/10/213/388.pbf';
+  let fetched = 0;
+  const request = protocol({ [path]: Promise.resolve(null) }, async () => {
+    if (++fetched === 1) throw new TypeError('network error');
+    return new Response(new Uint8Array([8]));
+  });
+  await assert.rejects(request(path), /network error/);
+  assert.deepEqual([...new Uint8Array((await request(path)).data)], [8]);
+});
