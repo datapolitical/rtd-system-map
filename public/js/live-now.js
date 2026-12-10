@@ -157,7 +157,7 @@ const anyOf = (routes) => routes.length ? ['any', ...routes.map(hasRoute)] : fal
  * Safe to call again with fresh tiers: originals are restored and recaptured first.
  */
 export function applyLiveNow(map, tiers, modes = new Map()) {
-  if (!map.getStyle()) return;
+  if (typeof map.getStyle !== 'function' || !map.getStyle()) return;
   restore(map);
   capture(map);
   if (!tiers?.size) return;

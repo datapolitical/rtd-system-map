@@ -88,7 +88,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     return nowRequest;
   }
   function recomputeNow() {
-    if (!on || !nowData || !map.getStyle()) return;
+    if (!on || !nowData || typeof map.getStyle !== 'function' || !map.getStyle()) return;
     const now = clockIn(new Date(), nowData.index.tz);
     nowMinute = now.minutes;
     nowTiers = routeTiers(nowData.index, nowData.byPattern, now);
