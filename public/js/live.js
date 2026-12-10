@@ -1,6 +1,6 @@
 // Live 1: positions over the continuous map. Frequency still describes the usual schedule.
 import { liveFeed } from './live-feed.js';
-import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, BUSES_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
+import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { statusLine } from './live-status.js';
@@ -20,17 +20,26 @@ export function vehicleLayers(theme) {
     'text-optional': true,
   };
   return [
-    { id: 'live-buses', type: 'symbol', source: 'live-vehicles', minzoom: BUSES_FROM,
+    // Every vehicle at every zoom (2026-12-09): the same heading mark grows from a small
+    // dot into today's bus pin with no jump at NUMBERS_FROM, where its number appears.
+    { id: 'live-buses', type: 'symbol', source: 'live-vehicles',
       filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common,
-        'icon-image': 'live-bus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.8, 16, 1.05],
-      } },
-    // Symbol layout expressions use integer zooms. A layer gate uses the actual camera,
-    // so numbers really begin at 14.5, rather than waiting for layout zoom 15.
+        'icon-image': 'live-bus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 0, 0.14, 6, 0.2, 9, 0.3, 11, 0.5, 12, 0.8, 16, 1.05],
+      }, paint: { 'icon-opacity': offOpacity } },
+    // A layer gate uses the actual camera, so numbers really begin at NUMBERS_FROM,
+    // rather than waiting for integer symbol layout zoom. Numbers may overlap (crowding
+    // downtown is accepted); a hidden number on a visible bus would be worse.
     { id: 'live-bus-numbers', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
       filter: ['==', ['get', 'mode'], 'bus'], layout: {
         'text-font': ['Overpass ExtraBold'], 'text-field': ['get', 'route'],
         'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 1],
+        'text-allow-overlap': true, 'text-ignore-placement': true,
       }, paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 1.5 } },
+    { id: 'live-train-dots', type: 'symbol', source: 'live-vehicles', maxzoom: TRAINS_FROM,
+      filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
+        'icon-image': ['concat', 'live-rail-', ['get', 'route']],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 0, 0.2, 6, 0.32, TRAINS_FROM, 0.85],
+      }, paint: { 'icon-opacity': offOpacity } },
     { id: 'live-trains', type: 'symbol', source: 'live-vehicles', minzoom: TRAINS_FROM,
       filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
         'icon-image': ['concat', 'live-rail-', ['get', 'route']],
@@ -126,19 +135,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       const r = routes.get(f.properties.route);
       f.properties.ink = r.color ? railInk(theme(), r.color).ink : PALETTES[theme()].ground;
     }
-    const from = new Map(positions.features.map((f) => [f.properties.id, f.geometry.coordinates]));
-    cancelAnimationFrame(frame);
-    if (reduced.matches || !from.size || !next.length) return draw({ type: 'FeatureCollection', features: next });
-    const start = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / 700), k = 1 - (1 - t) ** 2;
-      draw({ type: 'FeatureCollection', features: next.map((f) => {
-        const was = from.get(f.properties.id), to = f.geometry.coordinates;
-        return !was ? f : { ...f, geometry: { type: 'Point', coordinates: to.map((v, i) => was[i] + (v - was[i]) * k) } };
-      }) });
-      if (t < 1 && on) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
+    // Vehicles jump to each new position (2026-12-09 decision); no gliding.
+    void reduced;
+    return draw({ type: 'FeatureCollection', features: next });
   }
 
   function refresh() {

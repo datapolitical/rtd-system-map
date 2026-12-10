@@ -14,8 +14,18 @@
 // `setStoppedAll(['A', '15'])` — or `window.__rtdLiveStopAll([...])` — with the routes whose
 // alert stops all their service; they draw as not running until the set changes.
 import { servicesOn, addDays, clock } from './panel/departures.js';
+import { LINE_FADE } from './live-state.js';
 
 export const WINDOW_MIN = 90;
+
+/** Line-opacity multiplier while Live is on (default 1 = no fade; Chris picks from review captures). */
+export let lineFade = LINE_FADE;
+let lastApply = null;
+export function setLineFade(v) {
+  lineFade = Math.min(1, Math.max(0, Number(v) || 0));
+  if (lastApply) applyLiveNow(lastApply.map, lastApply.tiers, lastApply.modes);
+}
+globalThis.__rtdSetLineFade = setLineFade;
 
 /** Routes an alert stops entirely (the alerts worker fills this in; empty when it has not). */
 export const stoppedAll = new Set();
@@ -168,6 +178,7 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
   if (typeof map.getStyle !== 'function' || !map.getStyle()) return;
   restore(map);
   capture(map);
+  lastApply = { map, tiers, modes };
   if (!tiers?.size) return;
 
   const notRunning = [...tiers].filter(([, t]) => !t.running).map(([r]) => r);
@@ -187,11 +198,13 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
       if (kind === 'rail') {
         const w = orig.paint['line-width'];
         if (typeof w === 'number') map.setPaintProperty(layer.id, 'line-width', ['case', idle, 1, w]);
-        map.setPaintProperty(layer.id, 'line-opacity', ['case', idle, 0.35, 1]);
+        map.setPaintProperty(layer.id, 'line-opacity', ['*', ['case', idle, 0.35, 1], lineFade]);
       } else if (kind === 'rail-rim') {
         const w = orig.paint['line-width'];
         if (typeof w === 'number') map.setPaintProperty(layer.id, 'line-width', ['case', idle, 2.4, w]);
-      } else map.setPaintProperty(layer.id, 'line-opacity', ['case', idle, 0, 1]);
+        const o = orig.paint['line-opacity'];
+        map.setPaintProperty(layer.id, 'line-opacity', typeof o === 'number' || Array.isArray(o) ? ['*', o, lineFade] : lineFade);
+      } else map.setPaintProperty(layer.id, 'line-opacity', ['*', ['case', idle, 0, 1], lineFade]);
       continue;
     }
     if (kind === 'letter' || kind === 'letter-disc' || kind === 'letter-chip') {
@@ -211,7 +224,7 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
       expr.push(liveIdle, addPlus(hairline), orig.paint['line-width']);
       map.setPaintProperty(layer.id, 'line-width', expr);
     }
-    map.setPaintProperty(layer.id, 'line-opacity', ['case', liveIdle, 0.35, 1]);
+    map.setPaintProperty(layer.id, 'line-opacity', ['*', ['case', liveIdle, 0.35, 1], lineFade]);
     if (kind === 'bus-rim' || kind === 'bus-spine') {
       // The rim and spine belong to frequent streets; under Live they follow the live tier.
       map.setFilter(layer.id, ['all', orig.filter, ['any', ['!', anyOf(known)], liveFrequent]]);

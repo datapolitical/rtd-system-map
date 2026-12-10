@@ -1,11 +1,11 @@
 // Live 1's drawing and status rules. All route facts come from the build.
-import { band, pillText, zoomNote } from './age.js';
+import { pillText } from './age.js';
 import { POLL_MS, STALE_S, routeOf, vehicle } from './realtime.js';
 import { offTrack } from './track.js';
 
 export const TRAINS_FROM = 9.75;
-export const BUSES_FROM = 13;
-export const NUMBERS_FROM = 14.5;
+export const NUMBERS_FROM = 12;
+export const LINE_FADE = 1;
 export const OFF_TRACK_M = 200;
 export const OFF_TRACK_OPACITY = 0.45;
 export const QUIET_MS = POLL_MS * 4;
@@ -49,7 +49,9 @@ export function vehicleFeatures(latest, routes, aliases, tracks) {
   return features;
 }
 
-/** Debounced, expiring guidance; a loading/failure line always has priority. */
+/** Debounced, expiring guidance; a loading/failure line always has priority.
+ * Every vehicle is drawn at every zoom (2026-12-09); the only note left is
+ * that route numbers begin at zoom 12, shown at most once per Live session. */
 export function zoomGuidance() {
   let noted = -1, resting = 0, expires = 0, line = null;
   return {
@@ -59,10 +61,10 @@ export function zoomGuidance() {
       if (blocked) { noted = -1; line = null; return null; }
       if (now >= expires) line = null;
       if (moving || now < resting) return line;
-      const next = band(zoom, TRAINS_FROM, BUSES_FROM);
+      const next = zoom < NUMBERS_FROM ? 0 : 1;
       if (next !== noted) {
         noted = next;
-        line = zoomNote(zoom, TRAINS_FROM, BUSES_FROM);
+        line = zoom < NUMBERS_FROM ? 'Zoom in for route numbers.' : null;
         expires = now + NOTE_MS;
       }
       return line;

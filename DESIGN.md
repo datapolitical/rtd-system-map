@@ -417,10 +417,13 @@ map for right now:
   keeps its shape. Each says when it starts again.
 - **Calendar:** holidays and service changes come from the feed's calendar,
   so on Thanksgiving Live shows Thanksgiving service.
-- **Vehicles:** trains move at their live positions from zoom 9.75, where
-  the rail letters begin, and buses from zoom 13, with their route numbers
-  from 14.5. When Live is on and part of that is out of view, the map says
-  so once (see below).
+- **Vehicles:** every vehicle is on the map at every zoom while Live is on
+  (2026-12-09): small heading dots when zoomed out, growing without a jump
+  into the usual pins; bus route numbers from zoom 12, train letters from
+  9.75. Vehicles jump to each new position rather than gliding. A fade
+  multiplier on route-line opacity (default 1, no fade) sits on top of the
+  Live line drawing; Chris picks its value from review captures. Tapping
+  Live never moves the camera.
 - **A train off its track is drawn fainter**, at 45%: one more than 200 m
   from its own line's track, as the map draws it (the routes file, read in
   the page and measured at each update; `public/js/track.js`). That is a
@@ -455,12 +458,11 @@ dot stops pulsing and dims, and the age stays on the pill. Before the first
 positions arrive it reads just "Live". Tapping it again returns to the full
 map.
 
-Live says why when the screen shows nothing live. When it's turned on, and
-when the zoom later settles on the other side of a threshold, a line on the
-map says what's missing: below 9.75, "Zoom in to see the trains."; from 9.75
-to 13, "Trains are on the map. Zoom in for buses."; from 13, nothing. It waits
-for the zoom to rest for a moment, so a pinch doesn't make it chatter, and
-goes after a few seconds. A loading or failure line takes its place.
+Below zoom 12 the map says once "Zoom in for route numbers." — every vehicle
+is already drawn there, only the numbers wait. It never tells you to zoom in
+to see a vehicle. It waits for the zoom to rest for a moment, so a pinch
+doesn't make it chatter, and goes after a few seconds. A loading or failure
+line takes its place.
 
 If RTD's live feeds fail, Live still shows the schedule for now and says
 plainly that positions and alerts aren't loading.
@@ -6393,6 +6395,11 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   (plain routes bundle, Regional Express keeps its own style). RTD's own
   Rail and Flatiron Flyer map (May 2022) drew FF as its own line.
 
+- 2026-12-09: Live shows every vehicle at every zoom: small heading dots
+  growing into today's pins with no jump at zoom 12 (bus numbers from 12,
+  train letters from 9.75); tapping Live never moves the camera; vehicles
+  jump to each new position. A line-fade multiplier (default 1) is built
+  for Chris to judge from review captures before it is set.
 - 2026-12-09: The express is drawn over rail from zoom 12 (#348): under rail it
   was hidden for about 250 m into Union Station and never met the mark. Ink
   buses stay under rail. Below zoom 12 it stays under rail (a knot across

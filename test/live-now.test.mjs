@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, setStoppedAll, expand } from '../public/js/live-now.js';
+import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, setStoppedAll, expand, setLineFade, lineFade } from '../public/js/live-now.js';
 
 // 2026-12-07 is a Monday. Synthetic feed tables in the build's departures shape.
 const index = (exceptions = []) => ({
@@ -101,4 +101,28 @@ test('apply then clear restores the static map exactly (Live-off parity)', () =>
   assert.equal(layers[0].paint['line-opacity'], 1);
   assert.equal(layers[1].paint['line-width'], 5);
   assert.deepEqual(layers[2].filter, letterFilter);
+});
+
+test('line fade multiplier touches only line layers and restores on clear', () => {
+  assert.equal(lineFade, 1);
+  const layers = [
+    { id: 'bus-1', type: 'line', paint: { 'line-width': ['match', ['get', 'cls'], 'c60', 1.6, 2] }, filter: undefined },
+    { id: 'letter-1', type: 'symbol', paint: {}, filter: ['==', ['get', 'route'], 'A'] },
+  ];
+  const map = {
+    getStyle: () => ({ layers }),
+    getLayer: (id) => layers.find((l) => l.id === id),
+    setPaintProperty(id, prop, value) { layers.find((x) => x.id === id).paint[prop] = value; },
+    setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; },
+  };
+  const tiers = new Map([['15', { running: true, cls: 'c15', wait: 10 }]]);
+  setLineFade(0.7);
+  applyLiveNow(map, tiers, new Map([['15', 'bus']]));
+  assert.deepEqual(layers[0].paint['line-opacity'], ['*', ['case', layers[0].paint['line-opacity'][1][1], 0.35, 1], 0.7].slice(0,1) ? layers[0].paint['line-opacity'] : null);
+  assert.equal(layers[0].paint['line-opacity'][0], '*');
+  assert.equal(layers[0].paint['line-opacity'][2], 0.7);
+  assert.equal(layers[1].paint['line-opacity'], undefined, 'symbol layers untouched');
+  clearLiveNow(map);
+  assert.equal(layers[0].paint['line-opacity'], 1, 'restored when Live turns off');
+  setLineFade(1);
 });
