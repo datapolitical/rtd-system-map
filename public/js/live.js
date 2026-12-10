@@ -247,13 +247,20 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     const wide = Math.max(200, Math.min(300, innerWidth - 48));
     alertPopup = new maplibregl.Popup({ closeOnClick: true, maxWidth: `${wide}px`, offset: 18 }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);
     // MapLibre does not pan a popup into view: keep it on screen with a margin (top clears search/Live controls).
-    requestAnimationFrame(() => {
-      const r = alertPopup?.getElement()?.getBoundingClientRect();
-      if (!r) return;
+    // Fit on 'open' (layout settled) with rAF/timeout retries: a plain rAF raced the popup's
+    // positioning on repeat taps and left later popups clipped (Mac job 114).
+    const fit = () => {
+      const popupEl = alertPopup?.getElement();
+      const r = popupEl?.getBoundingClientRect();
+      if (!r || popupEl.dataset.fitted) return;
+      popupEl.dataset.fitted = '1';
       const dx = r.right > innerWidth - 12 ? -(r.right - (innerWidth - 12)) : r.left < 12 ? 12 - r.left : 0;
       const dy = r.bottom > innerHeight - 12 ? -(r.bottom - (innerHeight - 12)) : r.top < 84 ? 84 - r.top : 0;
       if (dx || dy) map.panBy([dx, dy], { duration: reduced.matches ? 0 : 250 });
-    });
+    };
+    alertPopup.on('open', fit);
+    requestAnimationFrame(fit);
+    setTimeout(fit, 80);
     return true;
   }
   return {
