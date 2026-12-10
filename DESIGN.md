@@ -4247,6 +4247,15 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
 
 ## Decision log
 
+- 2026-12-09: Live 2a (#369) draws the next 90 minutes: per-route tiers from
+  the departures tables and the feed's calendar (no schedule summary build
+  was added; one series per pattern stands for its trips), bus streets at
+  their strongest running route's width, idle lines as faint hairlines whose
+  panel says when they start again, rail hairlines without their letter.
+  Turning Live off restores the captured paint and filters exactly. A
+  `setStoppedAll` hook (`public/js/live-now.js`) lets the alerts worker draw
+  a stopped line as not running; alerts themselves are not implemented here.
+
 - 2026-12-09: Mac verification of Live 1 found missing bus numbers at 14.5,
   two visible Union Station train arrows without letters, a retained snapshot
   after opt-out, warnings over the stop-group key, and lost first-activation
