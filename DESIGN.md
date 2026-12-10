@@ -993,7 +993,8 @@ Cloudflare Durable Object (`live/`, class `LiveRoom`) fetches the feeds
 while anyone has Live on and sends each change to every open page over a
 WebSocket (`/live/stream`, a Pages Function that hands the socket to the
 object; same-origin only). The object polls RTD for vehicles every 10 seconds
-(see "Vehicle positions: GraphQL first" below; predictions stay at 15), asks for
+(see "Vehicle positions: GraphQL first" below), sends the cards' predictions on the
+same 10-second beat (the TripUpdate feed itself is read at most once every 15), asks for
 alerts once a minute, stores the latest decoded state, and stops polling when
 the last page leaves, so RTD sees a fixed, small number of requests a minute from the
 whole site, and nothing at all when nobody is watching. A page that connects
@@ -1042,9 +1043,20 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   vehicles, about 713 against about 380). A `2070` timestamp means "no fix time":
   the vehicle is kept, dated to the snapshot, and listed in the snapshot's
   `uncertain` ids. GraphQL's `routeId` is the route's short name, which differs
-  from GTFS for a few routes (BOUND is BOND), so the page's route table must
-  learn those names (not done yet: the build learns names from the GTFS-RT feeds only); `*LX` routes are unpublished tripper
-  buses with no headsign.
+  from GTFS for a few routes (BOUND where GTFS says "Bound", route id BOND), so the
+  build adds each GTFS route's short name and the last part of its NextRide
+  `route_url` (upper-cased) to `meta.live.routes` (`routeNames` in
+  `scripts/lib/realtime.mjs`; derived, never listed by hand). The page logs each
+  realtime route name it can't place once per page load, and the relay logs each
+  GraphQL route name it sees once per object start (names only). `*LX` routes are
+  unpublished tripper buses with no headsign and are not on the map.
+- **Back-off.** After a 401/403 or a bad reply (a rotated key), GraphQL is skipped
+  for 5 minutes, doubling to 30 while it keeps failing, and the public feed serves
+  meanwhile (log: `reason=backoff`). The first 401/403 aborts the other tiles'
+  requests. The wait is in memory, so a restarted object tries once straight away.
+- The snapshot's `at` is never more than 60 seconds ahead of the relay's clock,
+  so one vehicle with a bogus future time can't date the whole snapshot. The
+  `uncertain` list is sent but nothing in the page reads it yet.
 - Polling still stops when nobody has Live open, so at most 8,640 alarm runs a
   day, inside Cloudflare's free plan. TripUpdate and Alerts are unchanged.
 
