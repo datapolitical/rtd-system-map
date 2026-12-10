@@ -1,3 +1,4 @@
+import { checkURL } from '../../scripts/lib/ports.mjs';
 // npm run check:evidence -- --url http://127.0.0.1:8788 --profile sheets
 // --seed picks the sampled stations; --count how many (default 3); --sample-zooms
 // the zooms they are captured at (default 14 for sheets, 13.37 for the trial).
@@ -18,7 +19,7 @@ const arg = (name, fallback) => {
 const profile = arg('profile', 'sheets');
 if (!['sheets', 'smooth-zoom'].includes(profile)) throw new Error('Choose --profile sheets or smooth-zoom. Classic is historical recall only.');
 const root = path.resolve(arg('source-root', '.'));
-const base = new URL(arg('url', 'http://127.0.0.1:8788'));
+const base = new URL(arg('url', checkURL()));
 const out = path.resolve(arg('out', `qa/.scratch/evaluation/${profile}`));
 const seed = Number(arg('seed', '21'));
 const count = Number(arg('count', '3'));

@@ -1,3 +1,4 @@
+import { checkURL } from '../../scripts/lib/ports.mjs';
 // A page opened the way the checks' fixture opens one, for scripts outside
 // Playwright Test (the sweep, probes): headless Chromium with software GL
 // (never WebKit: see qa/playwright.config.mjs), an iPhone 14 viewport, the
@@ -7,7 +8,7 @@ import { install } from './detect.mjs';
 import { stubAnalytics } from './analytics.mjs';
 import { mapPath } from './where.mjs';
 
-export const BASE = (process.env.CHECK_URL || 'http://127.0.0.1:8788').replace(/\/$/, '');
+export const BASE = checkURL();
 const phone = { ...devices['iPhone 14'] };
 delete phone.defaultBrowserType;
 

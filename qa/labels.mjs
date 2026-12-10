@@ -1,3 +1,4 @@
+import { checkURL } from '../scripts/lib/ports.mjs';
 // Compare label pixels in the common world area after a 100 px horizontal pan.
 // Geometry and controls are hidden only in these diagnostic captures. A label
 // that flips, changes text, disappears or moves produces different pixels.
@@ -7,7 +8,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { SHEETS } from '../public/js/sheets/style.js';
 
-const base = process.argv[2] ?? 'http://localhost:8788/';
+const base = process.argv[2] ?? `${checkURL()}/`;
 const out = process.argv[3] ?? 'qa/.scratch/labels';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
