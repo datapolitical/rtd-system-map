@@ -18,7 +18,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { scheduleDue, whatChanged } from './check.mjs';
-import { checkSite, markersFromIndexHtml, siteTransition } from './site-check.mjs';
+import { checkSite, markersFromIndexHtml, mergeSentState, parseSentState, siteTransition } from './site-check.mjs';
 
 const SITE = (process.env.RTD_SITE_URL ?? 'https://rtd-system-map.pages.dev').replace(/\/$/, '');
 const PUBLIC_URL = (process.env.RTD_PUBLIC_URL ?? 'https://map.chrisfnicholson.com/').replace(/\/?$/, '/');
@@ -47,13 +47,20 @@ async function alert(title, message) {
     console.log('no Pushover keys in the environment; not sent');
     return false;
   }
-  const res = await fetch('https://api.pushover.net/1/messages.json', {
-    method: 'POST',
-    body: new URLSearchParams({ token, user, title, message, url: SITE, url_title: 'The live map' }),
-    signal: AbortSignal.timeout(30_000),
-  });
-  console.log(`alert: ${res.status}`);
-  return res.ok;
+  try {
+    const res = await fetch('https://api.pushover.net/1/messages.json', {
+      method: 'POST',
+      body: new URLSearchParams({ token, user, title, message, url: SITE, url_title: 'The live map' }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    console.log(`alert: ${res.status}`);
+    return res.ok;
+  } catch (err) {
+    // A Pushover outage must not kill the rest of this hourly run; state is
+    // only saved after a successful send, so next hour retries the alert.
+    console.log(`alert: could not send (${err instanceof Error ? err.message : String(err)})`);
+    return false;
+  }
 }
 
 // The public address answers, and serves the map (issue #189): a DNS,
@@ -63,9 +70,9 @@ async function alert(title, message) {
 // as the data-change alert, under `site`, and only advances once an alert is
 // sent (or there is nothing to send), so a transition alerts exactly once.
 async function saveState(patch) {
-  const cur = JSON.parse(await readFile(STATE, 'utf8').catch(() => 'null'));
+  const cur = parseSentState(await readFile(STATE, 'utf8').catch(() => 'null'));
   await mkdir(path.dirname(STATE), { recursive: true });
-  await writeFile(`${STATE}.next`, JSON.stringify({ ...(cur ?? {}), ...patch }, null, 2));
+  await writeFile(`${STATE}.next`, JSON.stringify(mergeSentState(cur, patch), null, 2));
   await rename(`${STATE}.next`, STATE);
 }
 
@@ -73,10 +80,16 @@ let markers = [];
 try {
   markers = markersFromIndexHtml(await readFile(new URL('../public/index.html', import.meta.url), 'utf8'));
 } catch {
-  console.log('site: no built index.html beside watch.mjs; checking status only');
+  console.log('site: no built index.html beside watch.mjs; cannot verify the page');
 }
-const site = await checkSite({ url: PUBLIC_URL, markers });
-const prior = JSON.parse(await readFile(STATE, 'utf8').catch(() => 'null'));
+// With no markers we cannot tell the map from a generic 200 error page, so
+// that is DOWN (alerted once), never a silent pass. Note the markers come
+// from this checkout: if it is ahead of the deployed page, a newly added id
+// false-alerts down once and recovered once the deploy catches up.
+const site = markers.length
+  ? await checkSite({ url: PUBLIC_URL, markers })
+  : { up: false, reason: 'no built index.html beside watch.mjs to derive markers from' };
+const prior = parseSentState(await readFile(STATE, 'utf8').catch(() => 'null'));
 const transition = siteTransition(prior?.site?.down, site.up);
 if (!site.up) console.log(`site: DOWN at ${PUBLIC_URL} (${site.reason})`);
 if (transition === 'down') {
@@ -89,8 +102,6 @@ if (transition === 'down') {
   if (!dryRun && (await alert('RTD map: public address recovered', `${PUBLIC_URL} is answering again and serves the map.`))) {
     await saveState({ site: { down: false, at: new Date().toISOString() } });
   }
-} else if (site.up && prior?.site?.down === false && prior?.site) {
-  // Already recorded up; nothing to persist.
 } else if (site.up && !prior?.site && !dryRun) {
   // First sighting, answering: record up so a later recovery alerts once.
   await saveState({ site: { down: false, at: new Date().toISOString() } });
@@ -125,7 +136,7 @@ if (!changes.length) {
 }
 
 const key = createHash('sha256').update(changes.join('\n')).digest('hex');
-const sent = JSON.parse(await readFile(STATE, 'utf8').catch(() => 'null'));
+const sent = parseSentState(await readFile(STATE, 'utf8').catch(() => 'null'));
 console.log(`changed since ${meta.built}:\n  ${changes.join('\n  ')}`);
 if (dryRun) process.exit(0);
 if (sent?.key === key) {

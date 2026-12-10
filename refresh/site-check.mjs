@@ -31,6 +31,26 @@ export async function checkSite({ url, markers = [], fetchImpl = fetch, timeoutM
   return { up: true };
 }
 
+// Parse the shared state file defensively: a truncated/corrupt file (an
+// interrupted write, a manual edit) must never kill the hourly run before
+// it can alert. Unknown state reads as "no prior alert", which
+// siteTransition treats as up, so a down site still alerts once.
+export function parseSentState(text) {
+  try {
+    const v = JSON.parse(text);
+    return v && typeof v === 'object' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+// Merge a patch into prior state (never replace): the same file holds both
+// the data-change alert record and the public-address `site` state, and
+// either write clobbering the other would re-fire alerts every hour.
+export function mergeSentState(cur, patch) {
+  return { ...(cur ?? {}), ...patch };
+}
+
 // Alert exactly once per transition. prevDown is the persisted boolean from
 // the last alerted state (undefined before the first run = treated as up, so
 // a site that was already down before this check existed still alerts once).

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { checkSite, markersFromIndexHtml, siteTransition } from '../refresh/site-check.mjs';
+import { checkSite, markersFromIndexHtml, mergeSentState, parseSentState, siteTransition } from '../refresh/site-check.mjs';
 
 const url = 'https://map.example.test/';
 const html = '<!doctype html><div id="map"></div><div id="search"></div>';
@@ -37,4 +37,28 @@ test('alerts fire once per transition, never repeatedly while down or up', () =>
   assert.equal(siteTransition(true, true), 'recovered');
   assert.equal(siteTransition(false, true), null); // still up: no alert
   assert.equal(siteTransition(undefined, true), null);
+});
+
+test('a corrupt or non-object state file parses as no prior state, never throws', () => {
+  assert.equal(parseSentState('{"key":"truncated'), null);
+  assert.equal(parseSentState('not json at all'), null);
+  assert.equal(parseSentState('"a string"'), null);
+  assert.equal(parseSentState('null'), null);
+  assert.deepEqual(parseSentState('{"site":{"down":true}}'), { site: { down: true } });
+  // ...so a down site still alerts once from unknown state.
+  assert.equal(siteTransition(parseSentState('garbage')?.site?.down, false), 'down');
+});
+
+test('state writes merge: a data-change record never clobbers site state, and vice versa', () => {
+  const afterSite = mergeSentState({ key: 'abc', at: 't1' }, { site: { down: true } });
+  assert.deepEqual(afterSite, { key: 'abc', at: 't1', site: { down: true } });
+  const afterData = mergeSentState(afterSite, { key: 'def', at: 't2', changes: ['x'] });
+  assert.deepEqual(afterData.site, { down: true });
+  assert.equal(afterData.key, 'def');
+});
+
+test('the probe passes a timeout signal to fetch', async () => {
+  let seen;
+  await checkSite({ url, markers, fetchImpl: async (u, opts) => { seen = opts; return { ok: true, status: 200, text: async () => html }; } });
+  assert.ok(seen.signal instanceof AbortSignal);
 });
