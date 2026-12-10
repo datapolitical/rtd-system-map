@@ -88,7 +88,7 @@ test('apply then clear restores the static map exactly (Live-off parity)', () =>
   const map = {
     getStyle: () => ({ layers }),
     getLayer: (id) => layers.find((l) => l.id === id),
-    setPaintProperty(id, prop, value) { if (value === undefined) throw new TypeError("Cannot read properties of undefined (reading 'value')"); const l = layers.find((x) => x.id === id); l.paint[prop] = value; },
+    setPaintProperty(id, prop, value) { const l = layers.find((x) => x.id === id); if (value === undefined || (l.type !== 'line' && prop.startsWith('line-'))) throw new TypeError("Cannot read properties of undefined (reading 'value')"); l.paint[prop] = value; },
     setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; },
   };
   const tiers = routeTiers(index(), byPattern, now, { stopped: new Set(['A']) });

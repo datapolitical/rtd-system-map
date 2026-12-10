@@ -128,18 +128,23 @@ function capture(map) {
   saved = new Map();
   for (const layer of map.getStyle()?.layers ?? []) {
     if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+$/.test(layer.id)) continue;
-    saved.set(layer.id, { paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
+    saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
   }
 }
 function restore(map) {
   if (!saved) return;
   for (const [id, orig] of saved) {
     if (!map.getLayer(id)) continue;
-    // MapLibre throws on an undefined paint value, so a property that was unset is restored
-    // to its style-spec default (line-opacity and line-width both default to 1): the same
-    // picture, and the only way back (Mac check, 2026-12-09: Live-off parity).
-    for (const p of PAINT) map.setPaintProperty(id, p, orig.paint[p] ?? 1);
-    if (orig.filter !== undefined) map.setFilter(id, orig.filter);
+    // One layer's failure must never stop the rest restoring (or the caller's own cleanup):
+    // a throw here left Live's paint and vehicles frozen on the map (Mac check #107).
+    try {
+      // Non-line layers (the letter symbols) have no line paint at all and throw on it;
+      // they only ever had their filter changed. MapLibre also throws on an undefined
+      // paint value, so an unset property is restored to its style-spec default
+      // (line-opacity and line-width both default to 1): the same picture.
+      if (orig.type === 'line') for (const p of PAINT) map.setPaintProperty(id, p, orig.paint[p] ?? 1);
+    } catch { /* keep restoring the remaining layers */ }
+    try { if (orig.filter !== undefined) map.setFilter(id, orig.filter); } catch { /* as above */ }
   }
   saved = null;
 }
