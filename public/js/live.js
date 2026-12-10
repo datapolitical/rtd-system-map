@@ -45,11 +45,14 @@ export function vehicleLayers(theme) {
 
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export function alertLayers() {
-  const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 1 };
+  // Alert marks yield in collisions: unlike vehicle marks (which must stay visible), an
+  // alert badge/tag that would cover a map label or a vehicle is hidden by MapLibre's
+  // placement instead of drawing over it (Mac job 116 faults at zoom 10/14).
+  const common = { 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-size': 1 };
   return [
     { id: 'live-alert-routes', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
       filter: ['==', ['get', 'kind'], 'route'], layout: { ...common, 'icon-image': 'live-alert', 'text-field': ['get', 'route'],
-        'text-font': ['Overpass ExtraBold'], 'text-size': 11, 'text-anchor': 'left', 'text-offset': [1.1, -0.4], 'text-allow-overlap': true, 'text-ignore-placement': true },
+        'text-font': ['Overpass ExtraBold'], 'text-size': 11, 'text-anchor': 'left', 'text-offset': [1.1, -0.4], 'text-allow-overlap': false, 'text-ignore-placement': false },
       paint: { 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
     { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
       filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-size': 0.72, 'icon-offset': [1.4, -1.4] } },
@@ -146,7 +149,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
     image('live-alert', badge('route', p.ground)); image('live-alert-closed', badge('closed', p.ground)); image('live-alert-elevator', badge('elevator', p.ground));
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
-    for (const layer of alertLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer);
+    const firstSymbol = typeof map.getStyle === 'function' ? map.getStyle()?.layers?.find((l) => l.type === 'symbol') : undefined;
+    for (const layer of alertLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer, firstSymbol && map.getLayer(firstSymbol.id) && !layer.id.startsWith('live-vehicle') ? firstSymbol.id : undefined);
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;
     if (on) { recomputeNow(); refresh(); }
@@ -296,6 +300,6 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     alertTap,
     styleChanged: install,
     // Keep the source and its layers in a theme diff so the renderer can retain its tiles.
-    styleParts: (t) => routes ? { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData } }, layers: [...vehicleLayers(t), ...alertLayers()] } : null,
+    styleParts: (t) => routes ? { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData } }, layers: [...alertLayers(), ...vehicleLayers(t)] } : null,
   };
 }

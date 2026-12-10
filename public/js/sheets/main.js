@@ -96,7 +96,13 @@ function mapStyle(t, only = null) {
   const live = liveView?.styleParts(t);
   if (live) {
     Object.assign(style.sources, live.sources);
-    style.layers.push(...live.layers);
+    // Alert marks sit under the map's label symbols so they yield to labels in
+    // collisions (Mac job 116); vehicle marks stay on top.
+    const alerts = live.layers.filter((l) => l.id.startsWith('live-alert'));
+    const vehicles = live.layers.filter((l) => !l.id.startsWith('live-alert'));
+    const at = style.layers.findIndex((l) => l.type === 'symbol');
+    if (at >= 0) style.layers.splice(at, 0, ...alerts); else style.layers.push(...alerts);
+    style.layers.push(...vehicles);
   }
   // Land cover uses the continuous base source. Each drawing's roads and
   // labels also read the ground tiles, at a stable zoom for that drawing.
