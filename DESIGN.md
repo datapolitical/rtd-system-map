@@ -465,6 +465,26 @@ goes after a few seconds. A loading or failure line takes its place.
 If RTD's live feeds fail, Live still shows the schedule for now and says
 plainly that positions and alerts aren't loading.
 
+**Live 1 (#324)** adds positions to the continuous map; the 90-minute
+frequency drawing, not-running hairlines, alerts and vehicle panels follow
+later. Line widths still show the usual schedule. The Live button sits
+below search, stays available at every zoom and names the age of the feed's
+positions. Old positions stay in place with their age and a persistent plain
+warning, rather than silently disappearing. A loading/failure warning replaces
+zoom guidance until the feed recovers. The zoom guidance waits 600 ms after
+zooming stops and fades after seven seconds; panning does not repeat it.
+Arrows glide only between reported positions (700 ms), with no extrapolation;
+reduced motion disables the glide and pulse. Their rim separates vehicles
+from the network in both themes; trains carry an upright route letter, and
+bus numbers yield to each other when they overlap.
+Each visible train keeps its upright letter with its arrow, even where
+other labels compete for that space. Bus numbers start at the fractional
+camera zoom 14.5, independently of the symbol layout's integer zoom. Turning
+Live off forgets its snapshot: turning it on again waits for its own first
+positions. A warning keeps the stop-group key clear throughout its appearance
+and fade, and the words fade with the bubble. First keyboard activation
+keeps focus on Live while its optional code loads.
+
 *Done when:* someone can say within 10 seconds which lines near a named place
 are running often right now, and whether any of them has a problem.
 
@@ -4226,6 +4246,25 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-09: Mac verification of Live 1 found missing bus numbers at 14.5,
+  two visible Union Station train arrows without letters, a retained snapshot
+  after opt-out, warnings over the stop-group key, and lost first-activation
+  focus. Vehicle numbers now have a fractional layer gate; train letters stay
+  on their arrows; opting out clears positions; status changes reposition
+  the key and retain words through fading; lazy initialization keeps the
+  button enabled. Theme styles retain the Live source rather than removing
+  and recreating it. The priorities are identifiable vehicles, honest
+  freshness and readable controls; the same rules apply everywhere.
+
+- 2026-12-09: Live 1 (#324) puts the always-available pill below search and
+  keeps last-known positions when the feed goes stale, with the age on the
+  pill, a dim, still dot, and a persistent warning. Correctness and a calm map
+  take priority: never suggest an old position is moving now, never let a
+  zoom hint conceal a feed failure, and keep usual schedule widths until
+  Live 2 implements the 90-minute redraw. This follows the progressive zoom
+  detail and single-map approach described above for TransLink and TriMet;
+  no new network facts are set by hand.
 
 - 2026-12-09: The hourly check (Rule 2) now also alerts when a schedule the
   feed already carried takes effect, so the map is rebuilt on the change date
