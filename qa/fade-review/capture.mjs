@@ -14,6 +14,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { webkit, devices } from '@playwright/test';
+import { decodeFeed } from '../../live/src/gtfsrt.mjs';
+import { vehiclesFrom } from '../../public/js/realtime.js';
+import { vehicleFeatures } from '../../public/js/live-state.js';
+import { trackIndex } from '../../public/js/track.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BASE = (process.env.CHECK_URL || `http://127.0.0.1:${process.env.PORT || 8790}`).replace(/\/$/, '');
@@ -72,6 +76,17 @@ function fixture(directory, routesGeo, seed = 20261209, count = 800) {
     });
   }
   return { type: 'FeatureCollection', features };
+}
+
+/** Real positions from a recorded RTD VehiclePosition.pb (SNAPSHOT_PB): the same filter the page
+ * applies to a live feed (known route, fresh report), with the served directory, aliases and tracks.
+ * Used when the live relay is quiet (night); the recording is a weekday-afternoon feed. */
+function fromRecording(file, directory, meta, routesGeo) {
+  const routes = new Map(directory.routes.map((r) => [r.route, r]));
+  const latest = { vehicles: vehiclesFrom(decodeFeed(new Uint8Array(fs.readFileSync(file)))) };
+  const features = vehicleFeatures(latest, routes, meta.live?.routes ?? {}, trackIndex(routesGeo));
+  for (const f of features) f.properties.id = `frozen-${f.properties.id}`;
+  return { type: 'FeatureCollection', features, recording: { file: path.basename(file), at: latest.vehicles.at, rows: latest.vehicles.list.length } };
 }
 
 /** The real vehicles the page itself drew from the live relay, read back from its source. */
@@ -279,7 +294,11 @@ try {
       // the same recording so both themes show the same vehicles.
       const snapPath = path.join(HERE, 'real-snapshot.json');
       let data;
-      if (theme === 'light' || !fs.existsSync(snapPath)) {
+      if (process.env.SNAPSHOT_PB) {
+        data = fromRecording(process.env.SNAPSHOT_PB, directory, meta, routesGeo);
+        fs.writeFileSync(snapPath, JSON.stringify({ recordedAt: new Date(data.recording.at * 1000).toISOString(), source: `recorded RTD feed ${data.recording.file}`, data }) + '\n');
+        console.log(`recording ${data.recording.file}: ${data.recording.rows} rows, ${data.features.length} drawn`);
+      } else if (theme === 'light' || !fs.existsSync(snapPath)) {
         data = await recordReal(page);
         fs.writeFileSync(snapPath, JSON.stringify({ recordedAt: new Date().toISOString(), source: 'live relay, as drawn by the page', data }) + '\n');
         console.log(`recorded ${data.features.length} real vehicles`);
@@ -300,7 +319,13 @@ try {
             await page.keyboard.press('Escape'); // clear any picked stop/route card
             await settle(page);
             for (let attempt = 0; attempt < 6 && !taken; attempt++) {
-              await page.evaluate((d) => window.__rtdLiveSet(d), data);
+              await page.evaluate(async ({ d, theme }) => {
+                const { railInk } = await import('/js/sheets/style.js');
+                const dir = await (await fetch('/data/directory.json')).json();
+                const col = new Map(dir.routes.map((r) => [r.route, r.color]));
+                for (const f of d.features) if (f.properties.mode === 'rail') f.properties.ink = col.get(f.properties.route) ? railInk(theme, col.get(f.properties.route)).ink : '#f7f3ea';
+                return window.__rtdLiveSet(d);
+              }, { d: data, theme });
               if (!await applyFade(page, fade)) throw new Error(`line fade ${fade} did not reach bus line opacity (${placeName} z${zoom} ${theme})`);
               await settle(page);
               if (!await sourceIsFixture(page)) continue;
