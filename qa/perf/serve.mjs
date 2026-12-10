@@ -1,9 +1,10 @@
+import { port as envPort } from '../../scripts/lib/ports.mjs';
 // Static server for profiling only: serves <root> on 127.0.0.1:<port>, gzip for text.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
-const [root, port] = [process.argv[2], Number(process.argv[3])];
+const [root, port] = [process.argv[2], Number(process.argv[3] || envPort('PORT', 8788))];
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.geojson': 'application/geo+json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.pbf': 'application/x-protobuf' };
 createServer(async (req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');

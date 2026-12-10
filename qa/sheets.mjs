@@ -1,3 +1,4 @@
+import { checkURL } from '../scripts/lib/ports.mjs';
 // Regression checks for the sheets' launch and the issues found in its audit.
 // node qa/sheets.mjs <base-url> [out-dir]
 import { chromium } from '@playwright/test';
@@ -5,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const BASE = process.argv[2] ?? process.env.CHECK_URL ?? 'http://localhost:8788/';
+const BASE = process.argv[2] ?? `${checkURL()}/`;
 const OUT = process.argv[3] ?? 'qa/.scratch/sheets';
 await mkdir(OUT, { recursive: true });
 const results = [];
