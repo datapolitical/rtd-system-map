@@ -125,3 +125,16 @@ test('route alert marks always draw their icon; their tag text yields to names',
   assert.equal(layer.layout['text-allow-overlap'], false);
   assert.ok(typeof layer.minzoom === 'number' && layer.minzoom <= 10);
 });
+
+test('closed and elevator marks draw above the lines and station pills; only the route mark sits under labels', async () => {
+  const { alertLayers, underLabels } = await import('../public/js/live.js');
+  assert.deepEqual(alertLayers().filter(underLabels).map((l) => l.id), ['live-alert-routes']);
+  assert.deepEqual(alertLayers().filter((l) => !underLabels(l)).map((l) => l.id), ['live-alert-closed', 'live-alert-elevator']);
+});
+
+test('a long alert text scrolls inside the popup and its close button is thumb-sized', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /\.live-alert-popup p \{[^}]*max-height: \d+em;[^}]*overflow-y: auto/);
+  assert.match(html, /\.live-alert-box \.maplibregl-popup-close-button \{[^}]*width: 32px; height: 32px/);
+});

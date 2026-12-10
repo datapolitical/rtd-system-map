@@ -45,13 +45,15 @@ export function vehicleLayers(theme) {
 }
 
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
+export const underLabels = (layer) => layer.id === 'live-alert-routes';
 export function alertLayers() {
-  // Placement (Mac jobs 116/118/124): alert layers sit above street-name labels and below
-  // place/station labels, so names always paint over a mark and are never covered by one.
-  // Every mark's icon draws (a rider needs to see that a line or a station has trouble, and
-  // all-yield hid every route mark at z10); only a route's tag text is collision-aware
-  // (text-optional): it shows where there is room and drops where a name needs the space.
-  // The route icon is smaller while the whole metro is on screen.
+  // Placement (Mac jobs 116/118/124/128): a line's mark (the first layer, `underLabels`) sits
+  // above street names and below place/station labels, so names paint over it and are never
+  // covered. Its icon always draws (all-yield hid every one at z10); only its tag text is
+  // collision-aware (text-optional) and yields to names. It is smaller while the whole metro
+  // is on screen. Closed-stop and elevator marks sit above everything but vehicles: they are
+  // offset beside their station, and under the station pill and rail line they were invisible
+  // though the renderer counted them (Mac job 128).
   const common = { 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-size': 1 };
   return [
     { id: 'live-alert-routes', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
@@ -154,7 +156,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
     // Same placement rule as the style the page builds (alertBefore, shared with main.js's mapStyle).
     const before = alertBefore(typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : []);
-    for (const layer of alertLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer, before && map.getLayer(before) ? before : undefined);
+    for (const layer of alertLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer, underLabels(layer) && before && map.getLayer(before) ? before : undefined);
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;
     if (on) { recomputeNow(); refresh(); }
@@ -307,13 +309,14 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     // The style was replaced: what live-now captured belonged to the old one (clear it first).
     styleChanged: () => { forgetLiveNow(); install(); },
     // Keep the source and its layers in a theme diff so the renderer can retain its tiles.
-    // Alert marks go under the base layers' labels (so labels win collisions; Mac job 116) at
-    // `at` in `base`, vehicles on top. The one placement rule: alertBefore (live-alerts.js).
+    // A line's alert mark goes under the base layers' labels (names win; Mac job 116) at `at`
+    // in `base`; closed/elevator marks and vehicles go on top. The one placement rule for the
+    // under-label layer: alertBefore (live-alerts.js).
     styleParts: (t, base = []) => {
       if (!routes) return null;
       const before = alertBefore(base);
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData } },
-        under: alertLayers(), over: vehicleLayers(t), at: before ? base.findIndex((l) => l.id === before) : -1 };
+        under: alertLayers().filter(underLabels), over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t)], at: before ? base.findIndex((l) => l.id === before) : -1 };
     },
   };
 }
