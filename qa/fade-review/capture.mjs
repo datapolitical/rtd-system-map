@@ -31,7 +31,7 @@ const PLACES = {
 };
 const MIN_VEHICLES = Number(process.env.MIN_VEHICLES || 100); // a weekday-service snapshot; lower only for a first look at night
 const CAP_ZOOMS = [10, 12, 14];
-const FADES = (process.env.FADES || '1,0.6,0.3').split(',').map(Number);
+const FADES = (process.env.FADES || '1,0.55,0.35').split(',').map(Number);
 const LIVE_LAYERS = ['live-bus-dots', 'live-buses', 'live-bus-numbers', 'live-trains', 'live-train-dots'];
 
 // Deterministic PRNG so runs are comparable.
