@@ -4233,7 +4233,9 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   normal rebuild alert, sent once; after a rebuild on the new schedule the
   check is quiet again.
 - 2026-12-09: A station name is judged as its whole label, text plus the row of
-  line letters under it, and a name level with another station's bar while not
+  line letters under it (the letters on nearness: directly over another
+  station's bar they read as its own; levelling the whole taller box pushed
+  good places away at closer zooms), and a name level with another station's bar while not
   level with its own costs as much on the whole-district sheet as sitting on
   that other station (#225). Judging the text alone let Union Station's name
   sit low enough to line up with 10th & Osage, and its W letter above

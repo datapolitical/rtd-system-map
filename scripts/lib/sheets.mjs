@@ -1229,6 +1229,12 @@ export function strayBy(box, mine, others) {
   }));
 }
 
+export function nearer(box, mine, others) {
+  const gap = (pts) => Math.min(...pts.map((p) => Math.hypot(Math.max(box[0] - p[0], 0, p[0] - box[2]), Math.max(box[1] - p[1], 0, p[1] - box[3]))));
+  const own = gap(mine);
+  return others.some((pts) => gap(pts) < own);
+}
+
 export function strayed(box, mine, others) {
   const gap = (pts) => Math.min(...pts.map((p) => Math.hypot(Math.max(box[0] - p[0], 0, p[0] - box[2]), Math.max(box[1] - p[1], 0, p[1] - box[3]))));
   const lined = (pts) => pts.some((p, i) => i % 3 === 1 && ((p[1] >= box[1] && p[1] <= box[3]) || (p[0] >= box[0] && p[0] <= box[2])));
@@ -1420,10 +1426,15 @@ export function names(marks, lines, discs, sheet, streets = []) {
           const own = railAlt.length ? barPoints(bar) : bars.find((o) => o.m === m).pts;
           const other = [...bars.filter((o) => o.m !== m).map((o) => o.pts), ...(railAlt.length ? (m.bars ?? []).filter((b) => b !== bar).map(barPoints) : [])];
           // A name must not read as another station's (strayed): nearer one of the others'
-          // bars than its own, or level with another bar while not level with its own. The
-          // row of letters is part of the name, so the check reads the whole label box, not
-          // the text alone (its W letter above Decatur-Federal read as that station's, #225).
-          const strays = !pointer && strayed(box, own, other);
+          // bars than its own, or level with another bar while not level with its own,
+          // judged on the text. The row of letters under it is judged only on nearness:
+          // its W letter directly above Decatur-Federal read as that station's (#225),
+          // but levelling the whole taller box pushed good beside-the-bar places away
+          // at closer zooms, where the letters hanging below line up with some other
+          // bar while the name itself stands with its own.
+          const textBox = [x0, y0, x0 + w, y0 + tall];
+          const letterBox = [x0, y0 + h - (row.length ? 2 * r + 5 : 0), x0 + w, y0 + h];
+          const strays = !pointer && (strayed(textBox, own, other) || (row.length > 0 && nearer(letterBox, own, other)));
           // On the whole district the hub stands among close stations on every side, so every
           // place strays: there the cost grows with how much the label reads as another's.
           const graded = sheet.whole && strays ? strayBy(box, bars.find((o) => o.m === m).pts, bars.filter((o) => o.m !== m).map((o) => o.pts)) : 0;
