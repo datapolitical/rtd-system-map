@@ -50,7 +50,7 @@ export function alertLayers() {
         'text-font': ['Overpass ExtraBold'], 'text-size': 11, 'text-anchor': 'left', 'text-offset': [1.1, -0.4], 'text-allow-overlap': true, 'text-ignore-placement': true },
       paint: { 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
     { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-size': 0.72, 'icon-offset': [1, -1] } },
+      filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-size': 0.72, 'icon-offset': [1.4, -1.4] } },
     { id: 'live-alert-elevator', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
       filter: ['==', ['get', 'kind'], 'elevator'], layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-size': 0.85, 'icon-offset': [1, -1] } },
   ];
@@ -244,7 +244,16 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     el.append(title, body);
     if (p.url) { const a = document.createElement('a'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'RTD alert'; el.append(a); }
     alertPopup?.remove();
-    alertPopup = new maplibregl.Popup({ closeOnClick: true, maxWidth: '300px', offset: 18 }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);
+    const wide = Math.max(200, Math.min(300, innerWidth - 48));
+    alertPopup = new maplibregl.Popup({ closeOnClick: true, maxWidth: `${wide}px`, offset: 18 }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);
+    // MapLibre does not pan a popup into view: keep it on screen with a margin (top clears search/Live controls).
+    requestAnimationFrame(() => {
+      const r = alertPopup?.getElement()?.getBoundingClientRect();
+      if (!r) return;
+      const dx = r.right > innerWidth - 12 ? -(r.right - (innerWidth - 12)) : r.left < 12 ? 12 - r.left : 0;
+      const dy = r.bottom > innerHeight - 12 ? -(r.bottom - (innerHeight - 12)) : r.top < 84 ? 84 - r.top : 0;
+      if (dx || dy) map.panBy([dx, dy], { duration: reduced.matches ? 0 : 250 });
+    });
     return true;
   }
   return {
