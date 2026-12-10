@@ -18,12 +18,15 @@ export const SERVICE_EFFECTS = new Set([EFFECT.NO_SERVICE, EFFECT.REDUCED_SERVIC
 // name the elevator AND say it is out ("Pecos Junction Station Elevator unavailable", job 128),
 // and a no-service alert on a stop is a closure whatever else it says: a closure whose text
 // merely says to use the elevator stays a closure.
-export const isElevatorOutage = (a) => a?.effect !== EFFECT.NO_SERVICE && /\belevators?\b/i.test(a?.header ?? '')
-  && /\b(unavailable|out of service|outage|not working|out|closed|down|under repair|maintenance)\b/i.test(a.header);
+const ELEVATOR_OUT = /\belevators?\b:?(?:\s+\w+){0,3}?\s+(?:unavailable|out of service|out|not working|closed|down|under repair|under maintenance)\b|\belevator outage\b/i;
+export const isElevatorOutage = (a) => a?.effect !== EFFECT.NO_SERVICE && ELEVATOR_OUT.test(a?.header ?? '');
 
 /**
  * What one alert draws, if anything: 'elevator' on its stops, 'closed' for a stop or
  * station with no service, 'route' for a line with no service / detour / major delays.
+ * A stop-level alert is 'closed' only when it is NO_SERVICE, or when RTD's own headline says
+ * the stop is closed (RTD files some closures as detours); any other stop-level effect (a detour
+ * or delay near a stop that buses still serve) is not drawn as a closure.
  * One mark kind per alert: stop-level marks win over route marks when an alert names
  * both, so a single closure is not drawn twice.
  */
@@ -31,9 +34,9 @@ export function alertKind(a) {
   if (!a) return null;
   if (a.stops?.length && isElevatorOutage(a)) return 'elevator';
   if (!SERVICE_EFFECTS.has(a.effect)) return null;
-  if (a.stops?.length && a.effect === EFFECT.NO_SERVICE) return 'closed';
+  if (a.stops?.length && (a.effect === EFFECT.NO_SERVICE || /\bclosed\b/i.test(a.header ?? ''))) return 'closed';
   if (a.routes?.length) return 'route';
-  if (a.stops?.length) return 'closed';
+  if (a.stops?.length && /\bclosed\b/i.test(a.header ?? '')) return 'closed';
   return null;
 }
 
@@ -91,7 +94,7 @@ export function belowLabels(base, layer) {
 
 /** An alert's link as an https URL, or null: RTD's text comes through the relay, so nothing else is offered. */
 export function safeHttps(url) {
-  try { const u = new URL(url); return u.protocol === 'https:' ? u.href : null; } catch { return null; }
+  try { const u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password ? u.href : null; } catch { return null; }
 }
 
 /** The layer id the alert layers go in front of: the map's first place label, else its first symbol. */

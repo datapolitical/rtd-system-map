@@ -23,7 +23,9 @@ test('only service-changing effects draw on a route', () => {
 
 test('closed stops win over route marks; unknown routes and stops are skipped', () => {
   assert.equal(alertKind(alert({ routes: ['E'], stops: ['42'], effect: EFFECT.NO_SERVICE })), 'closed');
-  assert.equal(alertKind(alert({ stops: ['42'], effect: EFFECT.DETOUR })), 'closed');
+  assert.equal(alertKind(alert({ stops: ['42'], effect: EFFECT.DETOUR, header: 'Stop 42 closed for construction' })), 'closed', 'RTD files some closures as detours; its headline says so');
+  for (const effect of [EFFECT.DETOUR, EFFECT.SIGNIFICANT_DELAYS, EFFECT.REDUCED_SERVICE, EFFECT.MODIFIED_SERVICE]) assert.equal(alertKind(alert({ stops: ['42'], effect, header: 'Buses detour near this stop' })), null, 'a stop-level non-closure is not a red X');
+  assert.equal(alertKind(alert({ routes: ['E'], stops: ['42'], effect: EFFECT.DETOUR, header: 'Route E detour' })), 'route');
   const fc = alertFeatures({ list: [
     alert({ routes: ['101E'], routeOnly: ['101E'], effect: EFFECT.NO_SERVICE, header: 'No service' }),
     alert({ id: '2', routes: ['ZZZ'], effect: EFFECT.DETOUR }),
@@ -88,7 +90,9 @@ test('mentioning an elevator in free text does not make a closure an elevator ba
   // The real shape (Mac job 128): the elevator is named mid-headline, the effect is OTHER.
   assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.OTHER_EFFECT, header: 'Pecos Junction Station Elevator unavailable' })), 'elevator');
   assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.NO_SERVICE, header: 'Station closed, elevator out' })), 'closed', 'no service on a stop is a closure');
-  assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.DETOUR, header: 'Use the elevator at 49th Ave' })), 'closed', 'naming an elevator is not saying it is out');
+  assert.equal(alertKind(alert({ stops: ['251'], effect: EFFECT.DETOUR, header: 'Use the elevator at 49th Ave' })), null, 'naming an elevator is not saying it is out');
+  for (const header of ['Service out between X and Y, use the elevator at Z', 'Trains out of service, elevator at Z open']) assert.equal(isElevatorOutage(alert({ stops: ['251'], effect: EFFECT.DETOUR, header })), false, header);
+  assert.equal(isElevatorOutage(alert({ stops: ['251'], effect: EFFECT.OTHER_EFFECT, header: 'Elevator: out of service at 48th Ave' })), true);
 });
 
 test('routeMidpoint is on the line at half its length, on one branch', () => {
@@ -104,7 +108,7 @@ test('routeMidpoint is on the line at half its length, on one branch', () => {
 
 test('only https links are offered in the popup', () => {
   assert.equal(safeHttps('https://www.rtd-denver.com/alert'), 'https://www.rtd-denver.com/alert');
-  for (const bad of ['javascript:alert(1)', 'http://rtd-denver.com', 'data:text/html,x', '//evil.example/x', '/relative', '', undefined]) assert.equal(safeHttps(bad), null, String(bad));
+  for (const bad of ['https://www.rtd-denver.com@evil.example/alert', 'https://user:pw@example.com/x', 'javascript:alert(1)', 'http://rtd-denver.com', 'data:text/html,x', '//evil.example/x', '/relative', '', undefined]) assert.equal(safeHttps(bad), null, String(bad));
 });
 
 test('alertBefore: the first place label, else the first symbol, else nothing', () => {
