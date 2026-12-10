@@ -4464,7 +4464,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   let carrying = null;
   // Every list set, as drawn: its stretch, its rows and its street's class (the tables keep off them).
   const numbered = [];
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows), { shorter: common.shorter })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => { const good = side(path, rows) !== 0 && !onSquare(path, rows); if (process.env.DBG && sheet.zoom === 12 && path[0][0] > 4.3e5 && path[0][0] < 4.5e5 && Math.abs(path[0][1] - 796530) < 300) console.error('DBGOK', good, 'side', side(path, rows), 'square', onSquare(path, rows), 'rows', rows, 'len', length(path).toFixed(1), path[0].map(Math.round).join(',')); return good; }, { shorter: common.shorter })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     if (run.rows === 1) {
