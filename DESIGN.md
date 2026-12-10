@@ -3487,6 +3487,10 @@ are deferred, not ruled out. See "Open questions".
     naming a route checks it against the routes `sheets.json` lists.
     Every tile, the sheets' and the ground's, comes from the site itself and
     is fetched by the page (`addProtocol`), so the service worker sees it.
+    After integer tile rounding, the build omits consecutive equal vertices
+    from bus and rail strokes and picked route lines (#193), just as
+    MapLibre's line parser does. It keeps every distinct vertex, property,
+    feature and separate part; lettering paths retain their segmentation.
     Its HTML asks at once for the modules, `meta.json` and `sheets.json`,
     and a script in its head fetches the opening view's tiles, which the
     poster names (`data-early`), before the map is made. The glyphs the opening view letters
@@ -4319,6 +4323,13 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-10: Tile building omits consecutive equal integer vertices from
+  stroke-only paths (#193). MapLibre already skips those before drawing;
+  removing them before protobuf encoding saves download and parsing work.
+  Coordinate precision, distinct vertices, feature properties, and symbol
+  paths are unchanged. The existing area-based tiles and separate picked
+  route tiles remain the main remedy for the original whole-sheet payload.
 
 - 2026-12-09: Live 2a (#369) draws the next 90 minutes: per-route tiers from
   the departures tables and the feed's calendar (no schedule summary build
