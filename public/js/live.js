@@ -45,9 +45,11 @@ export function vehicleLayers(theme) {
 
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export function alertLayers() {
-  // Alert marks yield in collisions: unlike vehicle marks (which must stay visible), an
-  // alert badge/tag that would cover a map label or a vehicle is hidden by MapLibre's
-  // placement instead of drawing over it (Mac job 116 faults at zoom 10/14).
+  // Placement (Mac jobs 116/118): alert layers sit above street-name labels and below
+  // place/station labels. Route badges/tags are collision-aware and yield to place
+  // labels and vehicles; closed-stop/elevator marks always draw (a rider at that
+  // station needs them) but place/station labels paint over them.
+  // (The previous all-yield version hid ~90% of marks at z10-12; job 118.)
   const common = { 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-size': 1 };
   return [
     { id: 'live-alert-routes', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
@@ -149,7 +151,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
     image('live-alert', badge('route', p.ground)); image('live-alert-closed', badge('closed', p.ground)); image('live-alert-elevator', badge('elevator', p.ground));
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
-    const firstSymbol = typeof map.getStyle === 'function' ? map.getStyle()?.layers?.find((l) => l.type === 'symbol') : undefined;
+    const styleLayers = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
+    const firstSymbol = styleLayers.find((l) => l.id.startsWith('place-')) ?? styleLayers.find((l) => l.type === 'symbol');
     for (const layer of alertLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer, firstSymbol && map.getLayer(firstSymbol.id) && !layer.id.startsWith('live-vehicle') ? firstSymbol.id : undefined);
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;

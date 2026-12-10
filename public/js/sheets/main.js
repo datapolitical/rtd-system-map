@@ -100,8 +100,8 @@ function mapStyle(t, only = null) {
     // collisions (Mac job 116); vehicle marks stay on top.
     const alerts = live.layers.filter((l) => l.id.startsWith('live-alert'));
     const vehicles = live.layers.filter((l) => !l.id.startsWith('live-alert'));
-    const at = style.layers.findIndex((l) => l.type === 'symbol');
-    if (at >= 0) style.layers.splice(at, 0, ...alerts); else style.layers.push(...alerts);
+    const at = style.layers.findIndex((l) => l.id.startsWith('place-')); const symAt = at >= 0 ? at : style.layers.findIndex((l) => l.type === 'symbol');
+    if (symAt >= 0) style.layers.splice(symAt, 0, ...alerts); else style.layers.push(...alerts);
     style.layers.push(...vehicles);
   }
   // Land cover uses the continuous base source. Each drawing's roads and
