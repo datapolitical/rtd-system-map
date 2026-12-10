@@ -50,9 +50,9 @@ export function alertLayers() {
         'text-font': ['Overpass ExtraBold'], 'text-size': 11, 'text-anchor': 'left', 'text-offset': [1.1, -0.4], 'text-allow-overlap': true, 'text-ignore-placement': true },
       paint: { 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
     { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed' } },
+      filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-size': 0.72, 'icon-offset': [1, -1] } },
     { id: 'live-alert-elevator', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'elevator'], layout: { ...common, 'icon-image': 'live-alert-elevator' } },
+      filter: ['==', ['get', 'kind'], 'elevator'], layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-size': 0.85, 'icon-offset': [1, -1] } },
   ];
 }
 
@@ -102,7 +102,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
   let on = false, timer = null, rest = null, noteTimer = null, frame = null, unavailable = false;
   let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
-  let alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), alertPopup = null;
+  let alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   let said = status.textContent;
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
   const draw = (data) => { positions = data; map.getSource('live-vehicles')?.setData(data); };
@@ -131,7 +131,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     const at = latest?.alerts?.at ?? null;
     if (!routes || at === drawnAlertsAt) return;
     drawnAlertsAt = at;
-    alertData = alertFeatures(latest?.alerts, { routes, routeFeatures: routeFeatureList, stops: stopPoints, stations: stationPoints, aliases: meta.live?.routes ?? {} });
+    const stationsDrawn = new Map([...stationPoints].map(([id, st]) => [id, platformMarks.has(id) ? { ...st, at: platformMarks.get(id) } : st]));
+    alertData = alertFeatures(latest?.alerts, { routes, routeFeatures: routeFeatureList, stops: stopPoints, stations: stationsDrawn, aliases: meta.live?.routes ?? {} });
     map.getSource('live-alerts')?.setData(alertData);
     // TODO(live-2a): no hook exists on main yet to draw a stopped route as not running.
     // stoppedRoutes(alertData) names them; call the 2a worker's not-running hook here when it lands.
@@ -186,6 +187,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       directory().then((d) => { if (!d.routes?.length) throw new Error('No route directory'); stationPoints = new Map((d.stations ?? []).map((st) => [String(st.id), { at: st.at, name: st.name }])); return new Map(d.routes.map((r) => [r.route, r])); }),
       fetch(new URL('../data/routes.geojson', import.meta.url)).then((r) => { if (!r.ok) throw new Error('No tracks'); return r.json(); }).then((g) => { routeFeatureList = g.features ?? []; return trackIndex(g); }),
       fetch(new URL('../data/stops.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => { stopPoints = new Map((g?.features ?? []).map((f) => [String(f.properties.id), f.geometry.coordinates])); }).catch(() => {}),
+      // (Live 2b) Rail alert marks belong on the drawn station mark (platforms file), not the directory point.
+      fetch(new URL('../data/platforms.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => {
+        for (const f of g?.features ?? []) if (f.properties?.kind === 'mark' && f.properties.id != null && !platformMarks.has(String(f.properties.id))) platformMarks.set(String(f.properties.id), f.geometry.coordinates);
+      }).catch(() => {}),
     ]).catch((error) => { dataRequest = null; throw error; });
     try {
       [routes, tracks] = await dataRequest;
@@ -239,7 +244,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     el.append(title, body);
     if (p.url) { const a = document.createElement('a'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'RTD alert'; el.append(a); }
     alertPopup?.remove();
-    alertPopup = new maplibregl.Popup({ closeOnClick: true, maxWidth: '300px' }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);
+    alertPopup = new maplibregl.Popup({ closeOnClick: true, maxWidth: '300px', offset: 18 }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);
     return true;
   }
   return {
