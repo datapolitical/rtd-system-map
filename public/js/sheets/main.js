@@ -7,6 +7,7 @@ import { readView, writeView, drawsRoute, renamedRoutes } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId } from './drawing-handoff.js';
+import { landmarkSource, landmarkLayers, pinImage } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
@@ -93,6 +94,12 @@ function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
+  // Landmarks sit below every name and line, so whatever needs the room takes it (zoomin.js).
+  const landmarks = landmarkLayers(PALETTES[t], t);
+  if (landmarks.length) {
+    style.sources.landmarks = landmarkSource();
+    style.layers.splice(Math.max(0, style.layers.findIndex((l) => l.type === 'symbol')), 0, ...landmarks);
+  }
   const live = liveView?.styleParts(t);
   if (live) {
     Object.assign(style.sources, live.sources);
@@ -1347,6 +1354,8 @@ map.setMissingStyleImageResolver((id) => {
   if (arrow) return map.addImage(id, arrow, { pixelRatio: 2, sdf: true });
   const disc = !map.hasImage(id) && discImage(id);
   if (disc) return map.addImage(id, disc, { pixelRatio: 2, sdf: true });
+  const pin = /^landmark-pin-(light|dark)$/.exec(id);
+  if (pin && !map.hasImage(id)) return map.addImage(id, pinImage(pin[1], ratio, PALETTES[pin[1]]), { pixelRatio: ratio });
   const mark = !map.hasImage(id) && markImage(id);
   if (mark) return map.addImage(id, mark, { pixelRatio: ratio });
   const image = !map.hasImage(id) && groupImage(id);

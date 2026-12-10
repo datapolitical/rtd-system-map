@@ -2,6 +2,7 @@
 // table per sheet; nothing here depends on the zoom except which sheet shows.
 // The build draws the geometry for each sheet (scripts/lib/sheets.mjs); this
 // file is only ink.
+import { directionLayers, streetNames } from './zoomin.js';
 import { contrast, darkenTo, liftTo, lightness, toOklch, fromOklch } from '../color.js';
 
 // Sheet 0 is the whole district on one screen (#152), one step wider than the sheet the page opens
@@ -487,6 +488,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-field': ['get', 'letter'], 'text-font': GROUP_FONT.title, 'text-size': GROUP.stopLetter, 'text-allow-overlap': true, 'text-ignore-placement': true },
       paint: { 'text-color': c.ground, 'icon-opacity': opacity, 'text-opacity': opacity } });
     if (n >= 4) layer('stop-letter', 'symbol', stopLetter(kind('stop', ['has', 'letter']), unless(onBus(), 1, 1 - FADE.line)));
+    if (n >= 4) directionLayers(c, theme, layer, kind);
 
     // Rail: every line whole, with a rim of ground so lines side by side stay apart.
     layer('rail-rim', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': c.ground, 'line-width': w + 2 * gap } });
@@ -562,6 +564,8 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': shortStreet(['let', 'label', ['to-string', ['coalesce', ['get', 'name'], '']], ['case', ['==', ['var', 'label'], ''], ['to-string', ['coalesce', ['get', 'ref'], '']], ['var', 'label']]]), 'text-font': FONT.regular, 'text-size': 9.5 + Math.max(0, sizing - 3),
           'text-max-angle': 25, 'text-padding': 10, 'symbol-sort-key': ['index-of', ['get', 'class'], ['literal', roadClasses]] },
         paint: { 'text-color': c.streetName, 'text-halo-color': c.ground, 'text-halo-width': 1.4 } });
+      const loud = streetNames(theme);
+      if (loud) { const l = layers[layers.length - 1]; Object.assign(l.layout, loud.layout); Object.assign(l.paint, loud.paint); }
     }
     // Route numbers along each bus street, from the second sheet.
     const unseen = { layout: { 'symbol-placement': 'line', 'symbol-spacing': 6, 'text-field': 'o', 'text-font': FONT.medium, 'text-size': 7, 'text-allow-overlap': true, 'text-padding': 0, 'text-rotation-alignment': 'viewport' }, paint: { 'text-opacity': 0 } };
@@ -592,10 +596,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const besideStreet = (shift = 0) => ['case', ['==', ['get', 'side'], -1],
       byClass(Object.fromEntries(Object.entries(widths).map(([k, w]) => [k, ['literal', [0, -numberLift(w) + shift]]]))),
       byClass(Object.fromEntries(Object.entries(widths).map(([k, w]) => [k, ['literal', [0, numberLift(w) - shift]]])))];
+    const loud = streetNames(theme);
     const busStreet = (filter) => ({ filter,
       layout: { 'symbol-placement': 'line', 'symbol-spacing': 520, 'text-field': ['get', 'label'], 'text-font': FONT.regular, 'text-size': numberSize, 'text-max-angle': 25, 'text-padding': 6,
-        'text-offset': besideStreet(), 'text-letter-spacing': 0.02 },
-      paint: { 'text-color': c.busStreetName, 'text-halo-color': c.ground, 'text-halo-width': 1.6 } });
+        'text-offset': besideStreet(), 'text-letter-spacing': 0.02, ...loud?.bus },
+      paint: { 'text-color': loud ? loud.paint['text-color'] : c.busStreetName, 'text-halo-color': c.ground, 'text-halo-width': 1.6 } });
     // A name on the picked route's own street is set by picked-street below, as its numbers are.
     if (n >= 3) layer('bus-street', 'symbol', busStreet(kind('bus-street', ['!', onBus('lines')])));
     // A bus station's name beside its hall, on whichever side has room (#174), the size of a

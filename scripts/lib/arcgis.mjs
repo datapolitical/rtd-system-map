@@ -64,6 +64,29 @@ export async function discoverLayers(portal, experienceId) {
   };
 }
 
+/**
+ * The layers of the feature services the Experience's own widgets read (its search data sources),
+ * which are not in the web map: RTD's landmarks are one. Same shape as discoverLayers' entries.
+ */
+export async function discoverSearchLayers(portal, experienceId) {
+  const experience = await getItem(portal, experienceId);
+  const services = [...new Set(Object.values(experience.data.dataSources ?? {})
+    .filter((d) => d.type === 'FEATURE_SERVICE' && d.url).map((d) => d.url.replace(/\/$/, '')))];
+  const found = await Promise.all(services.map(async (service) => {
+    const list = await getJson(`${service}?f=json`);
+    return Promise.all((list.layers ?? []).map(async ({ id }) => {
+      const url = `${service}/${id}`;
+      const meta = await getJson(`${url}?f=json`);
+      return {
+        url, titles: [meta.name], where: '1=1', name: meta.name, geometryType: meta.geometryType,
+        fields: (meta.fields ?? []).map((f) => f.name), objectIdField: meta.objectIdField ?? 'OBJECTID',
+        maxRecordCount: meta.maxRecordCount ?? 1000, lastEditDate: meta.editingInfo?.lastEditDate ?? null,
+      };
+    }));
+  }));
+  return found.flat();
+}
+
 /** Download every feature RTD's map shows from a layer, as WGS84 GeoJSON. */
 export async function downloadLayer(layer, { simplify = 0, precision = 6 } = {}) {
   const query = (params) =>
