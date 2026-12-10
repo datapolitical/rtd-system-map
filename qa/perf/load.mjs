@@ -1,10 +1,11 @@
+import { checkURL } from '../../scripts/lib/ports.mjs';
 // One cold load of the live site as a mid-range phone on a fast-3G/slow-4G link,
 // then a scripted pan + pinch-ish zoom, counting frames. Prints JSON.
 import { chromium, devices } from 'playwright';
 // Browser: CHROMIUM=/path/to/chrome to pick one; SOFTWARE_GL=1 for machines
 // with no GPU (WebGL in SwiftShader: timings then run high).
 const BROWSER = { executablePath: process.env.CHROMIUM || undefined, args: process.env.SOFTWARE_GL ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] };
-const url = process.argv[2] || 'https://rtd-system-map.pages.dev/';
+const url = process.argv[2] || checkURL(process.env, 'https://rtd-system-map.pages.dev/');
 const cpu = Number(process.argv[3] || 4);
 const browser = await chromium.launch(BROWSER);
 const ctx = await browser.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" });

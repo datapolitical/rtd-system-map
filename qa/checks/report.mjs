@@ -1,3 +1,4 @@
+import { checkURL } from '../../scripts/lib/ports.mjs';
 // One command, one report (issue #45): run every fault check the drawn model
 // has over the whole district and write findings.json plus a readable
 // report.html. Node only — no browser, no screenshots, no vision.
@@ -24,7 +25,7 @@ const THEMES = arg('theme', 'dark,light').split(',');
 const ZOOMS = arg('zooms', ALL_ZOOMS.join(',')).split(',').map(Number);
 const VIEWS = Number(arg('views', '10'));
 const OUT = arg('out', path.join('qa', 'findings'));
-const SITE = arg('url', process.env.CHECK_URL ?? 'https://drawn-map.rtd-system-map.pages.dev').replace(/\/$/, '');
+const SITE = arg('url', checkURL(process.env, 'https://drawn-map.rtd-system-map.pages.dev')).replace(/\/$/, '');
 const BASE = (process.env.CHECK_URL ?? '').replace(/\/$/, '');
 const ROOT = arg('root', null) && path.resolve(arg('root', null));
 

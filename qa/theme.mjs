@@ -1,3 +1,4 @@
+import { checkURL } from '../scripts/lib/ports.mjs';
 // Theme toggle: map/UI agreement, camera and pick preservation, keyboard access,
 // saved preference before paint, the placeholder in that theme, and responsive placement.
 // node qa/theme.mjs <site> [output]
@@ -6,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { SHEETS } from '../public/js/sheets/style.js';
-const base = process.argv[2] ?? 'http://localhost:8788/';
+const base = process.argv[2] ?? `${checkURL()}/`;
 const out = process.argv[3] ?? 'qa/.scratch/theme';
 await mkdir(out, { recursive: true });
 let browser;

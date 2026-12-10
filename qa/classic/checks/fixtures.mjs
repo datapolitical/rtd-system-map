@@ -1,3 +1,4 @@
+import { checkURL } from '../../../scripts/lib/ports.mjs';
 // Shared fixture for the checks: a page with the map exposed as window.__map.
 //
 //   test('...', async ({ mapPage }) => {
@@ -19,7 +20,7 @@ import { mapPath } from '../../lib/where.mjs';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 // The site's own data, as the server under test serves it (CHECK_URL or the
 // dev server), so a run against production reads production's data.
-const BASE = (process.env.CHECK_URL || 'http://127.0.0.1:8788').replace(/\/$/, '');
+const BASE = checkURL();
 export const siteData = async (name) => (await fetch(`${BASE}/data/${name}`)).json();
 export const readData = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'data', name), 'utf8'));
 
