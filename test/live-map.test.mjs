@@ -91,13 +91,25 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
     const dots = layers.find((l) => l.id === 'live-train-dots');
     assert.equal(dots.maxzoom, 9.75);
     assert.equal(dots.layout['text-field'], undefined);
-    assert.equal(bus.minzoom, undefined, 'buses drawn at every zoom from 8 up');
+    // Buses are drawn at every zoom: a dot below 12, the pin from 12, the same size at the hand-over.
+    const busDots = layers.find((l) => l.id === 'live-bus-dots');
+    assert.equal(busDots.minzoom, undefined, 'bus dots drawn at every zoom from 8 up');
+    assert.equal(busDots.maxzoom, NUMBERS_FROM);
+    assert.equal(bus.minzoom, NUMBERS_FROM);
     assert.equal(bus.layout['text-field'], undefined);
-    // icon size continuous through 12: stops bracket 12 with 0.8 on both sides of the gate
-    const stops = bus.layout['icon-size'];
-    assert.ok(stops.includes(12) && stops.includes(0.8), 'no jump at zoom 12');
+    const sizeAt = (expr, z) => {
+      const pts = expr.slice(3).reduce((a, v, i, all) => i % 2 === 0 ? [...a, [v, all[i + 1]]] : a, []);
+      const hi = pts.findIndex(([zz]) => zz >= z);
+      if (hi <= 0) return pts[Math.max(hi, 0)][1];
+      const [z0, v0] = pts[hi - 1], [z1, v1] = pts[hi];
+      return v0 + (v1 - v0) * (z - z0) / (z1 - z0);
+    };
+    const body = { dot: 8, pin: 11 };
+    const dotPx = sizeAt(busDots.layout['icon-size'], NUMBERS_FROM) * body.dot, pinPx = sizeAt(bus.layout['icon-size'], NUMBERS_FROM) * body.pin;
+    assert.ok(Math.abs(dotPx - pinPx) < 0.6, `dot ${dotPx}px meets pin ${pinPx}px at zoom 12`);
+    assert.ok(sizeAt(busDots.layout['icon-size'], 9) * body.dot >= 5, 'a bus dot at zoom 9 is at least 5 px');
     assert.deepEqual(bus.paint['icon-opacity'], ['case', ['boolean', ['get', 'off'], false], 0.45, 1]);
-    assert.equal(bus.layout['text-field'], undefined);
+    assert.deepEqual(busDots.paint['icon-opacity'], bus.paint['icon-opacity']);
     assert.equal(numbers.minzoom, 12);
     assert.equal(numbers.layout['text-allow-overlap'], true);
     assert.equal(numbers.minzoom, NUMBERS_FROM, 'actual fractional camera gate, independent of integer symbol layout zoom');

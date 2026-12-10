@@ -1,4 +1,6 @@
-// Live every-vehicle verification: perf (800-vehicle fixture) + line-fade review captures.
+// Live every-vehicle verification: perf (800 vehicles placed ON the route shapes) + line-fade
+// review captures of REAL vehicle positions (recorded once from the live relay, then frozen
+// so every shot of a set shows the same vehicles).
 // Run with both servers up on this job's ports:
 //   PORT=8790 LIVE_PORT=8791 npm run dev        (terminal 1)
 //   PORT=8790 LIVE_PORT=8791 npm run dev:live   (terminal 2)
@@ -24,8 +26,8 @@ const PLACES = {
   colorado: { lat: 39.717, lon: -104.939, label: 'Colorado / Alameda' },
 };
 const CAP_ZOOMS = [10, 12, 14];
-const FADES = [1, 0.7, 0.45];
-const LIVE_LAYERS = ['live-buses', 'live-bus-numbers', 'live-trains', 'live-train-dots'];
+const FADES = (process.env.FADES || '1,0.6,0.3').split(',').map(Number);
+const LIVE_LAYERS = ['live-bus-dots', 'live-buses', 'live-bus-numbers', 'live-trains', 'live-train-dots'];
 
 // Deterministic PRNG so runs are comparable.
 function mulberry32(seed) {
@@ -38,38 +40,45 @@ const inkFor = (hex) => {
   return lum > 0.62 ? '#14100c' : '#f7f3ea';
 };
 
-/** Vehicles shaped like vehicleFeatures() output (+ ink, as live.js redraw adds).
- * perf: 800 spread over the served network bounds. captures: a smaller,
- * realistic-density set (220) — network-wide spread plus modest clusters at
- * the two named places, so zooms 10/12/14 read the way a service day does
- * instead of a uniform pepper (800 over the small core did that). */
-function fixture(directory, bounds, seed = 20261209, count = 800, mode = 'perf') {
-  const buses = directory.routes.filter((r) => r.mode === 'bus');
-  const rails = directory.routes.filter((r) => r.mode === 'rail');
+const lines = (geometry) => geometry.type === 'LineString' ? [geometry.coordinates] : geometry.type === 'MultiLineString' ? geometry.coordinates : [];
+const bearingOf = ([x0, y0], [x1, y1]) => ((Math.atan2((x1 - x0) * Math.cos(y0 * Math.PI / 180), y1 - y0) * 180 / Math.PI) + 360) % 360;
+
+/** Perf fixture: `count` vehicles, each ON a drawn route shape (random point along a random
+ * segment of the served routes.geojson, heading along it), on that route. Same properties as
+ * vehicleFeatures() output plus the ink live.js adds. Positions are synthetic; the roads are real. */
+function fixture(directory, routesGeo, seed = 20261209, count = 800) {
+  const colors = new Map(directory.routes.map((r) => [r.route, r]));
+  const parts = [];
+  for (const f of routesGeo.features) {
+    const r = colors.get(f.properties.route);
+    if (!r || !['bus', 'rail'].includes(r.mode)) continue;
+    for (const coords of lines(f.geometry)) for (let i = 1; i < coords.length; i++) parts.push({ r, a: coords[i - 1], b: coords[i] });
+  }
+  if (!parts.length) throw new Error('routes.geojson has no route lines to place the fixture on');
   const rnd = mulberry32(seed);
-  const [[w, s], [e, n]] = bounds.network ?? bounds.core;
-  const [[cw, cs], [ce, cn]] = bounds.core;
   const features = [];
   for (let i = 0; i < count; i++) {
-    const pick = rnd();
-    let lon, lat;
-    if (mode === 'cap' && pick < 0.20) { const c = PLACES.downtown; lon = c.lon + (rnd() - 0.5) * 0.05; lat = c.lat + (rnd() - 0.5) * 0.036; }
-    else if (mode === 'cap' && pick < 0.34) { const c = PLACES.colorado; lon = c.lon + (rnd() - 0.5) * 0.05; lat = c.lat + (rnd() - 0.5) * 0.036; }
-    else if (mode === 'cap' && pick < 0.50) { lon = cw + rnd() * (ce - cw); lat = cs + rnd() * (cn - cs); }
-    else { lon = w + rnd() * (e - w); lat = s + rnd() * (n - s); }
-    const rail = i % 10 === 9 && rails.length;
-    const r = rail ? rails[(i / 10 | 0) % rails.length] : buses[i % buses.length];
+    const { r, a, b } = parts[Math.floor(rnd() * parts.length)];
+    const t = rnd();
     features.push({
       type: 'Feature',
-      geometry: { type: 'Point', coordinates: [lon, lat] },
+      geometry: { type: 'Point', coordinates: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] },
       properties: {
         id: `fixture-${seed}-${i}`, route: r.route, mode: r.mode,
-        bearing: Math.round(rnd() * 359), off: false,
+        bearing: Math.round(bearingOf(a, b)), off: false,
         ink: r.mode === 'rail' ? inkFor(r.color) : '#888888',
       },
     });
   }
   return { type: 'FeatureCollection', features };
+}
+
+/** The real vehicles the page itself drew from the live relay, read back from its source. */
+async function recordReal(page) {
+  await page.waitForFunction(() => (window.sheetsMap.getSource('live-vehicles')?._data?.features?.length ?? 0) >= 40, null, { timeout: 120_000 });
+  const data = await page.evaluate(() => JSON.parse(JSON.stringify(window.sheetsMap.getSource('live-vehicles')._data)));
+  for (const f of data.features) f.properties.id = `frozen-${f.properties.id}`;
+  return data;
 }
 
 const stats = (deltas, ms) => {
@@ -211,7 +220,7 @@ async function cardVisible(page) {
 async function sourceIsFixture(page) {
   return page.evaluate(() => {
     const feats = window.sheetsMap.querySourceFeatures('live-vehicles');
-    return feats.length > 0 && feats.some((f) => String(f.properties.id || '').startsWith('fixture-'));
+    return feats.length > 0 && feats.some((f) => String(f.properties.id || '').startsWith('frozen-'));
   });
 }
 
@@ -238,8 +247,9 @@ const manifest = [];
 try {
   const directory = await (await fetch(`${BASE}/data/directory.json`)).json();
   const meta = await (await fetch(`${BASE}/data/meta.json`)).json();
-  const dataA = fixture(directory, meta.bounds);
-  const dataB = fixture(directory, meta.bounds, 20261210);
+  const routesGeo = await (await fetch(`${BASE}/data/routes.geojson`)).json();
+  const dataA = fixture(directory, routesGeo);
+  const dataB = fixture(directory, routesGeo, 20261210);
 
   if (doPerf) {
     const { context, page } = await openTheme(browser, 'light', directory, meta);
@@ -264,7 +274,15 @@ try {
     const themes = args.includes('--dark-only') ? ['dark'] : args.includes('--light-only') ? ['light'] : ['light', 'dark'];
     for (const theme of themes) {
       const { context, page } = await openTheme(browser, theme, directory, meta);
-      const data = fixture(directory, meta.bounds, theme === 'dark' ? 20261211 : 20261209, 220, 'cap');
+      // Real positions: the first light run records them from the relay; the dark run reuses
+      // the same recording so both themes show the same vehicles.
+      const snapPath = path.join(HERE, 'real-snapshot.json');
+      let data;
+      if (theme === 'light' || !fs.existsSync(snapPath)) {
+        data = await recordReal(page);
+        fs.writeFileSync(snapPath, JSON.stringify({ recordedAt: new Date().toISOString(), source: 'live relay, as drawn by the page', data }) + '\n');
+        console.log(`recorded ${data.features.length} real vehicles`);
+      } else data = JSON.parse(fs.readFileSync(snapPath, 'utf8')).data;
       for (const [placeName, place] of Object.entries(PLACES)) {
         for (const zoom of CAP_ZOOMS) {
           for (const fade of FADES) {
@@ -281,7 +299,7 @@ try {
             await page.keyboard.press('Escape'); // clear any picked stop/route card
             await settle(page);
             for (let attempt = 0; attempt < 6 && !taken; attempt++) {
-              await page.evaluate((d) => window.sheetsMap.getSource('live-vehicles').setData(d), data);
+              await page.evaluate((d) => window.__rtdLiveSet(d), data);
               if (!await applyFade(page, fade)) throw new Error(`line fade ${fade} did not reach bus line opacity (${placeName} z${zoom} ${theme})`);
               await settle(page);
               if (!await sourceIsFixture(page)) continue;
@@ -334,7 +352,7 @@ if (doCaps) {
   fs.writeFileSync(manifestPath, JSON.stringify({
     label: 'Live every-vehicle · line fade review (downtown & Colorado/Alameda, zooms 10/12/14, light+dark, fade 1/0.7/0.45)',
     engine: 'webkit (Playwright), iPhone viewport 390x844',
-    note: 'Live on (button pressed, LiveNow restyle applied); fixture vehicles (220 for captures, seeded, routes from served directory.json; density checked visually) injected via live-vehicles setData, source verified still-fixture and queryRenderedFeatures>0 in-viewport before each shot (retaken if a feed poll overwrote mid-shot); fade via window.__rtdSetLineFade. The stop-group key box at downtown z12+ is the map\'s own #key overlay, not a picked card.',
+    note: 'Live on (button pressed, LiveNow restyle applied); REAL vehicle positions recorded from the live relay (real-snapshot.json) and redrawn through the page\'s own draw path (__rtdLiveSet), source verified still-fixture and queryRenderedFeatures>0 in-viewport before each shot (retaken if a feed poll overwrote mid-shot); fade via window.__rtdSetLineFade. The stop-group key box at downtown z12+ is the map\'s own #key overlay, not a picked card.',
     shots,
   }, null, 1) + '\n');
   console.log(`wrote manifest.json with ${shots.length} shots`);

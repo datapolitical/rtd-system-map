@@ -423,7 +423,11 @@ map for right now:
   9.75. Vehicles jump to each new position rather than gliding. A fade
   multiplier on route-line opacity (default 1, no fade) sits on top of the
   Live line drawing; Chris picks its value from review captures. Tapping
-  Live never moves the camera.
+  Live never moves the camera. The dots are drawn at their own size (about
+  6 px at zoom 9 to 8 px at zoom 12, with a long visible heading tip), not a
+  shrunk pin. A bus number sits beside its own pin, on the side that is clear of
+  map labels (station, place, street and route names); pins may overlap each
+  other, numbers never cover a name, and a pin ringed by labels shows no number.
 - **A train off its track is drawn fainter**, at 45%: one more than 200 m
   from its own line's track, as the map draws it (the routes file, read in
   the page and measured at each update; `public/js/track.js`). That is a
@@ -6400,6 +6404,12 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   train letters from 9.75); tapping Live never moves the camera; vehicles
   jump to each new position. A line-fade multiplier (default 1) is built
   for Chris to judge from review captures before it is set.
+- 2026-12-10: Chris saw the first fade review and found the zoomed-out dots read
+  as dirt and the pins heavy, with numbers on station and place names; its
+  pictures also used invented vehicle positions. Dots now have their own
+  crisper image with a long heading tip; the pin is lighter; each number picks
+  the side of its pin clear of map labels (`live-numbers.js`). Review pictures
+  use real vehicle positions recorded from the relay, never scattered ones.
 - 2026-12-09: The express is drawn over rail from zoom 12 (#348): under rail it
   was hidden for about 250 m into Union Station and never met the mark. Ink
   buses stay under rail. Below zoom 12 it stays under rail (a knot across

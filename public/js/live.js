@@ -1,6 +1,7 @@
 // Live 1: positions over the continuous map. Frequency still describes the usual schedule.
 import { liveFeed } from './live-feed.js';
 import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
+import { placeNumbers } from './live-numbers.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { statusLine } from './live-status.js';
@@ -20,25 +21,32 @@ export function vehicleLayers(theme) {
     'text-optional': true,
   };
   return [
-    // Every vehicle at every zoom (2026-12-09): the same heading mark grows from a small
-    // dot into today's bus pin with no jump at NUMBERS_FROM, where its number appears.
-    { id: 'live-buses', type: 'symbol', source: 'live-vehicles',
+    // Every vehicle at every zoom (2026-12-09). Below NUMBERS_FROM a bus is a small dot made
+    // for its own size (drawn near native pixels, so it stays crisp rather than a shrunk pin)
+    // with a long, visible heading tip; the pin takes over at NUMBERS_FROM at the same size.
+    { id: 'live-bus-dots', type: 'symbol', source: 'live-vehicles', maxzoom: NUMBERS_FROM,
       filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common,
-        'icon-image': 'live-bus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 0, 0.14, 6, 0.2, 9, 0.3, 11, 0.5, 12, 0.8, 16, 1.05],
+        'icon-image': 'live-bus-dot', 'icon-size': DOT_SIZE,
       }, paint: { 'icon-opacity': offOpacity } },
-    // A layer gate uses the actual camera, so numbers really begin at NUMBERS_FROM,
-    // rather than waiting for integer symbol layout zoom. Numbers may overlap (crowding
-    // downtown is accepted); a hidden number on a visible bus would be worse.
+    { id: 'live-buses', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
+      filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common,
+        'icon-image': 'live-bus', 'icon-size': PIN_SIZE,
+      }, paint: { 'icon-opacity': offOpacity } },
+    // The number sits on the side of its own pin that live-numbers.js found clear of map
+    // labels (`side`); pins may overlap each other, numbers never sit on a name.
     { id: 'live-bus-numbers', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
-      filter: ['==', ['get', 'mode'], 'bus'], layout: {
+      filter: ['all', ['==', ['get', 'mode'], 'bus'], ['!=', ['get', 'side'], 'x']], layout: {
         'text-font': ['Overpass ExtraBold'], 'text-field': ['get', 'route'],
-        'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 1],
+        'text-size': NUMBER_PX,
+        'text-anchor': ['match', ['get', 'side'], 'r', 'left', 'l', 'right', 't', 'bottom', 'top'],
+        'text-offset': ['match', ['get', 'side'], 'r', ['literal', [0.75, 0]], 'l', ['literal', [-0.75, 0]], 't', ['literal', [0, -0.7]], ['literal', [0, 0.7]]],
         'text-allow-overlap': true, 'text-ignore-placement': true,
-      }, paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 1.5 } },
+        'text-rotation-alignment': 'viewport',
+      }, paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 1.5, 'text-opacity': offOpacity } },
     { id: 'live-train-dots', type: 'symbol', source: 'live-vehicles', maxzoom: TRAINS_FROM,
       filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
-        'icon-image': ['concat', 'live-rail-', ['get', 'route']],
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 0, 0.2, 6, 0.32, TRAINS_FROM, 0.85],
+        'icon-image': ['concat', 'live-raildot-', ['get', 'route']],
+        'icon-size': TRAIN_DOT_SIZE,
       }, paint: { 'icon-opacity': offOpacity } },
     { id: 'live-trains', type: 'symbol', source: 'live-vehicles', minzoom: TRAINS_FROM,
       filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
@@ -50,27 +58,42 @@ export function vehicleLayers(theme) {
   ];
 }
 
+// Sizes in CSS px of the mark's body diameter come from the images: the bus dot image has an
+// 8 px body, the pin image an 11 px body. The dot reaches the pin's size at NUMBERS_FROM.
+const DOT_SIZE = ['interpolate', ['linear'], ['zoom'], 0, 0.6, 8, 0.7, 10, 0.82, NUMBERS_FROM, 0.95];
+const PIN_SIZE = ['interpolate', ['linear'], ['zoom'], NUMBERS_FROM, 0.72, 16, 1.0];
+const TRAIN_DOT_SIZE = ['interpolate', ['linear'], ['zoom'], 0, 0.7, 8, 0.85, TRAINS_FROM, 1.05];
+const NUMBER_PX = 11.5;
+
 // A rounded directional mark, derived from the existing vehicle symbol. Its rim separates
 // it from the line below; the route letter remains upright while the arrow turns.
-function arrow(color, rim, train) {
+// `r` is the body radius and `reach` how far the heading tip sits from the centre, both in
+// CSS px; the dot images are drawn at their own size instead of shrinking the pin.
+function arrow(color, rim, { r, reach, rimWidth, box = 28 }) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 56;
+  canvas.width = canvas.height = box * 2;
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
-  const r = train ? 8 : 5.5, c = 14, tip = c - r * 1.5;
-  const spread = Math.acos(r / (c - tip));
+  const c = box / 2, tip = c - r * reach;
+  const spread = Math.acos(1 / reach);
   ctx.beginPath();
   ctx.moveTo(c, tip);
   ctx.arc(c, c, r, -Math.PI / 2 - spread, -Math.PI / 2 + spread, true);
   ctx.closePath();
   ctx.lineJoin = 'round';
   ctx.strokeStyle = rim;
-  ctx.lineWidth = train ? 3 : 4;
+  ctx.lineWidth = rimWidth;
   ctx.stroke();
   ctx.fillStyle = color;
   ctx.fill();
-  return ctx.getImageData(0, 0, 56, 56);
+  return ctx.getImageData(0, 0, box * 2, box * 2);
 }
+export const MARKS = {
+  pin: { r: 5.5, reach: 1.5, rimWidth: 3 },
+  trainPin: { r: 8, reach: 1.5, rimWidth: 3 },
+  dot: { r: 4, reach: 2.1, rimWidth: 2, box: 20 },
+  trainDot: { r: 6.5, reach: 2.1, rimWidth: 2, box: 30 },
+};
 
 export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   const button = document.querySelector('#live-button');
@@ -114,11 +137,13 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     if (!routes) return;
     const p = PALETTES[theme()];
     const image = (name, pixels) => map.hasImage(name) ? map.updateImage(name, pixels) : map.addImage(name, pixels, { pixelRatio: 2 });
-    image('live-bus', arrow(p.name, p.ground, false));
+    image('live-bus', arrow(p.name, p.ground, MARKS.pin));
+    image('live-bus-dot', arrow(p.name, p.ground, MARKS.dot));
     for (const [id, r] of routes) if (r.mode === 'rail') {
       const name = `live-rail-${id}`;
       const ink = r.color ? railInk(theme(), r.color) : { line: p.name, ink: p.ground };
-      image(name, arrow(ink.line, p.ground, true));
+      image(name, arrow(ink.line, p.ground, MARKS.trainPin));
+      image(`live-raildot-${id}`, arrow(ink.line, p.ground, MARKS.trainDot));
     }
     if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
     for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
@@ -137,8 +162,28 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     }
     // Vehicles jump to each new position (2026-12-09 decision); no gliding.
     void reduced;
-    return draw({ type: 'FeatureCollection', features: next });
+    const before = new Map(positions.features.map((f) => [f.properties.id, f.properties.side]));
+    for (const f of next) if (before.get(f.properties.id)) f.properties.side = before.get(f.properties.id);
+    draw({ type: 'FeatureCollection', features: next });
+    scheduleNumbers();
   }
+
+  // Numbers find their clear side once the map has placed its own labels (idle), then again
+  // after each move; until then they keep the side they had.
+  let numbersQueued = false;
+  function scheduleNumbers() {
+    if (numbersQueued || !on || map.getZoom() < NUMBERS_FROM) return;
+    numbersQueued = true;
+    map.once('idle', () => {
+      numbersQueued = false;
+      if (!on || map.getZoom() < NUMBERS_FROM || !positions.features.length) return;
+      const radius = 5.5 + 2 * Math.min(1, (map.getZoom() - NUMBERS_FROM) / 4);
+      if (placeNumbers(map, positions.features, radius)) map.getSource('live-vehicles')?.setData(positions);
+    });
+  }
+
+  // QA hook (like __rtdSetLineFade): draw a recorded snapshot through the same path as a feed update.
+  globalThis.__rtdLiveSet = (data) => { if (!on) return false; draw(data); numbersQueued = false; scheduleNumbers(); return true; };
 
   function refresh() {
     if (!on) return;
@@ -203,6 +248,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   }
   button.addEventListener('click', toggle);
   map.on('zoom', () => { if (on) { guidance.moved(Date.now()); clearTimeout(rest); } });
+  map.on('moveend', scheduleNumbers);
   map.on('zoomend', () => { if (on) { guidance.moved(Date.now()); rest = setTimeout(refresh, REST_MS); } });
   map.on('style.load', install);
   map.on('load', install);
