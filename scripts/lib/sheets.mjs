@@ -3600,7 +3600,8 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     });
     const set = [];
     const setBy = [];
-    const place = (run) => {
+    const says = (seed, list) => seed.split(' ').every((r) => list.split(' ').includes(r));
+    const place = (run, grown = false) => {
       const top = run.of.reduce((a, b) => (CLASS_ORDER.indexOf(b.cls) > CLASS_ORDER.indexOf(a.cls) ? b : a));
       const label = { ...top, routes: run.list };
       // In one row where the run holds the list that way; in two, stacked, where it holds only that.
@@ -3624,7 +3625,8 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           tries.push(...near(blocks.flatMap((q) => along(q.from + span / 2, q.from + q.len - span / 2))), ...near(along(span / 2, run.len - span / 2)));
         }
         for (const mid of tries) {
-          if (set.some((o) => Math.abs(o - (run.at + mid)) < every)) continue;
+          // A list grown along its street (below) is kept off only by a list that already says its routes.
+          if (set.some((o, k) => Math.abs(o - (run.at + mid)) < every && (!grown || says(run.list, setBy[k])))) continue;
           let path = partOf(run.path, mid - span / 2, mid + span / 2);
           if (path.length < 2) continue;
           // Read left to right; a stretch straight up the sheet, bottom to top.
@@ -3671,8 +3673,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
       // Only a list that says all of this seed's routes keeps it off: another list near it on the street
       // (a shorter one, or one of other routes) doesn't make this one a repeat.
-      const says = (list) => seed.list.split(' ').every((r) => list.split(' ').includes(r));
-      if (set.some((o, k) => Math.abs(o - (seed.at + seed.len / 2)) < every && says(setBy[k]))) continue;
+      if (set.some((o, k) => Math.abs(o - (seed.at + seed.len / 2)) < every && says(seed.list, setBy[k]))) continue;
       const before = out.length;
       for (const form of forms) {
         const [lo, hi] = grow(runs.indexOf(seed), 1, form) ?? grow(runs.indexOf(seed), 2, form) ?? [];
@@ -3683,7 +3684,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           path: part.flatMap((r, k) => (k ? r.path.slice(1) : r.path)),
           pieces: part.flatMap((r) => r.pieces.map((q) => ({ from: q.from + r.at - part[0].at, len: q.len }))),
           of: part.flatMap((r) => r.of),
-        });
+        }, true);
         if (out.length > before) break;
       }
     }
