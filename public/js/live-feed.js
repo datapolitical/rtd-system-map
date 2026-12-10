@@ -1,0 +1,68 @@
+// The vehicle viewer's connection. Stop-card predictions keep their own watcher.
+import { SCHEMA } from './realtime.js';
+import { QUIET_MS } from './live-state.js';
+
+export function liveFeed(url, { changed = () => {}, Socket = globalThis.WebSocket, clock = Date.now, later = setTimeout, cancel = clearTimeout } = {}) {
+  let socket = null, retry = null, active = false, paused = false, attempts = 0;
+  let latest = null, heard = null, since = 0, connectedAt = 0, failed = false, incompatible = false;
+  const disconnect = () => {
+    cancel(retry);
+    retry = null;
+    const old = socket;
+    socket = null;
+    try { old?.close(1000); } catch { /* already closed */ }
+  };
+  const connect = () => {
+    if (!active || paused || socket) return;
+    connectedAt = clock();
+    const closed = (s) => {
+      if (socket !== s) return;
+      socket = null;
+      failed = true;
+      changed();
+      retry = later(connect, Math.min(30_000, 1000 * 2 ** Math.min(attempts++, 5)));
+    };
+    try {
+      const s = new Socket(url);
+      socket = s;
+      s.onmessage = (e) => {
+        if (socket !== s) return;
+        let m;
+        try { m = JSON.parse(e.data); } catch { incompatible = true; changed(); return; }
+        const state = m?.kind === 'snapshot' || m?.kind === 'update';
+        if (m?.v !== SCHEMA || !Number.isFinite(m.at) || (!state && m.kind !== 'tick') ||
+            (state && m.vehicles != null && (!(m.vehicles.at > 0) || !Array.isArray(m.vehicles.list) || !m.vehicles.list.every(Array.isArray)))) {
+          incompatible = true;
+          changed();
+          return;
+        }
+        heard = clock();
+        if (state) latest = m;
+        failed = false;
+        incompatible = false;
+        attempts = 0;
+        changed();
+      };
+      s.onclose = () => closed(s);
+      s.onerror = () => { closed(s); try { s.close(); } catch { /* handshake failed */ } };
+    } catch {
+      failed = true;
+      changed();
+      retry = later(connect, Math.min(30_000, 1000 * 2 ** Math.min(attempts++, 5)));
+    }
+  };
+  return {
+    start() { if (active) return; active = true; since = clock(); heard = null; failed = false; incompatible = false; connect(); },
+    stop() { active = false; disconnect(); latest = null; },
+    pause(value) { paused = value; if (paused) disconnect(); else connect(); },
+    check() {
+      if (active && !paused && socket && clock() - Math.max(heard ?? 0, connectedAt) > QUIET_MS) {
+        disconnect();
+        failed = true;
+        connect();
+      }
+    },
+    // `m.at` is the relay's last poll, possibly an old stored snapshot, not its clock now.
+    state: () => ({ latest, now: clock(), waited: clock() - since, failed, incompatible }),
+  };
+}
