@@ -1,3 +1,4 @@
+import { checkURL } from '../../scripts/lib/ports.mjs';
 // Relief at DEM maxzoom 12 (as live) vs lower: screenshots per view and theme,
 // and the bytes of elevation tiles each view fetched. Rewrites basemap.js on the fly.
 import { chromium, devices } from 'playwright';
@@ -6,7 +7,7 @@ await mkdir('qa/.scratch/perf', { recursive: true });
 // Browser: CHROMIUM=/path/to/chrome to pick one; SOFTWARE_GL=1 for machines
 // with no GPU (WebGL in SwiftShader: timings then run high).
 const BROWSER = { executablePath: process.env.CHROMIUM || undefined, args: process.env.SOFTWARE_GL ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] };
-const base = process.env.BASE || 'http://127.0.0.1:8825/';
+const base = process.env.BASE || checkURL(process.env, 'http://127.0.0.1:8825/');
 const zs = (process.argv[2] || '12,11,10').split(',').map(Number);
 const views = { open: '', whole: '#10/39.74/-105.05', golden: '#12/39.75/-105.21', flatirons: '#13/39.99/-105.28', morrison: '#14/39.655/-105.19' };
 const only = process.argv[3]; const pick = only ? Object.fromEntries(Object.entries(views).filter(([k]) => only.split(',').includes(k))) : views;

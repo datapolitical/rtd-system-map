@@ -1,3 +1,4 @@
+import { checkURL } from '../scripts/lib/ports.mjs';
 // Playwright Test config for the headless checks in qa/checks/.
 // Run with `npm run check`. The dev server (npm run dev, port 8788) is reused
 // if it is already running. These checks exercise the current sheet map.
@@ -5,7 +6,7 @@
 import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = (process.env.CHECK_URL || 'http://127.0.0.1:8788').replace(/\/$/, '');
+const baseURL = checkURL();
 
 // The iPhone 14 profile defaults to WebKit, which ignores the software-GL
 // flags below and draws the map on the GPU: on 2026-11-07 its GPU process
