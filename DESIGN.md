@@ -515,6 +515,7 @@ next one?" and "is anything wrong?" in either view, Live or not:
     then by walking time.
   - Rail within about a 20-minute walk is included.
   - "Near me" does the same for your location.
+  - The browser owns the location prompt and how long an answer lasts (iOS Safari's default is one-time, then a 24-hour grant; the rider can change it in Settings), so the map asks at most on a tap, remembers only the rider's on/off choice, and never calls geolocation on load unless permission already reads "granted" (#386).
 
 Built on today's sheets (2026-11-27, #13): a stop's and a station's card
 show the next departures, live where RTD has a prediction and scheduled

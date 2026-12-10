@@ -1,6 +1,7 @@
-// Opt-in "show my location" (#386). The browser is asked only from the tap
-// handler below; the position lives only in this page's memory and map
-// layers — never stored, logged, or sent anywhere.
+// Opt-in "show my location" (#386). The position lives only in this page's
+// memory and map layers and the rider's on/off choice — never coordinates, never logged,
+// never sent anywhere. One watchPosition per activation, started only on a
+// tap or (on load) when the choice is on and permission reads 'granted'.
 const BLUE = '#1a73e8';
 const offset = (lon, lat, metres, bearingRad) => {
   const d = metres / 6371008.8, p = lat * Math.PI / 180;
@@ -55,8 +56,14 @@ export function locateLayers(data) {
   ];
 }
 
-export function initLocate(map, { button, status = null, geolocation } = {}) {
-  let data = null, active = false, suppressClick = false, timer = null;
+const CHOICE_KEY = 'rtd-locate-choice';
+export function initLocate(map, { button, status = null, geolocation, permissions, storage } = {}) {
+  const store = storage ?? (() => { try { return globalThis.localStorage; } catch { return null; } })();
+  const remember = (on) => { try { store?.setItem(CHOICE_KEY, on ? 'on' : 'off'); } catch {} };
+  const rememberedOn = () => { try { return store?.getItem(CHOICE_KEY) === 'on'; } catch { return false; } };
+  const geo = () => geolocation ?? globalThis.navigator?.geolocation;
+  const perms = () => permissions ?? globalThis.navigator?.permissions;
+  let data = null, active = false, suppressClick = false, timer = null, watchId = null, lastCentre = null;
   const say = (text) => { if (status) status.textContent = text; };
   const setButton = () => {
     button.setAttribute('aria-pressed', String(active));
@@ -67,34 +74,55 @@ export function initLocate(map, { button, status = null, geolocation } = {}) {
     if (!map.getSource('my-location')) map.addSource('my-location', { type: 'geojson', data: data ?? locateData({ longitude: 0, latitude: 0 }) });
     for (const layer of locateLayers(data)) if (!map.getLayer(layer.id)) map.addLayer(layer);
   };
-  const off = (message = '') => {
-    active = false; data = null;
+  const stopWatch = () => { if (watchId !== null) { try { geo()?.clearWatch(watchId); } catch {} watchId = null; } };
+  const clearLayers = () => {
     for (const layer of locateLayers(null)) if (map.getLayer(layer.id)) map.removeLayer(layer.id);
     if (map.getSource('my-location')) map.removeSource('my-location');
+  };
+  const off = (message = '') => {
+    active = false; data = null; lastCentre = null; stopWatch(); remember(false); clearLayers();
     setButton(); say(message);
   };
-  const on = (pos) => {
+  const deactivate = (message) => { // permission error: watch stops, map returns to off state
+    active = false; stopWatch(); clearLayers(); setButton(); say(message);
+  };
+  const onPos = (pos, centre) => {
     const { longitude, latitude, accuracy, heading } = pos.coords;
     data = locateData({ longitude, latitude, accuracy, heading });
     active = true;
-    if (map.getSource('my-location')) map.getSource('my-location').setData(data);
-    else ensure();
-    setButton();
-    say('You are shown as the blue dot.');
-    map.easeTo?.({ center: [longitude, latitude] }) ?? map.flyTo?.({ center: [longitude, latitude] });
+    if (map.getSource('my-location')) map.getSource('my-location').setData(data); else ensure();
+    setButton(); say('You are shown as the blue dot.');
+    lastCentre = [longitude, latitude];
+    if (centre && map.easeTo) map.easeTo({ center: lastCentre });
   };
-  const ask = () => {
-    const geo = geolocation ?? globalThis.navigator?.geolocation;
-    if (!geo?.getCurrentPosition) { say('Location is not available in this browser.'); return; }
-    geo.getCurrentPosition(on, (err) => {
-      const denied = err?.code === 1;
-      say(denied ? 'Location permission denied. The map is unchanged.' : 'Location is unavailable right now. The map is unchanged.');
-      if (!active) { setButton(); }
-    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  const onErr = (err) => {
+    const denied = err?.code === 1;
+    deactivate(denied ? 'Location permission denied. The map is unchanged.' : 'Location is unavailable right now. The map is unchanged.');
   };
+  // The one watch for this activation. Re-tapping never starts another.
+  const startWatch = (centre = true) => {
+    const g = geo();
+    if (!g?.watchPosition) { say('Location is not available in this browser.'); return; }
+    if (watchId !== null) { if (centre && lastCentre && map.easeTo) map.easeTo({ center: lastCentre }); return; }
+    watchId = g.watchPosition(
+      (pos) => { remember(true); onPos(pos, centre); },
+      onErr,
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+  };
+  // On load: only auto-start when the rider left it on AND permission already
+  // reads granted. 'prompt' (incl. iOS Safari, which reports prompt on a fresh
+  // load even for a live 24h grant) waits for a tap — never a surprise prompt.
+  const ready = (async () => {
+    if (!rememberedOn()) return;
+    let state = null;
+    try { state = (await perms()?.query?.({ name: 'geolocation' }))?.state ?? null; } catch { state = null; }
+    if (state === 'granted') startWatch(false);
+  })();
   button.addEventListener('click', () => {
     if (suppressClick) { suppressClick = false; return; }
-    ask(); // a tap while active re-centres; the first tap asks permission
+    if (active && lastCentre) { map.easeTo?.({ center: lastCentre }); return; }
+    startWatch(true);
   });
   button.addEventListener('pointerdown', () => {
     timer = setTimeout(() => { if (active) { suppressClick = true; off('My location is off.'); } }, 600);
@@ -107,6 +135,7 @@ export function initLocate(map, { button, status = null, geolocation } = {}) {
   setButton();
   return {
     get active() { return active; },
+    ready,
     styleParts() {
       if (!active || !data) return null;
       return { sources: { 'my-location': { type: 'geojson', data } }, layers: locateLayers(data) };
