@@ -310,8 +310,8 @@ when we choose   npm run build:data on our machine (download, checks, sheets,
   in between. Each new map is built here, its pictures checked, and anything
   the new data draws badly fixed before it is committed. The alert says what
   changed and is sent once per change.
-- The data is built here and uploaded, not committed (`public/data/`, with the
-  loading pictures in `public/poster/`; `public/index.html` is committed).
+- The data is built here and uploaded, not committed (`public/data/`;
+  `public/index.html` is committed).
   `npm run deploy` runs the publish check (`npm run build`,
   `scripts/publish-check.mjs`), which downloads nothing, and uploads
   `public/` to Cloudflare Pages with wrangler; a merge publishes nothing. It
@@ -999,7 +999,8 @@ Cloudflare Durable Object (`live/`, class `LiveRoom`) fetches the feeds
 while anyone has Live on and sends each change to every open page over a
 WebSocket (`/live/stream`, a Pages Function that hands the socket to the
 object; same-origin only). The object polls RTD for vehicles every 10 seconds
-(see "Vehicle positions: GraphQL first" below; predictions stay at 15), asks for
+(see "Vehicle positions: GraphQL first" below), sends the cards' predictions on the
+same 10-second beat (the TripUpdate feed itself is read at most once every 15), asks for
 alerts once a minute, stores the latest decoded state, and stops polling when
 the last page leaves, so RTD sees a fixed, small number of requests a minute from the
 whole site, and nothing at all when nobody is watching. A page that connects
@@ -1048,11 +1049,42 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   vehicles, about 713 against about 380). A `2070` timestamp means "no fix time":
   the vehicle is kept, dated to the snapshot, and listed in the snapshot's
   `uncertain` ids. GraphQL's `routeId` is the route's short name, which differs
-  from GTFS for a few routes (BOUND is BOND), so the page's route table must
-  learn those names (not done yet: the build learns names from the GTFS-RT feeds only); `*LX` routes are unpublished tripper
-  buses with no headsign.
+  from GTFS for a few routes (BOUND where GTFS says "Bound", route id BOND), so the
+  build adds each GTFS route's short name and the last part of its NextRide
+  `route_url` (upper-cased) to `meta.live.routes` (`routeNames` in
+  `scripts/lib/realtime.mjs`; derived, never listed by hand). The page logs each
+  realtime route name it can't place once per page load, and the relay logs each
+  GraphQL route name it sees once per object start (names only). `*LX` routes are
+  unpublished tripper buses with no headsign and are not on the map.
+- **Back-off.** After a 401/403 or a bad reply (a rotated key), GraphQL is skipped
+  for 5 minutes, doubling to 30 while it keeps failing, and the public feed serves
+  meanwhile (log: `reason=backoff`). The first 401/403 aborts the other tiles'
+  requests. The wait is in memory, so a restarted object tries once straight away.
+- The snapshot's `at` is never more than 60 seconds ahead of the relay's clock,
+  so one vehicle with a bogus future time can't date the whole snapshot. The
+  `uncertain` list is sent but nothing in the page reads it yet.
 - Polling still stops when nobody has Live open, so at most 8,640 alarm runs a
   day, inside Cloudflare's free plan. TripUpdate and Alerts are unchanged.
+- **Backup-feed alerts** (`live/src/alerts.mjs`, decided 2026-12-09). The relay
+  keeps the last 30 vehicle cycles' sources in Durable Object storage and
+  pushes Chris a Pushover when at least 24 of the last 30 fell back to the
+  public feed (whatever the reason; one bad request never alerts), then
+  nothing more while it stays bad. After 30 GraphQL cycles in a row it sends
+  one recovery push and resets, so a later outage alerts again. A polling gap
+  over 10 minutes clears the window. Sends are time-boxed at 5 seconds, run
+  after the cycle has published, retry at most once a minute after a failure,
+  and never log the Pushover token, user key or request body. Without
+  `PUSHOVER_APP_TOKEN`/`PUSHOVER_USER_KEY` alerting is off (logged once per
+  object start) and the relay behaves as before.
+  A back-off cycle (above) counts as a fallback cycle, carrying the failure that
+  started it. The state is written at most once per cycle, and only when the
+  push bookkeeping or the count of fallback cycles changed or five minutes have
+  passed, so a steady run costs about 300 writes a day, not 8,640. A pending
+  alert still unsent when GraphQL has been back for 30 cycles is dropped, so it
+  can't arrive after recovery. A failure in alert bookkeeping is logged and
+  never fails the cycle. Known behaviour: an outage that lasts through a polling
+  gap over 10 minutes (nobody has Live open) clears the window and the "already
+  alerted" flag, so it can alert again when polling resumes.
 
 What each feed is used for:
 
@@ -3508,12 +3540,11 @@ are deferred, not ruled out. See "Open questions".
     the built rail lines, the opening view and the map's colour rule
     (`railInk`), as part of the build's picture step; the publish check
     fails if it is not of the built lines. A link to another view gets the
-    line on plain ground. The build still takes the pictures of the
-    opening view (`scripts/poster.mjs`, `public/poster/`): the same step
-    records the opening view and its tile zooms (`data-view`,
-    `data-early`), the drawing programs, and the drawing and ground
-    fingerprints the publish check reads, but the page no longer shows or
-    asks for the pictures.
+    line on plain ground. The build no longer takes loading pictures of
+    the opening view (the page stopped asking for them in #249; stopped
+    writing them in #250): `scripts/poster.mjs` still records the opening
+    view and its tile zooms (`data-view`, `data-early`), the drawing
+    programs, and the drawing and ground fingerprints the publish check reads.
   - MapLibre and the Overpass font are served from the site itself: no extra
     connections to a CDN or Google before the map can start.
   - Symbols are drawn on canvases kept in memory, not on the GPU
@@ -6173,6 +6204,10 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   after the publish check, and a merge publishes nothing. Reason: the built
   files were most of what each pull request changed, and Cloudflare's build
   only re-checked what mini had already built.
+- 2026-12-10: The build no longer writes the loading pictures in
+  `public/poster/` (the page stopped asking for them in #249); the poster step
+  still records the opening view, fingerprints, early tiles and programs.
+  Reason: dead output uploaded and kept on disk for nothing (#250).
 - 2026-11-27: Live, the route panel and route tracing, stop and station
   panels with next departures and alerts, and search come to today's sheets
   first, in a new milestone, v1.3 (#162, #13, #22, #238), built so the
@@ -6428,6 +6463,9 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   network. [PDF](https://repository.essex.ac.uk/17832/1/Roberts_Rose_TRA_2017.pdf);
   Roberts, Gray & Lesnik (2017), preference versus performance.
   [PDF](https://repository.essex.ac.uk/17237/1/1-s2.0-S1071581916300751-main.pdf)
+- Transit layout survey: Wu, Niedermann, Takahashi, Roberts & Nöllenburg
+  (2020). A survey on transit map layout. *Computer Graphics Forum* 39(3).
+  [PDF](https://www.ac.tuwien.ac.at/files/pub/metromapsurvey-2020.pdf)
 - Hochmair, Vienna route-choice experiment.
   [Summary](https://nextcity.org/urbanist-news/frequency-and-real-time-info-help-transit-riders-most)
 - RTD (2016). Transit Service Policies & Standards, revised July 22, 2016.
@@ -6461,6 +6499,17 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   [Listing](https://timetableworld.com/?p=29405)
 - Bast, Brosi & Storandt (2018). Efficient generation of geographically
   accurate transit maps (LOOM).
+- LOOM code: [ad-freiburg/loom](https://github.com/ad-freiburg/loom);
+  [SIGSPATIAL 2018 paper](https://ad-publications.informatik.uni-freiburg.de/SIGSPATIAL_transitmaps_2018.pdf);
+  Brosi & Bast (2024), large-scale generation from OSM, *The Cartographic
+  Journal*.
+  [PDF](https://ad-publications.cs.uni-freiburg.de/Large-Scale_Generation_of_Transit_Maps_from_OpenStreetMap_Data.pdf)
+- Dubrau, A. (2016). How we built the world's prettiest auto-generated
+  transit maps. [Transit blog](https://blog.transitapp.com/how-we-built-the-worlds-prettiest-auto-generated-transit-maps-12d0c6fa502f)
+- Fink, Pupyrev & Wolff (2015). Ordering metro lines by block crossings.
+  *JGAA* 19(1). [arXiv](https://arxiv.org/abs/1305.0069)
+- Pupyrev, Nachmanson, Bereg & Holroyd (2011). Edge routing with ordered
+  bundles. [arXiv](https://arxiv.org/pdf/1209.4227)
 - Online maps surveyed (2026-11-01): TransLink's
   [interactive map](https://experience.arcgis.com/experience/258b7d75a1d146e7bd4570bdbdf3713d)
   and [system maps](https://www.translink.ca/schedules-and-maps/transit-system-maps);
@@ -6495,4 +6544,3 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   ([MDPI](https://www.mdpi.com/2220-9964/11/6/338));
   Mapbox, [optimize map label placement](https://docs.mapbox.com/help/dive-deeper/optimize-map-label-placement/)
   and Mapbox Streets v8's zoom tiers.
-  [PDF](https://ad-publications.informatik.uni-freiburg.de/SIGSPATIAL_transitmaps_2018.pdf)

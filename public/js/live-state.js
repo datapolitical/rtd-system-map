@@ -32,13 +32,19 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
 }
 
 /** Only vehicles on a known route with a recent individual report belong in a snapshot. */
-export function vehicleFeatures(latest, routes, aliases, tracks) {
+const unmatched = new Set();
+
+export function vehicleFeatures(latest, routes, aliases, tracks, warn = console.warn) {
   const snapshot = latest?.vehicles;
   const features = [];
   for (const row of snapshot?.list ?? []) {
     const v = vehicle(row);
     if (!Number.isFinite(v.lon) || !Number.isFinite(v.lat) || Math.abs(v.lon) > 180 || Math.abs(v.lat) > 90 || !(v.at > 0) || snapshot.at - v.at > STALE_S) continue;
     const route = routeOf(v.route, aliases, (r) => routes.has(r));
+    if (!route && v.route && !unmatched.has(v.route)) {
+      unmatched.add(v.route); // names only, once per page load
+      warn(`live: no map route for realtime route name ${v.route}`);
+    }
     const r = routes.get(route);
     if (!r || !['rail', 'bus'].includes(r.mode)) continue;
     const off = r.mode === 'rail' && offTrack(tracks, route, v.lon, v.lat, OFF_TRACK_M);

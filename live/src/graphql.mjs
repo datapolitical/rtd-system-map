@@ -42,11 +42,49 @@ const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
 
 /** A failure that says which tile and why, and never carries the key. */
 export class SourceError extends Error {
-  constructor(reason, tile) {
+  constructor(reason, tile, status = null) {
     super(tile ? `${reason} (tile ${tile})` : reason);
     this.reason = reason;
     this.tile = tile ?? null;
+    this.status = status;
   }
+}
+
+// Back-off after the key stops working: skip GraphQL for 5 minutes, doubling
+// (5, 10, 20, 30) while it keeps failing, and use the public feed meanwhile.
+export const BACKOFF_START_MS = 5 * 60_000;
+export const BACKOFF_MAX_MS = 30 * 60_000;
+
+/** A failure that means "the key or the API is not working", not "one tile hiccuped". */
+export const isKeyProblem = (e) => e instanceof SourceError && (e.status === 401 || e.status === 403 || e.reason === 'bad reply');
+
+/** In-memory back-off with an injected clock (`now()` in ms). */
+export function makeBackoff(now = Date.now) {
+  let until = 0;
+  let wait = 0;
+  let last = null;
+  return {
+    detail: () => last,
+    blocked: () => now() < until,
+    remainingMs: () => Math.max(0, until - now()),
+    fail(why = null) {
+      last = why;
+      wait = wait ? Math.min(wait * 2, BACKOFF_MAX_MS) : BACKOFF_START_MS;
+      until = now() + wait;
+      return wait;
+    },
+    ok() {
+      until = 0;
+      wait = 0;
+    },
+  };
+}
+
+/** The route names in `list` (a snapshot's rows) not yet in `seen`; adds them to `seen`. */
+export function newRouteNames(list, seen) {
+  const fresh = [];
+  for (const row of list) if (!seen.has(row[1])) fresh.push(row[1]), seen.add(row[1]);
+  return fresh.sort();
 }
 
 /**
@@ -71,7 +109,8 @@ export function readTile(body, tile) {
  *   dated to the snapshot, and names it in `uncertain`, never dropped or moved;
  * - direction is null (GraphQL names it, GTFS-RT numbers it) and occupancy is
  *   turned back into GTFS-RT's number.
- * A vehicle on two tiles' edge is kept once. `at` is the newest real report.
+ * A vehicle on two tiles' edge is kept once. `at` is the newest real report,
+ * never more than a minute ahead of the relay's clock.
  */
 export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
   const seen = new Set();
@@ -89,7 +128,8 @@ export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
       picked.push({ v, id, ms: noFix ? null : ms });
     }
   }
-  const at = real.length ? Math.floor(Math.max(...real) / 1000) : Math.floor(nowMs / 1000);
+  // One vehicle with a bogus future time (below 2060) must not date the whole snapshot.
+  const at = real.length ? Math.min(Math.floor(Math.max(...real) / 1000), Math.floor(nowMs / 1000) + 60) : Math.floor(nowMs / 1000);
   const list = [];
   const uncertain = [];
   for (const { v, id, ms } of picked) {
@@ -118,6 +158,8 @@ export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
  * that errors, times out, or comes back truncated. Never mixes in a partial result.
  */
 export async function fetchGraphqlVehicles({ key, fetchImpl = fetch, nowMs = Date.now(), tiles = TILES, url = GRAPHQL_URL }) {
+  // The first 401/403 stops the other tiles' requests; they would fail the same way.
+  const stop = new AbortController();
   const results = await Promise.all(
     tiles.map(async ({ name, ...bounds }) => {
       let res;
@@ -127,12 +169,15 @@ export async function fetchGraphqlVehicles({ key, fetchImpl = fetch, nowMs = Dat
           headers: { 'content-type': 'application/json', 'x-api-key': key },
           // Exactly the four bounds fields: any other (such as the name) fails the tile with a bare 400.
           body: JSON.stringify({ query: QUERY, variables: { bounds: { minLat: bounds.minLat, minLng: bounds.minLng, maxLat: bounds.maxLat, maxLng: bounds.maxLng } } }),
-          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+          signal: AbortSignal.any([stop.signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)]),
         });
       } catch (e) {
         throw new SourceError(e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'timeout' : 'network error', name);
       }
-      if (!res.ok) throw new SourceError(`HTTP ${res.status}`, name);
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) stop.abort();
+        throw new SourceError(`HTTP ${res.status}`, name, res.status);
+      }
       let body;
       try {
         body = await res.json();
@@ -154,20 +199,35 @@ export async function fetchGraphqlVehicles({ key, fetchImpl = fetch, nowMs = Dat
  *   live vehicles: source=graphql count=N
  *   live vehicles: source=public reason=no-key
  *   live vehicles: source=public reason=graphql-failed detail=truncated (tile aurora)
+ * After a 401/403 or a bad reply the key is likely rotated: GraphQL is then skipped
+ * (reason=backoff) for 5 minutes, doubling to 30 while it keeps failing.
  * `fetchPublic()` resolves to `{ at, list }` (and may reject, which is the caller's).
  */
-export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = console.log }) {
+export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = console.log, backoff = makeBackoff(), seenRoutes = new Set(), onOutcome = null }) {
+  const outcome = (o) => { try { onOutcome?.(o); } catch { /* bookkeeping must not break a cycle */ } };
   if (!key) {
     log('live vehicles: source=public reason=no-key');
+    outcome({ source: 'public', reason: 'no-key', detail: 'no-key' });
+    return fetchPublic();
+  }
+  if (backoff.blocked()) {
+    log(`live vehicles: source=public reason=backoff wait=${Math.ceil(backoff.remainingMs() / 1000)}s`);
+    outcome({ source: 'public', reason: 'graphql-failed', detail: backoff.detail() }); // still a fallback cycle, for the alert
     return fetchPublic();
   }
   try {
     const vehicles = await fetchGraphql(key);
+    backoff.ok();
     log(`live vehicles: source=graphql count=${vehicles.list.length}`);
+    const fresh = newRouteNames(vehicles.list, seenRoutes);
+    if (fresh.length) log(`live vehicles: graphql route names new=${fresh.join(',')}`);
+    outcome({ source: 'graphql', reason: null, detail: null });
     return vehicles;
   } catch (e) {
     const detail = e instanceof SourceError ? e.message : 'unexpected error';
-    log(`live vehicles: source=public reason=graphql-failed detail=${detail}`);
+    const wait = isKeyProblem(e) ? backoff.fail(detail) : 0;
+    log(`live vehicles: source=public reason=graphql-failed detail=${detail}${wait ? ` backoff=${wait / 60_000}min` : ''}`);
+    outcome({ source: 'public', reason: 'graphql-failed', detail });
     return fetchPublic();
   }
 }

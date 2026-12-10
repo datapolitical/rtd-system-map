@@ -1,6 +1,6 @@
 // Uploads the map built on this machine to Cloudflare Pages (docs/upkeep.md).
-// Nothing is built by Cloudflare: public/data and public/poster are made here
-// by `npm run build:data` / `npm run build:sheets` and are not in git.
+// Nothing is built by Cloudflare: public/data is made here
+// by `npm run build:data` / `npm run build:sheets` and is not in git.
 //
 //   npm run deploy                  from a branch: a preview at <branch>.rtd-system-map.pages.dev
 //   npm run deploy                  from main: the live site
@@ -21,7 +21,7 @@
 //
 // After a successful deploy from main it also refreshes the canonical build on
 // this machine, /srv/projects/rtd-system-map/public (override with
-// RTD_CANONICAL_PUBLIC; "none" turns it off): data/, poster/, tiles/ and
+// RTD_CANONICAL_PUBLIC; "none" turns it off): data/, tiles/ and
 // vendor/ are replaced with what was just deployed, so the one copy other
 // work builds from is never older than the live site. It keeps no backups;
 // rolling back means Cloudflare's previous deployments.
@@ -35,7 +35,7 @@ const PROJECT = 'rtd-system-map';
 
 // The ignored paths under public/ that a build makes and the site is meant to
 // carry: files directly in public/data/, files directly in each folder the
-// build makes there (BUILT_DATA_FOLDERS; nothing deeper), public/poster/,
+// build makes there (BUILT_DATA_FOLDERS; nothing deeper),
 // public/tiles/, public/vendor/ and public/deploy-manifest.json. Paths are as
 // `git ls-files --others --ignored --exclude-standard --directory public/`
 // prints them (a folder ends in /), with public/data/ and the build's folders
@@ -55,13 +55,13 @@ export function judgePublicExtras(ignored, branch) {
     BUILT_DATA_FOLDERS.some((dir) => p.startsWith(`public/data/${dir}/`) && /^[^/]+$/.test(p.slice(`public/data/${dir}/`.length))) ||
     p === 'public/data/' ||
     p === 'public/deploy-manifest.json' ||
-    ['public/poster/', 'public/tiles/', 'public/vendor/'].some((dir) => p.startsWith(dir));
+    ['public/tiles/', 'public/vendor/'].some((dir) => p.startsWith(dir));
   const extras = ignored.filter((p) => !expected(p));
   return { extras, refuse: branch === 'main' && extras.length > 0 };
 }
 
 // Folders copied to the canonical build after a production deploy.
-export const CANONICAL_FOLDERS = ['data', 'poster', 'tiles', 'vendor'];
+export const CANONICAL_FOLDERS = ['data', 'tiles', 'vendor'];
 export const DEFAULT_CANONICAL_PUBLIC = '/srv/projects/rtd-system-map/public';
 
 // Replace each CANONICAL_FOLDERS folder in `dest` with the one in `src`. Each
