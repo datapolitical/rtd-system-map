@@ -435,9 +435,22 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const air = airportInk(theme, n);
     // A quiet street is a line in its ink; a frequent one is its band (busWash), with its spine on top.
     // An express street is the same in rose, an airport bus's in indigo (the express wins where both run).
-    const body = { ...ink, ...busWash(theme, colors) };
-    const roseBody = { ...rose, ...expressWash(theme) };
-    const airBody = { ...air, ...airportWash(theme) };
+    // At the overview (sheets 0-1, the phone's opening zooms) the pale wash band reads as a
+    // highway ribbon (#349, #350): a frequent street is drawn instead as one solid line in its
+    // saturated ink, at the band's width. The band and spine return from sheet 2 up, unchanged.
+    const overview = n <= 1;
+    const body = overview ? ink : { ...ink, ...busWash(theme, colors) };
+    const roseBody = overview ? rose : { ...rose, ...expressWash(theme) };
+    const airBody = overview ? air : { ...air, ...airportWash(theme) };
+    // A street only part-time routes run on (`tier`, from the build: rush hours dashed, a few
+    // trips dotted) is not drawn as a solid quiet street: at every zoom it takes its own dashed
+    // or dotted line in the mid bus ink, wide enough to read as a route (#349). Its `n` is 0.
+    const onPartTime = ['!=', ['coalesce', ['get', 'tier'], ''], ''];
+    const ptInkTable = (tone) => Object.fromEntries(Object.keys(BUS_STEP).map((k) => [k, tone]));
+    const ptBody = (blue, red, indigo) => ['case', PICKED,
+      inks(fadeTable(ptInkTable(blue.c15), FADE.line), fadeTable(ptInkTable(red.c15), FADE.line), fadeTable(ptInkTable(indigo.c15), FADE.line)),
+      inks(ptInkTable(blue.c15), ptInkTable(red.c15), ptInkTable(indigo.c15))];
+    const ptWidth = ['max', byKey(rc, widths), sample({ 0: 1.6, 1: 1.8, 2: 2, 3: 2.2, 4: 2.6 }, sizing)];
     const onExpress = ['==', ['get', 'express'], true];
     const onAirport = ['all', ['==', ['get', 'airport'], true], ['!', onExpress]];
     const inks = (blue, red, indigo) => ['case', onExpress, byKey(rc, red), onAirport, byKey(rc, indigo), byKey(rc, blue)];
@@ -453,7 +466,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const airWhole = (table) => ['case', PICKED, byKey(ac, fadeTable(table, FADE.line)), byKey(ac, table)];
     layer('pair-rim', 'line', { filter: kind('bus-pair'), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', byKey(ac, widths), 1.6], 'line-offset': airOffset } });
-    layer('bus', 'line', { filter: kind('bus'), layout: { ...ROUND, 'line-sort-key': ['match', rc, ...order.flatMap((k, j) => [k, j]), 0] },
+    layer('bus', 'line', { filter: kind('bus', ['!', onPartTime]), layout: { ...ROUND, 'line-sort-key': ['match', rc, ...order.flatMap((k, j) => [k, j]), 0] },
       // The picked route's own streets are drawn again on top (pick-bus, below), so all of them fade here.
       paint: { 'line-color': whole(body, roseBody, airBody), 'line-width': byKey(rc, widths) } });
     layer('pair-air', 'line', { filter: kind('bus-pair'), layout: ROUND,
@@ -463,6 +476,15 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const spine = Object.fromEntries(Object.entries(widths).map(([k, x]) => [k, x * (BUS_STEP[k] === 1 ? BUS_SPINE.mid : BUS_SPINE.top)]));
     layer('bus-spine', 'line', { filter: kind('bus', frequent), layout: ROUND,
       paint: { 'line-color': whole(ink, rose, air), 'line-width': byKey(rc, spine) } });
+    // Part-time-only streets (#349): rush hours dashed, a few trips dotted, in the mid bus ink
+    // (rose for the express, indigo for the airport buses), over a rim of ground like the
+    // frequent streets. Solid quiet streets keep their look; these never read as roads.
+    layer('bus-part-time-rim', 'line', { filter: kind('bus', onPartTime), layout: ROUND,
+      paint: { 'line-color': c.ground, 'line-width': ['+', ptWidth, 1.6] } });
+    layer('bus-part-time', 'line', { filter: kind('bus', ['all', onPartTime, ['==', ['get', 'tier'], 'peak']]), layout: ROUND,
+      paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': [4, 3] } });
+    layer('bus-limited', 'line', { filter: kind('bus', ['all', onPartTime, ['!=', ['get', 'tier'], 'peak']]), layout: { ...ROUND, 'line-cap': 'round' },
+      paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': [0.1, 2.2] } });
     layer('pair-air-spine', 'line', { filter: kind('bus-pair', airFrequent), layout: ROUND,
       paint: { 'line-color': airWhole(air), 'line-width': byKey(ac, spine), 'line-offset': airOffset } });
     // The express and the airport buses where they run often: a thin pale dashed line down the spine,
@@ -501,7 +523,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       // further out the express across the rail fan is a knot.
       layer('bus-over-rim', 'line', { filter: kind('bus', onExpress), layout: ROUND,
         paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 1.6] } });
-      layer('bus-over', 'line', { filter: kind('bus', onExpress), layout: ROUND,
+      layer('bus-over', 'line', { filter: kind('bus', ['all', onExpress, ['!', onPartTime]]), layout: ROUND,
         paint: { 'line-color': whole(body, roseBody, airBody), 'line-width': byKey(rc, widths) } });
       layer('bus-over-spine', 'line', { filter: kind('bus', ['all', onExpress, frequent]), layout: ROUND,
         paint: { 'line-color': whole(ink, rose, air), 'line-width': byKey(rc, spine) } });

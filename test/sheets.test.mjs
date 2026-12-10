@@ -1912,3 +1912,27 @@ test('the whole district is framed on the frequent network, and a line running o
     });
   }
 }
+
+test('#349/#350: part-time streets carry their tier to the page and draw dashed/dotted in bus ink; frequent streets are solid ink at the overview, band and spine unchanged above it', async () => {
+  const { sheetStyle, busInk } = await import('../public/js/sheets/style.js');
+  const { evaluate } = await import('../public/js/evaluate.js');
+  const peak = line({ mode: 'bus', cls: 'c60', routes: 'FF5', n: 0, pt: 1, tier: 'peak', hw: null }, [at(-400, -300), at(400, -300)]);
+  const few = line({ mode: 'bus', cls: 'c60', routes: '9', n: 0, pt: 1, tier: 'limited', hw: null }, [at(-400, 300), at(400, 300)]);
+  const drawn = drawSheet({ routes: all([]), stations: all([]), streets: all([peak, few]) }, SHEETS[1]).features.filter((f) => f.properties.kind === 'bus');
+  assert.deepEqual(drawn.map((f) => f.properties.tier).sort(), ['limited', 'peak'], 'the build passes each part-time street its tier');
+  for (const theme of ['light', 'dark']) {
+    const layers = sheetStyle(theme).layers;
+    const on = (id, props) => evaluate(layers.find((l) => l.id === id).filter, { props: { kind: 'bus', cls: 'c60', ...props }, state: { bus: '', rail: '' } });
+    assert.ok(on('bus-part-time-1', { tier: 'peak' }) && !on('bus-part-time-1', { tier: 'limited' }), `${theme}: rush hours dashed`);
+    assert.ok(on('bus-limited-1', { tier: 'limited' }), `${theme}: a few trips dotted`);
+    assert.ok(!on('bus-1', { tier: 'peak' }), `${theme}: a part-time street is not also drawn solid`);
+    const pt = layers.find((l) => l.id === 'bus-part-time-1');
+    assert.deepEqual(pt.paint['line-dasharray'], [4, 3]);
+    assert.equal(evaluate(pt.paint['line-color'], { props: { cls: 'c60', tier: 'peak' }, state: { bus: '', rail: '' } }), busInk(theme, 1).c15, `${theme}: part-time ink is the mid bus ink, not the quiet hairline`);
+    // Frequent at the overview: solid saturated ink, no pale wash band (#350).
+    const bus1 = evaluate(layers.find((l) => l.id === 'bus-1').paint['line-color'], { props: { cls: 'c5' }, state: { bus: '', rail: '' } });
+    assert.equal(bus1, busInk(theme, 1).c5, `${theme}: sheet 1 frequent streets are solid ink`);
+    const bus2 = evaluate(layers.find((l) => l.id === 'bus-2').paint['line-color'], { props: { cls: 'c5' }, state: { bus: '', rail: '' } });
+    assert.notEqual(bus2, busInk(theme, 2).c5, `${theme}: sheet 2 keeps its wash band`);
+  }
+});

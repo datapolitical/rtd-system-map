@@ -2512,7 +2512,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     .filter((f) => (f.properties.zoom ?? sheet.streets) === sheet.streets && f.geometry.type === 'LineString')
     .map((f) => {
       const path = f.geometry.coordinates.map((c) => toPx(c, sheet.zoom));
-      return { cls: f.properties.cls, rank: CLASS_ORDER.indexOf(f.properties.cls), routes: f.properties.routes, n: f.properties.n, hw: f.properties.hw, path, len: length(path) };
+      return { cls: f.properties.cls, rank: CLASS_ORDER.indexOf(f.properties.cls), routes: f.properties.routes, n: f.properties.n, hw: f.properties.hw, ...(f.properties.tier ? { tier: f.properties.tier } : {}), ...(f.properties.pt ? { pt: f.properties.pt } : {}), path, len: length(path) };
     });
   const key = (p) => `${Math.round(p[0] * 2)},${Math.round(p[1] * 2)}`;
   // A short break in the data between two ends that share a route is bridged, as on the rail.
@@ -2819,7 +2819,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
       // A short spur off a street reads as a barb, not a route.
       return !(e.free && e.len < stub);
     })
-    .flatMap((e) => byRoutes(e).map(({ routes, path }) => ({ cls: CLASS_ORDER[e.rank], routes, n: Math.max(e.n, routes.split(' ').length), hw: e.hw, path: simplify(rounded(simplify(path, 2), 2), 0.3) })));
+    .flatMap((e) => byRoutes(e).map(({ routes, path }) => ({ cls: CLASS_ORDER[e.rank], routes, n: Math.max(e.n, routes.split(' ').length), hw: e.hw, ...(e.n === 0 && e.tier ? { tier: e.tier } : {}), ...(e.n === 0 && e.pt ? { pt: e.pt } : {}), path: simplify(rounded(simplify(path, 2), 2), 0.3) })));
   // Corners first, then the rings, strips and loops they show. Taking a side away can leave an
   // end a hair from the street it met, so the round is made twice.
   // A ring gathered to the point where its streets meet takes its routes no farther than busEndKeep
@@ -4365,7 +4365,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   for (const s of bus) {
     const on = groupOf.get(s);
     const more = on ? { street: shortened(on.street), groups: groupRows(blockRows(s, on)), others: listed(String(s.routes).split(' ').filter((r) => !on.g.all.has(r)).join(' ')) } : {};
-    features.push(feature({ kind: 'bus', cls: s.cls, routes: listed(s.routes), n: s.n, hw: s.hw, ...(isExpress(s.routes, airport) ? { airport: true } : {}), ...(isExpress(s.routes, express) ? { express: true, shield: inOrder(String(s.routes).split(/[ ,]+/).filter((r) => express.has(r))).join(' ') } : {}), ...pairOf(s), ...more }, { type: 'LineString', coordinates: s.path.map(back) }));
+    features.push(feature({ kind: 'bus', cls: s.cls, routes: listed(s.routes), n: s.n, hw: s.hw, ...(s.tier ? { tier: s.tier } : {}), ...(s.pt ? { pt: s.pt } : {}), ...(isExpress(s.routes, airport) ? { airport: true } : {}), ...(isExpress(s.routes, express) ? { express: true, shield: inOrder(String(s.routes).split(/[ ,]+/).filter((r) => express.has(r))).join(' ') } : {}), ...pairOf(s), ...more }, { type: 'LineString', coordinates: s.path.map(back) }));
   }
   // The airport buses' own line beside the express, composed into long runs (pairs.mjs).
   {
