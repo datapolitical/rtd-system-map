@@ -158,7 +158,11 @@
   #live-button.stale::before { opacity: 0.45; }
   #live-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   #live-button:disabled { opacity: 0.6; cursor: default; }
-  #live-status { display: table; margin: 8px 0 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px;
+  .live-alert-popup { font: 14px/1.45 var(--font-sans, system-ui, sans-serif); color: var(--foreground); max-width: 280px; }
+.live-alert-popup p { margin: 6px 0; white-space: pre-wrap; }
+.live-alert-popup a { color: var(--link); }
+.maplibregl-popup-content { background: var(--popover); color: var(--popover-foreground, var(--foreground)); border-radius: 12px; box-shadow: 0 2px 14px rgb(0 0 0 / .25); }
+#live-status { display: table; margin: 8px 0 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px;
     background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.18); font-size: 13px; line-height: 1.35; opacity: 0; transition: opacity 220ms ease-out; }
   #live-status.shown { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) { #live-button.pulsing::before { animation: live-pulse 2s ease-out infinite; } }

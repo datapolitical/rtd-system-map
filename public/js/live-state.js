@@ -20,10 +20,12 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
   const age = positionAge(latest, now);
   const stale = age != null && age > STALE_S;
   const problem = failed || latest?.problem?.feeds?.includes('vehicles');
+  const alertsProblem = latest?.problem?.feeds?.includes('alerts');
   let line = null;
   if (incompatible) line = 'Live needs a newer version of this page. Reload to get it.';
   else if (unavailable) line = 'Live positions can’t be drawn right now. Try Live again.';
   else if (problem) line = age == null ? 'Live positions aren’t loading right now.' : 'Live positions aren’t loading. Showing the last positions.';
+  else if (alertsProblem) line = 'Live alerts aren’t loading right now. Positions are unaffected.';
   else if (stale) line = `Live positions last updated ${pillText(age).slice(6)}. Waiting for an update.`;
   else if (preparing) line = waited < WAIT_MS ? 'Loading live positions…' : 'Live positions can’t be drawn right now. Try Live again.';
   else if (age == null) line = waited < WAIT_MS ? 'Loading live positions…' : 'Live positions aren’t loading right now.';

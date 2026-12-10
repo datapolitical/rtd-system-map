@@ -609,6 +609,7 @@ map.on('idle', () => {
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
 map.on('click', (e) => {
+  if (liveView?.alertTap?.(e)) return;
   opener = null;
   found.remove();
   foundPlace = null;
