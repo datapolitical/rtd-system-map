@@ -57,9 +57,9 @@ export function alertLayers() {
         'text-font': ['Overpass ExtraBold'], 'text-size': 11, 'text-anchor': 'left', 'text-offset': [1.1, -0.4], 'text-allow-overlap': false, 'text-ignore-placement': false },
       paint: { 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
     { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-size': 0.72, 'icon-offset': [1.4, -1.4] } },
+      filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.72, 'icon-offset': [1.4, -1.4] } },
     { id: 'live-alert-elevator', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'elevator'], layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-size': 0.85, 'icon-offset': [1, -1] } },
+      filter: ['==', ['get', 'kind'], 'elevator'], layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.85, 'icon-offset': [1, -1] } },
   ];
 }
 
