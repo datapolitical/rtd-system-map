@@ -62,10 +62,13 @@ export const isKeyProblem = (e) => e instanceof SourceError && (e.status === 401
 export function makeBackoff(now = Date.now) {
   let until = 0;
   let wait = 0;
+  let last = null;
   return {
+    detail: () => last,
     blocked: () => now() < until,
     remainingMs: () => Math.max(0, until - now()),
-    fail() {
+    fail(why = null) {
+      last = why;
       wait = wait ? Math.min(wait * 2, BACKOFF_MAX_MS) : BACKOFF_START_MS;
       until = now() + wait;
       return wait;
@@ -200,13 +203,16 @@ export async function fetchGraphqlVehicles({ key, fetchImpl = fetch, nowMs = Dat
  * (reason=backoff) for 5 minutes, doubling to 30 while it keeps failing.
  * `fetchPublic()` resolves to `{ at, list }` (and may reject, which is the caller's).
  */
-export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = console.log, backoff = makeBackoff(), seenRoutes = new Set() }) {
+export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = console.log, backoff = makeBackoff(), seenRoutes = new Set(), onOutcome = null }) {
+  const outcome = (o) => { try { onOutcome?.(o); } catch { /* bookkeeping must not break a cycle */ } };
   if (!key) {
     log('live vehicles: source=public reason=no-key');
+    outcome({ source: 'public', reason: 'no-key', detail: 'no-key' });
     return fetchPublic();
   }
   if (backoff.blocked()) {
     log(`live vehicles: source=public reason=backoff wait=${Math.ceil(backoff.remainingMs() / 1000)}s`);
+    outcome({ source: 'public', reason: 'graphql-failed', detail: backoff.detail() }); // still a fallback cycle, for the alert
     return fetchPublic();
   }
   try {
@@ -215,11 +221,13 @@ export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = con
     log(`live vehicles: source=graphql count=${vehicles.list.length}`);
     const fresh = newRouteNames(vehicles.list, seenRoutes);
     if (fresh.length) log(`live vehicles: graphql route names new=${fresh.join(',')}`);
+    outcome({ source: 'graphql', reason: null, detail: null });
     return vehicles;
   } catch (e) {
     const detail = e instanceof SourceError ? e.message : 'unexpected error';
-    const wait = isKeyProblem(e) ? backoff.fail() : 0;
+    const wait = isKeyProblem(e) ? backoff.fail(detail) : 0;
     log(`live vehicles: source=public reason=graphql-failed detail=${detail}${wait ? ` backoff=${wait / 60_000}min` : ''}`);
+    outcome({ source: 'public', reason: 'graphql-failed', detail });
     return fetchPublic();
   }
 }
