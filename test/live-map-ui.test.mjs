@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { initLive } from '../public/js/live.js';
+
+// Exercise the controller through its actual button/socket, including map lifecycle events.
+// DOM stubs do not stand in for visual or browser accessibility acceptance (Mac captures do).
+test('enabling during tile loading and changing theme restore vehicles with recolored images', async (t) => {
+  const saved = new Map();
+  let map = null;
+  const replace = (name, value) => { saved.set(name, Object.getOwnPropertyDescriptor(globalThis, name)); Object.defineProperty(globalThis, name, { configurable: true, writable: true, value }); };
+  t.after(() => { map?.emit('remove'); for (const [name, descriptor] of saved) { if (descriptor) Object.defineProperty(globalThis, name, descriptor); else delete globalThis[name]; } });
+  const element = () => {
+    const classes = new Set(), listeners = new Map();
+    return { textContent: '', disabled: true, setAttribute() {}, querySelector: () => label,
+      addEventListener: (name, fn) => listeners.set(name, fn), click: () => listeners.get('click')(),
+      classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name), add: (...names) => names.forEach((n) => classes.add(n)), contains: (name) => classes.has(name), remove: (...names) => names.forEach((n) => classes.delete(n)) } };
+  };
+  const label = element(), button = element(), status = element();
+  const context = { scale() {}, beginPath() {}, moveTo() {}, arc() {}, closePath() {}, stroke() {}, fill() {},
+    getImageData: () => ({ width: 56, height: 56, data: new Uint8ClampedArray(56 * 56 * 4) }) };
+  replace('document', { hidden: false, addEventListener() {}, querySelector: (q) => q === '#live-button' ? button : status, createElement: () => ({ getContext: () => context }) });
+  replace('location', { href: 'https://example.com/', protocol: 'https:' });
+  replace('matchMedia', () => ({ matches: true }));
+  replace('cancelAnimationFrame', () => {});
+  replace('fetch', async () => ({ ok: true, json: async () => ({ features: [] }) }));
+  let socket;
+  replace('WebSocket', class { constructor() { socket = this; } close() {} });
+  class TestMap extends EventEmitter {
+    sources = new globalThis.Map(); layers = new globalThis.Map(); images = new globalThis.Map(); updated = 0;
+    isStyleLoaded() { return false; }
+    getZoom() { return 15; } isZooming() { return false; }
+    hasImage(id) { return this.images.has(id); } addImage(id, pixels) { this.images.set(id, pixels); }
+    updateImage(id, pixels) { assert.ok(this.images.has(id)); this.updated++; this.images.set(id, pixels); }
+    getSource(id) { return this.sources.get(id); }
+    addSource(id, source) { this.sources.set(id, { ...source, setData(data) { this.data = data; } }); }
+    getLayer(id) { return this.layers.get(id); } addLayer(layer) { this.layers.set(layer.id, layer); }
+  }
+  map = new TestMap();
+  let theme = 'light';
+  const live = initLive(map, { meta: {}, directory: async () => ({ routes: [{ route: 'X', mode: 'rail', color: '#ffcc22' }] }), theme: () => theme });
+  assert.equal(button.disabled, false);
+  button.click();
+  await new Promise(setImmediate);
+  assert.equal(map.sources.size, 0, 'tiles still loading');
+  const at = Math.floor(Date.now() / 1000);
+  socket.onmessage({ data: JSON.stringify({ v: 1, kind: 'snapshot', at: at * 1000, vehicles: { at, list: [['v', 'X', 't', 0, -105, 40, 90, at]] } }) });
+  assert.equal(status.textContent, 'Loading live positions…', 'a fresh feed does not claim vehicles are drawn before the layer is ready');
+  map.emit('idle');
+  const source = () => map.getSource('live-vehicles');
+  assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
+  assert.equal(map.layers.size, 3);
+  assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
+  assert.match(label.textContent, /Live, just now/);
+  theme = 'dark';
+  map.sources.clear(); map.layers.clear(); // setStyle's diff removes runtime sources/layers, retains images
+  live.styleChanged();
+  assert.equal(map.layers.size, 3);
+  assert.equal(source().data.features.length, 1);
+  assert.equal(map.updated, 2, 'bus and rail image pixels are refreshed for the new theme');
+  button.click();
+  assert.equal(source().data.features.length, 0);
+  assert.equal(label.textContent, 'Live');
+  assert.equal(status.textContent, '');
+  button.click();
+  assert.equal(source().data.features.length, 0, 'a new activation cannot redraw the last session’s snapshot');
+  assert.equal(label.textContent, 'Live');
+  assert.equal(status.textContent, 'Loading live positions…');
+});

@@ -13,8 +13,12 @@ September) and edits its map or republishes its feed now and then between.
 1. The hourly check on the build machine (`refresh/watch.mjs`, run by the
    user timer in `refresh/systemd/`) asks RTD whether anything
    changed since the live site's data was built, and sends one phone alert
-   naming what changed. It rebuilds nothing. `node refresh/watch.mjs --dry-run`
-   shows what it would say.
+   naming what changed. It also alerts when a schedule the feed already
+   carried takes effect: the feed's next schedule is often published weeks
+   before its start date, and the bytes do not change on that date, so the
+   check reads the live site's departures index for the earliest service
+   period that starts after the build. It rebuilds nothing.
+   `node refresh/watch.mjs --dry-run` shows what it would say.
 2. In a worktree from main, run `npm run build:data`. It downloads RTD's
    layers and GTFS, draws the five sheets and takes the loading pictures.
 3. Look at the result before deploying: `npm test`, the route check
