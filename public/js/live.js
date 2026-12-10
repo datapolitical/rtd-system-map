@@ -1,4 +1,5 @@
 // Live 1: positions over the continuous map. Frequency still describes the usual schedule.
+import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { liveFeed } from './live-feed.js';
 import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, BUSES_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
 import { trackIndex } from './track.js';

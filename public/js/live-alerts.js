@@ -71,7 +71,10 @@ export function alertFeatures(alerts, { routes, routeFeatures = [], stops = new 
         push(point(at, { ...base, route, stop: '', stopAll: a.effect === EFFECT.NO_SERVICE, name: routes.get(route)?.name ?? route }));
       }
     } else {
-      for (const stop of a.stops) {
+      // One elevator badge per alert: a station names several platforms, and a badge
+      // on each stacks over the station's name (Mac captures, Pecos Junction).
+      const stopsToDraw = kind === 'elevator' ? a.stops.slice(0, 1) : a.stops;
+      for (const stop of stopsToDraw) {
         const stn = stations.get(String(stop));
         const at = stn?.at ?? stops.get(String(stop));
         if (!at) continue;
