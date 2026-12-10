@@ -12,29 +12,95 @@
    "zoom": 10,
    "theme": "light",
    "fade": 1,
-   "liveLayersRendered": 6
+   "liveLayersRendered": 400
   },
   {
-   "file": "downtown-10-light-fade0.6.png",
-   "label": "Downtown · zoom 10 · light · line fade 0.6",
+   "file": "downtown-10-light-fade0.55.png",
+   "label": "Downtown · zoom 10 · light · line fade 0.55",
    "place": "downtown",
    "lat": 39.745,
    "lon": -104.99,
    "zoom": 10,
    "theme": "light",
-   "fade": 0.6,
-   "liveLayersRendered": 6
+   "fade": 0.55,
+   "liveLayersRendered": 400
   },
   {
-   "file": "downtown-10-light-fade0.3.png",
-   "label": "Downtown · zoom 10 · light · line fade 0.3",
+   "file": "downtown-10-light-fade0.35.png",
+   "label": "Downtown · zoom 10 · light · line fade 0.35",
    "place": "downtown",
    "lat": 39.745,
    "lon": -104.99,
    "zoom": 10,
    "theme": "light",
-   "fade": 0.3,
-   "liveLayersRendered": 6
+   "fade": 0.35,
+   "liveLayersRendered": 400
+  },
+  {
+   "file": "downtown-12-light-fade1.png",
+   "label": "Downtown · zoom 12 · light · line fade 1",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 12,
+   "theme": "light",
+   "fade": 1,
+   "liveLayersRendered": 167
+  },
+  {
+   "file": "downtown-12-light-fade0.55.png",
+   "label": "Downtown · zoom 12 · light · line fade 0.55",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 12,
+   "theme": "light",
+   "fade": 0.55,
+   "liveLayersRendered": 167
+  },
+  {
+   "file": "downtown-12-light-fade0.35.png",
+   "label": "Downtown · zoom 12 · light · line fade 0.35",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 12,
+   "theme": "light",
+   "fade": 0.35,
+   "liveLayersRendered": 167
+  },
+  {
+   "file": "downtown-14-light-fade1.png",
+   "label": "Downtown · zoom 14 · light · line fade 1",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 14,
+   "theme": "light",
+   "fade": 1,
+   "liveLayersRendered": 49
+  },
+  {
+   "file": "downtown-14-light-fade0.55.png",
+   "label": "Downtown · zoom 14 · light · line fade 0.55",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 14,
+   "theme": "light",
+   "fade": 0.55,
+   "liveLayersRendered": 49
+  },
+  {
+   "file": "downtown-14-light-fade0.35.png",
+   "label": "Downtown · zoom 14 · light · line fade 0.35",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 14,
+   "theme": "light",
+   "fade": 0.35,
+   "liveLayersRendered": 49
   },
   {
    "file": "colorado-10-light-fade1.png",
@@ -45,29 +111,29 @@
    "zoom": 10,
    "theme": "light",
    "fade": 1,
-   "liveLayersRendered": 6
+   "liveLayersRendered": 414
   },
   {
-   "file": "colorado-10-light-fade0.6.png",
-   "label": "Colorado / Alameda · zoom 10 · light · line fade 0.6",
+   "file": "colorado-10-light-fade0.55.png",
+   "label": "Colorado / Alameda · zoom 10 · light · line fade 0.55",
    "place": "colorado",
    "lat": 39.717,
    "lon": -104.939,
    "zoom": 10,
    "theme": "light",
-   "fade": 0.6,
-   "liveLayersRendered": 6
+   "fade": 0.55,
+   "liveLayersRendered": 414
   },
   {
-   "file": "colorado-10-light-fade0.3.png",
-   "label": "Colorado / Alameda · zoom 10 · light · line fade 0.3",
+   "file": "colorado-10-light-fade0.35.png",
+   "label": "Colorado / Alameda · zoom 10 · light · line fade 0.35",
    "place": "colorado",
    "lat": 39.717,
    "lon": -104.939,
    "zoom": 10,
    "theme": "light",
-   "fade": 0.3,
-   "liveLayersRendered": 6
+   "fade": 0.35,
+   "liveLayersRendered": 414
   },
   {
    "file": "colorado-12-light-fade1.png",
@@ -78,29 +144,62 @@
    "zoom": 12,
    "theme": "light",
    "fade": 1,
-   "liveLayersRendered": 2
+   "liveLayersRendered": 93
   },
   {
-   "file": "colorado-12-light-fade0.6.png",
-   "label": "Colorado / Alameda · zoom 12 · light · line fade 0.6",
+   "file": "colorado-12-light-fade0.55.png",
+   "label": "Colorado / Alameda · zoom 12 · light · line fade 0.55",
    "place": "colorado",
    "lat": 39.717,
    "lon": -104.939,
    "zoom": 12,
    "theme": "light",
-   "fade": 0.6,
-   "liveLayersRendered": 2
+   "fade": 0.55,
+   "liveLayersRendered": 93
   },
   {
-   "file": "colorado-12-light-fade0.3.png",
-   "label": "Colorado / Alameda · zoom 12 · light · line fade 0.3",
+   "file": "colorado-12-light-fade0.35.png",
+   "label": "Colorado / Alameda · zoom 12 · light · line fade 0.35",
    "place": "colorado",
    "lat": 39.717,
    "lon": -104.939,
    "zoom": 12,
    "theme": "light",
-   "fade": 0.3,
-   "liveLayersRendered": 2
+   "fade": 0.35,
+   "liveLayersRendered": 93
+  },
+  {
+   "file": "colorado-14-light-fade1.png",
+   "label": "Colorado / Alameda · zoom 14 · light · line fade 1",
+   "place": "colorado",
+   "lat": 39.717,
+   "lon": -104.939,
+   "zoom": 14,
+   "theme": "light",
+   "fade": 1,
+   "liveLayersRendered": 10
+  },
+  {
+   "file": "colorado-14-light-fade0.55.png",
+   "label": "Colorado / Alameda · zoom 14 · light · line fade 0.55",
+   "place": "colorado",
+   "lat": 39.717,
+   "lon": -104.939,
+   "zoom": 14,
+   "theme": "light",
+   "fade": 0.55,
+   "liveLayersRendered": 10
+  },
+  {
+   "file": "colorado-14-light-fade0.35.png",
+   "label": "Colorado / Alameda · zoom 14 · light · line fade 0.35",
+   "place": "colorado",
+   "lat": 39.717,
+   "lon": -104.939,
+   "zoom": 14,
+   "theme": "light",
+   "fade": 0.35,
+   "liveLayersRendered": 10
   },
   {
    "file": "downtown-10-dark-fade1.png",
@@ -111,29 +210,95 @@
    "zoom": 10,
    "theme": "dark",
    "fade": 1,
-   "liveLayersRendered": 6
+   "liveLayersRendered": 400
   },
   {
-   "file": "downtown-10-dark-fade0.6.png",
-   "label": "Downtown · zoom 10 · dark · line fade 0.6",
+   "file": "downtown-10-dark-fade0.55.png",
+   "label": "Downtown · zoom 10 · dark · line fade 0.55",
    "place": "downtown",
    "lat": 39.745,
    "lon": -104.99,
    "zoom": 10,
    "theme": "dark",
-   "fade": 0.6,
-   "liveLayersRendered": 6
+   "fade": 0.55,
+   "liveLayersRendered": 400
   },
   {
-   "file": "downtown-10-dark-fade0.3.png",
-   "label": "Downtown · zoom 10 · dark · line fade 0.3",
+   "file": "downtown-10-dark-fade0.35.png",
+   "label": "Downtown · zoom 10 · dark · line fade 0.35",
    "place": "downtown",
    "lat": 39.745,
    "lon": -104.99,
    "zoom": 10,
    "theme": "dark",
-   "fade": 0.3,
-   "liveLayersRendered": 6
+   "fade": 0.35,
+   "liveLayersRendered": 400
+  },
+  {
+   "file": "downtown-12-dark-fade1.png",
+   "label": "Downtown · zoom 12 · dark · line fade 1",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 12,
+   "theme": "dark",
+   "fade": 1,
+   "liveLayersRendered": 167
+  },
+  {
+   "file": "downtown-12-dark-fade0.55.png",
+   "label": "Downtown · zoom 12 · dark · line fade 0.55",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 12,
+   "theme": "dark",
+   "fade": 0.55,
+   "liveLayersRendered": 167
+  },
+  {
+   "file": "downtown-12-dark-fade0.35.png",
+   "label": "Downtown · zoom 12 · dark · line fade 0.35",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 12,
+   "theme": "dark",
+   "fade": 0.35,
+   "liveLayersRendered": 167
+  },
+  {
+   "file": "downtown-14-dark-fade1.png",
+   "label": "Downtown · zoom 14 · dark · line fade 1",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 14,
+   "theme": "dark",
+   "fade": 1,
+   "liveLayersRendered": 49
+  },
+  {
+   "file": "downtown-14-dark-fade0.55.png",
+   "label": "Downtown · zoom 14 · dark · line fade 0.55",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 14,
+   "theme": "dark",
+   "fade": 0.55,
+   "liveLayersRendered": 49
+  },
+  {
+   "file": "downtown-14-dark-fade0.35.png",
+   "label": "Downtown · zoom 14 · dark · line fade 0.35",
+   "place": "downtown",
+   "lat": 39.745,
+   "lon": -104.99,
+   "zoom": 14,
+   "theme": "dark",
+   "fade": 0.35,
+   "liveLayersRendered": 49
   },
   {
    "file": "colorado-10-dark-fade1.png",
@@ -144,29 +309,29 @@
    "zoom": 10,
    "theme": "dark",
    "fade": 1,
-   "liveLayersRendered": 6
+   "liveLayersRendered": 414
   },
   {
-   "file": "colorado-10-dark-fade0.6.png",
-   "label": "Colorado / Alameda · zoom 10 · dark · line fade 0.6",
+   "file": "colorado-10-dark-fade0.55.png",
+   "label": "Colorado / Alameda · zoom 10 · dark · line fade 0.55",
    "place": "colorado",
    "lat": 39.717,
    "lon": -104.939,
    "zoom": 10,
    "theme": "dark",
-   "fade": 0.6,
-   "liveLayersRendered": 6
+   "fade": 0.55,
+   "liveLayersRendered": 414
   },
   {
-   "file": "colorado-10-dark-fade0.3.png",
-   "label": "Colorado / Alameda · zoom 10 · dark · line fade 0.3",
+   "file": "colorado-10-dark-fade0.35.png",
+   "label": "Colorado / Alameda · zoom 10 · dark · line fade 0.35",
    "place": "colorado",
    "lat": 39.717,
    "lon": -104.939,
    "zoom": 10,
    "theme": "dark",
-   "fade": 0.3,
-   "liveLayersRendered": 6
+   "fade": 0.35,
+   "liveLayersRendered": 414
   },
   {
    "file": "colorado-12-dark-fade1.png",
@@ -177,175 +342,63 @@
    "zoom": 12,
    "theme": "dark",
    "fade": 1,
-   "liveLayersRendered": 2
+   "liveLayersRendered": 93
   },
   {
-   "file": "colorado-12-dark-fade0.6.png",
-   "label": "Colorado / Alameda · zoom 12 · dark · line fade 0.6",
+   "file": "colorado-12-dark-fade0.55.png",
+   "label": "Colorado / Alameda · zoom 12 · dark · line fade 0.55",
    "place": "colorado",
    "lat": 39.717,
    "lon": -104.939,
    "zoom": 12,
    "theme": "dark",
-   "fade": 0.6,
-   "liveLayersRendered": 2
+   "fade": 0.55,
+   "liveLayersRendered": 93
   },
   {
-   "file": "colorado-12-dark-fade0.3.png",
-   "label": "Colorado / Alameda · zoom 12 · dark · line fade 0.3",
+   "file": "colorado-12-dark-fade0.35.png",
+   "label": "Colorado / Alameda · zoom 12 · dark · line fade 0.35",
    "place": "colorado",
    "lat": 39.717,
    "lon": -104.939,
    "zoom": 12,
    "theme": "dark",
-   "fade": 0.3,
-   "liveLayersRendered": 2
-  }
- ],
- "skipped": [
-  {
-   "file": "downtown-12-light-fade1.png",
-   "place": "downtown",
-   "zoom": 12,
-   "theme": "light",
-   "fade": 1,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-12-light-fade0.6.png",
-   "place": "downtown",
-   "zoom": 12,
-   "theme": "light",
-   "fade": 0.6,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-12-light-fade0.3.png",
-   "place": "downtown",
-   "zoom": 12,
-   "theme": "light",
-   "fade": 0.3,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-14-light-fade1.png",
-   "place": "downtown",
-   "zoom": 14,
-   "theme": "light",
-   "fade": 1,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-14-light-fade0.6.png",
-   "place": "downtown",
-   "zoom": 14,
-   "theme": "light",
-   "fade": 0.6,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-14-light-fade0.3.png",
-   "place": "downtown",
-   "zoom": 14,
-   "theme": "light",
-   "fade": 0.3,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "colorado-14-light-fade1.png",
-   "place": "colorado",
-   "zoom": 14,
-   "theme": "light",
-   "fade": 1,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "colorado-14-light-fade0.6.png",
-   "place": "colorado",
-   "zoom": 14,
-   "theme": "light",
-   "fade": 0.6,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "colorado-14-light-fade0.3.png",
-   "place": "colorado",
-   "zoom": 14,
-   "theme": "light",
-   "fade": 0.3,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-12-dark-fade1.png",
-   "place": "downtown",
-   "zoom": 12,
-   "theme": "dark",
-   "fade": 1,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-12-dark-fade0.6.png",
-   "place": "downtown",
-   "zoom": 12,
-   "theme": "dark",
-   "fade": 0.6,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-12-dark-fade0.3.png",
-   "place": "downtown",
-   "zoom": 12,
-   "theme": "dark",
-   "fade": 0.3,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-14-dark-fade1.png",
-   "place": "downtown",
-   "zoom": 14,
-   "theme": "dark",
-   "fade": 1,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-14-dark-fade0.6.png",
-   "place": "downtown",
-   "zoom": 14,
-   "theme": "dark",
-   "fade": 0.6,
-   "reason": "no real vehicle inside the view"
-  },
-  {
-   "file": "downtown-14-dark-fade0.3.png",
-   "place": "downtown",
-   "zoom": 14,
-   "theme": "dark",
-   "fade": 0.3,
-   "reason": "no real vehicle inside the view"
+   "fade": 0.35,
+   "liveLayersRendered": 93
   },
   {
    "file": "colorado-14-dark-fade1.png",
+   "label": "Colorado / Alameda · zoom 14 · dark · line fade 1",
    "place": "colorado",
+   "lat": 39.717,
+   "lon": -104.939,
    "zoom": 14,
    "theme": "dark",
    "fade": 1,
-   "reason": "no real vehicle inside the view"
+   "liveLayersRendered": 10
   },
   {
-   "file": "colorado-14-dark-fade0.6.png",
+   "file": "colorado-14-dark-fade0.55.png",
+   "label": "Colorado / Alameda · zoom 14 · dark · line fade 0.55",
    "place": "colorado",
+   "lat": 39.717,
+   "lon": -104.939,
    "zoom": 14,
    "theme": "dark",
-   "fade": 0.6,
-   "reason": "no real vehicle inside the view"
+   "fade": 0.55,
+   "liveLayersRendered": 10
   },
   {
-   "file": "colorado-14-dark-fade0.3.png",
+   "file": "colorado-14-dark-fade0.35.png",
+   "label": "Colorado / Alameda · zoom 14 · dark · line fade 0.35",
    "place": "colorado",
+   "lat": 39.717,
+   "lon": -104.939,
    "zoom": 14,
    "theme": "dark",
-   "fade": 0.3,
-   "reason": "no real vehicle inside the view"
+   "fade": 0.35,
+   "liveLayersRendered": 10
   }
- ]
+ ],
+ "skipped": []
 }
