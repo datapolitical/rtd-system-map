@@ -42,6 +42,10 @@ const each = (c, f) => (typeof c[0] === 'number' ? f(c) : c.forEach((d) => each(
 // and reversals. Its invisible keep-off symbols still need pixel verification.
 // Bus paths keep collinear points (dash phase and along-line symbols). No
 // tolerance, precision change, or joining of separate parts is allowed here.
+// Audit sheetStyle's rail/rail-rim/rail-casing and keep-off when they change;
+// tiles-compact.test guards the solid paint assumption in both themes.
+// RAIL_KINDS in sheets.mjs also includes station/letter features, so it is not
+// this list of line-geometry consumers.
 const STROKES = new Set(['bus', 'bus-pair', 'rail', 'route-line']);
 const continuesStraight = (a, b, c) => {
   const [ax, ay] = [b[0] - a[0], b[1] - a[1]];

@@ -10,7 +10,7 @@ import { VectorTile } from '@mapbox/vector-tile';
 import { GeoJSONVT } from '@maplibre/geojson-vt';
 import { fromGeojsonVt } from '@maplibre/vt-pbf';
 import { cutData } from '../scripts/tiles.mjs';
-import { TILE_LAYER, TILING } from '../public/js/sheets/style.js';
+import { TILE_LAYER, TILING, sheetStyle } from '../public/js/sheets/style.js';
 
 const extent = 8192, z = 15;
 const at = [-104.99, 39.74];
@@ -18,6 +18,14 @@ const end = [at[0] + 0.0005, at[1] + 0.0005];
 const feature = (kind, coordinates) => ({ type: 'Feature', id: 42, properties: { kind, routes: 'test-route', n: 2, hw: 12 }, geometry: { type: 'LineString', coordinates } });
 const geometry = (f) => f.loadGeometry().map((line) => line.map(({ x, y }) => [x, y]));
 const distinct = (line) => line.filter((p, i) => !i || p[0] !== line[i - 1][0] || p[1] !== line[i - 1][1]);
+// Invert integer tile coordinates without rounding lon/lat, so the real tiler
+// can recover exact diagonal and tile-edge fixtures.
+const tileX = Math.floor((at[0] + 180) / 360 * 2 ** z);
+const tileY = Math.floor((1 - Math.asinh(Math.tan(at[1] * Math.PI / 180)) / Math.PI) / 2 * 2 ** z);
+const fromTile = ([x, y]) => [
+  (tileX + x / extent) / 2 ** z * 360 - 180,
+  Math.atan(Math.sinh(Math.PI * (1 - 2 * (tileY + y / extent) / 2 ** z))) * 180 / Math.PI,
+];
 
 async function compare(t, features, check) {
   const out = await mkdtemp(path.join(os.tmpdir(), 'tiles-compact-'));
@@ -109,4 +117,38 @@ test('rail compaction preserves a reversal, a bend and a closed path', async (t)
   await compare(t, [feature('rail', [at, right, at]), feature('rail', [at, right, top, at])], (a, b, before, after) => {
     assert.deepEqual(after, Buffer.from(before), 'turning vertices and closure are never omitted');
   });
+});
+
+test('an exact diagonal rail chain loses every redundant interior', async (t) => {
+  const path = [1000, 2000, 3000, 4000, 4500].map((v) => fromTile([v, v]));
+  let fullChain = false;
+  await compare(t, [feature('rail', path)], (a, b) => {
+    const old = geometry(a.feature(0))[0];
+    fullChain ||= old.length === 5;
+    assert.deepEqual(geometry(b.feature(0)), [[old[0], old.at(-1)]], 'diagonal endpoints alone describe the same segment');
+  });
+  assert.ok(fullChain, 'the real encoder saw the full five-point chain');
+});
+
+test('rail clipped across tile buffers retains each clipped endpoint', async (t) => {
+  const path = [-extent, 0, extent, 2 * extent].map((x) => fromTile([x, 4596]));
+  let clipped = 0;
+  await compare(t, [feature('rail', path)], (a, b) => {
+    const old = geometry(a.feature(0))[0];
+    if (old[0][0] === -extent / 2 || old.at(-1)[0] === extent * 1.5) clipped++;
+    assert.deepEqual(geometry(b.feature(0)), [[old[0], old.at(-1)]], 'each buffered tile keeps its own exact segment endpoints');
+  });
+  assert.ok(clipped >= 2, 'the real tiler clipped multiple buffered tiles');
+});
+
+test('rail paint stays solid: patterned paint needs a new compaction audit', () => {
+  const readsRail = (x) => Array.isArray(x) && (
+    (x[0] === '==' && x[1]?.[0] === 'get' && x[1][1] === 'kind' && x[2] === 'rail') || x.some(readsRail));
+  for (const theme of ['light', 'dark']) {
+    const layers = sheetStyle(theme, [], ['#ffffff', '#000000'], { routeLines: true, continuous: true }).layers.filter((l) => l.type === 'line' && readsRail(l.filter));
+    assert.ok(layers.length > 0, 'check actual rail layers from the production style');
+    for (const layer of layers) for (const prop of ['line-dasharray', 'line-pattern', 'line-gradient']) {
+      assert.equal(layer.paint?.[prop], undefined, `${layer.id} ${prop} requires rechecking segmentation`);
+    }
+  }
 });
