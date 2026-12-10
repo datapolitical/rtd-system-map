@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { whatChanged } from '../refresh/check.mjs';
+import { scheduleDue, whatChanged } from '../refresh/check.mjs';
 
 const meta = {
   built: '2026-11-06T20:00:00Z',
@@ -51,4 +51,54 @@ test('a source that cannot be read is reported, not rebuilt on', async () => {
   const out = await whatChanged(meta, rtd({ 'https://arcgis.example/FeatureServer/4?f=json': new Error('HTTP 503') }));
   assert.deepEqual(out.changes, []);
   assert.deepEqual(out.problems, ['routes layer: could not check (HTTP 503)']);
+});
+
+// A feed that carries the next schedule early (as RTD's 2026-12-03 feed did
+// for 2027-01-03), and the live site's departures index derived from it.
+const twoPeriodIndex = {
+  services: {
+    FR: { days: '0000100', from: '20260927', to: '20270102' },
+    FR_3883: { days: '0000100', from: '20270103', to: '20270327' },
+    MT: { days: '1111000', from: '20260927', to: '20270102' },
+    MT_3883: { days: '1111000', from: '20270103', to: '20270327' },
+    SA: { days: '0000010', from: '20260927', to: '20270102' },
+    SA_3883: { days: '0000010', from: '20270103', to: '20270327' },
+    SU: { days: '0000001', from: '20260927', to: '20270102' },
+    SU_3883: { days: '0000001', from: '20270103', to: '20270327' },
+    WK: { days: '1111100', from: '20260927', to: '20270102' },
+    WK_3883: { days: '1111100', from: '20270103', to: '20270327' },
+  },
+};
+
+test('a schedule already in the feed is due only once its start date arrives', () => {
+  const meta = {
+    built: '2026-12-09T18:46:26.755Z',
+    dates: { weekday: '2026-12-09', saturday: '2026-12-12', sunday: '2026-12-13' },
+  };
+  // Before it takes effect the map is still current.
+  assert.equal(scheduleDue(meta, twoPeriodIndex, new Date('2027-01-02T12:00:00Z')), null);
+  // On the day it takes effect it is due, and stays due (a stable reason, so
+  // the watcher alerts once).
+  const due = scheduleDue(meta, twoPeriodIndex, new Date('2027-01-03T12:00:00Z'));
+  assert.match(due, /2027-01-03/);
+  assert.equal(due, scheduleDue(meta, twoPeriodIndex, new Date('2027-01-10T12:00:00Z')));
+});
+
+test('after a rebuild on the new schedule nothing is due again', () => {
+  const meta = {
+    built: '2027-01-04T18:00:00Z',
+    dates: { weekday: '2027-01-04', saturday: '2027-01-09', sunday: '2027-01-10' },
+  };
+  assert.equal(scheduleDue(meta, twoPeriodIndex, new Date('2027-01-10T12:00:00Z')), null);
+});
+
+test('a feed with a single service period is never due', () => {
+  const meta = { built: '2026-12-09T18:00:00Z', dates: { weekday: '2026-12-09' } };
+  const index = { services: { WK: { days: '1111100', from: '20260927', to: '20270327' } } };
+  assert.equal(scheduleDue(meta, index, new Date('2027-01-03T12:00:00Z')), null);
+});
+
+test('a missing departures index or missing dates is not due', () => {
+  assert.equal(scheduleDue({ built: '2026-12-09T18:00:00Z' }, {}, new Date('2027-01-03T12:00:00Z')), null);
+  assert.equal(scheduleDue({}, twoPeriodIndex, new Date('2027-01-03T12:00:00Z')), null);
 });

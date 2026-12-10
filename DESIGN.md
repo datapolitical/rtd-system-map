@@ -465,6 +465,26 @@ goes after a few seconds. A loading or failure line takes its place.
 If RTD's live feeds fail, Live still shows the schedule for now and says
 plainly that positions and alerts aren't loading.
 
+**Live 1 (#324)** adds positions to the continuous map; the 90-minute
+frequency drawing, not-running hairlines, alerts and vehicle panels follow
+later. Line widths still show the usual schedule. The Live button sits
+below search, stays available at every zoom and names the age of the feed's
+positions. Old positions stay in place with their age and a persistent plain
+warning, rather than silently disappearing. A loading/failure warning replaces
+zoom guidance until the feed recovers. The zoom guidance waits 600 ms after
+zooming stops and fades after seven seconds; panning does not repeat it.
+Arrows glide only between reported positions (700 ms), with no extrapolation;
+reduced motion disables the glide and pulse. Their rim separates vehicles
+from the network in both themes; trains carry an upright route letter, and
+bus numbers yield to each other when they overlap.
+Each visible train keeps its upright letter with its arrow, even where
+other labels compete for that space. Bus numbers start at the fractional
+camera zoom 14.5, independently of the symbol layout's integer zoom. Turning
+Live off forgets its snapshot: turning it on again waits for its own first
+positions. A warning keeps the stop-group key clear throughout its appearance
+and fade, and the words fade with the bubble. First keyboard activation
+keeps focus on Live while its optional code loads.
+
 *Done when:* someone can say within 10 seconds which lines near a named place
 are running often right now, and whether any of them has a problem.
 
@@ -2629,8 +2649,12 @@ How it is built:
   their own indigo with their planes. Each line's width comes from its own
   frequency in RTD's schedule, and neither is drawn wider than the street it
   splits. Which streets pair follows from the data, never a corridor list.
-  Ink buses sharing a street, one box of numbers per street and buses under
-  rail are unchanged. A tap says "Airport bus", never RTD's
+  Ink buses sharing a street, one box of numbers per street and ink buses
+  under rail are unchanged. The express alone (a coloured named service) is
+  drawn again over rail from the third sheet (zoom 12) on a rim of ground,
+  below the stations, so it runs on to its station's mark instead of
+  vanishing under the tracks (#348); further out it stays under rail, where
+  drawn over it made a knot across the rail fan. A tap says "Airport bus", never RTD's
   category name. The shields and planes are placed before the labels, so
   labels and stop names keep clear of them, and they never stack.
 - **Every route is drawn.** A bus street too short to read at a sheet's scale
@@ -4234,6 +4258,35 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-09: Mac verification of Live 1 found missing bus numbers at 14.5,
+  two visible Union Station train arrows without letters, a retained snapshot
+  after opt-out, warnings over the stop-group key, and lost first-activation
+  focus. Vehicle numbers now have a fractional layer gate; train letters stay
+  on their arrows; opting out clears positions; status changes reposition
+  the key and retain words through fading; lazy initialization keeps the
+  button enabled. Theme styles retain the Live source rather than removing
+  and recreating it. The priorities are identifiable vehicles, honest
+  freshness and readable controls; the same rules apply everywhere.
+
+- 2026-12-09: Live 1 (#324) puts the always-available pill below search and
+  keeps last-known positions when the feed goes stale, with the age on the
+  pill, a dim, still dot, and a persistent warning. Correctness and a calm map
+  take priority: never suggest an old position is moving now, never let a
+  zoom hint conceal a feed failure, and keep usual schedule widths until
+  Live 2 implements the 90-minute redraw. This follows the progressive zoom
+  detail and single-map approach described above for TransLink and TriMet;
+  no new network facts are set by hand.
+
+- 2026-12-09: The hourly check (Rule 2) now also alerts when a schedule the
+  feed already carried takes effect, so the map is rebuilt on the change date
+  even though the feed bytes are unchanged (issue #357). It reads the live
+  site's departures index (`/data/departures/index.json`), the calendar the map
+  was built from, and reports the earliest service period that starts after the
+  build's sampled day once that day arrives. Nothing about the change date is
+  hardcoded: the dates come from the feed's own `calendar.txt`. The alert is a
+  normal rebuild alert, sent once; after a rebuild on the new schedule the
+  check is quiet again.
 
 - 2026-12-08: The map's typical weekday, Saturday and Sunday come from the
   schedule in effect at build time. RTD's 2026-12-03 feed carried the
@@ -6293,6 +6346,11 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   [Halifax, effective 2026-11-30](https://www.halifax.ca/sites/default/files/documents/transportation/halifax-transit/halifax-transit-system-map-effective-nov-30-2026.pdf)
   (plain routes bundle, Regional Express keeps its own style). RTD's own
   Rail and Flatiron Flyer map (May 2022) drew FF as its own line.
+
+- 2026-12-09: The express is drawn over rail from zoom 12 (#348): under rail it
+  was hidden for about 250 m into Union Station and never met the mark. Ink
+  buses stay under rail. Below zoom 12 it stays under rail (a knot across
+  the rail fan in the trial); revisit if the zoom 10 to 11 overview needs it.
 
 ## Sources
 
