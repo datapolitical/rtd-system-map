@@ -32,6 +32,44 @@ const lat2y = (lat, z) => {
 };
 const each = (c, f) => (typeof c[0] === 'number' ? f(c) : c.forEach((d) => each(d, f)));
 
+// MapLibre's LineBucket discards consecutive equal vertices before drawing. Do
+// that after the cut's integer rounding, so the phone need not parse them (#193).
+// Keep separate lettering paths (bus-label, bus-street, hall-name) intact. Bus
+// paths also feed style.js's keep-off-bus, express-shield, airport-plane and
+// pair-plane symbols: pixel comparisons must cover those and the line layers.
+// Keep this allowlist conservative when the style adds kinds or consumers.
+// Rail's solid lines can also omit exactly collinear interiors, keeping bends
+// and reversals. Its invisible keep-off symbols still need pixel verification.
+// Bus paths keep collinear points (dash phase and along-line symbols). No
+// tolerance, precision change, or joining of separate parts is allowed here.
+// Audit sheetStyle's rail/rail-rim/rail-casing and keep-off when they change;
+// tiles-compact.test guards the solid paint assumption in both themes.
+// RAIL_KINDS in sheets.mjs also includes station/letter features, so it is not
+// this list of line-geometry consumers.
+const STROKES = new Set(['bus', 'bus-pair', 'rail', 'route-line']);
+const continuesStraight = (a, b, c) => {
+  const [ax, ay] = [b[0] - a[0], b[1] - a[1]];
+  const [bx, by] = [c[0] - b[0], c[1] - b[1]];
+  return ax * by === ay * bx && ax * bx + ay * by > 0;
+};
+function trimLineVertices(tile) {
+  // getTile returns the index's cached object; leave it available for another
+  // encoder (including a wrapped tile alias) exactly as the index made it.
+  return { ...tile, features: tile.features.map((f) => {
+    if (f.type !== 2 || !STROKES.has(f.tags?.kind)) return f;
+    return { ...f, geometry: f.geometry.map((line) => {
+      const kept = [];
+      for (const p of line) {
+        const last = kept.at(-1);
+        if (last && p[0] === last[0] && p[1] === last[1]) continue;
+        while (f.tags.kind === 'rail' && kept.length > 1 && continuesStraight(kept.at(-2), kept.at(-1), p)) kept.pop();
+        kept.push(p);
+      }
+      return kept.length >= 2 ? kept : line;
+    }) };
+  }) };
+}
+
 /** Reads a drawing for cutting: a list (a label's offset) goes in as its text, the way the style
  * looks it up (style.js, listKey), and the drawing's lon/lat bounds come back with it. */
 export function prepare(data) {
@@ -59,7 +97,7 @@ export async function cutData(data, name, { minzoom, maxzoom }, out = OUT) {
         const tile = index.getTile(z, x, y);
         if (!tile?.features.length) continue;
         await mkdir(path.join(out, name, `${z}`, `${x}`), { recursive: true });
-        await writeFile(path.join(out, name, `${z}`, `${x}`, `${y}.pbf`), fromGeojsonVt({ [TILE_LAYER]: tile }, { version: 2, extent: EXTENT }));
+        await writeFile(path.join(out, name, `${z}`, `${x}`, `${y}.pbf`), fromGeojsonVt({ [TILE_LAYER]: trimLineVertices(tile) }, { version: 2, extent: EXTENT }));
         written++;
       }
     }

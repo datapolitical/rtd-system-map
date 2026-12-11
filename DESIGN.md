@@ -3501,6 +3501,15 @@ are deferred, not ruled out. See "Open questions".
     naming a route checks it against the routes `sheets.json` lists.
     Every tile, the sheets' and the ground's, comes from the site itself and
     is fetched by the page (`addProtocol`), so the service worker sees it.
+    After integer tile rounding, the build omits consecutive equal vertices
+    from bus and rail strokes and picked route lines (#193), just as
+    MapLibre's line parser does. Solid rail paths also omit exactly collinear
+    interior points that continue in the same direction: endpoints, bends,
+    reversals and separate parts stay put, with no tolerance or precision
+    change. Bus paths retain their collinear points because they carry dashes
+    and along-line symbols. All properties, features and separate label paths
+    are retained. Rail and bus collision reservations, shields and plane
+    symbols are included in the before/after pixel checks.
     Its HTML asks at once for the modules, `meta.json` and `sheets.json`,
     and a script in its head fetches the opening view's tiles, which the
     poster names (`data-early`), before the map is made. The glyphs the opening view letters
@@ -4338,6 +4347,17 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-10: Tile building omits consecutive equal integer vertices from
+  bus, rail and picked route paths (#193). MapLibre already skips those before
+  drawing lines; removing them before protobuf encoding saves download and
+  parsing work. The measured duplicate-only saving was tiny (sheet 4: 188 raw
+  bytes), so solid rail paths also omit interior vertices exactly on the
+  segment between their neighbors. Bends, reversals, precision, properties
+  and separate label paths stay unchanged; bus collinear points are retained
+  for dash and symbol placement. Rail collision reservations and bus symbols
+  need pixel verification. The existing area-based tiles and separate picked
+  route tiles remain the main remedy for the original whole-sheet payload.
 
 - 2026-12-09: Live 2a (#369) draws the next 90 minutes: per-route tiers from
   the departures tables and the feed's calendar (no schedule summary build
