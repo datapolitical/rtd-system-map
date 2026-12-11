@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyBadges, clearBadges, TREATMENTS } from '../public/js/live-badges.js';
+import { applyBadges, clearBadges, TREATMENTS, DEFAULT_TREATMENT } from '../public/js/live-badges.js';
 
 // A map holding the layer kinds the sheet style draws, recording what is set on them.
 function fakeMap() {
@@ -20,25 +20,31 @@ function fakeMap() {
   };
 }
 
-test('fade multiplies badge opacity and leaves names alone', () => {
+test('the picked treatment multiplies badge opacity and leaves names alone', () => {
   const m = fakeMap();
-  applyBadges(m, 'fade');
-  assert.equal(m.layers[0].paint['text-opacity'], 0.8 * TREATMENTS.fade.badge.opacity);
-  assert.equal(m.layers[1].paint['icon-opacity'], TREATMENTS.fade.badge.opacity);
-  assert.equal(m.layers[2].paint['circle-opacity'], TREATMENTS.fade.badge.opacity);
+  applyBadges(m, 'ringfade');
+  assert.equal(m.layers[0].paint['text-opacity'], 0.8 * TREATMENTS.ringfade.badge.opacity);
+  assert.equal(m.layers[1].paint['icon-opacity'], TREATMENTS.ringfade.badge.opacity);
+  assert.equal(m.layers[2].paint['circle-opacity'], TREATMENTS.ringfade.badge.opacity);
   assert.equal(m.layers[3].paint['text-opacity'], 1);
 });
 
 test('clearBadges puts every badge back exactly as drawn; none changes nothing', () => {
   const m = fakeMap();
   const before = JSON.stringify(m.layers);
-  applyBadges(m, 'arrow');
+  applyBadges(m, 'ringfade');
   assert.notEqual(JSON.stringify(m.layers), before);
   clearBadges(m);
   assert.equal(JSON.stringify(m.layers), before);
   applyBadges(m, 'none');
   assert.equal(JSON.stringify(m.layers), before);
-  applyBadges(m, 'fade');
+  applyBadges(m, 'ringfade');
   applyBadges(m, 'none'); // switching treatments restores first
   assert.equal(JSON.stringify(m.layers), before);
+});
+
+test('Chris\'s pick is the default: faded badges, ringed pointed train with a halo', () => {
+  assert.equal(DEFAULT_TREATMENT, 'ringfade');
+  assert.equal(TREATMENTS.ringfade.badge.opacity, 0.3);
+  assert.deepEqual(TREATMENTS.ringfade.train, { ring: 3.5, halo: 7, pointy: true });
 });

@@ -4,18 +4,18 @@
 // Layer ids come from the style itself (every `letter*` layer), nothing about RTD is named here.
 
 /** How each treatment changes the badges and the train marks. `ring` is a contrast outline
- * around a train (width in CSS px); `shape` picks the train body; `badge.opacity` multiplies
+ * around a train (width in CSS px), `halo` a soft glow in the line's colour outside it (blur in CSS
+ * px), `pointy` a longer heading tip; `badge.opacity` multiplies
  * the badges' own opacity; */
 export const TREATMENTS = {
+  // The static map's own look (QA baseline for before/after pictures).
   none: { badge: {}, train: {} },
-  // A: the badges step back so the moving marks are the only strong colour.
-  fade: { badge: { opacity: 0.3 }, train: {} },
-  // B: badges fade as in A, and trains also carry a bold contrasting ring (shape unchanged).
-  ringfade: { badge: { opacity: 0.3 }, train: { ring: 3.5 } },
-  // C: trains become long pointed arrows with a ring; badges drop to half.
-  arrow: { badge: { opacity: 0.5 }, train: { ring: 2, shape: 'arrow' } },
+  // Chris's pick (2026-12-10, "B" with "a little more pointy and a slight halo"): badges fade to
+  // 30% so the moving marks are the only strong colour; each train is a pointed pin with a bold
+  // contrasting ring and a soft glow in its line's colour.
+  ringfade: { badge: { opacity: 0.3 }, train: { ring: 3.5, halo: 7, pointy: true } },
 };
-export const DEFAULT_TREATMENT = 'none';
+export const DEFAULT_TREATMENT = 'ringfade';
 
 const BADGE = /^letter(-chip|-disc)?-\d+$/;
 const OPACITY = { symbol: ['icon-opacity', 'text-opacity'], circle: ['circle-opacity', 'circle-stroke-opacity'] };

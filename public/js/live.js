@@ -108,7 +108,7 @@ function badge(kind, ground) {
 // it from the line below; the route letter remains upright while the arrow turns.
 // `r` is the body radius and `reach` how far the heading tip sits from the centre, both in
 // CSS px; the dot images are drawn at their own size instead of shrinking the pin.
-function arrow(color, rim, { r, reach, rimWidth, box = 28 }, ring = null) {
+function arrow(color, rim, { r, reach, rimWidth, box = 28 }, ring = null, halo = 0) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = box * 2;
   const ctx = canvas.getContext('2d');
@@ -121,9 +121,11 @@ function arrow(color, rim, { r, reach, rimWidth, box = 28 }, ring = null) {
   ctx.closePath();
   ctx.lineJoin = 'round';
   if (ring) { // contrast outline outside the ground rim, so a train never reads as a badge
+    if (halo) { ctx.shadowColor = color; ctx.shadowBlur = halo * 2; } // soft glow in the line's colour (shadow blur is in canvas px)
     ctx.strokeStyle = ring.color;
     ctx.lineWidth = rimWidth + 2 * ring.width;
     ctx.stroke();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
   }
   ctx.strokeStyle = rim;
   ctx.lineWidth = rimWidth;
@@ -135,7 +137,8 @@ function arrow(color, rim, { r, reach, rimWidth, box = 28 }, ring = null) {
 export const MARKS = {
   pin: { r: 5.5, reach: 1.5, rimWidth: 3 },
   trainPin: { r: 8, reach: 1.5, rimWidth: 3 },
-  trainPinArrow: { r: 7, reach: 2.3, rimWidth: 3 },
+  trainPinPointy: { r: 8, reach: 2, rimWidth: 3 },
+  trainDotPointy: { r: 6.5, reach: 2.6, rimWidth: 2, box: 30 },
   dot: { r: 4, reach: 2.1, rimWidth: 2, box: 20 },
   trainDot: { r: 6.5, reach: 2.1, rimWidth: 2, box: 30 },
 };
@@ -203,9 +206,11 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       const ink = r.color ? railInk(theme(), r.color) : { line: p.name, ink: p.ground };
       const t = treatmentFor(treatment).train;
       const ring = t.ring ? { color: p.name, width: t.ring } : null;
-      const room = ring ? { box: 28 + 2 * Math.ceil(t.ring) + 8 } : {};
-      image(name, arrow(ink.line, p.ground, { ...(t.shape === 'arrow' ? MARKS.trainPinArrow : MARKS.trainPin), ...room }, ring));
-      image(`live-raildot-${id}`, arrow(ink.line, p.ground, { ...MARKS.trainDot, ...(ring ? { box: MARKS.trainDot.box + 2 * Math.ceil(t.ring) + 4 } : {}) }, ring));
+      const room = t.ring ? 2 * Math.ceil(t.ring + (t.halo ?? 0)) + (t.pointy ? 22 : 8) : 0;
+      const pin = { ...(t.pointy ? MARKS.trainPinPointy : MARKS.trainPin), ...(ring ? { box: 28 + room } : {}) };
+      const dot = { ...(t.pointy ? MARKS.trainDotPointy : MARKS.trainDot), ...(ring ? { box: MARKS.trainDot.box + room } : {}) };
+      image(name, arrow(ink.line, p.ground, pin, ring, t.halo));
+      image(`live-raildot-${id}`, arrow(ink.line, p.ground, dot, ring, t.halo));
     }
     if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
     for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
