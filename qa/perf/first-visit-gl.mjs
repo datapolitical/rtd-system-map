@@ -4,7 +4,7 @@
 //   node qa/perf/first-visit-gl.mjs <url> [cpuRate=1]
 import { chromium, devices } from 'playwright';
 const url = process.argv[2]; const cpu = Number(process.argv[3] || 1);
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: process.env.CHROME_ARGS ? process.env.CHROME_ARGS.split(' ') : [] });
 const ctx = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' });
 const page = await ctx.newPage();
 const cdp = await ctx.newCDPSession(page);
