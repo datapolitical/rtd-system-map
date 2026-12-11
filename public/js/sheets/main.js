@@ -103,7 +103,8 @@ function mapStyle(t, only = null) {
   const mine = locateView?.styleParts();
   if (mine) {
     Object.assign(style.sources, mine.sources);
-    style.layers.push(...mine.layers);
+    const at = style.layers.findIndex((l) => l.type === 'symbol'); // locate never covers labels
+    if (at >= 0) style.layers.splice(at, 0, ...mine.layers); else style.layers.push(...mine.layers);
   }
   // Land cover uses the continuous base source. Each drawing's roads and
   // labels also read the ground tiles, at a stable zoom for that drawing.
@@ -180,7 +181,7 @@ const activeDrawing = handoff.active;
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // Locate (#386): opt-in only; nothing is asked of the browser until its button is tapped.
-locateView = initLocate(map, { button: document.querySelector('#locate-toggle'), status: document.querySelector('#locate-status'), tip: document.querySelector('#locate-tip'), tipClose: document.querySelector('#locate-tip-close') });
+locateView = initLocate(map, { button: document.querySelector('#locate-toggle'), status: document.querySelector('#locate-status'), offButton: document.querySelector('#locate-off'), tip: document.querySelector('#locate-tip'), tipClose: document.querySelector('#locate-tip-close') });
 // A theme change only recolours the drawing; keep its camera, card and route selection.
 const themeButton = document.querySelector('#theme-toggle');
 function themeButtonState() {

@@ -158,8 +158,14 @@
     max-width: min(70vw, 320px); margin: 0; padding: 7px 11px; border-radius: 10px; background: var(--card); color: var(--ink);
     box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; line-height: 1.35; }
   #locate-status:empty { display: none; }
+  /* Keyboard/VoiceOver off (#386 review): a real button, shown only while locate is on. */
+  #locate-off { all: unset; position: absolute; left: max(64px, calc(env(safe-area-inset-left) + 48px)); bottom: max(136px, calc(env(safe-area-inset-bottom) + 128px));
+    padding: 9px 14px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.28);
+    font-size: 14px; font-weight: 600; cursor: pointer; touch-action: manipulation; user-select: none; }
+  #locate-off[hidden] { display: none; }
+  #locate-off:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   /* One-time iOS tip (#386): above the locate/status pills, bottom-left corner only, dismissed once. */
-  #locate-tip { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(136px, calc(env(safe-area-inset-bottom) + 128px));
+  #locate-tip { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(184px, calc(env(safe-area-inset-bottom) + 176px));
     display: flex; align-items: flex-start; gap: 8px; max-width: min(78vw, 340px); margin: 0; padding: 9px 8px 9px 12px; border-radius: 12px;
     background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; line-height: 1.35; }
   #locate-tip[hidden] { display: none; }
@@ -446,6 +452,7 @@
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
 </button>
 <p id="locate-status" role="status"></p>
+<button id="locate-off" type="button" aria-label="Turn off my location" hidden>Turn off my location</button>
 <div id="locate-tip" hidden><span>To stop iPhone asking each time: tap aA in the address bar, Website Settings, Location, Allow.</span><button id="locate-tip-close" type="button" aria-label="Dismiss tip">&times;</button></div>
 <div id="steps" role="group" aria-label="Map zoom">
   <button id="out" aria-label="Zoom out">&minus;</button>

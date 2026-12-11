@@ -6,12 +6,13 @@ import { initLocate, accuracyRing, headingCone } from '../public/js/locate.js';
 function fakeMap() {
   const sources = new Map(), layers = new Map();
   return {
-    sources, layers, centred: null, centres: [],
+    sources, layers, centred: null, centres: [], addedBefore: [],
+    getStyle: () => ({ layers: [{ id: 'place-labels', type: 'symbol' }] }),
     getSource: (id) => sources.get(id),
     addSource(id, s) { sources.set(id, { ...s, data: s.data, setData(d) { this.data = d; } }); },
     removeSource(id) { sources.delete(id); },
     getLayer: (id) => layers.get(id),
-    addLayer(l) { layers.set(l.id, l); },
+    addLayer(l, before) { layers.set(l.id, l); this.addedBefore.push([l.id, before]); },
     removeLayer(id) { layers.delete(id); },
     easeTo(o) { this.centred = o; this.centres.push(o); },
     getZoom: () => 12,
@@ -190,4 +191,84 @@ test('remembered-on + granted auto-starts with no prompt (on load)', async () =>
   assert.equal(geo.watches, 1, 'watch started silently');
   assert.equal(geo.gets, 0);
   assert.equal(view.active, true);
+});
+
+function fakeDoc() {
+  const listeners = new Map();
+  return { hidden: false, listeners,
+    addEventListener(n, f) { listeners.set(n, f); },
+    emit(n) { listeners.get(n)?.({}); } };
+}
+
+test('keyboard/VoiceOver off: the off button turns it off and hides itself', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), offButton = fakeButton(), storage = fakeStorage();
+  const view = initLocate(map, { button, offButton, status: { textContent: '' }, geolocation: geo, permissions: perms('granted'), storage, doc: fakeDoc() });
+  await view.ready;
+  assert.equal(offButton.hidden, true, 'off hidden while off');
+  button.click();
+  assert.equal(view.active, true);
+  assert.equal(offButton.hidden, false, 'off shown while on');
+  assert.match(button.attrs.get('aria-label'), /Turn off my location/);
+  offButton.click(); // a plain click (keyboard Enter/Space produce this, no pointerdown)
+  assert.equal(view.active, false);
+  assert.equal(offButton.hidden, true);
+  assert.equal(geo.cleared, 1);
+  assert.equal(map.sources.size, 0);
+});
+
+test('page hide clears the watch; return resumes it only when still granted', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('granted'), storage: fakeStorage(), doc });
+  await view.ready;
+  button.click();
+  assert.equal(geo.watches, 1);
+  doc.hidden = true; doc.emit('visibilitychange');
+  assert.equal(geo.cleared, 1, 'watch cleared on hide');
+  doc.hidden = false; doc.emit('visibilitychange');
+  await new Promise(setImmediate); await new Promise(setImmediate);
+  assert.equal(geo.watches, 2, 'watch resumed on return');
+  // pagehide also suspends
+  doc.emit('pagehide');
+  assert.equal(geo.cleared, 2, 'watch cleared on pagehide');
+  doc.emit('pageshow');
+  await new Promise(setImmediate); await new Promise(setImmediate);
+  assert.equal(geo.watches, 3, 'watch resumed on pageshow');
+});
+
+test('sync error callback: leaked watch id is cleared and a retry can start', async () => {
+  const geo = fakeGeo({ deny: true }), map = fakeMap(), button = fakeButton(), status = { textContent: '' };
+  const view = initLocate(map, { button, status, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready;
+  button.click();
+  assert.equal(view.active, false);
+  assert.equal(geo.cleared, 1, 'sync-denied watch id cleared after assignment');
+  geo.deny = false;
+  // fakeGeo captured deny at call time via closure over param; swap behaviour by new watch:
+  geo.watchPosition = (ok) => { geo.watches++; ok({ coords: { longitude: -104.99, latitude: 39.75, accuracy: 20, heading: null } }); return 9; };
+  button.click();
+  assert.equal(view.active, true, 'retry after denial starts a fresh watch');
+  assert.equal(map.sources.size, 1);
+});
+
+test('choice is written once per activation, not per fix; error clears the choice', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage, doc: fakeDoc() });
+  await view.ready;
+  button.click();
+  geo.ok({ coords: { longitude: -105, latitude: 39.74, accuracy: 20, heading: null } });
+  geo.ok({ coords: { longitude: -105.01, latitude: 39.73, accuracy: 20, heading: null } });
+  const onWrites = storage.writes.filter(([k, v]) => k === 'rtd-locate-choice' && v === 'on');
+  assert.equal(onWrites.length, 1, 'one write for many fixes');
+  geo.err({ code: 1 });
+  assert.equal(storage.writes.at(-1)[1], 'off', 'error path remembers off');
+  assert.equal(view.active, false);
+});
+
+test('locate layers are added below the first label (symbol) layer', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready;
+  button.click();
+  assert.ok(map.addedBefore.length > 0);
+  assert.ok(map.addedBefore.every(([, before]) => before === 'place-labels'), JSON.stringify(map.addedBefore));
 });

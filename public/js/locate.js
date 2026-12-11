@@ -65,7 +65,7 @@ export const appleMobile = () => {
     return Boolean(ios && (/Safari/i.test(ua) || standalone));
   } catch { return false; }
 };
-export function initLocate(map, { button, status = null, tip = null, tipClose = null, isAppleMobile, geolocation, permissions, storage } = {}) {
+export function initLocate(map, { button, offButton = null, status = null, tip = null, tipClose = null, isAppleMobile, geolocation, permissions, storage, doc } = {}) {
   const store = storage ?? (() => { try { return globalThis.localStorage; } catch { return null; } })();
   const remember = (on) => { try { store?.setItem(CHOICE_KEY, on ? 'on' : 'off'); } catch {} };
   const rememberedOn = () => { try { return store?.getItem(CHOICE_KEY) === 'on'; } catch { return false; } };
@@ -81,15 +81,19 @@ export function initLocate(map, { button, status = null, tip = null, tipClose = 
   const geo = () => geolocation ?? globalThis.navigator?.geolocation;
   const perms = () => permissions ?? globalThis.navigator?.permissions;
   let data = null, active = false, suppressClick = false, timer = null, watchId = null, lastCentre = null;
+  let suspended = false, choiceWritten = rememberedOn();
   const say = (text) => { if (status) status.textContent = text; };
   const setButton = () => {
     button.setAttribute('aria-pressed', String(active));
-    button.title = active ? 'Show my location (long press to turn off)' : 'Show my location';
-    button.setAttribute('aria-label', active ? 'My location shown. Press to centre again, long press to turn off' : 'Show my location');
+    button.title = active ? 'Show my location (long press, or the off button, turns it off)' : 'Show my location';
+    button.setAttribute('aria-label', active ? 'My location shown. Press to centre again. Use Turn off my location, or long press, to turn off' : 'Show my location');
+    if (offButton) offButton.hidden = !active;
   };
+  const firstLabelId = () => { try { return map.getStyle?.()?.layers?.find((l) => l.type === 'symbol')?.id; } catch { return undefined; } };
   const ensure = () => {
     if (!map.getSource('my-location')) map.addSource('my-location', { type: 'geojson', data: data ?? locateData({ longitude: 0, latitude: 0 }) });
-    for (const layer of locateLayers(data)) if (!map.getLayer(layer.id)) map.addLayer(layer);
+    const beforeId = firstLabelId(); // never above station/place labels
+    for (const layer of locateLayers(data)) if (!map.getLayer(layer.id)) map.addLayer(layer, beforeId);
   };
   const stopWatch = () => { if (watchId !== null) { try { geo()?.clearWatch(watchId); } catch {} watchId = null; } };
   const clearLayers = () => {
@@ -97,11 +101,11 @@ export function initLocate(map, { button, status = null, tip = null, tipClose = 
     if (map.getSource('my-location')) map.removeSource('my-location');
   };
   const off = (message = '') => {
-    active = false; data = null; lastCentre = null; stopWatch(); remember(false); clearLayers();
+    active = false; suspended = false; choiceWritten = false; data = null; lastCentre = null; stopWatch(); remember(false); clearLayers();
     setButton(); say(message);
   };
-  const deactivate = (message) => { // permission error: watch stops, map returns to off state
-    active = false; stopWatch(); clearLayers(); setButton(); say(message);
+  const deactivate = (message) => { // permission error: watch stops, choice cleared, map returns to off state
+    active = false; suspended = false; choiceWritten = false; data = null; lastCentre = null; stopWatch(); remember(false); clearLayers(); setButton(); say(message);
   };
   const onPos = (pos, centre) => {
     const { longitude, latitude, accuracy, heading } = pos.coords;
@@ -112,7 +116,9 @@ export function initLocate(map, { button, status = null, tip = null, tipClose = 
     lastCentre = [longitude, latitude];
     if (centre && map.easeTo) map.easeTo({ center: lastCentre });
   };
+  let startFailed = false;
   const onErr = (err) => {
+    startFailed = true; // may fire synchronously, before watchPosition returns its id
     const denied = err?.code === 1;
     deactivate(denied ? 'Location permission denied. The map is unchanged.' : 'Location is unavailable right now. The map is unchanged.');
   };
@@ -121,12 +127,31 @@ export function initLocate(map, { button, status = null, tip = null, tipClose = 
     const g = geo();
     if (!g?.watchPosition) { say('Location is not available in this browser.'); return; }
     if (watchId !== null) { if (centre && lastCentre && map.easeTo) map.easeTo({ center: lastCentre }); return; }
-    watchId = g.watchPosition(
-      (pos) => { remember(true); onPos(pos, centre); },
+    startFailed = false;
+    const id = g.watchPosition(
+      (pos) => { if (!choiceWritten) { remember(true); choiceWritten = true; } onPos(pos, centre); },
       onErr,
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
+    if (startFailed) { try { g.clearWatch(id); } catch {} return; } // sync error already deactivated: clear the leaked id, allow retry
+    watchId = id;
   };
+  // Page hide: clear the watch (battery/privacy). Return: resume only if it
+  // was on and permission still reads granted (or cannot be queried and we
+  // had a live fix this page load).
+  const suspend = () => { if (active) { suspended = true; stopWatch(); } };
+  const resume = async () => {
+    if (!active || !suspended) return;
+    suspended = false;
+    let state = null;
+    try { state = (await perms()?.query?.({ name: 'geolocation' }))?.state ?? null; } catch { state = null; }
+    if (state === 'granted' || state === null) startWatch(false);
+    else { active = false; choiceWritten = false; data = null; lastCentre = null; remember(false); clearLayers(); setButton(); }
+  };
+  const docEl = doc ?? globalThis.document;
+  docEl?.addEventListener?.('visibilitychange', () => { if (docEl.hidden) suspend(); else void resume(); });
+  docEl?.addEventListener?.('pagehide', suspend);
+  docEl?.addEventListener?.('pageshow', () => { void resume(); });
   // On load: only auto-start when the rider left it on AND permission already
   // reads granted. 'prompt' (incl. iOS Safari, which reports prompt on a fresh
   // load even for a live 24h grant) waits for a tap — never a surprise prompt.
@@ -149,6 +174,8 @@ export function initLocate(map, { button, status = null, tip = null, tipClose = 
   button.addEventListener('pointerleave', cancelTimer);
   button.addEventListener('pointercancel', cancelTimer);
   button.addEventListener('contextmenu', (e) => { if (active) { e.preventDefault(); suppressClick = true; off('My location is off.'); } });
+  // The keyboard/VoiceOver off control: a real button, reachable without any press-and-hold.
+  offButton?.addEventListener?.('click', () => off('My location is off.'));
   setButton();
   return {
     get active() { return active; },
