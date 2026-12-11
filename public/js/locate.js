@@ -57,6 +57,15 @@ export function locateLayers(data) {
 }
 
 const CHOICE_KEY = 'rtd-locate-choice';
+// Key-legend anchor (#386 gate): with locate OFF the legend must sit exactly
+// where stock puts it (above #steps) — only an active locate or a visible
+// tip raises the anchor. Pure, so the off-state pixel-identity is testable.
+export function keyBottomAnchor({ on = false, tipVisible = false, locateTop = null, tipTop = null, stepsTop }) {
+  const tops = [stepsTop];
+  if (on && Number.isFinite(locateTop)) tops.push(locateTop);
+  if (tipVisible && Number.isFinite(tipTop)) tops.push(tipTop);
+  return Math.min(...tops);
+}
 export const appleMobile = () => {
   try {
     const ua = globalThis.navigator?.userAgent ?? '';

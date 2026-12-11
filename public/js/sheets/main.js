@@ -8,7 +8,7 @@ import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId } from './drawing-handoff.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
-import { initLocate } from '../locate.js';
+import { initLocate, keyBottomAnchor } from '../locate.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -881,8 +881,14 @@ function slotRect(slot) {
   const w = keyBox.offsetWidth;
   const h = keyBox.offsetHeight;
   const left = slot.endsWith('left') ? steps.left - box.left : toggle.right - box.left - w;
-  const stacked = slot.endsWith('left') ? [document.querySelector('#locate-toggle'), document.querySelector('#locate-tip:not([hidden])')].filter(Boolean).map((el) => el.getBoundingClientRect().top) : [];
-  const bottomAnchor = stacked.length ? Math.min(...stacked) - box.top : steps.top - box.top; // key clears locate button and the one-time tip too
+  const locateEl = slot.endsWith('left') ? document.querySelector('#locate-toggle') : null;
+  const bottomAnchor = keyBottomAnchor({
+    on: locateEl?.getAttribute('aria-pressed') === 'true',
+    tipVisible: Boolean(document.querySelector('#locate-tip:not([hidden])')),
+    locateTop: locateEl?.getBoundingClientRect().top ?? null,
+    tipTop: document.querySelector('#locate-tip:not([hidden])')?.getBoundingClientRect().top ?? null,
+    stepsTop: steps.top,
+  }) - box.top; // off: identical to stock; on/tip: key clears the locate stack
   const y = slot.startsWith('top') ? top : bottomAnchor - 12 - h;
   return { left, top: y, right: left + w, bottom: y + h };
 }

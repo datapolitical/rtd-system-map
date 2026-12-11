@@ -333,3 +333,16 @@ test('off control is a compact corner button in the page (not a wide pill over t
   assert.match(html, /id="locate-off"[^>]*aria-label="Turn off my location"/);
   assert.match(html, /#locate-off \{[^}]*width: 26px/);
 });
+
+import { keyBottomAnchor } from '../public/js/locate.js';
+test('key legend anchor: locate OFF is identical to stock (steps top), on/tip raise it', () => {
+  // stock: key bottom sits 12px above #steps
+  assert.equal(keyBottomAnchor({ on: false, tipVisible: false, locateTop: 600, tipTop: 500, stepsTop: 700 }), 700, 'off: no shift vs stock');
+  assert.equal(keyBottomAnchor({ on: true, tipVisible: false, locateTop: 600, tipTop: 500, stepsTop: 700 }), 600, 'on: clears locate button');
+  assert.equal(keyBottomAnchor({ on: true, tipVisible: true, locateTop: 600, tipTop: 500, stepsTop: 700 }), 500, 'tip visible: clears tip too');
+  assert.equal(keyBottomAnchor({ on: false, tipVisible: true, locateTop: 600, tipTop: 500, stepsTop: 700 }), 500, 'tip alone still raises anchor');
+  // wiring: main.js must use the helper with the off-state inputs, not an unconditional locate top
+  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  assert.match(main, /keyBottomAnchor\(\{/);
+  assert.match(main, /aria-pressed/);
+});
