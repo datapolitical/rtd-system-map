@@ -14,7 +14,7 @@ const ZOOM = 14.5;
 
 export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode, streamUrl, els }) {
   const { line, chips, strip, root } = els;
-  let on = false, timer = null, stripTimer = null, features = null, watch = null, asked = false, near = [], nearKey = '', drawing = 0;
+  let run = 0, on = false, timer = null, stripTimer = null, features = null, watch = null, asked = false, near = [], nearKey = '', drawing = 0;
   const move = () => { if (on) schedule(); }; // pills are decluttered in screen space, so a zoom or pan redraws them
   let queued = null;
   const schedule = () => { clearTimeout(queued); queued = setTimeout(update, 250); };
@@ -39,7 +39,8 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     const why = o.from === 'map' ? (locate.denied ? ' · location denied, so this is from the map centre' : ' · location is off, so this is from the map centre') : '';
     line.textContent = goLine({ from: o.from, heading: list.length, alerts }) + why;
     line.hidden = false;
-    chips.replaceChildren(...list.slice(0, 3).map((b, i) => { const li = document.createElement('li'); li.textContent = bubbleText(b); if (i === 0) li.className = 'first'; return li; }));
+    chips.replaceChildren(...list.slice(0, 3).map((b, i) => { const li = document.createElement('li'); li.textContent = bubbleText(b); if (i === 0) li.className = 'first'; return li; }),
+      ...(list.length > 3 ? [Object.assign(document.createElement('li'), { textContent: `+${list.length - 3} more` })] : []));
     chips.hidden = list.length === 0;
     const key = near.map((s) => s.id).join(',');
     if (key !== nearKey) { nearKey = key; void drawStrip(); }
@@ -90,6 +91,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
   async function enter({ ask = true } = {}) {
     if (on) return;
     on = true;
+    const mine = ++run;
     root.classList.add('go');
     line.hidden = false;
     line.textContent = 'Go: finding what is heading your way…';
@@ -102,7 +104,12 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     }
     try {
       features ??= (await loadStops()).features;
-    } catch { line.textContent = 'Go can’t read the stop list right now. Try again.'; return; }
+    } catch {
+      // Back to a clean off state, so tapping Go again retries.
+      if (mine === run && on) { exit(); line.hidden = false; line.textContent = 'Go can’t read the stop list right now. Tap Go to try again.'; }
+      return;
+    }
+    if (!on || mine !== run) return; // left Go while the stop list loaded
     live.go.fade(true);
     watch ??= liveCode.watcher(streamUrl, { changed: () => { if (on) update(); } });
     update();
@@ -114,6 +121,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
   function exit() {
     if (!on) return;
     on = false;
+    run++;
     clearInterval(timer); clearInterval(stripTimer); clearTimeout(queued);
     map.off('moveend', move);
     watch?.watch([]);

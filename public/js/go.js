@@ -106,7 +106,7 @@ export function bubbleText(b) {
 
 /**
  * Pills that would sit on each other are drawn once: the soonest of a bunch keeps its pill and says how many more are
- * with it ("+2 more"); the chips under the control still list every vehicle. `project(at)` is the map's screen point.
+ * with it ("+2 more"); the chips under the control name the three soonest and count the rest. `project(at)` is the map's screen point.
  */
 export function declutter(list, project, { w = 46, h = 28 } = {}) {
   const kept = [];

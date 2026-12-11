@@ -290,7 +290,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     pillFor = new Map();
     const tiers = tierOrder([...routes.values()]);
     for (const [id, r] of routes) {
-      const fill = r.mode === 'rail' && r.color ? railInk(theme(), r.color).line : PILL_SLOTS[Math.min(Math.max(0, tiers.indexOf(r.tier)), PILL_SLOTS.length - 1)];
+      const fill = r.mode === 'rail' && r.color ? railInk(theme(), r.color).line : PILL_SLOTS[tiers.indexOf(r.tier) < 0 ? PILL_SLOTS.length - 1 : Math.min(tiers.indexOf(r.tier), PILL_SLOTS.length - 2)];
       const name = `live-go-pill-${fill.slice(1)}`;
       pillFor.set(id, name);
       if (!map.hasImage(name)) { map.addImage(name, pillImage(fill, p.ground), PILL_STRETCH); map.addImage(`${name}-tip`, tipImage(fill, p.ground), { pixelRatio: 2 }); }
