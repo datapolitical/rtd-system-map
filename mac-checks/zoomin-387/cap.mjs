@@ -14,7 +14,12 @@ const places = {
   downtown: [39.7472, -104.9918],
   boulder: [40.0172, -105.2790],
   suburb: [39.6052, -104.7075],
+  // Where landmarks are in frame: Civic Center (Art Museum, Mint, City-County Building) and Boulder's
+  // campus and high school.
+  civic: [39.7395, -104.9905],
+  campus: [40.0100, -105.2725],
 };
+const wantPlaces = process.env.PLACES ? new Set(process.env.PLACES.split(',')) : null; // e.g. PLACES=civic,campus
 const treatments = ['now', ...['street', 'dir', 'lm'].flatMap((k) => ['a', 'b', 'c'].map((v) => `${k}-${v}`))];
 const only = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; // e.g. ONLY=now,street-a
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -24,7 +29,7 @@ for (const theme of ['dark', 'light']) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  for (const [place, [la, lo]] of Object.entries(places)) for (const z of [15, 16, 17]) for (const t of treatments) {
+  for (const [place, [la, lo]] of Object.entries(places).filter(([p]) => !wantPlaces || wantPlaces.has(p))) for (const z of [15, 16, 17]) for (const t of treatments) {
     if (only && !only.has(t)) continue;
     const [k, v] = t.split('-');
     const query = t === 'now' ? '' : `&${k}=${v}`;

@@ -49,9 +49,9 @@ export function directionLayers(c, theme, layer, kind) {
   const initial = (reach, from) => ({ filter: stop, layout: { 'text-field': byHeading(INITIALS, ''), 'text-font': FONT.bold, 'text-size': 9.5, 'text-offset': stepOf(reach / 9.5),
     'text-allow-overlap': true, 'text-ignore-placement': true },
   paint: { 'text-color': ink, 'text-opacity': ['step', ['zoom'], from ? 0 : 1, from || 99, 1], 'text-halo-color': c.ground, 'text-halo-width': 1.6 } });
-  if (PICK.dir === 'a') layer('stop-direction', 'symbol', arrow(0.5, 10.5));
+  if (PICK.dir === 'a') layer('stop-direction', 'symbol', arrow(0.75, 11.5));
   if (PICK.dir === 'b') layer('stop-direction', 'symbol', initial(11, 0));
-  if (PICK.dir === 'c') { layer('stop-direction', 'symbol', arrow(0.7, 12)); layer('stop-direction-initial', 'symbol', initial(21, 16.5)); }
+  if (PICK.dir === 'c') { layer('stop-direction', 'symbol', arrow(0.9, 13.5)); layer('stop-direction-initial', 'symbol', initial(23, 16.5)); }
 }
 
 // Landmarks: RTD's own list (public/data/landmarks.geojson: the build keeps the ones the map does not
