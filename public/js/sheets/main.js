@@ -103,8 +103,12 @@ function mapStyle(t, only = null) {
   const mine = locateView?.styleParts();
   if (mine) {
     Object.assign(style.sources, mine.sources);
-    const at = style.layers.findIndex((l) => l.type === 'symbol'); // locate never covers labels
-    if (at >= 0) style.layers.splice(at, 0, ...mine.layers); else style.layers.push(...mine.layers);
+    // Accuracy fill sits below labels (never washes over names); halo/ring/dot sit on top so the dot stays visible over labels/roads.
+    const below = mine.layers.filter((l) => l.id === 'my-location-accuracy' || l.id === 'my-location-heading');
+    const above = mine.layers.filter((l) => !below.includes(l));
+    const at = style.layers.findIndex((l) => l.type === 'symbol');
+    if (at >= 0) style.layers.splice(at, 0, ...below); else style.layers.push(...below);
+    style.layers.push(...above);
   }
   // Land cover uses the continuous base source. Each drawing's roads and
   // labels also read the ground tiles, at a stable zoom for that drawing.

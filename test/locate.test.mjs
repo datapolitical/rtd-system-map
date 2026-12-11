@@ -264,13 +264,17 @@ test('choice is written once per activation, not per fix; error clears the choic
   assert.equal(view.active, false);
 });
 
-test('locate layers are added below the first label (symbol) layer', async () => {
+test('accuracy fill is added below the first label layer; dot layers sit on top', async () => {
   const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
   const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
   await view.ready;
   button.click();
   assert.ok(map.addedBefore.length > 0);
-  assert.ok(map.addedBefore.every(([, before]) => before === 'place-labels'), JSON.stringify(map.addedBefore));
+  const byId = Object.fromEntries(map.addedBefore);
+  assert.equal(byId['my-location-accuracy'], 'place-labels', 'fill below labels');
+  assert.equal(byId['my-location-heading'], 'place-labels', 'heading below labels');
+  assert.equal(byId['my-location-dot'], undefined, 'dot on top so labels/roads cannot paint it out');
+  assert.ok(map.addedBefore.findIndex(([id]) => id === 'my-location-halo') < map.addedBefore.findIndex(([id]) => id === 'my-location-dot'), 'halo under dot');
 });
 
 test('resume on return does NOT restart when permission is prompt, denied, or unknown', async () => {

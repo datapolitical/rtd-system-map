@@ -49,10 +49,10 @@ export function locateLayers(data) {
       paint: { 'fill-color': BLUE, 'fill-opacity': 0.28 } },
     { id: 'my-location-halo', type: 'circle', source: 'my-location',
       filter: ['==', ['get', 'kind'], 'dot'],
-      paint: { 'circle-radius': 11, 'circle-color': '#ffffff', 'circle-stroke-color': BLUE, 'circle-stroke-width': 1.5 } },
+      paint: { 'circle-radius': 10, 'circle-color': '#ffffff', 'circle-stroke-color': BLUE, 'circle-stroke-width': 1.5 } },
     { id: 'my-location-dot', type: 'circle', source: 'my-location',
       filter: ['==', ['get', 'kind'], 'dot'],
-      paint: { 'circle-radius': 7, 'circle-color': BLUE, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 } },
+      paint: { 'circle-radius': 6.5, 'circle-color': BLUE, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 } },
   ];
 }
 
@@ -93,8 +93,12 @@ export function initLocate(map, { button, offButton = null, status = null, tip =
   const firstLabelId = () => { try { return map.getStyle?.()?.layers?.find((l) => l.type === 'symbol')?.id; } catch { return undefined; } };
   const ensure = () => {
     if (!map.getSource('my-location')) map.addSource('my-location', { type: 'geojson', data: data ?? locateData({ longitude: 0, latitude: 0 }) });
-    const beforeId = firstLabelId(); // never above station/place labels
-    for (const layer of locateLayers(data)) if (!map.getLayer(layer.id)) map.addLayer(layer, beforeId);
+    const beforeId = firstLabelId(); // accuracy fill never washes over labels; the small dot/halo/ring sit on top so they stay visible
+    for (const layer of locateLayers(data)) {
+      if (map.getLayer(layer.id)) continue;
+      const below = layer.id === 'my-location-accuracy' || layer.id === 'my-location-heading';
+      map.addLayer(layer, below ? beforeId : undefined);
+    }
   };
   const stopWatch = () => { if (watchId !== null) { try { geo()?.clearWatch(watchId); } catch {} watchId = null; } };
   const clearLayers = () => {
