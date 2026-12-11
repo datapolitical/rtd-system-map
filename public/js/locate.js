@@ -62,7 +62,7 @@ export const appleMobile = () => {
     const ua = globalThis.navigator?.userAgent ?? '';
     const ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && (globalThis.navigator?.maxTouchPoints ?? 0) > 1);
     const standalone = globalThis.matchMedia?.('(display-mode: standalone)')?.matches || globalThis.navigator?.standalone === true;
-    return Boolean(ios && (/Safari/i.test(ua) || standalone));
+    return Boolean(ios && !/CriOS|FxiOS|EdgiOS/.test(ua) && (/Safari/i.test(ua) || standalone));
   } catch { return false; }
 };
 export function initLocate(map, { button, offButton = null, status = null, tip = null, tipClose = null, isAppleMobile, geolocation, permissions, storage, doc } = {}) {
@@ -75,6 +75,7 @@ export function initLocate(map, { button, offButton = null, status = null, tip =
   const maybeShowTip = () => {
     if (!tip || tipSeen()) return;
     if (!(isAppleMobile ? isAppleMobile() : appleMobile())) return;
+    try { store?.setItem(TIP_KEY, 'seen'); } catch {} // once ever, even if never dismissed
     tip.hidden = false;
   };
   tipClose?.addEventListener?.('click', () => { try { store?.setItem(TIP_KEY, 'seen'); } catch {} hideTip(); });
@@ -145,7 +146,7 @@ export function initLocate(map, { button, offButton = null, status = null, tip =
     suspended = false;
     let state = null;
     try { state = (await perms()?.query?.({ name: 'geolocation' }))?.state ?? null; } catch { state = null; }
-    if (state === 'granted' || state === null) startWatch(false);
+    if (state === 'granted') startWatch(false);
     else { active = false; choiceWritten = false; data = null; lastCentre = null; remember(false); clearLayers(); setButton(); }
   };
   const docEl = doc ?? globalThis.document;

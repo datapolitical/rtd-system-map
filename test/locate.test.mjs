@@ -272,3 +272,43 @@ test('locate layers are added below the first label (symbol) layer', async () =>
   assert.ok(map.addedBefore.length > 0);
   assert.ok(map.addedBefore.every(([, before]) => before === 'place-labels'), JSON.stringify(map.addedBefore));
 });
+
+test('resume on return does NOT restart when permission is prompt, denied, or unknown', async () => {
+  for (const state of ['prompt', 'denied']) {
+    const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc();
+    const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms(state), storage: fakeStorage(), doc });
+    await view.ready;
+    button.click(); // tap-start is allowed regardless (rider gesture); watch runs
+    assert.equal(view.active, true);
+    const watches = geo.watches;
+    doc.hidden = true; doc.emit('visibilitychange');
+    doc.hidden = false; doc.emit('visibilitychange');
+    await new Promise(setImmediate); await new Promise(setImmediate);
+    assert.equal(geo.watches, watches, `${state}: no restart on return`);
+    assert.equal(view.active, false, `${state}: locate turned off, not wedged suspended`);
+  }
+  // unknown: permissions API missing entirely
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: undefined, storage: fakeStorage(), doc });
+  // note: undefined permissions falls back to navigator.permissions (absent in node) -> state null
+  await view.ready;
+  button.click();
+  const watches = geo.watches;
+  doc.hidden = true; doc.emit('visibilitychange');
+  doc.hidden = false; doc.emit('visibilitychange');
+  await new Promise(setImmediate); await new Promise(setImmediate);
+  assert.equal(geo.watches, watches, 'unknown state: no restart on return');
+});
+
+test('tip is recorded seen at show time, so an undismissed tip never returns next session', async () => {
+  const storage = fakeStorage();
+  const mk = () => {
+    const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), tip = { hidden: true };
+    const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose: fakeButton(), isAppleMobile: () => true, geolocation: geo, permissions: perms('prompt'), storage, doc: fakeDoc() });
+    return { view, button, tip };
+  };
+  const a = mk(); await a.view.ready; a.button.click();
+  assert.equal(a.tip.hidden, false);
+  const b = mk(); await b.view.ready; b.button.click();
+  assert.equal(b.tip.hidden, true, 'second session: tip not shown again even though never dismissed');
+});
