@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, forgetLiveNow, idleWidth, onStoppedAll, setStoppedAll, expand } from '../public/js/live-now.js';
+import { sheetStyle, STATE } from '../public/js/sheets/style.js';
+import { evaluate } from '../public/js/evaluate.js';
+import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
+import { setLivePhrases, livePhrase, onLivePhrases } from '../public/js/live-phrases.js';
+import { pickCard } from '../public/js/sheets/pick.js';
 
 // 2026-12-07 is a Monday. Synthetic feed tables in the build's departures shape.
 const index = (exceptions = []) => ({
@@ -164,4 +169,74 @@ test('an idle rail line goes to a hairline under a zoom-curved width too (the st
   assert.equal(JSON.stringify(layers[1].paint['line-width']).includes('2.4'), true);
   clearLiveNow(map);
   assert.deepEqual(layers[0].paint['line-width'], curve);
+});
+
+test('the real continuous bus widths are restyled: running streets take their tier width, idle streets a hairline, unknown streets keep theirs', () => {
+  // Production shapes, not a fake flat match: sheetStyle continuous wraps the per-class
+  // widths in a top-level zoom interpolate (and a case at the overview).
+  const style = sheetStyle('dark', [], [], { continuous: true });
+  const layers = style.layers;
+  const byId = (id) => layers.find((l) => l.id === id);
+  const map = {
+    getStyle: () => ({ layers }), getLayer: (id) => byId(id),
+    setPaintProperty(id, prop, value) { const l = byId(id); if (!l || value === undefined) throw new TypeError(`bad set ${id} ${prop}`); l.paint = { ...l.paint, [prop]: value }; },
+    setFilter(id, filter) { const l = byId(id); if (l) l.filter = filter; },
+  };
+  const state = Object.fromEntries(Object.keys(STATE).map((k) => [k, k === 'busFallbackSheet' ? -1 : '']));
+  const widthAt = (id, props, zoom) => evaluate(byId(id).paint['line-width'], { zoom, props, state });
+  const tiers = new Map([['15', { running: true, cls: 'c60', wait: 60 }], ['99', { running: false, cls: 'none' }]]);
+  const origWidth = (id, props, zoom) => evaluate(JSON.parse(JSON.stringify(style.layers.find((l) => l.id === id).paint['line-width'])), { zoom, props, state });
+  applyLiveNow(map, tiers, new Map([['15', 'bus'], ['99', 'bus']]));
+  try {
+    // A bus-1 street whose base class is c15 (every 15 min) but whose only running route
+    // is hourly now must narrow to the c60 width at the drawing's own zooms.
+    const running = { routes: ' 15,', cls: 'c15', xcls: 'c15' };
+    const idle = { routes: ' 99,', cls: 'c15', xcls: 'c15' };
+    const unknown = { routes: ' 77,', cls: 'c15', xcls: 'c15' };
+    for (const id of ['bus-1', 'bus-2', 'bus-0']) {
+      const zoom = byId(id).minzoom ?? 10;
+      assert.notEqual(widthAt(id, running, zoom), widthAt(id, unknown, zoom), `${id}: a running hourly street narrows from its base width`);
+      assert.ok(widthAt(id, idle, zoom) <= 1.6 + 1e-9 || widthAt(id, idle, zoom) < widthAt(id, unknown, zoom), `${id}: an idle street goes to a hairline`);
+      assert.equal(widthAt(id, unknown, zoom), origWidth(id, unknown, zoom), `${id}: an unknown street keeps its static width`);
+    }
+    // The overview express/airport branch of the width case (index 2, the slot a
+    // conditions-first rewrite would skip): it too takes the live tier / hairline.
+    const exRunning = { ...running, express: true }, exIdle = { ...idle, express: true }, exUnknown = { ...unknown, express: true };
+    const z0 = byId('bus-0').minzoom ?? 0;
+    assert.notEqual(widthAt('bus-0', exRunning, z0), widthAt('bus-0', exUnknown, z0), 'bus-0 express street narrows to its running tier width');
+    assert.ok(widthAt('bus-0', exIdle, z0) < widthAt('bus-0', exUnknown, z0), 'bus-0 express street goes to a hairline when idle');
+    assert.equal(widthAt('bus-0', exUnknown, z0), origWidth('bus-0', exUnknown, z0), 'bus-0 unknown express street keeps its static width');
+    // Part-time-only streets (the peak dashed LX-style layers) are bus streets too: they
+    // must fade to a hairline when idle, not keep full contrast under Live (gate job 228).
+    for (const id of ['bus-part-time-0', 'bus-limited-0', 'bus-part-time-rim-0']) {
+      const z = byId(id).minzoom ?? 0;
+      const ptIdle = { routes: ' 99,', cls: 'c15', xcls: 'c15', acls: 'c15', tier: 'peak' };
+      const ptUnknown = { routes: ' 77,', cls: 'c15', xcls: 'c15', acls: 'c15', tier: 'peak' };
+      assert.ok(widthAt(id, ptIdle, z) < widthAt(id, ptUnknown, z), `${id}: an idle part-time street hairlines under Live`);
+      assert.equal(widthAt(id, ptUnknown, z), origWidth(id, ptUnknown, z), `${id}: an unknown part-time street keeps its static width`);
+    }
+    // The rewritten expressions are still valid MapLibre (zoom only at the top).
+    const problems = validateStyleMin({ version: 8, sources: style.sources, layers: layers.filter((l) => l.type === 'line') }).filter((e) => /line-width/.test(String(e.message ?? '')));
+    assert.deepEqual(problems, [], 'rewritten bus widths validate');
+  } finally { clearLiveNow(map); }
+  // Live off: the real production widths are back exactly.
+  const fresh = sheetStyle('dark', [], [], { continuous: true });
+  assert.deepEqual(byId('bus-1').paint['line-width'], fresh.layers.find((l) => l.id === 'bus-1').paint['line-width']);
+});
+
+test('an open route card re-says its line when Live turns off (no stale Live wording)', () => {
+  const entry = { name: 'East Colfax', tier: 'frequent', wk: 15, goes: [{ name: 'Downtown' }, { name: 'Aurora' }] };
+  let heard = 0;
+  const off = onLivePhrases(() => { heard++; });
+  try {
+    setLivePhrases({ '15': 'Every 60 min now' });
+    assert.equal(heard, 1, 'main.js hears the change and rebuilds the open card');
+    assert.match(pickCard({ mode: 'bus', route: '15' }, entry).line, /Every 60 min now/);
+    setLivePhrases(null); // Live off
+    assert.equal(heard, 2);
+    assert.equal(livePhrase('15'), null);
+    const line = pickCard({ mode: 'bus', route: '15' }, entry).line;
+    assert.doesNotMatch(line, /now/, 'the rebuilt card says the usual service, not the last Live phrase');
+    assert.match(line, /Downtown – Aurora/);
+  } finally { off(); setLivePhrases(null); }
 });

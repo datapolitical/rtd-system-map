@@ -3,6 +3,7 @@ import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
 import { pickFrom, pickCard, familyCard, routeList, busFallback } from './pick.js';
+import { onLivePhrases } from '../live-phrases.js';
 import { readView, writeView, drawsRoute, renamedRoutes } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
@@ -512,6 +513,16 @@ function tell(what, { pick = null, announce = true } = {}) {
   keepFocus();
   requestAnimationFrame(keepVisible);
 }
+// An open route card's line carries Live's wording while Live is on; when Live turns off (or
+// the minute-old tiers roll), re-say it from the picked route's entry so no stale Live words
+// outlive Live. Shown stays the card's routes; only the line is rebuilt.
+onLivePhrases(() => {
+  if (card.hidden || shown?.kind !== 'route' || !shown.entry) return;
+  const p = picked ?? (shown.routes?.[0] ? { mode: shown.routes[0].mode, route: shown.routes[0].route } : null);
+  if (!p) return;
+  const what = pickCard(p, shown.entry);
+  if (what && what.line !== shown.line) tell({ ...what, entry: shown.entry, routes: shown.routes }, { pick: p });
+});
 // Closing the card is a tap on empty ground: the card goes, and so does a pick.
 function close({ focus = false } = {}) {
   if (card.hidden && !picked) return;
@@ -1246,19 +1257,28 @@ map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 // The offline copy waits until first interaction or SETTLE_MS so it leaves
 // the opening bandwidth to the map.
 // Reveal the opening sheet as soon as it has drawn (#406): 'load' means the first render is
-// done, and until now the poster stayed over it until 'idle', which waited for addOtherSheets
+// done, and until the poster stayed over it until 'idle', which waited for addOtherSheets
 // (every drawing's layers installed and placed), about 2 s on a phone even fully cached. The
-// other drawings now install only after the opening view is ready and on screen, a frame later.
-map.once('load', () => performance.mark('rtd:load'));
-map.once('load', reveal);
+// other drawings now install once the opening view is on screen, a frame later. "Ready" for
+// the reader (and the load log) is that first drawn sheet, not idle: under 4x CPU throttling
+// at phone scale the sheet was visible at ~1.1 s while idle held sheetsready to ~2.1 s (job
+// 233), so ready is announced at load and only the settled-for-later work waits for idle.
+map.once('load', () => {
+  performance.mark('rtd:load');
+  reveal();
+  window.sheetsReady = true;
+  window.dispatchEvent(new Event('sheetsready'));
+  requestAnimationFrame(() => requestAnimationFrame(addOtherSheets));
+});
 map.once('idle', () => {
   performance.mark('rtd:idle');
-  window.sheetsReady = true;
   window.sheetsAll = true;
+  // The old ready yardstick, kept under its own name in the load log so before/after stays
+  // comparable now that sheetsready fires at the first drawn sheet (#406).
+  window.sheetsIdleAt = performance.now();
+  window.dispatchEvent(new Event('sheetsidle'));
   map._update();
-  window.dispatchEvent(new Event('sheetsready'));
   reveal();
-  requestAnimationFrame(() => requestAnimationFrame(addOtherSheets));
   if (touched) readerHasIt();
   else setTimeout(readerHasIt, SETTLE_MS);
 });
