@@ -30,10 +30,10 @@ export function goLayers(theme) {
   const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false };
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
-      layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': 1 } },
+      layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': ['coalesce', ['get', 'k'], 1] } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
       layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 6, 2, 6], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
-        'text-size': 14, 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
+        'text-size': ['*', 14, ['coalesce', ['get', 'k'], 1]], 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
       paint: { 'text-color': '#ffffff' } },
   ];
 }
@@ -275,6 +275,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     }
     if (on) styleBadges();
     if (goFaded) fadeMarks();
+    if (goQuiet) quietMap();
     image('live-alert', badge('route', p.ground)); image('live-alert-closed', badge('closed', p.ground)); image('live-alert-elevator', badge('elevator', p.ground));
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
     // Same placement rule as the style the page builds (belowLabels, shared with main.js's mapStyle).
@@ -467,13 +468,36 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   // Go (#400) reads what Live already holds: the vehicles it drew (with their trips and real bearings),
   // the alerts it drew and the snapshot's feed time. Nothing here is asked of the relay again.
-  const FADED = ['*', 0.4, offOpacity];
+  const FADED = ['*', 0.4, offOpacity], FAINT = ['*', 0.22, offOpacity];
+  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and alert badges step back so
+  // the vehicles heading their way are what the eye lands on. Paint only, set on entering Go and put back on leaving.
+  const QUIET = 0.45;
+  let goQuiet = false;
+  const quieted = new Map(); // `${layer}|${prop}` -> the paint value the style gave it (undefined when it gave none)
+  function quietMap() {
+    if (typeof map.getStyle !== 'function') return;
+    for (const l of map.getStyle()?.layers ?? []) {
+      const drawn = typeof l.source === 'string' && /^(sheet-|routes-)/.test(l.source);
+      const props = drawn && l.type === 'line' ? ['line-opacity'] : drawn && l.type === 'circle' ? ['circle-opacity', 'circle-stroke-opacity']
+        : l.id.startsWith('live-alert') ? ['icon-opacity', 'text-opacity'] : [];
+      for (const prop of props) {
+        const key = `${l.id}|${prop}`;
+        if (goQuiet) {
+          const own = l.paint?.[prop];
+          if (own === QUIET || (Array.isArray(own) && own[0] === '*' && own[1] === QUIET)) continue; // already dimmed: this is our own value, not the style's
+          if (prop !== 'line-opacity' && prop !== 'circle-opacity' && prop !== 'circle-stroke-opacity' && own === undefined) continue;
+          quieted.set(key, own);
+          map.setPaintProperty(l.id, prop, own === undefined ? QUIET : ['*', QUIET, own]);
+        } else if (quieted.has(key)) { map.setPaintProperty(l.id, prop, quieted.get(key) ?? null); quieted.delete(key); }
+      }
+    }
+  }
   function fadeMarks() {
     if (typeof map.getStyle !== 'function') return;
     for (const l of map.getStyle()?.layers ?? []) {
       const base = ['live-bus-dots', 'live-buses', 'live-train-dots', 'live-trains', 'live-bus-numbers'].find((id) => l.id.startsWith(id));
       if (!base) continue;
-      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? FADED : offOpacity);
+      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, !goFaded ? offOpacity : !goQuiet ? FADED : base === 'live-bus-numbers' ? 0 : FAINT);
       // A vehicle drawn as a Go pill has no second, small mark or number under it (they showed through the pill).
       if (!markFilters.has(l.id)) markFilters.set(l.id, l.filter ?? null);
       const own = markFilters.get(l.id);
@@ -503,6 +527,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); pilled = []; this.fade(false); },
     // The vehicles not heading toward the rider stay as Live's small marks, faded.
     fade(on) { goFaded = on; fadeMarks(); },
+    // The fill of a route's pill, for the same badge in Go's list.
+    fill: (route) => pillFor.get(route)?.replace('live-go-pill-', '#') ?? null,
+    quiet(on) { if (!!on === goQuiet) return; goQuiet = !!on; quietMap(); fadeMarks(); },
   };
   // QA hooks ship only when the page is asked for them (?qa=1, the capture scripts);
   // a rider's page never exposes snapshot/treatment injection.

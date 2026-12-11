@@ -213,6 +213,36 @@
   html.go #locate-wrap { bottom: calc(max(80px, calc(env(safe-area-inset-bottom) + 72px)) + var(--go-lift)); }
   html.go #locate-status { bottom: calc(max(88px, calc(env(safe-area-inset-bottom) + 80px)) + var(--go-lift)); }
   html.go #locate-tip { bottom: calc(max(184px, calc(env(safe-area-inset-bottom) + 176px)) + var(--go-lift)); }
+  /* PROTOTYPE (go-refine): the calm Go layouts. Everything here applies only while Go is on (html.go-calm). */
+  html.go-calm #go-line { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; box-shadow: none; }
+  html.go-calm #steps, html.go-calm #theme-toggle { display: none; }
+  html.go-nosearch #finder { display: none; }
+  html.go-nosearch #live-controls { top: var(--top); }
+  html.go-calm #go-strip { bottom: max(28px, calc(env(safe-area-inset-bottom) + 22px)); }
+  html.go-list #go-strip, html.go-bare #go-strip { display: block; overflow: visible; padding-top: 0; padding-bottom: 0; }
+  html.go-calm #locate-wrap { bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 22px)) + var(--go-lift)); }
+  html.go-calm #locate-status { bottom: calc(max(36px, calc(env(safe-area-inset-bottom) + 30px)) + var(--go-lift)); }
+  html.go-calm #locate-tip { bottom: calc(max(132px, calc(env(safe-area-inset-bottom) + 126px)) + var(--go-lift)); }
+  .go-panel, .go-bar { pointer-events: auto; box-sizing: border-box; max-width: 420px; background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); }
+  .go-panel { border-radius: 16px; padding: 9px 12px 9px; }
+  .go-panel h2 { margin: 0 0 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--note); }
+  .go-rows { list-style: none; margin: 0; padding: 0; }
+  .go-rows li { display: grid; grid-template-columns: auto 1fr auto 46px; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); }
+  .go-rows li:first-child { border-top: 0; }
+  .go-rows li.mine { margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .go-rows li.mine + li { border-top-color: transparent; }
+  .go-badge { display: inline-block; box-sizing: border-box; min-width: 34px; padding: 2px 8px; border-radius: 12px; background: var(--note); color: #fff; font-size: 13px; font-weight: 800; line-height: 1.35; text-align: center; white-space: nowrap; }
+  .go-rows .to, .go-card .to { color: var(--note); font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .go-rows .when { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .go-rows .when small { font-size: 11px; font-weight: 600; color: var(--note); }
+  .go-rows .far { text-align: right; color: var(--note); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .go-foot { margin: 4px 0 0; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); font-size: 12px; color: var(--note); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .go-bar { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 12px; border-radius: 22px; overflow: hidden; white-space: nowrap; font-size: 13.5px; font-weight: 700; }
+  .go-bar .item { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+  .go-bar .more, .go-bar .none { color: var(--note); font-weight: 600; }
+  html.go-stop .go-card { flex: 0 0 100%; max-width: 420px; border-radius: 16px; }
+  html.go-stop .go-card li span:first-child { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; }
+  html.go-stop .go-card li { align-items: center; min-height: 30px; }
   .live-alert-popup { font: 14px/1.45 system-ui, sans-serif; color: var(--ink); max-width: 260px; padding-right: 14px; }
   .live-alert-popup p { margin: 6px 0; white-space: pre-wrap; max-height: 9em; overflow-y: auto; overscroll-behavior: contain; }
   .live-alert-popup a { color: var(--ink); text-decoration: underline; }

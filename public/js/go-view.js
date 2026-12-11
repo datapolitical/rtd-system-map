@@ -6,14 +6,21 @@
 // It is not written to the address, history or storage, and no request carries it: the stops the
 // relay is asked about come from the map's centre rounded to ~1 km (go.js watchedStops), the
 // same thing the map's tile requests already show.
-import { bubbles, declutter, bubbleData, bubbleText, nearestStops, watchedStops, alertsNear, goLine, distanceText } from './go.js';
+import { bubbles, declutter, bubbleData, bubbleText, nearestStops, watchedStops, alertsNear, goLine, distanceText, arrival } from './go.js';
 
 const EVERY_MS = 5000;
 const STRIP_EVERY_MS = 15000;
 const ZOOM = 14.5;
 
-export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode, streamUrl, els }) {
+export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode, streamUrl, els, look = {} }) {
   const { line, chips, strip, root } = els;
+  // PROTOTYPE (go-refine): `look.layout` is 'now' (today's banner, chips and cards), 'list' (one panel of what is
+  // coming), 'bare' (one line) or 'stop' (the nearest stop's card); `look.quiet` steps the network back; `look.marks`
+  // 'small' draws every vehicle heading this way, compact, the soonest at full size; `look.search` false hides search.
+  const layout = look.layout ?? 'now', calm = layout !== 'now', small = look.marks === 'small';
+  const classes = ['go', ...(calm ? ['go-calm', `go-${layout}`] : []), ...(look.search === false ? ['go-nosearch'] : [])];
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const badge = (route) => { const b = el('span', 'go-badge', route); const fill = live.go.fill?.(route); if (fill) b.style.background = fill; return b; };
   let lastPills = [], run = 0, on = false, timer = null, stripTimer = null, features = null, watch = null, asked = false, near = [], nearKey = '', drawing = 0;
   const move = () => { if (on) schedule(); }; // pills are decluttered in screen space, so a zoom or pan redraws them
   let queued = null;
@@ -45,9 +52,13 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     near = nearestStops(features, o.at);
     watch?.watch(watchedStops(features, map.getCenter().toArray()));
     const state = predictions(now);
-    const list = bubbles({ vehicles: live.go.vehicles(), origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
+    let list = bubbles({ vehicles: live.go.vehicles(), origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
+    if (layout === 'stop' && near[0]) { // the nearest stop's own routes only
+      const serves = new Set(String(near[0].routes).split(/[,\s]+/).filter(Boolean));
+      if (serves.size) list = list.filter((b) => serves.has(String(b.route)));
+    }
     const rider = map.project(o.at);
-    lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; }, { avoid: [rider.x, rider.y], band },
+    lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; }, { avoid: [rider.x, rider.y], band, ...(small ? { most: 6, oneEach: false, small: 0.8 } : {}) },
       (at, dx, dy) => { const q = map.project(at), u = map.unproject([q.x + dx, q.y + dy]); return [u.lng, u.lat]; });
     live.go.draw(bubbleData(lastPills));
     const alerts = alertsNear(live.go.alerts(), o.at).length;
@@ -56,9 +67,42 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     line.hidden = false;
     chips.replaceChildren(...list.slice(0, 3).map((b, i) => { const li = document.createElement('li'); li.textContent = bubbleText(b); if (i === 0) li.className = 'first'; return li; }),
       ...(list.length > 3 ? [Object.assign(document.createElement('li'), { textContent: `+${list.length - 3} more` })] : []));
-    chips.hidden = list.length === 0;
+    chips.hidden = calm || list.length === 0;
+    if (layout === 'list') drawList(list); else if (layout === 'bare') drawBar(list);
     const key = near.map((s) => s.id).join(',');
     if (key !== nearKey) { nearKey = key; void drawStrip(); }
+  }
+
+  // One panel: what is coming toward the rider, soonest first, each with the badge its marker wears on the map.
+  // The first row is the soonest: the bus the rider is most likely catching, and the larger marker on the map.
+  function drawList(list) {
+    const panel = el('div', 'go-panel');
+    panel.append(el('h2', null, list.length ? 'Coming toward you' : 'Nothing is heading this way right now'));
+    const rows = el('ul', 'go-rows');
+    for (const [i, b] of list.slice(0, 4).entries()) {
+      const a = arrival(b), li = el('li', i === 0 ? 'mine' : null), when = el('span', 'when', a.when);
+      if (a.est) when.append(el('small', null, ' est.'));
+      li.append(badge(a.route), el('span', 'to', a.way), when, el('span', 'far', a.far));
+      rows.append(li);
+    }
+    if (list.length) panel.append(rows);
+    if (list.length > 4) panel.append(el('p', 'go-foot', `+${list.length - 4} more on the map`));
+    else if (near[0]) panel.append(el('p', 'go-foot', `Nearest stop: ${near[0].name} · ${distanceText(near[0].dist)}`));
+    settle(panel);
+  }
+  // One line: the next three, as badges and minutes; the map has the rest.
+  function drawBar(list) {
+    const bar = el('div', 'go-bar');
+    if (!list.length) bar.append(el('span', 'none', 'Nothing is heading this way right now'));
+    for (const b of list.slice(0, 3)) { const a = arrival(b), item = el('span', 'item'); item.append(badge(a.route), el('span', null, a.when + (a.est ? ' est.' : ''))); bar.append(item); }
+    if (list.length > 3) bar.append(el('span', 'more', `+${list.length - 3}`));
+    settle(bar);
+  }
+  function settle(node) {
+    strip.replaceChildren(node);
+    strip.hidden = false;
+    pad();
+    if (strip.offsetHeight) root.style.setProperty('--go-lift', `${strip.offsetHeight + 10}px`);
   }
 
   // Zoom needed so every pill drawn, and room for their words, fit the clear band around the rider; none if they already do.
@@ -82,7 +126,8 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
   function pad() {
     if (padded || !on || strip.hidden || line.hidden) return;
     const box = map.getContainer().getBoundingClientRect();
-    const stack = [line, chips].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect().bottom);
+    const stack = (calm ? [els.control].filter(Boolean) : [line, chips].filter((e) => !e.hidden)).map((e) => e.getBoundingClientRect().bottom);
+    if (!stack.length) return;
     const top = Math.max(0, Math.max(...stack) - box.top + 8);
     const bottom = Math.max(0, box.bottom - strip.getBoundingClientRect().top + 8);
     if (!(top + bottom > 0) || top + bottom > box.height * 0.8) return;
@@ -100,12 +145,13 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
   }
 
   async function drawStrip() {
+    if (layout === 'list' || layout === 'bare') return; // their panel is drawn with the vehicles, in update()
     const mine = ++drawing;
     const { code, source } = await loadDepartures();
     if (!on) return;
     const now = Date.now();
     const state = predictions(now);
-    const cards = await Promise.all(near.map(async (s) => {
+    const cards = await Promise.all(near.slice(0, layout === 'stop' ? 3 : near.length).map(async (s) => {
       let next = null;
       try {
         const { index, records, ids } = await source.stops({ stops: [s.id] });
@@ -123,7 +169,8 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
       const ul = document.createElement('ul');
       for (const row of (next?.rows ?? []).slice(0, 3)) {
         const li = document.createElement('li');
-        const r = document.createElement('span'); r.textContent = `${row.name}${row.headsign ? ` ${row.headsign}` : ''}`;
+        const r = document.createElement('span');
+        if (calm) r.append(badge(row.name), el('span', 'to', row.headsign ?? '')); else r.textContent = `${row.name}${row.headsign ? ` ${row.headsign}` : ''}`;
         const t = document.createElement('span'); t.textContent = code.timeText(row.times[0]); if (!row.times[0].live) t.className = 'est';
         li.append(r, t); ul.append(li);
       }
@@ -138,7 +185,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     // The locate stack is lifted clear of the strip by --go-lift (index.html), but a card's
     // height varies (a wrapped headsign, three rows): a fixed lift left the locate button and
     // its pill sitting on the first card's title. Lift by the strip's own height instead.
-    if (cards.length && strip.offsetHeight) root.style.setProperty('--go-lift', `${strip.offsetHeight + 16}px`);
+    if (cards.length && strip.offsetHeight) root.style.setProperty('--go-lift', `${strip.offsetHeight + (calm ? 10 : 16)}px`);
     else root.style.removeProperty('--go-lift');
   }
 
@@ -146,7 +193,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     if (on) return;
     on = true;
     const mine = ++run;
-    root.classList.add('go');
+    root.classList.add(...classes);
     line.hidden = false;
     line.textContent = 'Go: finding what is heading your way…';
     // Entering Go is the rider's own action: location starts (the browser asks once) only if it is
@@ -165,6 +212,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     }
     if (!on || mine !== run) return; // left Go while the stop list loaded
     live.go.fade(true);
+    if (look.quiet) live.go.quiet?.(true);
     watch ??= liveCode.watcher(streamUrl, { changed: () => { if (on) update(); } });
     update();
     timer = setInterval(update, EVERY_MS);
@@ -179,8 +227,9 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     clearInterval(timer); clearInterval(stripTimer); clearTimeout(queued);
     map.off('moveend', move);
     watch?.watch([]);
+    live.go.quiet?.(false);
     live.go.clear();
-    root.classList.remove('go');
+    root.classList.remove(...classes);
     try { for (const id of DOT) if (map.getLayer?.(id)) map.moveLayer(id); } catch { /* style changing */ }
     if (padded) { padded = false; band = null; map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); }
     line.hidden = true; line.textContent = '';

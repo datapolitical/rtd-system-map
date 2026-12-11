@@ -111,31 +111,32 @@ export function bubbleText(b) {
  * not drawn (the chips under the switch still list it). `project(at)` is the map's screen point; `shift(at, dx, dy)`
  * the position that many screen px away (map.unproject); `avoid` an optional screen point (the rider) kept clear; `band` the [top, bottom] screen rows that are clear of the chips and the strip: a pill outside it is left to the chips.
  */
-export function declutter(list, project, { step = 26, avoid = null, band = null, most = 4 } = {}, shift = null) {
+export function declutter(list, project, { step = 26, avoid = null, band = null, most = 4, oneEach = true, small = 1 } = {}, shift = null) {
   // Each pill is two boxes: the pill, and the pointer on the side it is heading. A new pill may not touch any box of
   // one already drawn, so a heading pointer is never hidden by a neighbour; the map shows one pill per route, at most
   // `most` of them, and the chips list every vehicle.
-  const boxes = (x, y, b) => {
-    const hw = 4.9 * String(b.route).length + 12, out = [[x - hw + 2, y - 12, x + hw - 2, y + 12]];
+  // `small` (below 1) is the size of every pill but the first, the soonest: the one the rider is most likely catching.
+  const boxes = (x, y, b, k) => {
+    const hw = (4.9 * String(b.route).length + 12) * k, out = [[x - hw + 2, y - 12 * k, x + hw - 2, y + 12 * k]];
     if (b.bearing != null) {
-      const e = pillEdge(b.route, b.bearing) + 5, t = b.bearing * RAD;
-      out.push([x + Math.sin(t) * e - 8, y - Math.cos(t) * e - 8, x + Math.sin(t) * e + 8, y - Math.cos(t) * e + 8]);
+      const e = pillEdge(b.route, b.bearing, k) + 5 * k, t = b.bearing * RAD;
+      out.push([x + Math.sin(t) * e - 8 * k, y - Math.cos(t) * e - 8 * k, x + Math.sin(t) * e + 8 * k, y - Math.cos(t) * e + 8 * k]);
     }
     return out;
   };
   const hit = (p, q) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
   const kept = [], out = [], routes = new Set();
   for (const b of list) {
-    if (out.length >= most || routes.has(b.route)) continue;
-    const p = project(b.at);
+    if (out.length >= most || (oneEach && routes.has(b.route))) continue;
+    const p = project(b.at), k = out.length ? small : 1;
     for (const d of [0, step, -step, 2 * step, -2 * step]) {
       if (d && !shift) break;
-      const x = p[0], y = p[1] + d, mine = boxes(x, y, b);
+      const x = p[0], y = p[1] + d, mine = boxes(x, y, b, k);
       const clash = (band && (y < band[0] || y > band[1])) || kept.some((k) => mine.some((m) => hit(m, k)))
         || (avoid && mine.some((m) => hit(m, [avoid[0] - 10, avoid[1] - 10, avoid[0] + 10, avoid[1] + 10])));
       if (clash) continue;
       kept.push(...mine); routes.add(b.route);
-      out.push(d ? { ...b, drawAt: shift(b.at, 0, d) } : { ...b });
+      out.push(d ? { ...b, k, drawAt: shift(b.at, 0, d) } : { ...b, k });
       break;
     }
   }
@@ -143,8 +144,8 @@ export function declutter(list, project, { step = 26, avoid = null, band = null,
 }
 
 /** Half the pill's width and height in px for `text` (14 px bold), and how far its edge is from the centre toward `bearing`. */
-export function pillEdge(text, bearing) {
-  const hw = 4.9 * String(text).length + 10, hh = 14, t = (bearing ?? 0) * RAD;
+export function pillEdge(text, bearing, k = 1) {
+  const hw = (4.9 * String(text).length + 10) * k, hh = 14 * k, t = (bearing ?? 0) * RAD;
   const s = Math.abs(Math.sin(t)), c = Math.abs(Math.cos(t));
   return Math.min(s > 1e-6 ? hw / s : Infinity, c > 1e-6 ? hh / c : Infinity);
 }
@@ -158,8 +159,8 @@ export function bubbleWords(b) {
 export function bubbleData(list) {
   return { type: 'FeatureCollection', features: list.map((b, i) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: b.drawAt ?? b.at },
-    properties: { id: b.id, route: b.route, text: String(b.route), label: bubbleWords(b), est: b.est, first: i === 0,
-      ...(b.bearing == null ? {} : { bearing: b.bearing, tipOff: [0, -(pillEdge(b.route, b.bearing) + 5)] }) },
+    properties: { id: b.id, route: b.route, text: String(b.route), label: bubbleWords(b), est: b.est, first: i === 0, k: b.k ?? 1,
+      ...(b.bearing == null ? {} : { bearing: b.bearing, tipOff: [0, -(pillEdge(b.route, b.bearing, b.k ?? 1) + 5 * (b.k ?? 1)) / (b.k ?? 1)] }) },
   })) };
 }
 
@@ -186,4 +187,15 @@ export function goLine({ from, heading, alerts }) {
   const buses = heading === 0 ? 'nothing heading this way' : `${heading} heading this way`;
   const warn = alerts ? ` · ${alerts} alert${alerts === 1 ? '' : 's'} nearby` : '';
   return `${where} · ${buses}${warn}`;
+}
+
+/** "Eastbound": the nearest of the four compass words for a bearing, the same words RTD's stops use; '' when unknown. */
+export function compass(bearing) {
+  if (!Number.isFinite(bearing)) return '';
+  return ['Northbound', 'Eastbound', 'Southbound', 'Westbound'][Math.round((((bearing % 360) + 360) % 360) / 90) % 4];
+}
+
+/** A vehicle's arrival for a list: `when` ("Now", "3 min"), `est` (true when RTD gave no prediction) and `far` ("0.6 mi"). */
+export function arrival(b) {
+  return { route: String(b.route), when: b.minutes < 1 ? 'Now' : `${b.minutes} min`, est: !!b.est, far: distanceText(b.dist), way: compass(b.bearing) };
 }

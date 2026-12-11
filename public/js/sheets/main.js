@@ -1136,6 +1136,8 @@ const routeEntry = (p) => readDirectory().then((d) => d.routes.find((r) => r.rou
 const liveButton = document.querySelector('#live-button');
 const modeButtons = { network: document.querySelector('#network-button'), live: liveButton, go: document.querySelector('#go-button') };
 let startingLive = null, goView = null, modeRun = 0;
+// PROTOTYPE (go-refine): the Go look under review, from the address the page opened with.
+const GO_LOOK = (() => { const q = new URL(location.href).searchParams; return { layout: q.get('golook') ?? 'now', quiet: q.get('gomap') === 'quiet', marks: q.get('gomark') ?? 'big', search: q.get('gosearch') !== '0' }; })();
 const ensureLive = () => (liveView ? Promise.resolve(liveView) : (startingLive ??= (async () => {
   liveButton.setAttribute('aria-busy', 'true');
   const status = document.querySelector('#live-status');
@@ -1181,7 +1183,7 @@ async function setMode(next, { ask = true } = {}) {
         goView ??= initGo({ map, live: liveView, locate: locateView, liveCode, streamUrl: streamUrl.href,
           loadStops: () => fetch(new URL('../../data/stops.geojson', import.meta.url)).then((r) => { if (!r.ok) throw new Error('stops'); return r.json(); }),
           loadDepartures: async () => ({ code: depCode, source: departures }),
-          els: { root: document.documentElement, line: document.querySelector('#go-line'), chips: document.querySelector('#go-chips'), strip: document.querySelector('#go-strip') } });
+          els: { root: document.documentElement, line: document.querySelector('#go-line'), chips: document.querySelector('#go-chips'), strip: document.querySelector('#go-strip'), control: document.querySelector('#mode-control') }, look: GO_LOOK });
       }
       goView.enter({ ask });
     }
