@@ -135,6 +135,20 @@ test('pills never sit heavily on each other or the rider: each gets a clear plac
   assert.ok(f.properties.tipOff[1] < -14, 'the pointer sits beyond the pill\'s edge on its heading side');
 });
 
+test('a pill may not cover a neighbour\'s heading pointer; one pill per route; at most four', () => {
+  const v = (id, route, bearing) => ({ ...veh(id, route, [0, 0], bearing), at: id });
+  // b sits just right of a, where a (heading east, 90) has its pointer.
+  const at = { a: [100, 100], b: [150, 100], c: [400, 100], d: [400, 300], e: [600, 100], f: [600, 300], g: [100, 500] };
+  const drawn = declutter([v('a', '16', 90), v('b', '83D', 0)], (id) => at[id], {}, null);
+  assert.deepEqual(drawn.map((x) => x.route), ['16'], 'b would hide a\'s pointer, so it is left to the chips');
+  const apart = declutter([v('a', '16', 90), v('b', '83D', 0)], (id) => at[id], {}, (id, dx, dy) => id + dy);
+  assert.ok(apart.length >= 1);
+  const same = declutter([v('c', '15L', 0), v('d', '15L', 0)], (id) => at[id], {}, null);
+  assert.equal(same.length, 1, 'a second vehicle of a route is not drawn again');
+  const many = declutter(['a', 'c', 'd', 'e', 'f', 'g'].map((id, i) => v(id, `R${i}`, 0)), (id) => at[id], {}, null);
+  assert.equal(many.length, 4, 'four pills at most');
+});
+
 test('pillEdge: a pointer meets the pill\'s edge, further out for a wide pill going sideways than for one going up', () => {
   assert.ok(pillEdge('16', 90) > pillEdge('16', 0));
   assert.ok(pillEdge('FreeRide', 90) > pillEdge('16', 90));
