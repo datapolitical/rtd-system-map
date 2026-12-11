@@ -1938,7 +1938,7 @@ test('#349/#350: part-time streets carry their tier to the page and draw dashed/
 });
 
 test('#349/#350 gate: the z11 drawing keeps the overview (no band), and a quiet airport bus is mid ink and wide, not a hairline', async () => {
-  const { sheetStyle, busInk, airportInk, BUS_WIDTH } = await import('../public/js/sheets/style.js');
+  const { sheetStyle, busInk, airportInk, expressInk } = await import('../public/js/sheets/style.js');
   const { evaluate } = await import('../public/js/evaluate.js');
   const st = { bus: '', rail: '' };
   for (const theme of ['light', 'dark']) {
@@ -1949,6 +1949,12 @@ test('#349/#350 gate: the z11 drawing keeps the overview (no band), and a quiet 
       const ab = { props: { cls: 'c30', airport: true }, state: st };
       assert.equal(evaluate(id('bus', n).paint['line-color'], ab), airportInk(theme, n).c15, `${theme}: drawing ${n} quiet airport bus takes the mid ink`);
       assert.ok(evaluate(id('bus', n).paint['line-width'], { ...ab, zoom: 10 }) >= 1.6, `${theme}: drawing ${n} airport bus is wider than a hairline`);
+      const ex = { props: { cls: 'c30', express: true }, state: st };
+      assert.equal(evaluate(id('bus', n).paint['line-color'], ex), expressInk(theme, n).c15, `${theme}: drawing ${n} quiet express takes the mid ink`);
+      assert.ok(evaluate(id('bus', n).paint['line-width'], { ...ex, zoom: 10 }) >= 1.6, `${theme}: drawing ${n} express is wider than a hairline`);
+      const pair = { props: { cls: 'c60', acls: 'c30', airport: true }, state: st, zoom: 10 };
+      assert.ok(evaluate(id('pair-air', n).paint['line-width'], pair) >= 1.6, `${theme}: drawing ${n} quiet airport bus beside the express is wider than a hairline`);
+      assert.equal(evaluate(id('pair-air', n).paint['line-color'], pair), airportInk(theme, n).c15, `${theme}: drawing ${n} paired airport bus takes the mid ink`);
     }
     assert.notEqual(evaluate(id('bus', 2).paint['line-color'], { props: { cls: 'c5' }, state: st }), busInk(theme, 2).c5, `${theme}: z12 keeps the band`);
   }
