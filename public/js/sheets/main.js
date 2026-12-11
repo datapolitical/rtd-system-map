@@ -3,6 +3,7 @@ import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
 import { pickFrom, pickCard, familyCard, routeList, busFallback } from './pick.js';
+import { onLivePhrases } from '../live-phrases.js';
 import { readView, writeView, drawsRoute, renamedRoutes } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
@@ -510,6 +511,16 @@ function tell(what, { pick = null, announce = true } = {}) {
   keepFocus();
   requestAnimationFrame(keepVisible);
 }
+// An open route card's line carries Live's wording while Live is on; when Live turns off (or
+// the minute-old tiers roll), re-say it from the picked route's entry so no stale Live words
+// outlive Live. Shown stays the card's routes; only the line is rebuilt.
+onLivePhrases(() => {
+  if (card.hidden || shown?.kind !== 'route' || !shown.entry) return;
+  const p = picked ?? (shown.routes?.[0] ? { mode: shown.routes[0].mode, route: shown.routes[0].route } : null);
+  if (!p) return;
+  const what = pickCard(p, shown.entry);
+  if (what && what.line !== shown.line) tell({ ...what, entry: shown.entry, routes: shown.routes }, { pick: p });
+});
 // Closing the card is a tap on empty ground: the card goes, and so does a pick.
 function close({ focus = false } = {}) {
   if (card.hidden && !picked) return;

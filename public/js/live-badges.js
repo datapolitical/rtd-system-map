@@ -17,7 +17,7 @@ export const TREATMENTS = {
 };
 export const DEFAULT_TREATMENT = 'ringfade';
 
-const BADGE = /^letter(-chip|-disc)?-\d+$/;
+const BADGE = /^letter(-chip|-disc)?-\d+(\.\d+)?$/;
 const OPACITY = { symbol: ['icon-opacity', 'text-opacity'], circle: ['circle-opacity', 'circle-stroke-opacity'] };
 
 let saved = null; // layerId -> { type, paint, layout }

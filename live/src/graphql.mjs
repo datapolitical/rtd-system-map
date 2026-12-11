@@ -7,18 +7,27 @@
 export const GRAPHQL_URL = 'https://app-data.rtd-denver.com/graphql';
 export const FETCH_TIMEOUT_MS = 10_000;
 
-// Seven tiles cover the district. Each must stay under one square degree, and
-// each query silently stops at 500 vehicles (`truncated`), so the grid is the
-// only thing keeping a busy tile whole.
-export const TILES = [
-  { name: 'northwest', minLat: 39.83, minLng: -105.56, maxLat: 40.24, maxLng: -105.1 },
-  { name: 'northeast', minLat: 39.83, minLng: -105.1, maxLat: 40.24, maxLng: -104.64 },
-  { name: 'denver-core-west', minLat: 39.65, minLng: -105.1, maxLat: 39.83, maxLng: -104.985 },
-  { name: 'denver-core-east', minLat: 39.65, minLng: -104.985, maxLat: 39.83, maxLng: -104.87 },
-  { name: 'aurora', minLat: 39.65, minLng: -104.87, maxLat: 39.83, maxLng: -104.64 },
-  { name: 'southwest', minLat: 39.42, minLng: -105.56, maxLat: 39.83, maxLng: -105.1 },
-  { name: 'south', minLat: 39.42, minLng: -105.1, maxLat: 39.65, maxLng: -104.64 },
-];
+// The query grid is derived from RTD's own service geometry at build time
+// (scripts/live-tiles.mjs writes tiles.json from the built routes), never
+// handwritten here: if RTD's network grows, the next build's grid grows with
+// it. Each tile stays well under one square degree and small enough that a
+// busy tile stays under GraphQL's silent 500-vehicle stop.
+import tilesData from './tiles.json' with { type: 'json' };
+export const TILES = tilesData;
+
+/**
+ * Tiles covering `bounds` ([west, south, east, north], degrees), padded by
+ * `pad` degrees, each at most `stepLat` x `stepLng`. Pure, so the build and
+ * the tests share one definition of coverage.
+ */
+export function tilesForBounds([west, south, east, north], { stepLat = 0.3, stepLng = 0.3, pad = 0.1 } = {}) {
+  const w = west - pad, s = south - pad, e = east + pad, n = north + pad;
+  const tiles = [];
+  for (let lat = s; lat < n; lat += stepLat) for (let lng = w; lng < e; lng += stepLng) {
+    tiles.push({ name: `t${tiles.length}`, minLat: +lat.toFixed(5), minLng: +lng.toFixed(5), maxLat: +Math.min(lat + stepLat, n).toFixed(5), maxLng: +Math.min(lng + stepLng, e).toFixed(5) });
+  }
+  return tiles;
+}
 
 export const QUERY = `query GetVehiclesInBounds($bounds: VehicleBoundsInput!) {
   vehiclesInBounds(bounds: $bounds) {

@@ -56,6 +56,7 @@ test('a source that cannot be read is reported, not rebuilt on', async () => {
 // A feed that carries the next schedule early (as RTD's 2026-12-03 feed did
 // for 2027-01-03), and the live site's departures index derived from it.
 const twoPeriodIndex = {
+  tz: 'America/Denver',
   services: {
     FR: { days: '0000100', from: '20260927', to: '20270102' },
     FR_3883: { days: '0000100', from: '20270103', to: '20270327' },
@@ -101,4 +102,15 @@ test('a feed with a single service period is never due', () => {
 test('a missing departures index or missing dates is not due', () => {
   assert.equal(scheduleDue({ built: '2026-12-09T18:00:00Z' }, {}, new Date('2027-01-03T12:00:00Z')), null);
   assert.equal(scheduleDue({}, twoPeriodIndex, new Date('2027-01-03T12:00:00Z')), null);
+});
+
+test('the schedule date is the feed timezone\u2019s date, not UTC\u2019s', () => {
+  const meta = { built: '2026-12-09T18:46:26.755Z', dates: { weekday: '2026-12-09' } };
+  // Jan 3 00:00 UTC is Jan 2 17:00 in Denver: not due yet. Jan 3 07:00 UTC is Denver midnight: due.
+  assert.equal(scheduleDue(meta, twoPeriodIndex, new Date('2027-01-03T00:00:00Z')), null, 'still Jan 2 in Denver');
+  assert.match(scheduleDue(meta, twoPeriodIndex, new Date('2027-01-03T07:00:00Z')), /2027-01-03/, 'Denver midnight on Jan 3');
+  // DST season (MDT, UTC-6): Jul 5 05:00 UTC is Jul 4 23:00 MDT.
+  const summer = { tz: 'America/Denver', services: { A: { from: '20260704', to: '20261231' }, B: { from: '20260901', to: '20261231' } } };
+  assert.equal(scheduleDue({ built: '2026-07-01T00:00:00Z', dates: { w: '2026-07-01' } }, summer, new Date('2026-07-04T05:00:00Z')), null);
+  assert.match(scheduleDue({ built: '2026-07-01T00:00:00Z', dates: { w: '2026-07-01' } }, summer, new Date('2026-07-04T06:00:00Z')), /2026-07-04/);
 });
