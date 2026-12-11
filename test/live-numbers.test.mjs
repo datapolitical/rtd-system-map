@@ -71,3 +71,19 @@ test('numbers keep off other pins and off each other', () => {
   assert.equal(overlaps(a, b), false);
   assert.ok(features.every((f) => f.properties.side !== 'x'));
 });
+
+test('a bus ringed by neighbouring pins still gets a number; one boxed in by labels does not', () => {
+  const ring = [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12], [9, 9], [-9, -9], [9, -9], [-9, 9], [22, 0], [-22, 0], [0, 22], [0, -22]];
+  const features = ring.map(([dx, dy]) => ({ properties: { mode: 'bus', route: '15' }, geometry: { coordinates: [dx, dy] } }));
+  const map = (hits) => ({
+    getStyle: () => ({ layers: [{ id: 'name', type: 'symbol', layout: { 'text-field': 'x' } }] }),
+    getCanvas: () => ({ clientWidth: 390, clientHeight: 844 }),
+    project: ([x, y]) => ({ x: 200 + x, y: 200 + y }),
+    queryRenderedFeatures: hits,
+  });
+  placeNumbers(map(() => []), features, 6);
+  assert.notEqual(features[0].properties.side, 'x');
+  const boxed = ring.map(([dx, dy]) => ({ properties: { mode: 'bus', route: '15' }, geometry: { coordinates: [dx, dy] } }));
+  placeNumbers(map(() => [{}]), boxed, 6);
+  assert.equal(boxed[0].properties.side, 'x');
+});

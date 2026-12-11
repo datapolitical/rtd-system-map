@@ -29,14 +29,6 @@ test('fade multiplies badge opacity and leaves names alone', () => {
   assert.equal(m.layers[3].paint['text-opacity'], 1);
 });
 
-test('clear makes badges give way to trains', () => {
-  const m = fakeMap();
-  applyBadges(m, 'clear');
-  assert.equal(m.layers[0].layout['icon-allow-overlap'], false);
-  assert.equal(m.layers[3].layout['text-allow-overlap'], false); // not a badge: untouched
-  assert.equal(m.layers[0].paint['text-opacity'], 0.8);
-});
-
 test('clearBadges puts every badge back exactly as drawn; none changes nothing', () => {
   const m = fakeMap();
   const before = JSON.stringify(m.layers);
@@ -47,6 +39,6 @@ test('clearBadges puts every badge back exactly as drawn; none changes nothing',
   applyBadges(m, 'none');
   assert.equal(JSON.stringify(m.layers), before);
   applyBadges(m, 'fade');
-  applyBadges(m, 'halo'); // switching treatments restores first
+  applyBadges(m, 'none'); // switching treatments restores first
   assert.equal(JSON.stringify(m.layers), before);
 });

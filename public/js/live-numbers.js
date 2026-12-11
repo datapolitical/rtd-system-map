@@ -30,7 +30,7 @@ const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
 
 /** Sets `side` on each bus feature in view; the rest keep what they had. Returns how many moved.
  * A number also keeps off every pin in view and off the numbers already placed, so a crowd
- * reads as separate numbers rather than "1212"; a pin with no clear side shows none. */
+ * reads as separate numbers rather than "1212"; a pin with no clear side may take a spot over a neighbouring pin; only a pin boxed in by labels or numbers shows none. */
 export function placeNumbers(map, features, radius) {
   const style = map.getStyle?.();
   const layers = labelLayerIds(style);
@@ -51,7 +51,11 @@ export function placeNumbers(map, features, radius) {
   inView.forEach(({ f, x, y }, i) => {
     if (f.properties.mode !== 'bus') return;
     const hits = (b) => mapHits(b) || placed.some((q) => meets(b, q)) || pins.some((q, j) => j !== i && meets(b, q));
-    const side = chooseSide(x, y, f.properties.route, hits, { radius });
+    let side = chooseSide(x, y, f.properties.route, hits, { radius });
+    // In a crowd no side clears every other pin; a number may then sit over a neighbouring pin
+    // (the pins are small dots) but never over a map label or another number: a bus with a
+    // number beats one without (Chris, 2026-12-10).
+    if (side === 'x') side = chooseSide(x, y, f.properties.route, (b) => mapHits(b) || placed.some((q) => meets(b, q)), { radius });
     if (side !== 'x') placed.push(numberBox(side, x, y, f.properties.route, { radius }));
     if (f.properties.side !== side) { f.properties.side = side; changed++; }
   });
