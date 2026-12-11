@@ -80,7 +80,7 @@
 <meta property="og:title" content="RTD system map">
 <meta property="og:description" content="An easy-to-read map of RTD bus and rail service in the Denver region, showing how often each route runs.">
 <meta property="og:url" content="https://map.chrisfnicholson.com/">
-<meta property="og:image" content="https://map.chrisfnicholson.com/og.png?v=17df516743">
+<meta property="og:image" content="https://map.chrisfnicholson.com/og.png?v=2b8a5aeff9">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -159,6 +159,16 @@
   #live-button.stale::before { opacity: 0.45; }
   #live-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   #live-button:disabled { opacity: 0.6; cursor: default; }
+  .live-alert-popup { font: 14px/1.45 system-ui, sans-serif; color: var(--ink); max-width: 260px; padding-right: 14px; }
+  .live-alert-popup p { margin: 6px 0; white-space: pre-wrap; max-height: 9em; overflow-y: auto; overscroll-behavior: contain; }
+  .live-alert-popup a { color: var(--ink); text-decoration: underline; }
+  .live-alert-box.maplibregl-popup { z-index: 60; }
+  .live-alert-box .maplibregl-popup-content { background: var(--card); color: var(--ink); border-radius: 12px; box-shadow: 0 2px 14px rgb(0 0 0 / .25); }
+  .live-alert-box .maplibregl-popup-close-button { color: var(--ink); width: 32px; height: 32px; font-size: 22px; line-height: 1; border-radius: 0 12px 0 0; }
+  .live-alert-box.maplibregl-popup-anchor-top .maplibregl-popup-tip, .live-alert-box.maplibregl-popup-anchor-top-left .maplibregl-popup-tip, .live-alert-box.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--card); }
+  .live-alert-box.maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .live-alert-box.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, .live-alert-box.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--card); }
+  .live-alert-box.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--card); }
+  .live-alert-box.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--card); }
   #live-status { display: table; margin: 8px 0 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px;
     background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.18); font-size: 13px; line-height: 1.35; opacity: 0; transition: opacity 220ms ease-out; }
   #live-status.shown { opacity: 1; }
