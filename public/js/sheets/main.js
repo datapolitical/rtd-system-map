@@ -16,6 +16,7 @@ import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout } from './keepout.js';
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
 if (window.timingWorker) maplibregl.setWorkerUrl(window.timingWorker);
+performance.mark('rtd:main');
 maplibregl.prewarm();
 // Room to list every file and tile the first visit fetches, for the offline cache (sw.js, below).
 performance.setResourceTimingBufferSize?.(2000);
@@ -205,6 +206,7 @@ const map = new maplibregl.Map({
   // The site's vector tiles already have the per-source zooms the drawing needs.
   zoomLevelsToOverscale: undefined,
 });
+performance.mark('rtd:map-made');
 watchKeepout(map, () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#go-line'), ...document.querySelectorAll('#go-chips li, .go-card'), document.querySelector('#key'), document.querySelector('#credit')]);
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
@@ -1315,17 +1317,28 @@ map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 // The offline copy waits until first interaction or SETTLE_MS so it leaves
 // the opening bandwidth to the map.
 // Reveal the opening sheet as soon as it has drawn (#406): 'load' means the first render is
-// done, and until now the poster stayed over it until 'idle', which waited for addOtherSheets
+// done, and until the poster stayed over it until 'idle', which waited for addOtherSheets
 // (every drawing's layers installed and placed), about 2 s on a phone even fully cached. The
-// other drawings now install only after the opening view is ready and on screen, a frame later.
-map.once('load', reveal);
-map.once('idle', () => {
-  window.sheetsReady = true;
-  window.sheetsAll = true;
-  map._update();
-  window.dispatchEvent(new Event('sheetsready'));
+// other drawings now install once the opening view is on screen, a frame later. "Ready" for
+// the reader (and the load log) is that first drawn sheet, not idle: under 4x CPU throttling
+// at phone scale the sheet was visible at ~1.1 s while idle held sheetsready to ~2.1 s (job
+// 233), so ready is announced at load and only the settled-for-later work waits for idle.
+map.once('load', () => {
+  performance.mark('rtd:load');
   reveal();
+  window.sheetsReady = true;
+  window.dispatchEvent(new Event('sheetsready'));
   requestAnimationFrame(() => requestAnimationFrame(addOtherSheets));
+});
+map.once('idle', () => {
+  performance.mark('rtd:idle');
+  window.sheetsAll = true;
+  // The old ready yardstick, kept under its own name in the load log so before/after stays
+  // comparable now that sheetsready fires at the first drawn sheet (#406).
+  window.sheetsIdleAt = performance.now();
+  window.dispatchEvent(new Event('sheetsidle'));
+  map._update();
+  reveal();
   if (touched) readerHasIt();
   else setTimeout(readerHasIt, SETTLE_MS);
 });

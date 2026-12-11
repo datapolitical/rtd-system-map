@@ -26,7 +26,7 @@ function worker(site = {}, { offline = false } = {}) {
     };
   };
   const context = vm.createContext({
-    URL, Request, Response, Uint8Array, Date, Math, JSON, Promise, Map, Set, Error,
+    URL, Request, Response, Uint8Array, Date, Math, JSON, Promise, Map, Set, Error, performance,
     location: { origin: ORIGIN },
     self: {
       addEventListener: (name, fn) => events.set(name, fn),
@@ -191,6 +191,19 @@ test('a tile missing from the HTTP cache waits for an ordinary controlled reques
   await w.settle();
   w.state.offline = true;
   assert.equal(await w.ask(path), 'tile from network');
+});
+
+test('a navigation leaves inside-worker timings for the load log (#406)', async () => {
+  const w = worker(BUILD_A);
+  await seed(w);
+  assert.equal(await w.ask('/', { navigate: true }), 'page A');
+  await w.settle();
+  const stateCache = w.stores.get('sheets-state');
+  const timing = JSON.parse(await stateCache.get(`${ORIGIN}/__sheets-timing`).text());
+  assert.equal(timing.hit, true);
+  assert.equal(timing.first, true);
+  assert.equal(timing.switched, false);
+  for (const k of ['boot', 'stateMs', 'matchMs', 'totalMs']) assert.equal(typeof timing[k], 'number', k);
 });
 
 test('the live relay, the classic map and other pages are left alone', () => {
