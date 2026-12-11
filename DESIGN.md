@@ -310,8 +310,8 @@ when we choose   npm run build:data on our machine (download, checks, sheets,
   in between. Each new map is built here, its pictures checked, and anything
   the new data draws badly fixed before it is committed. The alert says what
   changed and is sent once per change.
-- The data is built here and uploaded, not committed (`public/data/`, with the
-  loading pictures in `public/poster/`; `public/index.html` is committed).
+- The data is built here and uploaded, not committed (`public/data/`;
+  `public/index.html` is committed).
   `npm run deploy` runs the publish check (`npm run build`,
   `scripts/publish-check.mjs`), which downloads nothing, and uploads
   `public/` to Cloudflare Pages with wrangler; a merge publishes nothing. It
@@ -3496,8 +3496,14 @@ are deferred, not ruled out. See "Open questions".
     opening view waited for them. The glyphs are served as protobuf so
     Cloudflare compresses them (`public/_headers`). Measured 2026-11-12 on slow 4G (390 px phone, 4x
     CPU): drawn at 5.9 s, was 8.9 s; opening view settled at 6.5 s, was 12 s.
-  - The page stages nearby drawings' tiles in MapLibre as soon as their
-    tile zooms can cover the view. It keeps staging while the camera moves.
+  - The opening requests only the visible drawing's tiles, except a whole-district
+    opening also prepares its first local drawing for lettering coverage during
+    a fast cold zoom. Opening preload
+    responses are shared by all their sources, with a separate transferable
+    buffer for each consumer. The page stages nearby drawings' tiles in
+    MapLibre while the camera moves, as soon as their tile zooms can cover
+    the view. The first-visit offline handoff reads tiles only from the HTTP
+    cache; an absent entry waits for a later controlled request.
     At a drawing boundary, the outgoing lines and labels stay together until
     the incoming transit and streets cover the viewport. Only one drawing
     contributes transit, streets and label placement in a frame. If a fast move outgrows the
@@ -3534,12 +3540,11 @@ are deferred, not ruled out. See "Open questions".
     the built rail lines, the opening view and the map's colour rule
     (`railInk`), as part of the build's picture step; the publish check
     fails if it is not of the built lines. A link to another view gets the
-    line on plain ground. The build still takes the pictures of the
-    opening view (`scripts/poster.mjs`, `public/poster/`): the same step
-    records the opening view and its tile zooms (`data-view`,
-    `data-early`), the drawing programs, and the drawing and ground
-    fingerprints the publish check reads, but the page no longer shows or
-    asks for the pictures.
+    line on plain ground. The build no longer takes loading pictures of
+    the opening view (the page stopped asking for them in #249; stopped
+    writing them in #250): `scripts/poster.mjs` still records the opening
+    view and its tile zooms (`data-view`, `data-early`), the drawing
+    programs, and the drawing and ground fingerprints the publish check reads.
   - MapLibre and the Overpass font are served from the site itself: no extra
     connections to a CDN or Google before the map can start.
   - Symbols are drawn on canvases kept in memory, not on the GPU
@@ -6199,6 +6204,10 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   after the publish check, and a merge publishes nothing. Reason: the built
   files were most of what each pull request changed, and Cloudflare's build
   only re-checked what mini had already built.
+- 2026-12-10: The build no longer writes the loading pictures in
+  `public/poster/` (the page stopped asking for them in #249); the poster step
+  still records the opening view, fingerprints, early tiles and programs.
+  Reason: dead output uploaded and kept on disk for nothing (#250).
 - 2026-11-27: Live, the route panel and route tracing, stop and station
   panels with next departures and alerts, and search come to today's sheets
   first, in a new milestone, v1.3 (#162, #13, #22, #238), built so the
@@ -6437,6 +6446,14 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   drawn dashed (rush hours) or dotted (a few trips) in the mid bus ink at every
   zoom, instead of as a solid quiet hairline that read as a road (#349).
 
+- 2026-12-10: First-visit tile requests (#194): share opening preload bytes
+  across tile sources without transferring away the saved buffer; stage
+  neighbouring drawings only during camera movement or an unfinished handoff.
+  The whole-district drawing still prepares its first local lettering fallback
+  before a fast cold zoom; it is required coverage, not a speculative next view.
+  The offline tile handoff uses HTTP-cache-only reads so registration cannot
+  download the same tile again. Opening glyph, tile and shader preparation stays.
+
 ## Sources
 
 - Guo, Z. (2011). Mind the map! The impact of transit maps on path choice in
@@ -6450,6 +6467,9 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   network. [PDF](https://repository.essex.ac.uk/17832/1/Roberts_Rose_TRA_2017.pdf);
   Roberts, Gray & Lesnik (2017), preference versus performance.
   [PDF](https://repository.essex.ac.uk/17237/1/1-s2.0-S1071581916300751-main.pdf)
+- Transit layout survey: Wu, Niedermann, Takahashi, Roberts & Nöllenburg
+  (2020). A survey on transit map layout. *Computer Graphics Forum* 39(3).
+  [PDF](https://www.ac.tuwien.ac.at/files/pub/metromapsurvey-2020.pdf)
 - Hochmair, Vienna route-choice experiment.
   [Summary](https://nextcity.org/urbanist-news/frequency-and-real-time-info-help-transit-riders-most)
 - RTD (2016). Transit Service Policies & Standards, revised July 22, 2016.
@@ -6483,6 +6503,17 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   [Listing](https://timetableworld.com/?p=29405)
 - Bast, Brosi & Storandt (2018). Efficient generation of geographically
   accurate transit maps (LOOM).
+- LOOM code: [ad-freiburg/loom](https://github.com/ad-freiburg/loom);
+  [SIGSPATIAL 2018 paper](https://ad-publications.informatik.uni-freiburg.de/SIGSPATIAL_transitmaps_2018.pdf);
+  Brosi & Bast (2024), large-scale generation from OSM, *The Cartographic
+  Journal*.
+  [PDF](https://ad-publications.cs.uni-freiburg.de/Large-Scale_Generation_of_Transit_Maps_from_OpenStreetMap_Data.pdf)
+- Dubrau, A. (2016). How we built the world's prettiest auto-generated
+  transit maps. [Transit blog](https://blog.transitapp.com/how-we-built-the-worlds-prettiest-auto-generated-transit-maps-12d0c6fa502f)
+- Fink, Pupyrev & Wolff (2015). Ordering metro lines by block crossings.
+  *JGAA* 19(1). [arXiv](https://arxiv.org/abs/1305.0069)
+- Pupyrev, Nachmanson, Bereg & Holroyd (2011). Edge routing with ordered
+  bundles. [arXiv](https://arxiv.org/pdf/1209.4227)
 - Online maps surveyed (2026-11-01): TransLink's
   [interactive map](https://experience.arcgis.com/experience/258b7d75a1d146e7bd4570bdbdf3713d)
   and [system maps](https://www.translink.ca/schedules-and-maps/transit-system-maps);
@@ -6517,4 +6548,3 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   ([MDPI](https://www.mdpi.com/2220-9964/11/6/338));
   Mapbox, [optimize map label placement](https://docs.mapbox.com/help/dive-deeper/optimize-map-label-placement/)
   and Mapbox Streets v8's zoom tiers.
-  [PDF](https://ad-publications.informatik.uni-freiburg.de/SIGSPATIAL_transitmaps_2018.pdf)

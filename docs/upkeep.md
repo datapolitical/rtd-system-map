@@ -27,8 +27,7 @@ September) and edits its map or republishes its feed now and then between.
    new runboard's frequencies). Anything the new data draws badly is fixed as
    in refining.md before it goes live.
 4. Commit `public/index.html`, `public/icons`, `public/manifest.webmanifest`
-   and `public/og.png` (the build rewrites them). `public/data` and
-   `public/poster` are not committed. Push a branch, run `npm run deploy`
+   and `public/og.png` (the build rewrites them). `public/data` is not committed. Push a branch, run `npm run deploy`
    from it, check the preview at `<branch>.rtd-system-map.pages.dev`, and
    merge.
 5. A merge does not publish. From `main`, with the merged commit checked out
@@ -52,7 +51,7 @@ at `<branch>.rtd-system-map.pages.dev`; `main` becomes the live site. Open
 `/deploy-manifest.json` on the site to see which commit it is.
 
 After a successful deploy from `main`, the script also replaces `data/`,
-`poster/`, `tiles/` and `vendor/` in the canonical build on mini,
+`tiles/` and `vendor/` in the canonical build on mini,
 `/srv/projects/rtd-system-map/public` (set `RTD_CANONICAL_PUBLIC` to another
 folder, or `none` to skip), with what it just uploaded. That folder is the one
 copy to build from; keep no backup folders. To roll back the live site, use
@@ -85,7 +84,7 @@ sites repo README. It rests on `main` when no branch needs it (switched back 202
 Cloudflare's Git integration no longer builds previews. Set it to stop
 building production too when this change is merged.
 
-A fresh checkout has no `public/data` or `public/poster`, so run
+A fresh checkout has no `public/data`, so run
 `npm run build:data` (about six minutes) before `npm run deploy`, `npm run dev`
 or the tests that read the built map; those tests skip when it is missing.
 The smooth-zoom trial is retired (2026-12-05); `/zoom/` is gone, with no redirect.
@@ -107,7 +106,7 @@ left out.
 
 `npm run build:sheets` redraws the sheets, pictures and icons from the
 data on disk, so a drawing fix does not bring in RTD's newer data with it.
-Commit what it changes outside `public/data` and `public/poster` with the
+Commit what it changes outside `public/data` with the
 code. `node scripts/publish-check.mjs` run locally gives the same answer
 `npm run deploy` will.
 
