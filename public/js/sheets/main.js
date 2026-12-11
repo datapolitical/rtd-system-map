@@ -860,8 +860,8 @@ function slotRect(slot) {
   const w = keyBox.offsetWidth;
   const h = keyBox.offsetHeight;
   const left = slot.endsWith('left') ? steps.left - box.left : toggle.right - box.left - w;
-  const locateBtn = slot.endsWith('left') ? document.querySelector('#locate-toggle')?.getBoundingClientRect() : null;
-  const bottomAnchor = locateBtn ? locateBtn.top - box.top : steps.top - box.top; // key clears the locate button too
+  const stacked = slot.endsWith('left') ? [document.querySelector('#locate-toggle'), document.querySelector('#locate-tip:not([hidden])')].filter(Boolean).map((el) => el.getBoundingClientRect().top) : [];
+  const bottomAnchor = stacked.length ? Math.min(...stacked) - box.top : steps.top - box.top; // key clears locate button and the one-time tip too
   const y = slot.startsWith('top') ? top : bottomAnchor - 12 - h;
   return { left, top: y, right: left + w, bottom: y + h };
 }
