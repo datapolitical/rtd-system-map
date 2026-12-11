@@ -167,5 +167,5 @@ test('at Union-sized crowds pins one and a half pins apart are fanned wider than
   const four = ['a', 'b', 'c', 'd'].map((id, i) => train(id, 200 + i * 8, 300));
   spreadTrains(trainMap(), four);
   const at = four.map((f) => [200 + f.properties.off[0], 300 + f.properties.off[1]]);
-  for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) assert.ok(Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]) >= 28, `${i},${j}`);
+  for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) assert.ok(Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]) >= 40, `${i},${j}`);
 });

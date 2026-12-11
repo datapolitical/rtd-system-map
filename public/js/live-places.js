@@ -88,7 +88,7 @@ export const trainScale = (zoom) => {
  * pin's px offset, before the layer's icon scale) and `toff` (the letter's offset in ems) on each member and
  * clears them on a train that is alone. Returns how many trains changed.
  */
-export function spreadTrains(map, features, { near = 34, gap = 32 } = {}) {
+export function spreadTrains(map, features, { near = 42, gap = 42 } = {}) {
   const c = map.getCanvas?.();
   if (!c || !map.project) return 0;
   const W = c.clientWidth, H = c.clientHeight;
@@ -115,7 +115,7 @@ export function spreadTrains(map, features, { near = 34, gap = 32 } = {}) {
     list.sort((a, b) => String(a.f.properties.id).localeCompare(String(b.f.properties.id)));
     const n = list.length;
     if (n === 1) { put(list[0].f, null); continue; }
-    const r = n === 2 ? gap / 2 : Math.max(gap * 0.7, (gap * n) / (2 * Math.PI));
+    const r = n === 2 ? gap / 2 : Math.max(gap * 0.7, gap / (2 * Math.sin(Math.PI / n)));
     list.forEach(({ f }, i) => {
       const a = n === 2 ? (i ? 0 : Math.PI) : -Math.PI / 2 + (i * 2 * Math.PI) / n;
       put(f, [Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]);
