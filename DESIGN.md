@@ -6452,6 +6452,13 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   was hidden for about 250 m into Union Station and never met the mark. Ink
   buses stay under rail. Below zoom 12 it stays under rail (a knot across
   the rail fan in the trial); revisit if the zoom 10 to 11 overview needs it.
+- 2026-12-10: At the overview (sheets 0 and 1) a frequent bus street is one solid
+  line in its saturated ink, not the pale wash band with a spine: the band read
+  as a highway ribbon (#350), and the airport buses' indigo was washed out with
+  it (#349). The band and spine return from sheet 2, unchanged. A street only
+  part-time routes run on keeps its `tier` from the build to the page and is
+  drawn dashed (rush hours) or dotted (a few trips) in the mid bus ink at every
+  zoom, instead of as a solid quiet hairline that read as a road (#349).
 
 - 2026-12-10: Live 2b review fixes (PR #370, with cleanups to Live 2a, PR #371).
   A NO_SERVICE alert stops a whole line only if it names the line by itself
