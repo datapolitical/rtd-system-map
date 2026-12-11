@@ -109,9 +109,9 @@ export function bubbleText(b) {
  * crowded"). Soonest first, each pill takes its own place; one that would sit on an earlier pill (more than a
  * slight overlap) or on the rider's dot is tried a pill's height above and below, and if there is still no room it is
  * not drawn (the chips under the switch still list it). `project(at)` is the map's screen point; `shift(at, dx, dy)`
- * the position that many screen px away (map.unproject); `avoid` an optional screen point (the rider) kept clear.
+ * the position that many screen px away (map.unproject); `avoid` an optional screen point (the rider) kept clear; `band` the [top, bottom] screen rows that are clear of the chips and the strip: a pill outside it is left to the chips.
  */
-export function declutter(list, project, { overlap = 12, step = 26, avoid = null } = {}, shift = null) {
+export function declutter(list, project, { overlap = 6, step = 26, avoid = null, band = null } = {}, shift = null) {
   const kept = [], out = [];
   const half = (b) => 4.9 * String(b.route).length + 12;
   for (const b of list) {
@@ -119,7 +119,7 @@ export function declutter(list, project, { overlap = 12, step = 26, avoid = null
     for (const d of [0, step, -step, 2 * step, -2 * step]) {
       if (d && !shift) break;
       const x = p[0], y = p[1] + d;
-      const clash = kept.some((k) => Math.abs(k.x - x) < hw + k.hw - overlap && Math.abs(k.y - y) < 28 - 8)
+      const clash = (band && (y < band[0] || y > band[1])) || kept.some((k) => Math.abs(k.x - x) < hw + k.hw - overlap && Math.abs(k.y - y) < 28 - 4)
         || (avoid && Math.abs(avoid[0] - x) < hw + 8 && Math.abs(avoid[1] - y) < 22);
       if (clash) continue;
       kept.push({ x, y, hw });

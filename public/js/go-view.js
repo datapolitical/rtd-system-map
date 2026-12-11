@@ -47,7 +47,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     const state = predictions(now);
     const list = bubbles({ vehicles: live.go.vehicles(), origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
     const rider = map.project(o.at);
-    lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; }, { avoid: [rider.x, rider.y] },
+    lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; }, { avoid: [rider.x, rider.y], band },
       (at, dx, dy) => { const q = map.project(at), u = map.unproject([q.x + dx, q.y + dy]); return [u.lng, u.lat]; });
     live.go.draw(bubbleData(lastPills));
     const alerts = alertsNear(live.go.alerts(), o.at).length;
@@ -78,7 +78,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
   // The strip along the bottom and the top line over the map hide the part of the screen the rider would sit in.
   // Once both are drawn the map is padded by them, so the rider (and what is heading their way) sits in the clear
   // middle. Set once per entry: a later pan is never fought.
-  let padded = false;
+  let padded = false, band = null; // [top, bottom] screen rows clear of the chips and the strip, once padded
   function pad() {
     if (padded || !on || strip.hidden || line.hidden) return;
     const box = map.getContainer().getBoundingClientRect();
@@ -87,6 +87,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     const bottom = Math.max(0, box.bottom - strip.getBoundingClientRect().top + 8);
     if (!(top + bottom > 0) || top + bottom > box.height * 0.8) return;
     padded = true;
+    band = [top + 14, box.height - bottom - 14];
     map.setPadding({ top, bottom, left: 0, right: 0 });
     // Centre on the rider again inside the padded view, through locate so the address guard (S3) knows this centre,
     // zoomed out once if the nearest pills (and the words beside them) would not fit the clear band.
@@ -95,6 +96,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
       const z = fitZoom(box, top, bottom, map.getCenter().toArray()).zoom;
       if (z) map.easeTo({ zoom: z }, { locate: true });
     }
+    schedule(); // redraw the pills inside the clear band
   }
 
   async function drawStrip() {
@@ -180,7 +182,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     live.go.clear();
     root.classList.remove('go');
     try { for (const id of DOT) if (map.getLayer?.(id)) map.moveLayer(id); } catch { /* style changing */ }
-    if (padded) { padded = false; map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); }
+    if (padded) { padded = false; band = null; map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); }
     line.hidden = true; line.textContent = '';
     chips.hidden = true; chips.replaceChildren();
     strip.hidden = true; strip.replaceChildren();

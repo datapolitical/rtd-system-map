@@ -125,6 +125,8 @@ test('pills never sit heavily on each other or the rider: each gets a clear plac
   assert.ok(none.length >= 2 && none.length < 5);
   const clear = declutter([veh('r', '83D', [0, 0], 0)].map((v) => ({ ...v, at: v.id })), () => [100, 100], { avoid: [100, 102] }, null);
   assert.equal(clear.length, 0, 'a pill on the rider\'s dot is not drawn there');
+  const banded = declutter([veh('t', 'RX', [0, 0], 0), veh('u', '16', [0, 0], 0)].map((v) => ({ ...v, at: v.id })), (id) => ({ t: [100, 30], u: [100, 200] }[id]), { band: [100, 600] }, null);
+  assert.deepEqual(banded.map((b) => b.route), ['16'], 'a pill under the chips is left to the chips');
   const [b0] = bubbles({ vehicles: [veh('v1', '15L', north(600), 180)], origin: here, predictions: null, nowS: 5 });
   const f = bubbleData([{ ...b0, drawAt: [1, 2] }]).features[0];
   assert.equal(f.properties.text, '15L');
