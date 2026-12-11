@@ -14,6 +14,17 @@ export const TREATMENTS = {
   ringfade: { badge: { opacity: 0.3 }, train: { ring: 3.5 } },
   // C: trains become long pointed arrows with a ring; badges drop to half.
   arrow: { badge: { opacity: 0.5 }, train: { ring: 2, shape: 'arrow' } },
+  // New options for #385 (research: qa/.scratch/train-icon-research/RESEARCH.md). Badges fade as in B.
+  // D: a long rounded capsule with a pointed nose, a vehicle body rather than a pin.
+  capsule: { badge: { opacity: 0.3 }, train: { ring: 2.5, variant: 'capsule' } },
+  // E: inverted pin: ground-coloured body, thick line-colour edge, letter in the line colour.
+  invert: { badge: { opacity: 0.3 }, train: { variant: 'invert', letter: 'line' } },
+  // F: the pin inside a wide soft halo of its line colour.
+  halo: { badge: { opacity: 0.3 }, train: { ring: 1.5, variant: 'halo' } },
+  // G: the pin with a fading trail of dots behind it, so heading and motion read together.
+  trail: { badge: { opacity: 0.3 }, train: { ring: 2, variant: 'trail' } },
+  // H: inverted capsule: the vehicle body with a light fill and line-colour edge.
+  capsuleinvert: { badge: { opacity: 0.3 }, train: { variant: 'capsuleinvert', letter: 'line' } },
 };
 export const DEFAULT_TREATMENT = 'none';
 

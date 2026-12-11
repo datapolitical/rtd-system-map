@@ -94,6 +94,66 @@ function arrow(color, rim, { r, reach, rimWidth, box = 28 }, ring = null) {
   ctx.fill();
   return ctx.getImageData(0, 0, box * 2, box * 2);
 }
+// Variant train marks for #385. All are drawn pointing up and turned by the layer's bearing;
+// the route letter stays upright in the symbol layer. `big` is the pin size, otherwise the dot size.
+function variantMark(variant, line, ground, nameColor, big) {
+  const r = big ? 8 : 6.5, box = big ? (variant === 'trail' ? 64 : 52) : (variant === 'trail' ? 48 : 40);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = box * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  const c = box / 2;
+  ctx.lineJoin = 'round';
+  const rgba = (a) => { ctx.globalAlpha = a; };
+  const capsule = (w, l, nose) => {
+    ctx.beginPath();
+    ctx.moveTo(c - w, c - l + 1);
+    ctx.lineTo(c, c - l - nose);
+    ctx.lineTo(c + w, c - l + 1);
+    ctx.lineTo(c + w, c + l - w);
+    ctx.arc(c, c + l - w, w, 0, Math.PI);
+    ctx.closePath();
+  };
+  const pin = (rad) => {
+    const reach = 1.5, tip = c - rad * reach, spread = Math.acos(1 / reach);
+    ctx.beginPath();
+    ctx.moveTo(c, tip);
+    ctx.arc(c, c, rad, -Math.PI / 2 - spread, -Math.PI / 2 + spread, true);
+    ctx.closePath();
+  };
+  if (variant === 'capsule' || variant === 'capsuleinvert') {
+    const w = r * 0.95, l = r * 1.45, nose = r * 0.8;
+    capsule(w + 2.5, l + 2.5, nose + 1); // outer contrast ring
+    ctx.fillStyle = nameColor; ctx.fill();
+    capsule(w + 0.5, l + 0.5, nose + 0.2);
+    ctx.fillStyle = ground; ctx.fill();
+    capsule(w - 1.2, l - 1.2, nose - 0.5);
+    if (variant === 'capsule') { ctx.fillStyle = line; ctx.fill(); }
+    else { ctx.fillStyle = ground; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = line; ctx.stroke(); }
+    return ctx.getImageData(0, 0, box * 2, box * 2);
+  }
+  if (variant === 'halo') {
+    rgba(0.28); ctx.fillStyle = line; ctx.beginPath(); ctx.arc(c, c, r + 8, 0, Math.PI * 2); ctx.fill();
+    rgba(0.5); ctx.beginPath(); ctx.arc(c, c, r + 4.5, 0, Math.PI * 2); ctx.fill(); rgba(1);
+  }
+  if (variant === 'trail') {
+    [[r + 7, 3.4, 0.75], [r + 13, 2.7, 0.5], [r + 18.5, 2, 0.28]].forEach(([d, rad, a]) => {
+      rgba(1); ctx.fillStyle = ground; ctx.beginPath(); ctx.arc(c, c + d, rad + 1.2, 0, Math.PI * 2); ctx.fill();
+      rgba(a); ctx.fillStyle = line; ctx.beginPath(); ctx.arc(c, c + d, rad, 0, Math.PI * 2); ctx.fill();
+    }); rgba(1);
+  }
+  pin(r);
+  if (variant === 'invert') {
+    ctx.strokeStyle = nameColor; ctx.lineWidth = 3 + 2 * 1.5; ctx.stroke();
+    ctx.fillStyle = ground; ctx.fill();
+    ctx.strokeStyle = line; ctx.lineWidth = 3.2; ctx.stroke();
+    return ctx.getImageData(0, 0, box * 2, box * 2);
+  }
+  if (variant !== 'halo') { ctx.strokeStyle = nameColor; ctx.lineWidth = 3 + 2 * (variant === 'trail' ? 2 : 1.5); ctx.stroke(); }
+  ctx.strokeStyle = ground; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = line; ctx.fill();
+  return ctx.getImageData(0, 0, box * 2, box * 2);
+}
 export const MARKS = {
   pin: { r: 5.5, reach: 1.5, rimWidth: 3 },
   trainPin: { r: 8, reach: 1.5, rimWidth: 3 },
@@ -165,11 +225,17 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       const t = treatmentFor(treatment).train;
       const ring = t.ring ? { color: p.name, width: t.ring } : null;
       const room = ring ? { box: 28 + 2 * Math.ceil(t.ring) + 8 } : {};
+      if (t.variant) {
+        image(name, variantMark(t.variant, ink.line, p.ground, p.name, true));
+        image(`live-raildot-${id}`, variantMark(t.variant === 'capsuleinvert' ? 'capsule' : t.variant === 'invert' ? 'halo' : t.variant, ink.line, p.ground, p.name, false));
+        continue;
+      }
       image(name, arrow(ink.line, p.ground, { ...(t.shape === 'arrow' ? MARKS.trainPinArrow : MARKS.trainPin), ...room }, ring));
       image(`live-raildot-${id}`, arrow(ink.line, p.ground, { ...MARKS.trainDot, ...(ring ? { box: MARKS.trainDot.box + 2 * Math.ceil(t.ring) + 4 } : {}) }, ring));
     }
     if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
     for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
+    if (map.getLayer('live-trains')) map.setPaintProperty('live-trains', 'text-color', treatmentFor(treatment).train.letter === 'line' ? ['get', 'line'] : ['get', 'ink']);
     if (on) styleBadges();
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;
@@ -183,6 +249,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     for (const f of next) {
       const r = routes.get(f.properties.route);
       f.properties.ink = r.color ? railInk(theme(), r.color).ink : PALETTES[theme()].ground;
+      f.properties.line = r.color ? railInk(theme(), r.color).line : PALETTES[theme()].name;
     }
     // Vehicles jump to each new position (2026-12-09 decision); no gliding.
     void reduced;
