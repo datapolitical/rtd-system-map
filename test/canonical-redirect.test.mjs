@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { onRequest } from '../functions/_middleware.js';
 
 // The middleware's host logic (issue #183): only the bare pages.dev host
@@ -62,6 +63,19 @@ test('HEAD on the bare host redirects like GET', async () => {
 test('the redirect carries a bounded Cache-Control', async () => {
   const { response } = await run('https://rtd-system-map.pages.dev/');
   assert.match(response.headers.get('cache-control') ?? '', /max-age=\d+/);
+});
+
+test('_routes.json keeps static assets off the Function while entry and deep paths still invoke it', async () => {
+  const routes = JSON.parse(await readFile(new URL('../public/_routes.json', import.meta.url), 'utf8'));
+  assert.equal(routes.version, 1);
+  const matches = (pattern, path) => pattern.endsWith('/*') ? path.startsWith(pattern.slice(0, -1)) : pattern === path;
+  const invokes = (path) => routes.include.some((p) => matches(p, path)) && !routes.exclude.some((p) => matches(p, path));
+  // Static on the canonical domain: served without a billed Function invocation.
+  for (const path of ['/tiles/sheet-3/9/1/2.pbf', '/data/stops.geojson', '/js/live.js', '/vendor/maplibre.js', '/icons/favicon-32.png', '/poster/x.png', '/favicon.ico', '/_headers', '/_redirects', '/deploy-manifest.json', '/sw.js', '/manifest.webmanifest', '/og.png'])
+    assert.equal(invokes(path), false, path);
+  // Entry pages and any deep (non-asset) path still run the redirect, and Live still runs.
+  for (const path of ['/', '/index.html', '/some/deep/path', '/live/stream', '/live/state'])
+    assert.equal(invokes(path), true, path);
 });
 
 test('a trailing-dot spelling of the bare host redirects too', async () => {
