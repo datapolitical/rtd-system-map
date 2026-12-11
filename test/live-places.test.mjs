@@ -1,7 +1,7 @@
 // #366: Live's alert marks never sit on a name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { candidates, chooseOffset, boxAt, HALF, HOME, TAG, nameLayerIds, placeAlerts, spreadTrains, trainBoxes } from '../public/js/live-places.js';
+import { candidates, chooseOffset, boxAt, HALF, HOME, TAG, nameLayerIds, placeAlerts, spreadTrains } from '../public/js/live-places.js';
 
 const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
@@ -119,16 +119,4 @@ test('the train layer draws each pin at its own offset', async () => {
   const l = vehicleLayers('light').find((x) => x.id === 'live-trains');
   assert.ok(JSON.stringify(l.layout['icon-offset']).includes('"off"'));
   assert.ok(JSON.stringify(l.layout['text-offset']).includes('"toff"'));
-});
-
-test('an alert mark keeps off the train pins as it keeps off names', () => {
-  const mark = { properties: { kind: 'closed' }, geometry: { coordinates: [100, 100] } };
-  const pins = trainBoxes(trainMap(), [train('t', 110, 90)]);
-  placeAlerts(mapWith([]), [mark], { avoid: pins });
-  assert.equal(meets(boxAt(100, 100, mark.properties.off, HALF.closed), pins[0]), false);
-});
-
-test('pins a pin-and-a-half apart are still fanned (their tips and rings overlap)', () => {
-  const two = [train('a', 100, 100), train('b', 130, 100)];
-  assert.equal(spreadTrains(trainMap(), two), 2);
 });

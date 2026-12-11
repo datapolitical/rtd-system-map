@@ -49,14 +49,14 @@ export function nameLayerIds(style) {
  * Sets `off` ([x, y] px for the icon) and `toff` (the tag's offset in ems) and `hide` on each alert
  * mark in view; returns how many changed. A mark outside the view keeps what it had.
  */
-export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10, avoid = [] } = {}) {
+export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10 } = {}) {
   const layers = nameLayerIds(map.getStyle?.());
   const c = map.getCanvas?.();
   if (!c || !map.project || !map.queryRenderedFeatures) return 0;
   const W = c.clientWidth, H = c.clientHeight;
   const hits = (b) => layers.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers }).length > 0;
   let changed = 0;
-  const taken = [...avoid]; // trains' boxes, then boxes the marks before this one took, so marks never sit on each other
+  const taken = []; // boxes the marks before this one took, so marks never sit on each other
   for (const f of features) {
     const kind = f.properties.kind;
     if (!(kind in HOME)) continue;
@@ -88,7 +88,7 @@ export const trainScale = (zoom) => {
  * pin's px offset, before the layer's icon scale) and `toff` (the letter's offset in ems) on each member and
  * clears them on a train that is alone. Returns how many trains changed.
  */
-export function spreadTrains(map, features, { near = 34, gap = 32 } = {}) {
+export function spreadTrains(map, features, { near = 20, gap = 24 } = {}) {
   const c = map.getCanvas?.();
   if (!c || !map.project) return 0;
   const W = c.clientWidth, H = c.clientHeight;
@@ -122,15 +122,4 @@ export function spreadTrains(map, features, { near = 34, gap = 32 } = {}) {
     });
   }
   return changed;
-}
-
-/** The boxes train pins fill (a pin and its letter), so an alert mark keeps off them as it keeps off names. */
-export function trainBoxes(map, features, half = 14) {
-  if (!map.project) return [];
-  const { icon } = trainScale(map.getZoom?.() ?? 12);
-  return features.filter((f) => f.properties.mode === 'rail').map((f) => {
-    const { x, y } = map.project(f.geometry.coordinates);
-    const [ox, oy] = f.properties.off ?? [0, 0];
-    return [x + ox * icon - half, y + oy * icon - half, x + ox * icon + half, y + oy * icon + half];
-  });
 }
