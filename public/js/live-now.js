@@ -10,9 +10,8 @@
 // window goes to a faint hairline with no tag. Turning Live off restores every paint
 // property and filter exactly as captured, so the static map is unchanged.
 //
-// Alerts hook (not implemented here, for the alerts worker): call
-// `setStoppedAll(['A', '15'])` — or `window.__rtdLiveStopAll([...])` — with the routes whose
-// alert stops all their service; they draw as not running until the set changes.
+// Alerts hook: live.js calls `setStoppedAll(['A', '15'])` with the routes whose alert stops
+// all their service; they draw as not running until the set changes.
 import { servicesOn, addDays, clock } from './panel/departures.js';
 
 export const WINDOW_MIN = 90;
@@ -28,7 +27,6 @@ export function setStoppedAll(routes) {
   for (const fn of stoppedListeners) fn();
 }
 export function onStoppedAll(fn) { stoppedListeners.add(fn); return () => stoppedListeners.delete(fn); }
-globalThis.__rtdLiveStopAll = setStoppedAll;
 
 // The tier classes the sheet map draws streets in, by the wait in minutes (DESIGN.md tiers:
 // frequent every 15 or better, then 16-30, then 31+; the street steps split frequent).
@@ -69,7 +67,6 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.
 export function routeTiers(index, byPattern, now, { windowMin = WINDOW_MIN, stopped = stoppedAll } = {}) {
   const dayServices = [];
   for (let ahead = -1; ahead <= 7; ahead++) dayServices.push([ahead, servicesOn(index, addDays(now.date, ahead))]);
-  const onDay = (ahead) => dayServices.find(([a]) => a === ahead)?.[1] ?? null;
   // Departures (counting from `now`, today-relative) of one pattern on each offset day.
   const departures = [];
   for (const [ahead, services] of dayServices) {
@@ -99,8 +96,6 @@ export function routeTiers(index, byPattern, now, { windowMin = WINDOW_MIN, stop
         waits.push(after === undefined ? 61 : after - inWindow[0]);
       }
     }
-    const today = onDay(0);
-    void today;
     if (stopped.has(route)) tiers.set(route, { cls: 'none', wait: null, running: false, next, stopped: true });
     else if (!waits.length) tiers.set(route, { cls: 'none', wait: null, running: false, next });
     else {
@@ -127,7 +122,7 @@ const PAINT = ['line-width', 'line-opacity'];
 function capture(map) {
   saved = new Map();
   for (const layer of map.getStyle()?.layers ?? []) {
-    if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+$/.test(layer.id)) continue;
+    if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
     saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
   }
 }
@@ -147,6 +142,21 @@ function restore(map) {
     try { if (orig.filter !== undefined) map.setFilter(id, orig.filter); } catch { /* as above */ }
   }
   saved = null;
+}
+
+/**
+ * A width with `hair` swapped in for the idle routes. A zoom curve keeps its zoom as the top-level
+ * input and swaps each stop's value, because MapLibre only allows ['zoom'] at the top of an
+ * interpolate/step (a ['case'] around the curve is invalid). Null for any other shape.
+ */
+export function idleWidth(w, idle, hair) {
+  if (typeof w === 'number') return ['case', idle, hair, w];
+  if (Array.isArray(w) && w[0] === 'interpolate' && JSON.stringify(w[2]) === '["zoom"]') {
+    const out = w.slice(0, 3);
+    for (let i = 3; i + 1 < w.length; i += 2) out.push(w[i], ['case', idle, hair, w[i + 1]]);
+    return out;
+  }
+  return null;
 }
 
 /** The per-class widths (and fallback) of a `['match', ['get', key], cls, width, …]` expression, or null. */
@@ -181,16 +191,16 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
   for (const layer of map.getStyle().layers) {
     const orig = saved.get(layer.id);
     if (!orig) continue;
-    const kind = layer.id.replace(/-\d+$/, '');
+    const kind = layer.id.replace(/-\d+(\.\d+)?$/, '');
     if (kind === 'rail' || kind === 'rail-rim' || kind === 'rail-casing') {
       const idle = notRunningRail.length ? ['in', ['get', 'route'], ['literal', notRunningRail]] : false;
       if (kind === 'rail') {
-        const w = orig.paint['line-width'];
-        if (typeof w === 'number') map.setPaintProperty(layer.id, 'line-width', ['case', idle, 1, w]);
+        const w = idleWidth(orig.paint['line-width'], idle, 1);
+        if (w) map.setPaintProperty(layer.id, 'line-width', w);
         map.setPaintProperty(layer.id, 'line-opacity', ['case', idle, 0.35, 1]);
       } else if (kind === 'rail-rim') {
-        const w = orig.paint['line-width'];
-        if (typeof w === 'number') map.setPaintProperty(layer.id, 'line-width', ['case', idle, 2.4, w]);
+        const w = idleWidth(orig.paint['line-width'], idle, 2.4);
+        if (w) map.setPaintProperty(layer.id, 'line-width', w);
       } else map.setPaintProperty(layer.id, 'line-opacity', ['case', idle, 0, 1]);
       continue;
     }
@@ -219,8 +229,15 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
   }
 }
 
-/** Put the static map back exactly as it was (Live off, or the style changed under Live). */
+/** Put the static map back exactly as it was (Live off). */
 export function clearLiveNow(map) { restore(map); }
+
+/**
+ * The style was replaced (a theme change): the captured originals belong to the old style's
+ * layers, so drop them rather than restoring them onto the new layers. The next applyLiveNow
+ * captures the new style's own paint.
+ */
+export function forgetLiveNow() { saved = null; }
 
 /** Every layer id the restyle may have touched is back to its captured paint and filter. */
 export function liveNowSaved() { return saved ? new Map(saved) : null; }
