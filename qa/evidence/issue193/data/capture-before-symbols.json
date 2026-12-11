@@ -1,0 +1,1146 @@
+{
+ "label": "before",
+ "subset": "symbols",
+ "base": "http://127.0.0.1:8792/",
+ "browserVersion": "140.0.7339.186",
+ "locations": {
+  "union": [
+   -105.00067,
+   39.7536
+  ],
+  "busHeavy": [
+   -104.98706,
+   39.74157
+  ],
+  "express": [
+   -105.20802,
+   39.974319
+  ],
+  "airport": [
+   -104.897158,
+   39.960124
+  ],
+  "pair": [
+   -105.168738,
+   39.958814
+  ]
+ },
+ "records": [
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z14-light-phone402x655.png",
+   "label": "before",
+   "job": "express-z14",
+   "group": "symbols",
+   "hash": "#14/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=light#14/39.97432/-105.20802",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.21664598419177,
+      39.96354852079355
+     ],
+     [
+      -105.1993940158082,
+      39.985089781832244
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z14-light-desktop1440x900.png",
+   "label": "before",
+   "job": "express-z14",
+   "group": "symbols",
+   "hash": "#14/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=light#14/39.97432/-105.20802",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.23891904785181,
+      39.95951905805424
+     ],
+     [
+      -105.17712095214874,
+      39.989117737298045
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z14-dark-phone402x655.png",
+   "label": "before",
+   "job": "express-z14",
+   "group": "symbols",
+   "hash": "#14/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=dark#14/39.97432/-105.20802",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.21664598419177,
+      39.96354852079355
+     ],
+     [
+      -105.1993940158082,
+      39.985089781832244
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z14-dark-desktop1440x900.png",
+   "label": "before",
+   "job": "express-z14",
+   "group": "symbols",
+   "hash": "#14/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=dark#14/39.97432/-105.20802",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.23891904785181,
+      39.95951905805424
+     ],
+     [
+      -105.17712095214874,
+      39.989117737298045
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z15-light-phone402x655.png",
+   "label": "before",
+   "job": "express-z15",
+   "group": "symbols",
+   "hash": "#15/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=light#15/39.97432/-105.20802",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.21233299209588,
+      39.96893447256099
+     ],
+     [
+      -105.20370700790409,
+      39.97970510309423
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z15-light-desktop1440x900.png",
+   "label": "before",
+   "job": "express-z15",
+   "group": "symbols",
+   "hash": "#15/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=light#15/39.97432/-105.20802",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.22346952392668,
+      39.966919929591
+     ],
+     [
+      -105.19257047607515,
+      39.981719269249254
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z15-dark-phone402x655.png",
+   "label": "before",
+   "job": "express-z15",
+   "group": "symbols",
+   "hash": "#15/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=dark#15/39.97432/-105.20802",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.21233299209588,
+      39.96893447256099
+     ],
+     [
+      -105.20370700790409,
+      39.97970510309423
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z15-dark-desktop1440x900.png",
+   "label": "before",
+   "job": "express-z15",
+   "group": "symbols",
+   "hash": "#15/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=dark#15/39.97432/-105.20802",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.22346952392668,
+      39.966919929591
+     ],
+     [
+      -105.19257047607515,
+      39.981719269249254
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z16-light-phone402x655.png",
+   "label": "before",
+   "job": "express-z16",
+   "group": "symbols",
+   "hash": "#16/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.97432/-105.20802",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.21017649604762,
+      39.971627289322214
+     ],
+     [
+      -105.20586350395173,
+      39.97701260459081
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z16-light-desktop1440x900.png",
+   "label": "before",
+   "job": "express-z16",
+   "group": "symbols",
+   "hash": "#16/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.97432/-105.20802",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.21574476196305,
+      39.970620064938174
+     ],
+     [
+      -105.20029523803707,
+      39.978019734772204
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z16-dark-phone402x655.png",
+   "label": "before",
+   "job": "express-z16",
+   "group": "symbols",
+   "hash": "#16/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.97432/-105.20802",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.21017649604762,
+      39.971627289322214
+     ],
+     [
+      -105.20586350395173,
+      39.97701260459081
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/express-z16-dark-desktop1440x900.png",
+   "label": "before",
+   "job": "express-z16",
+   "group": "symbols",
+   "hash": "#16/39.97432/-105.20802",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.97432/-105.20802",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.20802,
+     39.97432
+    ],
+    "bounds": [
+     [
+      -105.21574476196305,
+      39.970620064938174
+     ],
+     [
+      -105.20029523803707,
+      39.978019734772204
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z14-light-phone402x655.png",
+   "label": "before",
+   "job": "airport-z14",
+   "group": "symbols",
+   "hash": "#14/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=light#14/39.96012/-104.89716",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.90578598419258,
+      39.949346283378674
+     ],
+     [
+      -104.888534015809,
+      39.97089201939443
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z14-light-desktop1440x900.png",
+   "label": "before",
+   "job": "airport-z14",
+   "group": "symbols",
+   "hash": "#14/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=light#14/39.96012/-104.89716",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.9280590478514,
+      39.94531598378484
+     ],
+     [
+      -104.86626095214832,
+      39.974920811851916
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z14-dark-phone402x655.png",
+   "label": "before",
+   "job": "airport-z14",
+   "group": "symbols",
+   "hash": "#14/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=dark#14/39.96012/-104.89716",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.90578598419258,
+      39.949346283378674
+     ],
+     [
+      -104.888534015809,
+      39.97089201939443
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z14-dark-desktop1440x900.png",
+   "label": "before",
+   "job": "airport-z14",
+   "group": "symbols",
+   "hash": "#14/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=dark#14/39.96012/-104.89716",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.9280590478514,
+      39.94531598378484
+     ],
+     [
+      -104.86626095214832,
+      39.974920811851916
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z15-light-phone402x655.png",
+   "label": "before",
+   "job": "airport-z15",
+   "group": "symbols",
+   "hash": "#15/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=light#15/39.96012/-104.89716",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.90147299209607,
+      39.95473335383576
+     ],
+     [
+      -104.89284700790428,
+      39.96550622185757
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z15-light-desktop1440x900.png",
+   "label": "before",
+   "job": "airport-z15",
+   "group": "symbols",
+   "hash": "#15/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=light#15/39.96012/-104.89716",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.91260952392626,
+      39.95271839241903
+     ],
+     [
+      -104.88171047607473,
+      39.96752080648906
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z15-dark-phone402x655.png",
+   "label": "before",
+   "job": "airport-z15",
+   "group": "symbols",
+   "hash": "#15/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=dark#15/39.96012/-104.89716",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.90147299209607,
+      39.95473335383576
+     ],
+     [
+      -104.89284700790428,
+      39.96550622185757
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z15-dark-desktop1440x900.png",
+   "label": "before",
+   "job": "airport-z15",
+   "group": "symbols",
+   "hash": "#15/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=dark#15/39.96012/-104.89716",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.91260952392626,
+      39.95271839241903
+     ],
+     [
+      -104.88171047607473,
+      39.96752080648906
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z16-light-phone402x655.png",
+   "label": "before",
+   "job": "airport-z16",
+   "group": "symbols",
+   "hash": "#16/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.96012/-104.89716",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.89931649604782,
+      39.95742672995465
+     ],
+     [
+      -104.89500350395191,
+      39.96281316396758
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z16-light-desktop1440x900.png",
+   "label": "before",
+   "job": "airport-z16",
+   "group": "symbols",
+   "hash": "#16/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.96012/-104.89716",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.90488476196222,
+      39.95641929634269
+     ],
+     [
+      -104.88943523803624,
+      39.963820503382635
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z16-dark-phone402x655.png",
+   "label": "before",
+   "job": "airport-z16",
+   "group": "symbols",
+   "hash": "#16/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.96012/-104.89716",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.89931649604782,
+      39.95742672995465
+     ],
+     [
+      -104.89500350395191,
+      39.96281316396758
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/airport-z16-dark-desktop1440x900.png",
+   "label": "before",
+   "job": "airport-z16",
+   "group": "symbols",
+   "hash": "#16/39.96012/-104.89716",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.96012/-104.89716",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -104.89716,
+     39.96012
+    ],
+    "bounds": [
+     [
+      -104.90488476196222,
+      39.95641929634269
+     ],
+     [
+      -104.88943523803624,
+      39.963820503382635
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z14-light-phone402x655.png",
+   "label": "before",
+   "job": "pairplane-z14",
+   "group": "symbols",
+   "hash": "#14/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=light#14/39.95881/-105.16874",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.17736598419224,
+      39.94803607700314
+     ],
+     [
+      -105.16011401580866,
+      39.96958222578462
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z14-light-desktop1440x900.png",
+   "label": "before",
+   "job": "pairplane-z14",
+   "group": "symbols",
+   "hash": "#14/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=light#14/39.95881/-105.16874",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.19963904785207,
+      39.94400570021773
+     ],
+     [
+      -105.137840952149,
+      39.9736110954438
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z14-dark-phone402x655.png",
+   "label": "before",
+   "job": "pairplane-z14",
+   "group": "symbols",
+   "hash": "#14/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=dark#14/39.95881/-105.16874",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.17736598419224,
+      39.94803607700314
+     ],
+     [
+      -105.16011401580866,
+      39.96958222578462
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z14-dark-desktop1440x900.png",
+   "label": "before",
+   "job": "pairplane-z14",
+   "group": "symbols",
+   "hash": "#14/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=dark#14/39.95881/-105.16874",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.19963904785207,
+      39.94400570021773
+     ],
+     [
+      -105.137840952149,
+      39.9736110954438
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z15-light-phone402x655.png",
+   "label": "before",
+   "job": "pairplane-z15",
+   "group": "symbols",
+   "hash": "#15/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=light#15/39.95881/-105.16874",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.17305299209634,
+      39.953423250647404
+     ],
+     [
+      -105.16442700790456,
+      39.964196325052114
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z15-light-desktop1440x900.png",
+   "label": "before",
+   "job": "pairplane-z15",
+   "group": "symbols",
+   "hash": "#15/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=light#15/39.95881/-105.16874",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.18418952392483,
+      39.95140825063447
+     ],
+     [
+      -105.15329047607331,
+      39.96621094828399
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z15-dark-phone402x655.png",
+   "label": "before",
+   "job": "pairplane-z15",
+   "group": "symbols",
+   "hash": "#15/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=dark#15/39.95881/-105.16874",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.17305299209634,
+      39.953423250647404
+     ],
+     [
+      -105.16442700790456,
+      39.964196325052114
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z15-dark-desktop1440x900.png",
+   "label": "before",
+   "job": "pairplane-z15",
+   "group": "symbols",
+   "hash": "#15/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=dark#15/39.95881/-105.16874",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.18418952392483,
+      39.95140825063447
+     ],
+     [
+      -105.15329047607331,
+      39.96621094828399
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z16-light-phone402x655.png",
+   "label": "before",
+   "job": "pairplane-z16",
+   "group": "symbols",
+   "hash": "#16/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.95881/-105.16874",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.1708964960481,
+      39.956116678360274
+     ],
+     [
+      -105.1665835039522,
+      39.96150321556459
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z16-light-desktop1440x900.png",
+   "label": "before",
+   "job": "pairplane-z16",
+   "group": "symbols",
+   "hash": "#16/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.95881/-105.16874",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.17646476196332,
+      39.955109225449235
+     ],
+     [
+      -105.16101523803735,
+      39.96251057427892
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z16-dark-phone402x655.png",
+   "label": "before",
+   "job": "pairplane-z16",
+   "group": "symbols",
+   "hash": "#16/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.95881/-105.16874",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.1708964960481,
+      39.956116678360274
+     ],
+     [
+      -105.1665835039522,
+      39.96150321556459
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-before/pairplane-z16-dark-desktop1440x900.png",
+   "label": "before",
+   "job": "pairplane-z16",
+   "group": "symbols",
+   "hash": "#16/39.95881/-105.16874",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.95881/-105.16874",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.16874,
+     39.95881
+    ],
+    "bounds": [
+     [
+      -105.17646476196332,
+      39.955109225449235
+     ],
+     [
+      -105.16101523803735,
+      39.96251057427892
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "summary": {
+  "total": 6,
+  "identical": 6,
+  "differing": 0,
+  "maxDiffOverall": 0,
+  "totalNonzero": 0
+ },
+ "results": [
+  {
+   "file": "pick-railA-union-z16-light-desktop1440x900.png",
+   "width": 1440,
+   "height": 900,
+   "nonzeroPixels": 0,
+   "totalPixels": 1296000,
+   "maxPerChannel": {
+    "r": 0,
+    "g": 0,
+    "b": 0
+   },
+   "maxChannelDiff": 0
+  },
+  {
+   "file": "raillong-se-z12-light-desktop1440x900.png",
+   "width": 1440,
+   "height": 900,
+   "nonzeroPixels": 0,
+   "totalPixels": 1296000,
+   "maxPerChannel": {
+    "r": 0,
+    "g": 0,
+    "b": 0
+   },
+   "maxChannelDiff": 0
+  },
+  {
+   "file": "union-z15-dark-phone402x655.png",
+   "width": 402,
+   "height": 655,
+   "nonzeroPixels": 0,
+   "totalPixels": 263310,
+   "maxPerChannel": {
+    "r": 0,
+    "g": 0,
+    "b": 0
+   },
+   "maxChannelDiff": 0
+  },
+  {
+   "file": "union-z15-light-desktop1440x900.png",
+   "width": 1440,
+   "height": 900,
+   "nonzeroPixels": 0,
+   "totalPixels": 1296000,
+   "maxPerChannel": {
+    "r": 0,
+    "g": 0,
+    "b": 0
+   },
+   "maxChannelDiff": 0
+  },
+  {
+   "file": "union-z8.75-light-desktop1440x900.png",
+   "width": 1440,
+   "height": 900,
+   "nonzeroPixels": 0,
+   "totalPixels": 1296000,
+   "maxPerChannel": {
+    "r": 0,
+    "g": 0,
+    "b": 0
+   },
+   "maxChannelDiff": 0
+  },
+  {
+   "file": "union-z8.75-light-phone402x655.png",
+   "width": 402,
+   "height": 655,
+   "nonzeroPixels": 0,
+   "totalPixels": 263310,
+   "maxPerChannel": {
+    "r": 0,
+    "g": 0,
+    "b": 0
+   },
+   "maxChannelDiff": 0
+  }
+ ]
+}
