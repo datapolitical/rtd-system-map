@@ -319,6 +319,7 @@ try {
         for (const zoom of place.zooms ?? CAP_ZOOMS) {
           for (const fade of TREATMENT_LIST.length ? TREATMENT_LIST : FADES) {
             const treatment = TREATMENT_LIST.length ? fade : null;
+            if (process.env.VIEWS && !process.env.VIEWS.split(',').includes(`${placeName}:${zoom}:${theme}`)) continue;
             // Fresh fixture before each shot: a real feed snapshot (~10s poll)
             // may overwrite the source between shots. Inject, verify the source
             // is still the fixture and live layers render in-viewport, shoot to
@@ -336,7 +337,7 @@ try {
                 const { railInk } = await import('/js/sheets/style.js');
                 const dir = await (await fetch('/data/directory.json')).json();
                 const col = new Map(dir.routes.map((r) => [r.route, r.color]));
-                for (const f of d.features) if (f.properties.mode === 'rail') f.properties.ink = col.get(f.properties.route) ? railInk(theme, col.get(f.properties.route)).ink : '#f7f3ea';
+                for (const f of d.features) if (f.properties.mode === 'rail') { f.properties.ink = col.get(f.properties.route) ? railInk(theme, col.get(f.properties.route)).ink : '#f7f3ea'; f.properties.line = col.get(f.properties.route) ? railInk(theme, col.get(f.properties.route)).line : '#f7f3ea'; }
                 return window.__rtdLiveSet(d);
               }, { d: data, theme });
               if (treatment) await page.evaluate((t) => window.__rtdSetTreatment(t), treatment);
