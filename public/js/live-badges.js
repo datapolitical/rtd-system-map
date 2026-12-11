@@ -13,7 +13,7 @@ export const TREATMENTS = {
   // Chris's pick (2026-12-10, "B" with "a little more pointy and a slight halo"): badges fade to
   // 30% so the moving marks are the only strong colour; each train is a pointed pin with a bold
   // contrasting ring and a soft glow in its line's colour.
-  ringfade: { badge: { opacity: 0.3 }, train: { ring: 3.5, halo: 7, pointy: true } },
+  ringfade: { badge: { opacity: 0.3 }, train: { ring: 3, halo: 6, pointy: true } },
 };
 export const DEFAULT_TREATMENT = 'ringfade';
 

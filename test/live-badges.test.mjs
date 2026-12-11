@@ -46,5 +46,5 @@ test('clearBadges puts every badge back exactly as drawn; none changes nothing',
 test('Chris\'s pick is the default: faded badges, ringed pointed train with a halo', () => {
   assert.equal(DEFAULT_TREATMENT, 'ringfade');
   assert.equal(TREATMENTS.ringfade.badge.opacity, 0.3);
-  assert.deepEqual(TREATMENTS.ringfade.train, { ring: 3.5, halo: 7, pointy: true });
+  assert.deepEqual(TREATMENTS.ringfade.train, { ring: 3, halo: 6, pointy: true });
 });

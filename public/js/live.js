@@ -55,7 +55,7 @@ export function vehicleLayers(theme) {
     { id: 'live-trains', type: 'symbol', source: 'live-vehicles', minzoom: TRAINS_FROM,
       filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
         'icon-image': ['concat', 'live-rail-', ['get', 'route']],
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.3],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.15],
         'text-field': ['get', 'route'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9.75, 9, 16, 13],
         'text-allow-overlap': true, 'text-ignore-placement': true,
       }, paint: { 'text-color': ['get', 'ink'], 'icon-opacity': offOpacity, 'text-opacity': offOpacity } },
@@ -388,6 +388,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     return true;
   }
   return {
+    qa,
     alertTap,
     // The style was replaced: what live-now captured belonged to the old one (clear it first).
     styleChanged: () => { forgetLiveNow(); install(); },
