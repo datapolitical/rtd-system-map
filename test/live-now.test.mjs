@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, setStoppedAll, expand, setLineFade, lineFade } from '../public/js/live-now.js';
+import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, forgetLiveNow, idleWidth, onStoppedAll, setStoppedAll, expand } from '../public/js/live-now.js';
 
 // 2026-12-07 is a Monday. Synthetic feed tables in the build's departures shape.
 const index = (exceptions = []) => ({
@@ -103,26 +103,65 @@ test('apply then clear restores the static map exactly (Live-off parity)', () =>
   assert.deepEqual(layers[2].filter, letterFilter);
 });
 
-test('line fade multiplier touches only line layers and restores on clear', () => {
-  assert.equal(lineFade, 1);
-  const layers = [
-    { id: 'bus-1', type: 'line', paint: { 'line-width': ['match', ['get', 'cls'], 'c60', 1.6, 2] }, filter: undefined },
-    { id: 'letter-1', type: 'symbol', paint: {}, filter: ['==', ['get', 'route'], 'A'] },
-  ];
-  const map = {
-    getStyle: () => ({ layers }),
-    getLayer: (id) => layers.find((l) => l.id === id),
-    setPaintProperty(id, prop, value) { layers.find((x) => x.id === id).paint[prop] = value; },
-    setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; },
+test('a replaced style is not restored from the old style\'s captures', () => {
+  const fake = (width) => {
+    const layers = [{ id: 'rail-2', type: 'line', paint: { 'line-width': width }, filter: ['==', ['get', 'kind'], 'rail'] }];
+    return { layers, getStyle: () => ({ layers }), getLayer: (id) => layers.find((l) => l.id === id),
+      setPaintProperty(id, prop, value) { layers.find((x) => x.id === id).paint[prop] = value; },
+      setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; } };
   };
-  const tiers = new Map([['15', { running: true, cls: 'c15', wait: 10 }]]);
-  setLineFade(0.7);
-  applyLiveNow(map, tiers, new Map([['15', 'bus']]));
-  assert.deepEqual(layers[0].paint['line-opacity'], ['*', ['case', layers[0].paint['line-opacity'][1][1], 0.35, 1], 0.7].slice(0,1) ? layers[0].paint['line-opacity'] : null);
-  assert.equal(layers[0].paint['line-opacity'][0], '*');
-  assert.equal(layers[0].paint['line-opacity'][2], 0.7);
-  assert.equal(layers[1].paint['line-opacity'], undefined, 'symbol layers untouched');
+  const modes = new Map([['A', 'rail']]);
+  const tiers = new Map([['A', { running: false }]]);
+  const before = fake(5);
+  applyLiveNow(before, tiers, modes);
+  const after = fake(7); // the new (theme) style's own layers
+  forgetLiveNow();
+  applyLiveNow(after, tiers, modes);
+  clearLiveNow(after);
+  assert.equal(after.layers[0].paint['line-width'], 7, 'the new style gets its own width back, not the old style\'s 5');
+});
+
+test('onStoppedAll hands back its unsubscribe, and Live code no longer hangs off globalThis', async () => {
+  let calls = 0;
+  const off = onStoppedAll(() => { calls++; });
+  setStoppedAll(['Q']); assert.equal(calls, 1);
+  off();
+  setStoppedAll([]); assert.equal(calls, 1, 'a removed listener is not called');
+  assert.equal(globalThis.__rtdLiveStopAll, undefined);
+  assert.equal(globalThis.__rtdLiveNow, undefined);
+  const { readFile } = await import('node:fs/promises');
+  for (const f of ['live-now.js', 'live.js', 'sheets/pick.js']) assert.doesNotMatch(await readFile(new URL(`../public/js/${f}`, import.meta.url), 'utf8'), /__rtdLive/, f);
+});
+
+test('the half-step drawings (rail-1.5) are restyled too, not left drawn', () => {
+  const layers = ['rail-1', 'rail-1.5', 'rail-rim-2.5', 'letter-1.5'].map((id) => ({ id, type: id.startsWith('letter') ? 'symbol' : 'line', paint: { 'line-width': 5 }, filter: ['==', ['get', 'kind'], 'x'] }));
+  const map = { getStyle: () => ({ layers }), getLayer: (id) => layers.find((l) => l.id === id),
+    setPaintProperty(id, prop, value) { layers.find((x) => x.id === id).paint[prop] = value; },
+    setFilter(id, filter) { layers.find((x) => x.id === id).filter = filter; } };
+  applyLiveNow(map, new Map([['A', { running: false }]]), new Map([['A', 'rail']]));
+  assert.equal(JSON.stringify(layers.find((l) => l.id === 'rail-1.5').paint['line-opacity']).includes('"A"'), true);
+  assert.equal(JSON.stringify(layers.find((l) => l.id === 'letter-1.5').filter).includes('"A"'), true);
   clearLiveNow(map);
-  assert.equal(layers[0].paint['line-opacity'], 1, 'restored when Live turns off');
-  setLineFade(1);
+});
+
+test('an idle rail line goes to a hairline under a zoom-curved width too (the styles\' own shape)', async () => {
+  const { validateStyleMin } = await import('@maplibre/maplibre-gl-style-spec');
+  const curve = ['interpolate', ['linear'], ['zoom'], 10, 3.6, 11, 4];
+  const idle = ['in', ['get', 'route'], ['literal', ['A']]];
+  const w = idleWidth(curve, idle, 1);
+  assert.deepEqual(w.slice(0, 3), ['interpolate', ['linear'], ['zoom']]);
+  assert.deepEqual(w[4], ['case', idle, 1, 3.6]);
+  assert.deepEqual(w[6], ['case', idle, 1, 4]);
+  assert.deepEqual(idleWidth(5, idle, 1), ['case', idle, 1, 5]);
+  assert.equal(idleWidth(['+', 1, 2], idle, 1), null);
+  const style = { version: 8, sources: { s: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } }, layers: [{ id: 'r', type: 'line', source: 's', paint: { 'line-width': w } }] };
+  assert.deepEqual(validateStyleMin(style), [], 'MapLibre accepts it');
+  const layers = [{ id: 'rail-1.5', type: 'line', paint: { 'line-width': curve }, filter: ['all'] }, { id: 'rail-rim-1.5', type: 'line', paint: { 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 7, 12, 7.6] }, filter: ['all'] }];
+  const map = { getStyle: () => ({ layers }), getLayer: (id) => layers.find((l) => l.id === id),
+    setPaintProperty(id, prop, value) { layers.find((x) => x.id === id).paint[prop] = value; }, setFilter() {} };
+  applyLiveNow(map, new Map([['A', { running: false }]]), new Map([['A', 'rail']]));
+  assert.equal(JSON.stringify(layers[0].paint['line-width']).includes('"case"'), true);
+  assert.equal(JSON.stringify(layers[1].paint['line-width']).includes('2.4'), true);
+  clearLiveNow(map);
+  assert.deepEqual(layers[0].paint['line-width'], curve);
 });

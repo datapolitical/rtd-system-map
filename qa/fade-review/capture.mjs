@@ -213,9 +213,9 @@ async function openTheme(browser, theme, directory, meta) {
   if (pressed !== 'true') await page.click('#live-button');
   await page.waitForFunction(() => document.querySelector('#live-button')?.getAttribute('aria-pressed') === 'true', null, { timeout: 30_000 });
   // Source + layers install once directory/routes load; LiveNow tiers once
-  // the departures tables load (__rtdLiveNow is set in recomputeNow).
+  // the departures tables load (window.sheetsLive.qa exists once Live is installed).
   await page.waitForFunction(() => { const m = window.sheetsMap; return m?.getSource('live-vehicles') && m.getLayer('live-buses'); }, null, { timeout: 90_000 });
-  await page.waitForFunction(() => typeof window.__rtdSetLineFade === 'function' && window.__rtdLiveNow, null, { timeout: 90_000 }).catch(() => {});
+  await page.waitForFunction(() => window.sheetsLive?.qa, null, { timeout: 90_000 }).catch(() => {});
   await page.waitForFunction(() => window.sheetsReady && window.sheetsMap.loaded(), null, { timeout: 90_000 }).catch(() => {});
   page.__fixtureErrors = errors;
   return { context, page };
@@ -337,9 +337,9 @@ try {
                 const dir = await (await fetch('/data/directory.json')).json();
                 const col = new Map(dir.routes.map((r) => [r.route, r.color]));
                 for (const f of d.features) if (f.properties.mode === 'rail') f.properties.ink = col.get(f.properties.route) ? railInk(theme, col.get(f.properties.route)).ink : '#f7f3ea';
-                return window.__rtdLiveSet(d);
+                return window.sheetsLive.qa.drawSnapshot(d);
               }, { d: data, theme });
-              if (treatment) await page.evaluate((t) => window.__rtdSetTreatment(t), treatment);
+              if (treatment) await page.evaluate((t) => window.sheetsLive.qa.setTreatment(t), treatment);
               else if (!await applyFade(page, fade)) throw new Error(`line fade ${fade} did not reach bus line opacity (${placeName} z${zoom} ${theme})`);
               await settle(page);
               if (!await sourceIsFixture(page)) continue;
@@ -398,7 +398,7 @@ if (doCaps) {
   fs.writeFileSync(manifestPath, JSON.stringify({
     label: 'Live every-vehicle · line fade review (downtown & Colorado/Alameda, zooms 10/12/14, light+dark, fade 1/0.7/0.45)',
     engine: 'webkit (Playwright), iPhone viewport 390x844',
-    note: 'Live on (button pressed, LiveNow restyle applied); REAL vehicle positions recorded from the live relay (real-snapshot.json) and redrawn through the page\'s own draw path (__rtdLiveSet), source verified still-fixture and queryRenderedFeatures>0 in-viewport before each shot (retaken if a feed poll overwrote mid-shot); fade via window.__rtdSetLineFade. The stop-group key box at downtown z12+ is the map\'s own #key overlay, not a picked card.',
+    note: 'Live on (button pressed, LiveNow restyle applied); REAL vehicle positions recorded from the live relay (real-snapshot.json) and redrawn through the page\'s own draw path (window.sheetsLive.qa.drawSnapshot), source verified still-fixture and queryRenderedFeatures>0 in-viewport before each shot (retaken if a feed poll overwrote mid-shot); treatment via window.sheetsLive.qa.setTreatment. The stop-group key box at downtown z12+ is the map\'s own #key overlay, not a picked card.',
     shots,
     skipped,
   }, null, 1) + '\n');

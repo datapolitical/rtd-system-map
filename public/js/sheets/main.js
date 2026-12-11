@@ -107,10 +107,16 @@ function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
-  const live = liveView?.styleParts(t);
+  const live = liveView?.styleParts(t, style.layers);
   if (live) {
     Object.assign(style.sources, live.sources);
-    style.layers.push(...live.layers);
+    // A line's alert mark sits behind each sheet's labels and in front of its lines; the rest on top
+    // (live.js belowLabels).
+    for (const { before, layer } of live.under) {
+      const at = before ? style.layers.findIndex((l) => l.id === before) : -1;
+      if (at >= 0) style.layers.splice(at, 0, layer); else style.layers.push(layer);
+    }
+    style.layers.push(...live.over);
   }
   // Land cover uses the continuous base source. Each drawing's roads and
   // labels also read the ground tiles, at a stable zoom for that drawing.
@@ -623,6 +629,7 @@ map.on('idle', () => {
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
 map.on('click', (e) => {
+  if (liveView?.alertTap?.(e)) return;
   opener = null;
   found.remove();
   foundPlace = null;
@@ -1054,6 +1061,7 @@ const startLive = async () => {
   try {
     const { initLive } = await import('../live.js');
     liveView = initLive(map, { meta, directory: readDirectory, theme, changed: placeKey });
+    window.sheetsLive = liveView; // QA hooks (capture.mjs), like window.sheetsMap
     liveButton.removeEventListener('click', startLive);
     liveButton.click();
   } catch {
