@@ -17,7 +17,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
       classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name), add: (...names) => names.forEach((n) => classes.add(n)), contains: (name) => classes.has(name), remove: (...names) => names.forEach((n) => classes.delete(n)) } };
   };
   const label = element(), button = element(), status = element();
-  const context = { scale() {}, beginPath() {}, moveTo() {}, arc() {}, closePath() {}, stroke() {}, fill() {},
+  const context = { scale() {}, beginPath() {}, moveTo() {}, lineTo() {}, fillText() {}, arc() {}, closePath() {}, stroke() {}, fill() {},
     getImageData: () => ({ width: 56, height: 56, data: new Uint8ClampedArray(56 * 56 * 4) }) };
   replace('document', { hidden: false, addEventListener() {}, querySelector: (q) => q === '#live-button' ? button : status, createElement: () => ({ getContext: () => context }) });
   replace('location', { href: 'https://example.com/', protocol: 'https:' });
@@ -49,15 +49,15 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   map.emit('idle');
   const source = () => map.getSource('live-vehicles');
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
-  assert.equal(map.layers.size, 3);
+  assert.equal(map.layers.size, 6, 'vehicle layers plus Live 2b alert layers');
   assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
   assert.match(label.textContent, /Live, just now/);
   theme = 'dark';
   map.sources.clear(); map.layers.clear(); // setStyle's diff removes runtime sources/layers, retains images
   live.styleChanged();
-  assert.equal(map.layers.size, 3);
+  assert.equal(map.layers.size, 6, 'vehicle layers plus Live 2b alert layers');
   assert.equal(source().data.features.length, 1);
-  assert.equal(map.updated, 2, 'bus and rail image pixels are refreshed for the new theme');
+  assert.equal(map.updated, 5, 'bus, rail and alert badge pixels are refreshed for the new theme');
   button.click();
   assert.equal(source().data.features.length, 0);
   assert.equal(label.textContent, 'Live');

@@ -445,7 +445,20 @@ map for right now:
   - Tapping a mark shows RTD's text.
   - Only alerts in effect now that change service are drawn. The rest are in
     the panels.
-  - A line whose alert stops all its service draws as not running.
+  - A line whose alert stops all its service draws as not running, but only
+    when RTD's alert names the line itself (not one trip, stop or direction
+    of it) and is in effect now. A canceled trip leaves its line drawn
+    normally, with its alert mark.
+  - An elevator badge needs the alert's headline to be about the elevator; a
+    closure that only says to use one stays a closure.
+  - Marks go under place and station names, which are never covered. A line's
+    mark always draws; its tag (the route) shows where there is room, so the
+    whole-metro view shows a warning on each affected line and the letters
+    appear as the map zooms in.
+  - The alert's link is offered only if it is https. The popup's styling is
+    its own: other popups look the same with Live off.
+  - "Live alerts aren't loading" shows only when positions are fine and there
+    are alerts on the map; late or missing positions come first.
 
 While Live is on, the button reads "Live, just now" with the live mark: the
 age of the positions shown, never a clock time. Under 30 seconds old it says
@@ -3497,8 +3510,14 @@ are deferred, not ruled out. See "Open questions".
     opening view waited for them. The glyphs are served as protobuf so
     Cloudflare compresses them (`public/_headers`). Measured 2026-11-12 on slow 4G (390 px phone, 4x
     CPU): drawn at 5.9 s, was 8.9 s; opening view settled at 6.5 s, was 12 s.
-  - The page stages nearby drawings' tiles in MapLibre as soon as their
-    tile zooms can cover the view. It keeps staging while the camera moves.
+  - The opening requests only the visible drawing's tiles, except a whole-district
+    opening also prepares its first local drawing for lettering coverage during
+    a fast cold zoom. Opening preload
+    responses are shared by all their sources, with a separate transferable
+    buffer for each consumer. The page stages nearby drawings' tiles in
+    MapLibre while the camera moves, as soon as their tile zooms can cover
+    the view. The first-visit offline handoff reads tiles only from the HTTP
+    cache; an absent entry waits for a later controlled request.
     At a drawing boundary, the outgoing lines and labels stay together until
     the incoming transit and streets cover the viewport. Only one drawing
     contributes transit, streets and label placement in a frame. If a fast move outgrows the
@@ -6433,6 +6452,24 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   was hidden for about 250 m into Union Station and never met the mark. Ink
   buses stay under rail. Below zoom 12 it stays under rail (a knot across
   the rail fan in the trial); revisit if the zoom 10 to 11 overview needs it.
+
+- 2026-12-10: Live 2b review fixes (PR #370, with cleanups to Live 2a, PR #371).
+  A NO_SERVICE alert stops a whole line only if it names the line by itself
+  and is in effect; trip-, stop- and direction-level alerts draw their mark
+  and nothing more. Route marks' icons always draw at every zoom (all-yield
+  hid every one at z10), tag text yields to names; the mark sits halfway
+  along the line's longest branch. Popup styling is scoped to the Live alert
+  popup; links are https only; elevator needs the headline. Live 2a's
+  globals (`__rtdLiveStopAll`, `__rtdLiveNow`) are gone: `live-phrases.js`
+  carries the route phrases to the card.
+
+- 2026-12-10: First-visit tile requests (#194): share opening preload bytes
+  across tile sources without transferring away the saved buffer; stage
+  neighbouring drawings only during camera movement or an unfinished handoff.
+  The whole-district drawing still prepares its first local lettering fallback
+  before a fast cold zoom; it is required coverage, not a speculative next view.
+  The offline tile handoff uses HTTP-cache-only reads so registration cannot
+  download the same tile again. Opening glyph, tile and shader preparation stays.
 
 ## Sources
 

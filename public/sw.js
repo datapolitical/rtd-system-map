@@ -161,8 +161,9 @@ async function run() {
 }
 
 // The files the first visit fetched before this worker was there to keep them: the page lists
-// them once it has drawn (js/sheets/main.js), and they are kept here, mostly from the browser's
-// own cache. The page also asks here for the check above, once it has drawn.
+// them once it has drawn (js/sheets/main.js). Tiles may ONLY come from the HTTP cache:
+// a missing/evicted entry waits for a later controlled visit, never another download.
+// The page also asks here for the check above, once it has drawn.
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'revalidate') { event.waitUntil(revalidate()); return; }
   if (event.data?.type !== 'keep' || !Array.isArray(event.data.urls)) return;
@@ -174,7 +175,9 @@ self.addEventListener('message', (event) => {
       const k = kind(url);
       if (!k) continue;
       url.hash = '';
-      const request = new Request(url.href, { mode: 'cors', credentials: 'omit' });
+      const request = new Request(url.href, k === 'tile'
+        ? { mode: 'same-origin', credentials: 'omit', cache: 'only-if-cached' }
+        : { mode: 'cors', credentials: 'omit' });
       const name = cacheFor(id, k);
       if (await (await caches.open(name)).match(request)) continue;
       try { await keep(name, request, await fetch(request)); } catch { /* offline again: the next visit keeps it */ }

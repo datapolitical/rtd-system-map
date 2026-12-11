@@ -26,6 +26,15 @@ test('the pill ages without a new snapshot; exact freshness boundaries and futur
   assert.match(statusAt(STALE_S + 0.01).line, /2 min ago/);
 });
 
+test('a failing alerts feed never outranks positions that are late, missing or still preparing, nor shows with nothing to draw', () => {
+  const alertsFailing = (list = [{ id: 'a' }]) => snapshot(undefined, { problem: { feeds: ['alerts'] }, alerts: { at, list } });
+  assert.match(statusAt(STALE_S + 5, { latest: alertsFailing() }).line, /2 min ago/, 'stale positions come first');
+  assert.match(statusAt(10, { latest: alertsFailing(), preparing: true }).line, /Loading/, 'preparing comes first');
+  assert.match(liveStatus({ latest: { v: 1, kind: 'snapshot', at: at * 1000, problem: { feeds: ['alerts'] }, alerts: { at, list: [{ id: 'a' }] } }, now: at * 1000, waited: 0 }).line, /Loading/, 'no positions yet comes first');
+  assert.equal(statusAt(10, { latest: snapshot(undefined, { problem: { feeds: ['alerts'] } }) }).line, null, 'alerts never loaded: nothing to draw, no line');
+  assert.equal(statusAt(10, { latest: alertsFailing([]) }).line, null, 'alerts loaded empty: nothing to draw, no line');
+});
+
 test('loading, transport, feed and protocol failures are plain and retain the last age', () => {
   const waiting = { latest: null, now: at * 1000, waited: WAIT_MS - 1 };
   assert.match(liveStatus(waiting).line, /Loading/);
@@ -35,7 +44,8 @@ test('loading, transport, feed and protocol failures are plain and retain the la
   assert.match(statusAt(10, { failed: true }).line, /Showing the last positions/);
   assert.equal(statusAt(10, { failed: true }).pulse, false);
   assert.match(statusAt(10, { latest: snapshot([], { problem: { feeds: ['vehicles'] } }) }).line, /aren’t loading/);
-  assert.equal(statusAt(10, { latest: snapshot(undefined, { problem: { feeds: ['alerts'] } }) }).line, null, 'Live 1 does not claim to display alerts');
+  const alertsFailing = { problem: { feeds: ['alerts'] }, alerts: { at, list: [{ id: 'a' }] } };
+  assert.match(statusAt(10, { latest: snapshot(undefined, alertsFailing) }).line, /alerts aren’t loading.*Positions are unaffected/);
   assert.match(statusAt(10, { incompatible: true }).line, /Reload/);
   assert.match(statusAt(10, { unavailable: true }).line, /can’t be drawn/);
   assert.match(statusAt(10, { preparing: true }).line, /Loading/);

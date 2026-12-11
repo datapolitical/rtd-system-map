@@ -70,6 +70,15 @@ const home = hub ? [hub[0], hub[1] - 0.035] : [(west + east) / 2, (south + north
 // empty: the host answers a file it doesn't have with the front page.
 const isTile = (path) => path.startsWith('/tiles/');
 const notTile = (data) => new Uint8Array(data)[0] === 0x3c;
+const readEarly = async (plain, signal) => {
+  const path = new URL(plain).pathname;
+  const response = await fetch(plain, { signal });
+  if (isTile(path) && !response.ok) return new ArrayBuffer(0);
+  if (!response.ok) throw new Error(`${response.status} ${plain}`);
+  const data = await response.arrayBuffer();
+  // The front page comes back with the tiles' own type (public/_headers): it is known by its "<".
+  return isTile(path) && notTile(data) ? new ArrayBuffer(0) : data;
+};
 let routeStopData = { type: 'FeatureCollection', features: [] };
 const readRouteStops = routeStopSource(new URL('../../data/route-stops.geojson', import.meta.url));
 let stopRequest = 0;
@@ -79,26 +88,37 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
   const path = new URL(plain).pathname;
   const early = window.early?.[path];
   if (early) {
-    delete window.early[path];
     const data = await early;
-    if (data) return { data };
+    // The continuous ground and a drawing's ground can ask for the same tile.
+    // Keep the opening promise for both; each worker transfer needs its own buffer.
+    // This is only the fixed startup set from index.html, never later views.
+    if (data) return { data: data.slice(0) };
+    // A failed page preload needs one shared retry, independent of either
+    // consumer's cancellation, just like the original page-owned preload.
+    const retry = window.early[path] === early ? (window.early[path] = readEarly(plain)) : window.early[path];
+    try { return { data: (await retry).slice(0) }; }
+    catch (error) {
+      if (window.early[path] === retry) delete window.early[path];
+      throw error;
+    }
   }
-  const response = await fetch(plain, { signal: abort.signal });
-  if (isTile(path) && !response.ok) return { data: new ArrayBuffer(0) };
-  if (!response.ok) throw new Error(`${response.status} ${plain}`);
-  const data = await response.arrayBuffer();
-  // The front page comes back with the tiles' own type (public/_headers): it is known by its "<".
-  return { data: isTile(path) && notTile(data) ? new ArrayBuffer(0) : data };
+  return { data: await readEarly(plain, abort.signal) };
 });
 // `only`: the drawings to install before the opening view is shown.
 function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
-  const live = liveView?.styleParts(t);
+  const live = liveView?.styleParts(t, style.layers);
   if (live) {
     Object.assign(style.sources, live.sources);
-    style.layers.push(...live.layers);
+    // A line's alert mark sits behind each sheet's labels and in front of its lines; the rest on top
+    // (live.js belowLabels).
+    for (const { before, layer } of live.under) {
+      const at = before ? style.layers.findIndex((l) => l.id === before) : -1;
+      if (at >= 0) style.layers.splice(at, 0, layer); else style.layers.push(layer);
+    }
+    style.layers.push(...live.over);
   }
   const mine = locateView?.styleParts();
   if (mine) {
@@ -623,6 +643,7 @@ map.on('idle', () => {
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
 map.on('click', (e) => {
+  if (liveView?.alertTap?.(e)) return;
   opener = null;
   found.remove();
   foundPlace = null;
@@ -1180,9 +1201,10 @@ for (const button of document.querySelectorAll('#steps button')) button.addEvent
 // A pinch, drag or double tap reaches the map through the picture (index.html), and moves it.
 map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 
-// Stage neighbouring drawings after the opening view is drawn, and keep
-// staging them as the camera moves. The offline copy waits until first
-// interaction or SETTLE_MS so it leaves the opening bandwidth to the map.
+// Install neighbouring layers after the opening view is drawn; their tiles
+// wait for camera movement, except the district's local lettering fallback.
+// The offline copy waits until first interaction or SETTLE_MS so it leaves
+// the opening bandwidth to the map.
 map.once('load', addOtherSheets);
 map.once('idle', () => {
   window.sheetsReady = true;
