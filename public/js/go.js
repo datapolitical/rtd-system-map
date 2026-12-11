@@ -104,9 +104,24 @@ export function bubbleText(b) {
   return `${b.route} · ${when}${b.est ? ' est.' : ''} · ${distanceText(b.dist)}`;
 }
 
+/**
+ * Pills that would sit on each other are drawn once: the soonest of a bunch keeps its pill and says how many more are
+ * with it ("+2 more"); the chips under the control still list every vehicle. `project(at)` is the map's screen point.
+ */
+export function declutter(list, project, { w = 46, h = 28 } = {}) {
+  const kept = [];
+  for (const b of list) {
+    const p = project(b.at);
+    const into = kept.find((k) => Math.abs(k.p[0] - p[0]) < w && Math.abs(k.p[1] - p[1]) < h);
+    if (into) into.b.more = (into.b.more ?? 0) + 1;
+    else kept.push({ b: { ...b, more: 0 }, p });
+  }
+  return kept.map((k) => k.b);
+}
+
 /** The words beside a vehicle's pill on the map: its route number is in the pill itself. */
 export function bubbleWords(b) {
-  return `${b.minutes < 1 ? 'Now' : `${b.minutes} min`}${b.est ? ' est.' : ''} · ${distanceText(b.dist)}`;
+  return `${b.minutes < 1 ? 'Now' : `${b.minutes} min`}${b.est ? ' est.' : ''} · ${distanceText(b.dist)}${b.more ? ` · +${b.more} more` : ''}`;
 }
 
 /** GeoJSON for the vehicles heading toward the rider: a point each, with its route number and its words (live.js adds the colour). */

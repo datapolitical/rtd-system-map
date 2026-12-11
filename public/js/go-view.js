@@ -6,7 +6,7 @@
 // It is not written to the address, history or storage, and no request carries it: the stops the
 // relay is asked about come from the map's centre rounded to ~1 km (go.js watchedStops), the
 // same thing the map's tile requests already show.
-import { bubbles, bubbleData, bubbleText, nearestStops, watchedStops, alertsNear, goLine, distanceText } from './go.js';
+import { bubbles, declutter, bubbleData, bubbleText, nearestStops, watchedStops, alertsNear, goLine, distanceText } from './go.js';
 
 const EVERY_MS = 5000;
 const STRIP_EVERY_MS = 15000;
@@ -15,7 +15,7 @@ const ZOOM = 14.5;
 export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode, streamUrl, els }) {
   const { line, chips, strip, root } = els;
   let on = false, timer = null, stripTimer = null, features = null, watch = null, asked = false, near = [], nearKey = '', drawing = 0;
-  const move = () => { if (on && !locate.active) schedule(); };
+  const move = () => { if (on) schedule(); }; // pills are decluttered in screen space, so a zoom or pan redraws them
   let queued = null;
   const schedule = () => { clearTimeout(queued); queued = setTimeout(update, 250); };
 
@@ -34,7 +34,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     watch?.watch(watchedStops(features, map.getCenter().toArray()));
     const state = predictions(now);
     const list = bubbles({ vehicles: live.go.vehicles(), origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
-    live.go.draw(bubbleData(list));
+    live.go.draw(bubbleData(declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; })));
     const alerts = alertsNear(live.go.alerts(), o.at).length;
     const why = o.from === 'map' ? (locate.denied ? ' · location denied, so this is from the map centre' : ' · location is off, so this is from the map centre') : '';
     line.textContent = goLine({ from: o.from, heading: list.length, alerts }) + why;

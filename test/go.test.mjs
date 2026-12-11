@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
+import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, declutter, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
 import { readView, writeView, withMode } from '../public/js/sheets/address.js';
 
 const here = [-104.9903, 39.7392];
@@ -109,4 +109,13 @@ test('the share link carries the mode and nothing of the rider', () => {
 test('bus tiers take their colour slot from the data: busiest first, ties by name', () => {
   const routes = [{ mode: 'bus', tier: 'hourly', wk: 60 }, { mode: 'bus', tier: 'frequent', wk: 10 }, { mode: 'bus', tier: 'frequent', wk: 8 }, { mode: 'bus', tier: 'peak', wk: null }, { mode: 'rail', tier: 'frequent', wk: 5 }];
   assert.deepEqual(tierOrder(routes), ['frequent', 'hourly', 'peak']);
+});
+
+test('pills that would sit on each other are drawn once, saying how many more are with it', () => {
+  const list = [veh('a', '204', [0, 0], 0), veh('b', 'FF', [0, 0], 0), veh('c', 'DASH', [0, 0], 0), veh('d', '15L', [0, 0], 0)];
+  const at = { a: [100, 100], b: [110, 104], c: [100, 90], d: [300, 100] };
+  const drawn = declutter(list.map((v) => ({ ...v, at: v.id })), (id) => at[id]);
+  assert.deepEqual(drawn.map((b) => [b.route, b.more]), [['204', 2], ['15L', 0]]);
+  assert.match(bubbleWords({ minutes: 1, est: true, dist: 100, more: 2 }), /\+2 more$/);
+  assert.doesNotMatch(bubbleWords({ minutes: 1, est: true, dist: 100, more: 0 }), /more/);
 });
