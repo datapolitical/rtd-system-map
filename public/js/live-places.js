@@ -84,11 +84,11 @@ export const trainScale = (zoom) => {
 /**
  * Trains that sit on each other (a station's platforms, a terminal) are fanned into a ring so each one's
  * letter reads (#366: "W G A E" printed over each other at one station). Trains within `near` px of
- * one another make a group; a group of two sits side by side, a larger one on a ring. Sets `off` (the
- * pin's px offset, before the layer's icon scale) and `toff` (the letter's offset in ems) on each member and
+ * one another make a group; a group of two sits side by side, a larger one on a ring. Sets `spread` (the
+ * pin's px offset; `off` stays the off-track flag that dims a train, before the layer's icon scale) and `toff` (the letter's offset in ems) on each member and
  * clears them on a train that is alone. Returns how many trains changed.
  */
-export function spreadTrains(map, features, { near = 20, gap = 24 } = {}) {
+export function spreadTrains(map, features, { near = 42, gap = 42 } = {}) {
   const c = map.getCanvas?.();
   if (!c || !map.project) return 0;
   const W = c.clientWidth, H = c.clientHeight;
@@ -103,23 +103,68 @@ export function spreadTrains(map, features, { near = 20, gap = 24 } = {}) {
   const members = new Map();
   seen.forEach((s, i) => { const g = find(i); if (!members.has(g)) members.set(g, []); members.get(g).push(s); });
   let changed = 0;
+  // The layer turns each pin by its bearing and the pin's offset turns with it, so the offset stored for the
+  // pin is the wanted one turned back by the bearing; the letter (not turned) takes the wanted one.
   const put = (f, off) => {
     const p = f.properties;
-    const same = off ? p.off?.[0] === off[0] && p.off?.[1] === off[1] : p.off === undefined;
+    const th = ((Number(p.bearing) || 0) * Math.PI) / 180, cos = Math.cos(th), sin = Math.sin(th);
+    const pin = off && [Math.round((off[0] * cos + off[1] * sin) * 10) / 10, Math.round((off[1] * cos - off[0] * sin) * 10) / 10];
+    const same = pin ? p.spread?.[0] === pin[0] && p.spread?.[1] === pin[1] : p.spread === undefined;
     if (same) return;
-    if (off) { p.off = off; p.toff = [(off[0] * icon) / text, (off[1] * icon) / text]; } else { delete p.off; delete p.toff; }
+    if (pin) { p.spread = pin; p.toff = [(off[0] * icon) / text, (off[1] * icon) / text]; } else { delete p.spread; delete p.toff; }
     changed++;
   };
+  // Each group starts on a ring around its place (a pair side by side); then every pin that is still within
+  // `gap` of another is pushed off it, so pins of neighbouring groups never sit on each other either.
+  // A train alone stays where it is and the others make way for it.
+  const pts = [];
   for (const list of members.values()) {
     // The same order every time, so a train keeps its spot between updates.
     list.sort((a, b) => String(a.f.properties.id).localeCompare(String(b.f.properties.id)));
     const n = list.length;
-    if (n === 1) { put(list[0].f, null); continue; }
-    const r = n === 2 ? gap / 2 : Math.max(gap * 0.7, (gap * n) / (2 * Math.PI));
-    list.forEach(({ f }, i) => {
+    const r = n === 2 ? gap / 2 : Math.max(gap * 0.7, gap / (2 * Math.sin(Math.PI / n)));
+    list.forEach((s, i) => {
       const a = n === 2 ? (i ? 0 : Math.PI) : -Math.PI / 2 + (i * 2 * Math.PI) / n;
-      put(f, [Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]);
+      pts.push({ f: s.f, hx: s.x, hy: s.y, x: n === 1 ? s.x : s.x + r * Math.cos(a), y: n === 1 ? s.y : s.y + r * Math.sin(a), fixed: n === 1 });
     });
   }
+  for (let pass = 0; pass < 40; pass++) {
+    let moved = false;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const A = pts[i], B = pts[j];
+      if (A.fixed && B.fixed) continue;
+      let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
+      if (d >= gap - 0.5) continue;
+      if (d < 0.01) { const t = (i * 7 + j) % 12; dx = Math.cos(t); dy = Math.sin(t); d = 1; }
+      const push = (gap - d) / (A.fixed || B.fixed ? 1 : 2) / d;
+      if (!A.fixed) { A.x -= dx * push; A.y -= dy * push; }
+      if (!B.fixed) { B.x += dx * push; B.y += dy * push; }
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  for (const q of pts) {
+    const off = [Math.round(q.x - q.hx), Math.round(q.y - q.hy)];
+    put(q.f, off[0] === 0 && off[1] === 0 ? null : off);
+  }
   return changed;
+}
+
+/**
+ * What Live does to its marks once the map has placed its names (the idle step). Steps run in the order they always did; each step is guarded, so one that throws (train de-crowding, say)
+ * is logged and never stops the others. Returns the names of the steps that threw.
+ */
+export function settleMarks(map, { positions, alertData, setVehicles, setAlerts, trainsFrom, numbersFrom, numbers }) {
+  const failed = [];
+  const guard = (name, fn) => { try { fn(); } catch (e) { failed.push(name); console.warn(`Live: ${name} failed`, e); } };
+  const z = map.getZoom();
+  guard('trains', () => { if (z >= trainsFrom && positions.features.length && spreadTrains(map, positions.features)) setVehicles(); });
+  guard('numbers', () => {
+    if (z >= numbersFrom && positions.features.length) {
+      const radius = 5.5 + 2 * Math.min(1, (z - numbersFrom) / 4);
+      if (numbers(map, positions.features, radius)) setVehicles();
+    }
+  });
+  guard('alerts', () => { if (z >= trainsFrom && alertData.features.length && placeAlerts(map, alertData.features)) setAlerts(); });
+  return failed;
 }
