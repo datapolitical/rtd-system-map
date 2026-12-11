@@ -29,6 +29,9 @@ export function goLayers(theme) {
   // above the names, so a name yields to a pill. No time/distance label sits beside them (Chris, 2026-12-11): the chips carry the words.
   const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false };
   return [
+    // Go's quiet map: one wash of the ground's own colour over the network and under every name, shown only while Go is on,
+    // so the vehicles heading the rider's way are what the eye lands on. Hidden otherwise: nothing else changes.
+    { id: 'live-go-veil', type: 'background', layout: { visibility: 'none' }, paint: { 'background-color': p.ground, 'background-opacity': 0.5 } },
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
       layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': ['coalesce', ['get', 'k'], 1] } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
@@ -468,40 +471,23 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   // Go (#400) reads what Live already holds: the vehicles it drew (with their trips and real bearings),
   // the alerts it drew and the snapshot's feed time. Nothing here is asked of the relay again.
-  const FADED = ['*', 0.4, offOpacity], FAINT = ['*', 0.22, offOpacity];
-  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and alert badges step back so
-  // the vehicles heading their way are what the eye lands on. Paint only, set on entering Go and put back on leaving.
-  const QUIET = 0.45;
+  const FADED = ['*', 0.4, offOpacity];
   let goQuiet = false;
-  const quieted = new Map(); // `${layer}|${prop}` -> the paint value the style gave it (undefined when it gave none)
   function quietMap() {
     if (typeof map.getStyle !== 'function') return;
-    for (const l of map.getStyle()?.layers ?? []) {
-      const drawn = typeof l.source === 'string' && /^(sheet-|routes-)/.test(l.source);
-      const props = drawn && l.type === 'line' ? ['line-opacity'] : drawn && l.type === 'circle' ? ['circle-opacity', 'circle-stroke-opacity']
-        : l.id.startsWith('live-alert') ? ['icon-opacity', 'text-opacity'] : [];
-      for (const prop of props) {
-        const key = `${l.id}|${prop}`;
-        if (goQuiet) {
-          const own = l.paint?.[prop];
-          if (own === QUIET || (Array.isArray(own) && own[0] === '*' && own[1] === QUIET)) continue; // already dimmed: this is our own value, not the style's
-          if (prop !== 'line-opacity' && prop !== 'circle-opacity' && prop !== 'circle-stroke-opacity' && own === undefined) continue;
-          quieted.set(key, own);
-          map.setPaintProperty(l.id, prop, own === undefined ? QUIET : ['*', QUIET, own]);
-        } else if (quieted.has(key)) { map.setPaintProperty(l.id, prop, quieted.get(key) ?? null); quieted.delete(key); }
-      }
-    }
+    for (const l of map.getStyle()?.layers ?? []) if (l.id.startsWith('live-go-veil')) map.setLayoutProperty(l.id, 'visibility', goQuiet ? 'visible' : 'none');
   }
   function fadeMarks() {
     if (typeof map.getStyle !== 'function') return;
     for (const l of map.getStyle()?.layers ?? []) {
       const base = ['live-bus-dots', 'live-buses', 'live-train-dots', 'live-trains', 'live-bus-numbers'].find((id) => l.id.startsWith(id));
       if (!base) continue;
-      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, !goFaded ? offOpacity : !goQuiet ? FADED : base === 'live-bus-numbers' ? 0 : FAINT);
+      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? FADED : offOpacity);
       // A vehicle drawn as a Go pill has no second, small mark or number under it (they showed through the pill).
       if (!markFilters.has(l.id)) markFilters.set(l.id, l.filter ?? null);
       const own = markFilters.get(l.id);
-      const rest = goFaded && pilled.length ? ['!', ['in', ['get', 'id'], ['literal', pilled]]] : null;
+      // On the quiet map only the vehicles heading the rider's way are drawn (as pills): the rest are left out.
+      const rest = goFaded && goQuiet ? ['==', ['get', 'id'], ''] : goFaded && pilled.length ? ['!', ['in', ['get', 'id'], ['literal', pilled]]] : null;
       map.setFilter(l.id, rest ? (own ? ['all', own, rest] : rest) : own);
     }
   }

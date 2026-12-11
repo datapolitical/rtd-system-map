@@ -21,6 +21,8 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
   const classes = ['go', ...(calm ? ['go-calm', `go-${layout}`] : []), ...(look.search === false ? ['go-nosearch'] : [])];
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const badge = (route) => { const b = el('span', 'go-badge', route); const fill = live.go.fill?.(route); if (fill) b.style.background = fill; return b; };
+  // A card drawn before Live had its colours keeps its badges in step once they are known.
+  const tint = () => { for (const b of strip.querySelectorAll?.('.go-badge') ?? []) { const fill = live.go.fill?.(b.textContent); if (fill) b.style.background = fill; } };
   let lastPills = [], run = 0, on = false, timer = null, stripTimer = null, features = null, watch = null, asked = false, near = [], nearKey = '', drawing = 0;
   const move = () => { if (on) schedule(); }; // pills are decluttered in screen space, so a zoom or pan redraws them
   let queued = null;
@@ -68,7 +70,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     chips.replaceChildren(...list.slice(0, 3).map((b, i) => { const li = document.createElement('li'); li.textContent = bubbleText(b); if (i === 0) li.className = 'first'; return li; }),
       ...(list.length > 3 ? [Object.assign(document.createElement('li'), { textContent: `+${list.length - 3} more` })] : []));
     chips.hidden = calm || list.length === 0;
-    if (layout === 'list') drawList(list); else if (layout === 'bare') drawBar(list);
+    if (layout === 'list') drawList(list); else if (layout === 'bare') drawBar(list); else if (calm) tint();
     const key = near.map((s) => s.id).join(',');
     if (key !== nearKey) { nearKey = key; void drawStrip(); }
   }
@@ -78,25 +80,32 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
   function drawList(list) {
     const panel = el('div', 'go-panel');
     panel.append(el('h2', null, list.length ? 'Coming toward you' : 'Nothing is heading this way right now'));
-    const rows = el('ul', 'go-rows');
-    for (const [i, b] of list.slice(0, 4).entries()) {
+    const rows = el('ul', 'go-rows'), each = soonestEach(list);
+    for (const [i, b] of each.slice(0, 4).entries()) {
       const a = arrival(b), li = el('li', i === 0 ? 'mine' : null), when = el('span', 'when', a.when);
       if (a.est) when.append(el('small', null, ' est.'));
       li.append(badge(a.route), el('span', 'to', a.way), when, el('span', 'far', a.far));
       rows.append(li);
     }
     if (list.length) panel.append(rows);
-    if (list.length > 4) panel.append(el('p', 'go-foot', `+${list.length - 4} more on the map`));
+    const more = list.length - Math.min(4, each.length);
+    if (more > 0) panel.append(el('p', 'go-foot', `+${more} more on the map`));
     else if (near[0]) panel.append(el('p', 'go-foot', `Nearest stop: ${near[0].name} · ${distanceText(near[0].dist)}`));
     settle(panel);
   }
-  // One line: the next three, as badges and minutes; the map has the rest.
+  // A route's soonest vehicle only: its later ones are on the map.
+  const soonestEach = (list) => { const seen = new Set(); return list.filter((b) => (seen.has(b.route) ? false : seen.add(b.route))); };
+  // One line: the next few, as badges and minutes, as many as fit; the map has the rest.
   function drawBar(list) {
-    const bar = el('div', 'go-bar');
-    if (!list.length) bar.append(el('span', 'none', 'Nothing is heading this way right now'));
-    for (const b of list.slice(0, 3)) { const a = arrival(b), item = el('span', 'item'); item.append(badge(a.route), el('span', null, a.when + (a.est ? ' est.' : ''))); bar.append(item); }
-    if (list.length > 3) bar.append(el('span', 'more', `+${list.length - 3}`));
-    settle(bar);
+    const each = soonestEach(list);
+    for (let n = Math.min(3, each.length); n >= 0; n--) {
+      const bar = el('div', 'go-bar');
+      if (!list.length) bar.append(el('span', 'none', 'Nothing is heading this way right now'));
+      for (const b of each.slice(0, n)) { const a = arrival(b), item = el('span', 'item'); item.append(badge(a.route), el('span', null, a.when), ...(a.est ? [el('small', null, 'est.')] : [])); bar.append(item); }
+      if (list.length > n && list.length) bar.append(el('span', 'more', `+${list.length - n}`));
+      settle(bar);
+      if (n <= 1 || bar.scrollWidth <= bar.clientWidth) break;
+    }
   }
   function settle(node) {
     strip.replaceChildren(node);
