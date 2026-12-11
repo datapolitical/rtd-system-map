@@ -48,9 +48,9 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
   }
 
   // Zoom needed so the four nearest pills, and room for their words, fit the clear band around the rider; none if they already do.
-  function fitZoom(box, top, bottom) {
-    const rider = map.project(locate.lastCentre);
-    const up = (box.height - top - bottom) / 2 - 24, side = box.width / 2 - 120;
+  function fitZoom(box, top, bottom, from) {
+    const rider = map.project(from);
+    const up = (box.height - top - bottom) / 2 - 24, side = Math.max(60, box.width / 2 - 190); // a pill's words run ~170 px beside it
     let scale = 1;
     for (const b of lastPills.slice(0, 4)) {
       const q = map.project(b.at), dx = Math.abs(q.x - rider.x), dy = q.y - rider.y;
@@ -76,7 +76,11 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     map.setPadding({ top, bottom, left: 0, right: 0 });
     // Centre on the rider again inside the padded view, through locate so the address guard (S3) knows this centre,
     // zoomed out once if the nearest pills (and the words beside them) would not fit the clear band.
-    if (locate.active && locate.lastCentre) locate.start(fitZoom(box, top, bottom));
+    if (locate.active && locate.lastCentre) locate.start(fitZoom(box, top, bottom, locate.lastCentre));
+    else { // From here: the map centre is the origin; only the zoom changes, never the centre
+      const z = fitZoom(box, top, bottom, map.getCenter().toArray()).zoom;
+      if (z) map.easeTo({ zoom: z }, { locate: true });
+    }
   }
 
   async function drawStrip() {
