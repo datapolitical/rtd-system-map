@@ -610,9 +610,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     }
     // Route numbers along each bus street, from the second sheet.
     const unseen = { layout: { 'symbol-placement': 'line', 'symbol-spacing': 6, 'text-field': 'o', 'text-font': FONT.medium, 'text-size': 7, 'text-allow-overlap': true, 'text-padding': 0, 'text-rotation-alignment': 'viewport' }, paint: { 'text-opacity': 0 } };
-    // Landmark names keep off every bus line, the quiet ones and the express too (#387). Withdrawn from here and
-    // put straight after the landmark layers (zoomin.js, withLandmarks), so only a landmark gives way to it.
-    if (n >= STREET_LEVEL) layer(LANDMARK_KEEP_OFF, 'symbol', { filter: ['in', ['get', 'kind'], ['literal', ['bus', 'bus-pair']]], ...unseen });
+    // Landmark names keep off the lines that read as lines (#387): the frequent buses, the express and the airport
+    // buses. (Keeping off the quiet streets too left nowhere for a name among downtown's blocks.) Withdrawn from here
+    // and put straight after the landmark layers (zoomin.js, withLandmarks), so only a landmark gives way to it.
+    if (n >= STREET_LEVEL) layer(LANDMARK_KEEP_OFF, 'symbol', { filter: ['all', ['in', ['get', 'kind'], ['literal', ['bus', 'bus-pair']]],
+      ['any', ['in', ['get', 'cls'], ['literal', ['c15', 'c10', 'c5', 'c3']]], ['==', ['get', 'express'], true], ['==', ['get', 'airport'], true]]], ...unseen });
     layer('keep-off-bus', 'symbol', { filter: kind('bus', ['in', ['get', 'cls'], ['literal', ['c15', 'c10', 'c5', 'c3']]]), ...unseen });
     // Repeated along them: the express's slanted shield with its name from RTD's data (`shield`), and the
     // airport buses' small plane, pointing along the line. Above keep-off-bus so they are placed first and

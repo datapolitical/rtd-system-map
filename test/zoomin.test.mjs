@@ -50,12 +50,14 @@ test('landmark layers come before every other symbol layer, so they are placed l
   for (const l of style.layers.filter((x) => x.type === 'symbol' && !own(x))) assert.ok(at('landmark-3') < at(l.id), `${l.id} is placed before the landmarks`);
 });
 
-test('landmark names keep off every bus line, and only landmarks give way to those marks', () => {
+test('landmark names keep off the express, the airport buses and the frequent lines, and only landmarks give way to those marks', () => {
   const style = withLandmarks(sheetStyle('dark', [], [], { continuous: true }), C, 'dark');
   const keep = style.layers.filter((l) => l.id.startsWith('keep-off-landmark-'));
-  // drawn from the drawing that serves zoom 15, for all bus lines (not only the frequent classes)
+  // drawn from the drawing that serves zoom 15, for the express and airport lines as well as the frequent classes
   assert.deepEqual(keep.map((l) => l.id), ['keep-off-landmark-3.5', 'keep-off-landmark-4']);
-  assert.deepEqual(keep[0].filter, ['in', ['get', 'kind'], ['literal', ['bus', 'bus-pair']]]);
+  assert.deepEqual(keep[0].filter[1], ['in', ['get', 'kind'], ['literal', ['bus', 'bus-pair']]]);
+  // the frequent buses, the express and the airport buses: lines a name must not sit on
+  assert.deepEqual(keep[0].filter[2].slice(1).map((f) => JSON.stringify(f)).sort(), [JSON.stringify(['==', ['get', 'airport'], true]), JSON.stringify(['==', ['get', 'express'], true]), JSON.stringify(['in', ['get', 'cls'], ['literal', ['c15', 'c10', 'c5', 'c3']]])].sort());
   // straight after the landmarks and before every other symbol layer: the only layer placed after them
   const last = Math.max(...style.layers.map((l, i) => (l.id.startsWith('landmark-') ? i : -1)));
   assert.deepEqual(style.layers.slice(last + 1, last + 3).map((l) => l.id), ['keep-off-landmark-3.5', 'keep-off-landmark-4']);
