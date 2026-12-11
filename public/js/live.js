@@ -3,6 +3,7 @@ import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { liveFeed } from './live-feed.js';
 import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
 import { placeNumbers } from './live-numbers.js';
+import { placeAlerts, spreadTrains } from './live-places.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { statusLine } from './live-status.js';
@@ -55,6 +56,9 @@ export function vehicleLayers(theme) {
     { id: 'live-trains', type: 'symbol', source: 'live-vehicles', minzoom: TRAINS_FROM,
       filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
         'icon-image': ['concat', 'live-rail-', ['get', 'route']],
+        // Trains that sit on each other are fanned apart (live-places.js spreadTrains).
+        'icon-offset': ['case', ['has', 'off'], ['array', 'number', 2, ['get', 'off']], ['literal', [0, 0]]],
+        'text-offset': ['case', ['has', 'toff'], ['array', 'number', 2, ['get', 'toff']], ['literal', [0, 0]]],
         'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.15],
         'text-field': ['get', 'route'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9.75, 9, 16, 13],
         'text-allow-overlap': true, 'text-ignore-placement': true,
@@ -83,16 +87,20 @@ export function alertLayers() {
   // beside their station (closed up-right, elevator down-right, so both on one stop stay
   // readable); on it, under the pill and rail line, they were invisible though the renderer
   // counted them (Mac job 128).
+  // Each mark takes the spot live-places.js found clear of names (`off`, in px; `toff`, the tag's, in ems;
+  // `hide` when there is none): names win, so a mark never sits on one (#366).
+  const placed = (home) => ['case', ['has', 'off'], ['array', 'number', 2, ['get', 'off']], ['literal', home]];
+  const shown = (kind) => ['all', ['==', ['get', 'kind'], kind], ['!=', ['get', 'hide'], true]];
   const common = { 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-size': 1 };
   return [
     { id: 'live-alert-routes', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'route'], layout: { ...common, 'icon-image': 'live-alert', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 13, 1], 'text-optional': true, 'text-field': ['get', 'route'],
-        'text-font': ['Overpass ExtraBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9.5, 13, 11], 'text-anchor': 'left', 'text-offset': [1.1, -0.4], 'text-allow-overlap': false, 'text-ignore-placement': false },
+      filter: shown('route'), layout: { ...common, 'icon-image': 'live-alert', 'icon-allow-overlap': true, 'icon-offset': placed([0, 0]), 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 13, 1], 'text-optional': true, 'text-field': ['get', 'route'],
+        'text-font': ['Overpass ExtraBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9.5, 13, 11], 'text-anchor': 'left', 'text-offset': ['case', ['has', 'toff'], ['array', 'number', 2, ['get', 'toff']], ['literal', [1.1, -0.4]]], 'text-allow-overlap': false, 'text-ignore-placement': false },
       paint: { 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
     { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'closed'], layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.72, 'icon-offset': [10, -10] } },
+      filter: shown('closed'), layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.72, 'icon-offset': placed([10, -10]) } },
     { id: 'live-alert-elevator', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'kind'], 'elevator'], layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.85, 'icon-offset': [10, 10] } },
+      filter: shown('elevator'), layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.85, 'icon-offset': placed([10, 10]) } },
   ];
 }
 
@@ -231,6 +239,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
       for (const { before, layer: copy } of belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     }
+    // A new style has other names: marks are placed afresh once it has settled.
+    for (const f of alertData.features) { delete f.properties.off; delete f.properties.toff; delete f.properties.hide; }
+    scheduleNumbers();
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;
     if (on) { recomputeNow(); refresh(); }
@@ -243,6 +254,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     const stationsDrawn = new Map([...stationPoints].map(([id, st]) => [id, platformMarks.has(id) ? { ...st, at: platformMarks.get(id) } : st]));
     alertData = alertFeatures(latest?.alerts, { routes, routeFeatures: routeFeatureList, stops: stopPoints, stations: stationsDrawn, aliases: meta.live?.routes ?? {} });
     map.getSource('live-alerts')?.setData(alertData);
+    scheduleNumbers();
     setStoppedAll(stoppedRoutes(alertData));
   }
 
@@ -267,13 +279,18 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   // after each move; until then they keep the side they had.
   let numbersQueued = false;
   function scheduleNumbers() {
-    if (numbersQueued || !on || map.getZoom() < NUMBERS_FROM) return;
+    if (numbersQueued || !on || (map.getZoom() < NUMBERS_FROM && map.getZoom() < TRAINS_FROM)) return;
     numbersQueued = true;
     map.once('idle', () => {
       numbersQueued = false;
-      if (!on || map.getZoom() < NUMBERS_FROM || !positions.features.length) return;
-      const radius = 5.5 + 2 * Math.min(1, (map.getZoom() - NUMBERS_FROM) / 4);
-      if (placeNumbers(map, positions.features, radius)) map.getSource('live-vehicles')?.setData(positions);
+      if (!on) return;
+      if (map.getZoom() >= TRAINS_FROM && positions.features.length && spreadTrains(map, positions.features)) map.getSource('live-vehicles')?.setData(positions);
+      if (map.getZoom() >= NUMBERS_FROM && positions.features.length) {
+        const radius = 5.5 + 2 * Math.min(1, (map.getZoom() - NUMBERS_FROM) / 4);
+        if (placeNumbers(map, positions.features, radius)) map.getSource('live-vehicles')?.setData(positions);
+      }
+      // Alert marks step off any name (#366) once the map has placed its names.
+      if (map.getZoom() >= TRAINS_FROM && alertData.features.length && placeAlerts(map, alertData.features)) map.getSource('live-alerts')?.setData(alertData);
     });
   }
 

@@ -149,7 +149,7 @@ test('a long alert text scrolls inside the popup and its close button is thumb-s
 
 test('a closed and an elevator mark on one stop do not sit on each other', async () => {
   const { alertLayers } = await import('../public/js/live.js');
-  const at = (id) => { const l = alertLayers().find((x) => x.id === id).layout; return l['icon-offset'].map((v) => v * l['icon-size']); };
+  const at = (id) => { const l = alertLayers().find((x) => x.id === id).layout; return l['icon-offset'].at(-1)[1].map((v) => v * l['icon-size']); }; // the offset a mark has when nothing moved it (live-places.js)
   const [c, e] = [at('live-alert-closed'), at('live-alert-elevator')];
   assert.ok(Math.hypot(c[0] - e[0], c[1] - e[1]) >= 14, 'centres are at least a badge diameter apart');
 });
