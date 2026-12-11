@@ -1,7 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { initLocate, accuracyRing, headingCone } from '../public/js/locate.js';
+import { initLocate, accuracyRing, headingCone, keyBottomAnchor } from '../public/js/locate.js';
+
+test('key card clears the always-visible locate button even when locate is off (#386 follow-up)', () => {
+  // Production 4ba7f182, phone z14: the off-state locate circle covered the
+  // first route numbers of the "15TH & 17TH ST" key card. The button is
+  // rendered (and occupies space above #steps) whether pressed or not, so
+  // the key's bottom anchor must clear its top in BOTH states.
+  const stepsTop = 700, locateTop = 648; // locate sits 8px above steps, 44px tall
+  assert.equal(keyBottomAnchor({ on: false, locateTop, stepsTop }), locateTop);
+  assert.equal(keyBottomAnchor({ on: true, locateTop, stepsTop }), locateTop);
+  // status pill, when showing beside/above the button, must also be cleared
+  assert.equal(keyBottomAnchor({ on: false, locateTop, statusTop: 620, stepsTop }), 620);
+  // no locate button in this slot (e.g. bottom-right): anchor is the steps
+  assert.equal(keyBottomAnchor({ on: false, locateTop: null, stepsTop }), stepsTop);
+});
 
 function fakeMap() {
   const sources = new Map(), layers = new Map();
@@ -334,15 +348,17 @@ test('off control is a compact corner button in the page (not a wide pill over t
   assert.match(html, /#locate-off \{[^}]*width: 26px/);
 });
 
-import { keyBottomAnchor } from '../public/js/locate.js';
-test('key legend anchor: locate OFF is identical to stock (steps top), on/tip raise it', () => {
-  // stock: key bottom sits 12px above #steps
-  assert.equal(keyBottomAnchor({ on: false, tipVisible: false, locateTop: 600, tipTop: 500, stepsTop: 700 }), 700, 'off: no shift vs stock');
+test('key legend anchor: locate button always visible, so off and on both clear it; tip raises it further', () => {
+  // #386 follow-up (prod 4ba7f182): the off-state circle covered key numbers.
+  // Stock put the key 12px above #steps, but the locate button occupies the
+  // strip above #steps in both states, so the anchor must clear it always.
+  assert.equal(keyBottomAnchor({ on: false, tipVisible: false, locateTop: 600, tipTop: 500, stepsTop: 700 }), 600, 'off: still clears the visible locate button');
   assert.equal(keyBottomAnchor({ on: true, tipVisible: false, locateTop: 600, tipTop: 500, stepsTop: 700 }), 600, 'on: clears locate button');
   assert.equal(keyBottomAnchor({ on: true, tipVisible: true, locateTop: 600, tipTop: 500, stepsTop: 700 }), 500, 'tip visible: clears tip too');
   assert.equal(keyBottomAnchor({ on: false, tipVisible: true, locateTop: 600, tipTop: 500, stepsTop: 700 }), 500, 'tip alone still raises anchor');
   // wiring: main.js must use the helper with the off-state inputs, not an unconditional locate top
   const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
   assert.match(main, /keyBottomAnchor\(\{/);
-  assert.match(main, /aria-pressed/);
+  assert.match(main, /#locate-toggle/);
+  assert.match(main, /#locate-status/);
 });

@@ -882,13 +882,15 @@ function slotRect(slot) {
   const h = keyBox.offsetHeight;
   const left = slot.endsWith('left') ? steps.left - box.left : toggle.right - box.left - w;
   const locateEl = slot.endsWith('left') ? document.querySelector('#locate-toggle') : null;
+  const statusEl = slot.endsWith('left') ? document.querySelector('#locate-status') : null;
   const bottomAnchor = keyBottomAnchor({
-    on: locateEl?.getAttribute('aria-pressed') === 'true',
     tipVisible: Boolean(document.querySelector('#locate-tip:not([hidden])')),
+    // the locate button is always visible above #steps, so always clear it
     locateTop: locateEl?.getBoundingClientRect().top ?? null,
+    statusTop: statusEl?.textContent.trim() ? statusEl.getBoundingClientRect().top : null,
     tipTop: document.querySelector('#locate-tip:not([hidden])')?.getBoundingClientRect().top ?? null,
     stepsTop: steps.top,
-  }) - box.top; // off: identical to stock; on/tip: key clears the locate stack
+  }) - box.top; // key clears the locate button (and any status pill/tip) above #steps
   const y = slot.startsWith('top') ? top : bottomAnchor - 12 - h;
   return { left, top: y, right: left + w, bottom: y + h };
 }
