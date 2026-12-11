@@ -408,7 +408,42 @@ routes near a named place within 10 seconds.
 
 ### 2. Live: what's running now
 
-One button, always on screen, labeled **Live**. Turning it on redraws the same
+**Modes (#400).** One segmented control at the top, always on screen:
+**Network | Live | Go**. Network is the map as it always was and the default
+when the page opens. Live is the Live described below, under that name; the map
+does not move when it is chosen. **Go** is for catching a bus: it keeps Live's
+vehicles and alerts and adds, around the rider:
+
+- each vehicle heading toward them drawn like RTD's own departures map: a
+  filled, coloured pill with the route number inside and a pointed tip for its
+  heading, with "3 min · 0.6 mi" beside it, from RTD's prediction at a stop near them where the feed has one, and
+  "est." (straight-line distance at a walking-pace bus speed, never a clock
+  time) where it does not. The pill's colour comes from RTD's data (a rail
+  line's own GTFS colour; a bus's service tier, in the order the data's
+  frequencies give), and the other vehicles stay as Live's small marks, faded.
+  The same arrivals are chips under the control, so words that yield to a map
+  name lose nothing;
+- the alerts nearby, counted in the top line and marked on the map as Live
+  already marks them;
+- a strip along the bottom of the nearest stops, each with its next
+  departures (live minutes where RTD predicts, scheduled clock times marked
+  "Scheduled times" where not).
+
+Entering Go is the rider's own action, so it uses the opt-in location of #386
+under the same rules: the browser is asked once, only on that tap; location
+centres the map on the rider once, and panning is never fought. With location
+off or denied, Go works from the map centre ("From here") and says so. The
+rider's position stays in the page's memory: not in the address, history,
+storage or any request. The relay is asked for predictions at the stops
+nearest the map's centre rounded to about a kilometre, the same area the map's
+own requests already show. The mode is in the share link
+(`#14/39.72/-104.99?mode=go`), never Go's rider position; a link that opens in
+Go asks for nothing and works from the map centre. The control and Go's chips
+and strip are keep-out rectangles like every control (#366): names stay out
+from under them. The control fits a 375 px phone with the Live age pill inside
+its segment.
+
+Live, as before: one button's worth of behavior, now a segment. Turning it on redraws the same
 map for right now:
 
 - **Frequency:** lines are drawn by how often they run over the next 90
@@ -3251,7 +3286,9 @@ The page rewrites it in place when movement ends or a route is picked.
 Opening it restores the same view and optional route card. Closing the card
 clears the pick. A plain visit keeps its plain address until the view changes.
 An address that names no view or a centre off the map opens the default
-view. Routes removed from the build are dropped from old links.
+view. Routes removed from the build are dropped from old links. A mode other
+than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider
+position is never written.
 
 ### Link preview
 
@@ -4366,6 +4403,21 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-11: Around me now (#400), picked by Chris from pictures: look A,
+  "Around you (map first)"; switch S1, a segmented control at the top; and, for
+  the camera, his note: "Instead, let's add a third option up top and call it
+  Go, and that's what you use when you're trying to catch a bus. And change
+  Now to Live." So the modes are Network | Live | Go (Live is today's Live
+  under its name; Go is look A for catching a bus). Go entering centres on the
+  rider once and never fights a pan; its predictions come from RTD where the
+  feed has them and say "est." otherwise; the share link holds the mode and
+  never the rider's position. Later the same day, on how the vehicles look in
+  Go: "No, I want them to look like the way they do in the other map where the
+  vehicles numbers are inside. Like I want it to be a special color and all of
+  that, not just black thing with a highlight." So approaching vehicles are
+  coloured pills with the number inside and a heading tip. See "2. Live:
+  what's running now".
 
 - 2026-12-10: Tile building omits consecutive equal integer vertices from
   bus, rail and picked route paths (#193). MapLibre already skips those before

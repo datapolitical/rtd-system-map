@@ -1,0 +1,124 @@
+// Go (#400): "help me catch my bus". The controller that sits between Live's data, the opt-in
+// location and the page: a top line, chips for the vehicles heading toward the rider, bubbles on
+// the map (drawn by live.js's layers) and a strip of the nearest stops with their next departures.
+//
+// Privacy (#386, PR #403): the rider's position lives in this module's memory and nowhere else.
+// It is not written to the address, history or storage, and no request carries it: the stops the
+// relay is asked about come from the map's centre rounded to ~1 km (go.js watchedStops), the
+// same thing the map's tile requests already show.
+import { bubbles, bubbleData, bubbleText, nearestStops, watchedStops, alertsNear, goLine, distanceText } from './go.js';
+
+const EVERY_MS = 5000;
+const STRIP_EVERY_MS = 15000;
+const ZOOM = 14.5;
+
+export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode, streamUrl, els }) {
+  const { line, chips, strip, root } = els;
+  let on = false, timer = null, stripTimer = null, features = null, watch = null, asked = false, near = [], nearKey = '', drawing = 0;
+  const move = () => { if (on && !locate.active) schedule(); };
+  let queued = null;
+  const schedule = () => { clearTimeout(queued); queued = setTimeout(update, 250); };
+
+  const origin = () => (locate.active && locate.lastCentre ? { at: locate.lastCentre, from: 'rider' } : { at: map.getCenter().toArray(), from: 'map' });
+
+  function predictions(now) {
+    const state = watch?.state() ?? null;
+    return state && liveCode.fresh(state, now) ? state : null;
+  }
+
+  function update() {
+    if (!on || !features) return;
+    const o = origin();
+    const now = Date.now();
+    near = nearestStops(features, o.at);
+    watch?.watch(watchedStops(features, map.getCenter().toArray()));
+    const state = predictions(now);
+    const list = bubbles({ vehicles: live.go.vehicles(), origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
+    live.go.draw(bubbleData(list));
+    const alerts = alertsNear(live.go.alerts(), o.at).length;
+    const why = o.from === 'map' ? (locate.denied ? ' · location denied, so this is from the map centre' : ' · location is off, so this is from the map centre') : '';
+    line.textContent = goLine({ from: o.from, heading: list.length, alerts }) + why;
+    line.hidden = false;
+    chips.replaceChildren(...list.slice(0, 3).map((b, i) => { const li = document.createElement('li'); li.textContent = bubbleText(b); if (i === 0) li.className = 'first'; return li; }));
+    chips.hidden = list.length === 0;
+    const key = near.map((s) => s.id).join(',');
+    if (key !== nearKey) { nearKey = key; void drawStrip(); }
+  }
+
+  async function drawStrip() {
+    const mine = ++drawing;
+    const { code, source } = await loadDepartures();
+    if (!on) return;
+    const now = Date.now();
+    const state = predictions(now);
+    const cards = await Promise.all(near.map(async (s) => {
+      let next = null;
+      try {
+        const { index, records, ids } = await source.stops({ stops: [s.id] });
+        const trips = state && ids.length ? await source.trips(ids).catch(() => null) : null;
+        if (records.length) next = code.upcoming(records, index, code.clockIn(new Date(now), index.tz), { each: 1, within: 120, live: state && trips ? liveCode.liveFor(state, ids, trips, index, now) : null });
+      } catch { next = null; }
+      return { s, next };
+    }));
+    if (!on || mine !== drawing) return;
+    strip.replaceChildren(...cards.map(({ s, next }) => {
+      const card = document.createElement('div'); card.className = 'go-card';
+      const name = document.createElement('b'); name.textContent = s.name;
+      const where = document.createElement('span'); where.className = 'where';
+      where.textContent = [distanceText(s.dist), s.heading].filter(Boolean).join(' · ');
+      const ul = document.createElement('ul');
+      for (const row of (next?.rows ?? []).slice(0, 3)) {
+        const li = document.createElement('li');
+        const r = document.createElement('span'); r.textContent = `${row.name}${row.headsign ? ` ${row.headsign}` : ''}`;
+        const t = document.createElement('span'); t.textContent = code.timeText(row.times[0]); if (!row.times[0].live) t.className = 'est';
+        li.append(r, t); ul.append(li);
+      }
+      if (!ul.children.length) { const li = document.createElement('li'); li.textContent = next ? 'No more departures in two hours' : 'Departures aren’t loading'; ul.append(li); }
+      const foot = document.createElement('span'); foot.className = 'where'; foot.textContent = next?.live ? 'Minutes live · clock times scheduled' : 'Scheduled times';
+      card.append(name, where, ul, foot);
+      return card;
+    }));
+    strip.hidden = cards.length === 0;
+    if (cards.length === 0) strip.replaceChildren();
+  }
+
+  async function enter({ ask = true } = {}) {
+    if (on) return;
+    on = true;
+    root.classList.add('go');
+    line.hidden = false;
+    line.textContent = 'Go: finding what is heading your way…';
+    // Entering Go is the rider's own action: location starts (the browser asks once) only if it is
+    // not on already and Go has not asked before; denied or off, Go works from the map centre.
+    // A link that opens in Go (ask false) keeps its own view and asks nothing.
+    if (ask) {
+      if (locate.active || !asked) { asked = true; locate.start({ zoom: Math.max(map.getZoom(), ZOOM) }); }
+      if (!locate.active && map.getZoom() < ZOOM) map.easeTo({ zoom: ZOOM }, { locate: true });
+    }
+    try {
+      features ??= (await loadStops()).features;
+    } catch { line.textContent = 'Go can’t read the stop list right now. Try again.'; return; }
+    live.go.fade(true);
+    watch ??= liveCode.watcher(streamUrl, { changed: () => { if (on) update(); } });
+    update();
+    timer = setInterval(update, EVERY_MS);
+    stripTimer = setInterval(() => { if (on) void drawStrip(); }, STRIP_EVERY_MS);
+    map.on('moveend', move);
+  }
+
+  function exit() {
+    if (!on) return;
+    on = false;
+    clearInterval(timer); clearInterval(stripTimer); clearTimeout(queued);
+    map.off('moveend', move);
+    watch?.watch([]);
+    live.go.clear();
+    root.classList.remove('go');
+    line.hidden = true; line.textContent = '';
+    chips.hidden = true; chips.replaceChildren();
+    strip.hidden = true; strip.replaceChildren();
+    nearKey = '';
+  }
+
+  return { enter, exit, update, get on() { return on; } };
+}

@@ -6,6 +6,8 @@ import { placeNumbers } from './live-numbers.js';
 import { settleMarks } from './live-places.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
+import { tierOrder } from './go.js';
+import { vehicle } from './realtime.js';
 import { statusLine } from './live-status.js';
 import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
 import { applyLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
@@ -15,6 +17,44 @@ import { applyBadges, clearBadges, treatmentFor, DEFAULT_TREATMENT } from './liv
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
+export const GO_SOURCE = 'live-go';
+/** Go (#400): the vehicles heading toward the rider are drawn as coloured pills with the route number inside and a
+ * heading tip (as on RTD's own departures map), the time and distance beside each. Behind the sheets' names. */
+export const underGo = (layer) => layer.id.startsWith('live-go-');
+export function goLayers(theme) {
+  const p = PALETTES[theme];
+  const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': true };
+  return [
+    { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
+      layout: { ...common, 'icon-image': ['concat', ['get', 'pill'], '-tip'], 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-size': 1 } },
+    { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
+      layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 6, 2, 6], 'text-field': ['get', 'route'], 'text-font': ['Overpass ExtraBold'],
+        'text-size': 14, 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
+      paint: { 'text-color': '#ffffff' } },
+    { id: 'live-go-label', type: 'symbol', source: GO_SOURCE,
+      layout: { 'text-field': ['get', 'label'], 'text-font': ['Overpass ExtraBold'], 'text-size': 12.5, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 2.1,
+        'text-allow-overlap': false, 'text-ignore-placement': false, 'text-optional': false, 'text-max-width': 14 },
+      paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 2 } },
+  ];
+}
+// The pill's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
+const PILL_SLOTS = ['#1f6fd1', '#0b7a73', '#6a4fc2', '#a0527a', '#566474'];
+function pillImage(fill, rim) {
+  const canvas = document.createElement('canvas'); canvas.width = 88; canvas.height = 56;
+  const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
+  // A stadium from two arcs (roundRect is missing from older Safari).
+  ctx.beginPath(); ctx.arc(14, 14, 11, Math.PI / 2, -Math.PI / 2); ctx.arc(30, 14, 11, -Math.PI / 2, Math.PI / 2); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = rim; ctx.stroke();
+  return ctx.getImageData(0, 0, 88, 56);
+}
+const PILL_STRETCH = { pixelRatio: 2, stretchX: [[30, 58]], stretchY: [[20, 36]], content: [20, 12, 68, 44] };
+function tipImage(fill, rim) {
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 112;
+  const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
+  ctx.beginPath(); ctx.moveTo(28, 28 - 27); ctx.lineTo(28 - 8, 28 - 15); ctx.lineTo(28 + 8, 28 - 15); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = rim; ctx.stroke(); ctx.fillStyle = fill; ctx.fill();
+  return ctx.getImageData(0, 0, 112, 112);
+}
 
 /** Reinstalled above the drawing after a theme change; zoom gates apply continuously. */
 export function vehicleLayers(theme) {
@@ -155,7 +195,7 @@ export const MARKS = {
   trainDot: { r: 6.5, reach: 2.1, rimWidth: 2, box: 30 },
 };
 
-export function initLive(map, { meta, directory, theme, changed = () => {} }) {
+export function initLive(map, { meta, directory, theme, changed = () => {}, controlled = false, onToggle = () => {} }) {
   const button = document.querySelector('#live-button');
   const label = button.querySelector('.live-text');
   const status = document.querySelector('#live-status');
@@ -171,7 +211,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   }
   let on = false, timer = null, rest = null, noteTimer = null, frame = null, unavailable = false;
   let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
-  let alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
+  let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1;
   async function loadNow() {
@@ -231,6 +271,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       for (const { before, layer: copy } of belowLabels(labelBase, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     }
     if (on) styleBadges();
+    if (goFaded) fadeMarks();
     image('live-alert', badge('route', p.ground)); image('live-alert-closed', badge('closed', p.ground)); image('live-alert-elevator', badge('elevator', p.ground));
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
     // Same placement rule as the style the page builds (belowLabels, shared with main.js's mapStyle).
@@ -239,6 +280,16 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
       for (const { before, layer: copy } of belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     }
+    pillFor = new Map();
+    const tiers = tierOrder([...routes.values()]);
+    for (const [id, r] of routes) {
+      const fill = r.mode === 'rail' && r.color ? railInk(theme(), r.color).line : PILL_SLOTS[Math.min(Math.max(0, tiers.indexOf(r.tier)), PILL_SLOTS.length - 1)];
+      const name = `live-go-pill-${fill.slice(1)}`;
+      pillFor.set(id, name);
+      if (!map.hasImage(name)) { map.addImage(name, pillImage(fill, p.ground), PILL_STRETCH); map.addImage(`${name}-tip`, tipImage(fill, p.ground), { pixelRatio: 2 }); }
+    }
+    if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
+    for (const layer of goLayers(theme())) for (const { before, layer: copy } of belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     // A new style has other names: marks are placed afresh once it has settled.
     for (const f of alertData.features) { delete f.properties.off; delete f.properties.toff; delete f.properties.hide; }
     scheduleNumbers();
@@ -361,13 +412,15 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       nowTiers = null; nowMinute = -1;
       setLivePhrases(null);
       draw(empty());
+      goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); goFaded = false;
       button.classList.remove('pulsing', 'stale');
       label.textContent = 'Live';
       said = '';
       message.set('', { immediate: true });
     }
+    onToggle(on);
   }
-  button.addEventListener('click', toggle);
+  if (!controlled) button.addEventListener('click', toggle);
   map.on('zoom', () => { if (on) { guidance.moved(Date.now()); clearTimeout(rest); } });
   map.on('moveend', scheduleNumbers);
   map.on('zoomend', () => { if (on) { guidance.moved(Date.now()); rest = setTimeout(refresh, REST_MS); } });
@@ -410,8 +463,42 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     setTimeout(fit, 80);
     return true;
   }
+  // Go (#400) reads what Live already holds: the vehicles it drew (with their trips and real bearings),
+  // the alerts it drew and the snapshot's feed time. Nothing here is asked of the relay again.
+  const FADED = ['*', 0.4, offOpacity];
+  function fadeMarks() {
+    if (typeof map.getStyle !== 'function') return;
+    for (const l of map.getStyle()?.layers ?? []) {
+      const base = ['live-bus-dots', 'live-buses', 'live-train-dots', 'live-trains', 'live-bus-numbers'].find((id) => l.id.startsWith(id));
+      if (!base) continue;
+      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? FADED : offOpacity);
+    }
+  }
+  const go = {
+    vehicles() {
+      const ids = new Set(positions.features.map((f) => f.properties.id));
+      const modes = new Map(positions.features.map((f) => [f.properties.id, f.properties]));
+      return (feed.state().latest?.vehicles?.list ?? []).map(vehicle).filter((v) => ids.has(v.id)).map((v) => ({
+        id: v.id, route: modes.get(v.id).route, mode: modes.get(v.id).mode, at: [v.lon, v.lat], bearing: Number.isFinite(v.bearing) ? v.bearing : null, trip: v.trip || null,
+      }));
+    },
+    alerts: () => alertData.features,
+    feedAt: () => feed.state().latest?.vehicles?.at ?? null,
+    // `data` is go.js's bubbleData; each point takes its pill from its route (rail's own colour, a bus's tier).
+    draw(data) {
+      goData = { type: 'FeatureCollection', features: data.features.map((f) => ({ ...f, properties: { ...f.properties, pill: pillFor.get(f.properties.route) ?? [...pillFor.values()][0] } })).filter((f) => f.properties.pill) };
+      map.getSource(GO_SOURCE)?.setData(goData);
+    },
+    clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); this.fade(false); },
+    // The vehicles not heading toward the rider stay as Live's small marks, faded.
+    fade(on) { goFaded = on; fadeMarks(); },
+  };
   return {
     qa,
+    go,
+    get on() { return on; },
+    // The mode control (#400) turns Live on and off; a click on the segment is its own.
+    setOn(want) { if (want !== on) toggle(); },
     alertTap,
     // The style was replaced: what live-now captured belonged to the old one (clear it first).
     styleChanged: () => { forgetLiveNow(); install(); },
@@ -420,8 +507,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     // that sheet's lines (belowLabels); closed/elevator marks and vehicles go on top.
     styleParts: (t, base = []) => {
       if (!routes) return null;
-      return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData } },
-        under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains)].flatMap((l) => belowLabels(base, l)),
+      return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
+        under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains), ...goLayers(t)].flatMap((l) => belowLabels(base, l)),
         over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l))] };
     },
   };
