@@ -516,7 +516,7 @@ function tell(what, { pick = null, announce = true } = {}) {
 // outlive Live. Shown stays the card's routes; only the line is rebuilt.
 onLivePhrases(() => {
   if (card.hidden || shown?.kind !== 'route' || !shown.entry) return;
-  const p = picked ?? shown.routes?.[0] && { mode: shown.routes[0].mode, route: shown.routes[0].route };
+  const p = picked ?? (shown.routes?.[0] ? { mode: shown.routes[0].mode, route: shown.routes[0].route } : null);
   if (!p) return;
   const what = pickCard(p, shown.entry);
   if (what && what.line !== shown.line) tell({ ...what, entry: shown.entry, routes: shown.routes }, { pick: p });
