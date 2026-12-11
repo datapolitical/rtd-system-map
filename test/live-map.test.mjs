@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
-import { pillText, zoomNote } from '../public/js/age.js';
+import { pillText } from '../public/js/age.js';
 import { STALE_S } from '../public/js/realtime.js';
 import { trackIndex } from '../public/js/track.js';
-import { liveStatus, positionAge, vehicleFeatures, zoomGuidance, TRAINS_FROM, BUSES_FROM, NUMBERS_FROM, REST_MS, NOTE_MS, WAIT_MS, QUIET_MS } from '../public/js/live-state.js';
+import { liveStatus, positionAge, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, REST_MS, NOTE_MS, WAIT_MS, QUIET_MS } from '../public/js/live-state.js';
 import { liveFeed } from '../public/js/live-feed.js';
 import { vehicleLayers } from '../public/js/live.js';
 
@@ -54,34 +54,29 @@ test('loading, transport, feed and protocol failures are plain and retain the la
   assert.match(statusAt(10, { latest: snapshot([]) }).line, /No live positions/);
 });
 
-test('zoom guidance uses exact inclusive gates, rests, expires and does not repeat on pan', () => {
-  for (const [zoom, expected] of [[9, 'Zoom in to see the trains.'], [TRAINS_FROM - 0.001, 'Zoom in to see the trains.'], [TRAINS_FROM, 'Trains are on the map. Zoom in for buses.'], [BUSES_FROM - 0.001, 'Trains are on the map. Zoom in for buses.'], [BUSES_FROM, null], [15, null]]) {
-    assert.equal(zoomNote(zoom, TRAINS_FROM, BUSES_FROM), expected);
-  }
+test('zoom guidance never asks to zoom in to see vehicles; numbers note only below 12, once', () => {
   const g = zoomGuidance();
-  assert.match(g.read(9, 0), /see the trains/);
-  g.moved(100);
-  assert.match(g.read(11, 100 + REST_MS - 1), /see the trains/, 'pinch does not chatter');
-  assert.match(g.read(11, 100 + REST_MS), /Zoom in for buses/);
-  assert.equal(g.read(11, 100 + REST_MS + NOTE_MS), null);
-  assert.equal(g.read(12, 20_000), null, 'same band stays quiet');
-  assert.equal(g.read(13, 21_000), null);
-  assert.match(g.read(12.999, 22_000), /Zoom in for buses/);
-  assert.match(g.read(9.749, 23_000), /see the trains/);
+  for (const z of [8, 9, 9.74, 10, 11.9]) {
+    const line = g.read(z, 0);
+    assert.equal(line, z === 8 ? 'Zoom in for route numbers.' : line);
+    assert.doesNotMatch(line ?? '', /see (the )?(trains|buses)/);
+  }
+  assert.equal(g.read(11.9, 100 + REST_MS), 'Zoom in for route numbers.');
+  assert.equal(g.read(12, 20_000), null);
+  assert.equal(g.read(15, 21_000), null);
   g.reset();
-  assert.match(g.read(9, 24_000), /see the trains/, 'toggling Live on repeats the explanation');
+  assert.equal(g.read(9, 24_000), 'Zoom in for route numbers.');
+  assert.equal(g.read(9, 24_000 + NOTE_MS), null);
 });
 
 test('loading/failure preempts hints and recovery explains the settled zoom', () => {
   const g = zoomGuidance();
   assert.equal(g.read(9, 0, { blocked: true }), null);
   g.moved(100);
-  assert.equal(g.read(11, 100 + REST_MS, { blocked: true }), null);
-  assert.match(g.read(11, 1000), /buses/);
-  assert.equal(g.read(9, 1100, { moving: true }), 'Trains are on the map. Zoom in for buses.');
-  assert.equal(g.read(9, 1200, { blocked: true }), null);
-  assert.match(g.read(9, 1300), /trains/);
-  assert.equal(g.read(13, 1400), null, 'the close zoom clears a prior hint');
+  assert.equal(g.read(11, 100 + REST_MS - 1, { blocked: true }), null);
+  assert.match(g.read(11, 1000), /route numbers/);
+  assert.equal(g.read(12, 1100, { blocked: true }), null);
+  assert.equal(g.read(12, 1300), null);
 });
 
 test('vehicle features use learned aliases, their own tracks and individual report age', () => {
@@ -103,8 +98,30 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
     const numbers = layers.find((l) => l.id === 'live-bus-numbers');
     const train = layers.find((l) => l.id === 'live-trains');
     assert.equal(train.minzoom, 9.75);
-    assert.equal(bus.minzoom, 13);
+    const dots = layers.find((l) => l.id === 'live-train-dots');
+    assert.equal(dots.maxzoom, 9.75);
+    assert.equal(dots.layout['text-field'], undefined);
+    // Buses are drawn at every zoom: a dot below 12, the pin from 12, the same size at the hand-over.
+    const busDots = layers.find((l) => l.id === 'live-bus-dots');
+    assert.equal(busDots.minzoom, undefined, 'bus dots drawn at every zoom from 8 up');
+    assert.equal(busDots.maxzoom, NUMBERS_FROM);
+    assert.equal(bus.minzoom, NUMBERS_FROM);
     assert.equal(bus.layout['text-field'], undefined);
+    const sizeAt = (expr, z) => {
+      const pts = expr.slice(3).reduce((a, v, i, all) => i % 2 === 0 ? [...a, [v, all[i + 1]]] : a, []);
+      const hi = pts.findIndex(([zz]) => zz >= z);
+      if (hi <= 0) return pts[Math.max(hi, 0)][1];
+      const [z0, v0] = pts[hi - 1], [z1, v1] = pts[hi];
+      return v0 + (v1 - v0) * (z - z0) / (z1 - z0);
+    };
+    const body = { dot: 8, pin: 11 };
+    const dotPx = sizeAt(busDots.layout['icon-size'], NUMBERS_FROM) * body.dot, pinPx = sizeAt(bus.layout['icon-size'], NUMBERS_FROM) * body.pin;
+    assert.ok(Math.abs(dotPx - pinPx) < 0.6, `dot ${dotPx}px meets pin ${pinPx}px at zoom 12`);
+    assert.ok(sizeAt(busDots.layout['icon-size'], 9) * body.dot >= 5, 'a bus dot at zoom 9 is at least 5 px');
+    assert.deepEqual(bus.paint['icon-opacity'], ['case', ['boolean', ['get', 'off'], false], 0.45, 1]);
+    assert.deepEqual(busDots.paint['icon-opacity'], bus.paint['icon-opacity']);
+    assert.equal(numbers.minzoom, 12);
+    assert.equal(numbers.layout['text-allow-overlap'], true);
     assert.equal(numbers.minzoom, NUMBERS_FROM, 'actual fractional camera gate, independent of integer symbol layout zoom');
     assert.deepEqual(numbers.layout['text-field'], ['get', 'route']);
     assert.equal(train.paint['icon-opacity'][2], 0.45);

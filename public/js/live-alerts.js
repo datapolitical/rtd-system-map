@@ -77,7 +77,7 @@ export function routeMidpoint(feature) {
 export function belowLabels(base, layer) {
   const groups = new Map();
   base.forEach((l, i) => { const n = l.metadata?.['rtd:drawing']; if (n !== undefined) { if (!groups.has(n)) groups.set(n, []); groups.get(n).push({ l, i }); } });
-  const copy = (id, at, min, max) => ({ ...layer, id, minzoom: Math.max(layer.minzoom ?? 0, min ?? 0), maxzoom: max ?? 24 });
+  const copy = (id, at, min, max) => ({ ...layer, id, minzoom: Math.max(layer.minzoom ?? 0, min ?? 0), maxzoom: Math.min(layer.maxzoom ?? 24, max ?? 24) });
   const out = [];
   for (const [n, rows] of groups) {
     const lastShape = rows.findLast(({ l }) => l.type !== 'symbol');
