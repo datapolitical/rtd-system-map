@@ -67,11 +67,14 @@ async function once(browser, p) {
   for (const r of done) { const d = depth(r); if (!longest || d > longest.d || (d === longest.d && r.e > longest.r.e)) longest = { d, r }; }
   const chain = []; { let r = longest?.r; const seen = new Set(); while (r && !seen.has(r.url)) { chain.unshift(`${r.url} ${r.s}-${r.e}ms`); seen.add(r.url); r = r.init && byUrl.get(r.init); } }
   const tbt = m.lt.filter(([s]) => s >= (m.fcp ?? 0) && s <= m.ready).reduce((a, [, d]) => a + Math.max(0, d - 50), 0);
+  const renderer = await page.evaluate(() => { try { const g = document.createElement('canvas').getContext('webgl2'); return g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL); } catch (e) { return String(e); } });
   await ctx.close();
-  return { ttfb: Math.round(m.ttfb), fcp: m.fcp == null ? null : Math.round(m.fcp), ready: Math.round(m.ready), wall, kb: Math.round(done.reduce((a, r) => a + r.kb, 0)), n: done.length, chainDepth: longest?.d ?? 0, chain, tbt: Math.round(tbt), longTasks: m.lt.length, waterfall: done.sort((a, b) => a.s - b.s) };
+  return { renderer, ttfb: Math.round(m.ttfb), fcp: m.fcp == null ? null : Math.round(m.fcp), ready: Math.round(m.ready), wall, kb: Math.round(done.reduce((a, r) => a + r.kb, 0)), n: done.length, chainDepth: longest?.d ?? 0, chain, tbt: Math.round(tbt), longTasks: m.lt.length, waterfall: done.sort((a, b) => a.s - b.s) };
 }
 
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
+// CHROME_ARGS='--use-angle=metal --enable-gpu' (space separated) picks the GL backend: headless Chromium
+// otherwise falls back to SwiftShader (software GL), which adds about a second that a phone's GPU does not.
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: process.env.CHROME_ARGS ? process.env.CHROME_ARGS.split(' ') : [] });
 const result = {};
 for (const name of only) {
   result[name] = [];
@@ -79,7 +82,7 @@ for (const name of only) {
 }
 await browser.close();
 const keys = ['ttfb', 'fcp', 'ready', 'kb', 'n', 'chainDepth', 'tbt'];
-console.log(`first visit: ${url} (median of ${reps}; ms, KB, count)`);
+console.log(`first visit: ${url} (median of ${reps}; ms, KB, count) GL: ${result[only[0]][0].renderer}`);
 console.log(['profile', ...keys].join('\t'));
 for (const name of only) console.log([name, ...keys.map((k) => median(result[name].map((r) => r[k])))].join('\t'));
 for (const name of only) console.log(`${name} ready each run: ${result[name].map((r) => r.ready).join(', ')}`);
