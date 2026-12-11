@@ -1,7 +1,8 @@
 // Live 1: positions over the continuous map. Frequency still describes the usual schedule.
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { liveFeed } from './live-feed.js';
-import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, BUSES_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
+import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
+import { placeNumbers } from './live-numbers.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { statusLine } from './live-status.js';
@@ -9,6 +10,7 @@ import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-ale
 import { applyLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
+import { applyBadges, clearBadges, treatmentFor, DEFAULT_TREATMENT } from './live-badges.js';
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
@@ -23,29 +25,55 @@ export function vehicleLayers(theme) {
     'text-optional': true,
   };
   return [
-    { id: 'live-buses', type: 'symbol', source: 'live-vehicles', minzoom: BUSES_FROM,
+    // Every vehicle at every zoom (2026-12-09). Below NUMBERS_FROM a bus is a small dot made
+    // for its own size (drawn near native pixels, so it stays crisp rather than a shrunk pin)
+    // with a long, visible heading tip; the pin takes over at NUMBERS_FROM at the same size.
+    { id: 'live-bus-dots', type: 'symbol', source: 'live-vehicles', maxzoom: NUMBERS_FROM,
       filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common,
-        'icon-image': 'live-bus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.8, 16, 1.05],
-      } },
-    // Symbol layout expressions use integer zooms. A layer gate uses the actual camera,
-    // so numbers really begin at 14.5, rather than waiting for layout zoom 15.
+        'icon-image': 'live-bus-dot', 'icon-size': DOT_SIZE,
+      }, paint: { 'icon-opacity': offOpacity } },
+    { id: 'live-buses', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
+      filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common,
+        'icon-image': 'live-bus', 'icon-size': PIN_SIZE,
+      }, paint: { 'icon-opacity': offOpacity } },
+    // The number sits on the side of its own pin that live-numbers.js found clear of map
+    // labels (`side`); pins may overlap each other, numbers never sit on a name.
     { id: 'live-bus-numbers', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
-      filter: ['==', ['get', 'mode'], 'bus'], layout: {
+      filter: ['all', ['==', ['get', 'mode'], 'bus'], ['!=', ['get', 'side'], 'x']], layout: {
         'text-font': ['Overpass ExtraBold'], 'text-field': ['get', 'route'],
-        'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 1],
-      }, paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 1.5 } },
+        'text-size': NUMBER_PX,
+        'text-anchor': ['match', ['get', 'side'], 'r', 'left', 'l', 'right', 't', 'bottom', 'top'],
+        'text-offset': ['match', ['get', 'side'], 'r', ['literal', [0.75, 0]], 'l', ['literal', [-0.75, 0]], 't', ['literal', [0, -0.7]], ['literal', [0, 0.7]]],
+        'text-allow-overlap': true, 'text-ignore-placement': true,
+        'text-rotation-alignment': 'viewport',
+      }, paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 1.5, 'text-opacity': offOpacity } },
+    { id: 'live-train-dots', type: 'symbol', source: 'live-vehicles', maxzoom: TRAINS_FROM,
+      filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
+        'icon-image': ['concat', 'live-raildot-', ['get', 'route']],
+        'icon-size': TRAIN_DOT_SIZE,
+      }, paint: { 'icon-opacity': offOpacity } },
     { id: 'live-trains', type: 'symbol', source: 'live-vehicles', minzoom: TRAINS_FROM,
       filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
         'icon-image': ['concat', 'live-rail-', ['get', 'route']],
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.3],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.15],
         'text-field': ['get', 'route'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9.75, 9, 16, 13],
         'text-allow-overlap': true, 'text-ignore-placement': true,
       }, paint: { 'text-color': ['get', 'ink'], 'icon-opacity': offOpacity, 'text-opacity': offOpacity } },
   ];
 }
 
+// Sizes in CSS px of the mark's body diameter come from the images: the bus dot image has an
+// 8 px body, the pin image an 11 px body. The dot reaches the pin's size at NUMBERS_FROM.
+const DOT_SIZE = ['interpolate', ['linear'], ['zoom'], 0, 0.6, 8, 0.7, 10, 0.82, NUMBERS_FROM, 0.95];
+const PIN_SIZE = ['interpolate', ['linear'], ['zoom'], NUMBERS_FROM, 0.72, 16, 1.0];
+const TRAIN_DOT_SIZE = ['interpolate', ['linear'], ['zoom'], 0, 0.7, 8, 0.85, TRAINS_FROM, 1.05];
+const NUMBER_PX = 11.5;
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export const underLabels = (layer) => layer.id === 'live-alert-routes';
+/** Vehicle marks sit behind each sheet's labels (names win), like a line's alert mark: a train stops
+ * at its station, and its larger ringed pin must never cover the station's or place's name. Buses go
+ * with them, below the trains, so a crowd of buses never buries a train's letter; bus numbers stay on top. */
+export const underTrains = (layer) => ['live-bus-dots', 'live-buses', 'live-train-dots', 'live-trains'].includes(layer.id);
 export function alertLayers() {
   // Placement (Mac jobs 116/118/124/128): a line's mark (the first layer, `underLabels`) sits
   // above street names and below place/station labels, so names paint over it and are never
@@ -82,25 +110,42 @@ function badge(kind, ground) {
 
 // A rounded directional mark, derived from the existing vehicle symbol. Its rim separates
 // it from the line below; the route letter remains upright while the arrow turns.
-function arrow(color, rim, train) {
+// `r` is the body radius and `reach` how far the heading tip sits from the centre, both in
+// CSS px; the dot images are drawn at their own size instead of shrinking the pin.
+function arrow(color, rim, { r, reach, rimWidth, box = 28 }, ring = null, halo = 0) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 56;
+  canvas.width = canvas.height = box * 2;
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
-  const r = train ? 8 : 5.5, c = 14, tip = c - r * 1.5;
-  const spread = Math.acos(r / (c - tip));
+  const c = box / 2, tip = c - r * reach;
+  const spread = Math.acos(1 / reach);
   ctx.beginPath();
   ctx.moveTo(c, tip);
   ctx.arc(c, c, r, -Math.PI / 2 - spread, -Math.PI / 2 + spread, true);
   ctx.closePath();
   ctx.lineJoin = 'round';
+  if (ring) { // contrast outline outside the ground rim, so a train never reads as a badge
+    if (halo) { ctx.shadowColor = color; ctx.shadowBlur = halo * 2; } // soft glow in the line's colour (shadow blur is in canvas px)
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = rimWidth + 2 * ring.width;
+    ctx.stroke();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+  }
   ctx.strokeStyle = rim;
-  ctx.lineWidth = train ? 3 : 4;
+  ctx.lineWidth = rimWidth;
   ctx.stroke();
   ctx.fillStyle = color;
   ctx.fill();
-  return ctx.getImageData(0, 0, 56, 56);
+  return ctx.getImageData(0, 0, box * 2, box * 2);
 }
+export const MARKS = {
+  pin: { r: 5.5, reach: 1.5, rimWidth: 3 },
+  trainPin: { r: 8, reach: 1.5, rimWidth: 3 },
+  trainPinPointy: { r: 8, reach: 1.8, rimWidth: 3 },
+  trainDotPointy: { r: 6.5, reach: 2.6, rimWidth: 2, box: 30 },
+  dot: { r: 4, reach: 2.1, rimWidth: 2, box: 20 },
+  trainDot: { r: 6.5, reach: 2.1, rimWidth: 2, box: 30 },
+};
 
 export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   const button = document.querySelector('#live-button');
@@ -111,6 +156,11 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   const guidance = zoomGuidance();
   const url = new URL('/live/stream', location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  // Badge/train treatment (#385); 'none' until Chris picks, so nothing changes by default.
+  let treatment = DEFAULT_TREATMENT;
+  function styleBadges() {
+    applyBadges(map, treatment);
+  }
   let on = false, timer = null, rest = null, noteTimer = null, frame = null, unavailable = false;
   let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
   let alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
@@ -144,15 +194,35 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   function install() {
     if (!routes) return;
     const p = PALETTES[theme()];
-    const image = (name, pixels) => map.hasImage(name) ? map.updateImage(name, pixels) : map.addImage(name, pixels, { pixelRatio: 2 });
-    image('live-bus', arrow(p.name, p.ground, false));
+    // updateImage needs the same size; a treatment changes the size (ring room), so replace then.
+    const image = (name, pixels) => {
+      if (map.hasImage(name) && typeof map.getImage === 'function') {
+        const have = map.getImage(name)?.data;
+        if (have && have.width === pixels.width && have.height === pixels.height) return map.updateImage(name, pixels);
+        if (typeof map.removeImage === 'function') map.removeImage(name);
+      }
+      return map.hasImage(name) ? map.updateImage(name, pixels) : map.addImage(name, pixels, { pixelRatio: 2 });
+    };
+    image('live-bus', arrow(p.name, p.ground, MARKS.pin));
+    image('live-bus-dot', arrow(p.name, p.ground, MARKS.dot));
     for (const [id, r] of routes) if (r.mode === 'rail') {
       const name = `live-rail-${id}`;
       const ink = r.color ? railInk(theme(), r.color) : { line: p.name, ink: p.ground };
-      image(name, arrow(ink.line, p.ground, true));
+      const t = treatmentFor(treatment).train;
+      const ring = t.ring ? { color: p.name, width: t.ring } : null;
+      const room = t.ring ? 2 * Math.ceil(t.ring + (t.halo ?? 0)) + (t.pointy ? 22 : 8) : 0;
+      const pin = { ...(t.pointy ? MARKS.trainPinPointy : MARKS.trainPin), ...(ring ? { box: 28 + room } : {}) };
+      const dot = { ...(t.pointy ? MARKS.trainDotPointy : MARKS.trainDot), ...(ring ? { box: MARKS.trainDot.box + room } : {}) };
+      image(name, arrow(ink.line, p.ground, pin, ring, t.halo));
+      image(`live-raildot-${id}`, arrow(ink.line, p.ground, dot, ring, t.halo));
     }
     if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
-    for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
+    const labelBase = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
+    for (const layer of vehicleLayers(theme())) {
+      if (!underTrains(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
+      for (const { before, layer: copy } of belowLabels(labelBase, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
+    }
+    if (on) styleBadges();
     image('live-alert', badge('route', p.ground)); image('live-alert-closed', badge('closed', p.ground)); image('live-alert-elevator', badge('elevator', p.ground));
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
     // Same placement rule as the style the page builds (belowLabels, shared with main.js's mapStyle).
@@ -185,20 +255,34 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       const r = routes.get(f.properties.route);
       f.properties.ink = r.color ? railInk(theme(), r.color).ink : PALETTES[theme()].ground;
     }
-    const from = new Map(positions.features.map((f) => [f.properties.id, f.geometry.coordinates]));
-    cancelAnimationFrame(frame);
-    if (reduced.matches || !from.size || !next.length) return draw({ type: 'FeatureCollection', features: next });
-    const start = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / 700), k = 1 - (1 - t) ** 2;
-      draw({ type: 'FeatureCollection', features: next.map((f) => {
-        const was = from.get(f.properties.id), to = f.geometry.coordinates;
-        return !was ? f : { ...f, geometry: { type: 'Point', coordinates: to.map((v, i) => was[i] + (v - was[i]) * k) } };
-      }) });
-      if (t < 1 && on) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
+    // Vehicles jump to each new position (2026-12-09 decision); no gliding.
+    void reduced;
+    const before = new Map(positions.features.map((f) => [f.properties.id, f.properties.side]));
+    for (const f of next) if (before.get(f.properties.id)) f.properties.side = before.get(f.properties.id);
+    draw({ type: 'FeatureCollection', features: next });
+    scheduleNumbers();
   }
+
+  // Numbers find their clear side once the map has placed its own labels (idle), then again
+  // after each move; until then they keep the side they had.
+  let numbersQueued = false;
+  function scheduleNumbers() {
+    if (numbersQueued || !on || map.getZoom() < NUMBERS_FROM) return;
+    numbersQueued = true;
+    map.once('idle', () => {
+      numbersQueued = false;
+      if (!on || map.getZoom() < NUMBERS_FROM || !positions.features.length) return;
+      const radius = 5.5 + 2 * Math.min(1, (map.getZoom() - NUMBERS_FROM) / 4);
+      if (placeNumbers(map, positions.features, radius)) map.getSource('live-vehicles')?.setData(positions);
+    });
+  }
+
+  // QA hooks (qa/fade-review/capture.mjs reads them from what initLive returns): pick a treatment,
+  // and draw a recorded snapshot through the same path as a feed update.
+  const qa = {
+    setTreatment: (name) => { treatment = name; if (routes && map.getSource('live-vehicles')) install(); return on; },
+    drawSnapshot: (data) => { if (!on) return false; draw(data); numbersQueued = false; scheduleNumbers(); return true; },
+  };
 
   function refresh() {
     if (!on) return;
@@ -258,6 +342,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       drawnLatest = null; drawnAlertsAt = null; alertData = empty(); map.getSource('live-alerts')?.setData(empty()); alertPopup?.remove(); alertPopup = null;
       setStoppedAll([]);
       clearLiveNow(map);
+      clearBadges(map);
       nowTiers = null; nowMinute = -1;
       setLivePhrases(null);
       draw(empty());
@@ -269,6 +354,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   }
   button.addEventListener('click', toggle);
   map.on('zoom', () => { if (on) { guidance.moved(Date.now()); clearTimeout(rest); } });
+  map.on('moveend', scheduleNumbers);
   map.on('zoomend', () => { if (on) { guidance.moved(Date.now()); rest = setTimeout(refresh, REST_MS); } });
   map.on('style.load', install);
   map.on('load', install);
@@ -310,6 +396,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     return true;
   }
   return {
+    qa,
     alertTap,
     // The style was replaced: what live-now captured belonged to the old one (clear it first).
     styleChanged: () => { forgetLiveNow(); install(); },
@@ -319,7 +406,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     styleParts: (t, base = []) => {
       if (!routes) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData } },
-        under: alertLayers().filter(underLabels).flatMap((l) => belowLabels(base, l)), over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t)] };
+        under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains)].flatMap((l) => belowLabels(base, l)),
+        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l))] };
     },
   };
 }
