@@ -206,6 +206,15 @@ test('the real continuous bus widths are restyled: running streets take their ti
     assert.notEqual(widthAt('bus-0', exRunning, z0), widthAt('bus-0', exUnknown, z0), 'bus-0 express street narrows to its running tier width');
     assert.ok(widthAt('bus-0', exIdle, z0) < widthAt('bus-0', exUnknown, z0), 'bus-0 express street goes to a hairline when idle');
     assert.equal(widthAt('bus-0', exUnknown, z0), origWidth('bus-0', exUnknown, z0), 'bus-0 unknown express street keeps its static width');
+    // Part-time-only streets (the peak dashed LX-style layers) are bus streets too: they
+    // must fade to a hairline when idle, not keep full contrast under Live (gate job 228).
+    for (const id of ['bus-part-time-0', 'bus-limited-0', 'bus-part-time-rim-0']) {
+      const z = byId(id).minzoom ?? 0;
+      const ptIdle = { routes: ' 99,', cls: 'c15', xcls: 'c15', acls: 'c15', tier: 'peak' };
+      const ptUnknown = { routes: ' 77,', cls: 'c15', xcls: 'c15', acls: 'c15', tier: 'peak' };
+      assert.ok(widthAt(id, ptIdle, z) < widthAt(id, ptUnknown, z), `${id}: an idle part-time street hairlines under Live`);
+      assert.equal(widthAt(id, ptUnknown, z), origWidth(id, ptUnknown, z), `${id}: an unknown part-time street keeps its static width`);
+    }
     // The rewritten expressions are still valid MapLibre (zoom only at the top).
     const problems = validateStyleMin({ version: 8, sources: style.sources, layers: layers.filter((l) => l.type === 'line') }).filter((e) => /line-width/.test(String(e.message ?? '')));
     assert.deepEqual(problems, [], 'rewritten bus widths validate');

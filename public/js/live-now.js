@@ -122,7 +122,7 @@ const PAINT = ['line-width', 'line-opacity'];
 function capture(map) {
   saved = new Map();
   for (const layer of map.getStyle()?.layers ?? []) {
-    if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
+    if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|bus-part-time|bus-part-time-rim|bus-limited|pair-rim|pair-air|pair-air-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
     saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
   }
 }
