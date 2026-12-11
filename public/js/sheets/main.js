@@ -1066,8 +1066,15 @@ listButton?.addEventListener('click', showList);
 // A plain visit keeps its plain address until the view changes: it is the opening view, and the
 // loading picture is fetched early only for an address without one (index.html).
 const opening = writeView({ zoom: zooms[OPENING], center: home });
-function remember() {
-  const hash = writeView({ zoom: map.getZoom(), center: map.getCenter().toArray(), pick: picked });
+function remember(e) {
+  if (e?.locate) return; // S3 privacy: a locate-driven move never reaches the address/share link
+  const centreNow = map.getCenter().toArray();
+  const own = locateView?.lastCentre;
+  // Belt and braces (S3): even a rider-chosen pick/zoom while the camera still
+  // sits on the blue dot must not write that centre. Pan away and the chosen
+  // view is written normally again.
+  if (own && Math.abs(centreNow[0] - own[0]) < 1e-4 && Math.abs(centreNow[1] - own[1]) < 1e-4) return;
+  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked });
   if (hash === location.hash || (!location.hash && hash === opening)) return;
   history.replaceState(history.state, '', hash);
 }

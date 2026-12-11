@@ -20,7 +20,7 @@ test('key card clears the always-visible locate button even when locate is off (
 function fakeMap() {
   const sources = new Map(), layers = new Map();
   return {
-    sources, layers, centred: null, centres: [], addedBefore: [],
+    sources, layers, centred: null, centres: [], easeOpts: [], addedBefore: [],
     getStyle: () => ({ layers: [{ id: 'place-labels', type: 'symbol' }] }),
     getSource: (id) => sources.get(id),
     addSource(id, s) { sources.set(id, { ...s, data: s.data, setData(d) { this.data = d; } }); },
@@ -28,7 +28,7 @@ function fakeMap() {
     getLayer: (id) => layers.get(id),
     addLayer(l, before) { layers.set(l.id, l); this.addedBefore.push([l.id, before]); },
     removeLayer(id) { layers.delete(id); },
-    easeTo(o) { this.centred = o; this.centres.push(o); },
+    easeTo(o, opts) { this.centred = o; this.centres.push(o); this.easeOpts.push(opts); },
     getZoom: () => 12,
   };
 }
@@ -291,31 +291,103 @@ test('accuracy fill is added below the first label layer; dot layers sit on top'
   assert.ok(map.addedBefore.findIndex(([id]) => id === 'my-location-halo') < map.addedBefore.findIndex(([id]) => id === 'my-location-dot'), 'halo under dot');
 });
 
-test('resume on return does NOT restart when permission is prompt, denied, or unknown', async () => {
-  for (const state of ['prompt', 'denied']) {
+test('resume on return: prompt/unknown restart (iOS reports prompt with a live grant, M5), denied turns off', async () => {
+  for (const state of ['prompt', 'granted']) {
     const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc();
     const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms(state), storage: fakeStorage(), doc });
     await view.ready;
-    button.click(); // tap-start is allowed regardless (rider gesture); watch runs
+    button.click();
     assert.equal(view.active, true);
     const watches = geo.watches;
     doc.hidden = true; doc.emit('visibilitychange');
     doc.hidden = false; doc.emit('visibilitychange');
     await new Promise(setImmediate); await new Promise(setImmediate);
-    assert.equal(geo.watches, watches, `${state}: no restart on return`);
-    assert.equal(view.active, false, `${state}: locate turned off, not wedged suspended`);
+    assert.equal(geo.watches, watches + 1, `${state}: watch restarted on return`);
+    assert.equal(view.active, true, `${state}: locate stays on`);
   }
-  // unknown: permissions API missing entirely
-  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc();
-  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: undefined, storage: fakeStorage(), doc });
-  // note: undefined permissions falls back to navigator.permissions (absent in node) -> state null
-  await view.ready;
-  button.click();
-  const watches = geo.watches;
-  doc.hidden = true; doc.emit('visibilitychange');
-  doc.hidden = false; doc.emit('visibilitychange');
-  await new Promise(setImmediate); await new Promise(setImmediate);
-  assert.equal(geo.watches, watches, 'unknown state: no restart on return');
+  // denied: explicitly off, choice forgotten
+  {
+    const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc(), storage = fakeStorage();
+    const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('denied'), storage, doc });
+    await view.ready; button.click();
+    const watches = geo.watches;
+    doc.hidden = true; doc.emit('visibilitychange');
+    doc.hidden = false; doc.emit('visibilitychange');
+    await new Promise(setImmediate); await new Promise(setImmediate);
+    assert.equal(geo.watches, watches, 'denied: no restart');
+    assert.equal(view.active, false, 'denied: locate off');
+    assert.equal(storage.writes.at(-1)[1], 'off');
+  }
+  // unknown: permissions API missing entirely -> had a live fix, restart
+  {
+    const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc();
+    const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: undefined, storage: fakeStorage(), doc });
+    await view.ready; button.click();
+    const watches = geo.watches;
+    doc.hidden = true; doc.emit('visibilitychange');
+    doc.hidden = false; doc.emit('visibilitychange');
+    await new Promise(setImmediate); await new Promise(setImmediate);
+    assert.equal(geo.watches, watches + 1, 'unknown: watch restarted (had a live fix this load)');
+    assert.equal(view.active, true);
+  }
+});
+
+test('S2: centres once per activation, later fixes do not pull the camera back; re-centre tap centres again', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready; button.click();
+  assert.equal(map.centres.length, 1, 'first fix centres');
+  geo.ok({ coords: { longitude: -105.5, latitude: 39.1, accuracy: 20, heading: null } });
+  geo.ok({ coords: { longitude: -106, latitude: 39.2, accuracy: 20, heading: null } });
+  assert.equal(map.centres.length, 1, 'later fixes never re-centre: rider can pan away');
+  button.click(); // explicit re-centre
+  assert.equal(map.centres.length, 2, 'explicit tap re-centres');
+  assert.deepEqual(map.centres.at(-1), { center: [-106, 39.2] });
+});
+
+test('S3 privacy: every locate-driven camera move is marked {locate:true} and main.js never writes it to the address', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready; button.click();
+  geo.ok({ coords: { longitude: -105.5, latitude: 39.1, accuracy: 20, heading: null } });
+  button.click(); // explicit re-centre
+  assert.ok(map.easeOpts.length >= 2 && map.easeOpts.every((o) => o?.locate === true), `all locate moves marked: ${JSON.stringify(map.easeOpts)}`);
+  assert.deepEqual(view.lastCentre, [-105.5, 39.1], 'main.js can recognise (and suppress) a centre that is still the rider position');
+  // The address writer: a locate moveend returns before any history/location write, and a
+  // camera still sitting on the blue dot is likewise never written. No coordinate from a
+  // locate-driven move can reach location.href/history.replaceState/pushState via remember().
+  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  const remember = main.slice(main.indexOf('function remember('), main.indexOf("map.on('moveend', remember)"));
+  assert.match(remember, /if \(e\?\.locate\) return;/, 'locate moveend skipped before any write');
+  assert.ok(remember.indexOf('e?.locate') < remember.indexOf('replaceState'), 'guard precedes replaceState');
+  assert.match(remember, /lastCentre/, 'own-centre guard present');
+  assert.ok(remember.indexOf('lastCentre') < remember.indexOf('replaceState'), 'own-centre guard precedes replaceState');
+  const locateSrc = readFileSync(new URL('../public/js/locate.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(locateSrc, /location\.|history\.|replaceState|pushState/, 'locate.js itself never touches the address/history');
+});
+
+test('M3: pill is said once per activation; fixes arriving later do not restart its fade timer', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), status = { textContent: '' };
+  const view = initLocate(map, { button, status, statusMs: 40, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready; button.click(); // fix 1 says the pill, timer 40ms
+  assert.equal(status.textContent, 'You are shown as the blue dot.');
+  for (let i = 0; i < 4; i++) { await new Promise((r) => setTimeout(r, 20)); geo.ok({ coords: { longitude: -105, latitude: 39.74, accuracy: 20, heading: null } }); }
+  // ~80ms after the first fix, fixes kept arriving; without the fix the timer would
+  // have been restarted at ~80ms and the pill would still show at +60ms from start.
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(status.textContent, '', 'pill faded on the original timer despite later fixes');
+});
+
+test('M5: a watch TIMEOUT (code 3) after a live fix does not turn locate off', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage, doc: fakeDoc() });
+  await view.ready; button.click();
+  assert.equal(view.active, true);
+  geo.err({ code: 3 });
+  assert.equal(view.active, true, 'still on after stationary timeout');
+  assert.equal(geo.cleared, 0, 'watch not cleared');
+  geo.ok({ coords: { longitude: -105, latitude: 39.74, accuracy: 20, heading: null } });
+  assert.equal(view.active, true, 'later fixes still arrive');
 });
 
 test('tip is recorded seen at show time, so an undismissed tip never returns next session', async () => {

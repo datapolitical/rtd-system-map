@@ -94,6 +94,7 @@ export function initLocate(map, { button, offButton = null, status = null, statu
   const geo = () => geolocation ?? globalThis.navigator?.geolocation;
   const perms = () => permissions ?? globalThis.navigator?.permissions;
   let data = null, active = false, suppressClick = false, timer = null, watchId = null, lastCentre = null;
+  let centredOnce = false, welcomed = false; // per activation: centre + pill once (S2/M3), not per fix
   let suspended = false, choiceWritten = rememberedOn();
   let statusTimer = null;
   const say = (text) => {
@@ -135,12 +136,18 @@ export function initLocate(map, { button, offButton = null, status = null, statu
     data = locateData({ longitude, latitude, accuracy, heading });
     active = true;
     if (map.getSource('my-location')) map.getSource('my-location').setData(data); else ensure();
-    setButton(); say('You are shown as the blue dot.'); maybeShowTip();
+    setButton();
+    if (!welcomed) { welcomed = true; say('You are shown as the blue dot.'); } // transient: later fixes must not restart its timer (M3)
+    maybeShowTip();
     lastCentre = [longitude, latitude];
-    if (centre && map.easeTo) map.easeTo({ center: lastCentre });
+    // Centre once per activation (S2): later fixes only move the dot, so the
+    // rider can pan away. {locate:true} eventData tells main.js this move must
+    // never be written to the address/share link (S3 privacy).
+    if (centre && !centredOnce && map.easeTo) { centredOnce = true; map.easeTo({ center: lastCentre }, { locate: true }); }
   };
   let startFailed = false;
   const onErr = (err) => {
+    if (err?.code === 3 && data) return; // M5: a watch timeout while standing still (we already have a fix) is not fatal
     startFailed = true; // may fire synchronously, before watchPosition returns its id
     const denied = err?.code === 1;
     deactivate(denied ? 'Location permission denied. The map is unchanged.' : 'Location is unavailable right now. The map is unchanged.');
@@ -149,7 +156,8 @@ export function initLocate(map, { button, offButton = null, status = null, statu
   const startWatch = (centre = true) => {
     const g = geo();
     if (!g?.watchPosition) { say('Location is not available in this browser.'); return; }
-    if (watchId !== null) { if (centre && lastCentre && map.easeTo) map.easeTo({ center: lastCentre }); return; }
+    if (watchId !== null) { if (centre && lastCentre && !centredOnce && map.easeTo) { centredOnce = true; map.easeTo({ center: lastCentre }, { locate: true }); } return; }
+    centredOnce = false; welcomed = false;
     startFailed = false;
     const id = g.watchPosition(
       (pos) => { if (!choiceWritten) { remember(true); choiceWritten = true; } onPos(pos, centre); },
@@ -168,8 +176,12 @@ export function initLocate(map, { button, offButton = null, status = null, statu
     suspended = false;
     let state = null;
     try { state = (await perms()?.query?.({ name: 'geolocation' }))?.state ?? null; } catch { state = null; }
-    if (state === 'granted') startWatch(false);
-    else { active = false; choiceWritten = false; data = null; lastCentre = null; remember(false); clearLayers(); setButton(); }
+    // M5: iOS Safari reports 'prompt' even with a live grant, so only an
+    // explicit 'denied' turns locate off on return. granted/prompt/unknown all
+    // restart: this rider had it on with a live fix this page load, and
+    // restarting a watch never prompts (permission was already granted to run).
+    if (state === 'denied') { active = false; choiceWritten = false; data = null; lastCentre = null; remember(false); clearLayers(); setButton(); }
+    else startWatch(false);
   };
   const docEl = doc ?? globalThis.document;
   docEl?.addEventListener?.('visibilitychange', () => { if (docEl.hidden) suspend(); else void resume(); });
@@ -186,7 +198,7 @@ export function initLocate(map, { button, offButton = null, status = null, statu
   })();
   button.addEventListener('click', () => {
     if (suppressClick) { suppressClick = false; return; }
-    if (active && lastCentre) { map.easeTo?.({ center: lastCentre }); return; }
+    if (active && lastCentre) { map.easeTo?.({ center: lastCentre }, { locate: true }); return; } // explicit re-centre (S2), still never a share-link write (S3)
     startWatch(true);
   });
   button.addEventListener('pointerdown', () => {
@@ -202,6 +214,7 @@ export function initLocate(map, { button, offButton = null, status = null, statu
   setButton();
   return {
     get active() { return active; },
+    get lastCentre() { return lastCentre ? [...lastCentre] : null; }, // main.js uses this only to keep the rider's position out of the address (S3)
     ready,
     styleParts() {
       if (!active || !data) return null;
