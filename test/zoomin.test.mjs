@@ -13,7 +13,7 @@ test('a stop is marked with its direction only where the build gave it a bearing
   assert.deepEqual(layer.filter, ['all', ['==', ['get', 'kind'], 'stop'], ['has', 'bearing']]);
   assert.deepEqual(layer.layout['icon-rotate'], ['get', 'bearing']);
   // east and south sit ahead of the ring by the mark's reach (an offset is in icon sizes)
-  const m = DIRECTION_MARK.arrow;
+  const m = DIRECTION_MARK;
   const offsets = Object.fromEntries(layer.layout['icon-offset'].slice(2, -1).reduce((r, v, i, a) => (i % 2 ? r : [...r, [v, a[i + 1][1]]]), []));
   assert.deepEqual(offsets[0].map(Math.round), [Math.round(m.reach / m.size), 0]);
   assert.deepEqual(offsets[90].map(Math.round), [0, Math.round(m.reach / m.size)]);

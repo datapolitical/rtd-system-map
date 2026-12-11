@@ -1,10 +1,10 @@
 // Captures for #387 (street level) on real built data: phone size, light and dark, Chromium only.
 // Needs `npm run dev` from the checkout being captured, after `npm run build:data`.
-// Usage: node mac-checks/zoomin-387/cap.mjs <outdir> <base-url> [look,...]   (looks: arrow, chevron)
-// Files: <outdir>/<place>-z<zoom>-<theme>-<look>.png
+// Usage: node mac-checks/zoomin-387/cap.mjs <outdir> <base-url>
+// Files: <outdir>/<place>-z<zoom>-<theme>.png
 import { chromium, devices } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-const [out = 'qa/.scratch/zoomin-387', base = 'http://127.0.0.1:8788', looks = 'arrow,chevron'] = process.argv.slice(2);
+const [out = 'qa/.scratch/zoomin-387', base = 'http://127.0.0.1:8788'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const phone = { ...devices['iPhone 14'], deviceScaleFactor: 2 }; delete phone.defaultBrowserType;
 const places = { downtown: [39.7472, -104.9918], boulder: [40.0172, -105.2790], suburb: [39.6052, -104.7075], civic: [39.7395, -104.9905] };
@@ -15,14 +15,14 @@ for (const theme of ['dark', 'light']) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  for (const [place, [la, lo]] of Object.entries(places)) for (const z of [15, 16, 17]) for (const look of looks.split(',')) {
-    await page.goto(`${base}/?theme=${theme}&dir=${look}&qa=${place}${z}${look}#${z}/${la}/${lo}`);
+  for (const [place, [la, lo]] of Object.entries(places)) for (const z of [15, 16, 17]) {
+    await page.goto(`${base}/?theme=${theme}&qa=${place}${z}#${z}/${la}/${lo}`);
     await page.waitForFunction(() => window.sheetsReady && window.sheetsAll && !window.sheetsMap.isMoving() && window.sheetsMap.isStyleLoaded() && window.sheetsMap.areTilesLoaded(), null, { timeout: 90000 });
     await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
     await page.waitForTimeout(1500);
     await page.waitForFunction(() => !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded(), null, { timeout: 60000 });
-    await page.screenshot({ path: `${out}/${place}-z${z}-${theme}-${look}.png` });
-    console.log(theme, place, z, look);
+    await page.screenshot({ path: `${out}/${place}-z${z}-${theme}.png` });
+    console.log(theme, place, z);
   }
   if (errors.length) console.log(`console errors (${theme}):`, [...new Set(errors)].slice(0, 8));
   await ctx.close();

@@ -524,8 +524,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-field': ['get', 'letter'], 'text-font': GROUP_FONT.title, 'text-size': GROUP.stopLetter, 'text-allow-overlap': true, 'text-ignore-placement': true },
       paint: { 'text-color': c.ground, 'icon-opacity': opacity, 'text-opacity': opacity } });
     if (n >= 4) layer('stop-letter', 'symbol', stopLetter(kind('stop', ['has', 'letter']), unless(onBus(), 1, 1 - FADE.line)));
-    // TEMPORARY (#387): `?dir=chevron` to compare with the arrow; removed when one is picked.
-    if (n >= 4) directionLayer(c, theme, layer, kind, typeof location === 'undefined' ? 'arrow' : new URLSearchParams(location.search).get('dir') ?? 'arrow');
+    if (n >= 4) directionLayer(c, theme, layer, kind);
 
     // Rail: every line whole, with a rim of ground so lines side by side stay apart.
     layer('rail-rim', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': c.ground, 'line-width': w + 2 * gap } });

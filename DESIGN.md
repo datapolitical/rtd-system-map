@@ -6510,8 +6510,9 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   download the same tile again. Opening glyph, tile and shader preparation stays.
 - 2026-12-10: Street level (#387), picked by Chris from photographed options on
   real data: bold street names (option B), a direction mark on each stop (an
-  arrow, A, which he asked to try against a chevron across the line) and
-  RTD's landmarks by name (A). Reason: a departures map beats ours at street
+  arrow, A) and RTD's landmarks by name (A). He asked to try a chevron across
+  the line against the arrow; photographed at zoom 15 to 17 in both themes, the
+  chevron read as a corner hook and not as a direction, so the arrow stays. Reason: a departures map beats ours at street
   level on street names, stop direction and something to orient by; the line
   labels stay as they were. Landmarks are read from RTD at build time, not
   listed in code.

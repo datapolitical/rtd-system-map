@@ -19,10 +19,10 @@ export function streetNames(theme) {
 const STEPS = Array.from({ length: 24 }, (_, i) => i * 15);
 const ahead = (reach) => ['match', ['get', 'bearing'], ...STEPS.flatMap((deg) => [deg,
   ['literal', [Math.round(Math.cos((deg * Math.PI) / 180) * reach * 100) / 100, Math.round(Math.sin((deg * Math.PI) / 180) * reach * 100) / 100]]]), ['literal', [0, 0]]];
-export const DIRECTION_MARK = { arrow: { image: 'pointer-arrow', size: 0.75, reach: 11.5 }, chevron: { image: 'stop-chevron', size: 0.7, reach: 10 } };
-/** The direction mark's layer for `look` (`arrow` or `chevron`), through the drawing's own `layer` and `kind`. */
-export function directionLayer(c, theme, layer, kind, look = 'arrow') {
-  const m = DIRECTION_MARK[look];
+export const DIRECTION_MARK = { image: 'pointer-arrow', size: 0.75, reach: 11.5 };
+/** The direction mark's layer: a small arrow ahead of the ring (the page draws it, main.js, pointer-arrow). */
+export function directionLayer(c, theme, layer, kind) {
+  const m = DIRECTION_MARK;
   layer('stop-direction', 'symbol', { filter: kind('stop', ['has', 'bearing']),
     layout: { 'icon-image': m.image, 'icon-size': m.size, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map',
       'icon-offset': ahead(m.reach / m.size), 'icon-allow-overlap': true, 'icon-ignore-placement': true },
