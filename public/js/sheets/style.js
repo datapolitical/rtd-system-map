@@ -438,10 +438,18 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // At the overview (sheets 0-1, the phone's opening zooms) the pale wash band reads as a
     // highway ribbon (#349, #350): a frequent street is drawn instead as one solid line in its
     // saturated ink, at the band's width. The band and spine return from sheet 2 up, unchanged.
-    const overview = n <= 1;
+    // The overview is every drawing before sheet 2 (zoom 12), so the z11 drawing (id 1.5) keeps it:
+    // the band must not come back between z10 and z11 (the gate saw it at z11).
+    const overview = n < 2;
+    // Express and airport buses that run less often than every 15 minutes (the build's quiet
+    // classes) are a one-pixel hairline in the pale quiet ink, which fades between the airplane
+    // marks along a road. At the overview they take the mid ink, as part-time streets do, and
+    // a width that reads as a route (#350).
+    const quietKeys = Object.keys(BUS_STEP).filter((k) => BUS_STEP[k] === 0);
+    const solid = (tone) => (overview ? { ...tone, ...Object.fromEntries(quietKeys.map((k) => [k, tone.c15])) } : tone);
     const body = overview ? ink : { ...ink, ...busWash(theme, colors) };
-    const roseBody = overview ? rose : { ...rose, ...expressWash(theme) };
-    const airBody = overview ? air : { ...air, ...airportWash(theme) };
+    const roseBody = overview ? solid(rose) : { ...rose, ...expressWash(theme) };
+    const airBody = overview ? solid(air) : { ...air, ...airportWash(theme) };
     // A street only part-time routes run on (`tier`, from the build: rush hours dashed, a few
     // trips dotted) is not drawn as a solid quiet street: at every zoom it takes its own dashed
     // or dotted line in the mid bus ink, wide enough to read as a route (#349). Its `n` is 0.
@@ -456,8 +464,8 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const inks = (blue, red, indigo) => ['case', onExpress, byKey(rc, red), onAirport, byKey(rc, indigo), byKey(rc, blue)];
     const whole = (blue, red, indigo) => ['case', PICKED,
       inks(fadeTable(blue, FADE.line), fadeTable(red, FADE.line), fadeTable(indigo, FADE.line)), inks(blue, red, indigo)];
-    layer('bus-rim', 'line', { filter: kind('bus', frequent), layout: ROUND,
-      paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 1.6] } });
+    layer('bus-rim', 'line', { filter: kind('bus', overview ? ['any', frequent, ['any', onExpress, onAirport]] : frequent), layout: ROUND,
+      paint: { 'line-color': c.ground, 'line-width': ['+', overview ? ['case', ['any', onExpress, onAirport], ptWidth, byKey(rc, widths)] : byKey(rc, widths), 1.6] } });
     // The airport buses' own line beside a street they share with the express: on the right of
     // the street's direction, a rail gap of ground from it, as wide as the airport buses alone.
     const ac = ['get', 'acls'];
@@ -468,7 +476,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       paint: { 'line-color': c.ground, 'line-width': ['+', byKey(ac, widths), 1.6], 'line-offset': airOffset } });
     layer('bus', 'line', { filter: kind('bus', ['!', onPartTime]), layout: { ...ROUND, 'line-sort-key': ['match', rc, ...order.flatMap((k, j) => [k, j]), 0] },
       // The picked route's own streets are drawn again on top (pick-bus, below), so all of them fade here.
-      paint: { 'line-color': whole(body, roseBody, airBody), 'line-width': byKey(rc, widths) } });
+      paint: { 'line-color': whole(body, roseBody, airBody), 'line-width': overview ? ['case', ['any', onExpress, onAirport], ptWidth, byKey(rc, widths)] : byKey(rc, widths) } });
     layer('pair-air', 'line', { filter: kind('bus-pair'), layout: ROUND,
       paint: { 'line-color': airWhole(airBody), 'line-width': byKey(ac, widths), 'line-offset': airOffset } });
     // The frequent steps' spine: the step's ink down the band's middle, a share of its width, so the

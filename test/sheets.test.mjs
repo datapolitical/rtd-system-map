@@ -1936,3 +1936,20 @@ test('#349/#350: part-time streets carry their tier to the page and draw dashed/
     assert.notEqual(bus2, busInk(theme, 2).c5, `${theme}: sheet 2 keeps its wash band`);
   }
 });
+
+test('#349/#350 gate: the z11 drawing keeps the overview (no band), and a quiet airport bus is mid ink and wide, not a hairline', async () => {
+  const { sheetStyle, busInk, airportInk, BUS_WIDTH } = await import('../public/js/sheets/style.js');
+  const { evaluate } = await import('../public/js/evaluate.js');
+  const st = { bus: '', rail: '' };
+  for (const theme of ['light', 'dark']) {
+    const layers = sheetStyle(theme, [], [], { continuous: true }).layers;
+    const id = (name, n) => layers.find((l) => l.id === `${name}-${n}`);
+    for (const n of [1, 1.5]) {
+      assert.equal(evaluate(id('bus', n).paint['line-color'], { props: { cls: 'c5' }, state: st }), busInk(theme, n).c5, `${theme}: drawing ${n} frequent street is solid ink`);
+      const ab = { props: { cls: 'c30', airport: true }, state: st };
+      assert.equal(evaluate(id('bus', n).paint['line-color'], ab), airportInk(theme, n).c15, `${theme}: drawing ${n} quiet airport bus takes the mid ink`);
+      assert.ok(evaluate(id('bus', n).paint['line-width'], { ...ab, zoom: 10 }) >= 1.6, `${theme}: drawing ${n} airport bus is wider than a hairline`);
+    }
+    assert.notEqual(evaluate(id('bus', 2).paint['line-color'], { props: { cls: 'c5' }, state: st }), busInk(theme, 2).c5, `${theme}: z12 keeps the band`);
+  }
+});
