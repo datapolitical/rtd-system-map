@@ -35,6 +35,23 @@ export function heading(dir) {
 }
 
 /**
+ * The way a stop's buses go, as a screen angle in degrees (0 = east, clockwise, y down), in steps of
+ * `step`. `travel` is the direction the stop's trips take through it (scripts/lib/travel.mjs, from
+ * GTFS) and `tangent` the street the stop sits on, a unit vector in screen pixels. A street running
+ * within 60 degrees of the way the buses go is the way they go, so the arrow lies along the street
+ * and not a few degrees off it. Where there is no street or no direction there is no arrow
+ * (null): missing data looks missing, it is not guessed from a compass point.
+ */
+export function stopBearing(tangent, travel, step = 15) {
+  if (!tangent || !Number.isFinite(travel)) return null;
+  const face = [Math.cos((travel * Math.PI) / 180), Math.sin((travel * Math.PI) / 180)];
+  const dot = tangent[0] * face[0] + tangent[1] * face[1];
+  const way = Math.abs(dot) >= 0.5 ? (dot > 0 ? tangent : [-tangent[0], -tangent[1]]) : face;
+  const deg = (Math.atan2(way[1], way[0]) * 180) / Math.PI;
+  return (((Math.round(deg / step) * step) % 360) + 360) % 360;
+}
+
+/**
  * The stops no scheduled trip calls at. RTD's stops layer still lists a stop
  * for a route that has stopped serving it (Ward Rd & W 61st Ave names the 52,
  * which no trip calls at, #168), so a stop is kept only where a trip on one of

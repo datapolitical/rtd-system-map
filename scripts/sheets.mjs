@@ -17,7 +17,7 @@ import { selectableStops } from '../public/js/route-stops.js';
 // The picture must match both the built transit drawing and the code that inks it.
 export async function drawingFingerprint(sheet) {
   const hash = createHash('sha256');
-  for (const name of ['sheets/style.js', 'sheets/main.js', 'sheets/drawing-handoff.js', 'sheets/view.js', 'color.js']) {
+  for (const name of ['sheets/style.js', 'sheets/main.js', 'sheets/drawing-handoff.js', 'sheets/view.js', 'sheets/zoomin.js', 'color.js']) {
     hash.update(await readFile(new URL(`../public/js/${name}`, import.meta.url)));
   }
   return hash.update(JSON.stringify(sheet)).digest('hex');
