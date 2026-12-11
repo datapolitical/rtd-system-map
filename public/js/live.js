@@ -23,18 +23,25 @@ export const GO_SOURCE = 'live-go';
 export const underGo = (layer) => layer.id.startsWith('live-go-');
 export function goLayers(theme) {
   const p = PALETTES[theme];
-  const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': true };
+  // The pill and its tip always draw (allow-overlap), but they are placed into the collision
+  // index (ignore-placement off) and the pill layer sits above the label layer, so MapLibre
+  // places the pills first and each time/distance label then takes a side clear of every pill
+  // (a long route's pill is wider than the label's old radial offset, and the label was printed
+  // across the pill's own number). A label with no clear side is dropped (text-optional): the
+  // chips under the control carry the same words, and an unreadable label tied to two pills
+  // helps nobody. Pills may still stack on each other where vehicles bunch.
+  const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false };
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
       layout: { ...common, 'icon-image': ['concat', ['get', 'pill'], '-tip'], 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-size': 1 } },
+    { id: 'live-go-label', type: 'symbol', source: GO_SOURCE,
+      layout: { 'text-field': ['get', 'label'], 'text-font': ['Overpass ExtraBold'], 'text-size': 12.5, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 2.4,
+        'text-allow-overlap': false, 'text-ignore-placement': false, 'text-optional': true, 'text-max-width': 14 },
+      paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 2 } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
       layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 6, 2, 6], 'text-field': ['get', 'route'], 'text-font': ['Overpass ExtraBold'],
         'text-size': 14, 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
       paint: { 'text-color': '#ffffff' } },
-    { id: 'live-go-label', type: 'symbol', source: GO_SOURCE,
-      layout: { 'text-field': ['get', 'label'], 'text-font': ['Overpass ExtraBold'], 'text-size': 12.5, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 2.1,
-        'text-allow-overlap': false, 'text-ignore-placement': false, 'text-optional': false, 'text-max-width': 14 },
-      paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 2 } },
   ];
 }
 // The pill's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
@@ -412,7 +419,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       nowTiers = null; nowMinute = -1;
       setLivePhrases(null);
       draw(empty());
-      goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); goFaded = false;
+      goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); goFaded = false; pilled = []; fadeMarks();
       button.classList.remove('pulsing', 'stale');
       label.textContent = 'Live';
       said = '';
@@ -472,8 +479,15 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       const base = ['live-bus-dots', 'live-buses', 'live-train-dots', 'live-trains', 'live-bus-numbers'].find((id) => l.id.startsWith(id));
       if (!base) continue;
       for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? FADED : offOpacity);
+      // A vehicle drawn as a Go pill has no second, small mark or number under it (they showed through the pill).
+      if (!markFilters.has(l.id)) markFilters.set(l.id, l.filter ?? null);
+      const own = markFilters.get(l.id);
+      const rest = goFaded && pilled.length ? ['!', ['in', ['get', 'id'], ['literal', pilled]]] : null;
+      map.setFilter(l.id, rest ? (own ? ['all', own, rest] : rest) : own);
     }
   }
+  const markFilters = new Map();
+  let pilled = [];
   const go = {
     vehicles() {
       const ids = new Set(positions.features.map((f) => f.properties.id));
@@ -488,8 +502,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     draw(data) {
       goData = { type: 'FeatureCollection', features: data.features.map((f) => ({ ...f, properties: { ...f.properties, pill: pillFor.get(f.properties.route) ?? [...pillFor.values()][0] } })).filter((f) => f.properties.pill) };
       map.getSource(GO_SOURCE)?.setData(goData);
+      const ids = goData.features.map((f) => f.properties.id).sort();
+      if (ids.join() !== pilled.join()) { pilled = ids; fadeMarks(); }
     },
-    clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); this.fade(false); },
+    clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); pilled = []; this.fade(false); },
     // The vehicles not heading toward the rider stay as Live's small marks, faded.
     fade(on) { goFaded = on; fadeMarks(); },
   };

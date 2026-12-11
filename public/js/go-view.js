@@ -80,6 +80,11 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     }));
     strip.hidden = cards.length === 0;
     if (cards.length === 0) strip.replaceChildren();
+    // The locate stack is lifted clear of the strip by --go-lift (index.html), but a card's
+    // height varies (a wrapped headsign, three rows): a fixed lift left the locate button and
+    // its pill sitting on the first card's title. Lift by the strip's own height instead.
+    if (cards.length && strip.offsetHeight) root.style.setProperty('--go-lift', `${strip.offsetHeight + 16}px`);
+    else root.style.removeProperty('--go-lift');
   }
 
   async function enter({ ask = true } = {}) {
@@ -117,6 +122,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     line.hidden = true; line.textContent = '';
     chips.hidden = true; chips.replaceChildren();
     strip.hidden = true; strip.replaceChildren();
+    root.style.removeProperty('--go-lift');
     nearKey = '';
   }
 

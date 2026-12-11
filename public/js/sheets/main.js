@@ -885,7 +885,11 @@ function slotRect(slot) {
   const steps = document.querySelector('#steps').getBoundingClientRect();
   const toggle = themeButton.getBoundingClientRect();
   const live = document.querySelector('#live-status.shown, #live-status.fading') ?? document.querySelector('#mode-control');
-  const top = live.getBoundingClientRect().bottom - box.top + 12;
+  // Go's line and chips hang below the mode control in the same stack (#400): the key's top
+  // slots start under the whole stack, or the line and chips print over the key's rows.
+  const goStack = ['#go-line:not([hidden])', '#go-chips:not([hidden])'].map((s) => document.querySelector(s)).filter(Boolean);
+  const stackBottom = Math.max(live.getBoundingClientRect().bottom, ...goStack.map((e) => e.getBoundingClientRect().bottom));
+  const top = stackBottom - box.top + 12;
   const w = keyBox.offsetWidth;
   const h = keyBox.offsetHeight;
   const left = slot.endsWith('left') ? steps.left - box.left : toggle.right - box.left - w;
@@ -915,6 +919,13 @@ function slotFree(slot, stops) {
     const box = map.getContainer().getBoundingClientRect();
     const c = card.getBoundingClientRect();
     if (overlaps(r, { left: c.left - box.left, top: c.top - box.top, right: c.right - box.left, bottom: c.bottom - box.top }, 8)) return false;
+  }
+  // Go's strip along the bottom (#400) is HTML over the map like the card: no slot under it.
+  const strip = document.querySelector('#go-strip:not([hidden])');
+  if (strip) {
+    const box = map.getContainer().getBoundingClientRect();
+    const g = strip.getBoundingClientRect();
+    if (overlaps(r, { left: g.left - box.left, top: g.top - box.top, right: g.right - box.left, bottom: g.bottom - box.top }, 8)) return false;
   }
   return true;
 }
@@ -987,7 +998,11 @@ if (keyBox) {
   // the key so it never sits under any of them (PR #394 review, serious).
   for (const [sel, opts] of [['#locate-status', { childList: true, characterData: true }],
     ['#locate-tip', { attributes: true, attributeFilter: ['hidden'], childList: true }],
-    ['#locate-off', { attributes: true, attributeFilter: ['hidden'] }]]) {
+    ['#locate-off', { attributes: true, attributeFilter: ['hidden'] }],
+    // Go's line and chips appear and change without a map move (#400): re-place the key then,
+    // or it stays printed over by the stack it has just grown under.
+    ['#go-line', { attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true }],
+    ['#go-chips', { attributes: true, attributeFilter: ['hidden'], childList: true }]]) {
     const el = document.querySelector(sel);
     if (el) new MutationObserver(() => requestAnimationFrame(placeKey)).observe(el, opts);
   }
