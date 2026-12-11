@@ -4416,7 +4416,14 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   Go: "No, I want them to look like the way they do in the other map where the
   vehicles numbers are inside. Like I want it to be a special color and all of
   that, not just black thing with a highlight." So approaching vehicles are
-  coloured pills with the number inside and a heading tip. See "2. Live:
+  coloured pills with the number inside and a heading tip. Chris then chose
+  from pictures how Go's time labels sit, answering "other" with a screenshot
+  of another live map (kept in the references folder, not this repo): no
+  time or distance labels beside the vehicles on the map (the chips carry
+  the times); vehicles are solid pills with the number inside and a white,
+  dark-edged pointer on the side they are heading; colour by service; pills
+  may overlap a little rather than hide (so no "+N" merging). Pills and
+  pointers draw above map names, which yield. See "2. Live:
   what's running now".
 
 - 2026-12-10: Tile building omits consecutive equal integer vertices from

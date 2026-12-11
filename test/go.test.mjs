@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, declutter, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
+import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, declutter, pillEdge, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
 import { readView, writeView, withMode } from '../public/js/sheets/address.js';
 
 const here = [-104.9903, 39.7392];
@@ -111,12 +111,22 @@ test('bus tiers take their colour slot from the data: busiest first, ties by nam
   assert.deepEqual(tierOrder(routes), ['frequent', 'hourly', 'peak']);
 });
 
-test('pills that would sit on each other are drawn once, saying how many more are with it', () => {
+test('pills that would sit on each other are all drawn, each nudged a little, so every number shows (reference map)', () => {
   const list = [veh('a', '204', [0, 0], 0), veh('b', 'FF', [0, 0], 0), veh('c', 'DASH', [0, 0], 0), veh('d', '15L', [0, 0], 0)];
   const at = { a: [100, 100], b: [110, 104], c: [100, 90], d: [300, 100] };
-  const drawn = declutter(list.map((v) => ({ ...v, at: v.id })), (id) => at[id]);
-  assert.deepEqual(drawn.map((b) => [b.route, b.more]), [['204', 2], ['15L', 0]]);
+  const drawn = declutter(list.map((v) => ({ ...v, at: v.id })), (id) => at[id], {}, (id, dx, dy) => `${id}+${dx},${dy}`);
+  assert.deepEqual(drawn.map((b) => b.route), ['204', 'FF', 'DASH', '15L'], 'none is hidden');
+  assert.deepEqual(drawn.map((b) => b.drawAt), [undefined, 'b+16,11', 'c+32,22', undefined], 'the first keeps its place; each later one moves along');
   const [b0] = bubbles({ vehicles: [veh('v1', '15L', north(600), 180)], origin: here, predictions: null, nowS: 5 });
-  assert.equal(bubbleData([{ ...b0, more: 2 }]).features[0].properties.text, '15L +2', 'the count is in the pill, which is always drawn');
-  assert.equal(bubbleData([{ ...b0, more: 0 }]).features[0].properties.text, '15L');
+  const f = bubbleData([{ ...b0, drawAt: [1, 2] }]).features[0];
+  assert.equal(f.properties.text, '15L');
+  assert.deepEqual(f.geometry.coordinates, [1, 2], 'the pill is drawn at its nudged place');
+  assert.equal(f.properties.tipOff[0], 0);
+  assert.ok(f.properties.tipOff[1] < -14, 'the pointer sits beyond the pill\'s edge on its heading side');
+});
+
+test('pillEdge: a pointer meets the pill\'s edge, further out for a wide pill going sideways than for one going up', () => {
+  assert.ok(pillEdge('16', 90) > pillEdge('16', 0));
+  assert.ok(pillEdge('FreeRide', 90) > pillEdge('16', 90));
+  assert.equal(pillEdge('16', 0), 14);
 });

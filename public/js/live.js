@@ -35,7 +35,7 @@ export function goLayers(theme) {
   const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false };
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
-      layout: { ...common, 'icon-image': ['concat', ['get', 'pill'], '-tip'], 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-size': 1 } },
+      layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': 1 } },
     { id: 'live-go-label', type: 'symbol', source: GO_SOURCE,
       layout: { 'text-field': ['get', 'label'], 'text-font': ['Overpass ExtraBold'], 'text-size': 12.5, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 2.4,
         'text-allow-overlap': false, 'text-ignore-placement': false, 'text-optional': true, 'text-max-width': 14 },
@@ -53,16 +53,19 @@ function pillImage(fill, rim) {
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
   // A stadium from two arcs (roundRect is missing from older Safari).
   ctx.beginPath(); ctx.arc(14, 14, 11, Math.PI / 2, -Math.PI / 2); ctx.arc(30, 14, 11, -Math.PI / 2, Math.PI / 2); ctx.closePath();
-  ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = rim; ctx.stroke();
+  ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(12,18,26,0.85)'; ctx.stroke(); // dark outer line, then a white ring, then the colour: as the reference map's pills
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke(); ctx.fillStyle = fill; ctx.fill();
   return ctx.getImageData(0, 0, 88, 56);
 }
 const PILL_STRETCH = { pixelRatio: 2, stretchX: [[30, 58]], stretchY: [[20, 36]], content: [20, 12, 68, 44] };
-function tipImage(fill, rim) {
-  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 112;
+function tipImage() {
+  // A white pointer with a dark outline, drawn about the image's centre; the layer's icon-offset slides it out to the
+  // pill's edge on the side the vehicle is heading (rotated with the vehicle's bearing).
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 48;
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-  ctx.beginPath(); ctx.moveTo(28, 28 - 27); ctx.lineTo(28 - 8, 28 - 15); ctx.lineTo(28 + 8, 28 - 15); ctx.closePath();
-  ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = rim; ctx.stroke(); ctx.fillStyle = fill; ctx.fill();
-  return ctx.getImageData(0, 0, 112, 112);
+  ctx.beginPath(); ctx.moveTo(12, 12 - 7); ctx.lineTo(12 - 7, 12 + 6); ctx.lineTo(12 + 7, 12 + 6); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(12,18,26,0.9)'; ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.fill();
+  return ctx.getImageData(0, 0, 48, 48);
 }
 
 /** Reinstalled above the drawing after a theme change; zoom gates apply continuously. */
@@ -295,7 +298,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       const fill = r.mode === 'rail' && r.color ? railInk(theme(), r.color).line : PILL_SLOTS[tiers.indexOf(r.tier) < 0 ? PILL_SLOTS.length - 1 : Math.min(tiers.indexOf(r.tier), PILL_SLOTS.length - 2)];
       const name = `live-go-pill-${fill.slice(1)}`;
       pillFor.set(id, name);
-      if (!map.hasImage(name)) { map.addImage(name, pillImage(fill, p.ground), PILL_STRETCH); map.addImage(`${name}-tip`, tipImage(fill, p.ground), { pixelRatio: 2 }); }
+      if (!map.hasImage(name)) { map.addImage(name, pillImage(fill, p.ground), PILL_STRETCH); }
+      if (!map.hasImage('live-go-tip-white')) map.addImage('live-go-tip-white', tipImage(), { pixelRatio: 2 });
     }
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
     for (const layer of goLayers(theme())) for (const { before, layer: copy } of goOnTop(layer) ? [{ before: undefined, layer }] : belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);

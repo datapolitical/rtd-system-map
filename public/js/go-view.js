@@ -46,7 +46,8 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     watch?.watch(watchedStops(features, map.getCenter().toArray()));
     const state = predictions(now);
     const list = bubbles({ vehicles: live.go.vehicles(), origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
-    lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; });
+    lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; }, {},
+      (at, dx, dy) => { const q = map.project(at), u = map.unproject([q.x + dx, q.y + dy]); return [u.lng, u.lat]; });
     live.go.draw(bubbleData(lastPills));
     const alerts = alertsNear(live.go.alerts(), o.at).length;
     const why = o.from === 'map' ? (locate.denied ? ' · location denied, so this is from the map centre' : ' · location is off, so this is from the map centre') : '';

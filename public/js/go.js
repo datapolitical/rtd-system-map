@@ -105,18 +105,25 @@ export function bubbleText(b) {
 }
 
 /**
- * Pills that would sit on each other are drawn once: the soonest of a bunch keeps its pill and says how many more are
- * with it ("+2 more"); the chips under the control name the three soonest and count the rest. `project(at)` is the map's screen point.
+ * Pills that would sit on each other are all drawn, each a little further along (down and right) than the one
+ * before it, so every number stays visible and they overlap only slightly, as on the reference map (Chris, 2026-12-11).
+ * `project(at)` is the map's screen point; `shift(at, dx, dy)` the position that many screen px away (map.unproject).
  */
-export function declutter(list, project, { w = 46, h = 28 } = {}) {
+export function declutter(list, project, { w = 46, h = 28, dx = 16, dy = 11 } = {}, shift = null) {
   const kept = [];
-  for (const b of list) {
+  return list.map((b) => {
     const p = project(b.at);
-    const into = kept.find((k) => Math.abs(k.p[0] - p[0]) < w && Math.abs(k.p[1] - p[1]) < h);
-    if (into) into.b.more = (into.b.more ?? 0) + 1;
-    else kept.push({ b: { ...b, more: 0 }, p });
-  }
-  return kept.map((k) => k.b);
+    const n = kept.filter((q) => Math.abs(q[0] - p[0]) < w && Math.abs(q[1] - p[1]) < h).length;
+    kept.push(p);
+    return n && shift ? { ...b, drawAt: shift(b.at, dx * n, dy * n) } : { ...b };
+  });
+}
+
+/** Half the pill's width and height in px for `text` (14 px bold), and how far its edge is from the centre toward `bearing`. */
+export function pillEdge(text, bearing) {
+  const hw = 4.9 * String(text).length + 10, hh = 14, t = (bearing ?? 0) * RAD;
+  const s = Math.abs(Math.sin(t)), c = Math.abs(Math.cos(t));
+  return Math.min(s > 1e-6 ? hw / s : Infinity, c > 1e-6 ? hh / c : Infinity);
 }
 
 /** The words beside a vehicle's pill on the map: its route number is in the pill itself. */
@@ -127,8 +134,9 @@ export function bubbleWords(b) {
 /** GeoJSON for the vehicles heading toward the rider: a point each, with its route number and its words (live.js adds the colour). */
 export function bubbleData(list) {
   return { type: 'FeatureCollection', features: list.map((b, i) => ({
-    type: 'Feature', geometry: { type: 'Point', coordinates: b.at },
-    properties: { id: b.id, route: b.route, text: b.more ? `${b.route} +${b.more}` : b.route, label: bubbleWords(b), est: b.est, first: i === 0, ...(b.bearing == null ? {} : { bearing: b.bearing }) },
+    type: 'Feature', geometry: { type: 'Point', coordinates: b.drawAt ?? b.at },
+    properties: { id: b.id, route: b.route, text: String(b.route), label: bubbleWords(b), est: b.est, first: i === 0,
+      ...(b.bearing == null ? {} : { bearing: b.bearing, tipOff: [0, -(pillEdge(b.route, b.bearing) + 5)] }) },
   })) };
 }
 
