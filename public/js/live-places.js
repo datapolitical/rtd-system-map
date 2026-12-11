@@ -74,3 +74,52 @@ export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10 } = 
   }
   return changed;
 }
+
+/** The train pin's own size (the live-trains layer's icon-size and text-size at `zoom`), to turn a px offset into the tag's ems. */
+export const trainScale = (zoom) => {
+  const k = Math.max(0, Math.min(1, (zoom - 9.75) / (16 - 9.75)));
+  return { icon: 0.85 + 0.3 * k, text: 9 + 4 * k };
+};
+
+/**
+ * Trains that sit on each other (a station's platforms, a terminal) are fanned into a ring so each one's
+ * letter reads (#366: "W G A E" printed over each other at one station). Trains within `near` px of
+ * one another make a group; a group of two sits side by side, a larger one on a ring. Sets `off` (the
+ * pin's px offset, before the layer's icon scale) and `toff` (the letter's offset in ems) on each member and
+ * clears them on a train that is alone. Returns how many trains changed.
+ */
+export function spreadTrains(map, features, { near = 20, gap = 24 } = {}) {
+  const c = map.getCanvas?.();
+  if (!c || !map.project) return 0;
+  const W = c.clientWidth, H = c.clientHeight;
+  const { icon, text } = trainScale(map.getZoom?.() ?? 12);
+  const seen = features.filter((f) => f.properties.mode === 'rail').map((f) => ({ f, ...map.project(f.geometry.coordinates) }))
+    .filter(({ x, y }) => x > -60 && y > -60 && x < W + 60 && y < H + 60);
+  const group = seen.map((_, i) => i);
+  const find = (i) => (group[i] === i ? i : (group[i] = find(group[i])));
+  for (let i = 0; i < seen.length; i++) for (let j = i + 1; j < seen.length; j++) {
+    if (Math.hypot(seen[i].x - seen[j].x, seen[i].y - seen[j].y) < near) group[find(j)] = find(i);
+  }
+  const members = new Map();
+  seen.forEach((s, i) => { const g = find(i); if (!members.has(g)) members.set(g, []); members.get(g).push(s); });
+  let changed = 0;
+  const put = (f, off) => {
+    const p = f.properties;
+    const same = off ? p.off?.[0] === off[0] && p.off?.[1] === off[1] : p.off === undefined;
+    if (same) return;
+    if (off) { p.off = off; p.toff = [(off[0] * icon) / text, (off[1] * icon) / text]; } else { delete p.off; delete p.toff; }
+    changed++;
+  };
+  for (const list of members.values()) {
+    // The same order every time, so a train keeps its spot between updates.
+    list.sort((a, b) => String(a.f.properties.id).localeCompare(String(b.f.properties.id)));
+    const n = list.length;
+    if (n === 1) { put(list[0].f, null); continue; }
+    const r = n === 2 ? gap / 2 : Math.max(gap * 0.7, (gap * n) / (2 * Math.PI));
+    list.forEach(({ f }, i) => {
+      const a = n === 2 ? (i ? 0 : Math.PI) : -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      put(f, [Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]);
+    });
+  }
+  return changed;
+}
