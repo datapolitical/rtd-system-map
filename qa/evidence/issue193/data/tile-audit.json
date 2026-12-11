@@ -1,0 +1,333 @@
+{
+ "baseDir": "qa/.scratch/issue193/baseline-tiles-fresh",
+ "candDir": "public/tiles",
+ "baseFiles": 15160,
+ "candFiles": 15160,
+ "onlyBase": [],
+ "onlyCand": [],
+ "identicalFiles": 14365,
+ "changedFiles": 795,
+ "removedVertices": 565016,
+ "removedByKind": {
+  "route-line": 52,
+  "bus": 20,
+  "bus-pair": 0,
+  "rail": 564944
+ },
+ "topChangedFilesByRailRemoved": [
+  {
+   "file": "sheet-2.5/12/853/1554.pbf",
+   "removedRail": 2999
+  },
+  {
+   "file": "sheet-2.5/12/852/1554.pbf",
+   "removedRail": 2981
+  },
+  {
+   "file": "sheet-2/11/427/777.pbf",
+   "removedRail": 2963
+  },
+  {
+   "file": "sheet-2/11/426/777.pbf",
+   "removedRail": 2868
+  },
+  {
+   "file": "sheet-4/15/6827/12433.pbf",
+   "removedRail": 2798
+  },
+  {
+   "file": "sheet-3/13/1706/3108.pbf",
+   "removedRail": 2796
+  },
+  {
+   "file": "sheet-3.5/14/3413/6216.pbf",
+   "removedRail": 2671
+  },
+  {
+   "file": "sheet-3.5/14/3413/6217.pbf",
+   "removedRail": 2434
+  },
+  {
+   "file": "sheet-4/15/6827/12432.pbf",
+   "removedRail": 2397
+  },
+  {
+   "file": "sheet-4/15/6826/12433.pbf",
+   "removedRail": 2386
+  },
+  {
+   "file": "sheet-3/13/1707/3108.pbf",
+   "removedRail": 2338
+  },
+  {
+   "file": "sheet-1.5/10/213/388.pbf",
+   "removedRail": 2329
+  },
+  {
+   "file": "sheet-3/13/1707/3107.pbf",
+   "removedRail": 2311
+  },
+  {
+   "file": "sheet-4/15/6826/12430.pbf",
+   "removedRail": 2291
+  },
+  {
+   "file": "sheet-4/15/6827/12430.pbf",
+   "removedRail": 2291
+  },
+  {
+   "file": "sheet-3.5/14/3413/6215.pbf",
+   "removedRail": 2266
+  },
+  {
+   "file": "sheet-4/15/6825/12435.pbf",
+   "removedRail": 2257
+  },
+  {
+   "file": "sheet-3/13/1706/3107.pbf",
+   "removedRail": 2220
+  },
+  {
+   "file": "sheet-4/15/6840/12433.pbf",
+   "removedRail": 2192
+  },
+  {
+   "file": "sheet-2/11/426/776.pbf",
+   "removedRail": 2174
+  },
+  {
+   "file": "sheet-3.5/14/3414/6215.pbf",
+   "removedRail": 2162
+  },
+  {
+   "file": "sheet-3/13/1706/3109.pbf",
+   "removedRail": 2150
+  },
+  {
+   "file": "sheet-3.5/14/3414/6220.pbf",
+   "removedRail": 2126
+  },
+  {
+   "file": "sheet-2.5/12/853/1553.pbf",
+   "removedRail": 2081
+  },
+  {
+   "file": "sheet-2/11/427/776.pbf",
+   "removedRail": 2072
+  }
+ ],
+ "errors": [],
+ "errorCount": 0,
+ "perDir": {
+  "ground": {
+   "files": 7733,
+   "identical": 7733,
+   "changed": 0,
+   "rawBefore": 28442675,
+   "rawAfter": 28442675,
+   "removed": 0,
+   "removedByKind": {},
+   "featErrors": 0
+  },
+  "routes-0": {
+   "files": 37,
+   "identical": 37,
+   "changed": 0,
+   "rawBefore": 1209317,
+   "rawAfter": 1209317,
+   "removed": 0,
+   "removedByKind": {},
+   "featErrors": 0
+  },
+  "routes-1.5": {
+   "files": 18,
+   "identical": 18,
+   "changed": 0,
+   "rawBefore": 403453,
+   "rawAfter": 403453,
+   "removed": 0,
+   "removedByKind": {},
+   "featErrors": 0
+  },
+  "routes-1": {
+   "files": 12,
+   "identical": 12,
+   "changed": 0,
+   "rawBefore": 363216,
+   "rawAfter": 363216,
+   "removed": 0,
+   "removedByKind": {},
+   "featErrors": 0
+  },
+  "routes-2.5": {
+   "files": 104,
+   "identical": 95,
+   "changed": 9,
+   "rawBefore": 595066,
+   "rawAfter": 595038,
+   "removed": 14,
+   "removedByKind": {
+    "route-line": 14
+   },
+   "featErrors": 0
+  },
+  "routes-2": {
+   "files": 42,
+   "identical": 38,
+   "changed": 4,
+   "rawBefore": 474742,
+   "rawAfter": 474714,
+   "removed": 14,
+   "removedByKind": {
+    "route-line": 14
+   },
+   "featErrors": 0
+  },
+  "routes-3.5": {
+   "files": 827,
+   "identical": 825,
+   "changed": 2,
+   "rawBefore": 912148,
+   "rawAfter": 912144,
+   "removed": 2,
+   "removedByKind": {
+    "route-line": 2
+   },
+   "featErrors": 0
+  },
+  "routes-3": {
+   "files": 286,
+   "identical": 280,
+   "changed": 6,
+   "rawBefore": 745953,
+   "rawAfter": 745925,
+   "removed": 14,
+   "removedByKind": {
+    "route-line": 14
+   },
+   "featErrors": 0
+  },
+  "routes-4": {
+   "files": 2378,
+   "identical": 2370,
+   "changed": 8,
+   "rawBefore": 1177101,
+   "rawAfter": 1177085,
+   "removed": 8,
+   "removedByKind": {
+    "route-line": 8
+   },
+   "featErrors": 0
+  },
+  "sheet-0": {
+   "files": 37,
+   "identical": 33,
+   "changed": 4,
+   "rawBefore": 1204765,
+   "rawAfter": 1193253,
+   "removed": 5754,
+   "removedByKind": {
+    "bus": 0,
+    "bus-pair": 0,
+    "rail": 5754
+   },
+   "featErrors": 0
+  },
+  "sheet-1.5": {
+   "files": 18,
+   "identical": 9,
+   "changed": 9,
+   "rawBefore": 522799,
+   "rawAfter": 504219,
+   "removed": 9312,
+   "removedByKind": {
+    "bus": 0,
+    "bus-pair": 0,
+    "rail": 9312
+   },
+   "featErrors": 0
+  },
+  "sheet-1": {
+   "files": 12,
+   "identical": 4,
+   "changed": 8,
+   "rawBefore": 385732,
+   "rawAfter": 372806,
+   "removed": 6464,
+   "removedByKind": {
+    "bus": 0,
+    "bus-pair": 0,
+    "rail": 6464
+   },
+   "featErrors": 0
+  },
+  "sheet-2.5": {
+   "files": 104,
+   "identical": 64,
+   "changed": 40,
+   "rawBefore": 972368,
+   "rawAfter": 898353,
+   "removed": 37212,
+   "removedByKind": {
+    "bus": 4,
+    "rail": 37208,
+    "bus-pair": 0
+   },
+   "featErrors": 0
+  },
+  "sheet-2": {
+   "files": 42,
+   "identical": 23,
+   "changed": 19,
+   "rawBefore": 679096,
+   "rawAfter": 645041,
+   "removed": 17150,
+   "removedByKind": {
+    "bus": 0,
+    "bus-pair": 0,
+    "rail": 17150
+   },
+   "featErrors": 0
+  },
+  "sheet-3.5": {
+   "files": 828,
+   "identical": 633,
+   "changed": 195,
+   "rawBefore": 2604946,
+   "rawAfter": 2316626,
+   "removed": 144944,
+   "removedByKind": {
+    "bus": 0,
+    "rail": 144944
+   },
+   "featErrors": 0
+  },
+  "sheet-3": {
+   "files": 287,
+   "identical": 200,
+   "changed": 87,
+   "rawBefore": 1581110,
+   "rawAfter": 1433774,
+   "removed": 74054,
+   "removedByKind": {
+    "bus": 2,
+    "rail": 74052
+   },
+   "featErrors": 0
+  },
+  "sheet-4": {
+   "files": 2395,
+   "identical": 1991,
+   "changed": 404,
+   "rawBefore": 6452879,
+   "rawAfter": 5915859,
+   "removed": 270074,
+   "removedByKind": {
+    "bus": 14,
+    "bus-pair": 0,
+    "rail": 270060
+   },
+   "featErrors": 0
+  }
+ }
+}

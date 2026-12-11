@@ -1,0 +1,348 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { initLocate, accuracyRing, headingCone } from '../public/js/locate.js';
+
+function fakeMap() {
+  const sources = new Map(), layers = new Map();
+  return {
+    sources, layers, centred: null, centres: [], addedBefore: [],
+    getStyle: () => ({ layers: [{ id: 'place-labels', type: 'symbol' }] }),
+    getSource: (id) => sources.get(id),
+    addSource(id, s) { sources.set(id, { ...s, data: s.data, setData(d) { this.data = d; } }); },
+    removeSource(id) { sources.delete(id); },
+    getLayer: (id) => layers.get(id),
+    addLayer(l, before) { layers.set(l.id, l); this.addedBefore.push([l.id, before]); },
+    removeLayer(id) { layers.delete(id); },
+    easeTo(o) { this.centred = o; this.centres.push(o); },
+    getZoom: () => 12,
+  };
+}
+function fakeButton() {
+  const listeners = new Map(), attrs = new Map();
+  return {
+    title: '', attrs, listeners,
+    setAttribute(k, v) { attrs.set(k, v); },
+    addEventListener(n, f) { listeners.set(n, f); },
+    emit(n, e = {}) { listeners.get(n)?.(e); },
+    click() { listeners.get('click')?.({}); },
+  };
+}
+function fakeStorage(initial = {}) {
+  const m = new Map(Object.entries(initial)); const writes = [];
+  return { writes, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { writes.push([k, v]); m.set(k, v); } };
+}
+function fakeGeo({ deny = false } = {}) {
+  const g = { watches: 0, cleared: 0, gets: 0, ok: null, err: null,
+    getCurrentPosition() { g.gets++; },
+    watchPosition(ok, err) { g.watches++; g.ok = ok; g.err = err; if (deny) err({ code: 1 }); else ok({ coords: { longitude: -104.99, latitude: 39.75, accuracy: 25, heading: 90 } }); return 7; },
+    clearWatch() { g.cleared++; } };
+  return g;
+}
+const perms = (state) => ({ query: async () => ({ state }) });
+
+test('browser is never asked until the tap, and no location leaves the page', async (t) => {
+  const fetches = []; const origFetch = globalThis.fetch;
+  globalThis.fetch = (...a) => { fetches.push(a); return origFetch?.(...a); };
+  t.after(() => { globalThis.fetch = origFetch; });
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), status = { textContent: '' }, storage = fakeStorage();
+  const view = initLocate(map, { button, status, geolocation: geo, permissions: perms('prompt'), storage });
+  await view.ready;
+  assert.equal(geo.watches + geo.gets, 0, 'init must not ask');
+  assert.equal(map.centred, null);
+  assert.equal(map.layers.size + map.sources.size, 0, 'off = unchanged');
+  button.click();
+  assert.equal(geo.watches, 1, 'one watchPosition');
+  assert.equal(fetches.length, 0, 'no fetch around locate');
+  assert.deepEqual(map.centred, { center: [-104.99, 39.75] });
+  assert.equal(button.attrs.get('aria-pressed'), 'true');
+  const data = map.getSource('my-location').data;
+  assert.equal(data.features.length, 3);
+  // second tap re-centres on the last fix WITHOUT asking again / new watch
+  button.click();
+  assert.equal(geo.watches, 1, 're-centre starts no second watch');
+  assert.equal(geo.gets, 0, 'never getCurrentPosition');
+  assert.equal(map.centres.length, 2);
+  assert.equal(fetches.length, 0);
+  // only the on/off choice is stored, never coordinates
+  assert.ok(storage.writes.length >= 1 && storage.writes.every(([k, v]) => k === 'rtd-locate-choice' && (v === 'on' || v === 'off')), JSON.stringify(storage.writes));
+});
+
+test('on load with prompt state: geolocation is NOT called even if rider left it on', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
+  const storage = fakeStorage({ 'rtd-locate-choice': 'on' });
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage });
+  await view.ready;
+  assert.equal(geo.watches + geo.gets, 0, 'prompt on load must wait for a tap');
+  assert.equal(view.active, false);
+  assert.equal(map.layers.size + map.sources.size, 0);
+});
+
+test('on load with granted state and choice on: watch starts, dot shows, no prompt possible', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
+  const storage = fakeStorage({ 'rtd-locate-choice': 'on' });
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('granted'), storage });
+  await view.ready;
+  assert.equal(geo.watches, 1);
+  assert.equal(view.active, true);
+  assert.ok(map.getSource('my-location'), 'dot layer present from load');
+  assert.equal(map.centred, null, 'auto-start does not yank the camera');
+});
+
+test('on load with granted state but choice off: nothing is asked', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
+  const storage = fakeStorage({ 'rtd-locate-choice': 'off' });
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('granted'), storage });
+  await view.ready;
+  assert.equal(geo.watches + geo.gets, 0);
+});
+
+test('denied permission leaves the map unchanged and says so', async () => {
+  const geo = fakeGeo({ deny: true }), map = fakeMap(), button = fakeButton(), status = { textContent: '' };
+  const view = initLocate(map, { button, status, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage() });
+  await view.ready;
+  button.click();
+  assert.match(status.textContent, /denied.*map is unchanged/i);
+  assert.equal(map.centred, null);
+  assert.equal(map.layers.size + map.sources.size, 0);
+  assert.equal(view.active, false);
+  assert.equal(button.attrs.get('aria-pressed'), 'false');
+});
+
+test('long press turns locate off, clears the one watch, remembers off', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), status = { textContent: '' }, storage = fakeStorage();
+  const view = initLocate(map, { button, status, geolocation: geo, permissions: perms('prompt'), storage });
+  await view.ready;
+  button.click();
+  assert.equal(view.active, true);
+  button.emit('pointerdown');
+  await new Promise((r) => setTimeout(r, 700));
+  assert.equal(view.active, false);
+  assert.equal(geo.cleared, 1);
+  assert.equal(storage.writes.at(-1)[1], 'off');
+  assert.equal(map.sources.size, 0);
+  button.emit('pointerup');
+});
+
+test('unavailable geolocation says so and changes nothing', async () => {
+  const map = fakeMap(), button = fakeButton(), status = { textContent: '' };
+  const view = initLocate(map, { button, status, geolocation: undefined, permissions: perms('granted'), storage: fakeStorage() });
+  await view.ready;
+  button.click();
+  assert.match(status.textContent, /not available|unavailable/i);
+  assert.equal(map.layers.size + map.sources.size, 0);
+});
+
+test('locate.js sends nothing and stores no coordinates; geometry sane', () => {
+  const src = readFileSync(new URL('../public/js/locate.js', import.meta.url), 'utf8');
+  for (const bad of [/sessionStorage/, /fetch\(/, /sendBeacon/, /XMLHttpRequest/, /new WebSocket/, /console\.(log|warn|error)/]) {
+    assert.doesNotMatch(src, bad, `locate.js must not contain ${bad}`);
+  }
+  assert.doesNotMatch(src, /setItem\([^)]*(longitude|latitude|coords)/i, 'never store coordinates');
+  const ring = accuracyRing(-104.99, 39.75, 25);
+  for (const [lon, lat] of ring) assert.ok(Math.abs(lon + 104.99) < 0.001 && Math.abs(lat - 39.75) < 0.001);
+  assert.equal(headingCone(-104.99, 39.75, null, 10), null);
+  assert.ok(headingCone(-104.99, 39.75, 90, 10).length > 3);
+  assert.match(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /id="locate-toggle"/);
+});
+
+test('iOS tip: shows once after first success on Apple mobile, dismiss stores only "seen"', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage();
+  const tip = { hidden: true }, tipClose = fakeButton();
+  const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose, isAppleMobile: () => true, geolocation: geo, permissions: perms('prompt'), storage });
+  await view.ready;
+  assert.equal(tip.hidden, true, 'no tip before success');
+  button.click();
+  assert.equal(tip.hidden, false, 'tip after first successful locate');
+  tipClose.click();
+  assert.equal(tip.hidden, true, 'dismiss hides');
+  assert.deepEqual(storage.writes.at(-1), ['rtd-locate-tip', 'seen'], 'only "seen" stored for the tip');
+});
+
+test('iOS tip: never shows on other browsers, nor when already seen, nor repeatedly', async () => {
+  for (const [apple, initial] of [[false, {}], [true, { 'rtd-locate-tip': 'seen' }]]) {
+    const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage(initial);
+    const tip = { hidden: true };
+    const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose: fakeButton(), isAppleMobile: () => apple, geolocation: geo, permissions: perms('prompt'), storage });
+    await view.ready;
+    button.click(); // success
+    assert.equal(tip.hidden, true, `apple=${apple} initial=${JSON.stringify(initial)}`);
+  }
+  // not repeatedly: second fix within same page does not re-add writes beyond choice
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage();
+  const tip = { hidden: true };
+  const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose: fakeButton(), isAppleMobile: () => true, geolocation: geo, permissions: perms('prompt'), storage });
+  await view.ready;
+  button.click();
+  const before = storage.writes.filter(([k]) => k === 'rtd-locate-tip').length;
+  geo.ok({ coords: { longitude: -104.99, latitude: 39.75, accuracy: 20, heading: null } });
+  assert.equal(storage.writes.filter(([k]) => k === 'rtd-locate-tip').length, before, 'tip written only on dismiss, not per fix');
+});
+
+test('tip text matches the verified iOS path exactly', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /To stop iPhone asking each time: tap aA in the address bar, Website Settings, Location, Allow\./);
+});
+
+test('remembered-on + granted auto-starts with no prompt (on load)', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('granted'), storage: fakeStorage({ 'rtd-locate-choice': 'on' }) });
+  await view.ready;
+  assert.equal(geo.watches, 1, 'watch started silently');
+  assert.equal(geo.gets, 0);
+  assert.equal(view.active, true);
+});
+
+function fakeDoc() {
+  const listeners = new Map();
+  return { hidden: false, listeners,
+    addEventListener(n, f) { listeners.set(n, f); },
+    emit(n) { listeners.get(n)?.({}); } };
+}
+
+test('keyboard/VoiceOver off: the off button turns it off and hides itself', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), offButton = fakeButton(), storage = fakeStorage();
+  const view = initLocate(map, { button, offButton, status: { textContent: '' }, geolocation: geo, permissions: perms('granted'), storage, doc: fakeDoc() });
+  await view.ready;
+  assert.equal(offButton.hidden, true, 'off hidden while off');
+  button.click();
+  assert.equal(view.active, true);
+  assert.equal(offButton.hidden, false, 'off shown while on');
+  assert.match(button.attrs.get('aria-label'), /Turn off my location/);
+  offButton.click(); // a plain click (keyboard Enter/Space produce this, no pointerdown)
+  assert.equal(view.active, false);
+  assert.equal(offButton.hidden, true);
+  assert.equal(geo.cleared, 1);
+  assert.equal(map.sources.size, 0);
+});
+
+test('page hide clears the watch; return resumes it only when still granted', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('granted'), storage: fakeStorage(), doc });
+  await view.ready;
+  button.click();
+  assert.equal(geo.watches, 1);
+  doc.hidden = true; doc.emit('visibilitychange');
+  assert.equal(geo.cleared, 1, 'watch cleared on hide');
+  doc.hidden = false; doc.emit('visibilitychange');
+  await new Promise(setImmediate); await new Promise(setImmediate);
+  assert.equal(geo.watches, 2, 'watch resumed on return');
+  // pagehide also suspends
+  doc.emit('pagehide');
+  assert.equal(geo.cleared, 2, 'watch cleared on pagehide');
+  doc.emit('pageshow');
+  await new Promise(setImmediate); await new Promise(setImmediate);
+  assert.equal(geo.watches, 3, 'watch resumed on pageshow');
+});
+
+test('sync error callback: leaked watch id is cleared and a retry can start', async () => {
+  const geo = fakeGeo({ deny: true }), map = fakeMap(), button = fakeButton(), status = { textContent: '' };
+  const view = initLocate(map, { button, status, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready;
+  button.click();
+  assert.equal(view.active, false);
+  assert.equal(geo.cleared, 1, 'sync-denied watch id cleared after assignment');
+  geo.deny = false;
+  // fakeGeo captured deny at call time via closure over param; swap behaviour by new watch:
+  geo.watchPosition = (ok) => { geo.watches++; ok({ coords: { longitude: -104.99, latitude: 39.75, accuracy: 20, heading: null } }); return 9; };
+  button.click();
+  assert.equal(view.active, true, 'retry after denial starts a fresh watch');
+  assert.equal(map.sources.size, 1);
+});
+
+test('choice is written once per activation, not per fix; error clears the choice', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage, doc: fakeDoc() });
+  await view.ready;
+  button.click();
+  geo.ok({ coords: { longitude: -105, latitude: 39.74, accuracy: 20, heading: null } });
+  geo.ok({ coords: { longitude: -105.01, latitude: 39.73, accuracy: 20, heading: null } });
+  const onWrites = storage.writes.filter(([k, v]) => k === 'rtd-locate-choice' && v === 'on');
+  assert.equal(onWrites.length, 1, 'one write for many fixes');
+  geo.err({ code: 1 });
+  assert.equal(storage.writes.at(-1)[1], 'off', 'error path remembers off');
+  assert.equal(view.active, false);
+});
+
+test('accuracy fill is added below the first label layer; dot layers sit on top', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready;
+  button.click();
+  assert.ok(map.addedBefore.length > 0);
+  const byId = Object.fromEntries(map.addedBefore);
+  assert.equal(byId['my-location-accuracy'], 'place-labels', 'fill below labels');
+  assert.equal(byId['my-location-heading'], 'place-labels', 'heading below labels');
+  assert.equal(byId['my-location-dot'], undefined, 'dot on top so labels/roads cannot paint it out');
+  assert.ok(map.addedBefore.findIndex(([id]) => id === 'my-location-halo') < map.addedBefore.findIndex(([id]) => id === 'my-location-dot'), 'halo under dot');
+});
+
+test('resume on return does NOT restart when permission is prompt, denied, or unknown', async () => {
+  for (const state of ['prompt', 'denied']) {
+    const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc();
+    const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms(state), storage: fakeStorage(), doc });
+    await view.ready;
+    button.click(); // tap-start is allowed regardless (rider gesture); watch runs
+    assert.equal(view.active, true);
+    const watches = geo.watches;
+    doc.hidden = true; doc.emit('visibilitychange');
+    doc.hidden = false; doc.emit('visibilitychange');
+    await new Promise(setImmediate); await new Promise(setImmediate);
+    assert.equal(geo.watches, watches, `${state}: no restart on return`);
+    assert.equal(view.active, false, `${state}: locate turned off, not wedged suspended`);
+  }
+  // unknown: permissions API missing entirely
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: undefined, storage: fakeStorage(), doc });
+  // note: undefined permissions falls back to navigator.permissions (absent in node) -> state null
+  await view.ready;
+  button.click();
+  const watches = geo.watches;
+  doc.hidden = true; doc.emit('visibilitychange');
+  doc.hidden = false; doc.emit('visibilitychange');
+  await new Promise(setImmediate); await new Promise(setImmediate);
+  assert.equal(geo.watches, watches, 'unknown state: no restart on return');
+});
+
+test('tip is recorded seen at show time, so an undismissed tip never returns next session', async () => {
+  const storage = fakeStorage();
+  const mk = () => {
+    const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), tip = { hidden: true };
+    const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose: fakeButton(), isAppleMobile: () => true, geolocation: geo, permissions: perms('prompt'), storage, doc: fakeDoc() });
+    return { view, button, tip };
+  };
+  const a = mk(); await a.view.ready; a.button.click();
+  assert.equal(a.tip.hidden, false);
+  const b = mk(); await b.view.ready; b.button.click();
+  assert.equal(b.tip.hidden, true, 'second session: tip not shown again even though never dismissed');
+});
+
+test('status pill is transient: it clears itself so it never sits on the map', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), status = { textContent: '' };
+  const view = initLocate(map, { button, status, statusMs: 30, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready;
+  button.click();
+  assert.equal(status.textContent, 'You are shown as the blue dot.');
+  await new Promise((r) => setTimeout(r, 70));
+  assert.equal(status.textContent, '', 'pill cleared after the delay');
+});
+
+test('off control is a compact corner button in the page (not a wide pill over the map)', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="locate-wrap"/);
+  assert.match(html, /id="locate-off"[^>]*aria-label="Turn off my location"/);
+  assert.match(html, /#locate-off \{[^}]*width: 26px/);
+});
+
+import { keyBottomAnchor } from '../public/js/locate.js';
+test('key legend anchor: locate OFF is identical to stock (steps top), on/tip raise it', () => {
+  // stock: key bottom sits 12px above #steps
+  assert.equal(keyBottomAnchor({ on: false, tipVisible: false, locateTop: 600, tipTop: 500, stepsTop: 700 }), 700, 'off: no shift vs stock');
+  assert.equal(keyBottomAnchor({ on: true, tipVisible: false, locateTop: 600, tipTop: 500, stepsTop: 700 }), 600, 'on: clears locate button');
+  assert.equal(keyBottomAnchor({ on: true, tipVisible: true, locateTop: 600, tipTop: 500, stepsTop: 700 }), 500, 'tip visible: clears tip too');
+  assert.equal(keyBottomAnchor({ on: false, tipVisible: true, locateTop: 600, tipTop: 500, stepsTop: 700 }), 500, 'tip alone still raises anchor');
+  // wiring: main.js must use the helper with the off-state inputs, not an unconditional locate top
+  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  assert.match(main, /keyBottomAnchor\(\{/);
+  assert.match(main, /aria-pressed/);
+});

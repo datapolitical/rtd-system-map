@@ -534,6 +534,7 @@ next one?" and "is anything wrong?" in either view, Live or not:
     then by walking time.
   - Rail within about a 20-minute walk is included.
   - "Near me" does the same for your location.
+  - The browser owns the location prompt and how long an answer lasts (iOS Safari's default is one-time, then a 24-hour grant; the rider can change it in Settings), so the map asks at most on a tap, remembers only the rider's on/off choice, and never calls geolocation on load unless permission already reads "granted" (#386).
 
 Built on today's sheets (2026-11-27, #13): a stop's and a station's card
 show the next departures, live where RTD has a prediction and scheduled
@@ -3506,6 +3507,15 @@ are deferred, not ruled out. See "Open questions".
     naming a route checks it against the routes `sheets.json` lists.
     Every tile, the sheets' and the ground's, comes from the site itself and
     is fetched by the page (`addProtocol`), so the service worker sees it.
+    After integer tile rounding, the build omits consecutive equal vertices
+    from bus and rail strokes and picked route lines (#193), just as
+    MapLibre's line parser does. Solid rail paths also omit exactly collinear
+    interior points that continue in the same direction: endpoints, bends,
+    reversals and separate parts stay put, with no tolerance or precision
+    change. Bus paths retain their collinear points because they carry dashes
+    and along-line symbols. All properties, features and separate label paths
+    are retained. Rail and bus collision reservations, shields and plane
+    symbols are included in the before/after pixel checks.
     Its HTML asks at once for the modules, `meta.json` and `sheets.json`,
     and a script in its head fetches the opening view's tiles, which the
     poster names (`data-early`), before the map is made. The glyphs the opening view letters
@@ -4343,6 +4353,17 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-10: Tile building omits consecutive equal integer vertices from
+  bus, rail and picked route paths (#193). MapLibre already skips those before
+  drawing lines; removing them before protobuf encoding saves download and
+  parsing work. The measured duplicate-only saving was tiny (sheet 4: 188 raw
+  bytes), so solid rail paths also omit interior vertices exactly on the
+  segment between their neighbors. Bends, reversals, precision, properties
+  and separate label paths stay unchanged; bus collinear points are retained
+  for dash and symbol placement. Rail collision reservations and bus symbols
+  need pixel verification. The existing area-based tiles and separate picked
+  route tiles remain the main remedy for the original whole-sheet payload.
 
 - 2026-12-09: Live 2a (#369) draws the next 90 minutes: per-route tiers from
   the departures tables and the feed's calendar (no schedule summary build
@@ -6468,6 +6489,13 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   was hidden for about 250 m into Union Station and never met the mark. Ink
   buses stay under rail. Below zoom 12 it stays under rail (a knot across
   the rail fan in the trial); revisit if the zoom 10 to 11 overview needs it.
+- 2026-12-10: At the overview (sheets 0 and 1) a frequent bus street is one solid
+  line in its saturated ink, not the pale wash band with a spine: the band read
+  as a highway ribbon (#350), and the airport buses' indigo was washed out with
+  it (#349). The band and spine return from sheet 2, unchanged. A street only
+  part-time routes run on keeps its `tier` from the build to the page and is
+  drawn dashed (rush hours) or dotted (a few trips) in the mid bus ink at every
+  zoom, instead of as a solid quiet hairline that read as a road (#349).
 
 - 2026-12-10: Live 2b review fixes (PR #370, with cleanups to Live 2a, PR #371).
   A NO_SERVICE alert stops a whole line only if it names the line by itself
