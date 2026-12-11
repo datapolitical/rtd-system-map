@@ -80,6 +80,9 @@ export function alertsFrom(feed, nowS) {
       routes: uniq(a.entities.map((s) => s.route)),
       stops: uniq(a.entities.map((s) => s.stop)),
       trips: uniq(a.entities.map((s) => s.trip)),
+      // Routes named by a selector that is only the route (no trip, stop or direction): the
+      // only ones a NO_SERVICE effect can honestly say have stopped entirely.
+      routeOnly: uniq(a.entities.filter((s) => s.route && !s.trip && !s.stop && s.direction == null && s.direction_id == null).map((s) => s.route)),
       cause: a.cause ?? null,
       effect: a.effect ?? null,
       header: a.header ?? '',

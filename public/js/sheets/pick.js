@@ -2,6 +2,7 @@
 // tests can read it: it takes the properties of the drawn features under the finger.
 
 import { freq } from '../often.js';
+import { livePhrase as livePhraseOf } from '../live-phrases.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 
@@ -53,7 +54,7 @@ export function pickCard({ mode, route } = {}, r = null) {
   const name = mode === 'rail' ? `${route} Line` : String(r.name ?? '');
   const goes = (r.goes ?? []).map((g) => routeEnd(g.name));
   // With Live on, the route says how it runs now (live-now.js, #369); otherwise its usual tier.
-  const livePhrase = globalThis.__rtdLiveNow?.phrases?.[route];
+  const livePhrase = livePhraseOf(route);
   return { ...base, kind: 'route', name, line: [goes.join(' – '), livePhrase ?? freq(r)].filter(Boolean).join(' · ') };
 }
 
