@@ -15,6 +15,7 @@ import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout } from './keepout.js';
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
 if (window.timingWorker) maplibregl.setWorkerUrl(window.timingWorker);
+performance.mark('rtd:main');
 maplibregl.prewarm();
 // Room to list every file and tile the first visit fetches, for the offline cache (sw.js, below).
 performance.setResourceTimingBufferSize?.(2000);
@@ -204,6 +205,7 @@ const map = new maplibregl.Map({
   // The site's vector tiles already have the per-source zooms the drawing needs.
   zoomLevelsToOverscale: undefined,
 });
+performance.mark('rtd:map-made');
 watchKeepout(map, () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#live-button'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#key'), document.querySelector('#credit')]);
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
@@ -1247,8 +1249,10 @@ map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 // done, and until now the poster stayed over it until 'idle', which waited for addOtherSheets
 // (every drawing's layers installed and placed), about 2 s on a phone even fully cached. The
 // other drawings now install only after the opening view is ready and on screen, a frame later.
+map.once('load', () => performance.mark('rtd:load'));
 map.once('load', reveal);
 map.once('idle', () => {
+  performance.mark('rtd:idle');
   window.sheetsReady = true;
   window.sheetsAll = true;
   map._update();

@@ -52,6 +52,9 @@ export function makeRun(seen) {
       parsed: round(seen.nav?.domInteractive),
       sheet: round(seen.ready), // the opening sheet drawn
     },
+    // The page's own marks (main.js), ms from the navigation start: the module running, the map made,
+    // its style and first tiles loaded, and the first idle (the opening sheet drawn).
+    marks: seen.marks ?? null,
     requests: { n: res.length, kb: round(res.reduce((s, e) => s + (e.transferSize || 0), 0) / 1024) },
     // Where the time before the page parsed went (issue: slow return visit, 2026-12-05): when the
     // service worker was reached, when the request left, when the first byte came, and whether the
@@ -101,6 +104,7 @@ export function formatRun(run, label = '') {
     `${label ? `${label}: ` : ''}${run.at ?? 'unknown time'}${run.repeat ? ' (return visit)' : ' (first visit)'}`,
     `Map ready: ${sec(run.ready)}`,
     `First paint ${msText(s.paint)}, page arrived ${msText(s.arrived)}, parsed ${msText(s.parsed)}, first sheet drawn ${msText(s.sheet)}`,
+    ...(run.marks ? [`Marks: ${Object.entries(run.marks).map(([k, v]) => `${k} ${msText(v)}`).join(', ')}`] : []),
     `Requests: ${run.requests?.n ?? '–'}, ${run.requests?.kb ?? '–'} KB`,
     ...(run.start ? [`Start: service worker reached ${msText(run.start.worker)}, request left ${msText(run.start.request)}, first byte ${msText(run.start.response)}, ${run.start.type ?? 'type unknown'}, hidden before ready: ${run.start.hidden == null ? 'unknown' : run.start.hidden ? 'yes' : 'no'}, from saved copy: ${run.start.cached ?? 'unknown'}`] : []),
     `Connection: ${run.net ? [run.net.type, run.net.downlink != null && `${run.net.downlink} Mbit/s`, run.net.rtt != null && `${run.net.rtt} ms round trip`, run.net.saveData && 'data saver on'].filter(Boolean).join(', ') || 'not reported' : 'not reported'}`,
@@ -143,6 +147,7 @@ function record() {
     hidden: wasHidden,
     paint: performance.getEntriesByType('paint').find((p) => p.name === 'first-contentful-paint')?.startTime,
     resources: performance.getEntriesByType('resource'),
+    marks: Object.fromEntries(performance.getEntriesByType('mark').filter((m) => m.name.startsWith('rtd:')).map((m) => [m.name.slice(4), round(m.startTime)])),
     net: conn ? { type: conn.effectiveType ?? null, downlink: conn.downlink ?? null, rtt: conn.rtt ?? null, saveData: Boolean(conn.saveData) } : null,
     screen: `${innerWidth}×${innerHeight} @${devicePixelRatio}x`,
     theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',

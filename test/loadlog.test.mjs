@@ -21,7 +21,7 @@ test('a run drops query strings and addresses, and holds no personal fields', ()
   assert.equal(pathOf('/data/a.json?x=1'), '/data/a.json');
   const run = makeRun(seen());
   assert.ok(!JSON.stringify(run).includes('secret'));
-  assert.deepEqual(Object.keys(run).sort(), ['agent', 'at', 'build', 'files', 'net', 'ready', 'repeat', 'requests', 'screen', 'stages', 'start', 'theme', 'v']);
+  assert.deepEqual(Object.keys(run).sort(), ['agent', 'at', 'build', 'files', 'marks', 'net', 'ready', 'repeat', 'requests', 'screen', 'stages', 'start', 'theme', 'v']);
 });
 
 test('a run stays small however many requests there were', () => {
@@ -190,4 +190,11 @@ test('the start block says where the time before parsing went, and the export pr
   assert.ok(formatRun(run).includes('Start: service worker reached 40 ms, request left 1200 ms, first byte 1300 ms, navigate, hidden before ready: no'));
   const old = { ...run }; delete old.start;
   assert.ok(!formatRun(old).includes('Start:'), 'a run saved before this still prints');
+});
+
+test('the page\'s stage marks are kept and printed, so a phone load can be split into stages', () => {
+  const run = makeRun(seen(3, { marks: { main: 120, 'map-made': 340, load: 1500, idle: 1900 } }));
+  assert.deepEqual(run.marks, { main: 120, 'map-made': 340, load: 1500, idle: 1900 });
+  assert.match(formatRun(run), /Marks: main 120 ms, map-made 340 ms, load 1500 ms, idle 1900 ms/);
+  assert.equal(makeRun(seen()).marks, null);
 });
