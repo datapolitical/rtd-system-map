@@ -10,6 +10,7 @@ const phone = { ...devices['iPhone 14'], deviceScaleFactor: 2 }; delete phone.de
 const places = { downtown: [39.7472, -104.9918], boulder: [40.0172, -105.2790], suburb: [39.6052, -104.7075], civic: [39.7395, -104.9905],
   // A landmark (Coors Field) and Union Station's names in one view, to see which gives way.
   union: [39.7541, -104.9985], coors: [39.7545, -104.9950] };
+const only = process.env.PLACES ? new Set(process.env.PLACES.split(',')) : null; // e.g. PLACES=coors,civic
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const theme of ['dark', 'light']) {
   const ctx = await b.newContext({ ...phone, colorScheme: theme, serviceWorkers: 'block' });
@@ -17,7 +18,7 @@ for (const theme of ['dark', 'light']) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  for (const [place, [la, lo]] of Object.entries(places)) for (const z of [15, 16, 17]) {
+  for (const [place, [la, lo]] of Object.entries(places).filter(([p]) => !only || only.has(p))) for (const z of [15, 16, 17]) {
     await page.goto(`${base}/?theme=${theme}&qa=${place}${z}#${z}/${la}/${lo}`);
     await page.waitForFunction(() => window.sheetsReady && window.sheetsAll && !window.sheetsMap.isMoving() && window.sheetsMap.isStyleLoaded() && window.sheetsMap.areTilesLoaded(), null, { timeout: 90000 });
     await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));

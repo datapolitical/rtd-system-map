@@ -45,8 +45,8 @@ export function landmarkLayers(c, theme) {
   return [[1, 15], [2, 16], [3, 17]].map(([tier, minzoom]) => ({
     id: `landmark-${tier}`, type: 'symbol', source: 'landmarks', minzoom, filter: ['==', ['get', 'tier'], tier],
     layout: { 'text-field': ['get', 'name'], 'text-font': FONT.italic, 'text-size': 11.5, 'text-max-width': 7, 'text-padding': 2,
-      // Tries the point itself, then each side of it, before giving the name up.
-      'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.7 },
+      // Tries the point itself, then each side of it, up to 2.4 ems off (DESIGN.md allows a name 3.4 ems), before giving the name up.
+      'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 2.4 },
     paint: { 'text-color': LANDMARK_INK[theme], 'text-halo-color': c.ground, 'text-halo-width': 1.8 },
   }));
 }
