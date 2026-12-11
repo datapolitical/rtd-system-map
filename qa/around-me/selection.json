@@ -1,0 +1,166 @@
+{
+ "recording": "VehiclePosition-2026-10-13T1650-MDT.pb",
+ "feedAtISO": "2026-10-13T22:50:14.000Z",
+ "drawn": 580,
+ "timetable": {
+  "tz": "America/Denver",
+  "date": "20261013",
+  "minutes": 1010,
+  "services": 2,
+  "feedFrom": "20260927",
+  "feedTo": "20270327"
+ },
+ "places": [
+  {
+   "key": "colfax",
+   "stop": {
+    "id": "12850",
+    "name": "Colfax & Broadway Civic Center Station",
+    "heading": "Westbound"
+   },
+   "riderBus": {
+    "route": "10",
+    "rawRoute": "10",
+    "id": "6673",
+    "alongM": 974,
+    "etaMins": 3,
+    "distMi": "0.6",
+    "headsign": "Decatur Station"
+   },
+   "others": [
+    {
+     "route": "15L",
+     "id": "9303",
+     "etaMins": 1
+    },
+    {
+     "route": "RX",
+     "id": "3662",
+     "etaMins": 1
+    },
+    {
+     "route": "FreeRide",
+     "id": "1684",
+     "etaMins": 2
+    }
+   ],
+   "tracesB": [
+    {
+     "route": "0",
+     "id": "9345",
+     "etaMins": 4
+    },
+    {
+     "route": "6",
+     "id": "6551",
+     "etaMins": 17
+    },
+    {
+     "route": "10",
+     "id": "6673",
+     "etaMins": 3
+    },
+    {
+     "route": "15",
+     "id": "9372",
+     "etaMins": 6
+    },
+    {
+     "route": "15L",
+     "id": "9303",
+     "etaMins": 1
+    },
+    {
+     "route": "16",
+     "id": "6365",
+     "etaMins": 5
+    },
+    {
+     "route": "83L",
+     "id": "9342",
+     "etaMins": 13
+    }
+   ],
+   "inViewZ15Approx": 36,
+   "drawnTotal": 580,
+   "closest": [
+    "12849",
+    "35038",
+    "12850"
+   ]
+  },
+  {
+   "key": "boulder",
+   "stop": {
+    "id": "12433",
+    "name": "Broadway & Euclid Ave",
+    "heading": "Southeast-bound"
+   },
+   "riderBus": {
+    "route": "FF",
+    "rawRoute": "FF1",
+    "id": "3704",
+    "alongM": 1367,
+    "etaMins": 4,
+    "distMi": "0.8",
+    "headsign": "Union Station All-Station"
+   },
+   "others": [
+    {
+     "route": "GS",
+     "id": "3628",
+     "etaMins": 4
+    },
+    {
+     "route": "225",
+     "id": "6261",
+     "etaMins": 9
+    },
+    {
+     "route": "FF",
+     "id": "3637",
+     "etaMins": 9
+    }
+   ],
+   "tracesB": [
+    {
+     "route": "204",
+     "id": "6260",
+     "etaMins": 10
+    },
+    {
+     "route": "225",
+     "id": "6261",
+     "etaMins": 9
+    },
+    {
+     "route": "DASH",
+     "id": "6595",
+     "etaMins": 15
+    },
+    {
+     "route": "FF",
+     "id": "3704",
+     "etaMins": 4
+    },
+    {
+     "route": "GS",
+     "id": "3628",
+     "etaMins": 4
+    },
+    {
+     "route": "SKIP",
+     "id": "6222",
+     "etaMins": 11
+    }
+   ],
+   "inViewZ15Approx": 18,
+   "drawnTotal": 580,
+   "closest": [
+    "12433",
+    "12432",
+    "12585"
+   ]
+  }
+ ]
+}
