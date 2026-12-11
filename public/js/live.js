@@ -216,7 +216,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   function styleBadges() {
     applyBadges(map, treatment);
   }
-  let on = false, timer = null, rest = null, noteTimer = null, frame = null, unavailable = false;
+  let on = false, timer = null, rest = null, noteTimer = null, unavailable = false;
   let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
   let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
@@ -326,7 +326,6 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       f.properties.ink = r.color ? railInk(theme(), r.color).ink : PALETTES[theme()].ground;
     }
     // Vehicles jump to each new position (2026-12-09 decision); no gliding.
-    void reduced;
     const before = new Map(positions.features.map((f) => [f.properties.id, f.properties.side]));
     for (const f of next) if (before.get(f.properties.id)) f.properties.side = before.get(f.properties.id);
     draw({ type: 'FeatureCollection', features: next });
@@ -411,7 +410,6 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       clearInterval(timer);
       clearTimeout(rest);
       clearTimeout(noteTimer);
-      cancelAnimationFrame(frame);
       drawnLatest = null; drawnAlertsAt = null; alertData = empty(); map.getSource('live-alerts')?.setData(empty()); alertPopup?.remove(); alertPopup = null;
       setStoppedAll([]);
       clearLiveNow(map);
@@ -434,7 +432,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   map.on('style.load', install);
   map.on('load', install);
   document.addEventListener('visibilitychange', () => { feed.pause(document.hidden); if (!document.hidden) { feed.check(); refresh(); } });
-  map.on('remove', () => { stopListening(); feed.stop(); message.dispose(); clearInterval(timer); clearTimeout(rest); clearTimeout(noteTimer); cancelAnimationFrame(frame); });
+  map.on('remove', () => { stopListening(); feed.stop(); message.dispose(); clearInterval(timer); clearTimeout(rest); clearTimeout(noteTimer); });
   button.disabled = false;
   function alertTap(e) {
     const marks = [...(typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => id.startsWith('live-alert-routes')) : []), 'live-alert-routes', 'live-alert-closed', 'live-alert-elevator'].filter((id, i, all) => all.indexOf(id) === i && map.getLayer(id));
@@ -509,8 +507,11 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // The vehicles not heading toward the rider stay as Live's small marks, faded.
     fade(on) { goFaded = on; fadeMarks(); },
   };
+  // QA hooks ship only when the page is asked for them (?qa=1, the capture scripts);
+  // a rider's page never exposes snapshot/treatment injection.
+  const qaWanted = new URL(location.href).searchParams.has('qa');
   return {
-    qa,
+    ...(qaWanted ? { qa } : {}),
     go,
     get on() { return on; },
     // The mode control (#400) turns Live on and off; a click on the segment is its own.

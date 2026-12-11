@@ -68,7 +68,8 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   assert.equal(status.textContent, 'Loading live positions…');
 });
 
-test('initLive hands the capture script its QA hooks', async () => {
+test('QA hooks are not exposed in production, only when ?qa is asked for', async () => {
   const src = await (await import('node:fs/promises')).readFile(new URL('../public/js/live.js', import.meta.url), 'utf8');
-  assert.match(src, /return \{\s*qa,/, 'qa is part of what initLive returns (sheets/main.js publishes it as window.sheetsLive)');
+  assert.match(src, /searchParams\.has\('qa'\)/, 'the gate is an explicit ?qa ask');
+  assert.match(src, /\.\.\.\(qaWanted \? \{ qa \} : \{\}\)/, 'without the ask, no injection API is returned');
 });

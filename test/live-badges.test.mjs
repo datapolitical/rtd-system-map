@@ -8,6 +8,9 @@ function fakeMap() {
     { id: 'letter-3', type: 'symbol', paint: { 'text-opacity': 0.8 }, layout: { 'icon-allow-overlap': true, 'text-allow-overlap': true } },
     { id: 'letter-chip-3', type: 'symbol', paint: {}, layout: { 'icon-allow-overlap': true } },
     { id: 'letter-disc-3', type: 'circle', paint: { 'circle-opacity': 1 }, layout: {} },
+    { id: 'letter-1.5', type: 'symbol', paint: { 'text-opacity': 1 }, layout: {} },
+    { id: 'letter-chip-2.5', type: 'symbol', paint: {}, layout: {} },
+    { id: 'letter-disc-3.5', type: 'circle', paint: { 'circle-opacity': 1 }, layout: {} },
     { id: 'name-3', type: 'symbol', paint: { 'text-opacity': 1 }, layout: { 'text-allow-overlap': false } },
   ];
   const byId = (id) => layers.find((l) => l.id === id);
@@ -27,7 +30,10 @@ test('the picked treatment multiplies badge opacity and leaves names alone', () 
   assert.equal(m.layers[0].paint['text-opacity'], 0.8 * TREATMENTS.ringfade.badge.opacity);
   assert.equal(m.layers[1].paint['icon-opacity'], TREATMENTS.ringfade.badge.opacity);
   assert.equal(m.layers[2].paint['circle-opacity'], TREATMENTS.ringfade.badge.opacity);
-  assert.equal(m.layers[3].paint['text-opacity'], 1);
+  assert.equal(m.layers[3].paint['text-opacity'], TREATMENTS.ringfade.badge.opacity, 'fractional drawings (letter-1.5) fade too');
+  assert.equal(m.layers[4].paint['icon-opacity'], TREATMENTS.ringfade.badge.opacity, 'letter-chip-2.5 fades too');
+  assert.equal(m.layers[5].paint['circle-opacity'], TREATMENTS.ringfade.badge.opacity, 'letter-disc-3.5 fades too');
+  assert.equal(m.layers[6].paint['text-opacity'], 1);
 });
 
 test('clearBadges puts every badge back exactly as drawn; none changes nothing', () => {

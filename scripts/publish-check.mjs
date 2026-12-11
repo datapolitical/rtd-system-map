@@ -15,6 +15,7 @@ import { dataCode, sheetsCode } from './lib/fingerprint.mjs';
 import { drawingFingerprint } from './sheets.mjs';
 import { groundNeeds, readPack } from './lib/basemap.mjs';
 import { sketch } from './sketch.mjs';
+import { tilesForBounds, TILES } from '../live/src/graphql.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'public', 'data');
@@ -45,6 +46,23 @@ if (meta && meta.code !== (await dataCode())) {
 if (sheets && sheets.code !== (await sheetsCode())) {
   problems.push('the sheets\' code (scripts/sheets.mjs and what it imports) changed since they were drawn: run `npm run build:sheets`, then `npm run deploy` (commit public/index.html if the build changed it)');
 }
+// The relay's GraphQL grid (live/src/tiles.json) is derived from the built routes'
+// bounds at build time; fail the deploy if the committed grid has gone stale
+// against the data about to go live, instead of querying a smaller district.
+try {
+  const routesGeo = JSON.parse(await readFile(path.join(DATA, 'routes.geojson'), 'utf8'));
+  let [bw, bs, be, bn] = [Infinity, Infinity, -Infinity, -Infinity];
+  const walkBox = (c) => { if (typeof c[0] === 'number') { bw = Math.min(bw, c[0]); bs = Math.min(bs, c[1]); be = Math.max(be, c[0]); bn = Math.max(bn, c[1]); } else c.forEach(walkBox); };
+  for (const f of routesGeo.features ?? []) walkBox(f.geometry.coordinates);
+  if (Number.isFinite(bw)) {
+    const want = tilesForBounds([bw, bs, be, bn]);
+    const boundsOf = (t) => [t.minLng, t.minLat, t.maxLng, t.maxLat].join(',');
+    if (want.length !== TILES.length || want.some((t, i) => boundsOf(t) !== boundsOf(TILES[i]))) {
+      problems.push('live/src/tiles.json (the relay GraphQL grid) does not match the built routes bounds: run `npm run build:data`, then commit live/src/tiles.json');
+    }
+  }
+} catch { /* no built routes on disk: the checks above already report the missing data */ }
+
 const opens = DRAWINGS.find((s) => s.opens);
 if (sheets && drawn[opens.id] && sheets.drawing !== (await drawingFingerprint(drawn[opens.id]))) {
   problems.push('the page\'s drawing code (public/js/sheets/, color.js) changed since the sheets were drawn: run `npm run build:sheets`, then `npm run deploy` (commit public/index.html if the build changed it)');

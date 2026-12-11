@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SourceError, TILES, chooseVehicles, fetchGraphqlVehicles, makeBackoff, vehiclesFromTiles } from '../live/src/graphql.mjs';
+import { SourceError, TILES, chooseVehicles, fetchGraphqlVehicles, makeBackoff, tilesForBounds, vehiclesFromTiles } from '../live/src/graphql.mjs';
 import { routeNames } from '../scripts/lib/realtime.mjs';
 import { vehicleFeatures } from '../public/js/live-state.js';
 import { emptyState, refresh, vehicle, vehiclesFrom } from '../public/js/realtime.js';
@@ -34,15 +34,25 @@ test('an *LX tripper is kept, and a vehicle with no trip (parked) is not; a repe
 
 const reply = (vehicles, truncated = false) => ({ ok: true, status: 200, json: async () => ({ data: { vehiclesInBounds: { pollIntervalMs: 10000, truncated, vehicles } } }) });
 
-test('seven tiles are asked for, exactly four bounds fields each, key only in the header', async () => {
+test('tilesForBounds covers an expanded synthetic network, tile by tile', () => {
+  // Bounds well outside any past hand-drawn grid: every corner and the middle must fall in a tile.
+  const tiles = tilesForBounds([-107, 38.5, -103.5, 41]);
+  const inside = (lng, lat) => tiles.some((t) => lng >= t.minLng && lng <= t.maxLng && lat >= t.minLat && lat <= t.maxLat);
+  for (const [lng, lat] of [[-107, 38.5], [-103.5, 41], [-105.2, 39.75], [-106.9, 40.9], [-103.6, 38.6]]) assert.ok(inside(lng, lat), `${lng},${lat} covered`);
+  for (const t of tiles) assert.ok((t.maxLat - t.minLat) * (t.maxLng - t.minLng) <= 1, 'each tile under a square degree');
+  assert.ok(TILES.length > 0, 'the build-derived grid is shipped');
+  for (const t of TILES) assert.ok((t.maxLat - t.minLat) * (t.maxLng - t.minLng) <= 1);
+});
+
+test('the shipped tiles are asked for, exactly four bounds fields each, key only in the header', async () => {
   const sent = [];
   const fetchImpl = async (url, init) => {
     sent.push({ url, init });
     return reply([gv(`v${sent.length}`, '15')]);
   };
   const r = await fetchGraphqlVehicles({ key: KEY, fetchImpl, nowMs: NOW });
-  assert.equal(sent.length, 7);
-  assert.equal(r.list.length, 7);
+  assert.equal(sent.length, TILES.length);
+  assert.equal(r.list.length, TILES.length);
   for (const { init } of sent) {
     assert.deepEqual(Object.keys(JSON.parse(init.body).variables.bounds), ['minLat', 'minLng', 'maxLat', 'maxLng']);
     assert.equal(init.headers['x-api-key'], KEY);
