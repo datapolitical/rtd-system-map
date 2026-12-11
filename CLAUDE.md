@@ -17,7 +17,7 @@ RTD's data at build time so RTD's changes flow through with no code change
 
 - `npm run build:data` downloads RTD's public ArcGIS layers and GTFS into
   `public/data/` and takes the loading pictures. It runs on our own machine,
-  by hand, and its output (`public/data/`, `public/poster/`) is not committed
+  by hand, and its output (`public/data/`) is not committed
   (DESIGN.md, Rule 2). `npm run build:sheets` redraws the sheets and pictures
   from the data on disk, for a drawing change without RTD's newer data.
   `npm run build` runs the publish check: it fails if the built data wasn't
