@@ -3,7 +3,7 @@ import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { liveFeed } from './live-feed.js';
 import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
 import { placeNumbers } from './live-numbers.js';
-import { placeAlerts, spreadTrains } from './live-places.js';
+import { settleMarks } from './live-places.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { statusLine } from './live-status.js';
@@ -284,13 +284,11 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     map.once('idle', () => {
       numbersQueued = false;
       if (!on) return;
-      if (map.getZoom() >= TRAINS_FROM && positions.features.length && spreadTrains(map, positions.features)) map.getSource('live-vehicles')?.setData(positions);
-      if (map.getZoom() >= NUMBERS_FROM && positions.features.length) {
-        const radius = 5.5 + 2 * Math.min(1, (map.getZoom() - NUMBERS_FROM) / 4);
-        if (placeNumbers(map, positions.features, radius)) map.getSource('live-vehicles')?.setData(positions);
-      }
-      // Alert marks step off any name (#366) once the map has placed its names.
-      if (map.getZoom() >= TRAINS_FROM && alertData.features.length && placeAlerts(map, alertData.features)) map.getSource('live-alerts')?.setData(alertData);
+      settleMarks(map, {
+        positions, alertData, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: placeNumbers,
+        setVehicles: () => map.getSource('live-vehicles')?.setData(positions),
+        setAlerts: () => map.getSource('live-alerts')?.setData(alertData),
+      });
     });
   }
 

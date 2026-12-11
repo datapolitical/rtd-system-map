@@ -88,7 +88,7 @@ export const trainScale = (zoom) => {
  * pin's px offset, before the layer's icon scale) and `toff` (the letter's offset in ems) on each member and
  * clears them on a train that is alone. Returns how many trains changed.
  */
-export function spreadTrains(map, features, { near = 20, gap = 24 } = {}) {
+export function spreadTrains(map, features, { near = 34, gap = 32 } = {}) {
   const c = map.getCanvas?.();
   if (!c || !map.project) return 0;
   const W = c.clientWidth, H = c.clientHeight;
@@ -122,4 +122,23 @@ export function spreadTrains(map, features, { near = 20, gap = 24 } = {}) {
     });
   }
   return changed;
+}
+
+/**
+ * What Live does to its marks once the map has placed its names (the idle step). Steps run in the order they always did; each step is guarded, so one that throws (train de-crowding, say)
+ * is logged and never stops the others. Returns the names of the steps that threw.
+ */
+export function settleMarks(map, { positions, alertData, setVehicles, setAlerts, trainsFrom, numbersFrom, numbers }) {
+  const failed = [];
+  const guard = (name, fn) => { try { fn(); } catch (e) { failed.push(name); console.warn(`Live: ${name} failed`, e); } };
+  const z = map.getZoom();
+  guard('trains', () => { if (z >= trainsFrom && positions.features.length && spreadTrains(map, positions.features)) setVehicles(); });
+  guard('numbers', () => {
+    if (z >= numbersFrom && positions.features.length) {
+      const radius = 5.5 + 2 * Math.min(1, (z - numbersFrom) / 4);
+      if (numbers(map, positions.features, radius)) setVehicles();
+    }
+  });
+  guard('alerts', () => { if (z >= trainsFrom && alertData.features.length && placeAlerts(map, alertData.features)) setAlerts(); });
+  return failed;
 }

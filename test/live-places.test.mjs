@@ -1,7 +1,7 @@
 // #366: Live's alert marks never sit on a name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { candidates, chooseOffset, boxAt, HALF, HOME, TAG, nameLayerIds, placeAlerts, spreadTrains } from '../public/js/live-places.js';
+import { candidates, chooseOffset, boxAt, HALF, HOME, TAG, nameLayerIds, placeAlerts, spreadTrains, settleMarks } from '../public/js/live-places.js';
 
 const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
@@ -119,4 +119,53 @@ test('the train layer draws each pin at its own offset', async () => {
   const l = vehicleLayers('light').find((x) => x.id === 'live-trains');
   assert.ok(JSON.stringify(l.layout['icon-offset']).includes('"off"'));
   assert.ok(JSON.stringify(l.layout['text-offset']).includes('"toff"'));
+});
+
+// Train de-crowding must never stop alert marks from stepping off names (#366: a throw in the idle step once left them on names).
+const settleArgs = (over = {}) => {
+  const calls = { vehicles: 0, alerts: 0 };
+  const mark = { properties: { kind: 'closed' }, geometry: { coordinates: [100, 100] } };
+  const name = [90, 90, 120, 110];
+  const map = { ...mapWith([name]), getZoom: () => 12 };
+  return { calls, map, args: {
+    positions: { features: [train('a', 200, 300), train('b', 205, 300)] }, alertData: { features: [mark] },
+    setVehicles: () => calls.vehicles++, setAlerts: () => calls.alerts++, trainsFrom: 11, numbersFrom: 12, numbers: () => 0, ...over,
+  } };
+};
+
+test('alert placement still runs when train de-crowding throws', () => {
+  const { calls, args } = settleArgs();
+  const orig = console.warn; console.warn = () => {};
+  try {
+    // project throws for the trains' places only, as spreadTrains uses it; the alert mark's place still works
+    const real = mapWith([[90, 90, 120, 110]]);
+    const both = { ...real, getZoom: () => 12, project: (c) => { if (c[0] === 200 || c[0] === 205) throw new Error('boom'); return real.project(c); } };
+    const failed = settleMarks(both, args);
+    assert.deepEqual(failed, ['trains']);
+  } finally { console.warn = orig; }
+  assert.equal(calls.alerts, 1, 'alert marks were placed');
+});
+
+test('alert placement and train de-crowding both run when nothing throws', () => {
+  const { calls, map, args } = settleArgs();
+  const real = mapWith([[90, 90, 120, 110]]);
+  const failed = settleMarks({ ...real, getZoom: () => 12 }, args);
+  assert.deepEqual(failed, []);
+  assert.equal(calls.alerts, 1);
+  assert.equal(calls.vehicles, 1);
+  void map;
+});
+
+test('a throwing numbers step does not stop alert marks either', () => {
+  const { calls, args } = settleArgs({ numbers: () => { throw new Error('boom'); } });
+  const orig = console.warn; console.warn = () => {};
+  try { assert.deepEqual(settleMarks({ ...mapWith([[90, 90, 120, 110]]), getZoom: () => 12 }, args), ['numbers']); } finally { console.warn = orig; }
+  assert.equal(calls.alerts, 1);
+});
+
+test('at Union-sized crowds pins one and a half pins apart are fanned wider than before', () => {
+  const four = ['a', 'b', 'c', 'd'].map((id, i) => train(id, 200 + i * 8, 300));
+  spreadTrains(trainMap(), four);
+  const at = four.map((f) => [200 + f.properties.off[0], 300 + f.properties.off[1]]);
+  for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) assert.ok(Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]) >= 28, `${i},${j}`);
 });
