@@ -176,3 +176,12 @@ test('with drawing metadata a mark goes behind the first label after the drawing
   const wide = base.map((l) => l.type === 'symbol' ? { ...l, minzoom: 0, maxzoom: 24 } : l);
   assert.deepEqual(belowLabels(wide, { id: 'live-alert-routes', minzoom: 9.75 }).map((x) => [x.layer.minzoom, x.layer.maxzoom]), [[9.75, 11], [11, 24]]);
 });
+
+test('a layer with its own maxzoom keeps it in every copy behind the labels (train dots stop at 9.75)', async () => {
+  const base = [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 }, minzoom: 8, maxzoom: 24 }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }];
+  const out = belowLabels(base, { id: 'live-train-dots', minzoom: 0, maxzoom: 9.75 });
+  assert.deepEqual(out.map((x) => [x.layer.minzoom, x.layer.maxzoom]), [[8, 9.75]]);
+  const { vehicleLayers, underTrains } = await import('../public/js/live.js');
+  assert.deepEqual(vehicleLayers('light').filter(underTrains).map((l) => l.id), ['live-train-dots', 'live-trains']);
+  assert.ok(vehicleLayers('light').filter((l) => !underTrains(l)).every((l) => l.id.startsWith('live-bus')));
+});

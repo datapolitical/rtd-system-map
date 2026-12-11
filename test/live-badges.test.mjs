@@ -15,6 +15,7 @@ function fakeMap() {
     layers,
     getStyle: () => ({ layers }),
     getLayer: (id) => byId(id),
+    getPaintProperty: (id, p) => byId(id).paint[p],
     setPaintProperty: (id, p, v) => { if (v === null) delete byId(id).paint[p]; else byId(id).paint[p] = v; },
     setLayoutProperty: (id, p, v) => { if (v === null) delete byId(id).layout[p]; else byId(id).layout[p] = v; },
   };
@@ -47,4 +48,18 @@ test('Chris\'s pick is the default: faded badges, ringed pointed train with a ha
   assert.equal(DEFAULT_TREATMENT, 'ringfade');
   assert.equal(TREATMENTS.ringfade.badge.opacity, 0.3);
   assert.deepEqual(TREATMENTS.ringfade.train, { ring: 3, halo: 6, pointy: true });
+});
+
+test('a style replaced under Live (theme change) is not overwritten with the old style\'s opacities', () => {
+  const m = fakeMap();
+  applyBadges(m, 'ringfade');
+  // setStyle: same layer ids, the new theme's own base opacities (and the faded values are gone)
+  m.layers[0].paint = { 'text-opacity': 0.5 };
+  m.layers[1].paint = {};
+  m.layers[2].paint = { 'circle-opacity': 0.9 };
+  applyBadges(m, 'ringfade'); // install() after the style load
+  assert.equal(m.layers[0].paint['text-opacity'], 0.5 * TREATMENTS.ringfade.badge.opacity, 'faded from the NEW base, not 0.8');
+  clearBadges(m);
+  assert.equal(m.layers[0].paint['text-opacity'], 0.5, 'Live off puts the new style\'s own value back');
+  assert.equal(m.layers[2].paint['circle-opacity'], 0.9);
 });

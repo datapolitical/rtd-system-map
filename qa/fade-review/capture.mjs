@@ -229,7 +229,8 @@ async function settle(page) {
 async function renderedCount(page) {
   return page.evaluate((layers) => {
     const m = window.sheetsMap;
-    const present = layers.filter((l) => m.getLayer(l));
+    // Train layers are copies behind each sheet's labels (live-trains-<n>), so match by prefix.
+    const present = (m.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => layers.some((l) => id === l || id.startsWith(`${l}-`)));
     if (!present.length) return 0;
     const c = m.getCanvas();
     return m.queryRenderedFeatures([[0, 0], [c.clientWidth, c.clientHeight]], { layers: present }).length;

@@ -27,7 +27,11 @@ function restore(map) {
   for (const [id, o] of saved) {
     if (!map.getLayer(id)) continue;
     try {
-      for (const [p, v] of Object.entries(o.paint)) map.setPaintProperty(id, p, v ?? null);
+      // A replaced style (theme change) has its own layers under the same ids: only put back a value
+      // this module set, never write the old style's values onto the new one.
+      for (const [p, v] of Object.entries(o.paint)) {
+        if (JSON.stringify(map.getPaintProperty(id, p)) === JSON.stringify(o.applied[p])) map.setPaintProperty(id, p, v ?? null);
+      }
     } catch { /* keep restoring the rest */ }
   }
   saved = null;
@@ -45,13 +49,14 @@ export function applyBadges(map, name) {
   for (const layer of map.getStyle().layers) {
     if (!BADGE.test(layer.id)) continue;
     const props = OPACITY[layer.type] ?? [];
-    const o = { type: layer.type, paint: {} };
+    const o = { type: layer.type, paint: {}, applied: {} };
     for (const p of props) o.paint[p] = layer.paint?.[p];
     saved.set(layer.id, o);
     try {
       if (opacity !== undefined) for (const p of props) {
         const base = o.paint[p] ?? 1;
-        map.setPaintProperty(layer.id, p, typeof base === 'number' ? base * opacity : ['*', base, opacity]);
+        o.applied[p] = typeof base === 'number' ? base * opacity : ['*', base, opacity];
+        map.setPaintProperty(layer.id, p, o.applied[p]);
       }
     } catch { /* a layer that lacks the property keeps its look */ }
   }

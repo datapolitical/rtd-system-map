@@ -70,6 +70,9 @@ const TRAIN_DOT_SIZE = ['interpolate', ['linear'], ['zoom'], 0, 0.7, 8, 0.85, TR
 const NUMBER_PX = 11.5;
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export const underLabels = (layer) => layer.id === 'live-alert-routes';
+/** Train marks sit behind each sheet's labels (names win), like a line's alert mark: a train stops
+ * at its station, and its larger ringed pin must never cover the station's or place's name. */
+export const underTrains = (layer) => layer.id === 'live-trains' || layer.id === 'live-train-dots';
 export function alertLayers() {
   // Placement (Mac jobs 116/118/124/128): a line's mark (the first layer, `underLabels`) sits
   // above street names and below place/station labels, so names paint over it and are never
@@ -213,7 +216,11 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       image(`live-raildot-${id}`, arrow(ink.line, p.ground, dot, ring, t.halo));
     }
     if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
-    for (const layer of vehicleLayers(theme())) if (!map.getLayer(layer.id)) map.addLayer(layer);
+    const labelBase = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
+    for (const layer of vehicleLayers(theme())) {
+      if (!underTrains(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
+      for (const { before, layer: copy } of belowLabels(labelBase, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
+    }
     if (on) styleBadges();
     image('live-alert', badge('route', p.ground)); image('live-alert-closed', badge('closed', p.ground)); image('live-alert-elevator', badge('elevator', p.ground));
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
@@ -398,7 +405,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     styleParts: (t, base = []) => {
       if (!routes) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData } },
-        under: alertLayers().filter(underLabels).flatMap((l) => belowLabels(base, l)), over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t)] };
+        under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains)].flatMap((l) => belowLabels(base, l)),
+        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l))] };
     },
   };
 }
