@@ -34,27 +34,19 @@ export function heading(dir) {
   return null;
 }
 
-const FACING = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
-
 /**
- * The way a stop's buses go, as a screen angle in degrees (0 = east, turning clockwise, y down), in
- * steps of `step`. RTD's heading ("Northbound", "Southeast-bound") is a compass point, but streets
- * seldom run due north: where the street the stop sits on (`tangent`, a unit vector in screen
- * pixels) runs within 60 degrees of the heading, the bus goes along the street, whichever way
- * round the heading faces; otherwise the compass point stands. Null when there is no heading.
+ * The way a stop's buses go, as a screen angle in degrees (0 = east, clockwise, y down), in steps of
+ * `step`. `travel` is the direction the stop's trips take through it (scripts/lib/travel.mjs, from
+ * GTFS) and `tangent` the street the stop sits on, a unit vector in screen pixels. A street running
+ * within 60 degrees of the way the buses go is the way they go, so the arrow lies along the street
+ * and not a few degrees off it. Where there is no street or no direction there is no arrow
+ * (null): missing data looks missing, it is not guessed from a compass point.
  */
-export function stopBearing(tangent, word, step = 15) {
-  const m = /^(North|South)?(East|West)?/i.exec(String(word ?? '').replace(/-?bound$/i, ''));
-  const v = [m?.[2] ? FACING[m[2][0].toUpperCase()] : null, m?.[1] ? FACING[m[1][0].toUpperCase()] : null].filter(Boolean)
-    .reduce((a, f) => [a[0] + f[0], a[1] + f[1]], [0, 0]);
-  const len = Math.hypot(v[0], v[1]);
-  if (!len) return null;
-  const face = [v[0] / len, v[1] / len];
-  let way = face;
-  if (tangent) {
-    const dot = tangent[0] * face[0] + tangent[1] * face[1];
-    if (Math.abs(dot) >= 0.5) way = dot > 0 ? tangent : [-tangent[0], -tangent[1]];
-  }
+export function stopBearing(tangent, travel, step = 15) {
+  if (!tangent || !Number.isFinite(travel)) return null;
+  const face = [Math.cos((travel * Math.PI) / 180), Math.sin((travel * Math.PI) / 180)];
+  const dot = tangent[0] * face[0] + tangent[1] * face[1];
+  const way = Math.abs(dot) >= 0.5 ? (dot > 0 ? tangent : [-tangent[0], -tangent[1]]) : face;
   const deg = (Math.atan2(way[1], way[0]) * 180) / Math.PI;
   return (((Math.round(deg / step) * step) % 360) + 360) % 360;
 }

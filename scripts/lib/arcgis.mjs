@@ -73,7 +73,8 @@ export async function discoverSearchLayers(portal, experienceId) {
   const services = [...new Set(Object.values(experience.data.dataSources ?? {})
     .filter((d) => d.type === 'FEATURE_SERVICE' && d.url).map((d) => d.url.replace(/\/$/, '')))];
   const found = await Promise.all(services.map(async (service) => {
-    const list = await getJson(`${service}?f=json`);
+    // A search service that is down costs the landmarks, not the build: what it holds is optional.
+    const list = await getJson(`${service}?f=json`).catch((e) => { console.log(`  search service skipped (${e.message}): ${service}`); return {}; });
     return Promise.all((list.layers ?? []).map(async ({ id }) => {
       const url = `${service}/${id}`;
       const meta = await getJson(`${url}?f=json`);

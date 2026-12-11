@@ -7,7 +7,9 @@ import { mkdirSync } from 'node:fs';
 const [out = 'qa/.scratch/zoomin-387', base = 'http://127.0.0.1:8788'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const phone = { ...devices['iPhone 14'], deviceScaleFactor: 2 }; delete phone.defaultBrowserType;
-const places = { downtown: [39.7472, -104.9918], boulder: [40.0172, -105.2790], suburb: [39.6052, -104.7075], civic: [39.7395, -104.9905] };
+const places = { downtown: [39.7472, -104.9918], boulder: [40.0172, -105.2790], suburb: [39.6052, -104.7075], civic: [39.7395, -104.9905],
+  // A landmark (Coors Field) and Union Station's names in one view, to see which gives way.
+  union: [39.7541, -104.9985], coors: [39.7545, -104.9950] };
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const theme of ['dark', 'light']) {
   const ctx = await b.newContext({ ...phone, colorScheme: theme, serviceWorkers: 'block' });

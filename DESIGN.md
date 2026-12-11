@@ -1376,13 +1376,15 @@ carry the sense of place:
 - **Water names** skip intermittent water bodies (this removed an
   OpenStreetMap joke name on a gravel pit).
 - **Street level, zoom 15 and up (#387).** Street names are bold, 12 to 14 px
-  and brighter, so the streets around a stop read at a glance (they still sit
+  and brighter from the drawing that serves zoom 15 (zoom 14's is as it was), so the streets around a stop read at a glance (they still sit
   beside their street and give way to line labels and station names). A bus
   stop shows the way its buses go with a mark ahead of its ring, along the
-  street it sits on, from RTD's heading for the stop (the build finds the
-  street's way and picks the end the heading faces). Landmarks are RTD's own
+  street it sits on. The direction is GTFS's: the way the trips that call there
+  go (the build, `travelDirections`); a stop where they disagree (a terminal, a
+  loop), or that is on no street, has no mark, not a guess. The build then
+  takes the street's way at the stop, the end the buses face. Landmarks are RTD's own
   list (the Experience's search layer, `RTD_Search_Layers`), names only in a
-  warm italic, drawn below every other name and line: the build drops those
+  warm italic, placed after every other name so each gives way to the rest: the build drops those
   the map already names as stations or facilities and doubles, ranks the rest
   by the bus stops within 250 m, and shows the best-served third from zoom 15,
   the next from 16 and the rest from 17.

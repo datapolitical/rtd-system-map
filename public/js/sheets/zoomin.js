@@ -3,6 +3,9 @@
 const FONT = { semibold: ['Overpass SemiBold'], bold: ['Overpass Bold'], italic: ['Overpass Italic'] };
 const zoomed = (...pairs) => ['interpolate', ['linear'], ['zoom'], ...pairs.flat()];
 
+/** The first drawing (by its id) that has the street-level street names: the one serving zoom 15 and up. */
+export const STREET_LEVEL = 3.5;
+
 // Street names: bold, a size up and bright, so a rider reads the streets around a stop at a glance.
 // Names still sit beside their street and give way to the line labels and station names.
 const STREET_NAME = { size: zoomed([15, 12], [17, 14]), font: FONT.bold, spacing: 340, padding: 8, halo: 2.2, ink: { dark: '#b4bed3', light: '#3f434d' } };
@@ -31,8 +34,9 @@ export function directionLayer(c, theme, layer, kind) {
 
 // Landmarks, RTD's own list (public/data/landmarks.geojson, scripts/lib/landmarks.mjs: the ones the map
 // does not already name, each with a `tier` by how many buses serve it): names only, in a warm italic,
-// the best served from zoom 15, the next from 16, the rest from 17. Drawn below every other name and
-// line, so whatever needs the room takes it.
+// the best served from zoom 15, the next from 16, the rest from 17. Their layers come before every
+// other symbol layer, and the map places symbols last layer first, so a landmark's name is placed
+// after every station, stop, street and line name and is the one that gives way.
 const LANDMARK_INK = { dark: '#cdb88c', light: '#7a5a1c' };
 export function landmarkSource() {
   return { type: 'geojson', data: new URL('../../data/landmarks.geojson', import.meta.url).href };
@@ -43,4 +47,11 @@ export function landmarkLayers(c, theme) {
     layout: { 'text-field': ['get', 'name'], 'text-font': FONT.italic, 'text-size': 11.5, 'text-max-width': 7, 'text-padding': 3 },
     paint: { 'text-color': LANDMARK_INK[theme], 'text-halo-color': c.ground, 'text-halo-width': 1.8 },
   }));
+}
+
+/** Adds the landmarks to a style, their layers before every other symbol layer (so they are placed last). */
+export function withLandmarks(style, c, theme) {
+  style.sources.landmarks = landmarkSource();
+  style.layers.splice(Math.max(0, style.layers.findIndex((l) => l.type === 'symbol')), 0, ...landmarkLayers(c, theme));
+  return style;
 }

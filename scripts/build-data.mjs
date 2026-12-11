@@ -7,6 +7,7 @@ import { writeSheets } from './sheets.mjs';
 import path from 'node:path';
 import { discoverLayers, discoverSearchLayers, downloadLayer } from './lib/arcgis.mjs';
 import { landmarkSet } from './lib/landmarks.mjs';
+import { travelDirections } from './lib/travel.mjs';
 import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS } from './lib/gtfs.mjs';
 import { RT_FEEDS, liveRoutes } from './lib/realtime.mjs';
 import { coreBounds } from './lib/core.mjs';
@@ -146,7 +147,9 @@ async function main() {
   console.log("Reading RTD's map and downloading GTFS…");
   const [source, searchLayers, gtfs] = await Promise.all([discoverLayers(EXPERIENCE.portal, EXPERIENCE.id), discoverSearchLayers(EXPERIENCE.portal, EXPERIENCE.id), loadGtfs(GTFS_URL, GTFS_CACHE)]);
   console.log(`  web map: ${source.webmap.title} (${source.webmap.id}), ${source.layers.length} layers`);
-  const roles = { ...assignRoles(source.layers), ...assignRoles(searchLayers, SEARCH_ROLES) };
+  // The landmarks are optional: if the search layer is gone or no longer matches, the map draws none and says so.
+  const optional = (() => { try { return assignRoles(searchLayers, SEARCH_ROLES); } catch (e) { console.log(`  NO LANDMARKS: ${e.message}`); return {}; } })();
+  const roles = { ...assignRoles(source.layers), ...optional };
 
   console.log('Downloading layers…');
   const geo = {};
@@ -162,7 +165,7 @@ async function main() {
   );
 
   // The landmarks the map draws: the ones it doesn't already name, ranked by the buses that serve them.
-  geo.landmarks = landmarkSet(geo.landmarks, [...geo.stations, ...geo.facilities], geo.stops);
+  geo.landmarks = landmarkSet(geo.landmarks ?? [], [...geo.stations, ...geo.facilities], geo.stops);
   console.log(`  landmarks drawn: ${geo.landmarks.length}`);
 
   // Join RTD's map routes to GTFS. Map routes that share a code with a
@@ -232,6 +235,13 @@ async function main() {
       geo.stops = geo.stops.filter((f) => !unserved.has(String(f.properties.id)));
       console.log(`  stops no trip calls at on the typical days (not drawn): ${unserved.size}`);
     }
+  }
+  // Which way each stop's buses go, from the trips that call there (the stop's direction mark, #387).
+  {
+    const place = new Map(readCsv(gtfs.text['stops.txt']).map((r) => [r.stop_id, [Number(r.stop_lon), Number(r.stop_lat)]]));
+    const travel = travelDirections([...stopTimes.values()].map((t) => t.stops), (id) => { const p = place.get(id); return p && Number.isFinite(p[0]) && Number.isFinite(p[1]) ? p : null; });
+    for (const { properties: p } of geo.stops) if (travel.has(String(p.id))) p.travel = travel.get(String(p.id));
+    console.log(`  stops with a direction from GTFS: ${geo.stops.filter((f) => f.properties.travel !== undefined).length} of ${geo.stops.length}`);
   }
 
   // The route panel's rush-hour and evening rows (#22), kept beside the drawn routes, not on

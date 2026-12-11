@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { sheetStyle } from '../public/js/sheets/style.js';
-import { landmarkLayers, landmarkSource, directionLayer, DIRECTION_MARK } from '../public/js/sheets/zoomin.js';
+import { withLandmarks, landmarkLayers, landmarkSource, directionLayer, DIRECTION_MARK } from '../public/js/sheets/zoomin.js';
 
 const C = { ground: '#000000' };
 
@@ -22,8 +22,14 @@ test('a stop is marked with its direction only where the build gave it a bearing
 test('the street-level styles are valid in both themes and read the landmarks the build writes', () => {
   for (const theme of ['light', 'dark']) {
     const style = sheetStyle(theme, [], [], { continuous: true });
-    const names = style.layers.find((l) => l.id.startsWith('street-name-'));
-    assert.deepEqual(names.layout['text-font'], ['Overpass Bold']);
+    const name = (id) => style.layers.find((l) => l.id === id);
+    // bold from the drawing that serves zoom 15; the zoom 14 drawing is as it was
+    assert.deepEqual(name('street-name-3.5').layout['text-font'], ['Overpass Bold']);
+    assert.deepEqual(name('street-name-4').layout['text-font'], ['Overpass Bold']);
+    assert.deepEqual(name('street-name-3').layout['text-font'], ['Overpass Regular']);
+    assert.equal(name('street-name-3').layout['symbol-spacing'], 420);
+    assert.deepEqual(name('bus-street-3').layout['text-font'], ['Overpass Regular']);
+    assert.deepEqual(name('bus-street-3.5').layout['text-font'], ['Overpass Bold']);
     assert.ok(style.layers.some((l) => l.id === 'stop-direction-4'));
     style.sources.landmarks = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
     style.layers.unshift(...landmarkLayers(C, theme));
@@ -34,4 +40,11 @@ test('the street-level styles are valid in both themes and read the landmarks th
 
 test('landmarks come in best served first: tier 1 from zoom 15, 2 from 16, 3 from 17', () => {
   assert.deepEqual(landmarkLayers(C, 'light').map((l) => [l.filter[2], l.minzoom]), [[1, 15], [2, 16], [3, 17]]);
+});
+
+test('landmark layers come before every other symbol layer, so they are placed last and give way', () => {
+  const style = withLandmarks(sheetStyle('dark', [], [], { continuous: true }), C, 'dark');
+  const at = (id) => style.layers.findIndex((l) => l.id === id);
+  assert.equal(style.sources.landmarks.type, 'geojson');
+  for (const l of style.layers.filter((x) => x.type === 'symbol' && !x.id.startsWith('landmark-'))) assert.ok(at('landmark-3') < at(l.id), `${l.id} is placed before the landmarks`);
 });

@@ -7,7 +7,7 @@ import { readView, writeView, drawsRoute, renamedRoutes } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId } from './drawing-handoff.js';
-import { landmarkSource, landmarkLayers } from './zoomin.js';
+import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { initLocate, keyBottomAnchor } from '../locate.js';
 
@@ -110,9 +110,8 @@ function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
-  // Landmarks sit below every name and line, so whatever needs the room takes it (zoomin.js).
-  style.sources.landmarks = landmarkSource();
-  style.layers.splice(Math.max(0, style.layers.findIndex((l) => l.type === 'symbol')), 0, ...landmarkLayers(PALETTES[t], t));
+  // Landmark names come before every other symbol layer, so they are placed last and give way (zoomin.js).
+  withLandmarks(style, PALETTES[t], t);
   const live = liveView?.styleParts(t, style.layers);
   if (live) {
     Object.assign(style.sources, live.sources);
