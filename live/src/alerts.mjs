@@ -71,8 +71,13 @@ export function recoveryMessage(state, now) {
  */
 export function recordCycle(state, outcome, now) {
   if (state.lastCycleAt != null && now - state.lastCycleAt > GAP_MS) {
-    const last = state.lastCycleAt;
-    Object.assign(state, initialAlertState(), { lastCycleAt: last });
+    // A quiet gap is the normal case (polling runs only while a viewer is
+    // connected), so clearing `alerted`/`alertFailedSince`/`pending` here
+    // would lose a recovery push due after an overnight recovery and
+    // repeat the alert if the outage is still on. Reset only the window
+    // and the consecutive-success count.
+    state.window = [];
+    state.consecutiveGraphql = 0;
   }
   state.window.push({ source: outcome.source, reason: outcome.reason ?? null, detail: outcome.detail ?? null, at: now });
   state.window = state.window.slice(-WINDOW);

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/tiles/*",
+    "/data/*",
+    "/js/*",
+    "/vendor/*",
+    "/icons/*",
+    "/poster/*",
+    "/sw.js",
+    "/manifest.webmanifest",
+    "/og.png",
+    "/favicon.ico",
+    "/_headers",
+    "/_redirects"
+  ]
+}
