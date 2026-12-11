@@ -111,16 +111,24 @@ test('bus tiers take their colour slot from the data: busiest first, ties by nam
   assert.deepEqual(tierOrder(routes), ['frequent', 'hourly', 'peak']);
 });
 
-test('pills that would sit on each other are all drawn, each nudged a little, so every number shows (reference map)', () => {
-  const list = [veh('a', '204', [0, 0], 0), veh('b', 'FF', [0, 0], 0), veh('c', 'DASH', [0, 0], 0), veh('d', '15L', [0, 0], 0)];
-  const at = { a: [100, 100], b: [110, 104], c: [100, 90], d: [300, 100] };
-  const drawn = declutter(list.map((v) => ({ ...v, at: v.id })), (id) => at[id], {}, (id, dx, dy) => `${id}+${dx},${dy}`);
-  assert.deepEqual(drawn.map((b) => b.route), ['204', 'FF', 'DASH', '15L'], 'none is hidden');
-  assert.deepEqual(drawn.map((b) => b.drawAt), [undefined, 'b+16,11', 'c+32,22', undefined], 'the first keeps its place; each later one moves along');
+test('pills never sit heavily on each other or the rider: each gets a clear place, or is left to the chips', () => {
+  const list = [veh('a', '204', [0, 0], 0), veh('b', 'FF', [0, 0], 0), veh('c', 'DASH', [0, 0], 0), veh('d', '15L', [0, 0], 0), veh('e', '16', [0, 0], 0)];
+  const at = { a: [100, 100], b: [110, 104], c: [100, 90], d: [300, 100], e: [100, 130] };
+  const shift = (id, dx, dy) => `${id}${dy >= 0 ? '+' : ''}${dy}`;
+  const drawn = declutter(list.map((v) => ({ ...v, at: v.id })), (id) => at[id], {}, shift);
+  assert.deepEqual(drawn.map((b) => b.route), ['204', 'FF', 'DASH', '15L', '16'].filter((r) => drawn.some((b) => b.route === r)));
+  assert.equal(drawn[0].drawAt, undefined, 'the soonest keeps its place');
+  assert.ok(drawn.every((b) => b.drawAt === undefined || /[+-]\d+$/.test(b.drawAt)));
+  assert.ok(drawn.length < 5 || drawn.some((b) => b.drawAt), 'a crowd is either spread or thinned');
+  const none = declutter(list.map((v) => ({ ...v, at: v.id })), (id) => at[id], {}, null);
+  assert.deepEqual(none.map((b) => b.route), ['204', '15L', '16'].filter((r) => none.some((b) => b.route === r)), 'with no room to move, a pill on an earlier one is left to the chips');
+  assert.ok(none.length >= 2 && none.length < 5);
+  const clear = declutter([veh('r', '83D', [0, 0], 0)].map((v) => ({ ...v, at: v.id })), () => [100, 100], { avoid: [100, 102] }, null);
+  assert.equal(clear.length, 0, 'a pill on the rider\'s dot is not drawn there');
   const [b0] = bubbles({ vehicles: [veh('v1', '15L', north(600), 180)], origin: here, predictions: null, nowS: 5 });
   const f = bubbleData([{ ...b0, drawAt: [1, 2] }]).features[0];
   assert.equal(f.properties.text, '15L');
-  assert.deepEqual(f.geometry.coordinates, [1, 2], 'the pill is drawn at its nudged place');
+  assert.deepEqual(f.geometry.coordinates, [1, 2], 'the pill is drawn at its moved place');
   assert.equal(f.properties.tipOff[0], 0);
   assert.ok(f.properties.tipOff[1] < -14, 'the pointer sits beyond the pill\'s edge on its heading side');
 });

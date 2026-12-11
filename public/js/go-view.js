@@ -46,7 +46,8 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     watch?.watch(watchedStops(features, map.getCenter().toArray()));
     const state = predictions(now);
     const list = bubbles({ vehicles: live.go.vehicles(), origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
-    lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; }, {},
+    const rider = map.project(o.at);
+    lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; }, { avoid: [rider.x, rider.y] },
       (at, dx, dy) => { const q = map.project(at), u = map.unproject([q.x + dx, q.y + dy]); return [u.lng, u.lat]; });
     live.go.draw(bubbleData(lastPills));
     const alerts = alertsNear(live.go.alerts(), o.at).length;

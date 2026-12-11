@@ -105,18 +105,29 @@ export function bubbleText(b) {
 }
 
 /**
- * Pills that would sit on each other are all drawn, each a little further along (down and right) than the one
- * before it, so every number stays visible and they overlap only slightly, as on the reference map (Chris, 2026-12-11).
- * `project(at)` is the map's screen point; `shift(at, dx, dy)` the position that many screen px away (map.unproject).
+ * Which pills to draw, and where, so the view stays calm (Chris, 2026-12-11: "easy to read at a glance ... not too
+ * crowded"). Soonest first, each pill takes its own place; one that would sit on an earlier pill (more than a
+ * slight overlap) or on the rider's dot is tried a pill's height above and below, and if there is still no room it is
+ * not drawn (the chips under the switch still list it). `project(at)` is the map's screen point; `shift(at, dx, dy)`
+ * the position that many screen px away (map.unproject); `avoid` an optional screen point (the rider) kept clear.
  */
-export function declutter(list, project, { w = 46, h = 28, dx = 16, dy = 11 } = {}, shift = null) {
-  const kept = [];
-  return list.map((b) => {
-    const p = project(b.at);
-    const n = kept.filter((q) => Math.abs(q[0] - p[0]) < w && Math.abs(q[1] - p[1]) < h).length;
-    kept.push(p);
-    return n && shift ? { ...b, drawAt: shift(b.at, dx * n, dy * n) } : { ...b };
-  });
+export function declutter(list, project, { overlap = 12, step = 26, avoid = null } = {}, shift = null) {
+  const kept = [], out = [];
+  const half = (b) => 4.9 * String(b.route).length + 12;
+  for (const b of list) {
+    const p = project(b.at), hw = half(b);
+    for (const d of [0, step, -step, 2 * step, -2 * step]) {
+      if (d && !shift) break;
+      const x = p[0], y = p[1] + d;
+      const clash = kept.some((k) => Math.abs(k.x - x) < hw + k.hw - overlap && Math.abs(k.y - y) < 28 - 8)
+        || (avoid && Math.abs(avoid[0] - x) < hw + 8 && Math.abs(avoid[1] - y) < 22);
+      if (clash) continue;
+      kept.push({ x, y, hw });
+      out.push(d ? { ...b, drawAt: shift(b.at, 0, d) } : { ...b });
+      break;
+    }
+  }
+  return out;
 }
 
 /** Half the pill's width and height in px for `text` (14 px bold), and how far its edge is from the centre toward `bearing`. */
