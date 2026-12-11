@@ -49,15 +49,15 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   map.emit('idle');
   const source = () => map.getSource('live-vehicles');
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
-  assert.equal(map.layers.size, 6, 'vehicle layers plus Live 2b alert layers');
+  assert.equal(map.layers.size, 8, 'five vehicle layers plus three Live 2b alert layers');
   assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
   assert.match(label.textContent, /Live, just now/);
   theme = 'dark';
   map.sources.clear(); map.layers.clear(); // setStyle's diff removes runtime sources/layers, retains images
   live.styleChanged();
-  assert.equal(map.layers.size, 6, 'vehicle layers plus Live 2b alert layers');
+  assert.equal(map.layers.size, 8, 'five vehicle layers plus three Live 2b alert layers');
   assert.equal(source().data.features.length, 1);
-  assert.equal(map.updated, 5, 'bus, rail and alert badge pixels are refreshed for the new theme');
+  assert.equal(map.updated, 7, 'bus and rail pin and dot pixels plus three alert badges are refreshed for the new theme');
   button.click();
   assert.equal(source().data.features.length, 0);
   assert.equal(label.textContent, 'Live');
@@ -66,4 +66,9 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   assert.equal(source().data.features.length, 0, 'a new activation cannot redraw the last session’s snapshot');
   assert.equal(label.textContent, 'Live');
   assert.equal(status.textContent, 'Loading live positions…');
+});
+
+test('initLive hands the capture script its QA hooks', async () => {
+  const src = await (await import('node:fs/promises')).readFile(new URL('../public/js/live.js', import.meta.url), 'utf8');
+  assert.match(src, /return \{\s*qa,/, 'qa is part of what initLive returns (sheets/main.js publishes it as window.sheetsLive)');
 });

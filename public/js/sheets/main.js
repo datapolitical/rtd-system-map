@@ -1085,6 +1085,7 @@ const startLive = async () => {
   try {
     const { initLive } = await import('../live.js');
     liveView = initLive(map, { meta, directory: readDirectory, theme, changed: placeKey });
+    window.sheetsLive = liveView; // QA hooks (capture.mjs), like window.sheetsMap
     liveButton.removeEventListener('click', startLive);
     liveButton.click();
   } catch {
