@@ -1959,3 +1959,19 @@ test('#349/#350 gate: the z11 drawing keeps the overview (no band), and a quiet 
     assert.notEqual(evaluate(id('bus', 2).paint['line-color'], { props: { cls: 'c5' }, state: st }), busInk(theme, 2).c5, `${theme}: z12 keeps the band`);
   }
 });
+
+test('#349 scope: from sheet 2 (zoom 12) up part-time streets are styled exactly as on main, no tier styling', async () => {
+  const { sheetStyle } = await import('../public/js/sheets/style.js');
+  for (const theme of ['light', 'dark']) {
+    const layers = sheetStyle(theme, [], [], { continuous: true }).layers;
+    for (const n of [2, 3, 4]) {
+      const mine = layers.filter((l) => l.id.endsWith(`-${n}`) && /^(bus|bus-over|bus-over-rim)-/.test(l.id));
+      assert.ok(mine.length, `${theme}: bus layers exist at drawing ${n}`);
+      assert.ok(!layers.some((l) => l.id === `bus-part-time-${n}` || l.id === `bus-limited-${n}` || l.id === `bus-part-time-rim-${n}`), `${theme}: no part-time layers at drawing ${n}`);
+      assert.ok(!JSON.stringify(layers.filter((l) => l.id.endsWith(`-${n}`))).includes('"tier"'), `${theme}: nothing at drawing ${n} reads tier`);
+      const bus = layers.find((l) => l.id === `bus-${n}`);
+      assert.deepEqual(bus.filter, ['all', ['==', ['get', 'kind'], 'bus']], `${theme}: bus-${n} draws every bus street, as main does`);
+    }
+    for (const n of [1, 1.5]) assert.ok(layers.some((l) => l.id === `bus-part-time-${n}`), `${theme}: the overview keeps its part-time layer`);
+  }
+});
