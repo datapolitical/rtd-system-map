@@ -57,12 +57,15 @@ export function locateLayers(data) {
 }
 
 const CHOICE_KEY = 'rtd-locate-choice';
-// Key-legend anchor (#386 gate): with locate OFF the legend must sit exactly
-// where stock puts it (above #steps) — only an active locate or a visible
-// tip raises the anchor. Pure, so the off-state pixel-identity is testable.
-export function keyBottomAnchor({ on = false, tipVisible = false, locateTop = null, tipTop = null, stepsTop }) {
+// Key-legend anchor (#386 follow-up, prod 4ba7f182): the locate BUTTON is
+// always rendered above #steps, pressed or not, so the legend must clear its
+// top in both states — gating on `on` let the off-state circle cover the
+// key's first route numbers. A showing status pill or tip likewise clears.
+// Locate OFF still leaves the map itself (layers/dot) exactly as before.
+export function keyBottomAnchor({ tipVisible = false, locateTop = null, statusTop = null, tipTop = null, stepsTop }) {
   const tops = [stepsTop];
-  if (on && Number.isFinite(locateTop)) tops.push(locateTop);
+  if (Number.isFinite(locateTop)) tops.push(locateTop);
+  if (Number.isFinite(statusTop)) tops.push(statusTop);
   if (tipVisible && Number.isFinite(tipTop)) tops.push(tipTop);
   return Math.min(...tops);
 }

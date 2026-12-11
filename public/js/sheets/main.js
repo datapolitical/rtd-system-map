@@ -885,13 +885,20 @@ function slotRect(slot) {
   const h = keyBox.offsetHeight;
   const left = slot.endsWith('left') ? steps.left - box.left : toggle.right - box.left - w;
   const locateEl = slot.endsWith('left') ? document.querySelector('#locate-toggle') : null;
+  const offEl = slot.endsWith('left') ? document.querySelector('#locate-off') : null;
+  const statusEl = slot.endsWith('left') ? document.querySelector('#locate-status') : null;
+  // the locate button is always visible above #steps, so always clear it; when
+  // on, its #locate-off button protrudes 10px above the circle (index.html),
+  // so clear the higher of the two tops
+  const locateTop = locateEl ? Math.min(locateEl.getBoundingClientRect().top,
+    ...(offEl && !offEl.hidden ? [offEl.getBoundingClientRect().top] : [])) : null;
   const bottomAnchor = keyBottomAnchor({
-    on: locateEl?.getAttribute('aria-pressed') === 'true',
     tipVisible: Boolean(document.querySelector('#locate-tip:not([hidden])')),
-    locateTop: locateEl?.getBoundingClientRect().top ?? null,
+    locateTop,
+    statusTop: statusEl?.textContent.trim() ? statusEl.getBoundingClientRect().top : null,
     tipTop: document.querySelector('#locate-tip:not([hidden])')?.getBoundingClientRect().top ?? null,
     stepsTop: steps.top,
-  }) - box.top; // off: identical to stock; on/tip: key clears the locate stack
+  }) - box.top; // key clears the locate button (and any status pill/tip) above #steps
   const y = slot.startsWith('top') ? top : bottomAnchor - 12 - h;
   return { left, top: y, right: left + w, bottom: y + h };
 }
@@ -970,6 +977,15 @@ if (keyBox) {
   map.on('idle', placeKey);
   addEventListener('resize', () => { keySlot = null; placeKey(); });
   new MutationObserver(() => requestAnimationFrame(placeKey)).observe(card, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  // The locate stack can appear/disappear without a map move (tap -> denied
+  // pill, tip show/dismiss, locate on/off showing its off button): re-place
+  // the key so it never sits under any of them (PR #394 review, serious).
+  for (const [sel, opts] of [['#locate-status', { childList: true, characterData: true }],
+    ['#locate-tip', { attributes: true, attributeFilter: ['hidden'], childList: true }],
+    ['#locate-off', { attributes: true, attributeFilter: ['hidden'] }]]) {
+    const el = document.querySelector(sel);
+    if (el) new MutationObserver(() => requestAnimationFrame(placeKey)).observe(el, opts);
+  }
   new ResizeObserver(() => requestAnimationFrame(placeKey)).observe(card);
   keyBox.addEventListener('click', (e) => {
     if (keyGroup === null) return;
