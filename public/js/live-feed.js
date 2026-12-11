@@ -5,7 +5,7 @@ import { QUIET_MS } from './live-state.js';
 export function liveFeed(url, { changed = () => {}, Socket = globalThis.WebSocket, clock = Date.now, later = setTimeout, cancel = clearTimeout, random = Math.random } = {}) {
   // Back-off with jitter (0.5x-1.5x): after a relay restart every open page
   // would otherwise reconnect in lock-step on the same 1, 2, 4… schedule.
-  const backoff = () => Math.min(30_000, 1000 * 2 ** Math.min(attempts++, 5)) * (0.5 + random());
+  const backoff = () => Math.min(30_000, 1000 * 2 ** Math.min(attempts++, 5) * (0.5 + random()));
   let socket = null, retry = null, active = false, paused = false, attempts = 0;
   let latest = null, heard = null, since = 0, connectedAt = 0, failed = false, incompatible = false;
   const disconnect = () => {

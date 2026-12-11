@@ -13,6 +13,7 @@
     "/og.png",
     "/favicon.ico",
     "/_headers",
-    "/_redirects"
+    "/_redirects",
+    "/deploy-manifest.json"
   ]
 }
