@@ -21,25 +21,16 @@ export const GO_SOURCE = 'live-go';
 /** Go (#400): the vehicles heading toward the rider are drawn as coloured pills with the route number inside and a
  * heading tip (as on RTD's own departures map), the time and distance beside each. Behind the sheets' names. */
 export const underGo = (layer) => layer.id.startsWith('live-go-');
-/** The pills and their tips win over every map name (they are a rider's answer, gate #2 / Chris): only the time/distance label sits behind the names. */
+/** The pills and their tips win over every map name (Chris, 2026-12-11: names yield to them). */
 export const goOnTop = (layer) => layer.id === 'live-go-pill' || layer.id === 'live-go-tip';
 export function goLayers(theme) {
   const p = PALETTES[theme];
-  // The pill and its tip always draw (allow-overlap), but they are placed into the collision
-  // index (ignore-placement off) and the pill layer sits above the label layer, so MapLibre
-  // places the pills first and each time/distance label then takes a side clear of every pill
-  // (a long route's pill is wider than the label's old radial offset, and the label was printed
-  // across the pill's own number). A label with no clear side is dropped (text-optional): the
-  // chips under the control carry the same words, and an unreadable label tied to two pills
-  // helps nobody. Pills may still stack on each other where vehicles bunch.
+  // The pill and its pointer always draw (allow-overlap) and are placed into the collision index (ignore-placement off) first,
+  // above the names, so a name yields to a pill. No time/distance label sits beside them (Chris, 2026-12-11): the chips carry the words.
   const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false };
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
       layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': 1 } },
-    { id: 'live-go-label', type: 'symbol', source: GO_SOURCE,
-      layout: { 'text-field': ['get', 'label'], 'text-font': ['Overpass ExtraBold'], 'text-size': 12.5, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 2.4,
-        'text-allow-overlap': false, 'text-ignore-placement': false, 'text-optional': true, 'text-max-width': 14 },
-      paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 2 } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
       layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 6, 2, 6], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
         'text-size': 14, 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },

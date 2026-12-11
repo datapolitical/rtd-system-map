@@ -49,13 +49,13 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   map.emit('idle');
   const source = () => map.getSource('live-vehicles');
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
-  assert.equal(map.layers.size, 11, 'five vehicle layers, three Live 2b alert layers and three Go layers (#400)');
+  assert.equal(map.layers.size, 10, 'five vehicle layers, three Live 2b alert layers and two Go layers, pill and pointer (#400)');
   assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
   assert.match(label.textContent, /Live, just now/);
   theme = 'dark';
   map.sources.clear(); map.layers.clear(); // setStyle's diff removes runtime sources/layers, retains images
   live.styleChanged();
-  assert.equal(map.layers.size, 11, 'five vehicle layers, three Live 2b alert layers and three Go layers (#400)');
+  assert.equal(map.layers.size, 10, 'five vehicle layers, three Live 2b alert layers and two Go layers, pill and pointer (#400)');
   assert.equal(source().data.features.length, 1);
   assert.equal(map.updated, 7, 'bus and rail pin and dot pixels plus three alert badges are refreshed for the new theme');
   button.click();
