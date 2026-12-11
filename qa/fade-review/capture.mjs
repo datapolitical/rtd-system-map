@@ -204,7 +204,7 @@ async function openTheme(browser, theme, directory, meta) {
   // restyle and feed all start the way a rider's tap starts them.
   await page.addInitScript(() => { try { localStorage.setItem('live', 'on'); } catch {} });
   const downtown = PLACES.downtown ?? Object.values(PLACES)[0];
-  await page.goto(`${BASE}/?theme=${theme}#10/${downtown.lat}/${downtown.lon}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/?qa=1&theme=${theme}#10/${downtown.lat}/${downtown.lon}`, { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => { try { localStorage.setItem('live', 'on'); } catch {} });
   await page.waitForFunction(() => window.sheetsMap, null, { timeout: 90_000 });
   // sheets/main.js starts Live from the button (startLive); a stored 'on' is

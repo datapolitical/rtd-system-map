@@ -159,12 +159,54 @@ export function idleWidth(w, idle, hair) {
   return null;
 }
 
-/** The per-class widths (and fallback) of a `['match', ['get', key], cls, width, …]` expression, or null. */
-function classWidths(expr) {
-  if (!Array.isArray(expr) || expr[0] !== 'match') return null;
-  const out = {};
-  for (let i = 2; i + 1 < expr.length; i += 2) out[expr[i]] = expr[i + 1];
-  return { byClass: out, fallback: expr.at(-1) };
+/**
+ * A bus width expression rewritten for Live, whatever shape the style gives it: a plain
+ * per-class `match`, a `case`/`max`/`+` around one, or a top-level zoom `interpolate` whose
+ * stops are per-class matches (the continuous style, style.js smoothLayer). A street takes
+ * the width of the strongest tier actually running on it, a hairline when every known route
+ * on it is idle, and its own width otherwise (unknown street). The zoom stays top-level:
+ * MapLibre allows ['zoom'] only there, so each stop's value is rewritten in place.
+ */
+function liveBusWidth(expr, runningByClass, liveIdle) {
+  if (!Array.isArray(expr)) return null;
+  const [op] = expr;
+  if (op === 'match') {
+    const input = JSON.stringify(expr[1] ?? '');
+    if (!/(x?cls|acls)/.test(input)) return null;
+    const byClass = {};
+    for (let i = 2; i + 1 < expr.length; i += 2) byClass[expr[i]] = expr[i + 1];
+    if (!TIER_CLASSES.some((c) => c in byClass)) return null;
+    const hairline = typeof byClass.c60 === 'number' ? Math.min(byClass.c60, 1.6) : 1.6;
+    const out = ['case'];
+    let any = false;
+    for (const c of TIER_CLASSES) if (runningByClass[c]?.length && byClass[c] !== undefined) { out.push(anyOf(runningByClass[c]), byClass[c]); any = true; }
+    out.push(liveIdle, hairline, expr);
+    return any || liveIdle !== false ? out : null;
+  }
+  if (op === 'interpolate' && JSON.stringify(expr[2]) === '["zoom"]') {
+    const out = expr.slice(0, 3);
+    let changed = false;
+    for (let i = 3; i + 1 < expr.length; i += 2) {
+      const v = liveBusWidth(expr[i + 1], runningByClass, liveIdle);
+      out.push(expr[i], v ?? expr[i + 1]);
+      if (v) changed = true;
+    }
+    return changed ? out : null;
+  }
+  if (op === 'case') {
+    // Conditions sit at odd indexes; the values they choose (and the fallback) may hold a match.
+    const out = expr.slice();
+    let changed = false;
+    for (let i = 3; i < expr.length; i += 2) { const v = liveBusWidth(expr[i], runningByClass, liveIdle); if (v) { out[i] = v; changed = true; } }
+    return changed ? out : null;
+  }
+  if (['+', 'max', '*'].includes(op)) {
+    const out = expr.slice();
+    let changed = false;
+    for (let i = 1; i < expr.length; i++) { const v = liveBusWidth(expr[i], runningByClass, liveIdle); if (v) { out[i] = v; changed = true; } }
+    return changed ? out : null;
+  }
+  return null;
 }
 const hasRoute = (route) => ['in', ['concat', ' ', route, ','], ['concat', ' ', ['coalesce', ['get', 'routes'], ''], ',']];
 const anyOf = (routes) => routes.length ? ['any', ...routes.map(hasRoute)] : false;
@@ -211,16 +253,10 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
       continue;
     }
     // Bus streets: width by the strongest tier running on the street, hairline when none runs.
-    const widths = classWidths(orig.paint['line-width']) ?? classWidths(Array.isArray(orig.paint['line-width']) && orig.paint['line-width'][0] === '+' ? orig.paint['line-width'][1] : null);
-    const plus = Array.isArray(orig.paint['line-width']) && orig.paint['line-width'][0] === '+' ? orig.paint['line-width'][2] : 0;
-    if (widths) {
-      const hairline = Math.min(widths.byClass.c60 ?? 1.6, 1.6);
-      const expr = ['case'];
-      const addPlus = (v) => plus ? ['+', v, plus] : v;
-      for (const c of TIER_CLASSES) if (runningByClass[c].length && widths.byClass[c] !== undefined) expr.push(anyOf(runningByClass[c]), addPlus(widths.byClass[c]));
-      expr.push(liveIdle, addPlus(hairline), orig.paint['line-width']);
-      map.setPaintProperty(layer.id, 'line-width', expr);
-    }
+    // Works on the real production shapes too: a zoom curve or an express/airport `case`
+    // around the per-class match (sheetStyle continuous), not just a bare match.
+    const expr = liveBusWidth(orig.paint['line-width'], runningByClass, liveIdle);
+    if (expr) map.setPaintProperty(layer.id, 'line-width', expr);
     map.setPaintProperty(layer.id, 'line-opacity', ['case', liveIdle, 0.35, 1]);
     if (kind === 'bus-rim' || kind === 'bus-spine') {
       // The rim and spine belong to frequent streets; under Live they follow the live tier.
@@ -239,5 +275,3 @@ export function clearLiveNow(map) { restore(map); }
  */
 export function forgetLiveNow() { saved = null; }
 
-/** Every layer id the restyle may have touched is back to its captured paint and filter. */
-export function liveNowSaved() { return saved ? new Map(saved) : null; }

@@ -72,10 +72,22 @@ const iso = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
  * so tests control it). Returns a reason to rebuild, or null. Nothing about
  * the change date is hardcoded: the dates come from the feed.
  */
+// Today's YYYYMMDD in the feed's own timezone (the departures index carries
+// it): a period starting Jan 3 takes effect at Denver midnight, not UTC
+// midnight seven hours earlier.
+function dayInTz(d, tz) {
+  if (!tz) return day8(d);
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+    const get = (t) => parts.find((x) => x.type === t)?.value;
+    return `${get('year')}${get('month')}${get('day')}`;
+  } catch { return day8(d); }
+}
+
 export function scheduleDue(meta, index, now = new Date()) {
   const built = Object.values(meta.dates ?? {}).map(day8).filter(Boolean).sort()[0] ?? day8(meta.built);
   if (!built) return null;
-  const today = day8(now);
+  const today = dayInTz(now, index?.tz);
   const starts = [...new Set(Object.values(index?.services ?? {}).map((s) => s?.from).filter(Boolean))].sort();
   const next = starts.find((from) => from > built);
   if (!next || today < next) return null;
