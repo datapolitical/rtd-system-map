@@ -26,8 +26,20 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     return state && liveCode.fresh(state, now) ? state : null;
   }
 
+  // The rider's dot is a map layer drawn over everything; under Go it sits beneath the pills so a pill's heading tip is never hidden by it.
+  const DOT = ['my-location-halo', 'my-location-dot'];
+  function dotUnderPills() {
+    try {
+      const ids = map.getStyle?.()?.layers?.map((l) => l.id) ?? [];
+      const first = ids.findIndex((id) => id.startsWith('live-go-'));
+      if (first < 0) return;
+      for (const id of DOT) if (ids.indexOf(id) > first) map.moveLayer(id, ids[first]);
+    } catch { /* a style change in flight: the next update tries again */ }
+  }
+
   function update() {
     if (!on || !features) return;
+    dotUnderPills();
     const o = origin();
     const now = Date.now();
     near = nearestStops(features, o.at);
@@ -47,12 +59,12 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     if (key !== nearKey) { nearKey = key; void drawStrip(); }
   }
 
-  // Zoom needed so the four nearest pills, and room for their words, fit the clear band around the rider; none if they already do.
+  // Zoom needed so every pill drawn, and room for their words, fit the clear band around the rider; none if they already do.
   function fitZoom(box, top, bottom, from) {
     const rider = map.project(from);
-    const up = (box.height - top - bottom) / 2 - 24, side = Math.max(60, box.width / 2 - 190); // a pill's words run ~170 px beside it
+    const up = (box.height - top - bottom) / 2 - 34, side = Math.max(60, box.width / 2 - 190); // a pill's words run ~170 px beside it
     let scale = 1;
-    for (const b of lastPills.slice(0, 4)) {
+    for (const b of lastPills) {
       const q = map.project(b.at), dx = Math.abs(q.x - rider.x), dy = q.y - rider.y;
       if (dy < 0 && -dy > up) scale = Math.min(scale, up / -dy);
       if (dy > 0 && dy > up) scale = Math.min(scale, up / dy);
@@ -165,6 +177,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     watch?.watch([]);
     live.go.clear();
     root.classList.remove('go');
+    try { for (const id of DOT) if (map.getLayer?.(id)) map.moveLayer(id); } catch { /* style changing */ }
     if (padded) { padded = false; map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); }
     line.hidden = true; line.textContent = '';
     chips.hidden = true; chips.replaceChildren();
