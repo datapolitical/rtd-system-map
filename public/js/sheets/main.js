@@ -1255,17 +1255,26 @@ map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 // The offline copy waits until first interaction or SETTLE_MS so it leaves
 // the opening bandwidth to the map.
 // Reveal the opening sheet as soon as it has drawn (#406): 'load' means the first render is
-// done, and until now the poster stayed over it until 'idle', which waited for addOtherSheets
+// done, and until the poster stayed over it until 'idle', which waited for addOtherSheets
 // (every drawing's layers installed and placed), about 2 s on a phone even fully cached. The
-// other drawings now install only after the opening view is ready and on screen, a frame later.
-map.once('load', reveal);
-map.once('idle', () => {
-  window.sheetsReady = true;
-  window.sheetsAll = true;
-  map._update();
-  window.dispatchEvent(new Event('sheetsready'));
+// other drawings now install once the opening view is on screen, a frame later. "Ready" for
+// the reader (and the load log) is that first drawn sheet, not idle: under 4x CPU throttling
+// at phone scale the sheet was visible at ~1.1 s while idle held sheetsready to ~2.1 s (job
+// 233), so ready is announced at load and only the settled-for-later work waits for idle.
+map.once('load', () => {
   reveal();
+  window.sheetsReady = true;
+  window.dispatchEvent(new Event('sheetsready'));
   requestAnimationFrame(() => requestAnimationFrame(addOtherSheets));
+});
+map.once('idle', () => {
+  window.sheetsAll = true;
+  // The old ready yardstick, kept under its own name in the load log so before/after stays
+  // comparable now that sheetsready fires at the first drawn sheet (#406).
+  window.sheetsIdleAt = performance.now();
+  window.dispatchEvent(new Event('sheetsidle'));
+  map._update();
+  reveal();
   if (touched) readerHasIt();
   else setTimeout(readerHasIt, SETTLE_MS);
 });

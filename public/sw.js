@@ -20,6 +20,16 @@ const STATE_KEY = '/__sheets-state';
 const TILE_CAP = 3000; // per generation, about 30 MB at the most; the oldest go first
 const BATCH = 6;
 
+// Where a navigation's first seconds go inside this worker (issue #406): the phone's load log
+// (js/loadlog.js) reads the last navigation's timings from the STATE cache. Durations only,
+// relative to this script's evaluation: no addresses, nothing personal. On a cold start the
+// script is evaluated fresh (boot), may install and activate, and only then sees the fetch;
+// naming each step is what tells SW boot, activation, the state read and the cache match apart.
+const T0 = performance.now();
+const TIMING_KEY = '/__sheets-timing';
+const life = { install: null, actStart: null, actEnd: null, fetches: 0 };
+const ago = (t) => (t == null ? null : Math.round(t - T0));
+
 // The sheets page and what it fetches. Other pages (the classic map) are left to the network.
 const OWN = /^\/(?:|index\.html|js\/.+|vendor\/.+|data\/(?:meta\.json|sheets\.json|directory\.json|programs\.json|facilities\.geojson|stops\.geojson|route-stops\.geojson|departures\/[\w-]+\.json))$/;
 const TILE = /^\/tiles\/[\w.-]+\/\d+\/\d+\/\d+\.pbf$/;
@@ -57,8 +67,9 @@ const dropGeneration = async (id) => { if (id) { await caches.delete(pageName(id
 // What generation a page belongs to, so its later requests come from the same one.
 const clients = new Map();
 
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', () => { life.install = performance.now(); self.skipWaiting(); });
 self.addEventListener('activate', (event) => {
+  life.actStart = performance.now();
   event.waitUntil((async () => {
     const s = await state();
     const live = new Set([STATE, ...[s.current, s.next, s.prev].filter(Boolean).flatMap((id) => [pageName(id), tileName(id)])]);
@@ -72,6 +83,7 @@ self.addEventListener('activate', (event) => {
     // Nothing is fetched on a page's behalf any more: its saved copy is served first.
     await self.registration?.navigationPreload?.disable();
     await self.clients.claim();
+    life.actEnd = performance.now();
   })());
 });
 
@@ -93,7 +105,11 @@ async function keep(cacheName, request, response) {
 // The saved copy at once; the network only for what was never saved.
 async function saved(event, key, k) {
   const nav = event.request.mode === 'navigate';
+  const stepped = nav ? performance.now() : 0;
+  const first = nav && life.fetches++ === 0;
   let s = await state();
+  const stateAt = nav ? performance.now() : 0;
+  const hadNext = Boolean(nav && s.next);
   if (nav && s.next) {
     // A complete newer build is waiting: this visit starts on it. Switching is decided in
     // memory at once; dropping the oldest generation (up to TILE_CAP tiles) and recording
@@ -111,7 +127,21 @@ async function saved(event, key, k) {
   const id = earlier && [s.current, s.prev].includes(earlier) ? earlier : s.current;
   if (nav && event.resultingClientId) clients.set(event.resultingClientId, id);
   const name = cacheFor(id, k);
+  const matchAt = nav ? performance.now() : 0;
   const hit = await (await caches.open(name)).match(key);
+  if (nav) {
+    const done = performance.now();
+    const timing = {
+      boot: ago(stepped), // fetch event reached the worker, ms after script evaluation
+      first, // first fetch this worker lifetime: the worker was just booted for it
+      install: ago(life.install), activateStart: ago(life.actStart), activateEnd: ago(life.actEnd),
+      stateMs: Math.round(stateAt - stepped), switched: hadNext,
+      matchMs: Math.round(done - matchAt), hit: Boolean(hit), totalMs: Math.round(done - stepped),
+    };
+    event.waitUntil((async () => {
+      await (await caches.open(STATE)).put(location.origin + TIMING_KEY, new Response(JSON.stringify(timing), { headers: { 'content-type': 'application/json' } }));
+    })().catch(() => {}));
+  }
   if (hit) return hit;
   const response = await fetch(event.request);
   if (response.ok) event.waitUntil(keep(name, key, response.clone()).catch(() => {}));
