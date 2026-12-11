@@ -1375,6 +1375,17 @@ carry the sense of place:
   label used to sit on Colfax and Broadway through 14.5).
 - **Water names** skip intermittent water bodies (this removed an
   OpenStreetMap joke name on a gravel pit).
+- **Street level, zoom 15 and up (#387).** Street names are bold, 12 to 14 px
+  and brighter, so the streets around a stop read at a glance (they still sit
+  beside their street and give way to line labels and station names). A bus
+  stop shows the way its buses go with a mark ahead of its ring, along the
+  street it sits on, from RTD's heading for the stop (the build finds the
+  street's way and picks the end the heading faces). Landmarks are RTD's own
+  list (the Experience's search layer, `RTD_Search_Layers`), names only in a
+  warm italic, drawn below every other name and line: the build drops those
+  the map already names as stations or facilities and doubles, ranks the rest
+  by the bus stops within 250 m, and shows the best-served third from zoom 15,
+  the next from 16 and the rest from 17.
 - **Landmarks people give directions by** from zoom 14: hospitals, campuses,
   stadiums, museums, theaters, libraries, city halls, and the larger parks
   (parks in green italics). Names only, no icons.
@@ -6497,6 +6508,13 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   before a fast cold zoom; it is required coverage, not a speculative next view.
   The offline tile handoff uses HTTP-cache-only reads so registration cannot
   download the same tile again. Opening glyph, tile and shader preparation stays.
+- 2026-12-10: Street level (#387), picked by Chris from photographed options on
+  real data: bold street names (option B), a direction mark on each stop (an
+  arrow, A, which he asked to try against a chevron across the line) and
+  RTD's landmarks by name (A). Reason: a departures map beats ours at street
+  level on street names, stop direction and something to orient by; the line
+  labels stay as they were. Landmarks are read from RTD at build time, not
+  listed in code.
 
 ## Sources
 

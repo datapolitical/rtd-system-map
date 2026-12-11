@@ -12,6 +12,7 @@ import { sideLines } from './pairs.mjs';
 import { commonNames } from './common-names.mjs';
 import { textWidth } from '../glyphs.mjs';
 import { routeLine } from './routeline.mjs';
+import { stopBearing } from './stops.mjs';
 
 /** The sheets: the zoom each is drawn for and which set of bus streets it uses. Sheet 0 is the
  * whole district on one screen (#152); the page opens on sheet 1. */
@@ -3941,6 +3942,13 @@ export function stopRings(stops, streets, sheet, reach = null, paired = new Set(
       }
     }
     let at = best ? best.at : p;
+    // The street's way at the stop, for the stop's direction mark (stopBearing).
+    let tangent = null;
+    if (best) {
+      const [a, b] = [pointAlong(best.path, Math.max(0, best.along - 4)), pointAlong(best.path, best.along + 4)];
+      const run = dist(a, b);
+      if (run > 0) tangent = [(b[0] - a[0]) / run, (b[1] - a[1]) / run];
+    }
     // Two stops one way round that land ring on ring but are not one stop (a station's gates, Gate A
     // and Gate B, where the line ends level with the first) are rings in a row along their street,
     // so each says its own name and routes: the one ring took the first gate's name with the
@@ -3959,7 +3967,7 @@ export function stopRings(stops, streets, sheet, reach = null, paired = new Set(
     if (pair) {
       pair.at = lerp(pair.at, at, 0.5);
       pair.paired = true;
-      if (pair.heading !== (q.heading ?? '')) pair.heading = '';
+      if (pair.heading !== (q.heading ?? '')) { pair.heading = ''; pair.bearing = null; }
       if (pair.letter !== stopLetter(q.name)) pair.letter = null;
       continue;
     }
@@ -3968,10 +3976,10 @@ export function stopRings(stops, streets, sheet, reach = null, paired = new Set(
       same.routes = inOrder([...new Set([...same.routes, ...mine])]);
       same.served = same.routes.join(' ');
       if (same.crossing !== crossing) same.crossing = null;
-      if (same.heading !== (q.heading ?? '')) same.heading = '';
+      if (same.heading !== (q.heading ?? '')) { same.heading = ''; same.bearing = null; }
       // A ring says a letter only where every stop in it has that letter.
       if (same.letter !== stopLetter(q.name)) same.letter = null;
-    } else rings.push({ id: q.id, name: q.name, heading: q.heading ?? '', routes: inOrder(mine), at, letter: stopLetter(q.name), crossing, served });
+    } else rings.push({ id: q.id, name: q.name, heading: q.heading ?? '', bearing: stopBearing(tangent, q.heading), routes: inOrder(mine), at, letter: stopLetter(q.name), crossing, served });
   }
   return rings;
 }
@@ -4682,7 +4690,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     }
   }
   // A stop RTD letters by its group says its letter where its ring would be.
-  for (const r of rings) features.push(feature({ kind: 'stop', id: r.id, name: r.letter ? stopName(r.name) : r.name, heading: r.heading, routes: r.routes.join(', '), ...(r.letter ? { letter: r.letter, li: letterIndex(tables.find((t) => t.streets.includes(stopStreet(r.name))), r.letter) } : {}) }, { type: 'Point', coordinates: back(r.at) }));
+  for (const r of rings) features.push(feature({ kind: 'stop', id: r.id, name: r.letter ? stopName(r.name) : r.name, heading: r.heading, ...(r.heading && r.bearing != null ? { bearing: r.bearing } : {}), routes: r.routes.join(', '), ...(r.letter ? { letter: r.letter, li: letterIndex(tables.find((t) => t.streets.includes(stopStreet(r.name))), r.letter) } : {}) }, { type: 'Point', coordinates: back(r.at) }));
   // What is left for the street lettering once everything else is set (#159): a list the page
   // cannot set slides along its line; then, where bus streets are named, the wider drawing's names
   // are carried in, and long stretches still unnamed are named. Placed last, so each also keeps off

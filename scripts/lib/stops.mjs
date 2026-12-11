@@ -34,6 +34,31 @@ export function heading(dir) {
   return null;
 }
 
+const FACING = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+
+/**
+ * The way a stop's buses go, as a screen angle in degrees (0 = east, turning clockwise, y down), in
+ * steps of `step`. RTD's heading ("Northbound", "Southeast-bound") is a compass point, but streets
+ * seldom run due north: where the street the stop sits on (`tangent`, a unit vector in screen
+ * pixels) runs within 60 degrees of the heading, the bus goes along the street, whichever way
+ * round the heading faces; otherwise the compass point stands. Null when there is no heading.
+ */
+export function stopBearing(tangent, word, step = 15) {
+  const m = /^(North|South)?(East|West)?/i.exec(String(word ?? '').replace(/-?bound$/i, ''));
+  const v = [m?.[2] ? FACING[m[2][0].toUpperCase()] : null, m?.[1] ? FACING[m[1][0].toUpperCase()] : null].filter(Boolean)
+    .reduce((a, f) => [a[0] + f[0], a[1] + f[1]], [0, 0]);
+  const len = Math.hypot(v[0], v[1]);
+  if (!len) return null;
+  const face = [v[0] / len, v[1] / len];
+  let way = face;
+  if (tangent) {
+    const dot = tangent[0] * face[0] + tangent[1] * face[1];
+    if (Math.abs(dot) >= 0.5) way = dot > 0 ? tangent : [-tangent[0], -tangent[1]];
+  }
+  const deg = (Math.atan2(way[1], way[0]) * 180) / Math.PI;
+  return (((Math.round(deg / step) * step) % 360) + 360) % 360;
+}
+
 /**
  * The stops no scheduled trip calls at. RTD's stops layer still lists a stop
  * for a route that has stopped serving it (Ward Rd & W 61st Ave names the 52,

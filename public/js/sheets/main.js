@@ -7,6 +7,7 @@ import { readView, writeView, drawsRoute, renamedRoutes } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId } from './drawing-handoff.js';
+import { landmarkSource, landmarkLayers } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { initLocate, keyBottomAnchor } from '../locate.js';
 
@@ -109,6 +110,9 @@ function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
+  // Landmarks sit below every name and line, so whatever needs the room takes it (zoomin.js).
+  style.sources.landmarks = landmarkSource();
+  style.layers.splice(Math.max(0, style.layers.findIndex((l) => l.type === 'symbol')), 0, ...landmarkLayers(PALETTES[t], t));
   const live = liveView?.styleParts(t, style.layers);
   if (live) {
     Object.assign(style.sources, live.sources);
@@ -1349,6 +1353,26 @@ function discImage(id) {
 }
 // The arrow a far end's name points with (style.js, pointer): a shaft and an open head, pointing
 // east, as a distance field the page inks and haloes. 12 px long, drawn at twice that.
+// A stop's direction chevron (zoomin.js): an open ">" pointing east, across the line it sits on, as a
+// distance field the page inks and haloes. 10 px deep and 16 across, drawn at twice that.
+function chevronImage(id) {
+  if (id !== 'stop-chevron') return null;
+  const [depth, half, stroke, pad] = [20, 16, 1.9, 6];
+  const [w, h] = [depth + 2 * pad, 2 * half + 2 * pad];
+  const [x0, x1, y] = [pad, pad + depth, h / 2];
+  const segs = [[[x0, y - half], [x1, y]], [[x1, y], [x0, y + half]]];
+  const toSeg = (px, py, [[ax, ay], [bx, by]]) => {
+    const [dx, dy] = [bx - ax, by - ay];
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(ax + t * dx - px, ay + t * dy - py);
+  };
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const d = Math.min(...segs.map((sg) => toSeg(i + 0.5, j + 0.5, sg))) - stroke;
+    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 - d * 16))], (j * w + i) * 4);
+  }
+  return { width: w, height: h, data };
+}
 function arrowImage(id) {
   if (id !== 'pointer-arrow') return null;
   const [len, head, half, pad] = [24, 9, 1.8, 6];
@@ -1387,6 +1411,8 @@ function stationImage(id) {
 map.setMissingStyleImageResolver((id) => {
   const station = !map.hasImage(id) && stationImage(id);
   if (station) return map.addImage(id, station, { pixelRatio: 2, sdf: true });
+  const chevron = !map.hasImage(id) && chevronImage(id);
+  if (chevron) return map.addImage(id, chevron, { pixelRatio: 2, sdf: true });
   const arrow = !map.hasImage(id) && arrowImage(id);
   if (arrow) return map.addImage(id, arrow, { pixelRatio: 2, sdf: true });
   const disc = !map.hasImage(id) && discImage(id);
