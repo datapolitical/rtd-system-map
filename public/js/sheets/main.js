@@ -1243,13 +1243,18 @@ map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 // wait for camera movement, except the district's local lettering fallback.
 // The offline copy waits until first interaction or SETTLE_MS so it leaves
 // the opening bandwidth to the map.
-map.once('load', addOtherSheets);
+// Reveal the opening sheet as soon as it has drawn (#406): 'load' means the first render is
+// done, and until now the poster stayed over it until 'idle', which waited for addOtherSheets
+// (every drawing's layers installed and placed), about 2 s on a phone even fully cached. The
+// other drawings now install only after the opening view is ready and on screen, a frame later.
+map.once('load', reveal);
 map.once('idle', () => {
   window.sheetsReady = true;
   window.sheetsAll = true;
   map._update();
   window.dispatchEvent(new Event('sheetsready'));
   reveal();
+  requestAnimationFrame(() => requestAnimationFrame(addOtherSheets));
   if (touched) readerHasIt();
   else setTimeout(readerHasIt, SETTLE_MS);
 });

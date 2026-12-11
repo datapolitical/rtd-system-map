@@ -62,8 +62,13 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const s = await state();
     const live = new Set([STATE, ...[s.current, s.next, s.prev].filter(Boolean).flatMap((id) => [pageName(id), tileName(id)])]);
-    // A cache this version doesn't name is an old one's (older workers' too).
-    for (const name of await caches.keys()) if (name.startsWith('sheets-') && !live.has(name)) await caches.delete(name);
+    // A cache this version doesn't name is an old one's (older workers' too). Deleting a
+    // generation of up to TILE_CAP tiles takes seconds on a phone, and a fresh worker's
+    // activation gates the first navigation it serves, so the deletions run behind the
+    // scenes and never hold activation (issue #406); whatever survives is retried next time.
+    (async () => {
+      for (const name of await caches.keys()) if (name.startsWith('sheets-') && !live.has(name)) await caches.delete(name);
+    })().catch(() => {});
     // Nothing is fetched on a page's behalf any more: its saved copy is served first.
     await self.registration?.navigationPreload?.disable();
     await self.clients.claim();
@@ -90,10 +95,16 @@ async function saved(event, key, k) {
   const nav = event.request.mode === 'navigate';
   let s = await state();
   if (nav && s.next) {
-    // A complete newer build is waiting: this visit starts on it.
-    await dropGeneration(s.prev);
-    s = { current: s.next, prev: s.current };
-    await save(s);
+    // A complete newer build is waiting: this visit starts on it. Switching is decided in
+    // memory at once; dropping the oldest generation (up to TILE_CAP tiles) and recording
+    // the switch happen behind the scenes, never before this navigation is answered:
+    // awaiting them cost cold return visits 1.3-2 s before the request even left (#406).
+    // If the worker dies first, the next navigation makes the same switch again.
+    const switched = { current: s.next, prev: s.current };
+    const dropped = s.prev;
+    s = switched;
+    memo = Promise.resolve(switched);
+    event.waitUntil((async () => { await save(switched); await dropGeneration(dropped); })().catch(() => {}));
   }
   s = s.current ? s : await current();
   const earlier = !nav && clients.get(event.clientId);
