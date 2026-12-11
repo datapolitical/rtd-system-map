@@ -103,11 +103,15 @@ export function spreadTrains(map, features, { near = 42, gap = 42 } = {}) {
   const members = new Map();
   seen.forEach((s, i) => { const g = find(i); if (!members.has(g)) members.set(g, []); members.get(g).push(s); });
   let changed = 0;
+  // The layer turns each pin by its bearing and the pin's offset turns with it, so the offset stored for the
+  // pin is the wanted one turned back by the bearing; the letter (not turned) takes the wanted one.
   const put = (f, off) => {
     const p = f.properties;
-    const same = off ? p.spread?.[0] === off[0] && p.spread?.[1] === off[1] : p.spread === undefined;
+    const th = ((Number(p.bearing) || 0) * Math.PI) / 180, cos = Math.cos(th), sin = Math.sin(th);
+    const pin = off && [Math.round((off[0] * cos + off[1] * sin) * 10) / 10, Math.round((off[1] * cos - off[0] * sin) * 10) / 10];
+    const same = pin ? p.spread?.[0] === pin[0] && p.spread?.[1] === pin[1] : p.spread === undefined;
     if (same) return;
-    if (off) { p.spread = off; p.toff = [(off[0] * icon) / text, (off[1] * icon) / text]; } else { delete p.spread; delete p.toff; }
+    if (pin) { p.spread = pin; p.toff = [(off[0] * icon) / text, (off[1] * icon) / text]; } else { delete p.spread; delete p.toff; }
     changed++;
   };
   for (const list of members.values()) {

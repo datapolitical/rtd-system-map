@@ -1,7 +1,7 @@
 // #366: Live's alert marks never sit on a name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { candidates, chooseOffset, boxAt, HALF, HOME, TAG, nameLayerIds, placeAlerts, spreadTrains, settleMarks } from '../public/js/live-places.js';
+import { candidates, chooseOffset, boxAt, HALF, HOME, TAG, nameLayerIds, placeAlerts, spreadTrains, settleMarks, trainScale } from '../public/js/live-places.js';
 
 const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
@@ -178,4 +178,15 @@ test('a fanned or lone off-track train keeps its off-track flag (it stays dimmed
   assert.equal(lone.properties.off, true);
   assert.equal(pair[0].properties.off, true);
   assert.ok(Array.isArray(pair[0].properties.spread));
+});
+
+test('a turned pin lands where its letter is: the layer turns the offset by the bearing, so it is stored turned back', () => {
+  const stack = [30, 120, 250, 300].map((b, i) => ({ properties: { mode: 'rail', id: `t${i}`, bearing: b }, geometry: { coordinates: [200, 300] } }));
+  spreadTrains(trainMap(), stack);
+  const { icon, text } = trainScale(11);
+  for (const { properties: p } of stack) {
+    const th = (p.bearing * Math.PI) / 180;
+    const shown = [p.spread[0] * Math.cos(th) - p.spread[1] * Math.sin(th), p.spread[0] * Math.sin(th) + p.spread[1] * Math.cos(th)]; // what the layer draws
+    assert.ok(Math.abs(shown[0] * icon - p.toff[0] * text) < 0.6 * icon && Math.abs(shown[1] * icon - p.toff[1] * text) < 0.6 * icon, 'pin and letter share a spot');
+  }
 });
