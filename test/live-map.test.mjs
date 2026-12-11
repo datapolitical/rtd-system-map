@@ -132,7 +132,7 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
   }
 });
 
-function harness() {
+function harness(random) {
   let now = at * 1000, changes = 0;
   const sockets = [], jobs = new Set();
   class Socket {
@@ -140,7 +140,7 @@ function harness() {
     close() { this.closed = true; this.onclose?.(); }
     send(message) { this.onmessage({ data: typeof message === 'string' ? message : JSON.stringify(message) }); }
   }
-  const feed = liveFeed('wss://example.com/live/stream', { Socket, changed: () => changes++, clock: () => now,
+  const feed = liveFeed('wss://example.com/live/stream', { Socket, changed: () => changes++, clock: () => now, ...(random ? { random } : {}),
     later: (fn, wait) => { const j = { fn, wait }; jobs.add(j); return j; }, cancel: (j) => jobs.delete(j),
   });
   return { feed, sockets, jobs, advance: (ms) => { now += ms; }, changes: () => changes,
@@ -184,6 +184,26 @@ test('a failure keeps positions, retries, and a valid snapshot recovers', () => 
   h.sockets[1].send(snapshot());
   assert.equal(h.feed.state().failed, false);
   assert.equal(h.jobs.size, 0);
+});
+
+test('reconnect back-off is jittered: identical failures do not retry in lock-step', () => {
+  const waitsFor = (random) => {
+    const h = harness(random);
+    h.feed.start();
+    const waits = [];
+    for (let i = 0; i < 4; i++) {
+      h.sockets.at(-1).onerror();
+      waits.push([...h.jobs][0].wait);
+      h.retry();
+    }
+    h.feed.stop();
+    return waits;
+  };
+  // random()=0 -> 0.5x, random()=1 -> 1.5x of the same 1,2,4,8s schedule.
+  assert.deepEqual(waitsFor(() => 0), [500, 1000, 2000, 4000]);
+  assert.deepEqual(waitsFor(() => 1), [1500, 3000, 6000, 12000]);
+  const varied = waitsFor(() => 0.25);
+  assert.deepEqual(varied, [750, 1500, 3000, 6000]);
 });
 
 test('explicit opt-out clears positions; a new activation waits for its own first snapshot', () => {
