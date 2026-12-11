@@ -45,7 +45,7 @@ function worker(site = {}, { offline = false } = {}) {
       if (!(path in state.site)) return new Response('missing', { status: 404 });
       return new Response(state.site[path], { status: 200, headers: { etag: `"${state.site[path]}"` } });
     },
-    caches: { open: async (n) => open(n), keys: async () => [...stores.keys()], delete: async (n) => stores.delete(n) },
+    caches: { open: async (n) => open(n), keys: async () => [...stores.keys()], delete: async (n) => { if (state.deleteGate) await state.deleteGate; stores.delete(n); } },
   });
   vm.runInContext(source, context);
   const background = [];
@@ -117,6 +117,25 @@ test('a new deploy is saved whole behind the scenes and reaches the next navigat
   assert.equal(await w.ask('/', { navigate: true, clientId: 'two' }), 'page B');
   assert.equal(await w.ask('/js/a.js', { clientId: 'two' }), 'script B');
   assert.equal(await w.ask('/data/meta.json', { clientId: 'two' }), 'meta B');
+});
+
+test('switching to a waiting build answers the navigation without waiting for the old generation to be dropped (#406)', async () => {
+  const w = worker(BUILD_A);
+  await seed(w);
+  w.state.site = { '/': 'page B', '/js/a.js': 'script B', '/data/meta.json': 'meta B' };
+  await w.message({ type: 'revalidate' }); // a complete newer build is waiting (next generation)
+  assert.equal(await w.ask('/', { navigate: true, clientId: 'one' }), 'page B'); // switch to it: build A is now the oldest generation
+  w.state.site = { '/': 'page C', '/js/a.js': 'script C', '/data/meta.json': 'meta C' };
+  await w.message({ type: 'revalidate' }); // build C waiting; switching to it must drop build A's generation
+  // Dropping the oldest generation is slow on a phone (up to TILE_CAP tiles): hold it open.
+  let release;
+  w.state.deleteGate = new Promise((r) => { release = r; });
+  const answer = w.ask('/', { navigate: true, clientId: 'two' });
+  const raced = await Promise.race([answer, new Promise((r) => setTimeout(() => r('still waiting'), 250))]);
+  assert.equal(raced, 'page C', 'the navigation must be answered from the new build at once, not behind the deletion');
+  release();
+  await w.settle();
+  assert.equal(await w.ask('/js/a.js', { clientId: 'two' }), 'script C');
 });
 
 test('data never mixes two builds: a check that cannot finish changes nothing', async () => {
