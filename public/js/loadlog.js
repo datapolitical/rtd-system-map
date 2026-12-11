@@ -50,8 +50,10 @@ export function makeRun(seen) {
       paint: round(seen.paint), // first thing drawn: the loading line or the sketch
       arrived: round(seen.nav?.responseEnd),
       parsed: round(seen.nav?.domInteractive),
-      sheet: round(seen.ready), // the opening sheet drawn
+      sheet: round(seen.ready), // the opening sheet drawn (sheetsready, at first render)
+      idle: round(seen.idle), // map idle: the old sheetsready yardstick, kept for comparability (#406)
     },
+    sw: seen.sw ?? null, // inside-worker timings of the navigation (sw.js): boot, activate, state, match
     requests: { n: res.length, kb: round(res.reduce((s, e) => s + (e.transferSize || 0), 0) / 1024) },
     // Where the time before the page parsed went (issue: slow return visit, 2026-12-05): when the
     // service worker was reached, when the request left, when the first byte came, and whether the
@@ -100,7 +102,8 @@ export function formatRun(run, label = '') {
   const lines = [
     `${label ? `${label}: ` : ''}${run.at ?? 'unknown time'}${run.repeat ? ' (return visit)' : ' (first visit)'}`,
     `Map ready: ${sec(run.ready)}`,
-    `First paint ${msText(s.paint)}, page arrived ${msText(s.arrived)}, parsed ${msText(s.parsed)}, first sheet drawn ${msText(s.sheet)}`,
+    `First paint ${msText(s.paint)}, page arrived ${msText(s.arrived)}, parsed ${msText(s.parsed)}, first sheet drawn ${msText(s.sheet)}, map idle ${msText(s.idle)}`,
+    ...(run.sw ? [`Service worker: fetch reached it ${msText(run.sw.boot)} after its script start${run.sw.first ? ' (just booted)' : ''}, install ${msText(run.sw.install)}, activate ${msText(run.sw.activateStart)}–${msText(run.sw.activateEnd)}, state read ${msText(run.sw.stateMs)}, cache match ${msText(run.sw.matchMs)} (${run.sw.hit ? 'saved copy' : 'network'}), worker total ${msText(run.sw.totalMs)}${run.sw.switched ? ', switched generation' : ''}`] : []),
     `Requests: ${run.requests?.n ?? '–'}, ${run.requests?.kb ?? '–'} KB`,
     ...(run.start ? [`Start: service worker reached ${msText(run.start.worker)}, request left ${msText(run.start.request)}, first byte ${msText(run.start.response)}, ${run.start.type ?? 'type unknown'}, hidden before ready: ${run.start.hidden == null ? 'unknown' : run.start.hidden ? 'yes' : 'no'}, from saved copy: ${run.start.cached ?? 'unknown'}`] : []),
     `Connection: ${run.net ? [run.net.type, run.net.downlink != null && `${run.net.downlink} Mbit/s`, run.net.rtt != null && `${run.net.rtt} ms round trip`, run.net.saveData && 'data saver on'].filter(Boolean).join(', ') || 'not reported' : 'not reported'}`,
@@ -131,14 +134,26 @@ function read() {
 // Was the page in the background at any point before it was ready? (A tab opened or woken behind
 // another is slow for reasons that are not the map's.)
 let wasHidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+let readyAt = null; // when the opening sheet was drawn (sheetsready), set below
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') wasHidden = true; });
 
-function record() {
+// The last navigation's inside-worker timings (sw.js writes them to its STATE cache).
+async function workerTimings() {
+  try {
+    const hit = await (await caches.open('sheets-state')).match(location.origin + '/__sheets-timing');
+    const t = hit ? await hit.json() : null;
+    return t && typeof t === 'object' ? t : null;
+  } catch { return null; }
+}
+
+async function record() {
   const nav = performance.getEntriesByType('navigation')[0];
   const conn = navigator.connection;
   const run = makeRun({
     at: new Date().toISOString().slice(0, 16) + 'Z',
-    ready: performance.now(),
+    ready: readyAt ?? performance.now(),
+    idle: window.sheetsIdleAt ?? null,
+    sw: await workerTimings(),
     nav,
     hidden: wasHidden,
     paint: performance.getEntriesByType('paint').find((p) => p.name === 'first-contentful-paint')?.startTime,
@@ -276,6 +291,12 @@ function wire() {
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   wire();
   let done = false;
-  const go = () => { if (done) return; done = true; whenIdle(record); };
-  if (window.sheetsReady) go(); else window.addEventListener('sheetsready', go, { once: true });
+  // Ready is the first drawn sheet; recording waits for idle so both times are in, and idle
+  // is reported under its own name (#406). If idle somehow never comes, sheetsready + 10 s
+  // still records the run.
+  const go = () => { if (done) return; done = true; readyAt ??= performance.now(); whenIdle(record); };
+  if (window.sheetsReady) { readyAt = performance.now(); if (window.sheetsAll) go(); }
+  else window.addEventListener('sheetsready', () => { readyAt = performance.now(); }, { once: true });
+  window.addEventListener('sheetsidle', go, { once: true });
+  if (!window.sheetsAll) setTimeout(go, 10000);
 }

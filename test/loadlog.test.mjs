@@ -21,7 +21,7 @@ test('a run drops query strings and addresses, and holds no personal fields', ()
   assert.equal(pathOf('/data/a.json?x=1'), '/data/a.json');
   const run = makeRun(seen());
   assert.ok(!JSON.stringify(run).includes('secret'));
-  assert.deepEqual(Object.keys(run).sort(), ['agent', 'at', 'build', 'files', 'net', 'ready', 'repeat', 'requests', 'screen', 'stages', 'start', 'theme', 'v']);
+  assert.deepEqual(Object.keys(run).sort(), ['agent', 'at', 'build', 'files', 'net', 'ready', 'repeat', 'requests', 'screen', 'stages', 'start', 'sw', 'theme', 'v']);
 });
 
 test('a run stays small however many requests there were', () => {
@@ -190,4 +190,16 @@ test('the start block says where the time before parsing went, and the export pr
   assert.ok(formatRun(run).includes('Start: service worker reached 40 ms, request left 1200 ms, first byte 1300 ms, navigate, hidden before ready: no'));
   const old = { ...run }; delete old.start;
   assert.ok(!formatRun(old).includes('Start:'), 'a run saved before this still prints');
+});
+
+test('idle is kept under its own name and the worker timings print (#406)', () => {
+  const run = makeRun(seen(3, { ready: 1100, idle: 2100, sw: { boot: 900, first: true, install: 950, activateStart: 980, activateEnd: 1900, stateMs: 12, switched: true, matchMs: 8, hit: true, totalMs: 25 } }));
+  assert.equal(run.stages.sheet, 1100);
+  assert.equal(run.stages.idle, 2100);
+  const text = formatRun(run);
+  assert.ok(text.includes('first sheet drawn 1100 ms, map idle 2100 ms'));
+  assert.ok(text.includes('Service worker: fetch reached it 900 ms after its script start (just booted)'));
+  assert.ok(text.includes('activate 980 ms–1900 ms'));
+  assert.ok(text.includes('switched generation'));
+  assert.ok(!formatRun(makeRun(seen())).includes('Service worker:'), 'no worker timings, no line');
 });

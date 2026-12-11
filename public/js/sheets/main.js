@@ -1269,6 +1269,10 @@ map.once('load', () => {
 });
 map.once('idle', () => {
   window.sheetsAll = true;
+  // The old ready yardstick, kept under its own name in the load log so before/after stays
+  // comparable now that sheetsready fires at the first drawn sheet (#406).
+  window.sheetsIdleAt = performance.now();
+  window.dispatchEvent(new Event('sheetsidle'));
   map._update();
   reveal();
   if (touched) readerHasIt();
