@@ -77,6 +77,28 @@ test('4: a gap of more than 10 minutes clears the window', async () => {
   assert.equal(sent.length, 1, '24 in the fresh window alerts');
 });
 
+test('4b: a >10 min gap keeps alerted state: recovery still pushes, and a still-broken feed does not re-alert', async () => {
+  // Recovery after a quiet gap
+  const { sent, sender } = fakeSender();
+  const state = initialAlertState();
+  await drive(state, Array(24).fill(fail()), sender);
+  assert.equal(sent.length, 1);
+  assert.equal(state.alerted, true);
+  const gapAt = T0 + 24 * 10_000 + 11 * 60_000;
+  await drive(state, Array(29).fill(ok), sender, { start: gapAt });
+  assert.equal(sent.length, 1, 'no recovery before 30 in a row after the gap');
+  await drive(state, [ok], sender, { start: gapAt + 29 * 10_000 });
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1].title, 'RTD map: live vehicles back on GraphQL');
+  // Still broken after a quiet gap: no second alert
+  const second = fakeSender();
+  const state2 = initialAlertState();
+  await drive(state2, Array(24).fill(fail()), second.sender);
+  assert.equal(second.sent.length, 1);
+  await drive(state2, Array(40).fill(fail()), second.sender, { start: T0 + 24 * 10_000 + 60 * 60_000 });
+  assert.equal(second.sent.length, 1, 'no repeat alert after the gap');
+});
+
 test('5: message text for HTTP 403 (key rotation), no-key (missing secret), and truncated tile', async () => {
   for (const [outcome, check] of [
     [fail('HTTP 403 (tile aurora)'), (m) => { assert.match(m, /The GraphQL key may have been rotated\./); assert.match(m, /HTTP 403 \(tile aurora\)/); }],
