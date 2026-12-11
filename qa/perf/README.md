@@ -21,3 +21,9 @@ with a build in `public/data/`. Captures go to `qa/.scratch/perf/` (ignored by g
 
 Browser: Playwright's Chromium by default; `CHROMIUM=/path` to pick one, and
 `SOFTWARE_GL=1` on a machine with no GPU (frame timings are then meaningless).
+- `first-visit.mjs <url> [reps] [outfile]`: cold first visit, service worker blocked, Pixel 7
+  profile, three network/CPU profiles, median table of first byte, first paint, map ready (the page's
+  `sheetsready`), KB, requests, request-chain depth and blocking time. `first-visit-prof.mjs` is a CPU
+  profile of the same load; `first-visit-gl.mjs` times each WebGL call. Headless Chromium falls back to
+  software GL (SwiftShader), which adds about a second a phone's GPU doesn't: on a Mac use
+  `CHROME_ARGS='--use-angle=metal --enable-gpu --ignore-gpu-blocklist'` and check the `GL:` line.
