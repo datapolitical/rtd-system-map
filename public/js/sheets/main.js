@@ -10,6 +10,7 @@ import { drawingHandoff, drawingId } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { initLocate, keyBottomAnchor } from '../locate.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout } from './keepout.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -110,6 +111,9 @@ function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
+  // Names keep out from under the page's controls (#366, keepout.js): the top layer, so it is placed before every name.
+  style.sources[KEEPOUT_SOURCE] = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
+  style.layers.push(keepoutLayer(['Overpass Medium']));
   // Landmark names come before every other symbol layer, so they are placed last and give way (zoomin.js).
   withLandmarks(style, PALETTES[t], t);
   const live = liveView?.styleParts(t, style.layers);
@@ -200,6 +204,7 @@ const map = new maplibregl.Map({
   // The site's vector tiles already have the per-source zooms the drawing needs.
   zoomLevelsToOverscale: undefined,
 });
+watchKeepout(map, () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#live-button')]);
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
   routesVisible: () => routeLines,

@@ -1,0 +1,68 @@
+// Where an alert's mark sits so it never covers a name (#366). A route's badge, a closed stop's X
+// and an elevator badge are drawn at a point on the map; a station, place or street name beside
+// that point used to be covered by it. Each mark takes the nearest spot, from its own preferred
+// corner outward, whose box misses every name the map has placed; a mark with no clear spot
+// within reach is left out (`hide`), because the name wins. All geometry is in screen px.
+
+/** Preferred offset (px) for each kind of mark, as the layers draw it when nothing is in the way. */
+export const HOME = { route: [0, 0], closed: [10, -10], elevator: [10, 10] };
+const RINGS = [12, 20, 28, 38];
+const DIRS = 8;
+
+/** Half the box a mark fills, in px (the icon's body, with a little air). */
+export const HALF = { route: 10, closed: 9, elevator: 10 };
+
+/** Offsets to try, nearest first: the preferred corner, then rings around it, starting at that corner's direction. */
+export function candidates(kind) {
+  const [hx, hy] = HOME[kind] ?? [0, 0];
+  const start = Math.atan2(hy, hx || (hy ? 0 : 1));
+  const out = [[hx, hy]];
+  for (const r of RINGS) for (let i = 0; i < DIRS; i++) {
+    const a = start + (i * 2 * Math.PI) / DIRS;
+    out.push([Math.round(hx + r * Math.cos(a)), Math.round(hy + r * Math.sin(a))]);
+  }
+  return out;
+}
+
+export const boxAt = (x, y, [ox, oy], half) => [x + ox - half, y + oy - half, x + ox + half, y + oy + half];
+
+/** First offset whose box misses every name (`hits(box)` is true when it meets one), else null. */
+export function chooseOffset(x, y, kind, hits) {
+  const half = HALF[kind] ?? 10;
+  for (const off of candidates(kind)) if (!hits(boxAt(x, y, off, half))) return off;
+  return null;
+}
+
+/** Symbol layers that carry words: names, not Live's own marks or the invisible keep-off ones. */
+export function nameLayerIds(style) {
+  return (style?.layers ?? []).filter((l) => l.type === 'symbol' && !l.id.startsWith('live-') && !l.id.startsWith('keep-off')
+    && l.layout?.['text-field'] && l.paint?.['text-opacity'] !== 0 && l.layout?.visibility !== 'none').map((l) => l.id);
+}
+
+/**
+ * Sets `off` ([x, y] px for the icon) and `toff` (the tag's offset in ems) and `hide` on each alert
+ * mark in view; returns how many changed. A mark outside the view keeps what it had.
+ */
+export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10 } = {}) {
+  const layers = nameLayerIds(map.getStyle?.());
+  const c = map.getCanvas?.();
+  if (!c || !map.project || !map.queryRenderedFeatures) return 0;
+  const W = c.clientWidth, H = c.clientHeight;
+  const hits = (b) => layers.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers }).length > 0;
+  let changed = 0;
+  for (const f of features) {
+    const kind = f.properties.kind;
+    if (!(kind in HOME)) continue;
+    const { x, y } = map.project(f.geometry.coordinates);
+    if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
+    const off = chooseOffset(x, y, kind, hits);
+    const p = f.properties;
+    const next = off ?? HOME[kind];
+    const toff = [tagFrom[0] + (next[0] - HOME[kind][0]) / em, tagFrom[1] + (next[1] - HOME[kind][1]) / em];
+    const hide = off === null;
+    if (hide !== Boolean(p.hide) || p.off?.[0] !== next[0] || p.off?.[1] !== next[1]) {
+      p.off = next; p.toff = toff; p.hide = hide; changed++;
+    }
+  }
+  return changed;
+}

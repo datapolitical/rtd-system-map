@@ -1,0 +1,79 @@
+// #366: Live's alert marks never sit on a name.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { candidates, chooseOffset, boxAt, HALF, HOME, nameLayerIds, placeAlerts } from '../public/js/live-places.js';
+
+const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
+test('a mark stays at its own corner when no name is near', () => {
+  assert.deepEqual(chooseOffset(100, 100, 'closed', () => false), HOME.closed);
+  assert.deepEqual(chooseOffset(100, 100, 'route', () => false), [0, 0]);
+});
+
+test('a mark moves off a name beside its stop and its box misses the name', () => {
+  const name = [105, 80, 190, 100]; // a station name up and to the right of the stop
+  const off = chooseOffset(100, 100, 'closed', (b) => meets(b, name));
+  assert.ok(off);
+  assert.notDeepEqual(off, HOME.closed);
+  assert.equal(meets(boxAt(100, 100, off, HALF.closed), name), false);
+});
+
+test('a mark is kept as near its corner as it can be', () => {
+  const name = [105, 80, 190, 100];
+  const off = chooseOffset(100, 100, 'closed', (b) => meets(b, name));
+  const dist = (o) => Math.hypot(o[0] - HOME.closed[0], o[1] - HOME.closed[1]);
+  const tried = candidates('closed');
+  for (const o of tried.slice(0, tried.findIndex((t) => t[0] === off[0] && t[1] === off[1]))) assert.ok(meets(boxAt(100, 100, o, HALF.closed), name), `${o} was clear but passed over`);
+  assert.ok(dist(off) <= 40);
+});
+
+test('a mark with no clear spot within reach is left out, not drawn over a name', () => {
+  assert.equal(chooseOffset(100, 100, 'elevator', () => true), null);
+});
+
+test('name layers are the lettering: not Live, the keep-off marks, or hidden layers', () => {
+  assert.deepEqual(nameLayerIds({ layers: [
+    { id: 'station-name', type: 'symbol', layout: { 'text-field': 'x' } },
+    { id: 'stop-mark', type: 'symbol', layout: { 'icon-image': 'm' } },
+    { id: 'keep-off-controls', type: 'symbol', layout: { 'text-field': 'O' }, paint: { 'text-opacity': 0 } },
+    { id: 'live-bus-numbers', type: 'symbol', layout: { 'text-field': 'x' } },
+    { id: 'off', type: 'symbol', layout: { 'text-field': 'x', visibility: 'none' } },
+  ] }), ['station-name']);
+});
+
+const mapWith = (names) => ({
+  getStyle: () => ({ layers: [{ id: 'names', type: 'symbol', layout: { 'text-field': 'x' } }] }),
+  getCanvas: () => ({ clientWidth: 390, clientHeight: 844 }),
+  project: ([x, y]) => ({ x, y }),
+  queryRenderedFeatures: ([[x0, y0], [x1, y1]]) => names.filter((n) => meets([x0, y0, x1, y1], n)).map(() => ({})),
+});
+
+test('placeAlerts moves each mark off the names in view, skips off-screen ones, and reports changes', () => {
+  const f = (kind, x, y) => ({ properties: { kind }, geometry: { coordinates: [x, y] } });
+  const features = [f('closed', 100, 100), f('route', 100, 300), f('elevator', 5000, 5000)];
+  const map = mapWith([[104, 80, 200, 100], [80, 292, 130, 312]]);
+  assert.equal(placeAlerts(map, features), 2);
+  for (const [i, ft] of features.slice(0, 2).entries()) {
+    const { x, y } = { x: ft.geometry.coordinates[0], y: ft.geometry.coordinates[1] };
+    assert.equal(map.queryRenderedFeatures([[boxAt(x, y, ft.properties.off, 10)[0], boxAt(x, y, ft.properties.off, 10)[1]], [boxAt(x, y, ft.properties.off, 10)[2], boxAt(x, y, ft.properties.off, 10)[3]]]).length, 0, `mark ${i}`);
+    assert.equal(ft.properties.hide, false);
+  }
+  assert.equal(features[2].properties.off, undefined);
+  assert.equal(placeAlerts(map, features), 0, 'a second pass over the same view changes nothing');
+});
+
+test('placeAlerts hides a mark boxed in by names', () => {
+  const features = [{ properties: { kind: 'closed' }, geometry: { coordinates: [100, 100] } }];
+  const map = mapWith([[0, 0, 400, 400]]);
+  placeAlerts(map, features);
+  assert.equal(features[0].properties.hide, true);
+});
+
+test('the alert layers draw each mark at its own offset and skip a hidden one', async () => {
+  const { alertLayers } = await import('../public/js/live.js');
+  for (const l of alertLayers()) {
+    assert.deepEqual(l.filter[0], 'all', l.id);
+    assert.ok(JSON.stringify(l.filter).includes('"hide"'), `${l.id} hides`);
+    assert.ok(JSON.stringify(l.layout['icon-offset']).includes('"off"'), `${l.id} offset`);
+  }
+});
