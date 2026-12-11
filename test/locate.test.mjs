@@ -362,3 +362,30 @@ test('key legend anchor: locate button always visible, so off and on both clear 
   assert.match(main, /#locate-toggle/);
   assert.match(main, /#locate-status/);
 });
+
+test('rendered geometry: key bottom clears button, off-button protrusion and pill at phone size (derived from index.html CSS)', () => {
+  // Rect-level check (PR #394 review): derive the real tops from the shipped
+  // CSS at a 390x844 viewport, then assert the placed key bottom (anchor-12,
+  // the gap slotRect uses) sits above every locate-stack element, off and on.
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const cssNum = (sel, prop) => {
+    const m = html.match(new RegExp(`${sel} \\{[^}]*${prop}:[^;]*?([0-9.]+)px`));
+    assert.ok(m, `${sel} ${prop} in index.html`);
+    return Number(m[1]);
+  };
+  const H = 844;
+  const stepsTop = H - cssNum('#steps', 'bottom') - 44;
+  const locateTop = H - cssNum('#locate-wrap', 'bottom') - 44;
+  const offTop = locateTop - Math.abs(cssNum('#locate-off', 'top')); // top:-10px protrusion
+  const statusTop = H - cssNum('#locate-status', 'bottom') - 34; // pill height approx from padding/font; top only gets higher if taller, anchor uses measured rect in prod
+  const statusElBottom = H - cssNum('#locate-status', 'bottom');
+  // main.js must feed the off-button top and observe the pill/tip/off changes
+  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  assert.match(main, /#locate-off/);
+  assert.match(main, /MutationObserver[\s\S]*#locate-status/);
+  const keyBottom = (extra) => keyBottomAnchor({ locateTop: Math.min(locateTop, ...(extra.off ? [offTop] : [])), statusTop: extra.status ? statusTop : null, stepsTop }) - 12;
+  assert.ok(keyBottom({}) <= locateTop - 12, 'off: key clears the circle by the 12px gap');
+  assert.ok(keyBottom({ off: true }) <= offTop - 12, 'on: key clears the protruding off button by 12px, not 2px');
+  assert.ok(keyBottom({ off: true, status: true }) <= statusTop - 12, 'pill showing: key clears it');
+  assert.ok(statusElBottom > locateTop, 'pill overlaps the button strip when shown (why it must be cleared)');
+});
