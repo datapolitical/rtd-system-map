@@ -194,10 +194,14 @@ function liveBusWidth(expr, runningByClass, liveIdle) {
     return changed ? out : null;
   }
   if (op === 'case') {
-    // Conditions sit at odd indexes; the values they choose (and the fallback) may hold a match.
+    // Conditions sit at odd indexes; the chosen values sit at even indexes from 2 (the
+    // overview express/airport branch is index 2 exactly) and the fallback is last, at
+    // whatever parity the condition count gives it.
     const out = expr.slice();
     let changed = false;
-    for (let i = 3; i < expr.length; i += 2) { const v = liveBusWidth(expr[i], runningByClass, liveIdle); if (v) { out[i] = v; changed = true; } }
+    for (let i = 2; i < expr.length - 1; i += 2) { const v = liveBusWidth(expr[i], runningByClass, liveIdle); if (v) { out[i] = v; changed = true; } }
+    const fb = liveBusWidth(expr.at(-1), runningByClass, liveIdle);
+    if (fb) { out[out.length - 1] = fb; changed = true; }
     return changed ? out : null;
   }
   if (['+', 'max', '*'].includes(op)) {

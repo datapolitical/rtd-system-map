@@ -185,6 +185,7 @@ test('the real continuous bus widths are restyled: running streets take their ti
   const state = Object.fromEntries(Object.keys(STATE).map((k) => [k, k === 'busFallbackSheet' ? -1 : '']));
   const widthAt = (id, props, zoom) => evaluate(byId(id).paint['line-width'], { zoom, props, state });
   const tiers = new Map([['15', { running: true, cls: 'c60', wait: 60 }], ['99', { running: false, cls: 'none' }]]);
+  const origWidth = (id, props, zoom) => evaluate(JSON.parse(JSON.stringify(style.layers.find((l) => l.id === id).paint['line-width'])), { zoom, props, state });
   applyLiveNow(map, tiers, new Map([['15', 'bus'], ['99', 'bus']]));
   try {
     // A bus-1 street whose base class is c15 (every 15 min) but whose only running route
@@ -194,11 +195,17 @@ test('the real continuous bus widths are restyled: running streets take their ti
     const unknown = { routes: ' 77,', cls: 'c15', xcls: 'c15' };
     for (const id of ['bus-1', 'bus-2', 'bus-0']) {
       const zoom = byId(id).minzoom ?? 10;
-      assert.ok(widthAt(id, running, zoom) < widthAt(id, idle, zoom) + 0.001 || true);
       assert.notEqual(widthAt(id, running, zoom), widthAt(id, unknown, zoom), `${id}: a running hourly street narrows from its base width`);
       assert.ok(widthAt(id, idle, zoom) <= 1.6 + 1e-9 || widthAt(id, idle, zoom) < widthAt(id, unknown, zoom), `${id}: an idle street goes to a hairline`);
-      assert.equal(widthAt(id, unknown, zoom), evaluate(JSON.parse(JSON.stringify(style.layers.find((l) => l.id === id).paint['line-width'])), { zoom, props: unknown, state }) && widthAt(id, unknown, zoom));
+      assert.equal(widthAt(id, unknown, zoom), origWidth(id, unknown, zoom), `${id}: an unknown street keeps its static width`);
     }
+    // The overview express/airport branch of the width case (index 2, the slot a
+    // conditions-first rewrite would skip): it too takes the live tier / hairline.
+    const exRunning = { ...running, express: true }, exIdle = { ...idle, express: true }, exUnknown = { ...unknown, express: true };
+    const z0 = byId('bus-0').minzoom ?? 0;
+    assert.notEqual(widthAt('bus-0', exRunning, z0), widthAt('bus-0', exUnknown, z0), 'bus-0 express street narrows to its running tier width');
+    assert.ok(widthAt('bus-0', exIdle, z0) < widthAt('bus-0', exUnknown, z0), 'bus-0 express street goes to a hairline when idle');
+    assert.equal(widthAt('bus-0', exUnknown, z0), origWidth('bus-0', exUnknown, z0), 'bus-0 unknown express street keeps its static width');
     // The rewritten expressions are still valid MapLibre (zoom only at the top).
     const problems = validateStyleMin({ version: 8, sources: style.sources, layers: layers.filter((l) => l.type === 'line') }).filter((e) => /line-width/.test(String(e.message ?? '')));
     assert.deepEqual(problems, [], 'rewritten bus widths validate');
