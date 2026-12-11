@@ -14,7 +14,7 @@ const ZOOM = 14.5;
 
 export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode, streamUrl, els }) {
   const { line, chips, strip, root } = els;
-  let run = 0, on = false, timer = null, stripTimer = null, features = null, watch = null, asked = false, near = [], nearKey = '', drawing = 0;
+  let lastPills = [], run = 0, on = false, timer = null, stripTimer = null, features = null, watch = null, asked = false, near = [], nearKey = '', drawing = 0;
   const move = () => { if (on) schedule(); }; // pills are decluttered in screen space, so a zoom or pan redraws them
   let queued = null;
   const schedule = () => { clearTimeout(queued); queued = setTimeout(update, 250); };
@@ -34,7 +34,8 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     watch?.watch(watchedStops(features, map.getCenter().toArray()));
     const state = predictions(now);
     const list = bubbles({ vehicles: live.go.vehicles(), origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
-    live.go.draw(bubbleData(declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; })));
+    lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; });
+    live.go.draw(bubbleData(lastPills));
     const alerts = alertsNear(live.go.alerts(), o.at).length;
     const why = o.from === 'map' ? (locate.denied ? ' · location denied, so this is from the map centre' : ' · location is off, so this is from the map centre') : '';
     line.textContent = goLine({ from: o.from, heading: list.length, alerts }) + why;
@@ -44,6 +45,20 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     chips.hidden = list.length === 0;
     const key = near.map((s) => s.id).join(',');
     if (key !== nearKey) { nearKey = key; void drawStrip(); }
+  }
+
+  // Zoom needed so the four nearest pills, and room for their words, fit the clear band around the rider; none if they already do.
+  function fitZoom(box, top, bottom) {
+    const rider = map.project(locate.lastCentre);
+    const up = (box.height - top - bottom) / 2 - 24, side = box.width / 2 - 120;
+    let scale = 1;
+    for (const b of lastPills.slice(0, 4)) {
+      const q = map.project(b.at), dx = Math.abs(q.x - rider.x), dy = q.y - rider.y;
+      if (dy < 0 && -dy > up) scale = Math.min(scale, up / -dy);
+      if (dy > 0 && dy > up) scale = Math.min(scale, up / dy);
+      if (dx > side) scale = Math.min(scale, side / dx);
+    }
+    return scale < 1 ? { zoom: Math.max(13, map.getZoom() + Math.log2(Math.max(scale, 0.05))) } : {};
   }
 
   // The strip along the bottom and the top line over the map hide the part of the screen the rider would sit in.
@@ -59,8 +74,9 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     if (!(top + bottom > 0) || top + bottom > box.height * 0.8) return;
     padded = true;
     map.setPadding({ top, bottom, left: 0, right: 0 });
-    // Centre on the rider again inside the padded view, through locate so the address guard (S3) knows this centre.
-    if (locate.active && locate.lastCentre) locate.start();
+    // Centre on the rider again inside the padded view, through locate so the address guard (S3) knows this centre,
+    // zoomed out once if the nearest pills (and the words beside them) would not fit the clear band.
+    if (locate.active && locate.lastCentre) locate.start(fitZoom(box, top, bottom));
   }
 
   async function drawStrip() {
