@@ -152,7 +152,15 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
   function install() {
     if (!routes) return;
     const p = PALETTES[theme()];
-    const image = (name, pixels) => map.hasImage(name) ? map.updateImage(name, pixels) : map.addImage(name, pixels, { pixelRatio: 2 });
+    // updateImage needs the same size; a treatment changes the size (ring room), so replace then.
+    const image = (name, pixels) => {
+      if (map.hasImage(name) && typeof map.getImage === 'function') {
+        const have = map.getImage(name)?.data;
+        if (have && have.width === pixels.width && have.height === pixels.height) return map.updateImage(name, pixels);
+        if (typeof map.removeImage === 'function') map.removeImage(name);
+      }
+      return map.hasImage(name) ? map.updateImage(name, pixels) : map.addImage(name, pixels, { pixelRatio: 2 });
+    };
     image('live-bus', arrow(p.name, p.ground, MARKS.pin));
     image('live-bus-dot', arrow(p.name, p.ground, MARKS.dot));
     for (const [id, r] of routes) if (r.mode === 'rail') {
