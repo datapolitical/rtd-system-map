@@ -16,6 +16,7 @@ import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout } from './keepout.js';
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
 if (window.timingWorker) maplibregl.setWorkerUrl(window.timingWorker);
+performance.mark('rtd:main');
 maplibregl.prewarm();
 // Room to list every file and tile the first visit fetches, for the offline cache (sw.js, below).
 performance.setResourceTimingBufferSize?.(2000);
@@ -205,6 +206,7 @@ const map = new maplibregl.Map({
   // The site's vector tiles already have the per-source zooms the drawing needs.
   zoomLevelsToOverscale: undefined,
 });
+performance.mark('rtd:map-made');
 watchKeepout(map, () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#live-button'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#key'), document.querySelector('#credit')]);
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
@@ -1262,12 +1264,14 @@ map.on('movestart', (e) => { if (e.originalEvent) reveal(); });
 // at phone scale the sheet was visible at ~1.1 s while idle held sheetsready to ~2.1 s (job
 // 233), so ready is announced at load and only the settled-for-later work waits for idle.
 map.once('load', () => {
+  performance.mark('rtd:load');
   reveal();
   window.sheetsReady = true;
   window.dispatchEvent(new Event('sheetsready'));
   requestAnimationFrame(() => requestAnimationFrame(addOtherSheets));
 });
 map.once('idle', () => {
+  performance.mark('rtd:idle');
   window.sheetsAll = true;
   // The old ready yardstick, kept under its own name in the load log so before/after stays
   // comparable now that sheetsready fires at the first drawn sheet (#406).

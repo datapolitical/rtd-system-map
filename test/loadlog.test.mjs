@@ -21,7 +21,7 @@ test('a run drops query strings and addresses, and holds no personal fields', ()
   assert.equal(pathOf('/data/a.json?x=1'), '/data/a.json');
   const run = makeRun(seen());
   assert.ok(!JSON.stringify(run).includes('secret'));
-  assert.deepEqual(Object.keys(run).sort(), ['agent', 'at', 'build', 'files', 'net', 'ready', 'repeat', 'requests', 'screen', 'stages', 'start', 'sw', 'theme', 'v']);
+  assert.deepEqual(Object.keys(run).sort(), ['agent', 'at', 'build', 'files', 'marks', 'net', 'ready', 'repeat', 'requests', 'screen', 'stages', 'start', 'sw', 'theme', 'v']);
 });
 
 test('a run stays small however many requests there were', () => {
@@ -202,4 +202,11 @@ test('idle is kept under its own name and the worker timings print (#406)', () =
   assert.ok(text.includes('activate 980 ms–1900 ms'));
   assert.ok(text.includes('switched generation'));
   assert.ok(!formatRun(makeRun(seen())).includes('Service worker:'), 'no worker timings, no line');
+});
+
+test('the page\'s stage marks are kept and printed, so a phone load can be split into stages', () => {
+  const run = makeRun(seen(3, { marks: { main: 120, 'map-made': 340, load: 1500, idle: 1900 } }));
+  assert.deepEqual(run.marks, { main: 120, 'map-made': 340, load: 1500, idle: 1900 });
+  assert.match(formatRun(run), /Marks: main 120 ms, map-made 340 ms, load 1500 ms, idle 1900 ms/);
+  assert.equal(makeRun(seen()).marks, null);
 });
