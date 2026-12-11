@@ -1069,7 +1069,7 @@ const opening = writeView({ zoom: zooms[OPENING], center: home });
 function remember(e) {
   if (e?.locate) return; // S3 privacy: a locate-driven move never reaches the address/share link
   const centreNow = map.getCenter().toArray();
-  const own = locateView?.lastCentre;
+  const own = locateView?.centredCentre ?? locateView?.lastCentre; // centredCentre, not the latest fix: the camera sits where locate centred it (S3 review)
   // Belt and braces (S3): even a rider-chosen pick/zoom while the camera still
   // sits on the blue dot must not write that centre. Pan away and the chosen
   // view is written normally again.

@@ -294,7 +294,7 @@ test('accuracy fill is added below the first label layer; dot layers sit on top'
 test('resume on return: prompt/unknown restart (iOS reports prompt with a live grant, M5), denied turns off', async () => {
   for (const state of ['prompt', 'granted']) {
     const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc();
-    const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms(state), storage: fakeStorage(), doc });
+    const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms(state), isAppleMobile: () => true, storage: fakeStorage(), doc });
     await view.ready;
     button.click();
     assert.equal(view.active, true);
@@ -327,8 +327,9 @@ test('resume on return: prompt/unknown restart (iOS reports prompt with a live g
     doc.hidden = true; doc.emit('visibilitychange');
     doc.hidden = false; doc.emit('visibilitychange');
     await new Promise(setImmediate); await new Promise(setImmediate);
-    assert.equal(geo.watches, watches + 1, 'unknown: watch restarted (had a live fix this load)');
-    assert.equal(view.active, true);
+    // Non-Apple with no queryable permission state: a truthful device waits for a tap.
+    assert.equal(geo.watches, watches, 'unknown non-Apple: no restart without a tap');
+    assert.equal(view.active, false);
   }
 });
 
@@ -360,10 +361,38 @@ test('S3 privacy: every locate-driven camera move is marked {locate:true} and ma
   const remember = main.slice(main.indexOf('function remember('), main.indexOf("map.on('moveend', remember)"));
   assert.match(remember, /if \(e\?\.locate\) return;/, 'locate moveend skipped before any write');
   assert.ok(remember.indexOf('e?.locate') < remember.indexOf('replaceState'), 'guard precedes replaceState');
-  assert.match(remember, /lastCentre/, 'own-centre guard present');
-  assert.ok(remember.indexOf('lastCentre') < remember.indexOf('replaceState'), 'own-centre guard precedes replaceState');
+  assert.match(remember, /centredCentre/, 'own-centre guard present');
+  assert.ok(remember.indexOf('centredCentre') < remember.indexOf('replaceState'), 'own-centre guard precedes replaceState');
   const locateSrc = readFileSync(new URL('../public/js/locate.js', import.meta.url), 'utf8');
   assert.doesNotMatch(locateSrc, /location\.|history\.|replaceState|pushState/, 'locate.js itself never touches the address/history');
+});
+
+test('S3 review regression: fix A centres, fix B arrives, camera centre (A) is remembered as centredCentre and never advances to B', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready; button.click(); // fix A (-104.99,39.75) centres the camera
+  assert.deepEqual(view.centredCentre, [-104.99, 39.75]);
+  geo.ok({ coords: { longitude: -105.5, latitude: 39.1, accuracy: 20, heading: null } }); // fix B: dot moves, camera stays on A
+  assert.deepEqual(view.lastCentre, [-105.5, 39.1], 'latest fix advanced (dot follows)');
+  assert.deepEqual(view.centredCentre, [-104.99, 39.75], 'centredCentre stays on A, so main.js suppresses any zoom/pick write at A');
+  assert.equal(map.centres.length, 1);
+  button.click(); // explicit re-centre onto B
+  assert.deepEqual(view.centredCentre, [-105.5, 39.1], 'explicit re-centre moves centredCentre to B');
+});
+
+test('M5 review minor: turning locate off while the resume permission query is in flight is not undone', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), doc = fakeDoc(), offButton = fakeButton();
+  let resolveQuery; const slowPerms = { query: () => new Promise((res) => { resolveQuery = res; }) };
+  const view = initLocate(map, { button, offButton, status: { textContent: '' }, geolocation: geo, permissions: slowPerms, storage: fakeStorage(), doc });
+  await view.ready; button.click(); assert.equal(view.active, true);
+  doc.hidden = true; doc.emit('visibilitychange');
+  doc.hidden = false; doc.emit('visibilitychange'); // resume now awaits the query
+  offButton.click(); // rider turns it off during the await
+  assert.equal(view.active, false);
+  resolveQuery({ state: 'granted' });
+  await new Promise(setImmediate); await new Promise(setImmediate);
+  assert.equal(view.active, false, 'resume did not resurrect locate');
+  assert.equal(geo.watches, 1, 'no new watch started');
 });
 
 test('M3: pill is said once per activation; fixes arriving later do not restart its fade timer', async () => {
