@@ -27,10 +27,10 @@ test('an empty or reversed rectangle makes no marks', () => {
 });
 
 test('marks are placed where the map says those screen points are', () => {
-  const data = keepoutData([{ left: 0, top: 0, right: 10, bottom: 10 }], ([x, y]) => ({ lng: x / 100, lat: y / 100 }));
-  assert.ok(data.features.length > 0);
-  for (const f of data.features) assert.deepEqual(f.geometry.coordinates.map((v) => Math.round(v * 100)), f.geometry.coordinates.map((v) => Math.round(v * 100)));
-  assert.ok(data.features.every((f) => f.geometry.coordinates[0] <= (10 + MARGIN) / 100 + 1e-9));
+  const data = keepoutData([{ left: 0, top: 0, right: 10, bottom: 10 }], ([x, y]) => ({ lng: x / 100, lat: -y / 100 }));
+  const cells = cellsFor({ left: 0, top: 0, right: 10, bottom: 10 });
+  assert.equal(data.features.length, cells.length);
+  data.features.forEach((f, i) => assert.deepEqual(f.geometry.coordinates, [cells[i][0] / 100, -cells[i][1] / 100]));
 });
 
 test('the layer is invisible, always placed, and takes ground from names', () => {
@@ -64,4 +64,27 @@ test('watchKeepout redraws after a move and skips identical marks', async () => 
   handlers.moveend();
   assert.equal(sets.length, 1);
   assert.ok(sets[0].features.length > 0);
+});
+
+test('a control that resizes or shows while the map is still moves its marks (observers)', async () => {
+  const seen = [];
+  globalThis.ResizeObserver = class { constructor(f) { seen.push(['resize', f]); } observe() {} };
+  globalThis.MutationObserver = class { constructor(f) { seen.push(['mutation', f]); } observe() {} };
+  try {
+    const sets = [];
+    let width = 40;
+    const map = { on() {}, getSource: () => ({ setData: (d) => sets.push(d) }), getContainer: () => ({ getBoundingClientRect: () => ({ left: 0, top: 0 }) }), unproject: identity };
+    const control = { hidden: false, getBoundingClientRect: () => ({ left: 0, top: 0, right: width, bottom: 40, width, height: 40 }) };
+    const draw = watchKeepout(map, () => [control], { every: 0 });
+    assert.deepEqual(seen.map((s) => s[0]).sort(), ['mutation', 'resize']);
+    draw(); width = 200;
+    seen[0][1]();
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(sets.length, 2);
+  } finally { delete globalThis.ResizeObserver; delete globalThis.MutationObserver; }
+});
+
+test('main.js also keeps names off the key, the credit and the status pills', () => {
+  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  for (const sel of ["'#key'", "'#credit'", "'#locate-status'", "'#live-status'"]) assert.ok(main.includes(`document.querySelector(${sel})`), sel);
 });

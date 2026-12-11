@@ -236,6 +236,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
       for (const { before, layer: copy } of belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     }
+    // A new style has other names: marks are placed afresh once it has settled.
+    for (const f of alertData.features) { delete f.properties.off; delete f.properties.toff; delete f.properties.hide; }
+    scheduleNumbers();
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;
     if (on) { recomputeNow(); refresh(); }

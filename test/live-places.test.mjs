@@ -1,7 +1,7 @@
 // #366: Live's alert marks never sit on a name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { candidates, chooseOffset, boxAt, HALF, HOME, nameLayerIds, placeAlerts } from '../public/js/live-places.js';
+import { candidates, chooseOffset, boxAt, HALF, HOME, TAG, nameLayerIds, placeAlerts } from '../public/js/live-places.js';
 
 const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
@@ -76,4 +76,17 @@ test('the alert layers draw each mark at its own offset and skip a hidden one', 
     assert.ok(JSON.stringify(l.filter).includes('"hide"'), `${l.id} hides`);
     assert.ok(JSON.stringify(l.layout['icon-offset']).includes('"off"'), `${l.id} offset`);
   }
+});
+
+test('marks on one stop never sit on each other, and a route badge keeps its letter clear of names', () => {
+  const f = (kind) => ({ properties: { kind }, geometry: { coordinates: [100, 100] } });
+  const features = [f('route'), f('closed'), f('elevator')];
+  const map = mapWith([]);
+  placeAlerts(map, features);
+  const boxes = features.map((ft) => boxAt(100, 100, ft.properties.off, HALF[ft.properties.kind], TAG[ft.properties.kind] ?? 0));
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) assert.equal(meets(boxes[i], boxes[j]), false, `${i} and ${j}`);
+  const name = [112, 90, 160, 110]; // a name where the route badge's letter would be
+  const [route] = [f('route')];
+  placeAlerts(mapWith([name]), [route]);
+  assert.equal(meets(boxAt(100, 100, route.properties.off, HALF.route, TAG.route), name), false);
 });

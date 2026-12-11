@@ -42,9 +42,16 @@ export function keepoutData(rects, unproject) {
   return { type: 'FeatureCollection', features };
 }
 
+// A control that is faded out (the stop-group key, the Live status line) or not displayed is not in the way.
+const shows = (el) => {
+  if (typeof getComputedStyle !== 'function' || !el.ownerDocument) return true;
+  const c = getComputedStyle(el);
+  return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0.05;
+};
+
 /** The visible controls' rectangles, relative to the map's own box. Hidden or zero-size ones are skipped. */
 export function controlRects(elements, box) {
-  return elements.filter((el) => el && !el.hidden).map((el) => el.getBoundingClientRect())
+  return elements.filter((el) => el && !el.hidden && shows(el)).map((el) => el.getBoundingClientRect())
     .filter((r) => r.width > 0 && r.height > 0)
     .map((r) => ({ left: r.left - box.left, top: r.top - box.top, right: r.right - box.left, bottom: r.bottom - box.top }));
 }
@@ -58,6 +65,7 @@ export function watchKeepout(map, elements, { every = 120 } = {}) {
   let last = '', timer = 0, at = 0;
   const draw = () => {
     timer = 0; at = Date.now();
+    watch();
     const source = map.getSource?.(KEEPOUT_SOURCE);
     if (!source) return;
     const box = map.getContainer().getBoundingClientRect();
@@ -68,6 +76,17 @@ export function watchKeepout(map, elements, { every = 120 } = {}) {
     source.setData(data);
   };
   const soon = () => { if (!timer) timer = setTimeout(draw, Math.max(0, every - (Date.now() - at))); };
+  // A control that shows, hides or resizes while the camera is still (the search bar opening its list,
+  // the Live status line, the key card) moves its marks too.
+  const watched = new Set();
+  const watch = () => {
+    for (const el of elements()) if (el && !watched.has(el)) {
+      watched.add(el);
+      if (typeof ResizeObserver === 'function') new ResizeObserver(soon).observe(el);
+      if (typeof MutationObserver === 'function') new MutationObserver(soon).observe(el, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+    }
+  };
+  watch();
   map.on('move', soon);
   map.on('moveend', draw);
   map.on('resize', draw);

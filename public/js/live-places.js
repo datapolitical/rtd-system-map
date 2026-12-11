@@ -24,12 +24,18 @@ export function candidates(kind) {
   return out;
 }
 
-export const boxAt = (x, y, [ox, oy], half) => [x + ox - half, y + oy - half, x + ox + half, y + oy + half];
+/** The route badge's letter sits to the right of its icon, so the box a route mark fills reaches that far too. */
+export const TAG = { route: 18 };
+export const boxAt = (x, y, [ox, oy], half, tag = 0) => [x + ox - half, y + oy - half, x + ox + half + tag, y + oy + half];
+const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
 /** First offset whose box misses every name (`hits(box)` is true when it meets one), else null. */
-export function chooseOffset(x, y, kind, hits) {
+export function chooseOffset(x, y, kind, hits, taken = []) {
   const half = HALF[kind] ?? 10;
-  for (const off of candidates(kind)) if (!hits(boxAt(x, y, off, half))) return off;
+  for (const off of candidates(kind)) {
+    const box = boxAt(x, y, off, half, TAG[kind] ?? 0);
+    if (!hits(box) && !taken.some((t) => meets(box, t))) return off;
+  }
   return null;
 }
 
@@ -50,12 +56,14 @@ export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10 } = 
   const W = c.clientWidth, H = c.clientHeight;
   const hits = (b) => layers.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers }).length > 0;
   let changed = 0;
+  const taken = []; // boxes the marks before this one took, so marks never sit on each other
   for (const f of features) {
     const kind = f.properties.kind;
     if (!(kind in HOME)) continue;
     const { x, y } = map.project(f.geometry.coordinates);
     if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
-    const off = chooseOffset(x, y, kind, hits);
+    const off = chooseOffset(x, y, kind, hits, taken);
+    if (off) taken.push(boxAt(x, y, off, (HALF[kind] ?? 10) + 1, TAG[kind] ?? 0));
     const p = f.properties;
     const next = off ?? HOME[kind];
     const toff = [tagFrom[0] + (next[0] - HOME[kind][0]) / em, tagFrom[1] + (next[1] - HOME[kind][1]) / em];
