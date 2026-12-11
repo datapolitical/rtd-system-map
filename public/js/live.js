@@ -70,9 +70,10 @@ const TRAIN_DOT_SIZE = ['interpolate', ['linear'], ['zoom'], 0, 0.7, 8, 0.85, TR
 const NUMBER_PX = 11.5;
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export const underLabels = (layer) => layer.id === 'live-alert-routes';
-/** Train marks sit behind each sheet's labels (names win), like a line's alert mark: a train stops
- * at its station, and its larger ringed pin must never cover the station's or place's name. */
-export const underTrains = (layer) => layer.id === 'live-trains' || layer.id === 'live-train-dots';
+/** Vehicle marks sit behind each sheet's labels (names win), like a line's alert mark: a train stops
+ * at its station, and its larger ringed pin must never cover the station's or place's name. Buses go
+ * with them, below the trains, so a crowd of buses never buries a train's letter; bus numbers stay on top. */
+export const underTrains = (layer) => ['live-bus-dots', 'live-buses', 'live-train-dots', 'live-trains'].includes(layer.id);
 export function alertLayers() {
   // Placement (Mac jobs 116/118/124/128): a line's mark (the first layer, `underLabels`) sits
   // above street names and below place/station labels, so names paint over it and are never
