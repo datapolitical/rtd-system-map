@@ -141,7 +141,7 @@ function arrow(color, rim, { r, reach, rimWidth, box = 28 }, ring = null, halo =
 export const MARKS = {
   pin: { r: 5.5, reach: 1.5, rimWidth: 3 },
   trainPin: { r: 8, reach: 1.5, rimWidth: 3 },
-  trainPinPointy: { r: 8, reach: 2, rimWidth: 3 },
+  trainPinPointy: { r: 8, reach: 1.8, rimWidth: 3 },
   trainDotPointy: { r: 6.5, reach: 2.6, rimWidth: 2, box: 30 },
   dot: { r: 4, reach: 2.1, rimWidth: 2, box: 20 },
   trainDot: { r: 6.5, reach: 2.1, rimWidth: 2, box: 30 },
