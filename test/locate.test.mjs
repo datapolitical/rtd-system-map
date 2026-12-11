@@ -316,3 +316,20 @@ test('tip is recorded seen at show time, so an undismissed tip never returns nex
   const b = mk(); await b.view.ready; b.button.click();
   assert.equal(b.tip.hidden, true, 'second session: tip not shown again even though never dismissed');
 });
+
+test('status pill is transient: it clears itself so it never sits on the map', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), status = { textContent: '' };
+  const view = initLocate(map, { button, status, statusMs: 30, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready;
+  button.click();
+  assert.equal(status.textContent, 'You are shown as the blue dot.');
+  await new Promise((r) => setTimeout(r, 70));
+  assert.equal(status.textContent, '', 'pill cleared after the delay');
+});
+
+test('off control is a compact corner button in the page (not a wide pill over the map)', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="locate-wrap"/);
+  assert.match(html, /id="locate-off"[^>]*aria-label="Turn off my location"/);
+  assert.match(html, /#locate-off \{[^}]*width: 26px/);
+});

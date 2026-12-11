@@ -860,7 +860,9 @@ function slotRect(slot) {
   const w = keyBox.offsetWidth;
   const h = keyBox.offsetHeight;
   const left = slot.endsWith('left') ? steps.left - box.left : toggle.right - box.left - w;
-  const y = slot.startsWith('top') ? top : steps.top - box.top - 12 - h;
+  const locateBtn = slot.endsWith('left') ? document.querySelector('#locate-toggle')?.getBoundingClientRect() : null;
+  const bottomAnchor = locateBtn ? locateBtn.top - box.top : steps.top - box.top; // key clears the locate button too
+  const y = slot.startsWith('top') ? top : bottomAnchor - 12 - h;
   return { left, top: y, right: left + w, bottom: y + h };
 }
 const overlaps = (a, b, pad = 0) => a.left - pad < b.right && b.left - pad < a.right && a.top - pad < b.bottom && b.top - pad < a.bottom;

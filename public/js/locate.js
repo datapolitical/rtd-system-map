@@ -65,7 +65,7 @@ export const appleMobile = () => {
     return Boolean(ios && !/CriOS|FxiOS|EdgiOS/.test(ua) && (/Safari/i.test(ua) || standalone));
   } catch { return false; }
 };
-export function initLocate(map, { button, offButton = null, status = null, tip = null, tipClose = null, isAppleMobile, geolocation, permissions, storage, doc } = {}) {
+export function initLocate(map, { button, offButton = null, status = null, statusMs = 6000, tip = null, tipClose = null, isAppleMobile, geolocation, permissions, storage, doc } = {}) {
   const store = storage ?? (() => { try { return globalThis.localStorage; } catch { return null; } })();
   const remember = (on) => { try { store?.setItem(CHOICE_KEY, on ? 'on' : 'off'); } catch {} };
   const rememberedOn = () => { try { return store?.getItem(CHOICE_KEY) === 'on'; } catch { return false; } };
@@ -83,7 +83,13 @@ export function initLocate(map, { button, offButton = null, status = null, tip =
   const perms = () => permissions ?? globalThis.navigator?.permissions;
   let data = null, active = false, suppressClick = false, timer = null, watchId = null, lastCentre = null;
   let suspended = false, choiceWritten = rememberedOn();
-  const say = (text) => { if (status) status.textContent = text; };
+  let statusTimer = null;
+  const say = (text) => {
+    if (!status) return;
+    status.textContent = text;
+    if (statusTimer) clearTimeout(statusTimer);
+    if (text) statusTimer = setTimeout(() => { status.textContent = ''; }, statusMs); // transient pills must not sit on the map
+  };
   const setButton = () => {
     button.setAttribute('aria-pressed', String(active));
     button.title = active ? 'Show my location (long press, or the off button, turns it off)' : 'Show my location';
