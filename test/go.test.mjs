@@ -116,6 +116,7 @@ test('pills that would sit on each other are drawn once, saying how many more ar
   const at = { a: [100, 100], b: [110, 104], c: [100, 90], d: [300, 100] };
   const drawn = declutter(list.map((v) => ({ ...v, at: v.id })), (id) => at[id]);
   assert.deepEqual(drawn.map((b) => [b.route, b.more]), [['204', 2], ['15L', 0]]);
-  assert.match(bubbleWords({ minutes: 1, est: true, dist: 100, more: 2 }), /\+2 more$/);
-  assert.doesNotMatch(bubbleWords({ minutes: 1, est: true, dist: 100, more: 0 }), /more/);
+  const [b0] = bubbles({ vehicles: [veh('v1', '15L', north(600), 180)], origin: here, predictions: null, nowS: 5 });
+  assert.equal(bubbleData([{ ...b0, more: 2 }]).features[0].properties.text, '15L +2', 'the count is in the pill, which is always drawn');
+  assert.equal(bubbleData([{ ...b0, more: 0 }]).features[0].properties.text, '15L');
 });

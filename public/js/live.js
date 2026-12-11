@@ -39,7 +39,7 @@ export function goLayers(theme) {
         'text-allow-overlap': false, 'text-ignore-placement': false, 'text-optional': true, 'text-max-width': 14 },
       paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 2 } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
-      layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 6, 2, 6], 'text-field': ['get', 'route'], 'text-font': ['Overpass ExtraBold'],
+      layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 6, 2, 6], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
         'text-size': 14, 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
       paint: { 'text-color': '#ffffff' } },
   ];

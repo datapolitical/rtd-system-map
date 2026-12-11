@@ -6,7 +6,7 @@ const rig = (loadStops) => {
   const calls = [];
   const el = () => ({ hidden: true, textContent: '', replaceChildren() {}, classList: { add() {}, remove() {} } });
   const els = { root: { style: { removeProperty() {}, setProperty() {} }, classList: { add: (c) => calls.push(`root+${c}`), remove: (c) => calls.push(`root-${c}`) } }, line: el(), chips: el(), strip: el() };
-  const map = { getZoom: () => 15, getCenter: () => ({ toArray: () => [-105, 39.7] }), on: (n) => calls.push(`on:${n}`), off: (n) => calls.push(`off:${n}`), easeTo() {}, project: () => ({ x: 0, y: 0 }) };
+  const map = { getZoom: () => 15, getCenter: () => ({ toArray: () => [-105, 39.7] }), on: (n) => calls.push(`on:${n}`), off: (n) => calls.push(`off:${n}`), easeTo() {}, setPadding() {}, getContainer: () => ({ getBoundingClientRect: () => ({ top: 0, bottom: 667, height: 667 }) }), project: () => ({ x: 0, y: 0 }) };
   const live = { go: { fade: (v) => calls.push(`fade:${v}`), clear: () => calls.push('clear'), draw() {}, vehicles: () => [], alerts: () => [] } };
   const locate = { active: false, lastCentre: null, denied: false, start: () => calls.push('locate') };
   const liveCode = { watcher: () => { calls.push('watcher'); return { watch() {}, state: () => null }; }, fresh: () => false, liveFor: () => null };

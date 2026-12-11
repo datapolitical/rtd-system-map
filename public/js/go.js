@@ -121,14 +121,14 @@ export function declutter(list, project, { w = 46, h = 28 } = {}) {
 
 /** The words beside a vehicle's pill on the map: its route number is in the pill itself. */
 export function bubbleWords(b) {
-  return `${b.minutes < 1 ? 'Now' : `${b.minutes} min`}${b.est ? ' est.' : ''} · ${distanceText(b.dist)}${b.more ? ` · +${b.more} more` : ''}`;
+  return `${b.minutes < 1 ? 'Now' : `${b.minutes} min`}${b.est ? ' est.' : ''} · ${distanceText(b.dist)}`;
 }
 
 /** GeoJSON for the vehicles heading toward the rider: a point each, with its route number and its words (live.js adds the colour). */
 export function bubbleData(list) {
   return { type: 'FeatureCollection', features: list.map((b, i) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: b.at },
-    properties: { id: b.id, route: b.route, label: bubbleWords(b), est: b.est, first: i === 0, ...(b.bearing == null ? {} : { bearing: b.bearing }) },
+    properties: { id: b.id, route: b.route, text: b.more ? `${b.route} +${b.more}` : b.route, label: bubbleWords(b), est: b.est, first: i === 0, ...(b.bearing == null ? {} : { bearing: b.bearing }) },
   })) };
 }
 

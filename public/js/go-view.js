@@ -46,6 +46,23 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     if (key !== nearKey) { nearKey = key; void drawStrip(); }
   }
 
+  // The strip along the bottom and the top line over the map hide the part of the screen the rider would sit in.
+  // Once both are drawn the map is padded by them, so the rider (and what is heading their way) sits in the clear
+  // middle. Set once per entry: a later pan is never fought.
+  let padded = false;
+  function pad() {
+    if (padded || !on || strip.hidden || line.hidden) return;
+    const box = map.getContainer().getBoundingClientRect();
+    const stack = [line, chips].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect().bottom);
+    const top = Math.max(0, Math.max(...stack) - box.top + 8);
+    const bottom = Math.max(0, box.bottom - strip.getBoundingClientRect().top + 8);
+    if (!(top + bottom > 0) || top + bottom > box.height * 0.8) return;
+    padded = true;
+    map.setPadding({ top, bottom, left: 0, right: 0 });
+    // Centre on the rider again inside the padded view, through locate so the address guard (S3) knows this centre.
+    if (locate.active && locate.lastCentre) locate.start();
+  }
+
   async function drawStrip() {
     const mine = ++drawing;
     const { code, source } = await loadDepartures();
@@ -81,6 +98,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     }));
     strip.hidden = cards.length === 0;
     if (cards.length === 0) strip.replaceChildren();
+    pad();
     // The locate stack is lifted clear of the strip by --go-lift (index.html), but a card's
     // height varies (a wrapped headsign, three rows): a fixed lift left the locate button and
     // its pill sitting on the first card's title. Lift by the strip's own height instead.
@@ -127,6 +145,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     watch?.watch([]);
     live.go.clear();
     root.classList.remove('go');
+    if (padded) { padded = false; map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); }
     line.hidden = true; line.textContent = '';
     chips.hidden = true; chips.replaceChildren();
     strip.hidden = true; strip.replaceChildren();
