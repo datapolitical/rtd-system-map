@@ -21,6 +21,8 @@ export const GO_SOURCE = 'live-go';
 /** Go (#400): the vehicles heading toward the rider are drawn as coloured pills with the route number inside and a
  * heading tip (as on RTD's own departures map), the time and distance beside each. Behind the sheets' names. */
 export const underGo = (layer) => layer.id.startsWith('live-go-');
+/** The pills and their tips win over every map name (they are a rider's answer, gate #2 / Chris): only the time/distance label sits behind the names. */
+export const goOnTop = (layer) => layer.id === 'live-go-pill' || layer.id === 'live-go-tip';
 export function goLayers(theme) {
   const p = PALETTES[theme];
   // The pill and its tip always draw (allow-overlap), but they are placed into the collision
@@ -296,7 +298,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (!map.hasImage(name)) { map.addImage(name, pillImage(fill, p.ground), PILL_STRETCH); map.addImage(`${name}-tip`, tipImage(fill, p.ground), { pixelRatio: 2 }); }
     }
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
-    for (const layer of goLayers(theme())) for (const { before, layer: copy } of belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
+    for (const layer of goLayers(theme())) for (const { before, layer: copy } of goOnTop(layer) ? [{ before: undefined, layer }] : belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     // A new style has other names: marks are placed afresh once it has settled.
     for (const f of alertData.features) { delete f.properties.off; delete f.properties.toff; delete f.properties.hide; }
     scheduleNumbers();
@@ -396,7 +398,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
 
   function toggle() {
     on = !on;
-    button.setAttribute('aria-pressed', String(on));
+    if (!controlled) button.setAttribute('aria-pressed', String(on)); // a controlled button belongs to the mode control (#400): Go is on with Live underneath, and Go reads as the selected mode
     guidance.reset();
     if (on) {
       feed.pause(document.hidden);
@@ -525,8 +527,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     styleParts: (t, base = []) => {
       if (!routes) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
-        under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains), ...goLayers(t)].flatMap((l) => belowLabels(base, l)),
-        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l))] };
+        under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains), ...goLayers(t).filter((l) => !goOnTop(l))].flatMap((l) => belowLabels(base, l)),
+        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l)), ...goLayers(t).filter(goOnTop)] };
     },
   };
 }
