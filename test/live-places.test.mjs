@@ -190,3 +190,12 @@ test('a turned pin lands where its letter is: the layer turns the offset by the 
     assert.ok(Math.abs(shown[0] * icon - p.toff[0] * text) < 0.6 * icon && Math.abs(shown[1] * icon - p.toff[1] * text) < 0.6 * icon, 'pin and letter share a spot');
   }
 });
+
+test('pins of neighbouring groups never sit within a pin of each other, and a lone train keeps its place', () => {
+  const stack = (id, x, n) => Array.from({ length: n }, (_, i) => train(`${id}${i}`, x, 300));
+  const all = [...stack('a', 200, 6), ...stack('b', 235, 6), train('solo', 217, 345)];
+  spreadTrains(trainMap(), all);
+  const at = all.map((f) => [f.geometry.coordinates[0] + (f.properties.spread?.[0] ?? 0), f.geometry.coordinates[1] + (f.properties.spread?.[1] ?? 0)]);
+  for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) assert.ok(Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]) >= 40, `${i},${j}`);
+  assert.equal(all[12].properties.spread, undefined);
+});

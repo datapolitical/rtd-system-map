@@ -114,16 +114,38 @@ export function spreadTrains(map, features, { near = 42, gap = 42 } = {}) {
     if (pin) { p.spread = pin; p.toff = [(off[0] * icon) / text, (off[1] * icon) / text]; } else { delete p.spread; delete p.toff; }
     changed++;
   };
+  // Each group starts on a ring around its place (a pair side by side); then every pin that is still within
+  // `gap` of another is pushed off it, so pins of neighbouring groups never sit on each other either.
+  // A train alone stays where it is and the others make way for it.
+  const pts = [];
   for (const list of members.values()) {
     // The same order every time, so a train keeps its spot between updates.
     list.sort((a, b) => String(a.f.properties.id).localeCompare(String(b.f.properties.id)));
     const n = list.length;
-    if (n === 1) { put(list[0].f, null); continue; }
     const r = n === 2 ? gap / 2 : Math.max(gap * 0.7, gap / (2 * Math.sin(Math.PI / n)));
-    list.forEach(({ f }, i) => {
+    list.forEach((s, i) => {
       const a = n === 2 ? (i ? 0 : Math.PI) : -Math.PI / 2 + (i * 2 * Math.PI) / n;
-      put(f, [Math.round(r * Math.cos(a)), Math.round(r * Math.sin(a))]);
+      pts.push({ f: s.f, hx: s.x, hy: s.y, x: n === 1 ? s.x : s.x + r * Math.cos(a), y: n === 1 ? s.y : s.y + r * Math.sin(a), fixed: n === 1 });
     });
+  }
+  for (let pass = 0; pass < 40; pass++) {
+    let moved = false;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const A = pts[i], B = pts[j];
+      if (A.fixed && B.fixed) continue;
+      let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
+      if (d >= gap - 0.5) continue;
+      if (d < 0.01) { const t = (i * 7 + j) % 12; dx = Math.cos(t); dy = Math.sin(t); d = 1; }
+      const push = (gap - d) / (A.fixed || B.fixed ? 1 : 2) / d;
+      if (!A.fixed) { A.x -= dx * push; A.y -= dy * push; }
+      if (!B.fixed) { B.x += dx * push; B.y += dy * push; }
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  for (const q of pts) {
+    const off = [Math.round(q.x - q.hx), Math.round(q.y - q.hy)];
+    put(q.f, off[0] === 0 && off[1] === 0 ? null : off);
   }
   return changed;
 }
