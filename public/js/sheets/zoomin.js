@@ -22,7 +22,7 @@ export function streetNames(theme) {
 const STEPS = Array.from({ length: 24 }, (_, i) => i * 15);
 const ahead = (reach) => ['match', ['get', 'bearing'], ...STEPS.flatMap((deg) => [deg,
   ['literal', [Math.round(Math.cos((deg * Math.PI) / 180) * reach * 100) / 100, Math.round(Math.sin((deg * Math.PI) / 180) * reach * 100) / 100]]]), ['literal', [0, 0]]];
-export const DIRECTION_MARK = { image: 'pointer-arrow', size: 0.75, reach: 11.5 };
+export const DIRECTION_MARK = { image: 'pointer-arrow', size: 0.75, reach: 13 };
 /** The direction mark's layer: a small arrow ahead of the ring (the page draws it, main.js, pointer-arrow). */
 export function directionLayer(c, theme, layer, kind) {
   const m = DIRECTION_MARK;
@@ -49,9 +49,18 @@ export function landmarkLayers(c, theme) {
   }));
 }
 
-/** Adds the landmarks to a style, their layers before every other symbol layer (so they are placed last). */
+/** The id (before the drawing's number) of the unseen marks along every bus line that landmark names keep off. */
+export const LANDMARK_KEEP_OFF = 'keep-off-landmark';
+/**
+ * Adds the landmarks to a style: their layers, then the keep-off marks for bus lines (taken out of
+ * where the drawing put them), all before every other symbol layer. The map places symbols last layer
+ * first, so a landmark is placed after every name and mark, and after the bus lines' marks, which
+ * block nothing else.
+ */
 export function withLandmarks(style, c, theme) {
+  const keep = style.layers.filter((l) => l.id.startsWith(`${LANDMARK_KEEP_OFF}-`));
+  style.layers = style.layers.filter((l) => !keep.includes(l));
   style.sources.landmarks = landmarkSource();
-  style.layers.splice(Math.max(0, style.layers.findIndex((l) => l.type === 'symbol')), 0, ...landmarkLayers(c, theme));
+  style.layers.splice(Math.max(0, style.layers.findIndex((l) => l.type === 'symbol')), 0, ...landmarkLayers(c, theme), ...keep);
   return style;
 }

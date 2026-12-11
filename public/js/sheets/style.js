@@ -2,7 +2,7 @@
 // table per sheet; nothing here depends on the zoom except which sheet shows.
 // The build draws the geometry for each sheet (scripts/lib/sheets.mjs); this
 // file is only ink.
-import { directionLayer, streetNames, STREET_LEVEL } from './zoomin.js';
+import { directionLayer, streetNames, STREET_LEVEL, LANDMARK_KEEP_OFF } from './zoomin.js';
 import { contrast, darkenTo, liftTo, lightness, toOklch, fromOklch } from '../color.js';
 
 // Sheet 0 is the whole district on one screen (#152), one step wider than the sheet the page opens
@@ -610,6 +610,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     }
     // Route numbers along each bus street, from the second sheet.
     const unseen = { layout: { 'symbol-placement': 'line', 'symbol-spacing': 6, 'text-field': 'o', 'text-font': FONT.medium, 'text-size': 7, 'text-allow-overlap': true, 'text-padding': 0, 'text-rotation-alignment': 'viewport' }, paint: { 'text-opacity': 0 } };
+    // Landmark names keep off every bus line, the quiet ones and the express too (#387). Withdrawn from here and
+    // put straight after the landmark layers (zoomin.js, withLandmarks), so only a landmark gives way to it.
+    if (n >= STREET_LEVEL) layer(LANDMARK_KEEP_OFF, 'symbol', { filter: ['in', ['get', 'kind'], ['literal', ['bus', 'bus-pair']]], ...unseen });
     layer('keep-off-bus', 'symbol', { filter: kind('bus', ['in', ['get', 'cls'], ['literal', ['c15', 'c10', 'c5', 'c3']]]), ...unseen });
     // Repeated along them: the express's slanted shield with its name from RTD's data (`shield`), and the
     // airport buses' small plane, pointing along the line. Above keep-off-bus so they are placed first and
