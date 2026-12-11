@@ -84,8 +84,8 @@ export const trainScale = (zoom) => {
 /**
  * Trains that sit on each other (a station's platforms, a terminal) are fanned into a ring so each one's
  * letter reads (#366: "W G A E" printed over each other at one station). Trains within `near` px of
- * one another make a group; a group of two sits side by side, a larger one on a ring. Sets `off` (the
- * pin's px offset, before the layer's icon scale) and `toff` (the letter's offset in ems) on each member and
+ * one another make a group; a group of two sits side by side, a larger one on a ring. Sets `spread` (the
+ * pin's px offset; `off` stays the off-track flag that dims a train, before the layer's icon scale) and `toff` (the letter's offset in ems) on each member and
  * clears them on a train that is alone. Returns how many trains changed.
  */
 export function spreadTrains(map, features, { near = 42, gap = 42 } = {}) {
@@ -105,9 +105,9 @@ export function spreadTrains(map, features, { near = 42, gap = 42 } = {}) {
   let changed = 0;
   const put = (f, off) => {
     const p = f.properties;
-    const same = off ? p.off?.[0] === off[0] && p.off?.[1] === off[1] : p.off === undefined;
+    const same = off ? p.spread?.[0] === off[0] && p.spread?.[1] === off[1] : p.spread === undefined;
     if (same) return;
-    if (off) { p.off = off; p.toff = [(off[0] * icon) / text, (off[1] * icon) / text]; } else { delete p.off; delete p.toff; }
+    if (off) { p.spread = off; p.toff = [(off[0] * icon) / text, (off[1] * icon) / text]; } else { delete p.spread; delete p.toff; }
     changed++;
   };
   for (const list of members.values()) {

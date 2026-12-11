@@ -97,7 +97,7 @@ const train = (id, x, y) => ({ properties: { mode: 'rail', id }, geometry: { coo
 test('trains stacked on one spot are fanned apart so no two pins sit within a pin of each other', () => {
   const stack = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => train(id, 200, 300));
   assert.equal(spreadTrains(trainMap(), stack), 7);
-  const at = stack.map((f) => [200 + f.properties.off[0], 300 + f.properties.off[1]]);
+  const at = stack.map((f) => [200 + f.properties.spread[0], 300 + f.properties.spread[1]]);
   for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) assert.ok(Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]) >= 20, `${i},${j}`);
   assert.ok(stack.every((f) => Array.isArray(f.properties.toff)), 'letters move with their pins');
   assert.equal(spreadTrains(trainMap(), stack), 0, 'a second pass changes nothing');
@@ -106,18 +106,18 @@ test('trains stacked on one spot are fanned apart so no two pins sit within a pi
 test('a train alone keeps its place, and one that was fanned goes back when its neighbour leaves', () => {
   const alone = train('x', 50, 50), pair = [train('p', 200, 300), train('q', 205, 300)];
   assert.equal(spreadTrains(trainMap(), [alone, ...pair]), 2);
-  assert.equal(alone.properties.off, undefined);
+  assert.equal(alone.properties.spread, undefined);
   const [p, q] = pair;
-  assert.notDeepEqual(p.properties.off, q.properties.off);
+  assert.notDeepEqual(p.properties.spread, q.properties.spread);
   q.geometry.coordinates = [300, 400];
   spreadTrains(trainMap(), pair);
-  assert.equal(p.properties.off, undefined);
+  assert.equal(p.properties.spread, undefined);
 });
 
 test('the train layer draws each pin at its own offset', async () => {
   const { vehicleLayers } = await import('../public/js/live.js');
   const l = vehicleLayers('light').find((x) => x.id === 'live-trains');
-  assert.ok(JSON.stringify(l.layout['icon-offset']).includes('"off"'));
+  assert.ok(JSON.stringify(l.layout['icon-offset']).includes('"spread"'));
   assert.ok(JSON.stringify(l.layout['text-offset']).includes('"toff"'));
 });
 
@@ -166,6 +166,16 @@ test('a throwing numbers step does not stop alert marks either', () => {
 test('at Union-sized crowds pins one and a half pins apart are fanned wider than before', () => {
   const four = ['a', 'b', 'c', 'd'].map((id, i) => train(id, 200 + i * 8, 300));
   spreadTrains(trainMap(), four);
-  const at = four.map((f) => [200 + f.properties.off[0], 300 + f.properties.off[1]]);
+  const at = four.map((f) => [200 + f.properties.spread[0], 300 + f.properties.spread[1]]);
   for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) assert.ok(Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]) >= 40, `${i},${j}`);
+});
+
+test('a fanned or lone off-track train keeps its off-track flag (it stays dimmed)', () => {
+  const lone = { properties: { mode: 'rail', id: 'z', off: true }, geometry: { coordinates: [50, 50] } };
+  const pair = [{ properties: { mode: 'rail', id: 'p', off: true }, geometry: { coordinates: [200, 300] } }, train('q', 205, 300)];
+  spreadTrains(trainMap(), [lone, ...pair]);
+  spreadTrains(trainMap(), [lone, ...pair]);
+  assert.equal(lone.properties.off, true);
+  assert.equal(pair[0].properties.off, true);
+  assert.ok(Array.isArray(pair[0].properties.spread));
 });

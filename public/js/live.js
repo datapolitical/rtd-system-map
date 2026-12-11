@@ -57,7 +57,7 @@ export function vehicleLayers(theme) {
       filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
         'icon-image': ['concat', 'live-rail-', ['get', 'route']],
         // Trains that sit on each other are fanned apart (live-places.js spreadTrains).
-        'icon-offset': ['case', ['has', 'off'], ['array', 'number', 2, ['get', 'off']], ['literal', [0, 0]]],
+        'icon-offset': ['case', ['has', 'spread'], ['array', 'number', 2, ['get', 'spread']], ['literal', [0, 0]]],
         'text-offset': ['case', ['has', 'toff'], ['array', 'number', 2, ['get', 'toff']], ['literal', [0, 0]]],
         'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.15],
         'text-field': ['get', 'route'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9.75, 9, 16, 13],
