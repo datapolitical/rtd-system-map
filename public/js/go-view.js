@@ -16,6 +16,7 @@ const MIN_ZOOM = 13; // the furthest out Go zooms on its own to bring the vehicl
 export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els }) {
   const { line, strip, root, control = null, finder = null } = els;
   let run = 0, on = false, timer = null, features = null, watch = null, asked = false;
+  let startedLocate = false; // Go itself turned location on (it was off when Go was entered): leaving Go turns it off again
   let picked = null;   // the route the rider tapped in the list: the bus they are catching
   let drawn = '';      // what the list shows now, so an unchanged refresh leaves the page (and a reader's place in it) alone
   let moved = false;   // the rider moved the map themselves: Go no longer reframes it
@@ -163,7 +164,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
     // A link that opens in Go (ask false) keeps its own view and asks nothing.
     moved = !ask; fitted = false;
     if (ask) {
-      if (locate.active || !asked) { asked = true; locate.start({ zoom: Math.max(map.getZoom(), ZOOM) }); }
+      if (locate.active || !asked) { asked = true; startedLocate = !locate.active; locate.start({ zoom: Math.max(map.getZoom(), ZOOM) }); }
       if (!locate.active && map.getZoom() < ZOOM) map.easeTo({ zoom: ZOOM }, { locate: true });
     }
     try {
@@ -176,9 +177,14 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
     if (!on || mine !== run) return; // left Go while the stop list loaded
     live.go.fade(true);
     watch ??= liveCode.watcher(streamUrl, { changed: () => { if (on) update(); } });
-    update();
     timer = setInterval(update, EVERY_MS);
     map.on('movestart', move); map.on('moveend', move);
+    try {
+      update();
+    } catch {
+      // Never left half on: back to a clean off state, so tapping Go again retries.
+      if (mine === run && on) { exit(); line.hidden = false; line.textContent = 'Go couldn’t start. Tap Go to try again.'; }
+    }
   }
 
   function exit() {
@@ -190,6 +196,11 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
     finder?.removeEventListener('focusin', searchIn); finder?.removeEventListener('focusout', searchOut);
     watch?.watch([]);
     live.go.clear(); // also puts the quiet map back
+    // Location that Go turned on goes off with it: Network and Live are left as they were. Location the rider had on
+    // already stays on. Unless the browser refused, the next tap on Go may ask again.
+    if (startedLocate && locate.active) locate.off();
+    startedLocate = false;
+    if (!locate.active && !locate.denied) asked = false;
     root.classList.remove('go', 'go-search');
     try { for (const id of DOT) if (map.getLayer?.(id)) map.moveLayer(id); } catch { /* style changing */ }
     if (padded) map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });

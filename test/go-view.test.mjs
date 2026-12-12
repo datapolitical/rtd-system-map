@@ -25,7 +25,7 @@ const here = [-105, 39.7];
 const north = (m) => [here[0], here[1] + m / 111195];
 const bus = (id, route, m) => ({ id, route, mode: 'bus', at: north(m), bearing: 180, trip: null });
 
-const rig = (loadStops, vehicles = []) => {
+const rig = (loadStops, vehicles = [], opts = {}) => {
   const calls = [], drawn = [];
   const rootClasses = new Set();
   const root = { style: { removeProperty() {}, setProperty() {} }, classList: { add: (...c) => c.forEach((x) => { rootClasses.add(x); calls.push(`root+${x}`); }), remove: (...c) => c.forEach((x) => { rootClasses.delete(x); calls.push(`root-${x}`); }), contains: (x) => rootClasses.has(x) } };
@@ -36,12 +36,12 @@ const rig = (loadStops, vehicles = []) => {
   const project = (at) => ({ x: 187, y: 333 - (at[1] - here[1]) * 111195 / 10 });
   const map = { getZoom: () => 15, getCenter: () => ({ toArray: () => here }), on: (n) => calls.push(`on:${n}`), off: (n) => calls.push(`off:${n}`), easeTo() {}, setPadding: (p) => pads.push(p),
     getContainer: () => ({ getBoundingClientRect: () => ({ top: 0, bottom: 667, height: 667, width: 375 }) }), project, unproject: ([x, y]) => ({ lng: x, lat: y }) };
-  const live = { go: { fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => vehicles, alerts: () => [] } };
-  const locate = { active: false, lastCentre: null, denied: false, start: () => calls.push('locate') };
+  const live = { go: { fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => { if (opts.breaks?.()) throw new Error('style swapping'); return vehicles; }, alerts: () => [] } };
+  const locate = { active: false, lastCentre: null, denied: false, start: () => { calls.push('locate'); if (opts.grants) locate.active = true; }, off: () => { calls.push('locate-off'); locate.active = false; } };
   const liveCode = { watcher: () => { calls.push('watcher'); return { watch() {}, state: () => null }; }, fresh: () => false, liveFor: () => null };
   const go = initGo({ map, live, locate, loadStops, liveCode, streamUrl: 'wss://x/', els });
   const rows = () => els.strip.querySelectorAll('button');
-  return { go, calls, els, drawn, rows, rootClasses, pads, vehicles };
+  return { go, calls, els, drawn, rows, rootClasses, pads, vehicles, locate };
 };
 
 test('leaving Go while the stop list loads leaves nothing running', async () => {
@@ -143,4 +143,36 @@ test('the clear band follows the list as it grows: a marker is never left under 
   assert.equal(pads.length, n, 'an unchanged list does not pad the map again');
   go.exit();
   assert.deepEqual(pads.at(-1), { top: 0, bottom: 0, left: 0, right: 0 });
+});
+
+test('location Go turned on goes off when Go is left; location that was on already stays on', async () => {
+  const a = rig(async () => ({ features: [] }), [], { grants: true });
+  await a.go.enter();
+  assert.equal(a.locate.active, true);
+  a.go.exit();
+  assert.equal(a.locate.active, false, 'Network and Live are left as they were');
+  await a.go.enter();
+  assert.equal(a.calls.filter((c) => c === 'locate').length, 2, 'the next tap on Go may turn it on again');
+  a.go.exit();
+  const b = rig(async () => ({ features: [] }), [], { grants: true });
+  b.locate.active = true; // the rider had it on before Go
+  await b.go.enter();
+  b.go.exit();
+  assert.equal(b.locate.active, true);
+  assert.ok(!b.calls.includes('locate-off'));
+});
+
+test('a first refresh that fails leaves Go off, with nothing running, so tapping Go again retries', async () => {
+  let broken = true;
+  const { go, els, calls, locate } = rig(async () => ({ features: [] }), [], { grants: true, breaks: () => broken });
+  await go.enter();
+  assert.equal(go.on, false);
+  assert.match(els.line.textContent, /Tap Go to try again/);
+  assert.equal(calls.filter((c) => c.startsWith('on:')).length, calls.filter((c) => c.startsWith('off:')).length, 'every listener put on the map was taken off');
+  assert.ok(calls.includes('clear'));
+  assert.equal(locate.active, false);
+  broken = false;
+  await go.enter();
+  assert.equal(go.on, true);
+  go.exit();
 });
