@@ -35,6 +35,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
     getSource(id) { return this.sources.get(id); }
     addSource(id, source) { this.sources.set(id, { ...source, setData(data) { this.data = data; } }); }
     getLayer(id) { return this.layers.get(id); } addLayer(layer) { this.layers.set(layer.id, layer); } removeLayer(id) { this.layers.delete(id); }
+    getStyle() { return { layers: [...this.layers.values()] }; }
     getLayersOrder() { return [...this.layers.keys()]; }
     getPaintProperty(id, prop) { return this.layers.get(id).paint?.[prop]; }
     setPaintProperty(id, prop, value) { const l = this.layers.get(id); l.paint = { ...l.paint, [prop]: value }; }
