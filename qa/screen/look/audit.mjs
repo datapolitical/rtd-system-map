@@ -6,7 +6,7 @@
 //   node qa/screen/look/audit.mjs sample RUN_DIR OUT_DIR [--n 25] [--seed S] [--kind a,b]   (crop pairs + index.json; no model)
 //   node qa/screen/look/audit.mjs run OUT_DIR --model sonnet [--max-calls N]     (ask; answers into OUT_DIR/answers.json)
 //   node qa/screen/look/audit.mjs report OUT_DIR [--mine mine.json] [--known known.json]
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { hashSeed, mulberry32, shuffle } from '../grid.mjs';
@@ -22,6 +22,10 @@ export const AUDIT_SCHEMA = { type: 'object', required: ['sentence', 'fault', 'w
   wording: { type: 'string', enum: ['accurate', 'misdescribes', 'cannot tell'] },
   reason: { type: 'string' } } };
 export const auditPrompt = (sentence) => `Two pictures of the same place on a transit map as a phone shows it, at 3x. The first is what the rider sees, with a red frame where a checking program says something is wrong. The second is the map alone, with no frame and no controls.\n\nThe program wrote this sentence about the place:\n"${sentence}"\n\nLook only at the pictures. Answer three things.\n1. sentence: is the sentence true of what the pictures show? true, false, or cannot tell. Check every claim in it (what is covered by what, what overlaps, how far, which way), not only that something is there.\n2. fault: would a rider looking at this place see a fault (a name hard to read, a line broken, a mark missing or misplaced, two things in each other's way)? yes, no or cannot tell. This is about the picture, whatever the sentence says.\n3. wording: does the sentence describe what the picture shows? accurate, misdescribes (for example it says two names overlap when they only sit very close, or says a line is covered when it is not), or cannot tell.\nGive the reason in one short sentence.`;
+
+/** For arrival-differs: the same place reached two ways, side by side. */
+export const arrivalPrompt = (sentence) => `Two pictures of the same place on a transit map as a phone shows it, at 3x. The first was reached by moving the camera there; the second by loading the place's address fresh. A red frame marks where a checking program says the two differ.\n\nThe program wrote this sentence about the place:\n"${sentence}"\n\nLook only at the pictures. Answer three things.\n1. sentence: is the sentence true of what the pictures show (is the thing drawn in one and not in the other, as stated)? true, false, or cannot tell.\n2. fault: would a rider see a fault because of the difference (a name or mark that is there one way and missing the other)? yes, no or cannot tell.\n3. wording: does the sentence describe what the pictures show? accurate, misdescribes, or cannot tell.\nGive the reason in one short sentence.`;
+export const promptFor = (it) => (it.kind === 'arrival-differs' ? arrivalPrompt(it.sentence) : auditPrompt(it.sentence));
 
 /** n findings per kind, seeded; kinds in a stable order. Pure. */
 export function sampleKinds(findings, { n = 25, seed = SEED } = {}) {
@@ -106,19 +110,27 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       }
       console.log(kind, pool, index[kind].length);
     }
+    if (get('--arrival')) {
+      const arr = JSON.parse(await readFile(`${get('--arrival')}/arrival.json`, 'utf8')).findings.filter((f) => f.files);
+      const sa = sampleKinds(arr, { n: +get('--n', 25), seed: get('--seed', SEED) })['arrival-differs'];
+      index['arrival-differs'] = (sa?.picked ?? []).map((f, i) => ({ id: `arrival-differs#${i + 1}`, kind: 'arrival-differs', key: f.key, theme: f.theme, view: f.view, sentence: f.text, severity: f.severity, level: f.side, files: f.files, pool: sa.pool }));
+      console.log('arrival-differs', sa?.pool, index['arrival-differs'].length);
+    }
     await writeFile(`${dir}/index.json`, JSON.stringify(index, null, 1));
   } else if (cmd === 'run') {
     const [dir] = pos, index = JSON.parse(await readFile(`${dir}/index.json`, 'utf8'));
     const m = makeModel({ logFile: 'qa/.scratch/screen/model-calls.jsonl', maxCalls: +get('--max-calls', 100) });
-    const file = `${dir}/answers.json`, answers = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : {};
-    for (const items of Object.values(index)) for (const it of items) {
-      if (answers[it.id]) continue;
-      answers[it.id] = await m.ask({ model: get('--model', 'sonnet'), images: it.files, prompt: auditPrompt(it.sentence), schema: AUDIT_SCHEMA, tag: 'audit' });
+    const part = get('--part'), [pi, pn] = part ? part.split('/').map(Number) : [0, 1];   // --part i/n: every n-th finding, answers in answers-i.json
+    const file = `${dir}/${part ? `answers-${pi}` : 'answers'}.json`, answers = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : {};
+    for (const [ix, it] of Object.values(index).flat().entries()) {
+      if (answers[it.id] || ix % pn !== pi) continue;
+      answers[it.id] = await m.ask({ model: get('--model', 'sonnet'), images: it.files, prompt: promptFor(it), schema: AUDIT_SCHEMA, tag: 'audit' });
       await writeFile(file, JSON.stringify(answers, null, 1));
     }
     console.log(JSON.stringify(m.stats));
   } else if (cmd === 'report') {
-    const [dir] = pos, index = JSON.parse(await readFile(`${dir}/index.json`, 'utf8')), answers = JSON.parse(await readFile(`${dir}/answers.json`, 'utf8'));
+    const [dir] = pos, index = JSON.parse(await readFile(`${dir}/index.json`, 'utf8')), answers = {};
+    for (const f of (await readdir(dir)).filter((x) => /^answers(-\d+)?\.json$/.test(x))) Object.assign(answers, JSON.parse(await readFile(`${dir}/${f}`, 'utf8')));
     const mine = get('--mine') ? JSON.parse(await readFile(get('--mine'), 'utf8')) : {}, known = get('--known') ? JSON.parse(await readFile(get('--known'), 'utf8')) : {};
     const s = summarise(index, answers, { known, mine });
     console.log('| kind | n | true | false | cannot tell | share true | fault seen | agree | severity by rule |\n|---|---|---|---|---|---|---|---|---|');

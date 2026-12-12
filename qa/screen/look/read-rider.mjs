@@ -5,6 +5,7 @@
 //   node qa/screen/look/read-rider.mjs run SELECTION.json OUT.json [--scale 1|3] [--model sonnet] [--max-calls N] [--only pinned|spread|clean]
 //   node qa/screen/look/read-rider.mjs table OUT.json [more.json]
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { loadRecords } from '../inputs.mjs';
@@ -21,11 +22,12 @@ export const PINNED = [
 ];
 const NOT_COMPARABLE = new Set(['freeway', 'street-name', 'express-shield']); // the drawn text is not the record's text
 
-export const riderPrompt = (n) => `${n === 1 ? 'The picture is' : `Each of the ${n} pictures is`} a small crop of a transit map at the size a rider sees it on a phone, in the order given. Each holds one text label, possibly with lines or other things drawn across it. For each, type the label exactly as it appears at this size, letter by letter. Read it as it appears; do not guess a name from what would make sense, and do not use what you know of the place. If you cannot make out the letters, set readable to false and put only what you can see (or an empty string). Answer {"readings":[...]} with exactly ${n} readings, one per picture, in order.`;
+export const riderPrompt = (n) => `${n === 1 ? 'The picture is' : `Each of the ${n} pictures is`} a small crop of a transit map at the size a rider sees it on a phone, in the order given. Each holds one text label, possibly with lines or other things drawn across it. For each, type the label exactly as it appears at this size, letter by letter. Read it as it appears; do not guess a name from what would make sense, and do not use what you know of the place. If you cannot make out the letters, set readable to false and put only what you can see (or an empty string). Answer {"readings":[...]} with exactly ${n} readings, one per picture, in order. The files are named by number only.`;
 
 /** Crop the label from the 3x capture, then shrink it to css pixels (scale 1) or keep it at 3x (scale 3). */
 export async function cutRider(item, dir, scale = 1) {
-  const base = `${dir}/${item.theme}-${item.view}-${String(item.key).replace(/[^A-Za-z0-9]+/g, '_')}`;
+  // the file name must not carry the label's text (the model is shown the path): a hash of where the label is
+  const base = `${dir}/p-${createHash('sha1').update(`${item.theme}|${item.view}|${item.key}`).digest('hex').slice(0, 12)}`;
   const big = await cropFile(`${item.dir}/A.png`, item.box, { margin: 8, dpr: item.dpr, out: `${base}-3x.png` });
   if (scale === 3) return big;
   const img = await loadImage(await readFile(big)), k = scale / item.dpr, w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
