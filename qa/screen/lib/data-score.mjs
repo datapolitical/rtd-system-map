@@ -33,10 +33,16 @@ export function summarise(findings, families) {
   };
 }
 
-/** Does a finding fit a pin's `match`? kind, drawing, theme, severity, a target regex, and a measure condition: { path, lt|gt }. */
+/** Does a finding fit a pin's `match`? kind, drawing (one or a list), near { lat, lon, km } of the finding's view, theme, severity, a target regex, and a measure condition: { path, lt|gt }. */
 export function fits(match, f) {
   if (match.kind && f.kind !== match.kind) return false;
-  if (match.drawing != null && String(f.drawing) !== String(match.drawing)) return false;
+  if (match.drawing != null && ![match.drawing].flat().map(String).includes(String(f.drawing))) return false;
+  if (match.near) {
+    const { lat, lon, km } = match.near, v = f.view;
+    if (v?.lat == null) return false;
+    // Flat-earth distance, good to a few metres over a few km.
+    if (Math.hypot((v.lat - lat) * 111.2, (v.lon - lon) * 111.2 * Math.cos((lat * Math.PI) / 180)) > km) return false;
+  }
   if (match.theme && f.theme !== match.theme) return false;
   if (match.severity && f.severity !== match.severity) return false;
   if (match.target && !new RegExp(match.target, 'i').test(`${f.target} ${f.text ?? ''}`)) return false;

@@ -1,0 +1,80 @@
+{
+  "note": "Known faults the no-browser checks (qa/screen/data-checks.mjs) must keep finding, each with where it came from. expect 'found' (default): at least one finding fits `match`. expect 'absent': no FAULT fits it (the pin says the fault is not there; a note does not count). A `plant` pin runs against a fault put into the real data (qa/screen/lib/data-plants in data-families.mjs): found in the planted run and not in the clean one. match: kind, drawing (one or a list), near {lat, lon, km} of the finding's view, theme, severity, target (a regex on the target and text), measure {path, lt|gt}. Names and places may appear here; no RTD fact is in code.",
+  "pins": [
+    {
+      "id": "d01-downtown-direction-1",
+      "found": "2026-12-11",
+      "from": "qa/screen/notes/shape.md, section 2 (the known fault: downtown); a person looking at the live map",
+      "family": "shape",
+      "match": { "kind": "shape-direction", "drawing": "1", "severity": "fault", "near": { "lat": 39.7469, "lon": -104.994, "km": 1.5 } },
+      "note": "Bus lines at the downtown grid run off the true direction of the streets at drawing 1."
+    },
+    {
+      "id": "d02-downtown-direction-1.5",
+      "found": "2026-12-11",
+      "from": "qa/screen/notes/shape.md, section 2",
+      "family": "shape",
+      "match": { "kind": "shape-direction", "drawing": "1.5", "severity": "fault", "near": { "lat": 39.7469, "lon": -104.994, "km": 1.5 } },
+      "note": "Same place at drawing 1.5."
+    },
+    {
+      "id": "d03-downtown-direction-not-in-finer",
+      "found": "2026-12-11",
+      "from": "qa/screen/notes/shape.md, section 2: drawing 2 and finer are quiet over downtown (the nearest finding in drawing 2 is 1.8 km away)",
+      "family": "shape",
+      "expect": "absent",
+      "match": { "kind": "shape-direction", "drawing": ["2", "2.5", "3", "3.5", "4"], "severity": "fault", "near": { "lat": 39.7469, "lon": -104.994, "km": 1.5 } },
+      "note": "Control: the same place is drawn true at drawing 2 and finer."
+    },
+    {
+      "id": "d04-line-d-not-drawn",
+      "found": "2026-12-11",
+      "from": "qa/screen/notes/truth.md: the feed publishes line D with trips every day and the map has no D",
+      "family": "truth",
+      "match": { "kind": "truth-line", "target": "line D", "severity": "fault" },
+      "note": "A line in RTD's feed that the map does not draw."
+    },
+    {
+      "id": "d05-express-colour-changes-1.5-to-2",
+      "found": "2026-12-11",
+      "from": "qa/screen/notes/steady.md (steady-style): the express classes change colour from drawing 1.5 to 2, CIEDE2000 14.6 to 20.9",
+      "family": "steady",
+      "match": { "kind": "steady-style", "drawing": "2", "sub": "colour", "severity": "fault", "target": "express" },
+      "note": "The same express line is a different colour one zoom step on, in both themes."
+    },
+    {
+      "id": "d06-rail-lines-under-3-to-1-light",
+      "found": "2026-12-11",
+      "from": "qa/screen/notes/steady.md (colour-ground): rail lines A, C, G, R under 3:1 against the light ground (WCAG 1.4.11)",
+      "family": "steady",
+      "match": { "kind": "colour-ground", "theme": "light", "severity": "fault", "target": "^(A|C|G|R)~", "measure": { "path": "ratio", "lt": 3 } },
+      "note": "Rail line contrast against the land in the light theme."
+    },
+    {
+      "id": "d07-e-and-n-too-close",
+      "found": "2026-12-11",
+      "from": "qa/screen/notes/colour.md: E and N 10.2 apart in normal vision in the dark theme and meet in drawings 0 to 2",
+      "family": "colour",
+      "match": { "kind": "colour-close", "target": "^E~N$", "severity": "fault" },
+      "note": "Two rail colours a rider cannot tell apart where they meet."
+    },
+    {
+      "id": "d08-planted-rail-gone-from-a-drawing",
+      "found": "2026-12-12",
+      "from": "A planted fault (qa/screen/lib/data-families.mjs, plantRun): rail line A taken out of drawing 2 on the real data; qa/screen/notes/steady.md planted the same case",
+      "family": "plants",
+      "plant": "rail-gone-from-a-drawing",
+      "match": { "kind": "steady-presence", "drawing": "2", "target": "rail:A" },
+      "note": "A thing drawn at 1.5 and 2.5 but missing at 2 must be found, and must not be found on the clean data."
+    },
+    {
+      "id": "d09-planted-two-rail-lines-one-colour",
+      "found": "2026-12-12",
+      "from": "A planted fault (qa/screen/lib/data-families.mjs, plantRun): rail line T set to B's colour in drawing 2, light theme",
+      "family": "plants",
+      "plant": "two-rail-lines-one-colour",
+      "match": { "kind": "colour-close", "target": "^B~T$", "measure": { "path": "normal", "lt": 1 } },
+      "note": "Two rail lines at a distance of zero must be found, and not on the clean data."
+    }
+  ]
+}
