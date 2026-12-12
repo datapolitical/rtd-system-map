@@ -21,7 +21,7 @@ export function chooseSide(x, y, text, hitsLabel, geometry, sides = NUMBER_SIDES
 
 /** A line badge's disc is a circle layer (`letter-disc`) in the sheets that do not draw it as an icon; its letter layer's text is
  * smaller than the disc, so the disc has to be asked about too (#418, #422: marks sat on the badges' edges). Principle 2. */
-export const isBadgeDisc = (l) => l.type === 'circle' && /^letter-disc(-|$)/.test(l.id) && l.layout?.visibility !== 'none';
+export const isBadgeDisc = (l) => l.type === 'circle' && /^letter-disc(-|$)/.test(l.id) && l.layout?.visibility !== 'none' && l.paint?.['circle-opacity'] !== 0;
 
 /** Layers that read as map names or marks: symbols (not Live's own, not the invisible keep-off ones) and the badge discs. */
 export function labelLayerIds(style) {

@@ -43,6 +43,10 @@ test('an alert mark moves off a badge disc (it sat on the A/B/G badges)', () => 
   assert.equal(f.properties.hide, false);
 });
 
+test('a faded-out badge disc is not a label', () => {
+  assert.equal(isBadgeDisc({ id: 'letter-disc-14', type: 'circle', paint: { 'circle-opacity': 0 } }), false);
+});
+
 test('a bus number takes a side that misses a badge disc', () => {
   const disc = [100, 108, 124, 132]; // under the pin
   const f = { properties: { mode: 'bus', route: '19' }, geometry: { coordinates: [100, 100] } };
@@ -62,7 +66,7 @@ test('a bus number is dropped by the renderer, not drawn over a name or another 
 });
 
 const at = 1_800_000_000;
-test('vehicles are drawn at their reported coordinates, whatever the placement does with text', () => {
+test('buses and Go pills are drawn at their reported coordinates, whatever the placement does with text', () => {
   const rows = [['a', '83L', 'trip', 0, -104.99, 39.75, 90, at], ['b', '15', 'trip2', 0, -104.98, 39.76, 10, at]];
   const routes = new Map([['83L', { mode: 'bus' }], ['15', { mode: 'bus' }]]);
   const feats = vehicleFeatures({ v: 1, kind: 'snapshot', at: at * 1000, vehicles: { at, list: rows } }, routes, {}, trackIndex([]));

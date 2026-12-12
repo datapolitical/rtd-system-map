@@ -2225,9 +2225,10 @@
   labels stay as they were. Landmarks are read from RTD at build time, not
   listed in code.
 
-- 2026-12-11: Names and badges stay readable over vehicles (#418, #422). A vehicle's
-  mark is always at its reported place and heading (Principle 1; never moved,
-  spread or hidden). Only text yields: a bus's route number is laid behind the
+- 2026-12-11: Names and badges stay readable over vehicles (#418, #422). A bus's and a Go
+  pill's mark is always at its reported place and heading (Principle 1; never moved
+  or hidden). Trains are still fanned apart where they stack (spreadTrains, #366):
+  that conflicts with the rule and is left for Chris to decide. Only text yields: a bus's route number is laid behind the
   map's names and takes the renderer's own collision, so it drops before it
   covers a station or place name, a line badge or another number (Principles 4,
   2); the pin stays. Go's pills and pointers now sit behind each drawing's names
