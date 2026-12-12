@@ -88,3 +88,14 @@ CHECK_URL=http://127.0.0.1:8877 npm run check:classic
 `npm run check:recall` still checks frozen historical builds. Shared geometry,
 frequency, realtime protocol and data-processing code remain available for the
 the current map.
+
+## Heavy QA scripts take turns, inside a memory cap
+
+Workers share one machine. `scripts/qa-heavy.sh COMMAND...` waits for a
+machine-wide lock (`flock`, `/tmp/rtd-qa-heavy.lock`) and then runs the command
+in a `systemd-run --user --scope` capped at 3 GB with swap off (`RTD_QA_MEM`
+changes the cap). A script that outgrows the cap is killed instead of pushing
+the machine into swap. `check:accuracy`, `check:screen`, `check:recall` and
+`check:evidence` already go through it. Run any other heavy script the same
+way: `scripts/qa-heavy.sh node qa/<script>.mjs`. Where `flock` or
+`systemd-run` is missing (macOS) that part is skipped.
