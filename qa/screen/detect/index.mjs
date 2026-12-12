@@ -6,12 +6,15 @@ import { labelFar } from './label-far.mjs';
 import { labelOverlap } from './label-overlap.mjs';
 import { nameMissing } from './name-missing.mjs';
 import { namesUneven } from './names-uneven.mjs';
+import { endDetached, lineWobble, lineGap, markCovered, markOffLine, numberRotated, numberSparse } from './lines.mjs';
 import { chromeFaint, chromeCovers } from './chrome.mjs';
 
 export const DETECTORS = {
   'label-covered': labelCovered, 'label-faint': labelFaint, 'label-under-control': labelUnderControl, 'label-cut': labelCut,
   'label-far': labelFar, 'label-overlap': labelOverlap, 'name-missing': nameMissing, 'names-uneven': namesUneven,
   'chrome-faint': chromeFaint, 'chrome-covers': chromeCovers,
+  'end-detached': endDetached, 'line-wobble': lineWobble, 'line-gap': lineGap, 'mark-covered': markCovered, 'mark-off-line': markOffLine,
+  'number-rotated': numberRotated, 'number-sparse': numberSparse,
 };
 /** Every detector over the records: raw findings, one per instance (collect merges them). */
 export function detectAll(records, config) { return Object.values(DETECTORS).flatMap((d) => d(records, config)); }

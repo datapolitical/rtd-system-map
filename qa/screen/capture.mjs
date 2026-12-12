@@ -7,7 +7,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { VIEWPORTS, bands, bandAt } from './grid.mjs';
 import { applyPlant } from './plant.mjs';
-import { findControls, glRenderer, goTo, labelLayers, readFeatures, repaint, setPass, settleHere } from './inpage.mjs';
+import { findControls, glRenderer, goTo, labelLayers, railRoutes, readData, readFeatures, repaint, setPass, settleHere } from './inpage.mjs';
 
 // Directions on the colour cube far enough apart to tell by hue (see pixels.colourMask).
 export const CLASS_COLOURS = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [255, 0, 255], [0, 255, 255],
@@ -25,14 +25,14 @@ export async function launch(engine, { software = false } = {}) {
 }
 
 /** One page per theme: blocked service workers, stubbed analytics, Live off. */
-export async function openPage(browser, { url, theme, viewport }) {
+export async function openPage(browser, { url, theme, viewport, hash = '' }) {
   const vp = VIEWPORTS[viewport];
   const context = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: vp.dpr, colorScheme: theme, serviceWorkers: 'block' });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await stubAnalytics(page);
-  await page.goto(`${url.replace(/\/$/, '')}/?theme=${theme}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${url.replace(/\/$/, '')}/?theme=${theme}${hash}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady && window.sheetsMap, null, { timeout: 120_000 });
   await page.waitForFunction(() => !document.querySelector('#poster'), null, { timeout: 120_000 });
   await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 120_000 });
@@ -80,11 +80,13 @@ export async function captureView(session, view, dir) {
     view = { ...view, camera: { zoom: actual.zoom, lat: actual.lat, lon: actual.lon } };
   } else {
     band = bandAt(bs, view.camera.zoom);
+    // `move` (the default): the page was opened elsewhere and the camera is set after load, as a pinch ends somewhere.
+    // `link`: the page was opened on the address itself (run.mjs opens a fresh page for the view); goTo only waits until it is drawn.
     actual = await page.evaluate(goTo, { ...view.camera, expectId: band?.id ?? null });
   }
   let plant = null;
   if (view.plant) {
-    plant = { id: view.plant, ...(await applyPlant(page, view.plant, zooms.ids)) };
+    plant = { id: view.plant, ...(await applyPlant(page, view.plant, zooms.ids, view.hint ?? null)) };
     actual = await page.evaluate(() => { const c = window.sheetsMap.getCenter(); return { zoom: window.sheetsMap.getZoom(), lat: c.lat, lon: c.lng }; });
   }
   const layers = await page.evaluate(labelLayers);
@@ -116,6 +118,13 @@ export async function captureView(session, view, dir) {
   await page.evaluate(setPass, { mode: 'restore' });
   await stage(page, 'I', `${dir}/I.png`, { colours, classOf });
   await page.evaluate(setPass, { mode: 'restore' });
+  // Rail lines alone, one flat colour per route; the sheet's own rail geometry projected with the same camera.
+  const routes = await page.evaluate(railRoutes);
+  const routeColours = Object.fromEntries(routes.map((r, i) => [r, hex(CLASS_COLOURS[i % CLASS_COLOURS.length])]));
+  if (routes.length > CLASS_COLOURS.length) throw new Error('more rail routes than flat colours');
+  await stage(page, 'R', `${dir}/R.png`, { routeColours });
+  await page.evaluate(setPass, { mode: 'restore' });
+  const data = await page.evaluate(readData, { margin: 80 });
   await page.evaluate(() => { for (const el of document.querySelectorAll('.__scr-hide')) el.classList.remove('__scr-hide'); });
   await page.evaluate(repaint);
   const cap = {
@@ -123,7 +132,7 @@ export async function captureView(session, view, dir) {
     size: { ...VIEWPORTS[view.viewport] },
     camera: { requested: view.camera, actual }, drawing: band?.id ?? null, ...(picked ? { picked } : {}), ...(plant ? { plant } : {}), drawingOnScreen: drawing,
     env: { engine: session.engine, version: session.version, renderer: session.renderer, dpr: VIEWPORTS[view.viewport].dpr },
-    classes, controls, hiddenTopLevel: hidden, ...found, seconds: (Date.now() - t0) / 1000,
+    classes, controls, hiddenTopLevel: hidden, ...found, routeColours, ...data, arrive: view.arrive ?? 'move', seconds: (Date.now() - t0) / 1000,
   };
   await writeFile(`${dir}/capture.json`, JSON.stringify(cap));
   return cap;
