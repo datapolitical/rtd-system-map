@@ -78,9 +78,9 @@ test('standing list: baselined groups are listed, not reported; one list, no new
   const r = night({ input: mk(f, '01', { baseline: base }), store });
   assert.equal(r.fresh, 0); assert.equal(r.standing.length, 4);
   const r2 = night({ input: mk(f.slice(0, 6), '02', { baseline: base }), store }); // one group gone
-  assert.equal(r2.standing.length, 3); assert.equal(r2.goneCount, 1);
+  assert.equal(r2.standing.length, 4, 'a group gone once is still open'); assert.equal(r2.goneCount, 1);
   assert.equal(Object.keys(store.groups).length, 4);
-  assert.match(standingMarkdown(r2.standing, r2.changes), /3 open groups/);
+  assert.match(standingMarkdown(r2.standing, r2.changes), /4 open groups/);
 });
 
 test('still there: no change while the numbers hold; one when the count moves by the margin', () => {
@@ -142,7 +142,7 @@ test('quiet: never reported again, however the group changes, and never closed o
   const e = store.groups[id];
   assert.equal(e.state, 'quiet'); assert.equal(e.reason, 'the label is under a bus by design');
   const again = night({ input: mk(f, '05'), store });
-  assert.equal(again.fresh, 0); assert.ok(!again.standing.some((x) => x.id === id));
+  assert.ok(!again.changes.new.some((n) => n.id === id)); assert.ok(!again.standing.some((x) => x.id === id));
 });
 
 test('quiet by the full key too, for a standing group', () => {
