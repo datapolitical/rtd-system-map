@@ -242,7 +242,12 @@ Stage 3 added: the rail pass `R`, `lines.mjs` (centreline, width, wobble, gaps, 
 count), `detect/lines.mjs` (`end-detached`, `line-wobble`, `line-gap`, `mark-covered`, `mark-off-line`, `number-rotated`,
 `number-sparse`), line and mark plants, the five phone screenshots as views `shot-1` to `shot-5`, `--arrive link|move` and
 `arrival.mjs`, `wobble-sheet.mjs`. Stages 4 to 6 added the no-browser families (`truth`, `colour`, `shape`, `relations`, `steady`) and `data-checks.mjs`, which runs them
-together. Stage 4: `look/` (model reading test, audit), `report.mjs` (report.html, review.json). Not built yet: plan.
+together. Stage 4: `look/` (model reading test, audit), `report.mjs` (report.html, review.json). Stage 4c: two run modes. `npm run check:screen` is rules only and makes zero model calls
+(every kind a model was to raise has a rule where one can be written: `look/models.md`, "Rules before models").
+`npm run check:screen:weekly` adds the model step (`look/weekly.mjs`: one critique over the five standard views in both
+themes, and journey questions with known answers), on the one model named in `config.mjs` `look.model` through OpenCode
+(`look/model.mjs`), batched, a model fault counting only when a second call agrees. The report's head shows the calls,
+tokens and cost of the run.
 Numbers and judgments: stage 2 `notes/detect-run.md`, stage 3 `notes/lines-run.md`.
 
 ```

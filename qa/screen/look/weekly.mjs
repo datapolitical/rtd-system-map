@@ -104,7 +104,7 @@ export const VERIFY_SCHEMA = { type: 'object', required: ['confirms'], additiona
 
 export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuestions = 24, stations = [], critiqueOnly = false, questionsOnly = false, logPrefix = 'qa/.scratch/screen' } = {}) {
   const records = await loadRecords(runDir);
-  const m = makeModel({ logFile: `${logPrefix}/model-calls.jsonl`, maxCalls });
+  const m = makeModel({ logFile: `${runDir}/model-calls.jsonl`, cacheDir: `${logPrefix}/model-cache`, maxCalls });
   const started = Date.now();
   const report = { model, callsNote: 'see stats', critique: null, trace: [], traceWrong: [], stats: null, seconds: 0 };
 

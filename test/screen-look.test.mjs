@@ -268,3 +268,17 @@ test('batch: askBatch asks once for the whole batch, askAll pages over MAX_BATCH
   await assert.rejects(askBatch(m, { model: 'x', items: real.slice(0, 11), itemSchema: { type: 'object', required: ['v'], properties: { v: { type: 'string' } } }, intro: 'I' }), /at most/);
   assert.deepEqual(await askBatch(m, { model: 'x', items: [], itemSchema: {}, intro: 'I' }), []);
 });
+
+test('control rules: an unnamed control, and a control centred in the top quarter, are notes; the credit line and a named low control are not', async () => {
+  const { controlUnnamed, thumbReach } = await import('../qa/screen/detect/controls.mjs');
+  const rec = { id: 'v', theme: 'dark', viewport: 'phone', size: { w: 402, h: 874, dpr: 3 }, controls: [
+    { sel: '#a', name: '', box: [12, 750, 44, 44], texts: [] },
+    { sel: '#b', name: 'Search', box: [12, 12, 378, 44], texts: [{ text: 'Search' }] },
+    { sel: '#credit', name: 'Unofficial', box: [8, 20, 299, 17], texts: [] },
+    { sel: '#c', name: 'Zoom', box: [12, 802, 132, 44], texts: [] },
+  ] };
+  assert.deepEqual(controlUnnamed([rec], CONFIG).map((f) => f.target), ['#a']);
+  const t = thumbReach([rec], CONFIG);
+  assert.deepEqual(t.map((f) => f.target), ['#b']);
+  assert.equal(t[0].severity, 'note');
+});

@@ -1,3 +1,4 @@
+// (When a view folder has no A.png, the crop is cut from rider.png, the whole screen a rider sees.)
 // The reading test at the size a rider sees: the 3x crop is shrunk to 1x (css pixels) and that small picture is what the
 // model gets, with the instruction to read it as it appears. Stage 4a gave the model the 3x crop alone, which a person on a
 // phone cannot match. Valid only if it agrees with the four names a person judged on a phone (PINNED below).
@@ -6,6 +7,7 @@
 //   node qa/screen/look/read-rider.mjs table OUT.json [more.json]
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { loadRecords } from '../inputs.mjs';
@@ -28,7 +30,7 @@ export const riderPrompt = (n) => `${n === 1 ? 'The picture is' : `Each of the $
 export async function cutRider(item, dir, scale = 1) {
   // the file name must not carry the label's text (the model is shown the path): a hash of where the label is
   const base = `${dir}/p-${createHash('sha1').update(`${item.theme}|${item.view}|${item.key}`).digest('hex').slice(0, 12)}`;
-  const big = await cropFile(`${item.dir}/A.png`, item.box, { margin: 8, dpr: item.dpr, out: `${base}-3x.png` });
+  const big = await cropFile((existsSync(`${item.dir}/A.png`) ? `${item.dir}/A.png` : `${item.dir}/rider.png`), item.box, { margin: 8, dpr: item.dpr, out: `${base}-3x.png` });
   if (scale === 3) return big;
   const img = await loadImage(await readFile(big)), k = scale / item.dpr, w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
   const cv = createCanvas(w, h), cx = cv.getContext('2d');

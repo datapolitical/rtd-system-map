@@ -138,6 +138,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         const rep = await runWeekly(out, { stations });
         console.log(`weekly model step: ${rep.stats.calls} calls, ${rep.stats.input + rep.stats.output} tokens, cost ${rep.stats.cost}, ${rep.seconds}s; trace-wrong ${rep.traceWrong.length}`);
       } else console.log('rules-only run: zero model calls');
+      const { buildReport } = await import('./report.mjs');
+      const rates = JSON.parse(await readFile(new URL('./notes/look/audit-rates.json', import.meta.url), 'utf8').catch(() => '{}'));
+      const rep = await buildReport(out, { rates });
+      await writeFile(`${out}/report.html`, rep.html);
+      if (rep.review) await writeFile(`${out}/review.json`, JSON.stringify(rep.review, null, 1));
+      console.log(`${out}/report.html${rep.error ? ' (no views: error page)' : ''}`);
     }
     console.log(`wrote ${out} (${summary.views.length} views, ${summary.errors.length} errors)`);
     if (summary.errors.length) process.exitCode = 1;

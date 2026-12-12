@@ -52,6 +52,7 @@ export const CONFIG = {
     bigCap: 6,          // css px of glyph height per line: names drawn at 11.5 px have 8, the small ones 4 (p07 measure); two sizes, not a continuum
     neighbourPx: 200,   // css px: an unnamed station this near on the same line is a neighbour
   },
+  controls: { reachTop: 0.25 }, // thumb-reach: controls centred above this share of the screen height are out of a low thumb's reach (a note)
   chrome: {
     invisibleRatio: 2, // text with no ink at all against its ground is not shown (the Live hint while Live is off): nothing to read, so nothing faint (judged sheet: 8 of 17)
     invisibleOpacity: 0.05, // text drawn at (about) no opacity is not shown: the Live hint while Live is off (the ratio alone cannot tell it from map noise in the light theme)

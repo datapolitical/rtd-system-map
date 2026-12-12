@@ -54,7 +54,7 @@ export async function cropPair(f, rec, dir) {
   const { box, margin } = auditBox(f, rec), dpr = rec.size.dpr, base = `${dir}/${safe(f.kind)}-${safe(f.key)}`;
   const own = f.box ?? null;
   await cropFile(`${rec.dir}/rider.png`, box, { margin, dpr, out: `${base}-rider.png` });
-  await cropFile(`${rec.dir}/A.png`, box, { margin, dpr, out: `${base}-map.png` });
+  await cropFile(existsSync(`${rec.dir}/A.png`) ? `${rec.dir}/A.png` : `${rec.dir}/rider.png`, box, { margin, dpr, out: `${base}-map.png` });
   if (own) {
     // outline the finding's own box on the rider crop (for label-far the cut is wider than the box)
     await cropFileOutlined(`${rec.dir}/rider.png`, box, margin, own, dpr, `${base}-rider.png`);
@@ -108,7 +108,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       index[kind] = [];
       for (const [i, f] of picked.entries()) {
         const rec = by.get(`${f.theme}|${f.view.id}`);
-        if (!rec || !existsSync(`${rec.dir}/A.png`)) continue;
+        if (!rec || !existsSync(`${rec.dir}/rider.png`)) continue; // no A.png kept: the map picture is cut from rider.png
         const files = await cropPair(f, rec, `${dir}/crops`);
         index[kind].push({ id: `${kind}#${i + 1}`, kind, key: f.key, theme: f.theme, view: f.view.id, sentence: f.text, severity: f.severity, level: f.level, files, pool });
       }
