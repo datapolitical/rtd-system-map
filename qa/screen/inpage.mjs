@@ -41,7 +41,7 @@ export async function repaint() {
 
 /**
  * Paint-property-only passes. mode: 'B' (labels transparent), 'C' (labels alone on black in class
- * colours), 'K' (labels alone on black in their own colours), 'I' (icons alone on black), 'restore'. Never touches visibility, layout or the style, so placement is not rerun.
+ * colours), 'T' (label text transparent, icons kept), 'K' (labels alone on black in their own colours), 'I' (icons alone on black), 'restore'. Never touches visibility, layout or the style, so placement is not rerun.
  */
 export function setPass({ mode, colours, classOf }) {
   const map = window.sheetsMap;
@@ -65,6 +65,7 @@ export function setPass({ mode, colours, classOf }) {
         set(l.id, 'text-opacity', 0);
         continue;
       }
+      if (mode === 'T') { set(l.id, 'text-opacity', 0); continue; }
       if (mode === 'B') { set(l.id, 'text-opacity', 0); set(l.id, 'icon-opacity', 0); continue; }
       const cur = map.getPaintProperty(l.id, 'text-opacity');
       set(l.id, 'text-opacity', typeof cur === 'number' ? (cur > 0.01 ? 1 : 0) : ['case', ['>', cur ?? 1, 0.01], 1, 0]);
@@ -73,7 +74,7 @@ export function setPass({ mode, colours, classOf }) {
       set(l.id, 'icon-opacity', 0);
       continue;
     }
-    if (mode === 'B') continue;
+    if (mode === 'B' || mode === 'T') continue;
     if (l.type === 'background') { set(l.id, 'background-color', '#000000'); set(l.id, 'background-opacity', 1); }
     else if (l.type === 'fill') set(l.id, 'fill-opacity', 0);
     else if (l.type === 'line') set(l.id, 'line-opacity', 0);

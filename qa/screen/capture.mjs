@@ -76,6 +76,8 @@ export async function captureView(session, view, dir) {
   await page.screenshot({ path: `${dir}/A.png` });
   await stage(page, 'B', `${dir}/B.png`, { colours, classOf });
   await page.evaluate(setPass, { mode: 'restore' });
+  await stage(page, 'T', `${dir}/T.png`, { colours, classOf });
+  await page.evaluate(setPass, { mode: 'restore' });
   await stage(page, 'C', `${dir}/C.png`, { colours, classOf });
   await page.evaluate(setPass, { mode: 'restore' });
   await stage(page, 'K', `${dir}/K.png`, { colours, classOf });

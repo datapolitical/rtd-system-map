@@ -156,19 +156,25 @@ export function strength(img, color) {
 }
 
 /**
- * Glyph pixels (mask) where A does not show what the label alone would give. `K` is the label alone
- * on black in its own colours, `B` the map without labels, `s` the glyph's strength (coverage) in
- * the flat-colour picture: the expected pixel is K + (1 - s) * B, the ink composited over the
- * ground. Anything else in A is painted over the label, or the label is missing.
+ * Glyph pixels (mask) where the text is not what a rider reads: A does not show the label's own
+ * colour over the ground, or A is no different from the ground. `ground` is the map with this
+ * label's text hidden (icons kept), `K` the label alone on black in its own colours, `s` the glyph's
+ * strength (coverage) in the flat-colour picture: expected = K + (1 - s) * ground, the ink
+ * composited over what is behind it. A pixel that differs from that is painted over; a pixel that
+ * equals the ground (within `eq`) has no text on it a rider can tell apart, whatever painted it:
+ * a dark line over dark text is as lost as a white one.
  */
-export function deviates(A, B, K, mask, s, tol = 40) {
+export function deviates(A, ground, K, mask, s, tol = 40, eq = 12) {
   const out = new Uint8Array(mask.length);
   for (let i = 0; i < mask.length; i++) {
     if (!mask[i]) continue;
     const j = i * 4, k = Math.min(1, s[i]);
-    let d = 0;
-    for (let c = 0; c < 3; c++) d = Math.max(d, Math.abs(A.data[j + c] - (K.data[j + c] + (1 - k) * B.data[j + c])));
-    if (d > tol) out[i] = 1;
+    let d = 0, same = 0;
+    for (let c = 0; c < 3; c++) {
+      d = Math.max(d, Math.abs(A.data[j + c] - (K.data[j + c] + (1 - k) * ground.data[j + c])));
+      same = Math.max(same, Math.abs(A.data[j + c] - ground.data[j + c]));
+    }
+    if (d > tol || same <= eq) out[i] = 1;
   }
   return out;
 }

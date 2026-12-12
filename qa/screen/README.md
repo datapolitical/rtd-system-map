@@ -215,4 +215,30 @@ remembered. A run that captured nothing is an error and an alert, never an empty
 
 ## How to run
 
-(Filled in as the stages land.)
+Built so far: `grid.mjs` (the `pins` set), `capture.mjs`, `pixels.mjs`, `measure.mjs`, `run.mjs`, `pins.json`.
+Not built yet: detectors, collect, look, report, score, plan, plants, the other sets.
+
+```
+npm run dev                       # serves this checkout on $PORT (needs PORT, LIVE_PORT)
+npm run check:screen -- --url http://127.0.0.1:$PORT --set pins
+npm run check:screen -- --url https://map.chrisfnicholson.com --set pins --engine webkit --theme dark
+npm run check:screen -- --url URL --set pins --only p01-8.9,p06 --keep --out qa/.scratch/screen/mine
+node qa/screen/compare.mjs RUN_A RUN_B   # largest per-label difference in ink between two runs
+node --test test/screen-*.test.mjs       # unit tests (no browser)
+```
+
+Flags: `--url` (required), `--set` (only `pins`), `--engine chromium|webkit` (default chromium),
+`--theme dark|light` (default: each pin's own), `--viewport phone|phone-bars`, `--only` (view ids
+containing any of the comma-separated strings), `--keep` (keep A, B, T, C, K, I), `--software`
+(Chromium without the GPU flags), `--out DIR` (default `qa/.scratch/screen/<run id>/`, git-ignored).
+
+Output per view, in `<out>/pin-<id>/`: `rider.png` and `record.json` (with `--keep`: also `capture.json`
+and the passes), plus `<out>/summary.json` (engine, GL renderer, seconds per view, labels, unstable) and
+`<out>/style-<theme>.json`. Capture writes `capture.json` and the passes; measure reads them, writes
+`record.json` and deletes the passes.
+
+Passes (all by paint properties only; placement is never rerun): `A` map without controls; `B` labels' text
+and icons transparent; `T` label text transparent, icons kept (what is behind the text); `C` labels alone on
+black, one flat colour per class, halos off; `K` labels alone on black in their own colours; `I` icons
+alone on black. Where this differs from the design above (`T`, `K`, `I`, how `covered` and `ink` are
+computed) see `notes/first-run.md`.

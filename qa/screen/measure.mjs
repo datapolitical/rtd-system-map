@@ -120,7 +120,7 @@ function cutEdges(gbox, f, size) {
 
 export async function measureView(dir, { keep = false } = {}) {
   const cap = JSON.parse(await readFile(`${dir}/capture.json`, 'utf8'));
-  const [A, B, C, K, I] = await Promise.all(['A', 'B', 'C', 'K', 'I'].map((n) => readFile(`${dir}/${n}.png`).then(decodePng)));
+  const [A, B, T_, C, K, I] = await Promise.all(['A', 'B', 'T', 'C', 'K', 'I'].map((n) => readFile(`${dir}/${n}.png`).then(decodePng)));
   const { w, h } = A, dpr = cap.size.dpr;
   const D = difference(A, B, T.diff);
   const lit = litMask(C), litI = litMask(I);
@@ -130,7 +130,7 @@ export async function measureView(dir, { keep = false } = {}) {
   let n = 0;
   for (const [cls, info] of Object.entries(cap.classes)) {
     const mask = colourMask(C, info.colour);
-    const dev = deviates(A, B, K, mask, strength(C, info.colour), T.deviate);
+    const dev = deviates(A, T_, K, mask, strength(C, info.colour), T.deviate);
     const landed = mask.map((v, i) => (v && !dev[i] ? 1 : 0));
     const { labels: comp, items } = components(dilate(mask, w, h, T.gap), w, h);
     for (const item of items) {
@@ -199,6 +199,6 @@ export async function measureView(dir, { keep = false } = {}) {
     strays, summary: { labels: labels.length, unstable: labels.filter((l) => !l.stable).length, strays: strays.length },
   };
   await writeFile(`${dir}/record.json`, JSON.stringify(record));
-  if (!keep) await Promise.all(['A', 'B', 'C', 'K', 'I'].map((n) => rm(`${dir}/${n}.png`, { force: true })));
+  if (!keep) await Promise.all(['A', 'B', 'T', 'C', 'K', 'I'].map((n) => rm(`${dir}/${n}.png`, { force: true })));
   return record;
 }
