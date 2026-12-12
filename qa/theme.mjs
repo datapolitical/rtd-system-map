@@ -53,7 +53,7 @@ try {
     await ready();
     const button = page.getByRole('button', { name: 'Dark mode', exact: true });
     for (const zoom of SHEETS.map((x) => x.zoom)) {
-      await page.evaluate((zoom) => window.sheetsMap.jumpTo({ zoom }), zoom); await ready();
+      await page.evaluate((zoom) => { window.sheetsMap.jumpTo({ zoom }); }, zoom); await ready();
       const before = await page.evaluate(() => ({ center: window.sheetsMap.getCenter().toArray(), zoom: window.sheetsMap.getZoom(), pick: window.sheetsPick, state: window.sheetsMap.getGlobalState(), card: document.querySelector('#card').textContent }));
       for (const expected of [other, system]) {
         await button.focus(); await page.keyboard.press('Enter'); await palette(expected);

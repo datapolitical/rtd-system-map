@@ -23,11 +23,68 @@ command once a model is reachable (`look/read-rider.mjs run`, `look/audit.mjs ru
 | model | reading clean / spread / pinned (1x, 10 per call) | audit agreement single vs batched (/40) | journeys (/24) | tokens, cost and plan use per weekly run |
 | --- | --- | --- | --- | --- |
 | Haiku (stored, stage 4b) | 21/30 clean; pinned 3/4 exact (Eastlake one digit off); spread: see `notes/look-b.md` | not stored by label | not run | not run |
-| Muse Ember 1.1 (free, chosen) | 17/30 / 14/30 / 3/4 | 22/40 | 5/24 on the old truths (see below) | 336,527 tokens (weekly step), cost 0; plan use: free model, none |
-| Qwen3.8-max | 26/30 / 21/30 / 4/4 | not measured | not measured | not measured: a full weekly run was not measured (reading only: 54,247 tokens, reported cost 0.43; plan percent not read) |
+| Muse Ember 1.1 (free, chosen) | 17/30 / 14/30 / 3/4 | 22/40 | 5/24 on the old truths; 22/24 on the corrected questions (part 5, first pass, 2 wrong; second look not completed) | 336,527 tokens (weekly step), cost 0; plan use: free model, none |
+| Qwen3.8-max | 26/30 / 21/30 / 4/4 | not measured | not measured (part 5: three attempts timed out at 300 s, call cap reached) | not measured: a full weekly run was not measured (reading only: 54,247 tokens, reported cost 0.43; plan percent not read) |
 | Opus (`claude-opus-5-5`) | 25/30 / 14/30 / 0/4 (all four cannot-read, typed "E stlake / 1 4th Ave", "RidgeGate", "De ver Airport", "W eat Ridge / Ward Road") | 28/40 | 13/24 on the corrected questions, 0 trace-wrong | reading 326,700 tokens, $0.73; weekly step 373,196 tokens, $1.01; about $1.73 and 700,000 tokens a run (reading + weekly step); plan percent of the weekly limit: not available (no usage reading on this Mac), tokens only |
 | Astra 6.2 (`gpt-6.2-astra`) | not measured (`model_not_in_accessible_catalog`: not on the Codex account) | not measured | not measured | not measured |
 | Astra 6.3 (`gpt-6.3-astra`, Codex, default reasoning) | 23/30 / 15/30 / 1/4 (pinned: "E stlake / 1 4th Ave", "RidgeGate P way", "De ver Airport" cannot-read; "Wheat Ridge / Ward Road" exact) | not measured (batched only, by the budget; batched answers 5 true / 8 false / 27 cannot tell; agrees with Opus's batched verdicts on 21 of 40 and its single ones on 21) | 17/24 on the corrected questions, 4 trace-wrong | reading 386,656 tokens; weekly step 737,816 tokens; about 1,124,000 tokens a run; plan use about 1.3% of the weekly limit for the weekly step alone, about 2.0% with the reading arm (estimates, see Part 4) |
+
+## Judging with an answer key (4d, part 5)
+
+**The items and the key were frozen first.** `notes/look/judge-items.json` (id, sentence, crop files; no kind, no source, nothing that reveals the answer),
+`judge-key.json` (id to fault true/false, with where each item came from) and the crop pictures in `notes/look/judge-crops/` were built by
+`look/judge.mjs build` and committed before the first model call. 40 items: 20 real faults, 20 false claims, shuffled with a fixed seed.
+Real: 13 findings that match the owner's pins as `score.mjs` matches them (the pin's kind, its view, its targets), 7 planted faults from `plant.mjs`.
+False: a crop of a label measured clean (stable, ink 0.95+, nothing over, under or cut, no finding touching it; a flat bus number for number claims)
+with the sentence of a real finding of the same kind and the label's own name swapped in, one false claim per real item's kind. Prompt, schema, crop pairs
+and ten per call are the audit's. The scored answer is the audit's `sentence` verdict.
+
+**Results (20 real faults, 20 false claims; "cannot tell" is counted on its own and is never right).**
+
+| model | calls | right | wrong | cannot tell | real faults caught /20 | false claims rejected /20 | tokens (in + out) | cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ember (`opencode-go/muse-ember-1.1-free`) | 4 | 37 | 3 | 0 | 19 | 18 | 243,188 (156,588 + 86,600) | free |
+| Qwen3.8-max | 3 answered of 7 tried (timeouts) | 29 of 30 answered (10 unanswered) | 0 | 1 | 16 of the 17 faults among the 30 answered (of 20: 16) | 13 of the 13 false claims among the 30 answered (of 20: 13) | 39,193 | 0.29 reported |
+| Astra 6.3 (`gpt-6.3-astra`, `xhigh`) | 4 | 29 | 2 | 9 | 10 | 19 | 273,426 (267,258 + 6,168) | plan use below |
+| Opus (`claude-opus-5-5`) | 4 | 33 | 2 | 5 | 15 | 18 | 380,609 (364,343 + 16,266) | $0.93 |
+
+Qwen did not finish: the last batch of ten (items 31 to 40 in file order) timed out three times at 300 seconds, so Qwen has 30 answered and 10 unanswered
+(the 30 answered hold 17 faults and 13 false claims; against all 20 and 20 Qwen has 16 caught and 13 rejected, with the 10 unanswered counted as neither right nor wrong, so its 29 right is out of 40 and not comparable to the others' complete runs).
+Qwen's 7 judging invocations plus 3 journey attempts (all timed out) are 10 of its 12 calls; the cap was not hit, but a third journey retry could not
+have finished. **Qwen has no journeys score.**
+
+What the numbers say, without a choice: Ember answered every item and was right on 37 of 40 (19 of 20 faults caught, 18 of 20 false claims rejected); Opus and
+Astra say "cannot tell" on 5 and 9, which keeps them from being wrong (2 each) but also from being right: Astra catches only 10 of 20 faults and Opus 15, and both reject
+18 to 19 false claims. On this key a model that commits wins; the false claims were the easy half for all four (13 to 19 of 20 rejected). The key's limits:
+the real side is 13 pin findings and 7 planted ones; 6 of the 13 pin findings are the same pin's rotated bus numbers (p14), and a few real kinds (end-detached,
+line-wobble, label-overlap, chrome-faint, 5 items) have no false twin, because there are not enough pin findings of the name kinds; the false claims are
+name, bus-number and label-faint sentences with a clean label's name swapped in, so a model that reads the sentence's numbers against the picture does well on them.
+A model's score on 40 items moves by 2.5 points per item.
+
+**Journeys, corrected questions (24 per model).** Ember 22/24 (first pass on the capture made in part 5; the 2 wrong are Lincoln (answered "T" only) and one
+Union Stn ("A, B, C, E, F, G, N and W"); the second look failed twice with an answer that was not JSON, so trace-wrong is not measured for Ember). Scoring is the
+existing `isRight` (a set of the network's own line letters; a letter that is not a line of the network, such as "D", is ignored, so an extra "D" did not count against Ember at Union Stn).
+Qwen: not run, every attempt timed out (3 attempts of the 3 batches, then the cap). Opus 13/24 and Astra 17/24 are the part 3 and part 4 runs (their own captures, the same
+24 questions drawn by the same rule), so the four are not strictly the same pictures. The `Journey questions:` line below stays as it is: Ember reached 20 of 24,
+but its two wrong answers differ from each other and are not a consistent wrong answer.
+
+**Cost of one weekly run, per model** (the weekly step: critique, check, journeys, second look; plus the reading arm where measured):
+
+| model | tokens | money or plan use |
+| --- | --- | --- |
+| Ember | 336,527 (weekly step, part 4c); journeys first pass alone about 78,000 | free |
+| Qwen3.8-max | not measured as a weekly step (reading arm 54,247; this part's judging 39,193 over 3 batches) | about 0.29 reported per 3 batches of ten pictures pairs; shared OpenCode plan |
+| Astra 6.3 | 737,816 (weekly step); about 1,124,000 with the reading arm | about 1.3 percent of the Codex weekly limit (2.0 with reading), from part 4 |
+| Opus | 373,196 (weekly step); about 700,000 with reading | $1.01 (weekly step); about $1.73 with reading |
+
+Codex plan use for Astra's four judging calls (read from the `rate_limits` of Codex's own session log by a small probe call before and after): 5-hour window
+44 percent before, 74 after; weekly window 36 before, 41 after. The probes themselves were slow and one hung and was repeated, and the account is shared, so the
+5 points of the weekly window are an upper bound for 273,426 tokens (about 5 percent is far above part 4's 1.3 percent for 737,816 tokens; the difference is other work).
+
+Gotcha found: `opencode run` picks up the repo's `opencode.json` through the `PWD` environment variable even when the child's folder is empty, and then answers
+"OpenCode Go requires an API key". Run model scripts as `env PWD=/tmp node ...` from the repo (nothing was fixed in `model.mjs`; the judging script names its
+own model as allowed for the run, so Opus needs no change to `look.premium`). `look.model` is unchanged (Ember).
+
 
 ## Part 2 (4d): no premium model was reachable yet (since measured: parts 3 and 4)
 
