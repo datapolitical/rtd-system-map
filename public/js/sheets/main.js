@@ -1342,8 +1342,8 @@ map.once('idle', () => {
 });
 
 // --- Offline (sw.js) ------------------------------------------------------------------
-// Asked for only once the opening view is drawn and the reader has it (whenSettled), so it
-// never slows it (DESIGN.md, "Quality floor"). On the first visit the files already fetched
+// The worker is registered once the opening sheet is drawn and the files are saved once the map
+// is idle (afterIdle), so it never slows the opening (DESIGN.md, "Quality floor"). On the first visit the files already fetched
 // are handed to it to keep; from then on it sees every request itself.
 //
 // Every tile, the sheets' and the ground's, is fetched by the page itself (the "early" protocol,
@@ -1365,7 +1365,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 // The worker is REGISTERED as soon as the opening sheet has drawn (#417), not once the reader has
-// settled: registering fetches and saves nothing (the saving below waits for whenSettled), but a
+// settled: registering fetches and saves nothing (the saving below waits for map idle), but a
 // visit that ended before the 5 s settle left no worker, so its return visit was not answered
 // from saved copies (job 268: worker 0, 1.4 s against 0.7 s for the first visit).
 const registered = 'serviceWorker' in navigator
