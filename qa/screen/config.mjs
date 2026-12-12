@@ -1,0 +1,64 @@
+// Every threshold of the detectors, with where it came from. A threshold is never loosened to pass a
+// build (README, "Scoring"); change one only with `npm run check:screen:score` (score.mjs) before and after.
+export const CONFIG = {
+  // label-covered (calibrated on pin 1 and the judged crops of notes/first-run.md, see notes/detect-run.md)
+  covered: {
+    struck: 0.05,       // coveredPx: ink lands on the name. Denver Airport (0.074) and Wheat Ridge (0.059) are struck and read.
+    lost: 0.20,         // coveredPx with `covered` at least lostLetters: Eastlake (0.208), RidgeGate (0.243) lose letters a reader must guess.
+    lostLetters: 0.5,   // letter-level `covered`: half the name's pixels sit in letters that are hit. Both numbers must agree for "lost".
+    shortChars: 8,      // names of at most this many letters ("Union Stn", "Lincoln") are read from fewer letters, but known by sight:
+    shortLost: 0.40,    //   they are lost only above this coveredPx (Union Stn at 8.9 is 0.335 and reads; the letter rule alone said 1.0).
+    minCause: 0.3,      // share of the covered pixels that a line or another label explains (coveredBy); below it the text is just faint against plain ground
+    hiddenSkip: 0.5,    // a label this much hidden by a control is reported as under a control, not as covered (judged sheet: seven of 25 were that)
+    underSkip: 0.5,     // box mostly inside a control's box: the control's finding, not this one's
+    onLineClasses: ['freeway', 'street-name', 'bus-number', 'bus-stack', 'bus-street'], // our style classes for text set on a line (judged sheet 2: nine of 25 were these, by design)
+    minPx: 12,          // glyph pixels: fewer is too small to judge (measure.mjs: minGlyph)
+  },
+  faint: {
+    share: 0.25,        // README table: a quarter of the landed text is under 3:1 against its surround
+    perClass: ['freeway', 'express-shield', 'place'], // grey by design (shields, muted place names): one finding per class, not per label
+    skipClasses: ['letter-chip', 'letter'], // text on its own disc: the ring around the glyph takes in the disc's edge and the halo, so the measure is not about the text (judged sheet: white T on red flagged)
+    hiddenSkip: 0.5,    // mostly under a control: label-under-control's finding
+    underSkip: 0.5,     // box mostly inside a control's box: the same
+    tinyOnly: ['street-name'], // muted by the basemap's style: a finding only when the text is also tiny (judged sheet 3: light-theme street names of 12 px and more read)
+    tinyPx: 9,          // css px: the smaller side of the name's box; dark-theme street names at 4 to 9 px were the real ones
+  },
+  control: {
+    hidden: 0.10,       // the brief: a tenth of the text hidden or dimmed under 3:1 by a control
+    faultClasses: ['name'], // a station name under a control is a fault; a hidden shield, chip or bus number is a note (the rider loses the name, not the decoration)
+  },
+  cut: {
+    classes: ['name'],  // network names; a basemap name at the edge of a window is normal
+  },
+  far: {
+    nearestOther: 1,    // a name nearer another station's mark than its own (ratio of distances)
+    maxPx: 16,          // css px from the name box to its own mark. Set by the Yale pin: its name floats away at 17 px, the usual gap is 5 to 14 (notes/detect-run.md gives the share of names this flags)
+    slipPx: 8,          // css px: the smaller gap (across or down) from the name to its mark's centre. Beside or above the mark is 0; Yale's diagonal float is 9. Of names 16+ px off, this keeps the diagonal ones (notes/detect-run.md has the share)
+    relative: 1.25,     // times the usual gap of the names in the same view (median of at least minNames): Yale is 1.46, a name beside a thick trunk at high zoom 1.0 to 1.2
+    minNames: 4,
+    hubFactor: 3,       // a hub's mark is a big shape and its name sits to one side by design (Union Station: 45 px)
+    leaderPx: 24,       // a pointer arrow within this distance of the name's box is its leader line
+  },
+  overlap: {
+    share: 0.05,        // share of a label's text pixels that meet another label's text
+  },
+  missing: {
+    edgeX: 70,          // css px: a mark nearer a side edge than this has its name off screen (judged sheet: 9 of 21 were marks at an edge)
+    edgeY: 24,
+    controlMargin: 40,  // css px: a mark this near a control may have its name under it (that is label-under-control's finding)
+    nearPx: 60,         // an unattributed name piece within this of the mark is its name
+  },
+  uneven: {
+    bigCap: 6,          // css px of glyph height per line: names drawn at 11.5 px have 8, the small ones 4 (p07 measure); two sizes, not a continuum
+    neighbourPx: 200,   // css px: an unnamed station this near on the same line is a neighbour
+  },
+  chrome: {
+    invisibleRatio: 2, // text with no ink at all against its ground is not shown (the Live hint while Live is off): nothing to read, so nothing faint (judged sheet: 8 of 17)
+    invisibleOpacity: 0.05, // text drawn at (about) no opacity is not shown: the Live hint while Live is off (the ratio alone cannot tell it from map noise in the light theme)
+    faintRatio: 4.5,    // WCAG AA for text
+    covers: 0.20,       // share of the screen the controls may cover (phone: the bars and the card)
+    middle: [1 / 3, 2 / 3], // the middle third of the screen height: controls may not sit over it
+  },
+  basemapClasses: ['place', 'freeway', 'express-shield'], // our own style classes for names that are not the network's: findings are notes
+  link: { origin: process.env.RTD_SITE_URL ?? '' },       // never a real address in a file; read from the environment
+};
