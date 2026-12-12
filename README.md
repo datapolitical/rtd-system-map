@@ -64,7 +64,7 @@ ports are assigned automatically. Stop both servers when finished.
 [DESIGN.md](DESIGN.md) is the source of truth for the objective, audience,
 data, map design, interface and milestones. Read it before changing the map,
 the interface or the data pipeline (CLAUDE.md says the same). When a decision
-changes, update it and add a line to its decision log. Nothing about RTD's
+changes, update it and add a line to docs/decision-log.md. Nothing about RTD's
 network is written into the code; the build derives it from RTD's data.
 
 ### Layout

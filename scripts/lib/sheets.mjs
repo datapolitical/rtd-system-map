@@ -1794,7 +1794,7 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
     // the junction, which would otherwise take it onto another street again.
     // Allowing no shared end and the extra pixel (route 11 at Monaco/Leetsdale)
     // moves a few neighbouring source samples just past two pixels, up to 2.16;
-    // accepted 2026-12-04 (DESIGN.md, decision log).
+    // accepted 2026-12-04 (docs/decision-log.md).
     if (guides && !ladder && keep.length === 2 && drop.length === 1 && keep.some((side) => long(side) <= slim + 1)) {
       const moved = routesOf(drop[0].map((r) => r.o)), other = keep.map((side) => routesOf(side.map((r) => r.o)));
       if (moved.length === 1 && other.every((rs) => rs.length === 1) && new Set([moved[0], ...other.flat()]).size === 3) {
