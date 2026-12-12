@@ -19,11 +19,10 @@ with a build in `public/data/`. Captures go to `qa/.scratch/perf/` (ignored by g
   `qa/fade-review/recorded`, moving every vehicle a little on each push, so runs
   repeat. In Network, Live and Go downtown at each zoom it does three pans and a
   zoom in and out, and records long tasks (with the script behind each, from the
-  long-animation-frame entries; "ours" means a first-party script, not
-  `vendor/`), frame gaps, whether vehicles just off screen are already in the
+  long-animation-frame entries; "ours" means first-party scripts, not `vendor/`, account
+  for at least 25 ms of it), frame gaps, whether vehicles just off screen are already in the
   mode's source, and whether any vehicle moved when a feed update landed
-  mid-pan. It then pushes a minute of refreshes (main-thread task time in the
-  two seconds after each push, less the idle median) and enters Go with
+  mid-pan. It then pushes a minute of refreshes (the main-thread time of the page's message handler and timer callbacks in the 2.5 s after each push, timed in the page; rendering shows in the frame gaps) and enters Go with
   location on and off, counting camera moves. Exit 1 lists each broken budget;
   the JSON is in `qa/.scratch/interaction/`. Run it on every change to Live, Go,
   panning, zooming or the modes (docs/verification.md). Known failing example:
