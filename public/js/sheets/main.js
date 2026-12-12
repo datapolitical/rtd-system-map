@@ -4,7 +4,7 @@ import { wholeFit, roomFrom } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
 import { pickFrom, pickCard, familyCard, routeList, busFallback } from './pick.js';
 import { onLivePhrases } from '../live-phrases.js';
-import { readView, writeView, drawsRoute, renamedRoutes } from './address.js';
+import { readView, writeView, withMode, drawsRoute, renamedRoutes } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId } from './drawing-handoff.js';
@@ -207,7 +207,7 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
-watchKeepout(map, () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#live-button'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#key'), document.querySelector('#credit')]);
+watchKeepout(map, () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#credit')]);
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
   routesVisible: () => routeLines,
@@ -447,7 +447,7 @@ function keepVisible() {
   if (!selectedAt || card.hidden || !map.isStyleLoaded()) return;
   const box = map.getContainer().getBoundingClientRect();
   const p = map.project(selectedAt);
-  const blocks = [card, document.querySelector('#steps'), document.querySelector('#credit'), themeButton, searchBar, document.querySelector('#live-button'), document.querySelector('#live-status.shown, #live-status.fading')]
+  const blocks = [card, document.querySelector('#steps'), document.querySelector('#credit'), themeButton, searchBar, document.querySelector('#mode-control'), document.querySelector('#live-status.shown, #live-status.fading'), document.querySelector('#go-strip:not([hidden])')]
     .filter((el) => el && !el.hidden).map((el) => {
       const r = el.getBoundingClientRect();
       return { left: r.left - box.left, top: r.top - box.top, right: r.right - box.left, bottom: r.bottom - box.top };
@@ -897,8 +897,12 @@ function slotRect(slot) {
   const box = map.getContainer().getBoundingClientRect();
   const steps = document.querySelector('#steps').getBoundingClientRect();
   const toggle = themeButton.getBoundingClientRect();
-  const live = document.querySelector('#live-status.shown, #live-status.fading') ?? document.querySelector('#live-button');
-  const top = live.getBoundingClientRect().bottom - box.top + 12;
+  const live = document.querySelector('#live-status.shown, #live-status.fading') ?? document.querySelector('#mode-control');
+  // Go's line hangs below the mode control in the same stack (#400): the key's top slots start
+  // under the whole stack, or the line prints over the key's rows.
+  const goStack = ['#go-line:not([hidden]):not(.sr)'].map((s) => document.querySelector(s)).filter(Boolean);
+  const stackBottom = Math.max(live.getBoundingClientRect().bottom, ...goStack.map((e) => e.getBoundingClientRect().bottom));
+  const top = stackBottom - box.top + 12;
   const w = keyBox.offsetWidth;
   const h = keyBox.offsetHeight;
   const left = slot.endsWith('left') ? steps.left - box.left : toggle.right - box.left - w;
@@ -928,6 +932,13 @@ function slotFree(slot, stops) {
     const box = map.getContainer().getBoundingClientRect();
     const c = card.getBoundingClientRect();
     if (overlaps(r, { left: c.left - box.left, top: c.top - box.top, right: c.right - box.left, bottom: c.bottom - box.top }, 8)) return false;
+  }
+  // Go's strip along the bottom (#400) is HTML over the map like the card: no slot under it.
+  const strip = document.querySelector('#go-strip:not([hidden])');
+  if (strip) {
+    const box = map.getContainer().getBoundingClientRect();
+    const g = strip.getBoundingClientRect();
+    if (overlaps(r, { left: g.left - box.left, top: g.top - box.top, right: g.right - box.left, bottom: g.bottom - box.top }, 8)) return false;
   }
   return true;
 }
@@ -1000,7 +1011,10 @@ if (keyBox) {
   // the key so it never sits under any of them (PR #394 review, serious).
   for (const [sel, opts] of [['#locate-status', { childList: true, characterData: true }],
     ['#locate-tip', { attributes: true, attributeFilter: ['hidden'], childList: true }],
-    ['#locate-off', { attributes: true, attributeFilter: ['hidden'] }]]) {
+    ['#locate-off', { attributes: true, attributeFilter: ['hidden'] }],
+    // Go's line appears and changes without a map move (#400): re-place the key then,
+    // or it stays printed over by the stack it has just grown under.
+    ['#go-line', { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, characterData: true }]]) {
     const el = document.querySelector(sel);
     if (el) new MutationObserver(() => requestAnimationFrame(placeKey)).observe(el, opts);
   }
@@ -1079,6 +1093,7 @@ listButton?.addEventListener('click', showList);
 // A plain visit keeps its plain address until the view changes: it is the opening view, and the
 // loading picture is fetched early only for an address without one (index.html).
 const opening = writeView({ zoom: zooms[OPENING], center: home });
+let mode = 'network'; // the map's mode (#400): Network, Live or Go; the address carries it, never Go's rider position
 function remember(e) {
   if (e?.locate) return; // S3 privacy: a locate-driven move never reaches the address/share link
   const centreNow = map.getCenter().toArray();
@@ -1087,7 +1102,7 @@ function remember(e) {
   // sits on the blue dot must not write that centre. Pan away and the chosen
   // view is written normally again.
   if (own && Math.abs(centreNow[0] - own[0]) < 1e-4 && Math.abs(centreNow[1] - own[1]) < 1e-4) return;
-  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked });
+  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked, mode });
   if (hash === location.hash || (!location.hash && hash === opening)) return;
   history.replaceState(history.state, '', hash);
 }
@@ -1106,6 +1121,7 @@ addEventListener('hashchange', (event) => {
   selectedAt = null;
   map.jumpTo({ zoom: clampZoom(v.zoom), ...(v.center ? { center: v.center } : {}) });
   applyAddressPick(v.pick);
+  if (v.mode !== mode) setMode(v.mode, { ask: false });
 });
 // A picked route in the address opens its card too, as a tap on it would: closing the card
 // clears the pick, the same as after a tap. A rail line's chip takes its colour from the map.
@@ -1114,11 +1130,12 @@ const readDirectory = () => (directory ??= fetch(new URL('../../data/directory.j
   .then((d) => { timeWindows = d.windows ?? {}; return d; }));
 const routeEntry = (p) => readDirectory().then((d) => d.routes.find((r) => r.route === p.route && r.mode === p.mode) ?? null);
 // Positions are optional: keep Live's code off the opening map's critical path.
+// The mode control (#400): Network | Live | Go. Network is the map as it always was; Live adds the vehicles
+// and alerts; Go adds a list of what is heading toward the rider.
 const liveButton = document.querySelector('#live-button');
-let startingLive = false;
-const startLive = async () => {
-  if (startingLive) return;
-  startingLive = true;
+const modeButtons = { network: document.querySelector('#network-button'), live: liveButton, go: document.querySelector('#go-button') };
+let startingLive = null, goView = null, modeRun = 0;
+const ensureLive = () => (liveView ? Promise.resolve(liveView) : (startingLive ??= (async () => {
   liveButton.setAttribute('aria-busy', 'true');
   const status = document.querySelector('#live-status');
   status.textContent = 'Loading live positions…';
@@ -1126,17 +1143,58 @@ const startLive = async () => {
   placeKey();
   try {
     const { initLive } = await import('../live.js');
-    liveView = initLive(map, { meta, directory: readDirectory, theme, changed: placeKey });
+    liveView = initLive(map, { meta, directory: readDirectory, theme, changed: placeKey, controlled: true });
     window.sheetsLive = liveView; // QA hooks (capture.mjs), like window.sheetsMap
-    liveButton.removeEventListener('click', startLive);
-    liveButton.click();
+    return liveView;
   } catch {
     status.textContent = 'Live positions aren’t loading right now. Try Live again.';
     placeKey();
-  } finally { startingLive = false; liveButton.setAttribute('aria-busy', 'false'); }
-};
-liveButton.addEventListener('click', startLive);
+    return null;
+  } finally { startingLive = null; liveButton.setAttribute('aria-busy', 'false'); }
+})()));
+// The mode is in the share link; Go's rider position never is. Only the mode part of the address is
+// rewritten here, so a camera still sitting on the rider's dot is never written either (#386, S3).
+function writeMode() {
+  const next = withMode(location.hash || opening, mode);
+  if (next !== location.hash && !(next === opening && !location.hash)) history.replaceState(history.state, '', next === opening ? location.pathname + location.search : next);
+}
+async function setMode(next, { ask = true } = {}) {
+  if (!['network', 'live', 'go'].includes(next)) return;
+  const run = ++modeRun;
+  if (next !== 'network') {
+    const live = await ensureLive();
+    if (!live || run !== modeRun) { if (run === modeRun && !live) next = 'network'; else return; }
+  }
+  mode = next;
+  for (const [name, button] of Object.entries(modeButtons)) button.setAttribute('aria-pressed', String(name === next));
+  if (next === 'network') { goView?.exit(); liveView?.setOn(false); }
+  else {
+    liveView.setOn(true);
+    if (next === 'live') goView?.exit();
+    else {
+      if (!goView) {
+        const [{ initGo }, liveCode] = await Promise.all([import('../go-view.js'), import('../panel/live.js')]);
+        if (run !== modeRun) return;
+        const streamUrl = new URL('../../live/stream?for=card', import.meta.url);
+        streamUrl.protocol = streamUrl.protocol === 'https:' ? 'wss:' : 'ws:';
+        goView ??= initGo({ map, live: liveView, locate: locateView, liveCode, streamUrl: streamUrl.href,
+          loadStops: () => fetch(new URL('../../data/stops.geojson', import.meta.url)).then((r) => { if (!r.ok) throw new Error('stops'); return r.json(); }),
+          els: { root: document.documentElement, line: document.querySelector('#go-line'), strip: document.querySelector('#go-strip'), control: document.querySelector('#mode-control'), finder: document.querySelector('#finder') } });
+      }
+      goView.enter({ ask });
+    }
+  }
+  writeMode();
+  placeKey();
+}
+liveButton.addEventListener('click', () => setMode('live'));
+modeButtons.network.addEventListener('click', () => setMode('network'));
+modeButtons.go.addEventListener('click', () => setMode('go'));
 liveButton.disabled = false;
+modeButtons.go.disabled = false;
+// A shared link in Live or Go opens that mode. It never asks for the rider's location: that waits for a tap on Go's
+// location button, as everywhere else (#386).
+if (asked?.mode && asked.mode !== 'network') setMode(asked.mode, { ask: false });
 // A picked route framed whole in the map left clear above its card.
 // Route search frames it at the closest zoom that leaves room for the card.
 function frame(r) {

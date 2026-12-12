@@ -51,7 +51,7 @@ test('main.js puts the layer last among the sheet layers, before Live and locate
   const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
   assert.match(main, /style\.layers\.push\(keepoutLayer\(/);
   assert.ok(main.indexOf('keepoutLayer(') < main.indexOf('const live = liveView?.styleParts'));
-  for (const sel of ["'#finder .bar'", "'#steps'", "'#theme-toggle'", "'#locate-toggle'", "'#live-button'"]) assert.ok(main.includes(`document.querySelector(${sel})`), sel);
+  for (const sel of ["'#finder .bar'", "'#steps'", "'#theme-toggle'", "'#locate-toggle'", "'#mode-control'"]) assert.ok(main.includes(`document.querySelector(${sel})`), sel);
   assert.match(main, /watchKeepout\(map,/);
 });
 

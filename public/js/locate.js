@@ -77,7 +77,7 @@ export const appleMobile = () => {
     return Boolean(ios && !/CriOS|FxiOS|EdgiOS/.test(ua) && (/Safari/i.test(ua) || standalone));
   } catch { return false; }
 };
-export function initLocate(map, { button, offButton = null, status = null, statusMs = 6000, tip = null, tipClose = null, isAppleMobile, geolocation, permissions, storage, doc } = {}) {
+export function initLocate(map, { onFix = null, button, offButton = null, status = null, statusMs = 6000, tip = null, tipClose = null, isAppleMobile, geolocation, permissions, storage, doc } = {}) {
   const store = storage ?? (() => { try { return globalThis.localStorage; } catch { return null; } })();
   const remember = (on) => { try { store?.setItem(CHOICE_KEY, on ? 'on' : 'off'); } catch {} };
   const rememberedOn = () => { try { return store?.getItem(CHOICE_KEY) === 'on'; } catch { return false; } };
@@ -97,6 +97,7 @@ export function initLocate(map, { button, offButton = null, status = null, statu
   let centredOnce = false, welcomed = false; // per on-period: centre + pill once (S2/M3), not per fix
   let centredCentre = null; // the centre a locate easeTo actually put the camera on (S3): later fixes must not move this
   let suspended = false, choiceWritten = rememberedOn();
+  let centreExtra = {}; // Go (#400): the zoom to take when it asks for the one centring
   let statusTimer = null;
   const say = (text) => {
     if (!status) return;
@@ -141,10 +142,11 @@ export function initLocate(map, { button, offButton = null, status = null, statu
     if (!welcomed) { welcomed = true; say('You are shown as the blue dot.'); } // transient: later fixes must not restart its timer (M3)
     maybeShowTip();
     lastCentre = [longitude, latitude];
+    onFix?.(); // Go (#400) reads lastCentre; the fix itself goes nowhere else
     // Centre once per activation (S2): later fixes only move the dot, so the
     // rider can pan away. {locate:true} eventData tells main.js this move must
     // never be written to the address/share link (S3 privacy).
-    if (centre && !centredOnce && map.easeTo) { centredOnce = true; centredCentre = [...lastCentre]; map.easeTo({ center: lastCentre }, { locate: true }); }
+    if (centre && !centredOnce && map.easeTo) { centredOnce = true; centredCentre = [...lastCentre]; map.easeTo({ center: lastCentre, ...centreExtra }, { locate: true }); centreExtra = {}; }
   };
   let startFailed = false;
   const onErr = (err) => {
@@ -157,7 +159,7 @@ export function initLocate(map, { button, offButton = null, status = null, statu
   const startWatch = (centre = true) => {
     const g = geo();
     if (!g?.watchPosition) { say('Location is not available in this browser.'); return; }
-    if (watchId !== null) { if (centre && lastCentre && !centredOnce && map.easeTo) { centredOnce = true; centredCentre = [...lastCentre]; map.easeTo({ center: lastCentre }, { locate: true }); } return; }
+    if (watchId !== null) { if (centre && lastCentre && !centredOnce && map.easeTo) { centredOnce = true; centredCentre = [...lastCentre]; map.easeTo({ center: lastCentre, ...centreExtra }, { locate: true }); centreExtra = {}; } return; }
     if (centre) { centredOnce = false; welcomed = false; } // explicit start only: a suspend/resume restart must not re-centre or re-say the pill (review minor 3)
     startFailed = false;
     const id = g.watchPosition(
@@ -228,5 +230,13 @@ export function initLocate(map, { button, offButton = null, status = null, statu
     },
     styleChanged() { if (active) ensure(); },
     off: () => off(),
+    // Go (#400): entering it is the rider's own action, so it may start locate (asks once, like a tap on
+    // the button) or, when it is already on, centre once more. Never starts a second watch.
+    start(extra = {}) {
+      if (active && lastCentre) { centredCentre = [...lastCentre]; map.easeTo?.({ center: lastCentre, ...extra }, { locate: true }); return; }
+      centreExtra = extra;
+      startWatch(true);
+    },
+    get denied() { return startFailed; },
   };
 }

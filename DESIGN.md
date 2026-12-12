@@ -408,7 +408,54 @@ routes near a named place within 10 seconds.
 
 ### 2. Live: what's running now
 
-One button, always on screen, labeled **Live**. Turning it on redraws the same
+**Modes (#400).** One segmented control at the top, always on screen:
+**Network | Live | Go**. Network is the map as it always was and the default
+when the page opens. Live is the Live described below, under that name; the map
+does not move when it is chosen. **Go** is for catching a bus: it keeps Live's
+vehicles and alerts and adds, around the rider:
+
+- each vehicle heading toward them as a compact marker, like the departures
+  map Chris gave as the reference: a small filled pill with the route number
+  inside and a pointer on the side it is heading. Nothing is written beside a
+  marker. Its colour comes from RTD's data (a rail line's own GTFS colour; a
+  bus's service tier, in the order the data's frequencies give). The first
+  marker, the bus being caught, is larger than the rest. Markers never sit on
+  each other, on a neighbour's pointer or on the rider's dot; one with no
+  clear place is not drawn, and its route is still in the list;
+- one list at the bottom, "Coming toward you": a row a route, soonest first,
+  four at most, each with the marker's badge, which way it is going
+  (Northbound, Eastbound…, from the vehicle's own heading), when ("3 min"
+  from RTD's prediction at a stop near them where the feed has one; "est.",
+  straight-line distance at a walking-pace bus speed, where it does not) and
+  how far. Tapping a row says "this is the one I'm catching": it becomes the
+  first row and the large marker. Under the rows, one line: how many more are
+  heading this way or the nearest stop, the alerts nearby, and why this is from the
+  map centre when it is;
+- a quiet map: the network's lines, stop rings and alert badges are drawn at
+  under half strength and Live's small marks for other vehicles are left out,
+  so the markers are what the eye lands on. Names keep their full strength.
+  Leaving Go puts every value back;
+- less furniture: the search folds to a round button at the top right, beside
+  the mode switch, and opens to the full field when tapped; the zoom steps,
+  the theme button and the key step aside until Go is left.
+
+Entering Go is the rider's own action, so it uses the opt-in location of #386
+under the same rules: the browser is asked once, only on that tap; location
+centres the map on the rider once, and panning is never fought. With location
+off or denied, Go works from the map centre ("From here") and says so.
+Location that Go turned on goes off again when Go is left, so Network and
+Live are as they were; location the rider already had on stays on. The
+rider's position stays in the page's memory: not in the address, history,
+storage or any request. The relay is asked for predictions at the stops
+nearest the map's centre rounded to about a kilometre, the same area the map's
+own requests already show. The mode is in the share link
+(`#14/39.72/-104.99?mode=go`), never Go's rider position; a link that opens in
+Go asks for nothing and works from the map centre. The control and Go's list
+are keep-out rectangles like every control (#366): names stay out from under
+them. The control fits a 375 px phone with the Live age pill inside
+its segment.
+
+Live, as before: one button's worth of behavior, now a segment. Turning it on redraws the same
 map for right now:
 
 - **Frequency:** lines are drawn by how often they run over the next 90
@@ -3251,7 +3298,9 @@ The page rewrites it in place when movement ends or a route is picked.
 Opening it restores the same view and optional route card. Closing the card
 clears the pick. A plain visit keeps its plain address until the view changes.
 An address that names no view or a centre off the map opens the default
-view. Routes removed from the build are dropped from old links.
+view. Routes removed from the build are dropped from old links. A mode other
+than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider
+position is never written.
 
 ### Link preview
 
@@ -4366,6 +4415,43 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   audience, but not the default view.
 
 ## Decision log
+
+- 2026-12-11: Go, names after leaving it (#400): a name that a Go marker
+  pushed to the other side of its station stays there after Go is left, until
+  the map is moved enough to place it afresh (the map library keeps a name
+  where it last was while that place is free). Chris chose to merge as is,
+  over blinking every name off and on when leaving Go, or letting markers sit
+  on names. Lines, stops, vehicles and controls come back exactly.
+- 2026-12-11: Go made calm (#400), picked by Chris from real-data pictures
+  after "easy to read at a glance ... not too crowded" and "time and distance
+  somewhere else on the screen": one list at the bottom instead of the top
+  line, chips and stop cards (the same buses were listed three times); a quiet
+  map; markers with nothing beside them, and his note "Your markers are not as
+  compact as the ones from the other departures map. I think we can do a lot
+  better", so they are about two thirds the size; the search as "a little mini
+  version with just a magnifying glass in a circle" at the top right that
+  "expand[s] when you tap it". Network and Live are unchanged.
+- 2026-12-11: Around me now (#400), picked by Chris from pictures: look A,
+  "Around you (map first)"; switch S1, a segmented control at the top; and, for
+  the camera, his note: "Instead, let's add a third option up top and call it
+  Go, and that's what you use when you're trying to catch a bus. And change
+  Now to Live." So the modes are Network | Live | Go (Live is today's Live
+  under its name; Go is look A for catching a bus). Go entering centres on the
+  rider once and never fights a pan; its predictions come from RTD where the
+  feed has them and say "est." otherwise; the share link holds the mode and
+  never the rider's position. Later the same day, on how the vehicles look in
+  Go: "No, I want them to look like the way they do in the other map where the
+  vehicles numbers are inside. Like I want it to be a special color and all of
+  that, not just black thing with a highlight." So approaching vehicles are
+  coloured pills with the number inside and a heading tip. Chris then chose
+  from pictures how Go's time labels sit, answering "other" with a screenshot
+  of another live map (kept in the references folder, not this repo): no
+  time or distance labels beside the vehicles on the map (the chips carry
+  the times); vehicles are solid pills with the number inside and a white,
+  dark-edged pointer on the side they are heading; colour by service; pills
+  may overlap a little rather than hide (so no "+N" merging). Pills and
+  pointers draw above map names, which yield. See "2. Live:
+  what's running now".
 
 - 2026-12-10: Tile building omits consecutive equal integer vertices from
   bus, rail and picked route paths (#193). MapLibre already skips those before
