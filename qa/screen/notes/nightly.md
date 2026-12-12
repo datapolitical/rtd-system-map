@@ -78,4 +78,33 @@ agent turn to run the brief.
 
 ## The proof run (2026-12-12)
 
-RESULTS
+Mac job 360 followed `nightly-job.md` from this branch, word for word, on the Ember model (`mac/screen-nightly-run1`;
+nothing pushed). Mac job 361 then ran the findings list on its output twice, and the tests.
+
+| measure | value |
+|---|---|
+| run time | 527 s (8.8 min): no-browser checks 264 s (shape 69 s, relations 178 s, colour 9 s, steady 5 s, truth 3 s), browser 263 s over 35 views |
+| peak memory | 2645 MB (this process and everything it started; the largest family, `shape`, 2660 MB on its own) |
+| result folder | 4.1 MB (30 files: `nightly.json`, `summary.json`, `report.html` 1.9 MB, 27 crops) |
+| groups | 107 fault groups, 471 instances: 80 in the baseline, 27 new |
+| failed | nothing (every family and the browser run reported) |
+| findings list, first run | `5 new, 0 gone, 102 standing` |
+| findings list, second run, same input | `0 new, 0 gone, 107 standing` |
+| tests | `nightly.test.mjs` 21 of 21; `npm test` 1356 passed, 0 failed, 3 skipped |
+
+The 5 new titles (worst first); each is complete in `new.md` and its picture file exists:
+
+1. A name covered: B
+2. A name covered: R
+3. A name covered: W
+4. A name covered: Union Stn
+5. A name covered: Denver Airport
+
+The other 22 new groups (17 `label-under-control`, 2 more `label-covered`, 3 `name-missing`) are on the standing list with
+the 80 baselined ones: 102. The second run's 107 standing is those 102 plus these 5, now reported.
+
+The same 107 keys came out of three earlier runs on GitHub's runners (software rendering) and of this one on the Mac
+(GPU), so the keys do not depend on where the run is.
+
+Side finding, not fixed here: the live page logs `The layer 'rail-0' does not exist in the map's style and cannot be
+queried for features` (the page health check's job).
