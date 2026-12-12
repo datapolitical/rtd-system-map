@@ -17,6 +17,8 @@ const views = {
   'civic-z16': [16, 39.7403, -104.9875],
   '16th-z16': [16, 39.7459, -104.9931],
   'downtown-z13': [13, 39.7510, -104.9900],
+  'region-z11': [11, 39.7400, -104.9900],
+  'region-z10': [10, 39.7400, -104.9900],
 };
 const ROT_STOPS = Array.from({ length: 12 }, (_, i) => i * 30);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
