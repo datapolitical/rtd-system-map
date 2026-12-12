@@ -70,6 +70,7 @@ about 2 GB), writes one `findings.json` (with `family`, severity from each famil
 - `pins-data.json`: known faults the checks must keep finding, each with where it came from; some say "not here"
   (a fault raised there is a miss of the checker); two are planted into the real data and must be found there and not
   on the clean data. Score: found, missed, raised, not run.
+- `decision-kinds.mjs`: one row per finding kind with the decision-log entries it was squared against (stage 5, `notes/decisions.md`); a kind with no row fails `stage5.test.mjs`, and a kind where the map breaks a decision gets the citation added to its text.
 - `baseline-data.json`: the keys of today's faults (notes left out). `--against baseline` lists faults that are new and
   faults that are gone; `--update-baseline` rewrites it. A key is `family|kind|drawing|theme|target`.
 - CI: `.github/workflows/screen-data.yml` runs it on a pull request that changes `qa/screen/**` or the build, and writes the

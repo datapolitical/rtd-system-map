@@ -2,6 +2,7 @@
 // themes is one finding with its worst instance, a count and the zoom range. Writes findings.json and a crop per
 // finding (the rider's screen with the box drawn, beside the map alone). Compares with an earlier findings.json:
 // new, still, gone. Pure parts are exported for tests; the crops need pictures on disk.
+import { citeDecision } from './decision-kinds.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
@@ -89,6 +90,7 @@ export async function writeCrop(f, rec, file, { pad = 28 } = {}) {
  */
 export async function collect({ raw, records, out, previous = null }) {
   const findings = merge(raw);
+  for (const f of findings) citeDecision(f);
   const recFor = new Map(records.map((r) => [`${r.theme}|${r.id}`, r]));
   let cropped = 0;
   for (const f of findings) {

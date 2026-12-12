@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { diffBaseline, faultKeys, normalise, reportMarkdown, scoreDataPins, summarise } from './lib/data-score.mjs';
+import { citeDecision } from './decision-kinds.mjs';
 import { FAMILIES, PLANT_FAMILY, ROOT } from './lib/data-families.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -99,6 +100,7 @@ export async function main(a) {
     changes = diffBaseline({ findings, baseline: await readJson(baselineFile), ran, failed });
     await writeFile(path.join(outDir, 'changes.json'), JSON.stringify(changes, null, 1));
   }
+  for (const f of findings) citeDecision(f);
   const report = reportMarkdown({ summary, pins: score, changes, seconds: summary.seconds });
   await writeFile(path.join(outDir, 'findings.json'), JSON.stringify({ version: 1, made: summary.made, summary, findings }, null, 1));
   await writeFile(path.join(outDir, 'summary.json'), JSON.stringify(summary, null, 1));

@@ -86,6 +86,8 @@ export async function steadyStyle({ root = ROOT, theme, only = null } = {}) {
     const inkLayers = style.layers.filter((l) => l.type === 'line' && mine(l) && INK.test(base(l))).map((l) => ({
       id: l.id, filter: filterOf(l), color: prep(l, 'line-color', 'paint_line'), width: prep(l, 'line-width', 'paint_line'), opacity: prep(l, 'line-opacity', 'paint_line'),
     }));
+    const casingLayer = style.layers.find((l) => l.type === 'line' && mine(l) && base(l) === 'rail-casing');
+    const casingOf = casingLayer ? { filter: filterOf(casingLayer), color: prep(casingLayer, 'line-color', 'paint_line') } : null;
     const lines = new Map();
     const marks = new Map();
     const w = (e, f) => (e ? Number(e.evaluate({ zoom }, f)) || 0 : 1);
@@ -100,7 +102,12 @@ export async function steadyStyle({ root = ROOT, theme, only = null } = {}) {
         if (!hits.length) { lines.set(key, { ...c, drawn: false, own: p.color ?? null }); continue; }
         const top = hits.at(-1);
         const { rgb, a } = rgbaOf(top.color.evaluate({ zoom }, feature));
-        lines.set(key, { ...c, drawn: true, color: rgb, alpha: a * (top.opacity ? Number(top.opacity.evaluate({ zoom }, feature)) : 1), width: Math.max(...hits.map((l) => w(l.width, feature))), layer: top.id, own: p.color ?? null });
+        // A pale rail line keeps RTD's colour and is drawn over a darker same-hue casing
+        // (decision log 2026-11-01; style.js railInk/LIGHT_SHADE_MOST): expose it so the
+        // contrast check measures what the rider sees, the same as a station mark's halo.
+        let casing = null;
+        try { if (c && casingOf && casingOf.color && casingOf.filter({ zoom }, feature)) casing = rgbaOf(casingOf.color.evaluate({ zoom }, feature)).rgb; } catch { casing = null; }
+        lines.set(key, { ...c, drawn: true, color: rgb, alpha: a * (top.opacity ? Number(top.opacity.evaluate({ zoom }, feature)) : 1), width: Math.max(...hits.map((l) => w(l.width, feature))), layer: top.id, own: p.color ?? null, ...(casing ? { casing } : {}) });
       }
     }
     // marks: one per distinct (layer, colour)

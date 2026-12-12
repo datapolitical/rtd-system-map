@@ -1,5 +1,6 @@
 // The steady checks on made-up data (qa/screen/steady.mjs): for each kind one planted fault that is found
 // and its clean twin that raises nothing. No RTD names or numbers.
+import { railInk } from '../public/js/sheets/style.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STEADY_CONFIG } from '../qa/screen/lib/steady-config.mjs';
@@ -156,13 +157,16 @@ test('colour-ground: 2.999:1 does not pass and 3:1 does (the ratio is WCAG\'s, o
   assert.ok(faint.findings.some((f) => f.target.startsWith('f~land')), 'opacity lowers the contrast as drawn');
 });
 
-test('truth-colour: a rail line far from its feed colour is a note; one nearer another route\'s colour is a fault; a match is nothing', () => {
+test('truth-colour: a rail line far from the colour the ink rule gives its feed colour is a note; one nearer another route\'s is a fault; a match is nothing', () => {
+  // The drawn colour is judged against the map's own ink rule (decision log 2026-11-01, style.js railInk), so the matches are the rule's colours.
   const feed = { A: 'ff0000', B: '0000ff' };
+  const rgb = (c) => railInk('light', `#${c}`).line.match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16));
+  const [ra, rb] = [rgb(feed.A), rgb(feed.B)];
   const lines = (a, b) => [draw('0', [line('A', a, 4, { rail: true }), line('B', b, 4, { rail: true })])];
-  assert.deepEqual(truthColour({ drawings: lines([255, 0, 0], [0, 0, 255]), feed, cfg }).findings, []);
-  const far = truthColour({ drawings: lines([255, 120, 120], [0, 0, 255]), feed, cfg });
+  assert.deepEqual(truthColour({ drawings: lines(ra, rb), feed, cfg }).findings, []);
+  const far = truthColour({ drawings: lines([ra[0], 160, 160], rb), feed, cfg });
   assert.deepEqual(far.findings.map((f) => [f.target, f.severity]), [['route:A', 'note']]);
-  const swapped = truthColour({ drawings: lines([0, 0, 250], [0, 0, 255]), feed, cfg });
+  const swapped = truthColour({ drawings: lines(rb, rb), feed, cfg });
   assert.equal(swapped.findings.find((f) => f.target === 'route:A').severity, 'fault');
 });
 
