@@ -1,5 +1,6 @@
 ## Decision log
 
+- 2026-12-11: Stop-group key fully on screen (#423, Principle 2): the key kept its natural width wherever it stood (`width: max-content`, capped by the screen), and its corner placement is clamped inside the map, so measuring it at the right edge no longer measures the squeezed width and pushes it off the edge. Vehicle markers untouched; the key still picks a free corner covering the least of the network.
 - 2026-12-11: Go's opening zoom race fixed (issue #419, from #405). Go opened
   at about zoom 10 instead of 14.5 because the re-centre made when the list
   first padded the map replaced the zoom ease with a centre-only one, and
@@ -2246,3 +2247,14 @@
   Live (and with it Go's pills) is removed by construction. Origin note: a fresh
   `?mode=go` link does not auto-start the locate watch (#386), so Go reads from the map
   centre — unchanged by this fix. (Fixes #420)
+- 2026-12-11: Names and badges stay readable over vehicles (#418, #422). A vehicle's
+  mark is always at its reported place and heading (Principle 1; never moved
+  or hidden). Trains too (#426): the fanning of stacked trains
+  (spreadTrains, #366) is removed; trains overlap and only a letter may drop (the renderer drops a letter that meets a name or another letter; the pin stays). Only text yields: a bus's route number is laid behind the
+  map's names and takes the renderer's own collision, so it drops before it
+  covers a station or place name, a line badge or another number (Principles 4,
+  2); the pin stays. Go's pills and pointers now sit behind each drawing's names
+  and badges (they were above, which covered "Union Station" and the A/B/G/N/C
+  badges), and still always draw. Alert marks and numbers now also keep off a
+  line badge's disc (a circle layer the placement never asked about). Supersedes
+  Go's "names yield to markers" of 2026-12-11 earlier that day.

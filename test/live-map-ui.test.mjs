@@ -59,6 +59,10 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
   assert.equal(map.layers.size, 10, 'five vehicle layers, three Live 2b alert layers and two Go layers, pill and pointer (#400)');
   assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
+  // #422: Go's pills and pointers sit behind each drawing's names and badges (never over them), and still always draw.
+  const parts = live.styleParts('dark', [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 } }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }]);
+  for (const id of ['live-go-pill-1', 'live-go-tip-1']) assert.ok(parts.under.some((x) => x.layer.id === id && x.before === 'n1'), `${id} is placed before the first name`);
+  assert.ok(!parts.over.some((l) => l.id.startsWith('live-go-')), 'nothing of Go draws over the names');
   // Go's quiet map (#400): the network's lines step back while Go is on, and come back exactly as they were.
   const faded = ['case', ['boolean', ['feature-state', 'dim'], false], 0.3, 1];
   map.layers.set('sheet-line', { id: 'sheet-line', type: 'line', source: 'sheet-14', paint: { 'line-opacity': faded } });

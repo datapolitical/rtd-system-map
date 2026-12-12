@@ -910,7 +910,9 @@ function slotRect(slot) {
   const top = stackBottom - box.top + 12;
   const w = keyBox.offsetWidth;
   const h = keyBox.offsetHeight;
-  const left = slot.endsWith('left') ? steps.left - box.left : toggle.right - box.left - w;
+  // Fully on screen at its natural width at any corner (#423, Principle 2): the width is its
+  // own (index.html, width: max-content), never the squeezed width of wherever it last stood.
+  const left = Math.max(12, Math.min(slot.endsWith('left') ? steps.left - box.left : toggle.right - box.left - w, box.width - 12 - w));
   const locateEl = slot.endsWith('left') ? document.querySelector('#locate-toggle') : null;
   const offEl = slot.endsWith('left') ? document.querySelector('#locate-off') : null;
   const statusEl = slot.endsWith('left') ? document.querySelector('#locate-status') : null;
