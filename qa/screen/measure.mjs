@@ -14,6 +14,7 @@ export const T = {
   halo: 9,        // device px a text halo can reach from its glyph
   strayMin: 8,    // device px of unexplained A/B difference that counts as stray ink
   minGlyph: 12,   // device px below which a label is too small to judge (unstable)
+  reach: 40,      // css px a feature without a build box may sit from its label and still be it
   attach: 8,      // css px a feature may sit outside a component's box and still be it
 };
 
@@ -57,9 +58,10 @@ export function attach(box, cls, features, taken) {
       if (o / Math.min(area(built), area(box)) < 0.25) continue;
       score = 1 - o / Math.min(area(built), area(box));
     } else {
-      const near = candidates(f).filter((p) => inside(p, box, T.attach));
-      if (!near.length) continue;
-      score = 1 + Math.min(...near.map((p) => dist(p, [box[0] + box[2] / 2, box[1] + box[3] / 2]))) / 100;
+      const d = Math.min(...candidates(f).map((p) => boxDistance(p, box)));
+      // A label with no build box may sit off its anchor (variable placement): nearest unclaimed feature wins.
+      if (d > T.reach || (taken.has(f) && d > T.attach)) continue;
+      score = 1 + d / 100 + (taken.has(f) ? 1 : 0);
     }
     if (score < bestScore) { best = f; bestScore = score; }
   }
