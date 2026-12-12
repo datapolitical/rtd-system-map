@@ -67,7 +67,7 @@ const state = (page) => page.evaluate(() => {
 });
 async function shot(page, ctx, tag, { sim = false, check = false } = {}) {
   await page.evaluate((sim) => { document.querySelector('.simloc-tag')?.remove(); if (!sim) return; const t = document.createElement('div'); t.className = 'simloc-tag'; t.textContent = 'simulated location';
-    t.style.cssText = 'position:fixed;right:12px;top:45%;z-index:9999;background:#161c28;color:#fff;font:600 11px system-ui,sans-serif;padding:4px 8px;border-radius:10px'; document.body.appendChild(t); }, sim);
+    t.style.cssText = 'position:fixed;left:0;top:0;z-index:9999;background:#161c28;color:#fff;font:600 8px/10px system-ui,sans-serif;padding:0 4px'; document.body.appendChild(t); }, sim);
   const d = await state(page);
   const png = await page.screenshot({ path: path.join(OUT, `${tag}.png`) });
   const seen = check ? await markersSeen(ctx, png, d.marks) : null;
