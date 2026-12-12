@@ -123,13 +123,38 @@ test('a stale feed, and a feed that does not cover today, are found', () => {
   assert.equal(of(run(mapData(), feedTexts({ end: '20300105' })), 'truth-feed').length, 1);
 });
 
-test('a drawing that drops a station of a line it shows is found, naming the drawing', () => {
-  const data = mapData();
-  data.sheets[2] = data.sheets[2].filter((f) => f.properties.id !== 102);
-  const f = of(run(data), 'truth-drawn');
+test('a drawing that drops stations gives one finding: fault if finest or an end is dropped, else a note', () => {
+  const only = (f) => f.filter((x) => x.kind === 'truth-drawn');
+  const pad = (data) => data.sheets[2].push(...Array.from({ length: 6 }, () => bus('B1'))); // keep sheet 2 the finest
+  const drop = (data, id, mapId) => { data.sheets[id] = data.sheets[id].filter((f) => f.properties.id !== mapId); };
+  // finest drawing (2) drops a middle station of X and Y's neighbour: one finding, a fault, counts in the text
+  let data = mapData();
+  pad(data);
+  drop(data, '2', 102); drop(data, '2', 101);
+  let f = only(run(data));
   assert.equal(f.length, 1);
-  assert.equal(f[0].drawing, '2');
-  assert.equal(f[0].key, 'truth-drawn|2|line X / station 102');
+  assert.equal(f[0].key, 'truth-drawn|2|drawing 2');
+  assert.equal(f[0].severity, 'fault');
+  assert.equal(f[0].measure.dropped, 2);
+  assert.match(f[0].text, /2 station/);
+  assert.deepEqual(f[0].evidence.byLine.X.map((s) => s.mapId).sort(), [101, 102]);
+  // a coarser drawing (1) dropping only middle stations: a note
+  data = mapData();
+  pad(data);
+  data.sheets[1] = data.sheets[1].filter((x) => x.properties.route !== 'Y'); // only X, whose middle stations are not ends
+  drop(data, '1', 101);
+  f = only(run(data));
+  assert.equal(f.length, 1);
+  assert.equal(f[0].drawing, '1');
+  assert.equal(f[0].severity, 'note');
+  // a coarser drawing dropping an end station of its line: a fault
+  data = mapData();
+  pad(data);
+  drop(data, '1', 103);
+  f = only(run(data));
+  assert.equal(f.length, 1);
+  assert.equal(f[0].severity, 'fault');
+  assert.equal(f[0].measure.endStations, 1);
 });
 
 test('a bus route missing from the finest drawing, and one drawn but not in the feed, are found', () => {

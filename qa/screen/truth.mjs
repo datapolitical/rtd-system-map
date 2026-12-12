@@ -195,25 +195,41 @@ export function truth({ feed, data, today, published = null }) {
     summary.push({ line: l, stations: line.served.size, ends: [...feedEnds].map((id) => feed.stations.get(id)?.name), ok });
   }
 
-  // truth-drawn: what each drawing shows of each line.
+  // truth-drawn: what each drawing shows of each line. One finding per drawing. A fault when it is the
+  // finest drawing or drops an end station; otherwise a note (coarser drawings thin stations on purpose,
+  // and the check cannot know which thinning is wanted).
+  const sheetIds = Object.keys(data.sheets);
+  const finest = [...sheetIds].sort((a, b) => data.sheets[b].length - data.sheets[a].length)[0];
   for (const [id, features] of Object.entries(data.sheets)) {
     const showing = new Set(features.filter((f) => f.properties.kind === 'rail').map((f) => f.properties.route));
     const present = new Set(features.filter((f) => f.properties.kind === 'station').map((f) => String(f.properties.id)));
+    const byLine = {};
+    const gone = new Set(), goneEnds = new Set(); // distinct stations (a shared one counts once)
     for (const l of [...showing].sort()) {
       const m = matched.get(l);
       if (!m) continue;
       const ends = new Set(Object.values(feed.lines.get(l).common).flatMap((ids) => [ids[0], ids[ids.length - 1]]));
       for (const [feedId, f] of m.byFeed) {
         if (present.has(String(f.properties.id))) continue;
-        const isEnd = ends.has(feedId);
-        out.push(finding('truth-drawn', { drawing: id, target: `line ${l} / station ${f.properties.id}`, text: `Drawing ${id} shows line ${l} but has no ${isEnd ? 'end ' : ''}station "${f.properties.name}".`, measure: { end: isEnd }, evidence: { name: f.properties.name, mapId: f.properties.id } }));
+        const end = ends.has(feedId);
+        (byLine[l] ??= []).push({ name: f.properties.name, mapId: f.properties.id, end });
+        gone.add(f.properties.id);
+        if (end) goneEnds.add(f.properties.id);
       }
     }
+    const dropped = gone.size, droppedEnds = goneEnds.size;
+    if (!dropped) continue;
+    const lineCount = Object.keys(byLine).length;
+    const fault = id === finest || droppedEnds > 0;
+    out.push(finding('truth-drawn', {
+      drawing: id, target: `drawing ${id}`, severity: fault ? 'fault' : 'note',
+      text: `Drawing ${id}${id === finest ? ' (the finest)' : ''} shows ${showing.size} rail line(s) but has no station feature for ${dropped} station(s) across ${lineCount} line(s), ${droppedEnds} of them end stations.`,
+      measure: { dropped, lines: lineCount, endStations: droppedEnds, finest: id === finest },
+      evidence: { byLine },
+    }));
   }
 
   // truth-bus
-  const sheetIds = Object.keys(data.sheets);
-  const finest = sheetIds.sort((a, b) => data.sheets[b].length - data.sheets[a].length)[0];
   const drawnBy = (id) => new Set((data.sheets[id] ?? []).filter((f) => ['bus', 'bus-pair', 'bus-label', 'bus-stack'].includes(f.properties.kind)).flatMap((f) => words(f.properties.routes)));
   // The map draws a family of routes under one code (its routes carry the feed's names in `gtfs`).
   const members = new Map();

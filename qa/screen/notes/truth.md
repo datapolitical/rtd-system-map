@@ -3,7 +3,7 @@
 Run: `node qa/screen/truth.mjs` on 2026-12-11 (America/Denver) against the feed RTD published that day
 (version `Sep26-37419-23-24-20261203-104401`, valid 20260927 to 20270327) and the copied `public/data`.
 Window: the 14 days from today. The map was built from the same feed (same version and sha256).
-28 findings: 28 faults, 0 notes.
+3 findings: 1 fault, 2 notes.
 
 ## What it adds to `auditSheet`
 
@@ -36,18 +36,13 @@ pattern was not seen, in A and W it was). Names: no differences beyond abbreviat
 
 ## Findings
 
-| kind | drawing | line | count | detail |
+One truth-drawn finding per drawing: a fault when it is the finest drawing or a dropped station is an end of its line, otherwise a note (coarser drawings thin stations, and the check cannot know which thinning is wanted).
+
+| kind | drawing | severity | count | detail |
 | --- | --- | --- | --- | --- |
-| truth-line | - | D | 1 | Line D has 70 trip-days in the 14 days (5 trips a day, one direction: Englewood, Oxford-City of Sheridan, Littleton / Downtown, Littleton / Mineral). The map draws no line D. |
-| truth-drawn | 0 | line C | 4 dropped | Auraria West Campus Station; Ball Arena / Elitch Gardens Station; Empower Field at Mile High; I-25 / Broadway Station |
-| truth-drawn | 0 | line E | 6 dropped | Auraria West Campus Station; Ball Arena / Elitch Gardens Station; University of Denver Station; Lone Tree City Center Station; Empower Field at Mile High; I-25 / Broadway Station |
-| truth-drawn | 0 | line G | 1 dropped | Clear Creek / Federal Station |
-| truth-drawn | 0 | line R | 3 dropped | Lone Tree City Center Station; Aurora Metro Center Station; Colfax Station |
-| truth-drawn | 0 | line T | 2 dropped | University of Denver Station; I-25 / Broadway Station |
-| truth-drawn | 0 | line W | 5 dropped | Auraria West Campus Station; Ball Arena / Elitch Gardens Station; Empower Field at Mile High; Knox Station; Sheridan Station |
-| truth-drawn | 1 | line C | 2 dropped | Ball Arena / Elitch Gardens Station; Empower Field at Mile High |
-| truth-drawn | 1 | line E | 2 dropped | Ball Arena / Elitch Gardens Station; Empower Field at Mile High |
-| truth-drawn | 1 | line W | 2 dropped | Ball Arena / Elitch Gardens Station; Empower Field at Mile High |
+| truth-line | - | fault | 1 | Line D has 70 trip-days in the 14 days (5 trips a day, one direction: Englewood, Oxford-City of Sheridan, Littleton / Downtown, Littleton / Mineral). The map draws no line D. |
+| truth-drawn | 0 | note | 11 stations across 6 lines, 0 ends | C: Auraria West Campus Station, Ball Arena / Elitch Gardens Station, Empower Field at Mile High, I-25 / Broadway Station; E: Auraria West Campus Station, Ball Arena / Elitch Gardens Station, University of Denver Station, Lone Tree City Center Station, Empower Field at Mile High, I-25 / Broadway Station; G: Clear Creek / Federal Station; R: Lone Tree City Center Station, Aurora Metro Center Station, Colfax Station; T: University of Denver Station, I-25 / Broadway Station; W: Auraria West Campus Station, Ball Arena / Elitch Gardens Station, Empower Field at Mile High, Knox Station, Sheridan Station |
+| truth-drawn | 1 | note | 2 stations across 3 lines, 0 ends | C: Ball Arena / Elitch Gardens Station, Empower Field at Mile High; E: Ball Arena / Elitch Gardens Station, Empower Field at Mile High; W: Ball Arena / Elitch Gardens Station, Empower Field at Mile High |
 
 No truth-feed, truth-station, truth-order or truth-bus findings.
 
@@ -59,7 +54,7 @@ No truth-feed, truth-station, truth-order or truth-bus findings.
   (228, AB, FF, NB, 225, AT); those were mistakes in the check (the map names ends the way riders say them,
   and draws route families under one code) and are fixed. A station-name note for
   "2nd Ave / Abilene" was also the check's ("&" against "/") and is fixed.
-- **truth-drawn, drawings 0 and 1: real differences.** Both drawings show the whole of lines C, E, G, R, T, W
+- **truth-drawn, drawings 0 and 1: real differences, reported as notes** (neither is the finest drawing and no end station is dropped). Both drawings show the whole track of several lines
   (the track runs to the end) but have no station feature for the stations listed. Drawing 0 is the zoomed-out
   whole-district sheet (decision log, 2026-11-18); dropping stations there may be by design, which this check
   cannot tell. Drawing 1 drops the two stadium stations only. Whether either is wanted is Chris's call;
