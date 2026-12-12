@@ -577,7 +577,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       // Live layers with no source in the live style: MapLibre throws at that addLayer and
       // on every frame after, and no vehicle draws. install() adds source and layers itself
       // once the style is loaded, so nothing is lost by waiting.
-      if (!routes || !map.getSource('live-vehicles')) return null;
+      if (!routes || !map.getSource('live-vehicles') || !map.getSource('live-alerts') || !map.getSource(GO_SOURCE)) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
         under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains), ...goLayers(t).filter((l) => !goOnTop(l))].flatMap((l) => belowLabels(base, l)),
         over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l)), ...goLayers(t).filter(goOnTop)] };

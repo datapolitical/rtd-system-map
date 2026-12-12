@@ -162,7 +162,9 @@ function addOtherSheets() {
     // its owner installed its source): MapLibre throws at addLayer and on every frame after.
     // The owner (Live, locate) adds source and layers itself once the style is loaded.
     if (!map.getLayer(all[i].id) && (!all[i].source || map.getSource(all[i].source))) map.style.addLayer(all[i], before, { validate: false });
-    before = all[i].id;
+    // Only a layer actually in the live style may anchor the next addLayer: a missing
+    // `before` makes MapLibre drop the layer, cascading the skip to everything below it.
+    if (map.getLayer(all[i].id)) before = all[i].id;
   }
   handoff.attachLayers(all);
   map._update(true);
