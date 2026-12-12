@@ -39,17 +39,27 @@ test('steady-presence: a route that a merged line lists still counts as present;
 
 test('steady-presence: a rail line, a station mark, a station name and a route number are matched by their own identity', () => {
   const planted = thingsOf({
-    sheets: sheetsOf([rail('X'), station(5), label('7')], [station(5)], [rail('X'), station(5), label('7')], [rail('X'), station(5), label('7')]),
+    sheets: sheetsOf([rail('X'), station(5), bus('7'), label('7')], [station(5), bus('7')], [rail('X'), station(5), bus('7'), label('7')], [rail('X'), station(5), bus('7'), label('7')]),
     plan: planOf([5, 'Five', ['0', '2', '3']]),
   });
   const r = steadyPresence({ ...planted, cfg });
   const got = kinds(r, 'gap').map((f) => f.target).sort();
   assert.deepEqual(got, ['name:5', 'number:7', 'rail:X']);
   const clean = thingsOf({
-    sheets: sheetsOf([rail('X'), station(5), label('7')], [rail('X'), station(5), label('7')], [rail('X'), station(5), label('7')], [rail('X'), station(5), label('7')]),
+    sheets: sheetsOf(...[0, 1, 2, 3].map(() => [rail('X'), station(5), bus('7'), label('7')])),
     plan: planOf([5, 'Five', ['0', '1', '2', '3']]),
   });
   assert.deepEqual(steadyPresence({ ...clean, cfg }).findings, []);
+});
+
+test('steady-presence: one label for two routes is matched through its routes list, not its text', () => {
+  const merged = (text, routes) => ({ type: 'Feature', properties: { kind: 'bus-label', label: text, routes }, geometry: ln(-105) });
+  // "7" stands for 7D and 7L at every drawing: no gap, and "7" is not a route anything lists
+  const t = thingsOf({ sheets: sheetsOf(...[0, 1, 2, 3].map(() => [bus('7D, 7L'), merged('7', '7D, 7L')])) });
+  assert.deepEqual(steadyPresence({ ...t, cfg }).findings, []);
+  // 7D's label gone at one drawing between two that have it
+  const gone = thingsOf({ sheets: sheetsOf([bus('7D'), merged('7', '7D')], [bus('7D')], [bus('7D'), merged('7', '7D')], [bus('7D'), merged('7', '7D')]) });
+  assert.deepEqual(kinds(steadyPresence({ ...gone, cfg }), 'gap').map((f) => f.target), ['number:7D']);
 });
 
 test('steady-presence: a thing gone for good is dropped; gone only at the finest drawing is its own rule', () => {
@@ -95,23 +105,39 @@ test('steady-style: width order that flips, or a widest class that changes, is f
   assert.deepEqual(steadyStyle({ order, themes: tie, cfg }).findings, []);
 });
 
-test('steady-style: two lines in one lightness order in one theme and the other order in the other theme are found', () => {
+test('steady-style: two lines that stand out in one order in one theme and the other order in the other are found', () => {
   const order = ['0'];
   const planted = {
-    light: [draw('0', [line('a', [220, 220, 220]), line('b', [30, 30, 30])])],
-    dark: [draw('0', [line('a', [30, 30, 30]), line('b', [220, 220, 220])])],
+    light: [draw('0', [line('bus-c5', [220, 220, 220]), line('bus-c60', [30, 30, 30])])],
+    dark: [draw('0', [line('bus-c5', [30, 30, 30]), line('bus-c60', [220, 220, 220])])],
   };
+  // both themes here share the white land of draw(); a on white is 1.3:1 and b 17:1 in the first, the reverse in the second
   assert.equal(kinds(steadyStyle({ order, themes: planted, cfg }), 'theme').length, 1);
-  const clean = {
-    light: [draw('0', [line('a', [220, 220, 220]), line('b', [30, 30, 30])])],
-    dark: [draw('0', [line('a', [230, 230, 230]), line('b', [40, 40, 40])])],
+  // lightness inverted by a dark theme's palette, stands out the same way against its own ground: nothing
+  const inverted = {
+    light: [draw('0', [line('bus-c5', [200, 200, 200]), line('bus-c60', [30, 30, 30])])],
+    dark: [{ ...draw('0', [line('bus-c5', [60, 60, 60]), line('bus-c60', [230, 230, 230])]), grounds: [{ role: 'land', hex: '#000000' }] }],
   };
+  assert.deepEqual(kinds(steadyStyle({ order, themes: inverted, cfg }), 'theme'), []);
+  const clean = {
+    light: [draw('0', [line('bus-c5', [220, 220, 220]), line('bus-c60', [30, 30, 30])])],
+    dark: [draw('0', [line('bus-c5', [230, 230, 230]), line('bus-c60', [40, 40, 40])])],
+  };
+  // two rail lines have no order that means anything
+  const rails = {
+    light: [draw('0', [line('a', [220, 220, 220], 4, { rail: true }), line('b', [30, 30, 30], 4, { rail: true })])],
+    dark: [draw('0', [line('a', [30, 30, 30], 4, { rail: true }), line('b', [220, 220, 220], 4, { rail: true })])],
+  };
+  assert.deepEqual(kinds(steadyStyle({ order, themes: rails, cfg }), 'theme'), []);
   assert.deepEqual(steadyStyle({ order, themes: clean, cfg }).findings, []);
 });
 
 test('colour-ground: a pale line on a pale ground is under 3:1 and found; a dark line, and a mark whose outline passes, are not', () => {
   const planted = colourGround({ theme: 'light', drawings: [draw('0', [line('pale', [235, 235, 235])])], cfg });
   assert.ok(planted.findings.some((f) => f.target.startsWith('pale~land')));
+  assert.ok(planted.findings.every((f) => f.severity === 'note'), 'a bus line is a note');
+  const railPale = colourGround({ theme: 'light', drawings: [draw('0', [line('R', [235, 235, 235], 4, { rail: true })])], cfg });
+  assert.ok(railPale.findings.every((f) => f.severity === 'fault'), 'a rail line is a fault');
   const dark = colourGround({ theme: 'light', drawings: [draw('0', [line('ink', [20, 30, 60])])], cfg });
   assert.deepEqual(dark.findings, []);
   const mark = colourGround({ theme: 'light', drawings: [draw('0', [], [{ kind: 'station', id: 'st', color: [255, 255, 255], halo: [20, 30, 40], alpha: 1 }])], cfg });
@@ -143,7 +169,7 @@ test('truth-colour: a rail line far from its feed colour is a note; one nearer a
 test('severity: a kind named in triageNote is capped at a note, a kind not named keeps its fault', () => {
   assert.equal(capped({ triageNote: { k: 'x' } }, 'k', 'fault'), 'note');
   assert.equal(capped({ triageNote: {} }, 'k', 'fault'), 'fault');
-  assert.equal(steadyFinding({ cfg: STEADY_CONFIG, kind: 'steady-style', target: 't', text: 'x' }).severity, 'note');
+  assert.equal(steadyFinding({ cfg: STEADY_CONFIG, kind: 'feed-doubt', target: 't', text: 'x' }).severity, 'note');
 });
 
 // ---- feed-doubt: a tiny feed as text ----

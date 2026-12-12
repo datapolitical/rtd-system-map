@@ -8,11 +8,10 @@
 // 12 shows 70% or more real.
 export const STEADY_CONFIG = {
   triageNote: {
-    // Every kind starts as a note. A kind leaves this list only when its hand-judged 12 are 70% or more real.
-    'steady-presence': 'not yet judged',
-    'steady-style': 'not yet judged',
-    'colour-ground': 'not yet judged',
-    'truth-colour': 'not yet judged',
+    // Every kind started as a note and left this list only when its hand-judged 12 were 70% or more real
+    // (qa/screen/notes/steady.md, "Triage"; the judging is the worker's).
+    'steady-presence': 'no findings on the real data, so nothing to judge; a plant on the real data was found 5 of 5 (notes/steady.md)',
+    'truth-colour': 'a note by definition unless the drawn colour is nearer another route\'s feed colour; the only two findings (two rail lines drawn darker than the feed colour) are real differences and no line is nearer another\'s',
     'feed-doubt': 'always a note: the feed is RTD\'s, the finding is about the data',
   },
 
@@ -34,7 +33,8 @@ export const STEADY_CONFIG = {
     source: 'fault 46, gap 5, DTD17',
     colourDelta: 3,      // CIEDE2000: the same line at another drawing in the same theme differs by this or more (just noticeable is about 2.3; 3 leaves room for the style's own tint steps)
     widthMargin: 0.3,    // px: a width order flips only when the two classes differ by more than this at both drawings (equal within 0.3 px is a tie, not an order)
-    themeOrderMargin: 5, // CIEDE2000 between two lines' lightness order: a flip counts only when the two differ by at least this in both themes
+    themeOrderBy: 'contrast', // 'contrast' (WCAG ratio against the land: how much a line stands out) or 'lightness' (Lab L: the literal reading, all palette inversion, see detect/steady-style.mjs)
+    themeOrderMargin: 0.3,    // a flip counts only when the two lines differ by at least this in both themes (contrast ratio points; 0.3 is a tenth of the 3:1 line). For 'lightness' use 5 (Lab L)
   },
 
   ground: {

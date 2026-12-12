@@ -6,14 +6,19 @@
 //   order    two lines whose order by width flips between two drawings in a row (each wider by more than
 //            `style.widthMargin` px, one way, then the other)
 //   widest   the widest class at one drawing is not among the widest at the next
-//   theme    two lines whose order by lightness is one way in the light theme and the other in the dark (each
-//            pair at least `style.themeOrderMargin` apart in both themes), at the same drawing
+//   theme    two lines whose order by how strongly they stand out from the land (WCAG contrast ratio against the
+//            land) is one way in the light theme and the other in the dark, each pair at least
+//            `style.themeOrderMargin` apart in both themes, at the same drawing. The first reading, order by
+//            lightness, raised 811 findings that were all the dark theme's lightened palette (a frequent line is
+//            darker than the ground in one theme and lighter in the other and stands out as much); it is kept
+//            as `style.themeOrderBy: 'lightness'` and measured in notes/steady.md
 //
 // A pure function over what lib/steady-style.mjs returns for each theme.
-import { composite, deltaE, toLab } from '../lib/colour.mjs';
+import { composite, contrastRatio, deltaE, toLab } from '../lib/colour.mjs';
 import { steadyFinding } from '../lib/steady-finding.mjs';
 import { STEADY_CONFIG } from '../lib/steady-config.mjs';
 
+const series = (id) => String(id).replace(/^(bus(?:-pair)?)-c\d+/, '$1-*');
 const landOf = (d) => d.grounds.find((g) => g.role === 'land')?.hex ?? '#ffffff';
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const shown = (line, d) => composite(line.color, rgbOf(landOf(d)), line.alpha ?? 1);
@@ -85,18 +90,20 @@ export function steadyStyle({ order, themes, cfg = STEADY_CONFIG }) {
       const A = new Map(drawnLines(l).map((x) => [x.id, x]));
       const B = new Map(drawnLines(dk).map((x) => [x.id, x]));
       const ids = [...A.keys()].filter((id) => B.has(id));
-      const lab = (x, d) => toLab(shown(x, d));
+      const lab = (x, d) => (S.themeOrderBy === 'lightness' ? toLab(shown(x, d)) : [contrastRatio(shown(x, d), rgbOf(landOf(d)))]);
       for (let p = 0; p < ids.length; p++) for (let q = p + 1; q < ids.length; q++) {
         const [u, v] = [ids[p], ids[q]];
-        // the same family only: a rail line against a rail line, a bus class against a bus class
-        if (Boolean(A.get(u).rail) !== Boolean(A.get(v).rail)) continue;
+        // Only lines that form an ordered series: the bus classes of one family (the same kind of line, frequency
+        // class apart: `bus-c15` against `bus-c60`, `bus-c15-express` against `bus-c60-express`). A rail line's
+        // colour names it; no order of two rail lines means anything, so none is judged.
+        if (A.get(u).rail || A.get(v).rail || series(u) !== series(v) || u === v) continue;
         judged.theme++;
         const dl = lab(A.get(u), l)[0] - lab(A.get(v), l)[0];
         const dd = lab(B.get(u), dk)[0] - lab(B.get(v), dk)[0];
         if (Math.abs(dl) >= S.themeOrderMargin && Math.abs(dd) >= S.themeOrderMargin && Math.sign(dl) !== Math.sign(dd)) {
           findings.push(steadyFinding({
             cfg, kind: 'steady-style', rule: 'theme', drawing: l.drawing, target: `lines:${u}~${v}`,
-            text: `${u} is ${dl > 0 ? 'lighter' : 'darker'} than ${v} in the light theme and ${dd > 0 ? 'lighter' : 'darker'} in the dark theme (drawing ${l.drawing}).`,
+            text: `${u} stands out ${dl > 0 ? 'more' : 'less'} than ${v} in the light theme and ${dd > 0 ? 'more' : 'less'} in the dark theme (drawing ${l.drawing}; ${S.themeOrderBy === 'lightness' ? 'lightness' : 'contrast with the land'}).`,
             measure: { light: dl, dark: dd }, threshold: { margin: S.themeOrderMargin }, evidence: { lines: [u, v], source: S.source },
           }));
         }
