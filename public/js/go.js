@@ -22,6 +22,7 @@ export const EST_MPS = 5;
  * cap on the markers; declutter alone keeps them apart. The vehicles that matter to the rider (heading this way, near,
  * predicted at a near stop) take the full marker; the rest take a smaller, fainter one of the same style, after them.
  * MOST_SECONDARY only bounds the work on a zoomed-out view: a vehicle past it is still drawn, as Live's own small mark.
+ * A marker is never moved off its vehicle and never left out because of an overlap.
  */
 export const MOST_SECONDARY = 250;
 /** How many of them Go's list names: one row a route, soonest first. */
@@ -158,44 +159,12 @@ export function markerOrder(list, picked = null) {
 }
 
 /**
- * Which markers to draw, and where, so the view stays calm (Chris, 2026-12-11: "easy to read at a glance ... not too
- * crowded"). In the list's order each marker takes its own place; one that would sit on an earlier marker, on an
- * earlier marker's heading pointer or on the rider's dot is tried a marker's height above, below and beside, and if
- * there is still no room it is not drawn as a marker (a secondary marker, `rest`, then shows as Live's own small mark; a main one still has its row in Go's list). The first of the list is drawn larger.
- * `project(at)` is the map's screen point; `shift(at, dx, dy)` the position that many screen px away (map.unproject);
- * `avoid` an optional screen point (the rider) kept clear; `band` the [top, bottom] screen rows clear of the mode
- * switch and the list: no part of a marker is drawn outside it.
+ * Each marker's size. A marker is drawn where its vehicle is, at its true position and heading, always (Chris, 2026-12-11:
+ * "the whole point is showing the buses where they are"): nothing is moved, spread or left out to avoid an overlap, and
+ * markers may overlap. The first of the list is drawn larger (the bus being caught); a secondary marker (`rest`) smaller.
  */
-export function declutter(list, project, { step = 24, avoid = null, band = null } = {}, shift = null) {
-  // Each marker is two boxes: the pill, and the pointer on the side it is heading. A new marker may not touch a box
-  // of one already drawn, so a heading pointer is never hidden by a neighbour.
-  const boxes = (x, y, b, size) => {
-    const [hw, hh] = pillHalf(b.route, size), out = [[x - hw, y - hh, x + hw, y + hh]]; // its whole outline: two markers never touch rims
-    if (b.bearing != null) {
-      const k = tipScale(size), e = pillEdge(b.route, b.bearing, size) + TIP_GAP * k, t = b.bearing * RAD, r = TIP_HALF * k;
-      out.push([x + Math.sin(t) * e - r, y - Math.cos(t) * e - r, x + Math.sin(t) * e + r, y - Math.cos(t) * e + r]);
-    }
-    return out;
-  };
-  const hit = (p, q) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
-  const kept = [], out = [];
-  for (const b of list) {
-    const p = project(b.at), size = b.rest ? MARKER_TEXT.other : b === list[0] ? MARKER_TEXT.mine : MARKER_TEXT.rest;
-    // Its own place first, then a step above and below, then beside: the nearest clear place wins.
-    const side = step + 8;
-    for (const [dx, d] of [[0, 0], [0, step], [0, -step], [side, 0], [-side, 0], [0, 2 * step], [0, -2 * step], [side, step], [side, -step], [-side, step], [-side, -step]]) {
-      if ((dx || d) && !shift) break;
-      if (b.rest && Math.abs(d) > step) continue; // a secondary marker stays close to its vehicle
-      const x = p[0] + dx, y = p[1] + d, mine = boxes(x, y, b, size);
-      const clash = (band && mine.some((m) => m[1] < band[0] || m[3] > band[1])) || kept.some((k) => mine.some((m) => hit(m, k)))
-        || (avoid && mine.some((m) => hit(m, [avoid[0] - 10, avoid[1] - 10, avoid[0] + 10, avoid[1] + 10])));
-      if (clash) continue;
-      kept.push(...mine);
-      out.push(dx || d ? { ...b, size, drawAt: shift(b.at, dx, d) } : { ...b, size });
-      break;
-    }
-  }
-  return out;
+export function sizeMarkers(list) {
+  return list.map((b) => ({ ...b, size: b.rest ? MARKER_TEXT.other : b === list[0] ? MARKER_TEXT.mine : MARKER_TEXT.rest }));
 }
 
 /** The words beside a vehicle's pill on the map: its route number is in the pill itself. */
@@ -210,7 +179,7 @@ export function bubbleWords(b) {
  */
 export function bubbleData(list) {
   return { type: 'FeatureCollection', features: list.map((b, i) => ({
-    type: 'Feature', geometry: { type: 'Point', coordinates: b.drawAt ?? b.at },
+    type: 'Feature', geometry: { type: 'Point', coordinates: b.at },
     properties: { id: b.id, route: b.route, text: String(b.route), label: bubbleWords(b), est: b.est, first: i === 0 && !b.rest, rest: !!b.rest, size: b.size ?? MARKER_TEXT.mine, tip: tipScale(b.size ?? MARKER_TEXT.mine),
       ...(b.bearing == null ? {} : { bearing: b.bearing, tipOff: [0, -(pillEdge(b.route, b.bearing, b.size ?? MARKER_TEXT.mine) / tipScale(b.size ?? MARKER_TEXT.mine) + TIP_GAP)] }) },
   })) };

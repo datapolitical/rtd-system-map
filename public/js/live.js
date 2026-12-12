@@ -30,7 +30,7 @@ export function goLayers() {
   // The marker and its pointer always draw (allow-overlap) and are placed into the collision index (ignore-placement off) first,
   // above the names, so a name yields to a marker. The number's size (`size`) and the pointer's (`tip`) come with each point
   // (go.js bubbleData): the bus being caught is larger than the rest.
-  const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false };
+  const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
       layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': ['get', 'tip'] } },

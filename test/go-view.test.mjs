@@ -123,7 +123,7 @@ test('the search opens while it has the focus and folds away after; leaving Go t
   assert.equal(els.finder.on.focusin.length + els.finder.on.focusout.length, 0);
 });
 
-test('the clear band follows the list as it grows: a marker is never left under it', async () => {
+test('the map padding follows the list as it grows; a marker stays at its vehicle even where the list covers it', async () => {
   const vehicles = [];
   const { go, els, drawn, pads } = rig(async () => ({ features: [] }), vehicles);
   const rect = (top, bottom) => () => ({ top, bottom, left: 0, right: 375, width: 375, height: bottom - top });
@@ -137,7 +137,7 @@ test('the clear band follows the list as it grows: a marker is never left under 
   assert.deepEqual(pads.at(-1), { top: 64, bottom: 261, left: 0, right: 0 }, 'the map is padded for the list as it is now');
   const [f] = drawn.at(-1).features;
   assert.equal(f.properties.route, '16');
-  assert.equal(Math.round(f.geometry.coordinates[1]), 403 - 24, 'its marker would dip under the list, so it is drawn a step up, wholly clear');
+  assert.deepEqual(f.geometry.coordinates, vehicles[0].at, 'its marker stays at its vehicle, not moved up out from under the list');
   const n = pads.length;
   go.update();
   assert.equal(pads.length, n, 'an unchanged list does not pad the map again');

@@ -7,7 +7,7 @@
 // It is not written to the address, history or storage, and no request carries it: the stops the
 // relay is asked about come from the map's centre rounded to ~1 km (go.js watchedStops), the
 // same thing the map's tile requests already show.
-import { bubbles, otherVehicles, declutter, bubbleData, markerOrder, nearestStops, watchedStops, alertsNear, goList, goLine } from './go.js';
+import { bubbles, otherVehicles, sizeMarkers, bubbleData, markerOrder, nearestStops, watchedStops, alertsNear, goList, goLine } from './go.js';
 
 const EVERY_MS = 5000;
 const ZOOM = 14.5;
@@ -60,12 +60,10 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
     drawList(goList({ order, from: o.from, alerts, why, stop: near[0] ?? null }), goLine({ from: o.from, heading: list.length, alerts }));
     pad();
     if (!fitted && !moved && padded && order.length) { fitted = true; if (fit(order, o)) return; } // the move it starts places the markers
-    const rider = map.project(o.at);
     // Every other vehicle in view gets a smaller, fainter marker after the main ones (never a place a main marker wants).
     const view = map.getBounds?.();
     const others = otherVehicles({ vehicles: live.go.vehicles(), origin: o.at, taken: new Set(list.map((b) => b.id)), inView: (at) => !view || view.contains(at) });
-    const pills = declutter([...order, ...others], (at) => { const q = map.project(at); return [q.x, q.y]; }, { avoid: [rider.x, rider.y], band },
-      (at, dx, dy) => { const q = map.project(at), u = map.unproject([q.x + dx, q.y + dy]); return [u.lng, u.lat]; });
+    const pills = sizeMarkers([...order, ...others]);
     live.go.draw(bubbleData(pills));
   }
 

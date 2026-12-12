@@ -6723,3 +6723,10 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   with no heading pointer, placed after the main ones so it never takes their
   place. A vehicle with no room is still shown as Live's own small mark, never
   hidden. Rider position handling is unchanged.
+- 2026-12-11 (later): Chris: "the whole point is showing the buses where they
+  are, not to show incorrect information." Every Go marker is drawn at its
+  vehicle's true position and heading, always. Go no longer moves, spreads or
+  hides a marker to avoid an overlap (the declutter from #405 is gone);
+  markers may overlap, main ones drawn over secondary ones. Only text beside a
+  marker may ever move or drop. A test pins drawn coordinates to the reported
+  ones. This replaces the "handled by declutter" line above.
