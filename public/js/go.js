@@ -25,6 +25,11 @@ export const EST_MPS = 5;
  * A marker is never moved off its vehicle and never left out because of an overlap.
  */
 export const MOST_SECONDARY = 250;
+/**
+ * Below this zoom the map covers the whole metro and a pill each is a carpet, so the other vehicles show as Live's own
+ * small marks there (still at their true places, none left out); from here in they get Go's smaller marker.
+ */
+export const SECONDARY_MIN_ZOOM = 12.5;
 /** How many of them Go's list names: one row a route, soonest first. */
 export const LIST_ROWS = 4;
 

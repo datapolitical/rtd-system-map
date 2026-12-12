@@ -10,6 +10,9 @@
   a marker to avoid an overlap (the declutter from #405 is gone). Markers may
   overlap, main ones drawn over secondary ones. Only text beside a marker may
   ever move or drop. A test pins drawn coordinates to the reported ones.
+  Zoomed out to the metro (below zoom 12.5) the other vehicles show as Live's
+  own small marks, still at their true places, because a pill each was an
+  unreadable carpet in the Mac captures.
 - 2026-12-11: DESIGN.md split (docs only): moved verbatim, with pointers left in DESIGN.md, the decision log to docs/decision-log.md, the V1/V2 red-team reviews to docs/red-team-reviews.md, Sources to docs/sources.md and "Why: the research behind these choices" to docs/research.md, so DESIGN.md stays short enough for agents to absorb its priorities. Principles stays first and unchanged; no other wording changed.
 - 2026-12-11: Go, names after leaving it (#400): a name that a Go marker
   pushed to the other side of its station stays there after Go is left, until

@@ -34,7 +34,7 @@ const rig = (loadStops, vehicles = [], opts = {}) => {
   els.line.hidden = true; els.strip.hidden = true;
   // 10 px a 100 m, the rider at the middle of a 375 x 667 screen.
   const project = (at) => ({ x: 187, y: 333 - (at[1] - here[1]) * 111195 / 10 });
-  const map = { getZoom: () => 15, getCenter: () => ({ toArray: () => here }), on: (n) => calls.push(`on:${n}`), off: (n) => calls.push(`off:${n}`), easeTo() {}, setPadding: (p) => pads.push(p),
+  const map = { getZoom: () => opts.zoom ?? 15, getCenter: () => ({ toArray: () => here }), on: (n) => calls.push(`on:${n}`), off: (n) => calls.push(`off:${n}`), easeTo() {}, setPadding: (p) => pads.push(p),
     getContainer: () => ({ getBoundingClientRect: () => ({ top: 0, bottom: 667, height: 667, width: 375 }) }), project, unproject: ([x, y]) => ({ lng: x, lat: y }) };
   const live = { go: { fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => { if (opts.breaks?.()) throw new Error('style swapping'); return vehicles; }, alerts: () => [] } };
   const locate = { active: false, lastCentre: null, denied: false, start: () => { calls.push('locate'); if (opts.grants) locate.active = true; }, off: () => { calls.push('locate-off'); locate.active = false; } };
@@ -175,4 +175,16 @@ test('a first refresh that fails leaves Go off, with nothing running, so tapping
   await go.enter();
   assert.equal(go.on, true);
   go.exit();
+});
+
+test('every vehicle in view has a Go marker at a street-level zoom; zoomed out to the metro the others are left to Live\'s small marks', async () => {
+  const vs = [bus('a', '15', 400), { ...bus('b', '20', 900), bearing: 0 }]; // b is heading away
+  const near = rig(async () => ({ features: [] }), vs);
+  await near.go.enter();
+  assert.deepEqual(near.drawn.at(-1).features.map((f) => [f.properties.route, !!f.properties.rest]), [['15', false], ['20', true]]);
+  near.go.exit();
+  const far = rig(async () => ({ features: [] }), vs, { zoom: 10 });
+  await far.go.enter();
+  assert.deepEqual(far.drawn.at(-1).features.map((f) => f.properties.route), ['15'], 'the metro view has no carpet of markers');
+  far.go.exit();
 });

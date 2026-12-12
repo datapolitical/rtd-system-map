@@ -7,7 +7,7 @@
 // It is not written to the address, history or storage, and no request carries it: the stops the
 // relay is asked about come from the map's centre rounded to ~1 km (go.js watchedStops), the
 // same thing the map's tile requests already show.
-import { bubbles, otherVehicles, sizeMarkers, bubbleData, markerOrder, nearestStops, watchedStops, alertsNear, goList, goLine } from './go.js';
+import { bubbles, otherVehicles, sizeMarkers, SECONDARY_MIN_ZOOM, bubbleData, markerOrder, nearestStops, watchedStops, alertsNear, goList, goLine } from './go.js';
 
 const EVERY_MS = 5000;
 const ZOOM = 14.5;
@@ -62,7 +62,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
     if (!fitted && !moved && padded && order.length) { fitted = true; if (fit(order, o)) return; } // the move it starts places the markers
     // Every other vehicle in view gets a smaller, fainter marker after the main ones (never a place a main marker wants).
     const view = map.getBounds?.();
-    const others = otherVehicles({ vehicles: live.go.vehicles(), origin: o.at, taken: new Set(list.map((b) => b.id)), inView: (at) => !view || view.contains(at) });
+    const others = (map.getZoom?.() ?? Infinity) < SECONDARY_MIN_ZOOM ? [] : otherVehicles({ vehicles: live.go.vehicles(), origin: o.at, taken: new Set(list.map((b) => b.id)), inView: (at) => !view || view.contains(at) });
     const pills = sizeMarkers([...order, ...others]);
     live.go.draw(bubbleData(pills));
   }
