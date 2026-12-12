@@ -2226,6 +2226,17 @@
   labels stay as they were. Landmarks are read from RTD at build time, not
   listed in code.
 
+
+## 2026-12-11: return visit must be served from saved copies (#417)
+
+Job 268 showed the return visit slower than the first (map ready 1411 ms against 708 ms). The
+worker was registered, but only after the reader settled (idle + 5 s or a touch), and what the
+visit fetched was saved then too. A visit that ended sooner left no saved page, so its return
+went to the network. Registration now happens at the first drawn sheet, in idle time, and the
+saving starts at map idle (js/sheets/main.js). Serves principle 2's speed floor on phones
+without changing anything drawn. The map's `load` event itself is bimodal (about 0.5 s or
+together with idle, about 1.4 s) on first and return visits alike on the Mac's Chromium; that is
+not yet explained and stays open on #417.
 - 2026-12-11: Names and badges stay readable over vehicles (#418, #422). A vehicle's
   mark is always at its reported place and heading (Principle 1; never moved
   or hidden). Trains too (#426): the fanning of stacked trains

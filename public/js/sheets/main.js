@@ -1344,8 +1344,8 @@ map.once('idle', () => {
 });
 
 // --- Offline (sw.js) ------------------------------------------------------------------
-// Asked for only once the opening view is drawn and the reader has it (whenSettled), so it
-// never slows it (DESIGN.md, "Quality floor"). On the first visit the files already fetched
+// The worker is registered once the opening sheet is drawn and the files are saved once the map
+// is idle (afterIdle), so it never slows the opening (DESIGN.md, "Quality floor"). On the first visit the files already fetched
 // are handed to it to keep; from then on it sees every request itself.
 //
 // Every tile, the sheets' and the ground's, is fetched by the page itself (the "early" protocol,
@@ -1366,10 +1366,28 @@ if ('serviceWorker' in navigator) {
     document.body.append(button);
   });
 }
+// The worker is REGISTERED as soon as the opening sheet has drawn (#417), not once the reader has
+// settled: registering fetches and saves nothing (the saving below waits for map idle), but a
+// visit that ended before the 5 s settle left no worker, so its return visit was not answered
+// from saved copies (job 268: worker 0, 1.4 s against 0.7 s for the first visit).
+const registered = 'serviceWorker' in navigator
+  ? new Promise((resolve) => {
+    const go = () => {
+      const start = () => resolve(navigator.serviceWorker.register(new URL('../../sw.js', import.meta.url), { scope: new URL('../../', import.meta.url).pathname }).catch(() => null));
+      // After the drawing's own frames, in idle time, so it never takes the opening's.
+      requestAnimationFrame(() => requestAnimationFrame(() => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 200))));
+    };
+    if (window.sheetsReady) go(); else window.addEventListener('sheetsready', go, { once: true });
+  })
+  : null;
+// Saving what the visit fetched starts once the map is idle (the opening's bandwidth is free),
+// not after the reader settles: a visit that ended inside the settle wait saved nothing, so its
+// return visit found no saved page (job 278: saved page only in the runs that stayed 8 s).
+const afterIdle = (fn) => { if (window.sheetsAll) fn(); else window.addEventListener('sheetsidle', fn, { once: true }); };
 if ('serviceWorker' in navigator) {
-  whenSettled(async () => {
+  afterIdle(async () => {
     try {
-      await navigator.serviceWorker.register(new URL('../../sw.js', import.meta.url), { scope: new URL('../../', import.meta.url).pathname });
+      if (!await registered) return;
       const reg = await navigator.serviceWorker.ready;
       let sent = 0;
       const hand = (more = []) => {
