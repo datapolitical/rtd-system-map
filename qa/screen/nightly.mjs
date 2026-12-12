@@ -6,11 +6,12 @@
 //
 // A group is one kind, rule and target with every drawing, theme and place where it shows, its worst instance, a
 // count, the decision it cites and a stable key (kind|rule|target, which holds no drawing, theme or view, so it does
-// not move while the fault stays). Exit 0 whatever the map's faults; 2 only if neither check produced anything.
-import { spawn } from 'node:child_process';
+// not move while the fault stays). It also leaves <out>/pack/ (nightly.json, summary.json, report.html and the worst
+// crop of each group as crops/<id>.png): the small folder a Mac job commits. Exit 0 whatever the map's faults; 2 only if neither check produced anything.
+import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { badness } from './collect.mjs';
@@ -65,19 +66,24 @@ export function groupFindings(findings, { baselineKeys = new Set() } = {}) {
   return groups.sort((a, b) => a.key.localeCompare(b.key));
 }
 
-/** What the machine had in use at most while `fn` ran, in MB (Linux; null elsewhere). Sampled every 2 s. */
+/** The most memory this process and everything it started held at once, in MB (sampled every 2 s from `ps`; Linux and macOS). */
 export async function withPeakMemory(fn) {
-  const read = async () => {
-    try {
-      const t = await readFile('/proc/meminfo', 'utf8');
-      const g = (k) => +t.match(new RegExp(`^${k}:\\s+(\\d+)`, 'm'))[1];
-      return (g('MemTotal') - g('MemAvailable')) / 1024;
-    } catch { return null; }
-  };
-  const start = await read();
-  let peak = start;
-  const timer = setInterval(async () => { const v = await read(); if (v != null && (peak == null || v > peak)) peak = v; }, 2000);
-  try { return { value: await fn(), peakMB: () => peak == null ? null : Math.round(peak) }; } finally { clearInterval(timer); }
+  const sample = () => new Promise((resolve) => {
+    execFile('ps', ['-A', '-o', 'pid=,ppid=,rss='], { maxBuffer: 1 << 24 }, (err, out) => {
+      if (err) return resolve(null);
+      const rows = out.trim().split('\n').map((l) => l.trim().split(/\s+/).map(Number));
+      const kids = new Map();
+      for (const [pid, ppid, rss] of rows) (kids.get(ppid) ?? kids.set(ppid, []).get(ppid)).push({ pid, rss });
+      let kb = 0;
+      const walk = (pid) => { for (const k of kids.get(pid) ?? []) { kb += k.rss; walk(k.pid); } };
+      walk(process.pid);
+      resolve((kb + (rows.find((r) => r[0] === process.pid)?.[2] ?? 0)) / 1024);
+    });
+  });
+  let peak = null;
+  const tick = async () => { const v = await sample(); if (v != null && (peak == null || v > peak)) peak = v; };
+  const timer = setInterval(tick, 2000);
+  try { return { value: await fn(), peakMB: () => (peak == null ? null : Math.round(peak)) }; } finally { clearInterval(timer); }
 }
 
 function child(cmd, args, { cwd = ROOT, env = process.env } = {}) {
@@ -119,14 +125,35 @@ async function dataStep({ site, out, from }) {
 
 async function browserStep({ site, out, from }) {
   const t0 = Date.now();
-  // Rules only: no --weekly, so no model step (look/weekly.mjs is never loaded). --software: a runner has no GPU.
-  if (!from) await child(process.execPath, ['qa/screen/run.mjs', '--url', site, '--set', 'pins', '--theme', 'both', '--software', '--out', out]);
+  // Rules only: no --weekly, so no model step (look/weekly.mjs is never loaded). --software only where there is no GPU to ask for (Linux).
+  if (!from) await child(process.execPath, ['qa/screen/run.mjs', '--url', site, '--set', 'pins', '--theme', 'both', ...(process.platform === 'linux' ? ['--software'] : []), '--out', out]);
   const dir = from ?? out;
   if (!existsSync(path.join(dir, 'findings.json'))) return { status: 'failed', error: 'the browser run wrote no findings', findings: [] };
   const doc = await readJson(path.join(dir, 'findings.json'));
   const sum = existsSync(path.join(dir, 'summary.json')) ? await readJson(path.join(dir, 'summary.json')) : {};
   const viewErrors = (sum.errors ?? []).map((e) => String(e.id));
   return { status: viewErrors.length ? 'partial' : 'ok', seconds: Math.round((Date.now() - t0) / 1000), views: sum.views?.length ?? null, viewErrors, findings: doc.findings };
+}
+
+/**
+ * The small folder a Mac job commits: nightly.json, summary.json, report.html and the worst-instance crop of each fault
+ * group as crops/<group id>.png. Each group's worst.crop is rewritten to that name (or null when the kind has no picture).
+ */
+export async function pack(doc, { out, browserDir, dataDir }) {
+  const dir = path.join(out, 'pack');
+  await mkdir(path.join(dir, 'crops'), { recursive: true });
+  for (const g of doc.groups) {
+    const rel = g.worst?.crop;
+    const src = rel ? [browserDir, dataDir].map((d) => path.join(d, rel)).find((f) => existsSync(f)) : null;
+    if (src) { await copyFile(src, path.join(dir, 'crops', `${g.id}.png`)); g.worst.crop = `crops/${g.id}.png`; } else if (g.worst) g.worst.crop = null;
+  }
+  await writeFile(path.join(dir, 'nightly.json'), JSON.stringify(doc, null, 1) + '\n');
+  await writeFile(path.join(dir, 'summary.json'), JSON.stringify({ made: doc.made, run: doc.run, ...doc.summary }, null, 1) + '\n');
+  if (existsSync(path.join(browserDir, 'report.html'))) await copyFile(path.join(browserDir, 'report.html'), path.join(dir, 'report.html'));
+  let bytes = 0;
+  for (const f of ['nightly.json', 'summary.json', 'report.html']) if (existsSync(path.join(dir, f))) bytes += (await stat(path.join(dir, f))).size;
+  for (const g of doc.groups) if (g.worst?.crop) bytes += (await stat(path.join(dir, g.worst.crop))).size;
+  return { dir, bytes };
 }
 
 export function runInfo(env = process.env, site = NIGHTLY.site) {
@@ -158,6 +185,8 @@ export async function main(argv) {
   };
   const doc = { version: 1, made: new Date().toISOString(), run: runInfo(process.env, site), summary, groups };
   await writeFile(path.join(out, 'nightly.json'), JSON.stringify(doc, null, 1) + '\n');
+  const packed = await pack(doc, { out, browserDir: arg('--from-browser') ?? path.join(out, 'browser'), dataDir: arg('--from-data') ?? path.join(out, 'data') });
+  console.log(`pack: ${packed.dir} (${(packed.bytes / 1e6).toFixed(1)} MB)`);
   console.log(`nightly: ${groups.length} groups (${summary.baselined} in the baseline), ${summary.seconds} s, peak ${summary.peakMemoryMB} MB${failed.length ? `; FAILED: ${failed.join(', ')}` : ''}`);
   console.log(`wrote ${path.join(out, 'nightly.json')}`);
   return data.status === 'failed' && browser.status === 'failed' ? 2 : 0;

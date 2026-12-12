@@ -1,0 +1,7 @@
+[Unit]
+Description=Start the nightly screen-check Mac job (qa/screen/nightly-job.md)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/rtd-system-map-main
+ExecStart=%h/rtd-system-map-main/qa/screen/nightly-start.sh
