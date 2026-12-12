@@ -98,6 +98,9 @@ changed; the browser and phone kinds need the page and were not rerun.
 | mark-off-line | a mark off its line | none | stands | none |
 | end-detached | a line end away from its station | 2026-11-10 a rail line ends at its end station's mark; 2026-12-04 bus lines carry no end mark | stands | none |
 | chrome-covers | a control covers the map | none | stands | none |
+| control-unnamed | a control has no name and no text | none | stands | none |
+| thumb-reach | a control sits in the top quarter of the screen | none | stands | none |
+| trace-wrong | a model answered a journey question wrongly twice (weekly run only) | none | stands | none |
 | chrome-faint | a control faint | none | stands | none |
 | number-rotated | a route number rotated | 2026-11-10 numbers are shown (reverses 2026-11-06); 2026-12-11 a number drops before it covers a name | stands | none |
 | number-sparse | too few numbers on a street | same | stands | none |
