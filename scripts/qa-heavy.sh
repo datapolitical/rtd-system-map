@@ -21,12 +21,10 @@ set -u
 MEM="${RTD_QA_MEM:-3G}"
 LOCK="${RTD_QA_LOCK:-/tmp/rtd-qa-heavy.lock}"
 WAIT="${RTD_QA_LOCK_WAIT:-3600}"
-
-cmd=("$@")
-if [ -z "${RTD_QA_NO_SCOPE:-}" ] && command -v systemd-run >/dev/null 2>&1 \
-   && systemd-run --user --scope --quiet true >/dev/null 2>&1; then
-  cmd=(systemd-run --user --scope --quiet -p "MemoryMax=$MEM" -p MemorySwapMax=0 "$@")
-fi
+case "$MEM" in
+  infinity|[0-9]*[KMGT]) case "$MEM" in *[!0-9KMGTinfity]*) echo "qa-heavy: bad RTD_QA_MEM '$MEM' (use e.g. 3G)" >&2; exit 64;; esac;;
+  *) echo "qa-heavy: bad RTD_QA_MEM '$MEM' (use e.g. 3G)" >&2; exit 64;;
+esac
 
 if [ -z "${RTD_QA_NO_LOCK:-}" ] && command -v flock >/dev/null 2>&1; then
   exec 9>"$LOCK" || exit 73
@@ -35,4 +33,24 @@ if [ -z "${RTD_QA_NO_LOCK:-}" ] && command -v flock >/dev/null 2>&1; then
     flock -w "$WAIT" 9 || { echo "qa-heavy: gave up waiting for the lock" >&2; exit 75; }
   fi
 fi
-exec "${cmd[@]}"
+
+# Probe after the lock is held, so waiting workers don't each start a scope.
+cmd=("$@")
+if [ -z "${RTD_QA_NO_SCOPE:-}" ]; then
+  if command -v systemd-run >/dev/null 2>&1 && systemd-run --user --scope --quiet true >/dev/null 2>&1; then
+    cmd=(systemd-run --user --scope --quiet -p "MemoryMax=$MEM" -p MemorySwapMax=0 "$@")
+  elif command -v systemd-run >/dev/null 2>&1; then
+    echo "qa-heavy: WARNING: systemd user scope unavailable; running WITHOUT the $MEM memory cap" >&2
+  fi
+fi
+
+# Run as a child with the lock fd closed: the lock is held by this wrapper only, so an orphan
+# left behind by the command (a browser, a server) can't keep it locked after the command ends.
+"${cmd[@]}" 9>&- &
+child=$!
+trap 'kill -TERM "$child" 2>/dev/null' TERM INT HUP
+wait "$child"; rc=$?
+if [ "$rc" -eq 143 ] || [ "$rc" -eq 137 ]; then
+  echo "qa-heavy: command was killed (exit $rc); if no one stopped it, it passed the $MEM memory cap" >&2
+fi
+exit "$rc"
