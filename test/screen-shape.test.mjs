@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDrawn, buildTruth } from '../qa/screen/lib/shape-ctx.mjs';
 import { makeProj } from '../qa/screen/lib/shape-geo.mjs';
+import { SHAPE_CONFIG } from '../qa/screen/lib/shape-config.mjs';
 import { detectDirection } from '../qa/screen/detect/shape-direction.mjs';
 import { detectJoin, detectSide, truthJunctions } from '../qa/screen/detect/shape-join.mjs';
 import { detectJump } from '../qa/screen/detect/shape-jump.mjs';
@@ -78,6 +79,8 @@ test('a route that jumps between two drawings is shape-jump; one that stays is n
   assert.ok(kinds(detectJump(lo, jumped)).includes('shape-jump'));
   const same = drawnOf([line('bus', 'A', [[0, 15], [6000, 15]])], 12, 'hi'); // 1 px
   assert.deepEqual(detectJump(lo, same).findings, []);
+  const split = drawnOf([line('bus', 'A', [[0, 105], [6000, 105]]), line('bus', 'A', [[0, -105], [6000, -105]])], 12, 'hi'); // one road, two carriageways
+  assert.deepEqual(detectJump(lo, split).findings, []);
   const gone = drawnOf([line('bus', 'A', [[0, 1500], [6000, 1500]])], 12, 'hi'); // left out here: allowed
   assert.deepEqual(detectJump(lo, gone).findings, []);
 });
@@ -114,4 +117,23 @@ test('findings have the suite shape', () => {
   assert.equal(f.key, `${f.kind}|1.5|${f.target}`);
   assert.match(f.target, /^-?\d+\.\d+,-?\d+\.\d+$/);
   assert.ok(['fault', 'note'].includes(f.severity) && f.text && f.measure && f.threshold && f.view.zoom === 12 && f.crop.startsWith('pairs/'));
+});
+
+test('direction is judged at two window sizes: a small wrong patch in a large right area is found by the small window only', () => {
+  const grid = [];
+  for (let k = 0; k <= 60; k++) grid.push([[0, k * 120], [7200, k * 120]], [[k * 120, 0], [k * 120, 7200]]);
+  const truth = truthOf([['A', 'bus', grid]]);
+  // Right: every east-west street along east-west streets across the whole area.
+  const right = Array.from({ length: 61 }, (_, k) => line('bus', 'A', [[0, 120 * k], [7200, 120 * k]]));
+  // Wrong: a dense patch, 1.2 km across, of six lines at 30 degrees (never far from a street).
+  const patch = Array.from({ length: 6 }, (_, k) => line('bus', 'A', [[3000, 3000 + k * 200], [4200, 3000 + k * 200 + 1200 * Math.tan(Math.PI / 6)]]));
+  const both = detectDirection(drawnOf([...right, ...patch], 12), truth);
+  const found = both.findings.filter((f) => f.kind === 'shape-direction');
+  assert.ok(found.length > 0 && found.every((f) => f.measure.size === 'quarter'), 'found, by the quarter-screen window');
+  // The same scene judged at the large size alone (the small window switched off) is clean.
+  const off = { ...SHAPE_CONFIG, direction: { ...SHAPE_CONFIG.direction, quarter: { ...SHAPE_CONFIG.direction.quarter, shareOver: Infinity } } };
+  const big = detectDirection(buildDrawn({ id: 't', features: [...right, ...patch], proj, zoom: 12, lat0: LAT0, cfg: off }), truth);
+  assert.deepEqual(big.findings.filter((f) => f.kind === 'shape-direction'), [], 'missed by the large window alone');
+  // And the right area alone raises nothing at either size.
+  assert.deepEqual(detectDirection(drawnOf(right, 12), truth).findings.filter((f) => f.kind === 'shape-direction'), []);
 });

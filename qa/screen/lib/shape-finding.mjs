@@ -5,7 +5,7 @@ import { Windows } from './shape-geo.mjs';
 export const RULE = 'SHAPE';
 
 /** A finding for the window with centre index `win` in `ctx`. `at` is the window grid (a Windows). */
-export function makeFinding({ kind, ctx, at, win, severity = 'fault', text, measure, threshold, evidence = {} }) {
+export function makeFinding({ kind, ctx, at, win, severity, text, measure, threshold, evidence = {} }) {
   const [x, y] = at.centre(win);
   const [lon, lat] = ctx.proj.ll([x, y]);
   const target = `${lat.toFixed(5)},${lon.toFixed(5)}`;
@@ -18,7 +18,7 @@ export function makeFinding({ kind, ctx, at, win, severity = 'fault', text, meas
     theme: null,
     target,
     key,
-    severity,
+    severity: severity ?? ctx.cfg.severity?.[kind] ?? 'fault',
     text,
     measure,
     threshold,

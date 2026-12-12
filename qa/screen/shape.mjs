@@ -115,10 +115,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const findings = Object.values(r.drawings).flatMap((d) => d.findings);
   const windows = Object.values(r.drawings).flatMap((d) => d.windows);
   const summary = Object.fromEntries(Object.entries(r.drawings).map(([id, d]) => {
-    const res = d.windows.map((w) => w.resemblance).filter((x) => x != null).sort((a, b) => a - b);
+    const half = d.windows.filter((w) => w.size === 'half');
+    const res = half.map((w) => w.resemblance).filter((x) => x != null).sort((a, b) => a - b);
     const kinds = {};
     for (const f of d.findings) kinds[f.kind] = (kinds[f.kind] ?? 0) + 1;
-    return [id, { topZoom: +d.top.toFixed(2), windows: d.windows.length, findings: kinds, worstResemblance: res[0] ?? null, medianResemblance: res[Math.floor(res.length / 2)] ?? null, sideJudged: d.sideJudged }];
+    return [id, { topZoom: +d.top.toFixed(2), windows: half.length, quarterWindows: d.windows.length - half.length, findings: kinds, worstResemblance: res[0] ?? null, medianResemblance: res[Math.floor(res.length / 2)] ?? null, sideJudged: d.sideJudged }];
   }));
   await writeFile(path.join(outDir, 'findings.json'), JSON.stringify(findings, null, 1));
   await writeFile(path.join(outDir, 'windows.json'), JSON.stringify(windows.map((w) => ({ ...w, centre: w.centre.map((v) => +v.toFixed(5)) })), null, 0));
@@ -127,7 +128,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!process.argv.includes('--no-pictures')) {
     // Pair pictures: the worst 12 windows by resemblance over all drawings (neighbours thinned), then each fault's own.
     const ranked = [];
-    for (const [id, d] of Object.entries(r.drawings)) for (const w of d.windows) if (w.resemblance != null && w.judgedPx >= 100) ranked.push({ id, w });
+    for (const [id, d] of Object.entries(r.drawings)) for (const w of d.windows) if (w.size === 'half' && w.resemblance != null && w.judgedPx >= 100) ranked.push({ id, w });
     ranked.sort((a, b) => a.w.resemblance - b.w.resemblance);
     const worst = [];
     for (const c of ranked) {
@@ -174,8 +175,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const ctx = await r.rebuild(id);
       const [cx, cy] = ctx.proj.xy([lon, lat]);
       const half = (ctx.cfg.windowPx * ctx.m) / 2;
-      const w = r.drawings[id].windows.map((x) => ({ x, d: Math.hypot(...ctx.proj.xy(x.centre).map((v, i) => v - [cx, cy][i])) })).sort((a, b) => a.d - b.d)[0]?.x;
-      shots.push(pairPicture({ ctx, truth: r.truth, box: [cx - half, cy - half, cx + half, cy + half], title: `drawing ${id} at zoom ${r.drawings[id].top.toFixed(1)} · ${lat}, ${lon}${w ? ` · nearest judged window: off-direction ${Math.round(w.share * 100)}%, resemblance ${w.resemblance?.toFixed(2)}` : ''}` }));
+      const near = (size) => r.drawings[id].windows.filter((x) => x.size === size).map((x) => ({ x, d: Math.hypot(...ctx.proj.xy(x.centre).map((v, i) => v - [cx, cy][i])) })).sort((a, b) => a.d - b.d)[0]?.x;
+      const [w, q] = [near('half'), near('quarter')];
+      shots.push(pairPicture({ ctx, truth: r.truth, box: [cx - half, cy - half, cx + half, cy + half], title: `drawing ${id} at zoom ${r.drawings[id].top.toFixed(1)} · ${lat}, ${lon}${w ? ` · nearest judged windows: half ${Math.round(w.share * 100)}%${q ? `, quarter ${Math.round(q.share * 100)}%` : ''}` : ''}` }));
     }
     await writeFile(path.join(outDir, 'at.jpg'), sheetOf(shots));
   }

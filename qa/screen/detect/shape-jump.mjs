@@ -1,7 +1,8 @@
 // shape-jump: at the zoom where one drawing hands over to the next, the same route's line
 // sits more than a few px from where the next drawing has it. Both contexts are built at the
 // hand-over zoom, so a pixel is the same size in both. A route the next drawing does not draw
-// near here (farther than jump.capPx) was left out, which is allowed, so it is not counted.
+// near here (farther than jump.capPx) was left out, which is allowed, so it is not counted; nor is a
+// route the next drawing has on both sides of the line (one road becoming its two carriageways).
 import { makeFinding, thin, windowsFor } from '../lib/shape-finding.mjs';
 
 export function detectJump(lo, hi) {
@@ -14,6 +15,14 @@ export function detectJump(lo, hi) {
       for (const s of l.samples) {
         const near = hi.index.nearest(s.x, s.y, cfg.capPx * lo.m, pred);
         if (!near || near.d <= cfg.px * lo.m) continue;
+        // A road drawn as one line here and as its two carriageways in the next drawing (DESIGN.md,
+        // "Readable geometry"): the next has this route on both sides of the line, so it did not move.
+        let left = false, right = false;
+        hi.index.query(s.x, s.y, cfg.capPx * lo.m, pred, (r, seg) => {
+          const side = Math.cos(s.h) * (r.qy - s.y) - Math.sin(s.h) * (r.qx - s.x);
+          if (Math.abs(side) > 1e-6) (side > 0 ? (left = true) : (right = true));
+        });
+        if (left && right) continue;
         const [i, j] = at.nearest(s.x, s.y);
         const k = `${i},${j}`;
         let w = acc.get(k);

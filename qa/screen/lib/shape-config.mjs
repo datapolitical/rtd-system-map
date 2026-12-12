@@ -3,6 +3,13 @@
 // build's own merge distances. Each number says where it came from; the notes
 // (qa/screen/notes/shape.md) show the control and the known fault they were set against.
 export const SHAPE_CONFIG = {
+  // What a kind's finding is called. The suite does not call something a fault until its false-alarm
+  // rate is known: a hand-judged sample of 12 per kind (qa/screen/notes/shape.md, "Triage") found
+  // that shape-off, shape-join, shape-rail and shape-jump showed something untrue in 2, 0, 2 and 4
+  // of 12 (all under 70%), so they are notes until their rules are fixed. shape-direction's
+  // evidence is the downtown picture and the control drawings; shape-side found nothing to judge.
+  severity: { 'shape-off': 'note', 'shape-join': 'note', 'shape-rail': 'note', 'shape-jump': 'note' },
+
   windowPx: 201, // half of a 402 css px phone screen; windows step by half of this
   samplePx: 3, // drawn lines are sampled about this often ...
   sampleMinM: 3, // ... but never closer than this on the ground (the finest drawings would be millions of samples)
@@ -16,6 +23,7 @@ export const SHAPE_CONFIG = {
     maxDeg: 15, // the brief's rule: a drawn piece more than this off the real street's direction
     shareOver: 0.2, // set from the data (qa/screen/notes/shape.md): of windows with 600+ px judged, drawings 2.5 and 3 have none over 0.15, 4 none over 0.2, 1.5 has 5 over 0.2
     slackM: 5, // streets within this much farther than the nearest also count as "the real direction" there (about a street's width; downtown at drawing 1.5 reads 0.38 off-direction at 0 m, 0.36 at 6 m, 0.32 at 12 m)
+    quarter: { windowPx: 100, minJudgedPx: 300, shareOver: 0.26 }, // the second, smaller judging size (a quarter screen). Set from the data like the first: of quarter windows with 300+ px judged, the finest drawing (4) has 1 of 104 over 0.25 and 1 over 0.3, drawing 2.5 and 3 none over 0.25; 0.26 is the lowest round figure that keeps drawings 2 and finer quiet at downtown and puts downtown in drawings 1 and 1.5 at 1.5 times it or more (the notes give the table)
     straightDeg: 20, // direction is judged on straight stretches: where the drawn line turns more than this over its chord it is rounding a corner, which a drawing may do
     searchPx: 12, // the nearest street is looked for within this
   },

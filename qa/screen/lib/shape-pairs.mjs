@@ -7,7 +7,7 @@ const INK = (hw) => (hw == null ? '#9a9a9a' : hw <= 10 ? '#1f3fbf' : hw <= 15 ? 
 const hwOf = (l) => l.hw ?? (l.cls && /^c(\d+)/.test(l.cls) ? +l.cls.slice(1) : null);
 
 /** Draw `box` ([x0,y0,x1,y1] metres) of a drawing and of the truth side by side. Returns a canvas. */
-export function pairPicture({ ctx, truth, box, panel = 300, title = '', only = null }) {
+export function pairPicture({ ctx, truth, box, panel = 300, title = '', only = null, right = null, rightLabel = null }) {
   const [x0, y0, x1, y1] = box;
   const k = panel / (x1 - x0);
   const W = panel * 2 + 30, H = panel + 34;
@@ -19,7 +19,7 @@ export function pairPicture({ ctx, truth, box, panel = 300, title = '', only = n
   g.font = '12px sans-serif';
   g.fillText(title, 8, 14);
   g.fillText('drawn', 8, 28);
-  g.fillText('streets the routes really use', panel + 38, 28);
+  g.fillText(rightLabel ?? (right ? 'the other drawing' : 'streets the routes really use'), panel + 38, 28);
   const to = (ox) => ([x, y]) => [ox + (x - x0) * k, 34 + (y1 - y) * k];
   const stroke = (pts, f, color, w) => {
     g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -46,6 +46,17 @@ export function pairPicture({ ctx, truth, box, panel = 300, title = '', only = n
   g.restore();
   g.save();
   g.beginPath(); g.rect(panel + 30, 34, panel, panel); g.clip();
+  if (right) {
+    for (const l of [...right.lines].sort((a, b) => (a.kind === 'rail') - (b.kind === 'rail'))) {
+      if (l.pts.every(([x, y]) => x < x0 - 50 || x > x1 + 50 || y < y0 - 50 || y > y1 + 50)) continue;
+      stroke(l.pts, to(panel + 30), l.kind === 'rail' ? '#111' : INK(hwOf(l)), l.kind === 'rail' ? 3 : 2);
+    }
+    g.restore();
+    g.strokeStyle = '#888'; g.lineWidth = 1;
+    g.strokeRect(0.5, 34.5, panel - 1, panel - 1);
+    g.strokeRect(panel + 30.5, 34.5, panel - 1, panel - 1);
+    return cv;
+  }
   const real = [];
   truth.index.inBox(x0 - 50, y0 - 50, x1 + 50, y1 + 50, (s) => real.push(s));
   real.sort((a, b) => (a.tag.mode === 'rail') - (b.tag.mode === 'rail'));
@@ -60,9 +71,18 @@ export function pairPicture({ ctx, truth, box, panel = 300, title = '', only = n
   return cv;
 }
 
-/** Stack pair pictures into one sheet (a JPEG buffer of reasonable size). */
-export function sheetOf(canvases, quality = 72) {
-  const w = Math.max(...canvases.map((c) => c.width));
+/** Stack pair pictures into one sheet (a JPEG buffer of reasonable size), `cols` pairs across. */
+export function sheetOf(canvases, quality = 72, cols = 1) {
+  const cw = Math.max(...canvases.map((c) => c.width)), ch = Math.max(...canvases.map((c) => c.height));
+  const rows = Math.ceil(canvases.length / cols);
+  if (cols > 1) {
+    const cv = createCanvas(cw * cols, ch * rows);
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    canvases.forEach((c, i) => g.drawImage(c, (i % cols) * cw, Math.floor(i / cols) * ch));
+    return cv.toBuffer('image/jpeg', quality);
+  }
+  const w = cw;
   const h = canvases.reduce((a, c) => a + c.height, 0);
   const cv = createCanvas(w, h);
   const g = cv.getContext('2d');
