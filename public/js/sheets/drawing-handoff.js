@@ -90,7 +90,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     const query = style.queryRenderedFeatures.bind(style);
     style.queryRenderedFeatures = (geometry, options, ...args) => {
       const requested = options?.layers ?? map.getLayersOrder();
-      const visible = [...requested].filter((id) => !hidden.has(id));
+      // A caller can name a staged layer before it attaches, or a layer a sheet
+      // swap has just removed; MapLibre throws on either. Drop missing layers
+      // here, at query time, alongside the hidden staged ones above.
+      const visible = [...requested].filter((id) => !hidden.has(id) && (!map.getLayer || map.getLayer(id)));
       return query(geometry, { ...options, layers: visible }, ...args);
     };
     // MapLibre sets manager.used from visible layers before this call. Add

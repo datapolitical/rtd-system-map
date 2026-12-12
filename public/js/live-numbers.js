@@ -41,7 +41,8 @@ export function placeNumbers(map, features, radius) {
   const c = map.getCanvas?.();
   if (!c || !map.project || !map.queryRenderedFeatures) return 0;
   const W = c.clientWidth, H = c.clientHeight;
-  const mapHits = (b) => layers.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers }).length > 0;
+  const live = () => layers.filter((id) => !map.getLayer || map.getLayer(id));
+  const mapHits = (b) => { const ids = live(); return ids.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers: ids }).length > 0; };
   const inView = [];
   for (const f of features) {
     if (f.properties.mode !== 'bus' && f.properties.mode !== 'rail') continue;
