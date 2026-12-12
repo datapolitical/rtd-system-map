@@ -85,7 +85,7 @@ export const CONFIG = {
   look: {
     premium: ['claude-opus-5-5', 'gpt-6.3-astra', 'opencode/gpt-6.3-astra', 'gpt-6.2-astra'],
     prices: {},
-    model: 'opencode-go/muse-ember-1.1-free', // the owner's choice (free). Qwen (opencode-go/qwen3.8-max) read better on the reading test, 26 vs 17 of 30 clean controls and 4 vs 3 of 4 pinned names (look/models.md); switching is this one line Opus (claude-opus-5-5, look/models.md part 3) read 25/30 clean but 0/4 pinned and costs about $1.73 a weekly run: no gain worth it
+    model: 'opencode-go/muse-ember-1.1-free', // the owner's choice (free). Qwen (opencode-go/qwen3.8-max) read better on the reading test, 26 vs 17 of 30 clean controls and 4 vs 3 of 4 pinned names (look/models.md); switching is this one line. Measured and not chosen (look/models.md parts 3 and 4): Opus (claude-opus-5-5) 25/30 clean but 0/4 pinned, about $1.73 a run; Astra 6.3 (gpt-6.3-astra) 23/30 clean, 1/4 pinned, 17/24 journeys, about 2% of the Codex weekly limit a run. No model was close to the best on every arm
     batch: 10, // findings or labels read per call, at most
   },
   // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind

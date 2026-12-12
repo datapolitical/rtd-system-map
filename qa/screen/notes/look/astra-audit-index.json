@@ -1,0 +1,642 @@
+{
+ "chrome-covers": [
+  {
+   "id": "chrome-covers#1",
+   "kind": "chrome-covers",
+   "key": "chrome-covers|1|controls@phone-bars",
+   "theme": "dark",
+   "view": "shot-5",
+   "sentence": "Controls cover 23% of the phone-bars screen.",
+   "severity": "note",
+   "level": "share",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/chrome-covers-chrome-covers_1_controls_phone-bars-rider.png",
+    "qa/.scratch/screen/audit-s/crops/chrome-covers-chrome-covers_1_controls_phone-bars-map.png"
+   ],
+   "pool": 5
+  },
+  {
+   "id": "chrome-covers#2",
+   "kind": "chrome-covers",
+   "key": "chrome-covers|2|controls@phone",
+   "theme": "dark",
+   "view": "pin-p05-osage",
+   "sentence": "Controls cover 20% of the phone screen.",
+   "severity": "note",
+   "level": "share",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/chrome-covers-chrome-covers_2_controls_phone-rider.png",
+    "qa/.scratch/screen/audit-s/crops/chrome-covers-chrome-covers_2_controls_phone-map.png"
+   ],
+   "pool": 5
+  }
+ ],
+ "chrome-faint": [
+  {
+   "id": "chrome-faint#1",
+   "kind": "chrome-faint",
+   "key": "chrome-faint|2|#key",
+   "theme": "light",
+   "view": "pin-p08-GC",
+   "sentence": "4 texts in #key, the worst \"Z\", have contrast 3.0:1, under 4.5:1.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/chrome-faint-chrome-faint_2_key-rider.png",
+    "qa/.scratch/screen/audit-s/crops/chrome-faint-chrome-faint_2_key-map.png"
+   ],
+   "pool": 4
+  },
+  {
+   "id": "chrome-faint#2",
+   "kind": "chrome-faint",
+   "key": "chrome-faint|0|#credit",
+   "theme": "light",
+   "view": "pin-p05-9.7",
+   "sentence": "\"Details\" in #credit has contrast 4.5:1, under 4.5:1.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/chrome-faint-chrome-faint_0_credit-rider.png",
+    "qa/.scratch/screen/audit-s/crops/chrome-faint-chrome-faint_0_credit-map.png"
+   ],
+   "pool": 4
+  }
+ ],
+ "control-unnamed": [
+  {
+   "id": "control-unnamed#1",
+   "kind": "control-unnamed",
+   "key": "control-unnamed|1|#locate-wrap",
+   "theme": "dark",
+   "view": "shot-5",
+   "sentence": "The control #locate-wrap has no name and no text.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/control-unnamed-control-unnamed_1_locate-wrap-rider.png",
+    "qa/.scratch/screen/audit-s/crops/control-unnamed-control-unnamed_1_locate-wrap-map.png"
+   ],
+   "pool": 4
+  },
+  {
+   "id": "control-unnamed#2",
+   "kind": "control-unnamed",
+   "key": "control-unnamed|2|#locate-wrap",
+   "theme": "dark",
+   "view": "pin-p05-osage",
+   "sentence": "The control #locate-wrap has no name and no text.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/control-unnamed-control-unnamed_2_locate-wrap-rider.png",
+    "qa/.scratch/screen/audit-s/crops/control-unnamed-control-unnamed_2_locate-wrap-map.png"
+   ],
+   "pool": 4
+  }
+ ],
+ "end-detached": [
+  {
+   "id": "end-detached#1",
+   "kind": "end-detached",
+   "key": "end-detached|1.5|G#89",
+   "theme": "light",
+   "view": "pin-p06-11.9",
+   "sentence": "The G line's ink ends 10 px before its end point; the end badge is drawn 54.2 px from the ink, off the line's end.",
+   "severity": "note",
+   "level": "badge",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/end-detached-end-detached_1.5_G_89-rider.png",
+    "qa/.scratch/screen/audit-s/crops/end-detached-end-detached_1.5_G_89-map.png"
+   ],
+   "pool": 22
+  },
+  {
+   "id": "end-detached#2",
+   "kind": "end-detached",
+   "key": "end-detached|0|T#121",
+   "theme": "dark",
+   "view": "pin-p01-9.7-s",
+   "sentence": "The T line's ink ends 4.3 px before its end point; the end badge is drawn 13.6 px from the ink, off the line's end.",
+   "severity": "note",
+   "level": "badge",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/end-detached-end-detached_0_T_121-rider.png",
+    "qa/.scratch/screen/audit-s/crops/end-detached-end-detached_0_T_121-map.png"
+   ],
+   "pool": 22
+  }
+ ],
+ "gap-thin": [
+  {
+   "id": "gap-thin#1",
+   "kind": "gap-thin",
+   "key": "gap-thin|1.5|E|R",
+   "theme": "dark",
+   "view": "pin-p07",
+   "sentence": "The E and R lines run side by side 17 samples long with 1.38 css px (0.23 mm) of ground between them, under 0.5 mm.",
+   "severity": "note",
+   "level": "count",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/gap-thin-gap-thin_1.5_E_R-rider.png",
+    "qa/.scratch/screen/audit-s/crops/gap-thin-gap-thin_1.5_E_R-map.png"
+   ],
+   "pool": 18
+  },
+  {
+   "id": "gap-thin#2",
+   "kind": "gap-thin",
+   "key": "gap-thin|1.5|B|G",
+   "theme": "dark",
+   "view": "pin-p05-cc",
+   "sentence": "The B and G lines run side by side 31 samples long with 1.51 css px (0.25 mm) of ground between them, under 0.5 mm.",
+   "severity": "note",
+   "level": "count",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/gap-thin-gap-thin_1.5_B_G-rider.png",
+    "qa/.scratch/screen/audit-s/crops/gap-thin-gap-thin_1.5_B_G-map.png"
+   ],
+   "pool": 18
+  }
+ ],
+ "ink-thin": [
+  {
+   "id": "ink-thin#1",
+   "kind": "ink-thin",
+   "key": "ink-thin|1|mark:station:251",
+   "theme": "dark",
+   "view": "shot-5",
+   "sentence": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "severity": "note",
+   "level": "below-good",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/ink-thin-ink-thin_1_mark_station_251-rider.png",
+    "qa/.scratch/screen/audit-s/crops/ink-thin-ink-thin_1_mark_station_251-map.png"
+   ],
+   "pool": 32
+  },
+  {
+   "id": "ink-thin#2",
+   "kind": "ink-thin",
+   "key": "ink-thin|1|mark:station:225",
+   "theme": "dark",
+   "view": "shot-5",
+   "sentence": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "severity": "note",
+   "level": "below-good",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/ink-thin-ink-thin_1_mark_station_225-rider.png",
+    "qa/.scratch/screen/audit-s/crops/ink-thin-ink-thin_1_mark_station_225-map.png"
+   ],
+   "pool": 32
+  }
+ ],
+ "label-covered": [
+  {
+   "id": "label-covered#1",
+   "kind": "label-covered",
+   "key": "label-covered|0|Union Stn#89",
+   "theme": "dark",
+   "view": "shot-4",
+   "sentence": "40% of the pixels of \"Union Stn\" have something drawn over them (bus over 100% of those pixels), and 100% of its letters are hit.",
+   "severity": "fault",
+   "level": "lost",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/label-covered-label-covered_0_Union_Stn_89-rider.png",
+    "qa/.scratch/screen/audit-s/crops/label-covered-label-covered_0_Union_Stn_89-map.png"
+   ],
+   "pool": 32
+  },
+  {
+   "id": "label-covered#2",
+   "kind": "label-covered",
+   "key": "label-covered|2|Decatur-Federal#175",
+   "theme": "dark",
+   "view": "pin-p08-GC",
+   "sentence": "5% of the pixels of \"Decatur-Federal\" have something drawn over them (bus over 100% of those pixels).",
+   "severity": "note",
+   "level": "struck",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/label-covered-label-covered_2_Decatur-Federal_175-rider.png",
+    "qa/.scratch/screen/audit-s/crops/label-covered-label-covered_2_Decatur-Federal_175-map.png"
+   ],
+   "pool": 32
+  }
+ ],
+ "label-cut": [
+  {
+   "id": "label-cut#1",
+   "kind": "label-cut",
+   "key": "label-cut|1.5|Louisiana / Pearl#128",
+   "theme": "dark",
+   "view": "pin-p06-11.9",
+   "sentence": "\"Louisiana / Pearl\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/label-cut-label-cut_1.5_Louisiana_Pearl_128-rider.png",
+    "qa/.scratch/screen/audit-s/crops/label-cut-label-cut_1.5_Louisiana_Pearl_128-map.png"
+   ],
+   "pool": 29
+  },
+  {
+   "id": "label-cut#2",
+   "kind": "label-cut",
+   "key": "label-cut|2|Decatur-Federal#175",
+   "theme": "dark",
+   "view": "pin-p05-osage",
+   "sentence": "\"Decatur-Federal\" is cut by the left edge.",
+   "severity": "note",
+   "level": "edge",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/label-cut-label-cut_2_Decatur-Federal_175-rider.png",
+    "qa/.scratch/screen/audit-s/crops/label-cut-label-cut_2_Decatur-Federal_175-map.png"
+   ],
+   "pool": 29
+  }
+ ],
+ "label-faint": [
+  {
+   "id": "label-faint#1",
+   "kind": "label-faint",
+   "key": "label-faint|0|class:place",
+   "theme": "light",
+   "view": "pin-p01-8.9",
+   "sentence": "100% of the text pixels of the place labels measure under 3:1 against their ground.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/label-faint-label-faint_0_class_place-rider.png",
+    "qa/.scratch/screen/audit-s/crops/label-faint-label-faint_0_class_place-map.png"
+   ],
+   "pool": 5
+  },
+  {
+   "id": "label-faint#2",
+   "kind": "label-faint",
+   "key": "label-faint|0|class:express-shield",
+   "theme": "dark",
+   "view": "pin-p05-9.7",
+   "sentence": "25% of the text pixels of the express-shield labels measure under 3:1 against their ground.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/label-faint-label-faint_0_class_express-shield-rider.png",
+    "qa/.scratch/screen/audit-s/crops/label-faint-label-faint_0_class_express-shield-map.png"
+   ],
+   "pool": 5
+  }
+ ],
+ "label-far": [
+  {
+   "id": "label-far#1",
+   "kind": "label-far",
+   "key": "label-far|0|Jefferson CO Govt-Golden#184",
+   "theme": "dark",
+   "view": "pin-p01-8.9",
+   "sentence": "\"Jefferson CO Govt-Golden\" has its box 25 px from its own mark (the usual gap in this view is 25 px), and 17 px from another station's mark.",
+   "severity": "note",
+   "level": "nearer-other",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/label-far-label-far_0_Jefferson_CO_Govt-Golden_184-rider.png",
+    "qa/.scratch/screen/audit-s/crops/label-far-label-far_0_Jefferson_CO_Govt-Golden_184-map.png"
+   ],
+   "pool": 17
+  },
+  {
+   "id": "label-far#2",
+   "kind": "label-far",
+   "key": "label-far|1.5|Ball Arena / Elitch Gardens#87",
+   "theme": "dark",
+   "view": "pin-p06-11.9",
+   "sentence": "\"Ball Arena / Elitch Gardens\" has its box 41 px from its own mark (the usual gap in this view is 18 px).",
+   "severity": "note",
+   "level": "far",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/label-far-label-far_1.5_Ball_Arena_Elitch_Gardens_87-rider.png",
+    "qa/.scratch/screen/audit-s/crops/label-far-label-far_1.5_Ball_Arena_Elitch_Gardens_87-map.png"
+   ],
+   "pool": 17
+  }
+ ],
+ "label-under-control": [
+  {
+   "id": "label-under-control#1",
+   "kind": "label-under-control",
+   "key": "label-under-control|2|express-shield:?@39.78,-104.98",
+   "theme": "dark",
+   "view": "pin-p14-rotated",
+   "sentence": "100% of \"express-shield\" is hidden by #finder.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/label-under-control-label-under-control_2_express-shield_39.78_-104.98-rider.png",
+    "qa/.scratch/screen/audit-s/crops/label-under-control-label-under-control_2_express-shield_39.78_-104.98-map.png"
+   ],
+   "pool": 58
+  },
+  {
+   "id": "label-under-control#2",
+   "kind": "label-under-control",
+   "key": "label-under-control|2|letter:C@39.70,-105.00",
+   "theme": "light",
+   "view": "pin-p08-GC",
+   "sentence": "66% of \"C\" is hidden by #credit.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/label-under-control-label-under-control_2_letter_C_39.70_-105.00-rider.png",
+    "qa/.scratch/screen/audit-s/crops/label-under-control-label-under-control_2_letter_C_39.70_-105.00-map.png"
+   ],
+   "pool": 58
+  }
+ ],
+ "line-gap": [
+  {
+   "id": "line-gap#1",
+   "kind": "line-gap",
+   "key": "line-gap|0|C@15,24",
+   "theme": "dark",
+   "view": "pin-p01-9.7-w",
+   "sentence": "The traced C line has 3 px with no ink between two stations.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/line-gap-line-gap_0_C_15_24-rider.png",
+    "qa/.scratch/screen/audit-s/crops/line-gap-line-gap_0_C_15_24-map.png"
+   ],
+   "pool": 2
+  },
+  {
+   "id": "line-gap#2",
+   "kind": "line-gap",
+   "key": "line-gap|0|C@7,8",
+   "theme": "dark",
+   "view": "pin-p01-9.7-s",
+   "sentence": "The traced C line has 3 px with no ink between two stations.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/line-gap-line-gap_0_C_7_8-rider.png",
+    "qa/.scratch/screen/audit-s/crops/line-gap-line-gap_0_C_7_8-map.png"
+   ],
+   "pool": 2
+  }
+ ],
+ "line-wobble": [
+  {
+   "id": "line-wobble#1",
+   "kind": "line-wobble",
+   "key": "line-wobble|0|E",
+   "theme": "dark",
+   "view": "pin-p04",
+   "sentence": "The E line ripples 1.54 px off a smooth path where the build's geometry is 0.5 px (the build's geometry is smoother: a rendering fault).",
+   "severity": "note",
+   "level": "ripple",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/line-wobble-line-wobble_0_E-rider.png",
+    "qa/.scratch/screen/audit-s/crops/line-wobble-line-wobble_0_E-map.png"
+   ],
+   "pool": 2
+  },
+  {
+   "id": "line-wobble#2",
+   "kind": "line-wobble",
+   "key": "line-wobble|0|T",
+   "theme": "dark",
+   "view": "pin-p01-9.7-ne",
+   "sentence": "The T line ripples 2.09 px off a smooth path where the build's geometry is 0.49 px (the build's geometry is smoother: a rendering fault).",
+   "severity": "note",
+   "level": "ripple",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/line-wobble-line-wobble_0_T-rider.png",
+    "qa/.scratch/screen/audit-s/crops/line-wobble-line-wobble_0_T-map.png"
+   ],
+   "pool": 2
+  }
+ ],
+ "mark-covered": [
+  {
+   "id": "mark-covered#1",
+   "kind": "mark-covered",
+   "key": "mark-covered|0|station#222",
+   "theme": "dark",
+   "view": "pin-p01-8.9",
+   "sentence": "A station mark (G) shows 0% of its pixels on the map alone.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/mark-covered-mark-covered_0_station_222-rider.png",
+    "qa/.scratch/screen/audit-s/crops/mark-covered-mark-covered_0_station_222-map.png"
+   ],
+   "pool": 118
+  },
+  {
+   "id": "mark-covered#2",
+   "kind": "mark-covered",
+   "key": "mark-covered|0|letter-chip-0|357,168",
+   "theme": "light",
+   "view": "pin-p01-9.7-w",
+   "sentence": "A badge shows 84% of its pixels on the map alone.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/mark-covered-mark-covered_0_letter-chip-0_357_168-rider.png",
+    "qa/.scratch/screen/audit-s/crops/mark-covered-mark-covered_0_letter-chip-0_357_168-map.png"
+   ],
+   "pool": 118
+  }
+ ],
+ "mark-off-line": [
+  {
+   "id": "mark-off-line#1",
+   "kind": "mark-off-line",
+   "key": "mark-off-line|0|station#175",
+   "theme": "dark",
+   "view": "shot-4",
+   "sentence": "A station mark (W) is 3.1 px from the W line, more than its radius 3 px.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/mark-off-line-mark-off-line_0_station_175-rider.png",
+    "qa/.scratch/screen/audit-s/crops/mark-off-line-mark-off-line_0_station_175-map.png"
+   ],
+   "pool": 2
+  },
+  {
+   "id": "mark-off-line#2",
+   "kind": "mark-off-line",
+   "key": "mark-off-line|0|station#228",
+   "theme": "dark",
+   "view": "pin-p01-8.9",
+   "sentence": "A station mark (B) is 14.5 px from the B line, more than its radius 8.9 px.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/mark-off-line-mark-off-line_0_station_228-rider.png",
+    "qa/.scratch/screen/audit-s/crops/mark-off-line-mark-off-line_0_station_228-map.png"
+   ],
+   "pool": 2
+  }
+ ],
+ "name-missing": [
+  {
+   "id": "name-missing#1",
+   "kind": "name-missing",
+   "key": "name-missing|0|station#228",
+   "theme": "dark",
+   "view": "pin-p01-8.9",
+   "sentence": "The mark of Westminster Station is on screen with no name (it is an end station).",
+   "severity": "fault",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/name-missing-name-missing_0_station_228-rider.png",
+    "qa/.scratch/screen/audit-s/crops/name-missing-name-missing_0_station_228-map.png"
+   ],
+   "pool": 3
+  },
+  {
+   "id": "name-missing#2",
+   "kind": "name-missing",
+   "key": "name-missing|0|station#220",
+   "theme": "dark",
+   "view": "pin-p01-8.9",
+   "sentence": "The mark of Peoria Station is on screen with no name (it is an end station).",
+   "severity": "fault",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/name-missing-name-missing_0_station_220-rider.png",
+    "qa/.scratch/screen/audit-s/crops/name-missing-name-missing_0_station_220-map.png"
+   ],
+   "pool": 3
+  }
+ ],
+ "names-uneven": [
+  {
+   "id": "names-uneven#1",
+   "kind": "names-uneven",
+   "key": "names-uneven|2|line:W",
+   "theme": "dark",
+   "view": "pin-p08-GC",
+   "sentence": "On line W, 1 station is named bigger than a neighbour of equal or higher rank: Knox Station (over Decatur-Federal Station, small).",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/names-uneven-names-uneven_2_line_W-rider.png",
+    "qa/.scratch/screen/audit-s/crops/names-uneven-names-uneven_2_line_W-map.png"
+   ],
+   "pool": 21
+  },
+  {
+   "id": "names-uneven#2",
+   "kind": "names-uneven",
+   "key": "names-uneven|0|line:E",
+   "theme": "dark",
+   "view": "pin-p01-8.9",
+   "sentence": "On line E, 2 stations are named bigger than a neighbour of equal or higher rank: Lincoln Station (over Alameda Station, none); RidgeGate Parkway Station (over Alameda Station, none).",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/names-uneven-names-uneven_0_line_E-rider.png",
+    "qa/.scratch/screen/audit-s/crops/names-uneven-names-uneven_0_line_E-map.png"
+   ],
+   "pool": 21
+  }
+ ],
+ "number-rotated": [
+  {
+   "id": "number-rotated#1",
+   "kind": "number-rotated",
+   "key": "number-rotated|2|ART@11,12",
+   "theme": "dark",
+   "view": "pin-p08-GC",
+   "sentence": "The bus number \"ART\" is turned 45 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/number-rotated-number-rotated_2_ART_11_12-rider.png",
+    "qa/.scratch/screen/audit-s/crops/number-rotated-number-rotated_2_ART_11_12-map.png"
+   ],
+   "pool": 40
+  },
+  {
+   "id": "number-rotated#2",
+   "kind": "number-rotated",
+   "key": "number-rotated|2|19, 52@5,13",
+   "theme": "dark",
+   "view": "pin-p05-osage",
+   "sentence": "The bus number \"19, 52\" is turned 90 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/number-rotated-number-rotated_2_19_52_5_13-rider.png",
+    "qa/.scratch/screen/audit-s/crops/number-rotated-number-rotated_2_19_52_5_13-map.png"
+   ],
+   "pool": 40
+  }
+ ],
+ "number-sparse": [
+  {
+   "id": "number-sparse#1",
+   "kind": "number-sparse",
+   "key": "number-sparse|2|c15",
+   "theme": "dark",
+   "view": "pin-p14-rotated",
+   "sentence": "Bus lines of class c15 run 1382 px on screen and show 1 number, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/number-sparse-number-sparse_2_c15-rider.png",
+    "qa/.scratch/screen/audit-s/crops/number-sparse-number-sparse_2_c15-map.png"
+   ],
+   "pool": 3
+  },
+  {
+   "id": "number-sparse#2",
+   "kind": "number-sparse",
+   "key": "number-sparse|2|c30",
+   "theme": "dark",
+   "view": "pin-p05-osage",
+   "sentence": "Bus lines of class c30 run 3811 px on screen and show 4 numbers, under one per 874 px.",
+   "severity": "note",
+   "level": null,
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/number-sparse-number-sparse_2_c30-rider.png",
+    "qa/.scratch/screen/audit-s/crops/number-sparse-number-sparse_2_c30-map.png"
+   ],
+   "pool": 3
+  }
+ ],
+ "thumb-reach": [
+  {
+   "id": "thumb-reach#1",
+   "kind": "thumb-reach",
+   "key": "thumb-reach|0|#finder",
+   "theme": "dark",
+   "view": "shot-3",
+   "sentence": "The control #finder sits in the top 25% of the phone-bars screen (its centre is at 5%).",
+   "severity": "note",
+   "level": "top",
+   "files": [
+    "qa/.scratch/screen/audit-n/crops/thumb-reach-thumb-reach_0_finder-rider.png",
+    "qa/.scratch/screen/audit-n/crops/thumb-reach-thumb-reach_0_finder-map.png"
+   ],
+   "pool": 10
+  },
+  {
+   "id": "thumb-reach#2",
+   "kind": "thumb-reach",
+   "key": "thumb-reach|0|#finder",
+   "theme": "dark",
+   "view": "shot-3",
+   "sentence": "The control #finder sits in the top 25% of the phone-bars screen (its centre is at 5%).",
+   "severity": "note",
+   "level": "top",
+   "files": [
+    "qa/.scratch/screen/audit-s/crops/thumb-reach-thumb-reach_0_finder-rider.png",
+    "qa/.scratch/screen/audit-s/crops/thumb-reach-thumb-reach_0_finder-map.png"
+   ],
+   "pool": 9
+  }
+ ]
+}
