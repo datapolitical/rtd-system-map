@@ -75,10 +75,12 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   map.layers.set('live-alert-routes-0', { id: 'live-alert-routes-0', type: 'symbol', source: 'live-alerts' });
   live.styleChanged();
   assert.equal(map.getLayer('live-alert-routes-0'), undefined, 'stale copy removed on re-install');
-  // #422: Go's pills and pointers sit behind each drawing's names and badges (never over them), and still always draw.
+  // v5: Go's pills and pointers sit ABOVE each drawing's names and badges, and still always draw.
+  // A marker body takes part in label placement, so a name that would sit under one yields (drops);
+  // the vehicle is never moved or hidden — only text gives way (live.js goLayers).
   const parts = live.styleParts('dark', [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 } }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }]);
-  for (const id of ['live-go-pill-1', 'live-go-tip-1']) assert.ok(parts.under.some((x) => x.layer.id === id && x.before === 'n1'), `${id} is placed before the first name`);
-  assert.ok(!parts.over.some((l) => l.id.startsWith('live-go-')), 'nothing of Go draws over the names');
+  for (const id of ['live-go-pill', 'live-go-tip']) assert.ok(parts.over.some((l) => l.id === id), `${id} draws over the names`);
+  assert.ok(!parts.under.some((x) => x.layer.id.startsWith('live-go-')), 'nothing of Go sits behind the names');
   // Go's quiet map (#400): the network's lines step back while Go is on, and come back exactly as they were.
   const faded = ['case', ['boolean', ['feature-state', 'dim'], false], 0.3, 1];
   map.layers.set('sheet-line', { id: 'sheet-line', type: 'line', source: 'sheet-14', paint: { 'line-opacity': faded } });
