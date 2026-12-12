@@ -24,18 +24,20 @@ export const GO_SOURCE = 'live-go';
 export const underGo = (layer) => layer.id.startsWith('live-go-');
 /** The markers and their pointers win over every map name (Chris, 2026-12-11: names yield to them). */
 export const goOnTop = (layer) => layer.id === 'live-go-pill' || layer.id === 'live-go-tip';
+/** A secondary marker (a vehicle that is not heading the rider's way) is drawn fainter than the main ones. */
+const GO_REST = ['case', ['boolean', ['get', 'rest'], false], 0.7, 1];
 export function goLayers() {
   // The marker and its pointer always draw (allow-overlap) and are placed into the collision index (ignore-placement off) first,
   // above the names, so a name yields to a marker. The number's size (`size`) and the pointer's (`tip`) come with each point
   // (go.js bubbleData): the bus being caught is larger than the rest.
-  const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false };
+  const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
       layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': ['get', 'tip'] } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
       layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [1, 2, 1, 2], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
         'text-size': ['get', 'size'], 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
-      paint: { 'text-color': '#ffffff' } },
+      paint: { 'text-color': '#ffffff', 'icon-opacity': GO_REST, 'text-opacity': GO_REST } },
   ];
 }
 // The marker's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
@@ -520,8 +522,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       // A vehicle drawn as a Go pill has no second, small mark or number under it (they showed through the pill).
       if (!markFilters.has(l.id)) markFilters.set(l.id, l.filter ?? null);
       const own = markFilters.get(l.id);
-      // On Go's quiet map only the vehicles heading the rider's way are drawn, as markers: Live's small marks are left out.
-      const rest = goFaded && goQuiet ? ['==', ['get', 'id'], ''] : goFaded && pilled.length ? ['!', ['in', ['get', 'id'], ['literal', pilled]]] : null;
+      // Every vehicle in view stays drawn: the ones with a Go marker (main or secondary) lose Live's small mark under it,
+      // and any vehicle there was no room to mark is still Live's own small mark.
+      const rest = goFaded && pilled.length ? ['!', ['in', ['get', 'id'], ['literal', pilled]]] : null;
       map.setFilter(l.id, rest ? (own ? ['all', own, rest] : rest) : own);
     }
   }
