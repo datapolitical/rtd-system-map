@@ -66,7 +66,7 @@ const state = (page) => page.evaluate(() => {
 });
 async function shot(page, ctx, tag, { sim = false, check = false } = {}) {
   await page.evaluate((sim) => { document.querySelector('.simloc-tag')?.remove(); if (!sim) return; const t = document.createElement('div'); t.className = 'simloc-tag'; t.textContent = 'simulated location';
-    t.style.cssText = 'position:fixed;left:12px;top:64px;z-index:9999;background:#161c28;color:#fff;font:600 11px system-ui,sans-serif;padding:4px 8px;border-radius:10px'; document.body.appendChild(t); }, sim);
+    t.style.cssText = 'position:fixed;left:12px;top:118px;z-index:9999;background:#161c28;color:#fff;font:600 11px system-ui,sans-serif;padding:4px 8px;border-radius:10px'; document.body.appendChild(t); }, sim);
   const d = await state(page);
   const png = await page.screenshot({ path: path.join(OUT, `${tag}.png`) });
   const seen = check ? await markersSeen(ctx, png, d.marks) : null;
@@ -112,6 +112,10 @@ try {
       const view = await page.evaluate(() => ({ center: window.sheetsMap.getCenter().toArray(), zoom: window.sheetsMap.getZoom() }));
       const back = async () => { await page.evaluate((v) => window.sheetsMap.jumpTo(v), view); await settle(page, 2500); };
       const netBefore = await shot(page, ctx, `${base}-network-before`);
+      // CONTROL, no Go involved: the same kind of move away and back that Go makes. If this alone changes the picture,
+      // a before/after difference is the map's own name placement after a move, not something Go left behind.
+      await page.evaluate(() => window.sheetsMap.easeTo({ zoom: window.sheetsMap.getZoom() - 0.6, duration: 300 })); await settle(page, 1500); await back();
+      const netControl = await shot(page, ctx, `${base}-network-control`);
       await page.click('#live-button');
       await page.waitForFunction(() => (window.sheetsMap.getSource('live-vehicles')?.serialize().data?.features?.length ?? 0) > 0, null, { timeout: 25000 }).catch(() => console.log('WARN no live vehicles'));
       await settle(page, 2500);
@@ -122,7 +126,7 @@ try {
       const liveAfter = await shot(page, ctx, `${base}-live-after`);
       await page.click('#network-button'); await settle(page, 1500); await back();
       const netAfter = await shot(page, ctx, `${base}-network-after`);
-      const same = { tag: `${base}-unchanged`, liveSameBytes: liveBefore.equals(liveAfter), networkSameBytes: netBefore.equals(netAfter) };
+      const same = { tag: `${base}-unchanged`, controlSameBytes: netBefore.equals(netControl), afterSameAsControl: netControl.equals(netAfter), liveSameBytes: liveBefore.equals(liveAfter), networkSameBytes: netBefore.equals(netAfter) };
       log.push(same); console.log('COMPARE', JSON.stringify(same));
       await ctx.close();
     }
