@@ -106,9 +106,7 @@ export function vehicleLayers(theme) {
     { id: 'live-trains', type: 'symbol', source: 'live-vehicles', minzoom: TRAINS_FROM,
       filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
         'icon-image': ['concat', 'live-rail-', ['get', 'route']],
-        // Trains that sit on each other are fanned apart (live-places.js spreadTrains).
-        'icon-offset': ['case', ['has', 'spread'], ['array', 'number', 2, ['get', 'spread']], ['literal', [0, 0]]],
-        'text-offset': ['case', ['has', 'toff'], ['array', 'number', 2, ['get', 'toff']], ['literal', [0, 0]]],
+        // A train is drawn at its reported place and heading, even on another train (Chris, 2026-12-11; #426): no offset.
         'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.15],
         'text-field': ['get', 'route'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9.75, 9, 16, 13],
         'text-allow-overlap': true, 'text-ignore-placement': true,
