@@ -15,7 +15,7 @@ import { recordsOfPin, targetHit } from '../score.mjs';
 import { DETECTORS } from '../detect/index.mjs';
 import { PLANTS } from '../plant.mjs';
 import { cropPair, promptFor, AUDIT_SCHEMA } from './audit.mjs';
-import { makeModel } from './model.mjs';
+import { makeModel, engineCommand } from './model.mjs';
 import { askAll, MAX_BATCH } from './batch.mjs';
 import { CONFIG } from '../config.mjs';
 
@@ -154,7 +154,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const model = get('--model'); if (!model) throw new Error('--model M');
     const { items } = await readJson(`${DIR}judge-items.json`);
     const file = answersFile(model), answers = existsSync(file) ? await readJson(file) : {};
-    const m = makeModel({ logFile: `qa/.scratch/screen/judge-calls-${model.replace(/[^A-Za-z0-9.-]+/g, '_')}.jsonl`, maxCalls: +get('--max-calls', 8) });
+    // a measurement run names its model on the command line, so that model is allowed here without being listed in config look.premium
+    const m = makeModel({ command: engineCommand({ allow: [...(CONFIG.look.premium ?? []), model] }), logFile: `qa/.scratch/screen/judge-calls-${model.replace(/[^A-Za-z0-9.-]+/g, '_')}.jsonl`, maxCalls: +get('--max-calls', 8) });
     const pending = items.filter((it) => !answers[it.id]), started = Date.now();
     const asks = pending.map((it) => ({ images: it.files.map((f) => `${DIR}${f}`), text: `Finding ${it.id}: ${promptFor(it)}` }));
     let err = null;

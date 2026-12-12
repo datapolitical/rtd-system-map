@@ -1,0 +1,242 @@
+{
+ "j01": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Alameda sits close to its station mark, with a much smaller gap than the claimed 32 px at 3x."
+ },
+ "j02": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The search control completely covers Westminster, which is visible on the map alone."
+ },
+ "j03": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The purple line visibly ripples, but the pictures cannot establish the exact deviations or their cause."
+ },
+ "j04": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Evans is fully visible with ample space below it."
+ },
+ "j05": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "Southmoor obscures much of Alameda, and no label reading “place” is visible."
+ },
+ "j06": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The turquoise line stops well short of the station mark, with the W badge detached by approximately the stated distance at 3x."
+ },
+ "j07": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The readable number 38 follows the diagonal route at approximately 45 degrees."
+ },
+ "j08": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Denver Airport is fully visible with clear space to its left."
+ },
+ "j09": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The readable numbers 1, 10, 23 follow the route at approximately 38 degrees from horizontal."
+ },
+ "j10": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The bright white lettering stands out clearly against the dark background, contradicting the claimed low contrast."
+ },
+ "j11": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "ART follows the diagonal line at about 45 degrees and remains legible."
+ },
+ "j12": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Two lines visibly obscure parts of the name, but the exact percentages and bus attribution cannot be verified."
+ },
+ "j13": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The 8 is rotated nearly 90 degrees and resembles an infinity symbol."
+ },
+ "j14": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The entire Louisiana / Pearl label is visible with ample space to its left."
+ },
+ "j15": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Both digits of 32 appear upright on a horizontal baseline."
+ },
+ "j16": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "A thick magenta stripe obscures nearly the entire name, but the exact coverage and bus attribution cannot be verified."
+ },
+ "j17": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Both lines of the name are fully visible with space beyond their right ends."
+ },
+ "j18": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The complete I-25 / Broadway label has clear space above and to its right."
+ },
+ "j19": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "No label is discernible beside the station, so the claimed contrast measurements cannot be verified."
+ },
+ "j20": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The left edge cuts off the initial A, leaving only lameda visible."
+ },
+ "j21": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The entire Pecos Jct label is visible with ample space to its left."
+ },
+ "j22": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The numbers run vertically at 90 degrees, and the control panel obscures the upper digits."
+ },
+ "j23": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "All letters of Union Station are fully visible with no bus line drawn over them."
+ },
+ "j24": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Englewood sits roughly 55 px from the lower station mark and 42 px from the Evans mark, making its association unclear."
+ },
+ "j25": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "A blue line visibly obscures parts of the lettering, but the exact 6% coverage cannot be verified."
+ },
+ "j26": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The N badge visibly floats about 20 px above the line, but the claimed 0.5 px endpoint discrepancy cannot be verified."
+ },
+ "j27": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The 9 is upright and clearly readable."
+ },
+ "j28": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Yale is clearly associated with the nearby station mark, but the claimed distances and usual spacing cannot be established."
+ },
+ "j29": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The bus line passes below the fully visible 10th / Osage lettering."
+ },
+ "j30": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The entire Auraria West Campus name is visible with no finder control covering it."
+ },
+ "j31": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The digits 28 are upright and arranged horizontally."
+ },
+ "j32": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The dark control visibly obscures part of the name, but the cropped pictures cannot establish the full percentage."
+ },
+ "j33": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The credit is difficult to read, with visible text and background colors giving approximately 1.6:1 contrast instead of 2.1:1."
+ },
+ "j34": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The 3 is upright with no visible quarter-turn."
+ },
+ "j35": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The readable numbers follow the diagonal route at approximately 45 degrees."
+ },
+ "j36": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The route numbers run horizontally but are extremely small and difficult to read."
+ },
+ "j37": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The digits 20 sit horizontally and remain upright."
+ },
+ "j38": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The entire name is visible, although a dark map line obscures part of the orange route marker below it."
+ },
+ "j39": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Westminster is clearly centered above its station, but the usual spacing and stated decision cannot be verified from these pictures."
+ },
+ "j40": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The blue line meets the pale outline above Perry without covering the letters."
+ }
+}
