@@ -5,7 +5,8 @@
 import { chromium, webkit } from 'playwright';
 const [url, pairs = '10'] = process.argv.slice(2);
 if (!url) throw new Error('usage: timing-dump.mjs <url> [pairs]');
-const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch();
+// CHROMIUM_ARGS="--use-angle=metal ..." sets browser flags (headless Chromium otherwise draws in software).
+const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch({ args: (process.env.CHROMIUM_ARGS ?? '').split(' ').filter(Boolean) });
 for (let i = 1; i <= Number(pairs); i++) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => {
@@ -19,6 +20,7 @@ for (let i = 1; i <= Number(pairs); i++) {
     const r = await page.evaluate(() => ({
       marks: Object.fromEntries(performance.getEntriesByType('mark').filter((m) => m.name.startsWith('rtd:')).map((m) => [m.name.slice(4), Math.round(m.startTime)])),
       long: window.__long, text: window.loadTiming,
+      gl: (() => { try { const c = document.createElement('canvas').getContext('webgl2'); const x = c.getExtension('WEBGL_debug_renderer_info'); return c.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : c.RENDERER); } catch (e) { return String(e); } })(),
     }));
     console.log(JSON.stringify({ pair: i, label, ...r }));
     await page.waitForTimeout(2000);

@@ -10,7 +10,8 @@ import { chromium, webkit } from 'playwright';
 const [url, pairs = '5', linger = '2000'] = process.argv.slice(2);
 if (!url) throw new Error('usage: return-pairs.mjs <url> [pairs] [linger ms]');
 const median = (a) => { const s = a.filter((x) => x != null).sort((x, y) => x - y); return s.length ? s[s.length >> 1] : null; };
-const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch();
+// CHROMIUM_ARGS="--use-angle=metal ..." sets browser flags (headless Chromium otherwise draws in software).
+const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch({ args: (process.env.CHROMIUM_ARGS ?? '').split(' ').filter(Boolean) });
 const out = [];
 for (let i = 1; i <= Number(pairs); i++) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
