@@ -6,6 +6,7 @@ import { chromium, webkit } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { VIEWPORTS, bands, bandAt } from './grid.mjs';
+import { applyPlant } from './plant.mjs';
 import { findControls, glRenderer, goTo, labelLayers, readFeatures, repaint, setPass, settleHere } from './inpage.mjs';
 
 // Directions on the colour cube far enough apart to tell by hue (see pixels.colourMask).
@@ -81,6 +82,11 @@ export async function captureView(session, view, dir) {
     band = bandAt(bs, view.camera.zoom);
     actual = await page.evaluate(goTo, { ...view.camera, expectId: band?.id ?? null });
   }
+  let plant = null;
+  if (view.plant) {
+    plant = { id: view.plant, ...(await applyPlant(page, view.plant, zooms.ids)) };
+    actual = await page.evaluate(() => { const c = window.sheetsMap.getCenter(); return { zoom: window.sheetsMap.getZoom(), lat: c.lat, lon: c.lng }; });
+  }
   const layers = await page.evaluate(labelLayers);
   const classes = {};
   for (const l of layers) {
@@ -115,7 +121,7 @@ export async function captureView(session, view, dir) {
   const cap = {
     version: 1, id: view.id, set: view.set, why: view.why, theme: view.theme, viewport: view.viewport,
     size: { ...VIEWPORTS[view.viewport] },
-    camera: { requested: view.camera, actual }, drawing: band?.id ?? null, ...(picked ? { picked } : {}), drawingOnScreen: drawing,
+    camera: { requested: view.camera, actual }, drawing: band?.id ?? null, ...(picked ? { picked } : {}), ...(plant ? { plant } : {}), drawingOnScreen: drawing,
     env: { engine: session.engine, version: session.version, renderer: session.renderer, dpr: VIEWPORTS[view.viewport].dpr },
     classes, controls, hiddenTopLevel: hidden, ...found, seconds: (Date.now() - t0) / 1000,
   };

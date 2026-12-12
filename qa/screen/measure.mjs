@@ -1,6 +1,7 @@
 // Pixels -> numbers. Reads what capture wrote (PNGs + capture.json), writes record.json, then
 // deletes A, B, C and I unless keep. No browser.
 import { readFile, writeFile, rm } from 'node:fs/promises';
+import { createCanvas } from '@napi-rs/canvas';
 import { decodePng, difference, colourMask, strength, deviates, litMask, dilate, ring, components, lumAt, contrast, median, count, luminance } from './pixels.mjs';
 
 export const T = {
@@ -52,7 +53,7 @@ function boxDistance(p, b) {
 }
 
 /** Pick the feature a component belongs to: same class, and its build box or anchor on the component. */
-export function attach(box, cls, features, taken) {
+export function attach(box, cls, features, taken, reach = T.reach) {
   let best = null, bestScore = Infinity;
   for (const f of features) {
     if (f.cls !== cls) continue;
@@ -60,13 +61,14 @@ export function attach(box, cls, features, taken) {
     let score;
     if (built) {
       const o = overlap(built, box);
-      if (o / Math.min(area(built), area(box)) < 0.25) continue;
-      score = 1 - o / Math.min(area(built), area(box));
-    } else {
+      if (o / Math.min(area(built), area(box)) >= 0.25) score = 1 - o / Math.min(area(built), area(box));
+    }
+    if (score === undefined) {
+      // No build box, or the name is drawn away from it (a moved name): the nearest unclaimed feature of the class
+      // whose anchor or point sits on the piece. A feature with a build box that missed ranks after one that hit.
       const d = Math.min(...candidates(f).map((p) => boxDistance(p, box)));
-      // A label with no build box may sit off its anchor (variable placement): nearest unclaimed feature wins.
-      if (d > T.reach || (taken.has(f) && d > T.attach)) continue;
-      score = 1 + d / 100 + (taken.has(f) ? 1 : 0);
+      if (d > reach || (taken.has(f) && d > T.attach)) continue;
+      score = 2 + d / 100 + (taken.has(f) ? 1 : 0) + (built ? 1 : 0);
     }
     if (score < bestScore) { best = f; bestScore = score; }
   }
@@ -229,6 +231,8 @@ export async function measureView(dir, { keep = false } = {}) {
   const { w, h } = A, dpr = cap.size.dpr;
   const ctrl = cap.controls.map((c) => [c.box[0] * dpr, c.box[1] * dpr, (c.box[0] + c.box[2]) * dpr, (c.box[1] + c.box[3]) * dpr]);
   const owner = new Int32Array(w * h).fill(-1), pixels = [];
+  // The map alone, kept as a JPEG for the crops (collect puts it beside the rider's picture).
+  { const cv = createCanvas(w, h), cx = cv.getContext('2d'); cx.putImageData(new (await import('@napi-rs/canvas')).ImageData(new Uint8ClampedArray(A.data.buffer, A.data.byteOffset, A.data.length), w, h), 0, 0); await writeFile(`${dir}/map.jpg`, cv.toBuffer('image/jpeg', 82)); }
   const D = difference(A, B, T.diff);
   const lit = litMask(C), litI = litMask(I);
   const labels = [], taken = new Set();
@@ -252,7 +256,7 @@ export async function measureView(dir, { keep = false } = {}) {
         if (mask[i] && comp[i] === item.id) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
       }
       const gbox = [bx0, by0, bx1, by1], box = toCss(gbox, dpr);
-      const f = attach(box, cls, names, taken);
+      const f = attach(box, cls, names, taken, cap.plant?.reach ?? T.reach);
       const p = f?.props ?? {};
       const under = cap.controls.map((c) => ({ sel: c.sel, share: r3(overlap(box, c.box) / area(box)) })).filter((u) => u.share > 0);
       const lab = {
@@ -327,7 +331,7 @@ export async function measureView(dir, { keep = false } = {}) {
   }
   const record = {
     version: 1, id: cap.id, set: cap.set, why: cap.why, theme: cap.theme, viewport: cap.viewport, size: cap.size,
-    camera: cap.camera, drawing: cap.drawingOnScreen ?? cap.drawing, env: cap.env, seconds: cap.seconds,
+    camera: cap.camera, ...(cap.plant ? { plant: cap.plant } : {}), drawing: cap.drawingOnScreen ?? cap.drawing, env: cap.env, seconds: cap.seconds,
     controls: cap.controls.map((c) => ({ ...c, texts: (c.texts ?? []).map((t) => controlText(t, rider, A, dpr)) })), labels, marks,
     lines: cap.lines.map((l, i) => ({ key: `${l.layer}|${i}`, cls: l.cls ?? l.layer, routes: l.route, color: l.color, width: null, px: l.px })),
     unmatchedFeatures: cap.labels.filter((f) => !taken.has(f)).map((f) => ({ layer: f.layer, text: f.text, anchor: f.anchor })),

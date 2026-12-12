@@ -31,7 +31,11 @@
         "DENVER"
       ],
       "status": "open",
-      "note": "Seen headless Chromium at 8.75 (Denver Airport, Eastlake, Wheat Ridge, Jefferson) and on a real iPhone (Union Stn, Littleton, RidgeGate, Lincoln). Basemap place names with lines through them are low severity. Build: live site 2026-12-11 evening."
+      "note": "Seen headless Chromium at 8.75 (Denver Airport, Eastlake, Wheat Ridge, Jefferson) and on a real iPhone (Union Stn, Littleton, RidgeGate, Lincoln). Basemap place names with lines through them are low severity. Build: live site 2026-12-11 evening.",
+      "notReproduced": [
+        "Littleton /\nMineral"
+      ],
+      "notReproducedWhy": "Seen on a real iPhone only; clean in headless Chromium and desktop WebKit (first-run.md)."
     },
     {
       "id": "p01-9.7-ne",
@@ -53,7 +57,12 @@
         "Union Stn"
       ],
       "status": "open",
-      "note": "One zoom-9.7 view cannot hold all eight names on a phone; three views (ne, w, s) split them."
+      "note": "One zoom-9.7 view cannot hold all eight names on a phone; three views (ne, w, s) split them.",
+      "notReproduced": [
+        "Denver Airport",
+        "Eastlake /\n124th Ave"
+      ],
+      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here."
     },
     {
       "id": "p01-9.7-w",
@@ -75,7 +84,11 @@
         "Union Stn"
       ],
       "status": "open",
-      "note": "see p01-9.7-ne"
+      "note": "see p01-9.7-ne",
+      "notReproduced": [
+        "Wheat Ridge /\nWard Road"
+      ],
+      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here."
     },
     {
       "id": "p01-9.7-s",
@@ -97,7 +110,13 @@
         "Lincoln"
       ],
       "status": "open",
-      "note": "see p01-9.7-ne"
+      "note": "see p01-9.7-ne",
+      "notReproduced": [
+        "Littleton /\nMineral",
+        "RidgeGate\nParkway",
+        "Lincoln"
+      ],
+      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here."
     },
     {
       "id": "p02",
@@ -207,7 +226,11 @@
         "Englewood"
       ],
       "status": "open",
-      "note": "Commerce City / 72nd under the search bar, Westminster under the mode switch, Englewood under the attribution."
+      "note": "Commerce City / 72nd under the search bar, Westminster under the mode switch, Englewood under the attribution.",
+      "notReproduced": [
+        "Commerce City / 72nd Ave"
+      ],
+      "notReproducedWhy": "The name sits inside the box of #live-controls, in the transparent space beside the mode switch pill, and reads in the rider picture (hidden 0); it is cut by the right edge (label-cut), not hidden by a control."
     },
     {
       "id": "p05-eng",
@@ -383,7 +406,7 @@
       "kind": "colour-close",
       "drawing": 2,
       "view": {
-        "zoom": 12.0,
+        "zoom": 12,
         "lat": 39.7543,
         "lon": -105.0018,
         "theme": "dark",
@@ -443,6 +466,62 @@
       "target": "the rail lines shown (A, B, C, E, G, N, R, T, W) are RTD's current GTFS service",
       "status": "not-a-fault",
       "note": "A control: a detector must not report these lines as a proposal or as wrong."
+    },
+    {
+      "id": "p11-yale",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-far",
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.1,
+        "lat": 39.69,
+        "lon": -104.96,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "Yale's name floats away from its tick",
+      "targets": [
+        "Yale"
+      ],
+      "status": "open",
+      "note": "Name box 17 px from its mark, the usual gap is 5 to 14; the other distant names at this view are Belleview and I-25 / Broadway. Camera shared with p07."
+    },
+    {
+      "id": "p12-live-switch",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "judgment",
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.1,
+        "lat": 39.745,
+        "lon": -104.99,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "the Live switch does not show whether it is on",
+      "targets": [],
+      "status": "open",
+      "note": "In the Network, Live, Go switch the Live segment shows a grey dot; nothing says whether Live is on or off. A judgment, for the model review stage."
+    },
+    {
+      "id": "p13-zoom-buttons",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "judgment",
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.1,
+        "lat": 39.745,
+        "lon": -104.99,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "the zoom buttons take thumb space",
+      "targets": [],
+      "status": "open",
+      "note": "The minus, fit and plus pill at bottom left is 132 x 44 css px; on a phone the thumb already has the locate and theme buttons. A judgment, for the model review stage."
     }
   ]
 }
