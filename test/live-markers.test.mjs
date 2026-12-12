@@ -30,13 +30,14 @@ test('a capsule point keeps its coordinates and bearing; only drawing properties
     { type: 'Feature', geometry: { type: 'Point', coordinates: [-105, 39.77] }, properties: { id: 'f', route: 'FreeRide', mode: 'bus', bearing: 0 } },
   ] };
   const before = JSON.stringify(data.features.map((f) => [f.geometry, f.properties.bearing]));
-  decorateVehicles(data, (r, text) => (r === '9' ? null : { name: `pill-${text}`, hw: 20, hh: 10 }), tipFor);
+  decorateVehicles(data, (r, text) => (r === '9' ? null : { name: `pill-${text}`, dot: `dot-${text}`, hw: 20, hh: 10 }), tipFor);
   assert.equal(JSON.stringify(data.features.map((f) => [f.geometry, f.properties.bearing])), before, 'position and bearing are exactly as reported');
   const [bus, rail, none, free] = data.features.map((f) => f.properties);
-  assert.deepEqual([bus.pill, bus.text], ['pill-15L', '15L']);
+  assert.deepEqual([bus.pill, bus.dot, bus.text], ['pill-15L', 'dot-15L', '15L']);
   assert.deepEqual([rail.pill, rail.text], ['pill-A', 'A']);
   assert.equal(free.text, 'FR');
   assert.equal(none.pill, undefined, 'a route with no image yet is not given one');
+  assert.equal(none.dot, undefined);
   // The pointer sits just past the capsule\'s measured edge on the reported bearing (here a 40 x 20 capsule heading east: 20 px).
   assert.ok(Math.abs(-bus.tipOff[1] * bus.tip - (pillEdge('15L', 90, LIVE_TEXT.bus, [20, 10]) + 3 * bus.tip)) < 1e-9);
   assert.ok(-bus.tipOff[1] * bus.tip > 20 && -bus.tipOff[1] * bus.tip < 24);

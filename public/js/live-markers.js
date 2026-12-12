@@ -54,15 +54,15 @@ export function capsuleImage(text, { fill, ink, theme, size }, ratio = 2) {
   ctx.fillText(text, m + w / 2, y + size * 0.355);
   return { data: ctx.getImageData(0, 0, canvas.width, canvas.height), pixelRatio: ratio, hw: w / 2, hh: h / 2 };
 }
-/** The small round body used where a capsule would crowd (low zoom): same outline and shadow, fill and no text. */
-export function dotImage(fill, theme, r = 4.5) {
+/** The small round body used where a capsule would crowd (low zoom): the service colour, a clean white ring and a slight shadow, no text. */
+export function dotImage(fill, r = 4.5) {
   const box = 20, canvas = document.createElement('canvas'); canvas.width = canvas.height = box * 2;
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
   ctx.beginPath(); ctx.arc(box / 2, box / 2, r, 0, Math.PI * 2);
-  ctx.shadowColor = SHADOW; ctx.shadowOffsetY = 2; ctx.shadowBlur = 2;
+  ctx.shadowColor = SHADOW; ctx.shadowOffsetY = 2; ctx.shadowBlur = 3; // shadow units are image px
   ctx.fillStyle = fill; ctx.fill();
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  ctx.lineWidth = 1.25; ctx.strokeStyle = theme === 'dark' ? 'rgba(240,244,250,0.92)' : 'rgba(12,18,26,0.9)'; ctx.stroke();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.96)'; ctx.stroke();
   return ctx.getImageData(0, 0, box * 2, box * 2);
 }
 /** A white pointer with a dark outline, drawn about the image's centre; a layer's icon-offset slides it out past the body's edge
@@ -79,8 +79,8 @@ export const TIP_IMAGE = 'live-go-tip-white';
 export const LIVE_TEXT = { bus: 12, rail: 13 };
 /** Round bodies at low zoom: radius in px and the pointer's offset in the pointer image's own units (scale `DOT_TIP`). */
 export const DOT = { bus: 4.5, rail: 6 };
-export const DOT_TIP = 0.6;
-export const dotTipOffset = (r) => [0, -(r + 1 + 3) / DOT_TIP];
+export const DOT_TIP = 0.5;
+export const dotTipOffset = (r) => [0, -(r + 3.2) / DOT_TIP];
 
 /** Gives each vehicle point what its capsule needs: the image (`pillOf(route, text, size)` -> { name, hw, hh } or null), the route's text and
  * the pointer (`tipFor`, from the capsule's own measured size), and a draw order. Only properties are added; a point's coordinates and
@@ -88,8 +88,8 @@ export const dotTipOffset = (r) => [0, -(r + 1 + 3) / DOT_TIP];
 export function decorateVehicles(data, pillOf, tipFor, sizes = LIVE_TEXT) {
   for (const f of data.features) {
     const p = f.properties, size = sizes[p.mode] ?? sizes.bus, text = shortRoute(p.route), made = pillOf(p.route, text, size);
-    if (!made) { delete p.pill; continue; }
-    Object.assign(p, { pill: made.name, text, z: -f.geometry.coordinates[1] }, tipFor(text, p.bearing, size, [made.hw, made.hh])); // further south draws over: a pile reads like a stack
+    if (!made) { delete p.pill; delete p.dot; continue; }
+    Object.assign(p, { pill: made.name, dot: made.dot, text, z: -f.geometry.coordinates[1] }, tipFor(text, p.bearing, size, [made.hw, made.hh])); // further south draws over: a pile reads like a stack
   }
   return data;
 }

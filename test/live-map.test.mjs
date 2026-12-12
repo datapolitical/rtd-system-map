@@ -118,6 +118,8 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
     assert.deepEqual(bus.paint['icon-opacity'], ['case', ['boolean', ['get', 'off'], false], 0.45, 1]);
     assert.deepEqual(busDots.paint['icon-opacity'], bus.paint['icon-opacity']);
     assert.equal(train.paint['icon-opacity'][2], 0.45);
+    for (const d of [busDots, trainDots]) assert.deepEqual(d.layout['icon-image'], ['get', 'dot'], 'a round body is in its service colour');
+    assert.equal(L('live-bus-dot-tips').minzoom, 10, 'no pointer on a dot further out: it is noise');
     assert.equal(layers.find((l) => l.id === 'live-bus-numbers'), undefined, 'a number lives in its capsule, not beside it');
   }
 });

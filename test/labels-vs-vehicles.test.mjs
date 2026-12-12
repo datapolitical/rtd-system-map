@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { labelLayerIds, placeNumbers, isBadgeDisc } from '../public/js/live-numbers.js';
 import { nameLayerIds, placeAlerts, settleMarks } from '../public/js/live-places.js';
 import { vehicleFeatures } from '../public/js/live-state.js';
-import { vehicleLayers, underTrains } from '../public/js/live.js';
+import { vehicleLayers, goLayers } from '../public/js/live.js';
 import { bubbleData, sizeMarkers } from '../public/js/go.js';
 import { trackIndex } from '../public/js/track.js';
 
@@ -54,12 +54,15 @@ test('a bus number takes a side that misses a badge disc', () => {
   assert.notEqual(f.properties.side, 'b');
 });
 
-test('a vehicle mark is under the names and always draws; no number is drawn beside it to move', () => {
-  for (const theme of ['light', 'dark']) {
-    const layers = vehicleLayers(theme);
-    assert.ok(layers.every(underTrains), 'every vehicle layer is behind the names, so a name is placed first and wins');
-    for (const id of ['live-buses', 'live-bus-dots', 'live-trains', 'live-train-dots', 'live-bus-tips', 'live-train-tips']) assert.equal(layers.find((l) => l.id === id).layout['icon-allow-overlap'], true, `${id} always draws`);
+test('a name or badge yields to a vehicle: the body takes part in placement and always draws; its pointer does not', () => {
+  for (const layers of [vehicleLayers(), goLayers()]) {
+    for (const l of layers) {
+      assert.equal(l.layout['icon-allow-overlap'], true, `${l.id} always draws, at the true place`);
+      const tip = /tip/.test(l.id);
+      assert.equal(l.layout['icon-ignore-placement'], tip, tip ? `${l.id}: a pointer alone does not clear names` : `${l.id}: a name that would sit under this body drops`);
+    }
   }
+  assert.ok(vehicleLayers().every((l) => !l.layout['text-field']), 'no text beside a vehicle to move: it is in the capsule');
 });
 
 const at = 1_800_000_000;

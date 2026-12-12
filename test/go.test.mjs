@@ -147,7 +147,7 @@ test('a marker is drawn with its route number inside and its pointer beyond its 
   assert.ok(f.properties.tipOff[1] < -pillHalf('15L')[1], 'the pointer sits beyond the marker\'s edge on its heading side');
 });
 
-test('every other vehicle in view gets a smaller, fainter marker with no pointer, nearest the rider first', () => {
+test('every other vehicle in view gets a smaller marker (full colour) with no pointer, nearest the rider first', () => {
   const vs = [veh('a', '10', north(300), 180), veh('b', '20', north(900), 0), veh('c', '30', north(200), 90), veh('d', '40', north(5000), 0)];
   const out = otherVehicles({ vehicles: vs, origin: here, taken: new Set(['a']), inView: (at) => at[1] < north(1000)[1] });
   assert.deepEqual(out.map((b) => b.id), ['c', 'b'], 'not the one that has a main marker, not the one off screen, nearest first');
