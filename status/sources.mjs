@@ -19,6 +19,31 @@ const safe = (f, d) => { try { return f(); } catch { return d; } };
 // not closed, and unanswered = a question id in questions.json with no
 // answers.jsonl entry whose qid matches. Input: [{name, dir, mtime, project,
 // closed}] plus file readers injected so tests use fixtures.
+//
+// The page answers in place, so each item carries what it needs: the choices,
+// the pictures (detail.images [{src,label}] or detail.image), one line of
+// recommendation, a priority (question.priority, 1 = most urgent, default 5)
+// and the day it was raised (batch.raised, else the file's mtime).
+// Answers go to ASK_DATA + NAME + '/answer', the ask server's own endpoint.
+export const ASK_DATA = process.env.ASK_DATA_BASE ? process.env.ASK_DATA_BASE.replace(/\/?$/, '/') : '/ask-data/q/';
+export const STALE_DAYS = 3;
+const IMG = /^\/(?!\/)[^\s?#]*\.(png|jpe?g|webp|gif|svg)$/i;
+const oneLine = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+export function pictures(q) {
+  const d = q.detail || {};
+  const list = Array.isArray(d.images) ? d.images : d.image ? [{ src: d.image, label: d.image_label || '' }] : [];
+  return list.filter((i) => i && IMG.test(String(i.src || ''))).slice(0, 6)
+    .map((i) => ({ src: i.src, full: IMG.test(String(i.full || '')) ? i.full : i.src, label: oneLine(i.label, 60) }));
+}
+
+export function recommendation(q) {
+  const d = q.detail || {};
+  const rec = (q.choices || []).find((c) => /\(recommended\)/i.test(c.label || '') || c.key === d.recommend);
+  const text = oneLine(d.recommendation, 160) || (rec ? 'Recommended: ' + oneLine(String(rec.label).replace(/\s*\(recommended\)/i, ''), 120) : '');
+  return { key: rec?.key || null, text };
+}
+
 export function parseQuestions(batches) {
   const out = [];
   for (const b of batches) {
@@ -27,17 +52,41 @@ export function parseQuestions(batches) {
     const answered = new Set(b.answers || []);
     for (const q of qs) {
       if (!q.id || answered.has(q.id)) continue;
+      const rec = recommendation(q);
       out.push({
-        name: b.name, id: q.id, prompt: String(q.prompt || '').slice(0, 160),
-        at: b.mtime || null,
+        name: b.name, id: q.id, prompt: oneLine(q.prompt, 160),
+        at: b.raised || b.mtime || null,
+        priority: Number.isFinite(+q.priority) ? +q.priority : 5,
+        choices: (q.choices || []).filter((c) => c.key && c.label)
+          .map((c) => ({ key: String(c.key), label: oneLine(c.label, 80), note: !!c.opens_note })),
+        images: pictures(q), why: oneLine((q.detail || {}).chose, 900), rec: rec.text, recKey: rec.key,
+        needsExtra: !!((q.fields && q.fields.length) || q.photos),
         url: ASK_URL + encodeURIComponent(b.name),
+        answerUrl: ASK_DATA + encodeURIComponent(b.name) + '/answer',
       });
     }
   }
   return out.sort((a, c) => new Date(c.at || 0) - new Date(a.at || 0));
 }
 
-export function readQuestions(root, maxAgeDays = 14, now = Date.now()) {
+// The bar for the top of the page (Chris, 12-11): an item is shown only when it
+// can be settled in a few seconds from the page itself: a picture, a
+// recommendation, at least two choices, nothing that needs a photo or a form
+// field, and raised within STALE_DAYS. Everything else is counted, never shown.
+// Most urgent first; at equal priority, the one waiting longest.
+export function triageQuestions(items, now = Date.now()) {
+  const ready = [], stale = [], notReady = [];
+  for (const i of items) {
+    const t = Date.parse(i.at || '');
+    if (!Number.isFinite(t) || now - t > STALE_DAYS * 86400e3) { stale.push(i); continue; }
+    if (!i.images.length || !i.rec || i.choices.length < 2 || i.needsExtra) { notReady.push(i); continue; }
+    ready.push(i);
+  }
+  ready.sort((a, c) => a.priority - c.priority || Date.parse(a.at) - Date.parse(c.at));
+  return { ready, stale, notReady };
+}
+
+export function readQuestions(root, maxAgeDays = 30, now = Date.now()) {
   return safe(() => {
     const batches = [];
     for (const name of fs.readdirSync(root)) {
@@ -49,9 +98,9 @@ export function readQuestions(root, maxAgeDays = 14, now = Date.now()) {
       if (!q?.questions?.length) continue;
       const answers = safe(() => fs.readFileSync(path.join(dir, 'answers.jsonl'), 'utf8')
         .split('\n').filter(Boolean).map((l) => safe(() => JSON.parse(l).qid)).filter(Boolean), []);
-      batches.push({ name, mtime: st.mtime.toISOString(), questions: q.questions, answers, project: q.project, closed: q.closed });
+      batches.push({ name, mtime: st.mtime.toISOString(), raised: q.raised, questions: q.questions, answers, project: q.project, closed: q.closed });
     }
-    return { data: parseQuestions(batches), error: '' };
+    return { data: triageQuestions(parseQuestions(batches), now), error: '' };
   }, { data: null, error: `can't read ${root}` });
 }
 

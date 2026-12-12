@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseQuestions, parseUsage, parsePRs, parseReview, parseWorkers, parseMacJobs, undeployed } from './sources.mjs';
+import { parseQuestions, triageQuestions, pictures, recommendation, parseUsage, parsePRs, parseReview, parseWorkers, parseMacJobs, undeployed } from './sources.mjs';
 
 test('unanswered questions only, answered ids excluded, newest first', () => {
   const out = parseQuestions([
@@ -77,4 +77,47 @@ test('undeployed: PR numbers in commits after deploy, deployed oids excluded', (
     deployedOids: ['dep000'],
   });
   assert.deepEqual(out, [42, 43]);
+});
+
+const fakeQ = (extra = {}, detail = {}) => ({
+  id: 'q1', prompt: 'Pick one?',
+  choices: [{ key: 'a', label: 'A (recommended)' }, { key: 'b', label: 'B' }, { key: 'other', label: 'Other', opens_note: true }],
+  detail: { image: '/fake/pic.png', ...detail }, ...extra,
+});
+const batch = (q, extra = {}) => ({ name: 'fake', project: 'rtd-system-map', mtime: '2026-01-10T00:00:00Z', questions: [q], answers: [], ...extra });
+const NOW = Date.parse('2026-01-11T00:00:00Z');
+
+test('items carry choices, pictures, recommendation and answer endpoint', () => {
+  const [i] = parseQuestions([batch(fakeQ({}, { images: [{ src: '/fake/a.png', label: 'Before' }, { src: 'https://evil.example/x.png' }, { src: '//evil.example/x.png' }, { src: '/fake/page.html' }] }))]);
+  assert.deepEqual(i.images.map((x) => x.src), ['/fake/a.png']);
+  assert.equal(i.images[0].label, 'Before');
+  assert.equal(i.recKey, 'a');
+  assert.equal(i.rec, 'Recommended: A');
+  assert.deepEqual(i.choices.map((c) => [c.key, c.note]), [['a', false], ['b', false], ['other', true]]);
+  assert.match(i.answerUrl, /\/q\/fake\/answer$/);
+});
+
+test('recommendation line: explicit text wins, no recommendation gives empty', () => {
+  assert.equal(recommendation(fakeQ({}, { recommendation: 'Do A: it is calmer.' })).text, 'Do A: it is calmer.');
+  assert.equal(recommendation({ choices: [{ key: 'a', label: 'A' }] }).text, '');
+  assert.deepEqual(pictures({ detail: {} }), []);
+});
+
+test('triage: fresh and ready shown; older than 3 days, no picture, no recommendation, form fields all held back', () => {
+  const t = (q, b) => triageQuestions(parseQuestions([batch(q, b)]), NOW);
+  assert.equal(t(fakeQ()).ready.length, 1);
+  assert.equal(t(fakeQ(), { mtime: '2026-01-05T00:00:00Z' }).stale.length, 1);
+  assert.equal(t(fakeQ(), { mtime: '2026-01-05T00:00:00Z', raised: '2026-01-10T12:00:00Z' }).ready.length, 1);
+  assert.equal(t(fakeQ({}, { image: undefined })).notReady.length, 1);
+  assert.equal(t(fakeQ({ choices: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] })).notReady.length, 1);
+  assert.equal(t(fakeQ({ fields: [{ key: 'x' }] })).notReady.length, 1);
+});
+
+test('triage order: priority first, then the one waiting longest', () => {
+  const items = parseQuestions([
+    { ...batch(fakeQ({ id: 'late' })), name: 'n1', mtime: '2026-01-10T20:00:00Z' },
+    { ...batch(fakeQ({ id: 'early' })), name: 'n2', mtime: '2026-01-10T02:00:00Z' },
+    { ...batch(fakeQ({ id: 'urgent', priority: 1 })), name: 'n3', mtime: '2026-01-10T22:00:00Z' },
+  ]);
+  assert.deepEqual(triageQuestions(items, NOW).ready.map((i) => i.id), ['urgent', 'early', 'late']);
 });

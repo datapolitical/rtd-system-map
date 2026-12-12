@@ -26,10 +26,30 @@ details.more>summary{font-size:13px;letter-spacing:.06em;text-transform:uppercas
 .grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
 .grid img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--line)}
 .grid span{display:block;font-size:11px;padding:4px 6px;color:var(--mute);overflow-wrap:anywhere}
+.q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--wait);border-radius:12px;padding:12px;margin:10px 0}
+.q .age{font-size:12px;color:var(--mute)}.q .age.old{color:var(--warn);font-weight:600}
+.q h3{font-size:17px;line-height:1.3;margin:2px 0 8px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
+.pics figure{margin:0}.pics img{width:100%;max-height:300px;object-fit:contain;display:block;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:zoom-in}
+.pics figcaption{font-size:12.5px;color:var(--mute);margin-top:3px}
+.rec{font-size:14px;margin:6px 0 8px}.rec b{color:var(--ok)}
+.q details summary{margin:0 0 6px}.q .why{white-space:pre-wrap;font-size:13px;color:var(--mute)}
+.btns{display:grid;gap:8px;margin-top:6px}
+.btns button{min-height:48px;font:600 16px/1.2 -apple-system,system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;cursor:pointer}
+.btns button.rec1{background:var(--done);border-color:var(--done);color:#fff}
+@media(prefers-color-scheme:dark){.btns button.rec1{color:#10161c}}
+.btns button:active{transform:scale(.99)}
+.q input.note{width:100%;min-height:44px;font:16px/1.2 -apple-system,system-ui,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}
+.sent{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;z-index:20}
+.sent.bad{background:var(--bad)}
+@media(prefers-color-scheme:dark){.sent{color:#10161c}}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:30;display:none;align-items:center;justify-content:center;padding:8px;overflow:auto}
+#lb img{max-width:100%;max-height:100%;object-fit:contain}
 .code{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--mute)}
 </style></head><body>
 <header><div><b id="h1">Work status</b><span id="upd">Loading…</span></div></header>
 <main>
+<div id="lb"><img alt=""></div>
 <h2>Waiting on you</h2><div id="wait"></div>
 <h2>Live site</h2><div id="live"></div>
 <h2>Pull requests</h2><div id="prs"></div>
@@ -58,17 +78,49 @@ const emptyCard=t=>`<div class="card"><span class="sub" style="display:inline">$
 const listCard=rows=>`<div class="card">${rows.join('')}</div>`;
 const row=(dot,title,sub,url)=>`<div class="row"><span class="dot ${dot}"></span><div>${url?link(url,title):`<b>${esc(title)}</b>`}${sub?`<span class="sub">${esc(sub)}</span>`:''}</div></div>`;
 
+const answered=new Set(JSON.parse(sessionStorage.answered||'[]'));
+const qkey=q=>q.name+'/'+q.id;
+function qcard(q){
+  const old=(Date.now()-new Date(q.at))>864e5;
+  const pics=q.images.length?`<div class="pics">${q.images.map(i=>`<figure><img loading="lazy" src="${esc(i.src)}" data-full="${esc(i.full)}" alt="${esc(i.label||q.prompt)}">${i.label?`<figcaption>${esc(i.label)}</figcaption>`:''}</figure>`).join('')}</div>`:'';
+  const btns=q.choices.map(c=>`<button type="button" data-k="${esc(c.key)}" data-note="${c.note?1:0}"${c.key===q.recKey?' class="rec1"':''}>${esc(c.label)}</button>`).join('');
+  return `<div class="q" data-q="${esc(qkey(q))}" data-url="${esc(q.answerUrl)}" data-id="${esc(q.id)}"><span class="age${old?' old':''}">Asked ${esc(ago(q.at))}</span>
+<h3>${esc(q.prompt)}</h3>${pics}<div class="rec"><b>${esc(q.rec)}</b></div>
+${q.why?`<details><summary>Why</summary><div class="why">${esc(q.why)}</div></details>`:''}
+<input class="note" type="text" maxlength="500" placeholder="Note (optional)" aria-label="Note, optional"><div class="btns">${btns}</div></div>`;
+}
 function waiting(d){
   const L=d.live||{}, out=[];
   const prs=L.prs?.open||[];
   const needsApproval=prs.filter(p=>p.review?.reviewed&&p.review?.serious===0);
   for(const i of (d.waiting||[])) out.push(row('waiting',i.t,i.d, i.url));
-  for(const q of (L.questions||[])) out.push(row('waiting',`Question: ${q.prompt||q.id}`,`“${q.name}” · ${q.id}${q.at?' · '+ago(q.at):''}`,q.url));
   for(const p of needsApproval) out.push(row('waiting',`#${p.number} ${p.title}`,`needs your approval · review: ${p.review.minor??0} minor`,p.url));
+  const Q=L.questions||{ready:[],stale:[],notReady:[]};
+  const ready=Q.ready.filter(q=>!answered.has(qkey(q)));
+  const held=Q.stale.length+Q.notReady.length;
   const errs=(d.error?errCard('GitHub: '+d.error):'')+(L.errors?.questions?errCard(L.errors.questions):'');
-  if(errs) return errs+(out.length?listCard(out):'');
-  return out.length?listCard(out):emptyCard('Nothing is waiting on you.');
+  const heldTxt=held?`<details ${det('stale',false)}><summary>${Q.stale.length?`${Q.stale.length} older than 3 days`:''}${Q.stale.length&&Q.notReady.length?' · ':''}${Q.notReady.length?`${Q.notReady.length} not ready to ask`:''} (hidden)</summary>${listCard([...Q.stale,...Q.notReady].map(q=>row('',q.prompt||q.id,`${q.name} · ${ago(q.at)}${q.images.length&&q.rec?'':' · needs a picture or recommendation'}`,q.url)))}</details>`:'';
+  const body=ready.map(qcard).join('')+(out.length?listCard(out):'');
+  return errs+(body||emptyCard('Nothing is waiting on you.'))+heldTxt;
 }
+let toastT;
+function toast(msg,bad){let t=document.querySelector('.sent');if(!t){t=document.createElement('div');t.className='sent';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.textContent=msg;t.className='sent'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),bad?5000:2200)}
+document.addEventListener('click',async e=>{
+  const img=e.target.closest('.pics img'),lb=$('lb');
+  if(img){lb.firstElementChild.src=img.dataset.full||img.src;lb.style.display='flex';return}
+  if(e.target.closest('#lb')){lb.style.display='none';return}
+  const b=e.target.closest('.btns button'); if(!b) return;
+  const card=b.closest('.q'), noteEl=card.querySelector('input.note'), note=noteEl.value.trim();
+  if(b.dataset.note==='1'&&!note){noteEl.focus();noteEl.placeholder='Write your answer here, then tap again';return}
+  const key=card.dataset.q; answered.add(key); sessionStorage.answered=JSON.stringify([...answered]);
+  const next=card.nextSibling; const parent=card.parentNode; card.remove(); toast('Sent');
+  try{
+    const r=await fetch(card.dataset.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qid:card.dataset.id,choice:b.dataset.k,note})});
+    if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error||'HTTP '+r.status);
+    if(!document.querySelector('.q')) load();
+  }catch(err){answered.delete(key);sessionStorage.answered=JSON.stringify([...answered]);parent.insertBefore(card,next);toast('Not sent: '+err.message+'. Tap again.',true)}
+});
 function live(d){
   const L=d.live||{}, M=L.manifest;
   if(L.errors?.live&&!M) return errCard(L.errors.live);
@@ -140,7 +192,7 @@ async function load(){
     const d=await (await fetch('api',{cache:'no-store'})).json();
     if(d.repo){$('h1').textContent=d.repo.split('/')[1]+' status';document.title=d.repo.split('/')[1]+' status'}
     $('upd').innerHTML=`${clock(d.live?.at||d.now)} Denver`+(d.error?` · <span class="err">GitHub unreadable</span>`:'');
-    $('wait').innerHTML=waiting(d);
+    if(!document.querySelector('#wait input.note:focus,#lb[style*="flex"]')&&![...document.querySelectorAll('#wait input.note')].some(i=>i.value)) $('wait').innerHTML=waiting(d);
     $('live').innerHTML=live(d);
     $('prs').innerHTML=prs(d);
     $('workers').innerHTML=workers(d);
