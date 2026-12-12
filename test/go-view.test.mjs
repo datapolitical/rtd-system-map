@@ -29,20 +29,21 @@ const rig = (loadStops, vehicles = [], opts = {}) => {
   const calls = [], drawn = [];
   const rootClasses = new Set();
   const root = { style: { removeProperty() {}, setProperty() {} }, classList: { add: (...c) => c.forEach((x) => { rootClasses.add(x); calls.push(`root+${x}`); }), remove: (...c) => c.forEach((x) => { rootClasses.delete(x); calls.push(`root-${x}`); }), contains: (x) => rootClasses.has(x) } };
-  const pads = [];
+  const pads = [], eases = [], handlers = {};
+  let version = opts.version ?? 1, hooks = [];
   const els = { root, line: node('p'), strip: node(), control: node(), finder: node('form') };
   els.line.hidden = true; els.strip.hidden = true;
   // 10 px a 100 m, the rider at the middle of a 375 x 667 screen.
   const project = (at) => ({ x: 187, y: 333 - (at[1] - here[1]) * 111195 / 10 });
-  const map = { getZoom: () => opts.zoom ?? 15, getCenter: () => ({ toArray: () => here }), on: (n) => calls.push(`on:${n}`), off: (n) => calls.push(`off:${n}`), easeTo() {}, setPadding: (p) => pads.push(p),
+  const map = { getZoom: () => opts.zoom ?? 15, getCenter: () => ({ toArray: () => here }), on: (n, f) => { calls.push(`on:${n}`); handlers[n] = f; }, off: (n) => { calls.push(`off:${n}`); delete handlers[n]; }, easeTo: (o) => { calls.push('ease'); eases.push(o); }, setPadding: (p) => pads.push(p),
     getContainer: () => ({ getBoundingClientRect: () => ({ top: 0, bottom: 667, height: 667, width: 375 }) }), project, unproject: ([x, y]) => ({ lng: x, lat: y }) };
-  const live = { go: { fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => { if (opts.breaks?.()) throw new Error('style swapping'); return vehicles; }, alerts: () => [] } };
+  const live = { go: { version: () => version, onRefresh: (fn) => { hooks.push(fn); return () => { hooks = hooks.filter((x) => x !== fn); }; }, fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => { if (opts.breaks?.()) throw new Error('style swapping'); return vehicles; }, alerts: () => [] } };
   const starts = [];
-  const locate = { active: false, lastCentre: null, denied: false, start: (x) => { calls.push('locate'); starts.push(x); if (opts.grants) { locate.active = true; locate.lastCentre = here; } }, off: () => { calls.push('locate-off'); locate.active = false; } };
+  const locate = { active: false, lastCentre: null, denied: opts.grants === false, start: (x) => { calls.push(x.hold ? 'locate' : 'locate-centre'); starts.push(x); if (opts.grants && x.hold) { locate.active = true; locate.lastCentre = here; } }, off: () => { calls.push('locate-off'); locate.active = false; } };
   const liveCode = { watcher: () => { calls.push('watcher'); return { watch() {}, state: () => null }; }, fresh: () => false, liveFor: () => null };
-  const go = initGo({ map, live, locate, loadStops, liveCode, streamUrl: 'wss://x/', els });
+  const go = initGo({ map, live, locate, loadStops, liveCode, streamUrl: 'wss://x/', els, showList: opts.list ?? false });
   const rows = () => els.strip.querySelectorAll('button');
-  return { go, calls, els, drawn, rows, rootClasses, pads, vehicles, locate, starts };
+  return { go, calls, els, drawn, rows, rootClasses, pads, vehicles, locate, starts, eases, handlers, feed: () => { version++; hooks.forEach((f) => f()); } };
 };
 
 test('leaving Go while the stop list loads leaves nothing running', async () => {
@@ -68,8 +69,8 @@ test('a failed stop list leaves Go off so tapping Go again retries', async () =>
   go.exit();
 });
 
-test('Go shows one list, a row a route, and the same vehicles as markers with the first one large', async () => {
-  const { go, els, drawn, rows, calls } = rig(async () => ({ features: [] }), [bus('a', '15', 400), bus('b', '15L', 800), bus('c', '15', 1200), bus('d', '16', 1600)]);
+test('with the list switched on (#468) Go shows one list, a row a route, and the same vehicles as markers with the first one large', async () => {
+  const { go, els, drawn, rows, calls } = rig(async () => ({ features: [] }), [bus('a', '15', 400), bus('b', '15L', 800), bus('c', '15', 1200), bus('d', '16', 1600)], { list: true });
   await go.enter();
   assert.equal(els.strip.hidden, false);
   assert.deepEqual(rows().map((b) => b.dataset.route), ['15', '15L', '16'], 'no route twice');
@@ -88,7 +89,7 @@ test('Go shows one list, a row a route, and the same vehicles as markers with th
 });
 
 test('tapping a row picks the bus being caught: first row, pressed, the large marker; tapping again lets go', async () => {
-  const { go, drawn, rows } = rig(async () => ({ features: [] }), [bus('a', '15', 400), bus('b', '15L', 800), bus('d', '16', 1200)]);
+  const { go, drawn, rows } = rig(async () => ({ features: [] }), [bus('a', '15', 400), bus('b', '15L', 800), bus('d', '16', 1200)], { list: true });
   await go.enter();
   rows()[2].on.click[0]();
   assert.deepEqual(rows().map((b) => [b.dataset.route, b.attrs['aria-pressed']]), [['16', 'true'], ['15', 'false'], ['15L', 'false']]);
@@ -99,13 +100,13 @@ test('tapping a row picks the bus being caught: first row, pressed, the large ma
   go.exit();
 });
 
-test('a refresh with nothing new leaves the list alone, and the map quiet', async () => {
-  const { go, els, calls } = rig(async () => ({ features: [] }), [bus('a', '15', 300)]);
+test('a refresh with nothing new leaves the list alone, and the quiet map is set once, not on every refresh', async () => {
+  const { go, els, calls } = rig(async () => ({ features: [] }), [bus('a', '15', 300)], { list: true });
   await go.enter();
   const swaps = els.strip.swaps, quiets = calls.filter((c) => c === 'quiet:true').length;
   go.update();
   assert.equal(els.strip.swaps, swaps, 'the list is not rebuilt, so a reader keeps their place');
-  assert.equal(calls.filter((c) => c === 'quiet:true').length, quiets + 1, 'the quiet map is set again on every refresh');
+  assert.equal(calls.filter((c) => c === 'quiet:true').length, quiets, 'the quiet map is not set again on a refresh (install() does it for a new drawing)');
   go.exit();
 });
 
@@ -126,12 +127,12 @@ test('the search opens while it has the focus and folds away after; leaving Go t
 
 test('the map padding follows the list as it grows; a marker stays at its vehicle even where the list covers it', async () => {
   const vehicles = [];
-  const { go, els, drawn, pads } = rig(async () => ({ features: [] }), vehicles);
+  const { go, els, drawn, pads, eases } = rig(async () => ({ features: [] }), vehicles, { list: true });
   const rect = (top, bottom) => () => ({ top, bottom, left: 0, right: 375, width: 375, height: bottom - top });
   els.control.getBoundingClientRect = rect(12, 56);
   els.strip.getBoundingClientRect = rect(560, 640); // nothing coming yet: a short list
   await go.enter();
-  assert.deepEqual(pads.at(-1), { top: 64, bottom: 115, left: 0, right: 0 });
+  assert.deepEqual(eases.at(-1).padding, { top: 64, bottom: 115, left: 0, right: 0 }, 'the entry move carries the padding');
   vehicles.push({ id: 'a', route: '16', mode: 'bus', at: north(-700), bearing: 0, trip: null }); // 70 px below the rider, heading up to them: y 403
   els.strip.getBoundingClientRect = rect(414, 640); // its row arrives and the list is taller: the map is clear down to y 406
   go.update();
@@ -153,7 +154,7 @@ test('location Go turned on goes off when Go is left; location that was on alrea
   a.go.exit();
   assert.equal(a.locate.active, false, 'Network and Live are left as they were');
   await a.go.enter();
-  assert.equal(a.calls.filter((c) => c === 'locate').length, 2, 'the next tap on Go may turn it on again');
+  assert.equal(a.calls.filter((c) => c === 'locate').length, 2, 'the next tap on Go may turn it on again (it asks once each time)');
   a.go.exit();
   const b = rig(async () => ({ features: [] }), [], { grants: true });
   b.locate.active = true; // the rider had it on before Go
@@ -178,26 +179,53 @@ test('a first refresh that fails leaves Go off, with nothing running, so tapping
   go.exit();
 });
 
-test('every vehicle in view has a Go marker at a street-level zoom; zoomed out to the metro the others are left to Live\'s small marks', async () => {
-  const vs = [bus('a', '15', 400), { ...bus('b', '20', 900), bearing: 0 }]; // b is heading away
-  const near = rig(async () => ({ features: [] }), vs);
-  await near.go.enter();
-  assert.deepEqual(near.drawn.at(-1).features.map((f) => [f.properties.route, !!f.properties.rest]), [['15', false], ['20', true]]);
-  near.go.exit();
-  const far = rig(async () => ({ features: [] }), vs, { zoom: 10 });
-  await far.go.enter();
-  assert.deepEqual(far.drawn.at(-1).features.map((f) => f.properties.route), ['15'], 'the metro view has no carpet of markers');
-  far.go.exit();
+test('every vehicle of the feed has a Go marker at any zoom, off screen too: zoom is the layers\' business, not code', async () => {
+  const vs = [bus('a', '15', 400), { ...bus('b', '20', 900), bearing: 0 }, bus('far', '30', 40000)]; // b is heading away; far is well off any screen
+  for (const zoom of [15, 10]) {
+    const r = rig(async () => ({ features: [] }), vs, { zoom });
+    await r.go.enter();
+    assert.deepEqual(r.drawn.at(-1).features.map((f) => [f.properties.route, !!f.properties.rest]), [['15', false], ['20', true], ['30', true]], `z${zoom}`);
+    r.go.exit();
+  }
 });
 
-test('#419: the re-centre made when the list first pads the map carries the opening zoom, so Go does not stall part way (z10)', async () => {
-  const { go, els, starts } = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { grants: true, zoom: 10 });
-  const rect = (top, bottom) => () => ({ top, bottom, left: 0, right: 375, width: 375, height: bottom - top });
-  els.control.getBoundingClientRect = rect(12, 56);
-  els.strip.getBoundingClientRect = rect(500, 640);
-  await go.enter();
-  assert.equal(starts[0].zoom, 14.5, 'entering asks for the opening zoom');
-  assert.ok(starts.length >= 2, 'the list padded the map and re-centred');
-  for (const x of starts) assert.equal(x.zoom, 14.5, 'every re-centre keeps heading for that zoom');
-  go.exit();
+test('panning and zooming run nothing of Go\'s: only the stop of a move is heard, and it draws nothing when nothing changed (#469)', async () => {
+  const r = rig(async () => ({ features: [] }), [bus('a', '15', 400)]);
+  await r.go.enter();
+  assert.deepEqual(Object.keys(r.handlers).sort(), ['moveend', 'movestart'], 'no move, zoom or render listener');
+  const n = r.drawn.length;
+  r.handlers.movestart({ originalEvent: {} });
+  r.handlers.moveend();
+  assert.equal(r.drawn.length, n, 'a pan draws nothing');
+  r.feed();
+  assert.equal(r.drawn.length, n + 1, 'a feed update draws once, from Live\'s refresh');
+  r.feed();
+  assert.equal(r.drawn.length, n + 2);
+  r.go.exit();
+  assert.deepEqual(Object.keys(r.handlers), [], 'leaving takes the listeners with it');
+});
+
+test('entering Go is one camera move: centre, zoom and padding together, with location on and with it off (#469)', async () => {
+  for (const grants of [true, false]) {
+    const r = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { grants, zoom: 10 });
+    await r.go.enter();
+    const moves = r.starts.filter((x) => !x.hold).length + r.eases.length;
+    assert.equal(moves, 1, `location ${grants ? 'on' : 'off'}`);
+    const move = grants ? r.starts.find((x) => !x.hold) : r.eases[0];
+    assert.ok(move.zoom >= 13 && move.zoom <= 14.5, 'it carries the opening zoom (fitted to the nearest vehicles, never further out than z13)');
+    assert.equal(move.padding.top, 8, 'and the padding, known before it starts');
+    if (grants) assert.ok(r.starts[0].hold, 'the rider is asked first, without moving the camera');
+    r.feed(); r.feed();
+    assert.equal(r.starts.filter((x) => !x.hold).length + r.eases.length, 1, 'later updates never move the camera');
+    r.go.exit();
+  }
+});
+
+test('the move waits for the first vehicles, and only so long (#469)', async () => {
+  const r = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { version: 0, grants: true });
+  await r.go.enter();
+  assert.equal(r.eases.length, 0, 'no vehicles yet: not moved');
+  r.feed();
+  assert.equal(r.eases.length, 1, 'the first update lets it go');
+  r.go.exit();
 });
