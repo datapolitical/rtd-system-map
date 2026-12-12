@@ -15,12 +15,14 @@ export const ASK_URL = process.env.ASK_BASE_URL ? process.env.ASK_BASE_URL.repla
 const safe = (f, d) => { try { return f(); } catch { return d; } };
 
 // --- ask-tool questions -------------------------------------------------
-// Unanswered = a question id in questions.json with no answers.jsonl entry
-// whose qid matches. Input: [{name, dir, mtime}] plus file readers injected
-// so tests use fixtures.
+// Shown only if project == "rtd-system-map" (top-level in questions.json),
+// not closed, and unanswered = a question id in questions.json with no
+// answers.jsonl entry whose qid matches. Input: [{name, dir, mtime, project,
+// closed}] plus file readers injected so tests use fixtures.
 export function parseQuestions(batches) {
   const out = [];
   for (const b of batches) {
+    if (b.project !== 'rtd-system-map' || b.closed) continue;
     const qs = b.questions || [];
     const answered = new Set(b.answers || []);
     for (const q of qs) {
@@ -47,7 +49,7 @@ export function readQuestions(root, maxAgeDays = 14, now = Date.now()) {
       if (!q?.questions?.length) continue;
       const answers = safe(() => fs.readFileSync(path.join(dir, 'answers.jsonl'), 'utf8')
         .split('\n').filter(Boolean).map((l) => safe(() => JSON.parse(l).qid)).filter(Boolean), []);
-      batches.push({ name, mtime: st.mtime.toISOString(), questions: q.questions, answers });
+      batches.push({ name, mtime: st.mtime.toISOString(), questions: q.questions, answers, project: q.project, closed: q.closed });
     }
     return { data: parseQuestions(batches), error: '' };
   }, { data: null, error: `can't read ${root}` });

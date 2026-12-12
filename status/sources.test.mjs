@@ -4,11 +4,20 @@ import { parseQuestions, parseUsage, parsePRs, parseReview, parseWorkers, parseM
 
 test('unanswered questions only, answered ids excluded, newest first', () => {
   const out = parseQuestions([
-    { name: 'fake-a', mtime: '2026-01-02T00:00:00Z', questions: [{ id: 'q1', prompt: 'One?' }, { id: 'q2', prompt: 'Two?' }], answers: ['q1'] },
-    { name: 'fake-b', mtime: '2026-01-03T00:00:00Z', questions: [{ id: 'q9', prompt: 'Nine?' }], answers: [] },
+    { name: 'fake-a', project: 'rtd-system-map', mtime: '2026-01-02T00:00:00Z', questions: [{ id: 'q1', prompt: 'One?' }, { id: 'q2', prompt: 'Two?' }], answers: ['q1'] },
+    { name: 'fake-b', project: 'rtd-system-map', mtime: '2026-01-03T00:00:00Z', questions: [{ id: 'q9', prompt: 'Nine?' }], answers: [] },
   ]);
   assert.deepEqual(out.map((o) => o.id), ['q9', 'q2']);
   assert.match(out[0].url, /ask\.html\?q=fake-b/);
+});
+
+test('only open rtd-system-map questions: other project, missing project and closed are hidden', () => {
+  const batch = (extra) => [{ name: 'fake', mtime: '2026-01-02T00:00:00Z', questions: [{ id: 'q1', prompt: 'One?' }], answers: [], ...extra }];
+  assert.deepEqual(parseQuestions(batch({ project: 'rtd-system-map' })).map((o) => o.id), ['q1']);
+  assert.deepEqual(parseQuestions(batch({ project: 'kitchen' })), []);
+  assert.deepEqual(parseQuestions(batch({})), []);
+  assert.deepEqual(parseQuestions(batch({ project: 'rtd-system-map', closed: 'superseded by go-refine' })), []);
+  assert.deepEqual(parseQuestions(batch({ project: 'rtd-system-map', closed: '' })).map((o) => o.id), ['q1']);
 });
 
 test('usage parser keeps windows, drops email and cost', () => {
