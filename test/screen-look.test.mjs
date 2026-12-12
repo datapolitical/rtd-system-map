@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createCanvas } from '@napi-rs/canvas';
-import { makeModel, validate, extractJson, preparePicture, parseEvents, opencodeCommand, CallCapError, BadAnswerError } from '../qa/screen/look/model.mjs';
+import { makeModel, validate, extractJson, preparePicture, parseEvents, opencodeCommand, engineOf, engineCommand, parseCodexEvents, CallCapError, BadAnswerError } from '../qa/screen/look/model.mjs';
 import { compareReading, editDistance, selectSpread, selectClean, tableBy, proposeLevels, BANDS_PX, readItems } from '../qa/screen/look/read.mjs';
 import { sampleKinds, summarise, severityFor, auditBox } from '../qa/screen/look/audit.mjs';
 import { chunk, batchSchema, inOrder, itemBlock, askBatch, askAll, MAX_BATCH } from '../qa/screen/look/batch.mjs';
@@ -215,10 +215,52 @@ test('opencodeCommand: refuses a Claude-family model without spawning anything',
   await assert.rejects(cmd({ model: 'Claude-X', prompt: 'p', images: [] }), /refusing/);
 });
 
-test('the configured look model is never a Claude model', () => {
-  assert.ok(CONFIG.look?.model && !/cla+ude/i.test(CONFIG.look.model.replace(/\+/g, '')), CONFIG.look?.model);
-  assert.ok(!/cla+ude/i.test('opencode-go/muse-spark-1.3-contributor'.replace('muse', 'MUSE')));
+test('the configured look model is an OpenCode model, or a premium one listed in look.premium', () => {
+  const m = CONFIG.look?.model;
+  assert.ok(m, 'look.model is set');
+  assert.ok(!/^(claude-|gpt-|opencode\/gpt-)/i.test(m) || CONFIG.look.premium.includes(m), m);
   assert.equal(CONFIG.look.batch, 10);
+});
+
+test('engineOf picks the engine by name; engineCommand runs a premium name only when listed', async () => {
+  assert.equal(engineOf('claude-opus-5-5'), 'claude');
+  assert.equal(engineOf('gpt-6.3-astra'), 'codex');
+  assert.equal(engineOf('opencode/gpt-6.3-astra'), 'opencode');
+  assert.equal(engineOf('opencode-go/muse-ember-1.1-free'), 'opencode');
+  const seen = [];
+  const eng = (n) => async () => { seen.push(n); return { text: '{}', usage: {} }; };
+  const cmd = engineCommand({ allow: ['claude-opus-5-5'], engines: { opencode: eng('o'), claude: eng('c'), codex: eng('x') } });
+  await cmd({ model: 'claude-opus-5-5' }); await cmd({ model: 'opencode-go/q' });
+  await assert.rejects(cmd({ model: 'gpt-6.3-astra' }), /refusing premium/);
+  await assert.rejects(cmd({ model: 'claude-opus-4' }), /refusing premium/);
+  assert.deepEqual(seen, ['c', 'o']);
+});
+
+test('parseCodexEvents: agent message, tokens, cost from the price', () => {
+  const out = [
+    '{"type":"thread.started","thread_id":"t"}',
+    JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text: '{"v":"a"}' } }),
+    '{"type":"turn.completed","usage":{"input_tokens":2000000,"cached_input_tokens":0,"output_tokens":1000000}}',
+  ].join('\n');
+  const r = parseCodexEvents(out, { input: 1, output: 4 });
+  assert.equal(r.text, '{"v":"a"}');
+  assert.deepEqual([r.usage.input, r.usage.output, r.usage.cost], [2000000, 1000000, 6]);
+  assert.equal(parseCodexEvents('x').text, null);
+});
+
+test('the nightly path never loads the model code: no static import chain from run.mjs reaches it', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { resolve, dirname } = await import('node:path');
+  const seen = new Set(); const todo = [resolve('qa/screen/run.mjs')];
+  while (todo.length) {
+    const f = todo.pop(); if (seen.has(f)) continue; seen.add(f);
+    const src = await readFile(f, 'utf8').catch(() => '');
+    for (const m of src.matchAll(/^\s*(?:import|export)\s[^'"\n]*?from\s+['"](\.[^'"]+)['"]/gm)) todo.push(resolve(dirname(f), m[1]));
+  }
+  const names = [...seen].map((f) => f.replace(/^.*qa\/screen\//, ''));
+  assert.ok(!names.some((n) => /^look\/(model|weekly|read|audit|batch)\.mjs$/.test(n)), names.filter((n) => n.startsWith('look/')).join(','));
+  const pkg = JSON.parse(await readFile('package.json', 'utf8'));
+  assert.ok(!/--weekly/.test(pkg.scripts['check:screen']));
 });
 
 test('batch: chunk keeps order in lists of at most MAX_BATCH', () => {

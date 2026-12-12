@@ -1,13 +1,13 @@
 // One way to ask a model about pictures. `makeModel(opts)` returns `{ ask, stats }`.
 //   ask({ model, images, prompt, schema }) -> parsed JSON that matches `schema`.
 // - The command is an option: `command({ model, prompt, images, schema })` returns `{ text, usage }`.
-//   The default runs the OpenCode command line (`opencode run -m MODEL --format json MESSAGE -f pic...`),
-//   the message naming the pictures it must read with its Read tool. Never a premium model: routine runs
-//   must not spend the owner's premium allowance (config.mjs `look.model` names the one model).
+//   The default (`engineCommand`) picks one of three engines by the model's name: a bare `claude-*` name runs the
+//   Claude Code command line, a bare `gpt-*` name runs Codex, anything else runs OpenCode
+//   (`opencode run -m MODEL --format json MESSAGE -f pic...`). Premium names (claude-*, gpt-*, opencode/gpt-*)
+//   run only when config.mjs `look.premium` lists them: the weekly step's explicit choice. The nightly path
+//   (`check:screen`) never loads this file (test/screen-look.test.mjs proves it).
 // - The run happens in an empty scratch folder, so no project files load as instructions.
-// - The engine never uses a premium-family model: `opencodeCommand` refuses any such model name
-//   (case-insensitive), so routine runs cannot spend the owner's premium allowance
-//   (config.mjs `look.model` names the one model).
+// - `opencodeCommand` itself still refuses any Claude-family name: Claude runs only through `claudeCommand`.
 // - Pictures are PNG only, and no side longer than `maxSide` (1568 px: the model does not take more unshrunk):
 //   a longer one is shrunk into the cache folder first. Crops are cut from the 3x capture, never from a 1x one.
 // - A cache keyed by the pictures' hashes, the model, the prompt and the schema: a rerun costs no call.
@@ -20,6 +20,7 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, resolve, join } from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { CONFIG } from '../config.mjs';
 
 export const MAX_SIDE = 1568;
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -107,6 +108,85 @@ export function opencodeCommand({ bin = 'opencode', extraArgs = [], timeoutMs = 
   });
 }
 
+/** The Claude Code command line: no session, the prompt on stdin, run from an empty scratch folder; each
+ * picture's folder is added so its Read tool can open them. Cost is the command's own `total_cost_usd`. */
+export function claudeCommand({ bin = 'claude', extraArgs = [], timeoutMs = 300_000, cwd = null } = {}) {
+  return async ({ model, prompt, images }) => {
+    const dir = cwd ?? await mkdtemp(join(tmpdir(), 'rtd-screen-model-'));
+    const dirs = [...new Set(images.map((p) => dirname(p)))];
+    const args = ['-p', '--model', model, '--output-format', 'json', '--allowedTools', 'Read', '--no-session-persistence', ...extraArgs, ...dirs.flatMap((d) => ['--add-dir', d])];
+    return new Promise((ok, fail) => {
+      const p = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'], cwd: dir });
+      let out = '', err = '';
+      const timer = setTimeout(() => { p.kill(); fail(new Error('model command timed out')); }, timeoutMs);
+      p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
+      p.on('error', (e) => { clearTimeout(timer); fail(e); });
+      p.on('close', () => {
+        clearTimeout(timer);
+        let j; try { j = JSON.parse(out); } catch { return fail(new Error(`model command gave no JSON: ${(out || err).slice(0, 200)}`)); }
+        if (j.is_error) return fail(new Error(`model command error: ${j.result ?? j.api_error}`));
+        ok({ text: j.result ?? '', usage: { input: (j.usage?.input_tokens ?? 0) + (j.usage?.cache_read_input_tokens ?? 0) + (j.usage?.cache_creation_input_tokens ?? 0), output: j.usage?.output_tokens ?? 0, cost: j.total_cost_usd ?? 0 } });
+      });
+      p.stdin.end(prompt);
+    });
+  };
+}
+
+/** Codex: `codex exec -m MODEL --json -i pic ...`, the prompt on stdin, read-only, no session, an empty scratch folder.
+ * Codex reports tokens but no price, so cost is tokens times `prices[model]` ({ input, output }, dollars per million), else 0. */
+export function codexCommand({ bin = 'codex', extraArgs = [], timeoutMs = 300_000, cwd = null, prices = CONFIG.look?.prices ?? {} } = {}) {
+  return async ({ model, prompt, images }) => {
+    const dir = cwd ?? await mkdtemp(join(tmpdir(), 'rtd-screen-model-'));
+    const args = ['exec', '-m', model, '--json', '--skip-git-repo-check', '--ephemeral', '-s', 'read-only', '-C', dir, ...images.flatMap((f) => ['-i', f]), ...extraArgs];
+    return new Promise((ok, fail) => {
+      const p = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'], cwd: dir });
+      let out = '', err = '';
+      const timer = setTimeout(() => { p.kill(); fail(new Error('model command timed out')); }, timeoutMs);
+      p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
+      p.on('error', (e) => { clearTimeout(timer); fail(e); });
+      p.on('close', (code) => {
+        clearTimeout(timer);
+        const { text, usage } = parseCodexEvents(out, prices[model]);
+        if (text == null) return fail(new Error(`model command gave no text (exit ${code}): ${(err || out).slice(0, 300)}`));
+        ok({ text, usage });
+      });
+      p.stdin.end(prompt);
+    });
+  };
+}
+
+/** Fold `codex exec --json` events: the agent messages' text; tokens from `turn.completed` usage. */
+export function parseCodexEvents(out, price = null) {
+  let text = null, input = 0, output = 0;
+  for (const line of String(out ?? '').split('\n')) {
+    const l = line.trim();
+    if (!l.startsWith('{')) continue;
+    let j; try { j = JSON.parse(l); } catch { continue; }
+    const item = j.item ?? null;
+    if (j.type === 'item.completed' && item?.type === 'agent_message' && typeof item.text === 'string') text = text == null ? item.text : `${text}\n${item.text}`;
+    if (j.type === 'turn.completed') { input += j.usage?.input_tokens ?? 0; output += (j.usage?.output_tokens ?? 0) + (j.usage?.reasoning_output_tokens ?? 0); }
+  }
+  const cost = price ? (input * (price.input ?? 0) + output * (price.output ?? 0)) / 1e6 : 0;
+  return { text, usage: { input, output, cost } };
+}
+
+/** Which engine runs a model name. Pure. */
+export function engineOf(model) {
+  if (/^claude-/i.test(model)) return 'claude';
+  if (/^gpt-/i.test(model)) return 'codex';
+  return 'opencode';
+}
+const isPremium = (model) => /^(claude-|gpt-|opencode\/gpt-)/i.test(model);
+
+/** The default command: routes by `engineOf`, and runs a premium name only when `allow` lists it. */
+export function engineCommand({ allow = CONFIG.look?.premium ?? [], engines = {} } = {}) {
+  const e = { opencode: opencodeCommand(), claude: claudeCommand(), codex: codexCommand(), ...engines };
+  return (args) => {
+    if (isPremium(args.model) && !allow.includes(args.model)) return Promise.reject(new Error(`refusing premium model "${args.model}": not listed in config look.premium`));
+    return e[engineOf(args.model)](args);
+  };
+}
+
 /** Fold `opencode run --format json` events: concatenated `text` parts, tokens and cost from `step_finish`. */
 export function parseEvents(out) {
   let text = '', input = 0, output = 0, cost = 0, seen = false;
@@ -123,11 +203,12 @@ export function parseEvents(out) {
   return { text: seen && text ? text : null, usage: { input, output, cost } };
 }
 
-export function makeModel({ command = opencodeCommand(), cacheDir = 'qa/.scratch/screen/model-cache', logFile = null, maxCalls = Infinity, maxSide = MAX_SIDE } = {}) {
+export function makeModel({ command = engineCommand(), cacheDir = 'qa/.scratch/screen/model-cache', logFile = null, maxCalls = Infinity, maxCost = Number(process.env.LOOK_MAX_COST ?? Infinity), maxSide = MAX_SIDE } = {}) {
   const stats = { calls: 0, cached: 0, retries: 0, input: 0, output: 0, cost: 0, byModel: {} };
   const log = async (row) => { if (logFile) { await mkdir(dirname(logFile), { recursive: true }); await appendFile(logFile, JSON.stringify(row) + '\n'); } };
   const call = async (args) => {
     if (stats.calls >= maxCalls) throw new CallCapError(`call cap reached (${maxCalls})`);
+    if (stats.cost >= maxCost) throw new CallCapError(`cost cap reached (${maxCost})`);
     stats.calls++;
     const r = await command(args);
     const u = r.usage ?? {};
