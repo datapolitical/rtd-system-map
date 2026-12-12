@@ -4416,6 +4416,12 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
 
 ## Decision log
 
+- 2026-12-11: Go, names after leaving it (#400): a name that a Go marker
+  pushed to the other side of its station stays there after Go is left, until
+  the map is moved enough to place it afresh (the map library keeps a name
+  where it last was while that place is free). Chris chose to merge as is,
+  over blinking every name off and on when leaving Go, or letting markers sit
+  on names. Lines, stops, vehicles and controls come back exactly.
 - 2026-12-11: Go made calm (#400), picked by Chris from real-data pictures
   after "easy to read at a glance ... not too crowded" and "time and distance
   somewhere else on the screen": one list at the bottom instead of the top
