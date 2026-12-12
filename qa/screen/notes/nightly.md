@@ -116,3 +116,15 @@ The same 107 keys came out of three earlier runs on GitHub's runners (software r
 
 Side finding, not fixed here: the live page logs `The layer 'rail-0' does not exist in the map's style and cannot be
 queried for features` (the page health check's job).
+
+## The weekly model run
+
+`qa/screen/weekly-start.sh` is the nightly's twin for the weekly model step (timer: `systemd/rtd-screen-weekly.timer`, Sunday 03:10
+Denver, `Persistent=true`; installed the same way, with `rtd-screen-weekly.service`). It checks the usage guard, pulls, submits the Mac job of
+`weekly-job.md` as `mac/screen-weekly-YYYYMMDD` (no session; the agent following the brief stays on the free model, and only the model step inside
+`check:screen:weekly` uses `look.model`), waits as the nightly does, then `weekly-after.sh` archives `weekly-results/` from the result branch and runs
+`findings-list.mjs --weekly`. The coordinator hears only about new faults, a failed or timed-out job, or a skipped run, with one message each.
+
+Usage guard (`usage-guard.mjs`): when `RTD_USAGE_URL` is set (and `RTD_USAGE_HOST`, sent as the Host header, if the snapshot needs one), the
+snapshot is fetched first. If the Codex plan's weekly use is 90% or more, no job is started and the coordinator gets one line. If the variables are
+unset, the fetch fails or the snapshot has no Codex entry, the run goes ahead. `RTD_JOB_LIMIT_MIN` (default 90) is the job's limit.

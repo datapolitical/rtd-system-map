@@ -1,0 +1,242 @@
+{
+ "chrome-covers#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The search bar, tabs and bottom controls hide the Westminster and Pecos Jct labels and part of Englewood, but the 23% figure can't be checked by eye; I estimate about 15%."
+ },
+ "chrome-covers#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The key panel hides an I-70 label, the locate button hides the W badge and the zoom bar hides the 10th / Osage label, but the 20% figure can't be checked by eye; I estimate about 15%."
+ },
+ "chrome-faint#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The white Z on its green badge is fairly low contrast but still readable, and the exact ratio and the count of 4 texts can't be checked from the picture."
+ },
+ "chrome-faint#2": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The sentence contradicts itself (4.5:1 is not under 4.5:1), and the real visible fault is that the Details credit text sits on top of the Parkway station label."
+ },
+ "control-unnamed#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The locate button shows only an icon and whether it has an accessible name can't be seen; here it covers only background streets."
+ },
+ "control-unnamed#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The accessible name can't be seen, and the visible fault is that the locate button hides the W line badge, which the sentence doesn't mention."
+ },
+ "end-detached#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The G line ends at the Union Station bar and its G badge sits normally in the station's badge row, and the pixel distances can't be checked."
+ },
+ "end-detached#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The red T line ends just above the Lincoln label and the T badge sits apart below and to the left of the ink end, but it still reads clearly as Lincoln's badge."
+ },
+ "gap-thin#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The purple and lime lines run side by side with a very thin but visible dark gap, and both stay easy to tell apart."
+ },
+ "gap-thin#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The gold and green lines run side by side with only a hairline of dark between them, and their colours keep them distinct."
+ },
+ "ink-thin#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The white station mark is small, roughly 7 css px across. It is still clearly visible on the magenta line, so a rider would not miss it."
+ },
+ "ink-thin#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The station mark where the yellow and blue lines cross is small, about 7 css px. It is still clearly visible, so a rider would not miss it."
+ },
+ "label-covered#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A light blue-grey bus line runs straight through the middle of the letters of \"Union Stn\" and makes the name harder to read."
+ },
+ "label-covered#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Only the end of a bus line touches the top of the first letters. \"Decatur-Federal\" is still easy to read."
+ },
+ "label-cut#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The label stops at \"Louisiana /\" at the right edge, so \"Pearl\" is missing."
+ },
+ "label-cut#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Only \"ederal\" shows; the left edge cuts off the start of \"Decatur-Federal\"."
+ },
+ "label-faint#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The grey \"BROOMFIELD\" area name is low-contrast on the light ground. It is still readable, as a faded area name should be."
+ },
+ "label-faint#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The real problem is that the pink route line runs across the express shield and hides it. That is not a contrast problem, and the 25% figure can't be checked from the picture."
+ },
+ "label-far#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The label sits right above its own teal mark and reads clearly. The exact gaps can't be measured from the picture, and no other station mark is clearly 17 px away."
+ },
+ "label-far#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "\"Ball Arena / Elitch Gardens\" stands far from any visible station mark, so a rider can't tell which station it names. The exact 41 px gap can't be checked."
+ },
+ "label-under-control#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The FF express shield shows on the map alone but is completely hidden under the finder panel in the rider view."
+ },
+ "label-under-control#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The orange C badge sits mostly under the 'Map · Details' credit bar, and only a faint part of it shows through."
+ },
+ "line-gap#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Where the lines bunch together they overlap but look unbroken, so a 3 px gap can't be confirmed at this scale."
+ },
+ "line-gap#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The lines look continuous where they meet, and the rider and map pictures match, so a 3 px gap can't be seen."
+ },
+ "line-wobble#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The line edges in the frame look visibly jagged, but the 1.54 px and build-geometry numbers can't be checked from pictures."
+ },
+ "line-wobble#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The lines in the frame have rough, rippled edges, but the exact numbers and the build comparison can't be checked from pictures."
+ },
+ "mark-covered#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The orange G line ends at the frame with no station mark drawn, even on the map alone."
+ },
+ "mark-covered#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The N badge is drawn whole and clear below its name, with nothing covering it."
+ },
+ "mark-off-line#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "No distinct station mark can be seen off the teal line, and a 0.1 px excess over the radius would not be visible."
+ },
+ "mark-off-line#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The frame holds a route shield sitting on the pink line, not a station mark 14.5 px off the B line."
+ },
+ "name-missing#1": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "The frame holds only the pink FF route badge; no station mark or name for Westminster can be seen, so whether a mark lies under the badge can't be told."
+ },
+ "name-missing#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A small white station dot sits inside the frame where the lines meet, and no name is shown anywhere near it."
+ },
+ "names-uneven#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "\"Knox\" is set in large type while the next stop, Decatur-Federal, has a tiny name, so the sizes look uneven."
+ },
+ "names-uneven#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Lincoln and RidgeGate Parkway are named but Alameda shows no name at this zoom, and a line also runs through the RidgeGate Parkway name."
+ },
+ "number-rotated#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "\"ART\" is turned about 45 degrees to follow its diagonal road and is still easy to read."
+ },
+ "number-rotated#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "\"19, 52\" runs vertically along its vertical road, which is a normal, readable way to label a road."
+ },
+ "number-sparse#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The pictures can't show line classes or on-screen lengths in pixels, and the bus numbers that are shown look fine."
+ },
+ "number-sparse#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The class c30 lines and their pixel length can't be picked out in the pictures, and the bus numbers that are shown look fine."
+ },
+ "thumb-reach#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The Network/Live/Go control is clearly near the top of the screen; that is a thumb-reach concern, not a visible map fault."
+ },
+ "thumb-reach#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The search bar is at the very top of the screen, which fits a centre at about 5%, and nothing on the map looks wrong."
+ }
+}
