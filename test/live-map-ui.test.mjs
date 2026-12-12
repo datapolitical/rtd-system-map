@@ -34,7 +34,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
     updateImage(id, pixels) { assert.ok(this.images.has(id)); this.updated++; this.images.set(id, pixels); }
     getSource(id) { return this.sources.get(id); }
     addSource(id, source) { this.sources.set(id, { ...source, setData(data) { this.data = data; } }); }
-    getLayer(id) { return this.layers.get(id); } addLayer(layer) { this.layers.set(layer.id, layer); }
+    getLayer(id) { return this.layers.get(id); } addLayer(layer) { this.layers.set(layer.id, layer); } removeLayer(id) { this.layers.delete(id); }
     getLayersOrder() { return [...this.layers.keys()]; }
     getPaintProperty(id, prop) { return this.layers.get(id).paint?.[prop]; }
     setPaintProperty(id, prop, value) { const l = this.layers.get(id); l.paint = { ...l.paint, [prop]: value }; }
@@ -59,6 +59,15 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
   assert.equal(map.layers.size, 10, 'five vehicle layers, three Live 2b alert layers and two Go layers, pill and pointer (#400)');
   assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
+  // #424 gate Q4: a copy made before the sheets installed carries a narrow per-drawing band and
+  // loses tag placement; re-install (as addOtherSheets triggers) must replace it with the wide copy.
+  const alertCopy = map.getLayer('live-alert-routes');
+  assert.ok(alertCopy, 'alert routes layer installed');
+  const wideMin = alertCopy.minzoom;
+  map.layers.set('live-alert-routes', { ...alertCopy, minzoom: 3, maxzoom: 4 });
+  live.styleChanged();
+  assert.equal(map.getLayer('live-alert-routes').minzoom, wideMin, 'narrow-band copy replaced on re-install');
+  assert.equal(map.getLayer('live-alert-routes').maxzoom, alertCopy.maxzoom, 'narrow-band copy replaced on re-install');
   // #422: Go's pills and pointers sit behind each drawing's names and badges (never over them), and still always draw.
   const parts = live.styleParts('dark', [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 } }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }]);
   for (const id of ['live-go-pill-1', 'live-go-tip-1']) assert.ok(parts.under.some((x) => x.layer.id === id && x.before === 'n1'), `${id} is placed before the first name`);
@@ -93,11 +102,12 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   for (const id of ['sheet-line', 'sheet-plain', 'sheet-ramp', 'other-line', 'sheet-new']) map.layers.delete(id);
   assert.match(label.textContent, /Live, just now/);
   theme = 'dark';
+  const updatedBeforeTheme = map.updated;
   map.sources.clear(); map.layers.clear(); // setStyle's diff removes runtime sources/layers, retains images
   live.styleChanged();
   assert.equal(map.layers.size, 10, 'five vehicle layers, three Live 2b alert layers and two Go layers, pill and pointer (#400)');
   assert.equal(source().data.features.length, 1);
-  assert.equal(map.updated, 7, 'bus and rail pin and dot pixels plus three alert badges are refreshed for the new theme');
+  assert.equal(map.updated - updatedBeforeTheme, 7, 'bus and rail pin and dot pixels plus three alert badges are refreshed for the new theme');
   button.click();
   assert.equal(source().data.features.length, 0);
   assert.equal(label.textContent, 'Live');

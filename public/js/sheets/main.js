@@ -167,6 +167,11 @@ function addOtherSheets() {
     if (map.getLayer(all[i].id)) before = all[i].id;
   }
   handoff.attachLayers(all);
+  // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
+  // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
+  // in replaces them with the wide-band copies the button path gets. No-op until Live's route
+  // data has landed (install guards on it), and Live-off pages have no liveView.
+  liveView?.styleChanged();
   map._update(true);
 }
 
