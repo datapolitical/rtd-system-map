@@ -22,6 +22,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
   let moved = false;   // the rider moved the map themselves: Go no longer reframes it
   let fitted = false;  // the view was framed once around what is coming
   let queued = null;
+  let aim = null;      // the zoom Go is easing to: a re-centre made while that ease runs must carry it, or it stops the ease part way (opened at ~z10, #419)
   const schedule = () => { clearTimeout(queued); queued = setTimeout(update, 250); };
   const move = (e) => { if (e?.originalEvent) moved = true; if (on) schedule(); }; // markers are placed in screen space, so a zoom or pan places them again
 
@@ -59,7 +60,8 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
     const why = o.from === 'map' ? (locate.denied ? 'Location denied, so this is from the map centre' : 'Location is off, so this is from the map centre') : '';
     drawList(goList({ order, from: o.from, alerts, why, stop: near[0] ?? null }), goLine({ from: o.from, heading: list.length, alerts }));
     pad();
-    if (!fitted && !moved && padded && order.length) { fitted = true; if (fit(order, o)) return; } // the move it starts places the markers
+    if (!fitted && !moved && padded && order.length && !map.isMoving?.()) { // framed once the opening ease has landed, not against its half-way zoom
+       fitted = true; if (fit(order, o)) return; } // the move it starts places the markers
     // Every other vehicle in view gets a smaller, fainter marker after the main ones (never a place a main marker wants).
     const view = map.getBounds?.();
     const others = (map.getZoom?.() ?? Infinity) < SECONDARY_MIN_ZOOM ? [] : otherVehicles({ vehicles: live.go.vehicles(), origin: o.at, taken: new Set(list.map((b) => b.id)), inView: (at) => !view || view.contains(at) });
@@ -124,7 +126,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
     padFor = bottom; padded = true;
     map.setPadding({ top, bottom, left: 0, right: 0 });
     // Centre on the rider again inside the padded view, through locate so the address guard (S3) knows this centre.
-    if (locate.active && locate.lastCentre && !moved) locate.start({});
+    if (locate.active && locate.lastCentre && !moved) locate.start(aim == null ? {} : { zoom: aim });
   }
 
   // Framed once, when the first vehicles arrive: zoomed out just far enough that each route's marker is in the clear
@@ -142,6 +144,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
     if (!(scale < 1)) return false;
     const zoom = Math.max(MIN_ZOOM, map.getZoom() + Math.log2(Math.max(scale, 0.05)));
     if (!(zoom < map.getZoom() - 0.05)) return false;
+    aim = zoom;
     if (o.from === 'rider') locate.start({ zoom }); else map.easeTo({ zoom }, { locate: true });
     return true;
   }
@@ -163,10 +166,10 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
     // Entering Go is the rider's own action: location starts (the browser asks once) only if it is
     // not on already and Go has not asked before; denied or off, Go works from the map centre.
     // A link that opens in Go (ask false) keeps its own view and asks nothing.
-    moved = !ask; fitted = false;
+    moved = !ask; fitted = false; aim = null;
     if (ask) {
-      if (locate.active || !asked) { asked = true; startedLocate = !locate.active; locate.start({ zoom: Math.max(map.getZoom(), ZOOM) }); }
-      if (!locate.active && map.getZoom() < ZOOM) map.easeTo({ zoom: ZOOM }, { locate: true });
+      if (locate.active || !asked) { asked = true; startedLocate = !locate.active; aim = Math.max(map.getZoom(), ZOOM); locate.start({ zoom: aim }); }
+      if (!locate.active && map.getZoom() < ZOOM) { aim = ZOOM; map.easeTo({ zoom: ZOOM }, { locate: true }); }
     }
     try {
       features ??= (await loadStops()).features;

@@ -1,5 +1,10 @@
 ## Decision log
 
+- 2026-12-11: Go's opening zoom race fixed (issue #419, from #405). Go opened
+  at about zoom 10 instead of 14.5 because the re-centre made when the list
+  first padded the map replaced the zoom ease with a centre-only one, and
+  framing measured against the half-way zoom. The re-centre now carries the
+  target zoom and framing waits for the opening ease to land.
 - 2026-12-11: Go shows every vehicle in view, each at its true place (#413).
   Chris: "why wouldn't we show all of them that are visible?" and "the whole
   point is showing the buses where they are, not to show incorrect
