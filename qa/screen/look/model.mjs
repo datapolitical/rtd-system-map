@@ -146,10 +146,10 @@ export function claudeCommand({ bin = 'claude', extraArgs = [], timeoutMs = 300_
 
 /** Codex: `codex exec -m MODEL --json -i pic ...`, the prompt on stdin, read-only, no session, an empty scratch folder.
  * Codex reports tokens but no price, so cost is tokens times `prices[model]` ({ input, output }, dollars per million), else 0. */
-export function codexCommand({ bin = 'codex', extraArgs = [], timeoutMs = 300_000, cwd = null, prices = CONFIG.look?.prices ?? {} } = {}) {
+export function codexCommand({ bin = 'codex', extraArgs = [], timeoutMs = 300_000, cwd = null, prices = CONFIG.look?.prices ?? {}, effort = CONFIG.look?.effort ?? null } = {}) {
   return async ({ model, prompt, images }) => {
     const dir = cwd ?? await mkdtemp(join(tmpdir(), 'rtd-screen-model-'));
-    const args = ['exec', '-m', model, '--json', '--skip-git-repo-check', '--ephemeral', '-s', 'read-only', '-C', dir, ...images.flatMap((f) => ['-i', f]), ...extraArgs];
+    const args = ['exec', '-m', model, ...(effort ? ['-c', `model_reasoning_effort="${effort}"`] : []), '--json', '--skip-git-repo-check', '--ephemeral', '-s', 'read-only', '-C', dir, ...images.flatMap((f) => ['-i', f]), ...extraArgs];
     return new Promise((ok, fail) => {
       const p = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'], cwd: dir });
       let out = '', err = '';

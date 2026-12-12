@@ -80,12 +80,14 @@ export const CONFIG = {
     minScreens: 1,      // a class is judged when its line on screen is at least this many screen lengths (the longer side)
   },
   // Screen-look model steps (look/model.mjs): one model for every picture question, named once here.
-  // The nightly run never loads the model code. A premium model (claude-*, gpt-*, opencode/gpt-*) runs only when listed in `premium`:
-  // the weekly step's explicit choice. `prices` (dollars per million tokens, { input, output } by model) turn Codex's token counts into a cost.
+  // The nightly run never loads the model code. A premium model runs only when listed in `premium`.
+  // The owner's choice: Astra 6.3 through Codex, at the reasoning level it was measured at (`effort`), about 2% of the
+  // Codex plan's weekly limit per weekly run (look/models.md). `prices` (dollars per million tokens) would turn token counts into a cost.
   look: {
-    premium: ['claude-opus-5-5', 'gpt-6.3-astra', 'opencode/gpt-6.3-astra', 'gpt-6.2-astra'],
+    premium: ['gpt-6.3-astra'],
     prices: {},
-    model: 'opencode-go/muse-ember-1.1-free', // the owner's choice (free). Qwen (opencode-go/qwen3.8-max) read better on the reading test, 26 vs 17 of 30 clean controls and 4 vs 3 of 4 pinned names (look/models.md); switching is this one line. Measured and not chosen (look/models.md parts 3 and 4): Opus (claude-opus-5-5) 25/30 clean but 0/4 pinned, about $1.73 a run; Astra 6.3 (gpt-6.3-astra) 23/30 clean, 1/4 pinned, 17/24 journeys, about 2% of the Codex weekly limit a run. No model was close to the best on every arm
+    model: 'gpt-6.3-astra',
+    effort: 'xhigh',
     batch: 10, // findings or labels read per call, at most
   },
   // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind

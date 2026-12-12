@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly screen model run, Sunday 03:10 Denver
+
+[Timer]
+OnCalendar=Sun *-*-* 03:10:00 America/Denver
+Persistent=true
+
+[Install]
+WantedBy=timers.target
