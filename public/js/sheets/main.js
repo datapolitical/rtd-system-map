@@ -1131,7 +1131,7 @@ const readDirectory = () => (directory ??= fetch(new URL('../../data/directory.j
 const routeEntry = (p) => readDirectory().then((d) => d.routes.find((r) => r.route === p.route && r.mode === p.mode) ?? null);
 // Positions are optional: keep Live's code off the opening map's critical path.
 // The mode control (#400): Network | Live | Go. Network is the map as it always was; Live adds the vehicles
-// and alerts; Go adds what is heading toward the rider and the closest stops' departures.
+// and alerts; Go adds a list of what is heading toward the rider.
 const liveButton = document.querySelector('#live-button');
 const modeButtons = { network: document.querySelector('#network-button'), live: liveButton, go: document.querySelector('#go-button') };
 let startingLive = null, goView = null, modeRun = 0;
