@@ -1,6 +1,6 @@
 # Phone checks: the run (screen suite, `qa/screen/phone/`)
 
-Run 2026-12-12 on the Mac, main at `ba7c4795` plus this branch, against mini's copy of the live build. Chromium (Metal GPU) for everything; WebKit for the
+Run 2026-12-12 on the Mac, main at `ba7c4795` plus this branch, against a local copy of the live build. Chromium (Metal GPU) for everything; WebKit for the
 smoke views and the control states. Viewport `phone-bars`, 402 x 654 css px at 3x, both themes. Raw run: `qa/.scratch/screen/phone-run/` (ignored); the
 sheets below are in `qa/screen/phone/notes/`. Code: `qa/screen/phone/` (drive.mjs, summarise.mjs, pics.mjs, run.sh), tests `test/screen-phone.test.mjs`.
 
