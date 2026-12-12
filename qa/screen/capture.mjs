@@ -6,7 +6,8 @@ import { chromium, webkit } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { VIEWPORTS, bands, bandAt } from './grid.mjs';
-import { findControls, glRenderer, goTo, labelLayers, readFeatures, repaint, setPass } from './inpage.mjs';
+import { applyPlant } from './plant.mjs';
+import { findControls, glRenderer, goTo, labelLayers, readFeatures, repaint, setPass, settleHere } from './inpage.mjs';
 
 // Directions on the colour cube far enough apart to tell by hue (see pixels.colourMask).
 export const CLASS_COLOURS = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [255, 0, 255], [0, 255, 255],
@@ -37,8 +38,9 @@ export async function openPage(browser, { url, theme, viewport }) {
   await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 120_000 });
   await page.addStyleTag({ content: '.__scr-hide{visibility:hidden!important}' });
   const zooms = await page.evaluate(() => ({ ...window.sheetsZooms, max: window.sheetsMap.getMaxZoom(), min: window.sheetsMap.getMinZoom() }));
+  const home = await page.evaluate(() => { const m = window.sheetsMap, c = m.getCenter(); return { zoom: m.getZoom(), lat: c.lat, lon: c.lng }; });
   const renderer = await page.evaluate(glRenderer);
-  return { context, page, errors, zooms, renderer, theme, viewport, engine: browser.browserType().name(), version: browser.version() };
+  return { context, page, errors, zooms, home, renderer, theme, viewport, engine: browser.browserType().name(), version: browser.version() };
 }
 
 async function stage(page, mode, shotPath, extra) {
@@ -47,14 +49,44 @@ async function stage(page, mode, shotPath, extra) {
   await page.screenshot({ path: shotPath });
 }
 
+/** Type the search and tap the matching result, as a rider does; the page's own handler moves the camera. */
+async function choose(page, pick) {
+  const input = page.locator('#finder input');
+  await input.click();
+  await input.fill(pick.query);
+  const opts = page.locator('#finder .opt');
+  await opts.first().waitFor({ timeout: 20000 });
+  const want = pick.query.toLowerCase();
+  const labels = await opts.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.textContent));
+  let i = labels.findIndex((l) => l.toLowerCase().startsWith(want) || l.toLowerCase().includes(want));
+  if (i < 0) i = 0;
+  await opts.nth(i).click();
+  return { query: pick.query, result: labels[i] };
+}
+
 /** Capture one view into dir. Returns the capture.json content. */
 export async function captureView(session, view, dir) {
   const { page, zooms } = session;
   const t0 = Date.now();
   await mkdir(dir, { recursive: true });
   const bs = bands(zooms, zooms.max);
-  const band = bandAt(bs, view.camera.zoom);
-  const actual = await page.evaluate(goTo, { ...view.camera, expectId: band?.id ?? null });
+  let band, actual, picked = null;
+  if (view.pick) {
+    // The page chooses the camera: put the map where a rider starts, type the search, tap the result, let the page move.
+    await page.evaluate(goTo, { ...session.home, expectId: null });
+    picked = await choose(page, view.pick);
+    actual = await page.evaluate(settleHere, { ids: zooms.ids, lows: zooms.zooms });
+    band = bandAt(bs, actual.zoom);
+    view = { ...view, camera: { zoom: actual.zoom, lat: actual.lat, lon: actual.lon } };
+  } else {
+    band = bandAt(bs, view.camera.zoom);
+    actual = await page.evaluate(goTo, { ...view.camera, expectId: band?.id ?? null });
+  }
+  let plant = null;
+  if (view.plant) {
+    plant = { id: view.plant, ...(await applyPlant(page, view.plant, zooms.ids)) };
+    actual = await page.evaluate(() => { const c = window.sheetsMap.getCenter(); return { zoom: window.sheetsMap.getZoom(), lat: c.lat, lon: c.lng }; });
+  }
   const layers = await page.evaluate(labelLayers);
   const classes = {};
   for (const l of layers) {
@@ -89,7 +121,7 @@ export async function captureView(session, view, dir) {
   const cap = {
     version: 1, id: view.id, set: view.set, why: view.why, theme: view.theme, viewport: view.viewport,
     size: { ...VIEWPORTS[view.viewport] },
-    camera: { requested: view.camera, actual }, drawing: band?.id ?? null, drawingOnScreen: drawing,
+    camera: { requested: view.camera, actual }, drawing: band?.id ?? null, ...(picked ? { picked } : {}), ...(plant ? { plant } : {}), drawingOnScreen: drawing,
     env: { engine: session.engine, version: session.version, renderer: session.renderer, dpr: VIEWPORTS[view.viewport].dpr },
     classes, controls, hiddenTopLevel: hidden, ...found, seconds: (Date.now() - t0) / 1000,
   };

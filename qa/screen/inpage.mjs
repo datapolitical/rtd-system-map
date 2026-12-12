@@ -103,7 +103,30 @@ export function findControls({ hide = false } = {}) {
     taken.push(el);
     if (hide) el.classList.add('__scr-hide');
     const bg = s.backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
-    out.push({ sel: sel(el), name: name(el), box: [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 100) / 100), opaque: (bg.length > 3 ? bg[3] : 1) >= 0.9 });
+    // The text a control shows: its own text nodes and an input's placeholder or value, each with its box,
+    // its computed colour and the opacity it is drawn at (own and ancestors').
+    const texts = [];
+    const opacityOf = (n) => { let o = 1; for (let e = n; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
+    const colourOf = (st) => st.color.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
+    for (const n of [el, ...el.querySelectorAll('*')]) {
+      const ns = getComputedStyle(n);
+      if (ns.visibility === 'hidden' || ns.display === 'none') continue;
+      const round = (b) => [b.left, b.top, b.width, b.height].map((v) => Math.round(v * 100) / 100);
+      if (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA') {
+        const t = n.value || n.placeholder;
+        if (t) { const b = n.getBoundingClientRect(); texts.push({ text: t.slice(0, 40), box: round(b), color: colourOf(n.value ? ns : getComputedStyle(n, '::placeholder')), opacity: opacityOf(n), size: parseFloat(ns.fontSize), placeholder: !n.value }); }
+        continue;
+      }
+      for (const c of n.childNodes) {
+        if (c.nodeType !== 3 || !c.textContent.trim()) continue;
+        const rg = document.createRange(); rg.selectNodeContents(c);
+        const rs = [...rg.getClientRects()].filter((q) => q.width > 1 && q.height > 1);
+        if (!rs.length) continue;
+        const x0 = Math.min(...rs.map((q) => q.left)), y0 = Math.min(...rs.map((q) => q.top)), x1 = Math.max(...rs.map((q) => q.right)), y1 = Math.max(...rs.map((q) => q.bottom));
+        texts.push({ text: c.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), box: round({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }), color: colourOf(ns), opacity: opacityOf(n), size: parseFloat(ns.fontSize) });
+      }
+    }
+    out.push({ sel: sel(el), name: name(el), box: [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 100) / 100), opaque: (bg.length > 3 ? bg[3] : 1) >= 0.9, bg: bg.slice(0, 3), texts });
   }
   return out;
 }
@@ -146,4 +169,26 @@ export function glRenderer() {
   const gl = document.createElement('canvas').getContext('webgl');
   const ext = gl?.getExtension('WEBGL_debug_renderer_info');
   return gl ? (ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : 'no webgl';
+}
+
+/** After the page has moved the camera itself (a search): wait until it is still, drawn, and on the drawing its zoom calls for. */
+export async function settleHere({ ids, lows }) {
+  const map = window.sheetsMap;
+  const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  const t0 = performance.now();
+  await new Promise((ok) => setTimeout(ok, 900)); // the page frames a route once its directory has loaded
+  for (;;) {
+    await frames();
+    const z = map.getZoom();
+    let id = null;
+    lows.forEach((lo, i) => { if (z >= lo - 1e-9) id = ids[i]; });
+    const layer = id != null && map.getLayer(`name-${id}`);
+    if ((id == null || (layer && layer.minzoom < 24)) && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded() && map.loaded()) break;
+    if (performance.now() - t0 > 60000) break;
+    await new Promise((ok) => setTimeout(ok, 50));
+  }
+  await new Promise((ok) => { const t = setTimeout(ok, 6000); map.once('idle', () => { clearTimeout(t); ok(); }); map.triggerRepaint(); });
+  await frames();
+  const c = map.getCenter();
+  return { zoom: map.getZoom(), lat: c.lat, lon: c.lng };
 }
