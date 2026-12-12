@@ -11,7 +11,7 @@ import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-ale
 import { applyLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
-import { markerChoice, markerLayers, drawBanner, BANNER, BANNER_DOT, ROUND, ROUND_DOT } from './live-markers.js';
+import { markerChoice, markerLayers, drawBanner, BANNER, BANNER_DOT, BANNER_WIDE, ROUND, ROUND_DOT, ROUND_WIDE } from './live-markers.js';
 import { applyBadges, clearBadges, treatmentFor, DEFAULT_TREATMENT } from './live-badges.js';
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
@@ -220,8 +220,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     image('live-bus', arrow(p.name, p.ground, MARKS.pin));
     image('live-bus-dot', arrow(p.name, p.ground, MARKS.dot));
     const pick = markerChoice();
-    if (pick === '12') { image('live-bus-m12', drawBanner(p.name, p.ground, BANNER)); image('live-bus-m12-dot', drawBanner(p.name, p.ground, BANNER_DOT)); }
-    if (pick === '15') { image('live-bus-m15', arrow(p.name, p.ground, { r: ROUND.r, reach: ROUND.reach, rimWidth: ROUND.rim, box: ROUND.box })); image('live-bus-m15-dot', arrow(p.name, p.ground, { r: ROUND_DOT.r, reach: ROUND_DOT.reach, rimWidth: ROUND_DOT.rim, box: ROUND_DOT.box })); }
+    if (pick === '12') { image('live-bus-m12', drawBanner(p.name, p.ground, BANNER)); image('live-bus-m12-dot', drawBanner(p.name, p.ground, BANNER_DOT)); image('live-bus-m12-wide', drawBanner(p.name, p.ground, BANNER_WIDE)); }
+    if (pick === '15') { image('live-bus-m15', arrow(p.name, p.ground, { r: ROUND.r, reach: ROUND.reach, rimWidth: ROUND.rim, box: ROUND.box })); image('live-bus-m15-dot', arrow(p.name, p.ground, { r: ROUND_DOT.r, reach: ROUND_DOT.reach, rimWidth: ROUND_DOT.rim, box: ROUND_DOT.box })); image('live-bus-m15-wide', arrow(p.name, p.ground, { r: ROUND_WIDE.r, reach: ROUND_WIDE.reach, rimWidth: ROUND_WIDE.rim, box: ROUND_WIDE.box })); }
     for (const [id, r] of routes) if (r.mode === 'rail') {
       const name = `live-rail-${id}`;
       const ink = r.color ? railInk(theme(), r.color) : { line: p.name, ink: p.ground };

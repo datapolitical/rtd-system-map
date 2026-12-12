@@ -19,8 +19,10 @@ export function markerChoice(href = globalThis.location?.href) {
 // Body sizes in CSS px. `cross` is across the heading, `along` the body along it, `tip` how far
 // the heading tip reaches past the body. The number is at least ~10 px from zoom 15 up.
 export const BANNER = { cross: 18, along: 20, tip: 6, rim: 3, box: 44 };
+export const BANNER_WIDE = { cross: 25, along: 20, tip: 6, rim: 3, box: 48 }; // 3-4 character numbers (15L, 120X)
 export const BANNER_DOT = { cross: 11, along: 9, tip: 4, rim: 2, box: 24 };
 export const ROUND = { r: 8.5, reach: 1.3, rim: 2.5, box: 38 };
+export const ROUND_WIDE = { r: 11.5, reach: 1.25, rim: 2.5, box: 44 };
 export const ROUND_DOT = { r: 4, reach: 2.1, rim: 2, box: 20 };
 
 /** The arrow banner: a home-plate shape pointing up (north), drawn about the body's centre. */
@@ -47,7 +49,10 @@ export function drawBanner(color, rim, { cross, along, tip, rim: rimWidth, box }
 const SIZE = ['interpolate', ['linear'], ['zoom'], NUMBERS_FROM, 0.9, 16, 1];
 const DOT_SIZE = ['interpolate', ['linear'], ['zoom'], 0, 0.6, 8, 0.7, 10, 0.82, NUMBERS_FROM, 0.95];
 // Number size in px follows the marker; 3-character numbers (15L, 120X) take a smaller size to fit.
-const LONG = ['>', ['length', ['to-string', ['get', 'route']]], 2];
+const LEN = ['length', ['to-string', ['get', 'route']]];
+const LONG = ['>', LEN, 2];
+// Word routes (FreeRide, MetroRide) cannot fit inside any body that stays small: no number in the marker.
+const WORD = ['>', LEN, 4];
 const FONT = ['interpolate', ['linear'], ['zoom'], NUMBERS_FROM, ['case', LONG, 7.5, 9], 16, ['case', LONG, 9, 10.5]];
 
 /** Replaces today's bus dot/pin/number layers; same ids, so Live's layer placement rules apply unchanged. */
@@ -58,8 +63,8 @@ export function markerLayers(choice, palette, common, offOpacity) {
       filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common, 'icon-image': `${image}-dot`, 'icon-size': DOT_SIZE },
       paint: { 'icon-opacity': offOpacity } },
     { id: 'live-buses', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
-      filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common, 'icon-image': image, 'icon-size': SIZE,
-        'text-field': ['get', 'route'], 'text-font': ['Overpass ExtraBold'], 'text-optional': false,
+      filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common, 'icon-image': ['case', LONG, `${image}-wide`, image], 'icon-size': SIZE,
+        'text-field': ['case', WORD, '', ['get', 'route']], 'text-font': ['Overpass ExtraBold'], 'text-optional': false,
         'text-size': FONT,
         'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport', 'text-pitch-alignment': 'viewport' },
       paint: { 'icon-opacity': offOpacity, 'text-opacity': offOpacity, 'text-color': palette.ground } },

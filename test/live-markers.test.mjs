@@ -12,7 +12,7 @@ test('?marker= picks a candidate; anything else is today\'s look', () => {
 test('the number is the marker\'s own upright text, anchored on the turning icon', () => {
   for (const choice of ['12', '15']) {
     const [dots, pins] = markerLayers(choice, { ground: '#fff' }, { 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map' }, 1);
-    assert.equal(pins.layout['icon-image'], `live-bus-m${choice}`);
+    assert.ok(JSON.stringify(pins.layout['icon-image']).includes(`"live-bus-m${choice}"`));
     assert.deepEqual(pins.layout['icon-rotate'], ['get', 'bearing']);
     assert.equal(pins.layout['text-rotation-alignment'], 'viewport', 'the number never turns');
     assert.deepEqual(pins.layout['text-field'], ['get', 'route']);
@@ -28,4 +28,12 @@ test('the banner is drawn about its body centre so the number stays on the body 
   const xs = calls.filter(([k]) => k === 'lineTo' || k === 'moveTo').map(([, a]) => a[0]);
   assert.equal(Math.min(...xs) + Math.max(...xs), BANNER.box, 'symmetric across the heading');
   assert.ok(moves.length > 0);
+});
+
+test('3-4 character numbers get a larger body; word routes carry no number inside', () => {
+  const [, pins] = markerLayers('12', { ground: '#fff' }, {}, 1);
+  assert.equal(pins.layout['icon-image'][0], 'case');
+  assert.ok(pins.layout['icon-image'].includes('live-bus-m12-wide'));
+  assert.equal(pins.layout['text-field'][0], 'case');
+  assert.equal(pins.layout['text-field'][2], '');
 });
