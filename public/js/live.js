@@ -286,7 +286,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // band; the same copy made after (button path) carries the layer's own wide band (the live
     // style's bands are widened to 0-24). Replace a copy whose band no longer matches, so a
     // cold load ends with the button stack (#424 gate Q4: alert tags lost placement at z10).
+    const keepCopies = new Set();
     const putCopy = (copy, before) => {
+      keepCopies.add(copy.id);
       const have = map.getLayer(copy.id);
       if (have && (have.minzoom !== copy.minzoom || have.maxzoom !== copy.maxzoom)) map.removeLayer(copy.id);
       if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
@@ -310,6 +312,14 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
     for (const layer of goLayers(theme())) for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
+    // Drop stale per-drawing copies this install did not derive (e.g. a narrow `…-0` copy from
+    // before the sheets were in): they stay in the stack and steal text placement from the wide
+    // copies (#424 gate Q4 rerun, Mac job 302: failures always retained `-0` copies, passes none).
+    // Only live.js adds `live-*` layers, so nothing else can be removed here.
+    const keepLayers = new Set([...vehicleLayers(theme()), ...alertLayers(), ...goLayers(theme())].map((l) => l.id));
+    for (const l of (typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [])) {
+      if (l.id.startsWith('live-') && !keepLayers.has(l.id) && !keepCopies.has(l.id)) map.removeLayer(l.id);
+    }
     // A new style has other names: marks are placed afresh once it has settled.
     for (const f of alertData.features) { delete f.properties.off; delete f.properties.toff; delete f.properties.hide; }
     scheduleNumbers();

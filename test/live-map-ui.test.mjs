@@ -68,6 +68,10 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   live.styleChanged();
   assert.equal(map.getLayer('live-alert-routes').minzoom, wideMin, 'narrow-band copy replaced on re-install');
   assert.equal(map.getLayer('live-alert-routes').maxzoom, alertCopy.maxzoom, 'narrow-band copy replaced on re-install');
+  // Stale copies this install did not derive (cold-load `-0` copies) are removed, not left in the stack.
+  map.layers.set('live-alert-routes-0', { id: 'live-alert-routes-0', type: 'symbol', source: 'live-alerts' });
+  live.styleChanged();
+  assert.equal(map.getLayer('live-alert-routes-0'), undefined, 'stale copy removed on re-install');
   // #422: Go's pills and pointers sit behind each drawing's names and badges (never over them), and still always draw.
   const parts = live.styleParts('dark', [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 } }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }]);
   for (const id of ['live-go-pill-1', 'live-go-tip-1']) assert.ok(parts.under.some((x) => x.layer.id === id && x.before === 'n1'), `${id} is placed before the first name`);
