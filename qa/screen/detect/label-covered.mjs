@@ -26,7 +26,7 @@ export function labelCovered(records, config) {
     const by = lab.coveredBy ? Object.entries(lab.coveredBy).sort((a, b) => b[1] - a[1])[0] : null;
     out.push(make(rec, config, {
       kind: 'label-covered', rule: 'LB-02', level: lv, target: targetOf(rec, lab),
-      severity: isBasemap(lab, config) ? 'note' : 'fault',
+      severity: isBasemap(lab, config) || lv === 'struck' ? 'note' : 'fault', // struck reads (reading test: a model typed 91% or more exactly up to coveredPx 0.50)
       text: `${lv === 'lost' ? 'Letters of' : 'Ink over'} "${squash(lab.text) || lab.cls}" ${lv === 'lost' ? 'cannot be read' : 'strike it but it reads'}${by && by[1] > 0.3 ? ` (${by[0] === 'other' ? 'something else' : by[0]} painted over it)` : ''}.`,
       measure: { coveredPx: lab.coveredPx, covered: lab.covered, coveredBy: lab.coveredBy }, threshold: { struck: config.covered.struck, lost: config.covered.lost },
       box: lab.box, extra: { cls: lab.cls },

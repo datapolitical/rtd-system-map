@@ -17,4 +17,7 @@ export const DETECTORS = {
   'number-rotated': numberRotated, 'number-sparse': numberSparse,
 };
 /** Every detector over the records: raw findings, one per instance (collect merges them). */
-export function detectAll(records, config) { return Object.values(DETECTORS).flatMap((d) => d(records, config)); }
+export function detectAll(records, config) {
+  const cap = config.severity ?? {}; // config.severity[kind] === 'note' caps the kind (measured rate under 70%: look-audit.md)
+  return Object.values(DETECTORS).flatMap((d) => d(records, config)).map((f) => (cap[f.kind] === 'note' && f.severity !== 'note' ? { ...f, severity: 'note', capped: true } : f));
+}
