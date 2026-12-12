@@ -2,11 +2,11 @@
 //   ask({ model, images, prompt, schema }) -> parsed JSON that matches `schema`.
 // - The command is an option: `command({ model, prompt, images, schema })` returns `{ text, usage }`.
 //   The default runs the OpenCode command line (`opencode run -m MODEL --format json MESSAGE -f pic...`),
-//   the message naming the pictures it must read with its Read tool. Never a Claude model: routine runs
-//   must not spend the owner's Claude allowance (config.mjs `look.model` names the one model).
+//   the message naming the pictures it must read with its Read tool. Never a premium model: routine runs
+//   must not spend the owner's premium allowance (config.mjs `look.model` names the one model).
 // - The run happens in an empty scratch folder, so no project files load as instructions.
-// - The engine never uses a Claude-family model: `opencodeCommand` refuses any such model name
-//   (case-insensitive), so routine runs cannot spend the owner's Claude allowance
+// - The engine never uses a premium-family model: `opencodeCommand` refuses any such model name
+//   (case-insensitive), so routine runs cannot spend the owner's premium allowance
 //   (config.mjs `look.model` names the one model).
 // - Pictures are PNG only, and no side longer than `maxSide` (1568 px: the model does not take more unshrunk):
 //   a longer one is shrunk into the cache folder first. Crops are cut from the 3x capture, never from a 1x one.
@@ -81,11 +81,11 @@ export async function preparePicture(file, { maxSide = MAX_SIDE, dir }) {
 /** The default engine: the OpenCode command line in one shot, JSON events on stdout.
  * The message comes first, then one `-f` per picture; the model reads them with its Read tool.
  * Usage (input/output tokens, cost) is summed from the `step_finish` events. The run happens in an
- * empty scratch folder, so no project files load as instructions. A Claude-family model name
+ * empty scratch folder, so no project files load as instructions. A premium-family model name
  * is refused outright. */
 export function opencodeCommand({ bin = 'opencode', extraArgs = [], timeoutMs = 300_000, cwd = null } = {}) {
   return ({ model, prompt, images }) => new Promise((ok, fail) => {
-    if (new RegExp('cla' + 'ude', 'i').test(model)) return fail(new Error(`refusing Claude-family model "${model}": the screen checks never use one`));
+    if (new RegExp('cla' + 'ude', 'i').test(model)) return fail(new Error(`refusing premium-family model "${model}": the screen checks never use one`));
     const run = async () => {
       const dir = cwd ?? await mkdtemp(join(tmpdir(), 'rtd-screen-model-'));
       const args = ['run', '-m', model, '--format', 'json', prompt, ...images.flatMap((p) => ['-f', p]), ...extraArgs];

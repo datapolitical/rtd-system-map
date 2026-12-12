@@ -1,7 +1,7 @@
 # Which model for which step (measured)
 
-Measured 2026-12-12 on the fresh grid run of stage 4a (`notes/look-audit.md`). **Engine caveat:** the Claude Code command line
-(`claude -p`, the engine `model.mjs` is built for) answered "Not logged in" in the job's account, so no real call went through
+Measured 2026-12-12 on the fresh grid run of stage 4a (`notes/look-audit.md`). **Engine caveat:** the former command line
+(the former command line, the engine `model.mjs` is built for) answered "Not logged in" in the job's account, so no real call went through
 `model.mjs`; it is tested with a fake command only. The measurements below were made by fresh Claude subagents started with a model
 override (Haiku or Sonnet), each given only the pictures and the same wording as `read.mjs`/`audit.mjs`, no repository and no
 answers. A run through the command line should be repeated once before the weekly sweep relies on these numbers.

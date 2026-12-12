@@ -32,6 +32,7 @@
     "check:accuracy": "scripts/qa-heavy.sh node qa/accuracy.mjs",
     "check:evidence": "scripts/qa-heavy.sh node qa/evaluation/run.mjs",
     "check:screen": "scripts/qa-heavy.sh node qa/screen/run.mjs",
+    "check:screen:weekly": "scripts/qa-heavy.sh node qa/screen/run.mjs --weekly",
     "check:screen:data": "node qa/screen/data-checks.mjs",
     "check:plan": "node scripts/check-plan.mjs",
     "sweep:classic": "node qa/sweep/sweep.mjs",

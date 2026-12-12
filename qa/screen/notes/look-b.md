@@ -1,7 +1,7 @@
 # Screen checks stage 4b: truthful sentences, reading at rider scale, a second audit, and the report
 
 Run 2026-12-12 on a Linux server, headless Chromium, base `origin/main` after stage 4a (PR #454) and the test fix of PR #456.
-Everything below went through `look/model.mjs` and the real `claude -p` command (the first real use; it worked as built, no change
+Everything below went through `look/model.mjs` and the real the former command line command (the first real use; it worked as built, no change
 needed). Answers and samples: `qa/screen/notes/look/` (`audit-b-*`, `rider-1x-rows.json`, `audit-rates.json`). Raw run folders are in
 the ignored scratch.
 

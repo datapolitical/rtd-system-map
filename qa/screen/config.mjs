@@ -79,9 +79,9 @@ export const CONFIG = {
     minScreens: 1,      // a class is judged when its line on screen is at least this many screen lengths (the longer side)
   },
   // Screen-look model steps (look/model.mjs): one model for every picture question, named once here.
-  // Never a Claude model: routine runs must not spend the owner's Claude allowance.
+  // Never the owner's premium model: routine runs must not spend the owner's allowance.
   look: {
-    model: 'opencode-go/muse-spark-1.3-contributor',
+    model: 'opencode-go/muse-ember-1.1-free',
     batch: 10, // findings or labels read per call, at most
   },
   // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind
