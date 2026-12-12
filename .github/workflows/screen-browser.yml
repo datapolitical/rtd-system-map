@@ -1,0 +1,92 @@
+# The screen checks that need a browser (npm run check:screen, qa/screen/run.mjs), run on GitHub's free hosted runners
+# (this repo is public) instead of on the Mac. Start it by hand with the workflow_dispatch inputs below, for any branch:
+#   gh workflow run screen-browser.yml --ref BRANCH -f url=URL -f set=pins -f engine=chromium -f theme=light -f os=ubuntu-24.04
+# Dispatch only works once this file is on the default branch, so a pull request that changes this file also runs it
+# (the pins set on the live site, ubuntu + chromium and macOS + webkit) to prove it still works.
+#
+# Built data is not in git (DESIGN.md, Rule 2). The browser run itself reads only the page at the URL; the analysis after
+# it reads a few files of public/data (the lettering plan, the stations, the sheets), so the job fetches those from the
+# live site as the nightly round does (qa/screen/nightly.mjs, fetchData) instead of the ten-minute build.
+#
+# It reports. It writes the pin score and the findings to the job summary and uploads the whole output folder
+# (screen-browser-<run id>-<os>-<engine>-<theme>). It fails only if the checks themselves crash; a fault in the map
+# never fails it (same rule as screen-data.yml). Runners have no GPU, so chromium draws the map in software (--software).
+# Ubuntu is pinned: Playwright 1.55.1 has no build for Ubuntu 26.04, which ubuntu-latest now is.
+name: Screen checks (browser)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Site to check
+        default: https://map.chrisfnicholson.com
+      set:
+        description: View set (pins, smoke, grid, around, picks, sweep, plants)
+        default: pins
+      engine:
+        description: Browser engine
+        type: choice
+        options: [chromium, webkit]
+        default: chromium
+      theme:
+        description: Theme
+        type: choice
+        options: [light, dark, both]
+        default: light
+      os:
+        description: Runner
+        type: choice
+        options: [ubuntu-24.04, macos-latest]
+        default: ubuntu-24.04
+  pull_request:
+    paths:
+      - '.github/workflows/screen-browser.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screen-browser-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  screen:
+    name: ${{ matrix.os }} ${{ matrix.engine }} ${{ matrix.theme }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"os":"ubuntu-24.04","engine":"chromium","theme":"light"},{"os":"macos-latest","engine":"webkit","theme":"light"}]' || format('[{{"os":"{0}","engine":"{1}","theme":"{2}"}}]', inputs.os, inputs.engine, inputs.theme)) }}
+    env:
+      SITE: ${{ inputs.url || 'https://map.chrisfnicholson.com' }}
+      SET: ${{ inputs.set || 'pins' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Fetch the data files the analysis reads from the live site
+        run: node -e "import('./qa/screen/nightly.mjs').then((m) => m.fetchData(process.env.SITE))"
+      - name: Run the screen checks
+        run: |
+          flags=""
+          if [ "${{ matrix.engine }}" = "chromium" ]; then flags="--software"; fi
+          node qa/screen/run.mjs --url "$SITE" --set "$SET" --engine ${{ matrix.engine }} --theme ${{ matrix.theme }} $flags --out "$RUNNER_TEMP/screen"
+      - name: Job summary
+        if: always()
+        run: |
+          d="$RUNNER_TEMP/screen"
+          echo "### Screen checks (browser): ${{ matrix.os }}, ${{ matrix.engine }}, ${{ matrix.theme }}, set $SET, $SITE, commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$d/score.json" ]; then echo '```' >> "$GITHUB_STEP_SUMMARY"; head -c 6000 "$d/score.json" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; else echo "The checks wrote no score: they crashed or the runner failed." >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f "$d/summary.json" ]; then echo '```' >> "$GITHUB_STEP_SUMMARY"; head -c 3000 "$d/summary.json" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Upload the output folder
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screen-browser-${{ github.run_id }}-${{ matrix.os }}-${{ matrix.engine }}-${{ matrix.theme }}
+          path: ${{ runner.temp }}/screen/
+          if-no-files-found: ignore
