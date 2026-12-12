@@ -29,6 +29,16 @@ command once a model is reachable (`look/read-rider.mjs run`, `look/audit.mjs ru
 | Astra 6.2 (`gpt-6.2-astra`) | not measured (`model_not_in_accessible_catalog`: not on the Codex account) | not measured | not measured | not measured |
 | Astra 6.3 (`gpt-6.3-astra`, Codex, default reasoning) | 23/30 / 15/30 / 1/4 (pinned: "E stlake / 1 4th Ave", "RidgeGate P way", "De ver Airport" cannot-read; "Wheat Ridge / Ward Road" exact) | not measured (batched only, by the budget; batched answers 5 true / 8 false / 27 cannot tell; agrees with Opus's batched verdicts on 21 of 40 and its single ones on 21) | 17/24 on the corrected questions, 4 trace-wrong | reading 386,656 tokens; weekly step 737,816 tokens; about 1,124,000 tokens a run; plan use about 1.3% of the weekly limit for the weekly step alone, about 2.0% with the reading arm (estimates, see Part 4) |
 
+## Judging with an answer key (4d, part 5)
+
+**The items and the key were frozen first.** `notes/look/judge-items.json` (id, sentence, crop files; no kind, no source, nothing that reveals the answer),
+`judge-key.json` (id to fault true/false, with where each item came from) and the crop pictures in `notes/look/judge-crops/` were built by
+`look/judge.mjs build` and committed before the first model call. 40 items: 20 real faults, 20 false claims, shuffled with a fixed seed.
+Real: 13 findings that match the owner's pins as `score.mjs` matches them (the pin's kind, its view, its targets), 7 planted faults from `plant.mjs`.
+False: a crop of a label measured clean (stable, ink 0.95+, nothing over, under or cut, no finding touching it; a flat bus number for number claims)
+with the sentence of a real finding of the same kind and the label's own name swapped in, one false claim per real item's kind. Prompt, schema, crop pairs
+and ten per call are the audit's. The scored answer is the audit's `sentence` verdict.
+
 ## Part 2 (4d): no premium model was reachable yet (since measured: parts 3 and 4)
 
 Model calls served: 0 of 120; spend 0. Opus: `claude -p --model claude-opus-5-5` answered "Not logged in" on the first reading call, because the job's

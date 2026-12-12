@@ -1,0 +1,325 @@
+{
+ "seed": "judge-W50-5",
+ "items": [
+  {
+   "id": "j01",
+   "sentence": "\"Alameda\" has its box 32 px from its own mark (the usual gap in this view is 14 px). Decision 2026-11-07 station names sit within 1.4 em of their station.",
+   "files": [
+    "judge-crops/j01-rider.png",
+    "judge-crops/j01-map.png"
+   ]
+  },
+  {
+   "id": "j02",
+   "sentence": "100% of \"Westminster\" is hidden by #finder.",
+   "files": [
+    "judge-crops/j02-rider.png",
+    "judge-crops/j02-map.png"
+   ]
+  },
+  {
+   "id": "j03",
+   "sentence": "The E line ripples 1.54 px off a smooth path where the build's geometry is 0.5 px (the build's geometry is smoother: a rendering fault).",
+   "files": [
+    "judge-crops/j03-rider.png",
+    "judge-crops/j03-map.png"
+   ]
+  },
+  {
+   "id": "j04",
+   "sentence": "\"Evans\" is cut by the bottom edge.",
+   "files": [
+    "judge-crops/j04-rider.png",
+    "judge-crops/j04-map.png"
+   ]
+  },
+  {
+   "id": "j05",
+   "sentence": "The text of \"place\" and \"Alameda\" have pixels that touch (7% of the first one's).",
+   "files": [
+    "judge-crops/j05-rider.png",
+    "judge-crops/j05-map.png"
+   ]
+  },
+  {
+   "id": "j06",
+   "sentence": "The W line's ink ends 29 px before its end point; the end badge is drawn 26.6 px from the ink, off the line's end.",
+   "files": [
+    "judge-crops/j06-rider.png",
+    "judge-crops/j06-map.png"
+   ]
+  },
+  {
+   "id": "j07",
+   "sentence": "The bus number \"38\" is turned 45.2 degrees from horizontal.",
+   "files": [
+    "judge-crops/j07-rider.png",
+    "judge-crops/j07-map.png"
+   ]
+  },
+  {
+   "id": "j08",
+   "sentence": "\"Denver Airport\" is cut by the left edge.",
+   "files": [
+    "judge-crops/j08-rider.png",
+    "judge-crops/j08-map.png"
+   ]
+  },
+  {
+   "id": "j09",
+   "sentence": "The bus number \"1, 10, 23\" is turned 37.7 degrees from horizontal.",
+   "files": [
+    "judge-crops/j09-rider.png",
+    "judge-crops/j09-map.png"
+   ]
+  },
+  {
+   "id": "j10",
+   "sentence": "100% of the text pixels of \"41st / Fox\" measure under 3:1 against what is around them. Decision 2026-11-06 light-theme labels are darkened to 4.5:1.",
+   "files": [
+    "judge-crops/j10-rider.png",
+    "judge-crops/j10-map.png"
+   ]
+  },
+  {
+   "id": "j11",
+   "sentence": "The bus number \"ART\" is turned 45 degrees from horizontal.",
+   "files": [
+    "judge-crops/j11-rider.png",
+    "judge-crops/j11-map.png"
+   ]
+  },
+  {
+   "id": "j12",
+   "sentence": "21% of the pixels of \"Eastlake / 124th Ave\" have something drawn over them (bus over 100% of those pixels), and 70% of its letters are hit. Decision 2026-11-06 no name covers a line.",
+   "files": [
+    "judge-crops/j12-rider.png",
+    "judge-crops/j12-map.png"
+   ]
+  },
+  {
+   "id": "j13",
+   "sentence": "The bus number \"8\" is turned 88.9 degrees from horizontal.",
+   "files": [
+    "judge-crops/j13-rider.png",
+    "judge-crops/j13-map.png"
+   ]
+  },
+  {
+   "id": "j14",
+   "sentence": "\"Louisiana / Pearl\" is cut by the left edge.",
+   "files": [
+    "judge-crops/j14-rider.png",
+    "judge-crops/j14-map.png"
+   ]
+  },
+  {
+   "id": "j15",
+   "sentence": "The bus number \"32\" is turned 44.7 degrees from horizontal.",
+   "files": [
+    "judge-crops/j15-rider.png",
+    "judge-crops/j15-map.png"
+   ]
+  },
+  {
+   "id": "j16",
+   "sentence": "81% of the pixels of \"Alameda\" have something drawn over them (bus over 100% of those pixels), and 100% of its letters are hit. Decision 2026-11-06 no name covers a line.",
+   "files": [
+    "judge-crops/j16-rider.png",
+    "judge-crops/j16-map.png"
+   ]
+  },
+  {
+   "id": "j17",
+   "sentence": "\"Eastlake / 124th Ave\" is cut by the right edge.",
+   "files": [
+    "judge-crops/j17-rider.png",
+    "judge-crops/j17-map.png"
+   ]
+  },
+  {
+   "id": "j18",
+   "sentence": "\"I-25 / Broadway\" is cut by the top,right edge.",
+   "files": [
+    "judge-crops/j18-rider.png",
+    "judge-crops/j18-map.png"
+   ]
+  },
+  {
+   "id": "j19",
+   "sentence": "100% of the text pixels of \"Alameda\" measure under 3:1 against what is around them. Decision 2026-11-06 light-theme labels are darkened to 4.5:1.",
+   "files": [
+    "judge-crops/j19-rider.png",
+    "judge-crops/j19-map.png"
+   ]
+  },
+  {
+   "id": "j20",
+   "sentence": "\"Alameda\" is cut by the left edge.",
+   "files": [
+    "judge-crops/j20-rider.png",
+    "judge-crops/j20-map.png"
+   ]
+  },
+  {
+   "id": "j21",
+   "sentence": "\"Pecos Jct\" is cut by the left edge.",
+   "files": [
+    "judge-crops/j21-rider.png",
+    "judge-crops/j21-map.png"
+   ]
+  },
+  {
+   "id": "j22",
+   "sentence": "The bus number \"19, 52\" is turned 90 degrees from horizontal.",
+   "files": [
+    "judge-crops/j22-rider.png",
+    "judge-crops/j22-map.png"
+   ]
+  },
+  {
+   "id": "j23",
+   "sentence": "10% of the pixels of \"Union Station\" have something drawn over them (bus over 100% of those pixels). Decision 2026-11-06 no name covers a line.",
+   "files": [
+    "judge-crops/j23-rider.png",
+    "judge-crops/j23-map.png"
+   ]
+  },
+  {
+   "id": "j24",
+   "sentence": "\"Englewood\" has its box 55 px from its own mark (the usual gap in this view is 12 px), and 42 px from another station's mark. Decision 2026-11-07 station names sit within 1.4 em of their station.",
+   "files": [
+    "judge-crops/j24-rider.png",
+    "judge-crops/j24-map.png"
+   ]
+  },
+  {
+   "id": "j25",
+   "sentence": "6% of the pixels of \"Wheat Ridge / Ward Road\" have something drawn over them (bus over 100% of those pixels). Decision 2026-11-06 no name covers a line.",
+   "files": [
+    "judge-crops/j25-rider.png",
+    "judge-crops/j25-map.png"
+   ]
+  },
+  {
+   "id": "j26",
+   "sentence": "The N line's ink ends 0.5 px before its end point; the end badge is drawn 20.2 px from the ink, off the line's end.",
+   "files": [
+    "judge-crops/j26-rider.png",
+    "judge-crops/j26-map.png"
+   ]
+  },
+  {
+   "id": "j27",
+   "sentence": "The bus number \"9\" is turned 79 degrees from horizontal.",
+   "files": [
+    "judge-crops/j27-rider.png",
+    "judge-crops/j27-map.png"
+   ]
+  },
+  {
+   "id": "j28",
+   "sentence": "\"Yale\" has its box 17 px from its own mark (the usual gap in this view is 11 px). Decision 2026-11-07 station names sit within 1.4 em of their station.",
+   "files": [
+    "judge-crops/j28-rider.png",
+    "judge-crops/j28-map.png"
+   ]
+  },
+  {
+   "id": "j29",
+   "sentence": "14% of the pixels of \"10th / Osage\" have something drawn over them (bus over 100% of those pixels). Decision 2026-11-06 no name covers a line.",
+   "files": [
+    "judge-crops/j29-rider.png",
+    "judge-crops/j29-map.png"
+   ]
+  },
+  {
+   "id": "j30",
+   "sentence": "35% of \"Auraria West Campus\" is hidden by #finder.",
+   "files": [
+    "judge-crops/j30-rider.png",
+    "judge-crops/j30-map.png"
+   ]
+  },
+  {
+   "id": "j31",
+   "sentence": "The bus number \"28\" is turned 89.7 degrees from horizontal.",
+   "files": [
+    "judge-crops/j31-rider.png",
+    "judge-crops/j31-map.png"
+   ]
+  },
+  {
+   "id": "j32",
+   "sentence": "28% of \"Commerce City / 72nd Ave\" is hidden by #finder.",
+   "files": [
+    "judge-crops/j32-rider.png",
+    "judge-crops/j32-map.png"
+   ]
+  },
+  {
+   "id": "j33",
+   "sentence": "\"OpenFreeMap\" in #credit has contrast 2.1:1, under 4.5:1.",
+   "files": [
+    "judge-crops/j33-rider.png",
+    "judge-crops/j33-map.png"
+   ]
+  },
+  {
+   "id": "j34",
+   "sentence": "The bus number \"3\" is turned 89.4 degrees from horizontal.",
+   "files": [
+    "judge-crops/j34-rider.png",
+    "judge-crops/j34-map.png"
+   ]
+  },
+  {
+   "id": "j35",
+   "sentence": "The bus number \"38, 43\" is turned 44.7 degrees from horizontal.",
+   "files": [
+    "judge-crops/j35-rider.png",
+    "judge-crops/j35-map.png"
+   ]
+  },
+  {
+   "id": "j36",
+   "sentence": "The bus number \"116X, CV, EV\" is turned 88.5 degrees from horizontal.",
+   "files": [
+    "judge-crops/j36-rider.png",
+    "judge-crops/j36-map.png"
+   ]
+  },
+  {
+   "id": "j37",
+   "sentence": "The bus number \"20\" is turned 88.9 degrees from horizontal.",
+   "files": [
+    "judge-crops/j37-rider.png",
+    "judge-crops/j37-map.png"
+   ]
+  },
+  {
+   "id": "j38",
+   "sentence": "61% of \"Littleton / Mineral\" is hidden by #live-controls.",
+   "files": [
+    "judge-crops/j38-rider.png",
+    "judge-crops/j38-map.png"
+   ]
+  },
+  {
+   "id": "j39",
+   "sentence": "\"Westminster\" has its box 24 px from its own mark (the usual gap in this view is 17 px). Decision 2026-11-07 station names sit within 1.4 em of their station.",
+   "files": [
+    "judge-crops/j39-rider.png",
+    "judge-crops/j39-map.png"
+   ]
+  },
+  {
+   "id": "j40",
+   "sentence": "6% of the pixels of \"Perry\" have something drawn over them (bus over 100% of those pixels). Decision 2026-11-06 no name covers a line.",
+   "files": [
+    "judge-crops/j40-rider.png",
+    "judge-crops/j40-map.png"
+   ]
+  }
+ ]
+}
