@@ -13,6 +13,7 @@ import { commonNames } from './common-names.mjs';
 import { textWidth } from '../glyphs.mjs';
 import { routeLine } from './routeline.mjs';
 import { stopBearing } from './stops.mjs';
+import { LOWEST } from '../../public/js/sheets/style.js';
 
 /** The sheets: the zoom each is drawn for and which set of bus streets it uses. Sheet 0 is the
  * whole district on one screen (#152); the page opens on sheet 1. */
@@ -1299,6 +1300,9 @@ export function farEnds(marks) {
  */
 export function names(marks, lines, discs, sheet, streets = []) {
   const rail = SIZES.rail[sheet.id];
+  // The district drawing serves below its reference zoom too. Text stays the same
+  // size there while the geography shrinks, so its halo needs room over that range.
+  const lowestScale = sheet.whole ? Math.min(1, 2 ** (LOWEST - sheet.zoom)) : 1;
   const cell = 3;
   // What a name must not sit on, and how much each costs: rail and marks most, then busy
   // bus streets, then quiet ones.
@@ -1315,10 +1319,13 @@ export function names(marks, lines, discs, sheet, streets = []) {
   for (const l of lines) for (const path of l.paths) for (const p of resample(path, 2)) stamp(p, rail / 2 + 1.5, 4);
   for (const d of discs) stamp(d.at, 9, 4);
   for (const m of marks) for (const bar of [m.ends, ...m.more]) for (const p of resample(bar, 2)) stamp(p, rail / 2 + 2, 4);
-  const inked = (box) => {
+  const inked = (box, minimum = 0) => {
     let n = 0;
     for (let x = Math.floor(box[0] / cell); x <= Math.floor(box[2] / cell); x++) {
-      for (let y = Math.floor(box[1] / cell); y <= Math.floor(box[3] / cell); y++) n += ink.get(`${x},${y}`) ?? 0;
+      for (let y = Math.floor(box[1] / cell); y <= Math.floor(box[3] / cell); y++) {
+        const cost = ink.get(`${x},${y}`) ?? 0;
+        if (cost >= minimum) n += cost;
+      }
     }
     return n;
   };
@@ -1443,12 +1450,23 @@ export function names(marks, lines, discs, sheet, streets = []) {
           const beyond = last && ((c[0] - before[0]) * dx + (c[1] - before[1]) * dy) / n / dist(c, before) > 0.9;
           const crowded = last && dist(c, before) < tall && !beyond;
           const extraScore = extra ? extra(box) : 0;
+          // In reference pixels, a fixed-size word sweeps away from its anchor as
+          // the map zooms out. Reserve that swept box, including its halo. Rail,
+          // station marks and existing letters (cost 4) take priority over the
+          // softer street/placement costs; restoring paint order must not cut a
+          // rail line with a name belonging to another place (#466).
+          const words = [x0 + (pointer < 0 ? arrowRoom : 0), y0, x0 + w - (pointer > 0 ? arrowRoom : 0), y0 + tall];
+          const atLowest = words.map((v, i) => c[i % 2] + (v - c[i % 2]) / lowestScale);
+          const air = 2 / lowestScale;
+          const swept = [Math.min(words[0], atLowest[0]) - air, Math.min(words[1], atLowest[1]) - air,
+            Math.max(words[2], atLowest[2]) + air, Math.max(words[3], atLowest[3]) + air];
+          const railHits = sheet.whole ? inked(swept, 4) : 0;
           const score = hits * 1000 + inked(box) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
           // The text stands clear of the arrow, which sits level with its first row.
           const tx = at[0] - pointer * arrowRoom;
           const arrow = pointer ? [at[0] - pointer * (SIZES.namePointer.arrow / 2), y0 + (size * 1.12) / 2] : null;
-          const candidate = { text, score, hits, box, anchor, tall, extraScore, arrow, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
-          if (!best || score < best.score) best = candidate;
+          const candidate = { text, score, railHits, hits, box, anchor, tall, extraScore, arrow, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
+          if (!best || railHits < best.railHits || (railHits === best.railHits && score < best.score)) best = candidate;
         }
       }
       return best;
@@ -1456,18 +1474,20 @@ export function names(marks, lines, discs, sheet, streets = []) {
     // A name is written out where it has room; where it would sit on lines or stand off from
     // its mark, the shortened name is used if that sits better.
     // Between stations too close for two rows, it is set in one.
-    // A pointing name reads on one row, beside its arrow.
+    // A pointing name prefers one row; even a short name may use two if that
+    // keeps its halo off a rail line over the district drawing's zoom range.
     const texts = pointer
-      ? [m.name, shortened(m.name), wrapped(m.name), wrapped(shortened(m.name))]
-      : [wrapped(m.name), wrapped(shortened(m.name)), wrapped(m.name).replace('\n', ' '), wrapped(shortened(m.name)).replace('\n', ' ')];
+      ? [m.name, shortened(m.name), wrapped(m.name, sheet.whole), wrapped(shortened(m.name), sheet.whole)]
+      : [wrapped(m.name), wrapped(shortened(m.name)), wrapped(m.name).replace('\n', ' '), wrapped(shortened(m.name)).replace('\n', ' '),
+        ...(sheet.whole ? [wrapped(m.name, true), wrapped(shortened(m.name), true)] : [])];
     const choose = (extra = null, self = null) => {
       let best = placed(texts[0], extra, self);
       for (const text of [...new Set(texts)].slice(1)) {
         // A picked platform's name gives way only to a name or a station: under a rail pick the
         // bus streets it covers are faded, and the name reads as the one it replaced.
-        if (railAlt.length ? !best.hits : best.score < SIZES.nameShorten) break;
+        if (railAlt.length ? !best.hits && !best.railHits : !best.railHits && best.score < SIZES.nameShorten) break;
         const tried = placed(text, extra, self);
-        if (tried.score < best.score - 1) best = tried;
+        if (tried.railHits < best.railHits || (tried.railHits === best.railHits && tried.score < best.score - 1)) best = tried;
       }
       return best;
     };
@@ -2341,12 +2361,12 @@ export function shortened(name) {
 }
 
 /** A long name on two rows: broken at its slash, or at the space nearest its middle. */
-function wrapped(name) {
+function wrapped(name, compact = false) {
   // A name RTD writes with an at-sign or a tight slash is set as words: 'A/B@C' is 'A / B' over 'C'.
   const text = String(name).replace(/\s*@\s*/, '\n').replace(/(\S)\/(\S)/g, '$1 / $2');
   if (text.includes('\n')) return text;
   if (text.includes(' / ')) return text.replace(' / ', ' /\n');
-  if (text.length <= 14 || !text.includes(' ')) return text;
+  if ((!compact && text.length <= 14) || !text.includes(' ')) return text;
   const spaces = [...text.matchAll(/ /g)].map((s) => s.index);
   const at = spaces.sort((a, b) => Math.abs(a - text.length / 2) - Math.abs(b - text.length / 2))[0];
   return `${text.slice(0, at)}\n${text.slice(at + 1)}`;

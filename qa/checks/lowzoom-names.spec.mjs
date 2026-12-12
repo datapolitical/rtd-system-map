@@ -2,6 +2,8 @@
 import { test, expect } from '@playwright/test';
 import { openPage, closeSession, captureView } from '../screen/capture.mjs';
 import { measureView } from '../screen/measure.mjs';
+import { decodePng, litMask } from '../screen/pixels.mjs';
+import { readFile } from 'node:fs/promises';
 
 if (process.platform === 'darwin') {
   test.use({ launchOptions: { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } });
@@ -25,6 +27,10 @@ for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
       const capture = await captureView(session, { ...view, viewport, theme, set: 'regression' }, dir);
       expect(capture.drawingOnScreen).toBe(0);
       expect(capture.camera.actual.timedOut).toBe(false);
+      // The real rail-only raster proves whether a name's halo would erase a
+      // line. Feature queries cannot establish that pixel visibility (#466).
+      const rails = await decodePng(await readFile(`${dir}/R.png`));
+      const railInk = litMask(rails);
       const record = await measureView(dir);
       await testInfo.attach('label-pixels', { body: JSON.stringify(record.labels, null, 2), contentType: 'application/json' });
       await testInfo.attach('rider', { path: `${dir}/rider.png`, contentType: 'image/png' });
@@ -37,6 +43,16 @@ for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
           expect(label.px, `${text}: measurable glyphs`).toBeGreaterThanOrEqual(12);
           expect(label.coveredPx, `${text}: no line through its glyphs`).toBeLessThanOrEqual(0.05);
           expect(label.hidden, `${text}: readable with controls visible`).toBeLessThan(0.1);
+          if (label.cls === 'name') {
+            const [x, y, w, h] = label.box, dpr = capture.size.dpr;
+            const left = Math.max(0, Math.floor((x - 2) * dpr));
+            const top = Math.max(0, Math.floor((y - 2) * dpr));
+            const right = Math.min(rails.w, Math.ceil((x + w + 2) * dpr));
+            const bottom = Math.min(rails.h, Math.ceil((y + h + 2) * dpr));
+            let underName = 0;
+            for (let row = top; row < bottom; row++) for (let col = left; col < right; col++) underName += railInk[row * rails.w + col];
+            expect(underName, `${text}: its name and halo must leave rail visible`).toBe(0);
+          }
         }
       }
       expect(session.errors).toEqual([]);
