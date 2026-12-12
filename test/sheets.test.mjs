@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
 import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX } from '../scripts/lib/sheets.mjs';
+import { LOWEST } from '../public/js/sheets/style.js';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
@@ -1831,6 +1832,30 @@ test('on the whole district a name\'s letters are held to it in pixels, at its s
   }
   const closer = drawSheet({ routes, stations, streets: all([]) }, SHEETS.find((s) => s.opens)).features;
   assert.ok(!closer.some((f) => f.properties.held), 'the other sheets rest at the zoom they are drawn at: their letters stay on the ground');
+});
+
+test('a district name wraps without losing words when its halo would sweep over unrelated rail', () => {
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const lines = railLines(all([
+    line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [ll(0, 0), ll(600, 0)]),
+    line({ mode: 'rail', route: 'B', color: '#C4D600', slot: 0 }, [ll(160, -150), ll(160, 150)]),
+  ]), whole);
+  const marks = stationMarks(all([
+    point({ id: 1, name: 'Central', served: true, hub: true, lines: 'A' }, ll(0, 0)),
+    point({ id: 2, name: 'Harbor Airport', served: true, lines: 'A', end: true }, ll(600, 0)),
+  ]), lines, whole);
+  const streets = [{ cls: 'c15', path: [ll(-100, 100), ll(250, 100)].map((p) => toPx(p, whole.zoom)) }];
+  const first = names(marks, lines, [], whole, streets);
+  const placed = first.find((n) => n.mark.id === 2);
+  assert.ok(placed?.arrow, 'the far name retains its directional arrow');
+  assert.ok(placed.text.includes('\n'), 'a short name can wrap to clear the unrelated rail');
+  assert.equal(placed.text.replace(/\s+/g, ' '), 'Harbor Airport', 'every word is preserved');
+  const scale = 2 ** (LOWEST - whole.zoom);
+  const left = placed.at[0] + (placed.box[0] - placed.at[0]) / scale;
+  assert.ok(left > o[0] + 160 + (SIZES.rail[whole.id] / 2 + 2) / scale, 'the name and halo stay east of the unrelated rail at minimum zoom');
+  assert.deepEqual(names(marks, lines, [], whole, streets), first, 'the same inputs give the same placements');
 });
 
 test('the whole district is framed on the frequent network, and a line running on past it is named where it leaves (#152)', () => {
