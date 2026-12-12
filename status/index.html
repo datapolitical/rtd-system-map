@@ -7,7 +7,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#161b21;--card:#1f262e;--ink:#e6ecf3;--mute:#93a0ae;--line:#2b343d;--ok:#5fd39a;--warn:#f0b35a;--done:#a1bdf9;--bad:#f07a7a;--wait:#c3a6ff}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 14px 8px}
-header div{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:baseline}header b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header span{margin-left:auto;font-size:12.5px;color:var(--mute);white-space:nowrap}
+header div{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}header b{font-size:16px}header span{margin-left:auto;font-size:12.5px;color:var(--mute)}
 main{max-width:860px;margin:0 auto;padding:4px 12px calc(env(safe-area-inset-bottom) + 24px)}
 h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
@@ -139,7 +139,7 @@ async function load(){
   try{
     const d=await (await fetch('api',{cache:'no-store'})).json();
     if(d.repo){$('h1').textContent=d.repo.split('/')[1]+' status';document.title=d.repo.split('/')[1]+' status'}
-    $('upd').innerHTML=`Updated ${clock(d.live?.at||d.now)} Denver`+(d.error?` · <span class="err">GitHub unreadable</span>`:'');
+    $('upd').innerHTML=`${clock(d.live?.at||d.now)} Denver`+(d.error?` · <span class="err">GitHub unreadable</span>`:'');
     $('wait').innerHTML=waiting(d);
     $('live').innerHTML=live(d);
     $('prs').innerHTML=prs(d);
