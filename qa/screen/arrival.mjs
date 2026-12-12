@@ -7,6 +7,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { loadRecords } from './inputs.mjs';
+import { CONFIG } from './config.mjs';
 
 const dist = (a, b) => Math.hypot(a[0] + a[2] / 2 - b[0] - b[2] / 2, a[1] + a[3] / 2 - b[1] - b[3] / 2);
 const sq = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
@@ -61,7 +62,7 @@ export async function compareRuns(moveDir, linkDir, outDir) {
     let n = 0;
     for (const d of ds) {
       const f = { kind: 'arrival-differs', view: a.id, theme: a.theme, zoom: z, drawing: a.drawing, ...d };
-      f.text = arrivalText(d); f.key = `arrival-differs|${a.drawing}|${a.id}|${d.kind}|${d.text ?? d.cls}${d.id != null ? `#${d.id}` : ''}|${d.side}`; f.severity = 'fault';
+      f.text = arrivalText(d); f.key = `arrival-differs|${a.drawing}|${a.id}|${d.kind}|${d.text ?? d.cls}${d.id != null ? `#${d.id}` : ''}|${d.side}`; f.severity = CONFIG.severity['arrival-differs'] ?? 'fault';
       if (n++ < 6) {
         const [l, r] = await Promise.all([crop(`${a.dir}/rider.png`, d.box), crop(`${b.dir}/rider.png`, d.box)]);
         const cv = createCanvas(l.width + r.width + 8, Math.max(l.height, r.height)), cx = cv.getContext('2d');

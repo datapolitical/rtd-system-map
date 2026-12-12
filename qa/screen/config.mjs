@@ -78,24 +78,29 @@ export const CONFIG = {
     rotatedDeg: 30,     // the brief
     minScreens: 1,      // a class is judged when its line on screen is at least this many screen lengths (the longer side)
   },
-  // Severity of each kind, from the audit's measured rate (look/audit.mjs; notes/look-audit.md): a kind counts as a fault only when at
-  // least 70% of a fair sample is real, that is the sentence is true of the crop and a rider would see a fault. 'note' caps what the
-  // detector sets per finding (it never raises one). Kinds not listed keep the detector's own severity.
+  // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind
+  // counts as a fault only when at least 70% of a sample of at least 10 is real, that is the sentence is true of the crop pair and a rider would see
+  // a fault. 'note' caps what the detector sets per finding (it never raises one). Kinds not listed keep the detector's own severity.
+  // Rates: real findings of the audited ones (the first 12 of a seeded 25 per kind; every finding where there are fewer; the stage 4a rate in brackets).
   severity: {
-    'end-detached': 'note',        // 12% real (3 of 25): the end badge sits beside the station name by design at every drawing but the regional one; the sentence measures to a badge the line is not meant to reach
-    // label-covered: not capped. The detector sets struck as a note and lost as a fault; the audit (32% real) is to be repeated after its sentences are reworded.
-    'label-faint': 'note',         // 56% real (14 of 25): light-theme street names and bus numbers on a white halo read fine; the dark-theme street names are real
-    'label-far': 'note',           // 4% confirmable (1 of 25 true, 21 cannot tell): distances are not visible on a crop; Yale-like floats are the exception
-    'label-overlap': 'note',       // the one finding is real but its sentence is false (the names sit close, they do not overlap)
-    'line-gap': 'note',            // 0 of 3 real: the line is unbroken on the crop (a 3 px gap in the trace is the ragged edge of the stroke)
-    'line-wobble': 'note',         // 2 of 3 (67%) on three findings: too few to call a fault
-    'mark-covered': 'note',        // 44% real (11 of 25): the sentence says '% visible' of badges the rider sees hidden under a control (measured on the map alone) and of marks never drawn (layer order, drawing 0): nothing covers those. A skip for marks under a control was tried: it left 12% real (3 of 25), worse, and was removed
-    'mark-off-line': 'note',       // 1 of 2: too few to call a fault
-    'chrome-faint': 'note',        // 0 of 5 confirmable: the contrast is within 1.1 of the limit and the text reads
-    'names-uneven': 'note',
-    'number-rotated': 'note',
-    'number-sparse': 'note',
-    'chrome-covers': 'note',
+    'end-detached': 'note',        // 33% real (4 of 12) [12%]: the end badge sits beside the station name by design at every drawing but the regional one
+    'label-covered': 'note',       // 25% real (3 of 12) [32%]: the reworded sentence is still true of 4 of 12; most are small shares a rider does not see as a fault
+    'label-faint': 'note',         // 50% real (6 of 12) [56%]
+    'label-far': 'note',           // 17% real (2 of 12) [4%]: nine of 12 cannot be judged from a crop (distances)
+    'label-overlap': 'note',       // 1 finding, its sentence was false before the rewording and is judged false again: too few to rate
+    'line-gap': 'note',            // 0 of 4 [0 of 3]: the stroke is unbroken on the crop
+    'line-wobble': 'note',         // 3 of 3 real, but three findings are too few to call a fault (needs 10)
+    'mark-covered': 'note',        // 8% real (1 of 12) [44%]: marks never drawn at drawing 0 (lines-run.md) and badges under a control, measured on the map alone
+    'mark-off-line': 'note',       // 1 of 2: too few
+    'chrome-faint': 'note',        // 1 of 5 confirmable: the figures cannot be seen on a crop
+    'chrome-covers': 'note',       // 0 of 8: the share of the screen cannot be seen on a crop
+    'names-uneven': 'note',        // 0 of 12 real, 10 of 12 cannot tell: neighbours are off the crop
+    'number-rotated': 'note',      // 17% real (2 of 12) [16%]: true of 11 of 12, a rider sees a fault in 2
+    'number-sparse': 'note',       // 0 of 12: a count over a screen's length cannot be seen on a crop
+    'arrival-differs': 'note',     // 42% real (5 of 12): true of 5 of 12 of the first sample, 7 of 12 sentences misdescribe (a mark drawn both ways with another look)
+    // label-under-control: 75% real (9 of 12) [40%]: the one kind at the rule's 70%; its station-name findings are faults, decorations are notes (control.faultClasses)
+    // label-cut: 67% real (8 of 12) [96%]: just under the rule; left as the detector sets it (a fault only on the page's own framing, a note on views we chose)
+    // name-missing: 2 of 3 real: too few to rate; left as the detector sets it
   },
   basemapClasses: ['place', 'freeway', 'express-shield'], // our own style classes for names that are not the network's: findings are notes
   link: { origin: process.env.RTD_SITE_URL ?? '' },       // never a real address in a file; read from the environment

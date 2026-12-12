@@ -1,0 +1,92 @@
+{
+ "chrome-covers": {
+  "real": 0,
+  "n": 8,
+  "wording": "6 of 8 misdescribe"
+ },
+ "chrome-faint": {
+  "real": 0.2,
+  "n": 5,
+  "wording": "0 of 5 misdescribe"
+ },
+ "end-detached": {
+  "real": 0.3333333333333333,
+  "n": 12,
+  "wording": "7 of 12 misdescribe"
+ },
+ "label-covered": {
+  "real": 0.25,
+  "n": 12,
+  "wording": "5 of 12 misdescribe"
+ },
+ "label-cut": {
+  "real": 0.6666666666666666,
+  "n": 12,
+  "wording": "2 of 12 misdescribe"
+ },
+ "label-faint": {
+  "real": 0.5,
+  "n": 12,
+  "wording": "2 of 12 misdescribe"
+ },
+ "label-far": {
+  "real": 0.16666666666666666,
+  "n": 12,
+  "wording": "1 of 12 misdescribe"
+ },
+ "label-overlap": {
+  "real": 0,
+  "n": 1,
+  "wording": "1 of 1 misdescribe"
+ },
+ "label-under-control": {
+  "real": 0.75,
+  "n": 12,
+  "wording": "1 of 12 misdescribe"
+ },
+ "line-gap": {
+  "real": 0,
+  "n": 4,
+  "wording": "4 of 4 misdescribe"
+ },
+ "line-wobble": {
+  "real": 1,
+  "n": 3,
+  "wording": "0 of 3 misdescribe"
+ },
+ "mark-covered": {
+  "real": 0.08333333333333333,
+  "n": 12,
+  "wording": "2 of 12 misdescribe"
+ },
+ "mark-off-line": {
+  "real": 0.5,
+  "n": 2,
+  "wording": "0 of 2 misdescribe"
+ },
+ "name-missing": {
+  "real": 0.6666666666666666,
+  "n": 3,
+  "wording": "0 of 3 misdescribe"
+ },
+ "names-uneven": {
+  "real": 0,
+  "n": 12,
+  "wording": "2 of 12 misdescribe"
+ },
+ "number-rotated": {
+  "real": 0.16666666666666666,
+  "n": 12,
+  "wording": "1 of 12 misdescribe"
+ },
+ "number-sparse": {
+  "real": 0,
+  "n": 12,
+  "wording": "4 of 12 misdescribe"
+ },
+ "arrival-differs": {
+  "real": 0.4166666666666667,
+  "n": 12,
+  "wording": "7 of 12 misdescribe"
+ }
+}
