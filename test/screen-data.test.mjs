@@ -140,3 +140,16 @@ test('fits: an anchored target pattern matches the target alone', () => {
   assert.ok(fits({ target: '^B~T$' }, f('colour-close', '2', 'B~T', 'note')));
   assert.ok(!fits({ target: '^B~T$' }, f('colour-close', '2', 'B~T2', 'note')));
 });
+
+test('scope: which families a change can affect', async () => {
+  const { familiesFor, FAMILIES } = await import('../qa/screen/data-scope.mjs');
+  assert.deepEqual(familiesFor(['scripts/build-data.mjs']), FAMILIES, 'the build changes everything');
+  assert.deepEqual(familiesFor(['public/js/sheets/style.js']), FAMILIES);
+  assert.deepEqual(familiesFor(['qa/screen/pins-data.json']), FAMILIES);
+  assert.deepEqual(familiesFor(['qa/screen/truth.mjs']), ['truth']);
+  assert.deepEqual(familiesFor(['qa/screen/detect/colour-close.mjs']), ['colour']);
+  assert.deepEqual(familiesFor(['qa/screen/lib/shape-geo.mjs']), ['shape', 'relations']);
+  assert.deepEqual(familiesFor(['qa/screen/lib/style-lines.mjs']), ['colour', 'steady']);
+  assert.deepEqual(familiesFor(['qa/screen/notes/steady.md', 'qa/screen/README.md', 'docs/evaluation.md', 'qa/screen/capture.mjs', 'test/screen-data.test.mjs']), [], 'notes, docs and browser stages change none');
+  assert.deepEqual(familiesFor(['qa/screen/lib/unknown-helper.mjs']), FAMILIES, 'a code file nobody owns could be imported by any: run all');
+});

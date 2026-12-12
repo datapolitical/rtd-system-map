@@ -2,6 +2,9 @@
 # build, or the sheet style. Built data is not in git (DESIGN.md, Rule 2), so the job builds public/data from RTD's
 # own sources first (node scripts/build-data.mjs; no map pictures, no browser).
 #
+# A change that touches only some families' files (qa/screen/data-scope.mjs) runs only those; one that touches none
+# builds and runs nothing. Building the data takes about ten minutes of the job; the five families about six.
+#
 # It reports. It writes the data pin score and the faults that are new or gone since qa/screen/baseline-data.json to
 # the job summary and uploads findings.json. It fails only if the checks themselves crash (a family failed, or the data
 # could not be built) or a data pin was missed or raised (the checker has broken). A fault in the map never fails it:
@@ -35,19 +38,29 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Which families this change can affect
+        id: scope
+        run: echo "families=$(node qa/screen/data-scope.mjs "origin/${{ github.base_ref || 'main' }}")" >> "$GITHUB_OUTPUT"
       - name: Build the map's data from RTD's sources
+        if: steps.scope.outputs.families != 'none'
         run: node scripts/build-data.mjs
       - name: Run the data checks against the baseline
-        run: npm run check:screen:data -- --against baseline --out "$RUNNER_TEMP/screen-data"
+        if: steps.scope.outputs.families != 'none'
+        run: |
+          only=""
+          if [ "${{ steps.scope.outputs.families }}" != "all" ]; then only="--only ${{ steps.scope.outputs.families }}"; fi
+          npm run check:screen:data -- --against baseline $only --out "$RUNNER_TEMP/screen-data"
       - name: Job summary
         if: always()
         run: |
-          if [ -f "$RUNNER_TEMP/screen-data/report.md" ]; then cat "$RUNNER_TEMP/screen-data/report.md" >> "$GITHUB_STEP_SUMMARY"; else echo "The data checks wrote no report (the data build or the runner failed)." >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f "$RUNNER_TEMP/screen-data/report.md" ]; then cat "$RUNNER_TEMP/screen-data/report.md" >> "$GITHUB_STEP_SUMMARY"; else echo "The data checks wrote no report: ${{ steps.scope.outputs.families == 'none' && 'this change touches nothing they read, so none ran.' || 'the data build or the runner failed.' }}" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Upload the findings
         if: always()
         uses: actions/upload-artifact@v7
