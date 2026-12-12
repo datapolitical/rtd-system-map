@@ -419,7 +419,8 @@ map for right now:
 - **Vehicles:** every vehicle is on the map at every zoom while Live is on
   (2026-12-09): small heading dots when zoomed out, growing without a jump
   into the usual pins; bus route numbers from zoom 12, train letters from
-  9.75. Vehicles jump to each new position rather than gliding. A fade
+  9.75. Vehicles keep moving while the map is panned or zoomed, and glide
+  to each newly reported position (2026-12-12; "Smooth in use"). A fade
   multiplier on route-line opacity (default 1, no fade) sits on top of the
   Live line drawing; Chris picks its value from review captures. Tapping
   Live never moves the camera. The dots are drawn at their own size (about
@@ -1134,7 +1135,8 @@ looked at again. A dropped connection is reopened with a growing wait, up to
 half a minute, spread so a relay restart isn't met by every page at once.
 Predictions (TripUpdate) are not relayed yet; they will be asked for per stop
 over the same socket while a stop or station panel is open. Vehicles glide
-between updates unless the user prefers reduced motion. A vehicle whose own
+between updates, while the map moves too, unless the user prefers reduced
+motion ("Smooth in use"). A vehicle whose own
 report is more than two minutes old is not drawn, and when the newest feed the
 relay has is that old, Live says positions aren't loading and shows the map
 without them. A departure is called live only when it comes from a prediction.
@@ -3514,10 +3516,23 @@ are deferred, not ruled out. See "Open questions".
   - During a pan or zoom no task of ours runs over 50 ms (the browser's own
     "long task"); once it stops, the settling work stays under one frame.
   - Entering a mode settles in one camera move.
+  - The buses keep moving while the map is panned or zoomed (Chris,
+    2026-12-12: "I think the buses should move while you're panning, if
+    that's possible, to do well"). Each feed update lands at once, in the
+    middle of a gesture too; nothing waits for the map to stop. A vehicle on
+    or near the screen glides to its newly reported position over about a
+    second, along a straight line between two reports. It never runs ahead of
+    what RTD reported (Principle 1). Off-screen vehicles jump, and so does
+    every vehicle when the rider prefers reduced motion. The glide must not
+    redraw every vehicle on every frame (Classic did, with `setData`): it
+    updates only the moving vehicles near the view (MapLibre's
+    `updateData`), or moves them on the GPU. It holds the budgets above. If
+    it can't on the slowed CPU, vehicles jump instead, and updates still
+    land mid-pan.
   - Measured by the interaction check (#471): phone size, CPU slowed 4x, the
     Mac's GPU; scripted pans and zooms in Network, Live and Go downtown, a
     minute of refreshes, and entering Go. It reports long tasks, dropped
-    frames and each refresh's cost. A change to Live, Go, panning, zooming or
+    frames, each refresh's cost, and whether vehicles moved during a pan. A change to Live, Go, panning, zooming or
     the modes runs it before merging; a result over budget fails.
 - **Speed:** a usable map in under 2 seconds on a mid-range phone over
   typical 4G (170 ms latency, 9 Mbps, a 4x slower CPU), with slow 4G (150 ms,
