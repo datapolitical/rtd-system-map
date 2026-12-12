@@ -8,9 +8,7 @@ Only the map's own captures are sent.
 
 ## Stronger model (4d)
 
-**The owner's choice (2026-12-12): the weekly step runs on Astra 6.3** (`gpt-6.3-astra`, Codex). `look.model` is set to it and `look.premium` lists only it; the measured cost
-is about 2% of the Codex plan's weekly limit per run. The Codex reasoning level is pinned in `look.effort` (`xhigh`, the level the Mac's Codex config set during the measurement),
-so the cost stays what was approved. The rule-based choice below (Ember, the cheapest) was a recommendation; the owner decided otherwise. The table below is the measurement behind it.
+**Astra 6.3 is ready but not switched on (2026-12-12).** `look.premium` lists only `gpt-6.3-astra` and `look.effort` pins its reasoning level (`xhigh`, the level the Mac's Codex config set during the measurement; about 2% of the Codex plan's weekly limit per run), so choosing it is one line: `look.model`. `look.model` stays Ember for now; the owner decides after the evaluation. The table below is the measurement.
 
 **Part 3 measured Opus and part 4 measured Astra 6.3 (below); `look.model` is unchanged (reasons in Part 4).** What parts 1 and 2 found before that
 (Astra 6.3 was not reachable then; since Codex 0.177.3 it answers on the account, and part 4 measured it. Astra 6.2 is still not on the account):

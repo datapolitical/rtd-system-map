@@ -81,12 +81,12 @@ export const CONFIG = {
   },
   // Screen-look model steps (look/model.mjs): one model for every picture question, named once here.
   // The nightly run never loads the model code. A premium model runs only when listed in `premium`.
-  // The owner's choice: Astra 6.3 through Codex, at the reasoning level it was measured at (`effort`), about 2% of the
-  // Codex plan's weekly limit per weekly run (look/models.md). `prices` (dollars per million tokens) would turn token counts into a cost.
+  // Ember (free) for now. Astra 6.3 through Codex is one line away: model: 'gpt-6.3-astra', at the reasoning level it was measured at
+  // (`effort`), about 2% of the Codex plan's weekly limit per weekly run (look/models.md). `prices` would turn token counts into a cost.
   look: {
     premium: ['gpt-6.3-astra'],
     prices: {},
-    model: 'gpt-6.3-astra',
+    model: 'opencode-go/muse-ember-1.1-free',
     effort: 'xhigh',
     batch: 10, // findings or labels read per call, at most
   },

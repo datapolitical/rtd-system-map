@@ -13,8 +13,8 @@ import { codexWeeklyPercent, guardDecision } from '../qa/screen/usage-guard.mjs'
 
 const S = (f) => readFileSync(new URL(`../qa/screen/${f}`, import.meta.url), 'utf8');
 
-test('config: the weekly model is Astra 6.3, the only premium name, at a pinned reasoning level', () => {
-  assert.equal(CONFIG.look.model, 'gpt-6.3-astra');
+test('config: Astra 6.3 is the only premium name, at a pinned reasoning level; look.model is a free model for now', () => {
+  assert.equal(CONFIG.look.model, 'opencode-go/muse-ember-1.1-free');
   assert.deepEqual(CONFIG.look.premium, ['gpt-6.3-astra']);
   assert.ok(!CONFIG.look.premium.some((m) => /claude/i.test(m)));
   assert.equal(CONFIG.look.effort, 'xhigh');
@@ -38,7 +38,7 @@ test('engineCommand refuses every premium name but the configured one', async ()
 });
 
 test('usage guard: reads the codex weekly window, skips at 90 and over, runs when unknown', () => {
-  const snap = (w) => ({ updated: 'x', providers: [{ id: 'claude', windows: [{ label: 'Weekly', usedPercent: 99 }] }, { id: 'codex', windows: [{ label: '5-hour', usedPercent: 95 }, { label: 'Weekly', usedPercent: w }] }] });
+  const snap = (w) => ({ updated: 'x', providers: [{ id: 'claude', windows: [{ kind: 'weekly', usedPercent: 99 }] }, { id: 'codex', windows: [{ kind: 'session', usedPercent: 95 }, { kind: 'weekly', usedPercent: w }] }] });
   assert.equal(codexWeeklyPercent(snap(42)), 42);
   assert.equal(guardDecision(codexWeeklyPercent(snap(89))), 'run');
   assert.equal(guardDecision(codexWeeklyPercent(snap(90))), 'skip');

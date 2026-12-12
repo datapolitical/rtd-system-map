@@ -1,8 +1,7 @@
 // The weekly run's usage guard: read the Codex plan's weekly percent from a usage snapshot and say whether to skip.
 //   node qa/screen/usage-guard.mjs [--limit 90]    reads RTD_USAGE_URL (and RTD_USAGE_HOST as the Host header) itself
 // Exit 0 = run (or unknown: variables unset, fetch failed, no codex entry); exit 3 = skip, with one line on stdout.
-// The snapshot holds objects with an `id` ('codex') and `windows` [{label, usedPercent}]; the weekly window is the one
-// whose label says "week", else the last. No address is kept in the repository: only the variable names.
+// The snapshot's providers[] entry with id 'codex' has windows[]; the window with kind 'weekly' has usedPercent. No address is kept in the repository: only the variable names.
 import { fileURLToPath } from 'node:url';
 
 /** The Codex weekly used percent from a snapshot, or null. Pure. */
@@ -16,7 +15,8 @@ export function codexWeeklyPercent(snapshot) {
   walk(snapshot);
   const wins = seen[0]?.windows;
   if (!wins?.length) return null;
-  const w = wins.find((k) => /week/i.test(String(k.label ?? ''))) ?? wins[wins.length - 1];
+  const w = wins.find((k) => k.kind === 'weekly') ?? wins.find((k) => /week/i.test(String(k.label ?? '')));
+  if (!w) return null;
   return Number.isFinite(Number(w.usedPercent)) ? Number(w.usedPercent) : null;
 }
 
