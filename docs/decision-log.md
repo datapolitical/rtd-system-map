@@ -2207,3 +2207,14 @@
   labels stay as they were. Landmarks are read from RTD at build time, not
   listed in code.
 
+- #416 (2026-12-12): Live opened from a link/reload (`?mode=live`) failed to draw any
+  vehicle. Principle served: 1 (a rider who reloads or shares a Live link sees the buses).
+  Cause: the opening sheets install a frame after the map's `load` event from a freshly
+  built style; when Live was still preparing, that style already carried Live's layers
+  (via `styleParts`) but the live style had none of Live's sources, so MapLibre threw at
+  `addLayer` (`_updateLayer` getSource) and on every frame after (`getRenderableIds`,
+  'setting used'), leaving no source or layers at all. Fix: `styleParts` offers nothing
+  until Live's source is installed (its own install adds source and layers once the style
+  loads, so nothing is lost and nothing enters the first-draw path), and the sheet
+  installer never adds a layer whose source is not in the live style. Live off is
+  unchanged: no Live layers or sources are touched on the Network path.

@@ -46,6 +46,11 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   button.click();
   await new Promise(setImmediate);
   assert.equal(map.sources.size, 0, 'tiles still loading');
+  // #416: routes are in but install() has not run (style still loading). A style built now
+  // (opening sheets install from mapStyle() a frame after 'load') must not be offered Live
+  // layers whose sources the map does not have yet: MapLibre throws on a sourceless layer
+  // at addLayer and then on every frame, and no vehicles ever draw from a ?mode=live link.
+  assert.equal(live.styleParts('light'), null, 'no style parts before the source is installed');
   const at = Math.floor(Date.now() / 1000);
   socket.onmessage({ data: JSON.stringify({ v: 1, kind: 'snapshot', at: at * 1000, vehicles: { at, list: [['v', 'X', 't', 0, -105, 40, 90, at]] } }) });
   assert.equal(status.textContent, 'Loading live positions…', 'a fresh feed does not claim vehicles are drawn before the layer is ready');

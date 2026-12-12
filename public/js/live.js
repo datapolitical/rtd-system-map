@@ -568,7 +568,13 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // A line's alert mark goes behind each sheet's labels (names win; Mac job 116) and in front of
     // that sheet's lines (belowLabels); closed/elevator marks and vehicles go on top.
     styleParts: (t, base = []) => {
-      if (!routes) return null;
+      // #416: only offer parts once install() has put the sources on the map. A style built
+      // while Live is still preparing (a ?mode=live link: the opening sheets install from
+      // mapStyle() a frame after 'load', before the route data lands) would otherwise gain
+      // Live layers with no source in the live style: MapLibre throws at that addLayer and
+      // on every frame after, and no vehicle draws. install() adds source and layers itself
+      // once the style is loaded, so nothing is lost by waiting.
+      if (!routes || !map.getSource('live-vehicles')) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
         under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains), ...goLayers(t).filter((l) => !goOnTop(l))].flatMap((l) => belowLabels(base, l)),
         over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l)), ...goLayers(t).filter(goOnTop)] };
