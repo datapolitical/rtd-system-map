@@ -287,7 +287,15 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // style's bands are widened to 0-24). Replace a copy whose band no longer matches, so a
     // cold load ends with the button stack (#424 gate Q4: alert tags lost placement at z10).
     const keepCopies = new Set();
+    // #424 gate Q4 (jobs 294/302/308/311): copies derived before every sheet was in (mixed
+    // insertion paths) lose their text at z10 — train letters and alert tags never place, and
+    // no repaint/setData/re-add restores them. Derived in one pass against the full style (the
+    // button path) they place. So: until the sheets are in (main.js sets window.sheetsAll at
+    // first idle, after addOtherSheets), install only sources and over-layers; the idle
+    // re-install above then derives the copies button-style.
+    const sheetsIn = typeof window !== 'undefined' && window.sheetsAll === true;
     const putCopy = (copy, before) => {
+      if (!sheetsIn) return;
       keepCopies.add(copy.id);
       const have = map.getLayer(copy.id);
       if (have && (have.minzoom !== copy.minzoom || have.maxzoom !== copy.maxzoom)) map.removeLayer(copy.id);

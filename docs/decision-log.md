@@ -2270,3 +2270,10 @@
   placement on a cold link (train letters, alert tags). install() now re-runs itself once at
   the next idle, when every sheet is in — same stack as starting Live from the button.
   (Refs #416)
+- #424 gate Q4, third attempt (2026-12-12): Mac job 311 showed widening bands does not fix
+  cold text placement (pass = per-drawing bands, fail = all-wide; identical style dumps).
+  Copies derived before every sheet was in, via mixed insertion paths, lose train letters
+  and alert tags at z10 permanently. install() now defers per-drawing copies until
+  window.sheetsAll (main.js, first idle after addOtherSheets), so a cold load derives them
+  in one pass against the full style — the button path's stack. Sources and over-layers
+  still install at once. (Refs #416)

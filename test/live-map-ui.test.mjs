@@ -22,6 +22,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   replace('document', { hidden: false, addEventListener() {}, querySelector: (q) => q === '#live-button' ? button : status, createElement: () => ({ getContext: () => context }) });
   replace('location', { href: 'https://example.com/', protocol: 'https:' });
   replace('matchMedia', () => ({ matches: true }));
+  replace('window', { sheetsAll: true }); // main.js sets this at first idle, after the sheets install
   replace('cancelAnimationFrame', () => {});
   replace('fetch', async () => ({ ok: true, json: async () => ({ features: [] }) }));
   let socket;
