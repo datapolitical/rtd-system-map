@@ -128,3 +128,17 @@ Denver, `Persistent=true`; installed the same way, with `rtd-screen-weekly.servi
 Usage guard (`usage-guard.mjs`): when `RTD_USAGE_URL` is set (and `RTD_USAGE_HOST`, sent as the Host header, if the snapshot needs one), the
 snapshot is fetched first. If the Codex plan's weekly use is 90% or more, no job is started and the coordinator gets one line. If the variables are
 unset, the fetch fails or the snapshot has no Codex entry, the run goes ahead. `RTD_JOB_LIMIT_MIN` (default 90) is the job's limit.
+
+Stage 4e, trusting the free weekly model (the model stays the free one; `look/models.md` has the measurements):
+
+- **Unreadable second look.** When the second look's answer is not the JSON asked for (after the model layer's own retry), the batch is asked once
+  more with a short reminder to answer only in that JSON (`askOrNull` in `look/weekly.mjs`). If that fails too there is no second answer, which is
+  never agreement, so no `trace-wrong`. `model-report.json` carries `parseFailures`, `retries` and `secondLook` (asked, retried, unparsed).
+- **OpenCode rules.** The child runs with `PWD` set to its scratch folder (OpenCode finds `opencode.json` through `$PWD`), and `opencodeCommand`
+  refuses any model whose name does not end in `-free`. `look/judge.mjs` obeys the rules of `model.mjs`: a premium name runs only when
+  `look.premium` lists it, and naming a model on its command line allows nothing.
+- **Drift check.** When `look.model` is free, the weekly job also runs the frozen 40-item answer key on it (`node qa/screen/look/drift.mjs run`,
+  4 model calls) and commits `drift.json`, the scores and the answers in `weekly-results/`. When `look.model` is premium it skips and says so.
+  `weekly-after.sh` appends one line per run to `$HOME/rtd-screen/judge-history.jsonl` (date, model, right, wrong, cannot tell, caught, rejected)
+  and messages the coordinator one line only when right is under 34 of 40 or caught under 17 of 20 (`look.drift` in `config.mjs`); the line names
+  the score, the floor, and that `look.premium` lists the fallback.

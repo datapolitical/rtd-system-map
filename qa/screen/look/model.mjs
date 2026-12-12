@@ -82,16 +82,18 @@ export async function preparePicture(file, { maxSide = MAX_SIDE, dir }) {
 /** The default engine: the OpenCode command line in one shot, JSON events on stdout.
  * The message comes first, then one `-f` per picture; the model reads them with its Read tool.
  * Usage (input/output tokens, cost) is summed from the `step_finish` events. The run happens in an
- * empty scratch folder, so no project files load as instructions. A premium-family model name
- * is refused outright. */
+ * empty scratch folder (also its PWD), so no project files load as instructions. A premium-family model name
+ * is refused outright, and so is any model whose name does not end in `-free`. */
 export function opencodeCommand({ bin = 'opencode', extraArgs = [], timeoutMs = 300_000, cwd = null } = {}) {
   return ({ model, prompt, images }) => new Promise((ok, fail) => {
     if (new RegExp('cla' + 'ude', 'i').test(model)) return fail(new Error(`refusing premium-family model "${model}": the screen checks never use one`));
+    if (!/-free$/.test(model)) return fail(new Error(`refusing OpenCode model "${model}": only a model whose name ends in -free runs through OpenCode`));
     const run = async () => {
       const dir = cwd ?? await mkdtemp(join(tmpdir(), 'rtd-screen-model-'));
       const args = ['run', '-m', model, '--format', 'json', prompt, ...images.flatMap((p) => ['-f', p]), ...extraArgs];
       return new Promise((ok2, fail2) => {
-        const p = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'], cwd: dir });
+        // OpenCode finds opencode.json through $PWD, so the child's PWD is its scratch folder, not the parent's
+        const p = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'], cwd: dir, env: { ...process.env, PWD: dir } });
         let out = '', err = '';
         const timer = setTimeout(() => { p.kill(); fail2(new Error('model command timed out')); }, timeoutMs);
         p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
@@ -216,7 +218,7 @@ export function parseEvents(out) {
 }
 
 export function makeModel({ command = engineCommand(), cacheDir = 'qa/.scratch/screen/model-cache', logFile = null, maxCalls = Infinity, maxCost = Number(process.env.LOOK_MAX_COST ?? Infinity), maxSide = MAX_SIDE } = {}) {
-  const stats = { calls: 0, cached: 0, retries: 0, input: 0, output: 0, cost: 0, byModel: {} };
+  const stats = { calls: 0, cached: 0, retries: 0, parseFailures: 0, input: 0, output: 0, cost: 0, byModel: {} };
   const log = async (row) => { if (logFile) { await mkdir(dirname(logFile), { recursive: true }); await appendFile(logFile, JSON.stringify(row) + '\n'); } };
   const call = async (args) => {
     if (stats.calls >= maxCalls) throw new CallCapError(`call cap reached (${maxCalls})`);
@@ -247,8 +249,8 @@ export function makeModel({ command = engineCommand(), cacheDir = 'qa/.scratch/s
         answer = extractJson(text);
         const bad = validate(answer, schema);
         if (!bad.length) { await mkdir(cacheDir, { recursive: true }); await writeFile(file, JSON.stringify({ model, tag, answer })); return answer; }
-        problem = bad.slice(0, 3).join('; ');
-      } catch (e) { if (!(e instanceof BadAnswerError)) throw e; problem = e.message; }
+        problem = bad.slice(0, 3).join('; '); stats.parseFailures++;
+      } catch (e) { if (!(e instanceof BadAnswerError)) throw e; problem = e.message; stats.parseFailures++; }
     }
     throw new BadAnswerError(`bad answer twice: ${problem}`);
   }

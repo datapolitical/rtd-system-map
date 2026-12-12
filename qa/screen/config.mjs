@@ -89,6 +89,8 @@ export const CONFIG = {
     model: 'opencode-go/muse-ember-1.1-free',
     effort: 'xhigh',
     batch: 10, // findings or labels read per call, at most
+    // The weekly drift check (look/drift.mjs): the frozen 40-item answer key on look.model when it is free. Below either floor, the coordinator hears once.
+    drift: { minRight: 34, minCaught: 17 }, // of 40 items, and of its 20 real faults (look/models.md, judging with an answer key: Ember 37 and 19)
   },
   // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind
   // counts as a fault only when at least 70% of a sample of at least 10 is real, that is the sentence is true of the crop pair and a rider would see
