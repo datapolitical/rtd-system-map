@@ -322,8 +322,9 @@ export async function measureView(dir, { keep = false } = {}) {
   }
   // Marks (icons): how much of each shows.
   const marks = [];
-  // The mark's own colour, not its dark halo: the halo (the ground's colour) is lit in I above the 24 that finds an icon, and is never different from the ground in A.
-  const litMark = litMask(I, 60);
+  // The mark's body, not its halo: the halo is the ground's colour (dark in the dark theme, light in the light one), lit in I and never different from the ground in A,
+  // so the pixels of the icon within 3 device px (the halo's width) of its edge are left out.
+  const litMark = erodeBy(litI, w, h, 3);
   const iComp = components(dilate(litMark, w, h, 2), w, h);
   for (const item of iComp.items) {
     const box = toCss(item.box, dpr);
@@ -352,9 +353,7 @@ export async function measureView(dir, { keep = false } = {}) {
   const numbers = { available: Boolean(cap.classes['bus-number']), byClass: cap.classes['bus-number'] ? numbersByClass(busLines, labels.filter((l) => l.cls === 'bus-number' || l.cls === 'bus-stack').map((l) => ({ cls: l.busCls })), cap.size.w, cap.size.h) : {} };
   // The R pass against the plain picture: where R shows a route's ink (eroded), A shows that route's colour; and the share
   // of A's pixels of a route's exact colour that R shows.
-  const colours = {};
-  for (const l of cap.lines) if (/^rail-\d/.test(l.layer) && l.route != null && l.color) colours[l.route] = l.color;
-  const agree = railAgreement(A, R, cap.routeColours ?? {}, colours);
+  const agree = railAgreement(A, R, cap.routeColours ?? {});
   const record = {
     version: 1, id: cap.id, set: cap.set, why: cap.why, theme: cap.theme, viewport: cap.viewport, size: cap.size,
     camera: cap.camera, ...(cap.picked ? { picked: cap.picked } : {}), ...(cap.plant ? { plant: cap.plant } : {}), drawing: cap.drawingOnScreen ?? cap.drawing, env: cap.env, seconds: cap.seconds,
@@ -370,29 +369,28 @@ export async function measureView(dir, { keep = false } = {}) {
 }
 
 /**
- * R against the plain picture A. `inR`: of R's ink pixels (one pixel in from the edge), the share where A shows the
- * route's own colour (within 48 of 255 on every channel) or something drawn over the line (an icon or text is not counted
- * against it: those are no longer the line's colour, so this is a floor). `inA`: of A's pixels of a route's exact colour, the
- * share R also shows. Both near 1 mean the pass drew the same lines.
+ * R against the plain picture A. `inR`: of R's ink pixels (three device px in from the edge), the share where A shows one colour,
+ * the route's own as drawn (the median of A over the route's core, within 30 on every channel: the page lightens dark route colours
+ * in the dark theme, so the colour in the data is not the colour on screen); anything else there is something drawn over the line or
+ * another line on top. `inA`: of A's pixels of that median colour (within 6), the share R also shows. Both near 1 mean the pass drew
+ * the same lines.
  */
-export function railAgreement(A, R, routeColours, colours) {
+export function railAgreement(A, R, routeColours) {
   const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   let rIn = 0, rAgree = 0, aIn = 0, aAlsoR = 0;
-  const { w, h } = A;
-  const lit = litMask(R);
-  for (const [route, flat] of Object.entries(routeColours)) {
-    const real = colours[route];
-    if (!real) continue;
-    const mask = colourMask(R, hexRgb(flat)), rgb = hexRgb(real);
-    const core = erode(mask, w, h);
-    for (let i = 0; i < core.length; i++) {
-      if (core[i]) { rIn++; const j = i * 4; if (Math.max(Math.abs(A.data[j] - rgb[0]), Math.abs(A.data[j + 1] - rgb[1]), Math.abs(A.data[j + 2] - rgb[2])) <= 48) rAgree++; }
-      const j = i * 4;
-      if (Math.max(Math.abs(A.data[j] - rgb[0]), Math.abs(A.data[j + 1] - rgb[1]), Math.abs(A.data[j + 2] - rgb[2])) <= 6) { aIn++; if (lit[i]) aAlsoR++; }
-    }
+  const { w, h } = A, lit = litMask(R);
+  for (const flat of Object.values(routeColours)) {
+    const core = erodeBy(colourMask(R, hexRgb(flat)), w, h, 3), idx = [];
+    for (let i = 0; i < core.length; i++) if (core[i]) idx.push(i);
+    if (idx.length < 20) continue;
+    const med = [0, 1, 2].map((c) => median(idx.map((i) => A.data[i * 4 + c])));
+    const near = (i, tol) => Math.max(Math.abs(A.data[i * 4] - med[0]), Math.abs(A.data[i * 4 + 1] - med[1]), Math.abs(A.data[i * 4 + 2] - med[2])) <= tol;
+    for (const i of idx) { rIn++; if (near(i, 30)) rAgree++; }
+    for (let i = 0; i < core.length; i++) if (near(i, 6)) { aIn++; if (lit[i]) aAlsoR++; }
   }
   return { inR: rIn ? r3(rAgree / rIn) : null, inA: aIn ? r3(aAlsoR / aIn) : null, n: [rIn, aIn] };
 }
+function erodeBy(mask, w, h, n) { let m = mask; for (let k = 0; k < n; k++) m = erode(m, w, h); return m; }
 function erode(mask, w, h) {
   const out = new Uint8Array(mask.length);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {

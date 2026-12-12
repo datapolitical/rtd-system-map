@@ -368,3 +368,15 @@ export function numbersByClass(lines, numbers, w, h) {
   for (const v of Object.values(by)) { v.len = r1(v.len); v.perNumber = v.n ? r1(v.len / v.n) : null; }
   return by;
 }
+
+/** Where along a thin centreline (runs of points about 4 px apart) the path departs most from the mean of its neighbours: [x, y] or null. */
+export function worstPoint(centre) {
+  let best = null;
+  for (const run of centre) for (let i = 2; i + 2 < run.length; i++) {
+    const mx = (run[i - 2][0] + run[i + 2][0]) / 2, my = (run[i - 2][1] + run[i + 2][1]) / 2, d = hypot(run[i][0] - mx, run[i][1] - my);
+    if (!best || d > best.d) best = { d, at: run[i] };
+  }
+  if (best) return best.at;
+  const run = [...centre].sort((a, b) => b.length - a.length)[0];
+  return run ? run[run.length >> 1] : null;
+}

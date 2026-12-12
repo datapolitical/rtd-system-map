@@ -2,12 +2,12 @@
 // measure.mjs wrote from the R pass (rec.rail, rec.ends, rec.marks[].line, rec.numbers); thresholds are config.lines /
 // config.marks / config.numbers with the reason for each.
 import { make, squash } from './common.mjs';
+import { worstPoint } from '../lines.mjs';
 
+/** A box around the worst place of a line: where its thin centreline departs most from its neighbours' mean. */
 const lineBox = (rec, route) => {
-  const pts = (rec.rail ?? []).find((r) => r.route === route)?.centre?.flat() ?? [];
-  if (!pts.length) return null;
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+  const at = worstPoint((rec.rail ?? []).find((r) => r.route === route)?.centre ?? []);
+  return at ? [at[0] - 30, at[1] - 20, 60, 40] : null;
 };
 
 /** Ground shows between a rail line's end and its end badge (or end station's mark) by more than config.lines.endPx. */

@@ -6,23 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { loadRecords } from './inputs.mjs';
 import { CONFIG } from './config.mjs';
+import { worstPoint } from './lines.mjs';
 
 /** One number for ranking: the largest of the three wobble tests, each over its threshold. */
 export function score(r, c = CONFIG.lines) {
   const t = r.trace;
   return Math.max((t.wobble ?? 0) / c.wobbleShare, (t.maxDev ?? 0) / c.wobbleDev, ((t.maxDev ?? 0) - (r.data?.maxDev ?? 0)) / c.wobbleExcess);
-}
-
-/** Where along a thin centreline (points ~4 px apart) the path departs most from the mean of its neighbours. */
-export function worstPoint(centre) {
-  let best = null;
-  for (const run of centre) for (let i = 2; i + 2 < run.length; i++) {
-    const mx = (run[i - 2][0] + run[i + 2][0]) / 2, my = (run[i - 2][1] + run[i + 2][1]) / 2, d = Math.hypot(run[i][0] - mx, run[i][1] - my);
-    if (!best || d > best.d) best = { d, at: run[i] };
-  }
-  if (best) return best.at;
-  const run = centre.sort((a, b) => b.length - a.length)[0];
-  return run ? run[run.length >> 1] : null;
 }
 
 export async function sheet(items, file) {
