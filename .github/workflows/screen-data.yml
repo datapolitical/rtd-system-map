@@ -1,0 +1,70 @@
+# The no-browser screen checks (qa/screen/data-checks.mjs) on a report-first
+# basis: it writes the data-pin score and the faults new and gone against
+# qa/screen/baseline-data.json to the job summary and uploads findings.json,
+# and never fails because the map has faults. It fails only when a family
+# crashes or a pin is missed (the checker has broken): --against implies
+# --strict, which is exactly that.
+#
+# Runs only on pull requests that change the checks' inputs. public/data is
+# built on our machine and deployed, not committed (CLAUDE.md), so a checkout
+# usually has none: build it first when it is missing.
+name: Screen data checks
+
+on:
+  pull_request:
+    paths:
+      - 'public/data/**'
+      - 'qa/screen/**'
+      - 'scripts/**'
+      - 'package.json'
+      - '.github/workflows/screen-data.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  screen-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the data if this checkout has none
+        id: data
+        run: if [ -f public/data/meta.json ]; then echo "has=true" >> "$GITHUB_OUTPUT"; else echo "has=false" >> "$GITHUB_OUTPUT"; fi
+      - run: npm run build:data
+        if: ${{ steps.data.outputs.has == 'false' }}
+      - name: Choose the families whose inputs changed
+        id: fam
+        run: |
+          changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD)
+          echo "$changed"
+          fam=""
+          add() { case " $fam " in *" $1 "*) ;; *) fam="$fam $1" ;; esac; }
+          if echo "$changed" | grep -Eq '^(public/data/|scripts/|package\.json)'; then fam="truth colour shape relations steady";
+          elif echo "$changed" | grep -Eq 'qa/screen/(truth|lib/feed)'; then add truth; add steady;
+          elif echo "$changed" | grep -Eq 'qa/screen/(steady|detect/steady|detect/colour-ground|detect/truth-colour|detect/feed-doubt|lib/steady)'; then add steady;
+          elif echo "$changed" | grep -Eq 'qa/screen/(shape|detect/shape|lib/shape)'; then add shape;
+          elif echo "$changed" | grep -Eq 'qa/screen/(relations|detect/relation|detect/bundle|detect/transfer|detect/spacing|lib/relation)'; then add relations;
+          elif echo "$changed" | grep -Eq 'qa/screen/(detect/colour-close|lib/style-lines|lib/colour)'; then add colour;
+          elif echo "$changed" | grep -Eq '^qa/screen/'; then fam="truth colour shape relations steady";
+          else fam="truth colour steady"; fi
+          echo "families=$fam" >> "$GITHUB_OUTPUT"
+          echo "Running families:$fam"
+      - name: Run the no-browser screen checks against the baseline
+        run: |
+          npm run check:screen:data -- --against baseline --out qa/.scratch/screen/data --family "${{ steps.fam.outputs.families }}"
+          cat qa/.scratch/screen/data/summary.md >> "$GITHUB_STEP_SUMMARY"
+        if: ${{ !cancelled() }}
+      - name: Upload the findings
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screen-data-${{ github.run_id }}
+          path: qa/.scratch/screen/data/
+          if-no-files-found: ignore

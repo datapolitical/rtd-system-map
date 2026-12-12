@@ -250,3 +250,42 @@ transparent; `T` label text transparent, icons kept; `C` labels alone on black, 
 black in their own colours; `I` icons alone on black; `R` rail lines alone on black, one flat colour per route (the rail layers' own
 widths and offsets, every other layer off). The page's `phone-bars` is 402 x 654 css px, the size of the reviewer's phone. See `notes/first-run.md` for how `covered` and `ink` are computed and
 `notes/detect-run.md` for `hidden`, `overlaps`, `coveredBy` and the control text numbers.
+
+## The no-browser families, run together
+
+Five families need no browser: they read `public/data` and the feed directly
+(`truth.mjs`, `detect/colour-close.mjs`, `shape.mjs`, `relations.mjs`,
+`steady.mjs`; what each kind asks is in `notes/truth.md`, `notes/colour.md`,
+`notes/shape.md`, `notes/relations.md`, `notes/steady.md`). One command runs
+them all, one child process at a time so peak memory stays that of the
+largest family:
+
+```
+npm run check:screen:data                          # finds + summary to qa/.scratch/screen/data/
+npm run check:screen:data -- --against baseline    # faults new and gone vs baseline-data.json
+node qa/screen/data-checks.mjs --update-baseline   # rewrite the baseline (fault keys only)
+node qa/screen/data-checks.mjs --family truth,steady
+```
+
+`data-checks.mjs` writes one `findings.json` in the suite's finding shape
+(severity from each family's config) and a `summary.json` (counts by family,
+kind, drawing and severity, and run time and peak memory per family, plus the
+data-pin score). A family that throws is reported failed in the summary and
+the others still run; `--strict` (and `--against`) exits nonzero only then or
+when a pin is missed, never for map faults.
+
+Known faults the data checks must keep finding are pinned in `pins-data.json`
+(downtown off-direction in drawings 1 and 1.5 and not in 2 or finer; the line
+in the feed but not drawn; the express colour change between 1.5 and 2; rail
+under 3:1 on the light ground; two planted cases, counted only when planted
+findings are scored). `scoreDataPins` reports found, missed, and raised where
+a pin says "not here"; `test/screen-data.test.mjs` tests it on a small saved
+findings file. `baseline-data.json` holds today's fault keys (notes
+excluded); `--against baseline` lists what is new and what is gone.
+
+In CI, `.github/workflows/screen-data.yml` runs the data checks on pull
+requests that change their inputs, writes the pin score and the new and gone
+faults to the job summary, and uploads `findings.json`. The weekly round
+(`qa/round/round.mjs`) includes the data step, summary and pin score, as one
+step that cannot stop the rest of the round. `docs/evaluation.md` ("The
+screen suite") describes the stages, families and severity rule.

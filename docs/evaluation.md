@@ -100,3 +100,55 @@ establish physical-phone performance, touch behavior or VoiceOver speech.
 Commit a dated card in `scorecards.md` and a durable PR/CI evidence artifact.
 Scratch files alone are not a handoff artifact. See the current coverage
 inventory in [qa/evaluation](../qa/evaluation/README.md).
+
+## The screen suite
+
+`qa/screen/` judges what a rider's phone shows. It has three stages, each
+writing files the next stage reads:
+
+1. **Capture** (browser, on the Mac): `capture.mjs` screenshots the map and
+   `measure.mjs` turns the pixels into one `record.json` per view.
+2. **Detect** (plain Node, no browser): detectors turn records into findings.
+   The whole detector set for a run is collected by `collect.mjs`.
+3. **Score**: `score.mjs` scores the browser findings against `pins.json`
+   (faults people found) and planted faults.
+
+Alongside the browser detectors are five **no-browser families** that read
+`public/data` and RTD's feed directly. `qa/screen/data-checks.mjs` runs them
+all, one child process at a time (so peak memory is the largest family's),
+and writes one `findings.json` and one `summary.json`:
+
+| Family | Entry point | What each kind asks |
+|---|---|---|
+| truth | `qa/screen/truth.mjs` | Is every line, station, order, end and bus route the feed runs drawn? Are stations dropped from drawings? |
+| colour | `qa/screen/detect/colour-close.mjs` | Are two lines that meet too close in colour, in normal vision or a colour-vision simulation? |
+| shape | `qa/screen/shape.mjs` | Is each drawing an honest simplification: right directions, on its street, joins and sides right, no jump at the hand-over? |
+| relations | `qa/screen/relations.mjs` | Do drawings keep how things relate: no false loops, crossings, flipped bundles or false transfers; spacing true? |
+| steady | `qa/screen/steady.mjs` | Is the same thing drawn the same way at every zoom and in both themes: presence, style, 3:1 against its ground, feed colours, feed quality? |
+
+**Severity** comes from each family's config. A kind counts as a fault only
+after a judged sample of its findings is at least 70% real; under that it is
+capped at a note until fixed and re-judged (the caps live in the family
+configs, beside the reason). Notes are still reported and still pinned where
+they matter.
+
+Run the parts:
+
+```sh
+npm run check:screen:data                     # all five families, on public/data and the feed
+npm run check:screen:data -- --against baseline   # plus faults new and gone since baseline-data.json
+node qa/screen/data-checks.mjs --update-baseline  # rewrite baseline-data.json (fault keys only)
+node qa/screen/data-checks.mjs --family truth,steady   # one or more families
+npm run check:screen -- --set pins            # the browser stages (capture, measure, detect, score)
+```
+
+Outputs go to `qa/.scratch/screen/data/` (`findings.json`, `summary.json`,
+`summary.md`, and one folder per family). Known faults the data checks must
+keep finding are pinned in `qa/screen/pins-data.json`; the score (found,
+missed, raised where a pin says "not here") is in `summary.json` and is
+checked by `test/screen-data.test.mjs`. In CI, `.github/workflows/screen-data.yml`
+runs the data checks on pull requests that change their inputs, reports only,
+and fails only if a family crashes or a pin is missed. The weekly round
+(`qa/round/round.mjs`) includes the data step as one part that cannot stop
+the rest. Published sources behind the rules are in
+[qa/screen/notes/map-evaluation.md](../qa/screen/notes/map-evaluation.md).
