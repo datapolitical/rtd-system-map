@@ -21,13 +21,14 @@ const cfg = { ...CONFIG, plan: { 1: new Set([7]) }, stations: { 7: { name: 'Seve
 test('label-covered: clean name raises nothing; struck and lost levels; short names need more', () => {
   assert.equal(labelCovered([rec([lab()])], cfg).length, 0);
   assert.equal(labelCovered([rec([lab({ coveredPx: 0.07, covered: 0.2 })])], cfg)[0].level, 'struck');
-  assert.equal(labelCovered([rec([lab({ coveredPx: 0.25, covered: 0.7 })])], cfg)[0].level, 'struck', 'the reading test: names read exactly up to coveredPx 0.50');
-  assert.equal(labelCovered([rec([lab({ coveredPx: 0.25, covered: 0.7 })])], cfg)[0].severity, 'note', 'struck reads: a note');
+  assert.equal(labelCovered([rec([lab({ coveredPx: 0.25, covered: 0.7 })])], cfg)[0].level, 'lost', 'the owner-judged level: RidgeGate at 0.243 cannot be read on a phone');
+  assert.equal(labelCovered([rec([lab({ coveredPx: 0.25, covered: 0.7 })])], cfg)[0].severity, 'fault', 'lost is a fault');
+  assert.equal(labelCovered([rec([lab({ coveredPx: 0.07, covered: 0.2 })])], cfg)[0].severity, 'note', 'struck reads: a note');
   const lost = labelCovered([rec([lab({ coveredPx: 0.6, covered: 0.9 })])], cfg)[0];
   assert.equal(lost.level, 'lost'); assert.equal(lost.severity, 'fault');
   assert.equal(level(lab({ text: 'Union Stn', coveredPx: 0.335, covered: 1 }), cfg.covered), 'struck', 'short names read from fewer letters');
   assert.equal(level(lab({ text: 'Union Stn', coveredPx: 0.5, covered: 1 }), cfg.covered), 'lost');
-  assert.equal(level(lab({ text: 'Union Stn', coveredPx: 0.45, covered: 1 }), cfg.covered), 'struck');
+  assert.equal(level(lab({ text: 'Union Stn', coveredPx: 0.38, covered: 1 }), cfg.covered), 'struck');
   assert.equal(labelCovered([rec([lab({ coveredPx: 0.3, covered: 1, stable: false })])], cfg).length, 0, 'unstable labels are left out');
   const f = labelCovered([rec([lab({ cls: 'place', coveredPx: 0.3, covered: 1 })])], cfg)[0];
   assert.equal(f.severity, 'note', 'basemap names are notes');
