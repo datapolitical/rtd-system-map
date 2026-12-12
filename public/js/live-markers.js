@@ -41,7 +41,8 @@ export function inkOn(fill) {
  * (dark on the light map, light on the dark one) and a slight shadow below. Returns the pixels and the capsule's size in CSS px. */
 export function capsuleImage(text, { fill, ink, theme, size }, ratio = 2) {
   const probe = document.createElement('canvas').getContext('2d'); probe.font = FONT(size);
-  const tw = probe.measureText(text).width, h = Math.round(size * 1.6), w = Math.max(h, Math.ceil(tw + h * 0.72)), m = 5;
+  // Principles 2 and 5: hug the route without reducing its type; keep equal room on both sides.
+  const tw = probe.measureText(text).width, h = Math.round(size * 1.6), w = Math.max(h, Math.ceil(tw + h * 0.56)), m = 5;
   const canvas = document.createElement('canvas'); canvas.width = Math.round((w + 2 * m) * ratio); canvas.height = Math.round((h + 2 * m) * ratio);
   const ctx = canvas.getContext('2d'); ctx.scale(ratio, ratio);
   const r = h / 2, y = m + r;
