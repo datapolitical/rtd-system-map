@@ -1,0 +1,205 @@
+{
+ "seed": "judge-W50-5",
+ "key": {
+  "j01": {
+   "fault": false,
+   "source": "clean label light|pin-p05-eng|name|Alameda|130,632",
+   "kind": "label-far"
+  },
+  "j02": {
+   "fault": true,
+   "source": "pin p05-wm",
+   "kind": "label-under-control"
+  },
+  "j03": {
+   "fault": true,
+   "source": "pin p04",
+   "kind": "line-wobble"
+  },
+  "j04": {
+   "fault": false,
+   "source": "clean label light|pin-p07|name|Evans|60,469",
+   "kind": "label-cut"
+  },
+  "j05": {
+   "fault": true,
+   "source": "plant names-overlap",
+   "kind": "label-overlap"
+  },
+  "j06": {
+   "fault": true,
+   "source": "plant line-shortened",
+   "kind": "end-detached"
+  },
+  "j07": {
+   "fault": true,
+   "source": "pin p14-rotated",
+   "kind": "number-rotated"
+  },
+  "j08": {
+   "fault": false,
+   "source": "clean label light|pin-p04|name|Denver Airport|266,126",
+   "kind": "label-cut"
+  },
+  "j09": {
+   "fault": true,
+   "source": "pin p14-rotated",
+   "kind": "number-rotated"
+  },
+  "j10": {
+   "fault": false,
+   "source": "clean label dark|pin-p08-GC|name|41st /\nFox|163,280",
+   "kind": "label-faint"
+  },
+  "j11": {
+   "fault": true,
+   "source": "pin p14-rotated",
+   "kind": "number-rotated"
+  },
+  "j12": {
+   "fault": true,
+   "source": "pin p01-8.9",
+   "kind": "label-covered"
+  },
+  "j13": {
+   "fault": true,
+   "source": "pin p14-rotated",
+   "kind": "number-rotated"
+  },
+  "j14": {
+   "fault": false,
+   "source": "clean label dark|pin-p07|name|Louisiana / Pearl|154,420",
+   "kind": "label-cut"
+  },
+  "j15": {
+   "fault": false,
+   "source": "clean label light|pin-p08-GC|bus-number|32|42,375",
+   "kind": "number-rotated"
+  },
+  "j16": {
+   "fault": true,
+   "source": "plant line-across-name",
+   "kind": "label-covered"
+  },
+  "j17": {
+   "fault": false,
+   "source": "clean label dark|pin-p05-9.7|name|Eastlake /\n124th Ave|101,208",
+   "kind": "label-cut"
+  },
+  "j18": {
+   "fault": false,
+   "source": "clean label dark|pin-p05-cc|name|I-25 / Broadway|228,606",
+   "kind": "label-cut"
+  },
+  "j19": {
+   "fault": true,
+   "source": "plant name-faint",
+   "kind": "label-faint"
+  },
+  "j20": {
+   "fault": true,
+   "source": "plant name-cut",
+   "kind": "label-cut"
+  },
+  "j21": {
+   "fault": false,
+   "source": "clean label dark|pin-p05-eng|name|Pecos Jct|163,226",
+   "kind": "label-cut"
+  },
+  "j22": {
+   "fault": true,
+   "source": "pin p14-rotated",
+   "kind": "number-rotated"
+  },
+  "j23": {
+   "fault": false,
+   "source": "clean label light|pin-p06-12.85|name|Union Station|99,382",
+   "kind": "label-covered"
+  },
+  "j24": {
+   "fault": true,
+   "source": "plant name-far",
+   "kind": "label-far"
+  },
+  "j25": {
+   "fault": true,
+   "source": "pin p01-8.9",
+   "kind": "label-covered"
+  },
+  "j26": {
+   "fault": true,
+   "source": "pin p03-N",
+   "kind": "end-detached"
+  },
+  "j27": {
+   "fault": false,
+   "source": "clean label light|pin-p14-rotated|bus-number|9|231,581",
+   "kind": "number-rotated"
+  },
+  "j28": {
+   "fault": true,
+   "source": "pin p11-yale",
+   "kind": "label-far"
+  },
+  "j29": {
+   "fault": false,
+   "source": "clean label dark|pin-p08-GC|name|10th /\nOsage|135,593",
+   "kind": "label-covered"
+  },
+  "j30": {
+   "fault": false,
+   "source": "clean label dark|pin-p06-12.85|name|Auraria West Campus|129,602",
+   "kind": "label-under-control"
+  },
+  "j31": {
+   "fault": false,
+   "source": "clean label dark|pin-p08-GC|bus-number|28|315,495",
+   "kind": "number-rotated"
+  },
+  "j32": {
+   "fault": true,
+   "source": "pin p05-wm",
+   "kind": "label-under-control"
+  },
+  "j33": {
+   "fault": true,
+   "source": "plant control-dimmed",
+   "kind": "chrome-faint"
+  },
+  "j34": {
+   "fault": false,
+   "source": "clean label dark|pin-p08-GC|bus-number|3|357,761",
+   "kind": "number-rotated"
+  },
+  "j35": {
+   "fault": true,
+   "source": "pin p14-rotated",
+   "kind": "number-rotated"
+  },
+  "j36": {
+   "fault": false,
+   "source": "clean label dark|pin-p08-GC|bus-number|116X, CV, EV|166,651",
+   "kind": "number-rotated"
+  },
+  "j37": {
+   "fault": false,
+   "source": "clean label light|pin-p08-GC|bus-number|20|382,521",
+   "kind": "number-rotated"
+  },
+  "j38": {
+   "fault": false,
+   "source": "clean label dark|pin-p01-9.7-s|name|Littleton /\nMineral|50,396",
+   "kind": "label-under-control"
+  },
+  "j39": {
+   "fault": false,
+   "source": "clean label light|pin-p05-eng|name|Westminster|45,142",
+   "kind": "label-far"
+  },
+  "j40": {
+   "fault": false,
+   "source": "clean label light|pin-p05-wm|name|Perry|32,385",
+   "kind": "label-covered"
+  }
+ }
+}

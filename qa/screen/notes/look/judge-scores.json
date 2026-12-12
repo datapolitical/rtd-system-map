@@ -1,0 +1,54 @@
+{
+ "claude-opus-5-5": {
+  "n": 40,
+  "right": 33,
+  "wrong": 2,
+  "cannotTell": 5,
+  "unanswered": 0,
+  "caught": 15,
+  "faults": 20,
+  "rejected": 18,
+  "falseClaims": 20,
+  "accepted": 1,
+  "missed": 1
+ },
+ "gpt-6.3-astra": {
+  "n": 40,
+  "right": 29,
+  "wrong": 2,
+  "cannotTell": 9,
+  "unanswered": 0,
+  "caught": 10,
+  "faults": 20,
+  "rejected": 19,
+  "falseClaims": 20,
+  "accepted": 0,
+  "missed": 2
+ },
+ "opencode-go_muse-ember-1.1-free": {
+  "n": 40,
+  "right": 37,
+  "wrong": 3,
+  "cannotTell": 0,
+  "unanswered": 0,
+  "caught": 19,
+  "faults": 20,
+  "rejected": 18,
+  "falseClaims": 20,
+  "accepted": 2,
+  "missed": 1
+ },
+ "opencode-go_qwen3.8-max": {
+  "n": 40,
+  "right": 29,
+  "wrong": 0,
+  "cannotTell": 1,
+  "unanswered": 10,
+  "caught": 16,
+  "faults": 20,
+  "rejected": 13,
+  "falseClaims": 20,
+  "accepted": 0,
+  "missed": 0
+ }
+}

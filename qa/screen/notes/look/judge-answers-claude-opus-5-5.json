@@ -1,0 +1,242 @@
+{
+ "j01": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Alameda sits right next to its station tick at a normal gap, not an unusually large one."
+ },
+ "j02": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Westminster shows clearly on the bare map, but in the rider view the search bar covers that spot and the name can't be seen."
+ },
+ "j03": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Both lines have visibly ragged, jagged edges, but the pictures can't show which line is E or confirm the 1.54 px figure."
+ },
+ "j04": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Evans shows in full with plenty of room below it; no edge cuts it."
+ },
+ "j05": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "Southmoor is drawn on top of Alameda and hides most of it; that is far more than 7% of the pixels touching, and the sentence calls Southmoor 'place'."
+ },
+ "j06": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The teal W line stops well short of its end station, and the W badge floats away from the end of the line."
+ },
+ "j07": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The 38 is turned about 45 degrees to follow its diagonal street and is still easy to read."
+ },
+ "j08": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Denver Airport shows in full with space on its left; no edge cuts it."
+ },
+ "j09": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The label '1, 10, 23' runs at roughly 35 to 40 degrees along its diagonal line and is easy to read."
+ },
+ "j10": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The 41st / Fox name is bright white on a dark background, so its contrast is high, not under 3:1."
+ },
+ "j11": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "\"ART\" is set at about 45 degrees along the diagonal line and is easy to read, so nothing looks wrong."
+ },
+ "j12": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Bus lines run through the letters of \"Eastlake / 124th Ave\" and get in the way of reading it, but the exact percentages can't be checked by eye."
+ },
+ "j13": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The \"8\" is turned about 90 degrees to follow the vertical line, which is the usual way to label a route."
+ },
+ "j14": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"Louisiana / Pearl\" can be seen in full with space to the left, so no edge cuts it."
+ },
+ "j15": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The \"32\" is level on a horizontal line, not turned 44.7 degrees."
+ },
+ "j16": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A thick magenta bus line covers the middle of every letter of \"Alameda\" and makes it hard to read, but the exact percentages can't be checked by eye."
+ },
+ "j17": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"Eastlake / 124th Ave\" can be seen in full with space on the right, so no edge cuts it."
+ },
+ "j18": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"I-25 / Broadway\" can be seen in full with space above and to the right, so no edge cuts it."
+ },
+ "j19": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "No text shows at all inside the frame, so the name looks missing or invisible, and the contrast numbers can't be checked by eye."
+ },
+ "j20": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Only \"lameda\" shows because the left edge cuts off the \"A\"."
+ },
+ "j21": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"Pecos Jct\" is shown in full, well inside the left edge, and nothing cuts it."
+ },
+ "j22": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The label \"19, 52\" runs vertically along the bus line, and in the rider view the \"52\" end looks dimmed under the panel above."
+ },
+ "j23": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Nothing is drawn over \"Union Station\"; the name sits on top and the bus line simply stops above it."
+ },
+ "j24": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "\"Englewood\" floats far from the station mark below it and sits nearer to the Evans mark, which could mislead a rider."
+ },
+ "j25": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The dashed bus line runs over the \"h\" in Wheat and the \"W\" in Ward, making them hard to read."
+ },
+ "j26": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The N end badge sits well above the end of the line's ink, leaving a clear gap, so the badge looks detached."
+ },
+ "j27": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The \"9\" is upright, not turned 79 degrees."
+ },
+ "j28": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "\"Yale\" sits slightly farther than usual from its station tick but is still clearly tied to it and easy to read."
+ },
+ "j29": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "No bus line crosses \"10th / Osage\"; the nearest one passes below the name."
+ },
+ "j30": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"Auraria West Campus\" is shown in full and nothing hides any part of it."
+ },
+ "j31": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The \"28\" is level along a horizontal line and reads normally, so it is not turned about 90 degrees."
+ },
+ "j32": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The finder panel cuts off the tops of the letters in \"Commerce…\", hiding a large part of the name."
+ },
+ "j33": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "\"OpenFreeMap\" is dim grey on a near-black background, clearly well under 4.5:1 contrast and hard to read."
+ },
+ "j34": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The \"3\" is upright and level on the horizontal line, not turned 89 degrees."
+ },
+ "j35": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "\"38, 43\" runs along the diagonal line at about 45 degrees, which is normal and still easy to read."
+ },
+ "j36": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"116X, CV, EV\" is level along a horizontal road, not turned 88 degrees."
+ },
+ "j37": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The \"20\" is level on the horizontal line, not turned about 89 degrees."
+ },
+ "j38": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"Littleton / Mineral\" is fully visible and no controls cover it in either picture."
+ },
+ "j39": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "\"Westminster\" sits a little above its station mark and still reads as belonging to it, but the exact 24 px gap can't be checked by eye."
+ },
+ "j40": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The top of \"Perry\" touches the thick bus line, so a small part of the name sits under the line."
+ }
+}
