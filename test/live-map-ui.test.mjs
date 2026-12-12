@@ -70,6 +70,13 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   map.layers.set('sheet-new', { id: 'sheet-new', type: 'line', source: 'sheet-15', paint: {} });
   live.go.quiet(true);
   assert.deepEqual(map.getPaintProperty('sheet-new', 'line-opacity'), ['*', 0.45, 1], 'a drawing that arrives later is quieted at the next refresh');
+  // A new style mid-Go (a theme change): the layer is back with its own fresh value, is quieted again, and that fresh value is what comes back.
+  const fresh = ['case', ['boolean', ['feature-state', 'dim'], false], 0.2, 0.9];
+  map.layers.set('sheet-line', { id: 'sheet-line', type: 'line', source: 'sheet-14', paint: { 'line-opacity': fresh } });
+  live.go.quiet(true);
+  assert.deepEqual(map.getPaintProperty('sheet-line', 'line-opacity'), ['*', 0.45, fresh]);
+  map.layers.set('sheet-line', { id: 'sheet-line', type: 'line', source: 'sheet-14', paint: { 'line-opacity': faded } });
+  live.go.quiet(true);
   live.go.clear();
   assert.deepEqual(map.getPaintProperty('sheet-line', 'line-opacity'), faded, 'leaving Go puts each value back');
   assert.equal(map.getPaintProperty('sheet-plain', 'line-opacity') ?? null, null, 'a value that was never set is unset again');

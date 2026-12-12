@@ -442,7 +442,9 @@ vehicles and alerts and adds, around the rider:
 Entering Go is the rider's own action, so it uses the opt-in location of #386
 under the same rules: the browser is asked once, only on that tap; location
 centres the map on the rider once, and panning is never fought. With location
-off or denied, Go works from the map centre ("From here") and says so. The
+off or denied, Go works from the map centre ("From here") and says so.
+Location that Go turned on goes off again when Go is left, so Network and
+Live are as they were; location the rider already had on stays on. The
 rider's position stays in the page's memory: not in the address, history,
 storage or any request. The relay is asked for predictions at the stops
 nearest the map's centre rounded to about a kilometre, the same area the map's
