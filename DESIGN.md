@@ -6716,3 +6716,10 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   ([MDPI](https://www.mdpi.com/2220-9964/11/6/338));
   Mapbox, [optimize map label placement](https://docs.mapbox.com/help/dive-deeper/optimize-map-label-placement/)
   and Mapbox Streets v8's zoom tiers.
+- 2026-12-11: Go shows every vehicle in view (Chris: "why wouldn't we show
+  all of them that are visible?"). The vehicles that matter to the rider keep
+  the full marker, with no cap on how many (declutter alone keeps them apart);
+  every other vehicle in view gets the same marker style, smaller and fainter,
+  with no heading pointer, placed after the main ones so it never takes their
+  place. A vehicle with no room is still shown as Live's own small mark, never
+  hidden. Rider position handling is unchanged.

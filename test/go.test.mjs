@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, declutter, pillEdge, pillHalf, markerOrder, soonestEach, compass, arrival, goList, MARKER_TEXT, MOST_BUBBLES, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
+import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, declutter, pillEdge, pillHalf, markerOrder, soonestEach, compass, arrival, goList, MARKER_TEXT, otherVehicles, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
 import { readView, writeView, withMode } from '../public/js/sheets/address.js';
 
 const here = [-104.9903, 39.7392];
@@ -66,11 +66,11 @@ test('a predicted vehicle that has left (its time long gone) is dropped; the sam
   assert.equal(out[0].est, true);
 });
 
-test('soonest first, at most two per route, at most six', () => {
+test('soonest first, and no cap: every vehicle heading this way is kept, even three of one route', () => {
   const vs = Array.from({ length: 9 }, (_, i) => veh(`v${i}`, i < 3 ? '10' : `R${i}`, north(300 + i * 100), 180));
   const out = bubbles({ vehicles: vs, origin: here, nearIds: [], predictions: null, nowS: 5 });
-  assert.ok(out.length <= 6);
-  assert.ok(out.filter((b) => b.route === '10').length <= 2);
+  assert.equal(out.length, 9, 'nine heading this way, nine kept');
+  assert.equal(out.filter((b) => b.route === '10').length, 3);
   assert.deepEqual(out.map((b) => b.minutes), [...out.map((b) => b.minutes)].sort((a, b) => a - b));
 });
 
@@ -147,7 +147,9 @@ test('markers never sit on each other, on a neighbour\'s heading pointer or on t
   assert.deepEqual(banded.map((b) => b.route), ['16'], 'a marker under the mode switch or the list is not drawn');
   const grid = Array.from({ length: 9 }, (_, i) => mark(`g${i}`, `R${i}`, 0));
   const many = declutter(grid, (id) => [100 + 120 * (Number(id.slice(1)) % 3), 100 + 120 * Math.floor(Number(id.slice(1)) / 3)], {}, null);
-  assert.equal(many.length, MOST_BUBBLES, 'never more markers than the cap');
+  assert.equal(many.length, 9, 'nine well-spaced markers are all drawn: there is no cap');
+  const crowd = declutter(Array.from({ length: 9 }, (_, i) => mark(`c${i}`, `R${i}`, 0)), () => [100, 300], {}, null);
+  assert.equal(crowd.length, 1, 'markers on one spot are not drawn on top of each other');
 });
 
 test('a moved marker is drawn at its moved place, with its route number inside', () => {
@@ -201,4 +203,25 @@ test('Go\'s list: one row a route, four at most, and a foot that says what else 
   assert.equal(one.foot, `Nearest stop: Colfax & Broadway · ${distanceText(120)} · Location is off, so this is from the map centre`);
   const none = goList({ order: [], from: 'rider', alerts: 1 });
   assert.deepEqual([none.title, none.rows.length, none.foot], ['Nothing is heading this way right now', 0, '1 alert nearby']);
+});
+
+test('every other vehicle in view gets a smaller, fainter marker with no pointer, nearest the rider first', () => {
+  const vs = [veh('a', '10', north(300), 180), veh('b', '20', north(900), 0), veh('c', '30', north(200), 90), veh('d', '40', north(5000), 0)];
+  const out = otherVehicles({ vehicles: vs, origin: here, taken: new Set(['a']), inView: (at) => at[1] < north(1000)[1] });
+  assert.deepEqual(out.map((b) => b.id), ['c', 'b'], 'not the one that has a main marker, not the one off screen, nearest first');
+  assert.ok(out.every((b) => b.rest && b.bearing == null));
+  const [m] = declutter(out, () => [100, 300], {}, null);
+  assert.equal(m.size, MARKER_TEXT.other);
+  assert.ok(MARKER_TEXT.other < MARKER_TEXT.rest);
+  const f = bubbleData([m]).features[0].properties;
+  assert.equal(f.rest, true);
+  assert.equal(f.first, false);
+  assert.ok(!('bearing' in f), 'a secondary marker has no heading pointer');
+});
+
+test('a secondary marker never takes a main marker\'s place', () => {
+  const main = { ...mark('m', '15L', 180) }, other = { ...mark('o', '16', 0), rest: true, bearing: null };
+  const out = declutter([main, other], () => [100, 300], {}, (id, dx, dy) => [dx, dy]);
+  assert.equal(out[0].id, 'm');
+  assert.ok(out.length === 1 || out[1].drawAt, 'the secondary one is moved aside or left out, not drawn over the main one');
 });
