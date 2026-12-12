@@ -80,9 +80,14 @@ export const CONFIG = {
     minScreens: 1,      // a class is judged when its line on screen is at least this many screen lengths (the longer side)
   },
   // Screen-look model steps (look/model.mjs): one model for every picture question, named once here.
-  // Never the owner's premium model: routine runs must not spend the owner's allowance.
+  // The nightly run never loads the model code. A premium model runs only when listed in `premium`.
+  // Ember (free) for now. Astra 6.3 through Codex is one line away: model: 'gpt-6.3-astra', at the reasoning level it was measured at
+  // (`effort`), about 2% of the Codex plan's weekly limit per weekly run (look/models.md). `prices` would turn token counts into a cost.
   look: {
-    model: 'opencode-go/muse-ember-1.1-free', // the owner's choice (free). Qwen (opencode-go/qwen3.8-max) read better on the reading test, 26 vs 17 of 30 clean controls and 4 vs 3 of 4 pinned names (look/models.md); switching is this one line
+    premium: ['gpt-6.3-astra'],
+    prices: {},
+    model: 'opencode-go/muse-ember-1.1-free',
+    effort: 'xhigh',
     batch: 10, // findings or labels read per call, at most
   },
   // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind

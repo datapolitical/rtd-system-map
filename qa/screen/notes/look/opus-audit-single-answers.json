@@ -1,0 +1,242 @@
+{
+ "chrome-covers#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The 23% figure can't be measured from the pictures (the controls look closer to 15–20% of the screen), but they do cover map content: the Network/Live/Go bar hides the Westminster and Pecos Jct labels, and the zoom bar cuts off Englewood."
+ },
+ "chrome-covers#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Taken together, the search bar, mode tabs, legend panel, locate and zoom buttons, theme button and attribution cover roughly a fifth of the screen, and the locate button and zoom bar hide the W station marker and the 10th / Osage label."
+ },
+ "chrome-faint#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The white Z on its green key badge is clearly readable, but the crop shows only three key labels (X, Y, Z), so neither the count of 4 nor the exact 3.0:1 ratio can be checked by eye."
+ },
+ "chrome-faint#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "You can't measure a contrast ratio by eye, and the sentence contradicts itself (4.5:1 is not under 4.5:1); the fault a rider sees is that the credit links \"Map · Details\" sit on top of the station name \"Parkway\" and hide it, which the sentence leaves out."
+ },
+ "control-unnamed#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The framed control is a round locate button with a crosshair icon and no visible text, but a picture cannot show whether it has an accessible name, and the button is clear and doesn't get in the way of any map line or label."
+ },
+ "control-unnamed#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The red-framed button shows only a crosshair icon and no visible text, but a picture can't show whether it has a hidden accessible name; separately, the button sits on top of the teal line's 'W' station marker and hides it completely."
+ },
+ "end-detached#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The G (gold) line visibly runs into the Union Station marker, and the only G badge is the normal one in the station's route-badge row, so no gap or detached end badge shows."
+ },
+ "end-detached#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The red T line stops just above Lincoln and its T badge sits about 13 px below-left of the line's end, not on it; but the badge reads clearly as the T terminus next to the Lincoln name, so a rider would not see a fault."
+ },
+ "gap-thin#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Inside the frame, the red, purple and yellow-green lines run parallel with thin but clearly visible dark gaps between them, so the sentence matches what is shown (the pictures cannot confirm which colours are E and R), and each line stays easy to tell apart and follow."
+ },
+ "gap-thin#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The yellow and green lines run side by side along the framed stretch with a thin but clear dark gap between them, which fits the stated ~1.5 css px spacing, but both lines stay fully visible and easy to tell apart, so a rider would not see a fault."
+ },
+ "ink-thin#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The white station dot is about 20 px across at 3x, which is roughly 7 css px and fits the stated size; it is small but plainly visible on the line, with nothing covering it or out of place."
+ },
+ "ink-thin#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The white station mark is small, roughly 6–7 css px at 3x, which fits the claim, but its exact size can't be measured from the crop, and it shows clearly where the yellow and blue lines cross without blocking anything."
+ },
+ "label-covered#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A thick light-blue route runs right through the top half of every letter of \"Union Stn\", so the name is hard to read, as the sentence says."
+ },
+ "label-covered#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "A blue bus line just touches the top edge of the label's box near the start of the name, but the text stays fully readable."
+ },
+ "label-cut#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Both pictures show the label ending at \"Louisiana /\" against the right edge, so \"Pearl\" is cut off and the rider cannot read the full name."
+ },
+ "label-cut#2": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "Only \"ederal\" shows, cut off at the left edge of the crop, but the pictures don't show whether that edge is the screen's left edge or just where the crop ends, especially since the map controls sitting next to it are usually on the right side of the screen."
+ },
+ "label-faint#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "BROOMFIELD is mid-grey on a pale ground, which puts it close to 3:1, so its exact contrast can't be judged by eye; separately, its last letter is cut by a blue line, which a rider would see as a fault."
+ },
+ "label-faint#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The pictures can't confirm the exact 25% contrast figure; what they do show is the pink line running across the small pink express shield and hiding its dark text, so the problem is the line covering the shield, not faint text."
+ },
+ "label-far#1": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The box does sit about 25 px from its own teal mark, but no other station's mark is within about 17 px (the nearest, the G mark, is far off); the real fault is the blue line running through the letters 'Jefferson' and 'Govt', which the sentence never mentions."
+ },
+ "label-far#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The Ball Arena / Elitch Gardens name sits well left of its station tick on the curved line, with open space and a road between them. That gap is far wider than the one between Auraria and its tick, so the distance claim looks right, and a rider could not easily tell which mark the name belongs to."
+ },
+ "label-under-control#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The map alone shows an \"FF\" express shield on the pink line, but in the rider view a dark panel covers that spot completely, so the shield cannot be seen at all."
+ },
+ "label-under-control#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "In the rider view, the translucent \"Map · Details\" credit bar covers most of the orange C marker, and the letter C can't be read, though the exact 66% figure can't be measured from the pictures."
+ },
+ "line-gap#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Inside the frame the teal line looks unbroken as it curves up to Union, and at this size a 3 px gap where it meets the orange line can't be confirmed or ruled out."
+ },
+ "line-gap#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The teal C line looks unbroken from the left all the way up to Union, and a 3 px gap is too small to confirm or rule out at this crop size."
+ },
+ "line-wobble#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The red and purple lines have visibly jagged, serrated edges inside the frame and along their whole length, but the pictures cannot show which line is E, how far it strays in pixels, or how it compares with the build's geometry."
+ },
+ "line-wobble#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Inside the frame the line edges are visibly jagged and wobbly, so a rippling line is a fault a rider would see, but the pictures cannot show which line is T, how far it strays in pixels, or how smooth the build's geometry is."
+ },
+ "mark-covered#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "At the framed spot, where the yellow line ends, neither picture shows a station mark, only the bare line end, so the mark for line G is missing from the map."
+ },
+ "mark-covered#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The purple N badge shows whole and unblocked in both pictures, so nothing hides 16% of it and the rider sees no fault."
+ },
+ "mark-off-line#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "No separate station mark shows in the frame, only the teal line running through, so a 3.1 px gap against a 3 px radius can't be checked by eye, and nothing there looks wrong to a rider."
+ },
+ "mark-off-line#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The pink station mark hangs below the pink B line instead of sitting centred on it; it is clearly shifted to one side, though I cannot measure the exact 14.5 px from the crop."
+ },
+ "name-missing#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The pink station mark inside the frame has no name next to it, which shows a fault, but the pink line seems to run on past it on both sides, so the pictures cannot confirm that it is an end station."
+ },
+ "name-missing#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The framed station mark sits where the yellow line ends at the blue line, and no name label appears near it in either picture, so an end station is shown without its name."
+ },
+ "names-uneven#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Both stops on line W have the same plain white dot, yet the Knox name is in full-size text while the Decatur-Federal name is tiny and hard to read."
+ },
+ "names-uneven#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "No Alameda Station label or rank shows in either picture, so the size comparison can't be checked, though other faults are visible: 'Parkway' under RidgeGate is partly covered and lines cross labels such as Eastlake and Denver Airport."
+ },
+ "number-rotated#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The small \"ART\" label follows the diagonal line at about 45 degrees, so the claim holds, and the tilt makes the tiny bus number harder to read than a level label would be."
+ },
+ "number-rotated#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The label \"19, 52\" runs vertically, reading bottom to top beside the vertical line, so it is turned 90 degrees and riders have to tilt their heads to read it, though it is not covered or broken."
+ },
+ "number-sparse#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "There is no red frame in the first picture and nothing shows which lines are class c15, so the 1382 px length and the one route number can't be checked; the map looks clean, with no clashing labels, broken lines or missing marks."
+ },
+ "number-sparse#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "No red frame is visible, and neither picture shows which bus lines are class c30 or how long they run on screen, so the 3811 px length and the count of 4 numbers can't be checked, though the bus lines and their few number labels look clean and readable."
+ },
+ "thumb-reach#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The crop shows the control just under the search bar but not the whole screen, so the 15% centre can't be checked, and the control hides the 'Clear Creek / Federal' name and part of the lines."
+ },
+ "thumb-reach#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The crops show the search bar drawn cleanly over the map with nothing broken, but they don't show the whole screen, so I can't check that it sits in the top 25% with its centre at 5%."
+ }
+}

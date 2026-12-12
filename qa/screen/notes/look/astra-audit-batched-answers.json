@@ -1,0 +1,242 @@
+{
+ "chrome-covers#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The controls obscure parts of station names, including Englewood, but the exact 23% coverage is unverifiable."
+ },
+ "chrome-covers#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The bottom controls obscure the 10th / Osage label, but the pictures do not establish 20% coverage."
+ },
+ "chrome-faint#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The heading is visibly faint, but Z is outside the crop and the four contrast measurements cannot be verified."
+ },
+ "chrome-faint#2": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "Details overlaps the underlying map label, but the stated 4.5:1 equals its threshold."
+ },
+ "control-unnamed#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The location icon is clear without visible text, and its accessible name cannot be determined visually."
+ },
+ "control-unnamed#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The location button obscures the teal route, and its accessible name cannot be determined visually."
+ },
+ "end-detached#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The gold line reaches the Union Station marker, and G belongs to the station’s grouped route badges."
+ },
+ "end-detached#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The T badge visibly floats below and left of the red line’s tip, although the exact distances cannot be confirmed."
+ },
+ "gap-thin#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "A narrow continuous dark gap clearly separates the parallel purple and yellow-green lines, though the sample count and physical width are unverifiable."
+ },
+ "gap-thin#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The gold and green lines remain visibly distinct across a narrow gap, though the sample count and physical width are unverifiable."
+ },
+ "ink-thin#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The white station dot is distinct and centered on the purple line, but its physical diameter cannot be verified."
+ },
+ "ink-thin#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The white station dot stands out clearly against the yellow line, but the picture cannot establish its size in millimeters."
+ },
+ "label-covered#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Several lines visibly obscure Union Stn, but the exact coverage percentages and attribution to buses cannot be verified."
+ },
+ "label-covered#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The blue line passes behind the lettering, leaving Decatur-Federal visibly intact."
+ },
+ "label-cut#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The right edge cuts through the slash after Louisiana and hides Pearl."
+ },
+ "label-cut#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The left edge removes the beginning of the station name, leaving only its ending visible."
+ },
+ "label-faint#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "BROOMFIELD appears faint against the pale background, but the claimed percentage across all place labels cannot be verified."
+ },
+ "label-faint#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "A diagonal line obscures the shield lettering, making it difficult to read, but the stated contrast percentage cannot be verified."
+ },
+ "label-far#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Lines cross both rows of the station name, and the picture does not establish the claimed distances to two station marks."
+ },
+ "label-far#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The label sits conspicuously far from the nearest white station mark, but the usual gap across the view cannot be verified."
+ },
+ "label-under-control#1": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "Both pictures show the same blank dark area, so the shield and its alleged obstruction cannot be verified."
+ },
+ "label-under-control#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The Details text obscures the faint C, but the exact percentage hidden cannot be established."
+ },
+ "line-gap#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The teal stroke crosses the orange route without leaving a visible blank gap."
+ },
+ "line-gap#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The colored strokes meet continuously at the bend, with no visible ink-free break."
+ },
+ "line-wobble#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The curve has visibly uneven edges, but the measurements and comparison with the underlying geometry cannot be verified."
+ },
+ "line-wobble#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Small bumps are visible along the bend, but the precise deviations and rendering cause cannot be established."
+ },
+ "mark-covered#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The yellow line ends without any distinct station mark at the framed location."
+ },
+ "mark-covered#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The entire purple badge and its white N appear unobstructed."
+ },
+ "mark-off-line#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The teal line passes through the framed area, but no separate station mark can be distinguished to verify its offset."
+ },
+ "mark-off-line#2": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The diagonal pink line runs directly through the framed symbol and obscures its lettering."
+ },
+ "name-missing#1": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The frame surrounds an FF badge obscured by a diagonal route line, while the green line ends below and to the left."
+ },
+ "name-missing#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The crossing lines almost completely obscure an unnamed white mark whose identity cannot be verified."
+ },
+ "names-uneven#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Decatur-Federal is much smaller and harder to read than the partially visible Knox label, but station ranks are unclear."
+ },
+ "names-uneven#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Lines cross the Lincoln and RidgeGate Parkway labels, but Alameda’s location and relative rank cannot be established."
+ },
+ "number-rotated#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "ART follows the upward 45-degree diagonal and is extremely small and difficult to read."
+ },
+ "number-rotated#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The clearly legible 19, 52 label runs vertically upward alongside the line."
+ },
+ "number-sparse#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The floating panel obscures part of 19, 52, but the c15 classification and pixel measurements cannot be verified."
+ },
+ "number-sparse#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Several prominent blue routes lack nearby numbers, making them difficult to identify, but the c30 measurements cannot be verified."
+ },
+ "thumb-reach#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The search bar is clear and unobstructed, but the crop excludes the full screen height needed to verify its position."
+ },
+ "thumb-reach#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The search bar appears intact and readable, but the cropped view cannot establish its percentage position on the screen."
+ }
+}

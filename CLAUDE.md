@@ -73,9 +73,12 @@ we are" section from them (closed issues show as done).
 - `npm run check` checks the current sheet map. `check:classic*` requires an
   explicitly selected archive server and never substitutes for a current-map check.
 
-- The bar is a map that is both useful and beautiful. Visual work isn't done
-  until it is both. Put visual criteria in every builder brief and every
-  review.
+- The bar is a map that is accurate first, then a pleasure to use, and
+  beautiful (DESIGN.md, Principles 1 and 2). "Looks great" includes how it
+  feels: smooth pans and zooms, taps that answer at once, nothing popping in.
+  Work isn't done until it is all of these. Put visual criteria and in-use
+  criteria (what runs on every pan, zoom and refresh, and its measured cost
+  against "Smooth in use") in every builder brief and every review.
 - Several sessions share a checkout and switch its branch without warning.
   Do feature work in its own worktree (`git worktree add`), and check
   `git branch --show-current` in the same command as `git commit`.
