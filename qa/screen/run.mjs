@@ -5,6 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { closeSession, launch, openPage, captureView, saveStyle } from './capture.mjs';
 import { measureView } from './measure.mjs';
 import { viewsFor, weekSeed } from './grid.mjs';
+import { plantViews } from './plant.mjs';
+import { loadConfig, loadRecords } from './inputs.mjs';
+import { detectAll } from './detect/index.mjs';
+import { collect } from './collect.mjs';
+import { score } from './score.mjs';
 
 const DATA = new URL('../../public/data/', import.meta.url);
 const readJson = async (f) => JSON.parse(await readFile(new URL(f, DATA), 'utf8'));
@@ -36,6 +41,7 @@ export function parseArgs(argv) {
     const k = argv[i];
     if (k === '--keep') a.keep = true;
     else if (k === '--software') a.software = true;
+    else if (k === '--strict' || k === '--no-analyse') a[k.slice(2)] = true;
     else if (k.startsWith('--')) a[k.slice(2)] = argv[++i];
   }
   return a;
@@ -51,7 +57,11 @@ export async function run(args) {
   const browser = await launch(args.engine, { software: args.software });
   let views;
   if (args.set === 'pins') views = viewsFor('pins', { pins, theme: args.theme, viewport: args.viewport });
-  else {
+  else if (args.set === 'plants') {
+    // One dense station view (the pin 7 camera), every plant, and the same view clean; a fresh page for each.
+    const cam = pins.find((p) => p.id === 'p07').view;
+    views = plantViews({ camera: { zoom: cam.zoom, lat: cam.lat, lon: cam.lon }, theme: !args.theme || args.theme === 'both' ? 'dark' : args.theme, viewport: args.viewport ?? 'phone-bars' });
+  } else {
     // The bands are the page's: open it once to read them.
     const probe = await openPage(browser, { url: args.url, theme: 'dark', viewport: 'phone' });
     const zooms = probe.zooms;
@@ -69,11 +79,12 @@ export async function run(args) {
   try {
     for (const [k, list] of groups) {
       const [theme, viewport] = k.split('|');
-      const session = await openPage(browser, { url: args.url, theme, viewport });
+      let session = await openPage(browser, { url: args.url, theme, viewport });
       summary.env = { engine: session.engine, version: session.version, renderer: session.renderer };
       await saveStyle(session, `${out}/style-${theme}.json`);
       for (const view of list) {
         const dir = `${out}/${theme}/${safe(view.id)}`;
+        if (args.set === 'plants' && view !== list[0]) { await closeSession(session); session = await openPage(browser, { url: args.url, theme, viewport }); }
         try {
           const cap = await captureView(session, view, dir);
           const rec = await measureView(dir, { keep: args.keep });
@@ -93,8 +104,25 @@ export async function run(args) {
   return { out, summary };
 }
 
+/** Records -> findings -> collect -> score, all from files (no browser). */
+export async function analyse(out, args = {}) {
+  const config = await loadConfig();
+  const records = await loadRecords(out);
+  const raw = detectAll(records, config);
+  const doc = await collect({ raw, records, out, previous: args.previous ?? null });
+  const s = doc.summary;
+  console.log(`findings: ${s.total} (${s.faults} faults) from ${records.length} views`);
+  console.log(Object.entries(s.byKind).map(([k, n]) => `  ${k}: ${n}`).join('\n'));
+  if (doc.changes) console.log(`since the earlier run: ${doc.changes.new.length} new, ${doc.changes.still.length} still, ${doc.changes.gone.length} gone`);
+  const pinsDir = args.set === 'pins' ? out : args.pins ?? null;
+  if (pinsDir || args.plants) await score({ pinsDir, plantsDir: args.plants ?? (args.set === 'plants' ? out : null), out: `${out}/score.json`, strict: !!args.strict });
+  return doc;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  run(parseArgs(process.argv.slice(2))).then(({ out, summary }) => {
+  const args = parseArgs(process.argv.slice(2));
+  (args.from ? Promise.resolve({ out: args.from, summary: { views: [1], errors: [] } }) : run(args)).then(async ({ out, summary }) => {
+    if (!args['no-analyse']) await analyse(out, args);
     console.log(`wrote ${out} (${summary.views.length} views, ${summary.errors.length} errors)`);
     if (summary.errors.length) process.exitCode = 1;
   }).catch((e) => { console.error(e.message); process.exit(1); });

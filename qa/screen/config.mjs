@@ -8,6 +8,7 @@ export const CONFIG = {
     lostLetters: 0.5,   // letter-level `covered`: half the name's pixels sit in letters that are hit. Both numbers must agree for "lost".
     shortChars: 8,      // names of at most this many letters ("Union Stn", "Lincoln") are read from fewer letters, but known by sight:
     shortLost: 0.40,    //   they are lost only above this coveredPx (Union Stn at 8.9 is 0.335 and reads; the letter rule alone said 1.0).
+    minCause: 0.3,      // share of the covered pixels that a line or another label explains (coveredBy); below it the text is just faint against plain ground
     minPx: 12,          // glyph pixels: fewer is too small to judge (measure.mjs: minGlyph)
   },
   faint: {
@@ -16,6 +17,7 @@ export const CONFIG = {
   },
   control: {
     hidden: 0.10,       // the brief: a tenth of the text hidden or dimmed under 3:1 by a control
+    faultClasses: ['name'], // a station name under a control is a fault; a hidden shield, chip or bus number is a note (the rider loses the name, not the decoration)
   },
   cut: {
     classes: ['name'],  // network names; a basemap name at the edge of a window is normal

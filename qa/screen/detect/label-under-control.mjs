@@ -1,5 +1,5 @@
 // A control hides or dims a tenth or more of a label's text below 3:1 (measured from the rider's picture).
-import { isBasemap, make, squash, targetOf } from './common.mjs';
+import { make, squash, targetOf } from './common.mjs';
 
 export function labelUnderControl(records, config) {
   const out = [];
@@ -7,7 +7,7 @@ export function labelUnderControl(records, config) {
     if (!lab.stable || !(lab.hidden >= config.control.hidden)) continue;
     const under = [...(lab.under ?? [])].sort((a, b) => b.share - a.share)[0];
     out.push(make(rec, config, {
-      kind: 'label-under-control', rule: 'UI-01', target: targetOf(rec, lab), severity: isBasemap(lab, config) ? 'note' : 'fault',
+      kind: 'label-under-control', rule: 'UI-01', target: targetOf(rec, lab), severity: config.control.faultClasses.includes(lab.cls) ? 'fault' : 'note',
       text: `${Math.round(lab.hidden * 100)}% of "${squash(lab.text) || lab.cls}" is hidden by ${under?.sel ?? 'a control'}.`,
       measure: { hidden: lab.hidden, control: under?.sel ?? null, underShare: under?.share ?? null }, threshold: { hidden: config.control.hidden },
       box: lab.box, extra: { cls: lab.cls },

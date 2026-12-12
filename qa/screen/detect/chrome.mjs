@@ -4,12 +4,15 @@ import { make } from './common.mjs';
 
 export function chromeFaint(records, config) {
   const out = [];
-  for (const rec of records) for (const c of rec.controls) for (const t of c.texts ?? []) {
-    if (t.ratio == null || t.ratio >= config.chrome.faintRatio) continue;
+  for (const rec of records) for (const c of rec.controls) {
+    // One finding per control: its faint texts together, the worst one named.
+    const faint = (c.texts ?? []).filter((t) => t.ratio != null && t.ratio < config.chrome.faintRatio).sort((a, b) => a.ratio - b.ratio);
+    if (!faint.length) continue;
+    const w = faint[0];
     out.push(make(rec, config, {
-      kind: 'chrome-faint', rule: 'UI-03', target: `${c.sel}:${String(t.text).slice(0, 24)}`,
-      text: `"${t.text}" in ${c.sel} has contrast ${t.ratio.toFixed(1)}:1, under ${config.chrome.faintRatio}:1.`,
-      measure: { ratio: t.ratio, fg: t.fg, bg: t.bg }, threshold: { ratio: config.chrome.faintRatio }, box: t.box,
+      kind: 'chrome-faint', rule: 'UI-03', target: c.sel,
+      text: `${faint.length === 1 ? `"${w.text}"` : `${faint.length} texts in ${c.sel}, the worst "${w.text}",`} ${faint.length === 1 ? `in ${c.sel} has` : 'have'} contrast ${w.ratio.toFixed(1)}:1, under ${config.chrome.faintRatio}:1.`,
+      measure: { ratio: w.ratio, fg: w.fg, bg: w.bg, texts: faint.length }, threshold: { ratio: config.chrome.faintRatio }, box: w.box,
     }));
   }
   return out;

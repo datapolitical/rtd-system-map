@@ -16,6 +16,9 @@ export function labelCovered(records, config) {
     if (!lab.stable || lab.px < config.covered.minPx) continue;
     const lv = level(lab, config.covered);
     if (!lv) continue;
+    // Pixels that are "covered" only because the text is no different from plain ground (grey freeway shields) have no cause
+    // on the map: that is label-faint's finding, not this one's.
+    if (lab.coveredBy && 1 - lab.coveredBy.other < config.covered.minCause) continue;
     const by = lab.coveredBy ? Object.entries(lab.coveredBy).sort((a, b) => b[1] - a[1])[0] : null;
     out.push(make(rec, config, {
       kind: 'label-covered', rule: 'LB-02', level: lv, target: targetOf(rec, lab),

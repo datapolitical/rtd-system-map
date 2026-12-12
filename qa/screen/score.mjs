@@ -105,10 +105,10 @@ export function table(rows, cols) {
   return [line(Object.fromEntries(cols.map((c) => [c, c]))), ...rows.map(line)].join('\n');
 }
 
-export async function score({ pinsDir, plantsDir, out, strict = false, quiet = false }) {
+export async function score({ pinsDir, plantsDir, out, strict = false, quiet = false, fixture = null }) {
   const pins = JSON.parse(await readFile(new URL('./pins.json', import.meta.url), 'utf8')).pins;
-  const config = await loadConfig();
-  const records = pinsDir ? await loadRecords(pinsDir) : [];
+  const config = fixture?.config ?? await loadConfig();
+  const records = fixture?.records ?? (pinsDir ? await loadRecords(pinsDir) : []);
   const raw = detectAll(records, config);
   const pinRows = scorePins({ pins, records, raw });
   const controls = scoreControls({ records, raw });
