@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
 # After the nightly Mac job: read its branch, update the findings list, and say what is new.
 #   qa/screen/nightly-after.sh mac/screen-nightly-YYYYMMDD
-#   RTD_MAC_RESULTS   the bare repository mac-job copies results into
+#   RTD_MAC_RESULTS   the bare repository mac-job copies results into (required: no default is kept in the repository)
 #   RTD_SCREEN_STORE  the findings list file (outside the repository; default ~/rtd-screen/findings.json)
-#   RTD_COORDINATOR   the session told about new faults (default rtd-system-map-1); RTD_NO_MESSAGE=1 only prints
-# Prints "N new, N gone, N standing", and sends the coordinator new.md's titles when N new is not 0.
+#   RTD_COORDINATOR   the session told about new faults (required unless RTD_NO_MESSAGE=1)
+#   RTD_NO_MESSAGE=1  only print
+# Prints "N new, N gone, N standing". Only when N new is not 0 does it message the coordinator.
 set -eu
+[ "$#" -ge 1 ] || { echo "usage: nightly-after.sh BRANCH" >&2; exit 64; }
+if [ -z "${RTD_MAC_RESULTS:-}" ]; then echo "nightly-after: set RTD_MAC_RESULTS to the results repository mac-job copies into (the path is not kept in the repository)." >&2; exit 64; fi
+if [ -z "${RTD_NO_MESSAGE:-}" ] && [ -z "${RTD_COORDINATOR:-}" ]; then echo "nightly-after: set RTD_COORDINATOR (or RTD_NO_MESSAGE=1)." >&2; exit 64; fi
 branch="$1"
-results="${RTD_MAC_RESULTS:-/srv/projects/git/rtd-mac-results.git}"
 store="${RTD_SCREEN_STORE:-$HOME/rtd-screen/findings.json}"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
-git --git-dir="$results" archive "refs/heads/$branch" nightly-results | tar -x -C "$work"
+git --git-dir="$RTD_MAC_RESULTS" archive "refs/heads/$branch" nightly-results | tar -x -C "$work"
 out="$HOME/rtd-screen/last"; mkdir -p "$out"
 line="$(node "$(dirname "$0")/findings-list.mjs" --input "$work/nightly-results/nightly.json" --store "$store" --out "$out")"
-cp -R "$work/nightly-results/crops" "$out/" 2>/dev/null || true
+rm -rf "$out/crops"; cp -R "$work/nightly-results/crops" "$out/" 2>/dev/null || true
 echo "$line"
 case "$line" in
   0\ new*) ;;
-  *) [ -n "${RTD_NO_MESSAGE:-}" ] || ao send --session "${RTD_COORDINATOR:-rtd-system-map-1}" --message "Screen checks, $line. The new faults are in $out/new.md (pictures in $out/crops/); the list is $out/standing.md. To quiet one: node qa/screen/findings-list.mjs --store $store --quiet ID --reason TEXT." ;;
+  *) [ -n "${RTD_NO_MESSAGE:-}" ] || ao send --session "$RTD_COORDINATOR" --message "Screen checks, $line. The new faults are in $out/new.md (pictures in $out/crops/); the rest are in $out/standing.md. To quiet one: node qa/screen/findings-list.mjs --store $store --quiet ID --reason TEXT." ;;
 esac

@@ -11,19 +11,27 @@ and reports only what is new.
 ## The flow
 
 1. **The timer on the server** (`qa/screen/systemd/rtd-screen-nightly.timer`, 01:20 Denver) runs
-   `qa/screen/nightly-start.sh`, which submits a Mac job (`mac-job submit`, base `origin/main`, the engine `opencode`
-   with `opencode-go/muse-ember-1.1-free`) whose brief is `qa/screen/nightly-job.md`, with the coordinator session as
-   the one the result is sent to. Installing the timer is a separate step (copy the two units to the user's systemd
-   directory and `systemctl --user enable --now rtd-screen-nightly.timer`); it is not installed by this change.
+   `qa/screen/nightly-start.sh`. It first brings the checkout up to date (`git pull --ff-only`), then submits the Mac
+   job (`mac-job submit` with `--session none`, so the job's own result message goes to nobody; the engine `opencode`
+   with `opencode-go/muse-ember-1.1-free`; base the commit it just pulled) whose brief is `qa/screen/nightly-job.md`. It
+   takes the job number from the submit output and checks `mac-job status N` every 5 minutes, up to the job's limit
+   (60 minutes) plus 15 minutes.
 2. **The Mac job** follows `nightly-job.md` word for word: `npm ci`, `npm run check:nightly`, then commits the small
    result folder (`nightly-results/`: `nightly.json`, `summary.json`, `report.html` and the worst-instance crop of each
    fault group, `crops/<id>.png`) to the job's own branch. Nothing is pushed anywhere.
-3. **The result message** reaches the coordinator session: one line of counts, and anything that failed.
-4. **`qa/screen/nightly-after.sh BRANCH`** (run by the coordinator, or by hand) reads that branch from the results
-   repository, runs the findings list on `nightly.json`, and, when there is anything new, sends the coordinator the
-   titles and where `new.md` is. It prints one line: `N new, N gone, N standing`.
+3. **When the job is done**, the script runs `qa/screen/nightly-after.sh BRANCH`: it reads that branch from the results
+   repository, runs the findings list on `nightly.json`, and prints `N new, N gone, N standing`. **Only when N new is not 0**
+   it messages the coordinator, once, with where `new.md` is. A night with nothing new says nothing.
+4. **If the job failed, was cancelled or timed out**, or the list step failed, or the pull or the submit failed, the
+   coordinator gets one message that says so, with the job number.
 5. The coordinator reads `new.md` (each new group complete, with its picture's file name) and acts. `standing.md` is
    the rest of the open groups.
+
+Settings live outside the repository, in `~/.config/rtd-screen.env`, read by the unit: `RTD_COORDINATOR` (the session
+told) and `RTD_MAC_RESULTS` (the results repository `mac-job` copies into) are required and have no default; the scripts
+exit with a message if they are unset. `RTD_SCREEN_STORE`, `RTD_REPO` and `RTD_JOB_LIMIT_MIN` are optional. Installing
+the timer is a separate step (copy the two units to the user's systemd directory, write that file, and
+`systemctl --user enable --now rtd-screen-nightly.timer`); it is not installed by this change.
 
 No model is called and no Claude: the checks are rules only. `nightly.test.mjs` walks every file the nightly path loads
 and fails if one is in `look/` or is `model.mjs`, and fails if the nightly or its brief mention the weekly step. The Mac
