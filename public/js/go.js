@@ -146,6 +146,11 @@ export function pillEdge(text, bearing, size = MARKER_TEXT.mine) {
 /** A marker's pointer sits this far beyond the marker's edge (its centre), and is this big, for a number `size` px high. */
 const tipScale = (size) => size / MARKER_TEXT.mine;
 const TIP_GAP = 3, TIP_HALF = 5;
+/** A capsule's pointer for `text` at `size` px heading `bearing`: its scale and its offset in the pointer image's own units (Live and Go share it). */
+export function tipFor(text, bearing, size) {
+  const tip = tipScale(size);
+  return { tip, tipOff: [0, -(pillEdge(text, bearing, size) / tip + TIP_GAP)] };
+}
 
 /** A route's soonest vehicle only, in the list's order. */
 export function soonestEach(list) {
@@ -186,7 +191,7 @@ export function bubbleData(list) {
   return { type: 'FeatureCollection', features: list.map((b, i) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: b.at },
     properties: { id: b.id, route: b.route, text: String(b.route), label: bubbleWords(b), est: b.est, first: i === 0 && !b.rest, rest: !!b.rest, size: b.size ?? MARKER_TEXT.mine, tip: tipScale(b.size ?? MARKER_TEXT.mine),
-      ...(b.bearing == null ? {} : { bearing: b.bearing, tipOff: [0, -(pillEdge(b.route, b.bearing, b.size ?? MARKER_TEXT.mine) / tipScale(b.size ?? MARKER_TEXT.mine) + TIP_GAP)] }) },
+      ...(b.bearing == null ? {} : { bearing: b.bearing, ...tipFor(b.route, b.bearing, b.size ?? MARKER_TEXT.mine) }) },
   })) };
 }
 

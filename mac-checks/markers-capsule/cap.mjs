@@ -1,0 +1,72 @@
+// Captures of the vehicle markers (markers-capsule), light and dark, iPhone 14 size in Chromium (never WebKit), at 3x.
+// REAL recorded RTD vehicles (qa/fade-review/real-snapshot.json) downtown at z15 and z16, plus Union Station and 16th St
+// (crowded spots) and a rotation row (every 30 degrees; INJECTED, labelled so in the file name).
+// Needs `npm run dev` on 8788 (BASE to change) from the checkout being captured.
+// Usage: node mac-checks/markers-capsule/cap.mjs <outdir> <label>
+import { chromium, devices } from '@playwright/test';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+const [out = 'qa/.scratch/markers-capsule', label = 'after'] = process.argv.slice(2);
+const BASE = process.env.BASE || 'http://127.0.0.1:8788';
+mkdirSync(out, { recursive: true });
+const snap = JSON.parse(readFileSync('qa/fade-review/real-snapshot.json', 'utf8'));
+const phone = { ...devices['iPhone 14'] }; delete phone.defaultBrowserType;
+const views = {
+  'downtown-z15': [15, 39.7500, -104.9990],
+  'downtown-z16': [16, 39.7480, -104.9960],
+  'union-z16': [16, 39.7539, -105.0003],
+  '16th-z16': [16, 39.7467, -104.9950],
+  'downtown-z13': [13, 39.7510, -104.9900],
+};
+const ROT_STOPS = Array.from({ length: 12 }, (_, i) => i * 30);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const report = [];
+for (const theme of ['light', 'dark']) {
+  const ctx = await b.newContext({ ...phone, colorScheme: theme, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => { try { localStorage.setItem('live', 'on'); } catch {} });
+  const go = async (z, la, lo) => {
+    await page.goto(`${BASE}/?qa=1&theme=${theme}#${z}/${la}/${lo}`);
+    await page.waitForFunction(() => window.sheetsReady && window.sheetsMap && window.sheetsMap.isStyleLoaded(), null, { timeout: 90000 });
+    const pressed = await page.evaluate(() => document.querySelector('#live-button')?.getAttribute('aria-pressed'));
+    if (pressed !== 'true') await page.click('#live-button');
+    await page.waitForFunction(() => { const m = window.sheetsMap; return m.getSource('live-vehicles') && m.getLayer('live-buses') && window.sheetsLive?.qa; }, null, { timeout: 90000 });
+    await page.waitForFunction(() => !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded(), null, { timeout: 60000 });
+  };
+  const draw = (data) => page.evaluate((d) => window.sheetsLive.qa.drawSnapshot(d), data);
+  // Draw, then shoot within ~2 s: the relay's own poll (~10 s) replaces what was drawn.
+  for (const [k, [z, la, lo]] of Object.entries(views)) {
+    await go(z, la, lo);
+    const ok = await draw(snap.data);
+    await page.waitForTimeout(1200);
+    const inView = await page.evaluate(() => { const m = window.sheetsMap, c = m.getCanvas(), bb = m.getBounds();
+      return m.querySourceFeatures('live-vehicles').filter((f) => bb.contains(f.geometry.coordinates)).length; });
+    await page.screenshot({ path: `${out}/${k}-${theme}-${label}.png`, scale: 'device' });
+    report.push({ theme, view: k, drawn: ok, vehiclesInView: inView, errors: [...errors] });
+    console.log(theme, k, 'drawn', ok, 'in view (source, may repeat per tile)', inView);
+  }
+  // Rotation row (INJECTED): every 30 degrees for a bus, an express bus, a train; real route ids from the snapshot.
+  await go(16, 39.7539, -105.0003);
+  const rot = await page.evaluate(({ stops, features }) => {
+    const m = window.sheetsMap, c = m.getCanvas(), w = c.clientWidth, h = c.clientHeight;
+    const mode = (md) => features.filter((f) => f.properties.mode === md).map((f) => f.properties.route);
+    const common = (arr) => [...new Set(arr)];
+    const bus = common(mode('bus')), rail = common(mode('rail'));
+    const pick = (want, pool) => want.find((r) => pool.includes(r)) ?? pool[0];
+    const cols = [pick(['15', '0', '6'], bus), pick(['15L', '120X', '83L'], bus), pick(['120X', '16'], bus), pick(['A', 'E', 'W'], rail)].filter(Boolean);
+    const out = [];
+    stops.forEach((deg, i) => cols.forEach((route, j) => {
+      const at = m.unproject([w * (0.16 + 0.22 * j), h * (0.1 + 0.075 * i)]);
+      out.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [at.lng, at.lat] }, properties: { id: `injected-${route}-${deg}`, route, mode: rail.includes(route) ? 'rail' : 'bus', bearing: deg, off: false } });
+    }));
+    return { type: 'FeatureCollection', features: out, cols };
+  }, { stops: ROT_STOPS, features: snap.data.features });
+  await draw(rot);
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${out}/rotation-INJECTED-${theme}-${label}.png`, scale: 'device' });
+  report.push({ theme, view: 'rotation (INJECTED)', routes: rot.cols, errors: [...errors] });
+  console.log(theme, 'rotation', rot.cols);
+  await ctx.close();
+}
+await b.close();
+writeFileSync(`${out}/report-${label}.json`, JSON.stringify(report, null, 1));
