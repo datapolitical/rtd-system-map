@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, loadRecords } from '../inputs.mjs';
 import { PHONE_DETECTORS } from './index.mjs';
-import { judgeTargets } from './targets.mjs';
+import { judgeTargets, mapTargets } from './targets.mjs';
 import { spreadByDrawing } from './clutter.mjs';
 import { mean, r2, r3 } from './lib.mjs';
 
@@ -13,7 +13,11 @@ const DIRS = ['views-smoke', 'views-grid', 'states', 'key', 'select', 'jump', 'f
 
 export async function loadRun(run, prefix = '') {
   const out = [];
-  for (const d of DIRS) for (const r of await loadRecords(`${run}/${prefix}${d}`)) out.push(r);
+  for (const d of DIRS) for (const r of await loadRecords(`${run}/${prefix}${d}`)) {
+    // The map's tappable features are rebuilt from the record's marks, so a change to the rule needs no new capture.
+    if (r.phone?.role === 'view') r.phone.targets = [...r.phone.targets.filter((t) => t.kind === 'control'), ...mapTargets(r, r.phone.reach)];
+    out.push(r);
+  }
   return out;
 }
 const by = (list, f) => { const m = {}; for (const x of list) { const k = f(x); m[k] = (m[k] ?? 0) + 1; } return m; };
