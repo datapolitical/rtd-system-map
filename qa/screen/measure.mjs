@@ -1,7 +1,8 @@
 // Pixels -> numbers. Reads what capture wrote (PNGs + capture.json), writes record.json, then
 // deletes A, B, C and I unless keep. No browser.
 import { readFile, writeFile, rm } from 'node:fs/promises';
-import { decodePng, difference, colourMask, strength, deviates, litMask, dilate, ring, components, lumAt, contrast, median, count } from './pixels.mjs';
+import { createCanvas } from '@napi-rs/canvas';
+import { decodePng, difference, colourMask, strength, deviates, litMask, dilate, ring, components, lumAt, contrast, median, count, luminance } from './pixels.mjs';
 
 export const T = {
   lostWeight: 1.5, // a lost letter costs half as much again as its pixels: the reader has to guess it from the rest
@@ -15,6 +16,11 @@ export const T = {
   strayMin: 8,    // device px of unexplained A/B difference that counts as stray ink
   minGlyph: 12,   // device px below which a label is too small to judge (unstable)
   reach: 40,      // css px a feature without a build box may sit from its label and still be it
+  hiddenContrast: 3, // WCAG ratio below which a glyph pixel under a control no longer reads (same bar as `faint`)
+  coverSamples: 300, // covered pixels sampled per label to say what covers it
+  coverNear: 6,   // css px a line may sit from a covered pixel and be what covers it (a bus line is 4 to 8 px wide)
+  haloNear: 3,    // device px: another label's glyph this close to a pixel counts as covering it (its halo)
+  merge: 0.5,     // share of an unmatched name's build box that must sit on a label's box for the two to be one piece
   attach: 8,      // css px a feature may sit outside a component's box and still be it
 };
 
@@ -47,7 +53,7 @@ function boxDistance(p, b) {
 }
 
 /** Pick the feature a component belongs to: same class, and its build box or anchor on the component. */
-export function attach(box, cls, features, taken) {
+export function attach(box, cls, features, taken, reach = T.reach) {
   let best = null, bestScore = Infinity;
   for (const f of features) {
     if (f.cls !== cls) continue;
@@ -55,13 +61,14 @@ export function attach(box, cls, features, taken) {
     let score;
     if (built) {
       const o = overlap(built, box);
-      if (o / Math.min(area(built), area(box)) < 0.25) continue;
-      score = 1 - o / Math.min(area(built), area(box));
-    } else {
+      if (o / Math.min(area(built), area(box)) >= 0.25) score = 1 - o / Math.min(area(built), area(box));
+    }
+    if (score === undefined) {
+      // No build box, or the name is drawn away from it (a moved name): the nearest unclaimed feature of the class
+      // whose anchor or point sits on the piece. A feature with a build box that missed ranks after one that hit.
       const d = Math.min(...candidates(f).map((p) => boxDistance(p, box)));
-      // A label with no build box may sit off its anchor (variable placement): nearest unclaimed feature wins.
-      if (d > T.reach || (taken.has(f) && d > T.attach)) continue;
-      score = 1 + d / 100 + (taken.has(f) ? 1 : 0);
+      if (d > reach || (taken.has(f) && d > T.attach)) continue;
+      score = 2 + d / 100 + (taken.has(f) ? 1 : 0) + (built ? 1 : 0);
     }
     if (score < bestScore) { best = f; bestScore = score; }
   }
@@ -70,7 +77,7 @@ export function attach(box, cls, features, taken) {
 }
 
 /** Per-label numbers from the pixels of one glyph mask (local window). */
-export function glyphNumbers(A, D, mask, comp, id, win) {
+export function glyphNumbers(A, D, mask, comp, id, win, extra = null) {
   const { w } = A;
   const [x0, y0, x1, y1] = win;
   const lw = x1 - x0 + 1, lh = y1 - y0 + 1;
@@ -100,7 +107,39 @@ export function glyphNumbers(A, D, mask, comp, id, win) {
     if (!Number.isNaN(around) && contrast(lumAt(A, i), around) < T.faint) faint++;
   }
   const cov = Math.min(1, (T.lostWeight * lost) / px), fnt = landed ? faint / landed : 0;
-  return { px, covered: r3(cov), coveredPx: r3(covered / px), faint: r3(fnt), ink: r3((1 - cov) * (1 - fnt)) };
+  const out = { px, covered: r3(cov), coveredPx: r3(covered / px), faint: r3(fnt), ink: r3((1 - cov) * (1 - fnt)) };
+  if (extra) {
+    out.hidden = hiddenShare(A, extra.rider, extra.ctrl, D, G, win, around, px);
+    out.coveredPixels = [];
+    for (let k = 0; k < G.length; k++) if (G[k]) { const i = (y0 + ((k / lw) | 0)) * w + x0 + (k % lw); if (!D[i]) out.coveredPixels.push(i); }
+  }
+  return out;
+}
+
+/**
+ * The share of a label's text (landed glyph pixels) that a control hides or dims: the pixel read at
+ * T.hiddenContrast or better in the map alone (A) and does not in the rider's picture. `ctrl` are the
+ * controls' boxes in device px; only pixels inside one can change. The ground the rider's pixel is
+ * compared with is the median of the ring pixels that lie inside a control.
+ */
+export function hiddenShare(A, rider, ctrl, D, G, win, aroundA, px) {
+  if (!rider || !ctrl.length) return 0;
+  const { w } = A;
+  const [x0, y0, x1] = win, lw = x1 - x0 + 1, lh = G.length / lw;
+  const inCtrl = (x, y) => ctrl.some((c) => x >= c[0] && x < c[2] && y >= c[1] && y < c[3]);
+  const R = ring(G, lw, lh, 1, 3), lums = [];
+  for (let k = 0; k < R.length; k++) if (R[k]) { const x = x0 + (k % lw), y = y0 + ((k / lw) | 0); if (inCtrl(x, y)) lums.push(lumAt(rider, y * w + x)); }
+  if (!lums.length) return 0;
+  const aroundR = median(lums);
+  let hid = 0;
+  for (let k = 0; k < G.length; k++) {
+    if (!G[k]) continue;
+    const x = x0 + (k % lw), y = y0 + ((k / lw) | 0), i = y * w + x;
+    if (!D[i] || !inCtrl(x, y)) continue;
+    const readA = Number.isNaN(aroundA) || contrast(lumAt(A, i), aroundA) >= T.faint;
+    if (readA && contrast(lumAt(rider, i), aroundR) < T.hiddenContrast) hid++;
+  }
+  return r3(hid / px);
 }
 
 /** Edges a label is cut by: its glyphs touch the screen edge, or its build box runs past it. */
@@ -120,10 +159,80 @@ function cutEdges(gbox, f, size) {
   return seen.size ? [...seen].join(',') : null;
 }
 
+/**
+ * What covers the pixels of a label that were painted over: another label's glyph (or its halo), or the
+ * nearest drawn line within T.coverNear css px, named by the kind its layer says; else something the record
+ * has no geometry for. Returns shares of the sampled pixels.
+ */
+export function coveredBy(covered, self, owner, w, h, dpr, lines) {
+  if (!covered.length) return null;
+  const step = Math.max(1, Math.floor(covered.length / T.coverSamples)), res = { label: 0, bus: 0, street: 0, rail: 0, other: 0 };
+  let n = 0;
+  const segs = [];
+  for (const l of lines ?? []) {
+    const kind = /rail/.test(l.layer ?? l.cls ?? '') ? 'rail' : /street/.test(l.layer ?? l.cls ?? '') ? 'street' : 'bus';
+    for (let k = 0; k + 1 < l.px.length; k++) segs.push([l.px[k], l.px[k + 1], kind]);
+  }
+  for (let k = 0; k < covered.length; k += step) {
+    const i = covered[k], x = i % w, y = (i / w) | 0;
+    n++;
+    let other = false;
+    for (let dy = -T.haloNear; dy <= T.haloNear && !other; dy++) for (let dx = -T.haloNear; dx <= T.haloNear; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const o = owner[ny * w + nx];
+      if (o >= 0 && o !== self) { other = true; break; }
+    }
+    if (other) { res.label++; continue; }
+    const px = x / dpr, py = y / dpr;
+    let best = Infinity, kind = null;
+    for (const [a, b, kd] of segs) {
+      const d = segDist(px, py, a, b);
+      if (d < best) { best = d; kind = kd; }
+    }
+    if (best <= T.coverNear) res[kind]++; else res.other++;
+  }
+  for (const k of Object.keys(res)) res[k] = r3(res[k] / n);
+  return res;
+}
+function segDist(px, py, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)) : 0;
+  return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
+}
+
+/**
+ * A control's text as the rider's picture shows it: its ground (median colour of the box), its ink (the mean
+ * of the few per cent of pixels furthest in lightness from the ground), the WCAG ratio of the two, and the
+ * map behind it (median of the same box in the map alone) with the ratio against that.
+ */
+export function controlText(t, rider, A, dpr) {
+  const x0 = Math.max(0, Math.round(t.box[0] * dpr)), y0 = Math.max(0, Math.round(t.box[1] * dpr));
+  const x1 = Math.min(rider.w, Math.round((t.box[0] + t.box[2]) * dpr)), y1 = Math.min(rider.h, Math.round((t.box[1] + t.box[3]) * dpr));
+  const px = [], behind = [[], [], []], ground = [[], [], []];
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const j = (y * rider.w + x) * 4;
+    px.push([rider.data[j], rider.data[j + 1], rider.data[j + 2]]);
+    for (let c = 0; c < 3; c++) { ground[c].push(rider.data[j + c]); behind[c].push(A.data[j + c]); }
+  }
+  if (px.length < 12) return { ...t, ratio: null };
+  const med = (a) => median(a);
+  const bg = ground.map(med), map = behind.map(med), lb = luminance(...bg);
+  const dist = px.map((p) => Math.abs(luminance(...p) - lb));
+  const order = dist.map((d, i) => [d, i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(3, Math.round(px.length * 0.03)));
+  const fg = [0, 1, 2].map((c) => Math.round(order.reduce((s, [, i]) => s + px[i][c], 0) / order.length));
+  const rg = (v) => v.map((x) => Math.round(x));
+  return { ...t, fg, bg: rg(bg), map: rg(map), ratio: r3(contrast(luminance(...fg), lb)), ratioMap: r3(contrast(luminance(...fg), luminance(...map))) };
+}
+
 export async function measureView(dir, { keep = false } = {}) {
   const cap = JSON.parse(await readFile(`${dir}/capture.json`, 'utf8'));
-  const [A, B, T_, C, K, I] = await Promise.all(['A', 'B', 'T', 'C', 'K', 'I'].map((n) => readFile(`${dir}/${n}.png`).then(decodePng)));
+  const [A, B, T_, C, K, I, rider] = await Promise.all(['A', 'B', 'T', 'C', 'K', 'I', 'rider'].map((n) => readFile(`${dir}/${n}.png`).then(decodePng)));
   const { w, h } = A, dpr = cap.size.dpr;
+  const ctrl = cap.controls.map((c) => [c.box[0] * dpr, c.box[1] * dpr, (c.box[0] + c.box[2]) * dpr, (c.box[1] + c.box[3]) * dpr]);
+  const owner = new Int32Array(w * h).fill(-1), pixels = [];
+  // The map alone, kept as a JPEG for the crops (collect puts it beside the rider's picture).
+  { const cv = createCanvas(w, h), cx = cv.getContext('2d'); cx.putImageData(new (await import('@napi-rs/canvas')).ImageData(new Uint8ClampedArray(A.data.buffer, A.data.byteOffset, A.data.length), w, h), 0, 0); await writeFile(`${dir}/map.jpg`, cv.toBuffer('image/jpeg', 82)); }
   const D = difference(A, B, T.diff);
   const lit = litMask(C), litI = litMask(I);
   const labels = [], taken = new Set();
@@ -138,7 +247,7 @@ export async function measureView(dir, { keep = false } = {}) {
     for (const item of items) {
       // The glyph pixels (not the dilation) inside this piece.
       const win = [Math.max(0, item.box[0] - 2), Math.max(0, item.box[1] - 2), Math.min(w - 1, item.box[2] + 2), Math.min(h - 1, item.box[3] + 2)];
-      const g = glyphNumbers(A, landed, mask, comp, item.id, win);
+      const g = glyphNumbers(A, landed, mask, comp, item.id, win, { rider, ctrl });
       if (g.px < 3) continue;
       // Tight glyph box from the glyph pixels.
       let bx0 = w, by0 = h, bx1 = -1, by1 = -1;
@@ -147,7 +256,7 @@ export async function measureView(dir, { keep = false } = {}) {
         if (mask[i] && comp[i] === item.id) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
       }
       const gbox = [bx0, by0, bx1, by1], box = toCss(gbox, dpr);
-      const f = attach(box, cls, names, taken);
+      const f = attach(box, cls, names, taken, cap.plant?.reach ?? T.reach);
       const p = f?.props ?? {};
       const under = cap.controls.map((c) => ({ sel: c.sel, share: r3(overlap(box, c.box) / area(box)) })).filter((u) => u.share > 0);
       const lab = {
@@ -156,8 +265,12 @@ export async function measureView(dir, { keep = false } = {}) {
         ...(p.lines != null ? { lines: p.lines } : {}), ...(p.route != null ? { routes: p.route } : {}),
         minor: p.minor ?? null, end: p.end ?? null, hub: p.hub ?? null,
         anchor: f?.anchor ?? null, box, px: g.px, ink: g.ink, covered: g.covered, coveredPx: g.coveredPx, faint: g.faint,
-        under, cut: cutEdges(gbox, f, cap.size), mark: null, stable: g.px >= T.minGlyph, _gbox: gbox,
+        hidden: g.hidden, under, cut: cutEdges(gbox, f, cap.size), mark: null, stable: g.px >= T.minGlyph, _gbox: gbox,
       };
+      // Keep this label's glyph pixels (for overlaps) and the pixels painted over (for what covers it).
+      const own = [];
+      for (let y = win[1]; y <= win[3]; y++) for (let x = win[0]; x <= win[2]; x++) { const i = y * w + x; if (mask[i] && comp[i] === item.id) { own.push(i); owner[i] = labels.length; } }
+      pixels.push({ own, covered: g.coveredPixels ?? [] });
       if (p.shape === 'name' && p.id != null) {
         const own = stationMarks.find((m) => m.props.id === p.id);
         const others = stationMarks.filter((m) => m.props.id !== p.id);
@@ -170,6 +283,30 @@ export async function measureView(dir, { keep = false } = {}) {
       labels.push(lab);
       n++;
     }
+  }
+  // Which other labels' text meets this one's (glyph pixels within a device px), and what is painted over it.
+  const near8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+  labels.forEach((lab, a) => {
+    const hits = new Map();
+    for (const i of pixels[a].own) {
+      const x = i % w, y = (i / w) | 0, seen = new Set();
+      for (const [dx, dy] of near8) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const o = owner[ny * w + nx];
+        if (o >= 0 && o !== a && !seen.has(o)) { seen.add(o); hits.set(o, (hits.get(o) ?? 0) + 1); }
+      }
+    }
+    lab.overlaps = [...hits].map(([o, n]) => ({ key: labels[o].key, text: labels[o].text, share: r3(Math.min(1, n / lab.px)) })).filter((x) => x.share >= 0.01).sort((p, q) => q.share - p.share);
+    lab.coveredBy = coveredBy(pixels[a].covered, a, owner, w, h, dpr, cap.lines);
+  });
+  // Names the page lists that no piece took: the same piece merged with a neighbour of its class when their boxes meet.
+  for (const f of names) {
+    if (taken.has(f)) continue;
+    const bb = builtBox(f);
+    if (!bb) continue;
+    const host = labels.find((l) => l.cls === f.cls && l.text !== f.text && overlap(l.box, bb) / area(bb) >= T.merge);
+    if (host) (host.merged ??= []).push(f.text);
   }
   // Stray ink: A differs from B where neither a text glyph (with its halo) nor an icon explains it.
   const explained = dilate(lit, w, h, T.halo), explainedI = dilate(litI, w, h, 3);
@@ -194,8 +331,8 @@ export async function measureView(dir, { keep = false } = {}) {
   }
   const record = {
     version: 1, id: cap.id, set: cap.set, why: cap.why, theme: cap.theme, viewport: cap.viewport, size: cap.size,
-    camera: cap.camera, drawing: cap.drawingOnScreen ?? cap.drawing, env: cap.env, seconds: cap.seconds,
-    controls: cap.controls, labels, marks,
+    camera: cap.camera, ...(cap.picked ? { picked: cap.picked } : {}), ...(cap.plant ? { plant: cap.plant } : {}), drawing: cap.drawingOnScreen ?? cap.drawing, env: cap.env, seconds: cap.seconds,
+    controls: cap.controls.map((c) => ({ ...c, texts: (c.texts ?? []).map((t) => controlText(t, rider, A, dpr)) })), labels, marks,
     lines: cap.lines.map((l, i) => ({ key: `${l.layer}|${i}`, cls: l.cls ?? l.layer, routes: l.route, color: l.color, width: null, px: l.px })),
     unmatchedFeatures: cap.labels.filter((f) => !taken.has(f)).map((f) => ({ layer: f.layer, text: f.text, anchor: f.anchor })),
     strays, summary: { labels: labels.length, unstable: labels.filter((l) => !l.stable).length, strays: strays.length },
