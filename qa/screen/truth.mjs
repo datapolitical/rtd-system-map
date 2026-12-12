@@ -82,6 +82,19 @@ function along(line, at, lat0) {
 }
 
 /**
+ * A feed line the map does not draw by decision (decision log 2026-11-01): "a rail line that runs one way only and stops
+ * only where other lines stop is not drawn or listed". The feed's trips of such a line are positioning trains.
+ * Nothing is named: the line is found from the trips' directions and the stations other lines serve.
+ */
+export function positioningOnly(feed, name) {
+  const line = feed.lines.get(name);
+  if (!line || Object.keys(line.patterns).length !== 1) return false;
+  const others = new Set();
+  for (const [n, l] of feed.lines) if (n !== name) for (const id of l.served) others.add(id);
+  return line.served.size > 0 && [...line.served].every((id) => others.has(id));
+}
+
+/**
  * feed   buildFeed()'s result, plus { sha256 } if known
  * data   { meta, stations: [features], routes: [features], sheets: { id: [features] } }
  * today  YYYYMMDD (the feed's first day looked at)
@@ -120,7 +133,7 @@ export function truth({ feed, data, today, published = null }) {
   // truth-line
   const feedLines = new Set(feed.lines.keys());
   const mapLines = new Set(mapRail.keys());
-  for (const l of [...feedLines].sort()) if (!mapLines.has(l)) {
+  for (const l of [...feedLines].sort()) if (!mapLines.has(l) && !positioningOnly(feed, l)) {
     out.push(finding('truth-line', { target: `line ${l}`, text: `Line ${l} has ${feed.lines.get(l).trips} trip-days in the next ${feed.dates.length} days but is not on the map.`, measure: { trips: feed.lines.get(l).trips } }));
   }
   for (const l of [...mapLines].sort()) if (!feedLines.has(l)) {
