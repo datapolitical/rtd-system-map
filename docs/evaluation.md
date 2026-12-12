@@ -100,3 +100,80 @@ establish physical-phone performance, touch behavior or VoiceOver speech.
 Commit a dated card in `scorecards.md` and a durable PR/CI evidence artifact.
 Scratch files alone are not a handoff artifact. See the current coverage
 inventory in [qa/evaluation](../qa/evaluation/README.md).
+
+## The screen suite
+
+`qa/screen/` judges the map by what a rider's phone shows, and by the data behind
+it. It was built after a person found about thirty faults in five phone
+screenshots that no automated check had reported. It reports first: nothing in
+it blocks a merge (the one exception is below). The full design is
+[qa/screen/README.md](../qa/screen/README.md); the published sources it takes its
+rules from are listed in
+[qa/screen/notes/map-evaluation.md](../qa/screen/notes/map-evaluation.md).
+
+**Stages.** Views are chosen (`grid`), a real browser captures each (`capture`),
+pixels become numbers (`measure`), detectors turn those records into findings
+(`detect/`), `collect` merges findings into one per fault and compares them with
+the last run, and `score` checks the result against known faults. The browser
+stages run on the Mac. The detectors, the scorer and the families below need no
+browser and run anywhere Node runs.
+
+**Families that need no browser** (one command, `npm run check:screen:data`):
+
+| Family | What it asks |
+|---|---|
+| truth | Does the map show the network RTD's feed describes: lines running, each line's stations, order and ends, bus routes? |
+| colour | Are two lines that run side by side or meet too close in colour, in normal vision or a colour-vision simulation, in either theme? |
+| shape | Is each drawing an accurate simplification: direction, off-street, joins, jumps between drawings, rail, what was kept? |
+| relations | Do the drawn lines keep the real relations: loops, which side, crossings, false transfers, spacing? |
+| steady | Is the same thing the same at every drawing and in both themes: present, same colour, contrast against the ground, route colour against the feed, and is the feed itself in doubt? |
+
+**Severity.** A finding is a `note` or a `fault`. A kind counts as a fault only
+after a sample of its findings (12, picked by a seed) was looked at one by one
+and 70% or more showed something untrue. Until then it is a note, with the
+reason in the family's config (`qa/screen/lib/*-config.mjs`, `triageNote`).
+Notes are listed and counted; only faults are compared with the baseline.
+
+**Known faults.** `qa/screen/pins.json` holds faults people found on the screen
+(scored by `score.mjs`). `qa/screen/pins-data.json` holds the ones the
+no-browser families must keep finding, each with where it came from, a few that
+must stay absent ("not here"), and planted faults put into the real data. A
+checker that misses a pin, or raises a fault where a pin says none, is broken
+(see the first rule of [Calibration](#calibration)).
+
+**Run it.**
+
+```
+npm run check:screen:data                          # all five families, then the data pins; about 5 minutes
+npm run check:screen:data -- --only truth,colour   # some families (pins of the others are "not run")
+npm run check:screen:data -- --against baseline    # also list faults that are new and faults that are gone
+npm run check:screen:data -- --update-baseline     # rewrite qa/screen/baseline-data.json (all families, none failed)
+npm run check:screen -- --url URL --set smoke      # the browser stages; see qa/screen/README.md "How to run"
+npm run check:recall                               # a change to a detector's rule or threshold
+node --test test/screen-*.test.mjs                 # unit tests, no browser, no full run
+```
+
+**Where outputs go.** Browser runs write to `<out>/` (default under
+`qa/.scratch/screen/`): `findings.json`, `crops/`, `score.json`, `summary.json`.
+The data checks write `qa/.scratch/screen/data/`: `findings.json` (one list, with
+family, kind, drawing, theme, target, severity), `summary.json` (counts by
+family, kind, drawing and severity, with the time and peak memory of each
+family), `score.json` (the data pins), `report.md`, and `changes.json` with
+`--against`. Each family's own script still writes its own folder
+(`qa/.scratch/screen/{shape,relations,steady}/`) when run alone.
+
+**In CI.** The "Screen checks (data)" job in `.github/workflows/screen-data.yml`
+runs on a pull request that changes `qa/screen/**`, the build (`scripts/**`,
+`public/js/sheets/**`, `package.json`), or the workflow. Built data is not in git,
+so it first builds `public/data` from RTD's sources. It writes the pin score, the
+new faults and the gone faults to the job summary and uploads `findings.json`.
+A change that touches only some families' files runs only those; one that touches none builds and runs nothing
+(`qa/screen/data-scope.mjs`). A full run is 16 to 21 minutes (10 to 15 to build the data, 6 to check). It fails only if a
+check crashes or a data pin is missed or raised. A fault the
+map has never fails it: new faults can come from RTD's feed changing as well as
+from the change under review, so they are for a person to read.
+
+**The weekly round** (`qa/round/round.mjs`) runs the data checks on the live
+site's data after its other checks and adds their summary and pin score to the
+round's information line. A failure of that step is reported and never stops
+the rest of the round.

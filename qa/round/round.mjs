@@ -5,6 +5,8 @@
 //   node qa/round/round.mjs              run this week's round and post it
 //   node qa/round/round.mjs --dry-run    run and write the files; post, file and alert nothing
 //   node qa/round/round.mjs --no-look    skip the model's look at the captures
+//   node qa/round/round.mjs --no-data    skip the data checks (step 2b)
+//   node qa/round/round.mjs --data-only  run only the data checks, on this checkout's data (to try the step)
 //
 // Each run:
 // 1. Reads Chris's picks on last week's request: Leave is remembered and not
@@ -17,6 +19,10 @@
 //    stations drawn with this week's seed at sheets 1 to 4, both themes),
 //    the sheet checks (qa/sheets.mjs) and the route check (qa/accuracy.mjs,
 //    on RTD's current GTFS).
+// 2b. Runs the screen checks that need no browser (qa/screen/data-checks.mjs)
+//    on the data the live site serves, and adds their counts, pin score and
+//    new and gone faults to the round's information. The step cannot stop
+//    the round: whatever goes wrong in it becomes a line of information.
 // 3. Keeps the check findings that were not there last week, and asks Claude
 //    (qa/round/look.md) what is wrong in the captures.
 // 4. Posts what it found to the review page and sends one phone alert.
@@ -47,6 +53,8 @@ const MODEL = process.env.RTD_ROUND_MODEL ?? 'sonnet';
 const CLAUDE = process.env.CLAUDE_BIN ?? 'claude';
 const DRY = process.argv.includes('--dry-run');
 const LOOK = !process.argv.includes('--no-look');
+const DATA = !process.argv.includes('--no-data');
+const DATA_ONLY = process.argv.includes('--data-only');
 const MOST = 12; // findings proposed in one round; the rest are listed
 const SAMPLE_ZOOMS = [10, 12, 14, 16];
 const KIND_ORDER = ['false-info', 'unreadable', 'weight', 'ambiguous', 'crowding'];
@@ -266,17 +274,59 @@ async function fetchServedData(to) {
   return to;
 }
 
+// The data files the no-browser checks read, as the live site serves them, into <src>/public/data (a fresh checkout has none).
+async function fetchDataFiles(src, to) {
+  fs.mkdirSync(to, { recursive: true });
+  const { DRAWINGS } = await import(path.join(src, 'public/js/sheets/style.js'));
+  for (const name of ['meta.json', 'sheets.json', 'lettering-plan.json', 'stations.geojson', 'routes.geojson', ...DRAWINGS.map((d) => `sheet-${d.id}.geojson`)]) {
+    const res = await fetch(`${SITE}/data/${name}`, { signal: AbortSignal.timeout(180_000) });
+    if (!res.ok) throw new Error(`${name}: HTTP ${res.status} from the live site`);
+    fs.writeFileSync(path.join(to, name), Buffer.from(await res.arrayBuffer()));
+  }
+}
+
+// Step 2b: the data checks. Never throws; returns { line, summary, ok }.
+async function dataStep(src, dir) {
+  const out = path.join(dir, 'data-checks');
+  try {
+    const data = path.join(src, 'public/data');
+    if (!fs.existsSync(path.join(data, 'sheets.json'))) await fetchDataFiles(src, data);
+    const r = run('node', ['qa/screen/data-checks.mjs', '--out', out, '--against', 'baseline'], { cwd: src, timeout: 25 * 60_000, quiet: true });
+    const summary = readJson(path.join(out, 'summary.json'), null);
+    if (!summary) return { ok: false, line: `Data checks: no result (exit ${r.status}${r.error ? `, ${r.error.message}` : ''}).` };
+    const changes = readJson(path.join(out, 'changes.json'), null);
+    const p = summary.pins;
+    const bits = [
+      `Data checks (no browser): ${summary.fault} faults, ${summary.note} notes in ${summary.seconds} s`,
+      `pins: ${p.found + p.clean} of ${p.pins} right (${p.found} found, ${p.clean} clean), ${p.missed} missed, ${p.raised} raised where a pin says none, ${p.notRun} not run`,
+      changes ? `${changes.new.length} new faults and ${changes.gone.length} gone since the baseline` : 'no baseline difference',
+      summary.failed.length ? `FAILED families: ${summary.failed.join(', ')}` : null,
+      !p.ok ? 'A DATA PIN FAILED: the checker has broken' : null,
+    ].filter(Boolean);
+    return { ok: p.ok && !summary.failed.length, line: `${bits.join('; ')}.`, summary: { fault: summary.fault, note: summary.note, pins: p, failed: summary.failed, new: changes?.new.length ?? null, gone: changes?.gone.length ?? null } };
+  } catch (e) {
+    return { ok: false, line: `Data checks could not run: ${String(e.message ?? e).split('\n')[0]}` };
+  }
+}
+
 async function main() {
   const week = thisWeek();
   const dir = path.join(STATE, 'weeks', week.id);
   fs.mkdirSync(dir, { recursive: true });
   const left = readJson(path.join(STATE, 'left.json'), {});
   log(`round ${week.id} (seed ${week.seed}) on ${SITE}${DRY ? ', dry run' : ''}`);
+  if (DATA_ONLY) {
+    const d = await dataStep(process.env.RTD_ROUND_SOURCE ? path.resolve(process.env.RTD_ROUND_SOURCE) : ROOT, dir);
+    log(d.line);
+    writeJson(path.join(dir, 'round.json'), { week, site: SITE, at: new Date().toISOString(), dataOnly: true, data: d.summary ?? null });
+    if (!d.ok) process.exitCode = 1;
+    return;
+  }
   const { carried, note } = settleLastRound(week, left);
   if (!DRY) writeJson(path.join(STATE, 'left.json'), left);
 
   const src = source();
-  let evidence;
+  let evidence, data = null;
   try {
     const commit = run('git', ['-C', src, 'rev-parse', '--short', 'HEAD'], { quiet: true }).stdout.trim();
     log(`checks on origin/main ${commit}`);
@@ -287,6 +337,7 @@ async function main() {
     const served = await fetchServedData(path.join(dir, 'served-data'));
     run('node', ['qa/accuracy.mjs', '--json', path.join(dir, 'accuracy.json')], { cwd: src, env: { RTD_GTFS_ZIP: gtfs, RTD_DATA_DIR: served } });
     fs.rmSync(gtfs, { force: true });
+    if (DATA) { data = await dataStep(src, dir); log(data.line); }
     evidence = readJson(path.join(dir, 'evidence', 'report.json'), { errors: [{ kind: 'runner', message: 'no report' }] });
     evidence.commit = commit;
   } finally {
@@ -323,9 +374,10 @@ async function main() {
     `Live map at ${evidence.commit ?? '?'}, data built ${evidence.dataBuilt ?? '?'}. Looked at ${evidence.captures?.length ?? 0} captures (${(evidence.sample ?? []).filter((s) => s.view.startsWith('sample')).map((s) => s.station).filter((s, i, a) => a.indexOf(s) === i).join(', ') || 'no sample'} this week, with Union Station, a shared station and a terminal).`,
     before ? `Checks: ${checks.length} findings, ${newChecks.length} new since ${prevWeek}.` : `Checks: ${checks.length} findings. This is the first round, so they are the starting point; later rounds propose what is new.`,
     ...broken.map((b) => `The evidence run broke: ${b}`),
+    data?.line,
     note && `Last week's picks: ${note}`,
   ].filter(Boolean);
-  writeJson(path.join(dir, 'round.json'), { week, site: SITE, at: new Date().toISOString(), info, proposed, extra, checks: checks.length, looked: looked.length });
+  writeJson(path.join(dir, 'round.json'), { week, site: SITE, at: new Date().toISOString(), info, proposed, extra, checks: checks.length, looked: looked.length, data: data?.summary ?? null });
   log(info.join('\n'));
   log(`${proposed.length} proposed, ${extra.length} more listed`);
 
