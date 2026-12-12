@@ -274,7 +274,7 @@ const sendFile = (res, p, type) => {
 const liveCfg = {
   questionsDir: process.env.QUESTIONS_DIR || '/srv/projects/questions',
   usageUrl: process.env.CODEXBAR_URL || 'http://127.0.0.1:8082/codexbar-data/snapshot',
-  usageHost: process.env.CODEXBAR_HOST || 'mini.giraffe-perch.ts.net',
+  usageHost: process.env.CODEXBAR_HOST || '',
   manifestUrl: process.env.LIVE_MANIFEST_URL || 'https://map.chrisfnicholson.com/deploy-manifest.json',
   ghBin: GH, aoBin: process.env.AO_BIN || 'ao', macDb: process.env.MAC_JOBS_DB,
   gitDirs: [ROOT],

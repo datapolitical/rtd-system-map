@@ -9,7 +9,9 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 
-export const ASK_URL = 'https://mini.giraffe-perch.ts.net/ask.html?q=';
+// Root-relative by default (CLAUDE.md: never commit a real tailnet address);
+// ASK_BASE_URL in the service environment can make it absolute.
+export const ASK_URL = process.env.ASK_BASE_URL ? process.env.ASK_BASE_URL.replace(/\/?$/, '') + '/ask.html?q=' : '/ask.html?q=';
 const safe = (f, d) => { try { return f(); } catch { return d; } };
 
 // --- ask-tool questions -------------------------------------------------
