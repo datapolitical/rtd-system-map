@@ -6,14 +6,15 @@ import { placeNumbers } from './live-numbers.js';
 import { settleMarks } from './live-places.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
-import { tierOrder } from './go.js';
+import { tierOrder, tipFor } from './go.js';
+import { decorateVehicles, capsuleImage, dotImage, tipImage, readableFill, inkOn, shortRoute, FONT_CHECK, TIP_IMAGE, LIVE_TEXT, DOT, DOT_TIP, dotTipOffset } from './live-markers.js';
 import { vehicle } from './realtime.js';
 import { statusLine } from './live-status.js';
 import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
 import { applyLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
-import { applyBadges, clearBadges, treatmentFor, DEFAULT_TREATMENT } from './live-badges.js';
+import { applyBadges, clearBadges, DEFAULT_TREATMENT } from './live-badges.js';
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
@@ -21,114 +22,82 @@ export const GO_SOURCE = 'live-go';
 /** Go (#400): the vehicles heading toward the rider are drawn as compact coloured markers: the route number inside and
  * a pointer on the side it is heading. Times and distances are in Go's list, never beside a marker (Chris, 2026-12-11).
  * How a marker looks is all here (goLayers, pillImage, tipImage), so another marker design swaps in at one place. */
-export const underGo = (layer) => layer.id.startsWith('live-go-');
-/** A secondary marker (a vehicle that is not heading the rider's way) is drawn fainter than the main ones. */
-const GO_REST = ['case', ['boolean', ['get', 'rest'], false], 0.7, 1];
 export function goLayers() {
-  // The marker and its pointer always draw (allow-overlap), at the vehicle's true place, and sit BEHIND the map's names and badges
-  // (belowLabels, like Live's own pins): a name or a line badge is never covered by a marker (#422; Principles 2 and 4), and no
-  // name yields to one. Where they meet, the marker is under the lettering, not moved or left out (Principle 1). The number's size (`size`) and the pointer's (`tip`) come with each point
-  // (go.js bubbleData): the bus being caught is larger than the rest.
-  const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
+  // The marker and its pointer always draw (allow-overlap), at the vehicle's true place, and sit ABOVE the map's names and badges.
+  // A marker's body takes part in label placement (icon-ignore-placement false), so a name or badge that would sit under one yields
+  // (drops) while the marker is never moved or hidden: only text gives way (Chris, 2026-12-11; Principles 1 and 4). Secondary
+  // markers (not heading the rider's way) are smaller, not fainter, so every marker reads at full colour. The number's size (`size`)
+  // and the pointer's (`tip`) come with each point (go.js bubbleData); the capsules shrink a little when the map is zoomed out.
+  const draw = { 'icon-allow-overlap': true, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
-      layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': ['get', 'tip'] } },
-    { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
-      layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [1, 2, 1, 2], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
-        'text-size': ['get', 'size'], 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
-      paint: { 'text-color': '#ffffff', 'icon-opacity': GO_REST, 'text-opacity': GO_REST } },
+      layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) } },
+    { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE, filter: ['has', 'pill'],
+      layout: { ...draw, 'icon-ignore-placement': false, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) } }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
   ];
 }
 // The marker's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
 const PILL_SLOTS = ['#1f6fd1', '#0b7a73', '#6a4fc2', '#a0527a', '#566474'];
-// A stadium 36 x 20 px with one thin line round it (dark on the light map, light on the dark one), drawn at 2x. Kept
-// tight: the number nearly fills it and a one-digit route is nearly a circle, as on the departures map Chris gave as the reference.
-function pillImage(fill, theme) {
-  const canvas = document.createElement('canvas'); canvas.width = 88; canvas.height = 56;
-  const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-  // Two arcs (roundRect is missing from older Safari).
-  ctx.beginPath(); ctx.arc(14, 14, 10, Math.PI / 2, -Math.PI / 2); ctx.arc(30, 14, 10, -Math.PI / 2, Math.PI / 2); ctx.closePath();
-  ctx.fillStyle = fill; ctx.fill();
-  ctx.lineJoin = 'round'; ctx.lineWidth = 1.5; ctx.strokeStyle = theme === 'dark' ? 'rgba(240,244,250,0.92)' : 'rgba(12,18,26,0.9)'; ctx.stroke();
-  return ctx.getImageData(0, 0, 88, 56);
-}
-const PILL_STRETCH = { pixelRatio: 2, stretchX: [[28, 60]], stretchY: [[24, 32]], content: [16, 12, 72, 44] };
-function tipImage() {
-  // A white pointer with a dark outline, drawn about the image's centre; the layer's icon-offset slides it out to the
-  // marker's edge on the side the vehicle is heading (rotated with the vehicle's bearing).
-  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 40;
-  const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-  ctx.beginPath(); ctx.moveTo(10, 5.5); ctx.lineTo(4.5, 14); ctx.lineTo(15.5, 14); ctx.closePath();
-  ctx.lineJoin = 'round'; ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(12,18,26,0.9)'; ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.fill();
-  return ctx.getImageData(0, 0, 40, 40);
-}
-
-/** Reinstalled above the drawing after a theme change; zoom gates apply continuously. */
-export function vehicleLayers(theme) {
-  const p = PALETTES[theme];
-  const common = {
-    'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map',
-    'icon-allow-overlap': true, 'icon-ignore-placement': true,
-    'text-font': ['Overpass ExtraBold'], 'text-rotation-alignment': 'viewport',
-    'text-optional': true,
-  };
+/** Reinstalled above the drawing after a theme change; zoom gates apply continuously.
+ * Every vehicle is one language (live-markers.js): a capsule that never rotates, the route's text level inside it, and a
+ * separate pointer that sits past the capsule's edge on the vehicle's bearing. Below `NUMBERS_FROM` a bus is a small round
+ * body in its service colour (no text) with an attached heading nose from z10; trains take their capsule from `TRAINS_FROM`. Every vehicle at every zoom, at its true place.
+ * The layers sit ABOVE the map's names. A body (capsule or dot) takes part in label placement (icon-ignore-placement false)
+ * and always draws (allow-overlap): a name or badge that would sit under a vehicle yields (drops); the vehicle never moves or hides. */
+export function vehicleLayers() {
+  const draws = { 'icon-allow-overlap': true };
+  const base = (id, extra) => ({ id, type: 'symbol', source: 'live-vehicles', ...extra });
+  const hasMode = (mode, key) => ['all', ['==', ['get', 'mode'], mode], ['has', key]];
+  // A round body: its own image per service colour (`dot` on the point).
+  const dot = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'dot'),
+    layout: { ...draws, 'icon-ignore-placement': false, 'icon-image': ['get', 'dot'], 'icon-size': scaled(ramp, 1) }, paint: { 'icon-opacity': offOpacity } });
+  // A bus dot at z10–12: one joined silhouette with a small heading nose; an unknown heading keeps the plain circle.
+  const busHeading = base('live-bus-dot-headings', { minzoom: DOT_TIPS_FROM, maxzoom: NUMBERS_FROM, filter: hasMode('bus', 'dot'),
+    layout: { ...draws, 'icon-ignore-placement': false, 'icon-image': ['case', ['has', 'dotHeading'], ['get', 'dotHeading'], ['get', 'dot']],
+      'icon-rotate': ['case', ['has', 'dotHeading'], ['get', 'bearing'], 0], 'icon-rotation-alignment': 'map', 'icon-size': scaled(BUS_DOT_RAMP, 1) },
+    paint: { 'icon-opacity': offOpacity } });
+  // A train's round body keeps its separate pointer below its capsule threshold.
+  const dotTip = (id, mode, r, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'dot'),
+    layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': dotTipOffset(r), 'icon-size': scaled(ramp, DOT_TIP) },
+    paint: { 'icon-opacity': offOpacity } });
+  // The pointer of a capsule: per-point scale and offset (tipFor, from the capsule's own measured size); `ramp` shrinks both together.
+  const capTip = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
+    layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': scaledBy(ramp, ['get', 'tip']) },
+    paint: { 'icon-opacity': offOpacity } });
+  const capsule = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
+    layout: { ...draws, 'icon-ignore-placement': false, 'icon-image': ['get', 'pill'], 'icon-size': scaled(ramp, 1), 'symbol-sort-key': ['get', 'z'] }, // the route's text is in the image
+    paint: { 'icon-opacity': offOpacity } });
   return [
-    // Every vehicle at every zoom (2026-12-09). Below NUMBERS_FROM a bus is a small dot made
-    // for its own size (drawn near native pixels, so it stays crisp rather than a shrunk pin)
-    // with a long, visible heading tip; the pin takes over at NUMBERS_FROM at the same size.
-    { id: 'live-bus-dots', type: 'symbol', source: 'live-vehicles', maxzoom: NUMBERS_FROM,
-      filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common,
-        'icon-image': 'live-bus-dot', 'icon-size': DOT_SIZE,
-      }, paint: { 'icon-opacity': offOpacity } },
-    { id: 'live-buses', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
-      filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common,
-        'icon-image': 'live-bus', 'icon-size': PIN_SIZE,
-      }, paint: { 'icon-opacity': offOpacity } },
-    // The number sits on the side of its own pin that live-numbers.js found clear of map
-    // labels (`side`); pins may overlap each other, numbers never sit on a name. The layer is behind the map's names
-    // (underTrains) and takes part in the renderer's own collision (no allow-overlap), so a number the renderer finds
-    // on a name, a badge or another number drops at once, before live-numbers.js has looked again (#418; Principles 4, 2).
-    // The pin stays; only its number's text drops.
-    { id: 'live-bus-numbers', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
-      filter: ['all', ['==', ['get', 'mode'], 'bus'], ['!=', ['get', 'side'], 'x']], layout: {
-        'text-font': ['Overpass ExtraBold'], 'text-field': ['get', 'route'],
-        'text-size': NUMBER_PX,
-        'text-anchor': ['match', ['get', 'side'], 'r', 'left', 'l', 'right', 't', 'bottom', 'top'],
-        'text-offset': ['match', ['get', 'side'], 'r', ['literal', [0.75, 0]], 'l', ['literal', [-0.75, 0]], 't', ['literal', [0, -0.7]], ['literal', [0, 0.7]]],
-        'text-allow-overlap': false, 'text-ignore-placement': false,
-        'text-rotation-alignment': 'viewport',
-      }, paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 1.5, 'text-opacity': offOpacity } },
-    { id: 'live-train-dots', type: 'symbol', source: 'live-vehicles', maxzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
-        'icon-image': ['concat', 'live-raildot-', ['get', 'route']],
-        'icon-size': TRAIN_DOT_SIZE,
-      }, paint: { 'icon-opacity': offOpacity } },
-    { id: 'live-trains', type: 'symbol', source: 'live-vehicles', minzoom: TRAINS_FROM,
-      filter: ['==', ['get', 'mode'], 'rail'], layout: { ...common,
-        'icon-image': ['concat', 'live-rail-', ['get', 'route']],
-        // A train is drawn at its reported place and heading, even on another train (Chris, 2026-12-11; #426): no offset.
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.15],
-        'text-field': ['get', 'route'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9.75, 9, 16, 13],
-        // Trains stacked on one spot all stay on it. Only the letter yields: the renderer drops a letter that meets a name or another
-        // letter (text-optional keeps the pin), so letters never print over each other (#366) and no mark moves (#426; Principles 1, 4).
-        'text-allow-overlap': false, 'text-ignore-placement': false,
-      }, paint: { 'text-color': ['get', 'ink'], 'icon-opacity': offOpacity, 'text-opacity': offOpacity } },
+    // Buses. Below NUMBERS_FROM a small round body, from there the capsule with its number in it.
+    dot('live-bus-dots', 'bus', BUS_DOT_RAMP, { maxzoom: DOT_TIPS_FROM }),
+    busHeading,
+    capTip('live-bus-tips', 'bus', BUS_CAP_RAMP, { minzoom: NUMBERS_FROM }),
+    capsule('live-buses', 'bus', BUS_CAP_RAMP, { minzoom: NUMBERS_FROM }),
+    // Trains: the same capsule, the line's colour and letter; drawn after (over) the buses.
+    dotTip('live-train-dot-tips', 'rail', DOT.rail, TRAIN_DOT_RAMP, { minzoom: DOT_TIPS_FROM - 1, maxzoom: TRAINS_FROM }),
+    dot('live-train-dots', 'rail', TRAIN_DOT_RAMP, { maxzoom: TRAINS_FROM }),
+    capTip('live-train-tips', 'rail', TRAIN_CAP_RAMP, { minzoom: TRAINS_FROM }),
+    capsule('live-trains', 'rail', TRAIN_CAP_RAMP, { minzoom: TRAINS_FROM }),
   ];
 }
-
-// Sizes in CSS px of the mark's body diameter come from the images: the bus dot image has an
-// 8 px body, the pin image an 11 px body. The dot reaches the pin's size at NUMBERS_FROM.
-const DOT_SIZE = ['interpolate', ['linear'], ['zoom'], 0, 0.6, 8, 0.7, 10, 0.82, NUMBERS_FROM, 0.95];
-const PIN_SIZE = ['interpolate', ['linear'], ['zoom'], NUMBERS_FROM, 0.72, 16, 1.0];
-const TRAIN_DOT_SIZE = ['interpolate', ['linear'], ['zoom'], 0, 0.7, 8, 0.85, TRAINS_FROM, 1.05];
-const NUMBER_PX = 11.5;
+// Zoom ramps: [zoom, factor] stops. A round body grows into the size where the capsule takes over; a capsule is smaller when the map
+// is zoomed out so a crowd downtown at z12-14 stays calm; its pointer is scaled by the same factor (the capsule and its pointer stay together).
+// Bus dots carry an attached heading nose only from DOT_TIPS_FROM: further out a heading cue is noise.
+const DOT_TIPS_FROM = 10;
+const BUS_DOT_RAMP = [[0, 0.6], [8, 0.7], [10, 0.82], [NUMBERS_FROM, 0.95]];
+const TRAIN_DOT_RAMP = [[0, 0.7], [8, 0.85], [TRAINS_FROM, 1.05]];
+const BUS_CAP_RAMP = [[NUMBERS_FROM, 0.76], [14, 0.92], [15, 1]];
+const TRAIN_CAP_RAMP = [[TRAINS_FROM, 0.78], [NUMBERS_FROM, 0.8], [14, 0.92], [15, 1]];
+/** `value` (a number or expression) times the ramp's factor at each zoom. */
+function scaledBy(ramp, value) {
+  if (ramp.length === 1) return value;
+  return ['interpolate', ['linear'], ['zoom'], ...ramp.flatMap(([z, k]) => [z, ['*', value, k]])];
+}
+const scaled = (ramp, base) => (ramp.length === 1 ? base : ['interpolate', ['linear'], ['zoom'], ...ramp.flatMap(([z, k]) => [z, base * k])]);
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export const underLabels = (layer) => layer.id === 'live-alert-routes';
-/** Vehicle marks sit behind each sheet's labels (names win), like a line's alert mark: a train stops
- * at its station, and its larger ringed pin must never cover the station's or place's name. Buses go
- * with them, below the trains, so a crowd of buses never buries a train's letter. A bus's number goes with its pin, behind the names, where
- * the renderer's collision keeps it off every name, badge and other number. */
-export const underTrains = (layer) => ['live-bus-dots', 'live-buses', 'live-bus-numbers', 'live-train-dots', 'live-trains'].includes(layer.id);
+export const LIGHT_FADE = 0.4, DARK_FADE = 0.78;
+const VEHICLE_LAYERS = ['live-bus-dot-headings', 'live-bus-dots', 'live-bus-tips', 'live-buses', 'live-train-dot-tips', 'live-train-dots', 'live-train-tips', 'live-trains'];
 export function alertLayers() {
   // Placement (Mac jobs 116/118/124/128): a line's mark (the first layer, `underLabels`) sits
   // above street names and below place/station labels, so names paint over it and are never
@@ -166,45 +135,6 @@ function badge(kind, ground) {
   else { ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('E', 14, 14.5); ctx.beginPath(); ctx.moveTo(6, 20); ctx.lineTo(22, 8); ctx.stroke(); }
   return ctx.getImageData(0, 0, 56, 56);
 }
-
-// A rounded directional mark, derived from the existing vehicle symbol. Its rim separates
-// it from the line below; the route letter remains upright while the arrow turns.
-// `r` is the body radius and `reach` how far the heading tip sits from the centre, both in
-// CSS px; the dot images are drawn at their own size instead of shrinking the pin.
-function arrow(color, rim, { r, reach, rimWidth, box = 28 }, ring = null, halo = 0) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = box * 2;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
-  const c = box / 2, tip = c - r * reach;
-  const spread = Math.acos(1 / reach);
-  ctx.beginPath();
-  ctx.moveTo(c, tip);
-  ctx.arc(c, c, r, -Math.PI / 2 - spread, -Math.PI / 2 + spread, true);
-  ctx.closePath();
-  ctx.lineJoin = 'round';
-  if (ring) { // contrast outline outside the ground rim, so a train never reads as a badge
-    if (halo) { ctx.shadowColor = color; ctx.shadowBlur = halo * 2; } // soft glow in the line's colour (shadow blur is in canvas px)
-    ctx.strokeStyle = ring.color;
-    ctx.lineWidth = rimWidth + 2 * ring.width;
-    ctx.stroke();
-    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
-  }
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = rimWidth;
-  ctx.stroke();
-  ctx.fillStyle = color;
-  ctx.fill();
-  return ctx.getImageData(0, 0, box * 2, box * 2);
-}
-export const MARKS = {
-  pin: { r: 5.5, reach: 1.5, rimWidth: 3 },
-  trainPin: { r: 8, reach: 1.5, rimWidth: 3 },
-  trainPinPointy: { r: 8, reach: 1.8, rimWidth: 3 },
-  trainDotPointy: { r: 6.5, reach: 2.6, rimWidth: 2, box: 30 },
-  dot: { r: 4, reach: 2.1, rimWidth: 2, box: 20 },
-  trainDot: { r: 6.5, reach: 2.1, rimWidth: 2, box: 30 },
-};
 
 export function initLive(map, { meta, directory, theme, changed = () => {}, controlled = false, onToggle = () => {} }) {
   const button = document.querySelector('#live-button');
@@ -248,7 +178,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   const stopListening = onStoppedAll(() => { nowData && recomputeNow(); });
   let said = status.textContent;
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
-  const draw = (data) => { positions = data; map.getSource('live-vehicles')?.setData(data); };
+  const draw = (data) => { positions = data; if (routes && map.getStyle?.()) decorate(data); map.getSource('live-vehicles')?.setData(data); };
 
   let reinstalled = false;
   function install() {
@@ -268,19 +198,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       }
       return map.hasImage(name) ? map.updateImage(name, pixels) : map.addImage(name, pixels, { pixelRatio: 2 });
     };
-    image('live-bus', arrow(p.name, p.ground, MARKS.pin));
-    image('live-bus-dot', arrow(p.name, p.ground, MARKS.dot));
-    for (const [id, r] of routes) if (r.mode === 'rail') {
-      const name = `live-rail-${id}`;
-      const ink = r.color ? railInk(theme(), r.color) : { line: p.name, ink: p.ground };
-      const t = treatmentFor(treatment).train;
-      const ring = t.ring ? { color: p.name, width: t.ring } : null;
-      const room = t.ring ? 2 * Math.ceil(t.ring + (t.halo ?? 0)) + (t.pointy ? 22 : 8) : 0;
-      const pin = { ...(t.pointy ? MARKS.trainPinPointy : MARKS.trainPin), ...(ring ? { box: 28 + room } : {}) };
-      const dot = { ...(t.pointy ? MARKS.trainDotPointy : MARKS.trainDot), ...(ring ? { box: MARKS.trainDot.box + room } : {}) };
-      image(name, arrow(ink.line, p.ground, pin, ring, t.halo));
-      image(`live-raildot-${id}`, arrow(ink.line, p.ground, dot, ring, t.halo));
-    }
+    if (!map.hasImage(TIP_IMAGE)) map.addImage(TIP_IMAGE, tipImage(), { pixelRatio: 2 }); // capsules and round bodies are made per service colour when first needed (pillOf)
     if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
     // A per-drawing copy made before the sheets installed carries that drawing's narrow zoom
     // band; the same copy made after (button path) carries the layer's own wide band (the live
@@ -301,11 +219,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (have && (have.minzoom !== copy.minzoom || have.maxzoom !== copy.maxzoom)) map.removeLayer(copy.id);
       if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     };
-    const labelBase = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
-    for (const layer of vehicleLayers(theme())) {
-      if (!underTrains(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
-      for (const { before, layer: copy } of belowLabels(labelBase, layer)) putCopy(copy, before);
-    }
+    for (const layer of vehicleLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer); // above the names: they yield to a vehicle
     if (on) styleBadges();
     if (goFaded) fadeMarks();
     if (goQuiet) quietMap();
@@ -318,13 +232,14 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
     }
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
+    decorate(positions); map.getSource('live-vehicles')?.setData(positions);
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
-    for (const layer of goLayers(theme())) for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
+    for (const layer of goLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer);
     // Drop stale per-drawing copies this install did not derive (e.g. a narrow `…-0` copy from
     // before the sheets were in): they stay in the stack and steal text placement from the wide
     // copies (#424 gate Q4 rerun, Mac job 302: failures always retained `-0` copies, passes none).
     // Only live.js adds `live-*` layers, so nothing else can be removed here.
-    const keepLayers = new Set([...vehicleLayers(theme()), ...alertLayers(), ...goLayers(theme())].map((l) => l.id));
+    const keepLayers = new Set([...vehicleLayers(), ...alertLayers(), ...goLayers()].map((l) => l.id));
     for (const l of (typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [])) {
       if (l.id.startsWith('live-') && !keepLayers.has(l.id) && !keepCopies.has(l.id)) map.removeLayer(l.id);
     }
@@ -501,24 +416,44 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   // Go (#400) reads what Live already holds: the vehicles it drew (with their trips and real bearings),
   // the alerts it drew and the snapshot's feed time. Nothing here is asked of the relay again.
-  const FADED = ['*', 0.4, offOpacity];
+  // Go dims the vehicles not heading your way, never hides them: on the dark ground a 0.4 fade fell into the background, so dark keeps a floor (a capsule's light outline stays well over 3:1).
+  const fadedOpacity = () => ['*', theme() === 'dark' ? DARK_FADE : LIGHT_FADE, offOpacity];
   // A route's marker: its fill (rail's own colour, a bus's tier in the data's order) and the image of that fill, made
   // when first needed and again after a new style, so a marker never waits on the moment Live's layers were installed.
-  function pillOf(route) {
-    const known = pillFor.get(route);
-    if (known && map.hasImage(known.name)) return known;
+  // The fill of a route's marker: rail's own line colour (kept true: which line is a fact), a bus's tier colour darkened just enough for
+  // white text at 4.5:1 (live-markers.js readableFill). The text colour on it is white, or dark ink on a light line colour (inkOn).
+  function fillOf(route) {
     const r = routes?.get(route);
+    if (r?.mode === 'rail' && r.color) return railInk(theme(), r.color).line;
     const tiers = routes ? tierOrder([...routes.values()]) : [], slot = r ? tiers.indexOf(r.tier) : -1;
-    const fill = r?.mode === 'rail' && r.color ? railInk(theme(), r.color).line : PILL_SLOTS[slot < 0 ? PILL_SLOTS.length - 1 : Math.min(slot, PILL_SLOTS.length - 2)];
-    const name = `live-go-pill-${fill.slice(1)}`;
-    try {
-      if (!map.hasImage(name)) map.addImage(name, pillImage(fill, theme()), PILL_STRETCH);
-      if (!map.hasImage('live-go-tip-white')) map.addImage('live-go-tip-white', tipImage(), { pixelRatio: 2 });
-    } catch { return null; } // a style still loading: the next refresh draws it
-    const made = { name, fill };
-    pillFor.set(route, made);
-    return made;
+    return readableFill(PILL_SLOTS[slot < 0 ? PILL_SLOTS.length - 1 : Math.min(slot, PILL_SLOTS.length - 2)]);
   }
+  // A route's capsule at a text size: the image is made when first needed (and again after a new style), its text drawn into it.
+  let fontLoad = null;
+  function pillOf(route, text = shortRoute(route), size = LIVE_TEXT.bus) {
+    const key = `${route}|${size}`, known = pillFor.get(key);
+    if (known && map.hasImage(known.name)) return known;
+    if (typeof document !== 'undefined' && document.fonts && !document.fonts.check(FONT_CHECK)) {
+      // The page's face is not in yet: draw nothing this round rather than a capsule in another face.
+      fontLoad ??= document.fonts.load(FONT_CHECK).catch(() => {}).then(() => { fontLoad = null; pillFor = new Map(); if (on) refresh(); });
+      return null;
+    }
+    const fill = fillOf(route), ink = inkOn(fill), name = `cap-${theme()}-${size}-${fill.slice(1)}-${text}`;
+    try {
+      const ratio = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 2)));
+      const isRail = routes?.get(route)?.mode === 'rail';
+      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c,
+        dot: `dot-${isRail ? 'r' : 'b'}-${theme()}-${fill.slice(1)}`, ...(isRail ? {} : { dotHeading: `dot-heading-${theme()}-${fill.slice(1)}` }) }; })();
+      if (!map.hasImage(name)) map.addImage(name, made.c.data, { pixelRatio: made.c.pixelRatio });
+      const r = isRail ? DOT.rail : DOT.bus, dotTheme = isRail ? 'light' : theme();
+      if (!map.hasImage(made.dot)) map.addImage(made.dot, dotImage(fill, r, { theme: dotTheme }), { pixelRatio: 2 });
+      if (made.dotHeading && !map.hasImage(made.dotHeading)) map.addImage(made.dotHeading, dotImage(fill, r, { theme: dotTheme, heading: true }), { pixelRatio: 2 });
+      if (!map.hasImage(TIP_IMAGE)) map.addImage(TIP_IMAGE, tipImage(), { pixelRatio: 2 });
+      pillFor.set(key, made);
+      return made;
+    } catch { return null; } // a style still loading: the next refresh draws it
+  }
+  const decorate = (data) => decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor);
   // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and alert badges step back so
   // the vehicles heading their way are what the eye lands on. Paint only. Go sets it again on every refresh, because
   // the map swaps drawings as it zooms and a new style has its own layers; leaving Go puts each value back.
@@ -552,9 +487,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   function fadeMarks() {
     if (typeof map.getStyle !== 'function') return;
     for (const l of map.getStyle()?.layers ?? []) {
-      const base = ['live-bus-dots', 'live-buses', 'live-train-dots', 'live-trains', 'live-bus-numbers'].find((id) => l.id.startsWith(id));
+      const base = VEHICLE_LAYERS.find((id) => l.id.startsWith(id));
       if (!base) continue;
-      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? FADED : offOpacity);
+      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? fadedOpacity() : offOpacity);
       // A vehicle drawn as a Go pill has no second, small mark or number under it (they showed through the pill).
       if (!markFilters.has(l.id)) markFilters.set(l.id, l.filter ?? null);
       const own = markFilters.get(l.id);
@@ -578,14 +513,19 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     feedAt: () => feed.state().latest?.vehicles?.at ?? null,
     // `data` is go.js's bubbleData; each point takes its pill from its route (rail's own colour, a bus's tier).
     draw(data) {
-      goData = { type: 'FeatureCollection', features: data.features.map((f) => ({ ...f, properties: { ...f.properties, pill: pillOf(f.properties.route)?.name } })).filter((f) => f.properties.pill) };
+      goData = { type: 'FeatureCollection', features: data.features.map((f) => {
+        const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size);
+        if (!made) return null;
+        const bearing = f.properties.bearing;
+        return { ...f, properties: { ...f.properties, pill: made.name, text, ...(bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh])) } };
+      }).filter(Boolean) };
       map.getSource(GO_SOURCE)?.setData(goData);
       const ids = goData.features.map((f) => f.properties.id).sort();
       if (ids.join() !== pilled.join()) { pilled = ids; fadeMarks(); }
     },
     clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); pilled = []; this.quiet(false); this.fade(false); },
     // The fill of a route's marker, for the same badge in Go's list.
-    fill: (route) => pillOf(route)?.fill ?? null,
+    fill: (route) => (routes?.get(route) ? fillOf(route) : null),
     // Step the network back (see quietMap); safe to call on every refresh.
     quiet(on) { const was = goQuiet; goQuiet = !!on; quietMap(); if (was !== goQuiet) fadeMarks(); },
     // The vehicles not heading toward the rider stay as Live's small marks, faded.
@@ -615,8 +555,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       // once the style is loaded, so nothing is lost by waiting.
       if (!routes || !map.getSource('live-vehicles') || !map.getSource('live-alerts') || !map.getSource(GO_SOURCE)) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
-        under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains), ...goLayers(t)].flatMap((l) => belowLabels(base, l)),
-        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l))] };
+        under: alertLayers().filter(underLabels).flatMap((l) => belowLabels(base, l)),
+        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(), ...goLayers()] };
     },
   };
 }

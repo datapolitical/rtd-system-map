@@ -1,6 +1,17 @@
 ## Decision log
 
 - 2026-12-12: How the map feels to use comes second only to accuracy. Chris: "UX is the most important thing other than it being informationally accurate. When I say that the design needs to look great, I am also talking about the user experience more broadly." Principle 2 now covers being a pleasure to use (every pan, zoom and tap answers at once, nothing pops in after a pan) as well as readability. The Quality floor gains "Smooth in use" with budgets, and the review card gains a Smooth gate. Why: Go felt slow on his phone (#469), and nothing had looked for it. The card was judged from still captures, Go's done-when was picking a look from pictures (#400), and the scripts in `qa/perf` time only the first load and are not checks. The check that measures it is #471.
+- 2026-12-12: Vehicle-marker v5 candidate: tighter even capsule side padding
+  with the same type and height. Chris clarified that dark-mode clutter was
+  the zoomed-out bus-dot field, not the close-up capsules. At z10–12 the
+  separate white bus pointer becomes a short attached heading nose; below
+  z10 the body remains round. Dark bus dots retain their full service-colour
+  fill but use a thinner muted rim and no shadow. An unknown heading keeps
+  its body without a nose. Every vehicle keeps its reported centre and
+  heading (1); type and dot visibility are retained (2); joined silhouettes
+  reduce grit (5, 6). Closed-stop Xs and route-alert ! badges are unchanged
+  and explained on the choice sheets; #447 tracks shrinking those. Both
+  v5 theme choices remain pending, with real-data Mac checks required.
 - 2026-12-11: The bimodal load time and the late sheet-1 tile of #417 were headless Chromium's software GL, not the site (no site code changed). On a branch preview the tiles are in by about 25-240 ms; a ~1 s main-thread block starts at about 480 ms (SwiftShader drawing the first sheet), and `load` fires inside it (fast, ~0.5 s) or after it (slow, ~1.4 s), so the tile message looked late. With the Mac's GPU (Metal) there is no block over 70 ms and `load` is steady: first ~450-470 ms, return ~290-310 ms. The measuring scripts now use the GPU by default on a Mac (`qa/perf/browser-args.mjs`). Serves Principle 2 (readable and quick on a phone) by making measurements truthful.
 - 2026-12-11: Stop-group key fully on screen (#423, Principle 2): the key kept its natural width wherever it stood (`width: max-content`, capped by the screen), and its corner placement is clamped inside the map, so measuring it at the right edge no longer measures the squeezed width and pushes it off the edge. Vehicle markers untouched; the key still picks a free corner covering the least of the network.
 - 2026-12-11: Go's opening zoom race fixed (issue #419, from #405). Go opened
