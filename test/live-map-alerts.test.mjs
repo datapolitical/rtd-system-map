@@ -182,6 +182,6 @@ test('a layer with its own maxzoom keeps it in every copy behind the labels (tra
   const out = belowLabels(base, { id: 'live-train-dots', minzoom: 0, maxzoom: 9.75 });
   assert.deepEqual(out.map((x) => [x.layer.minzoom, x.layer.maxzoom]), [[8, 9.75]]);
   const { vehicleLayers, goLayers, underLabels } = await import('../public/js/live.js');
-  assert.deepEqual(vehicleLayers().map((l) => l.id), ['live-bus-dot-tips', 'live-bus-dots', 'live-bus-tips', 'live-buses', 'live-train-dot-tips', 'live-train-dots', 'live-train-tips', 'live-trains'], 'a pointer under its body, trains over buses');
+  assert.deepEqual(vehicleLayers().map((l) => l.id), ['live-bus-dots', 'live-bus-dot-headings', 'live-bus-tips', 'live-buses', 'live-train-dot-tips', 'live-train-dots', 'live-train-tips', 'live-trains'], 'bus dots carry their heading in one image; capsule pointers under bodies, trains over buses');
   assert.equal([...vehicleLayers(), ...goLayers()].filter(underLabels).length, 0, 'no vehicle layer goes behind the names: they yield to a vehicle');
 });
