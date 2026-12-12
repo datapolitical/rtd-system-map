@@ -70,9 +70,11 @@ export const TAP_LABELS = (l) => l.cls === 'bus-number' || l.cls === 'bus-stack'
 export function mapTargets(rec, reach) {
   if (!(reach > 0)) return [];
   const grow = (b) => [b[0] - reach, b[1] - reach, b[2] + 2 * reach, b[3] + 2 * reach];
+  // A mark cut by the screen's edge shows only part of itself: its box says nothing about its size.
+  const clipped = (b) => b[0] < 1 || b[1] < 1 || b[0] + b[2] > rec.size.w - 1 || b[1] + b[3] > rec.size.h - 1;
   const out = [];
-  for (const m of rec.marks ?? []) if (TAP_MARKS(m) && m.ink > 0.1) out.push({ sel: `map:${m.cls}`, name: m.id != null ? `${m.cls} ${m.id}` : m.cls, kind: 'map', drawn: m.box, box: grow(m.box), key: m.key });
-  for (const l of rec.labels ?? []) if (TAP_LABELS(l) && l.box) out.push({ sel: `map:${l.cls}`, name: String(l.text ?? l.cls), kind: 'map', drawn: l.box, box: grow(l.box), key: l.key });
+  for (const m of rec.marks ?? []) if (TAP_MARKS(m) && m.ink > 0.1 && !clipped(m.box)) out.push({ sel: `map:${m.cls}`, name: m.id != null ? `${m.cls} ${m.id}` : m.cls, kind: 'map', drawn: m.box, box: grow(m.box), key: m.key });
+  for (const l of rec.labels ?? []) if (TAP_LABELS(l) && l.box && !clipped(l.box)) out.push({ sel: `map:${l.cls}`, name: String(l.text ?? l.cls), kind: 'map', drawn: l.box, box: grow(l.box), key: l.key });
   return out;
 }
 

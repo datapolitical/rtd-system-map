@@ -53,8 +53,9 @@ test('target-small: findings (fault) for the planted pair, note for under 44, no
 });
 
 test('map targets: a mark is tappable at its drawn box grown by the page\'s reach', () => {
-  const r = rec({ marks: [{ cls: 'station', key: 'k', id: 1, box: [100, 100, 6, 6], ink: 1 }], labels: [] });
+  const r = rec({ marks: [{ cls: 'station', key: 'k', id: 1, box: [100, 100, 6, 6], ink: 1 }, { cls: 'station', key: 'e', id: 2, box: [0, 100, 3, 6], ink: 1 }], labels: [] }); // the second is cut by the screen's edge
   const t = mapTargets(r, 9);
+  assert.equal(t.length, 1);
   assert.deepEqual(t[0].box, [91, 91, 24, 24]);
   assert.equal(judgeTargets(t)[0].verdict, 'ok');
   assert.deepEqual(mapTargets(r, null), []);
