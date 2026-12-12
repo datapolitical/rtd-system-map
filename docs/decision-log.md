@@ -1,5 +1,7 @@
 ## Decision log
 
+- 2026-12-11: Stop-group key fully on screen (#423, Principle 2): the key kept its natural width wherever it stood (`width: max-content`, capped by the screen), and its corner placement is clamped inside the map, so measuring it at the right edge no longer measures the squeezed width and pushes it off the edge. Vehicle markers untouched; the key still picks a free corner covering the least of the network.
+
 - 2026-12-11: DESIGN.md split (docs only): moved verbatim, with pointers left in DESIGN.md, the decision log to docs/decision-log.md, the V1/V2 red-team reviews to docs/red-team-reviews.md, Sources to docs/sources.md and "Why: the research behind these choices" to docs/research.md, so DESIGN.md stays short enough for agents to absorb its priorities. Principles stays first and unchanged; no other wording changed.
 - 2026-12-11: Go, names after leaving it (#400): a name that a Go marker
   pushed to the other side of its station stays there after Go is left, until

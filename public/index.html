@@ -394,7 +394,7 @@
   #card .rows i.selected { outline: 2px solid var(--ink); outline-offset: 2px; }
   #card .rows em { font-style: normal; word-spacing: 0.15em; }
   /* The stop groups' key (main.js, placeKey, #198): RTD's table for its lettered stops, set on the screen in a free corner and faded in and out as the map moves. */
-  #key { all: unset; box-sizing: border-box; position: absolute; left: 0; top: 0; display: grid; gap: 3px; padding: 7px 10px 8px; background: var(--card); color: var(--ink);
+  #key { all: unset; box-sizing: border-box; position: absolute; left: 0; top: 0; width: max-content; max-width: calc(100% - 24px); display: grid; gap: 3px; padding: 7px 10px 8px; background: var(--card); color: var(--ink);
     border-radius: 10px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-touch-callout: none;
     opacity: 1; transition: opacity 200ms ease-out; }
   #key.off { opacity: 0; pointer-events: none; transition-duration: 150ms; }
