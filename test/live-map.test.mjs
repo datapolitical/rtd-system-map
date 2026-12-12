@@ -121,14 +121,15 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
     assert.deepEqual(bus.paint['icon-opacity'], ['case', ['boolean', ['get', 'off'], false], 0.45, 1]);
     assert.deepEqual(busDots.paint['icon-opacity'], bus.paint['icon-opacity']);
     assert.equal(numbers.minzoom, 12);
-    assert.equal(numbers.layout['text-allow-overlap'], true);
+    assert.equal(numbers.layout['text-allow-overlap'], false, 'the renderer drops a number that meets a name (#418)');
     assert.equal(numbers.minzoom, NUMBERS_FROM, 'actual fractional camera gate, independent of integer symbol layout zoom');
     assert.deepEqual(numbers.layout['text-field'], ['get', 'route']);
     assert.equal(train.paint['icon-opacity'][2], 0.45);
     assert.deepEqual(train.paint['text-opacity'], train.paint['icon-opacity']);
     assert.equal(train.layout['text-rotation-alignment'], 'viewport');
-    assert.equal(train.layout['text-allow-overlap'], true, 'a rendered train cannot lose its route to a label collision');
-    assert.equal(train.layout['text-ignore-placement'], true);
+    assert.equal(train.layout['text-allow-overlap'], false, 'a train letter drops when it meets a name or another letter; the pin never moves or drops (#426)');
+    assert.equal(train.layout['icon-allow-overlap'], true, 'a rendered train pin always draws');
+    assert.equal(train.layout['text-ignore-placement'], false);
   }
 });
 
