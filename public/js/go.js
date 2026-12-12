@@ -131,14 +131,14 @@ export function bubbleText(b) {
  * The text size of a marker's number, in px: the first of the list (the bus the rider is most likely catching)
  * is larger than the rest, so one bus is the obvious one.
  */
-export const MARKER_TEXT = { mine: 13, rest: 11, other: 9 };
+export const MARKER_TEXT = { mine: 13, rest: 11, other: 10 };
 /** Half a marker's width and height in px for `text` set at `size` px: the number, a few px of fill, the rounded ends. */
 export function pillHalf(text, size = MARKER_TEXT.mine) {
   return [0.31 * size * String(text).length + 6, 0.6 * size + 3];
 }
 /** How far a marker's edge is from its centre toward `bearing`, in px. The marker has round ends, so a pointer going off a corner meets the curve. */
-export function pillEdge(text, bearing, size = MARKER_TEXT.mine) {
-  const [hw, hh] = pillHalf(text, size), t = (bearing ?? 0) * RAD;
+export function pillEdge(text, bearing, size = MARKER_TEXT.mine, half = pillHalf(text, size)) {
+  const [hw, hh] = half, t = (bearing ?? 0) * RAD;
   const s = Math.abs(Math.sin(t)), c = Math.abs(Math.cos(t)), a = Math.max(0, hw - hh); // the round ends' centres are `a` either side
   if (c > 1e-6 && hh * s / c <= a) return hh / c; // the flat top or bottom
   return a * s + Math.sqrt(Math.max(0, hh * hh - a * a * c * c));
@@ -146,6 +146,11 @@ export function pillEdge(text, bearing, size = MARKER_TEXT.mine) {
 /** A marker's pointer sits this far beyond the marker's edge (its centre), and is this big, for a number `size` px high. */
 const tipScale = (size) => size / MARKER_TEXT.mine;
 const TIP_GAP = 3, TIP_HALF = 5;
+/** A capsule's pointer for `text` at `size` px heading `bearing`: its scale and its offset in the pointer image's own units (Live and Go share it). */
+export function tipFor(text, bearing, size, half) {
+  const tip = tipScale(size);
+  return { tip, tipOff: [0, -(pillEdge(text, bearing, size, half) / tip + TIP_GAP)] };
+}
 
 /** A route's soonest vehicle only, in the list's order. */
 export function soonestEach(list) {
@@ -186,7 +191,7 @@ export function bubbleData(list) {
   return { type: 'FeatureCollection', features: list.map((b, i) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: b.at },
     properties: { id: b.id, route: b.route, text: String(b.route), label: bubbleWords(b), est: b.est, first: i === 0 && !b.rest, rest: !!b.rest, size: b.size ?? MARKER_TEXT.mine, tip: tipScale(b.size ?? MARKER_TEXT.mine),
-      ...(b.bearing == null ? {} : { bearing: b.bearing, tipOff: [0, -(pillEdge(b.route, b.bearing, b.size ?? MARKER_TEXT.mine) / tipScale(b.size ?? MARKER_TEXT.mine) + TIP_GAP)] }) },
+      ...(b.bearing == null ? {} : { bearing: b.bearing, ...tipFor(b.route, b.bearing, b.size ?? MARKER_TEXT.mine) }) },
   })) };
 }
 

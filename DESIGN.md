@@ -414,6 +414,15 @@ map for right now:
   shrunk pin. A bus number sits beside its own pin, on the side that is clear of
   map labels (station, place, street and route names); pins may overlap each
   other, numbers never cover a name, and a pin ringed by labels shows no number.
+- **Vehicle-marker v5 (choice pending):** Live and Go use level-text capsules
+  with slightly tighter, even side padding. At zoom 10 until bus capsules
+  take over at 12, a bus dot has a short attached nose on its reported
+  heading; an unknown heading keeps a plain circle. Below 10 the dots stay
+  round. The circle's centre, radius and service-colour fill stay fixed.
+  Dark bus dots use a thinner, softer rim and no shadow so their field does
+  not look busier than light; the fill is not faded. Principles 1 and 2 keep
+  facts and visibility ahead of the calmer silhouette (5 and 6). Closed-stop
+  Xs and route-alert ! marks are unchanged; #447 tracks their prominence.
 - **A train off its track is drawn fainter**, at 45%: one more than 200 m
   from its own line's track, as the map draws it (the routes file, read in
   the page and measured at each update; `public/js/track.js`). That is a
