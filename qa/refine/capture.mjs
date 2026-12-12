@@ -36,6 +36,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const waitForMap = (page) => page.waitForFunction(() => { const m = window.sheetsMap; return m && m.loaded() && !m.isMoving(); }, null, { timeout: 30000 });
 const settle = async (page, ms = 1500) => { await waitForMap(page); await page.waitForTimeout(ms); await waitForMap(page); };
 const log = [];
+const BEFORE_ONLY = 'before-only' in args || process.argv.includes('--before-only'); // only Network and Live before Go: for the same pictures from main
 
 // Pixels, not the map's own word for it: is each marker's fill really on the screenshot where the marker is?
 async function markersSeen(ctx, png, marks) {
@@ -66,7 +67,7 @@ const state = (page) => page.evaluate(() => {
 });
 async function shot(page, ctx, tag, { sim = false, check = false } = {}) {
   await page.evaluate((sim) => { document.querySelector('.simloc-tag')?.remove(); if (!sim) return; const t = document.createElement('div'); t.className = 'simloc-tag'; t.textContent = 'simulated location';
-    t.style.cssText = 'position:fixed;left:12px;top:118px;z-index:9999;background:#161c28;color:#fff;font:600 11px system-ui,sans-serif;padding:4px 8px;border-radius:10px'; document.body.appendChild(t); }, sim);
+    t.style.cssText = 'position:fixed;right:12px;top:45%;z-index:9999;background:#161c28;color:#fff;font:600 11px system-ui,sans-serif;padding:4px 8px;border-radius:10px'; document.body.appendChild(t); }, sim);
   const d = await state(page);
   const png = await page.screenshot({ path: path.join(OUT, `${tag}.png`) });
   const seen = check ? await markersSeen(ctx, png, d.marks) : null;
@@ -95,7 +96,7 @@ try {
   for (const place of PLACES) for (const vp of VIEWPORTS) for (const theme of ['light', 'dark']) {
     const base = `${place.key}-${vp.width}x${vp.height}-${theme}`;
     // 1. Location granted (simulated): Go, a picked row, the search opened.
-    {
+    if (!BEFORE_ONLY) {
       const { ctx, page } = await open(vp, theme, place, true);
       await enterGo(page);
       await shot(page, ctx, `${base}-go`, { sim: true, check: true });
@@ -120,6 +121,7 @@ try {
       await page.waitForFunction(() => (window.sheetsMap.getSource('live-vehicles')?.serialize().data?.features?.length ?? 0) > 0, null, { timeout: 25000 }).catch(() => console.log('WARN no live vehicles'));
       await settle(page, 2500);
       const liveBefore = await shot(page, ctx, `${base}-live-before`);
+      if (BEFORE_ONLY) { await ctx.close(); continue; }
       await enterGo(page);
       await shot(page, ctx, `${base}-go-denied`, { check: true });
       await page.click('#live-button'); await settle(page, 1500); await back();
