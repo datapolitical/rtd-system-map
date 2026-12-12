@@ -20,20 +20,40 @@ export function readableFill(fill, min = WHITE_TEXT) {
   return out;
 }
 
-const SHADOW = 'rgba(0,0,0,0.38)';
-/** The capsule: 36 x 20 px (a one-character route is nearly round), a thin outline (dark on the light map, light on the dark one)
- * and a slight shadow below, so vehicles stacked at one place read as separate marks. Drawn at 2x; stretches to its text. */
-export function pillImage(fill, theme) {
-  const canvas = document.createElement('canvas'); canvas.width = 88; canvas.height = 56;
-  const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-  ctx.beginPath(); ctx.arc(14, 14, 10, Math.PI / 2, -Math.PI / 2); ctx.arc(30, 14, 10, -Math.PI / 2, Math.PI / 2); ctx.closePath(); // two arcs (roundRect is missing from older Safari)
-  ctx.shadowColor = SHADOW; ctx.shadowOffsetY = 3; ctx.shadowBlur = 3; // shadow units are image px
+const SHADOW = 'rgba(0,0,0,0.26)';
+const FONT = (size) => `800 ${size}px Overpass, system-ui, sans-serif`;
+export const FONT_CHECK = FONT(12);
+/** The route text a capsule carries: short names stay; a long one (FreeRide, MetroRide) becomes its capital letters (FR, MR; the
+ * departures map's FMR), else its first four characters. Derived from the text, so a route RTD adds needs no change here. */
+export function shortRoute(text) {
+  const t = String(text);
+  if (t.length <= 4) return t;
+  const caps = t.match(/[A-Z]/g) ?? [];
+  return caps.length >= 2 ? caps.join('') : t.slice(0, 4);
+}
+/** Text colour on a fill: white when it reads at 4.5:1, else the dark ink (a gold or light-blue line keeps its own colour). */
+export function inkOn(fill) {
+  if (contrast(fill, '#ffffff') >= WHITE_TEXT) return '#ffffff';
+  return contrast(fill, '#0c121a') >= contrast(fill, '#ffffff') ? '#0c121a' : '#ffffff';
+}
+/** One capsule with its text drawn into it, so stacked vehicles hide each other's text like their bodies (a symbol layer draws all
+ * icons before all text). The route text sets the width, with even padding; a one-character route is nearly round. A thin outline
+ * (dark on the light map, light on the dark one) and a slight shadow below. Returns the pixels and the capsule's size in CSS px. */
+export function capsuleImage(text, { fill, ink, theme, size }, ratio = 2) {
+  const probe = document.createElement('canvas').getContext('2d'); probe.font = FONT(size);
+  const tw = probe.measureText(text).width, h = Math.round(size * 1.6), w = Math.max(h, Math.ceil(tw + h * 0.72)), m = 5;
+  const canvas = document.createElement('canvas'); canvas.width = Math.round((w + 2 * m) * ratio); canvas.height = Math.round((h + 2 * m) * ratio);
+  const ctx = canvas.getContext('2d'); ctx.scale(ratio, ratio);
+  const r = h / 2, y = m + r;
+  ctx.beginPath(); ctx.arc(m + r, y, r, Math.PI / 2, -Math.PI / 2); ctx.arc(m + w - r, y, r, -Math.PI / 2, Math.PI / 2); ctx.closePath(); // two arcs (roundRect is missing from older Safari)
+  ctx.shadowColor = SHADOW; ctx.shadowOffsetY = 1.5 * ratio; ctx.shadowBlur = 2.5 * ratio; // shadow units are image px
   ctx.fillStyle = fill; ctx.fill();
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  ctx.lineJoin = 'round'; ctx.lineWidth = 1.25; ctx.strokeStyle = theme === 'dark' ? 'rgba(240,244,250,0.92)' : 'rgba(12,18,26,0.9)'; ctx.stroke();
-  return ctx.getImageData(0, 0, 88, 56);
+  ctx.lineJoin = 'round'; ctx.lineWidth = 1.1; ctx.strokeStyle = theme === 'dark' ? 'rgba(240,244,250,0.92)' : 'rgba(12,18,26,0.85)'; ctx.stroke();
+  ctx.font = FONT(size); ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(text, m + w / 2, y + size * 0.355);
+  return { data: ctx.getImageData(0, 0, canvas.width, canvas.height), pixelRatio: ratio, hw: w / 2, hh: h / 2 };
 }
-export const PILL_STRETCH = { pixelRatio: 2, stretchX: [[28, 60]], stretchY: [[26, 30]], content: [16, 12, 72, 44] };
 /** The small round body used where a capsule would crowd (low zoom): same outline and shadow, fill and no text. */
 export function dotImage(fill, theme, r = 4.5) {
   const box = 20, canvas = document.createElement('canvas'); canvas.width = canvas.height = box * 2;
@@ -62,13 +82,14 @@ export const DOT = { bus: 4.5, rail: 6 };
 export const DOT_TIP = 0.6;
 export const dotTipOffset = (r) => [0, -(r + 1 + 3) / DOT_TIP];
 
-/** Gives each vehicle point what its capsule needs: the image (`pillOf(route)` -> name or null), the route's text, its size and the
- * pointer (`tipFor`). Only properties are added; a point's coordinates and bearing are never touched (Principle 1). */
+/** Gives each vehicle point what its capsule needs: the image (`pillOf(route, text, size)` -> { name, hw, hh } or null), the route's text and
+ * the pointer (`tipFor`, from the capsule's own measured size), and a draw order. Only properties are added; a point's coordinates and
+ * bearing are never touched (Principle 1). */
 export function decorateVehicles(data, pillOf, tipFor, sizes = LIVE_TEXT) {
   for (const f of data.features) {
-    const p = f.properties, pill = pillOf(p.route), size = sizes[p.mode] ?? sizes.bus;
-    if (!pill) { delete p.pill; continue; }
-    Object.assign(p, { pill, text: String(p.route), size }, tipFor(String(p.route), p.bearing, size));
+    const p = f.properties, size = sizes[p.mode] ?? sizes.bus, text = shortRoute(p.route), made = pillOf(p.route, text, size);
+    if (!made) { delete p.pill; continue; }
+    Object.assign(p, { pill: made.name, text, z: -f.geometry.coordinates[1] }, tipFor(text, p.bearing, size, [made.hw, made.hh])); // further south draws over: a pile reads like a stack
   }
   return data;
 }

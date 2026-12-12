@@ -7,7 +7,7 @@ import { settleMarks } from './live-places.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { tierOrder, tipFor } from './go.js';
-import { decorateVehicles, pillImage, dotImage, tipImage, PILL_STRETCH, readableFill, TIP_IMAGE, LIVE_TEXT, DOT, DOT_TIP, dotTipOffset } from './live-markers.js';
+import { decorateVehicles, capsuleImage, dotImage, tipImage, readableFill, inkOn, shortRoute, FONT_CHECK, TIP_IMAGE, LIVE_TEXT, DOT, DOT_TIP, dotTipOffset } from './live-markers.js';
 import { vehicle } from './realtime.js';
 import { statusLine } from './live-status.js';
 import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
@@ -34,10 +34,9 @@ export function goLayers() {
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
       layout: { ...common, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': ['get', 'tip'] } },
-    { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
-      layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [1, 2, 1, 2], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
-        'text-size': ['get', 'size'], 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
-      paint: { 'text-color': '#ffffff', 'icon-opacity': GO_REST, 'text-opacity': GO_REST } },
+    { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE, filter: ['has', 'pill'],
+      layout: { ...common, 'icon-image': ['get', 'pill'] }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
+      paint: { 'icon-opacity': GO_REST } },
   ];
 }
 // The marker's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
@@ -61,15 +60,14 @@ export function vehicleLayers() {
     paint: { 'icon-opacity': offOpacity } });
   const capsule = (id, mode, ramp, extra) => ({ id, type: 'symbol', source: 'live-vehicles', ...extra,
     filter: ['all', ['==', ['get', 'mode'], mode], ['has', 'pill']],
-    layout: { ...keep, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [1, 2, 1, 2], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
-      'text-size': scaledBy(ramp, ['get', 'size']), 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
-    paint: { 'text-color': '#ffffff', 'icon-opacity': offOpacity, 'text-opacity': offOpacity } });
+    layout: { ...keep, 'icon-image': ['get', 'pill'], 'icon-size': scaled(ramp, 1), 'symbol-sort-key': ['get', 'z'] }, // the route's text is in the image
+    paint: { 'icon-opacity': offOpacity } });
   return [
     // Buses. Below NUMBERS_FROM a small round body, from there the capsule with its number in it.
     dotTip('live-bus-dot-tips', 'bus', DOT.bus, BUS_DOT_RAMP, { maxzoom: NUMBERS_FROM }),
     dot('live-bus-dots', 'live-vehicles', ['==', ['get', 'mode'], 'bus'], { maxzoom: NUMBERS_FROM, image: 'live-bus-dot', size: scaled(BUS_DOT_RAMP, 1) }),
-    capTip('live-bus-tips', 'bus', FLAT, { minzoom: NUMBERS_FROM }),
-    capsule('live-buses', 'bus', FLAT, { minzoom: NUMBERS_FROM }),
+    capTip('live-bus-tips', 'bus', BUS_CAP_RAMP, { minzoom: NUMBERS_FROM }),
+    capsule('live-buses', 'bus', BUS_CAP_RAMP, { minzoom: NUMBERS_FROM }),
     // Trains: the same capsule, the line's colour and letter; slightly larger, and drawn after (over) the buses.
     dotTip('live-train-dot-tips', 'rail', DOT.rail, TRAIN_DOT_RAMP, { maxzoom: TRAINS_FROM }),
     dot('live-train-dots', 'live-vehicles', ['==', ['get', 'mode'], 'rail'], { maxzoom: TRAINS_FROM, image: ['concat', 'live-raildot-', ['get', 'route']], size: scaled(TRAIN_DOT_RAMP, 1) }),
@@ -77,12 +75,12 @@ export function vehicleLayers() {
     capsule('live-trains', 'rail', TRAIN_CAP_RAMP, { minzoom: TRAINS_FROM }),
   ];
 }
-// Zoom ramps: [zoom, factor] stops. A round body grows into the size where the capsule takes over; a train's capsule is a little
-// smaller below NUMBERS_FROM so a corridor of trains at z10 stays calm (its pointer is scaled by the same factor).
-const FLAT = [[0, 1]];
+// Zoom ramps: [zoom, factor] stops. A round body grows into the size where the capsule takes over; a capsule is a little smaller when
+// the map is zoomed out so a crowd downtown at z12-14 stays calm; its pointer is scaled by the same factor (the capsule and its pointer stay together).
 const BUS_DOT_RAMP = [[0, 0.6], [8, 0.7], [10, 0.82], [NUMBERS_FROM, 0.95]];
 const TRAIN_DOT_RAMP = [[0, 0.7], [8, 0.85], [TRAINS_FROM, 1.05]];
-const TRAIN_CAP_RAMP = [[TRAINS_FROM, 0.82], [NUMBERS_FROM, 1]];
+const BUS_CAP_RAMP = [[NUMBERS_FROM, 0.85], [15, 1]];
+const TRAIN_CAP_RAMP = [[TRAINS_FROM, 0.8], [NUMBERS_FROM, 0.85], [15, 1]];
 /** `value` (a number or expression) times the ramp's factor at each zoom. */
 function scaledBy(ramp, value) {
   if (ramp.length === 1) return value;
@@ -392,28 +390,35 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   const FADED = ['*', 0.4, offOpacity];
   // A route's marker: its fill (rail's own colour, a bus's tier in the data's order) and the image of that fill, made
   // when first needed and again after a new style, so a marker never waits on the moment Live's layers were installed.
-  // The fill of a route's marker, darkened just enough for white text at 4.5:1 (live-markers.js readableFill).
+  // The fill of a route's marker: rail's own line colour (kept true: which line is a fact), a bus's tier colour darkened just enough for
+  // white text at 4.5:1 (live-markers.js readableFill). The text colour on it is white, or dark ink on a light line colour (inkOn).
   function fillOf(route) {
     const r = routes?.get(route);
+    if (r?.mode === 'rail' && r.color) return railInk(theme(), r.color).line;
     const tiers = routes ? tierOrder([...routes.values()]) : [], slot = r ? tiers.indexOf(r.tier) : -1;
-    return readableFill(r?.mode === 'rail' && r.color ? railInk(theme(), r.color).line : PILL_SLOTS[slot < 0 ? PILL_SLOTS.length - 1 : Math.min(slot, PILL_SLOTS.length - 2)]);
+    return readableFill(PILL_SLOTS[slot < 0 ? PILL_SLOTS.length - 1 : Math.min(slot, PILL_SLOTS.length - 2)]);
   }
-  function pillOf(route) {
-    const known = pillFor.get(route);
+  // A route's capsule at a text size: the image is made when first needed (and again after a new style), its text drawn into it.
+  let fontLoad = null;
+  function pillOf(route, text = shortRoute(route), size = LIVE_TEXT.bus) {
+    const key = `${route}|${size}`, known = pillFor.get(key);
     if (known && map.hasImage(known.name)) return known;
-    const fill = fillOf(route);
-    const name = `live-go-pill-${fill.slice(1)}-${theme()}`;
+    if (typeof document !== 'undefined' && document.fonts && !document.fonts.check(FONT_CHECK)) {
+      // The page's face is not in yet: draw nothing this round rather than a capsule in another face.
+      fontLoad ??= document.fonts.load(FONT_CHECK).catch(() => {}).then(() => { fontLoad = null; pillFor = new Map(); if (on) refresh(); });
+      return null;
+    }
+    const fill = fillOf(route), ink = inkOn(fill), name = `cap-${theme()}-${size}-${fill.slice(1)}-${text}`;
     try {
-      if (!map.hasImage(name)) map.addImage(name, pillImage(fill, theme()), PILL_STRETCH);
+      const ratio = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 2)));
+      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c }; })();
+      if (!map.hasImage(name)) map.addImage(name, made.c.data, { pixelRatio: made.c.pixelRatio });
       if (!map.hasImage(TIP_IMAGE)) map.addImage(TIP_IMAGE, tipImage(), { pixelRatio: 2 });
+      pillFor.set(key, made);
+      return made;
     } catch { return null; } // a style still loading: the next refresh draws it
-    const made = { name, fill };
-    pillFor.set(route, made);
-    return made;
   }
-  // Live's vehicles take their capsule from their route, the route's text at its size, and the pointer for that capsule (tipFor).
-  // Nothing about where a vehicle is changes: only what is drawn at its point.
-  const decorate = (data) => decorateVehicles(data, (route) => pillOf(route)?.name, tipFor);
+  const decorate = (data) => decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor);
   // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and alert badges step back so
   // the vehicles heading their way are what the eye lands on. Paint only. Go sets it again on every refresh, because
   // the map swaps drawings as it zooms and a new style has its own layers; leaving Go puts each value back.
@@ -473,14 +478,19 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     feedAt: () => feed.state().latest?.vehicles?.at ?? null,
     // `data` is go.js's bubbleData; each point takes its pill from its route (rail's own colour, a bus's tier).
     draw(data) {
-      goData = { type: 'FeatureCollection', features: data.features.map((f) => ({ ...f, properties: { ...f.properties, pill: pillOf(f.properties.route)?.name } })).filter((f) => f.properties.pill) };
+      goData = { type: 'FeatureCollection', features: data.features.map((f) => {
+        const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size);
+        if (!made) return null;
+        const bearing = f.properties.bearing;
+        return { ...f, properties: { ...f.properties, pill: made.name, text, ...(bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh])) } };
+      }).filter(Boolean) };
       map.getSource(GO_SOURCE)?.setData(goData);
       const ids = goData.features.map((f) => f.properties.id).sort();
       if (ids.join() !== pilled.join()) { pilled = ids; fadeMarks(); }
     },
     clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); pilled = []; this.quiet(false); this.fade(false); },
     // The fill of a route's marker, for the same badge in Go's list.
-    fill: (route) => pillOf(route)?.fill ?? null,
+    fill: (route) => (routes?.get(route) ? fillOf(route) : null),
     // Step the network back (see quietMap); safe to call on every refresh.
     quiet(on) { const was = goQuiet; goQuiet = !!on; quietMap(); if (was !== goQuiet) fadeMarks(); },
     // The vehicles not heading toward the rider stay as Live's small marks, faded.

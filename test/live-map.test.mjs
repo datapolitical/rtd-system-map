@@ -110,16 +110,14 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
       assert.equal(L(id).layout['icon-rotation-alignment'], 'map');
     }
     for (const l of [bus, train]) {
-      assert.equal(l.layout['text-rotation-alignment'], 'viewport', 'the route text is always level');
-      assert.deepEqual(l.layout['text-field'], ['get', 'text']);
-      assert.equal(l.layout['text-allow-overlap'], true, 'the capsule and its text always draw, at the true place');
-      assert.equal(l.layout['icon-allow-overlap'], true);
-      assert.deepEqual(l.paint['text-color'], '#ffffff');
+      assert.deepEqual(l.layout['icon-image'], ['get', 'pill'], 'the capsule is one image, its route text drawn into it: the text can neither rotate nor be hidden apart from its body');
+      assert.equal(l.layout['text-field'], undefined);
+      assert.equal(l.layout['icon-allow-overlap'], true, 'the capsule always draws, at the true place');
+      assert.deepEqual(l.filter[2], ['has', 'pill']);
     }
     assert.deepEqual(bus.paint['icon-opacity'], ['case', ['boolean', ['get', 'off'], false], 0.45, 1]);
     assert.deepEqual(busDots.paint['icon-opacity'], bus.paint['icon-opacity']);
     assert.equal(train.paint['icon-opacity'][2], 0.45);
-    assert.deepEqual(train.paint['text-opacity'], train.paint['icon-opacity']);
     assert.equal(layers.find((l) => l.id === 'live-bus-numbers'), undefined, 'a number lives in its capsule, not beside it');
   }
 });

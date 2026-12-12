@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { contrast, readableFill, decorateVehicles, WHITE_TEXT, LIVE_TEXT } from '../public/js/live-markers.js';
+import { contrast, readableFill, inkOn, shortRoute, decorateVehicles, WHITE_TEXT, LIVE_TEXT } from '../public/js/live-markers.js';
 import { tipFor, pillEdge, tierOrder } from '../public/js/go.js';
 
 test('a fill that white text cannot read on is darkened to 4.5:1; a readable one is left alone', () => {
@@ -11,23 +11,36 @@ test('a fill that white text cannot read on is darkened to 4.5:1; a readable one
   for (const ok of ['#1f6fd1', '#0b7a73', '#6a4fc2', '#a0527a', '#566474']) assert.equal(readableFill(ok), ok, `${ok} already reads`);
 });
 
+test('a light line colour keeps its own fill and takes dark text; every fill\'s text reads at 4.5:1', () => {
+  for (const fill of ['#f2c94c', '#7fd1ff', '#1f6fd1', '#0b7a73', '#a0527a', '#2f7a96']) assert.ok(contrast(fill, inkOn(fill)) >= WHITE_TEXT, `${fill} with ${inkOn(fill)}`);
+  assert.equal(inkOn('#1f6fd1'), '#ffffff');
+  assert.notEqual(inkOn('#f2c94c'), '#ffffff');
+});
+
+test('a long route name shortens to its capitals (FreeMetroRide -> FMR); short ones stay', () => {
+  assert.deepEqual(['0', '15L', '120X', 'FF1', 'FreeRide', 'MetroRide', 'FreeMetroRide', 'Skyline'].map(shortRoute), ['0', '15L', '120X', 'FF1', 'FR', 'MR', 'FMR', 'Skyl']);
+});
+
 test('a capsule point keeps its coordinates and bearing; only drawing properties are added', () => {
   const coords = [-104.99, 39.75];
   const data = { type: 'FeatureCollection', features: [
     { type: 'Feature', geometry: { type: 'Point', coordinates: coords }, properties: { id: 'a', route: '15L', mode: 'bus', bearing: 90 } },
     { type: 'Feature', geometry: { type: 'Point', coordinates: [-105, 39.753] }, properties: { id: 't', route: 'A', mode: 'rail', bearing: 210 } },
     { type: 'Feature', geometry: { type: 'Point', coordinates: [-105, 39.76] }, properties: { id: 'n', route: '9', mode: 'bus', bearing: 0, pill: 'stale' } },
+    { type: 'Feature', geometry: { type: 'Point', coordinates: [-105, 39.77] }, properties: { id: 'f', route: 'FreeRide', mode: 'bus', bearing: 0 } },
   ] };
   const before = JSON.stringify(data.features.map((f) => [f.geometry, f.properties.bearing]));
-  decorateVehicles(data, (r) => (r === '9' ? null : `pill-${r}`), tipFor);
+  decorateVehicles(data, (r, text) => (r === '9' ? null : { name: `pill-${text}`, hw: 20, hh: 10 }), tipFor);
   assert.equal(JSON.stringify(data.features.map((f) => [f.geometry, f.properties.bearing])), before, 'position and bearing are exactly as reported');
-  const [bus, rail, none] = data.features.map((f) => f.properties);
-  assert.deepEqual([bus.pill, bus.text, bus.size], ['pill-15L', '15L', LIVE_TEXT.bus]);
-  assert.deepEqual([rail.pill, rail.text, rail.size], ['pill-A', 'A', LIVE_TEXT.rail]);
+  const [bus, rail, none, free] = data.features.map((f) => f.properties);
+  assert.deepEqual([bus.pill, bus.text], ['pill-15L', '15L']);
+  assert.deepEqual([rail.pill, rail.text], ['pill-A', 'A']);
+  assert.equal(free.text, 'FR');
   assert.equal(none.pill, undefined, 'a route with no image yet is not given one');
-  // The pointer sits just past the capsule's edge on the reported bearing, and the text is the route itself (never rotated: see the layer tests).
-  assert.ok(Math.abs(-bus.tipOff[1] * bus.tip - (pillEdge('15L', 90, LIVE_TEXT.bus) + 3 * bus.tip)) < 1e-9);
-  assert.ok(-bus.tipOff[1] * bus.tip > -rail.tipOff[1] * rail.tip * 0.5);
+  // The pointer sits just past the capsule\'s measured edge on the reported bearing (here a 40 x 20 capsule heading east: 20 px).
+  assert.ok(Math.abs(-bus.tipOff[1] * bus.tip - (pillEdge('15L', 90, LIVE_TEXT.bus, [20, 10]) + 3 * bus.tip)) < 1e-9);
+  assert.ok(-bus.tipOff[1] * bus.tip > 20 && -bus.tipOff[1] * bus.tip < 24);
+  assert.ok(bus.z > rail.z, 'the bus is further south (39.75 < 39.753): it draws over');
 });
 
 test('a bus tier takes its colour slot from the data order, not a name', () => {

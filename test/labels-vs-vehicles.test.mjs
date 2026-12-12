@@ -85,5 +85,5 @@ test('a train layer draws each capsule at its reported place: no offset (#426)',
   assert.equal(l.layout['icon-offset'], undefined);
   assert.equal(l.layout['text-offset'], undefined);
   assert.equal(l.layout['icon-allow-overlap'], true, 'the capsule always draws');
-  assert.equal(l.layout['text-allow-overlap'], true, 'its letter is part of the mark: both always draw');
+  assert.equal(l.layout['text-field'], undefined, 'its letter is part of the capsule image: they draw together');
 });

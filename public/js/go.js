@@ -137,8 +137,8 @@ export function pillHalf(text, size = MARKER_TEXT.mine) {
   return [0.31 * size * String(text).length + 6, 0.6 * size + 3];
 }
 /** How far a marker's edge is from its centre toward `bearing`, in px. The marker has round ends, so a pointer going off a corner meets the curve. */
-export function pillEdge(text, bearing, size = MARKER_TEXT.mine) {
-  const [hw, hh] = pillHalf(text, size), t = (bearing ?? 0) * RAD;
+export function pillEdge(text, bearing, size = MARKER_TEXT.mine, half = pillHalf(text, size)) {
+  const [hw, hh] = half, t = (bearing ?? 0) * RAD;
   const s = Math.abs(Math.sin(t)), c = Math.abs(Math.cos(t)), a = Math.max(0, hw - hh); // the round ends' centres are `a` either side
   if (c > 1e-6 && hh * s / c <= a) return hh / c; // the flat top or bottom
   return a * s + Math.sqrt(Math.max(0, hh * hh - a * a * c * c));
@@ -147,9 +147,9 @@ export function pillEdge(text, bearing, size = MARKER_TEXT.mine) {
 const tipScale = (size) => size / MARKER_TEXT.mine;
 const TIP_GAP = 3, TIP_HALF = 5;
 /** A capsule's pointer for `text` at `size` px heading `bearing`: its scale and its offset in the pointer image's own units (Live and Go share it). */
-export function tipFor(text, bearing, size) {
+export function tipFor(text, bearing, size, half) {
   const tip = tipScale(size);
-  return { tip, tipOff: [0, -(pillEdge(text, bearing, size) / tip + TIP_GAP)] };
+  return { tip, tipOff: [0, -(pillEdge(text, bearing, size, half) / tip + TIP_GAP)] };
 }
 
 /** A route's soonest vehicle only, in the list's order. */
