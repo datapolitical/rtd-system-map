@@ -103,6 +103,8 @@ test('compareReading: exact, one character off, wrong, cannot read', () => {
   assert.equal(compareReading('Union Stn', 'Union Stn'), 'exact');
   assert.equal(compareReading('union  stn', 'Union Stn'), 'exact');
   assert.equal(compareReading('Eastlake / 124th Ave', 'Eastlake/124th Ave'), 'exact');
+  assert.equal(compareReading('FF RX', 'FF,\nRX'), 'exact');
+  assert.equal(compareReading('9.ART', '9, ART'), 'exact');
   assert.equal(compareReading('Lincon', 'Lincoln'), 'one-off');
   assert.equal(compareReading('Lincoln', 'Lincoln'), 'exact');
   assert.equal(compareReading('Wheat Rige Wrd', 'Wheat Ridge / Ward Road'), 'wrong');

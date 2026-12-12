@@ -3,7 +3,7 @@
 // the sentence is true of the picture (true, false, cannot tell), whether a rider would see a fault there, and whether the
 // words describe what the picture shows. Report: per kind the share true, false, cannot tell; the findings the builder called real
 // and the model false, and the reverse; kinds whose sentences misdescribe.
-//   node qa/screen/look/audit.mjs sample RUN_DIR OUT_DIR [--n 25] [--seed S]     (crop pairs + index.json; no model)
+//   node qa/screen/look/audit.mjs sample RUN_DIR OUT_DIR [--n 25] [--seed S] [--kind a,b]   (crop pairs + index.json; no model)
 //   node qa/screen/look/audit.mjs run OUT_DIR --model sonnet [--max-calls N]     (ask; answers into OUT_DIR/answers.json)
 //   node qa/screen/look/audit.mjs report OUT_DIR [--mine mine.json] [--known known.json]
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -93,7 +93,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const [run, dir] = pos;
     const doc = JSON.parse(await readFile(`${run}/findings.json`, 'utf8')), recs = await loadRecords(run);
     const by = new Map(recs.map((r) => [`${r.theme}|${r.id}`, r]));
-    const s = sampleKinds(doc.findings, { n: +get('--n', 25), seed: get('--seed', SEED) }), index = {};
+    const only = get('--kind') ? get('--kind').split(',') : null;
+    const s = sampleKinds(doc.findings.filter((f) => !only || only.includes(f.kind)), { n: +get('--n', 25), seed: get('--seed', SEED) }), index = {};
     await mkdir(dir, { recursive: true });
     for (const [kind, { pool, picked }] of Object.entries(s)) {
       index[kind] = [];

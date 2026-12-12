@@ -16,14 +16,15 @@ export const readPrompt = (n) => n === 1
   ? 'The picture is a small crop of a transit map on a phone screen. It holds one text label, possibly with lines or other things drawn across it. Type the text of the label exactly as you see it, letter by letter. Do not guess a name from what would make sense; if you cannot make out the letters, set readable to false and put what you can see (or an empty string). Answer {"readings":[{"text":...,"readable":...}]} with one reading.'
   : `Each of the ${n} pictures is a small crop of a transit map on a phone screen, in the order given. Each holds one text label, possibly with lines or other things drawn across it. For each picture, in order, type the text of the label exactly as you see it, letter by letter. Do not guess a name from what would make sense; if you cannot make out the letters, set readable to false and put what you can see (or an empty string). Answer {"readings":[...]} with exactly ${n} readings, one per picture, in order.`;
 
-const fold = (s) => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim();
+// Letters and digits only: case, accents, spaces, line breaks, commas, slashes and dots are not what a reader is tested on.
+const fold = (s) => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '');
 export function editDistance(a, b) {
   const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
   for (let j = 1; j <= n; j++) d[0][j] = j;
   for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return d[m][n];
 }
-/** 'exact' | 'one-off' (one character added, dropped or changed) | 'wrong' | 'cannot-read'. Case, accents and spacing around a slash are ignored. */
+/** 'exact' | 'one-off' (one character added, dropped or changed) | 'wrong' | 'cannot-read'. Case, accents, spaces, line breaks and punctuation are ignored. */
 export function compareReading(typed, truth, readable = true) {
   if (!readable && !fold(typed)) return 'cannot-read';
   if (!readable) return fold(typed) === fold(truth) ? 'exact' : 'cannot-read';
