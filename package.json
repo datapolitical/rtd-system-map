@@ -32,9 +32,11 @@
     "check:accuracy": "scripts/qa-heavy.sh node qa/accuracy.mjs",
     "check:evidence": "scripts/qa-heavy.sh node qa/evaluation/run.mjs",
     "check:screen": "scripts/qa-heavy.sh node qa/screen/run.mjs",
+    "check:screen:data": "node qa/screen/data-checks.mjs",
     "check:plan": "node scripts/check-plan.mjs",
     "sweep:classic": "node qa/sweep/sweep.mjs",
-    "watch:rtd": "node refresh/watch.mjs"
+    "watch:rtd": "node refresh/watch.mjs",
+    "report:screen": "node qa/screen/report.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.11.0",

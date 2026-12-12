@@ -1,6 +1,6 @@
 # Screen checks: what the rider's screen actually shows
 
-Status: being built (started 2026-12-11). This file is the design; "How to run" is at the end.
+Status: built in stages (started 2026-12-11). This file is the design; "How to run" is at the end. The short account of the suite as it stands, in plain words, is in [docs/evaluation.md](../../docs/evaluation.md), "The screen suite"; the published sources are in [notes/map-evaluation.md](notes/map-evaluation.md).
 
 ## Why this exists
 
@@ -54,7 +54,27 @@ look/         vision-model review and its verification pass
 report.mjs    report.html, findings.json, review-page manifest
 score.mjs     recall on pins and plants, false alarms on controls
 run.mjs       ties the stages together (npm run check:screen)
+data-checks.mjs  the families that need no browser, together (npm run check:screen:data)
 ```
+
+### The families that need no browser (`data-checks.mjs`)
+
+Five families read `public/data` and RTD's feed and need no browser: `truth.mjs` (the network against the feed),
+`detect/colour-close.mjs` (colour distance between lines), `shape.mjs`, `relations.mjs` and `steady.mjs` (steady
+presence, steady style, contrast against the ground, route colour against the feed, doubt about the feed itself).
+`data-checks.mjs` runs them one at a time, each in its own process (so peak memory is the largest family's, shape,
+about 2 GB), writes one `findings.json` (with `family`, severity from each family's config), a `summary.json`
+(counts by family, kind, drawing and severity; time and peak memory of each family), and scores the run against
+`pins-data.json`. A family that throws or dies is `failed` in the summary and the rest still run.
+
+- `pins-data.json`: known faults the checks must keep finding, each with where it came from; some say "not here"
+  (a fault raised there is a miss of the checker); two are planted into the real data and must be found there and not
+  on the clean data. Score: found, missed, raised, not run.
+- `baseline-data.json`: the keys of today's faults (notes left out). `--against baseline` lists faults that are new and
+  faults that are gone; `--update-baseline` rewrites it. A key is `family|kind|drawing|theme|target`.
+- CI: `.github/workflows/screen-data.yml` runs it on a pull request that changes `qa/screen/**` or the build, and writes the
+  pin score and the new and gone faults to the job summary. The weekly round (`qa/round/round.mjs`) adds the same summary.
+- A kind is a fault only after a sample of its findings was judged 70% or more real (`lib/*-config.mjs`, `triageNote`).
 
 ### Views (`grid.mjs`)
 
@@ -221,7 +241,8 @@ Built: `grid.mjs` (sets `pins`, `smoke`, `grid`, `around`, `picks`, `sweep`, and
 Stage 3 added: the rail pass `R`, `lines.mjs` (centreline, width, wobble, gaps, ends, marks' distance to their line, bus-number angle and
 count), `detect/lines.mjs` (`end-detached`, `line-wobble`, `line-gap`, `mark-covered`, `mark-off-line`, `number-rotated`,
 `number-sparse`), line and mark plants, the five phone screenshots as views `shot-1` to `shot-5`, `--arrive link|move` and
-`arrival.mjs`, `wobble-sheet.mjs`. Not built yet: look (model review), report.html, plan.
+`arrival.mjs`, `wobble-sheet.mjs`. Stages 4 to 6 added the no-browser families (`truth`, `colour`, `shape`, `relations`, `steady`) and `data-checks.mjs`, which runs them
+together. Stage 4: `look/` (model reading test, audit), `report.mjs` (report.html, review.json). Not built yet: plan.
 Numbers and judgments: stage 2 `notes/detect-run.md`, stage 3 `notes/lines-run.md`.
 
 ```
@@ -233,6 +254,7 @@ npm run check:screen -- --url URL --set plants                                  
 npm run check:screen -- --from RUN_DIR --set pins [--previous OLD/findings.json] # detect, collect, score on saved records
 node qa/screen/sheet.mjs RUN_DIR OUT_DIR --n 25                                   # judging sheets
 node --test test/screen-*.test.mjs                                                # unit tests and the saved-record test (no browser)
+npm run check:screen:data [-- --only truth,colour] [--against baseline | --update-baseline] [--out DIR]  # the no-browser families, one list, the data pins
 npm run check:screen -- --url URL --set smoke --theme dark --arrive link --out A  # load every view's address fresh (default: --arrive move)
 node qa/screen/arrival.mjs MOVE_RUN LINK_RUN OUT                                  # arrival-differs: what is drawn one way and not the other
 node qa/screen/wobble-sheet.mjs OUT.jpg RUN_DIR...                                # worst ten and best ten rail lines for wobble

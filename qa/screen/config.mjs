@@ -4,7 +4,7 @@ export const CONFIG = {
   // label-covered (calibrated on pin 1 and the judged crops of notes/first-run.md, see notes/detect-run.md)
   covered: {
     struck: 0.05,       // coveredPx: ink lands on the name. Denver Airport (0.074) and Wheat Ridge (0.059) are struck and read.
-    lost: 0.20,         // coveredPx with `covered` at least lostLetters: Eastlake (0.208), RidgeGate (0.243) lose letters a reader must guess.
+    lost: 0.20,         // coveredPx with `covered` at least lostLetters: Eastlake (0.208), RidgeGate (0.243) lose letters a reader must guess on a phone. A model reading the 3x crop typed 24 of the 32 labels this level calls lost (notes/look-audit.md); the owner-judged phone screenshots win until the reading test is repeated at rider scale.
     lostLetters: 0.5,   // letter-level `covered`: half the name's pixels sit in letters that are hit. Both numbers must agree for "lost".
     shortChars: 8,      // names of at most this many letters ("Union Stn", "Lincoln") are read from fewer letters, but known by sight:
     shortLost: 0.40,    //   they are lost only above this coveredPx (Union Stn at 8.9 is 0.335 and reads; the letter rule alone said 1.0).
@@ -77,6 +77,38 @@ export const CONFIG = {
   numbers: {
     rotatedDeg: 30,     // the brief
     minScreens: 1,      // a class is judged when its line on screen is at least this many screen lengths (the longer side)
+  },
+  // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind
+  // counts as a fault only when at least 70% of a sample of at least 10 is real, that is the sentence is true of the crop pair and a rider would see
+  // a fault. 'note' caps what the detector sets per finding (it never raises one). Kinds not listed keep the detector's own severity.
+  // Rates: real findings of the audited ones (the first 12 of a seeded 25 per kind; every finding where there are fewer; the stage 4a rate in brackets).
+  severity: {
+    'end-detached': 'note',        // 33% real (4 of 12) [12%]: the end badge sits beside the station name by design at every drawing but the regional one
+    // label-covered: not capped. The detector sets struck as a note and lost as a fault. The second audit rated it 25% real (3 of 12) [32%], but the owner's phone screenshots are the ground truth for whether a covered name can be read, and the model agreed with a person on only 12 of 20 sentences, so a model rate on 12 findings does not overrule them.
+    'label-faint': 'note',         // 50% real (6 of 12) [56%]
+    'label-far': 'note',           // 17% real (2 of 12) [4%]: nine of 12 cannot be judged from a crop (distances)
+    'label-overlap': 'note',       // 1 finding, its sentence was false before the rewording and is judged false again: too few to rate
+    'line-gap': 'note',            // 0 of 4 [0 of 3]: the stroke is unbroken on the crop
+    'line-wobble': 'note',         // 3 of 3 real, but three findings are too few to call a fault (needs 10)
+    'mark-covered': 'note',        // 8% real (1 of 12) [44%]: marks never drawn at drawing 0 (lines-run.md) and badges under a control, measured on the map alone
+    'mark-off-line': 'note',       // 1 of 2: too few
+    'chrome-faint': 'note',        // 1 of 5 confirmable: the figures cannot be seen on a crop
+    'chrome-covers': 'note',       // 0 of 8: the share of the screen cannot be seen on a crop
+    'names-uneven': 'note',        // 0 of 12 real, 10 of 12 cannot tell: neighbours are off the crop
+    'number-rotated': 'note',      // 17% real (2 of 12) [16%]: true of 11 of 12, a rider sees a fault in 2
+    'number-sparse': 'note',       // 0 of 12: a count over a screen's length cannot be seen on a crop
+    'arrival-differs': 'note',     // 42% real (5 of 12): true of 5 of 12 of the first sample, 7 of 12 sentences misdescribe (a mark drawn both ways with another look)
+    // label-under-control: 75% real (9 of 12) [40%]: the one kind at the rule's 70%; its station-name findings are faults, decorations are notes (control.faultClasses)
+    // label-cut: 67% real (8 of 12) [96%]: just under the rule; left as the detector sets it (a fault only on the page's own framing, a note on views we chose)
+    // name-missing: 2 of 3 real: too few to rate; left as the detector sets it
+  },
+  // Phone checks (qa/screen/phone/, notes/phone-run.md): what needs the page itself. Every kind but target-small below 24 px starts as a note.
+  phone: {
+    target: { min: 24, apple: 44, circle: 24 }, // WCAG 2.2 SC 2.5.8 (24 by 24 css px; the spacing exception is a 24 px circle); Apple's default control size 44 pt. Fault: under 24 without the exception.
+    device: { name: 'iPhone 16 Pro class, 402 x 874 css px at 3x, 460 ppi', ppi: 460, dpr: 3 }, // 1 css px = 25.4 / (460 / 3) = 0.1656 mm, so 1 mm = 6.04 css px
+    thin: { lineMm: 0.2, gapMm: 0.15, gapCountMm: 0.5, markMm: 1.25, markFloorMm: 0.7, margin: 1.25 }, // Ledermann 2022 Table 8.1 (0.2 mm to tell line widths, 0.15 mm gap to separate parallel lines, 0.5 mm to count them) and 2022 abstract (icons 1.25 mm good, 0.7 mm floor, 25% margin). No source calls any of them a hard minimum: notes.
+    clutterJump: { below: 0.05, above: 0.05 }, // zoom either side of a drawing's start
+    flicker: { step: 0.1, window: 1.0 }, // shown, gone, shown again within this much zoom
   },
   basemapClasses: ['place', 'freeway', 'express-shield'], // our own style classes for names that are not the network's: findings are notes
   link: { origin: process.env.RTD_SITE_URL ?? '' },       // never a real address in a file; read from the environment

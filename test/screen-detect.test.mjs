@@ -21,13 +21,26 @@ const cfg = { ...CONFIG, plan: { 1: new Set([7]) }, stations: { 7: { name: 'Seve
 test('label-covered: clean name raises nothing; struck and lost levels; short names need more', () => {
   assert.equal(labelCovered([rec([lab()])], cfg).length, 0);
   assert.equal(labelCovered([rec([lab({ coveredPx: 0.07, covered: 0.2 })])], cfg)[0].level, 'struck');
-  assert.equal(labelCovered([rec([lab({ coveredPx: 0.25, covered: 0.7 })])], cfg)[0].level, 'lost');
+  assert.equal(labelCovered([rec([lab({ coveredPx: 0.25, covered: 0.7 })])], cfg)[0].level, 'lost', 'the owner-judged level: RidgeGate at 0.243 cannot be read on a phone');
+  assert.equal(labelCovered([rec([lab({ coveredPx: 0.25, covered: 0.7 })])], cfg)[0].severity, 'fault', 'lost is a fault');
+  assert.equal(labelCovered([rec([lab({ coveredPx: 0.07, covered: 0.2 })])], cfg)[0].severity, 'note', 'struck reads: a note');
+  const lost = labelCovered([rec([lab({ coveredPx: 0.6, covered: 0.9 })])], cfg)[0];
+  assert.equal(lost.level, 'lost'); assert.equal(lost.severity, 'fault');
   assert.equal(level(lab({ text: 'Union Stn', coveredPx: 0.335, covered: 1 }), cfg.covered), 'struck', 'short names read from fewer letters');
   assert.equal(level(lab({ text: 'Union Stn', coveredPx: 0.5, covered: 1 }), cfg.covered), 'lost');
+  assert.equal(level(lab({ text: 'Union Stn', coveredPx: 0.38, covered: 1 }), cfg.covered), 'struck');
   assert.equal(labelCovered([rec([lab({ coveredPx: 0.3, covered: 1, stable: false })])], cfg).length, 0, 'unstable labels are left out');
   const f = labelCovered([rec([lab({ cls: 'place', coveredPx: 0.3, covered: 1 })])], cfg)[0];
   assert.equal(f.severity, 'note', 'basemap names are notes');
   assert.match(f.key, /^label-covered\|1\|/);
+});
+
+test('config.severity caps a kind to a note (measured rate under 70%) and never raises one', () => {
+  const r = rec([lab({ faint: 0.4 })]);
+  assert.equal(labelFaint([r], cfg)[0].severity, 'fault', 'the detector alone says fault');
+  const f = detectAll([r], cfg).find((x) => x.kind === 'label-faint');
+  assert.equal(f.severity, 'note'); assert.equal(f.capped, true);
+  assert.equal(detectAll([r], { ...cfg, severity: {} }).find((x) => x.kind === 'label-faint').severity, 'fault', 'a kind not listed keeps the detector\'s own');
 });
 
 test('label-faint: one finding per freeway class, per label otherwise', () => {
@@ -113,7 +126,7 @@ test('every finding has the shape the brief gives', () => {
 
 test('collect: one finding per label across views, zooms and themes; worst instance; new / still / gone', () => {
   const a = labelCovered([rec([lab({ coveredPx: 0.1, covered: 0.3 })])], cfg)[0];
-  const b = labelCovered([{ ...rec([lab({ coveredPx: 0.3, covered: 0.9 })], { id: 'v2', theme: 'light' }), camera: { actual: { zoom: 10.5, lat: 1, lon: 2 } } }], cfg)[0];
+  const b = labelCovered([{ ...rec([lab({ coveredPx: 0.6, covered: 0.9 })], { id: 'v2', theme: 'light' }), camera: { actual: { zoom: 10.5, lat: 1, lon: 2 } } }], cfg)[0];
   const [m] = merge([a, b]);
   assert.equal(m.count, 2);
   assert.equal(m.level, 'lost');

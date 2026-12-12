@@ -10,6 +10,14 @@ const lineBox = (rec, route) => {
   return at ? [at[0] - 30, at[1] - 20, 60, 40] : null;
 };
 
+/** The badge is drawn at the line's end when its centre lies within its own radius of the build's end point. Then say the ink falls short of it; otherwise the badge sits beside the station (the design), and only the ink's distance is stated. */
+export function endText(e) {
+  const atEnd = !!(e.badge?.at && e.end && Math.hypot(e.badge.at[0] - e.end[0], e.badge.at[1] - e.end[1]) <= e.badge.r);
+  return atEnd
+    ? `The ${e.route} line's ink stops ${e.toBadge} px short of the end badge drawn at its end, with ground showing between.`
+    : `The ${e.route} line's ink ends ${e.inkShort} px before its end point; the end badge is drawn ${e.toBadge} px from the ink, off the line's end.`;
+}
+
 /** Ground shows between a rail line's end and its end badge (or end station's mark) by more than config.lines.endPx. */
 export function endDetached(records, config) {
   const out = [], c = config.lines;
@@ -20,7 +28,7 @@ export function endDetached(records, config) {
     const at = e.badge.at, r = e.badge.r;
     out.push(make(rec, config, {
       kind: 'end-detached', rule: 'section 5', level: 'badge', target: `${e.route}#${e.station}`,
-      text: `The ${e.route} line's ink stops ${e.toBadge} px short of its end badge, with ground showing between.`,
+      text: endText(e),
       measure: { toBadge: e.toBadge, toMark: e.toMark, inkShort: e.inkShort, ground: e.ground }, threshold: { endPx: c.endPx, endGround: c.endGround },
       box: [Math.min(e.ink[0], at[0]) - r, Math.min(e.ink[1], at[1]) - r, Math.abs(at[0] - e.ink[0]) + 2 * r, Math.abs(at[1] - e.ink[1]) + 2 * r],
       extra: { route: e.route, station: e.station },
@@ -60,7 +68,7 @@ export function lineGap(records, config) {
     const w = g[0];
     out.push(make(rec, config, {
       kind: 'line-gap', rule: 'PL continuity', target: `${r.route}@${Math.round(w.at[0] / 20)},${Math.round(w.at[1] / 20)}`,
-      text: `The ${r.route} line's ink breaks for ${w.len} px between two stations${g.length > 1 ? ` (${g.length} breaks)` : ''}.`,
+      text: `The traced ${r.route} line has ${w.len} px with no ink between two stations${g.length > 1 ? ` (${g.length} breaks)` : ''}.`,
       measure: { len: w.len, breaks: g.length, at: w.at }, threshold: { gapPx: c.gapPx },
       box: [w.at[0] - 12, w.at[1] - 12, 24, 24], extra: { route: r.route },
     }));
@@ -70,6 +78,19 @@ export function lineGap(records, config) {
 
 const nearEdge = (rec, box, m) => box[0] < m || box[1] < m || box[0] + box[2] > rec.size.w - m || box[1] + box[3] > rec.size.h - m;
 const STATION_MARK = (m) => m.cls === 'station' || m.cls === 'letter-chip';
+/** Share of a mark's box that a control covers on the rider's screen. */
+export function controlShare(box, controls = []) {
+  const a = box[2] * box[3];
+  if (!(a > 0)) return 0;
+  let s = 0;
+  for (const c of controls) { const b = c.box; if (!b) continue; const w = Math.min(box[0] + box[2], b[0] + b[2]) - Math.max(box[0], b[0]), h = Math.min(box[1] + box[3], b[1] + b[3]) - Math.max(box[1], b[1]); if (w > 0 && h > 0) s = Math.max(s, (w * h) / a); }
+  return Math.min(1, s);
+}
+/** Both numbers where a control covers the mark: the map alone, and the rider's screen. */
+export function markText(m, rec) {
+  const what = `${m.cls === 'station' ? 'station mark' : 'badge'}${m.lines ? ` (${m.lines})` : ''}`, under = controlShare(m.box, rec.controls);
+  return `A ${what} shows ${Math.round(m.ink * 100)}% of its pixels on the map alone${under >= 0.1 ? `, and a control covers ${Math.round(under * 100)}% of its box on the rider's screen` : ''}.`;
+}
 /** A station mark or end badge is less than config.marks.ink visible. */
 export function markCovered(records, config) {
   const out = [];
@@ -77,7 +98,7 @@ export function markCovered(records, config) {
     if (!STATION_MARK(m) || m.ink >= config.marks.ink || nearEdge(rec, m.box, config.marks.clipped)) continue;
     out.push(make(rec, config, {
       kind: 'mark-covered', rule: 'ST, KD-02', target: m.id != null ? `${m.cls}#${m.id}` : m.key,
-      text: `A ${m.cls === 'station' ? 'station mark' : 'badge'}${m.lines ? ` (${m.lines})` : ''} is ${Math.round(m.ink * 100)}% visible.`,
+      text: markText(m, rec),
       measure: { ink: m.ink }, threshold: { ink: config.marks.ink }, box: m.box, extra: { cls: m.cls },
     }));
   }
