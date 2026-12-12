@@ -82,7 +82,7 @@ export function plantHit(plant, planted, f) {
   if (planted.control) return plant.kind === 'chrome-covers' ? (f.measure.middle ?? []).includes(planted.control) : f.target.startsWith(planted.control);
   if (planted.id != null && planted.text != null) {
     const t = norm(planted.text), o = planted.otherText ? norm(planted.otherText) : null;
-    return f.target.includes(`#${planted.id}`) || norm(f.target).includes(t) || norm(f.text).includes(t) || Boolean(o && norm(f.text).includes(o));
+    return f.target.endsWith(`#${planted.id}`) || norm(f.target).includes(t) || norm(f.text).includes(t) || Boolean(o && norm(f.text).includes(o));
   }
   return true;
 }

@@ -69,6 +69,19 @@ export async function compareRuns(moveDir, linkDir, outDir) {
   return doc;
 }
 
+/** Crops (PNG files) with captions on one JPEG under `maxBytes`, `cols` to a row. */
+export async function contact(items, file, { cols = 2, maxBytes = 150_000, scale = 0.8 } = {}) {
+  const imgs = await Promise.all(items.map(async (it) => ({ ...it, img: await loadImage(await readFile(it.file)) })));
+  const cw = Math.round(Math.max(...imgs.map((i) => i.img.width)) * scale), ch = Math.round(Math.max(...imgs.map((i) => i.img.height)) * scale) + 14;
+  const rows = Math.ceil(imgs.length / cols), cv = createCanvas(cols * (cw + 6), rows * ch + 6), cx = cv.getContext('2d');
+  cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.font = '11px sans-serif'; cx.fillStyle = '#000';
+  imgs.forEach((it, i) => { const x = (i % cols) * (cw + 6), y = Math.floor(i / cols) * ch; cx.fillText(it.caption, x + 2, y + 11); cx.drawImage(it.img, x, y + 14, it.img.width * scale, it.img.height * scale); });
+  let q = 70, buf;
+  do { buf = cv.toBuffer('image/jpeg', q); q -= 8; } while (buf.length > maxBytes && q > 20);
+  await writeFile(file, buf);
+  return buf.length;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [a, b, out] = process.argv.slice(2);
   compareRuns(a, b, out).then((d) => { console.table(d.perView); console.log(`${d.findings.length} differences`); });

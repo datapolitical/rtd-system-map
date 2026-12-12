@@ -91,7 +91,8 @@ export const PLANTS = [
   {
     id: 'name-cut', kind: 'label-cut', note: 'a name pushed across the screen edge', pushes: true,
     run: `const f = feats().filter(clear)[0];
-      map.panBy([f.p.x - 4, 0], { duration: 0 });
+      const bx0 = f.props.bx ? Number(String(f.props.bx).split(',')[0]) : -4;
+      map.panBy([f.p.x + bx0 + 8, 0], { duration: 0 }); // the name's own box (offset from its mark) ends up 8 px past the left edge
       await idle(); await idle(); return { id: f.id, text: f.text };`,
   },
   {
