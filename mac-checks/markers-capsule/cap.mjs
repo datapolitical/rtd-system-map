@@ -10,11 +10,12 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8788';
 mkdirSync(out, { recursive: true });
 const snap = JSON.parse(readFileSync('qa/fade-review/real-snapshot.json', 'utf8'));
 const phone = { ...devices['iPhone 14'] }; delete phone.defaultBrowserType;
+// Views chosen from the recorded snapshot's densest real clusters near downtown (Union Station 9 vehicles, Civic Center 7, Colfax/16th 4).
 const views = {
-  'downtown-z15': [15, 39.7500, -104.9990],
-  'downtown-z16': [16, 39.7480, -104.9960],
-  'union-z16': [16, 39.7539, -105.0003],
-  '16th-z16': [16, 39.7467, -104.9950],
+  'downtown-z15': [15, 39.7480, -104.9960],
+  'union-z16': [16, 39.7551, -105.0025],
+  'civic-z16': [16, 39.7403, -104.9875],
+  '16th-z16': [16, 39.7459, -104.9931],
   'downtown-z13': [13, 39.7510, -104.9900],
 };
 const ROT_STOPS = Array.from({ length: 12 }, (_, i) => i * 30);
@@ -68,6 +69,17 @@ for (const theme of ['light', 'dark']) {
   await page.screenshot({ path: `${out}/rotation-INJECTED-${theme}-${label}.png`, scale: 'device' });
   report.push({ theme, view: 'rotation (INJECTED)', routes: rot.cols, errors: [...errors] });
   console.log(theme, 'rotation', rot.cols);
+  // Go (best effort): the same real vehicles at Union Station with the Go mode on, so Go's markers are seen too.
+  try {
+    await go(16, 39.7551, -105.0025);
+    await draw(snap.data);
+    await page.getByText('Go', { exact: true }).first().click();
+    await page.waitForTimeout(2500);
+    await draw(snap.data);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${out}/go-union-z16-${theme}-${label}.png`, scale: 'device' });
+    console.log(theme, 'go captured');
+  } catch (e) { console.log(theme, 'go capture failed:', e.message); report.push({ theme, view: 'go', error: e.message }); }
   await ctx.close();
 }
 await b.close();
