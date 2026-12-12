@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 // or a visit shorter than that leaves no worker and its return visit is not served from saved copies.
 const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
 const a = main.indexOf('const registered');
-const b = main.indexOf("if ('serviceWorker' in navigator) {\n  whenSettled");
+const b = main.indexOf('// Saving what the visit fetched');
 
 function run({ ready }) {
   assert.ok(a > 0 && b > a, 'registration block exists in main.js');
@@ -40,7 +40,7 @@ test('a page whose sheet already drew registers at once', async () => {
 });
 
 test('saving for offline starts at idle, not behind the reader settling (#417)', () => {
-  const block = main.slice(main.indexOf('const afterIdle'), main.indexOf('// --- The stop groups'));
+  const block = main.slice(main.indexOf('const afterIdle'), main.indexOf('no offline copy'));
   assert.match(block, /afterIdle\(async/);
   assert.doesNotMatch(block, /whenSettled\(async/);
   assert.match(block, /sheetsidle/);
