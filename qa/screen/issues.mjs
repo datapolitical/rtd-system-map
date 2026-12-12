@@ -64,15 +64,17 @@ export function bodyOf(g, nightly, { gone = 0 } = {}) {
   const w = g.worst ?? {}, v = w.view ?? {};
   const at = [w.drawing != null ? `drawing ${w.drawing}` : null, w.theme ? `${w.theme} theme` : null, v.zoom != null ? `zoom ${v.zoom}` : null].filter(Boolean).join(', ');
   const run = nightly.run?.url;
+  const origin = (nightly.run?.site ?? '').replace(/\/$/, '');
+  const link = w.link ? (w.link.startsWith('/') ? `${origin}${w.link}` : w.link) : null;
   return [
     `${words(g.kind)} at ${where(g)}.`,
     '',
-    `Worst place: ${at}${w.link ? ` ([open it](${w.link}))` : ''}.`,
+    `Worst place: ${at}${link ? ` ([open it](${link}))` : ''}.`,
     w.text ? w.text : null,
     `Measure ${kv(w.measure) || 'none'}${kv(w.threshold) ? ` against ${kv(w.threshold)}` : ''}.`,
     '',
     `It shows in ${g.places} place${g.places === 1 ? '' : 's'}${g.drawings?.length ? `, drawings ${g.drawings.join(', ')}` : ''}${g.themes?.length ? `, ${g.themes.join(' and ')} theme${g.themes.length > 1 ? 's' : ''}` : ''}.`,
-    decisionLine(g),
+    g.decision?.cite && (w.text ?? '').includes(g.decision.cite) ? null : decisionLine(g),
     '',
     run ? `Found in [this run](${run}); the picture is in the run's artifact (${run}#artifacts)${w.crop ? `: \`${w.crop}\`` : ''}.` : null,
     '',

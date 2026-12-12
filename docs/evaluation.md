@@ -177,3 +177,15 @@ from the change under review, so they are for a person to read.
 site's data after its other checks and adds their summary and pin score to the
 round's information line. A failure of that step is reported and never stops
 the rest of the round.
+
+## The nightly screen run and its issues
+
+Every night a GitHub job (`screen` in `.github/workflows/checks-nightly.yml`) runs the screen checks' rules, with no
+model, against the live site and its data (`npm run check:nightly`), and `qa/screen/issues.mjs` turns what it finds into
+GitHub issues labelled `found by checks`. It reports; it never fails for a map fault and never blocks a pull request.
+An issue is one fault group (one kind, rule and target, wherever it shows), with its worst place, the decision it cites
+and a link to the run. A group the baseline already holds goes on one rolling list, "Screen checks: standing faults";
+at most five new groups a night get their own issue. A group not seen for two nights is closed; one a person closed or
+labelled `not a fault` is never refiled. Evidence for a fix is the next night's run: the group is gone. How it works,
+how to rerun it by hand and how to quiet a group: `qa/screen/notes/nightly.md`. The weekly model run's brief:
+`qa/screen/weekly-job.md`.

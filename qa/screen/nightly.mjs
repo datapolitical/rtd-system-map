@@ -91,9 +91,9 @@ function child(cmd, args, { cwd = ROOT, env = process.env } = {}) {
 /** The data files the no-browser checks read, as the live site serves them (a fresh checkout has none). */
 export async function fetchData(site, to = path.join(ROOT, 'public/data')) {
   await mkdir(to, { recursive: true });
-  if (existsSync(path.join(to, 'sheets.json'))) return { fetched: false };
   const { DRAWINGS } = await import(pathToFileURL(path.join(ROOT, 'public/js/sheets/style.js')).href);
-  for (const name of ['meta.json', 'sheets.json', 'lettering-plan.json', 'stations.geojson', 'routes.geojson', ...DRAWINGS.map((d) => `sheet-${d.id}.geojson`)]) {
+  for (const name of ['meta.json', 'sheets.json', 'lettering-plan.json', 'stations.geojson', 'routes.geojson', 'route-stops.geojson', ...DRAWINGS.map((d) => `sheet-${d.id}.geojson`)]) {
+    if (existsSync(path.join(to, name))) continue; // a checkout that built its own data keeps it
     const res = await fetch(`${site}/data/${name}`, { signal: AbortSignal.timeout(180_000) });
     if (!res.ok) throw new Error(`${name}: HTTP ${res.status} from the live site`);
     await writeFile(path.join(to, name), Buffer.from(await res.arrayBuffer()));
