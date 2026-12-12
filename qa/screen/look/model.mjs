@@ -108,6 +108,17 @@ export function opencodeCommand({ bin = 'opencode', extraArgs = [], timeoutMs = 
   });
 }
 
+/** The environment for the claude child only. When CLAUDE_CODE_OAUTH_TOKEN is not set and LOOK_CLAUDE_TOKEN_FILE names a
+ * readable file, its trimmed text is passed as CLAUDE_CODE_OAUTH_TOKEN. The token is never printed, logged, cached or written. */
+export async function claudeEnv(base = process.env) {
+  const env = { ...base };
+  if (!env.CLAUDE_CODE_OAUTH_TOKEN && env.LOOK_CLAUDE_TOKEN_FILE) {
+    const t = (await readFile(env.LOOK_CLAUDE_TOKEN_FILE, 'utf8').catch(() => '')).trim();
+    if (t) env.CLAUDE_CODE_OAUTH_TOKEN = t;
+  }
+  return env;
+}
+
 /** The Claude Code command line: no session, the prompt on stdin, run from an empty scratch folder; each
  * picture's folder is added so its Read tool can open them. Cost is the command's own `total_cost_usd`. */
 export function claudeCommand({ bin = 'claude', extraArgs = [], timeoutMs = 300_000, cwd = null } = {}) {
@@ -115,8 +126,9 @@ export function claudeCommand({ bin = 'claude', extraArgs = [], timeoutMs = 300_
     const dir = cwd ?? await mkdtemp(join(tmpdir(), 'rtd-screen-model-'));
     const dirs = [...new Set(images.map((p) => dirname(p)))];
     const args = ['-p', '--model', model, '--output-format', 'json', '--allowedTools', 'Read', '--no-session-persistence', ...extraArgs, ...dirs.flatMap((d) => ['--add-dir', d])];
+    const env = await claudeEnv();
     return new Promise((ok, fail) => {
-      const p = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'], cwd: dir });
+      const p = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'], cwd: dir, env });
       let out = '', err = '';
       const timer = setTimeout(() => { p.kill(); fail(new Error('model command timed out')); }, timeoutMs);
       p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));

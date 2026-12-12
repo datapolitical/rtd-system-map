@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createCanvas } from '@napi-rs/canvas';
-import { makeModel, validate, extractJson, preparePicture, parseEvents, opencodeCommand, engineOf, engineCommand, parseCodexEvents, CallCapError, BadAnswerError } from '../qa/screen/look/model.mjs';
+import { makeModel, validate, extractJson, preparePicture, parseEvents, opencodeCommand, engineOf, engineCommand, claudeCommand, parseCodexEvents, CallCapError, BadAnswerError } from '../qa/screen/look/model.mjs';
 import { compareReading, editDistance, selectSpread, selectClean, tableBy, proposeLevels, BANDS_PX, readItems } from '../qa/screen/look/read.mjs';
 import { sampleKinds, summarise, severityFor, auditBox } from '../qa/screen/look/audit.mjs';
 import { chunk, batchSchema, inOrder, itemBlock, askBatch, askAll, MAX_BATCH } from '../qa/screen/look/batch.mjs';
@@ -234,6 +234,30 @@ test('engineOf picks the engine by name; engineCommand runs a premium name only 
   await assert.rejects(cmd({ model: 'gpt-6.3-astra' }), /refusing premium/);
   await assert.rejects(cmd({ model: 'claude-opus-4' }), /refusing premium/);
   assert.deepEqual(seen, ['c', 'o']);
+});
+
+test('claudeCommand: passes the token from LOOK_CLAUDE_TOKEN_FILE to the child only, and never shows it', async () => {
+  const { mkdtemp, writeFile: wf, chmod } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const d = await mkdtemp(join(tmpdir(), 'tok-'));
+  await wf(`${d}/tok`, 'sekret-value\n');
+  await wf(`${d}/fakeclaude`, '#!/bin/sh\ncat >/dev/null\nif [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then r=set; else r=unset; fi\nprintf \'{"result":"%s","usage":{}}\' "$r"\n');
+  await chmod(`${d}/fakeclaude`, 0o755);
+  const keep = { f: process.env.LOOK_CLAUDE_TOKEN_FILE, t: process.env.CLAUDE_CODE_OAUTH_TOKEN };
+  delete process.env.CLAUDE_CODE_OAUTH_TOKEN;
+  try {
+    const cmd = claudeCommand({ bin: `${d}/fakeclaude`, cwd: d });
+    delete process.env.LOOK_CLAUDE_TOKEN_FILE;
+    assert.equal((await cmd({ model: 'm', prompt: 'p', images: [] })).text, 'unset');
+    process.env.LOOK_CLAUDE_TOKEN_FILE = `${d}/tok`;
+    assert.equal((await cmd({ model: 'm', prompt: 'p', images: [] })).text, 'set');
+    assert.equal(process.env.CLAUDE_CODE_OAUTH_TOKEN, undefined, 'the parent environment is untouched');
+    process.env.LOOK_CLAUDE_TOKEN_FILE = `${d}/missing`;
+    assert.equal((await cmd({ model: 'm', prompt: 'p', images: [] })).text, 'unset');
+  } finally {
+    for (const [k, v] of [['LOOK_CLAUDE_TOKEN_FILE', keep.f], ['CLAUDE_CODE_OAUTH_TOKEN', keep.t]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
 });
 
 test('parseCodexEvents: agent message, tokens, cost from the price', () => {
