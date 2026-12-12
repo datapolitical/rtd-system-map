@@ -3,10 +3,11 @@
 // One line per visit: the rtd marks, the long tasks (Chromium), and window.loadTiming, the text
 // readout of what the map waited on. Compare the slow visits (load > 1000 ms) with the fast ones.
 import { chromium, webkit } from 'playwright';
+import { chromiumArgs } from './browser-args.mjs';
 const [url, pairs = '10'] = process.argv.slice(2);
 if (!url) throw new Error('usage: timing-dump.mjs <url> [pairs]');
-// CHROMIUM_ARGS="--use-angle=metal ..." sets browser flags (headless Chromium otherwise draws in software).
-const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch({ args: (process.env.CHROMIUM_ARGS ?? '').split(' ').filter(Boolean) });
+// Flags: browser-args.mjs (real GPU on a Mac; CHROMIUM_ARGS or SOFTWARE_GL=1 change that).
+const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch({ args: chromiumArgs() });
 for (let i = 1; i <= Number(pairs); i++) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => {
