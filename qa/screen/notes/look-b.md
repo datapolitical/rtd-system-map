@@ -1,6 +1,6 @@
 # Screen checks stage 4b: truthful sentences, reading at rider scale, a second audit, and the report
 
-Run 2026-12-12 on the mini server, headless Chromium, base `origin/main` after stage 4a (PR #454) and the test fix of PR #456.
+Run 2026-12-12 on a Linux server, headless Chromium, base `origin/main` after stage 4a (PR #454) and the test fix of PR #456.
 Everything below went through `look/model.mjs` and the real `claude -p` command (the first real use; it worked as built, no change
 needed). Answers and samples: `qa/screen/notes/look/` (`audit-b-*`, `rider-1x-rows.json`, `audit-rates.json`). Raw run folders are in
 the ignored scratch.
@@ -16,12 +16,11 @@ the ignored scratch.
 - **No smoke-set arrival run.** The link-versus-move comparison is the pins set run both ways (35 views): 717 differences, 92 with crops;
   25 findings were drawn from the 92.
 - **Rider-scale test does not agree with all four pinned names**, so no level was changed (b below).
-- **Pin score on pins' own views reads worse (12 found, 5 missed) than stage 4a (17 found, 0 missed).** The five misses are all
-  `label-under-control` pins; the phone-screenshot cameras score exactly as in 4a (14 found, 4 partly, 1 missed). Most likely cause: I captured
-  the pins at `phone-bars`, where the bottom bars sit differently from the pins' own `phone` size. Not rerun, not verified. A kept-pins run at each pin's own
-  viewport is the check before this score is read as a regression.
+- **Pin score on pins' own views read 12 found, 5 missed in the combined run; the cause was the viewport.** I had captured the pins at `phone-bars`, not each pin's own
+  viewport. Rerun of the pins set alone at each pin's own viewport (20 views, no model calls, `--set pins` with no `--viewport`): **17 found, 1 partly, 0 missed**, 1 not reproduced,
+  7 not this stage's kind; the phone-screenshot cameras 14 found, 4 partly, 1 missed. That is stage 4a's score exactly.
 - Two kinds not from this job (`ink-thin`, `gap-thin`) arrived with `origin/main`; they are in the report and not audited.
-- Three tests in `test/deploy-extras.test.mjs` fail in this checkout (the copied `public/` has folders it does not expect), as in stage 4a. Nothing else fails (1266 of 1270 before the merge of #456; the screen tests, 173, pass after).
+- `npm test`: 1314 pass, 0 fail (the three `deploy-extras` failures of stage 4a no longer occur in this checkout).
 
 ## a. Sentences (step 1)
 
@@ -102,7 +101,7 @@ pair and the sentence; `real` is a true sentence **and** a fault seen. 4a's `rea
 | chrome-covers | 8 | 8 | 0 | 6 | 2 | 0 (0%) | 6 of 8 | 0/1 | note | 0% |
 | chrome-faint | 5 | 5 | 1 | 0 | 4 | 1 (20%) | 0 of 5 | 1/1 | note | 0% |
 | end-detached | 28 | 12 | 4 | 5 | 3 | 4 (33%) | 7 of 12 | 1/1 | note | 12% |
-| label-covered | 40 | 12 | 4 | 4 | 4 | 3 (25%) | 5 of 12 | 1/1 | note | 32% |
+| label-covered | 40 | 12 | 4 | 4 | 4 | 3 (25%) | 5 of 12 | 1/1 | note by the rule; **not capped** (see below) | 32% |
 | label-cut | 46 | 12 | 8 | 1 | 3 | 8 (67%) | 2 of 12 | 1/1 | note by the rule; left as the detector sets it | 96% |
 | label-faint | 17 | 12 | 6 | 1 | 5 | 6 (50%) | 2 of 12 | - | note | 56% |
 | label-far | 30 | 12 | 3 | 0 | 9 | 2 (17%) | 1 of 12 | - | note | 4% |
@@ -119,7 +118,8 @@ pair and the sentence; `real` is a true sentence **and** a fault seen. 4a's `rea
 | arrival-differs | 92 | 12 | 5 | 7 | 0 | 5 (42%) | 7 of 12 | - | note | not audited |
 
 Severity set in `config.mjs` by the 70% rule on `real` (kinds of at least 10 audited), the rate beside each. Only `label-under-control` meets it
-(75%; its station-name findings are faults, decorations notes). Faults in the run: 42 (39 `label-under-control`, 3 `name-missing`); 4a's run had 52.
+(75%; its station-name findings are faults, decorations notes). Faults in the run: 49 (39 `label-under-control`, 7 `label-covered`, 3 `name-missing`); 4a's run had 52.
+`label-covered` is **not capped** though its rate (25% real, 3 of 12) is under the rule: the owner's phone screenshots are the ground truth for whether a covered name can be read, and the model agreed with me on only 12 of 20, so a model rate on 12 findings does not overrule them. The detector keeps `struck` a note and `lost` a fault.
 `arrival-differs` is capped to a note. The caveat: with n = 12 a kind near the line (`label-cut` 67% and `label-faint` 50%) is within one or two findings of moving.
 
 **My check of the checker.** 20 findings (one per kind, then extras from the three largest; seed `mine-W50-d`; the model's answers hidden;

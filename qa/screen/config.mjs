@@ -84,7 +84,7 @@ export const CONFIG = {
   // Rates: real findings of the audited ones (the first 12 of a seeded 25 per kind; every finding where there are fewer; the stage 4a rate in brackets).
   severity: {
     'end-detached': 'note',        // 33% real (4 of 12) [12%]: the end badge sits beside the station name by design at every drawing but the regional one
-    'label-covered': 'note',       // 25% real (3 of 12) [32%]: the reworded sentence is still true of 4 of 12; most are small shares a rider does not see as a fault
+    // label-covered: not capped. The detector sets struck as a note and lost as a fault. The second audit rated it 25% real (3 of 12) [32%], but the owner's phone screenshots are the ground truth for whether a covered name can be read, and the model agreed with a person on only 12 of 20 sentences, so a model rate on 12 findings does not overrule them.
     'label-faint': 'note',         // 50% real (6 of 12) [56%]
     'label-far': 'note',           // 17% real (2 of 12) [4%]: nine of 12 cannot be judged from a crop (distances)
     'label-overlap': 'note',       // 1 finding, its sentence was false before the rewording and is judged false again: too few to rate
