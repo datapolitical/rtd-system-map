@@ -1453,14 +1453,16 @@ export function names(marks, lines, discs, sheet, streets = []) {
           // In reference pixels, a fixed-size word sweeps away from its anchor as
           // the map zooms out. Reserve that swept box, including its halo. Rail,
           // station marks and existing letters (cost 4) take priority over the
-          // softer street/placement costs; restoring paint order must not cut a
-          // rail line with a name belonging to another place (#466).
+          // softer street/placement costs for an off-map destination, whose arrow
+          // preserves its association. Names beside a station retain their existing
+          // association costs: forcing rail clearance must not send a hub's name
+          // away from its mark (#466).
           const words = [x0 + (pointer < 0 ? arrowRoom : 0), y0, x0 + w - (pointer > 0 ? arrowRoom : 0), y0 + tall];
           const atLowest = words.map((v, i) => c[i % 2] + (v - c[i % 2]) / lowestScale);
           const air = 2 / lowestScale;
           const swept = [Math.min(words[0], atLowest[0]) - air, Math.min(words[1], atLowest[1]) - air,
             Math.max(words[2], atLowest[2]) + air, Math.max(words[3], atLowest[3]) + air];
-          const railHits = sheet.whole ? inked(swept, 4) : 0;
+          const railHits = sheet.whole && pointer ? inked(swept, 4) : 0;
           const score = hits * 1000 + inked(box) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
           // The text stands clear of the arrow, which sits level with its first row.
           const tx = at[0] - pointer * arrowRoom;
@@ -1478,8 +1480,7 @@ export function names(marks, lines, discs, sheet, streets = []) {
     // keeps its halo off a rail line over the district drawing's zoom range.
     const texts = pointer
       ? [m.name, shortened(m.name), wrapped(m.name, sheet.whole), wrapped(shortened(m.name), sheet.whole)]
-      : [wrapped(m.name), wrapped(shortened(m.name)), wrapped(m.name).replace('\n', ' '), wrapped(shortened(m.name)).replace('\n', ' '),
-        ...(sheet.whole ? [wrapped(m.name, true), wrapped(shortened(m.name), true)] : [])];
+      : [wrapped(m.name), wrapped(shortened(m.name)), wrapped(m.name).replace('\n', ' '), wrapped(shortened(m.name)).replace('\n', ' ')];
     const choose = (extra = null, self = null) => {
       let best = placed(texts[0], extra, self);
       for (const text of [...new Set(texts)].slice(1)) {

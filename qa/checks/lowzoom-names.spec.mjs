@@ -4,6 +4,7 @@ import { openPage, closeSession, captureView } from '../screen/capture.mjs';
 import { measureView } from '../screen/measure.mjs';
 import { decodePng, litMask } from '../screen/pixels.mjs';
 import { readFile } from 'node:fs/promises';
+import { CONFIG } from '../screen/config.mjs';
 
 if (process.platform === 'darwin') {
   test.use({ launchOptions: { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } });
@@ -43,6 +44,10 @@ for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
           expect(label.px, `${text}: measurable glyphs`).toBeGreaterThanOrEqual(12);
           expect(label.coveredPx, `${text}: no line through its glyphs`).toBeLessThanOrEqual(0.05);
           expect(label.hidden, `${text}: readable with controls visible`).toBeLessThan(0.1);
+          if (label.hub) {
+            expect(label.mark, `${text}: remains associated with its station mark`).toBeTruthy();
+            expect(label.mark.d, `${text}: remains beside its hub`).toBeLessThanOrEqual(CONFIG.far.maxPx * CONFIG.far.hubFactor);
+          }
           if (label.cls === 'name') {
             const [x, y, w, h] = label.box, dpr = capture.size.dpr;
             const left = Math.max(0, Math.floor((x - 2) * dpr));
