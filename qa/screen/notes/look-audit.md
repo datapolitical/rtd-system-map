@@ -20,7 +20,7 @@ git); the numbers and the answers that made them are in `qa/screen/notes/look/`.
 - The builders' earlier per-finding judgments were never saved (only rates), so "builder called real, model called false" is by
   kind (stage 2's rate) and by the findings' own severity, not finding by finding. The list is in `look/disagreements.json`.
 - Three tests in `test/deploy-extras.test.mjs` fail in this checkout (the copied `public/` has folders that file does not expect).
-  They are unrelated to this change and fail the same way without it; every other test passes.
+  They test `public/` (here mini's copy of the build) and nothing this change touches; I did not run them on the bare base. Every other test passes (1254 of 1257).
 
 ## 0. The fresh run
 
