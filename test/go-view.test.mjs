@@ -76,7 +76,7 @@ test('Go shows one list, a row a route, and the same vehicles as markers with th
   assert.deepEqual([row[0], row[1]], ['15', 'Southbound'], 'the badge and which way it is going');
   assert.equal(rows()[0].children[0].style.background, '#123456', 'the badge has its marker\'s colour');
   const marks = drawn.at(-1).features.map((f) => [f.properties.route, f.properties.size]);
-  assert.deepEqual(marks, [['15', 15], ['15L', 12], ['16', 12], ['15', 12]], 'every route has its marker before a route has a second');
+  assert.deepEqual(marks, [['15', 13], ['15L', 11], ['16', 11], ['15', 11]], 'every route has its marker before a route has a second');
   assert.ok(calls.includes('quiet:true'), 'the map steps back');
   assert.equal(els.line.classList.contains('sr'), true, 'the sentence stays for screen readers only once the list shows');
   go.exit();
@@ -90,7 +90,7 @@ test('tapping a row picks the bus being caught: first row, pressed, the large ma
   await go.enter();
   rows()[2].on.click[0]();
   assert.deepEqual(rows().map((b) => [b.dataset.route, b.attrs['aria-pressed']]), [['16', 'true'], ['15', 'false'], ['15L', 'false']]);
-  assert.deepEqual(drawn.at(-1).features.map((f) => [f.properties.route, f.properties.size]), [['16', 15], ['15', 12], ['15L', 12]]);
+  assert.deepEqual(drawn.at(-1).features.map((f) => [f.properties.route, f.properties.size]), [['16', 13], ['15', 11], ['15L', 11]]);
   rows()[0].on.click[0]();
   assert.deepEqual(rows().map((b) => [b.dataset.route, b.attrs['aria-pressed']]), [['15', 'false'], ['15L', 'false'], ['16', 'false']]);
   assert.equal(drawn.at(-1).features[0].properties.route, '15');

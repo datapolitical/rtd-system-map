@@ -33,7 +33,7 @@ export function goLayers() {
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
       layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': ['get', 'tip'] } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
-      layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [1, 3, 1, 3], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
+      layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [1, 2, 1, 2], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
         'text-size': ['get', 'size'], 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
       paint: { 'text-color': '#ffffff' } },
   ];
@@ -41,7 +41,7 @@ export function goLayers() {
 // The marker's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
 const PILL_SLOTS = ['#1f6fd1', '#0b7a73', '#6a4fc2', '#a0527a', '#566474'];
 // A stadium 36 x 20 px with one thin line round it (dark on the light map, light on the dark one), drawn at 2x. Kept
-// tight: the number nearly fills it, as on the departures map Chris gave as the reference.
+// tight: the number nearly fills it and a one-digit route is nearly a circle, as on the departures map Chris gave as the reference.
 function pillImage(fill, theme) {
   const canvas = document.createElement('canvas'); canvas.width = 88; canvas.height = 56;
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
@@ -51,7 +51,7 @@ function pillImage(fill, theme) {
   ctx.lineJoin = 'round'; ctx.lineWidth = 1.5; ctx.strokeStyle = theme === 'dark' ? 'rgba(240,244,250,0.92)' : 'rgba(12,18,26,0.9)'; ctx.stroke();
   return ctx.getImageData(0, 0, 88, 56);
 }
-const PILL_STRETCH = { pixelRatio: 2, stretchX: [[30, 58]], stretchY: [[24, 32]], content: [18, 12, 70, 44] };
+const PILL_STRETCH = { pixelRatio: 2, stretchX: [[28, 60]], stretchY: [[24, 32]], content: [16, 12, 72, 44] };
 function tipImage() {
   // A white pointer with a dark outline, drawn about the image's centre; the layer's icon-offset slides it out to the
   // marker's edge on the side the vehicle is heading (rotated with the vehicle's bearing).

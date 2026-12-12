@@ -110,10 +110,10 @@ export function bubbleText(b) {
  * The text size of a marker's number, in px: the first of the list (the bus the rider is most likely catching)
  * is larger than the rest, so one bus is the obvious one.
  */
-export const MARKER_TEXT = { mine: 15, rest: 12 };
+export const MARKER_TEXT = { mine: 13, rest: 11 };
 /** Half a marker's width and height in px for `text` set at `size` px: the number, a few px of fill, the rounded ends. */
 export function pillHalf(text, size = MARKER_TEXT.mine) {
-  return [0.31 * size * String(text).length + 8, 0.6 * size + 3.5];
+  return [0.31 * size * String(text).length + 6, 0.6 * size + 3];
 }
 /** How far a marker's edge is from its centre toward `bearing`, in px. */
 export function pillEdge(text, bearing, size = MARKER_TEXT.mine) {
