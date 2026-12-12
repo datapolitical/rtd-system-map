@@ -39,60 +39,76 @@ export function critiqueViews(records, shots = []) {
   return out;
 }
 
-/** Station marks joined to the name label nearest their box. Pure. */
-export function namedStations(rec) {
+const linesOf = (m) => String(m ?? '').split(/[^A-Za-z0-9]+/).filter(Boolean);
+const firstWord = (s) => norm(s).split(' ')[0];
+
+/** Name labels on screen joined to stations by the stations file, not by what is nearest. A label names a station when its first
+ * word is the station's name's first word ("Union Stn" is Union Station) and that station's own mark is drawn in the view; of
+ * several, the one whose mark is nearest the label. One entry per station. `lines` are the station's, never the mark's (a mark
+ * carries only the lines drawn through it). Pure. */
+export function namedStations(rec, stations = []) {
   const names = (rec.labels ?? []).filter((l) => l.cls === 'name' && l.text);
-  const near = (m) => {
+  const marks = new Map((rec.marks ?? []).filter((m) => m.cls === 'station' && m.id != null).map((m) => [String(m.id), m]));
+  const out = new Map();
+  for (const l of names) {
     let best = null, bd = Infinity;
-    for (const l of names) {
-      const dx = Math.max(0, Math.max(l.box[0] - (m.box[0] + m.box[2]), m.box[0] - (l.box[0] + l.box[2])));
-      const dy = Math.max(0, Math.max(l.box[1] - (m.box[1] + m.box[3]), m.box[1] - (l.box[1] + l.box[3])));
-      const d = dx + dy;
-      if (d < bd) { bd = d; best = l; }
+    for (const st of stations) {
+      const m = marks.get(String(st.id)); if (!m || firstWord(st.label ?? st.name) !== firstWord(l.text)) continue;
+      const dx = Math.max(0, l.box[0] - (m.box[0] + m.box[2]), m.box[0] - (l.box[0] + l.box[2])), dy = Math.max(0, l.box[1] - (m.box[1] + m.box[3]), m.box[1] - (l.box[1] + l.box[3]));
+      if (dx + dy < bd) { bd = dx + dy; best = { mark: m, name: l.text, station: st }; }
     }
-    return bd <= 80 ? best : null;
-  };
-  return (rec.marks ?? []).filter((m) => m.cls === 'station' && m.id != null && m.lines).map((m) => ({ mark: m, name: near(m)?.text ?? null })).filter((s) => s.name);
+    if (best && bd <= 80 && !out.has(String(best.station.id))) out.set(String(best.station.id), best);
+  }
+  return [...out.values()];
 }
 
-const linesOf = (m) => String(m.lines).split(/[^A-Za-z0-9]+/).filter(Boolean);
+/** The set of lines an answer names: single capital letters that are lines of the network ("A, B and N lines" -> A B N). Pure. */
+export function lineSet(answer, known) {
+  return [...new Set(String(answer ?? '').match(/\b[A-Z0-9]{1,3}\b/g)?.filter((t) => known.has(t)) ?? [])].sort();
+}
 
-/** Journey questions from what one view actually draws and names. Truth comes from the record's own
- * station data (the build's stations file beside the record's data is read by the caller into
- * `stations`), never from the picture. Pure. */
+/** Journey questions from what one view actually draws and names. Truth comes from the stations file
+ * (`stations`), never from the picture and never from a mark's own line list (which holds only the lines drawn through it). Pure. */
 export function traceQuestions(rec, stations = [], { perView = 3 } = {}) {
-  const named = namedStations(rec);
-  const byId = new Map(stations.map((s) => [String(s.id), s]));
+  const named = namedStations(rec, stations);
   const qs = [];
   for (const s of named) {
     if (qs.length >= perView) break;
     qs.push({ type: 'lines-at', view: rec.id, theme: rec.theme, station: s.name, box: s.mark.box,
-      question: `Which lines stop at ${s.name}?`, truth: linesOf(s.mark).sort().join(', ') });
+      question: `Which lines stop at ${s.name}?`, truth: linesOf(s.station.lines).sort().join(', ') });
   }
-  // direct ride: two named stations sharing a line, or none sharing one
+  // direct ride: two different named stations sharing a line, or none sharing one
   outer: for (const a of named) for (const b of named) {
-    if (a === b) continue;
-    const shared = linesOf(a.mark).filter((l) => linesOf(b.mark).includes(l));
+    if (a.station.id === b.station.id) continue;
+    const shared = linesOf(a.station.lines).filter((l) => linesOf(b.station.lines).includes(l));
     qs.push({ type: 'direct', view: rec.id, theme: rec.theme, station: `${a.name} to ${b.name}`, box: a.mark.box,
       question: `Can you ride from ${a.name} to ${b.name} without changing? If not, where do you change?`,
       truth: shared.length ? `yes, direct on ${shared.sort().join(', ')}` : 'no, a change is needed' });
     break outer;
   }
   // next station along a line: stations file order along the line's tick, limited to stations named on screen
+  const namedIds = new Set(named.map((x) => String(x.station.id)));
   for (const s of named) {
     if (qs.length >= perView + 1) break;
-    const feat = byId.get(String(s.mark.id)); if (!feat) continue;
-    const line = linesOf(s.mark)[0]; if (!line) continue;
-    const onLine = stations.filter((x) => String(x.lines ?? '').split(/[^A-Za-z0-9]+/).includes(line) && x.tick != null).sort((x, y) => x.tick - y.tick);
-    const i = onLine.findIndex((x) => String(x.id) === String(s.mark.id));
-    const next = onLine[i + 1]; if (!next) continue;
-    const namedHere = new Set(named.map((x) => x.name));
-    if (![...namedHere].some((n) => norm(n) === norm(next.label ?? next.name))) continue;
+    const line = linesOf(s.station.lines)[0]; if (!line) continue;
+    const onLine = stations.filter((x) => linesOf(x.lines).includes(line) && x.tick != null).sort((x, y) => x.tick - y.tick);
+    const next = onLine[onLine.findIndex((x) => String(x.id) === String(s.station.id)) + 1];
+    if (!next || !namedIds.has(String(next.id))) continue;
     qs.push({ type: 'next-station', view: rec.id, theme: rec.theme, station: s.name, box: s.mark.box,
       question: `Follow the ${line} line from ${s.name} in the direction of increasing order along the line. What is the next station it stops at that is named on this screen?`,
-      truth: String(next.label ?? next.name) });
+      truth: named.find((x) => String(x.station.id) === String(next.id)).name });
   }
   return qs;
+}
+
+/** Is the answer right? lines-at: the same set of lines; direct: the same yes or no (and, on yes, at least one shared line named). Pure. */
+export function isRight(q, answer, known) {
+  if (q.type === 'lines-at') return lineSet(answer, known).join(',') === linesOf(q.truth).sort().join(',');
+  if (q.type === 'direct') {
+    const yes = /^\W*yes\b/i.test(answer), no = /^\W*no\b/i.test(answer), truthYes = q.truth.startsWith('yes');
+    return truthYes ? yes && lineSet(answer, known).some((l) => q.truth.includes(l)) : no;
+  }
+  return sameAnswer(answer, q.truth);
 }
 
 export const CRITIQUE_SCHEMA = { type: 'object', required: ['works', 'doesNotWork', 'biggestFixes'], additionalProperties: false, properties: {
@@ -135,7 +151,8 @@ export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuest
     if (qs.length) {
       const items = qs.map((q) => ({ images: [`${recByKey.get(`${q.theme}|${q.view}`).dir}/rider.png`], text: q.question }));
       const got = await askAll(m, { model, items, itemSchema: ANSWER_SCHEMA, intro: 'Each item is one journey question about one transit map picture. Answer only from the picture.', tag: 'trace' });
-      const rows = qs.map((q, i) => ({ ...q, answer: got[i].answer, right: sameAnswer(got[i].answer, q.truth) || (q.type === 'direct' ? norm(got[i].answer).startsWith(norm(q.truth).split(',')[0]) || (q.truth.startsWith('no') && norm(got[i].answer).startsWith('no')) : sameAnswer(got[i].answer, q.truth)) }));
+      const known = new Set(stations.flatMap((x) => linesOf(x.lines)));
+      const rows = qs.map((q, i) => ({ ...q, answer: got[i].answer, right: isRight(q, got[i].answer, known) }));
       // Second look at each wrong answer, on a 2x crop around the station: trace-wrong only on the same wrong answer twice.
       const wrong = rows.filter((r) => !r.right);
       for (const part of [wrong]) {
@@ -148,7 +165,7 @@ export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuest
           crops.push(f);
         }
         const again = await askAll(m, { model, items: part.map((q, i) => ({ images: [crops[i], `${recByKey.get(`${q.theme}|${q.view}`).dir}/rider.png`], text: `${q.question} A previous rider answered: "${q.answer}". Answer the question yourself from the pictures.` })), itemSchema: ANSWER_SCHEMA, intro: 'Each item is one journey question asked again with a close crop first.', tag: 'trace-again' });
-        part.forEach((q, i) => { q.secondAnswer = again[i].answer; if (sameAnswer(again[i].answer, q.answer)) report.traceWrong.push({ kind: 'trace-wrong', source: 'model', view: q.view, theme: q.theme, question: q.question, answer: q.answer, secondAnswer: q.secondAnswer, truth: q.truth }); });
+        part.forEach((q, i) => { q.secondAnswer = again[i].answer; if (!isRight(q, again[i].answer, known) && sameAnswer(again[i].answer, q.answer)) report.traceWrong.push({ kind: 'trace-wrong', source: 'model', view: q.view, theme: q.theme, question: q.question, answer: q.answer, secondAnswer: q.secondAnswer, truth: q.truth }); });
       }
       report.trace = rows.map(({ box, ...r }) => r);
     }

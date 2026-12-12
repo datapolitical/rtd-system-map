@@ -1,12 +1,154 @@
 # Which model for which step, and which steps need no model
 
-Stage 4c. The routine run (`npm run check:screen`) makes **zero model calls**. The weekly run (`npm run check:screen:weekly`) adds the few
-steps a rule cannot do, on one model through OpenCode (`look/model.mjs`), named once in `config.mjs` (`look.model`). No premium-family
-model is ever used: `opencodeCommand` refuses such a name. Only the map's own captures are sent.
+Stage 4c, extended in 4d. The routine run (`npm run check:screen`) makes **zero model calls**. The weekly run (`npm run check:screen:weekly`) adds the few
+steps a rule cannot do, on one model named once in `config.mjs` (`look.model`), through `look/model.mjs`, which picks the engine from the name
+(OpenCode by default, the Claude Code command line for a `claude-*` name, Codex for a `gpt-*` name). The weekly step may name any of the three
+engines' premium models, but only one listed in `look.premium`; any other premium name is refused, and the routine run never loads the model code.
+Only the map's own captures are sent.
+
+## Stronger model (4d)
+
+**Astra 6.3 is ready but not switched on (2026-12-12).** `look.premium` lists only `gpt-6.3-astra` and `look.effort` pins its reasoning level (`xhigh`, the level the Mac's Codex config set during the measurement; about 2% of the Codex plan's weekly limit per run), so choosing it is one line: `look.model`. `look.model` stays Ember for now; the owner decides after the evaluation. The table below is the measurement.
+
+**Part 3 measured Opus and part 4 measured Astra 6.3 (below); `look.model` is unchanged (reasons in Part 4).** What parts 1 and 2 found before that
+(Astra 6.3 was not reachable then; since Codex 0.177.3 it answers on the account, and part 4 measured it. Astra 6.2 is still not on the account):
+Opus (`claude-opus-5-5`, Claude Code engine): the command line on that Mac was not logged in ("Not logged in"), so the first call failed. Astra
+(`gpt-6.3-astra`): Codex answered "not supported when using Codex with a ChatGPT account", and the OpenCode fallback `opencode/gpt-6.3-astra`
+answered 402 because that provider's balance was empty. OpenCode lists Astra at 8 dollars input and 40 output per million tokens (base tier), so a
+weekly run was expected to cost several dollars on that route; that was an estimate from the price list, not a measurement, and the route was not used again.
+Model calls made in parts 1 and 2: 0 (of the 120 allowed); Astra spend: 0. The inputs are reproduced and ready: the pins capture gave the same 64-label reading selection (the 4c rows'
+keys, text and boxes all matched) and the same 40-finding audit sample (ids and keys identical to `audit-muse-index.json`), so each arm is one
+command once a model is reachable (`look/read-rider.mjs run`, `look/audit.mjs run --per-call 10|1`, `npm run check:screen:weekly -- --from ... `).
+
+| model | reading clean / spread / pinned (1x, 10 per call) | audit agreement single vs batched (/40) | journeys (/24) | tokens, cost and plan use per weekly run |
+| --- | --- | --- | --- | --- |
+| Haiku (stored, stage 4b) | 21/30 clean; pinned 3/4 exact (Eastlake one digit off); spread: see `notes/look-b.md` | not stored by label | not run | not run |
+| Muse Ember 1.1 (free, chosen) | 17/30 / 14/30 / 3/4 | 22/40 | 5/24 on the old truths (see below) | 336,527 tokens (weekly step), cost 0; plan use: free model, none |
+| Qwen3.8-max | 26/30 / 21/30 / 4/4 | not measured | not measured | not measured: a full weekly run was not measured (reading only: 54,247 tokens, reported cost 0.43; plan percent not read) |
+| Opus (`claude-opus-5-5`) | 25/30 / 14/30 / 0/4 (all four cannot-read, typed "E stlake / 1 4th Ave", "RidgeGate", "De ver Airport", "W eat Ridge / Ward Road") | 28/40 | 13/24 on the corrected questions, 0 trace-wrong | reading 326,700 tokens, $0.73; weekly step 373,196 tokens, $1.01; about $1.73 and 700,000 tokens a run (reading + weekly step); plan percent of the weekly limit: not available (no usage reading on this Mac), tokens only |
+| Astra 6.2 (`gpt-6.2-astra`) | not measured (`model_not_in_accessible_catalog`: not on the Codex account) | not measured | not measured | not measured |
+| Astra 6.3 (`gpt-6.3-astra`, Codex, default reasoning) | 23/30 / 15/30 / 1/4 (pinned: "E stlake / 1 4th Ave", "RidgeGate P way", "De ver Airport" cannot-read; "Wheat Ridge / Ward Road" exact) | not measured (batched only, by the budget; batched answers 5 true / 8 false / 27 cannot tell; agrees with Opus's batched verdicts on 21 of 40 and its single ones on 21) | 17/24 on the corrected questions, 4 trace-wrong | reading 386,656 tokens; weekly step 737,816 tokens; about 1,124,000 tokens a run; plan use about 1.3% of the weekly limit for the weekly step alone, about 2.0% with the reading arm (estimates, see Part 4) |
+
+## Part 2 (4d): no premium model was reachable yet (since measured: parts 3 and 4)
+
+Model calls served: 0 of 120; spend 0. Opus: `claude -p --model claude-opus-5-5` answered "Not logged in" on the first reading call, because the job's
+Claude Code login token was not in the job's environment (`claude auth status`: `loggedIn: false`), so no Opus arm ran. Astra 6.2: one tiny test call,
+`codex exec -m gpt-6.2-astra`, was rejected with exactly: `The 'gpt-6.2-astra' model is not supported when using Codex with a ChatGPT account.`
+(`code: model_not_found`, `subreason: model_not_in_accessible_catalog`), so 6.2 is not measured either. The pins capture was regenerated and the
+64-label reading selection (taken from the stored Muse rows) and the 40-finding audit sample were rebuilt (39 of 40 findings identical to
+`audit-muse-index.json`; `label-covered#2` drew a different label because the capture is not byte-identical), so the arms were one command each
+once a model was reachable. `look.model` stayed `opencode-go/muse-ember-1.1-free`: no measured model is more accurate on the whole table
+than Ember at no cost except Qwen on reading alone, and Qwen was not measured on audit or journeys, so no switch is justified. A weekly run on Ember
+spent 336,527 tokens and no money (the 4c measurement); that is the only measured weekly spend.
+
+## Journey questions: the expected answers were wrong (fixed in 4d)
+
+Before any model was blamed, the 24 questions' expected answers (`truth`) were checked against `public/data/stations.geojson` and
+`qa/screen/look/weekly.mjs` was fixed; no model call was needed. Faults found in `muse-weekly-model-report.json`:
+
+- The truth for "which lines stop at X" was the lines of the one drawn mark nearest the label (a mark carries only the lines drawn through it).
+  Union Stn got "N", "A" or "B, G" in three different questions; the station file says A, B, C, E, G, N, W. Truth now comes from the stations file.
+- A name label was joined to the nearest station mark within 80 px, whatever its name, so "Denver Airport" was asked with the truth of an Eastlake mark
+  ("N"). Now a label names a station only when its first word is the station's and that station's own mark is in the view.
+- The same station was asked up to three times in a view (one question per mark), and "ride from Eastlake to Eastlake" was asked because two marks
+  of one station counted as two stations. One question per station; the two ends of a ride must be different stations.
+- Scoring compared the answer as a whole string, so "A, B, C, E, G, N and W lines." was wrong against "A, B, C, E, G, N, W". Lines are now compared as
+  sets and a ride question as yes or no (on yes, a shared line named); a trace-wrong needs the same wrong answer twice, as before.
+  Test: `test/screen-trace.test.mjs`.
+
+So the 5/24 of 4c is not a measure of the model: most expected answers were wrong. The questions changed, so rescoring needs new calls,
+which could not be made.
+
+Journey questions: not trusted (best model measured, Astra 6.3: 17 of 24, 4 trace-wrong; see Part 4). Reason: Opus answered 13 of 24 of the corrected questions right (needs 20). Its wrong answers were not "same wrong answer
+twice" by the scoring rule (0 trace-wrong), but they are consistent in substance: 11 wrong, and in every one the second call said what the first said
+in other words, because the picture shows only the badge letters that are drawn (Union Stn shows only B; Lincoln only T; the Littleton / Mineral
+badge reads as D or is hidden), while the station file lists every line that stops there. The questions ask for the data's truth from a picture that
+does not carry it, so even the strongest model measured cannot reach 20 of 24 without guessing.
+
+## Part 3 (4d): Opus measured
+
+Run on the Mac with Claude Code logged in through a token file (`LOOK_CLAUDE_TOKEN_FILE`); smoke test `{"ok":true}`. Inputs: the pins capture regenerated
+(35 views, both themes); reading selection = the 64 labels of `muse-1x-b10.json`; audit = the stored 40-finding `audit-muse-index.json` used as it
+is (its stored sentences and crop paths; the rebuilt sample had the same 40 keys, but 7 sentences differed by a decision note or a figure, so the stored
+ones were used). Files: `notes/look/opus-1x-b10.json`, `opus-audit-single-answers.json`, `opus-audit-batched-answers.json` (and summaries),
+`opus-weekly-model-report.json`. Astra 6.2 is not on the Codex account (`model_not_in_accessible_catalog`) and stays not measured; Astra 6.3 was measured in part 4.
+
+| arm | calls | tokens (in + out) | seconds | cost |
+| --- | --- | --- | --- | --- |
+| smoke test | 1 | 36,621 | - | $0.06 |
+| reading 1x, ten per call | 7 | 326,700 | 110 | $0.73 |
+| weekly, end to end (critique, check, journeys, second look) | 7 | 373,196 | 139 | $1.01 |
+| audit, ten per call | 4 | 387,492 | 179 | $1.13 |
+| audit, one per call | 40 | 1,586,584 | 450 | $3.26 |
+| total | 59 of 120 | 2,710,593 | - | $6.18 |
+
+Reading: clean 25/30 (1 one-off, 4 cannot-read), spread 14/30 (1 one-off, 15 cannot-read), pinned 0/4. Opus reads what is drawn: the four pinned names
+come back with the covered letters missing ("De ver Airport"), so it marks them cannot-read; Ember typed the same gaps. Audit: single and batched
+agree on the `sentence` verdict for 28 of 40 (Ember 22 of 40); single said true/false/cannot tell 17/3/20, batched 20/3/17, so Opus says "cannot tell"
+far more than Ember did (8 and 5). Journeys: 13 of 24 right, 0 trace-wrong.
+
+**`look.model` stays `opencode-go/muse-ember-1.1-free`.** Opus is not the most accurate model on the table: Qwen3.8-max reads better (26/30 clean, 21/30 spread,
+4/4 pinned against Opus 25, 14, 0), Opus ties Ember on spread, beats it on clean controls (25 against 17) and agrees with itself more across audit
+modes (28 against 22 of 40), but the audit and journey arms have no ground truth to call a model right, and the journeys sit below the 20 of 24 bar for
+reasons that are in the picture, not the model. That is a gain on one arm for money: a weekly run on Opus is about 700,000 tokens, about $1.73 (reading
+$0.73 plus weekly step $1.01; the audit is a calibration run, $1.13 batched or $3.26 single), against nothing on Ember, so a small gain does not
+justify it. Switching is the one line in `config.mjs`.
+
+## Part 4 (4d): Astra 6.3 measured, and the choice of `look.model`
+
+Run on the Mac through Codex 0.177.3, `codex exec -m gpt-6.3-astra`, **default reasoning** (no reasoning-effort option passed; the Mac's Codex config
+file names a reasoning level of its own, which is what "default" meant here). Only the map's own captures. Inputs as in part 3: the pins capture
+regenerated (both themes, chromium), the reading selection = the 64 labels of `opus-1x-b10.json`, the weekly step on that capture, and the stored
+40-finding audit index with one finding swapped (`thumb-reach#1`: its stored crops could not be rebuilt on this capture, the sampler gave another
+thumb-reach finding; the other 39 are the stored ones). Files: `notes/look/astra-1x-b10.json`, `astra-weekly-model-report.json`,
+`astra-audit-batched-answers.json`, `astra-audit-index.json`.
+
+| arm | calls | tokens (in + out) | seconds |
+| --- | --- | --- | --- |
+| smoke test and plan-percent probe | 2 | about 26,000 | - |
+| reading 1x, ten per call | 7 | 386,656 (379,995 + 6,661) | 177 |
+| weekly step, once (critique, check, journeys) | 6 | 737,816 (729,753 + 8,063) | 233 |
+| audit, ten per call (single-call arm skipped by the budget) | 4 | 542,338 (533,713 + 8,625) | 194 |
+| total | 19 of 30 | about 1,693,000 | - |
+
+Calls over the whole job: Opus 59 (part 3) + Astra 19 = **78 of 120**.
+
+Codex plan use, read from the `rate_limits` of the `token_count` events in Codex's own session log (`~/.codex/sessions`; `codex exec --json` does not
+print them, and `--ephemeral` calls leave no log, so the probe call was not ephemeral): before the first measured call, 5-hour window 2 percent used,
+weekly window 30 percent; after the last call, 5-hour 22 percent, weekly 33 percent. The percents are whole numbers, and the account is shared with
+other work, so the deltas (20 points of the 5-hour window, 3 of the weekly) are upper bounds on this job's use, with a rounding error of one point.
+The weekly arm cannot be read alone (no reading was taken between arms), so it is estimated by its share of the tokens: 737,816 of about 1,667,000
+measured tokens is 44 percent, so about 1.3 percent of the weekly limit (0.9 to 1.8 with the rounding); reading plus weekly step (1,124,472 tokens,
+67 percent) is about 2.0 percent. Either way a weekly run on Astra is well under the 5 percent line. Opus plan percent was not available (no usage
+reading on this Mac; the Claude command line gave tokens and dollars only), so its row has tokens only.
+
+Reading: clean 23/30 (2 one-off, 5 cannot-read), spread 15/30 (15 cannot-read), pinned 1/4 (Wheat Ridge exact; the other three typed with the covered
+letters missing and marked cannot-read, as Opus did). Audit (batched only): true / false / cannot tell 5 / 8 / 27, so Astra says "cannot tell" most
+of all; it agrees with Opus's batched verdicts on 21 of 40 and with Opus's single-call verdicts on 21. Single against batched agreement for Astra:
+not measured. Journeys: 17 of 24 right on the corrected questions; the 7 wrong are five "which lines stop at Union Stn", one Lincoln and one
+Littleton / Mineral; 4 are the same wrong answer in both calls (trace-wrong). The wrong answers name lines by colour ("the gold, teal and magenta
+lines") or give only the letter drawn, because the picture carries the badge letters and colours that are drawn, not every line the station file lists.
+
+**Choice, by the rule** (cheapest model within 2 items of the best on reading clean/30 and pinned/4, audit agreement /40 where measured, journeys /24
+where measured; a model over 5 percent of a weekly limit is excluded unless nothing cheaper is close). Best values: clean 26 (Qwen), pinned 4 (Qwen,
+Kimi), audit agreement 28 (Opus; the only models measured on it are Opus 28 and Ember 22), journeys 17 (Astra 6.3; Opus 13; Ember's 5 used the old,
+wrong expected answers). Against them: Ember 17 clean, 3 pinned, audit 22, journeys not comparable: not close on reading or audit. Qwen 26 and 4, but
+audit and journeys not measured, so it cannot be shown close. Opus 25 clean (close), 0 pinned (4 short), audit 28 (best), journeys 13 (4 short): not
+close. Astra 6.3 23 clean (3 short), 1 pinned (3 short), audit not measured, journeys 17 (best): not close. Kimi 20 clean, 4 pinned, nothing else
+measured. **No model is close to the best on every arm**, and the two arms that could separate them (audit, journeys) are measured on at most two
+models. So nothing beats the free model on the rule, and **`look.model` stays `opencode-go/muse-ember-1.1-free`**, the owner's choice.
+
+For the owner: if reading is what matters, the runner-up is Qwen3.8-max (best on reading, 54,247 tokens for the reading arm, shares the OpenCode plan);
+Astra 6.3 is the best measured on journeys (17/24) and reads cleanly (23/30), at about 2 percent of the Codex weekly limit a run (reading plus weekly
+step), but it reads the four pinned names worse than Qwen (1/4 against 4/4) and its audit verdicts are mostly "cannot tell". Opus is the most
+self-consistent on the audit and costs about $1.73 a run. Switching to any of them is the one line in `config.mjs`.
+
+**Journey questions: not trusted.** The best model measured (Astra 6.3) answered 17 of 24 right (needs 20), and 4 of its 7 wrong answers are the same
+wrong answer in both calls. The cause is the one found with Opus: the picture does not carry every line a station file lists.
 
 ## Measured on the chosen model
 
-(Numbers from the Mac run of stage 4c, added below under "Muse measured".)
+(Numbers from the Mac run of stage 4c, below under "Muse measured"; the weekly journey scores there used the old, wrong expected answers.)
 
 Earlier results to compare with (stage 4b, an earlier picture-reading model, 1x crops of the rider's screen, ten per call;
 `notes/look-b.md`, `notes/look/rider-1x-rows.json`): clean controls read exactly 21 of 30; the four pinned names: Eastlake one digit off,
