@@ -2236,3 +2236,13 @@
   loads, so nothing is lost and nothing enters the first-draw path), and the sheet
   installer never adds a layer whose source is not in the live style. Live off is
   unchanged: no Live layers or sources are touched on the Network path.
+- #420 (2026-12-12): Go opened cold (`?mode=go`, location granted) showed its list but no
+  vehicle pills until a search tap. The same #416 fix covers it: on the merged base
+  (acc6ccc3, incl. #413), 6 cold Go loads (3 light + 3 dark, Union Station, geolocation
+  granted pre-navigation, no tap, 20 s) drew 8-11 pills per load by pixel count with the
+  Go list populated and 0 pageerrors (Mac job 279; I read the light/dark PNGs — pills
+  match the list rows). Caveat: the local cold path is faster than a phone's, so the
+  >15 s phone timing itself is not reproduced; the stuck sourceless-layer path that held
+  Live (and with it Go's pills) is removed by construction. Origin note: a fresh
+  `?mode=go` link does not auto-start the locate watch (#386), so Go reads from the map
+  centre — unchanged by this fix. (Fixes #420)
