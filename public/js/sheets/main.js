@@ -669,7 +669,9 @@ new ResizeObserver(keepVisible).observe(card);
 // Each line's colour, as the sheets draw it (a station lists its lines by letter only).
 const colorOf = new Map();
 map.on('idle', () => {
-  for (const f of map.querySourceFeatures(`sheet-${activeDrawing().id}`, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
+  const source = `sheet-${activeDrawing().id}`;
+  if (!map.getSource(source)) return;
+  for (const f of map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
@@ -1056,7 +1058,7 @@ function inView() {
   const drawn = (id) => (map.getLayer(`${id}-${n}`) ? map.queryRenderedFeatures({ layers: [`${id}-${n}`] }).map((f) => f.properties) : []);
   const once = (list, key) => [...new Map(list.map((p) => [key(p), p])).values()];
   for (const p of drawn('rail')) if (p.color) colorOf.set(p.route, p.color);
-  const selected = map.queryRenderedFeatures({ layers: ['route-stops'] }).map((feature) => {
+  const selected = (map.getLayer('route-stops') ? map.queryRenderedFeatures({ layers: ['route-stops'] }) : []).map((feature) => {
     const p = feature.properties;
     return { name: [p.name, p.heading].filter(Boolean).join(', '), [p.mode === 'rail' ? 'station' : 'stop']: p, feature, departureRoute: picked?.route };
   });

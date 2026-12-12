@@ -16,7 +16,8 @@ function fakeMap(zoom, initial, { moving = true } = {}) {
   }])));
   const layers = DRAWINGS.map(({ id }) => ({ id: `rail-${id}`, minzoom: 0, serialize: () => ({}), spec: { id: `rail-${id}`, metadata: { 'rtd:drawing': id } } }));
   const handlers = {};
-  const style = { tileManagers: managers, _updateSources() {}, queryRenderedFeatures: () => [] };
+  const queried = { layers: null };
+  const style = { tileManagers: managers, _updateSources() {}, queryRenderedFeatures: (geometry, options) => { queried.layers = options?.layers ?? null; return []; } };
   const map = {
     style, on: (type, fn) => { handlers[type] = fn; },
     getLayer: (id) => layers.find((l) => l.id === id), getLayersOrder: () => layers.map((l) => l.id),
@@ -24,7 +25,7 @@ function fakeMap(zoom, initial, { moving = true } = {}) {
   };
   const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false });
   handlers['style.load']();
-  return { managers, style, handoff, update: (z) => style._updateSources({ zoom: z }, []) };
+  return { managers, style, handoff, queried, update: (z) => style._updateSources({ zoom: z }, []) };
 }
 
 const sheetUsed = (managers) => DRAWINGS.filter(({ id }) => managers[`sheet-${id}`].used);
@@ -66,4 +67,10 @@ test('a camera that skips ahead still requests the next step above the visible d
   const { managers, update } = fakeMap(zoom, third);
   update(zoom);
   assert.ok(sheetUsed(managers).includes(fourth), 'the step above the drawing still on screen');
+});
+
+test('a query naming a layer not in the style (rail-0 race) reaches MapLibre without it', () => {
+  const { style, queried } = fakeMap(first.zoom, first, { moving: false });
+  style.queryRenderedFeatures(null, { layers: [`rail-${first.id}`, 'rail-0-missing', 'gone'] });
+  assert.deepEqual(queried.layers, [`rail-${first.id}`]);
 });
