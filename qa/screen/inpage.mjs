@@ -43,7 +43,7 @@ export async function repaint() {
  * Paint-property-only passes. mode: 'B' (labels transparent), 'C' (labels alone on black in class
  * colours), 'T' (label text transparent, icons kept), 'K' (labels alone on black in their own colours), 'I' (icons alone on black), 'restore'. Never touches visibility, layout or the style, so placement is not rerun.
  */
-export function setPass({ mode, colours, classOf }) {
+export function setPass({ mode, colours, classOf, routeColours }) {
   const map = window.sheetsMap;
   const store = (window.__scrOrig ??= {});
   const set = (id, prop, value) => {
@@ -58,6 +58,20 @@ export function setPass({ mode, colours, classOf }) {
   }
   const labelIds = new Set(window.__scrLabels.map((l) => l.id));
   for (const l of map.getStyle().layers) {
+    if (mode === 'R') {
+      // Rail lines alone on black, one flat colour per route; every other layer off. Widths, offsets and dashes are the style's.
+      const railCore = l.type === 'line' && /^rail-(?!rim)/.test(l.id) && map.getLayer(l.id).minzoom < 24;
+      if (railCore) {
+        set(l.id, 'line-color', ['match', ['get', 'route'], ...Object.entries(routeColours).flat(), '#000000']);
+        set(l.id, 'line-opacity', 1);
+      } else if (l.type === 'background') { set(l.id, 'background-color', '#000000'); set(l.id, 'background-opacity', 1); }
+      else if (l.type === 'fill') set(l.id, 'fill-opacity', 0);
+      else if (l.type === 'line') set(l.id, 'line-opacity', 0);
+      else if (l.type === 'circle') { set(l.id, 'circle-opacity', 0); set(l.id, 'circle-stroke-opacity', 0); }
+      else if (l.type === 'symbol') { set(l.id, 'text-opacity', 0); set(l.id, 'icon-opacity', 0); }
+      else if (l.type === 'raster') set(l.id, 'raster-opacity', 0);
+      continue;
+    }
     if (labelIds.has(l.id)) {
       if (mode === 'I') {
         const cur = map.getPaintProperty(l.id, 'icon-opacity');
@@ -191,4 +205,53 @@ export async function settleHere({ ids, lows }) {
   await frames();
   const c = map.getCenter();
   return { zoom: map.getZoom(), lat: c.lat, lon: c.lng };
+}
+
+
+/** The routes of the rail lines drawn now, sorted: what the R pass colours. */
+export function railRoutes() {
+  const map = window.sheetsMap;
+  const ids = map.getStyle().layers.filter((l) => l.type === 'line' && /^rail-(?!rim)/.test(l.id) && map.getLayer(l.id).minzoom < 24).map((l) => l.id);
+  const set = new Set();
+  for (const f of map.queryRenderedFeatures({ layers: ids })) if (f.properties.route != null) set.add(String(f.properties.route));
+  return [...set].sort();
+}
+
+/**
+ * The rail lines as the build drew them (the sheet's own geojson, not the tiles), projected to css px with the
+ * camera now: one polyline per feature with its route and slot, and each route's terminal ends (an end of a
+ * feature that no other feature of the route shares). Polylines wholly off the screen by more than `margin` are left out.
+ */
+export async function readData({ margin = 80 }) {
+  const map = window.sheetsMap;
+  const layer = map.getStyle().layers.find((l) => l.type === 'line' && /^rail-(?!rim)/.test(l.id) && String(l.source).startsWith('sheet-') && map.getLayer(l.id).minzoom < 24);
+  if (!layer) return { dataLines: [], ends: [], stations: [] };
+  // The sources are vector tiles cut from the build's sheet-<id>.geojson; read the file the tiles were cut from.
+  const cache = (window.__scrRaw ??= {});
+  cache[layer.source] ??= await (await fetch(new URL(`data/${layer.source}.geojson`, document.baseURI))).json();
+  const W = innerWidth, H = innerHeight;
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const feats = cache[layer.source].features.filter((f) => f.properties.kind === 'rail' && f.geometry.type === 'LineString');
+  const key = (c) => `${c[0].toFixed(6)},${c[1].toFixed(6)}`;
+  const count = new Map();
+  for (const f of feats) for (const c of [f.geometry.coordinates[0], f.geometry.coordinates.at(-1)]) count.set(`${f.properties.route}|${key(c)}`, (count.get(`${f.properties.route}|${key(c)}`) ?? 0) + 1);
+  const stations = [];
+  for (const f of cache[layer.source].features) {
+    if (f.properties.kind !== 'station' || f.geometry.type !== 'Point') continue;
+    const p = map.project(f.geometry.coordinates);
+    if (p.x < -margin || p.x > W + margin || p.y < -margin || p.y > H + margin) continue;
+    stations.push({ id: f.properties.id, lines: f.properties.lines ?? '', end: !!f.properties.end, hub: !!f.properties.hub, px: [r1(p.x), r1(p.y)] });
+  }
+  const dataLines = [], ends = [];
+  feats.forEach((f, i) => {
+    const px = f.geometry.coordinates.map((c) => { const p = map.project(c); return [r1(p.x), r1(p.y)]; });
+    const xs = px.map((p) => p[0]), ys = px.map((p) => p[1]);
+    if (Math.max(...xs) < -margin || Math.min(...xs) > W + margin || Math.max(...ys) < -margin || Math.min(...ys) > H + margin) return;
+    dataLines.push({ i, route: String(f.properties.route), slot: f.properties.slot ?? 0, px });
+    const cs = f.geometry.coordinates;
+    [[0, 1], [cs.length - 1, cs.length - 2]].forEach(([a, b]) => {
+      if (count.get(`${f.properties.route}|${key(cs[a])}`) === 1 && cs.length > 1) ends.push({ route: String(f.properties.route), i, px: px[a], toward: px[b] });
+    });
+  });
+  return { dataLines, ends, stations };
 }

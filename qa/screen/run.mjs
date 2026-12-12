@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { closeSession, launch, openPage, captureView, saveStyle } from './capture.mjs';
 import { measureView } from './measure.mjs';
 import { viewsFor, weekSeed } from './grid.mjs';
-import { plantViews } from './plant.mjs';
+import { hintFrom, plantViews } from './plant.mjs';
 import { loadConfig, loadRecords } from './inputs.mjs';
 import { detectAll } from './detect/index.mjs';
 import { collect } from './collect.mjs';
@@ -53,14 +53,15 @@ export async function run(args) {
   if (!['chromium', 'webkit'].includes(args.engine)) throw new Error('--engine is chromium or webkit');
   const runId = new Date().toISOString().replace(/[-:]/g, '').slice(0, 13);
   const out = args.out ?? `qa/.scratch/screen/${runId}`;
-  const pins = JSON.parse(await readFile(new URL('./pins.json', import.meta.url), 'utf8')).pins;
+  const pinsDoc = JSON.parse(await readFile(new URL('./pins.json', import.meta.url), 'utf8')), pins = pinsDoc.pins, shots = pinsDoc.shots ?? [];
   const browser = await launch(args.engine, { software: args.software });
   let views;
-  if (args.set === 'pins') views = viewsFor('pins', { pins, theme: args.theme, viewport: args.viewport });
+  if (args.set === 'pins') views = viewsFor('pins', { pins, shots, theme: args.theme, viewport: args.viewport });
   else if (args.set === 'plants') {
     // One dense station view (the pin 7 camera), every plant, and the same view clean; a fresh page for each.
     const cam = pins.find((p) => p.id === 'p07').view;
-    views = plantViews({ camera: { zoom: cam.zoom, lat: cam.lat, lon: cam.lon }, theme: !args.theme || args.theme === 'both' ? 'dark' : args.theme, viewport: args.viewport ?? 'phone-bars' });
+    const lc = pins.find((p) => p.id === 'p03-G').view;
+    views = plantViews({ camera: { zoom: cam.zoom, lat: cam.lat, lon: cam.lon }, lineCamera: { zoom: lc.zoom, lat: lc.lat, lon: lc.lon }, theme: !args.theme || args.theme === 'both' ? 'dark' : args.theme, viewport: args.viewport ?? 'phone-bars' });
   } else {
     // The bands are the page's: open it once to read them.
     const probe = await openPage(browser, { url: args.url, theme: 'dark', viewport: 'phone' });
@@ -79,15 +80,22 @@ export async function run(args) {
   try {
     for (const [k, list] of groups) {
       const [theme, viewport] = k.split('|');
-      let session = await openPage(browser, { url: args.url, theme, viewport });
+      const link = args.arrive === 'link';
+      if (args.arrive && !['link', 'move'].includes(args.arrive)) throw new Error('--arrive is link or move');
+      // link: the address is loaded fresh for every view; move (default): one page, the camera set after load.
+      const hashOf = (v) => `#${v.camera.zoom}/${v.camera.lat}/${v.camera.lon}`;
+      let session = await openPage(browser, { url: args.url, theme, viewport, ...(link ? { hash: hashOf(list[0]) } : {}) });
       summary.env = { engine: session.engine, version: session.version, renderer: session.renderer };
       await saveStyle(session, `${out}/style-${theme}.json`);
+      const hints = {};
       for (const view of list) {
+        if (args.set === 'plants' && view.plant) view.hint = hints[view.cam === 'line' ? 'clean-line' : 'clean'] ?? null;
         const dir = `${out}/${theme}/${safe(view.id)}`;
-        if (args.set === 'plants' && view !== list[0]) { await closeSession(session); session = await openPage(browser, { url: args.url, theme, viewport }); }
+        if ((args.set === 'plants' || link) && view !== list[0]) { await closeSession(session); session = await openPage(browser, { url: args.url, theme, viewport, ...(link ? { hash: hashOf(view) } : {}) }); }
         try {
-          const cap = await captureView(session, view, dir);
+          const cap = await captureView(session, link ? { ...view, arrive: 'link' } : view, dir);
           const rec = await measureView(dir, { keep: args.keep });
+          if (args.set === 'plants' && view.id.startsWith('clean')) hints[view.id] = hintFrom(rec);
           summary.views.push({ id: view.id, theme, viewport, seconds: cap.seconds, ...rec.summary, drawing: rec.drawing });
           console.log(`${view.id}: ${rec.summary.labels} labels, ${rec.summary.unstable} unstable, ${cap.seconds}s`);
         } catch (e) {

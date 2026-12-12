@@ -30,37 +30,55 @@ export function targetHit(pin, f) {
   return null;
 }
 
-export function scorePins({ pins, records, raw }) {
-  const rows = [];
-  for (const pin of pins) {
-    const row = { id: pin.id, kind: pin.kind, status: pin.status, drawing: pin.drawing, result: null, targets: [] };
-    if (!DETECTORS[pin.kind]) { row.result = 'not this stage'; rows.push(row); continue; }
-    const recs = recordsOfPin(pin, records);
-    if (!recs.length) { row.result = 'no record'; rows.push(row); continue; }
-    const ids = new Set(recs.map((r) => `${r.theme}|${r.id}`));
-    const mine = raw.filter((f) => f.kind === pin.kind && ids.has(`${f.theme}|${f.view.id}`));
-    if (pin.status === 'not-a-fault') { row.result = mine.length ? 'false alarm' : 'clean'; rows.push(row); continue; }
-    const skip = new Set((pin.notReproduced ?? []).map(norm));
-    const wanted = (pin.targets ?? []).map(norm).filter((t) => !skip.has(t));
-    if (skip.size) row.notReproduced = [...skip];
-    if (pin.targets?.length && !wanted.length) { row.result = 'not reproduced'; rows.push(row); continue; }
-    if (pin.kind === 'names-uneven') {
-      // The finding lists named stations outranked by unnamed ones; the pin names stations seen named while neighbours were not.
-      for (const t of wanted) row.targets.push({ target: t, found: mine.some((f) => (f.measure.outranked ?? []).some((o) => norm(o.named).includes(t) || o.unnamed.some((u) => norm(u).includes(t)))) });
-      row.result = !mine.length ? 'missed' : row.targets.every((t) => t.found) ? 'found' : 'found (partly)';
-    } else if (wanted.length) {
-      for (const t of wanted) row.targets.push({ target: t, found: mine.some((f) => targetHit(pin, f) === t) });
-      row.result = row.targets.every((t) => t.found) ? 'found' : row.targets.some((t) => t.found) ? 'found (partly)' : 'missed';
-    } else row.result = mine.some((f) => targetHit(pin, f)) ? 'found' : 'missed';
-    if (row.notReproduced && row.result === 'found') row.result = 'found';
-    rows.push(row);
+const POINT_KINDS = ['end-detached', 'line-wobble', 'line-gap', 'mark-covered', 'mark-off-line', 'number-rotated', 'number-sparse'];
+
+/** The records of a pin's phone screenshot view (`shot-N`). */
+export function recordsOfShot(pin, records) { return pin.shot ? records.filter((r) => r.id === pin.shot && r.theme === 'dark') : []; }
+
+/** One pin against the findings of the records of one view. `own` = the pin's own camera (its `notReproduced` names are skipped); the shot's view is judged on every name. */
+function judgePin(pin, recs, raw, own) {
+  const row = { id: pin.id, kind: pin.kind, status: pin.status, drawing: pin.drawing, result: null, targets: [] };
+  if (!DETECTORS[pin.kind]) { row.result = 'not this stage'; return row; }
+  if (!recs.length) { row.result = 'no record'; return row; }
+  const ids = new Set(recs.map((r) => `${r.theme}|${r.id}`));
+  const mine = raw.filter((f) => f.kind === pin.kind && ids.has(`${f.theme}|${f.view.id}`));
+  if (pin.status === 'not-a-fault') { row.result = mine.length ? 'false alarm' : 'clean'; return row; }
+  if (POINT_KINDS.includes(pin.kind)) {
+    const m = pin.route ? mine.filter((f) => f.route === pin.route) : mine;
+    row.result = m.length ? 'found' : 'missed';
+    return row;
   }
-  return rows;
+  const skip = new Set(own ? (pin.notReproduced ?? []).map(norm) : []);
+  const wanted = (pin.targets ?? []).map(norm).filter((t) => !skip.has(t));
+  if (skip.size) row.notReproduced = [...skip];
+  if (pin.targets?.length && !wanted.length) { row.result = 'not reproduced'; return row; }
+  if (pin.kind === 'names-uneven') {
+    // The finding lists named stations outranked by unnamed ones; the pin names stations seen named while neighbours were not.
+    for (const t of wanted) row.targets.push({ target: t, found: mine.some((f) => (f.measure.outranked ?? []).some((o) => norm(o.named).includes(t) || o.unnamed.some((u) => norm(u).includes(t)))) });
+    row.result = !mine.length ? 'missed' : row.targets.every((t) => t.found) ? 'found' : 'found (partly)';
+  } else if (wanted.length) {
+    for (const t of wanted) row.targets.push({ target: t, found: mine.some((f) => targetHit(pin, f) === t) });
+    row.result = row.targets.every((t) => t.found) ? 'found' : row.targets.some((t) => t.found) ? 'found (partly)' : 'missed';
+  } else row.result = mine.some((f) => targetHit(pin, f)) ? 'found' : 'missed';
+  return row;
+}
+
+/** Each pin on its own view (`result`) and, when it names a phone screenshot, on that view too (`shotResult`). */
+export function scorePins({ pins, records, raw }) {
+  return pins.map((pin) => {
+    const row = judgePin(pin, recordsOfPin(pin, records), raw, true);
+    if (pin.shot) {
+      const sr = judgePin(pin, recordsOfShot(pin, records), raw, false);
+      row.shot = pin.shot; row.shotResult = sr.result; row.shotTargets = sr.targets;
+    }
+    return row;
+  });
 }
 
 /** Does a finding of a plant's kind name what was planted? */
 export function plantHit(plant, planted, f) {
   if (f.kind !== plant.kind) return false;
+  if (planted.route) return f.route === planted.route && (planted.id == null || f.station == null || f.station === planted.id);
   if (planted.control) return plant.kind === 'chrome-covers' ? (f.measure.middle ?? []).includes(planted.control) : f.target.startsWith(planted.control);
   if (planted.id != null && planted.text != null) {
     const t = norm(planted.text), o = planted.otherText ? norm(planted.otherText) : null;
@@ -70,10 +88,11 @@ export function plantHit(plant, planted, f) {
 }
 
 export function scorePlants({ plants, records, raw }) {
-  const clean = records.find((r) => r.id === 'clean');
-  const cleanRaw = clean ? raw.filter((f) => f.view.id === 'clean' && f.theme === clean.theme) : [];
   const rows = [];
   for (const plant of plants) {
+    const cleanId = plant.cam === 'line' ? 'clean-line' : 'clean';
+    const clean = records.find((r) => r.id === cleanId);
+    const cleanRaw = clean ? raw.filter((f) => f.view.id === cleanId && f.theme === clean.theme) : [];
     const rec = records.find((r) => r.id === plant.id);
     const row = { id: plant.id, kind: plant.kind, planted: rec?.plant ?? null, found: false, goneWithout: null };
     if (rec) {
@@ -121,9 +140,12 @@ export async function score({ pinsDir, plantsDir, out, strict = false, quiet = f
   }
   const det = pinRows.filter((r) => DETECTORS[r.kind] && r.status !== 'not-a-fault' && r.result !== 'not reproduced');
   res.summary = { pinsJudged: det.length, found: det.filter((r) => r.result === 'found').length, partly: det.filter((r) => r.result === 'found (partly)').length, missed: det.filter((r) => r.result === 'missed').length, notReproduced: pinRows.filter((r) => r.result === 'not reproduced').length, notThisStage: pinRows.filter((r) => r.result === 'not this stage').length };
+  const shotRows = pinRows.filter((r) => r.shot && DETECTORS[r.kind] && r.status !== 'not-a-fault' && r.shotResult !== 'no record');
+  res.summary.shot = { pinsJudged: shotRows.length, found: shotRows.filter((r) => r.shotResult === 'found').length, partly: shotRows.filter((r) => r.shotResult === 'found (partly)').length, missed: shotRows.filter((r) => r.shotResult === 'missed').length };
   res.ok = det.every((r) => r.result === 'found') && !controls.raised.length && (!res.plants || res.plants.every((p) => p.found && p.goneWithout));
   if (!quiet) {
-    console.log(table(pinRows.map((r) => ({ ...r, targets: r.targets.map((t) => `${t.found ? '+' : '-'}${t.target.slice(0, 14)}`).join(' ') })), ['id', 'kind', 'status', 'result', 'targets']));
+    console.log(table(pinRows.map((r) => ({ ...r, targets: r.targets.map((t) => `${t.found ? '+' : '-'}${t.target.slice(0, 14)}`).join(' ') })), ['id', 'kind', 'status', 'result', 'shot', 'shotResult', 'targets']));
+    console.log(`on the phone screenshots' own cameras: ${res.summary.shot.pinsJudged} pins judged; found ${res.summary.shot.found}, partly ${res.summary.shot.partly}, missed ${res.summary.shot.missed}`);
     console.log(`\npins this stage can judge: ${res.summary.pinsJudged}; found ${res.summary.found}, partly ${res.summary.partly}, missed ${res.summary.missed}; not reproduced here: ${res.summary.notReproduced}; not this stage's kind: ${res.summary.notThisStage}`);
     console.log(`controls: ${controls.labels} clean labels, ${controls.raised.length} raised a finding`);
     if (res.plants) console.log('\n' + table(res.plants.map((p) => ({ ...p, planted: JSON.stringify(p.planted ?? '').slice(0, 40) })), ['id', 'kind', 'found', 'goneWithout', 'planted']));

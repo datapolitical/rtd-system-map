@@ -2,6 +2,7 @@
 // deletes A, B, C and I unless keep. No browser.
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import { createCanvas } from '@napi-rs/canvas';
+import { inkUnion, markLineDistance, measureEnds, measureRail, numberAngle, numbersByClass } from './lines.mjs';
 import { decodePng, difference, colourMask, strength, deviates, litMask, dilate, ring, components, lumAt, contrast, median, count, luminance } from './pixels.mjs';
 
 export const T = {
@@ -227,7 +228,7 @@ export function controlText(t, rider, A, dpr) {
 
 export async function measureView(dir, { keep = false } = {}) {
   const cap = JSON.parse(await readFile(`${dir}/capture.json`, 'utf8'));
-  const [A, B, T_, C, K, I, rider] = await Promise.all(['A', 'B', 'T', 'C', 'K', 'I', 'rider'].map((n) => readFile(`${dir}/${n}.png`).then(decodePng)));
+  const [A, B, T_, C, K, I, R, rider] = await Promise.all(['A', 'B', 'T', 'C', 'K', 'I', 'R', 'rider'].map((n) => readFile(`${dir}/${n}.png`).then(decodePng)));
   const { w, h } = A, dpr = cap.size.dpr;
   const ctrl = cap.controls.map((c) => [c.box[0] * dpr, c.box[1] * dpr, (c.box[0] + c.box[2]) * dpr, (c.box[1] + c.box[3]) * dpr]);
   const owner = new Int32Array(w * h).fill(-1), pixels = [];
@@ -260,6 +261,7 @@ export async function measureView(dir, { keep = false } = {}) {
       const p = f?.props ?? {};
       const under = cap.controls.map((c) => ({ sel: c.sel, share: r3(overlap(box, c.box) / area(box)) })).filter((u) => u.share > 0);
       const lab = {
+        ...(cls === 'bus-number' || cls === 'bus-stack' ? { busCls: p.cls ?? null, angle: cls === 'bus-number' ? numberAngle(box, f?.pts) : null, propAngle: p.angle ?? null } : {}),
         key: `${cls}|${f?.text ?? '?'}|${Math.round(box[0])},${Math.round(box[1])}`, cls, layer: f?.layer ?? null,
         text: f?.text ?? null, id: p.id ?? p.stationId ?? null, nid: p.nid ?? null,
         ...(p.lines != null ? { lines: p.lines } : {}), ...(p.route != null ? { routes: p.route } : {}),
@@ -320,24 +322,82 @@ export async function measureView(dir, { keep = false } = {}) {
   }
   // Marks (icons): how much of each shows.
   const marks = [];
-  const iComp = components(dilate(litI, w, h, 2), w, h);
+  // The mark's own colour, not its dark halo: the halo (the ground's colour) is lit in I above the 24 that finds an icon, and is never different from the ground in A.
+  const litMark = litMask(I, 60);
+  const iComp = components(dilate(litMark, w, h, 2), w, h);
   for (const item of iComp.items) {
     const box = toCss(item.box, dpr);
     let cov = 0, px = 0;
-    for (let y = item.box[1]; y <= item.box[3]; y++) for (let x = item.box[0]; x <= item.box[2]; x++) { const i = y * w + x; if (litI[i]) { px++; if (!D[i]) cov++; } }
+    for (let y = item.box[1]; y <= item.box[3]; y++) for (let x = item.box[0]; x <= item.box[2]; x++) { const i = y * w + x; if (litMark[i]) { px++; if (!D[i]) cov++; } }
     if (px < 6) continue;
-    const near = cap.marks.find((m) => inside(m.anchor, box, 6)) ?? cap.labels.find((m) => m.cls === 'letter-chip' && candidates(m).some((q) => inside(q, box, 6)));
+    const pad = cap.plant?.shift ? cap.plant.reach : 6; // a planted mark moved off its anchor is still its own
+    const near = cap.marks.filter((m) => inside(m.anchor, box, pad)).sort((a, b) => boxDistance(a.anchor, box) - boxDistance(b.anchor, box))[0] ?? cap.labels.find((m) => m.cls === 'letter-chip' && candidates(m).some((q) => inside(q, box, 6)));
     marks.push({ key: `${near?.layer ?? 'icon'}|${Math.round(box[0])},${Math.round(box[1])}`, cls: near?.cls ?? null, id: near?.props?.id ?? null, lines: near?.props?.lines ?? null, box, ink: r3(1 - cov / px) });
   }
+  // Rail lines (the R pass), their ends, and the marks' distance to their lines.
+  const rail = measureRail({ R, routeColours: cap.routeColours ?? {}, dataLines: cap.dataLines ?? [], stations: cap.stations ?? [], size: cap.size });
+  for (const m of marks) if (m.cls === 'station' && m.lines) { const ld = markLineDistance(m, rail.traces, cap.dataLines ?? []); if (ld) m.line = ld; }
+  const badges = [];
+  for (const lab of labels) {
+    if (!/^letter/.test(lab.cls) || !lab.routes) continue;
+    const cx = lab.box[0] + lab.box[2] / 2, cy = lab.box[1] + lab.box[3] / 2;
+    const disc = marks.find((m) => m.cls === 'letter-chip' && cx >= m.box[0] && cx <= m.box[0] + m.box[2] && cy >= m.box[1] && cy <= m.box[1] + m.box[3]);
+    const b = disc?.box ?? lab.box;
+    badges.push({ route: String(lab.routes), id: lab.id, cx: r1(b[0] + b[2] / 2), cy: r1(b[1] + b[3] / 2), r: r1(Math.max(b[2], b[3]) / 2), box: b });
+  }
+  const markBoxes = new Map(marks.filter((m) => m.cls === 'station' && m.id != null).map((m) => [m.id, m.box]));
+  const ends = measureEnds({ ends: cap.ends ?? [], pieces: rail.pieces, stations: cap.stations ?? [], badges, markBoxes, inkMask: inkUnion(R, I, w, h), size: cap.size });
+  // Bus numbers: per class, the length of line on screen and the numbers shown (only in a drawing that sets them).
+  const busLines = cap.lines.filter((l) => /^bus-\d/.test(l.layer)).map((l) => ({ cls: l.cls, px: l.px }));
+  const numbers = { available: Boolean(cap.classes['bus-number']), byClass: cap.classes['bus-number'] ? numbersByClass(busLines, labels.filter((l) => l.cls === 'bus-number' || l.cls === 'bus-stack').map((l) => ({ cls: l.busCls })), cap.size.w, cap.size.h) : {} };
+  // The R pass against the plain picture: where R shows a route's ink (eroded), A shows that route's colour; and the share
+  // of A's pixels of a route's exact colour that R shows.
+  const colours = {};
+  for (const l of cap.lines) if (/^rail-\d/.test(l.layer) && l.route != null && l.color) colours[l.route] = l.color;
+  const agree = railAgreement(A, R, cap.routeColours ?? {}, colours);
   const record = {
     version: 1, id: cap.id, set: cap.set, why: cap.why, theme: cap.theme, viewport: cap.viewport, size: cap.size,
     camera: cap.camera, ...(cap.picked ? { picked: cap.picked } : {}), ...(cap.plant ? { plant: cap.plant } : {}), drawing: cap.drawingOnScreen ?? cap.drawing, env: cap.env, seconds: cap.seconds,
+    rail: rail.rail, ends, badges, numbers, railAgree: agree,
     controls: cap.controls.map((c) => ({ ...c, texts: (c.texts ?? []).map((t) => controlText(t, rider, A, dpr)) })), labels, marks,
     lines: cap.lines.map((l, i) => ({ key: `${l.layer}|${i}`, cls: l.cls ?? l.layer, routes: l.route, color: l.color, width: null, px: l.px })),
     unmatchedFeatures: cap.labels.filter((f) => !taken.has(f)).map((f) => ({ layer: f.layer, text: f.text, anchor: f.anchor })),
     strays, summary: { labels: labels.length, unstable: labels.filter((l) => !l.stable).length, strays: strays.length },
   };
   await writeFile(`${dir}/record.json`, JSON.stringify(record));
-  if (!keep) await Promise.all(['A', 'B', 'T', 'C', 'K', 'I'].map((n) => rm(`${dir}/${n}.png`, { force: true })));
+  if (!keep) await Promise.all(['A', 'B', 'T', 'C', 'K', 'I', 'R'].map((n) => rm(`${dir}/${n}.png`, { force: true })));
   return record;
+}
+
+/**
+ * R against the plain picture A. `inR`: of R's ink pixels (one pixel in from the edge), the share where A shows the
+ * route's own colour (within 48 of 255 on every channel) or something drawn over the line (an icon or text is not counted
+ * against it: those are no longer the line's colour, so this is a floor). `inA`: of A's pixels of a route's exact colour, the
+ * share R also shows. Both near 1 mean the pass drew the same lines.
+ */
+export function railAgreement(A, R, routeColours, colours) {
+  const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  let rIn = 0, rAgree = 0, aIn = 0, aAlsoR = 0;
+  const { w, h } = A;
+  const lit = litMask(R);
+  for (const [route, flat] of Object.entries(routeColours)) {
+    const real = colours[route];
+    if (!real) continue;
+    const mask = colourMask(R, hexRgb(flat)), rgb = hexRgb(real);
+    const core = erode(mask, w, h);
+    for (let i = 0; i < core.length; i++) {
+      if (core[i]) { rIn++; const j = i * 4; if (Math.max(Math.abs(A.data[j] - rgb[0]), Math.abs(A.data[j + 1] - rgb[1]), Math.abs(A.data[j + 2] - rgb[2])) <= 48) rAgree++; }
+      const j = i * 4;
+      if (Math.max(Math.abs(A.data[j] - rgb[0]), Math.abs(A.data[j + 1] - rgb[1]), Math.abs(A.data[j + 2] - rgb[2])) <= 6) { aIn++; if (lit[i]) aAlsoR++; }
+    }
+  }
+  return { inR: rIn ? r3(rAgree / rIn) : null, inA: aIn ? r3(aAlsoR / aIn) : null, n: [rIn, aIn] };
+}
+function erode(mask, w, h) {
+  const out = new Uint8Array(mask.length);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    if (mask[i] && mask[i - 1] && mask[i + 1] && mask[i - w] && mask[i + w]) out[i] = 1;
+  }
+  return out;
 }

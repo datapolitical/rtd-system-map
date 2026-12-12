@@ -3,8 +3,8 @@
 
 export const VIEWPORTS = {
   phone: { w: 402, h: 874, dpr: 3 },
-  // Safari with its bars showing; height to be fitted from a real phone capture.
-  'phone-bars': { w: 402, h: 700, dpr: 3 },
+  // Safari with its bars showing: the page on the reviewer's phone was 402 x 654 css px.
+  'phone-bars': { w: 402, h: 654, dpr: 3 },
 };
 
 /** Bands [lo, hi) from { zooms, ids }; the last runs to `maxZoom`. */
@@ -35,8 +35,13 @@ export function pinView(pin) {
 }
 
 /** The `pins` set: one view per distinct camera; pins that share a camera share the view. */
-export function pinsSet(pins, { theme, viewport } = {}) {
+export function pinsSet(pins, { theme, viewport, shots = [] } = {}) {
   const byKey = new Map();
+  // The phone screenshots' own cameras, as views `shot-N` (the phone's page size unless a viewport is forced).
+  for (const s of shots) {
+    if (theme && (s.view.theme ?? 'dark') !== theme) continue;
+    byKey.set(`shot|${s.id}`, { id: s.id, set: 'pins', why: `phone screenshot: ${s.saw ?? ''}`.slice(0, 160), pins: pins.filter((p) => p.shot === s.id).map((p) => p.id), shot: true, theme: s.view.theme ?? 'dark', viewport: viewport ?? s.view.viewport ?? 'phone-bars', camera: { zoom: s.view.zoom, lat: s.view.lat, lon: s.view.lon } });
+  }
   for (const pin of pins) {
     if (!pin.view) continue;
     const v = pinView(pin);
@@ -244,9 +249,9 @@ export function picksSet({ stations, routes, seed = weekSeed(), theme = 'dark', 
 export const bothThemes = (views) => ['dark', 'light'].flatMap((theme) => views.map((v) => ({ ...v, theme })));
 
 /** The views of a named set. `data` is what run.mjs reads from the build and the page: { zooms, sheets, stations, routes, hub, place }. */
-export function viewsFor(set, { pins = [], data = {}, theme, viewport, seed, budget } = {}) {
+export function viewsFor(set, { pins = [], shots = [], data = {}, theme, viewport, seed, budget } = {}) {
   const themes = !theme || theme === 'both' ? ['dark', 'light'] : [theme];
-  if (set === 'pins') return (theme === 'both' ? ['dark', 'light'] : [theme]).flatMap((t) => pinsSet(pins, { viewport, theme: t }));
+  if (set === 'pins') return (theme === 'both' ? ['dark', 'light'] : [theme]).flatMap((t) => pinsSet(pins, { viewport, theme: t, shots }));
   const vp = viewport ?? 'phone-bars';
   const per = (make) => themes.flatMap((t) => make(t));
   if (set === 'grid') return per((t) => gridSet({ ...data, theme: t, viewport: vp, seed, budget }).views);

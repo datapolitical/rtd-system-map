@@ -59,6 +59,24 @@ export const CONFIG = {
     covers: 0.20,       // share of the screen the controls may cover (phone: the bars and the card)
     middle: [1 / 3, 2 / 3], // the middle third of the screen height: controls may not sit over it
   },
+  // Stage 3: rail lines, ends, marks, bus numbers (numbers and where each came from: notes/lines-run.md)
+  lines: {
+    endPx: 8,           // css px of ground between a line's ink and its end badge. Pins p03-N/C/G measure 18.7, 18.0, 10.7 at the regional zoom; the W line's end, 6.5, reads as meeting its badge (notes/lines-run.md)
+    endGround: 0.5,     // share of that way that is bare ground (not line, not icon)
+    minLen: 40,         // css px of traced line needed to judge its shape
+    wobbleShare: 0.15,  // share of the length where the heading turns back and forth by more than lines.zigDeg within 3 px (measure: L.zigDeg)
+    wobbleDev: 2.0,     // css px the traced centre strays from a smooth path (sigma 6 px); clean lines of the finer drawings stay under 1.6 (notes/lines-run.md)
+    wobbleExcess: 0.9,  // css px by which the picture's stray exceeds the build geometry's own: a rendering fault, not a drawing one
+    gapPx: 3,           // css px of broken ink between two on-screen stations
+  },
+  marks: {
+    ink: 0.85,          // the brief: a station mark less than this visible is covered
+    offFactor: 1.0,     // times the mark's radius (half its longer side) from the centre to the nearest line centre
+  },
+  numbers: {
+    rotatedDeg: 30,     // the brief
+    minScreens: 1,      // a class is judged when its line on screen is at least this many screen lengths (the longer side)
+  },
   basemapClasses: ['place', 'freeway', 'express-shield'], // our own style classes for names that are not the network's: findings are notes
   link: { origin: process.env.RTD_SITE_URL ?? '' },       // never a real address in a file; read from the environment
 };
