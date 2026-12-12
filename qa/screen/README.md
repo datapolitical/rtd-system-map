@@ -246,7 +246,7 @@ count), `detect/lines.mjs` (`end-detached`, `line-wobble`, `line-gap`, `mark-cov
 together. Stage 4: `look/` (model reading test, audit), `report.mjs` (report.html, review.json). Stage 4c: two run modes. `npm run check:screen` is rules only and makes zero model calls
 (every kind a model was to raise has a rule where one can be written: `look/models.md`, "Rules before models").
 `npm run check:screen:weekly` adds the model step (`look/weekly.mjs`: one critique over the five standard views in both
-themes, and journey questions with known answers), on the one model named in `config.mjs` `look.model` through OpenCode
+themes, and journey questions with known answers), on the one model named in `config.mjs` `look.model` (Muse Ember 1.1 free, the owner's choice) through OpenCode
 (`look/model.mjs`), batched, a model fault counting only when a second call agrees. The report's head shows the calls,
 tokens and cost of the run.
 Numbers and judgments: stage 2 `notes/detect-run.md`, stage 3 `notes/lines-run.md`.

@@ -82,7 +82,7 @@ export const CONFIG = {
   // Screen-look model steps (look/model.mjs): one model for every picture question, named once here.
   // Never the owner's premium model: routine runs must not spend the owner's allowance.
   look: {
-    model: 'opencode-go/qwen3.8-max', // chosen on the reading test (look/models.md): Muse Ember 1.1 free read 17 of 30 clean controls at 1x against 21 for the earlier model, this one 26 and all four pinned names
+    model: 'opencode-go/muse-ember-1.1-free', // the owner's choice (free). Qwen (opencode-go/qwen3.8-max) read better on the reading test, 26 vs 17 of 30 clean controls and 4 vs 3 of 4 pinned names (look/models.md); switching is this one line
     batch: 10, // findings or labels read per call, at most
   },
   // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind
