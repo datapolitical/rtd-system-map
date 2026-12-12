@@ -122,7 +122,7 @@ async function quiet(page, ms) {
   }
 }
 async function view(h, zoom) {
-  await h.page.evaluate(({ lat, lon, zoom }) => window.sheetsMap.jumpTo({ center: [lon, lat], zoom }), { ...DOWNTOWN, zoom });
+  await h.page.evaluate(({ lat, lon, zoom }) => { window.sheetsMap.jumpTo({ center: [lon, lat], zoom }); }, { ...DOWNTOWN, zoom });
   await quiet(h.page, 1200);
 }
 
