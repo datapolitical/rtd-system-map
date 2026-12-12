@@ -7,7 +7,7 @@ import { chromiumArgs } from './browser-args.mjs';
 const [url, pairs = '10'] = process.argv.slice(2);
 if (!url) throw new Error('usage: timing-dump.mjs <url> [pairs]');
 // Flags: browser-args.mjs (real GPU on a Mac; CHROMIUM_ARGS or SOFTWARE_GL=1 change that).
-const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch({ args: chromiumArgs() });
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch({ args: chromiumArgs() });
 for (let i = 1; i <= Number(pairs); i++) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => {

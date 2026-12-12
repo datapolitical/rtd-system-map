@@ -12,7 +12,7 @@ const [url, pairs = '5', linger = '2000'] = process.argv.slice(2);
 if (!url) throw new Error('usage: return-pairs.mjs <url> [pairs] [linger ms]');
 const median = (a) => { const s = a.filter((x) => x != null).sort((x, y) => x - y); return s.length ? s[s.length >> 1] : null; };
 // Flags: browser-args.mjs (real GPU on a Mac; CHROMIUM_ARGS or SOFTWARE_GL=1 change that).
-const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch({ args: chromiumArgs() });
+const browser = process.env.BROWSER === 'webkit' ? await webkit.launch() : await chromium.launch({ args: chromiumArgs() });
 const out = [];
 for (let i = 1; i <= Number(pairs); i++) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -28,6 +28,7 @@ for (let i = 1; i <= Number(pairs); i++) {
       return performance.getEntriesByType('resource').filter((e) => e.responseEnd > load * 0.5 && e.startTime < load + 50).map((e) => ({ n: e.name.replace(location.origin, '').slice(0, 70), s: Math.round(e.startTime), e: Math.round(e.responseEnd), w: Math.round(e.workerStart), kb: Math.round(e.transferSize / 1024) })).sort((a, b) => b.e - a.e).slice(0, 8);
     });
     const tiles = process.env.TILES ? await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => /\/tiles\//.test(e.name)).map((e) => ({ n: e.name.replace(location.origin, '').replace('/tiles/', ''), s: Math.round(e.startTime), q: Math.round(e.requestStart), e: Math.round(e.responseEnd), w: Math.round(e.workerStart), kb: Math.round(e.transferSize / 1024), p: e.nextHopProtocol }))) : undefined;
+    const gl = await page.evaluate(() => { try { const c = document.createElement('canvas').getContext('webgl2'); const x = c.getExtension('WEBGL_debug_renderer_info'); return c.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : c.RENDERER); } catch (e) { return String(e); } });
     const info = await page.evaluate(async () => {
       const names = (await caches.keys()).filter((n) => n.startsWith('sheets-p-'));
       const keys = []; for (const n of names) keys.push(...(await (await caches.open(n)).keys()).map((r) => r.url));
@@ -35,7 +36,7 @@ for (let i = 1; i <= Number(pairs); i++) {
       return { saved: keys.length, hasRoot: keys.some((k) => new URL(k).pathname === '/'), sw };
     });
     await page.close();
-    return { label, ...now, ...info, slow, tiles };
+    return { label, ...now, ...info, slow, tiles, gl };
   };
   const first = await visit('first');
   const ret = await visit('return');
