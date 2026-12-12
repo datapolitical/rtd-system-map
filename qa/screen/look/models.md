@@ -1,46 +1,38 @@
-# Which model for which step (measured)
+# Which model for which step, and which steps need no model
 
-Measured 2026-12-12 on the fresh grid run of stage 4a (`notes/look-audit.md`). **Engine caveat:** the former command line
-(the former command line, the engine `model.mjs` is built for) answered "Not logged in" in the job's account, so no real call went through
-`model.mjs`; it is tested with a fake command only. The measurements below were made by fresh Claude subagents started with a model
-override (Haiku or Sonnet), each given only the pictures and the same wording as `read.mjs`/`audit.mjs`, no repository and no
-answers. A run through the command line should be repeated once before the weekly sweep relies on these numbers.
-Calls: 90 subagent runs in all (64 + 18 reading, 7 + 1 audit), under the cap of 500. Tokens are known only for a whole batch
-(the subagent total includes the run's own overhead and cannot be split by model): reading test 1,084,000 for 64 runs (32 Haiku, 32
-Sonnet), calibration 323,000 for 18 Sonnet runs, audit 499,000 for 7 Sonnet runs (268 findings), re-audit 59,000 for 1.
+Stage 4c. The routine run (`npm run check:screen`) makes **zero model calls**. The weekly run (`npm run check:screen:weekly`) adds the few
+steps a rule cannot do, on one model through OpenCode (`look/model.mjs`), named once in `config.mjs` (`look.model`). No premium-family
+model is ever used: `opencodeCommand` refuses such a name. Only the map's own captures are sent.
 
-## Reading test (type the label's text; `look/read.mjs`)
+## Measured on the chosen model
 
-Pictures: the map-only capture, 8 css px margin, 3x, PNG, never shrunk (all under 1,568 px). Comparison ignores case, accents, spaces,
-line breaks and punctuation. 60 clean controls (ink 0.95 or more, nothing over, under or cut; from the pins run, both themes)
-and 60 damaged labels (coveredPx 0.05 or more, from the grid run; 43 of them in classes whose drawn text is the record's text).
+(Numbers from the Mac run of stage 4c, added below under "Muse measured".)
 
-| model | per call | clean controls read exactly | damaged read exactly (all 60) | damaged, comparable classes (43) |
-| --- | --- | --- | --- | --- |
-| Haiku | 10 | 58 of 60 (96.7%) | 32 of 60 | 32 of 43 (74%) |
-| Sonnet | 10 | **59 of 60 (98.3%)** | 35 of 60 | 35 of 43 (81%) |
-| Haiku | 1 | 10 of 10 | 6 of 10 | 6 of 7 |
-| Sonnet | 1 | 10 of 10 | 6 of 10 | 6 of 7 |
+Earlier results to compare with (stage 4b, an earlier picture-reading model, 1x crops of the rider's screen, ten per call;
+`notes/look-b.md`, `notes/look/rider-1x-rows.json`): clean controls read exactly 21 of 30; the four pinned names: Eastlake one digit off,
+the other three exact; spread over `coveredPx` as in the table of `notes/look-b.md`. The 3x arm read all four pinned names exactly.
+Audit (`notes/look/audit-b-answers.json`, one finding per call): per-kind shares of true, false and cannot-tell in `notes/look/audit-rates.json`.
+The stored runs kept no per-label keys or pictures, so agreement with them is by rate, not by label.
 
-The one-per-call arm is 20 labels (10 clean, 10 damaged), not 120, to keep to the call cap; it says one per call is no worse than ten,
-not more. On the same 20 labels at ten per call: Haiku 10/10 clean, 5/10 damaged; Sonnet 10/10 clean, 7/10 damaged.
+## Rules before models: every kind a model step raised or was planned to raise
 
-The misses among clean controls: Haiku read a bus-number box as "35 A3" for "38, 43" (a real misread) and both models typed
-"DENVE" for a place name drawn "DENVER": the capture's box for that label stops before its last letter (wide letter spacing), so
-the crop itself is cut. Without that label Haiku is 58 of 59 (98.3%), Sonnet 59 of 59.
+| model step or planned question | kind | a rule catches it? | where |
+| --- | --- | --- | --- |
+| reading test: the label's real text still readable | `label-covered` level `lost` vs `struck` | **Partly.** The measured share of the label covered (`coveredPx`, `covered`) sets `struck` and `lost` (config `levels`). The model only downgrades `lost` to `struck` when it reads the name exactly; the rules-only run leaves the rule's level as it is | `detect/label-covered.mjs`; model read only in `--weekly` |
+| audit: is each finding's sentence true of the picture | every kind | **No model needed in a run.** The audit measured how often each kind is real; that rate caps the kind's severity (`config.severity`), a table, not a per-run step | `look/audit.mjs` (calibration, not a run step) |
+| sweep 1: a line style, colour or symbol left unexplained | `key-mismatch` | **Yes, for what the page has.** The page's one key (stop letters, routes) is compared with what is drawn; the page has no key for line styles, which is the finding a rule can state without a model: every distinct line class or mark class drawn on screen that no key names. Not written as a new rule: it would fire on every view until the page gets a key | `phone/key.mjs` |
+| sweep 2: something reads as something it is not (transit lines like streets) | `colour-close`, `colour-ground`, `truth-colour` | **Yes, partly:** colour closeness of rail to street and ground, and truth against the feed's colours. Whether a style "looks like" a street beyond colour and width is a judgement, left to the weekly critique | `detect/colour-*.mjs`, `detect/truth-colour.mjs` |
+| sweep 3: can a rider tell what each control does and its state | `target-small`, **new** `control-unnamed` | **Yes.** Size and spacing of every target (WCAG 2.5.8) and, new in this stage, a control with no name and no text (WCAG 4.1.2). The state of a control (on or off) is not measured | `phone/targets.mjs`, `detect/controls.mjs` |
+| sweep 4: what draws the eye, is any area too dense | `clutter`, `clutter-jump` | **Yes** for density (subband entropy per view and the jump at a hand-over). What draws the eye first is not measured | `phone/clutter.mjs` |
+| sweep 5: do controls sit where a thumb needs to move the map | `chrome-covers`, **new** `thumb-reach` | **Yes.** Share of the screen the controls cover and whether they sit over its middle third; new: a control centred in the top quarter (a low one-handed thumb does not reach it). Both notes: a rule of thumb, not a rated standard | `detect/chrome.mjs`, `detect/controls.mjs` |
+| sweep 6: anything else a designer would mark | none | **No.** This is the weekly critique's job | `look/weekly.mjs` |
+| critique (weekly): what works, what does not, the biggest fixes | none | **No.** A model, once a week, five standard views in both themes; a fix counts only when a second call, which sees the one view and the bare claim, confirms it | `look/weekly.mjs` |
+| trace 1: which lines stop at a station | `trace-wrong` | **No for the picture, yes for the data.** That the data lists the right lines at the station is checked without a model (`transfer-false`, the truth checks); whether the picture lets a rider read them off is the question, and only a reader answers it | weekly |
+| trace 2: the next station along a line | `trace-wrong` | **Same.** The order of stops is checked by the shape and relation checks; reading it off the picture is the weekly step | weekly |
+| trace 3: ride without changing, or where to change | `trace-wrong` | **Same** (`relation-crossing`, `transfer-false` for the data side) | weekly |
+| trace 4: bus route numbers along a street | `trace-wrong` | **Not built.** No question is made for bus views yet; the record's bus features give the truth when it is | not built |
 
-**Choice: Sonnet, ten per call**, the only setting at 98% or more on all 60 controls without dropping one. Haiku at ten per call is
-within one label of it (and over 98% once the clipped crop is dropped), so it is the cheaper fallback if the number of labels grows;
-re-measure before using it for the `lost` check, where a wrong "exact" read removes a fault. Ten per call keeps the pictures apart
-and costs one call per ten labels; one per call showed no gain at this sample size.
+What stays for a model, then: the weekly critique and the journey questions with known answers (trace). A model fault counts only when a
+second call agrees; `trace-wrong` only when the second call gives the same wrong answer.
 
-## Audit (is this sentence true of the crop pair; `look/audit.mjs`)
-
-Sonnet, one finding per call (two pictures). Not measured on Haiku (no budget for a second 268-finding pass). Measured by the
-builder's own look at 25 of its answers: it agreed with the model's true/false/cannot-tell on 19 of 25 (76%); five of the six
-disagreements are "I cannot tell" against a firm call; one is a true/false split (`mark-covered#17`). Details: `notes/look-audit.md`.
-
-## Steps not measured here
-
-The sweep, the critique and the journey questions belong to stage 4b. Use Sonnet ten per call for anything that reads text, and the
-audit's wording (it asks three separate things: is the sentence true, would a rider see a fault, does the wording describe the picture).
+Rules added in this stage: `control-unnamed` and `thumb-reach` (`detect/controls.mjs`, both notes; threshold `config.controls.reachTop`).
