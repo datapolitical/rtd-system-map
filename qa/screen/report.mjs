@@ -43,12 +43,12 @@ const numbers = (m) => Object.entries(m ?? {}).filter(([, v]) => v != null && ty
   + Object.entries(m ?? {}).filter(([, v]) => v && typeof v === 'object' && !Array.isArray(v)).map(([k, v]) => `; ${k} ${Object.entries(v).map(([a, b]) => `${a} ${typeof b === 'number' ? Math.round(b * 100) / 100 : b}`).join(' ')}`).join('');
 
 /** Shrink a crop to at most `maxW` px wide and return a JPEG data address. */
-export async function inlineCrop(file, maxW = 760) {
+export async function inlineCrop(file, maxW = 520) {
   const img = await loadImage(await readFile(file));
   const k = Math.min(1, maxW / img.width), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
   const cv = createCanvas(w, h), cx = cv.getContext('2d');
   cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, w, h);
-  return `data:image/jpeg;base64,${cv.toBuffer('image/jpeg', 80).toString('base64')}`;
+  return `data:image/jpeg;base64,${cv.toBuffer('image/jpeg', 66).toString('base64')}`;
 }
 
 const CSS = `:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101216;color:#e6e8ec;font:15px/1.45 system-ui,sans-serif;padding:14px;max-width:760px;margin:auto}
@@ -57,7 +57,7 @@ h1{font-size:20px;margin:4px 0 10px}h2{font-size:17px;margin:22px 0 6px}a{color:
 .card{background:#171a20;border:1px solid #262b35;border-radius:10px;padding:10px;margin:10px 0}.card img{width:100%;height:auto;border-radius:6px;display:block;margin:6px 0}
 .n{font:12px ui-monospace,monospace;color:#9aa1ad;word-break:break-word}details>summary{cursor:pointer;padding:6px 0;color:#c9d0dc}.err{background:#4a1820;border:1px solid #a33;border-radius:10px;padding:14px}`;
 
-export async function buildReport(run, { rates = {}, calls = null, origin = process.env.RTD_SITE_URL ?? '', perKind = 12, now = new Date() } = {}) {
+export async function buildReport(run, { rates = {}, calls = null, origin = process.env.RTD_SITE_URL ?? '', perKind = 5, now = new Date() } = {}) {
   const doc = await readJson(`${run}/findings.json`), summary = await readJson(`${run}/summary.json`, {}), score = await readJson(`${run}/score.json`);
   const views = summary.views?.length ?? 0;
   if (!doc || !views) {
@@ -82,13 +82,13 @@ export async function buildReport(run, { rates = {}, calls = null, origin = proc
     let embedded = 0;
     const card = async (f) => {
       const file = `${run}/${f.crop}`;
-      const img = embedded < perKind * 3 && existsSync(file) ? (embedded++, await inlineCrop(file).catch(() => null)) : null;
+      const img = embedded < perKind * 2 && existsSync(file) ? (embedded++, await inlineCrop(file).catch(() => null)) : null;
       return `<div class=card><span class="pill ${f.severity}">${esc(f.severity)}</span>${newKeys.has(f.key) ? '<span class="pill new">new</span>' : ''}<b>${esc(f.text)}</b>${img ? `<img alt="${esc(f.key)}" src="${img}">` : ''}<div class=n>${esc(numbers(f.measure))}</div><div class=n>${esc(foundBy(f))} · seen in ${f.views ?? 1} view${(f.views ?? 1) === 1 ? '' : 's'}${f.zoomRange ? `, zoom ${f.zoomRange.map((z) => Math.round(z * 100) / 100).join(' to ')}` : ''}${f.drawing != null ? `, drawing ${esc(f.drawing)}` : ''}</div><div class=n>${esc(rate)}</div><a href="${esc(liveLink(f, origin))}">open the live map here</a></div>`;
     };
     const faults = rest.filter((f) => f.severity === 'fault'), notes = rest.filter((f) => f.severity !== 'fault');
-    for (const f of faults.slice(0, perKind * 2)) shown.push(await card(f));
+    for (const f of faults.slice(0, perKind * 6)) shown.push(await card(f));
     const noteCards = []; for (const f of notes.slice(0, perKind)) noteCards.push(await card(f));
-    body.push(`<h2 id="k-${esc(k.kind)}">${esc(k.kind)} <span class=dim>${k.faults} faults, ${k.notes} notes</span></h2><div class=n>${esc(rate)}</div>${shown.join('')}${faults.length > perKind * 2 ? `<p class=dim>${faults.length - perKind * 2} more faults of this kind are in findings.json.</p>` : ''}${notes.length ? `<details><summary>${notes.length} note${notes.length === 1 ? '' : 's'}${notes.length > perKind ? ` (first ${perKind} shown)` : ''}</summary>${noteCards.join('')}</details>` : ''}`);
+    body.push(`<h2 id="k-${esc(k.kind)}">${esc(k.kind)} <span class=dim>${k.faults} faults, ${k.notes} notes</span></h2><div class=n>${esc(rate)}</div>${shown.join('')}${faults.length > perKind * 6 ? `<p class=dim>${faults.length - perKind * 6} more faults of this kind are in findings.json.</p>` : ''}${notes.length ? `<details><summary>${notes.length} note${notes.length === 1 ? '' : 's'}${notes.length > perKind ? ` (first ${perKind} shown)` : ''}</summary>${noteCards.join('')}</details>` : ''}`);
     items.push({ id: k.kind, title: `${k.kind}: ${k.faults} faults, ${k.notes} notes`, count: k.list.length, faults: k.faults, new: k.news, auditReal: r?.real ?? null,
       findings: k.list.map((f) => ({ key: f.key, severity: f.severity, text: f.text, measure: f.measure, foundBy: foundBy(f), crop: f.crop, link: liveLink(f, origin), isNew: newKeys.has(f.key) })) });
   }
@@ -105,7 +105,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let calls = null;
   const log = get('--calls');
   if (log && existsSync(log)) { calls = { calls: 0, input: 0, output: 0 }; for (const l of (await readFile(log, 'utf8')).split('\n').filter(Boolean)) { const r = JSON.parse(l); calls.calls++; calls.input += r.input ?? 0; calls.output += r.output ?? 0; } }
-  const r = await buildReport(run, { rates, calls, perKind: +get('--per-kind', 12) });
+  const r = await buildReport(run, { rates, calls, perKind: +get('--per-kind', 5) });
   await writeFile(`${out}/report.html`, r.html);
   if (r.review) await writeFile(`${out}/review.json`, JSON.stringify(r.review, null, 1));
   console.log(`${out}/report.html (${Math.round(r.html.length / 1024)} KB)${r.error ? ' ERROR PAGE: nothing was captured' : ''}`);
