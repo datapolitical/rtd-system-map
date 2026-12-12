@@ -165,3 +165,15 @@ test('select-fit: a route partly off the screen or under a control is found; a r
 test('the phone kinds are registered, and every kind but target-small is a note', async () => {
   for (const k of ['target-small', 'ink-thin', 'gap-thin', 'clutter', 'clutter-jump', 'flicker', 'key-mismatch', 'select-fit']) assert.ok(DETECTORS[k], k);
 });
+
+import { choosePlaces } from '../qa/screen/phone/places.mjs';
+test('places: twelve distinct places, downtown first, the same every time for one seed', () => {
+  const stations = Array.from({ length: 200 }, (_, i) => ({ properties: { name: `S${i}` }, geometry: { type: 'Point', coordinates: [-105.2 + (i % 20) * 0.03, 39.5 + Math.floor(i / 20) * 0.04] } }));
+  const pins = Array.from({ length: 9 }, (_, i) => ({ id: `p${i}`, view: { lat: 39.6 + i * 0.05, lon: -105.1 + i * 0.03 } }));
+  const a = choosePlaces({ pins, hub: [-105, 39.75], stations }), b = choosePlaces({ pins, hub: [-105, 39.75], stations });
+  assert.equal(a.length, 12); assert.equal(a[0].name, 'downtown');
+  assert.deepEqual(a, b);
+  assert.equal(new Set(a.map((p) => `${p.lat},${p.lon}`)).size, 12);
+  assert.equal(a.filter((p) => p.why === 'a pin').length, 5);
+  assert.notDeepEqual(a, choosePlaces({ pins, hub: [-105, 39.75], stations, seed: 'other' }));
+});
