@@ -22,11 +22,10 @@ test('config: the weekly model is Astra 6.3, the only premium name, at a pinned 
 
 test('codexCommand passes the pinned reasoning level, and omits it when none is set', async () => {
   const d = await mkdtemp(join(tmpdir(), 'cx-'));
-  await writeFile(`${d}/fakecodex`, '#!/bin/sh\ncat >/dev/null\nargs=$(printf "%s|" "$@")\nprintf \'{"type":"item.completed","item":{"type":"agent_message","text":"%s"}}\\n\' "$args"\n');
+  await writeFile(`${d}/fakecodex`, '#!/bin/sh\ncat >/dev/null\nargs=$(printf "%s|" "$@" | tr -d \'"\')\nprintf \'{"type":"item.completed","item":{"type":"agent_message","text":"%s"}}\\n\' "$args"\n');
   await chmod(`${d}/fakecodex`, 0o755);
   const a = await codexCommand({ bin: `${d}/fakecodex`, cwd: d })({ model: 'gpt-6.3-astra', prompt: 'p', images: [] });
-  assert.ok(a.text.includes('-c|model_reasoning_effort="xhigh"|'.replace(/"/g, '\\"')) || a.text.includes('model_reasoning_effort='), a.text);
-  assert.ok(a.text.includes('xhigh'));
+  assert.ok(a.text.includes('-c|model_reasoning_effort=xhigh|'), a.text);
   assert.ok(a.text.startsWith('exec|-m|gpt-6.3-astra|-c|'));
   const b = await codexCommand({ bin: `${d}/fakecodex`, cwd: d, effort: null })({ model: 'gpt-6.3-astra', prompt: 'p', images: [] });
   assert.ok(!b.text.includes('model_reasoning_effort'));
