@@ -2,7 +2,7 @@
 // should be; "cannot read" is allowed), compare with the label's real text. Used to calibrate `label-covered` and, in a
 // run, to drop a `lost` finding to `struck` when the model reads the name exactly.
 //   node qa/screen/look/read.mjs select GRID_RUN PINS_RUN OUT.json [--seed S]        (240 spread + 60 clean; no model)
-//   node qa/screen/look/read.mjs run SELECTION.json OUT.json --model haiku [--per-call 1|10] [--max-calls N]
+//   node qa/screen/look/read.mjs run SELECTION.json OUT.json [--model M] [--per-call 1|10] [--max-calls N]   (defaults: config.mjs look.model, look.batch)
 //   node qa/screen/look/read.mjs table OUT.json [more.json ...]
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,10 @@ import { hashSeed, mulberry32, shuffle } from '../grid.mjs';
 import { loadRecords } from '../inputs.mjs';
 import { cropFile } from './crop.mjs';
 import { makeModel } from './model.mjs';
+import { CONFIG } from '../config.mjs';
+
+export const MODEL = CONFIG.look.model;
+export const PER_CALL = CONFIG.look.batch;
 
 export const READ_SCHEMA = { type: 'object', required: ['readings'], additionalProperties: false, properties: { readings: { type: 'array', items: { type: 'object', required: ['text', 'readable'], additionalProperties: false, properties: { text: { type: 'string' }, readable: { type: 'boolean' } } } } } };
 export const readPrompt = (n) => n === 1
@@ -137,8 +141,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const m = makeModel({ logFile: 'qa/.scratch/screen/model-calls.jsonl', maxCalls: +get('--max-calls', 100) });
     const only = get('--only'); // 'clean' | 'spread' | a count taken evenly
     const use = only ? items.filter((x) => x.group === only) : items;
-    const rows = await readItems(use.slice(0, +get('--limit', use.length)), { model: get('--model', 'haiku'), ask: m.ask, dir: 'qa/.scratch/screen/read-crops', perCall: +get('--per-call', 1) });
-    await writeFile(out, JSON.stringify({ model: get('--model', 'haiku'), perCall: +get('--per-call', 1), stats: m.stats, rows }, null, 1));
+    const rows = await readItems(use.slice(0, +get('--limit', use.length)), { model: get('--model', MODEL), ask: m.ask, dir: 'qa/.scratch/screen/read-crops', perCall: +get('--per-call', PER_CALL) });
+    await writeFile(out, JSON.stringify({ model: get('--model', MODEL), perCall: +get('--per-call', PER_CALL), stats: m.stats, rows }, null, 1));
     console.log(JSON.stringify(m.stats));
   } else if (cmd === 'table') {
     for (const f of pos) {

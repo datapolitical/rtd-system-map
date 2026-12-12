@@ -57,6 +57,18 @@ h1{font-size:20px;margin:4px 0 10px}h2{font-size:17px;margin:22px 0 6px}a{color:
 .card{background:#171a20;border:1px solid #262b35;border-radius:10px;padding:10px;margin:10px 0}.card img{width:100%;height:auto;border-radius:6px;display:block;margin:6px 0}
 .n{font:12px ui-monospace,monospace;color:#9aa1ad;word-break:break-word}details>summary{cursor:pointer;padding:6px 0;color:#c9d0dc}.err{background:#4a1820;border:1px solid #a33;border-radius:10px;padding:14px}`;
 
+/** The weekly model step's results: the critique's confirmed fixes, the share of journey questions answered right per type, the trace-wrong findings. Pure. */
+export function modelSection(mr) {
+  if (!mr) return '';
+  const rows = mr.trace ?? [], by = {};
+  for (const r of rows) { const b = (by[r.type] ??= { n: 0, right: 0 }); b.n++; if (r.right) b.right++; }
+  const fixes = mr.critique?.verified ?? [];
+  return `<h2>Model step (weekly)</h2><p class=dim>Found by a model, counted only when a second call agreed.</p>`
+    + `<table class=tbl><tr><th>Critique: fixes a second call confirmed</th><td>${fixes.length ? fixes.map((f) => `${esc(f.claim)} <span class=dim>(${esc(f.view)})</span>`).join('<br>') : 'none'}</td></tr>`
+    + `<tr><th>Journey questions answered right</th><td>${Object.keys(by).length ? Object.entries(by).map(([t, b]) => `${esc(t)}: ${b.right} of ${b.n}`).join('; ') : 'none asked'}</td></tr>`
+    + `<tr><th>trace-wrong (same wrong answer twice)</th><td>${(mr.traceWrong ?? []).length ? mr.traceWrong.map((w) => `${esc(w.question)} answered "${esc(w.answer)}", the data says "${esc(w.truth)}" <span class=dim>(${esc(w.theme)} ${esc(w.view)})</span>`).join('<br>') : 'none'}</td></tr></table>`;
+}
+
 export async function buildReport(run, { rates = {}, calls = null, origin = process.env.RTD_SITE_URL ?? '', perKind = 5, now = new Date() } = {}) {
   const doc = await readJson(`${run}/findings.json`), summary = await readJson(`${run}/summary.json`, {}), score = await readJson(`${run}/score.json`);
   const views = summary.views?.length ?? 0;
@@ -64,13 +76,16 @@ export async function buildReport(run, { rates = {}, calls = null, origin = proc
     const why = !doc ? 'findings.json is missing' : 'the run captured no views';
     return { error: true, html: `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Screen checks: no report</title><style>${CSS}</style><div class=err><h1>No report: ${esc(why)}</h1><p>This run folder holds no captures, so nothing was looked at. An empty report would read as "no faults"; it is an error instead.</p><p class=n>${esc(run)}</p></div>`, review: null };
   }
+  // The weekly model step (look/weekly.mjs) leaves model-report.json in the run folder: its calls, tokens and cost go in the head, its findings in a section.
+  const mr = await readJson(`${run}/model-report.json`);
+  if (mr?.stats) calls = { calls: mr.stats.calls, input: mr.stats.input, output: mr.stats.output, cost: mr.stats.cost ?? 0, model: mr.model, seconds: mr.seconds };
   const newKeys = new Set(doc.changes?.new ?? []), kinds = orderKinds(doc.findings, newKeys);
   const minutes = Math.round((summary.views ?? []).reduce((s, v) => s + (v.seconds ?? 0), 0) / 6) / 10;
   const themes = [...new Set((summary.views ?? []).map((v) => v.theme))].join(' and ');
   const s = score?.summary;
   const head = [
     `<h1>Screen checks</h1><p class=dim>${esc(now.toISOString().slice(0, 10))} · set ${esc(summary.set ?? '?')} · arrival ${esc(summary.arrive ?? 'move')}</p>`,
-    `<table class=tbl><tr><th>Looked at</th><td>${views} views, ${esc(themes || '-')}, ${minutes} min of capture${calls ? `, ${calls.calls} model calls (${calls.input + calls.output} tokens)` : ', no model calls in this run'}</td></tr>`,
+    `<table class=tbl><tr><th>Looked at</th><td>${views} views, ${esc(themes || '-')}, ${minutes} min of capture${calls ? `, ${calls.calls} model calls (${calls.input + calls.output} tokens, cost ${Number(calls.cost ?? 0).toFixed(4)}${calls.model ? `, ${esc(calls.model)}` : ''}${calls.seconds != null ? `, ${calls.seconds} s` : ''})` : ', no model calls in this run (rules only)'}</td></tr>`,
     s ? `<tr><th>Against the pins</th><td>${s.pinsJudged} judged: ${s.found} found, ${s.partly} partly, ${s.missed} missed; ${s.notReproduced} not reproduced here${s.shot ? `. Phone screenshots: ${s.shot.found} found, ${s.shot.partly} partly, ${s.shot.missed} missed` : ''}</td></tr>` : '<tr><th>Against the pins</th><td class=dim>not scored in this run</td></tr>',
     `<tr><th>Findings</th><td>${doc.summary.total} in all, <b>${doc.summary.faults}</b> faults${doc.changes ? `, ${doc.changes.new.length} new, ${doc.changes.gone.length} gone since the last run` : ''}</td></tr></table>`,
     `<h2>By kind</h2><table class=tbl><tr><th>kind</th><th>faults</th><th>notes</th><th>new</th><th>audit: real</th></tr>${kinds.map((k) => `<tr><td><a href="#k-${esc(k.kind)}">${esc(k.kind)}</a></td><td>${k.faults || ''}</td><td>${k.notes || ''}</td><td>${k.news || ''}</td><td>${rates[k.kind] ? pct(rates[k.kind].real) : '<span class=dim>-</span>'}</td></tr>`).join('')}</table>`,
@@ -92,7 +107,7 @@ export async function buildReport(run, { rates = {}, calls = null, origin = proc
     items.push({ id: k.kind, title: `${k.kind}: ${k.faults} faults, ${k.notes} notes`, count: k.list.length, faults: k.faults, new: k.news, auditReal: r?.real ?? null,
       findings: k.list.map((f) => ({ key: f.key, severity: f.severity, text: f.text, measure: f.measure, foundBy: foundBy(f), crop: f.crop, link: liveLink(f, origin), isNew: newKeys.has(f.key) })) });
   }
-  const html = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Screen checks</title><style>${CSS}</style>${head}${body.join('')}`;
+  const html = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Screen checks</title><style>${CSS}</style>${head}${modelSection(mr)}${body.join('')}`;
   return { error: false, html, review: { version: 1, run: summary.runId ?? null, made: now.toISOString(), items } };
 }
 
