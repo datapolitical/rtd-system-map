@@ -250,8 +250,14 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
   const draw = (data) => { positions = data; map.getSource('live-vehicles')?.setData(data); };
 
+  let reinstalled = false;
   function install() {
     if (!routes) return;
+    // #424 gate rerun: copies made before every sheet was in keep narrow bands and lose text
+    // placement (train letters, alert tags at z10), and main.js's post-sheets re-install can
+    // miss us if this module finished loading after addOtherSheets ran. One re-install at the
+    // next idle — sheets are in by then — derives the wide copies the button path gets.
+    if (!reinstalled) { reinstalled = true; map.once('idle', () => { if (on) install(); }); }
     const p = PALETTES[theme()];
     // updateImage needs the same size; a treatment changes the size (ring room), so replace then.
     const image = (name, pixels) => {
@@ -276,10 +282,29 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       image(`live-raildot-${id}`, arrow(ink.line, p.ground, dot, ring, t.halo));
     }
     if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
+    // A per-drawing copy made before the sheets installed carries that drawing's narrow zoom
+    // band; the same copy made after (button path) carries the layer's own wide band (the live
+    // style's bands are widened to 0-24). Replace a copy whose band no longer matches, so a
+    // cold load ends with the button stack (#424 gate Q4: alert tags lost placement at z10).
+    const keepCopies = new Set();
+    // #424 gate Q4 (jobs 294/302/308/311): copies derived before every sheet was in (mixed
+    // insertion paths) lose their text at z10 — train letters and alert tags never place, and
+    // no repaint/setData/re-add restores them. Derived in one pass against the full style (the
+    // button path) they place. So: until the sheets are in (main.js sets window.sheetsAll at
+    // first idle, after addOtherSheets), install only sources and over-layers; the idle
+    // re-install above then derives the copies button-style.
+    const sheetsIn = typeof window !== 'undefined' && window.sheetsAll === true;
+    const putCopy = (copy, before) => {
+      if (!sheetsIn) return;
+      keepCopies.add(copy.id);
+      const have = map.getLayer(copy.id);
+      if (have && (have.minzoom !== copy.minzoom || have.maxzoom !== copy.maxzoom)) map.removeLayer(copy.id);
+      if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
+    };
     const labelBase = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
     for (const layer of vehicleLayers(theme())) {
       if (!underTrains(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
-      for (const { before, layer: copy } of belowLabels(labelBase, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
+      for (const { before, layer: copy } of belowLabels(labelBase, layer)) putCopy(copy, before);
     }
     if (on) styleBadges();
     if (goFaded) fadeMarks();
@@ -290,11 +315,19 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     const base = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
     for (const layer of alertLayers()) {
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
-      for (const { before, layer: copy } of belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
+      for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
     }
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
-    for (const layer of goLayers(theme())) for (const { before, layer: copy } of belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
+    for (const layer of goLayers(theme())) for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
+    // Drop stale per-drawing copies this install did not derive (e.g. a narrow `…-0` copy from
+    // before the sheets were in): they stay in the stack and steal text placement from the wide
+    // copies (#424 gate Q4 rerun, Mac job 302: failures always retained `-0` copies, passes none).
+    // Only live.js adds `live-*` layers, so nothing else can be removed here.
+    const keepLayers = new Set([...vehicleLayers(theme()), ...alertLayers(), ...goLayers(theme())].map((l) => l.id));
+    for (const l of (typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [])) {
+      if (l.id.startsWith('live-') && !keepLayers.has(l.id) && !keepCopies.has(l.id)) map.removeLayer(l.id);
+    }
     // A new style has other names: marks are placed afresh once it has settled.
     for (const f of alertData.features) { delete f.properties.off; delete f.properties.toff; delete f.properties.hide; }
     scheduleNumbers();
@@ -574,7 +607,13 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // A line's alert mark goes behind each sheet's labels (names win; Mac job 116) and in front of
     // that sheet's lines (belowLabels); closed/elevator marks and vehicles go on top.
     styleParts: (t, base = []) => {
-      if (!routes) return null;
+      // #416: only offer parts once install() has put the sources on the map. A style built
+      // while Live is still preparing (a ?mode=live link: the opening sheets install from
+      // mapStyle() a frame after 'load', before the route data lands) would otherwise gain
+      // Live layers with no source in the live style: MapLibre throws at that addLayer and
+      // on every frame after, and no vehicle draws. install() adds source and layers itself
+      // once the style is loaded, so nothing is lost by waiting.
+      if (!routes || !map.getSource('live-vehicles') || !map.getSource('live-alerts') || !map.getSource(GO_SOURCE)) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
         under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains), ...goLayers(t)].flatMap((l) => belowLabels(base, l)),
         over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l))] };

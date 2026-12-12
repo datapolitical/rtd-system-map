@@ -2227,6 +2227,27 @@
   labels stay as they were. Landmarks are read from RTD at build time, not
   listed in code.
 
+- #416 (2026-12-12): Live opened from a link/reload (`?mode=live`) failed to draw any
+  vehicle. Principle served: 1 (a rider who reloads or shares a Live link sees the buses).
+  Cause: the opening sheets install a frame after the map's `load` event from a freshly
+  built style; when Live was still preparing, that style already carried Live's layers
+  (via `styleParts`) but the live style had none of Live's sources, so MapLibre threw at
+  `addLayer` (`_updateLayer` getSource) and on every frame after (`getRenderableIds`,
+  'setting used'), leaving no source or layers at all. Fix: `styleParts` offers nothing
+  until Live's source is installed (its own install adds source and layers once the style
+  loads, so nothing is lost and nothing enters the first-draw path), and the sheet
+  installer never adds a layer whose source is not in the live style. Live off is
+  unchanged: no Live layers or sources are touched on the Network path.
+- #420 (2026-12-12): Go opened cold (`?mode=go`, location granted) showed its list but no
+  vehicle pills until a search tap. The same #416 fix covers it: on the merged base
+  (acc6ccc3, incl. #413), 6 cold Go loads (3 light + 3 dark, Union Station, geolocation
+  granted pre-navigation, no tap, 20 s) drew 8-11 pills per load by pixel count with the
+  Go list populated and 0 pageerrors (Mac job 279; I read the light/dark PNGs — pills
+  match the list rows). Caveat: the local cold path is faster than a phone's, so the
+  >15 s phone timing itself is not reproduced; the stuck sourceless-layer path that held
+  Live (and with it Go's pills) is removed by construction. Origin note: a fresh
+  `?mode=go` link does not auto-start the locate watch (#386), so Go reads from the map
+  centre — unchanged by this fix. (Fixes #420)
 
 ## 2026-12-11: return visit must be served from saved copies (#417)
 
@@ -2249,3 +2270,22 @@ not yet explained and stays open on #417.
   badges), and still always draw. Alert marks and numbers now also keep off a
   line badge's disc (a circle layer the placement never asked about). Supersedes
   Go's "names yield to markers" of 2026-12-11 earlier that day.
+- #434 (2026-12-12): cold Go loads at Union intermittently drew no vehicles (same
+  sourceless-layer signature as #416/#420; main measured 3/20, Mac job 290). On this PR's
+  merged base, 20 cold Go loads (10 light + 10 dark, geolocation granted pre-navigation,
+  no tap, ~20 s) drew pills every time with 0 pageerrors (Mac job 293; I read two PNGs —
+  pills match the Go list). Caveat: 0/20 vs 3/20 is not statistically decisive alone
+  (upper bound ~15%); the signature absence plus the by-construction removal of the
+  sourceless-layer path is the evidence. (Fixes #434)
+- #424 gate rerun (2026-12-12): the wide-band re-install in main.js can miss when live.js
+  finishes loading after addOtherSheets ran, leaving narrow-band copies whose text loses
+  placement on a cold link (train letters, alert tags). install() now re-runs itself once at
+  the next idle, when every sheet is in — same stack as starting Live from the button.
+  (Refs #416)
+- #424 gate Q4, third attempt (2026-12-12): Mac job 311 showed widening bands does not fix
+  cold text placement (pass = per-drawing bands, fail = all-wide; identical style dumps).
+  Copies derived before every sheet was in, via mixed insertion paths, lose train letters
+  and alert tags at z10 permanently. install() now defers per-drawing copies until
+  window.sheetsAll (main.js, first idle after addOtherSheets), so a cold load derives them
+  in one pass against the full style — the button path's stack. Sources and over-layers
+  still install at once. (Refs #416)
