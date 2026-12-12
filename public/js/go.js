@@ -200,6 +200,7 @@ export function declutter(list, project, { step = 24, avoid = null, band = null 
 
 /** The words beside a vehicle's pill on the map: its route number is in the pill itself. */
 export function bubbleWords(b) {
+  if (b.minutes == null) return distanceText(b.dist); // a secondary marker has no time
   return `${b.minutes < 1 ? 'Now' : `${b.minutes} min`}${b.est ? ' est.' : ''} · ${distanceText(b.dist)}`;
 }
 

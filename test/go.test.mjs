@@ -215,6 +215,7 @@ test('every other vehicle in view gets a smaller, fainter marker with no pointer
   assert.ok(MARKER_TEXT.other < MARKER_TEXT.rest);
   const f = bubbleData([m]).features[0].properties;
   assert.equal(f.rest, true);
+  assert.ok(!/undefined|NaN/.test(f.label), 'a secondary marker\'s label has no time to print');
   assert.equal(f.first, false);
   assert.ok(!('bearing' in f), 'a secondary marker has no heading pointer');
 });
