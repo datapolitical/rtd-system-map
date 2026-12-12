@@ -7,7 +7,7 @@ import { settleMarks } from './live-places.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { tierOrder, tipFor } from './go.js';
-import { pillImage, dotImage, tipImage, PILL_STRETCH, readableFill, TIP_IMAGE, LIVE_TEXT, DOT, DOT_TIP, dotTipOffset } from './live-markers.js';
+import { decorateVehicles, pillImage, dotImage, tipImage, PILL_STRETCH, readableFill, TIP_IMAGE, LIVE_TEXT, DOT, DOT_TIP, dotTipOffset } from './live-markers.js';
 import { vehicle } from './realtime.js';
 import { statusLine } from './live-status.js';
 import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
@@ -413,14 +413,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   // Live's vehicles take their capsule from their route, the route's text at its size, and the pointer for that capsule (tipFor).
   // Nothing about where a vehicle is changes: only what is drawn at its point.
-  function decorate(data) {
-    for (const f of data.features) {
-      const p = f.properties, pill = pillOf(p.route)?.name, size = LIVE_TEXT[p.mode] ?? LIVE_TEXT.bus;
-      if (!pill) { delete p.pill; continue; }
-      Object.assign(p, { pill, text: String(p.route), size }, tipFor(String(p.route), p.bearing, size));
-    }
-    return data;
-  }
+  const decorate = (data) => decorateVehicles(data, (route) => pillOf(route)?.name, tipFor);
   // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and alert badges step back so
   // the vehicles heading their way are what the eye lands on. Paint only. Go sets it again on every refresh, because
   // the map swaps drawings as it zooms and a new style has its own layers; leaving Go puts each value back.

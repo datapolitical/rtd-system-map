@@ -61,3 +61,14 @@ export const LIVE_TEXT = { bus: 12, rail: 13 };
 export const DOT = { bus: 4.5, rail: 6 };
 export const DOT_TIP = 0.6;
 export const dotTipOffset = (r) => [0, -(r + 1 + 3) / DOT_TIP];
+
+/** Gives each vehicle point what its capsule needs: the image (`pillOf(route)` -> name or null), the route's text, its size and the
+ * pointer (`tipFor`). Only properties are added; a point's coordinates and bearing are never touched (Principle 1). */
+export function decorateVehicles(data, pillOf, tipFor, sizes = LIVE_TEXT) {
+  for (const f of data.features) {
+    const p = f.properties, pill = pillOf(p.route), size = sizes[p.mode] ?? sizes.bus;
+    if (!pill) { delete p.pill; continue; }
+    Object.assign(p, { pill, text: String(p.route), size }, tipFor(String(p.route), p.bearing, size));
+  }
+  return data;
+}

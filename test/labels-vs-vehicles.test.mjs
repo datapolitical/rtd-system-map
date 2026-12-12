@@ -54,14 +54,11 @@ test('a bus number takes a side that misses a badge disc', () => {
   assert.notEqual(f.properties.side, 'b');
 });
 
-test('a bus number is dropped by the renderer, not drawn over a name or another number; its pin is not', () => {
+test('a vehicle mark is under the names and always draws; no number is drawn beside it to move', () => {
   for (const theme of ['light', 'dark']) {
     const layers = vehicleLayers(theme);
-    const numbers = layers.find((l) => l.id === 'live-bus-numbers');
-    assert.equal(numbers.layout['text-allow-overlap'], false);
-    assert.equal(numbers.layout['text-ignore-placement'], false);
-    assert.ok(underTrains(numbers), 'behind the names, so a name is placed first and wins');
-    for (const id of ['live-buses', 'live-bus-dots']) assert.equal(layers.find((l) => l.id === id).layout['icon-allow-overlap'], true, `${id} always draws`);
+    assert.ok(layers.every(underTrains), 'every vehicle layer is behind the names, so a name is placed first and wins');
+    for (const id of ['live-buses', 'live-bus-dots', 'live-trains', 'live-train-dots', 'live-bus-tips', 'live-train-tips']) assert.equal(layers.find((l) => l.id === id).layout['icon-allow-overlap'], true, `${id} always draws`);
   }
 });
 
@@ -83,11 +80,10 @@ test('buses, trains and Go pills are drawn at their reported coordinates, whatev
   assert.deepEqual(go.features[0].geometry.coordinates, [-104.99, 39.75], 'Go\'s pill sits on the reported place');
 });
 
-test('a train layer draws each pin at its reported place: no offset (#426)', () => {
+test('a train layer draws each capsule at its reported place: no offset (#426)', () => {
   const l = vehicleLayers('light').find((x) => x.id === 'live-trains');
   assert.equal(l.layout['icon-offset'], undefined);
   assert.equal(l.layout['text-offset'], undefined);
-  assert.equal(l.layout['icon-allow-overlap'], true, 'the pin always draws');
-  assert.equal(l.layout['text-optional'], true);
-  assert.equal(l.layout['text-allow-overlap'], false, 'a letter that meets a name or another letter drops, the pin stays');
+  assert.equal(l.layout['icon-allow-overlap'], true, 'the capsule always draws');
+  assert.equal(l.layout['text-allow-overlap'], true, 'its letter is part of the mark: both always draw');
 });

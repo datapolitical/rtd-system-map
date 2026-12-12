@@ -94,42 +94,33 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
   for (const theme of ['light', 'dark']) {
     const layers = vehicleLayers(theme);
     assert.deepEqual(validateStyleMin({ version: 8, glyphs: 'https://example.com/{fontstack}/{range}.pbf', sources: { 'live-vehicles': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } }, layers }), []);
-    const bus = layers.find((l) => l.id === 'live-buses');
-    const numbers = layers.find((l) => l.id === 'live-bus-numbers');
-    const train = layers.find((l) => l.id === 'live-trains');
-    assert.equal(train.minzoom, 9.75);
-    const dots = layers.find((l) => l.id === 'live-train-dots');
-    assert.equal(dots.maxzoom, 9.75);
-    assert.equal(dots.layout['text-field'], undefined);
-    // Buses are drawn at every zoom: a dot below 12, the pin from 12, the same size at the hand-over.
-    const busDots = layers.find((l) => l.id === 'live-bus-dots');
+    const L = (id) => layers.find((l) => l.id === id);
+    const bus = L('live-buses'), train = L('live-trains'), busDots = L('live-bus-dots'), trainDots = L('live-train-dots');
+    assert.equal(train.minzoom, TRAINS_FROM);
+    assert.equal(trainDots.maxzoom, TRAINS_FROM);
+    // Buses are drawn at every zoom: a round body below 12, the capsule with its number from 12.
     assert.equal(busDots.minzoom, undefined, 'bus dots drawn at every zoom from 8 up');
     assert.equal(busDots.maxzoom, NUMBERS_FROM);
     assert.equal(bus.minzoom, NUMBERS_FROM);
-    assert.equal(bus.layout['text-field'], undefined);
-    const sizeAt = (expr, z) => {
-      const pts = expr.slice(3).reduce((a, v, i, all) => i % 2 === 0 ? [...a, [v, all[i + 1]]] : a, []);
-      const hi = pts.findIndex(([zz]) => zz >= z);
-      if (hi <= 0) return pts[Math.max(hi, 0)][1];
-      const [z0, v0] = pts[hi - 1], [z1, v1] = pts[hi];
-      return v0 + (v1 - v0) * (z - z0) / (z1 - z0);
-    };
-    const body = { dot: 8, pin: 11 };
-    const dotPx = sizeAt(busDots.layout['icon-size'], NUMBERS_FROM) * body.dot, pinPx = sizeAt(bus.layout['icon-size'], NUMBERS_FROM) * body.pin;
-    assert.ok(Math.abs(dotPx - pinPx) < 0.6, `dot ${dotPx}px meets pin ${pinPx}px at zoom 12`);
-    assert.ok(sizeAt(busDots.layout['icon-size'], 9) * body.dot >= 5, 'a bus dot at zoom 9 is at least 5 px');
+    for (const d of [busDots, trainDots]) assert.equal(d.layout['text-field'], undefined, 'a round body carries no text');
+    // The body never rotates: no layer that carries text or a body image turns with the bearing; the pointer layers do.
+    for (const l of [bus, train, busDots, trainDots]) assert.equal(l.layout['icon-rotate'], undefined, `${l.id} does not rotate`);
+    for (const id of ['live-bus-tips', 'live-train-tips', 'live-bus-dot-tips', 'live-train-dot-tips']) {
+      assert.deepEqual(L(id).layout['icon-rotate'], ['get', 'bearing'], `${id} turns to the reported bearing`);
+      assert.equal(L(id).layout['icon-rotation-alignment'], 'map');
+    }
+    for (const l of [bus, train]) {
+      assert.equal(l.layout['text-rotation-alignment'], 'viewport', 'the route text is always level');
+      assert.deepEqual(l.layout['text-field'], ['get', 'text']);
+      assert.equal(l.layout['text-allow-overlap'], true, 'the capsule and its text always draw, at the true place');
+      assert.equal(l.layout['icon-allow-overlap'], true);
+      assert.deepEqual(l.paint['text-color'], '#ffffff');
+    }
     assert.deepEqual(bus.paint['icon-opacity'], ['case', ['boolean', ['get', 'off'], false], 0.45, 1]);
     assert.deepEqual(busDots.paint['icon-opacity'], bus.paint['icon-opacity']);
-    assert.equal(numbers.minzoom, 12);
-    assert.equal(numbers.layout['text-allow-overlap'], false, 'the renderer drops a number that meets a name (#418)');
-    assert.equal(numbers.minzoom, NUMBERS_FROM, 'actual fractional camera gate, independent of integer symbol layout zoom');
-    assert.deepEqual(numbers.layout['text-field'], ['get', 'route']);
     assert.equal(train.paint['icon-opacity'][2], 0.45);
     assert.deepEqual(train.paint['text-opacity'], train.paint['icon-opacity']);
-    assert.equal(train.layout['text-rotation-alignment'], 'viewport');
-    assert.equal(train.layout['text-allow-overlap'], false, 'a train letter drops when it meets a name or another letter; the pin never moves or drops (#426)');
-    assert.equal(train.layout['icon-allow-overlap'], true, 'a rendered train pin always draws');
-    assert.equal(train.layout['text-ignore-placement'], false);
+    assert.equal(layers.find((l) => l.id === 'live-bus-numbers'), undefined, 'a number lives in its capsule, not beside it');
   }
 });
 
