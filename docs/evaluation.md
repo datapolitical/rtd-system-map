@@ -168,7 +168,7 @@ runs on a pull request that changes `qa/screen/**`, the build (`scripts/**`,
 so it first builds `public/data` from RTD's sources. It writes the pin score, the
 new faults and the gone faults to the job summary and uploads `findings.json`.
 A change that touches only some families' files runs only those; one that touches none builds and runs nothing
-(`qa/screen/data-scope.mjs`). A full run is about 16 minutes (10 to build the data, 6 to check). It fails only if a
+(`qa/screen/data-scope.mjs`). A full run is 16 to 21 minutes (10 to 15 to build the data, 6 to check). It fails only if a
 check crashes or a data pin is missed or raised. A fault the
 map has never fails it: new faults can come from RTD's feed changing as well as
 from the change under review, so they are for a person to read.
