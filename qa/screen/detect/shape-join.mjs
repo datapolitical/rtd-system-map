@@ -8,13 +8,16 @@
 //
 // "Meet in fact" uses RTD's route lines: two routes meet at a point when both have a real line
 // within `join.meetPx` of it. Four kinds of event are counted; each window with any is one finding.
-import { crossing } from '../lib/shape-geo.mjs';
+import { crossing, axial, toSegment } from '../lib/shape-geo.mjs';
+import { makeAllow, widthPx } from '../lib/shape-allow.mjs';
+
+const DEG = Math.PI / 180;
 import { makeFinding, thin, tol, windowsFor } from '../lib/shape-finding.mjs';
 
 const cross2 = (ax, ay, bx, by) => ax * by - ay * bx;
 
 /** Every place two different routes' real lines cross (once per pair and place). Built once per run. */
-export function truthJunctions(truth, wanted) {
+export function truthJunctions(truth, wanted, { sameWayDeg = 25 } = {}) {
   const out = [];
   const seen = new Set();
   for (const l of truth.lines) {
@@ -26,6 +29,8 @@ export function truthJunctions(truth, wanted) {
         if (o.route <= l.route || !wanted.has(o.route)) return;
         const p = crossing(a, b, [s.ax, s.ay], [s.bx, s.by]);
         if (!p) return;
+        // Two routes that cross at a shallow angle run the same way: members of one corridor (a divided road, a street and its ramp), not a junction.
+        if (axial(Math.atan2(b[1] - a[1], b[0] - a[0]), s.dir) < sameWayDeg * DEG) return;
         const k = `${l.route}|${o.route}|${Math.round(p[0] / 30)},${Math.round(p[1] / 30)}`;
         if (seen.has(k)) return;
         seen.add(k);
@@ -47,6 +52,7 @@ export function detectJoin(ctx, truth, junctions) {
     if (!w) acc.set(k, (w = { win: [i, j], events: [] }));
     w.events.push({ kind, ...detail });
   };
+  const allow = makeAllow(ctx, truth);
   const bus = ctx.lines.filter((l) => l.kind === 'bus');
   bus.forEach((l, n) => { l.n = n; });
   const near = (p, route, cap) => truth.index.nearest(p[0], p[1], cap, (t) => t.route === route);
@@ -78,20 +84,34 @@ export function detectJoin(ctx, truth, junctions) {
     if (a.routes.some((r) => b.routes.includes(r))) continue; // the same route runs on through
     const [ra, rb] = [judgeable(a), judgeable(b)];
     if (!ra.length || !rb.length) continue;
-    const cap = tol(ctx, cfg.meetPx);
+    const cap = Math.max(allow.reach(a), allow.reach(b)); // each drawn line stands for its corridor, rounded
     if (!ra.some((x) => near(p, x, cap) && rb.some((y) => near(p, y, cap)))) {
       note('false-junction', p, { routesA: a.routes.slice(0, 6), routesB: b.routes.slice(0, 6) });
     }
   }
 
-  // 2. Routes that really cross, drawn apart: each drawn near the crossing, but not together.
-  const drawnNear = (route, p, cap) => ctx.index.nearest(p[0], p[1], cap, (t) => t.kind === 'bus' && t.routes.includes(route));
+  // 2. Routes that really cross, drawn apart: each drawn near the crossing, but the two drawn lines
+  //    neither cross nor touch (edges meeting counts: the gap is measured between the drawn lines, not
+  //    from the real crossing point, which the drawing may have moved a few px).
+  const drawnAll = (route, p, cap) => {
+    const out = [];
+    ctx.index.query(p[0], p[1], cap, (t) => t.kind === 'bus' && t.routes.includes(route), (r, s) => out.push(s));
+    return out;
+  };
   for (const j of junctions) {
     const cap = tol(ctx, cfg.apartNearPx);
-    const [da, db] = [drawnNear(j.a, j.p, cap), drawnNear(j.b, j.p, cap)];
-    if (!da || !db) continue; // one of them is left out here: allowed
-    if (Math.hypot(da.qx - db.qx, da.qy - db.qy) > tol(ctx, cfg.apartPx) && !da.seg.tag.routes.includes(j.b) && !db.seg.tag.routes.includes(j.a)) {
-      note('drawn-apart', j.p, { routesA: [j.a], routesB: [j.b], gapPx: +(Math.hypot(da.qx - db.qx, da.qy - db.qy) / ctx.m).toFixed(1) });
+    const [la, lb] = [drawnAll(j.a, j.p, cap), drawnAll(j.b, j.p, cap)];
+    if (!la.length || !lb.length) continue; // one of them is left out here: allowed
+    if (la.some((s) => s.tag.routes.includes(j.b)) || lb.some((s) => s.tag.routes.includes(j.a))) continue; // one drawn line carries both
+    let gap = Infinity;
+    for (const sa of la) for (const sb of lb) {
+      if (crossing([sa.ax, sa.ay], [sa.bx, sa.by], [sb.ax, sb.ay], [sb.bx, sb.by])) { gap = 0; break; }
+      for (const [q, u, v] of [[[sa.ax, sa.ay], sb, 0], [[sa.bx, sa.by], sb, 0], [[sb.ax, sb.ay], sa, 0], [[sb.bx, sb.by], sa, 0]]) gap = Math.min(gap, toSegment(q[0], q[1], u.ax, u.ay, u.bx, u.by).d);
+    }
+    // lines whose edges touch are joined: the gap must exceed the two lines' half widths together
+    const joinedM = ((widthPx(ctx, la[0].tag) + widthPx(ctx, lb[0].tag)) / 2) * ctx.m;
+    if (gap > Math.max(tol(ctx, cfg.apartPx), joinedM)) {
+      note('drawn-apart', j.p, { routesA: [j.a], routesB: [j.b], gapPx: +(gap / ctx.m).toFixed(1) });
     }
   }
 
@@ -110,7 +130,7 @@ export function detectJoin(ctx, truth, junctions) {
     ctx.index.query(m.p[0], m.p[1], cfg.touchPx * 2 * ctx.m, isBus, (r, s) => {
       const rs = judgeable(s.tag);
       if (!rs.length || rs.some((x) => m.buses.includes(x))) return;
-      const far = rs.every((x) => { const n = near(t.p, x, tol(ctx, cfg.stationFarPx)); return !n; });
+      const far = rs.every((x) => !near(t.p, x, allow.reach(s.tag, tol(ctx, cfg.stationFarPx))));
       if (far) note('station-false', m.p, { station: m.name, routes: s.tag.routes.slice(0, 6) });
     });
   }

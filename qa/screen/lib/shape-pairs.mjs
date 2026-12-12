@@ -7,7 +7,7 @@ const INK = (hw) => (hw == null ? '#9a9a9a' : hw <= 10 ? '#1f3fbf' : hw <= 15 ? 
 const hwOf = (l) => l.hw ?? (l.cls && /^c(\d+)/.test(l.cls) ? +l.cls.slice(1) : null);
 
 /** Draw `box` ([x0,y0,x1,y1] metres) of a drawing and of the truth side by side. Returns a canvas. */
-export function pairPicture({ ctx, truth, box, panel = 300, title = '', only = null, right = null, rightLabel = null }) {
+export function pairPicture({ ctx, truth, box, panel = 300, title = '', only = null, right = null, rightLabel = null, rings = [], realMarks = false }) {
   const [x0, y0, x1, y1] = box;
   const k = panel / (x1 - x0);
   const W = panel * 2 + 30, H = panel + 34;
@@ -21,6 +21,18 @@ export function pairPicture({ ctx, truth, box, panel = 300, title = '', only = n
   g.fillText('drawn', 8, 28);
   g.fillText(rightLabel ?? (right ? 'the other drawing' : 'streets the routes really use'), panel + 38, 28);
   const to = (ox) => ([x, y]) => [ox + (x - x0) * k, 34 + (y1 - y) * k];
+  // The place in question, ringed on both sides (red ring), and, if asked, the real station marks on the right (blue).
+  const ring = (ox) => {
+    g.save();
+    g.beginPath(); g.rect(ox, 34, panel, panel); g.clip();
+    g.strokeStyle = '#e0201b'; g.lineWidth = 2;
+    for (const p of rings) { const [a, b] = to(ox)(p); g.beginPath(); g.arc(a, b, 11, 0, 7); g.stroke(); }
+    if (realMarks && ox > 0) {
+      g.fillStyle = '#1d4fd8';
+      for (const m of truth.marks) if (m.kind === 'station') { const [a, b] = to(ox)(m.p); if (a > ox && a < ox + panel && b > 34 && b < 34 + panel) { g.beginPath(); g.arc(a, b, 3, 0, 7); g.fill(); } }
+    }
+    g.restore();
+  };
   const stroke = (pts, f, color, w) => {
     g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
     g.beginPath();
@@ -52,6 +64,7 @@ export function pairPicture({ ctx, truth, box, panel = 300, title = '', only = n
       stroke(l.pts, to(panel + 30), l.kind === 'rail' ? '#111' : INK(hwOf(l)), l.kind === 'rail' ? 3 : 2);
     }
     g.restore();
+    ring(0); ring(panel + 30);
     g.strokeStyle = '#888'; g.lineWidth = 1;
     g.strokeRect(0.5, 34.5, panel - 1, panel - 1);
     g.strokeRect(panel + 30.5, 34.5, panel - 1, panel - 1);
@@ -65,6 +78,7 @@ export function pairPicture({ ctx, truth, box, panel = 300, title = '', only = n
     stroke([[s.ax, s.ay], [s.bx, s.by]], to(panel + 30), s.tag.mode === 'rail' ? '#111' : INK(s.tag.wk), s.tag.mode === 'rail' ? 3 : 2);
   }
   g.restore();
+  ring(0); ring(panel + 30);
   g.strokeStyle = '#888'; g.lineWidth = 1;
   g.strokeRect(0.5, 34.5, panel - 1, panel - 1);
   g.strokeRect(panel + 30.5, 34.5, panel - 1, panel - 1);
