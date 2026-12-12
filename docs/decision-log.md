@@ -2258,3 +2258,10 @@
   badges), and still always draw. Alert marks and numbers now also keep off a
   line badge's disc (a circle layer the placement never asked about). Supersedes
   Go's "names yield to markers" of 2026-12-11 earlier that day.
+- #434 (2026-12-12): cold Go loads at Union intermittently drew no vehicles (same
+  sourceless-layer signature as #416/#420; main measured 3/20, Mac job 290). On this PR's
+  merged base, 20 cold Go loads (10 light + 10 dark, geolocation granted pre-navigation,
+  no tap, ~20 s) drew pills every time with 0 pageerrors (Mac job 293; I read two PNGs —
+  pills match the Go list). Caveat: 0/20 vs 3/20 is not statistically decisive alone
+  (upper bound ~15%); the signature absence plus the by-construction removal of the
+  sourceless-layer path is the evidence. (Fixes #434)
