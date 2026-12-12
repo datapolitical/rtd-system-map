@@ -47,7 +47,8 @@ export function drawBanner(color, rim, { cross, along, tip, rim: rimWidth, box }
 const SIZE = ['interpolate', ['linear'], ['zoom'], NUMBERS_FROM, 0.9, 16, 1];
 const DOT_SIZE = ['interpolate', ['linear'], ['zoom'], 0, 0.6, 8, 0.7, 10, 0.82, NUMBERS_FROM, 0.95];
 // Number size in px follows the marker; 3-character numbers (15L, 120X) take a smaller size to fit.
-const FONT = (small) => ['interpolate', ['linear'], ['zoom'], NUMBERS_FROM, small ? 7.5 : 9, 16, small ? 9 : 10.5];
+const LONG = ['>', ['length', ['to-string', ['get', 'route']]], 2];
+const FONT = ['interpolate', ['linear'], ['zoom'], NUMBERS_FROM, ['case', LONG, 7.5, 9], 16, ['case', LONG, 9, 10.5]];
 
 /** Replaces today's bus dot/pin/number layers; same ids, so Live's layer placement rules apply unchanged. */
 export function markerLayers(choice, palette, common, offOpacity) {
@@ -59,7 +60,7 @@ export function markerLayers(choice, palette, common, offOpacity) {
     { id: 'live-buses', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
       filter: ['==', ['get', 'mode'], 'bus'], layout: { ...common, 'icon-image': image, 'icon-size': SIZE,
         'text-field': ['get', 'route'], 'text-font': ['Overpass ExtraBold'], 'text-optional': false,
-        'text-size': ['case', ['>', ['length', ['to-string', ['get', 'route']]], 2], FONT(true), FONT(false)],
+        'text-size': FONT,
         'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport', 'text-pitch-alignment': 'viewport' },
       paint: { 'icon-opacity': offOpacity, 'text-opacity': offOpacity, 'text-color': palette.ground } },
   ];
