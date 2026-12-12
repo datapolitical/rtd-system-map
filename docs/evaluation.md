@@ -178,14 +178,14 @@ site's data after its other checks and adds their summary and pin score to the
 round's information line. A failure of that step is reported and never stops
 the rest of the round.
 
-## The nightly screen run and its issues
+## The nightly screen run and its findings list
 
-Every night a GitHub job (`screen` in `.github/workflows/checks-nightly.yml`) runs the screen checks' rules, with no
-model, against the live site and its data (`npm run check:nightly`), and `qa/screen/issues.mjs` turns what it finds into
-GitHub issues labelled `found by checks`. It reports; it never fails for a map fault and never blocks a pull request.
-An issue is one fault group (one kind, rule and target, wherever it shows), with its worst place, the decision it cites
-and a link to the run. A group the baseline already holds goes on one rolling list, "Screen checks: standing faults";
-at most five new groups a night get their own issue. A group not seen for two nights is closed; one a person closed or
-labelled `not a fault` is never refiled. Evidence for a fix is the next night's run: the group is gone. How it works,
-how to rerun it by hand and how to quiet a group: `qa/screen/notes/nightly.md`. The weekly model run's brief:
-`qa/screen/weekly-job.md`.
+Every night a timer on the server starts a Mac job (`qa/screen/nightly-job.md`) that runs the screen checks' rules,
+with no model, against the live site and its data (`npm run check:nightly`), and commits a small result folder to its
+own branch. `qa/screen/findings-list.mjs` reads it into a list kept outside the repository and writes what is new
+(at most five groups a night, each complete), the standing list and the changes; the coordinator is sent a message
+when something is new. There is no GitHub step. It reports and never gates. An item is one fault group (one kind,
+rule and target, wherever it shows), with its worst place, the decision it cites and its picture. A group the baseline
+already holds is on the standing list; one not seen for two nights is closed; one the coordinator marks `--quiet` is
+never reported again. Evidence for a fix is the next night's run: the group is gone. How it works, how to rerun it and
+how to quiet a group: `qa/screen/notes/nightly.md`. The weekly model run's brief: `qa/screen/weekly-job.md`.
