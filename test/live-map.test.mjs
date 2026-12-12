@@ -251,3 +251,9 @@ test('quiet sockets reconnect; hiding, stopping and old callbacks cannot revive 
   assert.equal(h.jobs.size, 0);
   assert.equal(h.sockets[2].closed, true);
 });
+
+test('Go dims vehicles but never hides them: the dark ground keeps a higher floor than the light', async () => {
+  const { LIGHT_FADE, DARK_FADE } = await import('../public/js/live.js');
+  assert.ok(DARK_FADE >= 0.7 && DARK_FADE < 1, 'dark dim stays clearly visible');
+  assert.ok(DARK_FADE > LIGHT_FADE);
+});

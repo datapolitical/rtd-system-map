@@ -91,6 +91,7 @@ function scaledBy(ramp, value) {
 const scaled = (ramp, base) => (ramp.length === 1 ? base : ['interpolate', ['linear'], ['zoom'], ...ramp.flatMap(([z, k]) => [z, base * k])]);
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export const underLabels = (layer) => layer.id === 'live-alert-routes';
+export const LIGHT_FADE = 0.4, DARK_FADE = 0.78;
 const VEHICLE_LAYERS = ['live-bus-dot-tips', 'live-bus-dots', 'live-bus-tips', 'live-buses', 'live-train-dot-tips', 'live-train-dots', 'live-train-tips', 'live-trains'];
 export function alertLayers() {
   // Placement (Mac jobs 116/118/124/128): a line's mark (the first layer, `underLabels`) sits
@@ -410,7 +411,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   // Go (#400) reads what Live already holds: the vehicles it drew (with their trips and real bearings),
   // the alerts it drew and the snapshot's feed time. Nothing here is asked of the relay again.
-  const FADED = ['*', 0.4, offOpacity];
+  // Go dims the vehicles not heading your way, never hides them: on the dark ground a 0.4 fade fell into the background, so dark keeps a floor (a capsule's light outline stays well over 3:1).
+  const fadedOpacity = () => ['*', theme() === 'dark' ? DARK_FADE : LIGHT_FADE, offOpacity];
   // A route's marker: its fill (rail's own colour, a bus's tier in the data's order) and the image of that fill, made
   // when first needed and again after a new style, so a marker never waits on the moment Live's layers were installed.
   // The fill of a route's marker: rail's own line colour (kept true: which line is a fact), a bus's tier colour darkened just enough for
@@ -479,7 +481,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     for (const l of map.getStyle()?.layers ?? []) {
       const base = VEHICLE_LAYERS.find((id) => l.id.startsWith(id));
       if (!base) continue;
-      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? FADED : offOpacity);
+      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? fadedOpacity() : offOpacity);
       // A vehicle drawn as a Go pill has no second, small mark or number under it (they showed through the pill).
       if (!markFilters.has(l.id)) markFilters.set(l.id, l.filter ?? null);
       const own = markFilters.get(l.id);
