@@ -14,6 +14,7 @@
 //            as `style.themeOrderBy: 'lightness'` and measured in notes/steady.md
 //
 // A pure function over what lib/steady-style.mjs returns for each theme.
+import { BUS_STEP } from '../../../public/js/sheets/style.js';
 import { composite, contrastRatio, deltaE, toLab } from '../lib/colour.mjs';
 import { steadyFinding } from '../lib/steady-finding.mjs';
 import { STEADY_CONFIG } from '../lib/steady-config.mjs';
@@ -22,6 +23,17 @@ const series = (id) => String(id).replace(/^(bus(?:-pair)?)-c\d+/, '$1-*');
 const landOf = (d) => d.grounds.find((g) => g.role === 'land')?.hex ?? '#ffffff';
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const shown = (line, d) => composite(line.color, rgbOf(landOf(d)), line.alpha ?? 1);
+/** The handoff a bus line's colour change at `from`>`to` is settled by, or null. Classes come from the style code (BUS_STEP), nothing is named. */
+export function settledHandoff(id, from, to, cfg = STEADY_CONFIG) {
+  const { openingThrough, overviewBefore } = cfg.style.settled;
+  const m = /^bus(-pair)?-(c\d+)(?:-(express|airport))?$/.exec(String(id));
+  if (!m) return null;
+  const [a, b] = [Number(from), Number(to)];
+  if (!m[1] && !m[3] && BUS_STEP[m[2]] === 0 && a <= openingThrough && b > openingThrough && b < overviewBefore) return 'opening';
+  // a frequent step in any series, or a quiet express/airport/pair one; the plain quiet step is the same ink either side
+  if (a < overviewBefore && b >= overviewBefore && (BUS_STEP[m[2]] > 0 || m[1] || m[3])) return 'overview';
+  return null;
+}
 const drawnLines = (d) => d.lines.filter((l) => l.drawn !== false && l.color && (l.width ?? 1) > 0 && (l.alpha ?? 1) > 0);
 
 export function steadyStyle({ order, themes, cfg = STEADY_CONFIG }) {
@@ -42,6 +54,7 @@ export function steadyStyle({ order, themes, cfg = STEADY_CONFIG }) {
         if (!y) continue;
         judged.colour++;
         const dE = deltaE(shown(x, a), shown(y, b));
+        if (dE >= S.colourDelta && settledHandoff(id, order[i], order[i + 1], cfg)) { judged.settled = (judged.settled ?? 0) + 1; continue; }
         if (dE >= S.colourDelta) {
           findings.push(steadyFinding({
             cfg, kind: 'steady-style', rule: 'colour', drawing: order[i + 1], theme, target: `line:${id}`,
