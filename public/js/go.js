@@ -115,11 +115,12 @@ export const MARKER_TEXT = { mine: 13, rest: 11 };
 export function pillHalf(text, size = MARKER_TEXT.mine) {
   return [0.31 * size * String(text).length + 6, 0.6 * size + 3];
 }
-/** How far a marker's edge is from its centre toward `bearing`, in px. */
+/** How far a marker's edge is from its centre toward `bearing`, in px. The marker has round ends, so a pointer going off a corner meets the curve. */
 export function pillEdge(text, bearing, size = MARKER_TEXT.mine) {
   const [hw, hh] = pillHalf(text, size), t = (bearing ?? 0) * RAD;
-  const s = Math.abs(Math.sin(t)), c = Math.abs(Math.cos(t));
-  return Math.min(s > 1e-6 ? hw / s : Infinity, c > 1e-6 ? hh / c : Infinity);
+  const s = Math.abs(Math.sin(t)), c = Math.abs(Math.cos(t)), a = Math.max(0, hw - hh); // the round ends' centres are `a` either side
+  if (c > 1e-6 && hh * s / c <= a) return hh / c; // the flat top or bottom
+  return a * s + Math.sqrt(Math.max(0, hh * hh - a * a * c * c));
 }
 /** A marker's pointer sits this far beyond the marker's edge (its centre), and is this big, for a number `size` px high. */
 const tipScale = (size) => size / MARKER_TEXT.mine;
@@ -144,11 +145,11 @@ export function markerOrder(list, picked = null) {
 /**
  * Which markers to draw, and where, so the view stays calm (Chris, 2026-12-11: "easy to read at a glance ... not too
  * crowded"). In the list's order each marker takes its own place; one that would sit on an earlier marker, on an
- * earlier marker's heading pointer or on the rider's dot is tried a marker's height above and below, and if there is
- * still no room it is not drawn (Go's list still has its route). The first of the list is drawn larger.
+ * earlier marker's heading pointer or on the rider's dot is tried a marker's height above, below and beside, and if
+ * there is still no room it is not drawn (Go's list still has its route). The first of the list is drawn larger.
  * `project(at)` is the map's screen point; `shift(at, dx, dy)` the position that many screen px away (map.unproject);
  * `avoid` an optional screen point (the rider) kept clear; `band` the [top, bottom] screen rows clear of the mode
- * switch and the list: a marker outside it is not drawn.
+ * switch and the list: no part of a marker is drawn outside it.
  */
 export function declutter(list, project, { step = 24, avoid = null, band = null, most = MOST_BUBBLES } = {}, shift = null) {
   // Each marker is two boxes: the pill, and the pointer on the side it is heading. A new marker may not touch a box
@@ -166,14 +167,16 @@ export function declutter(list, project, { step = 24, avoid = null, band = null,
   for (const b of list) {
     if (out.length >= most) break;
     const p = project(b.at), size = b === list[0] ? MARKER_TEXT.mine : MARKER_TEXT.rest;
-    for (const d of [0, step, -step, 2 * step, -2 * step]) {
-      if (d && !shift) break;
-      const x = p[0], y = p[1] + d, mine = boxes(x, y, b, size);
-      const clash = (band && (y < band[0] || y > band[1])) || kept.some((k) => mine.some((m) => hit(m, k)))
+    // Its own place first, then a step above and below, then beside: the nearest clear place wins.
+    const side = step + 8;
+    for (const [dx, d] of [[0, 0], [0, step], [0, -step], [side, 0], [-side, 0], [0, 2 * step], [0, -2 * step], [side, step], [side, -step], [-side, step], [-side, -step]]) {
+      if ((dx || d) && !shift) break;
+      const x = p[0] + dx, y = p[1] + d, mine = boxes(x, y, b, size);
+      const clash = (band && mine.some((m) => m[1] < band[0] || m[3] > band[1])) || kept.some((k) => mine.some((m) => hit(m, k)))
         || (avoid && mine.some((m) => hit(m, [avoid[0] - 10, avoid[1] - 10, avoid[0] + 10, avoid[1] + 10])));
       if (clash) continue;
       kept.push(...mine);
-      out.push(d ? { ...b, size, drawAt: shift(b.at, 0, d) } : { ...b, size });
+      out.push(dx || d ? { ...b, size, drawAt: shift(b.at, dx, d) } : { ...b, size });
       break;
     }
   }
