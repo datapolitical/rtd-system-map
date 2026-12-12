@@ -76,7 +76,7 @@ test('runDataChecks: a family that fails is reported and the run still writes it
 test('pins-data.json is well-formed and names its sources', async () => {
   const list = JSON.parse(await readFile(new URL('../qa/screen/pins-data.json', import.meta.url), 'utf8'));
   assert.ok(list.length >= 8);
-  for (const p of list) { assert.ok(p.id && p.kind && p.source, p.id); assert.ok(p.expect === 'absent' || !p.expect, p.id); }
+  for (const p of list) { assert.ok(p.id && p.kind && p.source, p.id); assert.ok(p.expect === 'absent' || p.expect === 'found' || !p.expect, p.id); }
   assert.ok(list.some((p) => p.expect === 'absent'));
   assert.ok(list.filter((p) => p.scope === 'planted').length >= 2);
 });
