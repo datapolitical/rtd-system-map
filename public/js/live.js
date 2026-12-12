@@ -11,6 +11,7 @@ import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-ale
 import { applyLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
+import { markerChoice, markerLayers, drawBanner, BANNER, BANNER_DOT, ROUND, ROUND_DOT } from './live-markers.js';
 import { applyBadges, clearBadges, treatmentFor, DEFAULT_TREATMENT } from './live-badges.js';
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
@@ -25,7 +26,7 @@ export function vehicleLayers(theme) {
     'text-font': ['Overpass ExtraBold'], 'text-rotation-alignment': 'viewport',
     'text-optional': true,
   };
-  return [
+  const layers = [
     // Every vehicle at every zoom (2026-12-09). Below NUMBERS_FROM a bus is a small dot made
     // for its own size (drawn near native pixels, so it stays crisp rather than a shrunk pin)
     // with a long, visible heading tip; the pin takes over at NUMBERS_FROM at the same size.
@@ -64,6 +65,11 @@ export function vehicleLayers(theme) {
         'text-allow-overlap': true, 'text-ignore-placement': true,
       }, paint: { 'text-color': ['get', 'ink'], 'icon-opacity': offOpacity, 'text-opacity': offOpacity } },
   ];
+  // ?marker=12|15 (temporary comparison): the bus layers are replaced, everything else is as it was.
+  const choice = markerChoice();
+  if (!choice) return layers;
+  const bus = new Set(['live-bus-dots', 'live-buses', 'live-bus-numbers']);
+  return [...markerLayers(choice, p, common, offOpacity), ...layers.filter((l) => !bus.has(l.id))];
 }
 
 // Sizes in CSS px of the mark's body diameter come from the images: the bus dot image has an
@@ -213,6 +219,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
     };
     image('live-bus', arrow(p.name, p.ground, MARKS.pin));
     image('live-bus-dot', arrow(p.name, p.ground, MARKS.dot));
+    const pick = markerChoice();
+    if (pick === '12') { image('live-bus-m12', drawBanner(p.name, p.ground, BANNER)); image('live-bus-m12-dot', drawBanner(p.name, p.ground, BANNER_DOT)); }
+    if (pick === '15') { image('live-bus-m15', arrow(p.name, p.ground, { r: ROUND.r, reach: ROUND.reach, rimWidth: ROUND.rim, box: ROUND.box })); image('live-bus-m15-dot', arrow(p.name, p.ground, { r: ROUND_DOT.r, reach: ROUND_DOT.reach, rimWidth: ROUND_DOT.rim, box: ROUND_DOT.box })); }
     for (const [id, r] of routes) if (r.mode === 'rail') {
       const name = `live-rail-${id}`;
       const ink = r.color ? railInk(theme(), r.color) : { line: p.name, ink: p.ground };
@@ -284,7 +293,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {} }) {
       numbersQueued = false;
       if (!on) return;
       settleMarks(map, {
-        positions, alertData, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: placeNumbers,
+        positions, alertData, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: markerChoice() ? () => 0 : placeNumbers,
         setVehicles: () => map.getSource('live-vehicles')?.setData(positions),
         setAlerts: () => map.getSource('live-alerts')?.setData(alertData),
       });
