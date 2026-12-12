@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, declutter, pillEdge, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
+import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, declutter, pillEdge, pillHalf, markerOrder, soonestEach, compass, arrival, goList, MARKER_TEXT, MOST_BUBBLES, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
 import { readView, writeView, withMode } from '../public/js/sheets/address.js';
 
 const here = [-104.9903, 39.7392];
@@ -111,46 +111,84 @@ test('bus tiers take their colour slot from the data: busiest first, ties by nam
   assert.deepEqual(tierOrder(routes), ['frequent', 'hourly', 'peak']);
 });
 
-test('pills never sit heavily on each other or the rider: each gets a clear place, or is left to the chips', () => {
-  const list = [veh('a', '204', [0, 0], 0), veh('b', 'FF', [0, 0], 0), veh('c', 'DASH', [0, 0], 0), veh('d', '15L', [0, 0], 0), veh('e', '16', [0, 0], 0)];
-  const at = { a: [100, 100], b: [110, 104], c: [100, 90], d: [300, 100], e: [100, 130] };
-  const shift = (id, dx, dy) => `${id}${dy >= 0 ? '+' : ''}${dy}`;
-  const drawn = declutter(list.map((v) => ({ ...v, at: v.id })), (id) => at[id], {}, shift);
-  assert.deepEqual(drawn.map((b) => b.route), ['204', 'FF', 'DASH', '15L', '16'].filter((r) => drawn.some((b) => b.route === r)));
-  assert.equal(drawn[0].drawAt, undefined, 'the soonest keeps its place');
-  assert.ok(drawn.every((b) => b.drawAt === undefined || /[+-]\d+$/.test(b.drawAt)));
-  assert.ok(drawn.length < 5 || drawn.some((b) => b.drawAt), 'a crowd is either spread or thinned');
-  const none = declutter(list.map((v) => ({ ...v, at: v.id })), (id) => at[id], {}, null);
-  assert.deepEqual(none.map((b) => b.route), ['204', '15L', '16'].filter((r) => none.some((b) => b.route === r)), 'with no room to move, a pill on an earlier one is left to the chips');
-  assert.ok(none.length >= 2 && none.length < 5);
-  const clear = declutter([veh('r', '83D', [0, 0], 0)].map((v) => ({ ...v, at: v.id })), () => [100, 100], { avoid: [100, 102] }, null);
-  assert.equal(clear.length, 0, 'a pill on the rider\'s dot is not drawn there');
-  const banded = declutter([veh('t', 'RX', [0, 0], 0), veh('u', '16', [0, 0], 0)].map((v) => ({ ...v, at: v.id })), (id) => ({ t: [100, 30], u: [100, 200] }[id]), { band: [100, 600] }, null);
-  assert.deepEqual(banded.map((b) => b.route), ['16'], 'a pill under the chips is left to the chips');
+const mark = (id, route, bearing) => ({ ...veh(id, route, [0, 0], bearing), at: id });
+
+test('markers: the first of the list is the large one, the rest small, and a route may have two', () => {
+  const at = { a: [100, 100], b: [300, 100], c: [300, 300] };
+  const drawn = declutter([mark('a', '16', 0), mark('b', '15L', 0), mark('c', '15L', 0)], (id) => at[id], {}, null);
+  assert.deepEqual(drawn.map((b) => [b.route, b.size]), [['16', MARKER_TEXT.mine], ['15L', MARKER_TEXT.rest], ['15L', MARKER_TEXT.rest]]);
+  assert.ok(MARKER_TEXT.mine > MARKER_TEXT.rest);
+  const data = bubbleData(drawn).features.map((f) => f.properties);
+  assert.deepEqual(data.map((p) => p.size), [15, 12, 12], 'the number\'s size goes to the map with each marker');
+  assert.ok(data[1].tip < data[0].tip, 'a small marker has a small pointer');
+  // The layer multiplies the offset by the pointer's size: on screen it must sit just beyond that marker's own edge.
+  for (const p of data) assert.ok(Math.abs(-p.tipOff[1] * p.tip - (pillEdge(p.text, 0, p.size) + 3 * p.tip)) < 1e-9);
+});
+
+test('markers never sit on each other, on a neighbour\'s heading pointer or on the rider; outside the clear band they are not drawn', () => {
+  // b sits just right of a, where a (heading east) has its pointer, but clear of a's pill.
+  const at = { a: [100, 100], b: [137, 100] };
+  const pair = [mark('a', '16', 90), mark('b', '83D', 0)];
+  assert.ok(137 - pillHalf('83D', MARKER_TEXT.rest)[0] > 100 + pillHalf('16')[0], 'the two pills themselves do not touch');
+  assert.deepEqual(declutter(pair, (id) => at[id], {}, null).map((x) => x.route), ['16'], 'b would hide a\'s pointer, so with no room to move it is not drawn');
+  const moved = declutter(pair, (id) => at[id], {}, (id, dx, dy) => `${id}${dy >= 0 ? '+' : ''}${dy}`);
+  assert.deepEqual(moved.map((x) => x.drawAt), [undefined, 'b+24'], 'the first keeps its place; the second moves one step clear');
+  const stack = declutter([mark('a', '204', 0), mark('b', 'FF', 0)], () => [100, 100], {}, null);
+  assert.deepEqual(stack.map((x) => x.route), ['204'], 'a marker on an earlier one is not drawn there');
+  const rider = declutter([mark('r', '83D', 0)], () => [100, 100], { avoid: [100, 102] }, null);
+  assert.equal(rider.length, 0, 'a marker on the rider\'s dot is not drawn there');
+  const banded = declutter([mark('t', 'RX', 0), mark('u', '16', 0)], (id) => ({ t: [100, 30], u: [100, 200] }[id]), { band: [100, 600] }, null);
+  assert.deepEqual(banded.map((b) => b.route), ['16'], 'a marker under the mode switch or the list is not drawn');
+  const grid = Array.from({ length: 9 }, (_, i) => mark(`g${i}`, `R${i}`, 0));
+  const many = declutter(grid, (id) => [100 + 120 * (Number(id.slice(1)) % 3), 100 + 120 * Math.floor(Number(id.slice(1)) / 3)], {}, null);
+  assert.equal(many.length, MOST_BUBBLES, 'never more markers than the cap');
+});
+
+test('a moved marker is drawn at its moved place, with its route number inside', () => {
   const [b0] = bubbles({ vehicles: [veh('v1', '15L', north(600), 180)], origin: here, predictions: null, nowS: 5 });
   const f = bubbleData([{ ...b0, drawAt: [1, 2] }]).features[0];
   assert.equal(f.properties.text, '15L');
-  assert.deepEqual(f.geometry.coordinates, [1, 2], 'the pill is drawn at its moved place');
+  assert.deepEqual(f.geometry.coordinates, [1, 2]);
   assert.equal(f.properties.tipOff[0], 0);
-  assert.ok(f.properties.tipOff[1] < -14, 'the pointer sits beyond the pill\'s edge on its heading side');
+  assert.ok(f.properties.tipOff[1] < -pillHalf('15L')[1], 'the pointer sits beyond the marker\'s edge on its heading side');
 });
 
-test('a pill may not cover a neighbour\'s heading pointer; one pill per route; at most four', () => {
-  const v = (id, route, bearing) => ({ ...veh(id, route, [0, 0], bearing), at: id });
-  // b sits just right of a, where a (heading east, 90) has its pointer.
-  const at = { a: [100, 100], b: [150, 100], c: [400, 100], d: [400, 300], e: [600, 100], f: [600, 300], g: [100, 500] };
-  const drawn = declutter([v('a', '16', 90), v('b', '83D', 0)], (id) => at[id], {}, null);
-  assert.deepEqual(drawn.map((x) => x.route), ['16'], 'b would hide a\'s pointer, so it is left to the chips');
-  const apart = declutter([v('a', '16', 90), v('b', '83D', 0)], (id) => at[id], {}, (id, dx, dy) => id + dy);
-  assert.ok(apart.length >= 1);
-  const same = declutter([v('c', '15L', 0), v('d', '15L', 0)], (id) => at[id], {}, null);
-  assert.equal(same.length, 1, 'a second vehicle of a route is not drawn again');
-  const many = declutter(['a', 'c', 'd', 'e', 'f', 'g'].map((id, i) => v(id, `R${i}`, 0)), (id) => at[id], {}, null);
-  assert.equal(many.length, 4, 'four pills at most');
-});
-
-test('pillEdge: a pointer meets the pill\'s edge, further out for a wide pill going sideways than for one going up', () => {
+test('pillEdge: a pointer meets the marker\'s edge, further out for a wide one going sideways than for one going up; a small marker is smaller', () => {
   assert.ok(pillEdge('16', 90) > pillEdge('16', 0));
   assert.ok(pillEdge('FreeRide', 90) > pillEdge('16', 90));
-  assert.equal(pillEdge('16', 0), 14);
+  assert.equal(pillEdge('16', 0), 12.5);
+  assert.ok(pillEdge('16', 0, MARKER_TEXT.rest) < pillEdge('16', 0));
+  assert.ok(pillHalf('16')[0] < 18 && pillHalf('16')[1] < 13, 'compact: a two-digit marker is under 36 x 26 px (Chris, 2026-12-11)');
+});
+
+test('the order of markers and rows: each route\'s soonest before any route\'s second, the picked route first', () => {
+  const b = (id, route) => ({ id, route });
+  const list = [b(1, '15'), b(2, '15L'), b(3, '15'), b(4, '16'), b(5, '15L'), b(6, '0')];
+  assert.deepEqual(soonestEach(list).map((x) => x.id), [1, 2, 4, 6]);
+  assert.deepEqual(markerOrder(list).map((x) => x.id), [1, 2, 4, 6, 3, 5]);
+  assert.deepEqual(markerOrder(list, '16').map((x) => x.id), [4, 1, 2, 6, 3, 5], 'the bus being caught comes first');
+  assert.deepEqual(markerOrder(list, 'gone').map((x) => x.id), [1, 2, 4, 6, 3, 5], 'a pick that is no longer coming changes nothing');
+});
+
+test('a list row says which way the vehicle is going, when and how far', () => {
+  assert.deepEqual([0, 44, 46, 90, 135, 180, 269, 315, 359, -90].map(compass),
+    ['Northbound', 'Northbound', 'Eastbound', 'Eastbound', 'Southbound', 'Southbound', 'Westbound', 'Northbound', 'Northbound', 'Westbound']);
+  assert.equal(compass(null), '');
+  assert.equal(compass(undefined), '');
+  assert.deepEqual(arrival({ route: 15, bearing: 90, minutes: 3, est: true, dist: 800 }), { route: '15', way: 'Eastbound', when: '3 min', est: true, far: distanceText(800) });
+  assert.equal(arrival({ route: '16', bearing: 270, minutes: 0, est: false, dist: 90 }).when, 'Now');
+});
+
+test('Go\'s list: one row a route, four at most, and a foot that says what else there is', () => {
+  const b = (id, route, minutes) => ({ id, route, minutes, bearing: 0, est: false, dist: 400 });
+  const six = [b(1, '15', 1), b(2, '15L', 2), b(3, '15', 4), b(4, '16', 5), b(5, '0', 6), b(6, '83D', 7)];
+  const view = goList({ order: markerOrder(six, '16'), from: 'rider', alerts: 2 });
+  assert.equal(view.title, 'Coming toward you');
+  assert.deepEqual(view.rows.map((r) => r.route), ['16', '15', '15L', '0'], 'the picked route is the first row; no route twice');
+  assert.equal(view.foot, '+2 more on the map · 2 alerts nearby');
+  const one = goList({ order: [b(1, '15', 1)], from: 'map', why: 'Location is off, so this is from the map centre', stop: { name: 'Colfax & Broadway', dist: 120 } });
+  assert.equal(one.title, 'Coming toward the map centre');
+  assert.equal(one.foot, `Nearest stop: Colfax & Broadway · ${distanceText(120)} · Location is off, so this is from the map centre`);
+  const none = goList({ order: [], from: 'rider', alerts: 1 });
+  assert.deepEqual([none.title, none.rows.length, none.foot], ['Nothing is heading this way right now', 0, '1 alert nearby']);
 });

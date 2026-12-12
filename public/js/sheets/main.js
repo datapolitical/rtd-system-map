@@ -207,7 +207,7 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
-watchKeepout(map, () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#go-line'), ...document.querySelectorAll('#go-chips li, .go-card'), document.querySelector('#key'), document.querySelector('#credit')]);
+watchKeepout(map, () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#credit')]);
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
   routesVisible: () => routeLines,
@@ -898,9 +898,9 @@ function slotRect(slot) {
   const steps = document.querySelector('#steps').getBoundingClientRect();
   const toggle = themeButton.getBoundingClientRect();
   const live = document.querySelector('#live-status.shown, #live-status.fading') ?? document.querySelector('#mode-control');
-  // Go's line and chips hang below the mode control in the same stack (#400): the key's top
-  // slots start under the whole stack, or the line and chips print over the key's rows.
-  const goStack = ['#go-line:not([hidden])', '#go-chips:not([hidden])'].map((s) => document.querySelector(s)).filter(Boolean);
+  // Go's line hangs below the mode control in the same stack (#400): the key's top slots start
+  // under the whole stack, or the line prints over the key's rows.
+  const goStack = ['#go-line:not([hidden]):not(.sr)'].map((s) => document.querySelector(s)).filter(Boolean);
   const stackBottom = Math.max(live.getBoundingClientRect().bottom, ...goStack.map((e) => e.getBoundingClientRect().bottom));
   const top = stackBottom - box.top + 12;
   const w = keyBox.offsetWidth;
@@ -1012,10 +1012,9 @@ if (keyBox) {
   for (const [sel, opts] of [['#locate-status', { childList: true, characterData: true }],
     ['#locate-tip', { attributes: true, attributeFilter: ['hidden'], childList: true }],
     ['#locate-off', { attributes: true, attributeFilter: ['hidden'] }],
-    // Go's line and chips appear and change without a map move (#400): re-place the key then,
+    // Go's line appears and changes without a map move (#400): re-place the key then,
     // or it stays printed over by the stack it has just grown under.
-    ['#go-line', { attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true }],
-    ['#go-chips', { attributes: true, attributeFilter: ['hidden'], childList: true }]]) {
+    ['#go-line', { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, characterData: true }]]) {
     const el = document.querySelector(sel);
     if (el) new MutationObserver(() => requestAnimationFrame(placeKey)).observe(el, opts);
   }
@@ -1174,14 +1173,13 @@ async function setMode(next, { ask = true } = {}) {
     if (next === 'live') goView?.exit();
     else {
       if (!goView) {
-        const [{ initGo }, liveCode, depCode] = await Promise.all([import('../go-view.js'), import('../panel/live.js'), loadDepartures()]);
+        const [{ initGo }, liveCode] = await Promise.all([import('../go-view.js'), import('../panel/live.js')]);
         if (run !== modeRun) return;
         const streamUrl = new URL('../../live/stream?for=card', import.meta.url);
         streamUrl.protocol = streamUrl.protocol === 'https:' ? 'wss:' : 'ws:';
         goView ??= initGo({ map, live: liveView, locate: locateView, liveCode, streamUrl: streamUrl.href,
           loadStops: () => fetch(new URL('../../data/stops.geojson', import.meta.url)).then((r) => { if (!r.ok) throw new Error('stops'); return r.json(); }),
-          loadDepartures: async () => ({ code: depCode, source: departures }),
-          els: { root: document.documentElement, line: document.querySelector('#go-line'), chips: document.querySelector('#go-chips'), strip: document.querySelector('#go-strip') } });
+          els: { root: document.documentElement, line: document.querySelector('#go-line'), strip: document.querySelector('#go-strip'), control: document.querySelector('#mode-control'), finder: document.querySelector('#finder') } });
       }
       goView.enter({ ask });
     }

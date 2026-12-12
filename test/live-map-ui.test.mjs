@@ -35,6 +35,9 @@ test('enabling during tile loading and changing theme restore vehicles with reco
     getSource(id) { return this.sources.get(id); }
     addSource(id, source) { this.sources.set(id, { ...source, setData(data) { this.data = data; } }); }
     getLayer(id) { return this.layers.get(id); } addLayer(layer) { this.layers.set(layer.id, layer); }
+    getLayersOrder() { return [...this.layers.keys()]; }
+    getPaintProperty(id, prop) { return this.layers.get(id).paint?.[prop]; }
+    setPaintProperty(id, prop, value) { const l = this.layers.get(id); l.paint = { ...l.paint, [prop]: value }; }
   }
   map = new TestMap();
   let theme = 'light';
@@ -51,6 +54,27 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
   assert.equal(map.layers.size, 10, 'five vehicle layers, three Live 2b alert layers and two Go layers, pill and pointer (#400)');
   assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
+  // Go's quiet map (#400): the network's lines step back while Go is on, and come back exactly as they were.
+  const faded = ['case', ['boolean', ['feature-state', 'dim'], false], 0.3, 1];
+  map.layers.set('sheet-line', { id: 'sheet-line', type: 'line', source: 'sheet-14', paint: { 'line-opacity': faded } });
+  map.layers.set('sheet-plain', { id: 'sheet-plain', type: 'line', source: 'routes-bus', paint: {} });
+  map.layers.set('other-line', { id: 'other-line', type: 'line', source: 'my-location', paint: { 'line-opacity': 0.8 } });
+  const ramp = ['interpolate', ['linear'], ['zoom'], 10, 0.5, 14, 1];
+  map.layers.set('sheet-ramp', { id: 'sheet-ramp', type: 'line', source: 'sheet-14', paint: { 'line-opacity': ramp } });
+  live.go.quiet(true);
+  live.go.quiet(true); // Go sets it on every refresh: it must not stack
+  assert.deepEqual(map.getPaintProperty('sheet-line', 'line-opacity'), ['*', 0.45, faded]);
+  assert.deepEqual(map.getPaintProperty('sheet-plain', 'line-opacity'), ['*', 0.45, 1]);
+  assert.deepEqual(map.getPaintProperty('sheet-ramp', 'line-opacity'), ['interpolate', ['linear'], ['zoom'], 10, ['*', 0.45, 0.5], 14, ['*', 0.45, 1]], 'a ramp over zoom stays a ramp: its outputs are scaled');
+  assert.equal(map.getPaintProperty('other-line', 'line-opacity'), 0.8, 'only the network\'s own drawing steps back');
+  map.layers.set('sheet-new', { id: 'sheet-new', type: 'line', source: 'sheet-15', paint: {} });
+  live.go.quiet(true);
+  assert.deepEqual(map.getPaintProperty('sheet-new', 'line-opacity'), ['*', 0.45, 1], 'a drawing that arrives later is quieted at the next refresh');
+  live.go.clear();
+  assert.deepEqual(map.getPaintProperty('sheet-line', 'line-opacity'), faded, 'leaving Go puts each value back');
+  assert.equal(map.getPaintProperty('sheet-plain', 'line-opacity') ?? null, null, 'a value that was never set is unset again');
+  assert.deepEqual(map.getPaintProperty('sheet-ramp', 'line-opacity'), ramp);
+  for (const id of ['sheet-line', 'sheet-plain', 'sheet-ramp', 'other-line', 'sheet-new']) map.layers.delete(id);
   assert.match(label.textContent, /Live, just now/);
   theme = 'dark';
   map.sources.clear(); map.layers.clear(); // setStyle's diff removes runtime sources/layers, retains images

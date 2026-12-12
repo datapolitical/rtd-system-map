@@ -1,23 +1,28 @@
 // Go (#400): "help me catch my bus". The controller that sits between Live's data, the opt-in
-// location and the page: a top line, chips for the vehicles heading toward the rider, bubbles on
-// the map (drawn by live.js's layers) and a strip of the nearest stops with their next departures.
+// location and the page. Chris's picks of 2026-12-11: one short list at the bottom (what is coming,
+// which way, when and how far), compact markers on a quiet map for the same vehicles, and nothing
+// else: no chips, no stop cards, the search folded to a button until it is tapped.
 //
 // Privacy (#386, PR #403): the rider's position lives in this module's memory and nowhere else.
 // It is not written to the address, history or storage, and no request carries it: the stops the
 // relay is asked about come from the map's centre rounded to ~1 km (go.js watchedStops), the
 // same thing the map's tile requests already show.
-import { bubbles, declutter, bubbleData, bubbleText, nearestStops, watchedStops, alertsNear, goLine, distanceText } from './go.js';
+import { bubbles, declutter, bubbleData, markerOrder, nearestStops, watchedStops, alertsNear, goList, goLine } from './go.js';
 
 const EVERY_MS = 5000;
-const STRIP_EVERY_MS = 15000;
 const ZOOM = 14.5;
+const MIN_ZOOM = 13; // the furthest out Go zooms on its own to bring the vehicles into view
 
-export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode, streamUrl, els }) {
-  const { line, chips, strip, root } = els;
-  let lastPills = [], run = 0, on = false, timer = null, stripTimer = null, features = null, watch = null, asked = false, near = [], nearKey = '', drawing = 0;
-  const move = () => { if (on) schedule(); }; // pills are decluttered in screen space, so a zoom or pan redraws them
+export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els }) {
+  const { line, strip, root, control = null, finder = null } = els;
+  let run = 0, on = false, timer = null, features = null, watch = null, asked = false;
+  let picked = null;   // the route the rider tapped in the list: the bus they are catching
+  let drawn = '';      // what the list shows now, so an unchanged refresh leaves the page (and a reader's place in it) alone
+  let moved = false;   // the rider moved the map themselves: Go no longer reframes it
+  let fitted = false;  // the view was framed once around what is coming
   let queued = null;
   const schedule = () => { clearTimeout(queued); queued = setTimeout(update, 250); };
+  const move = (e) => { if (e?.originalEvent) moved = true; if (on) schedule(); }; // markers are placed in screen space, so a zoom or pan places them again
 
   const origin = () => (locate.active && locate.lastCentre ? { at: locate.lastCentre, from: 'rider' } : { at: map.getCenter().toArray(), from: 'map' });
 
@@ -26,7 +31,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     return state && liveCode.fresh(state, now) ? state : null;
   }
 
-  // The rider's dot is a map layer drawn over everything; under Go it sits beneath the pills so a pill's heading tip is never hidden by it.
+  // The rider's dot is a map layer drawn over everything; under Go it sits beneath the markers so a heading pointer is never hidden by it.
   const DOT = ['my-location-halo', 'my-location-dot'];
   function dotUnderPills() {
     try {
@@ -40,118 +45,117 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
   function update() {
     if (!on || !features) return;
     dotUnderPills();
+    live.go.quiet(true); // again on every refresh: a new drawing or style has its own layers
     const o = origin();
     const now = Date.now();
-    near = nearestStops(features, o.at);
+    const near = nearestStops(features, o.at);
     watch?.watch(watchedStops(features, map.getCenter().toArray()));
     const state = predictions(now);
     const list = bubbles({ vehicles: live.go.vehicles(), origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
-    const rider = map.project(o.at);
-    lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; }, { avoid: [rider.x, rider.y], band },
-      (at, dx, dy) => { const q = map.project(at), u = map.unproject([q.x + dx, q.y + dy]); return [u.lng, u.lat]; });
-    live.go.draw(bubbleData(lastPills));
+    if (picked != null && !list.some((b) => b.route === picked)) picked = null; // the picked bus has gone by
+    const order = markerOrder(list, picked);
     const alerts = alertsNear(live.go.alerts(), o.at).length;
-    const why = o.from === 'map' ? (locate.denied ? ' · location denied, so this is from the map centre' : ' · location is off, so this is from the map centre') : '';
-    line.textContent = goLine({ from: o.from, heading: list.length, alerts }) + why;
-    line.hidden = false;
-    chips.replaceChildren(...list.slice(0, 3).map((b, i) => { const li = document.createElement('li'); li.textContent = bubbleText(b); if (i === 0) li.className = 'first'; return li; }),
-      ...(list.length > 3 ? [Object.assign(document.createElement('li'), { textContent: `+${list.length - 3} more` })] : []));
-    chips.hidden = list.length === 0;
-    const key = near.map((s) => s.id).join(',');
-    if (key !== nearKey) { nearKey = key; void drawStrip(); }
+    const why = o.from === 'map' ? (locate.denied ? 'Location denied, so this is from the map centre' : 'Location is off, so this is from the map centre') : '';
+    drawList(goList({ order, from: o.from, alerts, why, stop: near[0] ?? null }), goLine({ from: o.from, heading: list.length, alerts }));
+    pad();
+    if (!fitted && !moved && padded && order.length) { fitted = true; if (fit(order, o)) return; } // the move it starts places the markers
+    const rider = map.project(o.at);
+    const pills = declutter(order, (at) => { const q = map.project(at); return [q.x, q.y]; }, { avoid: [rider.x, rider.y], band },
+      (at, dx, dy) => { const q = map.project(at), u = map.unproject([q.x + dx, q.y + dy]); return [u.lng, u.lat]; });
+    live.go.draw(bubbleData(pills));
   }
 
-  // Zoom needed so every pill drawn, and room for their words, fit the clear band around the rider; none if they already do.
-  function fitZoom(box, top, bottom, from) {
-    const rider = map.project(from);
-    const up = (box.height - top - bottom) / 2 - 34, side = Math.max(60, box.width / 2 - 190); // a pill's words run ~170 px beside it
-    let scale = 1;
-    for (const b of lastPills) {
-      const q = map.project(b.at), dx = Math.abs(q.x - rider.x), dy = q.y - rider.y;
-      if (dy < 0 && -dy > up) scale = Math.min(scale, up / -dy);
-      if (dy > 0 && dy > up) scale = Math.min(scale, up / dy);
-      if (dx > side) scale = Math.min(scale, side / dx);
+  // The list: a heading, a row a route (its marker's badge, which way it is going, when, how far) and a foot line.
+  // A row is a button: tapping it says "this is the one I'm catching", which puts it first and draws its marker larger.
+  function drawList(view, words) {
+    const key = JSON.stringify([view, picked, view.rows.map((r) => live.go.fill(r.route))]);
+    line.textContent = words; // the same news in one sentence, for a screen reader (the list itself is not announced every refresh)
+    if (key === drawn) return;
+    drawn = key;
+    const held = strip.contains(document.activeElement) ? document.activeElement.dataset?.route : null;
+    const panel = document.createElement('div'); panel.className = 'go-panel';
+    const title = document.createElement('h2'); title.textContent = view.title;
+    panel.append(title);
+    if (view.rows.length) {
+      const ul = document.createElement('ul'); ul.className = 'go-rows';
+      for (const row of view.rows) {
+        const li = document.createElement('li');
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.route = row.route;
+        const mine = row.route === picked;
+        b.setAttribute('aria-pressed', String(mine));
+        if (mine) li.className = 'mine';
+        const badge = document.createElement('span'); badge.className = 'go-badge'; badge.textContent = row.route;
+        const fill = live.go.fill(row.route); if (fill) badge.style.background = fill;
+        const way = document.createElement('span'); way.className = 'way'; way.textContent = row.way;
+        const when = document.createElement('span'); when.className = 'when'; when.textContent = row.when;
+        if (row.est) { const s = document.createElement('small'); s.textContent = ' est.'; when.append(s); }
+        const far = document.createElement('span'); far.className = 'far'; far.textContent = row.far;
+        b.append(badge, way, when, far);
+        b.addEventListener('click', () => { picked = mine ? null : row.route; update(); });
+        li.append(b); ul.append(li);
+      }
+      panel.append(ul);
     }
-    return scale < 1 ? { zoom: Math.max(13, map.getZoom() + Math.log2(Math.max(scale, 0.05))) } : {};
+    if (view.foot) { const foot = document.createElement('p'); foot.className = 'go-foot'; foot.textContent = view.foot; panel.append(foot); }
+    strip.replaceChildren(panel);
+    strip.hidden = false;
+    line.classList.add('sr'); // the list says it now; the line stays for screen readers
+    if (held != null) [...strip.querySelectorAll('button')].find((x) => x.dataset.route === held)?.focus();
+    if (strip.offsetHeight) root.style.setProperty('--go-lift', `${strip.offsetHeight + 10}px`); // the locate button rides above the list
   }
 
-  // The strip along the bottom and the top line over the map hide the part of the screen the rider would sit in.
-  // Once both are drawn the map is padded by them, so the rider (and what is heading their way) sits in the clear
-  // middle. Set once per entry: a later pan is never fought.
-  let padded = false, band = null; // [top, bottom] screen rows clear of the chips and the strip, once padded
+  // The mode switch at the top and the list at the bottom hide part of the map. Once the list is drawn the map is
+  // padded by them, so the rider (and what is heading their way) sits in the clear middle. Set once per entry.
+  let padded = false, band = null; // [top, bottom] screen rows clear of the mode switch and the list, once padded
   function pad() {
-    if (padded || !on || strip.hidden || line.hidden) return;
+    if (padded || !on || strip.hidden) return;
     const box = map.getContainer().getBoundingClientRect();
-    const stack = [line, chips].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect().bottom);
-    const top = Math.max(0, Math.max(...stack) - box.top + 8);
+    const top = Math.max(0, (control?.getBoundingClientRect().bottom ?? box.top) - box.top + 8);
     const bottom = Math.max(0, box.bottom - strip.getBoundingClientRect().top + 8);
     if (!(top + bottom > 0) || top + bottom > box.height * 0.8) return;
     padded = true;
     band = [top + 14, box.height - bottom - 14];
     map.setPadding({ top, bottom, left: 0, right: 0 });
-    // Centre on the rider again inside the padded view, through locate so the address guard (S3) knows this centre,
-    // zoomed out once if the nearest pills (and the words beside them) would not fit the clear band.
-    if (locate.active && locate.lastCentre) locate.start(fitZoom(box, top, bottom, locate.lastCentre));
-    else { // From here: the map centre is the origin; only the zoom changes, never the centre
-      const z = fitZoom(box, top, bottom, map.getCenter().toArray()).zoom;
-      if (z) map.easeTo({ zoom: z }, { locate: true });
-    }
-    schedule(); // redraw the pills inside the clear band
+    // Centre on the rider again inside the padded view, through locate so the address guard (S3) knows this centre.
+    if (locate.active && locate.lastCentre && !moved) locate.start({});
   }
 
-  async function drawStrip() {
-    const mine = ++drawing;
-    const { code, source } = await loadDepartures();
-    if (!on) return;
-    const now = Date.now();
-    const state = predictions(now);
-    const cards = await Promise.all(near.map(async (s) => {
-      let next = null;
-      try {
-        const { index, records, ids } = await source.stops({ stops: [s.id] });
-        const trips = state && ids.length ? await source.trips(ids).catch(() => null) : null;
-        if (records.length) next = code.upcoming(records, index, code.clockIn(new Date(now), index.tz), { each: 1, within: 120, live: state && trips ? liveCode.liveFor(state, ids, trips, index, now) : null });
-      } catch { next = null; }
-      return { s, next };
-    }));
-    if (!on || mine !== drawing) return;
-    strip.replaceChildren(...cards.map(({ s, next }) => {
-      const card = document.createElement('div'); card.className = 'go-card';
-      const name = document.createElement('b'); name.textContent = s.name;
-      const where = document.createElement('span'); where.className = 'where';
-      where.textContent = [distanceText(s.dist), s.heading].filter(Boolean).join(' · ');
-      const ul = document.createElement('ul');
-      for (const row of (next?.rows ?? []).slice(0, 3)) {
-        const li = document.createElement('li');
-        const r = document.createElement('span'); r.textContent = `${row.name}${row.headsign ? ` ${row.headsign}` : ''}`;
-        const t = document.createElement('span'); t.textContent = code.timeText(row.times[0]); if (!row.times[0].live) t.className = 'est';
-        li.append(r, t); ul.append(li);
-      }
-      if (!ul.children.length) { const li = document.createElement('li'); li.textContent = next ? 'No more departures in two hours' : 'Departures aren’t loading'; ul.append(li); }
-      const foot = document.createElement('span'); foot.className = 'where'; foot.textContent = next?.live ? 'Minutes live · clock times scheduled' : 'Scheduled times';
-      card.append(name, where, ul, foot);
-      return card;
-    }));
-    strip.hidden = cards.length === 0;
-    if (cards.length === 0) strip.replaceChildren();
-    pad();
-    // The locate stack is lifted clear of the strip by --go-lift (index.html), but a card's
-    // height varies (a wrapped headsign, three rows): a fixed lift left the locate button and
-    // its pill sitting on the first card's title. Lift by the strip's own height instead.
-    if (cards.length && strip.offsetHeight) root.style.setProperty('--go-lift', `${strip.offsetHeight + 16}px`);
-    else root.style.removeProperty('--go-lift');
+  // Framed once, when the first vehicles arrive: zoomed out just far enough that each route's marker is in the clear
+  // band around the rider (never further than MIN_ZOOM). The centre is the rider's, or stays the map's. True if it moved the map.
+  function fit(order, o) {
+    const box = map.getContainer().getBoundingClientRect();
+    const here = map.project(o.at);
+    const up = Math.max(40, (band[1] - band[0]) / 2 - 16), side = Math.max(40, box.width / 2 - 40);
+    let scale = 1;
+    for (const b of order.slice(0, 4)) {
+      const q = map.project(b.at), dx = Math.abs(q.x - here.x), dy = Math.abs(q.y - here.y);
+      if (dy > up) scale = Math.min(scale, up / dy);
+      if (dx > side) scale = Math.min(scale, side / dx);
+    }
+    if (!(scale < 1)) return false;
+    const zoom = Math.max(MIN_ZOOM, map.getZoom() + Math.log2(Math.max(scale, 0.05)));
+    if (!(zoom < map.getZoom() - 0.05)) return false;
+    if (o.from === 'rider') locate.start({ zoom }); else map.easeTo({ zoom }, { locate: true });
+    return true;
   }
+
+  // The search is one round button in Go; it opens to the full field while it has the focus.
+  const searchIn = () => root.classList.add('go-search');
+  const searchOut = () => setTimeout(() => { if (!finder?.contains(document.activeElement)) root.classList.remove('go-search'); }, 0);
 
   async function enter({ ask = true } = {}) {
     if (on) return;
     on = true;
     const mine = ++run;
     root.classList.add('go');
+    finder?.addEventListener('focusin', searchIn); finder?.addEventListener('focusout', searchOut);
+    line.classList.remove('sr');
     line.hidden = false;
     line.textContent = 'Go: finding what is heading your way…';
     // Entering Go is the rider's own action: location starts (the browser asks once) only if it is
     // not on already and Go has not asked before; denied or off, Go works from the map centre.
     // A link that opens in Go (ask false) keeps its own view and asks nothing.
+    moved = !ask; fitted = false;
     if (ask) {
       if (locate.active || !asked) { asked = true; locate.start({ zoom: Math.max(map.getZoom(), ZOOM) }); }
       if (!locate.active && map.getZoom() < ZOOM) map.easeTo({ zoom: ZOOM }, { locate: true });
@@ -168,26 +172,25 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
     watch ??= liveCode.watcher(streamUrl, { changed: () => { if (on) update(); } });
     update();
     timer = setInterval(update, EVERY_MS);
-    stripTimer = setInterval(() => { if (on) void drawStrip(); }, STRIP_EVERY_MS);
-    map.on('moveend', move);
+    map.on('movestart', move); map.on('moveend', move);
   }
 
   function exit() {
     if (!on) return;
     on = false;
     run++;
-    clearInterval(timer); clearInterval(stripTimer); clearTimeout(queued);
-    map.off('moveend', move);
+    clearInterval(timer); clearTimeout(queued);
+    map.off('movestart', move); map.off('moveend', move);
+    finder?.removeEventListener('focusin', searchIn); finder?.removeEventListener('focusout', searchOut);
     watch?.watch([]);
-    live.go.clear();
-    root.classList.remove('go');
+    live.go.clear(); // also puts the quiet map back
+    root.classList.remove('go', 'go-search');
     try { for (const id of DOT) if (map.getLayer?.(id)) map.moveLayer(id); } catch { /* style changing */ }
     if (padded) { padded = false; band = null; map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); }
-    line.hidden = true; line.textContent = '';
-    chips.hidden = true; chips.replaceChildren();
+    line.hidden = true; line.textContent = ''; line.classList.remove('sr');
     strip.hidden = true; strip.replaceChildren();
     root.style.removeProperty('--go-lift');
-    nearKey = '';
+    picked = null; drawn = '';
   }
 
   return { enter, exit, update, get on() { return on; } };

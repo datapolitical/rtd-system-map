@@ -18,45 +18,48 @@ import { applyBadges, clearBadges, treatmentFor, DEFAULT_TREATMENT } from './liv
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
 export const GO_SOURCE = 'live-go';
-/** Go (#400): the vehicles heading toward the rider are drawn as coloured pills with the route number inside and a
- * heading tip (as on RTD's own departures map), the time and distance beside each. Behind the sheets' names. */
+/** Go (#400): the vehicles heading toward the rider are drawn as compact coloured markers: the route number inside and
+ * a pointer on the side it is heading. Times and distances are in Go's list, never beside a marker (Chris, 2026-12-11).
+ * How a marker looks is all here (goLayers, pillImage, tipImage), so another marker design swaps in at one place. */
 export const underGo = (layer) => layer.id.startsWith('live-go-');
-/** The pills and their tips win over every map name (Chris, 2026-12-11: names yield to them). */
+/** The markers and their pointers win over every map name (Chris, 2026-12-11: names yield to them). */
 export const goOnTop = (layer) => layer.id === 'live-go-pill' || layer.id === 'live-go-tip';
-export function goLayers(theme) {
-  const p = PALETTES[theme];
-  // The pill and its pointer always draw (allow-overlap) and are placed into the collision index (ignore-placement off) first,
-  // above the names, so a name yields to a pill. No time/distance label sits beside them (Chris, 2026-12-11): the chips carry the words.
+export function goLayers() {
+  // The marker and its pointer always draw (allow-overlap) and are placed into the collision index (ignore-placement off) first,
+  // above the names, so a name yields to a marker. The number's size (`size`) and the pointer's (`tip`) come with each point
+  // (go.js bubbleData): the bus being caught is larger than the rest.
   const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false };
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
-      layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': 1 } },
+      layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': ['get', 'tip'] } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
-      layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 6, 2, 6], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
-        'text-size': 14, 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
+      layout: { ...common, 'icon-image': ['get', 'pill'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [1, 3, 1, 3], 'text-field': ['get', 'text'], 'text-font': ['Overpass ExtraBold'],
+        'text-size': ['get', 'size'], 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-rotation-alignment': 'viewport' },
       paint: { 'text-color': '#ffffff' } },
   ];
 }
-// The pill's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
+// The marker's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
 const PILL_SLOTS = ['#1f6fd1', '#0b7a73', '#6a4fc2', '#a0527a', '#566474'];
-function pillImage(fill, rim) {
+// A stadium 36 x 20 px with one thin line round it (dark on the light map, light on the dark one), drawn at 2x. Kept
+// tight: the number nearly fills it, as on the departures map Chris gave as the reference.
+function pillImage(fill, theme) {
   const canvas = document.createElement('canvas'); canvas.width = 88; canvas.height = 56;
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-  // A stadium from two arcs (roundRect is missing from older Safari).
-  ctx.beginPath(); ctx.arc(14, 14, 11, Math.PI / 2, -Math.PI / 2); ctx.arc(30, 14, 11, -Math.PI / 2, Math.PI / 2); ctx.closePath();
-  ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(12,18,26,0.85)'; ctx.stroke(); // dark outer line, then a white ring, then the colour: as the reference map's pills
-  ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke(); ctx.fillStyle = fill; ctx.fill();
+  // Two arcs (roundRect is missing from older Safari).
+  ctx.beginPath(); ctx.arc(14, 14, 10, Math.PI / 2, -Math.PI / 2); ctx.arc(30, 14, 10, -Math.PI / 2, Math.PI / 2); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.lineJoin = 'round'; ctx.lineWidth = 1.5; ctx.strokeStyle = theme === 'dark' ? 'rgba(240,244,250,0.92)' : 'rgba(12,18,26,0.9)'; ctx.stroke();
   return ctx.getImageData(0, 0, 88, 56);
 }
-const PILL_STRETCH = { pixelRatio: 2, stretchX: [[30, 58]], stretchY: [[20, 36]], content: [20, 12, 68, 44] };
+const PILL_STRETCH = { pixelRatio: 2, stretchX: [[30, 58]], stretchY: [[24, 32]], content: [18, 12, 70, 44] };
 function tipImage() {
   // A white pointer with a dark outline, drawn about the image's centre; the layer's icon-offset slides it out to the
-  // pill's edge on the side the vehicle is heading (rotated with the vehicle's bearing).
-  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 48;
+  // marker's edge on the side the vehicle is heading (rotated with the vehicle's bearing).
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 40;
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-  ctx.beginPath(); ctx.moveTo(12, 12 - 7); ctx.lineTo(12 - 7, 12 + 6); ctx.lineTo(12 + 7, 12 + 6); ctx.closePath();
-  ctx.lineJoin = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(12,18,26,0.9)'; ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.fill();
-  return ctx.getImageData(0, 0, 48, 48);
+  ctx.beginPath(); ctx.moveTo(10, 5.5); ctx.lineTo(4.5, 14); ctx.lineTo(15.5, 14); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(12,18,26,0.9)'; ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.fill();
+  return ctx.getImageData(0, 0, 40, 40);
 }
 
 /** Reinstalled above the drawing after a theme change; zoom gates apply continuously. */
@@ -275,6 +278,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     }
     if (on) styleBadges();
     if (goFaded) fadeMarks();
+    if (goQuiet) quietMap();
     image('live-alert', badge('route', p.ground)); image('live-alert-closed', badge('closed', p.ground)); image('live-alert-elevator', badge('elevator', p.ground));
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
     // Same placement rule as the style the page builds (belowLabels, shared with main.js's mapStyle).
@@ -283,15 +287,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
       for (const { before, layer: copy } of belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     }
-    pillFor = new Map();
-    const tiers = tierOrder([...routes.values()]);
-    for (const [id, r] of routes) {
-      const fill = r.mode === 'rail' && r.color ? railInk(theme(), r.color).line : PILL_SLOTS[tiers.indexOf(r.tier) < 0 ? PILL_SLOTS.length - 1 : Math.min(tiers.indexOf(r.tier), PILL_SLOTS.length - 2)];
-      const name = `live-go-pill-${fill.slice(1)}`;
-      pillFor.set(id, name);
-      if (!map.hasImage(name)) { map.addImage(name, pillImage(fill, p.ground), PILL_STRETCH); }
-      if (!map.hasImage('live-go-tip-white')) map.addImage('live-go-tip-white', tipImage(), { pixelRatio: 2 });
-    }
+    pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
     for (const layer of goLayers(theme())) for (const { before, layer: copy } of goOnTop(layer) ? [{ before: undefined, layer }] : belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     // A new style has other names: marks are placed afresh once it has settled.
@@ -468,6 +464,53 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   // Go (#400) reads what Live already holds: the vehicles it drew (with their trips and real bearings),
   // the alerts it drew and the snapshot's feed time. Nothing here is asked of the relay again.
   const FADED = ['*', 0.4, offOpacity];
+  // A route's marker: its fill (rail's own colour, a bus's tier in the data's order) and the image of that fill, made
+  // when first needed and again after a new style, so a marker never waits on the moment Live's layers were installed.
+  function pillOf(route) {
+    const known = pillFor.get(route);
+    if (known && map.hasImage(known.name)) return known;
+    const r = routes?.get(route);
+    const tiers = routes ? tierOrder([...routes.values()]) : [], slot = r ? tiers.indexOf(r.tier) : -1;
+    const fill = r?.mode === 'rail' && r.color ? railInk(theme(), r.color).line : PILL_SLOTS[slot < 0 ? PILL_SLOTS.length - 1 : Math.min(slot, PILL_SLOTS.length - 2)];
+    const name = `live-go-pill-${fill.slice(1)}`;
+    try {
+      if (!map.hasImage(name)) map.addImage(name, pillImage(fill, theme()), PILL_STRETCH);
+      if (!map.hasImage('live-go-tip-white')) map.addImage('live-go-tip-white', tipImage(), { pixelRatio: 2 });
+    } catch { return null; } // a style still loading: the next refresh draws it
+    const made = { name, fill };
+    pillFor.set(route, made);
+    return made;
+  }
+  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and alert badges step back so
+  // the vehicles heading their way are what the eye lands on. Paint only. Go sets it again on every refresh, because
+  // the map swaps drawings as it zooms and a new style has its own layers; leaving Go puts each value back.
+  const QUIET = 0.45;
+  let goQuiet = false;
+  const quietWas = new Map(); // "layer|property" -> { was: the value before Go, set: the quieted value written }
+  const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  // An opacity that is a ramp over zoom must stay a ramp at the top (MapLibre's rule), so its outputs are scaled; anything else is multiplied whole.
+  function quieter(v) {
+    const ramp = Array.isArray(v) && ((v[0] === 'step' && same(v[1], ['zoom'])) || (/^interpolate/.test(v[0]) && same(v[2], ['zoom'])));
+    if (!ramp) return ['*', QUIET, v ?? 1];
+    const first = v[0] === 'step' ? 2 : 4; // a step's outputs are at 2, 4, 6…; an interpolate's at 4, 6, 8…
+    return v.map((x, i) => (i >= first && (i - first) % 2 === 0 ? ['*', QUIET, x] : x));
+  }
+  function quietMap() {
+    for (const id of map.getLayersOrder?.() ?? []) {
+      const l = map.getLayer(id);
+      if (!l) continue;
+      const drawn = typeof l.source === 'string' && /^(sheet-|routes-)/.test(l.source);
+      const props = drawn && l.type === 'line' ? ['line-opacity'] : drawn && l.type === 'circle' ? ['circle-opacity', 'circle-stroke-opacity']
+        : id.startsWith('live-alert') ? ['icon-opacity'] : [];
+      for (const prop of props) {
+        const key = `${id}|${prop}`, now = map.getPaintProperty(id, prop), kept = quietWas.get(key);
+        const ours = kept && same(now, kept.set);
+        if (goQuiet && !ours) { const set = quieter(now); quietWas.set(key, { was: now, set }); map.setPaintProperty(id, prop, set); }
+        else if (!goQuiet && ours) map.setPaintProperty(id, prop, kept.was ?? null);
+      }
+    }
+    if (!goQuiet) quietWas.clear();
+  }
   function fadeMarks() {
     if (typeof map.getStyle !== 'function') return;
     for (const l of map.getStyle()?.layers ?? []) {
@@ -477,7 +520,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       // A vehicle drawn as a Go pill has no second, small mark or number under it (they showed through the pill).
       if (!markFilters.has(l.id)) markFilters.set(l.id, l.filter ?? null);
       const own = markFilters.get(l.id);
-      const rest = goFaded && pilled.length ? ['!', ['in', ['get', 'id'], ['literal', pilled]]] : null;
+      // On Go's quiet map only the vehicles heading the rider's way are drawn, as markers: Live's small marks are left out.
+      const rest = goFaded && goQuiet ? ['==', ['get', 'id'], ''] : goFaded && pilled.length ? ['!', ['in', ['get', 'id'], ['literal', pilled]]] : null;
       map.setFilter(l.id, rest ? (own ? ['all', own, rest] : rest) : own);
     }
   }
@@ -495,12 +539,16 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     feedAt: () => feed.state().latest?.vehicles?.at ?? null,
     // `data` is go.js's bubbleData; each point takes its pill from its route (rail's own colour, a bus's tier).
     draw(data) {
-      goData = { type: 'FeatureCollection', features: data.features.map((f) => ({ ...f, properties: { ...f.properties, pill: pillFor.get(f.properties.route) ?? [...pillFor.values()][0] } })).filter((f) => f.properties.pill) };
+      goData = { type: 'FeatureCollection', features: data.features.map((f) => ({ ...f, properties: { ...f.properties, pill: pillOf(f.properties.route)?.name } })).filter((f) => f.properties.pill) };
       map.getSource(GO_SOURCE)?.setData(goData);
       const ids = goData.features.map((f) => f.properties.id).sort();
       if (ids.join() !== pilled.join()) { pilled = ids; fadeMarks(); }
     },
-    clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); pilled = []; this.fade(false); },
+    clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); pilled = []; this.quiet(false); this.fade(false); },
+    // The fill of a route's marker, for the same badge in Go's list.
+    fill: (route) => pillOf(route)?.fill ?? null,
+    // Step the network back (see quietMap); safe to call on every refresh.
+    quiet(on) { const was = goQuiet; goQuiet = !!on; quietMap(); if (was !== goQuiet) fadeMarks(); },
     // The vehicles not heading toward the rider stay as Live's small marks, faded.
     fade(on) { goFaded = on; fadeMarks(); },
   };
