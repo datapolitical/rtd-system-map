@@ -22,9 +22,9 @@ export function buildTruth({ routes, marks = [], lat0 }) {
   for (const r of routes) for (const l of r.lines) {
     const pts = l.map(proj.xy);
     if (pts.length < 2) continue;
-    const tag = { route: r.route, mode: r.mode, wk: r.wk ?? null };
-    lines.push({ ...tag, pts });
-    index.addLine(pts, tag);
+    const rec = { route: r.route, mode: r.mode, wk: r.wk ?? null, pts }; // one record per real line; the index tags its segments with it
+    lines.push(rec);
+    index.addLine(pts, rec);
   }
   const railIndex = new SegIndex(100);
   for (const l of lines) if (l.mode === 'rail') railIndex.addLine(l.pts, l);
@@ -42,7 +42,7 @@ export function buildDrawn({ id, features, proj, zoom, lat0, cfg = SHAPE_CONFIG 
       for (const l of linesOf(f.geometry)) {
         const pts = l.map(proj.xy);
         if (pts.length < 2) continue;
-        lines.push({ kind: p.kind, routes: p.kind === 'rail' ? [p.route] : names(p.routes), cls: p.cls ?? null, hw: p.hw ?? null, color: p.color ?? null, pts });
+        lines.push({ kind: p.kind, routes: p.kind === 'rail' ? [p.route] : names(p.routes), cls: p.cls ?? null, hw: p.hw ?? null, color: p.color ?? null, slot: p.slot ?? null, pts });
       }
     } else if ((p.kind === 'station' || p.kind === 'stop') && f.geometry?.type === 'Point') {
       marks.push({ kind: p.kind, id: String(p.id), name: p.name ?? null, p: proj.xy(f.geometry.coordinates), routes: p.kind === 'station' ? names(p.lines) : names(p.routes), buses: names(p.buses) });

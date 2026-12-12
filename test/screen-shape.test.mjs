@@ -40,7 +40,7 @@ test('a drawn line turned off the real streets is shape-direction; drawn along t
 
 test('a line moved off its street is shape-off; on the street it is not', () => {
   const truth = truthOf([['A', 'bus', [[0, 0], [12000, 0]]]]);
-  const moved = detectDirection(drawnOf([line('bus', 'A', [[0, 400], [12000, 400]])], 12), truth);
+  const moved = detectDirection(drawnOf([line('bus', 'A', [[0, 900], [12000, 900]])], 12), truth);
   assert.ok(kinds(moved).includes('shape-off'));
   const home = detectDirection(drawnOf([line('bus', 'A', [[0, 10], [12000, 10]])], 12), truth);
   assert.ok(!kinds(home).includes('shape-off'));
@@ -54,9 +54,9 @@ test('lines that meet where no routes meet are shape-join; real crossings drawn 
   assert.ok(r.findings.some((f) => f.measure['false-junction']), 'the junction that does not exist');
   const apart = drawnOf([line('bus', 'A', [[0, 0], [6000, 0]]), line('bus', 'B', [[0, 2000], [6000, 2000]])], 12);
   assert.deepEqual(detectJoin(apart, truth, truthJunctions(truth, truth.routeSet)).findings, []);
-  // C and D cross in fact; drawn side by side about 90 m apart (6 px at this zoom) they are not joined.
+  // C and D cross in fact; D is drawn ending 100 m short of C (7 px at this zoom, more than the two lines' widths) so they are not joined.
   const cross = truthOf([['C', 'bus', [[0, 0], [4000, 0]]], ['D', 'bus', [[2000, -2000], [2000, 2000]]]]);
-  const drawnApart = drawnOf([line('bus', 'C', [[0, 0], [4000, 0]]), line('bus', 'D', [[2060, -2000], [2060, -70]])], 12);
+  const drawnApart = drawnOf([line('bus', 'C', [[0, 0], [4000, 0]]), line('bus', 'D', [[2020, -2000], [2020, -100]])], 12);
   const a = detectJoin(drawnApart, cross, truthJunctions(cross, cross.routeSet));
   assert.ok(a.findings.some((f) => f.measure['drawn-apart']), 'a real crossing drawn apart');
   const together = drawnOf([line('bus', 'C', [[0, 0], [4000, 0]]), line('bus', 'D', [[2000, -2000], [2000, 2000]])], 12);
@@ -110,7 +110,7 @@ test('a frequent street left out while a quiet one is kept is a shape-kept note'
 
 test('findings have the suite shape', () => {
   const truth = truthOf([['A', 'bus', [[0, 0], [12000, 0]]]]);
-  const [f] = detectDirection(drawnOf([line('bus', 'A', [[0, 400], [12000, 400]])], 12, '1.5'), truth).findings;
+  const [f] = detectDirection(drawnOf([line('bus', 'A', [[0, 900], [12000, 900]])], 12, '1.5'), truth).findings;
   assert.equal(f.kind, 'shape-off');
   assert.equal(f.drawing, '1.5');
   assert.equal(f.theme, null);

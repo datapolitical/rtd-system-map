@@ -15,6 +15,7 @@
 import { axial, histOf, addHist, resemblance } from '../lib/shape-geo.mjs';
 import { makeFinding, thin, tol } from '../lib/shape-finding.mjs';
 import { samplePath, Windows } from '../lib/shape-geo.mjs';
+import { makeAllow, corridorM } from '../lib/shape-allow.mjs';
 
 const DEG = Math.PI / 180;
 
@@ -45,6 +46,7 @@ export function detectDirection(ctx, truth) {
   ].map((z) => ({ ...z, at: new Windows(z.px * ctx.m), acc: new Map() }));
   const newWin = (i, j) => ({ win: [i, j], judged: 0, bad: 0, off: 0, offMax: 0, hist: histOf(), routes: new Map() });
   const routesDrawn = new Set();
+  const allow = makeAllow(ctx, truth);
   for (const l of ctx.lines) {
     if (l.kind !== 'bus') continue;
     const mine = new Set(l.routes.filter((r) => truth.routeSet.has(r)));
@@ -59,7 +61,9 @@ export function detectDirection(ctx, truth) {
         dmin = Math.min(...cands.map((c) => c[0]));
         dir = Math.min(...cands.filter((c) => c[0] <= dmin + slackM).map((c) => axial(c[1], s.h)));
       }
-      const isOff = dir === null || dmin > tol(ctx, cfg.off.px);
+      const isOff = dir === null || dmin > tol(ctx, cfg.off.px); // not judged for direction
+      // shape-off asks the same with the corridor and the smoothing allowed (lib/shape-allow.mjs)
+      const lost = isOff && !allow.onStreet(s.x, s.y, mine, { gapM: corridorM(ctx, l) }).on;
       const reach = dir === null ? tol(ctx, searchPx) * 2 : dmin;
       const straight = Math.abs(s.turn) <= straightDeg * DEG;
       for (const z of sizes) {
@@ -68,7 +72,7 @@ export function detectDirection(ctx, truth) {
           let w = z.acc.get(k);
           if (!w) z.acc.set(k, (w = newWin(i, j)));
           for (const r of mine) w.routes.set(r, (w.routes.get(r) ?? 0) + s.len);
-          if (isOff) { w.off += s.len; w.offMax = Math.max(w.offMax, reach); continue; } // off its street: shape-off's, not direction's
+          if (isOff) { if (lost) { w.off += s.len; w.offMax = Math.max(w.offMax, reach); } continue; } // off its street: shape-off's, not direction's
           if (!straight) continue; // rounding a corner
           w.judged += s.len;
           addHist(w.hist, s.h, s.len);

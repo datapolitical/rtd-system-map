@@ -8,7 +8,7 @@ export const SHAPE_CONFIG = {
   // that shape-off, shape-join, shape-rail and shape-jump showed something untrue in 2, 0, 2 and 4
   // of 12 (all under 70%), so they are notes until their rules are fixed. shape-direction's
   // evidence is the downtown picture and the control drawings; shape-side found nothing to judge.
-  severity: { 'shape-off': 'note', 'shape-join': 'note', 'shape-rail': 'note', 'shape-jump': 'note' },
+  severity: { 'shape-join': 'note', 'shape-rail': 'note', 'shape-jump': 'note' }, // shape-off went back to a fault after its repair (qa/screen/notes/relations.md, "Repair": 6 of its 7 findings judged real); shape-join stays a note (at most 3 of 12 after the repair, re-judged)
 
   windowPx: 201, // half of a 402 css px phone screen; windows step by half of this
   samplePx: 3, // drawn lines are sampled about this often ...
@@ -27,15 +27,31 @@ export const SHAPE_CONFIG = {
     straightDeg: 20, // direction is judged on straight stretches: where the drawn line turns more than this over its chord it is rounding a corner, which a drawing may do
     searchPx: 12, // the nearest street is looked for within this
   },
+  // What a drawing may do to the real streets (lib/shape-allow.mjs). Both allowances are asked of
+  // shape-off and shape-join (the triage of 12-11 found them 2 and 0 of 12 real, nearly all from
+  // these two causes).
+  corridor: {
+    minM: 30, // a divided road's two carriageways, or parallel streets, this close are one corridor even when the drawn line is narrower than that (a line is 2.6 to 8 px wide at its band's top: 2 to 5 m at drawings 3.5 and 4, 40 to 120 m at 1 to 1.5); RTD's lines on a boulevard run 15 to 40 m apart, and 30 m keeps ordinary parallel streets (one block, 80 m and over) apart. Not tuned to a result
+    sameWayDeg: 25, // two real lines are "running the same way" within this
+    railPx: { 0: 3, 1: 3.6, 2: 4.4, 3: 5.6, 4: 8 }, // a rail line's width by sheet (style.js RAIL, not exported; bus widths come from its BUS_WIDTH)
+    fallbackPx: 6, // a drawing that is not a sheet number (the tests' made-up drawings): its lines are this wide
+  },
+  smooth: {
+    // The build rounds a street's corner over about this many px each way (SIZES.busTurn in scripts/lib/sheets.mjs, by sheet; in between, interpolated), so a drawn line may lie on the real line smoothed that far
+    turnPx: { 0: 2.5, 1: 3, 2: 4, 3: 6, 4: 9 },
+    fallbackPx: 4,
+    minM: 12, // smoothing under the data's own noise (the 12 m floor) is not looked for: it changes nothing a comparison could see
+  },
   off: {
+    allowPx: 36, // shape-off only: the build straightens, rounds and merges, so a drawn line may stray this far from a real street and still be that street. Set from the 24 findings judged on 12-12 (qa/screen/notes/relations.md, "Repair"): the widest stray judged fine was 34 px, the narrowest judged wrong 39.6 px, so this is set between two samples and rests on a thin margin
     px: 5, // farther than this from every street of its own routes is "a line where no bus runs"
     runPx: 24, // and it must keep that up this long to count
   },
   join: {
     touchPx: 1.5, // two drawn lines closer than this "meet"
-    meetPx: 4, // two routes whose real lines pass within this of the junction "meet in fact"
+    meetPx: 4, // two routes whose real lines pass within this of the junction "meet in fact" (plus half a corridor and the smoothing, lib/shape-allow.mjs: a drawn line stands for the corridor)
     apartNearPx: 8, // routes meeting in fact, drawn within this of the meeting but ...
-    apartPx: 5, // ... no closer to each other than this, are "drawn apart"
+    apartPx: 5, // ... no closer to each other than this (and no closer than their two widths: lines whose edges touch are joined), are "drawn apart"
     stationFarPx: 10, // a route drawn touching a station whose real line is this far from it does not serve it
   },
   side: {
