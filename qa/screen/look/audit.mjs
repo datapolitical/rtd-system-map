@@ -111,7 +111,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log(kind, pool, index[kind].length);
     }
     if (get('--arrival')) {
-      const arr = JSON.parse(await readFile(`${get('--arrival')}/arrival.json`, 'utf8')).findings.filter((f) => f.files);
+      const arr = JSON.parse(await readFile(`${get('--arrival')}/arrival.json`, 'utf8')).findings.filter((f) => f.files).map((f) => ({ ...f, what: f.kind, kind: 'arrival-differs' })); // arrival.mjs's own 'kind' is what differs (label or mark)
       const sa = sampleKinds(arr, { n: +get('--n', 25), seed: get('--seed', SEED) })['arrival-differs'];
       index['arrival-differs'] = (sa?.picked ?? []).map((f, i) => ({ id: `arrival-differs#${i + 1}`, kind: 'arrival-differs', key: f.key, theme: f.theme, view: f.view, sentence: f.text, severity: f.severity, level: f.side, files: f.files, pool: sa.pool }));
       console.log('arrival-differs', sa?.pool, index['arrival-differs'].length);
