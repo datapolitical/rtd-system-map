@@ -119,7 +119,7 @@ test('markers: the first of the list is the large one, the rest small, and a rou
   assert.deepEqual(drawn.map((b) => [b.route, b.size]), [['16', MARKER_TEXT.mine], ['15L', MARKER_TEXT.rest], ['15L', MARKER_TEXT.rest]]);
   assert.ok(MARKER_TEXT.mine > MARKER_TEXT.rest);
   const data = bubbleData(drawn).features.map((f) => f.properties);
-  assert.deepEqual(data.map((p) => p.size), [15, 12, 12], 'the number\'s size goes to the map with each marker');
+  assert.deepEqual(data.map((p) => p.size), [13, 11, 11], 'the number\'s size goes to the map with each marker');
   assert.ok(data[1].tip < data[0].tip, 'a small marker has a small pointer');
   // The layer multiplies the offset by the pointer's size: on screen it must sit just beyond that marker's own edge.
   for (const p of data) assert.ok(Math.abs(-p.tipOff[1] * p.tip - (pillEdge(p.text, 0, p.size) + 3 * p.tip)) < 1e-9);
@@ -127,9 +127,9 @@ test('markers: the first of the list is the large one, the rest small, and a rou
 
 test('markers never sit on each other, on a neighbour\'s heading pointer or on the rider; outside the clear band they are not drawn', () => {
   // b sits just right of a, where a (heading east) has its pointer, but clear of a's pill.
-  const at = { a: [100, 100], b: [137, 100] };
+  const at = { a: [100, 100], b: [133, 100] };
   const pair = [mark('a', '16', 90), mark('b', '83D', 0)];
-  assert.ok(137 - pillHalf('83D', MARKER_TEXT.rest)[0] > 100 + pillHalf('16')[0], 'the two pills themselves do not touch');
+  assert.ok(133 - pillHalf('83D', MARKER_TEXT.rest)[0] > 100 + pillHalf('16')[0], 'the two pills themselves do not touch');
   assert.deepEqual(declutter(pair, (id) => at[id], {}, null).map((x) => x.route), ['16'], 'b would hide a\'s pointer, so with no room to move it is not drawn');
   const moved = declutter(pair, (id) => at[id], {}, (id, dx, dy) => `${id}${dy >= 0 ? '+' : ''}${dy}`);
   assert.deepEqual(moved.map((x) => x.drawAt), [undefined, 'b+24'], 'the first keeps its place; the second moves one step clear');
@@ -137,6 +137,10 @@ test('markers never sit on each other, on a neighbour\'s heading pointer or on t
   assert.deepEqual(stack.map((x) => x.route), ['204'], 'a marker on an earlier one is not drawn there');
   const rider = declutter([mark('r', '83D', 0)], () => [100, 100], { avoid: [100, 102] }, null);
   assert.equal(rider.length, 0, 'a marker on the rider\'s dot is not drawn there');
+  const dips = declutter([mark('d', '16', 0)], () => [100, 595], { band: [100, 600] }, null);
+  assert.equal(dips.length, 0, 'a marker whose edge would dip under the list is not drawn there, even with its centre clear');
+  const beside = declutter([mark('a', '204', 0), mark('b', 'FF', 0)], () => [100, 110], { band: [80, 125] }, (id, dx, dy) => `${id}:${dx},${dy}`);
+  assert.deepEqual(beside.map((x) => x.drawAt), [undefined, 'b:32,0'], 'with no room above or below, a marker is drawn beside');
   const banded = declutter([mark('t', 'RX', 0), mark('u', '16', 0)], (id) => ({ t: [100, 30], u: [100, 200] }[id]), { band: [100, 600] }, null);
   assert.deepEqual(banded.map((b) => b.route), ['16'], 'a marker under the mode switch or the list is not drawn');
   const grid = Array.from({ length: 9 }, (_, i) => mark(`g${i}`, `R${i}`, 0));
@@ -156,9 +160,13 @@ test('a moved marker is drawn at its moved place, with its route number inside',
 test('pillEdge: a pointer meets the marker\'s edge, further out for a wide one going sideways than for one going up; a small marker is smaller', () => {
   assert.ok(pillEdge('16', 90) > pillEdge('16', 0));
   assert.ok(pillEdge('FreeRide', 90) > pillEdge('16', 90));
-  assert.equal(pillEdge('16', 0), 12.5);
+  assert.equal(pillEdge('16', 0), 0.6 * 13 + 3);
   assert.ok(pillEdge('16', 0, MARKER_TEXT.rest) < pillEdge('16', 0));
-  assert.ok(pillHalf('16')[0] < 18 && pillHalf('16')[1] < 13, 'compact: a two-digit marker is under 36 x 26 px (Chris, 2026-12-11)');
+  const [hw, hh] = pillHalf('FreeRide');
+  assert.equal(pillEdge('FreeRide', 90), hw);
+  assert.ok(pillEdge('FreeRide', 80) < hw / Math.sin(80 * Math.PI / 180) - 0.05 && pillEdge('FreeRide', 80) > hh, 'off a corner the pointer meets the round end, not a square corner');
+  assert.ok(pillHalf('16')[0] < 15 && pillHalf('16')[1] < 11, 'compact: the large two-digit marker is under 30 x 22 px (Chris, 2026-12-11)');
+  assert.ok(pillHalf('0', MARKER_TEXT.rest)[0] <= pillHalf('0', MARKER_TEXT.rest)[1] + 0.5, 'a one-digit route is nearly a circle, as on the reference map');
 });
 
 test('the order of markers and rows: each route\'s soonest before any route\'s second, the picked route first', () => {

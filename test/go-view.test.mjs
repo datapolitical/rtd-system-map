@@ -28,19 +28,20 @@ const bus = (id, route, m) => ({ id, route, mode: 'bus', at: north(m), bearing: 
 const rig = (loadStops, vehicles = []) => {
   const calls = [], drawn = [];
   const rootClasses = new Set();
-  const root = { style: { removeProperty() {}, setProperty() {} }, classList: { add: (...c) => c.forEach((x) => { rootClasses.add(x); calls.push(`root+${x}`); }), remove: (...c) => c.forEach((x) => { rootClasses.delete(x); calls.push(`root-${x}`); }) } };
+  const root = { style: { removeProperty() {}, setProperty() {} }, classList: { add: (...c) => c.forEach((x) => { rootClasses.add(x); calls.push(`root+${x}`); }), remove: (...c) => c.forEach((x) => { rootClasses.delete(x); calls.push(`root-${x}`); }), contains: (x) => rootClasses.has(x) } };
+  const pads = [];
   const els = { root, line: node('p'), strip: node(), control: node(), finder: node('form') };
   els.line.hidden = true; els.strip.hidden = true;
   // 10 px a 100 m, the rider at the middle of a 375 x 667 screen.
   const project = (at) => ({ x: 187, y: 333 - (at[1] - here[1]) * 111195 / 10 });
-  const map = { getZoom: () => 15, getCenter: () => ({ toArray: () => here }), on: (n) => calls.push(`on:${n}`), off: (n) => calls.push(`off:${n}`), easeTo() {}, setPadding() {},
+  const map = { getZoom: () => 15, getCenter: () => ({ toArray: () => here }), on: (n) => calls.push(`on:${n}`), off: (n) => calls.push(`off:${n}`), easeTo() {}, setPadding: (p) => pads.push(p),
     getContainer: () => ({ getBoundingClientRect: () => ({ top: 0, bottom: 667, height: 667, width: 375 }) }), project, unproject: ([x, y]) => ({ lng: x, lat: y }) };
   const live = { go: { fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => vehicles, alerts: () => [] } };
   const locate = { active: false, lastCentre: null, denied: false, start: () => calls.push('locate') };
   const liveCode = { watcher: () => { calls.push('watcher'); return { watch() {}, state: () => null }; }, fresh: () => false, liveFor: () => null };
   const go = initGo({ map, live, locate, loadStops, liveCode, streamUrl: 'wss://x/', els });
   const rows = () => els.strip.querySelectorAll('button');
-  return { go, calls, els, drawn, rows, rootClasses };
+  return { go, calls, els, drawn, rows, rootClasses, pads, vehicles };
 };
 
 test('leaving Go while the stop list loads leaves nothing running', async () => {
@@ -76,7 +77,7 @@ test('Go shows one list, a row a route, and the same vehicles as markers with th
   assert.deepEqual([row[0], row[1]], ['15', 'Southbound'], 'the badge and which way it is going');
   assert.equal(rows()[0].children[0].style.background, '#123456', 'the badge has its marker\'s colour');
   const marks = drawn.at(-1).features.map((f) => [f.properties.route, f.properties.size]);
-  assert.deepEqual(marks, [['15', 15], ['15L', 12], ['16', 12], ['15', 12]], 'every route has its marker before a route has a second');
+  assert.deepEqual(marks, [['15', 13], ['15L', 11], ['16', 11], ['15', 11]], 'every route has its marker before a route has a second');
   assert.ok(calls.includes('quiet:true'), 'the map steps back');
   assert.equal(els.line.classList.contains('sr'), true, 'the sentence stays for screen readers only once the list shows');
   go.exit();
@@ -90,7 +91,7 @@ test('tapping a row picks the bus being caught: first row, pressed, the large ma
   await go.enter();
   rows()[2].on.click[0]();
   assert.deepEqual(rows().map((b) => [b.dataset.route, b.attrs['aria-pressed']]), [['16', 'true'], ['15', 'false'], ['15L', 'false']]);
-  assert.deepEqual(drawn.at(-1).features.map((f) => [f.properties.route, f.properties.size]), [['16', 15], ['15', 12], ['15L', 12]]);
+  assert.deepEqual(drawn.at(-1).features.map((f) => [f.properties.route, f.properties.size]), [['16', 13], ['15', 11], ['15L', 11]]);
   rows()[0].on.click[0]();
   assert.deepEqual(rows().map((b) => [b.dataset.route, b.attrs['aria-pressed']]), [['15', 'false'], ['15L', 'false'], ['16', 'false']]);
   assert.equal(drawn.at(-1).features[0].properties.route, '15');
@@ -120,4 +121,26 @@ test('the search opens while it has the focus and folds away after; leaving Go t
   go.exit();
   assert.ok(!rootClasses.has('go') && !rootClasses.has('go-search'));
   assert.equal(els.finder.on.focusin.length + els.finder.on.focusout.length, 0);
+});
+
+test('the clear band follows the list as it grows: a marker is never left under it', async () => {
+  const vehicles = [];
+  const { go, els, drawn, pads } = rig(async () => ({ features: [] }), vehicles);
+  const rect = (top, bottom) => () => ({ top, bottom, left: 0, right: 375, width: 375, height: bottom - top });
+  els.control.getBoundingClientRect = rect(12, 56);
+  els.strip.getBoundingClientRect = rect(560, 640); // nothing coming yet: a short list
+  await go.enter();
+  assert.deepEqual(pads.at(-1), { top: 64, bottom: 115, left: 0, right: 0 });
+  vehicles.push({ id: 'a', route: '16', mode: 'bus', at: north(-700), bearing: 0, trip: null }); // 70 px below the rider, heading up to them: y 403
+  els.strip.getBoundingClientRect = rect(414, 640); // its row arrives and the list is taller: the map is clear down to y 406
+  go.update();
+  assert.deepEqual(pads.at(-1), { top: 64, bottom: 261, left: 0, right: 0 }, 'the map is padded for the list as it is now');
+  const [f] = drawn.at(-1).features;
+  assert.equal(f.properties.route, '16');
+  assert.equal(Math.round(f.geometry.coordinates[1]), 403 - 24, 'its marker would dip under the list, so it is drawn a step up, wholly clear');
+  const n = pads.length;
+  go.update();
+  assert.equal(pads.length, n, 'an unchanged list does not pad the map again');
+  go.exit();
+  assert.deepEqual(pads.at(-1), { top: 0, bottom: 0, left: 0, right: 0 });
 });

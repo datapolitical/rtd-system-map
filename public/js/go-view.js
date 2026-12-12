@@ -106,15 +106,20 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
 
   // The mode switch at the top and the list at the bottom hide part of the map. Once the list is drawn the map is
   // padded by them, so the rider (and what is heading their way) sits in the clear middle. Set once per entry.
-  let padded = false, band = null; // [top, bottom] screen rows clear of the mode switch and the list, once padded
+  // Measured again on every refresh: the list is short until the first vehicles arrive, and the switch drops a row
+  // while the search is open. Markers always keep to the band as it is now; the map itself is padded (and the rider
+  // centred again, unless they have moved it) only when the list's height changes.
+  let padded = false, band = null, padFor = null; // band: [top, bottom] screen rows clear of the mode switch and the list
   function pad() {
-    if (padded || !on || strip.hidden) return;
+    if (!on || strip.hidden) return;
     const box = map.getContainer().getBoundingClientRect();
-    const top = Math.max(0, (control?.getBoundingClientRect().bottom ?? box.top) - box.top + 8);
-    const bottom = Math.max(0, box.bottom - strip.getBoundingClientRect().top + 8);
+    const top = Math.round(Math.max(0, (control?.getBoundingClientRect().bottom ?? box.top) - box.top + 8));
+    const bottom = Math.round(Math.max(0, box.bottom - strip.getBoundingClientRect().top + 8));
     if (!(top + bottom > 0) || top + bottom > box.height * 0.8) return;
-    padded = true;
-    band = [top + 14, box.height - bottom - 14];
+    band = [top + 2, box.height - bottom - 2];
+    if (padFor === bottom) return;
+    if (padFor != null && root.classList.contains('go-search')) return; // the keyboard is up: the map is not moved under it
+    padFor = bottom; padded = true;
     map.setPadding({ top, bottom, left: 0, right: 0 });
     // Centre on the rider again inside the padded view, through locate so the address guard (S3) knows this centre.
     if (locate.active && locate.lastCentre && !moved) locate.start({});
@@ -140,8 +145,9 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
   }
 
   // The search is one round button in Go; it opens to the full field while it has the focus.
-  const searchIn = () => root.classList.add('go-search');
-  const searchOut = () => setTimeout(() => { if (!finder?.contains(document.activeElement)) root.classList.remove('go-search'); }, 0);
+  // The switch moves down a row while it is open, so the markers are placed again each time.
+  const searchIn = () => { root.classList.add('go-search'); schedule(); };
+  const searchOut = () => setTimeout(() => { if (!finder?.contains(document.activeElement)) { root.classList.remove('go-search'); if (on) schedule(); } }, 0);
 
   async function enter({ ask = true } = {}) {
     if (on) return;
@@ -186,7 +192,8 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els 
     live.go.clear(); // also puts the quiet map back
     root.classList.remove('go', 'go-search');
     try { for (const id of DOT) if (map.getLayer?.(id)) map.moveLayer(id); } catch { /* style changing */ }
-    if (padded) { padded = false; band = null; map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); }
+    if (padded) map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+    padded = false; band = null; padFor = null;
     line.hidden = true; line.textContent = ''; line.classList.remove('sr');
     strip.hidden = true; strip.replaceChildren();
     root.style.removeProperty('--go-lift');
