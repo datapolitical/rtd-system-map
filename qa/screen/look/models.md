@@ -1,12 +1,54 @@
 # Which model for which step, and which steps need no model
 
-Stage 4c. The routine run (`npm run check:screen`) makes **zero model calls**. The weekly run (`npm run check:screen:weekly`) adds the few
-steps a rule cannot do, on one model through OpenCode (`look/model.mjs`), named once in `config.mjs` (`look.model`). No premium-family
-model is ever used: `opencodeCommand` refuses such a name. Only the map's own captures are sent.
+Stage 4c, extended in 4d. The routine run (`npm run check:screen`) makes **zero model calls**. The weekly run (`npm run check:screen:weekly`) adds the few
+steps a rule cannot do, on one model named once in `config.mjs` (`look.model`), through `look/model.mjs`, which picks the engine from the name
+(OpenCode by default, the Claude Code command line for a `claude-*` name, Codex for a `gpt-*` name). The weekly step may name any of the three
+engines' premium models, but only one listed in `look.premium`; any other premium name is refused, and the routine run never loads the model code.
+Only the map's own captures are sent.
+
+## Stronger model (4d)
+
+**Not measured: neither premium model could be called from the Mac this job ran on, so no premium model was chosen and `look.model` is unchanged.**
+Opus (`claude-opus-5-5`, Claude Code engine): the command line on that Mac was not logged in ("Not logged in"), so the first call failed. Astra
+(`gpt-6.3-astra`): Codex answered "not supported when using Codex with a ChatGPT account", and the OpenCode fallback `opencode/gpt-6.3-astra`
+answered 402 because that provider's balance was empty. OpenCode lists Astra at 8 dollars input and 40 output per million tokens (base tier), so a
+weekly run is expected to cost several dollars once it can run; that is an estimate from the price list, not a measurement. Model calls made: 0
+(of the 120 allowed); Astra spend: 0. The inputs are reproduced and ready: the pins capture gave the same 64-label reading selection (the 4c rows'
+keys, text and boxes all matched) and the same 40-finding audit sample (ids and keys identical to `audit-muse-index.json`), so each arm is one
+command once a model is reachable (`look/read-rider.mjs run`, `look/audit.mjs run --per-call 10|1`, `npm run check:screen:weekly -- --from ... `).
+
+| model | reading clean / spread / pinned (1x, 10 per call) | audit agreement single vs batched (/40) | journeys (/24) | tokens and cost per weekly run |
+| --- | --- | --- | --- | --- |
+| Haiku (stored, stage 4b) | 21/30 clean; pinned 3/4 exact (Eastlake one digit off); spread: see `notes/look-b.md` | not stored by label | not run | not run |
+| Muse Ember 1.1 (free, chosen) | 17/30 / 14/30 / 3/4 | 22/40 | 5/24 on the old truths (see below) | 336,527 tokens, cost 0 |
+| Qwen3.8-max | 26/30 / 21/30 / 4/4 | not measured | not measured | not measured (reading: 54,247 tokens, 0.43) |
+| Opus | not measured (Claude Code not logged in) | not measured | not measured | not measured |
+| Astra | not measured (Codex: model not supported on the account; OpenCode: balance empty) | not measured | not measured | not measured (price list: 8 / 40 dollars per million) |
+
+## Journey questions: the expected answers were wrong (fixed in 4d)
+
+Before any model was blamed, the 24 questions' expected answers (`truth`) were checked against `public/data/stations.geojson` and
+`qa/screen/look/weekly.mjs` was fixed; no model call was needed. Faults found in `muse-weekly-model-report.json`:
+
+- The truth for "which lines stop at X" was the lines of the one drawn mark nearest the label (a mark carries only the lines drawn through it).
+  Union Stn got "N", "A" or "B, G" in three different questions; the station file says A, B, C, E, G, N, W. Truth now comes from the stations file.
+- A name label was joined to the nearest station mark within 80 px, whatever its name, so "Denver Airport" was asked with the truth of an Eastlake mark
+  ("N"). Now a label names a station only when its first word is the station's and that station's own mark is in the view.
+- The same station was asked up to three times in a view (one question per mark), and "ride from Eastlake to Eastlake" was asked because two marks
+  of one station counted as two stations. One question per station; the two ends of a ride must be different stations.
+- Scoring compared the answer as a whole string, so "A, B, C, E, G, N and W lines." was wrong against "A, B, C, E, G, N, W". Lines are now compared as
+  sets and a ride question as yes or no (on yes, a shared line named); a trace-wrong needs the same wrong answer twice, as before.
+  Test: `test/screen-trace.test.mjs`.
+
+So the 5/24 of 4c is not a measure of the model: most expected answers were wrong. The questions changed, so rescoring needs new calls,
+which could not be made.
+
+Journey questions: not trusted. Reason: with the corrected questions no model has answered them yet (no premium model was reachable and the 4c
+answers were scored against wrong truths), so there is no count of 20 of 24 with repeated wrong answers to show.
 
 ## Measured on the chosen model
 
-(Numbers from the Mac run of stage 4c, added below under "Muse measured".)
+(Numbers from the Mac run of stage 4c, below under "Muse measured"; the weekly journey scores there used the old, wrong expected answers.)
 
 Earlier results to compare with (stage 4b, an earlier picture-reading model, 1x crops of the rider's screen, ten per call;
 `notes/look-b.md`, `notes/look/rider-1x-rows.json`): clean controls read exactly 21 of 30; the four pinned names: Eastlake one digit off,
