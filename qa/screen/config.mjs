@@ -4,10 +4,10 @@ export const CONFIG = {
   // label-covered (calibrated on pin 1 and the judged crops of notes/first-run.md, see notes/detect-run.md)
   covered: {
     struck: 0.05,       // coveredPx: ink lands on the name. Denver Airport (0.074) and Wheat Ridge (0.059) are struck and read.
-    lost: 0.50,         // coveredPx with `covered` at least lostLetters. Was 0.20 (Eastlake 0.208, RidgeGate 0.243). A model asked to type the name read 24 of the 32 labels the 0.20 rule called lost exactly, and 91% or more of every band up to 0.50; only from 0.50 does it fail half the time (look/models.md, notes/look-audit.md, reading test)
+    lost: 0.20,         // coveredPx with `covered` at least lostLetters: Eastlake (0.208), RidgeGate (0.243) lose letters a reader must guess on a phone. A model reading the 3x crop typed 24 of the 32 labels this level calls lost (notes/look-audit.md); the owner-judged phone screenshots win until the reading test is repeated at rider scale.
     lostLetters: 0.5,   // letter-level `covered`: half the name's pixels sit in letters that are hit. Both numbers must agree for "lost".
     shortChars: 8,      // names of at most this many letters ("Union Stn", "Lincoln") are read from fewer letters, but known by sight:
-    shortLost: 0.50,    //   the same line for short names: read exactly at 11 of 12 in the 0.30 to 0.50 band, so no separate level (Union Stn at 8.9 is 0.335 and reads; the letter rule alone said 1.0).
+    shortLost: 0.40,    //   they are lost only above this coveredPx (Union Stn at 8.9 is 0.335 and reads; the letter rule alone said 1.0).
     minCause: 0.3,      // share of the covered pixels that a line or another label explains (coveredBy); below it the text is just faint against plain ground
     hiddenSkip: 0.5,    // a label this much hidden by a control is reported as under a control, not as covered (judged sheet: seven of 25 were that)
     underSkip: 0.5,     // box mostly inside a control's box: the control's finding, not this one's
@@ -83,7 +83,7 @@ export const CONFIG = {
   // detector sets per finding (it never raises one). Kinds not listed keep the detector's own severity.
   severity: {
     'end-detached': 'note',        // 12% real (3 of 25): the end badge sits beside the station name by design at every drawing but the regional one; the sentence measures to a badge the line is not meant to reach
-    'label-covered': 'note',       // 32% real (8 of 25), and 28% (7 of 25) on a second sample after the levels moved: the sentence says "bus painted over it" and "strike it" where the picture shows rail, streets or nothing; names read up to coveredPx 0.50. Level `lost` (0.50 and over) is the only one worth a person's eye
+    // label-covered: not capped. The detector sets struck as a note and lost as a fault; the audit (32% real) is to be repeated after its sentences are reworded.
     'label-faint': 'note',         // 56% real (14 of 25): light-theme street names and bus numbers on a white halo read fine; the dark-theme street names are real
     'label-far': 'note',           // 4% confirmable (1 of 25 true, 21 cannot tell): distances are not visible on a crop; Yale-like floats are the exception
     'label-overlap': 'note',       // the one finding is real but its sentence is false (the names sit close, they do not overlap)
