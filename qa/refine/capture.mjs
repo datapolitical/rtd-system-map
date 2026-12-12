@@ -23,7 +23,7 @@ const VARIANTS = {
   'A-big': 'golook=list&gomap=quiet&gomark=big&gosearch=0',        // A with today's pills (at most 4, one per route)
   'A-search': 'golook=list&gomap=quiet&gomark=small',              // A with the search bar kept
 };
-const ONLY = args.only ? args.only.split(',') : Object.keys(VARIANTS);
+const ONLY = args.only ? args.only.split(',') : Object.keys(VARIANTS).filter((k) => k !== 'now');
 
 const REC_S = 1791931814, REC_MS = REC_S * 1000; // the feed header's own time: 2026-10-13T22:50:14Z
 const vf = vehiclesFrom(decodeFeed(new Uint8Array(fs.readFileSync('qa/fade-review/recorded/VehiclePosition-2026-10-13T1650-MDT.pb'))));
@@ -69,6 +69,7 @@ try {
       panel: document.querySelector('#go-strip')?.innerText.replace(/\s+/g, ' ').trim().slice(0, 400),
       strip: (() => { const b = document.querySelector('#go-strip').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; })(),
       zoom: +window.sheetsMap.getZoom().toFixed(2),
+      quiet: (() => { const m = window.sheetsMap, out = { lines: 0, dimmed: 0, sample: [] }; for (const id of m.getLayersOrder()) { const l = m.getLayer(id); if (l.type !== 'line' || !/^(sheet-|routes-)/.test(String(l.source))) continue; out.lines++; const v = m.getPaintProperty(id, 'line-opacity'); if (v !== undefined) { out.dimmed++; if (out.sample.length < 2) out.sample.push(`${id}=${JSON.stringify(v)}`); } } return out; })(),
     }));
     log.push({ tag, ...d, errors: errors.slice(0, 3) });
     console.log(tag, JSON.stringify(d), errors.length ? `PAGEERRORS ${errors.slice(0, 3).join(' | ')}` : '');

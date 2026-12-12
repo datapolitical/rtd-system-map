@@ -49,6 +49,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
   function update() {
     if (!on || !features) return;
     dotUnderPills();
+    if (look.quiet) live.go.quiet?.(true); // again on each refresh: a swapped drawing has its own layers
     const o = origin();
     const now = Date.now();
     near = nearestStops(features, o.at);
@@ -59,6 +60,7 @@ export function initGo({ map, live, locate, loadStops, loadDepartures, liveCode,
       const serves = new Set(String(near[0].routes).split(/[,\s]+/).filter(Boolean));
       if (serves.size) list = list.filter((b) => serves.has(String(b.route)));
     }
+    if (small) list = [...soonestEach(list), ...list.filter((b) => !soonestEach(list).includes(b))]; // every route gets its marker before any route gets a second
     const rider = map.project(o.at);
     lastPills = declutter(list, (at) => { const q = map.project(at); return [q.x, q.y]; }, { avoid: [rider.x, rider.y], band, ...(small ? { most: 6, oneEach: false, small: 0.8 } : {}) },
       (at, dx, dy) => { const q = map.project(at), u = map.unproject([q.x + dx, q.y + dy]); return [u.lng, u.lat]; });

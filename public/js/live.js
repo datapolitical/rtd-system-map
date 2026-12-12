@@ -29,9 +29,6 @@ export function goLayers(theme) {
   // above the names, so a name yields to a pill. No time/distance label sits beside them (Chris, 2026-12-11): the chips carry the words.
   const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false };
   return [
-    // Go's quiet map: one wash of the ground's own colour over the network and under every name, shown only while Go is on,
-    // so the vehicles heading the rider's way are what the eye lands on. Hidden otherwise: nothing else changes.
-    { id: 'live-go-veil', type: 'background', layout: { visibility: 'none' }, paint: { 'background-color': p.ground, 'background-opacity': 0.5 } },
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
       layout: { ...common, 'icon-image': 'live-go-tip-white', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': ['coalesce', ['get', 'k'], 1] } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE,
@@ -472,10 +469,26 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   // Go (#400) reads what Live already holds: the vehicles it drew (with their trips and real bearings),
   // the alerts it drew and the snapshot's feed time. Nothing here is asked of the relay again.
   const FADED = ['*', 0.4, offOpacity];
+  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and alert badges step back so
+  // the vehicles heading their way are what the eye lands on. Paint only. It is set again on every Go refresh, because
+  // the map swaps drawings as it zooms and a new style has its own layers; leaving Go puts each value back.
+  const QUIET = 0.45;
   let goQuiet = false;
+  const ours = (v) => v === QUIET || (Array.isArray(v) && v[0] === '*' && v[1] === QUIET);
   function quietMap() {
-    if (typeof map.getStyle !== 'function') return;
-    for (const l of map.getStyle()?.layers ?? []) if (l.id.startsWith('live-go-veil')) map.setLayoutProperty(l.id, 'visibility', goQuiet ? 'visible' : 'none');
+    const ids = map.getLayersOrder?.() ?? [];
+    for (const id of ids) {
+      const l = map.getLayer(id);
+      if (!l) continue;
+      const drawn = typeof l.source === 'string' && /^(sheet-|routes-)/.test(l.source);
+      const props = drawn && l.type === 'line' ? ['line-opacity'] : drawn && l.type === 'circle' ? ['circle-opacity', 'circle-stroke-opacity']
+        : id.startsWith('live-alert') ? ['icon-opacity'] : [];
+      for (const prop of props) {
+        const now = map.getPaintProperty(id, prop);
+        if (goQuiet && !ours(now)) map.setPaintProperty(id, prop, now === undefined || now === null ? QUIET : ['*', QUIET, now]);
+        else if (!goQuiet && ours(now)) map.setPaintProperty(id, prop, Array.isArray(now) ? now[2] : null);
+      }
+    }
   }
   function fadeMarks() {
     if (typeof map.getStyle !== 'function') return;
@@ -515,7 +528,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     fade(on) { goFaded = on; fadeMarks(); },
     // The fill of a route's pill, for the same badge in Go's list.
     fill: (route) => pillFor.get(route)?.replace('live-go-pill-', '#') ?? null,
-    quiet(on) { if (!!on === goQuiet) return; goQuiet = !!on; quietMap(); fadeMarks(); },
+    quiet(on) { const was = goQuiet; goQuiet = !!on; quietMap(); if (was !== goQuiet) fadeMarks(); },
   };
   // QA hooks ship only when the page is asked for them (?qa=1, the capture scripts);
   // a rider's page never exposes snapshot/treatment injection.
