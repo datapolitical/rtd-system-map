@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile, execFileSync } from 'node:child_process';
+import { collectAll, buildPRQuery } from './sources.mjs';
 
 const PORT = +(process.argv[2] || process.env.PORT) || 8795;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,9 +35,6 @@ function usage() {
   const t = v.snapshots?.at(-1)?.t;
   return { ...v, stale: !t || !(Date.now() - new Date(t) <= USAGE_STALE_MIN * 60e3) };
 }
-// Jobs: facts and plain summaries for each running job, written by a collector
-// on the machine that runs the agents (ignored by git; see CLAUDE.md, "Status page").
-const JOBS = process.env.JOBS_FILE || path.join(ROOT, 'status/jobs.json');
 const THUMBS = path.join(os.tmpdir(), 'repo-status-thumbs');
 const SIPS = fs.existsSync('/usr/bin/sips');
 const GH = process.env.GH || ['/opt/homebrew/bin/gh', '/usr/local/bin/gh', '/usr/bin/gh'].find((p) => fs.existsSync(p)) || 'gh';
@@ -272,13 +270,32 @@ const sendFile = (res, p, type) => {
   res.writeHead(200, { 'content-type': type, 'cache-control': 'max-age=60' });
   fs.createReadStream(p).on('error', () => res.end()).pipe(res);
 };
-http.createServer((req, res) => {
+// Live-everything collectors (sources.mjs): read at request time, cached 45s.
+const liveCfg = {
+  questionsDir: process.env.QUESTIONS_DIR || '/srv/projects/questions',
+  usageUrl: process.env.CODEXBAR_URL || 'http://127.0.0.1:8082/codexbar-data/snapshot',
+  usageHost: process.env.CODEXBAR_HOST || '',
+  manifestUrl: process.env.LIVE_MANIFEST_URL || 'https://map.chrisfnicholson.com/deploy-manifest.json',
+  ghBin: GH, aoBin: process.env.AO_BIN || 'ao', macDb: process.env.MAC_JOBS_DB,
+  gitDirs: [ROOT],
+};
+let liveMemo = { at: 0, p: null };
+const collectLive = () => {
+  if (liveMemo.p && Date.now() - liveMemo.at < 45000) return liveMemo.p;
+  liveMemo.at = Date.now();
+  liveMemo.p = collectAll({ ...liveCfg, gitDirs: [ROOT, ...worktrees().map((w) => w.dir)] }, buildPRQuery(OWNER || '', NAME || ''))
+    .catch((e) => ({ errors: { live: String(e.message || e) } }));
+  return liveMemo.p;
+};
+
+http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/api') {
     if (Date.now() - gh.at > 60000) refresh();
+    const live = await collectLive();
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     const { busy, ...g } = gh;
-    return res.end(JSON.stringify({ now: new Date(), repo: OWNER ? `${OWNER}/${NAME}` : '', waitLabel: WAIT, ...g, usage: usage(), jobs: safe(() => JSON.parse(fs.readFileSync(JOBS, 'utf8')), null), sessions: sessions(), hermes: hermes(), agents: agents(), captures: captures(), commits: commits() }));
+    return res.end(JSON.stringify({ now: new Date(), repo: OWNER ? `${OWNER}/${NAME}` : '', waitLabel: WAIT, ...g, usage: usage(), live, sessions: sessions(), hermes: hermes(), agents: agents(), captures: captures(), commits: commits() }));
   }
   if (u.pathname === '/img' || u.pathname === '/thumb') {
     const p = path.resolve(u.searchParams.get('p') || '');
