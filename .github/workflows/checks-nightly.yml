@@ -6,6 +6,10 @@
 # here: Chris stopped them on 2026-11-13 because they failed every night
 # without finding faults he hadn't, and slowed work down. They can still be
 # run by hand. This watchdog now exercises the sheet map, not Classic.
+#
+# The second job, `screen` (stage 6), runs the screen checks' rules only, with no model, and files what is new as
+# GitHub issues (qa/screen/notes/nightly.md). It was added knowing the above: it never fails for a map fault, never
+# blocks a pull request, and opens an issue only for something new.
 name: Checks (nightly)
 
 on:
@@ -14,10 +18,16 @@ on:
     # Cloudflare's own hourly rebuild has had time to finish.
     - cron: '20 8 * * *'
   workflow_dispatch:
+    inputs:
+      compare_with:
+        description: 'Run id of an earlier run of this job: play its issues first, then show what tonight would do after them (dry runs only)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
   issues: write
+  actions: read
 
 concurrency:
   group: checks-nightly
@@ -56,3 +66,56 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node qa/checks/github.mjs issues --site "https://rtd-system-map.pages.dev" --close
+
+  # The screen checks' own nightly: rules only, no model, against the live site and its data (qa/screen/notes/nightly.md).
+  # It never fails for a map fault and never blocks a pull request; it fails only if the run itself crashes. On main it
+  # files the night's issues; on any other branch it is a dry run that writes what it would do to the job summary.
+  screen:
+    needs: checks
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: The no-browser and browser screen checks, rules only
+        run: npm run check:nightly -- --out qa/.scratch/screen/nightly
+      - name: Earlier run to compare with
+        if: github.event.inputs.compare_with != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh run download "${{ github.event.inputs.compare_with }}" --name "screen-nightly-${{ github.event.inputs.compare_with }}" --dir "$RUNNER_TEMP/previous"
+      - name: Issues (main files them; any other branch only says what it would do)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          args="--nightly qa/.scratch/screen/nightly/nightly.json --repo ${{ github.repository }} --summary qa/.scratch/screen/nightly/issues-summary.md"
+          if [ "${{ github.ref_name }}" != "main" ]; then args="$args --dry-run"; fi
+          if [ -f "$RUNNER_TEMP/previous/nightly.json" ]; then args="$args --dry-run --simulate-after $RUNNER_TEMP/previous/nightly.json"; fi
+          npm run check:nightly:issues -- $args
+      - name: Job summary
+        if: always()
+        run: |
+          d=qa/.scratch/screen/nightly
+          if [ -f $d/nightly.json ]; then node -e 'const d=JSON.parse(require("fs").readFileSync(process.argv[1]));console.log("## Screen checks, nightly\n\n```json\n"+JSON.stringify(d.summary,null,1)+"\n```")' $d/nightly.json >> "$GITHUB_STEP_SUMMARY"; else echo "The nightly run wrote no nightly.json." >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f $d/issues-summary.md ]; then cat $d/issues-summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Upload nightly.json, the report and the crops
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screen-nightly-${{ github.run_id }}
+          path: |
+            qa/.scratch/screen/nightly/nightly.json
+            qa/.scratch/screen/nightly/issues-summary.md
+            qa/.scratch/screen/nightly/browser/report.html
+            qa/.scratch/screen/nightly/browser/findings.json
+            qa/.scratch/screen/nightly/browser/summary.json
+            qa/.scratch/screen/nightly/browser/crops/
+            qa/.scratch/screen/nightly/data/report.md
+            qa/.scratch/screen/nightly/data/summary.json
+          if-no-files-found: warn

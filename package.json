@@ -34,6 +34,8 @@
     "check:screen": "scripts/qa-heavy.sh node qa/screen/run.mjs",
     "check:screen:weekly": "scripts/qa-heavy.sh node qa/screen/run.mjs --weekly",
     "check:screen:data": "node qa/screen/data-checks.mjs",
+    "check:nightly": "node qa/screen/nightly.mjs",
+    "check:nightly:issues": "node qa/screen/issues.mjs",
     "check:plan": "node scripts/check-plan.mjs",
     "sweep:classic": "node qa/sweep/sweep.mjs",
     "watch:rtd": "node refresh/watch.mjs",

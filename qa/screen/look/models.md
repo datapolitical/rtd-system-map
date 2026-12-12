@@ -142,3 +142,5 @@ What stays for a model, then: the weekly critique and the journey questions with
 second call agrees; `trace-wrong` only when the second call gives the same wrong answer.
 
 Rules added in this stage: `control-unnamed` and `thumb-reach` (`detect/controls.mjs`, both notes; threshold `config.controls.reachTop`).
+
+Journey questions: not trusted. The model answered 5 of 24 right and was wrong the same way twice on 15 (weekly step above), so `trace-wrong` files no issue. Change this line to `Journey questions: trusted` only after a reading test shows the questions are answered right more often than they are wrong.
