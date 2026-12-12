@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { compareToSource } from './compare.mjs';
 import { auditSheet, sampleStations } from './checks.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 
@@ -48,9 +49,7 @@ try {
     const response = await context.request.get(new URL(relative, base).href);
     if (!response.ok()) throw new Error(`${relative}: HTTP ${response.status()}`);
     const bytes = await response.body();
-    const expected = await fs.readFile(path.join(publicRoot, relative));
-    if (hash(bytes) !== hash(expected)) throw new Error(`${relative}: server bytes differ from --source-root`);
-    report.files[relative] = { sha256: hash(bytes), bytes: bytes.length };
+    report.files[relative] = await compareToSource(relative, bytes, publicRoot);
     return bytes;
   };
   const load = async (name) => JSON.parse(await readPublic(`data/${name}`));

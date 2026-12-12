@@ -37,6 +37,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { evidenceProblem } from './verdict.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = (process.env.RTD_SITE_URL ?? 'https://rtd-system-map.pages.dev').replace(/\/$/, '');
@@ -278,6 +279,14 @@ async function main() {
   } finally {
     if (!process.env.RTD_ROUND_SOURCE) run('git', ['-C', ROOT, 'worktree', 'remove', '--force', src], { quiet: true });
   }
+  // A run that saw nothing is not a quiet week: say so loudly and fail.
+  const problem = evidenceProblem(evidence);
+  if (problem) {
+    log(`evidence run broken: ${problem}`);
+    await alert('Map round BROKEN', `The round looked at nothing: ${problem}`.slice(0, 300), null, 1);
+    process.exitCode = 1;
+    return;
+  }
   const broken = (evidence.errors ?? []).filter((e) => e.kind === 'runner').map((e) => e.message.split('\n')[0]);
 
   // Check findings: new since last week's round, or proposed then and not picked.
@@ -323,6 +332,6 @@ async function main() {
 
 main().catch(async (e) => {
   console.error(e);
-  await alert('Map round failed', String(e.message ?? e).slice(0, 300)).catch(() => {});
+  await alert('Map round failed', String(e.message ?? e).slice(0, 300), null, 1).catch(() => {});
   process.exitCode = 1;
 });
