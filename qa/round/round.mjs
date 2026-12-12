@@ -276,7 +276,7 @@ async function main() {
   if (!DRY) writeJson(path.join(STATE, 'left.json'), left);
 
   const src = source();
-  let evidence;
+  let evidence, dataNote = '';
   try {
     const commit = run('git', ['-C', src, 'rev-parse', '--short', 'HEAD'], { quiet: true }).stdout.trim();
     log(`checks on origin/main ${commit}`);
@@ -287,6 +287,16 @@ async function main() {
     const served = await fetchServedData(path.join(dir, 'served-data'));
     run('node', ['qa/accuracy.mjs', '--json', path.join(dir, 'accuracy.json')], { cwd: src, env: { RTD_GTFS_ZIP: gtfs, RTD_DATA_DIR: served } });
     fs.rmSync(gtfs, { force: true });
+    // The no-browser screen checks (qa/screen/data-checks.mjs): one step that
+    // cannot stop the round. Its summary and pin score join the report; a
+    // failure (often: a fresh checkout has no built public/data) is one line.
+    try {
+      const r = run('node', ['qa/screen/data-checks.mjs', '--out', path.join(dir, 'screen-data')], { cwd: src });
+      const s = readJson(path.join(dir, 'screen-data', 'summary.json'), null);
+      dataNote = s?.summary
+        ? `Screen data checks: ${s.summary.total} findings (${s.summary.faults} faults); pins ${s.pins ? `${s.pins.summary.found + s.pins.summary.clean}/${s.pins.summary.judged} as expected` : 'not scored'}.`
+        : `Screen data checks did not finish (exit ${r.status}); the rest of the round ran anyway.`;
+    } catch (e) { dataNote = `Screen data checks failed to run: ${String(e.message ?? e).split('\n')[0]}; the rest of the round ran anyway.`; }
     evidence = readJson(path.join(dir, 'evidence', 'report.json'), { errors: [{ kind: 'runner', message: 'no report' }] });
     evidence.commit = commit;
   } finally {
@@ -322,6 +332,7 @@ async function main() {
   const info = [
     `Live map at ${evidence.commit ?? '?'}, data built ${evidence.dataBuilt ?? '?'}. Looked at ${evidence.captures?.length ?? 0} captures (${(evidence.sample ?? []).filter((s) => s.view.startsWith('sample')).map((s) => s.station).filter((s, i, a) => a.indexOf(s) === i).join(', ') || 'no sample'} this week, with Union Station, a shared station and a terminal).`,
     before ? `Checks: ${checks.length} findings, ${newChecks.length} new since ${prevWeek}.` : `Checks: ${checks.length} findings. This is the first round, so they are the starting point; later rounds propose what is new.`,
+    dataNote,
     ...broken.map((b) => `The evidence run broke: ${b}`),
     note && `Last week's picks: ${note}`,
   ].filter(Boolean);
