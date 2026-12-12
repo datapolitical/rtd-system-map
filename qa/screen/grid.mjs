@@ -49,7 +49,210 @@ export function pinsSet(pins, { theme, viewport } = {}) {
   return [...byKey.values()];
 }
 
-export function viewsFor(set, { pins = [], ...opts } = {}) {
-  if (set === 'pins') return pinsSet(pins, opts);
-  throw new Error(`set "${set}" is not built yet (only "pins")`);
+
+// ---------------------------------------------------------------------------------------------
+// Stage 2: the other sets. Nothing here names a place: content comes from the built sheets
+// (sheet-<id>.geojson), names from stations.geojson and directory.json, zooms from the page.
+
+export const BUDGET = 350;          // views per theme in `grid` (the brief's budget)
+export const OVERLAP = 0.2;         // neighbours overlap by a fifth of the screen
+export const PICKS = { stations: 40, routes: 20 };
+export const SMOKE_BUSY = 4;        // busiest places added to the one-view-per-drawing smoke set
+// Kinds in a sheet that are network content (rail, bus lines, station marks); labels and stops are not.
+const CONTENT = new Set(['rail', 'bus', 'bus-pair', 'bus-street', 'station']);
+
+export function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export function hashSeed(s) { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+/** The default seed: the ISO week of `date`, so coverage accumulates week by week. */
+export function weekSeed(date = new Date()) {
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  const y0 = Date.UTC(d.getUTCFullYear(), 0, 1);
+  return `${d.getUTCFullYear()}-W${String(Math.ceil(((d - y0) / 86400000 + 1) / 7)).padStart(2, '0')}`;
+}
+export function shuffle(list, rand) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+const TILE = 512; // MapLibre's world size at zoom 0
+export const toPx = (lon, lat, zoom) => {
+  const s = TILE * 2 ** zoom, sin = Math.sin((lat * Math.PI) / 180);
+  return [((lon + 180) / 360) * s, (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s];
+};
+export const fromPx = (x, y, zoom) => {
+  const s = TILE * 2 ** zoom;
+  return [(x / s) * 360 - 180, (360 / Math.PI) * Math.atan(Math.exp((0.5 - y / s) * 2 * Math.PI)) - 90];
+};
+const round6 = (v) => Math.round(v * 1e5) / 1e5;
+
+/**
+ * Points of a sheet's network content: every vertex and a point at least every `gap` metres along
+ * each line, flagged when the feature is a station mark. Returns [{lon, lat, station}].
+ */
+export function contentPoints(sheet, gap = 150) {
+  const out = [];
+  const mPerDeg = 111320;
+  for (const f of sheet.features ?? []) {
+    if (!CONTENT.has(f.properties?.kind)) continue;
+    const g = f.geometry, station = f.properties.kind === 'station';
+    const lines = g.type === 'Point' ? [[g.coordinates]] : g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+    for (const line of lines) {
+      for (let i = 0; i < line.length; i++) {
+        out.push({ lon: line[i][0], lat: line[i][1], station });
+        if (i + 1 < line.length) {
+          const dx = (line[i + 1][0] - line[i][0]) * Math.cos((line[i][1] * Math.PI) / 180) * mPerDeg, dy = (line[i + 1][1] - line[i][1]) * mPerDeg;
+          const n = Math.floor(Math.hypot(dx, dy) / gap);
+          for (let k = 1; k <= n; k++) { const t = k / (n + 1); out.push({ lon: line[i][0] + t * (line[i + 1][0] - line[i][0]), lat: line[i][1] + t * (line[i + 1][1] - line[i][1]), station: false }); }
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The views that tile a drawing's content at one zoom: a lattice whose step is (1 - OVERLAP) of the
+ * screen, so neighbours overlap by a fifth; a cell is kept when content falls in it. `station` marks
+ * cells that hold a station mark.
+ */
+export function tiles(points, zoom, vp) {
+  const sx = vp.w * (1 - OVERLAP), sy = vp.h * (1 - OVERLAP);
+  const cells = new Map();
+  for (const p of points) {
+    const [x, y] = toPx(p.lon, p.lat, zoom);
+    const i = Math.floor(x / sx), j = Math.floor(y / sy), k = `${i},${j}`;
+    const c = cells.get(k) ?? { i, j, station: false, n: 0 };
+    c.n++; c.station ||= p.station;
+    cells.set(k, c);
+  }
+  return [...cells.values()].map((c) => {
+    const [lon, lat] = fromPx((c.i + 0.5) * sx, (c.j + 0.5) * sy, zoom);
+    return { lat: round6(lat), lon: round6(lon), station: c.station, n: c.n };
+  });
+}
+
+/** Spread `budget` over groups, smallest first (water filling), so no group takes more than its share of what is left. */
+export function allocate(sizes, budget) {
+  const order = sizes.map((s, i) => [s, i]).sort((a, b) => a[0] - b[0]);
+  const out = new Array(sizes.length).fill(0);
+  let left = budget;
+  order.forEach(([s, i], k) => { const take = Math.min(s, Math.floor(left / (order.length - k))); out[i] = take; left -= take; });
+  return out;
+}
+
+const zoomName = ['bottom', 'middle', 'top'];
+
+/**
+ * The `grid` set for one theme/viewport. `sheets` is { [drawingId]: geojson }, `zooms` the page's bands.
+ * Returns { views, coverage } where coverage says per drawing how many content cells there were and
+ * how many views were kept.
+ */
+export function gridSet({ sheets, zooms, viewport = 'phone-bars', theme = 'dark', seed = weekSeed(), budget = BUDGET }) {
+  const vp = VIEWPORTS[viewport];
+  const rand = mulberry32(hashSeed(seed));
+  const bs = bands(zooms, zooms.max), groups = [];
+  for (const [idx, b] of bandZooms(bs).entries()) {
+    const sheet = sheets[bs[idx].id];
+    if (!sheet) continue;
+    const pts = contentPoints(sheet);
+    if (!pts.length) continue;
+    for (const [zi, name] of zoomName.entries()) {
+      const zoom = [b.bottom, b.middle, b.top][zi];
+      const cells = tiles(pts, zoom, vp);
+      groups.push({ drawing: b.id, zoom, name, cells });
+    }
+  }
+  const kept = allocate(groups.map((g) => g.cells.length), budget);
+  const views = [];
+  const coverage = {};
+  groups.forEach((g, gi) => {
+    // Every view that holds a rail station first; a seeded sample of the rest fills what is left.
+    const st = shuffle(g.cells.filter((c) => c.station), rand), rest = shuffle(g.cells.filter((c) => !c.station), rand);
+    const chosen = [...st, ...rest].slice(0, kept[gi]);
+    for (const c of chosen) views.push(mkView('grid', `grid-d${g.drawing}-${g.name}-${c.lat}_${c.lon}`, `drawing ${g.drawing} ${g.name}${c.station ? ', holds a station' : ''}`, theme, viewport, g.zoom, c.lat, c.lon, g.drawing));
+    const cov = (coverage[g.drawing] ??= { drawing: g.drawing, cells: 0, views: 0, stationCells: 0, stationViews: 0, zooms: {} });
+    cov.cells += g.cells.length; cov.views += chosen.length; cov.stationCells += st.length; cov.stationViews += chosen.filter((c) => c.station).length;
+    cov.zooms[g.name] = { zoom: g.zoom, cells: g.cells.length, views: chosen.length, share: round(chosen.length / g.cells.length), stationCells: st.length, stationViews: chosen.filter((c) => c.station).length };
+  });
+  for (const c of Object.values(coverage)) c.share = round(c.views / c.cells);
+  return { views, coverage, seed, budget };
+}
+
+function mkView(set, id, why, theme, viewport, zoom, lat, lon, drawing) {
+  return { id, set, why, theme, viewport, drawing, camera: { zoom, lat, lon } };
+}
+
+/** `around`: one place, every band's three zooms. */
+export function aroundSet({ zooms, place, theme = 'dark', viewport = 'phone-bars' }) {
+  const out = [];
+  for (const b of bandZooms(bands(zooms, zooms.max))) for (const [zi, name] of zoomName.entries()) {
+    const zoom = [b.bottom, b.middle, b.top][zi];
+    out.push(mkView('around', `around-d${b.id}-${name}`, `${place.name ?? 'place'}: drawing ${b.id} ${name}`, theme, viewport, zoom, place.lat, place.lon, b.id));
+  }
+  return out;
+}
+
+/** `smoke`: each drawing once at its middle zoom at the hub, then the busiest places (most content in one screen) at the top zoom of the first few drawings. */
+export function smokeSet({ sheets, zooms, hub, theme = 'dark', viewport = 'phone-bars', busy = SMOKE_BUSY }) {
+  const vp = VIEWPORTS[viewport], bs = bands(zooms, zooms.max), bz = bandZooms(bs), out = [];
+  for (const b of bz) out.push(mkView('smoke', `smoke-d${b.id}-hub`, `drawing ${b.id} middle, at the hub`, theme, viewport, b.middle, hub[1], hub[0], b.id));
+  // The busiest tile at the top of the drawings that have most content per screen: the ones where names crowd.
+  const crowd = [];
+  for (const [idx, b] of bz.entries()) {
+    const sheet = sheets[bs[idx].id];
+    if (!sheet) continue;
+    const t = tiles(contentPoints(sheet), b.top, vp).sort((a, c) => c.n - a.n)[0];
+    if (t) crowd.push({ b, t });
+  }
+  // Prefer the drawings in the middle of the range (3 to 5 of 8): small drawings are all hub, the large ones all streets.
+  crowd.sort((a, c) => c.t.n - a.t.n);
+  for (const { b, t } of crowd.slice(0, busy)) out.push(mkView('smoke', `smoke-d${b.id}-busy`, `drawing ${b.id} top, the busiest screen`, theme, viewport, b.top, t.lat, t.lon, b.id));
+  return out;
+}
+
+/** The sweep over drawing 0's band for the notes: each name of a pin, zoom lo to hi in steps. */
+export function sweepSet({ zooms, stations, names, theme = 'dark', viewport = 'phone', step = 0.25, drawing = 0 }) {
+  const bs = bands(zooms, zooms.max), b = bs.find((x) => x.id === drawing) ?? bs[0], out = [];
+  const flat = (s) => String(s).replace(/\s+/g, '');
+  const zs = []; for (let z = b.lo; z < b.hi - 0.01; z += step) zs.push(Math.round(z * 100) / 100);
+  zs.push(Math.round((b.hi - 0.01) * 100) / 100);
+  for (const name of names) {
+    const st = stations.find((s) => flat(s.properties.label ?? s.properties.name) === flat(name) || flat(s.properties.name) === flat(name));
+    if (!st) continue;
+    const [lon, lat] = st.geometry.coordinates;
+    for (const z of zs) out.push({ ...mkView('sweep', `sweep-${flat(name).slice(0, 14)}-${z}`, `sweep ${name} at ${z}`, theme, viewport, z, round6(lat), round6(lon), b.id), sweepName: name });
+  }
+  return out;
+}
+
+/** `picks`: what the page chooses. Each view is a search the page answers itself; its camera is read after. */
+export function picksSet({ stations, routes, seed = weekSeed(), theme = 'dark', viewport = 'phone-bars', counts = PICKS }) {
+  const rand = mulberry32(hashSeed(`picks|${seed}`));
+  const st = shuffle(stations.filter((s) => s.properties?.name), rand).slice(0, counts.stations);
+  const rt = shuffle(routes.filter((r) => r.route), rand).slice(0, counts.routes);
+  const mk = (kind, query, label, i) => ({ id: `pick-${kind}-${i}`, set: 'picks', why: `search for ${kind} ${label}`, theme, viewport, camera: null, pick: { kind, query, label } });
+  return [...st.map((s, i) => mk('station', s.properties.name, s.properties.name, i)), ...rt.map((r, i) => mk('route', String(r.route), `${r.route} ${r.name ?? ''}`.trim(), i))];
+}
+
+/** The same views in the other theme too (each run folder is per theme, so ids can repeat). */
+export const bothThemes = (views) => ['dark', 'light'].flatMap((theme) => views.map((v) => ({ ...v, theme })));
+
+/** The views of a named set. `data` is what run.mjs reads from the build and the page: { zooms, sheets, stations, routes, hub, place }. */
+export function viewsFor(set, { pins = [], data = {}, theme, viewport, seed, budget } = {}) {
+  const themes = !theme || theme === 'both' ? ['dark', 'light'] : [theme];
+  if (set === 'pins') return (theme === 'both' ? ['dark', 'light'] : [theme]).flatMap((t) => pinsSet(pins, { viewport, theme: t }));
+  const vp = viewport ?? 'phone-bars';
+  const per = (make) => themes.flatMap((t) => make(t));
+  if (set === 'grid') return per((t) => gridSet({ ...data, theme: t, viewport: vp, seed, budget }).views);
+  if (set === 'smoke') return per((t) => smokeSet({ ...data, theme: t, viewport: vp }));
+  if (set === 'around') return per((t) => aroundSet({ zooms: data.zooms, place: data.place, theme: t, viewport: vp }));
+  if (set === 'picks') return per((t) => picksSet({ ...data, theme: t, viewport: vp, seed }));
+  if (set === 'sweep') return sweepSet({ ...data, theme: theme && theme !== 'both' ? theme : 'dark', viewport: viewport ?? 'phone' });
+  throw new Error(`set "${set}" is unknown (pins, smoke, grid, around, picks, sweep)`);
 }
