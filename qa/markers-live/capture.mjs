@@ -1,18 +1,19 @@
 // Bus marker comparison (?marker=12 arrow banner vs ?marker=15 compact round) on the real map.
-//   PORT=8790 LIVE_PORT=8791 npm run dev ; npm run dev:live ; then
-//   PORT=8790 node qa/markers-live/capture.mjs
+// Remove existing PNGs for a fresh capture. With PORT and LIVE_PORT exported, start
+// npm run dev and npm run dev:live, then run:
+//   RERECORD=1 node qa/markers-live/capture.mjs
 // REAL vehicle positions are recorded once from the live relay and frozen, so all four shots of a
 // view (2 markers x 2 themes) show the same buses. View centres are derived from the site's served
 // route-stops.geojson (names / modes), picking the candidate with the most real buses in view.
 // The rotation sheet uses INJECTED test points (not vehicles), captioned as such.
-// Chromium, 390x844 CSS px, deviceScaleFactor 2 (PNGs are 780x1688).
+// Chromium, 390x844 CSS px, deviceScaleFactor 2, screenshots scaled to CSS px.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from '@playwright/test';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const BASE = (process.env.CHECK_URL || `http://127.0.0.1:${process.env.PORT || 8790}`).replace(/\/$/, '');
+const BASE = (process.env.CHECK_URL || `http://127.0.0.1:${process.env.PORT || 8788}`).replace(/\/$/, '');
 const OUT = path.resolve(HERE, '../.scratch/markers-live');
 const PUB = HERE; // PNGs are committed beside the script
 fs.mkdirSync(OUT, { recursive: true });
@@ -43,10 +44,10 @@ async function open(browser, theme, marker) {
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { try { localStorage.setItem('live', 'on'); } catch {} });
   await page.goto(`${BASE}/?qa=1&theme=${theme}${marker ? `&marker=${marker}` : ''}#13/${downtown[1]}/${downtown[0]}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.sheetsMap, null, { timeout: 90_000 });
+  await page.waitForFunction(() => Boolean(window.sheetsMap), null, { timeout: 90_000 });
   if (await page.evaluate(() => document.querySelector('#live-button')?.getAttribute('aria-pressed')) !== 'true') await page.click('#live-button');
-  await page.waitForFunction(() => { const m = window.sheetsMap; return m?.getSource('live-vehicles'); }, null, { timeout: 90_000 });
-  await page.waitForFunction(() => window.sheetsLive?.qa, null, { timeout: 90_000 });
+  await page.waitForFunction(() => Boolean(window.sheetsMap.getSource('live-vehicles')), null, { timeout: 90_000 });
+  await page.waitForFunction(() => Boolean(window.sheetsLive?.qa), null, { timeout: 90_000 });
   await page.waitForFunction(() => window.sheetsReady && window.sheetsMap.loaded(), null, { timeout: 90_000 }).catch(() => {});
   page.__errors = errors;
   return { context, page };
@@ -77,6 +78,10 @@ try {
   const feats = snap.data.features;
   report.recordedAt = snap.recordedAt;
   report.vehicles = { total: feats.length, bus: feats.filter((f) => f.properties.mode === 'bus').length, rail: feats.filter((f) => f.properties.mode === 'rail').length };
+  report.busRoutes = {};
+  for (const { properties: { mode, route } } of feats) {
+    if (mode === 'bus') report.busRoutes[route] = (report.busRoutes[route] ?? 0) + 1;
+  }
   console.log('recorded', report.vehicles);
 
   const best = (cands, z, mode) => {
@@ -92,16 +97,25 @@ try {
     { name: 'aline', c: pickC(air.length ? [airC, ...air] : [airC], 14), zooms: [14] },
     { name: 'downtown-low', c: downtown, zooms: [11], file: 'downtown' },
   ];
-  for (const v of V) report[v.name] = { center: v.c, buses14: feats.filter((f) => f.properties.mode === 'bus' && inView(v.c, f.geometry.coordinates, 14)).length, rail14: feats.filter((f) => f.properties.mode === 'rail' && inView(v.c, f.geometry.coordinates, 14)).length };
+  for (const v of V) {
+    const counts = Object.fromEntries(v.zooms.map((z) => {
+      const visible = feats.filter((f) => inView(v.c, f.geometry.coordinates, z));
+      return [z, { bus: visible.filter((f) => f.properties.mode === 'bus').length, rail: visible.filter((f) => f.properties.mode === 'rail').length }];
+    }));
+    report[v.name] = { center: v.c, counts };
+  }
 
   // 2. view shots
+  const missing = [];
   for (const theme of ['light', 'dark']) for (const marker of ['12', '15']) {
     const { context, page } = await open(browser, theme, marker);
     for (const v of V) for (const z of v.zooms) {
       if (z === 11 && theme === 'dark') continue;
       const file = `${v.file ?? v.name}-z${z}-m${marker}-${theme}.png`;
-      if (fs.existsSync(path.join(PUB, file))) continue;
-      await page.evaluate(({ c, z }) => window.sheetsMap.jumpTo({ center: c, zoom: z }), { c: v.c, z });
+      if (fs.existsSync(path.join(PUB, file))) { report.shots.push(file); continue; }
+      await page.evaluate(({ c, z }) => {
+        window.sheetsMap.jumpTo({ center: c, zoom: z });
+      }, { c: v.c, z });
       await page.keyboard.press('Escape');
       await settle(page);
       let ok = false;
@@ -120,38 +134,48 @@ try {
         fs.writeFileSync(path.join(PUB, file), buf); ok = true; console.log('shot', file);
         report.shots.push(file);
       }
-      if (!ok) console.log('FAILED', file);
+      if (!ok) missing.push(file);
     }
     if (page.__errors.length) console.log('page errors', theme, marker, page.__errors);
     await context.close();
   }
 
   // 3. rotation sheet: INJECTED points
+  const routes = ['15', 'FF', '15L', '120X', 'FreeRide'];
+  const bearings = Array.from({ length: 12 }, (_, row) => row * 30);
+  report.rotation = {};
+  const injectedCount = (page) => page.evaluate((expected) => {
+    const map = window.sheetsMap;
+    const sourceIds = new Set(map.querySourceFeatures('live-vehicles').map((feature) => String(feature.properties.id)));
+    if (sourceIds.size !== expected || [...sourceIds].some((id) => !id.startsWith('injected-'))) return null;
+    const layers = map.getStyle().layers.filter(({ id }) => /^live-buses(-|$)/.test(id)).map(({ id }) => id);
+    const rendered = map.queryRenderedFeatures({ layers }).map((feature) => String(feature.properties.id));
+    return rendered.every((id) => sourceIds.has(id)) ? new Set(rendered).size : null;
+  }, routes.length * bearings.length);
   for (const theme of ['light', 'dark']) for (const marker of ['12', '15']) {
-    if (fs.existsSync(path.join(PUB, `rotation-m${marker}-${theme}.png`))) continue;
+    const file = `rotation-m${marker}-${theme}.png`;
+    if (fs.existsSync(path.join(PUB, file))) { report.shots.push(file); continue; }
     const { context, page } = await open(browser, theme, marker);
-    await page.evaluate(({ c }) => window.sheetsMap.jumpTo({ center: c, zoom: 16 }), { c: civic });
+    await page.evaluate((center) => {
+      window.sheetsMap.jumpTo({ center, zoom: 16 });
+    }, civic);
     await page.keyboard.press('Escape');
     await settle(page);
-    const routes = ['15', 'FF', '120X'];
-    for (let a = 0; a < 6; a++) {
-      const info = await page.evaluate(({ routes }) => {
+    let ok = false;
+    for (let a = 0; a < 6 && !ok; a++) {
+      await page.evaluate(({ routes, bearings, theme }) => {
         const m = window.sheetsMap;
-        const cols = 4, dx = 92, dy = 150, x0 = 195 - dx * 1.5, y0 = 422 - dy;
-        const features = [], caps = [];
-        for (let i = 0; i < 12; i++) {
-          const x = x0 + (i % cols) * dx, y = y0 + Math.floor(i / cols) * dy + 10, ll = m.unproject([x, y]), b = i * 30;
-          features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [ll.lng, ll.lat] }, properties: { id: `injected-${i}`, route: routes[i % 3], mode: 'bus', bearing: b, off: false } });
-          caps.push({ x, y, b, route: routes[i % 3] });
-        }
-        m.getSource('live-vehicles').setData({ type: 'FeatureCollection', features });
-        return caps;
-      }, { routes });
-      // keep the relay from overwriting: wait a render, check
-      await page.waitForTimeout(1500);
-      await page.waitForFunction(() => window.sheetsMap.querySourceFeatures('live-vehicles').some((f) => String(f.properties.id).startsWith('injected-')), null, { timeout: 5000 }).catch(() => {});
-      if (!await isFrozen(page, 'injected-')) continue;
-      await page.evaluate(({ caps, theme }) => {
+        const x = (column) => 76 + column * 65;
+        const y = (row) => 136 + row * 53;
+        const features = bearings.flatMap((bearing, row) => routes.map((route, column) => {
+          const { lng, lat } = m.unproject([x(column), y(row)]);
+          return {
+            type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] },
+            properties: { id: `injected-${row}-${column}`, route, mode: 'bus', bearing, off: false },
+          };
+        }));
+        window.sheetsLive.qa.drawSnapshot({ type: 'FeatureCollection', features });
+
         document.getElementById('inj-cap')?.remove();
         const box = document.createElement('div'); box.id = 'inj-cap';
         box.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:99999;font:600 10px/1.1 system-ui;';
@@ -160,18 +184,31 @@ try {
         title.textContent = 'INJECTED test points, not real vehicles';
         title.style.cssText = `position:absolute;left:8px;top:8px;padding:3px 6px;background:#c00;color:#fff;font:700 11px system-ui;`;
         box.append(title);
-        for (const c of caps) { const d = document.createElement('div'); d.textContent = `${c.b}° ${c.route}`; d.style.cssText = `position:absolute;left:${c.x - 28}px;top:${c.y + 32}px;width:56px;text-align:center;color:${col};background:${bg};border-radius:3px;padding:1px 0`; box.append(d); }
+        const label = (value, left, top) => {
+          const d = document.createElement('div');
+          d.textContent = value;
+          d.style.cssText = `position:absolute;left:${left}px;top:${top}px;transform:translate(-50%,-50%);color:${col};background:${bg};border-radius:3px;padding:2px 4px`;
+          box.append(d);
+        };
+        label('Bearing', 25, 100);
+        routes.forEach((route, column) => label(route, x(column), 100));
+        bearings.forEach((bearing, row) => label(`${bearing}°`, 25, y(row)));
         document.body.append(box);
-      }, { caps: info, theme });
-      await page.waitForTimeout(300);
+      }, { routes, bearings, theme });
+      await settle(page);
+      const rendered = await injectedCount(page);
+      if (rendered === null) continue;
       const buf = await page.screenshot({ scale: 'css' });
-      if (!await isFrozen(page, 'injected-')) continue;
-      const file = `rotation-m${marker}-${theme}.png`;
+      if (await injectedCount(page) !== rendered) continue;
       fs.writeFileSync(path.join(PUB, file), buf); console.log('shot', file); report.shots.push(file);
-      break;
+      report.rotation[file] = { rendered, injected: routes.length * bearings.length };
+      ok = true;
     }
+    if (!ok) missing.push(file);
     await context.close();
   }
+  report.missing = missing;
 } finally { await browser.close(); }
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
 console.log(JSON.stringify(report, null, 1));
+if (report.missing.length) process.exitCode = 1;
