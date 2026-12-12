@@ -429,7 +429,7 @@ vehicles and alerts and adds, around the rider:
   straight-line distance at a walking-pace bus speed, where it does not) and
   how far. Tapping a row says "this is the one I'm catching": it becomes the
   first row and the large marker. Under the rows, one line: how many more are
-  on the map or the nearest stop, the alerts nearby, and why this is from the
+  heading this way or the nearest stop, the alerts nearby, and why this is from the
   map centre when it is;
 - a quiet map: the network's lines, stop rings and alert badges are drawn at
   under half strength and Live's small marks for other vehicles are left out,

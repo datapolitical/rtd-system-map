@@ -155,7 +155,7 @@ export function declutter(list, project, { step = 24, avoid = null, band = null,
   // Each marker is two boxes: the pill, and the pointer on the side it is heading. A new marker may not touch a box
   // of one already drawn, so a heading pointer is never hidden by a neighbour.
   const boxes = (x, y, b, size) => {
-    const [hw, hh] = pillHalf(b.route, size), out = [[x - hw + 2, y - hh + 2, x + hw - 2, y + hh - 2]];
+    const [hw, hh] = pillHalf(b.route, size), out = [[x - hw, y - hh, x + hw, y + hh]]; // its whole outline: two markers never touch rims
     if (b.bearing != null) {
       const k = tipScale(size), e = pillEdge(b.route, b.bearing, size) + TIP_GAP * k, t = b.bearing * RAD, r = TIP_HALF * k;
       out.push([x + Math.sin(t) * e - r, y - Math.cos(t) * e - r, x + Math.sin(t) * e + r, y - Math.cos(t) * e + r]);
@@ -230,12 +230,12 @@ export function arrival(b) {
 
 /**
  * Go's list: `rows` (one a route, soonest first, the picked route on top), and the `foot` under them: how many more
- * are on the map (else the nearest stop), the alerts nearby, and why this is from the map centre when it is.
+ * vehicles are coming than the rows show (else the nearest stop), the alerts nearby, and why this is from the map centre when it is.
  */
 export function goList({ order, from, alerts = 0, why = '', stop = null, rows = LIST_ROWS }) {
   const each = soonestEach(order).slice(0, rows), more = order.length - each.length;
   const title = !order.length ? 'Nothing is heading this way right now' : from === 'rider' ? 'Coming toward you' : 'Coming toward the map centre';
-  const foot = [more > 0 ? `+${more} more on the map` : stop ? `Nearest stop: ${stop.name} · ${distanceText(stop.dist)}` : '',
+  const foot = [more > 0 ? `+${more} more heading this way` : stop ? `Nearest stop: ${stop.name} · ${distanceText(stop.dist)}` : '',
     alerts ? `${alerts} alert${alerts === 1 ? '' : 's'} nearby` : '', why].filter(Boolean).join(' · ');
   return { title, rows: each.map(arrival), foot };
 }

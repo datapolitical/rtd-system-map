@@ -137,6 +137,8 @@ test('markers never sit on each other, on a neighbour\'s heading pointer or on t
   assert.deepEqual(stack.map((x) => x.route), ['204'], 'a marker on an earlier one is not drawn there');
   const rider = declutter([mark('r', '83D', 0)], () => [100, 100], { avoid: [100, 102] }, null);
   assert.equal(rider.length, 0, 'a marker on the rider\'s dot is not drawn there');
+  const rims = declutter([mark('a', '15L', 180), mark('b', '15L', 180)], (id) => ({ a: [100, 100], b: [100 + pillHalf('15L')[0] + pillHalf('15L', MARKER_TEXT.rest)[0] - 3, 100] }[id]), {}, null);
+  assert.equal(rims.length, 1, 'two markers whose rims would overlap by a few px are not both drawn there');
   const dips = declutter([mark('d', '16', 0)], () => [100, 595], { band: [100, 600] }, null);
   assert.equal(dips.length, 0, 'a marker whose edge would dip under the list is not drawn there, even with its centre clear');
   const beside = declutter([mark('a', '204', 0), mark('b', 'FF', 0)], () => [100, 110], { band: [80, 125] }, (id, dx, dy) => `${id}:${dx},${dy}`);
@@ -193,7 +195,7 @@ test('Go\'s list: one row a route, four at most, and a foot that says what else 
   const view = goList({ order: markerOrder(six, '16'), from: 'rider', alerts: 2 });
   assert.equal(view.title, 'Coming toward you');
   assert.deepEqual(view.rows.map((r) => r.route), ['16', '15', '15L', '0'], 'the picked route is the first row; no route twice');
-  assert.equal(view.foot, '+2 more on the map · 2 alerts nearby');
+  assert.equal(view.foot, '+2 more heading this way · 2 alerts nearby');
   const one = goList({ order: [b(1, '15', 1)], from: 'map', why: 'Location is off, so this is from the map centre', stop: { name: 'Colfax & Broadway', dist: 120 } });
   assert.equal(one.title, 'Coming toward the map centre');
   assert.equal(one.foot, `Nearest stop: Colfax & Broadway · ${distanceText(120)} · Location is off, so this is from the map centre`);
