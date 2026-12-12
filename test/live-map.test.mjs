@@ -127,8 +127,9 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
     assert.equal(train.paint['icon-opacity'][2], 0.45);
     assert.deepEqual(train.paint['text-opacity'], train.paint['icon-opacity']);
     assert.equal(train.layout['text-rotation-alignment'], 'viewport');
-    assert.equal(train.layout['text-allow-overlap'], true, 'a rendered train cannot lose its route to a label collision');
-    assert.equal(train.layout['text-ignore-placement'], true);
+    assert.equal(train.layout['text-allow-overlap'], false, 'a train letter drops when it meets a name or another letter; the pin never moves or drops (#426)');
+    assert.equal(train.layout['icon-allow-overlap'], true, 'a rendered train pin always draws');
+    assert.equal(train.layout['text-ignore-placement'], false);
   }
 });
 

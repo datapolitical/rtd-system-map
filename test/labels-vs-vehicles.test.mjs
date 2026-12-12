@@ -87,4 +87,7 @@ test('a train layer draws each pin at its reported place: no offset (#426)', () 
   const l = vehicleLayers('light').find((x) => x.id === 'live-trains');
   assert.equal(l.layout['icon-offset'], undefined);
   assert.equal(l.layout['text-offset'], undefined);
+  assert.equal(l.layout['icon-allow-overlap'], true, 'the pin always draws');
+  assert.equal(l.layout['text-optional'], true);
+  assert.equal(l.layout['text-allow-overlap'], false, 'a letter that meets a name or another letter drops, the pin stays');
 });

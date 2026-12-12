@@ -109,7 +109,9 @@ export function vehicleLayers(theme) {
         // A train is drawn at its reported place and heading, even on another train (Chris, 2026-12-11; #426): no offset.
         'icon-size': ['interpolate', ['linear'], ['zoom'], 9.75, 0.85, 16, 1.15],
         'text-field': ['get', 'route'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9.75, 9, 16, 13],
-        'text-allow-overlap': true, 'text-ignore-placement': true,
+        // Trains stacked on one spot all stay on it. Only the letter yields: the renderer drops a letter that meets a name or another
+        // letter (text-optional keeps the pin), so letters never print over each other (#366) and no mark moves (#426; Principles 1, 4).
+        'text-allow-overlap': false, 'text-ignore-placement': false,
       }, paint: { 'text-color': ['get', 'ink'], 'icon-opacity': offOpacity, 'text-opacity': offOpacity } },
   ];
 }
