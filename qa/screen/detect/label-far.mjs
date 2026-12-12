@@ -27,7 +27,7 @@ export function labelFar(records, config) {
       const leader = pointers.some((p) => p.box[0] < b[0] + b[2] + pad && p.box[0] + p.box[2] > b[0] - pad && p.box[1] < b[1] + b[3] + pad && p.box[1] + p.box[3] > b[1] - pad);
       out.push(make(rec, config, {
         kind: 'label-far', rule: 'LB-03', severity: nearer ? 'fault' : 'note', level: nearer ? 'nearer-other' : 'far', target: targetOf(rec, lab),
-        text: `"${squash(lab.text)}" sits ${dist.toFixed(0)} px from its own mark${nearer ? `, nearer another station's (${other.toFixed(0)} px)` : ''}${leader ? ', with a leader line' : ', with no leader line'}.`,
+        text: `"${squash(lab.text)}" has its box ${dist.toFixed(0)} px from its own mark${usual != null ? ` (the usual gap in this view is ${usual.toFixed(0)} px)` : ''}${nearer ? `, and ${other.toFixed(0)} px from another station's mark` : ''}${leader ? ', with a pointer beside it' : ''}.`,
         measure: { own: dist, usual, other: Number.isFinite(other) ? other : null, slip, leader }, threshold: { maxPx: max }, box: lab.box, extra: { leader },
       }));
     }

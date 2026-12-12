@@ -15,11 +15,11 @@ export function labelFaint(records, config) {
     };
     if (config.faint.perClass.includes(lab.cls)) {
       const have = perClass.get(lab.cls);
-      const next = { rec, f: { ...f, target: `class:${lab.cls}`, text: `The ${lab.cls} labels are drawn under 3:1 against their ground.` }, count: (have?.count ?? 0) + 1 };
+      const next = { rec, f: { ...f, target: `class:${lab.cls}`, text: `${Math.round(lab.faint * 100)}% of the text pixels of the ${lab.cls} labels measure under 3:1 against their ground.` }, count: (have?.count ?? 0) + 1 };
       if (!have || lab.faint > have.f.measure.faint) perClass.set(lab.cls, next); else have.count++;
       continue;
     }
-    out.push(make(rec, config, { ...f, target: targetOf(rec, lab), text: `"${squash(lab.text) || lab.cls}" is drawn under 3:1 against what is around it.` }));
+    out.push(make(rec, config, { ...f, target: targetOf(rec, lab), text: `${Math.round(lab.faint * 100)}% of the text pixels of "${squash(lab.text) || lab.cls}" measure under 3:1 against what is around them.` }));
   }
   for (const { rec, f, count } of perClass.values()) out.push(make(rec, config, { ...f, measure: { ...f.measure, shields: count } }));
   return out;

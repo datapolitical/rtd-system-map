@@ -308,7 +308,7 @@ export async function measureView(dir, { keep = false } = {}) {
     const bb = builtBox(f);
     if (!bb) continue;
     const host = labels.find((l) => l.cls === f.cls && l.text !== f.text && overlap(l.box, bb) / area(bb) >= T.merge);
-    if (host) (host.merged ??= []).push(f.text);
+    if (host) { (host.merged ??= []).push(f.text); (host.mergedGap ??= []).push(r1(Math.hypot(Math.max(host.box[0] - (bb[0] + bb[2]), bb[0] - (host.box[0] + host.box[2]), 0), Math.max(host.box[1] - (bb[1] + bb[3]), bb[1] - (host.box[1] + host.box[3]), 0)))); }
   }
   // Stray ink: A differs from B where neither a text glyph (with its halo) nor an icon explains it.
   const explained = dilate(lit, w, h, T.halo), explainedI = dilate(litI, w, h, 3);

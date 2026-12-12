@@ -7,6 +7,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { loadRecords } from './inputs.mjs';
+import { CONFIG } from './config.mjs';
 
 const dist = (a, b) => Math.hypot(a[0] + a[2] / 2 - b[0] - b[2] / 2, a[1] + a[3] / 2 - b[1] - b[3] / 2);
 const sq = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
@@ -40,6 +41,14 @@ async function crop(file, box, k = 1, pad = 24) {
   return cv;
 }
 
+/** The sentence for one difference: what was drawn one way and not the other, and nothing about why. Pure. */
+export function arrivalText(d) {
+  const what = d.kind === 'label' ? `The ${d.cls} name "${d.text}"` : `A ${d.cls ?? 'icon'} mark${d.id != null ? ` (id ${d.id})` : ''}`;
+  return d.side === 'move only'
+    ? `${what} is drawn when the camera is moved to this view, and is not drawn when this view's address is loaded fresh.`
+    : `${what} is drawn when this view's address is loaded fresh, and is not drawn when the camera is moved to this view.`;
+}
+
 export async function compareRuns(moveDir, linkDir, outDir) {
   const A = await loadRecords(moveDir), B = await loadRecords(linkDir);
   await mkdir(`${outDir}/crops`, { recursive: true });
@@ -53,6 +62,7 @@ export async function compareRuns(moveDir, linkDir, outDir) {
     let n = 0;
     for (const d of ds) {
       const f = { kind: 'arrival-differs', view: a.id, theme: a.theme, zoom: z, drawing: a.drawing, ...d };
+      f.text = arrivalText(d); f.key = `arrival-differs|${a.drawing}|${a.id}|${d.kind}|${d.text ?? d.cls}${d.id != null ? `#${d.id}` : ''}|${d.side}`; f.severity = CONFIG.severity['arrival-differs'] ?? 'fault';
       if (n++ < 6) {
         const [l, r] = await Promise.all([crop(`${a.dir}/rider.png`, d.box), crop(`${b.dir}/rider.png`, d.box)]);
         const cv = createCanvas(l.width + r.width + 8, Math.max(l.height, r.height)), cx = cv.getContext('2d');
@@ -60,6 +70,8 @@ export async function compareRuns(moveDir, linkDir, outDir) {
         cx.drawImage(l, 0, 0); cx.drawImage(r, l.width + 8, 0);
         f.crop = `crops/${a.id}-${d.kind}-${n}.png`;
         await writeFile(`${outDir}/${f.crop}`, cv.toBuffer('image/png'));
+        f.files = [`${outDir}/crops/${a.id}-${a.theme}-${d.kind}-${n}-move.png`, `${outDir}/crops/${a.id}-${a.theme}-${d.kind}-${n}-link.png`];
+        await writeFile(f.files[0], l.toBuffer('image/png')); await writeFile(f.files[1], r.toBuffer('image/png'));
       }
       findings.push(f);
     }

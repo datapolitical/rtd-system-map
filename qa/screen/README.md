@@ -242,7 +242,7 @@ Stage 3 added: the rail pass `R`, `lines.mjs` (centreline, width, wobble, gaps, 
 count), `detect/lines.mjs` (`end-detached`, `line-wobble`, `line-gap`, `mark-covered`, `mark-off-line`, `number-rotated`,
 `number-sparse`), line and mark plants, the five phone screenshots as views `shot-1` to `shot-5`, `--arrive link|move` and
 `arrival.mjs`, `wobble-sheet.mjs`. Stages 4 to 6 added the no-browser families (`truth`, `colour`, `shape`, `relations`, `steady`) and `data-checks.mjs`, which runs them
-together. Not built yet: look (model review), report.html, plan.
+together. Stage 4: `look/` (model reading test, audit), `report.mjs` (report.html, review.json). Not built yet: plan.
 Numbers and judgments: stage 2 `notes/detect-run.md`, stage 3 `notes/lines-run.md`.
 
 ```
