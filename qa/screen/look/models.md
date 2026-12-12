@@ -14,6 +14,113 @@ the other three exact; spread over `coveredPx` as in the table of `notes/look-b.
 Audit (`notes/look/audit-b-answers.json`, one finding per call): per-kind shares of true, false and cannot-tell in `notes/look/audit-rates.json`.
 The stored runs kept no per-label keys or pictures, so agreement with them is by rate, not by label.
 
+## Muse measured
+
+Measured 2026-12-12 on the pins capture (35 views, both themes), model `opencode-go/muse-ember-1.1-free`
+(the configured `look.model`), through OpenCode. Reading test selection: 4 pinned + 30 spread + 30 clean
+controls (`notes/look/muse-1x-b10.json`, `muse-3x-b10.json`, `muse-1x-single.json`). Outcomes are the
+reading test's own (`exact`, `one-off`, `wrong`, `cannot-read`); a `cannot-read` still records what the
+model typed.
+
+Reading accuracy on known answers:
+
+| arm | clean exact | spread exact | pinned exact |
+| --- | --- | --- | --- |
+| 1x, ten per call (7 calls) | 17/30 (12 cannot-read, 1 one-off) | 14/30 (14 cannot-read, 1 one-off, 1 wrong) | 3/4 |
+| 3x, ten per call (7 calls) | 29/30 (1 one-off) | 19/30 (11 cannot-read) | 0/4, all cannot-read |
+| 1x, one per call, pinned only (4 calls) | - | - | 2/4 |
+
+Pinned labels, as typed (person's judgement in brackets):
+
+| label (coveredPx) | 1x batched | 3x batched | 1x single |
+| --- | --- | --- | --- |
+| Eastlake 0.208 (lost) | "stlake / 124th Ave", cannot-read | "E stlake / 1 4th Ave", cannot-read | "stlake / 1:4th Ave", cannot-read |
+| RidgeGate 0.243 (lost) | "RidgeGate Parkway", exact | "RidgeGate Pa ay", cannot-read | "RidgeGate Parkway", exact |
+| Denver Airport 0.074 (read) | "Denver Airport", exact | "De ver Airport", cannot-read | "De ver Airport", cannot-read |
+| Wheat Ridge 0.059 (read) | "Wheat Ridge / Ward Road", exact | "W eat Ridge / Ward Road", cannot-read | "Wheat Ridge / Ward Road", exact |
+
+Spread exact rate by coveredPx band (1x batched; n=9 in the first band, 3 in each other):
+0-0.02: 5/9; 0.02-0.05: 1/3; 0.05-0.1: 1/3; 0.1-0.15: 2/3; 0.15-0.2: 1/3; 0.2-0.3: 2/3; 0.3-0.5: 0/3; 0.5-1: 2/3.
+At 3x the same bands read 8/9, 2/3, 2/3, 2/3, 3/3, 2/3, 0/3, 0/3: cleaner at low coverage, still nothing exact
+once at least 30% of the name is covered.
+
+Against the earlier model (above): at 1x its clean controls were exact 21/30; Muse reads 17/30. Its Eastlake
+was one digit off; Muse cannot read Eastlake at any scale tried. At 3x the earlier model read all four pinned
+names exactly; Muse reads none exactly at 3x (both "lost" names and both "read" names come back cannot-read,
+though the typed text is close). The one place Muse is ahead is clean controls at 3x (29/30). Because the 1x
+clean count is below 21/30 and Eastlake is worse, two other image-reading models were tried on the same
+selection at 1x, ten per call (7 calls each; `notes/look/qwen-1x-b10.json`, `notes/look/kimi-1x-b10.json`):
+
+| model | clean exact | spread exact | pinned exact | tokens (in+out) | reported cost | wall time |
+| --- | --- | --- | --- | --- | --- | --- |
+| qwen3.8-max | 26/30 | 21/30 | 4/4 | 54,247 | 0.4329 | 901 s (14.1 s/item) |
+| kimi-k3 | 20/30 | 18/30 | 4/4 | 140,681 | 0.8037 | 354 s (5.5 s/item) |
+
+Best on this test is qwen3.8-max: the only one above the earlier model's 21/30 clean controls, and all four
+pinned names exact. `look.model` in `config.mjs` is left unchanged for now: the two fallbacks were measured
+only on the reading test, not on the audit or the weekly step, and Muse reports no cost and reads clean
+controls 29/30 at 3x. Switching the configured model wants the same audit and weekly numbers for the
+fallback first.
+
+Audit (40 findings, 2 per kind from the pins run; `notes/look/audit-muse-index.json`,
+`audit-muse-single-answers.json`, `audit-muse-batched-answers.json`): with only 2 findings per kind the
+per-kind shares can only be 0%, 50% or 100%, so they are not comparable as rates with `audit-rates.json`
+(earlier model, up to 12 per kind). Overall Muse said true/false/cannot-tell 19/13/8 one finding per call
+and 24/11/5 ten findings per call. Per kind (prior true share from `audit-rates.json`; Muse one-per-call
+then ten-per-call, as true/false/cannot of 2):
+
+| kind | prior true | Muse 1/call | Muse 10/call |
+| --- | --- | --- | --- |
+| chrome-covers | 0% (8) | 0/2/0 | 2/0/0 |
+| chrome-faint | 20% (5) | 1/0/1 | 1/1/0 |
+| control-unnamed | no prior | 1/0/1 | 0/0/2 |
+| end-detached | 33% (12) | 1/1/0 | 2/0/0 |
+| gap-thin | no prior | 2/0/0 | 2/0/0 |
+| ink-thin | no prior | 1/0/1 | 2/0/0 |
+| label-covered | 25% (12) | 0/2/0 | 1/1/0 |
+| label-cut | 67% (12) | 2/0/0 | 2/0/0 |
+| label-faint | 50% (12) | 1/0/1 | 1/1/0 |
+| label-far | 17% (12) | 1/1/0 | 1/1/0 |
+| label-under-control | 75% (12) | 2/0/0 | 2/0/0 |
+| line-gap | 0% (4) | 0/2/0 | 0/2/0 |
+| line-wobble | 100% (3) | 1/1/0 | 2/0/0 |
+| mark-covered | 8% (12) | 0/2/0 | 0/2/0 |
+| mark-off-line | 50% (2) | 0/2/0 | 1/0/1 |
+| name-missing | 67% (3) | 2/0/0 | 0/2/0 |
+| names-uneven | 0% (12) | 1/0/1 | 1/1/0 |
+| number-rotated | 17% (12) | 2/0/0 | 2/0/0 |
+| number-sparse | 0% (12) | 1/0/1 | 0/0/2 |
+| thumb-reach | no prior | 0/0/2 | 2/0/0 |
+
+Where Muse agrees with the prior direction on both findings (line-gap, mark-covered, label-cut,
+label-under-control) it matches `audit-rates.json`; where it does not (chrome-covers batched 2/0/0 against
+a prior 0/8, number-rotated 2/0/0 twice against a prior 17%, name-missing split between the arms) two
+findings cannot settle it. The two Muse arms agree on the `sentence` verdict for only 22/40 findings
+(55%): batching moves verdicts, mostly towards true. Single and batched timings: one per call took
+42 logged calls and 3,304 s wall for 40 findings including two 300 s timeouts (82.6 s/item,
+963,167 tokens, about 24,079 tokens/item, reported cost 0); ten per call took 5 logged calls and
+1,557 s wall including two 300 s timeouts on the last batch (38.9 s/item, 330,682 tokens, about
+8,267 tokens/item, reported cost 0). Resuming after a timeout reuses the cache and the saved answers,
+so a rerun of a finished batch costs no call.
+
+Weekly step end to end on the pins capture (`--from pins --set pins --weekly`): 7 calls, 336,527 tokens
+(266,116 in, 70,411 out), reported cost 0.0000, 521 s; `report.html` shows the calls, tokens and cost in
+its head and `model-report.json` was written (`notes/look/muse-weekly-model-report.json`). The critique
+covered 7 views (the pins set has no shot/district views, so it fell back to the first view of each
+drawing) and 6 of its claimed fixes were confirmed by the second call. Of 24 journey questions the model
+answered 5 right; 15 were wrong the same way twice (`trace-wrong`). First attempt at this step made zero
+model calls: `parseArgs` treated `--weekly` as a flag taking a value, so `--weekly` last set it to
+undefined and the run stayed rules-only. `--weekly` is now a boolean flag like `--keep` (run.mjs), and
+the rerun above is the measured one.
+
+Reading arms, for scale: Muse 1x batched 7 calls, 186,258 tokens, reported cost 0, 544 s (8.5 s/item,
+2,910 tokens/item); 3x batched 7 calls, 113,998 tokens, reported cost 0, 473 s (7.4 s/item, 1,781
+tokens/item); 1x single pinned 4 calls, 69,343 tokens, reported cost 0, 169 s (42 s/item, 17,336
+tokens/item). Total for this measurement: 86 logged model calls (18 reading incl. single, 47 audit,
+7 weekly, 14 fallback reading), plus 4 timed-out attempts that the 300 s limit killed before they were
+logged (90 invocations). Muse's reported cost was 0 throughout; the fallback reading runs reported
+0.4329 (qwen3.8-max) and 0.8037 (kimi-k3).
+
 ## Rules before models: every kind a model step raised or was planned to raise
 
 | model step or planned question | kind | a rule catches it? | where |

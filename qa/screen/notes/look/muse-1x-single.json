@@ -1,0 +1,121 @@
+{
+ "model": "opencode-go/muse-ember-1.1-free",
+ "scale": 1,
+ "stats": {
+  "calls": 4,
+  "cached": 0,
+  "retries": 0,
+  "input": 49221,
+  "output": 20122,
+  "cost": 0,
+  "byModel": {
+   "opencode-go/muse-ember-1.1-free": {
+    "calls": 4,
+    "input": 49221,
+    "output": 20122
+   }
+  }
+ },
+ "rows": [
+  {
+   "group": "pinned",
+   "person": "lost",
+   "pinned": "Eastlake",
+   "dir": "qa/.scratch/screen/pins/dark/pin-p01-8.9",
+   "theme": "dark",
+   "view": "pin-p01-8.9",
+   "dpr": 3,
+   "key": "name|Eastlake /\n124th Ave|181,271",
+   "cls": "name",
+   "text": "Eastlake /\n124th Ave",
+   "box": [
+    181,
+    270.7,
+    51,
+    20.7
+   ],
+   "coveredPx": 0.208,
+   "covered": 0.695,
+   "ink": 0.305,
+   "scale": 1,
+   "typed": "stlake / 1:4th Ave",
+   "readable": false,
+   "outcome": "cannot-read"
+  },
+  {
+   "group": "pinned",
+   "person": "lost",
+   "pinned": "RidgeGate",
+   "dir": "qa/.scratch/screen/pins/dark/pin-p01-8.9",
+   "theme": "dark",
+   "view": "pin-p01-8.9",
+   "dpr": 3,
+   "key": "name|RidgeGate\nParkway|282,638",
+   "cls": "name",
+   "text": "RidgeGate\nParkway",
+   "box": [
+    282,
+    638,
+    51.7,
+    23
+   ],
+   "coveredPx": 0.243,
+   "covered": 0.715,
+   "ink": 0.285,
+   "scale": 1,
+   "typed": "RidgeGate Parkway",
+   "readable": true,
+   "outcome": "exact"
+  },
+  {
+   "group": "pinned",
+   "person": "read",
+   "pinned": "Denver Airport",
+   "dir": "qa/.scratch/screen/pins/dark/pin-p01-8.9",
+   "theme": "dark",
+   "view": "pin-p01-8.9",
+   "dpr": 3,
+   "key": "name|Denver Airport|230,375",
+   "cls": "name",
+   "text": "Denver Airport",
+   "box": [
+    230,
+    375,
+    75.3,
+    10.3
+   ],
+   "coveredPx": 0.074,
+   "covered": 0.129,
+   "ink": 0.871,
+   "scale": 1,
+   "typed": "De ver Airport",
+   "readable": false,
+   "outcome": "cannot-read"
+  },
+  {
+   "group": "pinned",
+   "person": "read",
+   "pinned": "Wheat Ridge",
+   "dir": "qa/.scratch/screen/pins/dark/pin-p01-8.9",
+   "theme": "dark",
+   "view": "pin-p01-8.9",
+   "dpr": 3,
+   "key": "name|Wheat Ridge /\nWard Road|12,403",
+   "cls": "name",
+   "text": "Wheat Ridge /\nWard Road",
+   "box": [
+    11.7,
+    402.7,
+    71.7,
+    20.3
+   ],
+   "coveredPx": 0.059,
+   "covered": 0.214,
+   "ink": 0.786,
+   "scale": 1,
+   "typed": "Wheat Ridge / Ward Road",
+   "readable": true,
+   "outcome": "exact"
+  }
+ ]
+}

@@ -41,7 +41,7 @@ export function parseArgs(argv) {
     const k = argv[i];
     if (k === '--keep') a.keep = true;
     else if (k === '--software') a.software = true;
-    else if (k === '--strict' || k === '--no-analyse') a[k.slice(2)] = true;
+    else if (k === '--strict' || k === '--no-analyse' || k === '--weekly') a[k.slice(2)] = true;
     else if (k.startsWith('--')) a[k.slice(2)] = argv[++i];
   }
   return a;
