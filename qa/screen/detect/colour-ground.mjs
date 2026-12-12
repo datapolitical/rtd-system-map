@@ -9,13 +9,13 @@
 // the ground at its own opacity, as drawn, and the ratio is WCAG's. A station mark has a fill and a halo, a stop dot a fill and a
 // stroke; each passes against a ground if either reaches 3:1 (the outline is part of the mark). A rail line
 // with a darker same-hue casing (decision log 2026-11-01; style.js railInk) passes if the fill or the casing
-// reaches 3:1; a badge (letter disc) passes if its disc, its ink, or its casing reaches 3:1.
+// reaches 3:1. A badge (letter disc) is measured on its disc and its halo only: the style draws no casing on
+// it (its halo is the ground), so a pale disc is judged as drawn; its letter's ink is not an outline.
 import { composite, contrastRatio } from '../lib/colour.mjs';
 import { steadyFinding } from '../lib/steady-finding.mjs';
 import { STEADY_CONFIG } from '../lib/steady-config.mjs';
 
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const hexToRgb = (h) => (typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h) ? rgbOf(h) : null);
 
 /** Every (thing, ground) pair under the ratio. Returns { findings, pairs: [{...every pair measured}], judged }. */
 export function colourGround({ theme, drawings, cfg = STEADY_CONFIG }) {
@@ -25,7 +25,7 @@ export function colourGround({ theme, drawings, cfg = STEADY_CONFIG }) {
     const things = [
       ...d.lines.filter((l) => l.drawn !== false && l.color && (l.width ?? 1) > 0 && (l.alpha ?? 1) > 0).map((l) => ({ what: l.rail ? 'rail line' : 'bus line', id: l.id, colours: [l.color, ...(l.rail && l.casing ? [l.casing] : [])].filter(Boolean), alpha: l.alpha ?? 1 })),
       ...d.marks.filter((m) => m.kind === 'station').map((m) => ({ what: 'station mark', id: m.id, colours: [m.color, m.halo].filter(Boolean), alpha: m.alpha ?? 1 })),
-      ...d.marks.filter((m) => m.kind === 'badge' || m.kind === 'stop').map((m) => ({ what: m.kind === 'badge' ? 'badge' : 'stop dot', id: m.id, colours: [m.color, m.halo, hexToRgb(m.ink)].filter(Boolean), alpha: m.alpha ?? 1 })),
+      ...d.marks.filter((m) => m.kind === 'badge' || m.kind === 'stop').map((m) => ({ what: m.kind === 'badge' ? 'badge' : 'stop dot', id: m.id, colours: [m.color, m.halo].filter(Boolean), alpha: m.alpha ?? 1 })),
     ];
     for (const g of d.grounds) {
       const ground = rgbOf(g.hex);
@@ -36,7 +36,7 @@ export function colourGround({ theme, drawings, cfg = STEADY_CONFIG }) {
         if (!(ratio >= cfg.ground.ratio)) {
           findings.push(steadyFinding({
             cfg, kind: 'colour-ground', drawing: d.drawing, theme, severity: t.what === 'bus line' ? 'note' : 'fault', target: `${t.id}~${g.role}${g.hex}`,
-            text: `${t.what} ${t.id} is ${ratio.toFixed(2)}:1 against the ${g.role} (${g.hex}) in the ${theme} theme (under ${cfg.ground.ratio}:1).`,
+            text: `${t.what} ${t.id} is ${ratio.toFixed(2)}:1 against the ${g.role} (${g.hex}) in the ${theme} theme (under ${cfg.ground.ratio}:1).${t.what === 'bus line' ? ` ${cfg.ground.busDecision}` : ''}`,
             measure: { ratio }, threshold: { ratio: cfg.ground.ratio }, evidence: { ...row, source: cfg.ground.source },
           }));
         }

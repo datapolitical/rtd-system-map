@@ -31,6 +31,13 @@ export const STEADY_CONFIG = {
 
   style: {
     source: 'fault 46, gap 5, DTD17',
+    // Handoffs the style code and the decision log settle (a colour change there is the design, not a fault):
+    //  opening  the opening sheet draws the quiet bus step as a hairline in a fainter grey (decision log 2026-11-12; style.js busInk `n <= 1`);
+    //           the next drawing takes the ordinary quiet ink. Matches only the plain quiet classes.
+    //  overview every drawing before sheet 2 draws a frequent street as one solid saturated line and the quiet express/airport
+    //           classes in the mid ink; from sheet 2 the pale band returns (decision log 2026-12-10, #349 #350; style.js `overview = n < 2`).
+    // A change at any other pair of drawings is judged as before. The numbers are the decisions' own; test/stage5 pins them to style.js.
+    settled: { openingThrough: 1, overviewBefore: 2 },
     colourDelta: 3,      // CIEDE2000: the same line at another drawing in the same theme differs by this or more (just noticeable is about 2.3; 3 leaves room for the style's own tint steps)
     widthMargin: 0.3,    // px: a width order flips only when the two classes differ by more than this at both drawings (equal within 0.3 px is a tie, not an order)
     themeOrderBy: 'contrast', // 'contrast' (WCAG ratio against the land: how much a line stands out) or 'lightness' (Lab L: the literal reading, all palette inversion, see detect/steady-style.mjs)
@@ -40,6 +47,8 @@ export const STEADY_CONFIG = {
   ground: {
     source: 'fault 43, gap 7, WCAG1411 (3:1, and 2.999 does not pass)',
     ratio: 3,
+    // A bus line is a note, not a fault: the busiest step is set below rail's contrast and the quiet step lower still, by decision.
+    busDecision: 'Bus steps sit under rail\'s contrast on purpose (decision log 2026-11-12: three steps, the quiet one a hairline in a fainter grey); no decision sets a 3:1 floor for them.',
   },
 
   truthColour: {

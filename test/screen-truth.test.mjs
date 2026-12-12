@@ -30,6 +30,7 @@ function feedTexts({ end = '20301231', swap = false } = {}) {
   trip('RX', 0, ['c0', 'c1'], 1);
   trip('RX', 1, ['c3', 'c2', 'c1', 'c0'], 3);
   trip('RY', 0, ['c1', 'c2'], 2);
+  trip('RY', 1, ['c2', 'c1'], 2); // both ways: an ordinary line (a one-way line on other lines' stops is positioning, decision log 2026-11-01)
   trip('RB', 0, ['b0'], 2);
   return {
     'routes.txt': 'route_id,route_short_name,route_type\nRX,X,0\nRY,Y,0\nRB,B1,3\nRZ,Z,0',
