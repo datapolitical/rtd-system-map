@@ -1,46 +1,144 @@
-# Which model for which step (measured)
+# Which model for which step, and which steps need no model
 
-Measured 2026-12-12 on the fresh grid run of stage 4a (`notes/look-audit.md`). **Engine caveat:** the Claude Code command line
-(`claude -p`, the engine `model.mjs` is built for) answered "Not logged in" in the job's account, so no real call went through
-`model.mjs`; it is tested with a fake command only. The measurements below were made by fresh Claude subagents started with a model
-override (Haiku or Sonnet), each given only the pictures and the same wording as `read.mjs`/`audit.mjs`, no repository and no
-answers. A run through the command line should be repeated once before the weekly sweep relies on these numbers.
-Calls: 90 subagent runs in all (64 + 18 reading, 7 + 1 audit), under the cap of 500. Tokens are known only for a whole batch
-(the subagent total includes the run's own overhead and cannot be split by model): reading test 1,084,000 for 64 runs (32 Haiku, 32
-Sonnet), calibration 323,000 for 18 Sonnet runs, audit 499,000 for 7 Sonnet runs (268 findings), re-audit 59,000 for 1.
+Stage 4c. The routine run (`npm run check:screen`) makes **zero model calls**. The weekly run (`npm run check:screen:weekly`) adds the few
+steps a rule cannot do, on one model through OpenCode (`look/model.mjs`), named once in `config.mjs` (`look.model`). No premium-family
+model is ever used: `opencodeCommand` refuses such a name. Only the map's own captures are sent.
 
-## Reading test (type the label's text; `look/read.mjs`)
+## Measured on the chosen model
 
-Pictures: the map-only capture, 8 css px margin, 3x, PNG, never shrunk (all under 1,568 px). Comparison ignores case, accents, spaces,
-line breaks and punctuation. 60 clean controls (ink 0.95 or more, nothing over, under or cut; from the pins run, both themes)
-and 60 damaged labels (coveredPx 0.05 or more, from the grid run; 43 of them in classes whose drawn text is the record's text).
+(Numbers from the Mac run of stage 4c, added below under "Muse measured".)
 
-| model | per call | clean controls read exactly | damaged read exactly (all 60) | damaged, comparable classes (43) |
-| --- | --- | --- | --- | --- |
-| Haiku | 10 | 58 of 60 (96.7%) | 32 of 60 | 32 of 43 (74%) |
-| Sonnet | 10 | **59 of 60 (98.3%)** | 35 of 60 | 35 of 43 (81%) |
-| Haiku | 1 | 10 of 10 | 6 of 10 | 6 of 7 |
-| Sonnet | 1 | 10 of 10 | 6 of 10 | 6 of 7 |
+Earlier results to compare with (stage 4b, an earlier picture-reading model, 1x crops of the rider's screen, ten per call;
+`notes/look-b.md`, `notes/look/rider-1x-rows.json`): clean controls read exactly 21 of 30; the four pinned names: Eastlake one digit off,
+the other three exact; spread over `coveredPx` as in the table of `notes/look-b.md`. The 3x arm read all four pinned names exactly.
+Audit (`notes/look/audit-b-answers.json`, one finding per call): per-kind shares of true, false and cannot-tell in `notes/look/audit-rates.json`.
+The stored runs kept no per-label keys or pictures, so agreement with them is by rate, not by label.
 
-The one-per-call arm is 20 labels (10 clean, 10 damaged), not 120, to keep to the call cap; it says one per call is no worse than ten,
-not more. On the same 20 labels at ten per call: Haiku 10/10 clean, 5/10 damaged; Sonnet 10/10 clean, 7/10 damaged.
+## Muse measured
 
-The misses among clean controls: Haiku read a bus-number box as "35 A3" for "38, 43" (a real misread) and both models typed
-"DENVE" for a place name drawn "DENVER": the capture's box for that label stops before its last letter (wide letter spacing), so
-the crop itself is cut. Without that label Haiku is 58 of 59 (98.3%), Sonnet 59 of 59.
+Measured 2026-12-12 on the pins capture (35 views, both themes), model `opencode-go/muse-ember-1.1-free`
+(the configured `look.model`), through OpenCode. Reading test selection: 4 pinned + 30 spread + 30 clean
+controls (`notes/look/muse-1x-b10.json`, `muse-3x-b10.json`, `muse-1x-single.json`). Outcomes are the
+reading test's own (`exact`, `one-off`, `wrong`, `cannot-read`); a `cannot-read` still records what the
+model typed.
 
-**Choice: Sonnet, ten per call**, the only setting at 98% or more on all 60 controls without dropping one. Haiku at ten per call is
-within one label of it (and over 98% once the clipped crop is dropped), so it is the cheaper fallback if the number of labels grows;
-re-measure before using it for the `lost` check, where a wrong "exact" read removes a fault. Ten per call keeps the pictures apart
-and costs one call per ten labels; one per call showed no gain at this sample size.
+Reading accuracy on known answers:
 
-## Audit (is this sentence true of the crop pair; `look/audit.mjs`)
+| arm | clean exact | spread exact | pinned exact |
+| --- | --- | --- | --- |
+| 1x, ten per call (7 calls) | 17/30 (12 cannot-read, 1 one-off) | 14/30 (14 cannot-read, 1 one-off, 1 wrong) | 3/4 |
+| 3x, ten per call (7 calls) | 29/30 (1 one-off) | 19/30 (11 cannot-read) | 0/4, all cannot-read |
+| 1x, one per call, pinned only (4 calls) | - | - | 2/4 |
 
-Sonnet, one finding per call (two pictures). Not measured on Haiku (no budget for a second 268-finding pass). Measured by the
-builder's own look at 25 of its answers: it agreed with the model's true/false/cannot-tell on 19 of 25 (76%); five of the six
-disagreements are "I cannot tell" against a firm call; one is a true/false split (`mark-covered#17`). Details: `notes/look-audit.md`.
+Pinned labels, as typed (person's judgement in brackets):
 
-## Steps not measured here
+| label (coveredPx) | 1x batched | 3x batched | 1x single |
+| --- | --- | --- | --- |
+| Eastlake 0.208 (lost) | "stlake / 124th Ave", cannot-read | "E stlake / 1 4th Ave", cannot-read | "stlake / 1:4th Ave", cannot-read |
+| RidgeGate 0.243 (lost) | "RidgeGate Parkway", exact | "RidgeGate Pa ay", cannot-read | "RidgeGate Parkway", exact |
+| Denver Airport 0.074 (read) | "Denver Airport", exact | "De ver Airport", cannot-read | "De ver Airport", cannot-read |
+| Wheat Ridge 0.059 (read) | "Wheat Ridge / Ward Road", exact | "W eat Ridge / Ward Road", cannot-read | "Wheat Ridge / Ward Road", exact |
 
-The sweep, the critique and the journey questions belong to stage 4b. Use Sonnet ten per call for anything that reads text, and the
-audit's wording (it asks three separate things: is the sentence true, would a rider see a fault, does the wording describe the picture).
+Spread exact rate by coveredPx band (1x batched; n=9 in the first band, 3 in each other):
+0-0.02: 5/9; 0.02-0.05: 1/3; 0.05-0.1: 1/3; 0.1-0.15: 2/3; 0.15-0.2: 1/3; 0.2-0.3: 2/3; 0.3-0.5: 0/3; 0.5-1: 2/3.
+At 3x the same bands read 8/9, 2/3, 2/3, 2/3, 3/3, 2/3, 0/3, 0/3: cleaner at low coverage, still nothing exact
+once at least 30% of the name is covered.
+
+Against the earlier model (above): at 1x its clean controls were exact 21/30; Muse reads 17/30. Its Eastlake
+was one digit off; Muse cannot read Eastlake at any scale tried. At 3x the earlier model read all four pinned
+names exactly; Muse reads none exactly at 3x (both "lost" names and both "read" names come back cannot-read,
+though the typed text is close). The one place Muse is ahead is clean controls at 3x (29/30). Because the 1x
+clean count is below 21/30 and Eastlake is worse, two other image-reading models were tried on the same
+selection at 1x, ten per call (7 calls each; `notes/look/qwen-1x-b10.json`, `notes/look/kimi-1x-b10.json`):
+
+| model | clean exact | spread exact | pinned exact | tokens (in+out) | reported cost | wall time |
+| --- | --- | --- | --- | --- | --- | --- |
+| qwen3.8-max | 26/30 | 21/30 | 4/4 | 54,247 | 0.4329 | 901 s (14.1 s/item) |
+| kimi-k3 | 20/30 | 18/30 | 4/4 | 140,681 | 0.8037 | 354 s (5.5 s/item) |
+
+Qwen3.8-max is the measured better reader on this test: the only one above the earlier model's 21/30 clean controls (Muse 17/30), and all four
+pinned names exact (Muse 3/4 at 1x). It draws on the plan's shared limits (the 7 reading calls reported 0.43); Muse Ember is free.
+**Chosen: `opencode-go/muse-ember-1.1-free`** (`look.model` in `config.mjs`), the owner's choice. Switching to Qwen is that one line
+(or `--model` on each script). Qwen was measured on the reading test only; the audit and weekly numbers below are Muse's.
+
+Audit (40 findings, 2 per kind from the pins run; `notes/look/audit-muse-index.json`,
+`audit-muse-single-answers.json`, `audit-muse-batched-answers.json`): with only 2 findings per kind the
+per-kind shares can only be 0%, 50% or 100%, so they are not comparable as rates with `audit-rates.json`
+(earlier model, up to 12 per kind). Overall Muse said true/false/cannot-tell 19/13/8 one finding per call
+and 24/11/5 ten findings per call. Per kind (prior true share from `audit-rates.json`; Muse one-per-call
+then ten-per-call, as true/false/cannot of 2):
+
+| kind | prior true | Muse 1/call | Muse 10/call |
+| --- | --- | --- | --- |
+| chrome-covers | 0% (8) | 0/2/0 | 2/0/0 |
+| chrome-faint | 20% (5) | 1/0/1 | 1/1/0 |
+| control-unnamed | no prior | 1/0/1 | 0/0/2 |
+| end-detached | 33% (12) | 1/1/0 | 2/0/0 |
+| gap-thin | no prior | 2/0/0 | 2/0/0 |
+| ink-thin | no prior | 1/0/1 | 2/0/0 |
+| label-covered | 25% (12) | 0/2/0 | 1/1/0 |
+| label-cut | 67% (12) | 2/0/0 | 2/0/0 |
+| label-faint | 50% (12) | 1/0/1 | 1/1/0 |
+| label-far | 17% (12) | 1/1/0 | 1/1/0 |
+| label-under-control | 75% (12) | 2/0/0 | 2/0/0 |
+| line-gap | 0% (4) | 0/2/0 | 0/2/0 |
+| line-wobble | 100% (3) | 1/1/0 | 2/0/0 |
+| mark-covered | 8% (12) | 0/2/0 | 0/2/0 |
+| mark-off-line | 50% (2) | 0/2/0 | 1/0/1 |
+| name-missing | 67% (3) | 2/0/0 | 0/2/0 |
+| names-uneven | 0% (12) | 1/0/1 | 1/1/0 |
+| number-rotated | 17% (12) | 2/0/0 | 2/0/0 |
+| number-sparse | 0% (12) | 1/0/1 | 0/0/2 |
+| thumb-reach | no prior | 0/0/2 | 2/0/0 |
+
+Where Muse agrees with the prior direction on both findings (line-gap, mark-covered, label-cut,
+label-under-control) it matches `audit-rates.json`; where it does not (chrome-covers batched 2/0/0 against
+a prior 0/8, number-rotated 2/0/0 twice against a prior 17%, name-missing split between the arms) two
+findings cannot settle it. The two Muse arms agree on the `sentence` verdict for only 22/40 findings
+(55%): batching moves verdicts, mostly towards true. Single and batched timings: one per call took
+42 logged calls and 3,304 s wall for 40 findings including two 300 s timeouts (82.6 s/item,
+963,167 tokens, about 24,079 tokens/item, reported cost 0); ten per call took 5 logged calls and
+1,557 s wall including two 300 s timeouts on the last batch (38.9 s/item, 330,682 tokens, about
+8,267 tokens/item, reported cost 0). Resuming after a timeout reuses the cache and the saved answers,
+so a rerun of a finished batch costs no call.
+
+Weekly step end to end on the pins capture (`--from pins --set pins --weekly`): 7 calls, 336,527 tokens
+(266,116 in, 70,411 out), reported cost 0.0000, 521 s; `report.html` shows the calls, tokens and cost in
+its head and `model-report.json` was written (`notes/look/muse-weekly-model-report.json`). The critique
+covered 7 views (the pins set has no shot/district views, so it fell back to the first view of each
+drawing) and 6 of its claimed fixes were confirmed by the second call. Of 24 journey questions the model
+answered 5 right; 15 were wrong the same way twice (`trace-wrong`). First attempt at this step made zero
+model calls: `parseArgs` treated `--weekly` as a flag taking a value, so `--weekly` last set it to
+undefined and the run stayed rules-only. `--weekly` is now a boolean flag like `--keep` (run.mjs), and
+the rerun above is the measured one.
+
+Reading arms, for scale: Muse 1x batched 7 calls, 186,258 tokens, reported cost 0, 544 s (8.5 s/item,
+2,910 tokens/item); 3x batched 7 calls, 113,998 tokens, reported cost 0, 473 s (7.4 s/item, 1,781
+tokens/item); 1x single pinned 4 calls, 69,343 tokens, reported cost 0, 169 s (42 s/item, 17,336
+tokens/item). Total for this measurement: 86 logged model calls (18 reading incl. single, 47 audit,
+7 weekly, 14 fallback reading), plus 4 timed-out attempts that the 300 s limit killed before they were
+logged (90 invocations). Muse's reported cost was 0 throughout; the fallback reading runs reported
+0.4329 (qwen3.8-max) and 0.8037 (kimi-k3).
+
+## Rules before models: every kind a model step raised or was planned to raise
+
+| model step or planned question | kind | a rule catches it? | where |
+| --- | --- | --- | --- |
+| reading test: the label's real text still readable | `label-covered` level `lost` vs `struck` | **Partly.** The measured share of the label covered (`coveredPx`, `covered`) sets `struck` and `lost` (`config.mjs`, `lost` and `struck` thresholds). The model only downgrades `lost` to `struck` when it reads the name exactly; no routine path calls the model, so the rule's level stands | `detect/label-covered.mjs`; model read only in `--weekly` |
+| audit: is each finding's sentence true of the picture | every kind | **No model needed in a run.** The audit measured how often each kind is real; that rate caps the kind's severity (`config.severity`), a table, not a per-run step | `look/audit.mjs` (calibration, not a run step) |
+| sweep 1: a line style, colour or symbol left unexplained | `key-mismatch` | **Yes, for what the page has.** The page's one key (stop letters, routes) is compared with what is drawn; the page has no key for line styles, which is the finding a rule can state without a model: every distinct line class or mark class drawn on screen that no key names. Not written as a new rule: it would fire on every view until the page gets a key | `phone/key.mjs` |
+| sweep 2: something reads as something it is not (transit lines like streets) | `colour-close`, `colour-ground`, `truth-colour` | **Yes, partly:** colour closeness of rail to street and ground, and truth against the feed's colours. Whether a style "looks like" a street beyond colour and width is a judgement, left to the weekly critique | `detect/colour-*.mjs`, `detect/truth-colour.mjs` |
+| sweep 3: can a rider tell what each control does and its state | `target-small`, **new** `control-unnamed` | **Yes.** Size and spacing of every target (WCAG 2.5.8) and, new in this stage, a control with no name and no text (WCAG 4.1.2). The state of a control (on or off) is not measured | `phone/targets.mjs`, `detect/controls.mjs` |
+| sweep 4: what draws the eye, is any area too dense | `clutter`, `clutter-jump` | **Yes** for density (subband entropy per view and the jump at a hand-over). What draws the eye first is not measured | `phone/clutter.mjs` |
+| sweep 5: do controls sit where a thumb needs to move the map | `chrome-covers`, **new** `thumb-reach` | **Yes.** Share of the screen the controls cover and whether they sit over its middle third; new: a control centred in the top quarter (a low one-handed thumb does not reach it). Both notes: a rule of thumb, not a rated standard | `detect/chrome.mjs`, `detect/controls.mjs` |
+| sweep 6: anything else a designer would mark | none | **No.** This is the weekly critique's job | `look/weekly.mjs` |
+| critique (weekly): what works, what does not, the biggest fixes | none | **No.** A model, once a week, five standard views in both themes; a fix counts only when a second call, which sees the one view and the bare claim, confirms it | `look/weekly.mjs` |
+| trace 1: which lines stop at a station | `trace-wrong` | **No for the picture, yes for the data.** That the data lists the right lines at the station is checked without a model (`transfer-false`, the truth checks); whether the picture lets a rider read them off is the question, and only a reader answers it | weekly |
+| trace 2: the next station along a line | `trace-wrong` | **Same.** The order of stops is checked by the shape and relation checks; reading it off the picture is the weekly step | weekly |
+| trace 3: ride without changing, or where to change | `trace-wrong` | **Same** (`relation-crossing`, `transfer-false` for the data side) | weekly |
+| trace 4: bus route numbers along a street | `trace-wrong` | **Not built.** No question is made for bus views yet; the record's bus features give the truth when it is | not built |
+
+What stays for a model, then: the weekly critique and the journey questions with known answers (trace). A model fault counts only when a
+second call agrees; `trace-wrong` only when the second call gives the same wrong answer.
+
+Rules added in this stage: `control-unnamed` and `thumb-reach` (`detect/controls.mjs`, both notes; threshold `config.controls.reachTop`).

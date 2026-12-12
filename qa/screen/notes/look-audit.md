@@ -6,7 +6,7 @@ git); the numbers and the answers that made them are in `qa/screen/notes/look/`.
 
 ## What did not go to plan (first)
 
-- **The Claude Code command line could not be used.** `claude -p` in this job answered "Not logged in" (`no_credential`), so `model.mjs`'s
+- **The former command line could not be used.** the former command line in this job answered "Not logged in" (`no_credential`), so `model.mjs`'s
   default engine was never run against a real model; it is covered by tests with a fake command (cache, schema, retry, call cap, picture
   rules). Every model measurement below was made by fresh Claude subagents (Haiku or Sonnet by override) given only the pictures and the
   same wording the code uses. That is a different engine from the one the weekly sweep will use. Re-run one batch through the command
@@ -190,4 +190,4 @@ reading test settles it the model's way up to 0.50) and the Garrison case above.
 - A label-covered sentence always names the line class that covers most pixels, which is `bus` for rail drawn over text at drawing 0 in
   several crops; `coveredBy` may be mislabelling rail as bus there.
 - At drawing 0, station marks are missing (layer order, `lines-run.md`): 0%-visible findings in mark-covered's sample are this, not covering.
-- `claude -p` is not logged in for the job's account.
+- the former command line is not logged in for the job's account.

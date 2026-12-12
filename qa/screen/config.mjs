@@ -52,6 +52,7 @@ export const CONFIG = {
     bigCap: 6,          // css px of glyph height per line: names drawn at 11.5 px have 8, the small ones 4 (p07 measure); two sizes, not a continuum
     neighbourPx: 200,   // css px: an unnamed station this near on the same line is a neighbour
   },
+  controls: { reachTop: 0.25 }, // thumb-reach: controls centred above this share of the screen height are out of a low thumb's reach (a note)
   chrome: {
     invisibleRatio: 2, // text with no ink at all against its ground is not shown (the Live hint while Live is off): nothing to read, so nothing faint (judged sheet: 8 of 17)
     invisibleOpacity: 0.05, // text drawn at (about) no opacity is not shown: the Live hint while Live is off (the ratio alone cannot tell it from map noise in the light theme)
@@ -77,6 +78,12 @@ export const CONFIG = {
   numbers: {
     rotatedDeg: 30,     // the brief
     minScreens: 1,      // a class is judged when its line on screen is at least this many screen lengths (the longer side)
+  },
+  // Screen-look model steps (look/model.mjs): one model for every picture question, named once here.
+  // Never the owner's premium model: routine runs must not spend the owner's allowance.
+  look: {
+    model: 'opencode-go/muse-ember-1.1-free', // the owner's choice (free). Qwen (opencode-go/qwen3.8-max) read better on the reading test, 26 vs 17 of 30 clean controls and 4 vs 3 of 4 pinned names (look/models.md); switching is this one line
+    batch: 10, // findings or labels read per call, at most
   },
   // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind
   // counts as a fault only when at least 70% of a sample of at least 10 is real, that is the sentence is true of the crop pair and a rider would see

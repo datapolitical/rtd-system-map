@@ -41,7 +41,7 @@ export function parseArgs(argv) {
     const k = argv[i];
     if (k === '--keep') a.keep = true;
     else if (k === '--software') a.software = true;
-    else if (k === '--strict' || k === '--no-analyse') a[k.slice(2)] = true;
+    else if (k === '--strict' || k === '--no-analyse' || k === '--weekly') a[k.slice(2)] = true;
     else if (k.startsWith('--')) a[k.slice(2)] = argv[++i];
   }
   return a;
@@ -130,7 +130,21 @@ export async function analyse(out, args = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2));
   (args.from ? Promise.resolve({ out: args.from, summary: { views: [1], errors: [] } }) : run(args)).then(async ({ out, summary }) => {
-    if (!args['no-analyse']) await analyse(out, args);
+    if (!args['no-analyse']) {
+      await analyse(out, args);
+      if (args.weekly) {
+        const { runWeekly } = await import('./look/weekly.mjs');
+        const stations = JSON.parse(await readFile(new URL('../../public/data/stations.geojson', import.meta.url), 'utf8')).features.map((f) => f.properties);
+        const rep = await runWeekly(out, { stations });
+        console.log(`weekly model step: ${rep.stats.calls} calls, ${rep.stats.input + rep.stats.output} tokens, cost ${rep.stats.cost}, ${rep.seconds}s; trace-wrong ${rep.traceWrong.length}`);
+      } else console.log('rules-only run: zero model calls');
+      const { buildReport } = await import('./report.mjs');
+      const rates = JSON.parse(await readFile(new URL('./notes/look/audit-rates.json', import.meta.url), 'utf8').catch(() => '{}'));
+      const rep = await buildReport(out, { rates });
+      await writeFile(`${out}/report.html`, rep.html);
+      if (rep.review) await writeFile(`${out}/review.json`, JSON.stringify(rep.review, null, 1));
+      console.log(`${out}/report.html${rep.error ? ' (no views: error page)' : ''}`);
+    }
     console.log(`wrote ${out} (${summary.views.length} views, ${summary.errors.length} errors)`);
     if (summary.errors.length) process.exitCode = 1;
   }).catch((e) => { console.error(e.message); process.exit(1); });

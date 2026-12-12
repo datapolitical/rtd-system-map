@@ -80,7 +80,7 @@ search result only.
   https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
 - Picture limits: a model downscales large pictures unless they fit its limit, and small text
   is lost when that happens; send pictures at a size that is not resized, ask for pixel boxes,
-  and avoid lossy JPEG for text. https://platform.claude.com/docs/en/build-with-claude/vision
+  and avoid lossy JPEG for text. https://platform docs/docs/en/build-with-claude/vision
 
 ## Real browsers
 

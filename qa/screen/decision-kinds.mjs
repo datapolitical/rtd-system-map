@@ -77,6 +77,9 @@ export const SQUARED = {
   'mark-off-line': stands(),
   'end-detached': stands('2026-11-10 a rail line ends at the mark of the station it ends at', '2026-12-04 bus lines carry no end mark'),
   'chrome-covers': stands(),
+  'control-unnamed': stands(),
+  'thumb-reach': stands(),
+  'trace-wrong': stands(),
   'chrome-faint': stands(),
   // numbers
   'number-rotated': stands(D.numbers, D.yields),

@@ -1,0 +1,524 @@
+{
+ "model": "opencode-go/muse-ember-1.1-free",
+ "callsNote": "see stats",
+ "critique": {
+  "views": [
+   "dark|pin-p01-8.9",
+   "light|pin-p01-8.9",
+   "dark|pin-p05-cc",
+   "light|pin-p05-cc",
+   "dark|pin-p05-osage",
+   "light|pin-p05-osage",
+   "dark|shot-5"
+  ],
+  "works": [
+   "Thick colour-coded rail lines remain individually traceable through shared corridors in both dark and light themes, including the magenta N, sky-blue A and orange C approaching Union Station.",
+   "Letter badges and the Union Station transfer row A B G N C E W summarise interchange options at a glance in the central views.",
+   "Terminal and geographic labels such as Denver Airport, Eastlake / 124th Ave, Littleton / Mineral, Lakewood, Denver and Aurora help a first-time rider orient themselves in the full-network view.",
+   "The search bar and Network / Live / Go controls are prominent, consistent and easy to find in every view.",
+   "Highway and place context such as I-76, I-25, E-470 and Parker gives useful geographic anchoring beyond the rail lines."
+  ],
+  "doesNotWork": [
+   "There is no legend explaining thick solid rail lines, thin bus routes and dashed pale lines, so a first-time rider cannot tell what is currently rideable, what is bus, and what may be planned or secondary.",
+   "Station symbology varies between letter circles, white dots, white ticks across bundled lines and the large white Union Station pill, with nothing explaining which forms represent rail stations or boarding points.",
+   "In zoomed central views, coloured lines leave the frame without terminus or direction names, leaving a new rider unsure which way each line travels.",
+   "Downtown bus and street information uses unexplained groupings, abbreviations and route numbers, adding complexity without helping a rider plan a journey.",
+   "The downtown street and bus grid becomes visually as strong as rail in light themes and at closer zooms, undermining the hierarchy established in the overview.",
+   "Naming and abbreviation are inconsistent between zoom levels, such as Union Stn in the overview versus Union Station centrally, making it harder to recognise the same places.",
+   "Small secondary station labels and city names have low contrast in both themes, especially in the dark overview."
+  ],
+  "biggestFixes": [
+   {
+    "claim": "Add a simple legend distinguishing operating rail, bus routes and dashed planned or secondary lines, with plain-language labels.",
+    "view": "dark pin-p01-8.9"
+   },
+   {
+    "claim": "Unify station symbology so rail stations, shared-corridor stops and transfer stations use consistent, self-evident symbols across zooms.",
+    "view": "dark pin-p05-cc"
+   },
+   {
+    "claim": "Anchor major station names directly to their symbols and standardise names between overview and zoomed views, especially at Union Station.",
+    "view": "dark pin-p05-osage"
+   },
+   {
+    "claim": "Add terminus and direction cues where lines exit zoomed central views, such as 'to Eastlake', 'to Denver Airport' and 'to Littleton / Mineral'.",
+    "view": "dark shot-5"
+   },
+   {
+    "claim": "Summarise or demote downtown bus information and explain route groups and abbreviations in plain language instead of presenting unexplained X, Y and Z lists.",
+    "view": "light pin-p05-osage"
+   },
+   {
+    "claim": "Reduce the visual weight of downtown streets and bus routes in light theme so rail remains the clear primary layer, and strengthen small label contrast.",
+    "view": "light pin-p01-8.9"
+   }
+  ],
+  "verified": [
+   {
+    "claim": "Add a simple legend distinguishing operating rail, bus routes and dashed planned or secondary lines, with plain-language labels.",
+    "view": "dark pin-p01-8.9",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Unify station symbology so rail stations, shared-corridor stops and transfer stations use consistent, self-evident symbols across zooms.",
+    "view": "dark pin-p05-cc",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Anchor major station names directly to their symbols and standardise names between overview and zoomed views, especially at Union Station.",
+    "view": "dark pin-p05-osage",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Add terminus and direction cues where lines exit zoomed central views, such as 'to Eastlake', 'to Denver Airport' and 'to Littleton / Mineral'.",
+    "view": "dark shot-5",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Summarise or demote downtown bus information and explain route groups and abbreviations in plain language instead of presenting unexplained X, Y and Z lists.",
+    "view": "light pin-p05-osage",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Reduce the visual weight of downtown streets and bus routes in light theme so rail remains the clear primary layer, and strengthen small label contrast.",
+    "view": "light pin-p01-8.9",
+    "source": "model",
+    "verified": true
+   }
+  ]
+ },
+ "trace": [
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Denver Airport",
+   "question": "Which lines stop at Denver Airport?",
+   "truth": "N",
+   "answer": "A",
+   "right": false,
+   "secondAnswer": "A"
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Denver Airport",
+   "question": "Which lines stop at Denver Airport?",
+   "truth": "N",
+   "answer": "A",
+   "right": false,
+   "secondAnswer": "A"
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Denver Airport",
+   "question": "Can you ride from Eastlake /\n124th Ave to Denver Airport without changing? If not, where do you change?",
+   "truth": "yes, direct on N",
+   "answer": "No, a change is needed - change at Union Stn",
+   "right": false,
+   "secondAnswer": "No, a change is needed - change at Union Stn"
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Denver Airport",
+   "question": "Which lines stop at Denver Airport?",
+   "truth": "A",
+   "answer": "A",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Eastlake /\n124th Ave",
+   "question": "Can you ride from Eastlake /\n124th Ave to Eastlake /\n124th Ave without changing? If not, where do you change?",
+   "truth": "yes, direct on N",
+   "answer": "Yes, direct on N",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "N",
+   "answer": "A, B, C, E, G, N, W",
+   "right": false,
+   "secondAnswer": "A, B, C, E, G, N, W"
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A",
+   "answer": "A, B, C, E, G, N, W",
+   "right": false,
+   "secondAnswer": "A, B, C, E, G, N, W"
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "B, G",
+   "answer": "A, B, C, E, G, N and W lines.",
+   "right": false,
+   "secondAnswer": "A, B, C, E, G, N and W lines."
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Union Stn to Union Stn",
+   "question": "Can you ride from Union Stn to Union Stn without changing? If not, where do you change?",
+   "truth": "no, a change is needed",
+   "answer": "Yes. Union Stn to Union Stn is the same station, so no ride or change is needed.",
+   "right": false,
+   "secondAnswer": "Yes. Union Stn to Union Stn is the same station, so no ride or change is needed."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "The N line only.",
+   "right": false,
+   "secondAnswer": "The N line only."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "The N line only.",
+   "right": false,
+   "secondAnswer": "The N line only."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Wheat Ridge /\nWard Road",
+   "question": "Which lines stop at Wheat Ridge /\nWard Road?",
+   "truth": "G",
+   "answer": "The G line only.",
+   "right": false,
+   "secondAnswer": "The G line only."
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Eastlake /\n124th Ave",
+   "question": "Can you ride from Eastlake /\n124th Ave to Eastlake /\n124th Ave without changing? If not, where do you change?",
+   "truth": "yes, direct on N",
+   "answer": "Yes. Eastlake / 124th Ave to Eastlake / 124th Ave is the same station, so no ride or change is needed.",
+   "right": false,
+   "secondAnswer": "Yes. Eastlake / 124th Ave to Eastlake / 124th Ave is the same station, so no ride or change is needed."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Denver Airport",
+   "question": "Which lines stop at Denver Airport?",
+   "truth": "A",
+   "answer": "The A line only, shown with an arrow east off the map.",
+   "right": false,
+   "secondAnswer": "The A line only, shown with an arrow east off the map."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "N",
+   "answer": "A, B, C, E, G, N and W lines.",
+   "right": false,
+   "secondAnswer": "A, B, C, E, G, N and W lines."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A",
+   "answer": "A, B, C, E, G, N and W lines.",
+   "right": false,
+   "secondAnswer": "A, B, C, E, G, N and W lines."
+  },
+  {
+   "type": "direct",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Denver Airport to Union Stn",
+   "question": "Can you ride from Denver Airport to Union Stn without changing? If not, where do you change?",
+   "truth": "no, a change is needed",
+   "answer": "Yes. Ride the A line directly from Denver Airport to Union Stn with no change.",
+   "right": false,
+   "secondAnswer": "Yes. Ride the A line directly from Denver Airport to Union Stn with no change."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "Line N",
+   "right": false,
+   "secondAnswer": "Line N only."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "Line N",
+   "right": false,
+   "secondAnswer": "Line N only."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Denver Airport",
+   "question": "Which lines stop at Denver Airport?",
+   "truth": "A",
+   "answer": "Line A",
+   "right": false,
+   "secondAnswer": "Line A only."
+  },
+  {
+   "type": "direct",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Eastlake /\n124th Ave",
+   "question": "Can you ride from Eastlake /\n124th Ave to Eastlake /\n124th Ave without changing? If not, where do you change?",
+   "truth": "yes, direct on N",
+   "answer": "Yes — it is the same station for both start and end, so no ride or change is needed.",
+   "right": false,
+   "secondAnswer": "Yes. Eastlake / 124th Ave to Eastlake / 124th Ave is the same station, so no ride or change is needed."
+  }
+ ],
+ "traceWrong": [
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "question": "Which lines stop at Denver Airport?",
+   "answer": "A",
+   "secondAnswer": "A",
+   "truth": "N"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "question": "Which lines stop at Denver Airport?",
+   "answer": "A",
+   "secondAnswer": "A",
+   "truth": "N"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "question": "Can you ride from Eastlake /\n124th Ave to Denver Airport without changing? If not, where do you change?",
+   "answer": "No, a change is needed - change at Union Stn",
+   "secondAnswer": "No, a change is needed - change at Union Stn",
+   "truth": "yes, direct on N"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "question": "Which lines stop at Union Stn?",
+   "answer": "A, B, C, E, G, N, W",
+   "secondAnswer": "A, B, C, E, G, N, W",
+   "truth": "N"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "question": "Which lines stop at Union Stn?",
+   "answer": "A, B, C, E, G, N, W",
+   "secondAnswer": "A, B, C, E, G, N, W",
+   "truth": "A"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "question": "Which lines stop at Union Stn?",
+   "answer": "A, B, C, E, G, N and W lines.",
+   "secondAnswer": "A, B, C, E, G, N and W lines.",
+   "truth": "B, G"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "question": "Can you ride from Union Stn to Union Stn without changing? If not, where do you change?",
+   "answer": "Yes. Union Stn to Union Stn is the same station, so no ride or change is needed.",
+   "secondAnswer": "Yes. Union Stn to Union Stn is the same station, so no ride or change is needed.",
+   "truth": "no, a change is needed"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "answer": "The N line only.",
+   "secondAnswer": "The N line only.",
+   "truth": "N"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "answer": "The N line only.",
+   "secondAnswer": "The N line only.",
+   "truth": "N"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "question": "Which lines stop at Wheat Ridge /\nWard Road?",
+   "answer": "The G line only.",
+   "secondAnswer": "The G line only.",
+   "truth": "G"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "question": "Can you ride from Eastlake /\n124th Ave to Eastlake /\n124th Ave without changing? If not, where do you change?",
+   "answer": "Yes. Eastlake / 124th Ave to Eastlake / 124th Ave is the same station, so no ride or change is needed.",
+   "secondAnswer": "Yes. Eastlake / 124th Ave to Eastlake / 124th Ave is the same station, so no ride or change is needed.",
+   "truth": "yes, direct on N"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p04",
+   "theme": "dark",
+   "question": "Which lines stop at Denver Airport?",
+   "answer": "The A line only, shown with an arrow east off the map.",
+   "secondAnswer": "The A line only, shown with an arrow east off the map.",
+   "truth": "A"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p04",
+   "theme": "dark",
+   "question": "Which lines stop at Union Stn?",
+   "answer": "A, B, C, E, G, N and W lines.",
+   "secondAnswer": "A, B, C, E, G, N and W lines.",
+   "truth": "N"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p04",
+   "theme": "dark",
+   "question": "Which lines stop at Union Stn?",
+   "answer": "A, B, C, E, G, N and W lines.",
+   "secondAnswer": "A, B, C, E, G, N and W lines.",
+   "truth": "A"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p04",
+   "theme": "dark",
+   "question": "Can you ride from Denver Airport to Union Stn without changing? If not, where do you change?",
+   "answer": "Yes. Ride the A line directly from Denver Airport to Union Stn with no change.",
+   "secondAnswer": "Yes. Ride the A line directly from Denver Airport to Union Stn with no change.",
+   "truth": "no, a change is needed"
+  }
+ ],
+ "stats": {
+  "calls": 7,
+  "cached": 0,
+  "retries": 0,
+  "input": 266116,
+  "output": 70411,
+  "cost": 0,
+  "byModel": {
+   "opencode-go/muse-ember-1.1-free": {
+    "calls": 7,
+    "input": 266116,
+    "output": 70411
+   }
+  }
+ },
+ "seconds": 521
+}
