@@ -116,7 +116,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   live.styleChanged();
   assert.equal(map.layers.size, 13, 'eight vehicle layers (capsules, pointers and dot noses), three Live 2b alert layers and two Go layers (#400, v5)');
   assert.equal(source().data.features.length, 1);
-  assert.equal(map.updated - updatedBeforeTheme, 7, 'bus and rail pin and dot pixels plus three alert badges are refreshed for the new theme');
+  assert.equal(map.updated - updatedBeforeTheme, 3, 'the three alert badges are refreshed for the new theme (vehicle capsule/dot images are re-made by decorate)');
   button.click();
   assert.equal(source().data.features.length, 0);
   assert.equal(label.textContent, 'Live');
