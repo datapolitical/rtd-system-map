@@ -21,6 +21,7 @@ export function stationIndex(features) {
 }
 
 const area = (b) => b[2] * b[3];
+const gap = (a, b) => Math.hypot(Math.max(0, a[0] - (b[0] + b[2]), b[0] - (a[0] + a[2])), Math.max(0, a[1] - (b[1] + b[3]), b[1] - (a[1] + a[3])));
 function underShare(box, controls) {
   let s = 0;
   for (const c of controls) {
@@ -38,8 +39,13 @@ export function nameMissing(records, config) {
     const done = new Set();
     for (const m of rec.marks) {
       if (m.cls !== 'station' || m.id == null || named.has(m.id) || done.has(m.id)) continue;
-      if (m.box[0] < 0 || m.box[1] < 0 || m.box[0] + m.box[2] > rec.size.w || m.box[1] + m.box[3] > rec.size.h) continue;
-      if (underShare(m.box, rec.controls) >= config.missing.markFree) continue;
+      // In clear view: far enough in from the edges for a name to sit beside it, and not next to a control a name could sit under.
+      const e = config.missing;
+      if (m.box[0] < e.edgeX || m.box[1] < e.edgeY || m.box[0] + m.box[2] > rec.size.w - e.edgeX || m.box[1] + m.box[3] > rec.size.h - e.edgeY) continue;
+      const wide = (c) => [c.box[0] - e.controlMargin, c.box[1] - e.controlMargin, c.box[2] + 2 * e.controlMargin, c.box[3] + 2 * e.controlMargin];
+      if (underShare(m.box, rec.controls.map((c) => ({ box: wide(c) }))) > 0) continue;
+      // A name piece the page could not attribute to a station (no id) but that stands beside the mark is its name.
+      if (rec.labels.some((l) => l.cls === 'name' && l.id == null && gap(l.box, m.box) <= e.nearPx)) continue;
       const st = stations[m.id] ?? {};
       const why = planned.has(m.id) ? 'the lettering plan names it in this drawing' : st.end || st.hub ? `it is ${st.hub ? 'a hub' : 'an end'} station` : null;
       if (!why) continue;

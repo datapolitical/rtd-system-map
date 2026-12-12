@@ -6,7 +6,7 @@ export function chromeFaint(records, config) {
   const out = [];
   for (const rec of records) for (const c of rec.controls) {
     // One finding per control: its faint texts together, the worst one named.
-    const faint = (c.texts ?? []).filter((t) => t.ratio != null && t.ratio < config.chrome.faintRatio).sort((a, b) => a.ratio - b.ratio);
+    const faint = (c.texts ?? []).filter((t) => t.ratio != null && t.ratio >= config.chrome.invisibleRatio && t.ratio < config.chrome.faintRatio).sort((a, b) => a.ratio - b.ratio);
     if (!faint.length) continue;
     const w = faint[0];
     out.push(make(rec, config, {
@@ -34,7 +34,7 @@ export function chromeCovers(records, config) {
     const over = rec.controls.filter((c) => c.box[1] < h * m1 && c.box[1] + c.box[3] > h * m0).map((c) => c.sel);
     if (share <= config.chrome.covers && !over.length) continue;
     out.push(make(rec, config, {
-      kind: 'chrome-covers', rule: 'UI-04', target: `controls@${rec.viewport}`, level: share > config.chrome.covers ? 'share' : 'middle',
+      kind: 'chrome-covers', rule: 'UI-04', severity: 'note', target: `controls@${rec.viewport}`, level: share > config.chrome.covers ? 'share' : 'middle',
       text: `Controls cover ${Math.round(share * 100)}% of the ${rec.viewport} screen${over.length ? `; ${over.join(', ')} sit over the middle third` : ''}.`,
       measure: { share: Math.round(share * 1000) / 1000, middle: over }, threshold: { covers: config.chrome.covers }, box: null,
     }));

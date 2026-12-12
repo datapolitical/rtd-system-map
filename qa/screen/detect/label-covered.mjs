@@ -16,6 +16,10 @@ export function labelCovered(records, config) {
     if (!lab.stable || lab.px < config.covered.minPx) continue;
     const lv = level(lab, config.covered);
     if (!lv) continue;
+    // Mostly under a control: the control hides it; that is label-under-control's finding, and A (controls hidden) says nothing about what a rider sees.
+    if (lab.hidden >= config.covered.hiddenSkip || Math.max(0, ...(lab.under ?? []).map((u) => u.share)) >= config.covered.underSkip) continue;
+    // Text set on a line (a freeway shield on its road, a street name on its street, a bus number on its route) has that line behind it by design.
+    if (config.covered.onLineClasses.includes(lab.cls)) continue;
     // Pixels that are "covered" only because the text is no different from plain ground (grey freeway shields) have no cause
     // on the map: that is label-faint's finding, not this one's.
     if (lab.coveredBy && 1 - lab.coveredBy.other < config.covered.minCause) continue;

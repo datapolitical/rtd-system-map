@@ -71,11 +71,11 @@ test('label-overlap: one finding per pair, merged names too', () => {
 });
 
 test('name-missing: planned, end or hub station with a mark and no name', () => {
-  const m = (id, box = [50, 50, 9, 9]) => ({ cls: 'station', id, box });
-  const r = rec([lab({ id: 9 })], { marks: [m(7), m(8, [80, 80, 9, 9]), m(9, [120, 120, 9, 9]), m(5, [150, 150, 9, 9])] });
+  const m = (id, box = [100, 300, 9, 9]) => ({ cls: 'station', id, box });
+  const r = rec([lab({ id: 9 })], { marks: [m(7), m(8, [150, 350, 9, 9]), m(9, [200, 400, 9, 9]), m(5, [250, 450, 9, 9])] });
   const f = nameMissing([r], cfg);
   assert.deepEqual(f.map((x) => x.target).sort(), ['station#7', 'station#8']);
-  const hidden = rec([], { marks: [m(7)], controls: [{ sel: '#finder', box: [0, 0, 400, 100] }] });
+  const hidden = rec([], { marks: [m(7, [100, 120, 9, 9])], controls: [{ sel: '#finder', box: [0, 0, 400, 100] }] });
   assert.equal(nameMissing([hidden], cfg).length, 0, 'a mark under a control is not in clear view');
   assert.ok(planIndex({ labels: [{ kind: 'station-name', id: 'station-name:7:0#1', stops: [{ sheet: 1 }] }] })[1].has(7));
   assert.equal(stationIndex([{ properties: { id: 3, name: 'X', end: true, lines: 'A B' } }])[3].end, true);
