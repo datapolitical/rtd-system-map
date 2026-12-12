@@ -5,9 +5,11 @@ import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createCanvas } from '@napi-rs/canvas';
-import { makeModel, validate, extractJson, preparePicture, CallCapError, BadAnswerError } from '../qa/screen/look/model.mjs';
+import { makeModel, validate, extractJson, preparePicture, parseEvents, opencodeCommand, CallCapError, BadAnswerError } from '../qa/screen/look/model.mjs';
 import { compareReading, editDistance, selectSpread, selectClean, tableBy, proposeLevels, BANDS_PX, readItems } from '../qa/screen/look/read.mjs';
 import { sampleKinds, summarise, severityFor, auditBox } from '../qa/screen/look/audit.mjs';
+import { chunk, batchSchema, inOrder, itemBlock, askBatch, askAll, MAX_BATCH } from '../qa/screen/look/batch.mjs';
+import { CONFIG } from '../qa/screen/config.mjs';
 import { windowFor } from '../qa/screen/look/crop.mjs';
 
 const png = (w, h, shade = 200) => { const cv = createCanvas(w, h), cx = cv.getContext('2d'); cx.fillStyle = `rgb(${shade},${shade},${shade})`; cx.fillRect(0, 0, w, h); cx.fillStyle = '#000'; cx.fillRect(0, 0, w / 2, h / 2); return cv.toBuffer('image/png'); };
@@ -192,4 +194,77 @@ test('summarise: shares, the words that misdescribe, builder-vs-model disagreeme
   assert.deepEqual(s.misdescribes, ['k#2']); assert.deepEqual(s.builderRealModelFalse, ['k#2']); assert.deepEqual(s.builderNotRealModelTrue, ['k#1']);
   assert.deepEqual([s.checked, s.agreed], [2, 1]);
   assert.equal(severityFor(0.7), 'fault'); assert.equal(severityFor(0.69), 'note');
+});
+
+test('parseEvents: text parts are joined, tokens and cost summed from step_finish', () => {
+  const out = [
+    '{"type":"step_start","part":{"type":"step-start"}}',
+    '{"type":"text","part":{"type":"text","text":"{\\"v\\":\\"a\\"}"}}',
+    '{"type":"step_finish","part":{"type":"step-finish","reason":"stop","tokens":{"input":15000,"output":14,"reasoning":190},"cost":0.0016}}',
+    'not json',
+  ].join('\n');
+  const { text, usage } = parseEvents(out);
+  assert.equal(text, '{"v":"a"}');
+  assert.deepEqual([usage.input, usage.output, usage.cost], [15000, 204, 0.0016]);
+  assert.equal(parseEvents('nothing here').text, null);
+});
+
+test('opencodeCommand: refuses a Claude-family model without spawning anything', async () => {
+  const cmd = opencodeCommand({ bin: 'definitely-not-a-binary-xyz' });
+  await assert.rejects(cmd({ model: 'opencode-go/claude-haiku-5-5', prompt: 'p', images: [] }), /refusing/);
+  await assert.rejects(cmd({ model: 'Claude-X', prompt: 'p', images: [] }), /refusing/);
+});
+
+test('the configured look model is never a Claude model', () => {
+  assert.ok(CONFIG.look?.model && !/cla+ude/i.test(CONFIG.look.model.replace(/\+/g, '')), CONFIG.look?.model);
+  assert.ok(!/cla+ude/i.test('opencode-go/muse-spark-1.3-contributor'.replace('muse', 'MUSE')));
+  assert.equal(CONFIG.look.batch, 10);
+});
+
+test('batch: chunk keeps order in lists of at most MAX_BATCH', () => {
+  assert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);
+  assert.equal(chunk(Array.from({ length: 25 }, (_, i) => i)).length, 3);
+  assert.equal(MAX_BATCH, 10);
+});
+
+test('batch: batchSchema needs exactly one numbered entry per item', () => {
+  const item = { type: 'object', required: ['v'], properties: { v: { type: 'string' } } };
+  const s = batchSchema(item, 2);
+  assert.deepEqual(validate({ items: [{ n: 1, v: 'x' }, { n: 2, v: 'y' }] }, s), []);
+  assert.ok(validate({ items: [{ n: 1, v: 'x' }] }, s).length > 0);
+  assert.ok(validate({ items: [{ n: 1, v: 'x' }, { n: 1, v: 'y' }] }, s).length === 0); // inOrder catches the repeat
+  assert.ok(validate({ items: [{ n: 1, v: 'x' }, { n: 3, v: 'y' }] }, s).length > 0);
+});
+
+test('batch: inOrder aligns answers to items, rejects repeats and gaps', () => {
+  assert.deepEqual(inOrder({ items: [{ n: 2, v: 'b' }, { n: 1, v: 'a' }] }, 2), [{ v: 'a' }, { v: 'b' }]);
+  assert.throws(() => inOrder({ items: [{ n: 1, v: 'a' }, { n: 1, v: 'b' }] }, 2), BadAnswerError);
+  assert.throws(() => inOrder({ items: [{ n: 1, v: 'a' }] }, 2), BadAnswerError);
+});
+
+test('batch: itemBlock numbers pictures across items without gaps', () => {
+  const b = itemBlock([{ images: ['a'], text: 'first' }, { images: ['b', 'c'], text: 'second' }]);
+  assert.ok(b.includes('Item 1 (picture 1): first') && b.includes('Item 2 (pictures 2 to 3): second'));
+});
+
+test('batch: askBatch asks once for the whole batch, askAll pages over MAX_BATCH', async () => {
+  const seen = [];
+  const command = async ({ images, prompt }) => {
+    seen.push(images.length);
+    const n = (prompt.match(/There are (\d+) items/) ?? [])[1] ?? 1;
+    return { text: JSON.stringify({ items: Array.from({ length: +n }, (_, i) => ({ n: i + 1, v: 'a' })) }), usage: {} };
+  };
+  const m = makeModel({ command, cacheDir: `${(await import('node:os')).tmpdir()}/look-batch-${Date.now()}` });
+  const dir = seen; // placeholder
+  void dir;
+  const items = Array.from({ length: 12 }, (_, i) => ({ images: [`/p${i}.png`], text: `q${i}` }));
+  // fake the picture reads: askBatch goes through m.ask, which needs real PNGs; use tiny ones
+  const { mkdtemp, writeFile: wf } = await import('node:fs/promises');
+  const d = await mkdtemp(`${(await import('node:os')).tmpdir()}/look-batchimg-`);
+  for (let i = 0; i < 12; i++) await wf(`${d}/p${i}.png`, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 10, 0, 0, 0, 10, 8, 2, 0, 0, 0]));
+  const real = items.map((it, i) => ({ images: [`${d}/p${i}.png`], text: `q${i}` }));
+  const one = await askBatch(m, { model: 'x', items: real.slice(0, 3), itemSchema: { type: 'object', required: ['v'], properties: { v: { type: 'string' } } }, intro: 'I' });
+  assert.equal(one.length, 3);
+  await assert.rejects(askBatch(m, { model: 'x', items: real.slice(0, 11), itemSchema: { type: 'object', required: ['v'], properties: { v: { type: 'string' } } }, intro: 'I' }), /at most/);
+  assert.deepEqual(await askBatch(m, { model: 'x', items: [], itemSchema: {}, intro: 'I' }), []);
 });

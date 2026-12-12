@@ -4,7 +4,7 @@
 // words describe what the picture shows. Report: per kind the share true, false, cannot tell; the findings the builder called real
 // and the model false, and the reverse; kinds whose sentences misdescribe.
 //   node qa/screen/look/audit.mjs sample RUN_DIR OUT_DIR [--n 25] [--seed S] [--kind a,b]   (crop pairs + index.json; no model)
-//   node qa/screen/look/audit.mjs run OUT_DIR --model sonnet [--max-calls N]     (ask; answers into OUT_DIR/answers.json)
+//   node qa/screen/look/audit.mjs run OUT_DIR [--model M] [--per-call 1|10] [--max-calls N] [--part i/n] [--per-kind N]   (defaults: config.mjs look.model, look.batch)
 //   node qa/screen/look/audit.mjs report OUT_DIR [--mine mine.json] [--known known.json]
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -13,6 +13,10 @@ import { hashSeed, mulberry32, shuffle } from '../grid.mjs';
 import { loadRecords } from '../inputs.mjs';
 import { cropFile } from './crop.mjs';
 import { makeModel } from './model.mjs';
+import { askAll, MAX_BATCH } from './batch.mjs';
+import { CONFIG } from '../config.mjs';
+
+export const MODEL = CONFIG.look.model;
 
 export const SEED = 'audit-W50-b'; // stage 2 judged with 'judge*-W50'
 export const VERDICTS = ['true', 'false', 'cannot tell'];
@@ -123,9 +127,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const part = get('--part'), [pi, pn] = part ? part.split('/').map(Number) : [0, 1];   // --part i/n: every n-th finding, answers in answers-i.json
     const file = `${dir}/${part ? `answers-${pi}` : 'answers'}.json`, answers = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : {};
     const cap = +get('--per-kind', Infinity);   // the first N of each kind's seeded sample (a prefix of a random draw is a random draw)
-    for (const [ix, it] of Object.values(index).flatMap((l) => l.slice(0, cap)).entries()) {
-      if (answers[it.id] || ix % pn !== pi) continue;
-      answers[it.id] = await m.ask({ model: get('--model', 'sonnet'), images: it.files, prompt: promptFor(it), schema: AUDIT_SCHEMA, tag: 'audit' });
+    const perCall = Math.min(MAX_BATCH, Math.max(1, +get('--per-call', CONFIG.look.batch)));
+    const list = Object.values(index).flatMap((l) => l.slice(0, cap));
+    if (perCall === 1) {
+      for (const [ix, it] of list.entries()) {
+        if (answers[it.id] || ix % pn !== pi) continue;
+        answers[it.id] = await m.ask({ model: get('--model', MODEL), images: it.files, prompt: promptFor(it), schema: AUDIT_SCHEMA, tag: 'audit' });
+        await writeFile(file, JSON.stringify(answers, null, 1));
+      }
+    } else {
+      // Batched: up to `perCall` findings per call, the answer a list keyed by item number.
+      const pending = list.filter((it, ix) => !answers[it.id] && ix % pn === pi);
+      const items = pending.map((it) => ({ images: it.files, text: `Finding ${it.id} (${it.kind}): ${promptFor(it)}` }));
+      const got = await askAll(m, { model: get('--model', MODEL), items, itemSchema: AUDIT_SCHEMA, intro: 'Each item below is one finding about one place on a transit map; the item text holds the full question.', tag: 'audit', size: perCall });
+      pending.forEach((it, i) => { answers[it.id] = got[i]; });
       await writeFile(file, JSON.stringify(answers, null, 1));
     }
     console.log(JSON.stringify(m.stats));

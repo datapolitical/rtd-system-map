@@ -1,18 +1,24 @@
 // One way to ask a model about pictures. `makeModel(opts)` returns `{ ask, stats }`.
 //   ask({ model, images, prompt, schema }) -> parsed JSON that matches `schema`.
 // - The command is an option: `command({ model, prompt, images, schema })` returns `{ text, usage }`.
-//   The default runs the Claude Code command line without a session (`claude -p --model M --output-format json`),
-//   the prompt on stdin, the pictures as file paths the model reads with its Read tool.
-// - Pictures are PNG only, and no side longer than `maxSide` (1568 px; the model does not take more unshrunk):
+//   The default runs the OpenCode command line (`opencode run -m MODEL --format json MESSAGE -f pic...`),
+//   the message naming the pictures it must read with its Read tool. Never a Claude model: routine runs
+//   must not spend the owner's Claude allowance (config.mjs `look.model` names the one model).
+// - The run happens in an empty scratch folder, so no project files load as instructions.
+// - The engine never uses a Claude-family model: `opencodeCommand` refuses any such model name
+//   (case-insensitive), so routine runs cannot spend the owner's Claude allowance
+//   (config.mjs `look.model` names the one model).
+// - Pictures are PNG only, and no side longer than `maxSide` (1568 px: the model does not take more unshrunk):
 //   a longer one is shrunk into the cache folder first. Crops are cut from the 3x capture, never from a 1x one.
 // - A cache keyed by the pictures' hashes, the model, the prompt and the schema: a rerun costs no call.
 // - A bad answer (not JSON, or not matching the schema) is retried once; the retry counts as a call.
 // - Every real call is appended to a log (calls, tokens); `maxCalls` is a hard cap: the call after it throws.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, appendFile, mkdtemp } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { dirname, resolve, join } from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 
 export const MAX_SIDE = 1568;
@@ -72,27 +78,52 @@ export async function preparePicture(file, { maxSide = MAX_SIDE, dir }) {
   return { path, hash, w: nw, h: nh, shrunk: true };
 }
 
-/** The default engine: the Claude Code command line, no session, the prompt on stdin. */
-export function claudeCommand({ bin = 'claude', extraArgs = [], timeoutMs = 300_000 } = {}) {
+/** The default engine: the OpenCode command line in one shot, JSON events on stdout.
+ * The message comes first, then one `-f` per picture; the model reads them with its Read tool.
+ * Usage (input/output tokens, cost) is summed from the `step_finish` events. The run happens in an
+ * empty scratch folder, so no project files load as instructions. A Claude-family model name
+ * is refused outright. */
+export function opencodeCommand({ bin = 'opencode', extraArgs = [], timeoutMs = 300_000, cwd = null } = {}) {
   return ({ model, prompt, images }) => new Promise((ok, fail) => {
-    const dirs = [...new Set(images.map((p) => dirname(p)))];
-    const args = ['-p', '--model', model, '--output-format', 'json', '--allowedTools', 'Read', '--no-session-persistence', ...extraArgs, ...dirs.flatMap((d) => ['--add-dir', d])];
-    const p = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'] });
-    let out = '', err = '';
-    const timer = setTimeout(() => { p.kill(); fail(new Error('model command timed out')); }, timeoutMs);
-    p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
-    p.on('error', (e) => { clearTimeout(timer); fail(e); });
-    p.on('close', () => {
-      clearTimeout(timer);
-      let j; try { j = JSON.parse(out); } catch { return fail(new Error(`model command gave no JSON: ${(out || err).slice(0, 200)}`)); }
-      if (j.is_error) return fail(new Error(`model command error: ${j.result ?? j.api_error}`));
-      ok({ text: j.result ?? '', usage: { input: (j.usage?.input_tokens ?? 0) + (j.usage?.cache_read_input_tokens ?? 0) + (j.usage?.cache_creation_input_tokens ?? 0), output: j.usage?.output_tokens ?? 0, cost: j.total_cost_usd ?? 0 } });
-    });
-    p.stdin.end(prompt);
+    if (new RegExp('cla' + 'ude', 'i').test(model)) return fail(new Error(`refusing Claude-family model "${model}": the screen checks never use one`));
+    const run = async () => {
+      const dir = cwd ?? await mkdtemp(join(tmpdir(), 'rtd-screen-model-'));
+      const args = ['run', '-m', model, '--format', 'json', prompt, ...images.flatMap((p) => ['-f', p]), ...extraArgs];
+      return new Promise((ok2, fail2) => {
+        const p = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'], cwd: dir });
+        let out = '', err = '';
+        const timer = setTimeout(() => { p.kill(); fail2(new Error('model command timed out')); }, timeoutMs);
+        p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
+        p.on('error', (e) => { clearTimeout(timer); fail2(e); });
+        p.on('close', (code) => {
+          clearTimeout(timer);
+          const { text, usage } = parseEvents(out);
+          if (text == null) return fail2(new Error(`model command gave no text (exit ${code}): ${(out || err).slice(0, 200)}`));
+          ok2({ text, usage });
+        });
+      });
+    };
+    run().then(ok, fail);
   });
 }
 
-export function makeModel({ command = claudeCommand(), cacheDir = 'qa/.scratch/screen/model-cache', logFile = null, maxCalls = Infinity, maxSide = MAX_SIDE } = {}) {
+/** Fold `opencode run --format json` events: concatenated `text` parts, tokens and cost from `step_finish`. */
+export function parseEvents(out) {
+  let text = '', input = 0, output = 0, cost = 0, seen = false;
+  for (const line of String(out ?? '').split('\n')) {
+    const l = line.trim();
+    if (!l.startsWith('{')) continue;
+    let j; try { j = JSON.parse(l); } catch { continue; }
+    if (j.type === 'text' && typeof j.part?.text === 'string') { text += j.part.text; seen = true; }
+    if (j.type === 'step_finish') {
+      const t = j.part?.tokens ?? {};
+      input += t.input ?? 0; output += (t.output ?? 0) + (t.reasoning ?? 0); cost += j.part?.cost ?? 0; seen = true;
+    }
+  }
+  return { text: seen && text ? text : null, usage: { input, output, cost } };
+}
+
+export function makeModel({ command = opencodeCommand(), cacheDir = 'qa/.scratch/screen/model-cache', logFile = null, maxCalls = Infinity, maxSide = MAX_SIDE } = {}) {
   const stats = { calls: 0, cached: 0, retries: 0, input: 0, output: 0, cost: 0, byModel: {} };
   const log = async (row) => { if (logFile) { await mkdir(dirname(logFile), { recursive: true }); await appendFile(logFile, JSON.stringify(row) + '\n'); } };
   const call = async (args) => {
@@ -114,7 +145,7 @@ export function makeModel({ command = claudeCommand(), cacheDir = 'qa/.scratch/s
     const file = resolve(cacheDir, `${key}.json`);
     if (existsSync(file)) { stats.cached++; return JSON.parse(await readFile(file, 'utf8')).answer; }
     const names = pics.map((p, i) => `${i + 1}. ${p.path}`).join('\n');
-    const full = `${prompt}\n\nThe picture${pics.length > 1 ? 's are files you read with the Read tool, in this order' : ' is a file you read with the Read tool'}:\n${names}\n\nAnswer with one JSON value only, no other words, matching this JSON Schema:\n${JSON.stringify(schema)}`;
+    const full = `${prompt}\n\nThe attached picture${pics.length > 1 ? `s, in this order` : ''} (read each with the Read tool at its path):\n${names}\n\nAnswer with one JSON value only, no other words, matching this JSON Schema:\n${JSON.stringify(schema)}`;
     let problem = null, answer;
     for (let attempt = 0; attempt < 2; attempt++) {
       if (attempt) stats.retries++;

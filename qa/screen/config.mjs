@@ -78,6 +78,12 @@ export const CONFIG = {
     rotatedDeg: 30,     // the brief
     minScreens: 1,      // a class is judged when its line on screen is at least this many screen lengths (the longer side)
   },
+  // Screen-look model steps (look/model.mjs): one model for every picture question, named once here.
+  // Never a Claude model: routine runs must not spend the owner's Claude allowance.
+  look: {
+    model: 'opencode-go/muse-spark-1.3-contributor',
+    batch: 10, // findings or labels read per call, at most
+  },
   // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind
   // counts as a fault only when at least 70% of a sample of at least 10 is real, that is the sentence is true of the crop pair and a rider would see
   // a fault. 'note' caps what the detector sets per finding (it never raises one). Kinds not listed keep the detector's own severity.
