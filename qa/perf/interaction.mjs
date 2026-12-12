@@ -75,6 +75,13 @@ async function open({ location }) {
     try {
       new PerformanceObserver((l) => l.getEntries().forEach((e) => q.loaf.push({ s: e.startTime, d: e.duration, scripts: (e.scripts || []).map((x) => ({ u: x.sourceURL, d: x.duration, f: x.sourceFunctionName, i: x.invoker })) }))).observe({ type: 'long-animation-frame', buffered: true });
     } catch { q.noLoaf = true; }
+    // Main-thread time of the work a feed update starts: the message handler, and every timer callback (ours: Live's refresh, Go's
+    // update) that runs after it. Rendering is not in it: it shows in the frame gaps. Timed in the page, so the CPU slowdown counts.
+    q.work = [];
+    const timed = (kind, f) => (typeof f !== 'function' ? f : function (...a) { const t = performance.now(); try { return f.apply(this, a); } finally { q.work.push({ t, ms: performance.now() - t, kind }); } });
+    const d = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage');
+    Object.defineProperty(WebSocket.prototype, 'onmessage', { configurable: true, get() { return d.get.call(this); }, set(f) { d.set.call(this, timed('message', f)); } });
+    for (const name of ['setTimeout', 'setInterval']) { const o = window[name].bind(window); window[name] = (f, ...r) => o(timed('timer', f), ...r); }
     const tick = (t) => { q.raf.push(t); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   });
@@ -126,7 +133,8 @@ async function window_(page, t0, t1) {
     const f = q.raf.filter((t) => t >= t0 && t <= t1 + 300);
     const gaps = f.slice(1).map((t, i) => t - f[i]);
     const loaf = q.loaf.filter((e) => e.s < t1 && e.s + e.d > t0);
-    const ours = (e) => e.scripts.some((s) => s.u && s.u.startsWith(location.origin) && !/\/vendor\//.test(s.u) && s.d >= 10);
+    // A long task is ours when our own scripts (not vendor/) account for at least half of the 50 ms threshold of it.
+    const ours = (e) => e.scripts.filter((s) => s.u && s.u.startsWith(location.origin) && !/\/vendor\//.test(s.u)).reduce((t, s) => t + s.d, 0) >= 25;
     const long = q.long.filter((e) => e.s < t1 + 300 && e.s + e.d > t0).map((e) => {
       const l = q.noLoaf ? null : loaf.find((x) => x.s <= e.s + e.d && x.s + x.d >= e.s);
       const sc = l ? l.scripts.filter((s) => s.u).sort((a, b) => b.d - a.d)[0] : null;
@@ -218,18 +226,18 @@ try {
   // ---- one minute of refreshes at z14.5, in each mode that has a feed
   for (const mode of MODES.filter((m) => m !== 'network')) {
     await setMode(h, mode); await view(h, 14.5);
-    const idle = [];
-    for (let i = 0; i < 6; i++) { const a = await h.taskMs(); await wait(2000); idle.push((await h.taskMs()) - a); }
-    const base = median(idle), costs = [], renders = [];
+    const costs = [], renders = [], where = [];
     for (let i = 0; i < REFRESHES; i++) {
-      const r0 = await h.page.evaluate(() => window.__q.renders), a = await h.taskMs();
-      await h.push(); await wait(2000);
-      costs.push(Math.max(0, (await h.taskMs()) - a - base)); renders.push((await h.page.evaluate(() => window.__q.renders)) - r0);
-      await wait(3000);
+      const r0 = await h.page.evaluate(() => window.__q.renders), t0 = await now(h.page);
+      await h.push(); await wait(2500);
+      const w = await h.page.evaluate((t0) => window.__q.work.filter((x) => x.t >= t0 && x.t < t0 + 2500), t0);
+      costs.push(w.reduce((a, x) => a + x.ms, 0)); renders.push((await h.page.evaluate(() => window.__q.renders)) - r0);
+      where.push(w.sort((a, b) => b.ms - a.ms)[0]?.kind ?? '');
+      await wait(2500);
     }
-    const row = { mode, idleWindowMs: r1(base), refreshes: costs.length, medianMs: r1(median(costs)), p90Ms: r1(pct(costs, 0.9)), maxMs: r1(Math.max(...costs)), rendersPerUpdate: r1(renders.reduce((s, x) => s + x, 0) / renders.length) };
+    const row = { mode, refreshes: costs.length, medianMs: r1(median(costs)), p90Ms: r1(pct(costs, 0.9)), maxMs: r1(Math.max(...costs)), rendersPerUpdate: r1(renders.reduce((s, x) => s + x, 0) / renders.length) };
     result.refresh.push(row);
-    if (row.p90Ms > BUDGET.refreshMs) fail(`${mode} refresh`, `p90 ${row.p90Ms} ms of main-thread time (budget ${BUDGET.refreshMs} ms), median ${row.medianMs} ms`);
+    if (row.p90Ms > BUDGET.refreshMs) fail(`${mode} refresh`, `p90 ${row.p90Ms} ms of main-thread time in handlers and timers (budget ${BUDGET.refreshMs} ms), median ${row.medianMs} ms`);
   }
   await h.context.close();
   // ---- entering Go: location on and location off
@@ -259,7 +267,7 @@ for (const s of result.scenarios) {
   const g = Object.values(s.gestures);
   line(`  ${s.mode.padEnd(7)} z${String(s.zoom).padEnd(4)} frame gap p95 ${Math.max(...g.map((x) => x.p95))} ms, worst ${Math.max(...g.map((x) => x.max))} ms; long tasks ${g.reduce((a, x) => a + x.longTasks, 0)} (ours ${g.reduce((a, x) => a + x.longOurs, 0)}, longest ${Math.max(...g.map((x) => x.longestMs))} ms)` + (s.offscreen ? `; off-screen missing ${s.offscreen.missing}/${s.offscreen.ring}` : '') + (s.moved ? `; moved in pan ${s.moved.duringPan}/${s.moved.vehicles}` : ''));
 }
-for (const r of result.refresh) line(`  ${r.mode} refresh: median ${r.medianMs} ms, p90 ${r.p90Ms} ms, max ${r.maxMs} ms, ${r.rendersPerUpdate} redraws per update`);
+for (const r of result.refresh) line(`  ${r.mode} refresh (message + timers, 2.5 s after a push): median ${r.medianMs} ms, p90 ${r.p90Ms} ms, max ${r.maxMs} ms, ${r.rendersPerUpdate} redraws per update`);
 for (const e of result.entering) line(`  entering Go, location ${e.location}: ${e.cameraMoves} camera move(s)`);
 if (result.failures.length) { line(`FAILED (${result.failures.length}):`); result.failures.forEach((f) => line(`  - ${f}`)); } else line('PASSED: every budget holds');
 line(`result: ${OUT}`);
