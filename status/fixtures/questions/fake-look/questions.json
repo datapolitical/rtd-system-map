@@ -1,0 +1,41 @@
+{
+ "project": "rtd-system-map",
+ "batch": "fake-look",
+ "title": "Fake",
+ "questions": [
+  {
+   "id": "look",
+   "prompt": "Fake line colour: before or after?",
+   "priority": 1,
+   "choices": [
+    {
+     "key": "yes",
+     "label": "Use the after look (recommended)"
+    },
+    {
+     "key": "no",
+     "label": "Keep the before look"
+    },
+    {
+     "key": "other",
+     "label": "Something else",
+     "opens_note": true
+    }
+   ],
+   "detail": {
+    "images": [
+     {
+      "src": "/fixtures/img/before.svg",
+      "label": "Before"
+     },
+     {
+      "src": "/fixtures/img/after.svg",
+      "label": "After"
+     }
+    ],
+    "recommendation": "After: the line reads clearer at a glance.",
+    "chose": "Fake explanation that is longer than one line, shown only under Why."
+   }
+  }
+ ]
+}
