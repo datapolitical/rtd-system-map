@@ -102,6 +102,14 @@ export const CONFIG = {
     // label-cut: 67% real (8 of 12) [96%]: just under the rule; left as the detector sets it (a fault only on the page's own framing, a note on views we chose)
     // name-missing: 2 of 3 real: too few to rate; left as the detector sets it
   },
+  // Phone checks (qa/screen/phone/, notes/phone-run.md): what needs the page itself. Every kind but target-small below 24 px starts as a note.
+  phone: {
+    target: { min: 24, apple: 44, circle: 24 }, // WCAG 2.2 SC 2.5.8 (24 by 24 css px; the spacing exception is a 24 px circle); Apple's default control size 44 pt. Fault: under 24 without the exception.
+    device: { name: 'iPhone 16 Pro class, 402 x 874 css px at 3x, 460 ppi', ppi: 460, dpr: 3 }, // 1 css px = 25.4 / (460 / 3) = 0.1656 mm, so 1 mm = 6.04 css px
+    thin: { lineMm: 0.2, gapMm: 0.15, gapCountMm: 0.5, markMm: 1.25, markFloorMm: 0.7, margin: 1.25 }, // Ledermann 2022 Table 8.1 (0.2 mm to tell line widths, 0.15 mm gap to separate parallel lines, 0.5 mm to count them) and 2022 abstract (icons 1.25 mm good, 0.7 mm floor, 25% margin). No source calls any of them a hard minimum: notes.
+    clutterJump: { below: 0.05, above: 0.05 }, // zoom either side of a drawing's start
+    flicker: { step: 0.1, window: 1.0 }, // shown, gone, shown again within this much zoom
+  },
   basemapClasses: ['place', 'freeway', 'express-shield'], // our own style classes for names that are not the network's: findings are notes
   link: { origin: process.env.RTD_SITE_URL ?? '' },       // never a real address in a file; read from the environment
 };
