@@ -19,6 +19,10 @@ for (let i = 1; i <= Number(pairs); i++) {
     const now = await page.evaluate(() => ({ ready: Math.round(performance.now()), marks: Object.fromEntries(performance.getEntriesByType('mark').filter((m) => m.name.startsWith('rtd:')).map((m) => [m.name.slice(4), Math.round(m.startTime)])), controlled: Boolean(navigator.serviceWorker?.controller), worker: Math.round(performance.getEntriesByType('navigation')[0].workerStart) }));
     await page.waitForFunction(() => window.sheetsAll === true, null, { timeout: 90000, polling: 50 }).catch(() => {});
     await page.waitForTimeout(Number(linger));
+    const slow = await page.evaluate(() => {
+      const load = performance.getEntriesByName('rtd:load')[0]?.startTime ?? 0;
+      return performance.getEntriesByType('resource').filter((e) => e.responseEnd > load * 0.5 && e.startTime < load + 50).map((e) => ({ n: e.name.replace(location.origin, '').slice(0, 70), s: Math.round(e.startTime), e: Math.round(e.responseEnd), w: Math.round(e.workerStart), kb: Math.round(e.transferSize / 1024) })).sort((a, b) => b.e - a.e).slice(0, 8);
+    });
     const info = await page.evaluate(async () => {
       const names = (await caches.keys()).filter((n) => n.startsWith('sheets-p-'));
       const keys = []; for (const n of names) keys.push(...(await (await caches.open(n)).keys()).map((r) => r.url));
@@ -26,7 +30,7 @@ for (let i = 1; i <= Number(pairs); i++) {
       return { saved: keys.length, hasRoot: keys.some((k) => new URL(k).pathname === '/'), sw };
     });
     await page.close();
-    return { label, ...now, ...info };
+    return { label, ...now, ...info, slow };
   };
   const first = await visit('first');
   const ret = await visit('return');
@@ -35,4 +39,4 @@ for (let i = 1; i <= Number(pairs); i++) {
   await ctx.close();
 }
 await browser.close();
-console.log(JSON.stringify({ medianFirstReady: median(out.map((p) => p.first.ready)), medianReturnReady: median(out.map((p) => p.ret.ready)), returnControlled: out.filter((p) => p.ret.worker > 0).length + '/' + out.length, returnSavedRoot: out.filter((p) => p.ret.sw?.hit).length + '/' + out.length }));
+console.log(JSON.stringify({ medianFirstLoadMark: median(out.map((p) => p.first.marks.load)), medianReturnLoadMark: median(out.map((p) => p.ret.marks.load)), returnControlled: out.filter((p) => p.ret.worker > 0).length + '/' + out.length, returnSavedRoot: out.filter((p) => p.ret.sw?.hit).length + '/' + out.length }));
