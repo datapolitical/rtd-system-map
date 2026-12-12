@@ -2265,3 +2265,8 @@
   pills match the Go list). Caveat: 0/20 vs 3/20 is not statistically decisive alone
   (upper bound ~15%); the signature absence plus the by-construction removal of the
   sourceless-layer path is the evidence. (Fixes #434)
+- #424 gate rerun (2026-12-12): the wide-band re-install in main.js can miss when live.js
+  finishes loading after addOtherSheets ran, leaving narrow-band copies whose text loses
+  placement on a cold link (train letters, alert tags). install() now re-runs itself once at
+  the next idle, when every sheet is in — same stack as starting Live from the button.
+  (Refs #416)

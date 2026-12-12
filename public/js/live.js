@@ -250,8 +250,14 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
   const draw = (data) => { positions = data; map.getSource('live-vehicles')?.setData(data); };
 
+  let reinstalled = false;
   function install() {
     if (!routes) return;
+    // #424 gate rerun: copies made before every sheet was in keep narrow bands and lose text
+    // placement (train letters, alert tags at z10), and main.js's post-sheets re-install can
+    // miss us if this module finished loading after addOtherSheets ran. One re-install at the
+    // next idle — sheets are in by then — derives the wide copies the button path gets.
+    if (!reinstalled) { reinstalled = true; map.once('idle', () => { if (on) install(); }); }
     const p = PALETTES[theme()];
     // updateImage needs the same size; a treatment changes the size (ring room), so replace then.
     const image = (name, pixels) => {
