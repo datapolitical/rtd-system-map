@@ -38,10 +38,10 @@ export function readPlaced({ classes }) {
       // A station name is the station (its id); a letter or a route number is its text (it is repeated along its line).
       const key = c === 'name' ? `name|${p.nid ?? p.id ?? text}|${text}` : `${c === 'letter' ? 'letter' : 'number'}|${text}`;
       const ctr = map.getCenter(), d = Math.hypot(pt[0] - ctr.lng, pt[1] - ctr.lat);
-      // A stacked label ("15L, 19") is several route numbers.
-      const parts = c === 'bus-stack' ? text.split(/[,\s]+/).filter(Boolean) : [text];
+      // A label that lists routes ("15L, 19", "38, 43") is several route numbers: each is its own thing on the screen.
+      const parts = c === 'bus-stack' || c === 'bus-number' ? text.split(/[,\s]+/).filter(Boolean) : [text];
       for (const part of parts) {
-        const k = c === 'bus-stack' ? `number|${part}` : key, have = seen.get(k);
+        const k = c === 'bus-stack' || c === 'bus-number' ? `number|${part}` : key, have = seen.get(k);
         if (!have || d < have.d) seen.set(k, { key: k, cls: c === 'name' ? 'name' : c === 'letter' ? 'letter' : 'number', text: part, lon: pt[0], lat: pt[1], d });
       }
     }

@@ -161,7 +161,7 @@ export async function modeJump(args, browser, out) {
       const at = {};
       for (const [side, z] of [['from', bs[i].lo - 0.05], ['to', bs[i].lo + 0.05]]) {
         const cam = await s.page.evaluate(goSoft, { zoom: z, lat: pl.lat, lon: pl.lon, ids: zooms.ids, lows: zooms.zooms });
-        at[side] = { zoom: Math.round(cam.zoom * 1000) / 1000, drawing: cam.drawing, lat: cam.lat, lon: cam.lon, clutter: clutterOf(await mapAlone(s.page)) };
+        at[side] = { zoom: Math.round(cam.zoom * 1000) / 1000, lat: cam.lat, lon: cam.lon, clutter: clutterOf(await mapAlone(s.page)) };
       }
       const id = `jump-d${bs[i].id}-${pl.id}`;
       await mkRecord(`${out}/${theme}/${id}`, { id, set: 'jump', why: `hand-over to drawing ${bs[i].id} at ${pl.name}`, theme, drawing: bs[i].id, camera: { requested: { zoom: at.to.zoom, lat: pl.lat, lon: pl.lon }, actual: { zoom: at.to.zoom, lat: at.to.lat, lon: at.to.lon } } }, { role: 'jump', jump: { place: pl.id, placeName: pl.name, from: { ...at.from, drawing: bs[i - 1].id }, to: { ...at.to, drawing: bs[i].id } } });
@@ -178,7 +178,7 @@ export async function modeFlicker(args, browser, out) {
   const probe = await startPage(browser, args, 'dark');
   const zooms = probe.zooms, lo = zooms.min, hi = zooms.max;
   await closeSession(probe);
-  const places = await placesFor(args, zooms), step = args.step ? +args.step : 0.1;
+  const places = await placesFor(args, zooms), step = args.step ? +args.step : 0.1, bs = bands(zooms, zooms.max);
   for (const theme of themesOf(args)) {
     const s = await startPage(browser, args, theme);
     for (const pl of args.only ? places.filter((p) => args.only.split(',').includes(p.id)) : places) {
@@ -187,7 +187,7 @@ export async function modeFlicker(args, browser, out) {
         const zz = Math.round(z * 100) / 100;
         const cam = await s.page.evaluate(goSoft, { zoom: zz, lat: pl.lat, lon: pl.lon, ids: zooms.ids, lows: zooms.zooms });
         const items = await s.page.evaluate(readPlaced, { classes: ['name', 'letter', 'bus-number', 'bus-stack'] });
-        steps.push({ zoom: Math.round(cam.zoom * 100) / 100, drawing: cam.drawing, lat: cam.lat, lon: cam.lon, items, timedOut: cam.timedOut });
+        steps.push({ zoom: Math.round(cam.zoom * 100) / 100, drawing: bandAt(bs, cam.zoom)?.id ?? null, lat: cam.lat, lon: cam.lon, items, timedOut: cam.timedOut });
       }
       const id = `flicker-${pl.id}`;
       await mkRecord(`${out}/${theme}/${id}`, { id, set: 'flicker', why: `${pl.name}: zoom ${lo} to ${hi}`, theme, drawing: null, camera: { requested: { zoom: lo, lat: pl.lat, lon: pl.lon }, actual: { zoom: lo, lat: pl.lat, lon: pl.lon } } }, { role: 'flicker', flicker: { place: pl.id, placeName: pl.name, steps } });
