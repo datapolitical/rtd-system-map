@@ -1,0 +1,148 @@
+// Functions that run inside the page (passed to page.evaluate). They carry no outside
+// references: Playwright serialises them. Nothing here names a layer, station or route; layers
+// are found by type and by what the style says about them.
+
+/** Layers of the label classes: symbols with text or an icon, minus the invisible keep-off ones. */
+export function labelLayers() {
+  const map = window.sheetsMap;
+  return map.getStyle().layers.filter((l) => l.type === 'symbol' && !/^keep-off/.test(l.id)
+    && (l.layout?.['text-field'] || l.layout?.['icon-image']) && map.getLayer(l.id).minzoom < 24)
+    .map((l) => ({ id: l.id, text: !!l.layout['text-field'], icon: !!l.layout['icon-image'], source: l.source }));
+}
+
+/** Move the camera with the page's own address fragment and wait until it is drawn. */
+export async function goTo({ zoom, lat, lon, expectId }) {
+  const map = window.sheetsMap;
+  location.hash = `#${zoom}/${lat}/${lon}`;
+  const t0 = performance.now();
+  const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  for (;;) {
+    await frames();
+    const c = map.getCenter();
+    const there = Math.abs(map.getZoom() - zoom) < 0.01 && Math.abs(c.lat - lat) < 1e-4 && Math.abs(c.lng - lon) < 1e-4;
+    const layer = expectId != null && map.getLayer(`name-${expectId}`);
+    const drawn = expectId == null || (layer && layer.minzoom < 24);
+    if (there && drawn && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded() && map.loaded()) break;
+    if (performance.now() - t0 > 60000) break;
+    await new Promise((ok) => setTimeout(ok, 50));
+  }
+  await new Promise((ok) => { const t = setTimeout(ok, 6000); map.once('idle', () => { clearTimeout(t); ok(); }); map.triggerRepaint(); });
+  await frames();
+  const c = map.getCenter();
+  return { zoom: map.getZoom(), lat: c.lat, lon: c.lng, timedOut: performance.now() - t0 > 60000 };
+}
+
+/** Wait for a repaint after a paint-property change. */
+export async function repaint() {
+  const map = window.sheetsMap;
+  await new Promise((ok) => { const t = setTimeout(ok, 6000); map.once('idle', () => { clearTimeout(t); ok(); }); map.triggerRepaint(); });
+  await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+}
+
+/**
+ * Paint-property-only passes. mode: 'B' (labels transparent), 'C' (labels alone on black in class
+ * colours), 'K' (labels alone on black in their own colours), 'I' (icons alone on black), 'restore'. Never touches visibility, layout or the style, so placement is not rerun.
+ */
+export function setPass({ mode, colours, classOf }) {
+  const map = window.sheetsMap;
+  const store = (window.__scrOrig ??= {});
+  const set = (id, prop, value) => {
+    (store[id] ??= {});
+    if (!(prop in store[id])) store[id][prop] = map.getPaintProperty(id, prop);
+    map.setPaintProperty(id, prop, value);
+  };
+  if (mode === 'restore') {
+    for (const [id, props] of Object.entries(store)) for (const [p, v] of Object.entries(props)) map.setPaintProperty(id, p, v);
+    window.__scrOrig = {};
+    return;
+  }
+  const labelIds = new Set(window.__scrLabels.map((l) => l.id));
+  for (const l of map.getStyle().layers) {
+    if (labelIds.has(l.id)) {
+      if (mode === 'I') {
+        const cur = map.getPaintProperty(l.id, 'icon-opacity');
+        set(l.id, 'icon-opacity', typeof cur === 'number' ? (cur > 0.01 ? 1 : 0) : ['case', ['>', cur ?? 1, 0.01], 1, 0]);
+        set(l.id, 'text-opacity', 0);
+        continue;
+      }
+      if (mode === 'B') { set(l.id, 'text-opacity', 0); set(l.id, 'icon-opacity', 0); continue; }
+      const cur = map.getPaintProperty(l.id, 'text-opacity');
+      set(l.id, 'text-opacity', typeof cur === 'number' ? (cur > 0.01 ? 1 : 0) : ['case', ['>', cur ?? 1, 0.01], 1, 0]);
+      if (mode === 'C') set(l.id, 'text-color', colours[classOf[l.id]] ?? '#000000');
+      set(l.id, 'text-halo-width', 0);
+      set(l.id, 'icon-opacity', 0);
+      continue;
+    }
+    if (mode === 'B') continue;
+    if (l.type === 'background') { set(l.id, 'background-color', '#000000'); set(l.id, 'background-opacity', 1); }
+    else if (l.type === 'fill') set(l.id, 'fill-opacity', 0);
+    else if (l.type === 'line') set(l.id, 'line-opacity', 0);
+    else if (l.type === 'circle') { set(l.id, 'circle-opacity', 0); set(l.id, 'circle-stroke-opacity', 0); }
+    else if (l.type === 'symbol') { set(l.id, 'text-opacity', 0); set(l.id, 'icon-opacity', 0); }
+    else if (l.type === 'raster') set(l.id, 'raster-opacity', 0);
+  }
+}
+
+/** Visible controls: anything positioned over the map that is not the map itself. */
+export function findControls({ hide = false } = {}) {
+  const view = window.innerWidth * window.innerHeight;
+  const map = document.getElementById('map');
+  const out = [];
+  const sel = (el) => el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : ''}`;
+  const name = (el) => (el.getAttribute('aria-label') || el.innerText || el.placeholder || el.title || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  const taken = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (map && (el === map || map.contains(el) && el.closest('.maplibregl-canvas-container, canvas'))) continue;
+    const s = getComputedStyle(el);
+    if (!['fixed', 'absolute', 'sticky'].includes(s.position) || s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4 || r.width * r.height > 0.6 * view) continue;
+    if (r.right <= 0 || r.bottom <= 0 || r.left >= window.innerWidth || r.top >= window.innerHeight) continue;
+    if (taken.some((t) => t.contains(el))) continue;
+    taken.push(el);
+    if (hide) el.classList.add('__scr-hide');
+    const bg = s.backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
+    out.push({ sel: sel(el), name: name(el), box: [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 100) / 100), opaque: (bg.length > 3 ? bg[3] : 1) >= 0.9 });
+  }
+  return out;
+}
+
+/** What the page says is on screen: rendered features of label layers, marks and network lines. */
+export function readFeatures({ classOf }) {
+  const map = window.sheetsMap;
+  const project = (c) => map.project(c);
+  const pts = (g, project) => {
+  const lines = g.type === 'Point' ? [[g.coordinates]] : g.type === 'MultiPoint' ? [g.coordinates] : g.type === 'LineString' ? [g.coordinates]
+    : g.type === 'MultiLineString' ? g.coordinates : g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? [g.coordinates[0][0]] : [];
+  return lines.map((line) => line.map((c) => { const p = project(c); return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]; }));
+};
+  const labels = [], marks = [], lines = [], seen = new Set();
+  const textOf = (p) => p.text ?? p.name ?? p.route ?? p.ref ?? p.number ?? p.label ?? null;
+  for (const l of window.__scrLabels) {
+    for (const f of map.queryRenderedFeatures({ layers: [l.id] })) {
+      const p = f.properties, g = pts(f.geometry, project);
+      if (!g.length || !g[0].length) continue;
+      const anchor = g[0][0];
+      const key = `${l.id}|${textOf(p)}|${anchor[0].toFixed(0)},${anchor[1].toFixed(0)}|${p.nid ?? ''}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const rec = { key, layer: l.id, cls: classOf[l.id], text: textOf(p) == null ? null : String(textOf(p)), anchor, props: p };
+      if (g[0].length > 1) rec.pts = g[0].slice(0, 40);
+      (l.text ? labels : marks).push(rec);
+    }
+  }
+  for (const l of map.getStyle().layers) {
+    if (l.type !== 'line' || !String(l.source).startsWith('sheet-') || map.getLayer(l.id).minzoom >= 24) continue;
+    for (const f of map.queryRenderedFeatures({ layers: [l.id] })) {
+      const p = f.properties;
+      for (const px of pts(f.geometry, project)) lines.push({ layer: l.id, route: p.route ?? p.routes ?? null, cls: p.cls ?? p.kind ?? null, color: p.color ?? null, slot: p.slot ?? null, px });
+    }
+  }
+  return { labels, marks, lines };
+}
+
+export function glRenderer() {
+  const gl = document.createElement('canvas').getContext('webgl');
+  const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+  return gl ? (ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : 'no webgl';
+}

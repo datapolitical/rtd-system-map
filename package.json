@@ -31,6 +31,7 @@
     "check:cross-zoom": "node qa/cross-zoom/corridors.mjs",
     "check:accuracy": "node qa/accuracy.mjs",
     "check:evidence": "node qa/evaluation/run.mjs",
+    "check:screen": "node qa/screen/run.mjs",
     "check:plan": "node scripts/check-plan.mjs",
     "sweep:classic": "node qa/sweep/sweep.mjs",
     "watch:rtd": "node refresh/watch.mjs"

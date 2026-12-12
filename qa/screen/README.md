@@ -1,0 +1,218 @@
+# Screen checks: what the rider's screen actually shows
+
+Status: being built (started 2026-12-11). This file is the design; "How to run" is at the end.
+
+## Why this exists
+
+On 2026-12-11 a person looking at five phone screenshots of the live map found about thirty
+faults in a few minutes: station names with bus lines drawn through them, names under the search
+bar and the attribution line, rail lines that stop short of their end badge, wobbly rail linework
+at the regional zoom, colours too close to tell apart, stations named while their neighbours are
+not, line styles nothing explains. No automated check had reported any of them, because:
+
+- nothing automated measured pixels on the current map (nightly health only proves that
+  something is drawn and nothing errors);
+- the geometry detectors in `qa/drawn` model the Classic renderer, not the current one;
+- the weekly model review looked at about six places at 1x and was told to skip controls,
+  basemap names and anything it could not see clearly;
+- most rules in `qa/rules/` had never been run against the current map.
+
+The screen checks close that gap. They judge the map by the screen, in a real browser, at phone
+size, and they are scored against the faults people have actually found.
+
+## Principles
+
+1. **The screen is the truth.** A fault is something visible on a phone. Build-time boxes and
+   models may be used to choose where to look and to explain a finding, never to clear one.
+2. **Stages with a file between them.** Browser work produces a *record* (JSON) per view; every
+   detector is a pure function from records to findings, runs in plain Node, and is unit-tested
+   on saved records. No detector needs a browser.
+3. **Scored against real faults.** `pins.json` holds faults people found, each tied to a view and
+   the detector expected to catch it. `score.mjs` reports recall by kind with denominators,
+   planted-fault recall, and false alarms on triaged controls. A detector that reports nothing at
+   a pinned fault is broken (CLAUDE.md, "Checks"). Thresholds are never loosened to pass a build.
+4. **Systematic coverage.** Views come from a grid over the whole district, at the bottom, middle
+   and top of every drawing's zoom band (faults concentrate at the top of a band, where a drawing
+   is stretched furthest), in both themes, plus every place a pin or a cheap pre-check points at.
+5. **Rules first, then a model.** Deterministic checks are cheap, repeatable and exact about
+   where. A vision model then reviews high-resolution captures for what rules cannot express
+   (does this read as streets? is this state clear? is anything unexplained?). Every model
+   finding is checked against the record and a crop before a person sees it.
+6. **Evidence with every finding:** a crop, a link that opens the live map at that camera, the
+   rule id, and the measured number.
+7. **Report first.** Nothing here blocks a merge until its false-alarm rate is known.
+
+## Stages
+
+```
+grid.mjs      which views (camera, theme, viewport) and why
+capture.mjs   browser: screenshots + what MapLibre and the page say is on screen
+measure.mjs   pixels -> numbers, one record.json per view
+detect/*.mjs  record(s) -> findings
+collect.mjs   de-duplicate across views, whole-run checks, new / still / gone since last run
+look/         vision-model review and its verification pass
+report.mjs    report.html, findings.json, review-page manifest
+score.mjs     recall on pins and plants, false alarms on controls
+run.mjs       ties the stages together (npm run check:screen)
+```
+
+### Views (`grid.mjs`)
+
+- Viewport: 402 x 874 CSS px at device pixel ratio 3 (`phone`), and the same width at the height
+  Safari leaves with its bars showing (`phone-bars`, about 700; fit it from a real phone capture).
+- Zooms: for each drawing band `[lo, hi)` from `window.sheetsZooms`: `lo`, the middle, and
+  `hi - 0.05`. Read the bands from the page; never hardcode them.
+- Places: full tiling of the district where a zoom needs at most a few hundred views; above
+  that, every rail station, every transit centre and line end, every pin, the pre-check's
+  candidates, and a seeded sample of the rest whose seed changes weekly so coverage accumulates.
+- App-chosen views are checked separately and held to a stricter standard, because the app
+  picked the framing: the opening view, the whole-district fit button, and the view after
+  choosing a search result or a route.
+- Sets: `pins` (the pinned views), `smoke` (about a dozen, for a branch preview), `grid` (the
+  weekly sweep), `around` (one place, all zooms, for a change in one area).
+
+### Capture (`capture.mjs`)
+
+Per theme, one page: service workers blocked, analytics stubbed (`qa/lib/analytics.mjs`), live
+off. Wait for `window.sheetsReady`, for `#poster` to leave the DOM, and for the settled test in
+`qa/checks/sheets-fixture.mjs`. Set the camera with the page's own address fragment
+(`#zoom/lat/lon`) and wait until the camera matches, tiles are loaded and
+`window.sheetsDrawing` is the drawing the zoom calls for (the handoff can lag the camera).
+
+Per view, take:
+
+1. `rider.png`: the page as the rider sees it, controls included.
+2. `A`: the map alone (controls hidden with injected CSS; nothing else changed).
+3. `B`: as A with every text and icon of the label classes made transparent, by paint
+   properties only (`text-opacity`, `icon-opacity`); never `visibility` or `setStyle`, which
+   would rerun placement.
+4. `C`: the labels alone on black: every other layer transparent, halos off, each label class
+   (or each label) in its own flat colour so a pixel says which label it belongs to.
+
+and read from the page:
+
+- the camera (requested and actual), the drawing, `devicePixelRatio`, the engine and GL renderer;
+- every visible control: selector, accessible name, box, whether its background is opaque;
+- for each network layer, `queryRenderedFeatures` in the viewport: properties and geometry
+  projected to screen px (station names with `text`, `nid`, `anchor`, `offset`, `bx`; station
+  bars; letters; pointers; rail and bus lines as polylines with route, class, colour and the
+  line width in px at this zoom);
+- once per run and theme: the full style JSON.
+
+The method must prove itself on every view: the label mask from C has to agree with the
+difference between A and B. Where they disagree for a label, mark that label `stable: false`
+and leave it out of findings; count them in the run summary.
+
+### Measure (`measure.mjs`)
+
+For every label (station and end names, rail letters and badges, bus route numbers, street,
+place and landmark names) compute from the pixels:
+
+- `box`: the glyph bounding box in CSS px, and `px`, the glyph pixel count;
+- `covered`: the share of its glyph pixels where the label's ink did not land in A (A equals B
+  there: something is drawn over the text);
+- `faint`: of the glyph pixels that did land, the share whose contrast against the pixels
+  immediately around the glyph in A (the halo counts) is below 3:1;
+- `ink` = 1 - covered - faint: how much of the name a rider can read;
+- `under`: for each control, the share of the box it covers;
+- `cut`: which screen edge the glyph mask touches, if any;
+- for a station name: the distance from its box to its own station mark, and the nearest
+  other station's mark and distance.
+
+Station marks, letter discs and badges get `ink` the same way. The record keeps these numbers
+and the geometry, not the images; only `rider.png` is kept (for crops and the model).
+
+`record.json` (version 1):
+
+```
+{ id, set, why, theme, viewport, size:{w,h,dpr},
+  camera:{requested:{zoom,lat,lon}, actual:{zoom,lat,lon}}, drawing,
+  controls:[{sel, name, box:[x,y,w,h], opaque}],
+  labels:[{key, cls, layer, text, id, nid, lines|routes, minor, end, hub,
+           anchor:[x,y], box:[x,y,w,h], px, ink, covered, faint,
+           under:[{sel, share}], cut, mark:{id, d, other:{id, d}}, stable}],
+  marks:[{key, cls, id, lines, box, ink}],
+  lines:[{key, cls, routes, color, width, px:[[x,y],...]}] }
+```
+
+### Detectors (`detect/`)
+
+Each has an id, the rule it enforces (ids from `qa/rules/literature.md`; UI-* and TR-* are new
+here), a severity from the rider's point of view, and thresholds held in one table with the
+reason for each. Initial thresholds are starting points to be calibrated on pins and controls.
+
+| id | rule | fires when |
+|---|---|---|
+| `label-covered` | LB-02, LB-10, BG-02 | `covered` of a label is 0.10 or more |
+| `label-faint` | LB-11 | `faint` is 0.25 or more |
+| `label-under-control` | UI-01 | a control covers 0.10 or more of a network label's box |
+| `label-cut` | UI-02 | a label is cut by the screen edge (a finding on app-chosen views; a count elsewhere) |
+| `label-far` | LB-03 | a name is nearer another station's mark than its own, or further from its own than the drawing's reach |
+| `label-overlap` | LB-01 | two network labels' glyph boxes overlap |
+| `name-missing` | station identity | a station mark is in clear view and no name for it is on screen, in a drawing that names stations |
+| `names-uneven` | LB-09, consistency | along one rail line in view, named and unnamed stations alternate |
+| `mark-covered` | ST, KD-02 | a station mark, rail letter or badge has `ink` below 0.85 |
+| `end-detached` | section 5 | a rail line's drawn end is more than a few px from its end badge or end name |
+| `line-wobble` | section 1 | turning per 100 px along a rail line exceeds what the route's real shape has at that scale |
+| `line-gap` | PL continuity | consecutive pieces of one rail line leave a visible gap, or a line stops short of its terminal mark |
+| `colour-close` | KD-05, KD-07 | two lines that run side by side or meet at a station differ by too little, in normal vision or a colour-vision-deficiency simulation, in either theme |
+| `chrome-faint` | UI-03 | text in a control without an opaque background has contrast below 4.5:1 against the map behind it |
+| `chrome-covers` | UI-04 | on an app-chosen view, controls cover rail linework, a station or a line end |
+| `truth-rail` | TR-01 | the rail lines, their station order or their end stations differ from RTD's GTFS, read independently of the build |
+
+`names-uneven`, `label-cut` and `label-far` report judgment calls; Chris's Fix or Leave on the
+class is remembered.
+
+Pre-check (`plan.mjs`, no browser): from the built sheets, every name's build box against the
+line strokes at the bottom and top zoom of its band, widths taken from the captured style. It
+covers every label in the district, proposes views for the capture, and is itself scored each
+run against what the screen showed (agreement table). It never clears a finding.
+
+### Collect
+
+One finding per fault: the same label at several overlapping views or in both themes is one
+finding with the worst instance and a count. Keys are stable (`kind|drawing|target`) so runs
+can be compared: new, still there, gone. Run summary: labels measured, share of each drawing's
+station names measured, unstable labels, errors.
+
+### Look (`look/`)
+
+- `sweep`: a vision model reads `rider.png` at full resolution in tiles (never a 1x downscale)
+  for a sample of views, with the record's list of what is on screen, and returns findings with
+  a box. The prompt covers controls, basemap names, colour, hierarchy, consistency and whether
+  each line style is explained.
+- `verify`: each model finding is checked: a crop of its box goes back to a model that has not
+  seen the claim's reasoning ("is this visible here: yes, no, cannot tell"), and the record must
+  hold something at that place. Unverified findings are dropped and counted.
+- `critique`: once a week, the standard views as one set, an open review: what works, what does
+  not, the biggest fixes.
+- The model for each step is chosen by measurement on the pins and controls (recall, false
+  alarms, cost), recorded in `look/models.md`, and re-measured when the prompt changes.
+
+### Report and review
+
+`report.html` (one file, phone-friendly): counts by kind, new first; each finding with its crop,
+the isolated label, the number, the rule and a link to the live camera. The weekly round posts
+one review item per kind (examples and a count) with Fix and Leave; Fix files an issue, Leave is
+remembered. A run that captured nothing is an error and an alert, never an empty report.
+
+### Scoring (`pins.json`, `plant.mjs`, `score.mjs`)
+
+- A pin: `{id, found, by, kind, drawing, view:{zoom,lat,lon,theme,viewport}, target, status,
+  note}`; status is `open`, `fixed`, `by-design` or `not-a-fault` (a control).
+- Plants, made in the browser at capture time: a line drawn across a clean label, a fixed box
+  placed over a label, a camera chosen to cut a label, one rail colour moved next to another.
+  Plants at record level for the rest.
+- `score.mjs` prints recall by kind with denominators, default scan and pointed scan separately,
+  and false alarms on controls; `baseline.json` is a ratchet for CI, run on saved records.
+
+## Where it runs
+
+- Real-browser captures run on the Mac through the Mac job queue (WebKit and Chromium with a
+  real GPU). mini's Chromium with software GL is a fallback for a handful of views only.
+- Detectors, scoring and the report run anywhere Node runs; CI runs the unit tests and the
+  score on saved records.
+
+## How to run
+
+(Filled in as the stages land.)
