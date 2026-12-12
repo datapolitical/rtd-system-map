@@ -37,14 +37,14 @@ export function lineWobble(records, config) {
     if (!t || t.len < c.minLen) continue;
     const share = t.wobble ?? 0, dev = t.maxDev ?? 0;
     const excess = dev - (r.data?.maxDev ?? 0);
-    const hit = share >= c.wobbleShare ? 'turns' : dev >= c.wobbleDev ? 'stray' : excess >= c.wobbleExcess ? 'ripple' : null;
+    const hit = share >= c.wobbleShare ? 'turns' : excess >= c.wobbleExcess ? 'ripple' : null;
     if (!hit) continue;
     // Where it comes from: the geometry as built shows the same, or only the picture does.
-    const source = r.data && ((r.data.wobble ?? 0) >= c.wobbleShare || (r.data.maxDev ?? 0) >= c.wobbleDev) ? 'drawing' : 'rendering';
+    const source = r.data && (r.data.wobble ?? 0) >= c.wobbleShare ? 'drawing' : 'rendering';
     out.push(make(rec, config, {
       kind: 'line-wobble', rule: 'section 1', level: hit, target: r.route,
-      text: `The ${r.route} line ${hit === 'turns' ? `turns back and forth over ${Math.round(share * 100)}% of its length` : hit === 'ripple' ? `ripples ${dev} px off a smooth path where the build's geometry is ${r.data?.maxDev} px` : `strays ${dev} px from a smooth path`} (${source === 'drawing' ? 'the build\'s geometry does the same' : 'the build\'s geometry is smoother: a rendering fault'}).`,
-      measure: { wobble: share, maxDev: dev, p95Dev: t.p95Dev, data: r.data, source, len: t.len }, threshold: { wobbleShare: c.wobbleShare, wobbleDev: c.wobbleDev, wobbleExcess: c.wobbleExcess },
+      text: `The ${r.route} line ${hit === 'turns' ? `turns back and forth over ${Math.round(share * 100)}% of its length` : hit === 'ripple' ? `ripples ${dev} px off a smooth path where the build's geometry is ${r.data?.maxDev} px` : ''} (${source === 'drawing' ? 'the build\'s geometry does the same' : 'the build\'s geometry is smoother: a rendering fault'}).`,
+      measure: { wobble: share, maxDev: dev, p95Dev: t.p95Dev, data: r.data, source, len: t.len }, threshold: { wobbleShare: c.wobbleShare, wobbleExcess: c.wobbleExcess },
       box: lineBox(rec, r.route), extra: { route: r.route },
     }));
   }

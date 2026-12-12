@@ -65,8 +65,7 @@ export const CONFIG = {
     endGround: 0.5,     // share of that way that is bare ground (not line, not icon)
     minLen: 40,         // css px of traced line needed to judge its shape
     wobbleShare: 0.15,  // share of the length where the heading turns back and forth by more than lines.zigDeg within 3 px (measure: L.zigDeg)
-    wobbleDev: 2.0,     // css px the traced centre strays from a smooth path (sigma 6 px); clean lines of the finer drawings stay under 1.6 (notes/lines-run.md)
-    wobbleExcess: 0.9,  // css px by which the picture's stray exceeds the build geometry's own: a rendering fault, not a drawing one
+    wobbleExcess: 0.9,  // css px by which the traced line's largest stray from a smooth path (sigma 6 px) exceeds the build geometry's own: a rendering fault. Real bends of the route (W at Federal Center, A near the airport: 2 to 3 px of stray in the geometry itself, at every zoom) are not wobble, so there is no absolute stray limit. Finer drawings stay under 0.5 except G at d3 (1.1) and one lane of A at d4 (1.5); the regional pins are 1.0 to 2.0 (notes/lines-run.md)
     gapPx: 3,           // css px of broken ink between two on-screen stations
   },
   marks: {

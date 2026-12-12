@@ -1,0 +1,301 @@
+{
+ "pins": [
+  {
+   "id": "p01-8.9",
+   "kind": "label-covered",
+   "status": "open",
+   "drawing": 0,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-4",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p01-9.7-ne",
+   "kind": "label-covered",
+   "status": "open",
+   "drawing": 0,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-3",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p01-9.7-w",
+   "kind": "label-covered",
+   "status": "open",
+   "drawing": 0,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-3",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p01-9.7-s",
+   "kind": "label-covered",
+   "status": "open",
+   "drawing": 0,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-3",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p02",
+   "kind": "label-far",
+   "status": "open",
+   "drawing": 0,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-4",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p03-N",
+   "kind": "end-detached",
+   "status": "open",
+   "drawing": 0,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-3",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p03-G",
+   "kind": "end-detached",
+   "status": "open",
+   "drawing": 0,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-3",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p03-C",
+   "kind": "end-detached",
+   "status": "open",
+   "drawing": 0,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-3",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p04",
+   "kind": "line-wobble",
+   "status": "open",
+   "drawing": 0,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-3",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p05-cc",
+   "kind": "label-under-control",
+   "status": "open",
+   "drawing": 1.5,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-5",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p05-eng",
+   "kind": "label-under-control",
+   "status": "open",
+   "drawing": 1.5,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-5",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p05-wm",
+   "kind": "label-under-control",
+   "status": "open",
+   "drawing": 1.5,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-5",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p05-9.7",
+   "kind": "label-under-control",
+   "status": "open",
+   "drawing": 0,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-3",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p05-osage",
+   "kind": "label-under-control",
+   "status": "open",
+   "drawing": 2,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-1",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p06-12.85",
+   "kind": "label-cut",
+   "status": "open",
+   "drawing": 2,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-1",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p06-11.9",
+   "kind": "label-cut",
+   "status": "open",
+   "drawing": 1.5,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-2",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p07",
+   "kind": "names-uneven",
+   "status": "open",
+   "drawing": 1.5,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-5",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p08-NE",
+   "kind": "colour-close",
+   "status": "open",
+   "drawing": 0,
+   "result": "not this stage",
+   "targets": []
+  },
+  {
+   "id": "p08-GC",
+   "kind": "colour-close",
+   "status": "open",
+   "drawing": 2,
+   "result": "not this stage",
+   "targets": [],
+   "shot": "shot-1",
+   "shotResult": "not this stage",
+   "shotTargets": []
+  },
+  {
+   "id": "p09-styles",
+   "kind": "judgment",
+   "status": "open",
+   "drawing": 0,
+   "result": "not this stage",
+   "targets": []
+  },
+  {
+   "id": "p09-grid",
+   "kind": "judgment",
+   "status": "open",
+   "drawing": 2,
+   "result": "not this stage",
+   "targets": [],
+   "shot": "shot-1",
+   "shotResult": "not this stage",
+   "shotTargets": []
+  },
+  {
+   "id": "p10-control",
+   "kind": "truth-rail",
+   "status": "not-a-fault",
+   "drawing": 0,
+   "result": "not this stage",
+   "targets": []
+  },
+  {
+   "id": "p11-yale",
+   "kind": "label-far",
+   "status": "open",
+   "drawing": 1.5,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-5",
+   "shotResult": "no record",
+   "shotTargets": []
+  },
+  {
+   "id": "p12-live-switch",
+   "kind": "judgment",
+   "status": "open",
+   "drawing": 1.5,
+   "result": "not this stage",
+   "targets": [],
+   "shot": "shot-5",
+   "shotResult": "not this stage",
+   "shotTargets": []
+  },
+  {
+   "id": "p13-zoom-buttons",
+   "kind": "judgment",
+   "status": "open",
+   "drawing": 1.5,
+   "result": "not this stage",
+   "targets": [],
+   "shot": "shot-5",
+   "shotResult": "not this stage",
+   "shotTargets": []
+  },
+  {
+   "id": "p14-rotated",
+   "kind": "number-rotated",
+   "status": "open",
+   "drawing": 2.5,
+   "result": "no record",
+   "targets": [],
+   "shot": "shot-1",
+   "shotResult": "no record",
+   "shotTargets": []
+  }
+ ],
+ "controls": {
+  "labels": 0,
+  "raised": 0,
+  "list": []
+ },
+ "summary": {
+  "pinsJudged": 19,
+  "found": 0,
+  "partly": 0,
+  "missed": 0,
+  "notReproduced": 0,
+  "notThisStage": 7,
+  "shot": {
+   "pinsJudged": 0,
+   "found": 0,
+   "partly": 0,
+   "missed": 0
+  }
+ },
+ "ok": false
+}

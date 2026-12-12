@@ -8,10 +8,10 @@ import { loadRecords } from './inputs.mjs';
 import { CONFIG } from './config.mjs';
 import { worstPoint } from './lines.mjs';
 
-/** One number for ranking: the largest of the three wobble tests, each over its threshold. */
+/** One number for ranking: the larger of the two wobble tests, each over its threshold. */
 export function score(r, c = CONFIG.lines) {
   const t = r.trace;
-  return Math.max((t.wobble ?? 0) / c.wobbleShare, (t.maxDev ?? 0) / c.wobbleDev, ((t.maxDev ?? 0) - (r.data?.maxDev ?? 0)) / c.wobbleExcess);
+  return Math.max((t.wobble ?? 0) / c.wobbleShare, ((t.maxDev ?? 0) - (r.data?.maxDev ?? 0)) / c.wobbleExcess);
 }
 
 export async function sheet(items, file) {

@@ -126,11 +126,10 @@ test('end-detached: ground between a line and its badge fires, a line that meets
   assert.equal(endDetached([rec({ ends: [end()] })], CONFIG)[0].route, 'N');
 });
 
-test('line-wobble: turns back and forth, strays, or ripples beyond the build; clean curves do not fire', () => {
+test('line-wobble: turns back and forth or ripples beyond the build; clean curves do not fire', () => {
   assert.equal(lineWobble([rec({ rail: [rail()] })], CONFIG).length, 0);
   assert.equal(lineWobble([rec({ rail: [rail({ trace: { len: 300, wobble: 0.3, maxDev: 1, p95Dev: 1 } })] })], CONFIG)[0].level, 'turns');
-  const stray = lineWobble([rec({ rail: [rail({ trace: { len: 300, wobble: 0, maxDev: 2.5, p95Dev: 2 }, data: { wobble: 0, maxDev: 2.4 } })] })], CONFIG)[0];
-  assert.equal(stray.level, 'stray'); assert.equal(stray.measure.source, 'drawing');
+  assert.equal(lineWobble([rec({ rail: [rail({ trace: { len: 300, wobble: 0, maxDev: 2.5, p95Dev: 2 }, data: { wobble: 0, maxDev: 2.4 } })] })], CONFIG).length, 0, 'a real bend of the route is in the geometry too: not wobble');
   const ripple = lineWobble([rec({ rail: [rail({ trace: { len: 300, wobble: 0, maxDev: 1.5, p95Dev: 1 }, data: { wobble: 0, maxDev: 0.4 } })] })], CONFIG)[0];
   assert.equal(ripple.level, 'ripple'); assert.equal(ripple.measure.source, 'rendering');
   assert.equal(lineWobble([rec({ rail: [rail({ trace: { len: 20, wobble: 0.9, maxDev: 5, p95Dev: 5 } })] })], CONFIG).length, 0, 'too short to judge');
