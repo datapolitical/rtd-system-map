@@ -41,7 +41,7 @@ const PILL_SLOTS = ['#1f6fd1', '#0b7a73', '#6a4fc2', '#a0527a', '#566474'];
 /** Reinstalled above the drawing after a theme change; zoom gates apply continuously.
  * Every vehicle is one language (live-markers.js): a capsule that never rotates, the route's text level inside it, and a
  * separate pointer that sits past the capsule's edge on the vehicle's bearing. Below `NUMBERS_FROM` a bus is a small round
- * body in its service colour (no text) with a small pointer from z10; trains take their capsule from `TRAINS_FROM`. Every vehicle at every zoom, at its true place.
+ * body in its service colour (no text) with an attached heading nose from z10; trains take their capsule from `TRAINS_FROM`. Every vehicle at every zoom, at its true place.
  * The layers sit ABOVE the map's names. A body (capsule or dot) takes part in label placement (icon-ignore-placement false)
  * and always draws (allow-overlap): a name or badge that would sit under a vehicle yields (drops); the vehicle never moves or hides. */
 export function vehicleLayers() {
@@ -51,7 +51,12 @@ export function vehicleLayers() {
   // A round body: its own image per service colour (`dot` on the point).
   const dot = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'dot'),
     layout: { ...draws, 'icon-ignore-placement': false, 'icon-image': ['get', 'dot'], 'icon-size': scaled(ramp, 1) }, paint: { 'icon-opacity': offOpacity } });
-  // The pointer of a round body: one fixed offset past its edge, scaled with the body so they stay together.
+  // A bus dot at z10–12: one joined silhouette with a small heading nose; an unknown heading keeps the plain circle.
+  const busHeading = base('live-bus-dot-headings', { minzoom: DOT_TIPS_FROM, maxzoom: NUMBERS_FROM, filter: hasMode('bus', 'dot'),
+    layout: { ...draws, 'icon-ignore-placement': false, 'icon-image': ['case', ['has', 'dotHeading'], ['get', 'dotHeading'], ['get', 'dot']],
+      'icon-rotate': ['case', ['has', 'dotHeading'], ['get', 'bearing'], 0], 'icon-rotation-alignment': 'map', 'icon-size': scaled(BUS_DOT_RAMP, 1) },
+    paint: { 'icon-opacity': offOpacity } });
+  // A train's round body keeps its separate pointer below its capsule threshold.
   const dotTip = (id, mode, r, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'dot'),
     layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': dotTipOffset(r), 'icon-size': scaled(ramp, DOT_TIP) },
     paint: { 'icon-opacity': offOpacity } });
@@ -64,8 +69,8 @@ export function vehicleLayers() {
     paint: { 'icon-opacity': offOpacity } });
   return [
     // Buses. Below NUMBERS_FROM a small round body, from there the capsule with its number in it.
-    dotTip('live-bus-dot-tips', 'bus', DOT.bus, BUS_DOT_RAMP, { minzoom: DOT_TIPS_FROM, maxzoom: NUMBERS_FROM }),
-    dot('live-bus-dots', 'bus', BUS_DOT_RAMP, { maxzoom: NUMBERS_FROM }),
+    dot('live-bus-dots', 'bus', BUS_DOT_RAMP, { maxzoom: DOT_TIPS_FROM }),
+    busHeading,
     capTip('live-bus-tips', 'bus', BUS_CAP_RAMP, { minzoom: NUMBERS_FROM }),
     capsule('live-buses', 'bus', BUS_CAP_RAMP, { minzoom: NUMBERS_FROM }),
     // Trains: the same capsule, the line's colour and letter; drawn after (over) the buses.
@@ -77,7 +82,7 @@ export function vehicleLayers() {
 }
 // Zoom ramps: [zoom, factor] stops. A round body grows into the size where the capsule takes over; a capsule is smaller when the map
 // is zoomed out so a crowd downtown at z12-14 stays calm; its pointer is scaled by the same factor (the capsule and its pointer stay together).
-// Round bodies carry a pointer only from DOT_TIPS_FROM: further out a pointer is noise.
+// Bus dots carry an attached heading nose only from DOT_TIPS_FROM: further out a heading cue is noise.
 const DOT_TIPS_FROM = 10;
 const BUS_DOT_RAMP = [[0, 0.6], [8, 0.7], [10, 0.82], [NUMBERS_FROM, 0.95]];
 const TRAIN_DOT_RAMP = [[0, 0.7], [8, 0.85], [TRAINS_FROM, 1.05]];
@@ -92,7 +97,7 @@ const scaled = (ramp, base) => (ramp.length === 1 ? base : ['interpolate', ['lin
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export const underLabels = (layer) => layer.id === 'live-alert-routes';
 export const LIGHT_FADE = 0.4, DARK_FADE = 0.78;
-const VEHICLE_LAYERS = ['live-bus-dot-tips', 'live-bus-dots', 'live-bus-tips', 'live-buses', 'live-train-dot-tips', 'live-train-dots', 'live-train-tips', 'live-trains'];
+const VEHICLE_LAYERS = ['live-bus-dot-headings', 'live-bus-dots', 'live-bus-tips', 'live-buses', 'live-train-dot-tips', 'live-train-dots', 'live-train-tips', 'live-trains'];
 export function alertLayers() {
   // Placement (Mac jobs 116/118/124/128): a line's mark (the first layer, `underLabels`) sits
   // above street names and below place/station labels, so names paint over it and are never
@@ -436,10 +441,13 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     const fill = fillOf(route), ink = inkOn(fill), name = `cap-${theme()}-${size}-${fill.slice(1)}-${text}`;
     try {
       const ratio = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 2)));
-      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c, dot: `dot-${routes?.get(route)?.mode === 'rail' ? 'r' : 'b'}-${fill.slice(1)}` }; })();
+      const isRail = routes?.get(route)?.mode === 'rail';
+      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c,
+        dot: `dot-${isRail ? 'r' : 'b'}-${theme()}-${fill.slice(1)}`, ...(isRail ? {} : { dotHeading: `dot-heading-${theme()}-${fill.slice(1)}` }) }; })();
       if (!map.hasImage(name)) map.addImage(name, made.c.data, { pixelRatio: made.c.pixelRatio });
-      const r = routes?.get(route)?.mode === 'rail' ? DOT.rail : DOT.bus;
-      if (!map.hasImage(made.dot)) map.addImage(made.dot, dotImage(fill, r), { pixelRatio: 2 });
+      const r = isRail ? DOT.rail : DOT.bus, dotTheme = isRail ? 'light' : theme();
+      if (!map.hasImage(made.dot)) map.addImage(made.dot, dotImage(fill, r, { theme: dotTheme }), { pixelRatio: 2 });
+      if (made.dotHeading && !map.hasImage(made.dotHeading)) map.addImage(made.dotHeading, dotImage(fill, r, { theme: dotTheme, heading: true }), { pixelRatio: 2 });
       if (!map.hasImage(TIP_IMAGE)) map.addImage(TIP_IMAGE, tipImage(), { pixelRatio: 2 });
       pillFor.set(key, made);
       return made;

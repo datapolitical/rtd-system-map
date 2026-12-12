@@ -55,15 +55,23 @@ export function capsuleImage(text, { fill, ink, theme, size }, ratio = 2) {
   ctx.fillText(text, m + w / 2, y + size * 0.355);
   return { data: ctx.getImageData(0, 0, canvas.width, canvas.height), pixelRatio: ratio, hw: w / 2, hh: h / 2 };
 }
-/** The small round body used where a capsule would crowd (low zoom): the service colour, a clean white ring and a slight shadow, no text. */
-export function dotImage(fill, r = 4.5) {
+/** A small service-colour body, with an attached nose when heading is known. The circle stays centred on the reported position.
+ * Principles 2 and 5: a softer dark rim balances the field without fading the fill; one joined silhouette avoids detached white grit. */
+export function dotImage(fill, r = 4.5, { theme = 'light', heading = false } = {}) {
   const box = 20, canvas = document.createElement('canvas'); canvas.width = canvas.height = box * 2;
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
-  ctx.beginPath(); ctx.arc(box / 2, box / 2, r, 0, Math.PI * 2);
-  ctx.shadowColor = SHADOW; ctx.shadowOffsetY = 2; ctx.shadowBlur = 3; // shadow units are image px
+  const c = box / 2;
+  ctx.beginPath();
+  if (heading) {
+    ctx.moveTo(c, c - r - 2.25);
+    ctx.arc(c, c, r, -Math.PI / 4, Math.PI * 1.25);
+    ctx.closePath();
+  } else ctx.arc(c, c, r, 0, Math.PI * 2);
+  if (theme !== 'dark' && !heading) { ctx.shadowColor = SHADOW; ctx.shadowOffsetY = 2; ctx.shadowBlur = 3; } // a rotating nose must not rotate a shadow
   ctx.fillStyle = fill; ctx.fill();
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.96)'; ctx.stroke();
+  ctx.lineJoin = 'round'; ctx.lineWidth = theme === 'dark' ? 1 : 1.5;
+  ctx.strokeStyle = theme === 'dark' ? '#8995a5' : 'rgba(255,255,255,0.96)'; ctx.stroke();
   return ctx.getImageData(0, 0, box * 2, box * 2);
 }
 /** A white pointer with a dark outline, drawn about the image's centre; a layer's icon-offset slides it out past the body's edge
@@ -89,8 +97,10 @@ export const dotTipOffset = (r) => [0, -(r + 3.2) / DOT_TIP];
 export function decorateVehicles(data, pillOf, tipFor, sizes = LIVE_TEXT) {
   for (const f of data.features) {
     const p = f.properties, size = sizes[p.mode] ?? sizes.bus, text = shortRoute(p.route), made = pillOf(p.route, text, size);
-    if (!made) { delete p.pill; delete p.dot; continue; }
+    if (!made) { delete p.pill; delete p.dot; delete p.dotHeading; continue; }
     Object.assign(p, { pill: made.name, dot: made.dot, text, z: -f.geometry.coordinates[1] }, tipFor(text, p.bearing, size, [made.hw, made.hh])); // further south draws over: a pile reads like a stack
+    if (made.dotHeading && p.headingKnown !== false && Number.isFinite(p.bearing)) p.dotHeading = made.dotHeading;
+    else delete p.dotHeading;
   }
   return data;
 }

@@ -90,22 +90,33 @@ test('vehicle features use learned aliases, their own tracks and individual repo
   assert.equal(vehicleFeatures(null, routes, {}, tracks).length, 0);
 });
 
+test('a missing reported heading keeps the vehicle and is distinguished from a real northbound bearing', () => {
+  const missing = row('unknown-heading', '4'); missing[6] = null;
+  const north = row('north', '4'); north[6] = 0;
+  const features = vehicleFeatures(snapshot([missing, north]), new Map([['4', { mode: 'bus' }]]), {}, trackIndex({ features: [] }));
+  assert.deepEqual(features.map((f) => f.properties.id), ['unknown-heading', 'north']);
+  assert.deepEqual(features.map((f) => f.properties.headingKnown), [false, true]);
+  assert.deepEqual(features.map((f) => f.geometry.coordinates), [[-105, 40], [-105, 40]]);
+});
+
 test('vehicle layers validate in both themes and carry every drawing threshold', () => {
   for (const theme of ['light', 'dark']) {
     const layers = vehicleLayers(theme);
     assert.deepEqual(validateStyleMin({ version: 8, glyphs: 'https://example.com/{fontstack}/{range}.pbf', sources: { 'live-vehicles': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } }, layers }), []);
     const L = (id) => layers.find((l) => l.id === id);
-    const bus = L('live-buses'), train = L('live-trains'), busDots = L('live-bus-dots'), trainDots = L('live-train-dots');
+    const bus = L('live-buses'), train = L('live-trains'), busDots = L('live-bus-dots'), busHeadings = L('live-bus-dot-headings'), trainDots = L('live-train-dots');
     assert.equal(train.minzoom, TRAINS_FROM);
     assert.equal(trainDots.maxzoom, TRAINS_FROM);
     // Buses are drawn at every zoom: a round body below 12, the capsule with its number from 12.
     assert.equal(busDots.minzoom, undefined, 'bus dots drawn at every zoom from 8 up');
-    assert.equal(busDots.maxzoom, NUMBERS_FROM);
+    assert.equal(busDots.maxzoom, busHeadings.minzoom, 'the joined heading dot takes over without a gap');
+    assert.equal(busHeadings.minzoom, 10, 'no heading nose further out, where it would be noise');
+    assert.equal(busHeadings.maxzoom, NUMBERS_FROM);
     assert.equal(bus.minzoom, NUMBERS_FROM);
     for (const d of [busDots, trainDots]) assert.equal(d.layout['text-field'], undefined, 'a round body carries no text');
-    // The body never rotates: no layer that carries text or a body image turns with the bearing; the pointer layers do.
+    // Text stays level; the plain circles are symmetric. The joined heading silhouette rotates as one image, with no text.
     for (const l of [bus, train, busDots, trainDots]) assert.equal(l.layout['icon-rotate'], undefined, `${l.id} does not rotate`);
-    for (const id of ['live-bus-tips', 'live-train-tips', 'live-bus-dot-tips', 'live-train-dot-tips']) {
+    for (const id of ['live-bus-tips', 'live-train-tips', 'live-train-dot-tips']) {
       assert.deepEqual(L(id).layout['icon-rotate'], ['get', 'bearing'], `${id} turns to the reported bearing`);
       assert.equal(L(id).layout['icon-rotation-alignment'], 'map');
     }
@@ -119,7 +130,14 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
     assert.deepEqual(busDots.paint['icon-opacity'], bus.paint['icon-opacity']);
     assert.equal(train.paint['icon-opacity'][2], 0.45);
     for (const d of [busDots, trainDots]) assert.deepEqual(d.layout['icon-image'], ['get', 'dot'], 'a round body is in its service colour');
-    assert.equal(L('live-bus-dot-tips').minzoom, 10, 'no pointer on a dot further out: it is noise');
+    assert.equal(L('live-bus-dot-tips'), undefined, 'bus direction is joined to its body, never a detached white triangle');
+    assert.deepEqual(busHeadings.layout['icon-image'], ['case', ['has', 'dotHeading'], ['get', 'dotHeading'], ['get', 'dot']], 'unknown heading retains the plain dot');
+    assert.deepEqual(busHeadings.layout['icon-rotate'], ['case', ['has', 'dotHeading'], ['get', 'bearing'], 0]);
+    assert.equal(busHeadings.layout['icon-rotation-alignment'], 'map');
+    assert.equal(busHeadings.layout['icon-allow-overlap'], true, 'every vehicle stays at its reported position');
+    assert.equal(busHeadings.layout['icon-ignore-placement'], false, 'names can yield to the joined silhouette');
+    assert.equal(busHeadings.layout['text-field'], undefined);
+    assert.deepEqual(busHeadings.paint['icon-opacity'], busDots.paint['icon-opacity'], 'heading dots are never additionally faded');
     assert.equal(layers.find((l) => l.id === 'live-bus-numbers'), undefined, 'a number lives in its capsule, not beside it');
   }
 });

@@ -47,3 +47,16 @@ test('a capsule point keeps its coordinates and bearing; only drawing properties
 test('a bus tier takes its colour slot from the data order, not a name', () => {
   assert.deepEqual(tierOrder([{ mode: 'bus', tier: 'b', wk: 30 }, { mode: 'bus', tier: 'a', wk: 10 }, { mode: 'rail', tier: 'z', wk: 1 }]), ['a', 'b']);
 });
+
+test('only a known reported heading gets a directional dot; an unknown heading keeps its plain body', () => {
+  const data = { type: 'FeatureCollection', features: [
+    { type: 'Feature', geometry: { type: 'Point', coordinates: [-105, 40] }, properties: { route: 'R', mode: 'bus', bearing: 0, headingKnown: true } },
+    { type: 'Feature', geometry: { type: 'Point', coordinates: [-105.1, 40] }, properties: { route: 'R', mode: 'bus', bearing: 0, headingKnown: false, dotHeading: 'stale' } },
+    { type: 'Feature', geometry: { type: 'Point', coordinates: [-105.2, 40] }, properties: { route: 'R', mode: 'bus', bearing: null } },
+  ] };
+  const before = JSON.stringify(data.features.map((f) => [f.geometry, f.properties.bearing]));
+  decorateVehicles(data, () => ({ name: 'cap', dot: 'plain', dotHeading: 'heading', hw: 10, hh: 10 }), tipFor);
+  assert.equal(JSON.stringify(data.features.map((f) => [f.geometry, f.properties.bearing])), before);
+  assert.deepEqual(data.features.map((f) => f.properties.dot), ['plain', 'plain', 'plain']);
+  assert.deepEqual(data.features.map((f) => f.properties.dotHeading), ['heading', undefined, undefined]);
+});
