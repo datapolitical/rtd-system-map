@@ -16,14 +16,15 @@ export function labelOverlap(records, config) {
         const names = [targetOf(rec, lab), other ? targetOf(rec, other) : o.key].sort();
         out.push(make(rec, config, {
           kind: 'label-overlap', rule: 'LB-01', target: names.join(' + '),
-          text: `The text of "${squash(lab.text) || lab.cls}" and "${squash(o.text) || other?.cls}" meet (${Math.round(o.share * 100)}% of the first).`,
+          text: `The text of "${squash(lab.text) || lab.cls}" and "${squash(o.text) || other?.cls}" have pixels that touch (${Math.round(o.share * 100)}% of the first one's).`,
           measure: { share: o.share }, threshold: { share: config.overlap.share }, box: lab.box,
         }));
       }
-      for (const m of lab.merged ?? []) {
+      for (const [mi, m] of (lab.merged ?? []).entries()) {
+        const gap = lab.mergedGap?.[mi];
         out.push(make(rec, config, {
           kind: 'label-overlap', rule: 'LB-01', level: 'merged', target: [targetOf(rec, lab), `${lab.cls}:${squash(m)}`].sort().join(' + '),
-          text: `"${squash(lab.text)}" and "${squash(m)}" are drawn on top of each other.`, measure: { share: null }, threshold: {}, box: lab.box,
+          text: `"${squash(lab.text)}" and "${squash(m)}" sit ${gap == null ? 'close together' : gap > 0 ? `${gap} px apart` : 'edge to edge'} and read as one name.`, measure: { share: null }, threshold: {}, box: lab.box,
         }));
       }
     }
