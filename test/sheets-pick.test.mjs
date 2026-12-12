@@ -126,6 +126,11 @@ test('the stop-group table is a key on the screen, not layers on the map, and ma
   assert.match(html, /#key\.off \{[^}]*opacity: 0;[^}]*pointer-events: none/, 'it fades, and an unseen key takes no taps');
   assert.match(html, /prefers-reduced-motion: reduce\) \{[^}]*#key \{ transition: none/, 'no fade for a reader who asks for less motion');
   assert.match(html, /#key \.routes span\.picked \{/, 'a picked route is marked in its row');
+  // #423: the key is measured (slotRect) at wherever it last stood, so a shrink-to-fit width
+  // measured at the right edge is the squeezed width, and the next placement runs off the edge.
+  assert.match(html, /#key \{[^}]*width: max-content;[^}]*max-width: calc\(100% - 24px\)/, 'the key keeps its natural width wherever it stands, capped only by the screen');
+  const placeKeyMain = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  assert.match(placeKeyMain, /const left = Math\.max\(12, Math\.min\([\s\S]*?box\.width - 12 - w\)\);/, 'the key is clamped fully on screen at any corner');
   const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
   assert.match(main, /picked\?\.mode === 'bus' && picked\.route === r\.dataset\.route/, 'a whole route number, never part of one (5 is not 15)');
 });
