@@ -99,7 +99,7 @@ function waiting(d){
   const ready=Q.ready.filter(q=>!answered.has(qkey(q)));
   const held=Q.stale.length+Q.notReady.length;
   const errs=(d.error?errCard('GitHub: '+d.error):'')+(L.errors?.questions?errCard(L.errors.questions):'');
-  const heldTxt=held?`<details ${det('stale',false)}><summary>${Q.stale.length?`${Q.stale.length} older than 3 days`:''}${Q.stale.length&&Q.notReady.length?' · ':''}${Q.notReady.length?`${Q.notReady.length} not ready to ask`:''} (hidden)</summary>${listCard([...Q.stale,...Q.notReady].map(q=>row('',q.prompt||q.id,`${q.name} · ${ago(q.at)}${q.images.length&&q.rec?'':' · needs a picture or recommendation'}`,q.url)))}</details>`:'';
+  const heldTxt=held?`<details ${det('stale',false)}><summary>${Q.stale.length?`${Q.stale.length} older than 3 days`:''}${Q.stale.length&&Q.notReady.length?' · ':''}${Q.notReady.length?`${Q.notReady.length} not ready to ask`:''} (hidden)</summary>${listCard([...Q.stale.map(q=>[q,' · older than 3 days']),...Q.notReady.map(q=>[q,' · needs a picture, a recommendation and 2+ plain choices'])].map(([q,why])=>row('',q.prompt||q.id,`${q.name} · ${ago(q.at)}${why}`,q.url)))}</details>`:'';
   const body=ready.map(qcard).join('')+(out.length?listCard(out):'');
   return errs+(body||emptyCard('Nothing is waiting on you.'))+heldTxt;
 }
@@ -117,7 +117,8 @@ document.addEventListener('click',async e=>{
   const next=card.nextSibling; const parent=card.parentNode; card.remove(); toast('Sent');
   try{
     const r=await fetch(card.dataset.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qid:card.dataset.id,choice:b.dataset.k,note})});
-    if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error||'HTTP '+r.status);
+    const j=await r.json().catch(()=>null);
+    if(!r.ok||!j||j.ok!==true) throw new Error((j&&j.error)||(r.ok?'the ask server did not confirm':'HTTP '+r.status));
     if(!document.querySelector('.q')) load();
   }catch(err){answered.delete(key);sessionStorage.answered=JSON.stringify([...answered]);parent.insertBefore(card,next);toast('Not sent: '+err.message+'. Tap again.',true)}
 });
@@ -192,7 +193,11 @@ async function load(){
     const d=await (await fetch('api',{cache:'no-store'})).json();
     if(d.repo){$('h1').textContent=d.repo.split('/')[1]+' status';document.title=d.repo.split('/')[1]+' status'}
     $('upd').innerHTML=`${clock(d.live?.at||d.now)} Denver`+(d.error?` · <span class="err">GitHub unreadable</span>`:'');
-    if(!document.querySelector('#wait input.note:focus,#lb[style*="flex"]')&&![...document.querySelectorAll('#wait input.note')].some(i=>i.value)) $('wait').innerHTML=waiting(d);
+    {const keep=new Map([...document.querySelectorAll('#wait .q')].map(c=>[c.dataset.q,c.querySelector('input.note').value]).filter(([,v])=>v));
+      const fk=document.activeElement?.closest?.('#wait .q')?.dataset.q;
+      if(!document.querySelector('#lb[style*="flex"]')){
+        $('wait').innerHTML=waiting(d);
+        for(const c of document.querySelectorAll('#wait .q')){const v=keep.get(c.dataset.q);if(v!==undefined)c.querySelector('input.note').value=v;if(c.dataset.q===fk)c.querySelector('input.note').focus()}}}
     $('live').innerHTML=live(d);
     $('prs').innerHTML=prs(d);
     $('workers').innerHTML=workers(d);

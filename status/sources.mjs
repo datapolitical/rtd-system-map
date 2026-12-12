@@ -26,7 +26,7 @@ const safe = (f, d) => { try { return f(); } catch { return d; } };
 // and the day it was raised (batch.raised, else the file's mtime).
 // Answers go to ASK_DATA + NAME + '/answer', the ask server's own endpoint.
 export const ASK_DATA = process.env.ASK_DATA_BASE ? process.env.ASK_DATA_BASE.replace(/\/?$/, '/') : '/ask-data/q/';
-export const STALE_DAYS = 3;
+export const STALE_DAYS = 3; // older than this (>= 3 days) is hidden
 const IMG = /^\/(?!\/)[^\s?#]*\.(png|jpe?g|webp|gif|svg)$/i;
 const oneLine = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -55,7 +55,7 @@ export function parseQuestions(batches) {
       const rec = recommendation(q);
       out.push({
         name: b.name, id: q.id, prompt: oneLine(q.prompt, 160),
-        at: b.raised || b.mtime || null,
+        at: Number.isFinite(Date.parse(b.raised)) ? b.raised : b.mtime || null,
         priority: Number.isFinite(+q.priority) ? +q.priority : 5,
         choices: (q.choices || []).filter((c) => c.key && c.label)
           .map((c) => ({ key: String(c.key), label: oneLine(c.label, 80), note: !!c.opens_note })),
@@ -78,7 +78,7 @@ export function triageQuestions(items, now = Date.now()) {
   const ready = [], stale = [], notReady = [];
   for (const i of items) {
     const t = Date.parse(i.at || '');
-    if (!Number.isFinite(t) || now - t > STALE_DAYS * 86400e3) { stale.push(i); continue; }
+    if (!Number.isFinite(t) || now - t >= STALE_DAYS * 86400e3) { stale.push(i); continue; }
     if (!i.images.length || !i.rec || i.choices.length < 2 || i.needsExtra) { notReady.push(i); continue; }
     ready.push(i);
   }

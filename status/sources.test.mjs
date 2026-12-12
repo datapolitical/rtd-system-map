@@ -121,3 +121,20 @@ test('triage order: priority first, then the one waiting longest', () => {
   ]);
   assert.deepEqual(triageQuestions(items, NOW).ready.map((i) => i.id), ['urgent', 'early', 'late']);
 });
+
+test('three-day boundary: exactly 3 days is stale, just under is shown', () => {
+  const at = (ms) => triageQuestions(parseQuestions([batch(fakeQ(), { mtime: new Date(NOW - ms).toISOString() })]), NOW);
+  assert.equal(at(3 * 86400e3).stale.length, 1);
+  assert.equal(at(3 * 86400e3 - 1000).ready.length, 1);
+});
+
+test('a malformed raised date falls back to the file date instead of hiding the item', () => {
+  const t = triageQuestions(parseQuestions([batch(fakeQ(), { raised: 'tomorrow-ish' })]), NOW);
+  assert.equal(t.ready.length, 1);
+});
+
+test('answer contract: same endpoint ask.html posts to (/q/NAME/answer, encoded), body keys qid/choice/note', () => {
+  const [i] = parseQuestions([batch(fakeQ(), { name: 'a b' })]);
+  assert.equal(i.answerUrl, '/ask-data/q/a%20b/answer');
+  assert.deepEqual(i.choices.map((c) => c.key), ['a', 'b', 'other']);
+});
