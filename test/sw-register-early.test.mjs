@@ -38,3 +38,10 @@ test('a page whose sheet already drew registers at once', async () => {
   await registered;
   assert.equal(calls.length, 1);
 });
+
+test('saving for offline starts at idle, not behind the reader settling (#417)', () => {
+  const block = main.slice(main.indexOf('const afterIdle'), main.indexOf('// --- The stop groups'));
+  assert.match(block, /afterIdle\(async/);
+  assert.doesNotMatch(block, /whenSettled\(async/);
+  assert.match(block, /sheetsidle/);
+});

@@ -1378,8 +1378,12 @@ const registered = 'serviceWorker' in navigator
     if (window.sheetsReady) go(); else window.addEventListener('sheetsready', go, { once: true });
   })
   : null;
+// Saving what the visit fetched starts once the map is idle (the opening's bandwidth is free),
+// not after the reader settles: a visit that ended inside the settle wait saved nothing, so its
+// return visit found no saved page (job 278: saved page only in the runs that stayed 8 s).
+const afterIdle = (fn) => { if (window.sheetsAll) fn(); else window.addEventListener('sheetsidle', fn, { once: true }); };
 if ('serviceWorker' in navigator) {
-  whenSettled(async () => {
+  afterIdle(async () => {
     try {
       if (!await registered) return;
       const reg = await navigator.serviceWorker.ready;
