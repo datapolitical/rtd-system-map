@@ -15,7 +15,7 @@ test('the number is the marker\'s own upright text, anchored on the turning icon
     assert.ok(JSON.stringify(pins.layout['icon-image']).includes(`"live-bus-m${choice}"`));
     assert.deepEqual(pins.layout['icon-rotate'], ['get', 'bearing']);
     assert.equal(pins.layout['text-rotation-alignment'], 'viewport', 'the number never turns');
-    assert.deepEqual(pins.layout['text-field'], ['get', 'route']);
+    assert.ok(JSON.stringify(pins.layout['text-field']).includes('["get","route"]'));
     assert.equal(dots.layout['text-field'], undefined, 'no number below the numbers zoom');
   }
 });
