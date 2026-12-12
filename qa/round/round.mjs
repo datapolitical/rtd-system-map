@@ -37,6 +37,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { evidenceProblem } from './verdict.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = (process.env.RTD_SITE_URL ?? 'https://rtd-system-map.pages.dev').replace(/\/$/, '');
@@ -254,6 +255,17 @@ function manifest(week, dir, proposed, extra, info) {
   return { file: path.join(dir, 'review', 'manifest.json'), items: Object.fromEntries(proposed.map((f) => [short(f.key), { key: f.key, title: f.title, text: f.text, link: f.place ? link(f.place) : SITE }])) };
 }
 
+// The data files the route check reads, as the live site serves them.
+async function fetchServedData(to) {
+  fs.mkdirSync(to, { recursive: true });
+  for (const name of ['routes', 'stations', 'terminals', 'streets', ...[0, 1, 2, 3, 4].map((i) => `sheet-${i}`)]) {
+    const res = await fetch(`${SITE}/data/${name}.geojson`, { signal: AbortSignal.timeout(120_000) });
+    if (!res.ok) throw new Error(`${name}.geojson: HTTP ${res.status} from the live site`);
+    fs.writeFileSync(path.join(to, `${name}.geojson`), Buffer.from(await res.arrayBuffer()));
+  }
+  return to;
+}
+
 async function main() {
   const week = thisWeek();
   const dir = path.join(STATE, 'weeks', week.id);
@@ -271,12 +283,22 @@ async function main() {
     run('node', ['qa/evaluation/run.mjs', '--url', `${SITE}/`, '--source-root', src, '--out', path.join(dir, 'evidence'), '--seed', String(week.seed), '--count', '3', '--sample-zooms', SAMPLE_ZOOMS.join(',')], { cwd: src });
     run('node', ['qa/sheets.mjs', `${SITE}/`, path.join(dir, 'sheets')], { cwd: src });
     const gtfs = path.join(dir, 'gtfs.zip');
-    run('node', ['qa/accuracy.mjs', '--json', path.join(dir, 'accuracy.json')], { cwd: src, env: { RTD_GTFS_ZIP: gtfs } });
+    // Built data is not in git, so a fresh checkout has none: the route check reads what the live site serves.
+    const served = await fetchServedData(path.join(dir, 'served-data'));
+    run('node', ['qa/accuracy.mjs', '--json', path.join(dir, 'accuracy.json')], { cwd: src, env: { RTD_GTFS_ZIP: gtfs, RTD_DATA_DIR: served } });
     fs.rmSync(gtfs, { force: true });
     evidence = readJson(path.join(dir, 'evidence', 'report.json'), { errors: [{ kind: 'runner', message: 'no report' }] });
     evidence.commit = commit;
   } finally {
     if (!process.env.RTD_ROUND_SOURCE) run('git', ['-C', ROOT, 'worktree', 'remove', '--force', src], { quiet: true });
+  }
+  // A run that saw nothing is not a quiet week: say so loudly and fail.
+  const problem = evidenceProblem(evidence);
+  if (problem) {
+    log(`evidence run broken: ${problem}`);
+    await alert('Map round BROKEN', `The round looked at nothing: ${problem}`.slice(0, 300), null, 1);
+    process.exitCode = 1;
+    return;
   }
   const broken = (evidence.errors ?? []).filter((e) => e.kind === 'runner').map((e) => e.message.split('\n')[0]);
 
@@ -323,6 +345,6 @@ async function main() {
 
 main().catch(async (e) => {
   console.error(e);
-  await alert('Map round failed', String(e.message ?? e).slice(0, 300)).catch(() => {});
+  await alert('Map round failed', String(e.message ?? e).slice(0, 300), null, 1).catch(() => {});
   process.exitCode = 1;
 });
