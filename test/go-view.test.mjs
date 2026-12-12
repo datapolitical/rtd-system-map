@@ -127,7 +127,7 @@ test('the search opens while it has the focus and folds away after; leaving Go t
 
 test('the map padding follows the list as it grows; a marker stays at its vehicle even where the list covers it', async () => {
   const vehicles = [];
-  const { go, els, drawn, pads, eases } = rig(async () => ({ features: [] }), vehicles, { list: true });
+  const { go, els, drawn, pads, eases } = rig(async () => ({ features: [] }), vehicles, { list: true, grants: false }); // location denied: Go does not wait for a position
   const rect = (top, bottom) => () => ({ top, bottom, left: 0, right: 375, width: 375, height: bottom - top });
   els.control.getBoundingClientRect = rect(12, 56);
   els.strip.getBoundingClientRect = rect(560, 640); // nothing coming yet: a short list
@@ -224,8 +224,9 @@ test('entering Go is one camera move: centre, zoom and padding together, with lo
 test('the move waits for the first vehicles, and only so long (#469)', async () => {
   const r = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { version: 0, grants: true });
   await r.go.enter();
-  assert.equal(r.eases.length, 0, 'no vehicles yet: not moved');
+  const moves = () => r.starts.filter((x) => !x.hold).length + r.eases.length; // with location on, the move goes through locate
+  assert.equal(moves(), 0, 'no vehicles yet: not moved');
   r.feed();
-  assert.equal(r.eases.length, 1, 'the first update lets it go');
+  assert.equal(moves(), 1, 'the first update lets it go');
   r.go.exit();
 });
