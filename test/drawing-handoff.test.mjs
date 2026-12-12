@@ -67,6 +67,18 @@ test('late drawings skip missing sources without using absent anchors or moving 
   assert.equal(map.getLayer('pending'), undefined);
 });
 
+test('repairing an inverted pair moves the old anchor below an interleaved outside overlay', () => {
+  const base = { id: 'base', type: 'background' };
+  const first = { id: 'first', type: 'symbol' };
+  const last = { id: 'last', type: 'symbol' };
+  const overlay = { id: 'outside-overlay', type: 'symbol' };
+  const { map, moves } = layerRegistry({ layers: [base, last, overlay, first], sources: {} });
+  installDrawingLayers(map, [base, first, last]);
+  assert.deepEqual(map.getLayersOrder(), ['base', 'first', 'last', 'outside-overlay']);
+  assert.deepEqual(moves, ['first'], 'only the inverted anchor moves, down below its successor');
+  assert.equal(map.getLayer(overlay.id), overlay);
+});
+
 // A MapLibre stand-in with just what drawingHandoff reaches into.
 function fakeMap(zoom, initial, { moving = true } = {}) {
   const sets = ['ground', 'sheet', 'routes'];

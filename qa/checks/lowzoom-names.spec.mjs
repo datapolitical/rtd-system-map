@@ -8,8 +8,12 @@ if (process.platform === 'darwin') {
 }
 
 const views = [
-  { id: 'regional', camera: { zoom: 8.9, lat: 39.8, lon: -104.97 }, names: ['B', 'W', 'Union Stn'] },
-  { id: 'district', camera: { zoom: 8.3738, lat: 39.7775, lon: -105.07284 }, names: ['R', 'Union Stn', 'Denver Airport'] },
+  { id: 'regional', camera: { zoom: 8.9, lat: 39.8, lon: -104.97 }, names: [
+    { text: 'B', id: 89 }, { text: 'W', id: 184 }, { text: 'Union Stn', id: 89 },
+  ] },
+  { id: 'district', camera: { zoom: 8.3738, lat: 39.7775, lon: -105.07284 }, names: [
+    { text: 'R', id: 250 }, { text: 'Union Stn', id: 89 }, { text: 'Denver Airport', id: 221 },
+  ] },
 ];
 
 for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
@@ -24,8 +28,9 @@ for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
       const record = await measureView(dir);
       await testInfo.attach('label-pixels', { body: JSON.stringify(record.labels, null, 2), contentType: 'application/json' });
       await testInfo.attach('rider', { path: `${dir}/rider.png`, contentType: 'image/png' });
-      for (const text of view.names) {
-        const labels = record.labels.filter((label) => label.text?.replace(/\s+/g, ' ').trim() === text);
+      // Pin the nightly target, not every occurrence of a route letter in the viewport.
+      for (const { text, id } of view.names) {
+        const labels = record.labels.filter((label) => label.id === id && label.text?.replace(/\s+/g, ' ').trim() === text);
         expect(labels.length, `${text} must remain on the map`).toBeGreaterThan(0);
         for (const label of labels) {
           expect(label.stable, `${text}: stable glyph mask`).toBe(true);
