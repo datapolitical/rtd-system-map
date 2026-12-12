@@ -255,6 +255,17 @@ function manifest(week, dir, proposed, extra, info) {
   return { file: path.join(dir, 'review', 'manifest.json'), items: Object.fromEntries(proposed.map((f) => [short(f.key), { key: f.key, title: f.title, text: f.text, link: f.place ? link(f.place) : SITE }])) };
 }
 
+// The data files the route check reads, as the live site serves them.
+async function fetchServedData(to) {
+  fs.mkdirSync(to, { recursive: true });
+  for (const name of ['routes', 'stations', 'terminals', 'streets', ...[0, 1, 2, 3, 4].map((i) => `sheet-${i}`)]) {
+    const res = await fetch(`${SITE}/data/${name}.geojson`, { signal: AbortSignal.timeout(120_000) });
+    if (!res.ok) throw new Error(`${name}.geojson: HTTP ${res.status} from the live site`);
+    fs.writeFileSync(path.join(to, `${name}.geojson`), Buffer.from(await res.arrayBuffer()));
+  }
+  return to;
+}
+
 async function main() {
   const week = thisWeek();
   const dir = path.join(STATE, 'weeks', week.id);
@@ -272,7 +283,9 @@ async function main() {
     run('node', ['qa/evaluation/run.mjs', '--url', `${SITE}/`, '--source-root', src, '--out', path.join(dir, 'evidence'), '--seed', String(week.seed), '--count', '3', '--sample-zooms', SAMPLE_ZOOMS.join(',')], { cwd: src });
     run('node', ['qa/sheets.mjs', `${SITE}/`, path.join(dir, 'sheets')], { cwd: src });
     const gtfs = path.join(dir, 'gtfs.zip');
-    run('node', ['qa/accuracy.mjs', '--json', path.join(dir, 'accuracy.json')], { cwd: src, env: { RTD_GTFS_ZIP: gtfs } });
+    // Built data is not in git, so a fresh checkout has none: the route check reads what the live site serves.
+    const served = await fetchServedData(path.join(dir, 'served-data'));
+    run('node', ['qa/accuracy.mjs', '--json', path.join(dir, 'accuracy.json')], { cwd: src, env: { RTD_GTFS_ZIP: gtfs, RTD_DATA_DIR: served } });
     fs.rmSync(gtfs, { force: true });
     evidence = readJson(path.join(dir, 'evidence', 'report.json'), { errors: [{ kind: 'runner', message: 'no report' }] });
     evidence.commit = commit;
