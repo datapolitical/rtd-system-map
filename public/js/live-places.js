@@ -78,7 +78,7 @@ export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10 } = 
 }
 
 /**
- * What Live does to its marks once the map has placed its names (the idle step). Steps run in the order they always did; each step is guarded, so one that throws (train de-crowding, say)
+ * What Live does to its marks once the map has placed its names (the idle step). Steps run in the order they always did; each step is guarded, so one that throws (number placement, say)
  * is logged and never stops the others. Returns the names of the steps that threw.
  */
 export function settleMarks(map, { positions, alertData, setVehicles, setAlerts, trainsFrom, numbersFrom, numbers }) {
