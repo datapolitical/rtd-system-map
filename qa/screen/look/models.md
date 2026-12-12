@@ -22,8 +22,21 @@ command once a model is reachable (`look/read-rider.mjs run`, `look/audit.mjs ru
 | Haiku (stored, stage 4b) | 21/30 clean; pinned 3/4 exact (Eastlake one digit off); spread: see `notes/look-b.md` | not stored by label | not run | not run |
 | Muse Ember 1.1 (free, chosen) | 17/30 / 14/30 / 3/4 | 22/40 | 5/24 on the old truths (see below) | 336,527 tokens, cost 0 |
 | Qwen3.8-max | 26/30 / 21/30 / 4/4 | not measured | not measured | not measured (reading: 54,247 tokens, 0.43) |
-| Opus | not measured (Claude Code not logged in) | not measured | not measured | not measured |
-| Astra | not measured (Codex: model not supported on the account; OpenCode: balance empty) | not measured | not measured | not measured (price list: 8 / 40 dollars per million) |
+| Opus (`claude-opus-5-5`) | not measured (Claude Code not logged in, again in part 2) | not measured | not measured | not measured |
+| Astra 6.2 (`gpt-6.2-astra`) | not measured (Codex rejected the model, see below) | not measured | not measured | not measured |
+| Astra 6.3 (`gpt-6.3-astra`) | not measured (not on the Codex account; the pay-per-token route has no balance and was not tried again) | not measured | not measured | not measured (price list: 8 / 40 dollars per million) |
+
+## Part 2 (4d): still no premium model measured
+
+Model calls served: 0 of 120; spend 0. Opus: `claude -p --model claude-opus-5-5` answered "Not logged in" on the first reading call, because the job's
+Claude Code login token was not in the job's environment (`claude auth status`: `loggedIn: false`), so no Opus arm ran. Astra 6.2: one tiny test call,
+`codex exec -m gpt-6.2-astra`, was rejected with exactly: `The 'gpt-6.2-astra' model is not supported when using Codex with a ChatGPT account.`
+(`code: model_not_found`, `subreason: model_not_in_accessible_catalog`), so 6.2 is not measured either. The pins capture was regenerated and the
+64-label reading selection (taken from the stored Muse rows) and the 40-finding audit sample were rebuilt (39 of 40 findings identical to
+`audit-muse-index.json`; `label-covered#2` drew a different label because the capture is not byte-identical), so the arms are one command each
+once Claude Code is logged in. `look.model` stays `opencode-go/muse-ember-1.1-free`: no measured model is more accurate on the whole table
+than Ember at no cost except Qwen on reading alone, and Qwen was not measured on audit or journeys, so no switch is justified. A weekly run on Ember
+spent 336,527 tokens and no money (the 4c measurement); that is the only measured weekly spend.
 
 ## Journey questions: the expected answers were wrong (fixed in 4d)
 
