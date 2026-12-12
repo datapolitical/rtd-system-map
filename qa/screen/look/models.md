@@ -57,10 +57,10 @@ selection at 1x, ten per call (7 calls each; `notes/look/qwen-1x-b10.json`, `not
 | kimi-k3 | 20/30 | 18/30 | 4/4 | 140,681 | 0.8037 | 354 s (5.5 s/item) |
 
 Best on this test is qwen3.8-max: the only one above the earlier model's 21/30 clean controls, and all four
-pinned names exact. `look.model` in `config.mjs` is left unchanged for now: the two fallbacks were measured
-only on the reading test, not on the audit or the weekly step, and Muse reports no cost and reads clean
-controls 29/30 at 3x. Switching the configured model wants the same audit and weekly numbers for the
-fallback first.
+pinned names exact. **Chosen: `opencode-go/qwen3.8-max`** (`look.model` in `config.mjs`), by the rule "keep Muse if no worse, else
+try two others and keep the best". What this rests on: the reading test only. Qwen was not run on the audit or the weekly step, so
+its trace-wrong and critique numbers, its cost for a weekly run (the 7 reading calls cost 0.43) and its time are unmeasured; the
+Muse numbers below for those steps are Muse's. Muse remains the free fallback (`--model` on each script).
 
 Audit (40 findings, 2 per kind from the pins run; `notes/look/audit-muse-index.json`,
 `audit-muse-single-answers.json`, `audit-muse-batched-answers.json`): with only 2 findings per kind the
