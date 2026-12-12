@@ -55,13 +55,13 @@ export function judgePublicExtras(ignored, branch) {
     BUILT_DATA_FOLDERS.some((dir) => p.startsWith(`public/data/${dir}/`) && /^[^/]+$/.test(p.slice(`public/data/${dir}/`.length))) ||
     p === 'public/data/' ||
     p === 'public/deploy-manifest.json' ||
-    ['public/tiles/', 'public/vendor/'].some((dir) => p.startsWith(dir));
+    ['public/tiles/', 'public/vendor/', 'public/poster/'].some((dir) => p.startsWith(dir));
   const extras = ignored.filter((p) => !expected(p));
   return { extras, refuse: branch === 'main' && extras.length > 0 };
 }
 
 // Folders copied to the canonical build after a production deploy.
-export const CANONICAL_FOLDERS = ['data', 'tiles', 'vendor'];
+export const CANONICAL_FOLDERS = ['data', 'tiles', 'vendor', 'poster'];
 export const DEFAULT_CANONICAL_PUBLIC = '/srv/projects/rtd-system-map/public';
 
 // Replace each CANONICAL_FOLDERS folder in `dest` with the one in `src`. Each

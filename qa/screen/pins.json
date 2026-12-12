@@ -35,7 +35,8 @@
       "notReproduced": [
         "Littleton /\nMineral"
       ],
-      "notReproducedWhy": "Seen on a real iPhone only; clean in headless Chromium and desktop WebKit (first-run.md)."
+      "notReproducedWhy": "Seen on a real iPhone only; clean in headless Chromium and desktop WebKit (first-run.md).",
+      "shot": "shot-4"
     },
     {
       "id": "p01-9.7-ne",
@@ -62,7 +63,8 @@
         "Denver Airport",
         "Eastlake /\n124th Ave"
       ],
-      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here."
+      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here.",
+      "shot": "shot-3"
     },
     {
       "id": "p01-9.7-w",
@@ -88,7 +90,8 @@
       "notReproduced": [
         "Wheat Ridge /\nWard Road"
       ],
-      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here."
+      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here.",
+      "shot": "shot-3"
     },
     {
       "id": "p01-9.7-s",
@@ -116,7 +119,8 @@
         "RidgeGate\nParkway",
         "Lincoln"
       ],
-      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here."
+      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here.",
+      "shot": "shot-3"
     },
     {
       "id": "p02",
@@ -136,7 +140,8 @@
         "Denver Airport"
       ],
       "status": "open",
-      "note": "The name sits mid-map with an arrow, far from where the A Line leaves."
+      "note": "The name sits mid-map with an arrow, far from where the A Line leaves.",
+      "shot": "shot-4"
     },
     {
       "id": "p03-N",
@@ -153,7 +158,9 @@
       },
       "target": "N Line stops short of its end badge",
       "status": "open",
-      "note": "Same camera as p01-9.7-ne."
+      "note": "Same camera as p01-9.7-ne.",
+      "shot": "shot-3",
+      "route": "N"
     },
     {
       "id": "p03-G",
@@ -170,7 +177,9 @@
       },
       "target": "G Line stops short of its end badge",
       "status": "open",
-      "note": "Same camera as p01-9.7-w."
+      "note": "Same camera as p01-9.7-w.",
+      "shot": "shot-3",
+      "route": "G"
     },
     {
       "id": "p03-C",
@@ -187,7 +196,9 @@
       },
       "target": "C Line stops short of its end badge",
       "status": "open",
-      "note": "Same camera as p01-9.7-s."
+      "note": "Same camera as p01-9.7-s.",
+      "shot": "shot-3",
+      "route": "C"
     },
     {
       "id": "p04",
@@ -204,7 +215,8 @@
       },
       "target": "rail lines look hand drawn",
       "status": "open",
-      "note": "Near zoom 9.7 in drawing 0."
+      "note": "Near zoom 9.7 in drawing 0.",
+      "shot": "shot-3"
     },
     {
       "id": "p05-cc",
@@ -230,7 +242,8 @@
       "notReproduced": [
         "Commerce City / 72nd Ave"
       ],
-      "notReproducedWhy": "The name sits inside the box of #live-controls, in the transparent space beside the mode switch pill, and reads in the rider picture (hidden 0); it is cut by the right edge (label-cut), not hidden by a control."
+      "notReproducedWhy": "The name sits inside the box of #live-controls, in the transparent space beside the mode switch pill, and reads in the rider picture (hidden 0); it is cut by the right edge (label-cut), not hidden by a control.",
+      "shot": "shot-5"
     },
     {
       "id": "p05-eng",
@@ -250,7 +263,8 @@
         "Englewood"
       ],
       "status": "open",
-      "note": "Same zoom as p05-cc, moved down the screen so the name meets the attribution."
+      "note": "Same zoom as p05-cc, moved down the screen so the name meets the attribution.",
+      "shot": "shot-5"
     },
     {
       "id": "p05-wm",
@@ -271,7 +285,8 @@
         "Westminster"
       ],
       "status": "open",
-      "note": "Same zoom as p05-cc, moved up the screen so the names meet the search bar."
+      "note": "Same zoom as p05-cc, moved up the screen so the names meet the search bar.",
+      "shot": "shot-5"
     },
     {
       "id": "p05-9.7",
@@ -292,7 +307,8 @@
         "RidgeGate\nParkway"
       ],
       "status": "open",
-      "note": ""
+      "note": "",
+      "shot": "shot-3"
     },
     {
       "id": "p05-osage",
@@ -312,7 +328,8 @@
         "10th /\nOsage"
       ],
       "status": "open",
-      "note": ""
+      "note": "",
+      "shot": "shot-1"
     },
     {
       "id": "p06-12.85",
@@ -333,7 +350,8 @@
         "Empower Field at Mile High"
       ],
       "status": "open",
-      "note": "Near Union Station."
+      "note": "Near Union Station.",
+      "shot": "shot-1"
     },
     {
       "id": "p06-11.9",
@@ -354,7 +372,8 @@
         "Empower Field at Mile High"
       ],
       "status": "open",
-      "note": "Near Union Station."
+      "note": "Near Union Station.",
+      "shot": "shot-2"
     },
     {
       "id": "p07",
@@ -380,7 +399,8 @@
         "Yale"
       ],
       "status": "open",
-      "note": ""
+      "note": "",
+      "shot": "shot-5"
     },
     {
       "id": "p08-NE",
@@ -414,7 +434,8 @@
       },
       "target": "G and C where they meet at Union Station",
       "status": "open",
-      "note": ""
+      "note": "",
+      "shot": "shot-1"
     },
     {
       "id": "p09-styles",
@@ -448,7 +469,8 @@
       },
       "target": "the downtown bus grid reads as streets",
       "status": "open",
-      "note": ""
+      "note": "",
+      "shot": "shot-1"
     },
     {
       "id": "p10-control",
@@ -485,7 +507,8 @@
         "Yale"
       ],
       "status": "open",
-      "note": "Name box 17 px from its mark, the usual gap is 5 to 14; the other distant names at this view are Belleview and I-25 / Broadway. Camera shared with p07."
+      "note": "Name box 17 px from its mark, the usual gap is 5 to 14; the other distant names at this view are Belleview and I-25 / Broadway. Camera shared with p07.",
+      "shot": "shot-5"
     },
     {
       "id": "p12-live-switch",
@@ -503,7 +526,8 @@
       "target": "the Live switch does not show whether it is on",
       "targets": [],
       "status": "open",
-      "note": "In the Network, Live, Go switch the Live segment shows a grey dot; nothing says whether Live is on or off. A judgment, for the model review stage."
+      "note": "In the Network, Live, Go switch the Live segment shows a grey dot; nothing says whether Live is on or off. A judgment, for the model review stage.",
+      "shot": "shot-5"
     },
     {
       "id": "p13-zoom-buttons",
@@ -521,7 +545,84 @@
       "target": "the zoom buttons take thumb space",
       "targets": [],
       "status": "open",
-      "note": "The minus, fit and plus pill at bottom left is 132 x 44 css px; on a phone the thumb already has the locate and theme buttons. A judgment, for the model review stage."
+      "note": "The minus, fit and plus pill at bottom left is 132 x 44 css px; on a phone the thumb already has the locate and theme buttons. A judgment, for the model review stage.",
+      "shot": "shot-5"
+    },
+    {
+      "id": "p14-rotated",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "number-rotated",
+      "drawing": 2.5,
+      "view": {
+        "zoom": 12.8489,
+        "lat": 39.75623,
+        "lon": -104.99858,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "shot": "shot-1",
+      "target": "bus numbers turned on the downtown grid",
+      "status": "open",
+      "note": "Downtown at 12.85: the route numbers are set along the lines and several read at a steep angle."
     }
-  ]
+  ],
+  "shots": [
+    {
+      "id": "shot-1",
+      "view": {
+        "zoom": 12.8489,
+        "lat": 39.75623,
+        "lon": -104.99858,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "saw": "downtown: bus grid reads as streets, rotated numbers, G and C close, names cut at the left edge, 10th / Osage under the attribution"
+    },
+    {
+      "id": "shot-2",
+      "view": {
+        "zoom": 11.5133,
+        "lat": 39.75492,
+        "lon": -104.98921,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "saw": "names cut at the left edge"
+    },
+    {
+      "id": "shot-3",
+      "view": {
+        "zoom": 9.3583,
+        "lat": 39.79534,
+        "lon": -105.01159,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "saw": "regional: names struck through, wobbly rail, N, C and G short of their end badges, Lincoln and RidgeGate Parkway under the attribution"
+    },
+    {
+      "id": "shot-4",
+      "view": {
+        "zoom": 8.3738,
+        "lat": 39.7775,
+        "lon": -105.07284,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "saw": "district: names struck through, Denver Airport name far from its mark"
+    },
+    {
+      "id": "shot-5",
+      "view": {
+        "zoom": 10.842,
+        "lat": 39.74369,
+        "lon": -104.98468,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "saw": "city: names under the search bar and the mode switch, Englewood under the attribution, uneven naming, Yale off its tick"
+    }
+  ],
+  "shotsNote": "The five phone screenshots behind the pins, matched to exact cameras (station marks agree with a headless capture to 0.4 css px). The page on that phone is 402 x 654 css px (`phone-bars`). Each pin names the shot it came from in `shot`; score.mjs judges a pin on both its own view and its shot."
 }

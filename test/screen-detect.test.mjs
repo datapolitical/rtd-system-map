@@ -130,7 +130,7 @@ test('score: pins found, missed, not this stage; plants found and gone without',
   const raw = detectAll([r], cfg);
   assert.equal(scorePins({ pins: [pin()], records: [r], raw })[0].result, 'found');
   assert.equal(scorePins({ pins: [pin({ targets: ['Elsewhere'] })], records: [r], raw })[0].result, 'missed');
-  assert.equal(scorePins({ pins: [pin({ kind: 'line-wobble' })], records: [r], raw })[0].result, 'not this stage');
+  assert.equal(scorePins({ pins: [pin({ kind: 'truth-rail' })], records: [r], raw })[0].result, 'not this stage');
   assert.equal(scorePins({ pins: [pin({ notReproduced: ['Somewhere'] })], records: [r], raw })[0].result, 'not reproduced');
   assert.equal(scorePins({ pins: [pin({ view: { zoom: 11, lat: 0, lon: 0 } })], records: [r], raw })[0].result, 'no record');
   assert.ok(targetHit(pin(), raw.find((f) => f.kind === 'label-covered')));
@@ -139,4 +139,15 @@ test('score: pins found, missed, not this stage; plants found and gone without',
   const rows = scorePlants({ plants: [{ id: 'line-across-name', kind: 'label-covered' }], records: [planted, clean], raw: detectAll([planted, clean], cfg) });
   assert.equal(rows[0].found, true);
   assert.equal(rows[0].goneWithout, true);
+});
+
+test('score: a pin is judged on its own view and on the phone screenshot it names; line pins match by route', () => {
+  const end = { route: 'N', station: 5, ink: [100, 200], badge: { at: [100, 170], r: 7 }, toBadge: 23, toMark: 0, inkShort: 0, ground: 0.8 };
+  const own = rec([], { id: 'pin-a', ends: [{ ...end, route: 'C' }] });
+  const shot = rec([], { id: 'shot-3', ends: [end], camera: { requested: { zoom: 9.36, lat: 39.8, lon: -105 }, actual: { zoom: 9.36, lat: 39.8, lon: -105 } } });
+  const raw = detectAll([own, shot], cfg);
+  const pin = { id: 'p03-N', kind: 'end-detached', status: 'open', route: 'N', shot: 'shot-3', view: { zoom: 10, lat: 39.7, lon: -105, theme: 'dark' } };
+  const row = scorePins({ pins: [pin], records: [own, shot], raw })[0];
+  assert.equal(row.result, 'missed', "the pin's own view shows the C line's end, not N's");
+  assert.equal(row.shotResult, 'found');
 });
