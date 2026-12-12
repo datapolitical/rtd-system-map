@@ -28,9 +28,11 @@ for (const theme of ['light', 'dark']) {
   const go = async (z, la, lo) => {
     await page.goto(`${BASE}/?qa=1&theme=${theme}#${z}/${la}/${lo}`);
     await page.waitForFunction(() => window.sheetsReady && window.sheetsMap && window.sheetsMap.isStyleLoaded(), null, { timeout: 90000 });
-    const pressed = await page.evaluate(() => document.querySelector('#live-button')?.getAttribute('aria-pressed'));
-    if (pressed !== 'true') await page.click('#live-button');
-    await page.waitForFunction(() => { const m = window.sheetsMap; return m.getSource('live-vehicles') && m.getLayer('live-buses') && window.sheetsLive?.qa; }, null, { timeout: 90000 });
+    // The stored 'live' flag turns Live on at load; give it a few seconds before clicking (a click would turn it off again).
+    await page.waitForFunction(() => document.querySelector('#live-button')?.getAttribute('aria-pressed') === 'true', null, { timeout: 8000 })
+      .catch(() => page.click('#live-button'));
+    // Layers are copies behind each sheet's labels (live-buses-<n>), so match by prefix.
+    await page.waitForFunction(() => { const m = window.sheetsMap; return m.getSource('live-vehicles') && (m.getStyle()?.layers ?? []).some((l) => l.id.startsWith('live-buses')) && window.sheetsLive?.qa; }, null, { timeout: 90000 });
     await page.waitForFunction(() => !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded(), null, { timeout: 60000 });
   };
   const draw = (data) => page.evaluate((d) => window.sheetsLive.qa.drawSnapshot(d), data);
