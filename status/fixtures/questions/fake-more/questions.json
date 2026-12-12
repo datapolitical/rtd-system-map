@@ -1,0 +1,24 @@
+{
+ "project": "rtd-system-map",
+ "batch": "fake-more",
+ "questions": [
+  {
+   "id": "size",
+   "prompt": "Fake label size: bigger?",
+   "choices": [
+    {
+     "key": "yes",
+     "label": "Bigger (recommended)"
+    },
+    {
+     "key": "no",
+     "label": "Keep as is"
+    }
+   ],
+   "detail": {
+    "image": "/fixtures/img/after.svg",
+    "image_label": "Proposed"
+   }
+  }
+ ]
+}

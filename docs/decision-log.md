@@ -1,5 +1,6 @@
 ## Decision log
 
+- 2026-12-11: The bimodal load time and the late sheet-1 tile of #417 were headless Chromium's software GL, not the site (no site code changed). On a branch preview the tiles are in by about 25-240 ms; a ~1 s main-thread block starts at about 480 ms (SwiftShader drawing the first sheet), and `load` fires inside it (fast, ~0.5 s) or after it (slow, ~1.4 s), so the tile message looked late. With the Mac's GPU (Metal) there is no block over 70 ms and `load` is steady: first ~450-470 ms, return ~290-310 ms. The measuring scripts now use the GPU by default on a Mac (`qa/perf/browser-args.mjs`). Serves Principle 2 (readable and quick on a phone) by making measurements truthful.
 - 2026-12-11: Stop-group key fully on screen (#423, Principle 2): the key kept its natural width wherever it stood (`width: max-content`, capped by the screen), and its corner placement is clamped inside the map, so measuring it at the right edge no longer measures the squeezed width and pushes it off the edge. Vehicle markers untouched; the key still picks a free corner covering the least of the network.
 - 2026-12-11: Go's opening zoom race fixed (issue #419, from #405). Go opened
   at about zoom 10 instead of 14.5 because the re-centre made when the list
@@ -2247,6 +2248,17 @@
   Live (and with it Go's pills) is removed by construction. Origin note: a fresh
   `?mode=go` link does not auto-start the locate watch (#386), so Go reads from the map
   centre — unchanged by this fix. (Fixes #420)
+
+## 2026-12-11: return visit must be served from saved copies (#417)
+
+Job 268 showed the return visit slower than the first (map ready 1411 ms against 708 ms). The
+worker was registered, but only after the reader settled (idle + 5 s or a touch), and what the
+visit fetched was saved then too. A visit that ended sooner left no saved page, so its return
+went to the network. Registration now happens at the first drawn sheet, in idle time, and the
+saving starts at map idle (js/sheets/main.js). Serves principle 2's speed floor on phones
+without changing anything drawn. The map's `load` event itself is bimodal (about 0.5 s or
+together with idle, about 1.4 s) on first and return visits alike on the Mac's Chromium; that is
+not yet explained and stays open on #417.
 - 2026-12-11: Names and badges stay readable over vehicles (#418, #422). A vehicle's
   mark is always at its reported place and heading (Principle 1; never moved
   or hidden). Trains too (#426): the fanning of stacked trains

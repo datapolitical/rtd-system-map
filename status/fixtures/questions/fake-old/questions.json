@@ -1,0 +1,1 @@
+{"project": "rtd-system-map", "batch": "fake-old", "raised": "2000-01-01T00:00:00Z", "questions": [{"id": "o", "prompt": "Fake old question", "choices": [{"key": "yes", "label": "Bigger (recommended)"}, {"key": "no", "label": "Keep as is"}], "detail": {"image": "/fixtures/img/after.svg"}}]}

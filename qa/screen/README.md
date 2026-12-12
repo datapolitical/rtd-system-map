@@ -215,30 +215,31 @@ remembered. A run that captured nothing is an error and an alert, never an empty
 
 ## How to run
 
-Built so far: `grid.mjs` (the `pins` set), `capture.mjs`, `pixels.mjs`, `measure.mjs`, `run.mjs`, `pins.json`.
-Not built yet: detectors, collect, look, report, score, plan, plants, the other sets.
+Built: `grid.mjs` (sets `pins`, `smoke`, `grid`, `around`, `picks`, `sweep`, and the `plants` views from `plant.mjs`), `capture.mjs`,
+`pixels.mjs`, `measure.mjs`, `detect/*.mjs` with every threshold in `config.mjs`, `collect.mjs`, `plant.mjs`, `score.mjs`,
+`sheet.mjs` (contact sheets for judging false alarms), `sweep-table.mjs`, `fixtures.mjs`, `run.mjs`, `pins.json`.
+Not built yet: look (model review), report.html, plan, the line measures and their detectors (ends, wobble, gaps, marks).
+Stage 2 numbers and judgments: `notes/detect-run.md`.
 
 ```
 npm run dev                       # serves this checkout on $PORT (needs PORT, LIVE_PORT)
-npm run check:screen -- --url http://127.0.0.1:$PORT --set pins
-npm run check:screen -- --url https://map.chrisfnicholson.com --set pins --engine webkit --theme dark
-npm run check:screen -- --url URL --set pins --only p01-8.9,p06 --keep --out qa/.scratch/screen/mine
-node qa/screen/compare.mjs RUN_A RUN_B   # largest per-label difference in ink between two runs
-node --test test/screen-*.test.mjs       # unit tests (no browser)
+npm run check:screen -- --url http://127.0.0.1:$PORT --set grid --theme both      # capture, measure, detect, collect, score
+npm run check:screen -- --url URL --set around --place "Union Station"            # or --place "39.75,-105.0"
+npm run check:screen -- --url URL --set picks --seed 2026-W50                    # what the page frames after a search
+npm run check:screen -- --url URL --set plants                                    # planted faults and the clean view; scored
+npm run check:screen -- --from RUN_DIR --set pins [--previous OLD/findings.json] # detect, collect, score on saved records
+node qa/screen/sheet.mjs RUN_DIR OUT_DIR --n 25                                   # judging sheets
+node --test test/screen-*.test.mjs                                                # unit tests and the saved-record test (no browser)
 ```
 
-Flags: `--url` (required), `--set` (only `pins`), `--engine chromium|webkit` (default chromium),
-`--theme dark|light` (default: each pin's own), `--viewport phone|phone-bars`, `--only` (view ids
-containing any of the comma-separated strings), `--keep` (keep A, B, T, C, K, I), `--software`
-(Chromium without the GPU flags), `--out DIR` (default `qa/.scratch/screen/<run id>/`, git-ignored).
+Flags: `--url` (required unless `--from`), `--set pins|smoke|grid|around|picks|sweep|plants`, `--theme dark|light|both`
+(pins: each pin's own unless given), `--viewport phone|phone-bars` (default for the new sets: `phone-bars`), `--seed` (grid
+sample and picks; default the ISO week), `--budget N` (grid views per theme, default 350), `--place`, `--engine chromium|webkit`,
+`--only`, `--keep`, `--software`, `--out DIR`, `--previous FILE`, `--pins DIR` (score pins from another run), `--strict`
+(score exits nonzero on a miss), `--no-analyse`. Output: `<out>/<theme>/<view>/{rider.png,map.jpg,record.json}`, `findings.json`,
+`crops/`, `score.json`, `summary.json`.
 
-Output per view, in `<out>/pin-<id>/`: `rider.png` and `record.json` (with `--keep`: also `capture.json`
-and the passes), plus `<out>/summary.json` (engine, GL renderer, seconds per view, labels, unstable) and
-`<out>/style-<theme>.json`. Capture writes `capture.json` and the passes; measure reads them, writes
-`record.json` and deletes the passes.
-
-Passes (all by paint properties only; placement is never rerun): `A` map without controls; `B` labels' text
-and icons transparent; `T` label text transparent, icons kept (what is behind the text); `C` labels alone on
-black, one flat colour per class, halos off; `K` labels alone on black in their own colours; `I` icons
-alone on black. Where this differs from the design above (`T`, `K`, `I`, how `covered` and `ink` are
-computed) see `notes/first-run.md`.
+Passes (all by paint properties only; placement is never rerun): `A` map without controls; `B` labels' text and icons
+transparent; `T` label text transparent, icons kept; `C` labels alone on black, one flat colour per class; `K` labels alone on
+black in their own colours; `I` icons alone on black. See `notes/first-run.md` for how `covered` and `ink` are computed and
+`notes/detect-run.md` for `hidden`, `overlaps`, `coveredBy` and the control text numbers.
