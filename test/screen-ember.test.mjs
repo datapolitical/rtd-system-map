@@ -2,11 +2,12 @@
 // rules (PWD, -free only), the judge's rules, the weekly drift check and its floors. No model, no browser, no network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { mkdtemp, writeFile, chmod, readFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { makeModel, opencodeCommand } from '../qa/screen/look/model.mjs';
+import { makeModel, opencodeCommand, engineOf } from '../qa/screen/look/model.mjs';
 import { askOrNull } from '../qa/screen/look/weekly.mjs';
 import { judgeCommand } from '../qa/screen/look/judge.mjs';
 import { driftPlan, driftAlert, driftRow } from '../qa/screen/look/drift.mjs';
@@ -63,17 +64,18 @@ test('opencodeCommand: the child runs with PWD set to its scratch folder', async
 });
 
 test('judge: the same rules as every model step; naming a model on the command line allows nothing', async () => {
-  const cmd = judgeCommand({ codex: async () => ({ text: '{}', usage: {} }) });
-  for (const m of ['gpt-6.2-astra', 'claude-opus-5-5', 'opencode/gpt-6.3-astra']) await assert.rejects(cmd({ model: m }), /refusing premium/);
+  const cmd = judgeCommand({ claude: async () => ({ text: '{}', usage: {} }) });
+  for (const m of ['gpt-6.2-astra', 'gpt-6.3-astra', 'claude-opus-4', 'opencode/gpt-6.3-astra']) await assert.rejects(cmd({ model: m }), /refusing premium/);
   for (const m of ['opencode-go/qwen3.8-max', 'opencode-go/deepseek-v4']) await assert.rejects(cmd({ model: m, prompt: 'p', images: [] }), /refusing OpenCode model/);
   for (const m of CONFIG.look.premium) assert.ok(await cmd({ model: m }));
 });
 
 test('drift check: runs on a free look.model, skips a premium one', () => {
-  assert.deepEqual(driftPlan({ model: 'opencode-go/muse-ember-1.1-free', premium: ['gpt-6.3-astra'] }), { run: true, model: 'opencode-go/muse-ember-1.1-free' });
-  const p = driftPlan({ model: 'gpt-6.3-astra', premium: ['gpt-6.3-astra'] });
+  assert.deepEqual(driftPlan({ model: 'opencode-go/muse-ember-1.1-free', premium: ['claude-opus-5-5'] }), { run: true, model: 'opencode-go/muse-ember-1.1-free' });
+  const p = driftPlan({ model: 'claude-opus-5-5', premium: ['claude-opus-5-5'] });
   assert.equal(p.run, false); assert.match(p.reason, /premium/);
   assert.equal(driftPlan({ model: 'claude-opus-5-5', premium: [] }).run, false);
+  assert.equal(driftPlan({ model: 'gpt-6.3-astra', premium: [] }).run, false);
   assert.equal(driftPlan().run, !CONFIG.look.premium.includes(CONFIG.look.model));
 });
 
@@ -82,7 +84,7 @@ test('drift floors: 34 of 40 right and 17 of 20 caught, from config; one line on
   const row = (right, caught) => driftRow('2026-12-13', 'opencode-go/muse-ember-1.1-free', { n: 40, right, wrong: 40 - right, cannotTell: 0, caught, rejected: right - caught });
   assert.equal(driftAlert(row(37, 19)), null);
   assert.equal(driftAlert(row(34, 17)), null);
-  const a = driftAlert(row(33, 19)); assert.match(a, /33 of 40 right \(floor 34\)/); assert.match(a, /look\.premium lists the fallback/); assert.doesNotMatch(a, /caught/);
+  const a = driftAlert(row(33, 19)); assert.match(a, /33 of 40 right \(floor 34\)/); assert.match(a, /look\.premium lists the fallback \(claude-opus-5-5\)/); assert.doesNotMatch(a, /caught/);
   assert.match(driftAlert(row(36, 16)), /16 of 20 real faults caught \(floor 17\)/);
   assert.match(driftAlert(row(30, 10)), /right.*and.*caught/s);
 });
@@ -107,4 +109,13 @@ test('weekly-after.sh: appends one history line per run, messages only below a f
   const hist = (await readFile(join(d, 'rtd-screen/judge-history.jsonl'), 'utf8')).trim().split('\n').map((l) => JSON.parse(l));
   assert.equal(hist.length, 2);
   assert.deepEqual(Object.keys(hist[0]).sort(), ['caught', 'cannotTell', 'date', 'model', 'n', 'rejected', 'right', 'wrong'].sort());
+});
+
+test('weekly job: a claude-* look.model runs the model step with the token file, never printed; the drift check stays skipped for it', () => {
+  const job = readFileSync(new URL('../qa/screen/weekly-job.md', import.meta.url), 'utf8');
+  assert.match(job, /claude-\*/); assert.match(job, /LOOK_CLAUDE_TOKEN_FILE="\$HOME\/\.claude-oauth-token"/);
+  assert.match(job, /never print/i);
+  assert.ok(!/oauth-token[^\n]*\bcat\b/.test(job));
+  assert.equal(engineOf('claude-opus-5-5'), 'claude');
+  assert.equal(driftPlan({ model: 'claude-opus-5-5', premium: CONFIG.look.premium }).run, false);
 });

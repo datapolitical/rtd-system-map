@@ -9,6 +9,14 @@ The job: capture the map on the Mac, run the rules and the weekly model step, an
 faults to the job's own branch. The server that started you adds them to the findings list afterwards
 (`findings-list.mjs --weekly`).
 
+## When `look.model` is a Claude model
+
+If `look.model` in `qa/screen/config.mjs` is a `claude-*` name (the fallback, `claude-opus-5-5`), the model step runs through Claude Code and
+needs the token file. Put `LOOK_CLAUDE_TOKEN_FILE="$HOME/.claude-oauth-token"` in front of the command in step 1, for example
+`LOOK_CLAUDE_TOKEN_FILE="$HOME/.claude-oauth-token" npm run check:screen:weekly -- ...`. The code reads the file and hands its text to the
+model command only; never print, log, copy or commit the token, and do not read the file yourself. With a free `look.model` leave it out.
+The drift check (step 3) skips itself for a Claude model, because it would spend a plan.
+
 ## Before you start
 
 1. Run `git status --short`. It must print nothing. If it prints anything, stop and report it.

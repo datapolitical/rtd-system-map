@@ -141,4 +141,4 @@ Stage 4e, trusting the free weekly model (the model stays the free one; `look/mo
   4 model calls) and commits `drift.json`, the scores and the answers in `weekly-results/`. When `look.model` is premium it skips and says so.
   `weekly-after.sh` appends one line per run to `$HOME/rtd-screen/judge-history.jsonl` (date, model, right, wrong, cannot tell, caught, rejected)
   and messages the coordinator one line only when right is under 34 of 40 or caught under 17 of 20 (`look.drift` in `config.mjs`); the line names
-  the score, the floor, and that `look.premium` lists the fallback.
+  the score, the floor, and that `look.premium` lists the fallback (Opus 5.5: `claude-opus-5-5`; with it the weekly job runs the model step with `LOOK_CLAUDE_TOKEN_FILE`, see `weekly-job.md`, and the drift check skips).
