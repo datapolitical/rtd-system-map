@@ -17,7 +17,7 @@ const railTitle = (routes) => routes.length === 1 ? `${routes[0]} Line` : `${rou
  */
 export function busFallback(map, picked, drawing) {
   if (picked?.mode !== 'bus') return;
-  const hasLine = map.queryRenderedFeatures({ layers: [`pick-bus-${drawing}`] }).length > 0;
+  const hasLine = (!map.getLayer || map.getLayer(`pick-bus-${drawing}`)) ? map.queryRenderedFeatures({ layers: [`pick-bus-${drawing}`] }).length > 0 : false;
   const fallback = hasLine ? -1 : drawing;
   if (map.getGlobalState().busFallbackSheet !== fallback) map.setGlobalStateProperty('busFallbackSheet', fallback);
 }

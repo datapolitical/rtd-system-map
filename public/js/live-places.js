@@ -56,7 +56,7 @@ export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10 } = 
   const c = map.getCanvas?.();
   if (!c || !map.project || !map.queryRenderedFeatures) return 0;
   const W = c.clientWidth, H = c.clientHeight;
-  const hits = (b) => layers.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers }).length > 0;
+  const hits = (b) => { const ids = layers.filter((id) => !map.getLayer || map.getLayer(id)); return ids.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers: ids }).length > 0; };
   let changed = 0;
   const taken = []; // boxes the marks before this one took, so marks never sit on each other
   for (const f of features) {
