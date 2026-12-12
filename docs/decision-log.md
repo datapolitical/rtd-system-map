@@ -1,5 +1,23 @@
 ## Decision log
 
+- 2026-12-11: Go's opening zoom race fixed (issue #419, from #405). Go opened
+  at about zoom 10 instead of 14.5 because the re-centre made when the list
+  first padded the map replaced the zoom ease with a centre-only one, and
+  framing measured against the half-way zoom. The re-centre now carries the
+  target zoom and framing waits for the opening ease to land.
+- 2026-12-11: Go shows every vehicle in view, each at its true place (#413).
+  Chris: "why wouldn't we show all of them that are visible?" and "the whole
+  point is showing the buses where they are, not to show incorrect
+  information." The vehicles that matter to the rider keep the full marker,
+  with no cap; every other vehicle in view gets the same marker style, smaller
+  and fainter, with no pointer. Every marker is drawn at its vehicle's
+  reported position and heading, always: Go no longer moves, spreads or hides
+  a marker to avoid an overlap (the declutter from #405 is gone). Markers may
+  overlap, main ones drawn over secondary ones. Only text beside a marker may
+  ever move or drop. A test pins drawn coordinates to the reported ones.
+  Zoomed out to the metro (below zoom 12.5) the other vehicles show as Live's
+  own small marks, still at their true places, because a pill each was an
+  unreadable carpet in the Mac captures.
 - 2026-12-11: DESIGN.md split (docs only): moved verbatim, with pointers left in DESIGN.md, the decision log to docs/decision-log.md, the V1/V2 red-team reviews to docs/red-team-reviews.md, Sources to docs/sources.md and "Why: the research behind these choices" to docs/research.md, so DESIGN.md stays short enough for agents to absorb its priorities. Principles stays first and unchanged; no other wording changed.
 - 2026-12-11: Go, names after leaving it (#400): a name that a Go marker
   pushed to the other side of its station stays there after Go is left, until

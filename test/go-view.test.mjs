@@ -34,14 +34,15 @@ const rig = (loadStops, vehicles = [], opts = {}) => {
   els.line.hidden = true; els.strip.hidden = true;
   // 10 px a 100 m, the rider at the middle of a 375 x 667 screen.
   const project = (at) => ({ x: 187, y: 333 - (at[1] - here[1]) * 111195 / 10 });
-  const map = { getZoom: () => 15, getCenter: () => ({ toArray: () => here }), on: (n) => calls.push(`on:${n}`), off: (n) => calls.push(`off:${n}`), easeTo() {}, setPadding: (p) => pads.push(p),
+  const map = { getZoom: () => opts.zoom ?? 15, getCenter: () => ({ toArray: () => here }), on: (n) => calls.push(`on:${n}`), off: (n) => calls.push(`off:${n}`), easeTo() {}, setPadding: (p) => pads.push(p),
     getContainer: () => ({ getBoundingClientRect: () => ({ top: 0, bottom: 667, height: 667, width: 375 }) }), project, unproject: ([x, y]) => ({ lng: x, lat: y }) };
   const live = { go: { fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => { if (opts.breaks?.()) throw new Error('style swapping'); return vehicles; }, alerts: () => [] } };
-  const locate = { active: false, lastCentre: null, denied: false, start: () => { calls.push('locate'); if (opts.grants) locate.active = true; }, off: () => { calls.push('locate-off'); locate.active = false; } };
+  const starts = [];
+  const locate = { active: false, lastCentre: null, denied: false, start: (x) => { calls.push('locate'); starts.push(x); if (opts.grants) { locate.active = true; locate.lastCentre = here; } }, off: () => { calls.push('locate-off'); locate.active = false; } };
   const liveCode = { watcher: () => { calls.push('watcher'); return { watch() {}, state: () => null }; }, fresh: () => false, liveFor: () => null };
   const go = initGo({ map, live, locate, loadStops, liveCode, streamUrl: 'wss://x/', els });
   const rows = () => els.strip.querySelectorAll('button');
-  return { go, calls, els, drawn, rows, rootClasses, pads, vehicles, locate };
+  return { go, calls, els, drawn, rows, rootClasses, pads, vehicles, locate, starts };
 };
 
 test('leaving Go while the stop list loads leaves nothing running', async () => {
@@ -123,7 +124,7 @@ test('the search opens while it has the focus and folds away after; leaving Go t
   assert.equal(els.finder.on.focusin.length + els.finder.on.focusout.length, 0);
 });
 
-test('the clear band follows the list as it grows: a marker is never left under it', async () => {
+test('the map padding follows the list as it grows; a marker stays at its vehicle even where the list covers it', async () => {
   const vehicles = [];
   const { go, els, drawn, pads } = rig(async () => ({ features: [] }), vehicles);
   const rect = (top, bottom) => () => ({ top, bottom, left: 0, right: 375, width: 375, height: bottom - top });
@@ -137,7 +138,7 @@ test('the clear band follows the list as it grows: a marker is never left under 
   assert.deepEqual(pads.at(-1), { top: 64, bottom: 261, left: 0, right: 0 }, 'the map is padded for the list as it is now');
   const [f] = drawn.at(-1).features;
   assert.equal(f.properties.route, '16');
-  assert.equal(Math.round(f.geometry.coordinates[1]), 403 - 24, 'its marker would dip under the list, so it is drawn a step up, wholly clear');
+  assert.deepEqual(f.geometry.coordinates, vehicles[0].at, 'its marker stays at its vehicle, not moved up out from under the list');
   const n = pads.length;
   go.update();
   assert.equal(pads.length, n, 'an unchanged list does not pad the map again');
@@ -174,5 +175,29 @@ test('a first refresh that fails leaves Go off, with nothing running, so tapping
   broken = false;
   await go.enter();
   assert.equal(go.on, true);
+  go.exit();
+});
+
+test('every vehicle in view has a Go marker at a street-level zoom; zoomed out to the metro the others are left to Live\'s small marks', async () => {
+  const vs = [bus('a', '15', 400), { ...bus('b', '20', 900), bearing: 0 }]; // b is heading away
+  const near = rig(async () => ({ features: [] }), vs);
+  await near.go.enter();
+  assert.deepEqual(near.drawn.at(-1).features.map((f) => [f.properties.route, !!f.properties.rest]), [['15', false], ['20', true]]);
+  near.go.exit();
+  const far = rig(async () => ({ features: [] }), vs, { zoom: 10 });
+  await far.go.enter();
+  assert.deepEqual(far.drawn.at(-1).features.map((f) => f.properties.route), ['15'], 'the metro view has no carpet of markers');
+  far.go.exit();
+});
+
+test('#419: the re-centre made when the list first pads the map carries the opening zoom, so Go does not stall part way (z10)', async () => {
+  const { go, els, starts } = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { grants: true, zoom: 10 });
+  const rect = (top, bottom) => () => ({ top, bottom, left: 0, right: 375, width: 375, height: bottom - top });
+  els.control.getBoundingClientRect = rect(12, 56);
+  els.strip.getBoundingClientRect = rect(500, 640);
+  await go.enter();
+  assert.equal(starts[0].zoom, 14.5, 'entering asks for the opening zoom');
+  assert.ok(starts.length >= 2, 'the list padded the map and re-centred');
+  for (const x of starts) assert.equal(x.zoom, 14.5, 'every re-centre keeps heading for that zoom');
   go.exit();
 });
