@@ -115,7 +115,7 @@ export async function analyse(out, args = {}) {
   console.log(Object.entries(s.byKind).map(([k, n]) => `  ${k}: ${n}`).join('\n'));
   if (doc.changes) console.log(`since the earlier run: ${doc.changes.new.length} new, ${doc.changes.still.length} still, ${doc.changes.gone.length} gone`);
   const pinsDir = args.set === 'pins' ? out : args.pins ?? null;
-  if (pinsDir || args.plants) await score({ pinsDir, plantsDir: args.plants ?? (args.set === 'plants' ? out : null), out: `${out}/score.json`, strict: !!args.strict });
+  if (pinsDir || args.plants || args.set === 'plants') await score({ pinsDir, plantsDir: args.plants ?? (args.set === 'plants' ? out : null), out: `${out}/score.json`, strict: !!args.strict });
   return doc;
 }
 

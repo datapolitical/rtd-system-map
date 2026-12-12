@@ -32,14 +32,14 @@ export const PLANTS = [
   {
     id: 'line-across-name', kind: 'label-covered', note: 'a bright line drawn across a clean name',
     run: `const f = feats().filter(clear)[0];
-      map.addSource('plant-line', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [map.unproject([f.p.x - 70, f.p.y]).toArray(), map.unproject([f.p.x + 70, f.p.y + 1]).toArray()] } } });
-      map.addLayer({ id: 'plant-line', type: 'line', source: 'plant-line', paint: { 'line-color': '#ff00ff', 'line-width': 5 } });
+      map.addSource('sheet-plant-line', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [map.unproject([f.p.x - 70, f.p.y]).toArray(), map.unproject([f.p.x + 70, f.p.y + 1]).toArray()] } } });
+      map.addLayer({ id: 'plant-line', type: 'line', source: 'sheet-plant-line', paint: { 'line-color': '#ff00ff', 'line-width': 5 } });
       await idle(); return { id: f.id, text: f.text };`,
   },
   {
-    id: 'name-far', kind: 'label-far', note: 'a name moved 60 px off its mark',
-    run: `const f = feats().filter(clear)[0];
-      clone(nameLayer, nameLayer + '1', f.id, { 'text-translate': [0, 60] });
+    id: 'name-far', kind: 'label-far', note: 'a name moved 60 px off its mark ',
+    run: `const f = feats().filter(clear)[2];
+      clone(nameLayer, nameLayer + '1', f.id, { 'text-translate': [0, -60] });
       await idle(); return { id: f.id, text: f.text, reach: 90 };`,
   },
   {
@@ -65,10 +65,11 @@ export const PLANTS = [
   },
   {
     id: 'names-overlap', kind: 'label-overlap', note: 'two names made to overlap', reach: 90,
-    run: `const fs = feats().filter(clear), a = fs[0], b = fs.find((f) => f.id !== a.id && Math.hypot(f.p.x - a.p.x, f.p.y - a.p.y) > 40);
+    run: `const ctr = (f) => { const [x0, y0, x1, y1] = String(f.props.bx).split(',').map(Number); return [f.p.x + (x0 + x1) / 2, f.p.y + (y0 + y1) / 2]; };
+      const fs = feats().filter((f) => clear(f) && f.props.bx), a = fs[0], b = fs.find((f) => f.id !== a.id && Math.hypot(f.p.x - a.p.x, f.p.y - a.p.y) > 40);
       // b's name drawn as another class ("place" layer id) so the two pieces stay apart, moved onto a's text.
-      const dx = a.p.x - b.p.x, dy = a.p.y - b.p.y;
-      clone(nameLayer, nameLayer.replace(/^name/, 'place') + '1', b.id, { 'text-translate': [dx + 4, dy + 3] });
+      const [ax, ay] = ctr(a), [bx, by] = ctr(b);
+      clone(nameLayer, nameLayer.replace(/^name/, 'place') + '1', b.id, { 'text-translate': [ax - bx + 4, ay - by + 3] });
       await idle(); return { id: a.id, text: a.text, other: b.id, otherText: b.text, reach: 90 };`,
   },
   {
