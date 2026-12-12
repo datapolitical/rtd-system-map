@@ -1,0 +1,42 @@
+// The real-data, pixel regression for the five 2026-12-12 nightly faults (#466).
+import { test, expect } from '@playwright/test';
+import { openPage, closeSession, captureView } from '../screen/capture.mjs';
+import { measureView } from '../screen/measure.mjs';
+
+if (process.platform === 'darwin') {
+  test.use({ launchOptions: { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } });
+}
+
+const views = [
+  { id: 'regional', camera: { zoom: 8.9, lat: 39.8, lon: -104.97 }, names: ['B', 'W', 'Union Stn'] },
+  { id: 'district', camera: { zoom: 8.3738, lat: 39.7775, lon: -105.07284 }, names: ['R', 'Union Stn', 'Denver Airport'] },
+];
+
+for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
+  test(`lowest-zoom names read over bus streets: ${view.id}, ${viewport}`, async ({ browser, baseURL }, testInfo) => {
+    const theme = testInfo.project.name.endsWith('dark') ? 'dark' : 'light';
+    const session = await openPage(browser, { url: baseURL, theme, viewport });
+    try {
+      const dir = testInfo.outputPath('screen');
+      const capture = await captureView(session, { ...view, viewport, theme, set: 'regression' }, dir);
+      expect(capture.drawingOnScreen).toBe(0);
+      expect(capture.camera.actual.timedOut).toBe(false);
+      const record = await measureView(dir);
+      await testInfo.attach('label-pixels', { body: JSON.stringify(record.labels, null, 2), contentType: 'application/json' });
+      await testInfo.attach('rider', { path: `${dir}/rider.png`, contentType: 'image/png' });
+      for (const text of view.names) {
+        const labels = record.labels.filter((label) => label.text?.replace(/\s+/g, ' ').trim() === text);
+        expect(labels.length, `${text} must remain on the map`).toBeGreaterThan(0);
+        for (const label of labels) {
+          expect(label.stable, `${text}: stable glyph mask`).toBe(true);
+          expect(label.px, `${text}: measurable glyphs`).toBeGreaterThanOrEqual(12);
+          expect(label.coveredPx, `${text}: no line through its glyphs`).toBeLessThanOrEqual(0.05);
+          expect(label.hidden, `${text}: readable with controls visible`).toBeLessThan(0.1);
+        }
+      }
+      expect(session.errors).toEqual([]);
+    } finally {
+      await closeSession(session);
+    }
+  });
+}
