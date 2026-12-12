@@ -27,8 +27,13 @@ the detail.
 1. **Nothing a rider acts on is wrong:** which line, which station, how
    often, where it goes. A drawing may be tidied; a fact may not ("It looks
    designed" under "Objective", "Zero maintenance", "Data").
-2. **Everything can be read:** contrast and size, in light and in dark, on a
-   phone ("Quality floor", "Dark mode", "Phones first").
+2. **It is a pleasure to use, and everything can be read.** Second only to
+   the facts (Chris, 2026-12-12: "UX is the most important thing other than
+   it being informationally accurate"). Every pan, zoom and tap answers at
+   once and stays smooth on a mid-range phone; whatever a rider pans or zooms
+   to is already drawn; nothing makes them wait, hunt or tap twice. Contrast
+   and size hold in light and in dark, on a phone ("Quality floor", "Smooth
+   in use", "Dark mode", "Phones first").
 3. **How often service comes is obvious at a glance.** It is the map's main
    job, and the lines carry it ("Objective", "Frequency and schedules",
    "Hierarchy").
@@ -47,6 +52,14 @@ where a line can't: DENVER and AURORA are not drawn in a phone's "Whole
 network" view, where no clear spot is near enough. And a clean drawing wins
 over the surveyed geometry (6) only until it would put a line on another
 street or past a station (1).
+
+"Looks great" means the whole experience, not a still picture (Chris,
+2026-12-12: "When I say that the design needs to look great, I am also
+talking about the user experience more broadly"). How the map moves,
+responds and loads is part of its design, and a capture can't show it. So
+anything that runs while the map is in use (Live, Go, panning, zooming, a
+mode switch) is measured in motion as well as looked at ("Smooth in use"
+under "Quality floor"; the Smooth gate in "Design review rubric").
 
 The design review rubric scores a change against these (see "Design review
 rubric").
@@ -3485,6 +3498,27 @@ are deferred, not ruled out. See "Open questions".
   is explained in #117. The browser report also records cropped names as
   information; cropping at screen edges and controls is expected while
   panning a fixed drawing.
+- **Smooth in use:** once the map is up, it never makes a rider wait
+  (Principle 2). The benchmark is the departures map Chris uses: each bus
+  there is a page element that slides with the map, so a pan runs none of its
+  code. This map must feel at least as smooth.
+  - Nothing we run is tied to the camera while it moves. Live and Go draw
+    every vehicle they know about in the map's own layers, off screen too, so
+    panning onto a bus finds it already there. Choosing what to draw from the
+    view and redrawing after each pan is not allowed. Anything that depends
+    on zoom (a marker's size, which marker) is a style expression, not code
+    run on `move`.
+  - A Live or Go refresh (every 5 s) costs under one frame (16 ms) of
+    main-thread time with the CPU slowed 4x, and one timer drives both, so
+    the map redraws once per update.
+  - During a pan or zoom no task of ours runs over 50 ms (the browser's own
+    "long task"); once it stops, the settling work stays under one frame.
+  - Entering a mode settles in one camera move.
+  - Measured by the interaction check (#471): phone size, CPU slowed 4x, the
+    Mac's GPU; scripted pans and zooms in Network, Live and Go downtown, a
+    minute of refreshes, and entering Go. It reports long tasks, dropped
+    frames and each refresh's cost. A change to Live, Go, panning, zooming or
+    the modes runs it before merging; a result over budget fails.
 - **Speed:** a usable map in under 2 seconds on a mid-range phone over
   typical 4G (170 ms latency, 9 Mbps, a 4x slower CPU), with slow 4G (150 ms,
   1.6 Mbps) as a stretch. Measured 2026-11-05 on a 390 px phone: line-end
@@ -3659,9 +3693,12 @@ at `/zoom/`, both modes, over 12–14 including fractional samples and both
 sides of drawing boundaries. Classic's older fractional views are historical
 only. Include data-derived hub/shared-track/terminal examples, reproducible
 unfamiliar samples and the affected place. Judge the worst view, not the best.
-See [evaluation scope and evidence](docs/evaluation.md).
+See [evaluation scope and evidence](docs/evaluation.md). A change to Live,
+Go, panning, zooming or the modes is also judged in motion: the interaction
+check's numbers (#471) and a phone-size screen recording of the pans and the
+mode switch.
 
-**The gates.** Two things are not scored. They pass or fail (Chris,
+**The gates.** Three things are not scored. They pass or fail (Chris,
 2026-11-10: a score of "poster quality" means nothing for accuracy or
 contrast, and two reviewers gave the same build's accuracy 2 and 0).
 
@@ -3669,8 +3706,9 @@ contrast, and two reviewers gave the same build's accuracy 2 and 0).
 |---|---|---|
 | Accurate | 1 (It looks designed, within reason; Data) | A measured check fails (a line on the wrong street or past a station, a data cross-check), or a reviewer cites a capture that says something false. |
 | Legible | 2 (Quality floor; Dark mode) | A measured check fails (text under 4.5:1, or an essential line under 3:1, on what it sits on, in either theme), or a reviewer cites a capture of a word or mark that can't be read. |
+| Smooth | 2 (Quality floor: Smooth in use) | The interaction check is over budget (a long task during a pan or zoom, a refresh over one frame, more than one camera move entering a mode, a vehicle just off screen not drawn), or a reviewer cites a recording of lag, a marker popping in after a pan, or a tap that doesn't answer at once. |
 
-Where a check doesn't exist yet, the cited capture decides.
+Where a check doesn't exist yet, the cited capture or recording decides.
 
 **The scores.** The ten rows below are judged, 0 to 3. 0: broken or wrong.
 1: works, but looks careless or accidental. 2: good; nothing a rider would
@@ -3702,7 +3740,7 @@ rows. Three of them measured what a row already did, so simplicity is now
 part of Drawn on purpose, balance part of Calm and harmony part of Gorgeous;
 coherence and topographicity are rows of their own.
 
-**The test.** A version passes when both gates pass, no row is below 2, and
+**The test.** A version passes when all three gates pass, no row is below 2, and
 Gorgeous is at least 2 (aimed at 3). A pass is not a finish: the lowest row
 is named as the next work.
 

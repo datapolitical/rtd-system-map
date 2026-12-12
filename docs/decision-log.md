@@ -1,5 +1,6 @@
 ## Decision log
 
+- 2026-12-12: How the map feels to use comes second only to accuracy. Chris: "UX is the most important thing other than it being informationally accurate. When I say that the design needs to look great, I am also talking about the user experience more broadly." Principle 2 now covers being a pleasure to use (every pan, zoom and tap answers at once, nothing pops in after a pan) as well as readability. The Quality floor gains "Smooth in use" with budgets, and the review card gains a Smooth gate. Why: Go felt slow on his phone (#469), and nothing had looked for it. The card was judged from still captures, Go's done-when was picking a look from pictures (#400), and the scripts in `qa/perf` time only the first load and are not checks. The check that measures it is #471.
 - 2026-12-12: Vehicle-marker v5 candidate: tighter even capsule side padding
   with the same type and height. Chris clarified that dark-mode clutter was
   the zoomed-out bus-dot field, not the close-up capsules. At z10–12 the

@@ -17,6 +17,12 @@ Unmeasured applicable criteria prevent an overall pass.
    association, route-chip order, rail spacing, joins, ends, label collisions,
    selected routes and space covered by controls. Inspect frames during motion
    where an endpoint screenshot could hide a defect.
+   For anything that runs while the map is in use (Live, Go, panning,
+   zooming, a mode switch), also run the interaction check (#471) with the CPU
+   slowed 4x and read its long tasks, frame gaps and refresh cost against
+   DESIGN.md "Smooth in use". A screenshot cannot show lag. A physical phone
+   is still the last word on real performance, but the throttled check is
+   routine agent work and is never left for that phone check.
 4. Fix defects, preserve a known failing example, and add a regression check
    where a meaningful detector is possible. Prove the detector catches the
    original fault. Do not lower a threshold to make the fixed build pass.
