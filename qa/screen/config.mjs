@@ -72,6 +72,8 @@ export const CONFIG = {
   marks: {
     ink: 0.85,          // the brief: a station mark less than this visible is covered
     offFactor: 1.0,     // times the mark's radius (half its longer side) from the centre to the nearest line centre
+    edge: 25,           // css px: a mark nearer the screen edge than this is not judged for its line (its box is clipped and the line's ink is cut at the edge; judged sheet: all the 12 to 20 px 'off' marks of the first grid were these)
+    clipped: 1,         // css px: a mark touching the screen edge is clipped, so its ink says nothing
   },
   numbers: {
     rotatedDeg: 30,     // the brief

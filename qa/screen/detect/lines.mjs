@@ -68,12 +68,13 @@ export function lineGap(records, config) {
   return out;
 }
 
+const nearEdge = (rec, box, m) => box[0] < m || box[1] < m || box[0] + box[2] > rec.size.w - m || box[1] + box[3] > rec.size.h - m;
 const STATION_MARK = (m) => m.cls === 'station' || m.cls === 'letter-chip';
 /** A station mark or end badge is less than config.marks.ink visible. */
 export function markCovered(records, config) {
   const out = [];
   for (const rec of records) for (const m of rec.marks ?? []) {
-    if (!STATION_MARK(m) || m.ink >= config.marks.ink) continue;
+    if (!STATION_MARK(m) || m.ink >= config.marks.ink || nearEdge(rec, m.box, config.marks.clipped)) continue;
     out.push(make(rec, config, {
       kind: 'mark-covered', rule: 'ST, KD-02', target: m.id != null ? `${m.cls}#${m.id}` : m.key,
       text: `A ${m.cls === 'station' ? 'station mark' : 'badge'}${m.lines ? ` (${m.lines})` : ''} is ${Math.round(m.ink * 100)}% visible.`,
@@ -87,7 +88,7 @@ export function markCovered(records, config) {
 export function markOffLine(records, config) {
   const out = [];
   for (const rec of records) for (const m of rec.marks ?? []) {
-    if (m.cls !== 'station' || !m.line) continue;
+    if (m.cls !== 'station' || !m.line || nearEdge(rec, m.box, config.marks.edge)) continue;
     if (m.line.d <= m.line.radius * config.marks.offFactor) continue;
     out.push(make(rec, config, {
       kind: 'mark-off-line', rule: 'ST', target: m.id != null ? `station#${m.id}` : m.key,

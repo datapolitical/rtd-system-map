@@ -218,8 +218,11 @@ remembered. A run that captured nothing is an error and an alert, never an empty
 Built: `grid.mjs` (sets `pins`, `smoke`, `grid`, `around`, `picks`, `sweep`, and the `plants` views from `plant.mjs`), `capture.mjs`,
 `pixels.mjs`, `measure.mjs`, `detect/*.mjs` with every threshold in `config.mjs`, `collect.mjs`, `plant.mjs`, `score.mjs`,
 `sheet.mjs` (contact sheets for judging false alarms), `sweep-table.mjs`, `fixtures.mjs`, `run.mjs`, `pins.json`.
-Not built yet: look (model review), report.html, plan, the line measures and their detectors (ends, wobble, gaps, marks).
-Stage 2 numbers and judgments: `notes/detect-run.md`.
+Stage 3 added: the rail pass `R`, `lines.mjs` (centreline, width, wobble, gaps, ends, marks' distance to their line, bus-number angle and
+count), `detect/lines.mjs` (`end-detached`, `line-wobble`, `line-gap`, `mark-covered`, `mark-off-line`, `number-rotated`,
+`number-sparse`), line and mark plants, the five phone screenshots as views `shot-1` to `shot-5`, `--arrive link|move` and
+`arrival.mjs`, `wobble-sheet.mjs`. Not built yet: look (model review), report.html, plan.
+Numbers and judgments: stage 2 `notes/detect-run.md`, stage 3 `notes/lines-run.md`.
 
 ```
 npm run dev                       # serves this checkout on $PORT (needs PORT, LIVE_PORT)
@@ -230,16 +233,20 @@ npm run check:screen -- --url URL --set plants                                  
 npm run check:screen -- --from RUN_DIR --set pins [--previous OLD/findings.json] # detect, collect, score on saved records
 node qa/screen/sheet.mjs RUN_DIR OUT_DIR --n 25                                   # judging sheets
 node --test test/screen-*.test.mjs                                                # unit tests and the saved-record test (no browser)
+npm run check:screen -- --url URL --set smoke --theme dark --arrive link --out A  # load every view's address fresh (default: --arrive move)
+node qa/screen/arrival.mjs MOVE_RUN LINK_RUN OUT                                  # arrival-differs: what is drawn one way and not the other
+node qa/screen/wobble-sheet.mjs OUT.jpg RUN_DIR...                                # worst ten and best ten rail lines for wobble
 ```
 
 Flags: `--url` (required unless `--from`), `--set pins|smoke|grid|around|picks|sweep|plants`, `--theme dark|light|both`
 (pins: each pin's own unless given), `--viewport phone|phone-bars` (default for the new sets: `phone-bars`), `--seed` (grid
 sample and picks; default the ISO week), `--budget N` (grid views per theme, default 350), `--place`, `--engine chromium|webkit`,
-`--only`, `--keep`, `--software`, `--out DIR`, `--previous FILE`, `--pins DIR` (score pins from another run), `--strict`
+`--arrive link|move`, `--only`, `--keep`, `--software`, `--out DIR`, `--previous FILE`, `--pins DIR` (score pins from another run), `--strict`
 (score exits nonzero on a miss), `--no-analyse`. Output: `<out>/<theme>/<view>/{rider.png,map.jpg,record.json}`, `findings.json`,
 `crops/`, `score.json`, `summary.json`.
 
 Passes (all by paint properties only; placement is never rerun): `A` map without controls; `B` labels' text and icons
 transparent; `T` label text transparent, icons kept; `C` labels alone on black, one flat colour per class; `K` labels alone on
-black in their own colours; `I` icons alone on black. See `notes/first-run.md` for how `covered` and `ink` are computed and
+black in their own colours; `I` icons alone on black; `R` rail lines alone on black, one flat colour per route (the rail layers' own
+widths and offsets, every other layer off). The page's `phone-bars` is 402 x 654 css px, the size of the reviewer's phone. See `notes/first-run.md` for how `covered` and `ink` are computed and
 `notes/detect-run.md` for `hidden`, `overlaps`, `coveredBy` and the control text numbers.

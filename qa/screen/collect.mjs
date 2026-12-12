@@ -11,7 +11,7 @@ const LEVELS = { lost: 2, struck: 1, 'page-chosen': 2, edge: 1, 'nearer-other': 
 /** How bad one instance is, for choosing the worst of a group. */
 export function badness(f) {
   const m = f.measure ?? {};
-  const n = m.coveredPx ?? m.hidden ?? m.faint ?? m.share ?? (m.own != null ? m.own / 100 : 0) ?? 0;
+  const n = m.coveredPx ?? m.hidden ?? m.faint ?? m.share ?? (m.own != null ? m.own / 100 : null) ?? (m.toBadge != null ? m.toBadge / 100 : null) ?? (m.maxDev != null ? m.maxDev / 10 : null) ?? (m.len != null ? m.len / 1000 : null) ?? (m.angle != null ? m.angle / 100 : null) ?? (m.d != null ? m.d / 100 : null) ?? (m.ink != null ? 1 - m.ink : 0);
   return (LEVELS[f.level] ?? 0) * 10 + (f.severity === 'fault' ? 5 : 0) + (typeof n === 'number' ? n : 0) + (m.ratio != null ? (10 - m.ratio) / 10 : 0);
 }
 
@@ -44,6 +44,13 @@ export function compare(findings, previous) {
 export function cutCounts(findings) {
   const out = {};
   for (const f of findings) if (f.kind === 'label-cut' && f.severity === 'note') out[f.drawing] = (out[f.drawing] ?? 0) + 1;
+  return out;
+}
+
+/** Per-drawing counts of the bus-number notes (rotated, sparse): counts, not lists. */
+export function numberCounts(findings) {
+  const out = {};
+  for (const f of findings) if (f.kind === 'number-rotated' || f.kind === 'number-sparse') { const k = `${f.kind}|${f.drawing}`; out[k] = (out[k] ?? 0) + 1; }
   return out;
 }
 
@@ -90,7 +97,7 @@ export async function collect({ raw, records, out, previous = null }) {
     try { await writeCrop(f, rec, `${out}/${f.crop}`); cropped++; } catch (e) { f.cropError = String(e.message); }
   }
   const prev = previous && existsSync(previous) ? JSON.parse(await readFile(previous, 'utf8')).findings : null;
-  const doc = { version: 1, made: new Date().toISOString(), summary: summarise(findings), cutCounts: cutCounts(findings), changes: prev ? compare(findings, prev) : null, cropped, findings };
+  const doc = { version: 1, made: new Date().toISOString(), summary: summarise(findings), cutCounts: cutCounts(findings), numberCounts: numberCounts(findings), changes: prev ? compare(findings, prev) : null, cropped, findings };
   await writeFile(`${out}/findings.json`, JSON.stringify(doc, null, 1));
   return doc;
 }

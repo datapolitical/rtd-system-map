@@ -6,21 +6,24 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { hashSeed, mulberry32, shuffle } from './grid.mjs';
 import { loadRecords } from './inputs.mjs';
 
-const CELL = [300, 150], COLS = 4;
+let CELL = [300, 150], COLS = 4;
 export function sample(findings, n, seed) {
   const rand = mulberry32(hashSeed(seed));
   return shuffle(findings, rand).slice(0, n);
 }
 
-export async function makeSheet(items, recFor, file, { maxBytes = 150_000 } = {}) {
+export async function makeSheet(items, recFor, file, { maxBytes = 150_000, cell = null, cols = null } = {}) {
+  if (cell) CELL = cell;
+  if (cols) COLS = cols;
   const rows = Math.ceil(items.length / COLS), pad = 14;
   const cv = createCanvas(COLS * CELL[0], rows * (CELL[1] + pad)), cx = cv.getContext('2d');
   cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
   cx.font = '11px sans-serif';
   for (let [i, f] of items.entries()) {
+    if (!f) continue; // a blank cell pads a kind to whole rows
     const x0 = (i % COLS) * CELL[0], y0 = Math.floor(i / COLS) * (CELL[1] + pad);
     const rec = recFor(f);
-    cx.fillStyle = '#000'; cx.fillText(`${i + 1}. ${f.target}`.slice(0, 52), x0 + 2, y0 + 10);
+    cx.fillStyle = '#000'; cx.fillText(`${f.kind.replace(/^(line|mark|number|end)-/, '$1 ').slice(0, 12)} ${i + 1}. ${f.target}`.slice(0, Math.round(CELL[0] / 5.2)), x0 + 2, y0 + 10);
     if (!rec) continue;
     const img = await loadImage(await readFile(`${rec.dir}/rider.png`)), dpr = rec.size.dpr;
     let sx, sy, sw, sh, k;
@@ -50,8 +53,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const recs = await loadRecords(run);
   const byId = new Map(recs.map((r) => [`${r.theme}|${r.id}`, r]));
   await mkdir(outDir, { recursive: true });
-  const kinds = get('--kind') ? [get('--kind')] : [...new Set(doc.findings.map((f) => f.kind))];
+  const kinds = get('--kind') ? get('--kind').split(',') : [...new Set(doc.findings.map((f) => f.kind))];
   const judged = {};
+  if (get('--group')) {
+    // Several kinds on one sheet, each padded to whole rows: --group sheetname --cell 190x95 --cols 5
+    const [cw, ch] = (get('--cell', '190x95')).split('x').map(Number), cols = +get('--cols', 5), items = [];
+    for (const kind of kinds) {
+      const pool = doc.findings.filter((f) => f.kind === kind);
+      const pick = sample(pool, +get('--n', 25), `${get('--seed', 'judge')}|${kind}`);
+      judged[kind] = { pool: pool.length, sampled: pick.length, keys: pick.map((f) => f.key) };
+      items.push(...pick); while (items.length % cols) items.push(null);
+    }
+    const res = await makeSheet(items, (f) => byId.get(`${f.theme}|${f.view.id}`), `${outDir}/${get('--group')}.jpg`, { cell: [cw, ch], cols });
+    await writeFile(`${outDir}/${get('--group')}.json`, JSON.stringify({ kinds: judged, sheet: res }, null, 1));
+    console.log(get('--group'), JSON.stringify(judged), res);
+    process.exit(0);
+  }
   for (const kind of kinds) {
     const pool = doc.findings.filter((f) => f.kind === kind);
     const items = sample(pool, +get('--n', 25), `${get('--seed', 'judge')}|${kind}`);
