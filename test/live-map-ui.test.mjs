@@ -60,7 +60,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   map.emit('idle');
   const source = () => map.getSource('live-vehicles');
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
-  assert.equal(map.layers.size, 10, 'five vehicle layers, three Live 2b alert layers and two Go layers, pill and pointer (#400)');
+  assert.equal(map.layers.size, 13, 'eight vehicle layers (capsules, pointers and dot noses), three Live 2b alert layers and two Go layers (#400, v5)');
   assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
   // #424 gate Q4: a copy made before the sheets installed carries a narrow per-drawing band and
   // loses tag placement; re-install (as addOtherSheets triggers) must replace it with the wide copy.
@@ -112,7 +112,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   const updatedBeforeTheme = map.updated;
   map.sources.clear(); map.layers.clear(); // setStyle's diff removes runtime sources/layers, retains images
   live.styleChanged();
-  assert.equal(map.layers.size, 10, 'five vehicle layers, three Live 2b alert layers and two Go layers, pill and pointer (#400)');
+  assert.equal(map.layers.size, 13, 'eight vehicle layers (capsules, pointers and dot noses), three Live 2b alert layers and two Go layers (#400, v5)');
   assert.equal(source().data.features.length, 1);
   assert.equal(map.updated - updatedBeforeTheme, 7, 'bus and rail pin and dot pixels plus three alert badges are refreshed for the new theme');
   button.click();

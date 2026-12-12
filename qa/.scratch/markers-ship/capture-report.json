@@ -1,0 +1,1350 @@
+[
+ {
+  "theme": "light",
+  "view": "union-z16",
+  "path": "qa/.scratch/markers-ship/union-z16-light.png",
+  "zoom": 16,
+  "center": [
+   -105.0025,
+   39.7551
+  ],
+  "sourceTotal": 39,
+  "sourceInView": 28,
+  "uniqueInView": 9,
+  "byMode": {
+   "bus": 6,
+   "rail": 3
+  },
+  "sample": [
+   {
+    "id": "1684",
+    "route": "FreeRide",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_A_A_3",
+    "route": "A",
+    "mode": "rail",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "3656",
+    "route": "FF",
+    "mode": "bus",
+    "bearing": 117,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6123",
+    "route": "43",
+    "mode": "bus",
+    "bearing": 65,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9331",
+    "route": "15",
+    "mode": "bus",
+    "bearing": 109,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_103W_72",
+    "route": "W",
+    "mode": "rail",
+    "bearing": 27,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_101E_35",
+    "route": "E",
+    "mode": "rail",
+    "bearing": 42,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "6530",
+    "route": "6",
+    "mode": "bus",
+    "bearing": 200,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9349",
+    "route": "0",
+    "mode": "bus",
+    "bearing": 110,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   }
+  ],
+  "rendered": {
+   "live-trains": 3,
+   "live-train-tips": 3,
+   "live-buses": 7,
+   "live-bus-tips": 7
+  },
+  "livePressed": "true",
+  "liveText": "Live, just now",
+  "liveStatus": "",
+  "pageErrorsThisView": [],
+  "consoleErrorsThisView": []
+ },
+ {
+  "theme": "light",
+  "view": "downtown-z13",
+  "path": "qa/.scratch/markers-ship/downtown-z13-light.png",
+  "zoom": 13,
+  "center": [
+   -104.99,
+   39.751
+  ],
+  "sourceTotal": 168,
+  "sourceInView": 107,
+  "uniqueInView": 46,
+  "byMode": {
+   "bus": 40,
+   "rail": 6
+  },
+  "sample": [
+   {
+    "id": "1653",
+    "route": "FreeRide",
+    "mode": "bus",
+    "bearing": 322,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "1678",
+    "route": "FreeRide",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "1680",
+    "route": "FreeRide",
+    "mode": "bus",
+    "bearing": 315,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6031",
+    "route": "16",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6074",
+    "route": "10",
+    "mode": "bus",
+    "bearing": 177,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6322",
+    "route": "8",
+    "mode": "bus",
+    "bearing": 192,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6328",
+    "route": "12",
+    "mode": "bus",
+    "bearing": 1,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6356",
+    "route": "83L",
+    "mode": "bus",
+    "bearing": 55,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6363",
+    "route": "43",
+    "mode": "bus",
+    "bearing": 45,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6370",
+    "route": "12",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6410",
+    "route": "52",
+    "mode": "bus",
+    "bearing": 325,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6556",
+    "route": "19",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9352",
+    "route": "0",
+    "mode": "bus",
+    "bearing": 170,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9359",
+    "route": "0",
+    "mode": "bus",
+    "bearing": 271,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9362",
+    "route": "83L",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9370",
+    "route": "15",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9372",
+    "route": "15",
+    "mode": "bus",
+    "bearing": 271,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9386",
+    "route": "15L",
+    "mode": "bus",
+    "bearing": 269,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6320",
+    "route": "16",
+    "mode": "bus",
+    "bearing": 272,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_A_A_5",
+    "route": "A",
+    "mode": "rail",
+    "bearing": 47,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "6022",
+    "route": "48",
+    "mode": "bus",
+    "bearing": 226,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6214",
+    "route": "20",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6241",
+    "route": "43",
+    "mode": "bus",
+    "bearing": 225,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6250",
+    "route": "8",
+    "mode": "bus",
+    "bearing": 37,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6366",
+    "route": "48",
+    "mode": "bus",
+    "bearing": 46,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   }
+  ],
+  "rendered": {
+   "live-alert-closed": 1,
+   "live-trains": 6,
+   "live-train-tips": 6,
+   "live-buses": 40,
+   "live-bus-tips": 40,
+   "live-alert-routes": 1,
+   "live-alert-routes-3.5": 1,
+   "live-alert-routes-2.5": 1,
+   "live-alert-routes-1.5": 1
+  },
+  "livePressed": "true",
+  "liveText": "Live, 1 min ago",
+  "liveStatus": "",
+  "pageErrorsThisView": [],
+  "consoleErrorsThisView": []
+ },
+ {
+  "theme": "light",
+  "view": "region-z11",
+  "path": "qa/.scratch/markers-ship/region-z11-light.png",
+  "zoom": 11,
+  "center": [
+   -104.98,
+   39.705
+  ],
+  "sourceTotal": 517,
+  "sourceInView": 241,
+  "uniqueInView": 116,
+  "byMode": {
+   "rail": 15,
+   "bus": 101
+  },
+  "sample": [
+   {
+    "id": "20261212_101E_32",
+    "route": "E",
+    "mode": "rail",
+    "bearing": 338,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_101T_60",
+    "route": "T",
+    "mode": "rail",
+    "bearing": 156,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "6181",
+    "route": "24",
+    "mode": "bus",
+    "bearing": 5,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6378",
+    "route": "35",
+    "mode": "bus",
+    "bearing": 94,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6512",
+    "route": "35",
+    "mode": "bus",
+    "bearing": 93,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_101C_16",
+    "route": "C",
+    "mode": "rail",
+    "bearing": 11,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "6052",
+    "route": "30",
+    "mode": "bus",
+    "bearing": 181,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6137",
+    "route": "35",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6327",
+    "route": "12",
+    "mode": "bus",
+    "bearing": 270,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6377",
+    "route": "51",
+    "mode": "bus",
+    "bearing": 271,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6390",
+    "route": "36",
+    "mode": "bus",
+    "bearing": 90,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6392",
+    "route": "35",
+    "mode": "bus",
+    "bearing": 187,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9341",
+    "route": "0B",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9390",
+    "route": "0",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9396",
+    "route": "0B",
+    "mode": "bus",
+    "bearing": 181,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_101E_33",
+    "route": "E",
+    "mode": "rail",
+    "bearing": 100,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_A_A_5",
+    "route": "A",
+    "mode": "rail",
+    "bearing": 47,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "3013",
+    "route": "46",
+    "mode": "bus",
+    "bearing": 269,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6022",
+    "route": "48",
+    "mode": "bus",
+    "bearing": 224,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6028",
+    "route": "43",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6044",
+    "route": "10",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6178",
+    "route": "49",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6179",
+    "route": "40",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6192",
+    "route": "38",
+    "mode": "bus",
+    "bearing": 273,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6196",
+    "route": "ART",
+    "mode": "bus",
+    "bearing": 94,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   }
+  ],
+  "rendered": {
+   "live-alert-closed": 1,
+   "live-trains": 16,
+   "live-train-tips": 16,
+   "live-bus-dot-headings": 106,
+   "live-alert-routes": 1,
+   "live-alert-routes-3.5": 1,
+   "live-alert-routes-2.5": 1,
+   "live-alert-routes-1.5": 1
+  },
+  "livePressed": "true",
+  "liveText": "Live, just now",
+  "liveStatus": "Zoom in for route numbers.",
+  "pageErrorsThisView": [],
+  "consoleErrorsThisView": []
+ },
+ {
+  "theme": "dark",
+  "view": "union-z16",
+  "path": "qa/.scratch/markers-ship/union-z16-dark.png",
+  "zoom": 16,
+  "center": [
+   -105.0025,
+   39.7551
+  ],
+  "sourceTotal": 28,
+  "sourceInView": 20,
+  "uniqueInView": 6,
+  "byMode": {
+   "bus": 4,
+   "rail": 2
+  },
+  "sample": [
+   {
+    "id": "1684",
+    "route": "FreeRide",
+    "mode": "bus",
+    "bearing": 42,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6123",
+    "route": "43",
+    "mode": "bus",
+    "bearing": 65,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6124",
+    "route": "43",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6530",
+    "route": "6",
+    "mode": "bus",
+    "bearing": 131,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_101E_35",
+    "route": "E",
+    "mode": "rail",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_103W_72",
+    "route": "W",
+    "mode": "rail",
+    "bearing": 33,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   }
+  ],
+  "rendered": {
+   "live-trains": 2,
+   "live-train-tips": 2,
+   "live-buses": 4,
+   "live-bus-tips": 4
+  },
+  "livePressed": "true",
+  "liveText": "Live, just now",
+  "liveStatus": "",
+  "pageErrorsThisView": [],
+  "consoleErrorsThisView": []
+ },
+ {
+  "theme": "dark",
+  "view": "downtown-z13",
+  "path": "qa/.scratch/markers-ship/downtown-z13-dark.png",
+  "zoom": 13,
+  "center": [
+   -104.99,
+   39.751
+  ],
+  "sourceTotal": 160,
+  "sourceInView": 102,
+  "uniqueInView": 42,
+  "byMode": {
+   "bus": 36,
+   "rail": 6
+  },
+  "sample": [
+   {
+    "id": "1678",
+    "route": "FreeRide",
+    "mode": "bus",
+    "bearing": 130,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "1680",
+    "route": "FreeRide",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6031",
+    "route": "16",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6074",
+    "route": "10",
+    "mode": "bus",
+    "bearing": 183,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6214",
+    "route": "20",
+    "mode": "bus",
+    "bearing": 134,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6322",
+    "route": "8",
+    "mode": "bus",
+    "bearing": 192,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6328",
+    "route": "12",
+    "mode": "bus",
+    "bearing": 2,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6363",
+    "route": "43",
+    "mode": "bus",
+    "bearing": 42,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6370",
+    "route": "12",
+    "mode": "bus",
+    "bearing": 189,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6410",
+    "route": "52",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6556",
+    "route": "19",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9352",
+    "route": "0",
+    "mode": "bus",
+    "bearing": 183,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9359",
+    "route": "0",
+    "mode": "bus",
+    "bearing": 306,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9362",
+    "route": "83L",
+    "mode": "bus",
+    "bearing": 180,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9370",
+    "route": "15",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9372",
+    "route": "15",
+    "mode": "bus",
+    "bearing": 271,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9385",
+    "route": "15",
+    "mode": "bus",
+    "bearing": 137,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9386",
+    "route": "15L",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "1653",
+    "route": "FreeRide",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "1666",
+    "route": "FreeRide",
+    "mode": "bus",
+    "bearing": 125,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6320",
+    "route": "16",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_A_A_5",
+    "route": "A",
+    "mode": "rail",
+    "bearing": 56,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "6022",
+    "route": "48",
+    "mode": "bus",
+    "bearing": 226,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6241",
+    "route": "43",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6250",
+    "route": "8",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   }
+  ],
+  "rendered": {
+   "live-alert-closed": 1,
+   "live-trains": 6,
+   "live-train-tips": 6,
+   "live-buses": 36,
+   "live-bus-tips": 36,
+   "live-alert-routes": 1,
+   "live-alert-routes-3.5": 1,
+   "live-alert-routes-2.5": 1,
+   "live-alert-routes-1.5": 1
+  },
+  "livePressed": "true",
+  "liveText": "Live, just now",
+  "liveStatus": "",
+  "pageErrorsThisView": [],
+  "consoleErrorsThisView": []
+ },
+ {
+  "theme": "dark",
+  "view": "region-z11",
+  "path": "qa/.scratch/markers-ship/region-z11-dark.png",
+  "zoom": 11,
+  "center": [
+   -104.98,
+   39.705
+  ],
+  "sourceTotal": 506,
+  "sourceInView": 233,
+  "uniqueInView": 113,
+  "byMode": {
+   "rail": 15,
+   "bus": 98
+  },
+  "sample": [
+   {
+    "id": "20261212_101E_32",
+    "route": "E",
+    "mode": "rail",
+    "bearing": 334,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "3007",
+    "route": "46",
+    "mode": "bus",
+    "bearing": 269,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6181",
+    "route": "24",
+    "mode": "bus",
+    "bearing": 358,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6378",
+    "route": "35",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6512",
+    "route": "35",
+    "mode": "bus",
+    "bearing": 98,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6052",
+    "route": "30",
+    "mode": "bus",
+    "bearing": 180,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6137",
+    "route": "35",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6327",
+    "route": "12",
+    "mode": "bus",
+    "bearing": 232,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6377",
+    "route": "51",
+    "mode": "bus",
+    "bearing": 272,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6390",
+    "route": "36",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6392",
+    "route": "35",
+    "mode": "bus",
+    "bearing": 182,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9341",
+    "route": "0B",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9390",
+    "route": "0",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "9396",
+    "route": "0B",
+    "mode": "bus",
+    "bearing": 181,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_101E_33",
+    "route": "E",
+    "mode": "rail",
+    "bearing": 145,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "20261212_A_A_5",
+    "route": "A",
+    "mode": "rail",
+    "bearing": 50,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": false,
+    "hasTipOff": true
+   },
+   {
+    "id": "3013",
+    "route": "46",
+    "mode": "bus",
+    "bearing": 271,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6022",
+    "route": "48",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6028",
+    "route": "43",
+    "mode": "bus",
+    "bearing": 87,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6042",
+    "route": "43",
+    "mode": "bus",
+    "bearing": 255,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6044",
+    "route": "10",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6178",
+    "route": "49",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6179",
+    "route": "40",
+    "mode": "bus",
+    "bearing": 180,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6192",
+    "route": "38",
+    "mode": "bus",
+    "bearing": 0,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   },
+   {
+    "id": "6196",
+    "route": "ART",
+    "mode": "bus",
+    "bearing": 91,
+    "hasPill": true,
+    "hasDot": true,
+    "hasDotHeading": true,
+    "hasTipOff": true
+   }
+  ],
+  "rendered": {
+   "live-alert-closed": 1,
+   "live-trains": 16,
+   "live-train-tips": 16,
+   "live-bus-dot-headings": 102,
+   "live-alert-routes": 1,
+   "live-alert-routes-3.5": 1,
+   "live-alert-routes-2.5": 1,
+   "live-alert-routes-1.5": 1
+  },
+  "livePressed": "true",
+  "liveText": "Live, just now",
+  "liveStatus": "Zoom in for route numbers.",
+  "pageErrorsThisView": [],
+  "consoleErrorsThisView": []
+ }
+]
