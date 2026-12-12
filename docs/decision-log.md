@@ -1,5 +1,6 @@
 ## Decision log
 
+- 2026-12-11: The bimodal load time and the late sheet-1 tile of #417 were headless Chromium's software GL, not the site (no site code changed). On a branch preview the tiles are in by about 25-240 ms; a ~1 s main-thread block starts at about 480 ms (SwiftShader drawing the first sheet), and `load` fires inside it (fast, ~0.5 s) or after it (slow, ~1.4 s), so the tile message looked late. With the Mac's GPU (Metal) there is no block over 70 ms and `load` is steady: first ~450-470 ms, return ~290-310 ms. The measuring scripts now use the GPU by default on a Mac (`qa/perf/browser-args.mjs`). Serves Principle 2 (readable and quick on a phone) by making measurements truthful.
 - 2026-12-11: Stop-group key fully on screen (#423, Principle 2): the key kept its natural width wherever it stood (`width: max-content`, capped by the screen), and its corner placement is clamped inside the map, so measuring it at the right edge no longer measures the squeezed width and pushes it off the edge. Vehicle markers untouched; the key still picks a free corner covering the least of the network.
 - 2026-12-11: Go's opening zoom race fixed (issue #419, from #405). Go opened
   at about zoom 10 instead of 14.5 because the re-centre made when the list

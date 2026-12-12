@@ -27,3 +27,9 @@ Browser: Playwright's Chromium by default; `CHROMIUM=/path` to pick one, and
   profile of the same load; `first-visit-gl.mjs` times each WebGL call. Headless Chromium falls back to
   software GL (SwiftShader), which adds about a second a phone's GPU doesn't: on a Mac use
   `CHROME_ARGS='--use-angle=metal --enable-gpu --ignore-gpu-blocklist'` and check the `GL:` line.
+
+- `return-pairs.mjs <url> [pairs] [linger]` and `timing-dump.mjs <url> [pairs]` (#417): fresh first and
+  return visits against a deployed preview (`BROWSER=webkit` for WebKit, `TILES=1` for every tile's
+  timing; `timing-dump` saves the page's `?timing` breakdown and long tasks per visit). Both take their
+  Chromium flags from `browser-args.mjs`: on a Mac the real GPU, because software GL made `rtd:load`
+  bimodal (0.5 s or 1.4 s) with a late tile that is not in the site.
