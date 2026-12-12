@@ -1,5 +1,6 @@
 ## Decision log
 
+- 2026-12-11: Stop-group key fully on screen (#423, Principle 2): the key kept its natural width wherever it stood (`width: max-content`, capped by the screen), and its corner placement is clamped inside the map, so measuring it at the right edge no longer measures the squeezed width and pushes it off the edge. Vehicle markers untouched; the key still picks a free corner covering the least of the network.
 - 2026-12-11: Go's opening zoom race fixed (issue #419, from #405). Go opened
   at about zoom 10 instead of 14.5 because the re-centre made when the list
   first padded the map replaced the zoom ease with a centre-only one, and
