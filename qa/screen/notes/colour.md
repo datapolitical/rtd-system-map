@@ -14,6 +14,8 @@ Made by `node qa/screen/detect/colour-close.mjs --table` (the whole table, every
 
 `CONFIG.thresholds` in `qa/screen/detect/colour-close.mjs`: **normal vision under 16, and each of protan, deutan and tritan under 6** (CIEDE2000). A pair is flagged when any one view is under its number.
 
+**Severity (coordinator's decision).** Each finding carries a `level`: `normal` when the pair is under the normal-vision number, `cvd` when only a colour-vision view is under its number. A `normal` pair that meets in the drawing is a `fault`. A pair that never meets is a `note`. A `cvd` pair is a `note` whether or not it meets, because the line letters carry the difference there. In the tables below the last columns give level and severity.
+
 What they flag, from the tables below (both themes, rail-involving pairs; bus~bus pairs are left out unless `includeBusBus`):
 
 - **E/N:** flagged in both themes (dark 10.2, light 14.5, both meet in drawings 0 to 2): by normal vision.
@@ -118,24 +120,24 @@ The E~bus and N~bus rows take the closest bus ink in the blue-violet range (Lab 
 
 ### What the proposed thresholds flag in this theme
 
-With normal < 16 and each of protan, deutan, tritan < 6: 14 of 126 rows (10 meet, so would be faults).
+With normal < 16 and each of protan, deutan, tritan < 6: 14 of 126 rows (5 faults, 9 notes).
 
-| rank | pair | normal | protan | deutan | tritan | meets | closest in drawing | colours |
-|--:|---|--:|--:|--:|--:|---|---|---|
-| 1 | E~N | 10.2 | 4.2 | 2.3 | 16.9 | meets in 0, 1, 1.5, 2 | 0 | #a673e3 / #d84af3 |
-| 2 | E~bus ink #8f98df | 13.7 | 8.5 | 5.8 | 28.6 | meets in 0, 1, 1.5, 2, 2.5, 3, 3.5, 4 | 0 | #a673e3 / #8f98df |
-| 3 | C~G | 14.3 | 8.1 | 5.3 | 7.8 | meets in 0, 1, 1.5, 2 | 0 | #f79239 / #f6b221 |
-| 4 | A~W | 15.1 | 13.5 | 13.3 | 11.3 | meets in 0, 1, 1.5, 2 | 0 | #57c1e9 / #009daa |
-| 5 | E~bus ink #7d92be | 15.7 | 10.4 | 7.9 | 29.8 | meets in 0, 1, 1.5, 2, 2.5, 3, 3.5, 4 | 0 | #a673e3 / #7d92be |
-| 6 | A~bus ink #90aae1 | 16.2 | 4.7 | 2.2 | 10.7 | meets in 0, 1, 1.5, 2, 2.5 | 0 | #57c1e9 / #90aae1 |
-| 11 | A~bus ink #a4afff | 20.2 | 6.0 | 3.5 | 12.9 | never meets | 2 | #57c1e9 / #a4afff |
-| 13 | W~bus ink #7d92be | 21.5 | 6.9 | 4.0 | 10.7 | meets in 0, 1, 1.5, 2, 2.5, 3, 3.5, 4 | 0 | #009daa / #7d92be |
-| 15 | G~R | 22.5 | 6.0 | 2.0 | 24.5 | never meets | 0 | #f6b221 / #c4d600 |
-| 22 | N~bus ink #8f98df | 23.6 | 12.6 | 5.5 | 37.4 | never meets | 0 | #d84af3 / #8f98df |
-| 73 | B~C | 46.6 | 4.4 | 14.3 | 54.8 | meets in 0, 1, 1.5, 2 | 0 | #4e9d2d / #f79239 |
-| 89 | W~bus ink #b58194 | 51.2 | 5.8 | 14.5 | 56.8 | meets in 0, 1 | 0 | #009daa / #b58194 |
-| 96 | W~bus ink #d695ad | 53.1 | 4.6 | 18.0 | 59.0 | meets in 0, 1, 1.5, 2 | 0 | #009daa / #d695ad |
-| 121 | B~T | 67.2 | 14.4 | 5.8 | 62.4 | never meets | 0 | #4e9d2d / #fb4b43 |
+| rank | pair | normal | protan | deutan | tritan | meets | closest in drawing | colours | level | severity |
+|--:|---|--:|--:|--:|--:|---|---|---|---|---|
+| 1 | E~N | 10.2 | 4.2 | 2.3 | 16.9 | meets in 0, 1, 1.5, 2 | 0 | #a673e3 / #d84af3 | normal | fault |
+| 2 | E~bus ink #8f98df | 13.7 | 8.5 | 5.8 | 28.6 | meets in 0, 1, 1.5, 2, 2.5, 3, 3.5, 4 | 0 | #a673e3 / #8f98df | normal | fault |
+| 3 | C~G | 14.3 | 8.1 | 5.3 | 7.8 | meets in 0, 1, 1.5, 2 | 0 | #f79239 / #f6b221 | normal | fault |
+| 4 | A~W | 15.1 | 13.5 | 13.3 | 11.3 | meets in 0, 1, 1.5, 2 | 0 | #57c1e9 / #009daa | normal | fault |
+| 5 | E~bus ink #7d92be | 15.7 | 10.4 | 7.9 | 29.8 | meets in 0, 1, 1.5, 2, 2.5, 3, 3.5, 4 | 0 | #a673e3 / #7d92be | normal | fault |
+| 6 | A~bus ink #90aae1 | 16.2 | 4.7 | 2.2 | 10.7 | meets in 0, 1, 1.5, 2, 2.5 | 0 | #57c1e9 / #90aae1 | cvd | note |
+| 11 | A~bus ink #a4afff | 20.2 | 6.0 | 3.5 | 12.9 | never meets | 2 | #57c1e9 / #a4afff | cvd | note |
+| 13 | W~bus ink #7d92be | 21.5 | 6.9 | 4.0 | 10.7 | meets in 0, 1, 1.5, 2, 2.5, 3, 3.5, 4 | 0 | #009daa / #7d92be | cvd | note |
+| 15 | G~R | 22.5 | 6.0 | 2.0 | 24.5 | never meets | 0 | #f6b221 / #c4d600 | cvd | note |
+| 22 | N~bus ink #8f98df | 23.6 | 12.6 | 5.5 | 37.4 | never meets | 0 | #d84af3 / #8f98df | cvd | note |
+| 73 | B~C | 46.6 | 4.4 | 14.3 | 54.8 | meets in 0, 1, 1.5, 2 | 0 | #4e9d2d / #f79239 | cvd | note |
+| 89 | W~bus ink #b58194 | 51.2 | 5.8 | 14.5 | 56.8 | meets in 0, 1 | 0 | #009daa / #b58194 | cvd | note |
+| 96 | W~bus ink #d695ad | 53.1 | 4.6 | 18.0 | 59.0 | meets in 0, 1, 1.5, 2 | 0 | #009daa / #d695ad | cvd | note |
+| 121 | B~T | 67.2 | 14.4 | 5.8 | 62.4 | never meets | 0 | #4e9d2d / #fb4b43 | cvd | note |
 
 Flagged only because of a colour-vision view (normal vision ≥ 30, so a person with ordinary sight would call them clearly different): B~C (normal 46.6, lowest simulated 4.4); W~bus ink #b58194 (normal 51.2, lowest simulated 5.8); W~bus ink #d695ad (normal 53.1, lowest simulated 4.6); B~T (normal 67.2, lowest simulated 5.8).
 
@@ -240,19 +242,19 @@ The E~bus and N~bus rows take the closest bus ink in the blue-violet range (Lab 
 
 ### What the proposed thresholds flag in this theme
 
-With normal < 16 and each of protan, deutan, tritan < 6: 9 of 126 rows (5 meet, so would be faults).
+With normal < 16 and each of protan, deutan, tritan < 6: 9 of 126 rows (2 faults, 7 notes).
 
-| rank | pair | normal | protan | deutan | tritan | meets | closest in drawing | colours |
-|--:|---|--:|--:|--:|--:|---|---|---|
-| 1 | C~G | 14.3 | 8.1 | 5.3 | 7.8 | meets in 0, 1, 1.5, 2 | 0 | #f79239 / #f6b221 |
-| 2 | E~N | 14.5 | 10.3 | 13.7 | 19.7 | meets in 0, 1, 1.5, 2 | 0 | #552683 / #9f26b5 |
-| 3 | E~bus ink #5054af | 14.9 | 12.4 | 9.8 | 32.9 | never meets | 2 | #552683 / #5054af |
-| 4 | A~bus ink #acbbd8 | 16.8 | 4.8 | 7.6 | 15.2 | meets in 0, 1, 1.5, 2, 2.5, 3, 3.5, 4 | 0 | #57c1e9 / #acbbd8 |
-| 6 | N~bus ink #5054af | 18.1 | 2.9 | 4.4 | 43.0 | never meets | 2 | #9f26b5 / #5054af |
-| 16 | G~R | 22.5 | 6.0 | 2.0 | 24.5 | never meets | 0 | #f6b221 / #c4d600 |
-| 37 | B~W | 34.1 | 35.4 | 38.0 | 5.9 | meets in 0, 1, 1.5, 2 | 0 | #2a7a00 / #007683 |
-| 69 | W~bus ink #9a6077 | 47.1 | 3.4 | 13.8 | 52.6 | meets in 0, 1 | 0 | #007683 / #9a6077 |
-| 111 | B~T | 64.6 | 16.6 | 1.1 | 57.0 | never meets | 0 | #2a7a00 / #b71318 |
+| rank | pair | normal | protan | deutan | tritan | meets | closest in drawing | colours | level | severity |
+|--:|---|--:|--:|--:|--:|---|---|---|---|---|
+| 1 | C~G | 14.3 | 8.1 | 5.3 | 7.8 | meets in 0, 1, 1.5, 2 | 0 | #f79239 / #f6b221 | normal | fault |
+| 2 | E~N | 14.5 | 10.3 | 13.7 | 19.7 | meets in 0, 1, 1.5, 2 | 0 | #552683 / #9f26b5 | normal | fault |
+| 3 | E~bus ink #5054af | 14.9 | 12.4 | 9.8 | 32.9 | never meets | 2 | #552683 / #5054af | normal | note |
+| 4 | A~bus ink #acbbd8 | 16.8 | 4.8 | 7.6 | 15.2 | meets in 0, 1, 1.5, 2, 2.5, 3, 3.5, 4 | 0 | #57c1e9 / #acbbd8 | cvd | note |
+| 6 | N~bus ink #5054af | 18.1 | 2.9 | 4.4 | 43.0 | never meets | 2 | #9f26b5 / #5054af | cvd | note |
+| 16 | G~R | 22.5 | 6.0 | 2.0 | 24.5 | never meets | 0 | #f6b221 / #c4d600 | cvd | note |
+| 37 | B~W | 34.1 | 35.4 | 38.0 | 5.9 | meets in 0, 1, 1.5, 2 | 0 | #2a7a00 / #007683 | cvd | note |
+| 69 | W~bus ink #9a6077 | 47.1 | 3.4 | 13.8 | 52.6 | meets in 0, 1 | 0 | #007683 / #9a6077 | cvd | note |
+| 111 | B~T | 64.6 | 16.6 | 1.1 | 57.0 | never meets | 0 | #2a7a00 / #b71318 | cvd | note |
 
 Flagged only because of a colour-vision view (normal vision ≥ 30, so a person with ordinary sight would call them clearly different): B~W (normal 34.1, lowest simulated 5.9); W~bus ink #9a6077 (normal 47.1, lowest simulated 3.4); B~T (normal 64.6, lowest simulated 1.1).
 

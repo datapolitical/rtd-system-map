@@ -122,6 +122,25 @@ test('a close pair that meets is a fault, one that never meets is a note, an unk
   assert.equal(colourClose({ drawing: '3', theme: 'dark', ground: GROUND, lines, meets: (a, b) => a === 'P' && b === 'Q' }).findings[0].severity, 'fault');
 });
 
+test('severity: normal-level and meets is a fault; cvd-level is a note even when it meets; never meets is a note', () => {
+  const run = (lines, meets) => colourClose({ drawing: '2', theme: 'dark', ground: GROUND, lines, meets }).findings;
+  // 1. Close in normal vision and meets: fault, level normal.
+  const [close] = run([line('P', '#cc2244'), line('Q', '#cc2346')], new Set(['P~Q']));
+  assert.equal(close.level, 'normal');
+  assert.equal(close.severity, 'fault');
+  // 2. Close in normal vision, never meets: note, level normal.
+  const [apart] = run([line('P', '#cc2244'), line('Q', '#cc2346')], new Set());
+  assert.equal(apart.level, 'normal');
+  assert.equal(apart.severity, 'note');
+  // 3. Clear in normal vision, close only to a colour-vision view, and meets: still a note, level cvd.
+  const lines = [line('P', '#c04040'), line('R', '#4a7a2a')];
+  const [cvd] = run(lines, new Set(['P~R']));
+  assert.ok(cvd.measure.normal >= CONFIG.thresholds.normal, 'not under the normal-vision threshold');
+  assert.equal(cvd.level, 'cvd');
+  assert.equal(cvd.severity, 'note');
+  assert.equal(cvd.measure.meets, true);
+});
+
 test('thresholds are arguments; a pair clear in every view raises nothing', () => {
   const lines = [line('P', '#cc2244'), line('R', '#2244cc')];
   const strict = { normal: 1, protan: 1, deutan: 1, tritan: 1 };

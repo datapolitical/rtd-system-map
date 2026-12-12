@@ -3,8 +3,10 @@
 // A pure function: for one drawing in one theme, the ground colour and the line classes
 // drawn on it. It measures every pair (CIEDE2000, after compositing each line over the
 // ground, in normal vision and under protan, deutan and tritan simulation) and returns
-// a finding for each pair under the thresholds. A close pair that meets in the drawing
-// is a `fault`; one that never meets is a `note`; one whose meeting is unknown is a note.
+// a finding for each pair under the thresholds, with a `level`: `normal` (under the
+// normal-vision threshold) or `cvd` (only a colour-vision view is under its threshold).
+// A `normal` pair that meets in the drawing is a `fault`; every other finding (never meets,
+// meeting unknown, or level `cvd`, meeting or not) is a `note`.
 //
 //   node qa/screen/detect/colour-close.mjs --table [--theme light|dark] [--drawing ID] [--no-geometry]
 //
@@ -59,7 +61,10 @@ export function colourClose({ drawing, theme, ground, lines, meets = null, thres
     if (!includeBusBus && p.a.cls !== 'rail' && p.b.cls !== 'rail') continue;
     const under = VIEWS.filter((v) => p[v] < thresholds[v]);
     if (!under.length) continue;
-    const fault = p.meets === true;
+    // level: what brings the pair in. Normal vision is what every rider sees; a colour-vision view alone is a note
+    // whether or not the pair meets (the line letters carry the difference there).
+    const level = p.normal < thresholds.normal ? 'normal' : 'cvd';
+    const fault = level === 'normal' && p.meets === true;
     const view = under.includes('normal') ? 'in normal vision' : `to someone with ${under[0]} colour vision`;
     const where = p.meets === true ? 'and they meet in this drawing' : p.meets === false ? 'but they never meet in this drawing' : 'and whether they meet was not measured';
     findings.push({
@@ -70,6 +75,7 @@ export function colourClose({ drawing, theme, ground, lines, meets = null, thres
       target: p.target,
       key: `colour-close|${drawing}|${p.target}`,
       severity: fault ? 'fault' : 'note',
+      level,
       text: `${p.a.id} and ${p.b.id} are ${p[under[0]].toFixed(1)} apart ${view} on the ${theme} ground (under ${thresholds[under[0]]}), ${where}.`,
       measure: { normal: p.normal, protan: p.protan, deutan: p.deutan, tritan: p.tritan, meets: p.meets },
       threshold: { ...thresholds },
