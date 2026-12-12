@@ -124,7 +124,7 @@ try {
           }])).entries()];
         }, n);
         const before = new Map(await names());
-        await page.evaluate(() => window.sheetsMap.panBy([100, 0], { duration: 0 }));
+        await page.evaluate(() => { window.sheetsMap.panBy([100, 0], { duration: 0 }); });
         await page.waitForFunction(() => window.sheetsMap.loaded() && !window.sheetsMap.isMoving());
         const after = new Map(await names());
         const common = [...before.keys()].filter((id) => after.has(id));
@@ -137,7 +137,7 @@ try {
     await check('#140 a landscape card leaves the tapped station visible', async () => {
       await page.setViewportSize({ width: 852, height: 393 });
       await visit('#12/39.7542/-105.0018');
-      await page.evaluate(() => window.sheetsMap.resize());
+      await page.evaluate(() => { window.sheetsMap.resize(); });
       await page.waitForFunction(() => {
         const m = window.sheetsMap, p = m.project([-105.001838, 39.754193]);
         return !m.isMoving() && p.x > 10 && p.x < innerWidth - 10 && p.y > 10 && p.y < innerHeight - 10 && m.queryRenderedFeatures([[p.x - 9, p.y - 9], [p.x + 9, p.y + 9]], { layers: ['station-2', 'name-2'] }).some((f) => f.properties.name === 'Union Station');

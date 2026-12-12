@@ -183,7 +183,7 @@ if (mode === 'data') {
         // Routes taller than they are wide, tallest first: the card's height decides their sheet.
         const tall = entries.filter((r) => r.mode === 'bus' && r.bbox[3] - r.bbox[1] > (r.bbox[2] - r.bbox[0]) * 1.3).sort((x, y) => (y.bbox[3] - y.bbox[1]) - (x.bbox[3] - x.bbox[1])).slice(0, 12);
         for (const r of tall) {
-          await page.evaluate(([w, s]) => window.sheetsMap.jumpTo({ center: [w - 0.25, s - 0.2] }), r.bbox);
+          await page.evaluate(([w, s]) => { window.sheetsMap.jumpTo({ center: [w - 0.25, s - 0.2] }); }, r.bbox);
           await page.click('#search');
           await type(r.route);
           await page.keyboard.press('Enter');

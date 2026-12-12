@@ -64,7 +64,7 @@ test('zoom buttons clamp at both camera limits', async ({ sheetPage }) => {
   await sheetPage.settled();
   expect(await zoom(page)).toBeCloseTo(HIGHEST, 5);
   await expect(page.locator('#in')).toBeDisabled();
-  await page.evaluate((min) => window.sheetsMap.jumpTo({ zoom: min + 0.2 }), LOWEST);
+  await page.evaluate((min) => { window.sheetsMap.jumpTo({ zoom: min + 0.2 }); }, LOWEST);
   await sheetPage.settled();
   await page.locator('#out').click();
   await sheetPage.settled();

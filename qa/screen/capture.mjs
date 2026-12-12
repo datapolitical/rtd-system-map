@@ -33,7 +33,7 @@ export async function openPage(browser, { url, theme, viewport, hash = '' }) {
   page.on('pageerror', (e) => errors.push(e.message));
   await stubAnalytics(page);
   await page.goto(`${url.replace(/\/$/, '')}/?theme=${theme}${hash}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.sheetsReady && window.sheetsMap, null, { timeout: 120_000 });
+  await page.waitForFunction(() => window.sheetsReady && Boolean(window.sheetsMap), null, { timeout: 120_000 });
   await page.waitForFunction(() => !document.querySelector('#poster'), null, { timeout: 120_000 });
   await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 120_000 });
   await page.addStyleTag({ content: '.__scr-hide{visibility:hidden!important}' });
