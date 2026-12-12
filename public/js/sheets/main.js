@@ -158,10 +158,20 @@ function addOtherSheets() {
   const all = mapStyle(theme()).layers;
   let before;
   for (let i = all.length - 1; i >= 0; i--) {
-    if (!map.getLayer(all[i].id)) map.style.addLayer(all[i], before, { validate: false });
-    before = all[i].id;
+    // #416: never add a layer whose source is not in the live style (a part offered before
+    // its owner installed its source): MapLibre throws at addLayer and on every frame after.
+    // The owner (Live, locate) adds source and layers itself once the style is loaded.
+    if (!map.getLayer(all[i].id) && (!all[i].source || map.getSource(all[i].source))) map.style.addLayer(all[i], before, { validate: false });
+    // Only a layer actually in the live style may anchor the next addLayer: a missing
+    // `before` makes MapLibre drop the layer, cascading the skip to everything below it.
+    if (map.getLayer(all[i].id)) before = all[i].id;
   }
   handoff.attachLayers(all);
+  // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
+  // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
+  // in replaces them with the wide-band copies the button path gets. No-op until Live's route
+  // data has landed (install guards on it), and Live-off pages have no liveView.
+  liveView?.styleChanged();
   map._update(true);
 }
 
