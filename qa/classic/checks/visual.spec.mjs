@@ -101,7 +101,7 @@ test('the comparison finds a seeded change @deep', async ({ mapPage }, testInfo)
   const before = await page.evaluate(() => { const m = window.__map, b = m.getPaintProperty('rail', 'line-color'); m.setPaintProperty('rail', 'line-color', m.getPaintProperty('land', 'background-color')); return b; });
   await page.evaluate(() => window.__qa.settle());
   const seeded = await share();
-  await page.evaluate((b) => window.__map.setPaintProperty('rail', 'line-color', b), before);
+  await page.evaluate((b) => { window.__map.setPaintProperty('rail', 'line-color', b); }, before);
   console.log(`${testInfo.project.name}: ${(clean * 100).toFixed(2)}% of pixels differ untouched, ${(seeded * 100).toFixed(2)}% with rail painted the land`);
   expect(clean).toBeLessThan(0.01);
   expect(seeded).toBeGreaterThan(0.01);

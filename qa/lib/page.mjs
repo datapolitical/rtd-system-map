@@ -27,7 +27,7 @@ export async function open(browser, theme, v, { base = BASE } = {}) {
   });
   await page.addInitScript(() => localStorage.setItem('live', 'off'));
   await page.goto(`${await mapPath(base)}#${v.zoom}/${v.lat}/${v.lon}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__map, null, { timeout: 60_000 });
+  await page.waitForFunction(() => Boolean(window.__map), null, { timeout: 60_000 });
   await page.waitForFunction(() => window.__map.loaded(), null, { timeout: 60_000 }).catch(() => {});
   await install(page);
   return { context, page, errors };

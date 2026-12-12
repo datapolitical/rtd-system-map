@@ -29,7 +29,7 @@ test('Live shows trains or says why not, and the pill never shows a clock time',
   await page.click('#live-button');
   await page.waitForTimeout(3500);
   for (const z of [9.75, 10.3, 11]) {
-    await page.evaluate((z) => window.__map.jumpTo({ zoom: z }), z);
+    await page.evaluate((z) => { window.__map.jumpTo({ zoom: z }); }, z);
     await page.waitForTimeout(2500);
     const s = await read();
     lines.push(`zoom ${z}: ${s.trains} trains on the map; pill "${s.pill}" [${s.cls}]; status "${s.status}"`);
