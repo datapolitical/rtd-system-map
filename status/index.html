@@ -65,7 +65,8 @@ function waiting(d){
   for(const i of (d.waiting||[])) out.push(row('waiting',i.t,i.d, i.url));
   for(const q of (L.questions||[])) out.push(row('waiting',`Question: ${q.prompt||q.id}`,`“${q.name}” · ${q.id}${q.at?' · '+ago(q.at):''}`,q.url));
   for(const p of needsApproval) out.push(row('waiting',`#${p.number} ${p.title}`,`needs your approval · review: ${p.review.minor??0} minor`,p.url));
-  if(d.error) return errCard('GitHub: '+d.error)+listCard(out);
+  const errs=(d.error?errCard('GitHub: '+d.error):'')+(L.errors?.questions?errCard(L.errors.questions):'');
+  if(errs) return errs+(out.length?listCard(out):'');
   return out.length?listCard(out):emptyCard('Nothing is waiting on you.');
 }
 function live(d){
@@ -81,7 +82,7 @@ function live(d){
   ].filter(Boolean));
 }
 function prs(d){
-  const L=d.live||{}; if(L.errors?.pullRequests&&!L.prs) return errCard(L.errors.pullRequests);
+  const L=d.live||{}; if(L.errors?.pullRequests) return errCard(L.errors.pullRequests);
   const P=L.prs||{open:[],recentMerged:[]};
   const repoUrl=d.repo?'https://github.com/'+d.repo:'';
   const reviewTxt=p=>!p.review?.reviewed?'no independent review yet':`review: ${p.review.serious??'?'} serious · ${p.review.minor??'?'} minor`;

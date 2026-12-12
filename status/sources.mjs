@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 export const ASK_URL = 'https://mini.giraffe-perch.ts.net/ask.html?q=';
 const safe = (f, d) => { try { return f(); } catch { return d; } };
@@ -83,8 +83,12 @@ export function parseReview(comments = []) {
   if (!body) return { reviewed: false, serious: null, minor: null, at: null };
   const text = String(body.body || body);
   const near = (word) => {
-    if (new RegExp(`\\b(no|zero|0)\\s+(?:\\w+\\s+){0,2}${word}`, 'i').test(text)) return 0;
-    const m = text.match(new RegExp(`(\\d+)\\s*(?:\\w+\\s+){0,2}${word}`, 'i'))
+    if (new RegExp(`\\b(no|zero|0)\\s+(?:\\w+\\s+){0,2}${word}\\b`, 'i').test(text)) return 0;
+    // Anchored counts only: "2 serious, 3 minor.", "3 minor findings",
+    // "minor: 2". A bare "580 minor wording" (a line number near the word)
+    // must never become a count.
+    const m = text.match(new RegExp(`(\\d+)\\s+${word}\\s+(?:findings?|issues?|problems?)\\b`, 'i'))
+      || text.match(new RegExp(`(\\d+)\\s+${word}\\s*[,.;:]`, 'i'))
       || text.match(new RegExp(`${word}\\s*(?:findings?|issues?)?\\s*[:=]\\s*(\\d+)`, 'i'));
     return m ? +m[1] : null;
   };
@@ -119,7 +123,7 @@ export function parsePRs(open = [], merged = [], now = Date.now()) {
   const recent = merged.filter((p) => p.mergedAt && now - new Date(p.mergedAt) <= 86400e3)
     .map((p) => mapPR(p, true)).sort((a, b) => new Date(b.mergedAt) - new Date(a.mergedAt));
   for (const p of recent) p.deployed = null;
-  return { open: openList, recentMerged: recent };
+  return { open: openList, recentMerged: recent, mergedAll: merged.map((p) => mapPR(p, true)) };
 }
 
 // PRs merged on main but not deployed: commits after the deployed commit
@@ -133,7 +137,10 @@ export function undeployed({ deployCommit, logs = [], mergedPRs = [], deployedOi
     if (deployed.has(oid)) continue;
     for (const n of prNumbers(line)) bySubject.add(n);
   }
-  const notDeployed = mergedPRs.filter((p) => p.mergeCommit && !deployed.has(p.mergeCommit)).map((p) => p.number);
+  // A merged PR counts as undeployed only if its merge commit is itself in
+  // the post-deploy range; older merged PRs (recently commented on) are not.
+  const inRange = new Set(logs.map((l) => l.split(' ')[0]));
+  const notDeployed = mergedPRs.filter((p) => p.mergeCommit && inRange.has(p.mergeCommit)).map((p) => p.number);
   return [...new Set([...bySubject, ...notDeployed])].sort((a, b) => a - b);
 }
 
@@ -229,25 +236,19 @@ export async function collectAll(cfg, ghQuery, now = Date.now()) {
       for (const dir of cfg.gitDirs || []) {
         const logs = safe(() => exec('git', ['-C', dir, 'log', '--format=%H %s', `${manifest.commit}..origin/main`]).split('\n').filter(Boolean), null);
         if (!logs) continue;
-        return undeployed({ deployCommit: manifest.commit, logs, mergedPRs: prs.recentMerged });
+        return undeployed({ deployCommit: manifest.commit, logs, mergedPRs: prs.mergedAll || prs.recentMerged });
       }
       return null;
     }, null);
     if (undeployedPRs === null) errors.live = (errors.live || '') + ' (could not compare main with the deployed commit)';
+    // One git dir only (the first that knows the deployed commit), and read
+    // exit statuses: 0 = ancestor, 1 = not ancestor, anything else = unknown.
+    const dir0 = (cfg.gitDirs || []).find((dir) =>
+      spawnSync('git', ['-C', dir, 'cat-file', '-e', manifest.commit], { timeout: 10000 }).status === 0);
     for (const p of prs.recentMerged) {
-      if (!p.mergeCommit) continue;
-      p.deployed = safe(() => {
-        for (const dir of cfg.gitDirs || []) {
-          if (safe(() => exec('git', ['-C', dir, 'merge-base', '--is-ancestor', p.mergeCommit, manifest.commit]), null) !== null) return true;
-          // exit 1 = not ancestor (execFileSync throws); only fall through on throw
-        }
-        return false;
-      }, null);
-      // Distinguish "object unknown here" from "not ancestor": unknown => null (unknown).
-      if (p.deployed === false) {
-        const known = (cfg.gitDirs || []).some((dir) => safe(() => exec('git', ['-C', dir, 'cat-file', '-e', p.mergeCommit]), null) !== null);
-        if (!known) p.deployed = null;
-      }
+      if (!p.mergeCommit || !dir0) { p.deployed = null; continue; }
+      const st = spawnSync('git', ['-C', dir0, 'merge-base', '--is-ancestor', p.mergeCommit, manifest.commit], { timeout: 10000 }).status;
+      p.deployed = st === 0 ? true : st === 1 ? false : null;
     }
   }
 

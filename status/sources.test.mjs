@@ -63,7 +63,7 @@ test('mac jobs: running/queued/recent done and slots', () => {
 test('undeployed: PR numbers in commits after deploy, deployed oids excluded', () => {
   const out = undeployed({
     deployCommit: 'dep',
-    logs: ['aaa111 fix thing (#42)', 'dep000 deployed work (#40)'],
+    logs: ['aaa111 fix thing (#42)', 'bbb222 other merge', 'dep000 deployed work (#40)'],
     mergedPRs: [{ number: 43, mergeCommit: 'bbb222' }],
     deployedOids: ['dep000'],
   });
