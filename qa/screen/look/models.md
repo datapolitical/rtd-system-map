@@ -8,7 +8,7 @@ Only the map's own captures are sent.
 
 ## Stronger model (4d)
 
-**Not measured: neither premium model could be called from the Mac this job ran on, so no premium model was chosen and `look.model` is unchanged.**
+**Part 3 measured Opus (below, "Part 3"); Astra was dropped. `look.model` is unchanged (reasons in Part 3).** What parts 1 and 2 found before that:
 Opus (`claude-opus-5-5`, Claude Code engine): the command line on that Mac was not logged in ("Not logged in"), so the first call failed. Astra
 (`gpt-6.3-astra`): Codex answered "not supported when using Codex with a ChatGPT account", and the OpenCode fallback `opencode/gpt-6.3-astra`
 answered 402 because that provider's balance was empty. OpenCode lists Astra at 8 dollars input and 40 output per million tokens (base tier), so a
@@ -22,8 +22,8 @@ command once a model is reachable (`look/read-rider.mjs run`, `look/audit.mjs ru
 | Haiku (stored, stage 4b) | 21/30 clean; pinned 3/4 exact (Eastlake one digit off); spread: see `notes/look-b.md` | not stored by label | not run | not run |
 | Muse Ember 1.1 (free, chosen) | 17/30 / 14/30 / 3/4 | 22/40 | 5/24 on the old truths (see below) | 336,527 tokens, cost 0 |
 | Qwen3.8-max | 26/30 / 21/30 / 4/4 | not measured | not measured | not measured (reading: 54,247 tokens, 0.43) |
-| Opus (`claude-opus-5-5`) | not measured (Claude Code not logged in, again in part 2) | not measured | not measured | not measured |
-| Astra 6.2 (`gpt-6.2-astra`) | not measured (Codex rejected the model, see below) | not measured | not measured | not measured |
+| Opus (`claude-opus-5-5`) | 25/30 / 14/30 / 0/4 (all four cannot-read, typed "E stlake / 1 4th Ave", "RidgeGate", "De ver Airport", "W eat Ridge / Ward Road") | 28/40 | 13/24 on the corrected questions, 0 trace-wrong | reading 326,700 tokens, $0.73; weekly step 373,196 tokens, $1.01; about $1.73 and 700,000 tokens a run |
+| Astra 6.2 (`gpt-6.2-astra`) | not measured (`model_not_in_accessible_catalog`: not on the Codex account) | not measured | not measured | not measured |
 | Astra 6.3 (`gpt-6.3-astra`) | not measured (not on the Codex account; the pay-per-token route has no balance and was not tried again) | not measured | not measured | not measured (price list: 8 / 40 dollars per million) |
 
 ## Part 2 (4d): still no premium model measured
@@ -56,8 +56,40 @@ Before any model was blamed, the 24 questions' expected answers (`truth`) were c
 So the 5/24 of 4c is not a measure of the model: most expected answers were wrong. The questions changed, so rescoring needs new calls,
 which could not be made.
 
-Journey questions: not trusted. Reason: with the corrected questions no model has answered them yet (no premium model was reachable and the 4c
-answers were scored against wrong truths), so there is no count of 20 of 24 with repeated wrong answers to show.
+Journey questions: not trusted. Reason: Opus answered 13 of 24 of the corrected questions right (needs 20). Its wrong answers were not "same wrong answer
+twice" by the scoring rule (0 trace-wrong), but they are consistent in substance: 11 wrong, and in every one the second call said what the first said
+in other words, because the picture shows only the badge letters that are drawn (Union Stn shows only B; Lincoln only T; the Littleton / Mineral
+badge reads as D or is hidden), while the station file lists every line that stops there. The questions ask for the data's truth from a picture that
+does not carry it, so even the strongest model measured cannot reach 20 of 24 without guessing.
+
+## Part 3 (4d): Opus measured
+
+Run on the Mac with Claude Code logged in through a token file (`LOOK_CLAUDE_TOKEN_FILE`); smoke test `{"ok":true}`. Inputs: the pins capture regenerated
+(35 views, both themes); reading selection = the 64 labels of `muse-1x-b10.json`; audit = the stored 40-finding `audit-muse-index.json` used as it
+is (its stored sentences and crop paths; the rebuilt sample had the same 40 keys, but 7 sentences differed by a decision note or a figure, so the stored
+ones were used). Files: `notes/look/opus-1x-b10.json`, `opus-audit-single-answers.json`, `opus-audit-batched-answers.json` (and summaries),
+`opus-weekly-model-report.json`. Astra 6.2 is not on the Codex account (`model_not_in_accessible_catalog`) and 6.3 has no paid balance: both stay not measured.
+
+| arm | calls | tokens (in + out) | seconds | cost |
+| --- | --- | --- | --- | --- |
+| smoke test | 1 | 36,621 | - | $0.06 |
+| reading 1x, ten per call | 7 | 326,700 | 110 | $0.73 |
+| weekly, end to end (critique, check, journeys, second look) | 7 | 373,196 | 139 | $1.01 |
+| audit, ten per call | 4 | 387,492 | 179 | $1.13 |
+| audit, one per call | 40 | 1,586,584 | 450 | $3.26 |
+| total | 59 of 120 | 2,710,593 | - | $6.18 |
+
+Reading: clean 25/30 (1 one-off, 4 cannot-read), spread 14/30 (1 one-off, 15 cannot-read), pinned 0/4. Opus reads what is drawn: the four pinned names
+come back with the covered letters missing ("De ver Airport"), so it marks them cannot-read; Ember typed the same gaps. Audit: single and batched
+agree on the `sentence` verdict for 28 of 40 (Ember 22 of 40); single said true/false/cannot tell 17/3/20, batched 20/3/17, so Opus says "cannot tell"
+far more than Ember did (8 and 5). Journeys: 13 of 24 right, 0 trace-wrong.
+
+**`look.model` stays `opencode-go/muse-ember-1.1-free`.** Opus is not the most accurate model on the table: Qwen3.8-max reads better (26/30 clean, 21/30 spread,
+4/4 pinned against Opus 25, 14, 0), Opus ties Ember on spread, beats it on clean controls (25 against 17) and agrees with itself more across audit
+modes (28 against 22 of 40), but the audit and journey arms have no ground truth to call a model right, and the journeys sit below the 20 of 24 bar for
+reasons that are in the picture, not the model. That is a gain on one arm for money: a weekly run on Opus is about 700,000 tokens, about $1.73 (reading
+$0.73 plus weekly step $1.01; the audit is a calibration run, $1.13 batched or $3.26 single), against nothing on Ember, so a small gain does not
+justify it. Switching is the one line in `config.mjs`.
 
 ## Measured on the chosen model
 
