@@ -2225,3 +2225,13 @@
   labels stay as they were. Landmarks are read from RTD at build time, not
   listed in code.
 
+- 2026-12-11: Names and badges stay readable over vehicles (#418, #422). A vehicle's
+  mark is always at its reported place and heading (Principle 1; never moved,
+  spread or hidden). Only text yields: a bus's route number is laid behind the
+  map's names and takes the renderer's own collision, so it drops before it
+  covers a station or place name, a line badge or another number (Principles 4,
+  2); the pin stays. Go's pills and pointers now sit behind each drawing's names
+  and badges (they were above, which covered "Union Station" and the A/B/G/N/C
+  badges), and still always draw. Alert marks and numbers now also keep off a
+  line badge's disc (a circle layer the placement never asked about). Supersedes
+  Go's "names yield to markers" of 2026-12-11 earlier that day.

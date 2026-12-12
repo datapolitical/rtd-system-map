@@ -121,7 +121,7 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
     assert.deepEqual(bus.paint['icon-opacity'], ['case', ['boolean', ['get', 'off'], false], 0.45, 1]);
     assert.deepEqual(busDots.paint['icon-opacity'], bus.paint['icon-opacity']);
     assert.equal(numbers.minzoom, 12);
-    assert.equal(numbers.layout['text-allow-overlap'], true);
+    assert.equal(numbers.layout['text-allow-overlap'], false, 'the renderer drops a number that meets a name (#418)');
     assert.equal(numbers.minzoom, NUMBERS_FROM, 'actual fractional camera gate, independent of integer symbol layout zoom');
     assert.deepEqual(numbers.layout['text-field'], ['get', 'route']);
     assert.equal(train.paint['icon-opacity'][2], 0.45);

@@ -22,13 +22,12 @@ export const GO_SOURCE = 'live-go';
  * a pointer on the side it is heading. Times and distances are in Go's list, never beside a marker (Chris, 2026-12-11).
  * How a marker looks is all here (goLayers, pillImage, tipImage), so another marker design swaps in at one place. */
 export const underGo = (layer) => layer.id.startsWith('live-go-');
-/** The markers and their pointers win over every map name (Chris, 2026-12-11: names yield to them). */
-export const goOnTop = (layer) => layer.id === 'live-go-pill' || layer.id === 'live-go-tip';
 /** A secondary marker (a vehicle that is not heading the rider's way) is drawn fainter than the main ones. */
 const GO_REST = ['case', ['boolean', ['get', 'rest'], false], 0.7, 1];
 export function goLayers() {
-  // The marker and its pointer always draw (allow-overlap) and are placed into the collision index (ignore-placement off) first,
-  // above the names, so a name yields to a marker. The number's size (`size`) and the pointer's (`tip`) come with each point
+  // The marker and its pointer always draw (allow-overlap), at the vehicle's true place, and sit BEHIND the map's names and badges
+  // (belowLabels, like Live's own pins): a name or a line badge is never covered by a marker (#422; Principles 2 and 4), and no
+  // name yields to one. Where they meet, the marker is under the lettering, not moved or left out (Principle 1). The number's size (`size`) and the pointer's (`tip`) come with each point
   // (go.js bubbleData): the bus being caught is larger than the rest.
   const common = { 'icon-allow-overlap': true, 'icon-ignore-placement': false, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
   return [
@@ -86,14 +85,17 @@ export function vehicleLayers(theme) {
         'icon-image': 'live-bus', 'icon-size': PIN_SIZE,
       }, paint: { 'icon-opacity': offOpacity } },
     // The number sits on the side of its own pin that live-numbers.js found clear of map
-    // labels (`side`); pins may overlap each other, numbers never sit on a name.
+    // labels (`side`); pins may overlap each other, numbers never sit on a name. The layer is behind the map's names
+    // (underTrains) and takes part in the renderer's own collision (no allow-overlap), so a number the renderer finds
+    // on a name, a badge or another number drops at once, before live-numbers.js has looked again (#418; Principles 4, 2).
+    // The pin stays; only its number's text drops.
     { id: 'live-bus-numbers', type: 'symbol', source: 'live-vehicles', minzoom: NUMBERS_FROM,
       filter: ['all', ['==', ['get', 'mode'], 'bus'], ['!=', ['get', 'side'], 'x']], layout: {
         'text-font': ['Overpass ExtraBold'], 'text-field': ['get', 'route'],
         'text-size': NUMBER_PX,
         'text-anchor': ['match', ['get', 'side'], 'r', 'left', 'l', 'right', 't', 'bottom', 'top'],
         'text-offset': ['match', ['get', 'side'], 'r', ['literal', [0.75, 0]], 'l', ['literal', [-0.75, 0]], 't', ['literal', [0, -0.7]], ['literal', [0, 0.7]]],
-        'text-allow-overlap': true, 'text-ignore-placement': true,
+        'text-allow-overlap': false, 'text-ignore-placement': false,
         'text-rotation-alignment': 'viewport',
       }, paint: { 'text-color': p.name, 'text-halo-color': p.ground, 'text-halo-width': 1.5, 'text-opacity': offOpacity } },
     { id: 'live-train-dots', type: 'symbol', source: 'live-vehicles', maxzoom: TRAINS_FROM,
@@ -124,8 +126,9 @@ const NUMBER_PX = 11.5;
 export const underLabels = (layer) => layer.id === 'live-alert-routes';
 /** Vehicle marks sit behind each sheet's labels (names win), like a line's alert mark: a train stops
  * at its station, and its larger ringed pin must never cover the station's or place's name. Buses go
- * with them, below the trains, so a crowd of buses never buries a train's letter; bus numbers stay on top. */
-export const underTrains = (layer) => ['live-bus-dots', 'live-buses', 'live-train-dots', 'live-trains'].includes(layer.id);
+ * with them, below the trains, so a crowd of buses never buries a train's letter. A bus's number goes with its pin, behind the names, where
+ * the renderer's collision keeps it off every name, badge and other number. */
+export const underTrains = (layer) => ['live-bus-dots', 'live-buses', 'live-bus-numbers', 'live-train-dots', 'live-trains'].includes(layer.id);
 export function alertLayers() {
   // Placement (Mac jobs 116/118/124/128): a line's mark (the first layer, `underLabels`) sits
   // above street names and below place/station labels, so names paint over it and are never
@@ -291,7 +294,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     }
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
-    for (const layer of goLayers(theme())) for (const { before, layer: copy } of goOnTop(layer) ? [{ before: undefined, layer }] : belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
+    for (const layer of goLayers(theme())) for (const { before, layer: copy } of belowLabels(base, layer)) if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     // A new style has other names: marks are placed afresh once it has settled.
     for (const f of alertData.features) { delete f.properties.off; delete f.properties.toff; delete f.properties.hide; }
     scheduleNumbers();
@@ -573,8 +576,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     styleParts: (t, base = []) => {
       if (!routes) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
-        under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains), ...goLayers(t).filter((l) => !goOnTop(l))].flatMap((l) => belowLabels(base, l)),
-        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l)), ...goLayers(t).filter(goOnTop)] };
+        under: [...alertLayers().filter(underLabels), ...vehicleLayers(t).filter(underTrains), ...goLayers(t)].flatMap((l) => belowLabels(base, l)),
+        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(t).filter((l) => !underTrains(l))] };
     },
   };
 }

@@ -19,11 +19,15 @@ export function chooseSide(x, y, text, hitsLabel, geometry, sides = NUMBER_SIDES
   return 'x';
 }
 
-/** Symbol layers that read as map names or marks: not Live's own, not the invisible keep-off ones. */
+/** A line badge's disc is a circle layer (`letter-disc`) in the sheets that do not draw it as an icon; its letter layer's text is
+ * smaller than the disc, so the disc has to be asked about too (#418, #422: marks sat on the badges' edges). Principle 2. */
+export const isBadgeDisc = (l) => l.type === 'circle' && /^letter-disc(-|$)/.test(l.id) && l.layout?.visibility !== 'none';
+
+/** Layers that read as map names or marks: symbols (not Live's own, not the invisible keep-off ones) and the badge discs. */
 export function labelLayerIds(style) {
-  return (style?.layers ?? []).filter((l) => l.type === 'symbol' && !l.id.startsWith('live-')
+  return (style?.layers ?? []).filter((l) => isBadgeDisc(l) || (l.type === 'symbol' && !l.id.startsWith('live-')
     && (l.layout?.['text-field'] || l.layout?.['icon-image']) && l.paint?.['text-opacity'] !== 0
-    && l.layout?.visibility !== 'none').map((l) => l.id);
+    && l.layout?.visibility !== 'none')).map((l) => l.id);
 }
 
 const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];

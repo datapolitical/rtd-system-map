@@ -4,6 +4,8 @@
 // corner outward, whose box misses every name the map has placed; a mark with no clear spot
 // within reach is left out (`hide`), because the name wins. All geometry is in screen px.
 
+import { isBadgeDisc } from './live-numbers.js';
+
 /** Preferred offset (px) for each kind of mark, as the layers draw it when nothing is in the way. */
 export const HOME = { route: [0, 0], closed: [10, -10], elevator: [10, 10] };
 const RINGS = [12, 20, 28, 38];
@@ -39,10 +41,10 @@ export function chooseOffset(x, y, kind, hits, taken = []) {
   return null;
 }
 
-/** Symbol layers that carry words: names, not Live's own marks or the invisible keep-off ones. */
+/** Layers that carry words, and the line badges' discs: names and badges, not Live's own marks or the invisible keep-off ones. */
 export function nameLayerIds(style) {
-  return (style?.layers ?? []).filter((l) => l.type === 'symbol' && !l.id.startsWith('live-') && !l.id.startsWith('keep-off')
-    && l.layout?.['text-field'] && l.paint?.['text-opacity'] !== 0 && l.layout?.visibility !== 'none').map((l) => l.id);
+  return (style?.layers ?? []).filter((l) => isBadgeDisc(l) || (l.type === 'symbol' && !l.id.startsWith('live-') && !l.id.startsWith('keep-off')
+    && l.layout?.['text-field'] && l.paint?.['text-opacity'] !== 0 && l.layout?.visibility !== 'none')).map((l) => l.id);
 }
 
 /**
