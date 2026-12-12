@@ -75,7 +75,6 @@ jobs:
       MODEL: ${{ inputs.model }}
       LIMIT_MIN: ${{ inputs.timeout }}
       BUILD: ${{ inputs.build }}
-      OUT: ${{ runner.temp }}/out
     steps:
       - name: Check the inputs
         run: |
@@ -86,7 +85,8 @@ jobs:
           if [ "$ENGINE" = opencode ]; then
             case "$MODEL" in *-free) ;; *) echo "refusing paid model (the name must end in -free): $MODEL"; exit 1;; esac
           fi
-          mkdir -p "$OUT"
+          echo "OUT=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/out"
           if [ "$ENGINE" = opencode ]; then M=" $MODEL"; else M=""; fi
           echo "**job $JOB_ID**: $ENGINE$M on ${{ inputs.os }}, build $BUILD" >> "$GITHUB_STEP_SUMMARY"
 
