@@ -92,7 +92,7 @@ test('names-uneven: a big name beside an equal-rank neighbour drawn small or not
 });
 
 test('chrome: faint control text, controls over the middle', () => {
-  const c = { sel: '#finder', box: [10, 10, 380, 44], texts: [{ text: 'Search', ratio: 3.1, box: [20, 20, 80, 14] }, { text: 'ok', ratio: 6 }] };
+  const c = { sel: '#finder', box: [10, 10, 380, 44], texts: [{ text: 'Search', ratio: 3.1, box: [20, 20, 80, 14] }, { text: 'ok', ratio: 6, box: [20, 30, 10, 10] }] };
   assert.equal(chromeFaint([rec([], { controls: [c] })], cfg).length, 1);
   assert.equal(chromeCovers([rec([], { controls: [c] })], cfg).length, 0);
   const mid = { sel: '#card', box: [0, 250, 402, 200], texts: [] };

@@ -6,7 +6,9 @@ export function chromeFaint(records, config) {
   const out = [];
   for (const rec of records) for (const c of rec.controls) {
     // One finding per control: its faint texts together, the worst one named.
-    const faint = (c.texts ?? []).filter((t) => t.ratio != null && t.ratio >= config.chrome.invisibleRatio && t.ratio < config.chrome.faintRatio).sort((a, b) => a.ratio - b.ratio);
+    const inside = (t) => { const w = Math.min(t.box[0] + t.box[2], c.box[0] + c.box[2]) - Math.max(t.box[0], c.box[0]), h = Math.min(t.box[1] + t.box[3], c.box[1] + c.box[3]) - Math.max(t.box[1], c.box[1]); return w > 0 && h > 0 && (w * h) / (t.box[2] * t.box[3]) >= 0.5; };
+    // Text clipped out of its control's box (the Live hint below the switch while Live is off) is not shown.
+    const faint = (c.texts ?? []).filter((t) => inside(t) && t.ratio != null && !(t.opacity <= config.chrome.invisibleOpacity) && t.ratio >= config.chrome.invisibleRatio && t.ratio < config.chrome.faintRatio).sort((a, b) => a.ratio - b.ratio);
     if (!faint.length) continue;
     const w = faint[0];
     out.push(make(rec, config, {

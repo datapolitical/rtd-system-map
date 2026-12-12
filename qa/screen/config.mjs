@@ -54,6 +54,7 @@ export const CONFIG = {
   },
   chrome: {
     invisibleRatio: 2, // text with no ink at all against its ground is not shown (the Live hint while Live is off): nothing to read, so nothing faint (judged sheet: 8 of 17)
+    invisibleOpacity: 0.05, // text drawn at (about) no opacity is not shown: the Live hint while Live is off (the ratio alone cannot tell it from map noise in the light theme)
     faintRatio: 4.5,    // WCAG AA for text
     covers: 0.20,       // share of the screen the controls may cover (phone: the bars and the card)
     middle: [1 / 3, 2 / 3], // the middle third of the screen height: controls may not sit over it
