@@ -58,7 +58,7 @@ const pct = (xs, q) => { const s = [...xs].sort((a, b) => a - b); return s.lengt
 const r1 = (n) => Math.round(n * 10) / 10;
 
 /** A page at `mode` with the recorded feed behind it, the CPU slowed, the map at the downtown view. */
-async function open({ location }) {
+async function open({ location, timing = false }) {
   const context = await browser.newContext({ ...phone, serviceWorkers: 'block', ...(location ? { geolocation: { latitude: DOWNTOWN.lat, longitude: DOWNTOWN.lon, accuracy: 20 }, permissions: ['geolocation'] } : {}) });
   const page = await context.newPage();
   const sockets = new Set();
@@ -69,7 +69,7 @@ async function open({ location }) {
     ws.send(feedMessage(step, 'snapshot'));
   });
   const push = async () => { step++; const m = feedMessage(step); for (const ws of sockets) ws.send(m); };
-  await page.addInitScript(() => {
+  await page.addInitScript((timing) => {
     const q = window.__q = { long: [], loaf: [], raf: [], moves: [], renders: 0 };
     new PerformanceObserver((l) => l.getEntries().forEach((e) => q.long.push({ s: e.startTime, d: e.duration }))).observe({ type: 'longtask', buffered: true });
     try {
@@ -78,13 +78,15 @@ async function open({ location }) {
     // Main-thread time of the work a feed update starts: the message handler, and every timer callback (ours: Live's refresh, Go's
     // update) that runs after it. Rendering is not in it: it shows in the frame gaps. Timed in the page, so the CPU slowdown counts.
     q.work = [];
+    if (timing) { // only in the refresh page: wrapping a callback hides which script it came from, which the long-task culprits need
     const timed = (kind, f) => (typeof f !== 'function' ? f : function (...a) { const t = performance.now(); try { return f.apply(this, a); } finally { q.work.push({ t, ms: performance.now() - t, kind }); } });
     const d = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage');
     Object.defineProperty(WebSocket.prototype, 'onmessage', { configurable: true, get() { return d.get.call(this); }, set(f) { d.set.call(this, timed('message', f)); } });
     for (const name of ['setTimeout', 'setInterval']) { const o = window[name].bind(window); window[name] = (f, ...r) => o(timed('timer', f), ...r); }
+    }
     const tick = (t) => { q.raf.push(t); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
-  });
+  }, timing);
   await page.goto(`${BASE}/?qa=1`, { waitUntil: 'load', timeout: 120000 });
   await page.waitForFunction(() => window.sheetsMap?.loaded?.(), null, { timeout: 120000 });
   await page.evaluate(({ lat, lon }) => {
@@ -224,14 +226,16 @@ try {
     }
   }
   // ---- one minute of refreshes at z14.5, in each mode that has a feed
+  await h.context.close();
+  const t = await open({ location: true, timing: true });
   for (const mode of MODES.filter((m) => m !== 'network')) {
-    await setMode(h, mode); await view(h, 14.5);
+    await setMode(t, mode); await view(t, 14.5);
     const costs = [], renders = [], where = [];
     for (let i = 0; i < REFRESHES; i++) {
-      const r0 = await h.page.evaluate(() => window.__q.renders), t0 = await now(h.page);
-      await h.push(); await wait(2500);
-      const w = await h.page.evaluate((t0) => window.__q.work.filter((x) => x.t >= t0 && x.t < t0 + 2500), t0);
-      costs.push(w.reduce((a, x) => a + x.ms, 0)); renders.push((await h.page.evaluate(() => window.__q.renders)) - r0);
+      const r0 = await t.page.evaluate(() => window.__q.renders), t0 = await now(t.page);
+      await t.push(); await wait(2500);
+      const w = await t.page.evaluate((t0) => window.__q.work.filter((x) => x.t >= t0 && x.t < t0 + 2500), t0);
+      costs.push(w.reduce((a, x) => a + x.ms, 0)); renders.push((await t.page.evaluate(() => window.__q.renders)) - r0);
       where.push(w.sort((a, b) => b.ms - a.ms)[0]?.kind ?? '');
       await wait(2500);
     }
@@ -239,7 +243,7 @@ try {
     result.refresh.push(row);
     if (row.p90Ms > BUDGET.refreshMs) fail(`${mode} refresh`, `p90 ${row.p90Ms} ms of main-thread time in handlers and timers (budget ${BUDGET.refreshMs} ms), median ${row.medianMs} ms`);
   }
-  await h.context.close();
+  await t.context.close();
   // ---- entering Go: location on and location off
   if (MODES.includes('go')) for (const location of [true, false]) {
     const e = await open({ location });
