@@ -81,7 +81,11 @@ async function open({ location, timing = false }) {
     if (timing) { // only in the refresh page: wrapping a callback hides which script it came from, which the long-task culprits need
     const timed = (kind, f) => (typeof f !== 'function' ? f : function (...a) { const t = performance.now(); try { return f.apply(this, a); } finally { q.work.push({ t, ms: performance.now() - t, kind }); } });
     const d = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage');
-    Object.defineProperty(WebSocket.prototype, 'onmessage', { configurable: true, get() { return d.get.call(this); }, set(f) { d.set.call(this, timed('message', f)); } });
+    if (d) Object.defineProperty(WebSocket.prototype, 'onmessage', { configurable: true, get() { return d.get.call(this); }, set(f) { d.set.call(this, timed('message', f)); } });
+    else { // a routed WebSocket (page.routeWebSocket) has no native descriptor: time its handlers through addEventListener
+      const k = Symbol('onmessage'), add = WebSocket.prototype.addEventListener;
+      Object.defineProperty(WebSocket.prototype, 'onmessage', { configurable: true, get() { return this[k]?.f ?? null; }, set(f) { if (this[k]) this.removeEventListener('message', this[k].w); this[k] = typeof f === 'function' ? { f, w: timed('message', f) } : null; if (this[k]) add.call(this, 'message', this[k].w); } });
+    }
     for (const name of ['setTimeout', 'setInterval']) { const o = window[name].bind(window); window[name] = (f, ...r) => o(timed('timer', f), ...r); }
     }
     const tick = (t) => { q.raf.push(t); requestAnimationFrame(tick); };
