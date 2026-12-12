@@ -60,7 +60,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   map.emit('idle');
   const source = () => map.getSource('live-vehicles');
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
-  assert.equal(map.layers.size, 10, 'five vehicle layers, three Live 2b alert layers and two Go layers, pill and pointer (#400)');
+  assert.equal(map.layers.size, 13, 'eight vehicle layers (capsules, pointers and dot noses), three Live 2b alert layers and two Go layers (#400, v5)');
   assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
   // #424 gate Q4: a copy made before the sheets installed carries a narrow per-drawing band and
   // loses tag placement; re-install (as addOtherSheets triggers) must replace it with the wide copy.
@@ -75,10 +75,12 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   map.layers.set('live-alert-routes-0', { id: 'live-alert-routes-0', type: 'symbol', source: 'live-alerts' });
   live.styleChanged();
   assert.equal(map.getLayer('live-alert-routes-0'), undefined, 'stale copy removed on re-install');
-  // #422: Go's pills and pointers sit behind each drawing's names and badges (never over them), and still always draw.
+  // v5: Go's pills and pointers sit ABOVE each drawing's names and badges, and still always draw.
+  // A marker body takes part in label placement, so a name that would sit under one yields (drops);
+  // the vehicle is never moved or hidden — only text gives way (live.js goLayers).
   const parts = live.styleParts('dark', [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 } }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }]);
-  for (const id of ['live-go-pill-1', 'live-go-tip-1']) assert.ok(parts.under.some((x) => x.layer.id === id && x.before === 'n1'), `${id} is placed before the first name`);
-  assert.ok(!parts.over.some((l) => l.id.startsWith('live-go-')), 'nothing of Go draws over the names');
+  for (const id of ['live-go-pill', 'live-go-tip']) assert.ok(parts.over.some((l) => l.id === id), `${id} draws over the names`);
+  assert.ok(!parts.under.some((x) => x.layer.id.startsWith('live-go-')), 'nothing of Go sits behind the names');
   // Go's quiet map (#400): the network's lines step back while Go is on, and come back exactly as they were.
   const faded = ['case', ['boolean', ['feature-state', 'dim'], false], 0.3, 1];
   map.layers.set('sheet-line', { id: 'sheet-line', type: 'line', source: 'sheet-14', paint: { 'line-opacity': faded } });
@@ -112,9 +114,9 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   const updatedBeforeTheme = map.updated;
   map.sources.clear(); map.layers.clear(); // setStyle's diff removes runtime sources/layers, retains images
   live.styleChanged();
-  assert.equal(map.layers.size, 10, 'five vehicle layers, three Live 2b alert layers and two Go layers, pill and pointer (#400)');
+  assert.equal(map.layers.size, 13, 'eight vehicle layers (capsules, pointers and dot noses), three Live 2b alert layers and two Go layers (#400, v5)');
   assert.equal(source().data.features.length, 1);
-  assert.equal(map.updated - updatedBeforeTheme, 7, 'bus and rail pin and dot pixels plus three alert badges are refreshed for the new theme');
+  assert.equal(map.updated - updatedBeforeTheme, 3, 'the three alert badges are refreshed for the new theme (vehicle capsule/dot images are re-made by decorate)');
   button.click();
   assert.equal(source().data.features.length, 0);
   assert.equal(label.textContent, 'Live');

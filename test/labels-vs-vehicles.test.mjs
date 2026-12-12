@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { labelLayerIds, placeNumbers, isBadgeDisc } from '../public/js/live-numbers.js';
 import { nameLayerIds, placeAlerts, settleMarks } from '../public/js/live-places.js';
 import { vehicleFeatures } from '../public/js/live-state.js';
-import { vehicleLayers, underTrains } from '../public/js/live.js';
+import { vehicleLayers, goLayers } from '../public/js/live.js';
 import { bubbleData, sizeMarkers } from '../public/js/go.js';
 import { trackIndex } from '../public/js/track.js';
 
@@ -54,15 +54,15 @@ test('a bus number takes a side that misses a badge disc', () => {
   assert.notEqual(f.properties.side, 'b');
 });
 
-test('a bus number is dropped by the renderer, not drawn over a name or another number; its pin is not', () => {
-  for (const theme of ['light', 'dark']) {
-    const layers = vehicleLayers(theme);
-    const numbers = layers.find((l) => l.id === 'live-bus-numbers');
-    assert.equal(numbers.layout['text-allow-overlap'], false);
-    assert.equal(numbers.layout['text-ignore-placement'], false);
-    assert.ok(underTrains(numbers), 'behind the names, so a name is placed first and wins');
-    for (const id of ['live-buses', 'live-bus-dots']) assert.equal(layers.find((l) => l.id === id).layout['icon-allow-overlap'], true, `${id} always draws`);
+test('a name or badge yields to a vehicle: the body takes part in placement and always draws; its pointer does not', () => {
+  for (const layers of [vehicleLayers(), goLayers()]) {
+    for (const l of layers) {
+      assert.equal(l.layout['icon-allow-overlap'], true, `${l.id} always draws, at the true place`);
+      const tip = /tip/.test(l.id);
+      assert.equal(l.layout['icon-ignore-placement'], tip, tip ? `${l.id}: a pointer alone does not clear names` : `${l.id}: a name that would sit under this body drops`);
+    }
   }
+  assert.ok(vehicleLayers().every((l) => !l.layout['text-field']), 'no text beside a vehicle to move: it is in the capsule');
 });
 
 const at = 1_800_000_000;
@@ -83,11 +83,19 @@ test('buses, trains and Go pills are drawn at their reported coordinates, whatev
   assert.deepEqual(go.features[0].geometry.coordinates, [-104.99, 39.75], 'Go\'s pill sits on the reported place');
 });
 
-test('a train layer draws each pin at its reported place: no offset (#426)', () => {
+test('a train layer draws each capsule at its reported place: no offset (#426)', () => {
   const l = vehicleLayers('light').find((x) => x.id === 'live-trains');
   assert.equal(l.layout['icon-offset'], undefined);
   assert.equal(l.layout['text-offset'], undefined);
-  assert.equal(l.layout['icon-allow-overlap'], true, 'the pin always draws');
-  assert.equal(l.layout['text-optional'], true);
-  assert.equal(l.layout['text-allow-overlap'], false, 'a letter that meets a name or another letter drops, the pin stays');
+  assert.equal(l.layout['icon-allow-overlap'], true, 'the capsule always draws');
+  assert.equal(l.layout['text-field'], undefined, 'its letter is part of the capsule image: they draw together');
+});
+
+test('a bus hall\'s name can stand at a corner of its hall when the four sides hold vehicles (Civic Center z16)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../public/js/sheets/style.js', import.meta.url), 'utf8');
+  const at = src.indexOf("layer('hall-label'");
+  assert.ok(at > 0, 'the hall label layer exists');
+  const anchors = src.slice(at, at + 900).match(/'text-variable-anchor': \[([^\]]*)\]/)?.[1] ?? '';
+  for (const side of ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right']) assert.ok(anchors.includes(`'${side}'`), `hall name may stand ${side}`);
 });
