@@ -8,7 +8,7 @@ The job ran long and stopped short. **What is not done is listed first.**
 - **The 25-per-kind judging by eye was not done.** `judged-lines.jpg` and `judged-marks-numbers.jpg`
   hold the random findings (with `.json` keys) but no real / not real / by design rates are given.
   The sheets were made from the grid *before* the wobble trigger changed, so the line-wobble tiles are stale.
-  Any rates would be my own judging, not Chris's.
+  Any rates would be my own judging, not the owner's.
 - Only three sheets (wobble worst/best, judged-lines, judged-marks-numbers); no fourth arrival sheet.
   `arrival.mjs` can write one (`contact()`).
 - **p04 is found on its own view but not on shot-3** (jagged edges, centreline excess under 0.9 px there).
