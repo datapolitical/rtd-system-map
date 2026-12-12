@@ -122,7 +122,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const m = makeModel({ logFile: 'qa/.scratch/screen/model-calls.jsonl', maxCalls: +get('--max-calls', 100) });
     const part = get('--part'), [pi, pn] = part ? part.split('/').map(Number) : [0, 1];   // --part i/n: every n-th finding, answers in answers-i.json
     const file = `${dir}/${part ? `answers-${pi}` : 'answers'}.json`, answers = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : {};
-    for (const [ix, it] of Object.values(index).flat().entries()) {
+    const cap = +get('--per-kind', Infinity);   // the first N of each kind's seeded sample (a prefix of a random draw is a random draw)
+    for (const [ix, it] of Object.values(index).flatMap((l) => l.slice(0, cap)).entries()) {
       if (answers[it.id] || ix % pn !== pi) continue;
       answers[it.id] = await m.ask({ model: get('--model', 'sonnet'), images: it.files, prompt: promptFor(it), schema: AUDIT_SCHEMA, tag: 'audit' });
       await writeFile(file, JSON.stringify(answers, null, 1));
