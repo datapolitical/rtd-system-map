@@ -52,7 +52,7 @@ export function flicker(records, config) {
     for (const x of flickers(f.steps, rec.size, { window: W })) {
       out.push(make(rec, config, { kind: 'flicker', rule: 'DTD23', level: x.cls, target: `${f.place}:${x.key}:${x.from}`.slice(0, 100), severity: 'note',
         text: `${x.cls === 'name' ? 'The station name' : x.cls === 'letter' ? 'The rail letter' : 'The route number'} "${x.text}" is shown at zoom ${x.from}, gone at ${x.goneAt.map(r2).join(', ')} although its place is on screen, and shown again at ${x.to}.`,
-        measure: { from: x.from, to: x.to, gone: x.goneAt.length }, threshold: { windowZoom: W }, extra: { place: f.place, drawings: x.drawings } }));
+        measure: { from: x.from, to: x.to, gone: x.goneAt.length }, threshold: { windowZoom: W }, extra: { place: f.place, drawings: x.drawings, goneAt: x.goneAt, item: x.text } }));
     }
   }
   return out;
