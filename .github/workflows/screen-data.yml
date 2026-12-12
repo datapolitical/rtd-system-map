@@ -1,0 +1,57 @@
+# The screen checks that need no browser (qa/screen/data-checks.mjs), run on a pull request that changes them, the
+# build, or the sheet style. Built data is not in git (DESIGN.md, Rule 2), so the job builds public/data from RTD's
+# own sources first (node scripts/build-data.mjs; no map pictures, no browser).
+#
+# It reports. It writes the data pin score and the faults that are new or gone since qa/screen/baseline-data.json to
+# the job summary and uploads findings.json. It fails only if the checks themselves crash (a family failed, or the data
+# could not be built) or a data pin was missed or raised (the checker has broken). A fault in the map never fails it:
+# a new fault can come from RTD's feed changing as well as from the change under review, so a person reads the list.
+name: Screen checks (data)
+
+on:
+  pull_request:
+    paths:
+      - 'public/data/**'
+      - 'qa/screen/**'
+      - 'qa/lib/**'
+      - 'scripts/**'
+      - 'public/js/sheets/**'
+      - 'public/js/frequency.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/screen-data.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screen-data-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the map's data from RTD's sources
+        run: node scripts/build-data.mjs
+      - name: Run the data checks against the baseline
+        run: npm run check:screen:data -- --against baseline --out "$RUNNER_TEMP/screen-data"
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/screen-data/report.md" ]; then cat "$RUNNER_TEMP/screen-data/report.md" >> "$GITHUB_STEP_SUMMARY"; else echo "The data checks wrote no report (the data build or the runner failed)." >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Upload the findings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screen-data-${{ github.run_id }}
+          path: ${{ runner.temp }}/screen-data/
+          if-no-files-found: ignore

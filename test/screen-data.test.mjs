@@ -135,3 +135,8 @@ test('the pins file: every pin names a family, a match and where it came from', 
     assert.ok(['found', 'absent', undefined].includes(p.expect), p.id);
   }
 });
+
+test('fits: an anchored target pattern matches the target alone', () => {
+  assert.ok(fits({ target: '^B~T$' }, f('colour-close', '2', 'B~T', 'note')));
+  assert.ok(!fits({ target: '^B~T$' }, f('colour-close', '2', 'B~T2', 'note')));
+});

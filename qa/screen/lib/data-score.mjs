@@ -45,7 +45,7 @@ export function fits(match, f) {
   }
   if (match.theme && f.theme !== match.theme) return false;
   if (match.severity && f.severity !== match.severity) return false;
-  if (match.target && !new RegExp(match.target, 'i').test(`${f.target} ${f.text ?? ''}`)) return false;
+  if (match.target) { const re = new RegExp(match.target, 'i'); if (!re.test(String(f.target)) && !re.test(String(f.text ?? ''))) return false; }
   if (match.sub && f.sub !== match.sub) return false;
   if (match.measure) {
     const v = match.measure.path.split('.').reduce((o, k) => o?.[k], f.measure);
