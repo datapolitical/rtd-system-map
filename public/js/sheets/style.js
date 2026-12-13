@@ -82,7 +82,7 @@ export const LOWEST = SHEETS[0].zoom - 0.6;
 export const HIGHEST = SHEETS.at(-1).zoom + 0.6;
 // Whole-district rail reserves lettering space with built points. Line-placement
 // glyphs can vanish on clipped/coarse rail pieces and leave city halos on rail.
-export const RAIL_KEEPOUT = { spacing: 3, size: 8, padding: 1, offsetScale: 3 };
+export const RAIL_KEEPOUT = { spacing: 4.5, size: 8, padding: 1, offsetScale: 3 };
 
 // Must match SIZES in scripts/lib/sheets.mjs: the build places lines side by side at these widths.
 const RAIL = { 0: 3, 1: 3.6, 2: 4.4, 3: 5.6, 4: 8 };
