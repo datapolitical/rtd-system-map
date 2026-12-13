@@ -94,7 +94,9 @@ for (const { viewport, view } of cases) {
           await session.page.evaluate(repaint);
           const noName = decodePng(await session.page.screenshot({ path: `${dir}/selected-name-off.png` }));
           const differs = (a, b, i) => [0, 1, 2].some((c) => Math.abs(a.data[i * 4 + c] - b.data[i * 4 + c]) > 30);
-          for (const label of record.labels.filter((l) => l.cls === 'name' && l.id === 89 && l.text === 'Union Stn')) {
+          const selectedNames = record.labels.filter((l) => l.cls === 'name' && l.id === 89 && l.text?.replace(/\s+/g, ' ').trim() === 'Union Stn');
+          expect(selectedNames.length, 'selected name halo control must measure a real label').toBeGreaterThan(0);
+          for (const label of selectedNames) {
             const [x, y, w, h] = label.box, dpr = capture.size.dpr;
             let namePixels = 0, covered = 0;
             for (let row = Math.max(0, Math.floor((y - 2) * dpr)); row < Math.min(clear.h, Math.ceil((y + h + 2) * dpr)); row++) {
