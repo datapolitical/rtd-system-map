@@ -59,7 +59,7 @@ function smoothLayer(layer, nextLayer, drawing, next) {
     if (grow) {
       const at = drawing.zoom;
       const half = next ? ['+', start, ['*', 0.5 / (next.zoom - at), ['-', end, start]]] : start;
-      stops.splice(0, 1, [at, whenNew(['*', 0.35, start], start)], [at + 0.5, half]);
+      stops.splice(0, 1, [at, whenNew(['*', 0.75, start], start)], [at + 0.5, half]);
     }
     if (next) stops.push([next.zoom, end]);
     result[key] = { ...result[key], [prop]: zoomCurve(stops) };
