@@ -147,16 +147,21 @@ test('a marker is drawn with its route number inside and its pointer beyond its 
   assert.ok(f.properties.tipOff[1] < -pillHalf('15L')[1], 'the pointer sits beyond the marker\'s edge on its heading side');
 });
 
+<<<<<<< HEAD
 test('every other vehicle of the feed gets a same-size marker (full colour) with no pointer, off screen too: there is no view test and no cap', () => {
+=======
+test('every other vehicle of the feed gets a smaller marker (full colour) keeping its heading pointer, off screen too: there is no view test and no cap (#524)', () => {
+>>>>>>> origin/main
   const vs = [veh('a', '10', north(300), 180), veh('b', '20', north(900), 0), veh('c', '30', north(200), 90), veh('d', '40', north(5000), 0)];
   const out = restVehicles({ vehicles: vs, taken: new Set(['a']) });
   assert.deepEqual(out.map((b) => b.id), ['b', 'c', 'd'], 'every vehicle that has no main marker, the far one too');
-  assert.ok(out.every((b) => b.rest && b.bearing == null));
+  assert.ok(out.every((b) => b.rest && b.bearing != null), 'secondary markers keep their known heading (#524)');
   const [m] = sizeMarkers(out);
   assert.equal(m.size, MARKER_TEXT.other);
   assert.equal(MARKER_TEXT.other, MARKER_TEXT.mine, 'a rest marker is the same size as the first (#535)');
   const f = bubbleData([m]).features[0].properties;
   assert.equal(f.rest, true);
+  assert.equal(f.bearing, 0, 'the smaller marker still points the way the vehicle is going');
   assert.ok(!/undefined|NaN/.test(f.label), 'a secondary marker\'s label has no time to print');
 });
 
