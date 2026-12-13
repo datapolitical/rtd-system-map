@@ -1126,7 +1126,7 @@ report per kind per page load (`public/js/sheets/faults.js`, beside the
 map in `main.js`; `?faults=off` in the address turns it off entirely, and
 the map is then exactly as it was). The kinds are `transit-gap` (the
 #304 rule: base map drawn, no `rail-*`/`bus-*` transit, sampled on render
-frames while the camera moves), `tile-failed` and `tile-slow` (a tile
+frames while the camera moves, sustained over 3 frames), `tile-failed` and `tile-slow` (a tile
 request that fails or takes over 3 s), `js-error` (a JavaScript error or
 unhandled rejection; only the error's name is sent), and `stall` (the
 camera moved but no frame arrived for 5 s). A report carries only: the

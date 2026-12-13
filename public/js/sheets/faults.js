@@ -92,8 +92,8 @@ const tileCounts = (map) => {
   return { loaded, pending };
 };
 
-/** Wire the reporter to a MapLibre map: transit gap per render frame while
- * the camera moves (#304 samples renders during a gesture), and a stall
+/** Wire the reporter to a MapLibre map: a transit gap sustained over 3
+ * moving render frames (#304 samples renders during a gesture), and a stall
  * when the camera moved but no frame arrived for STALL_MS. The counts are
  * the same layer families the #304 test counts. */
 export function watchMap(map, reporter, { now = () => performance.now(), stallMs = STALL_MS, setIntervalImpl = setInterval, clearIntervalImpl = clearInterval } = {}) {
@@ -111,10 +111,14 @@ export function watchMap(map, reporter, { now = () => performance.now(), stallMs
   };
   let lastFrame = now();
   let movedAt = 0;
+  let gapFrames = 0;
   map.on('render', () => {
     lastFrame = now();
-    if (!(map.isMoving ? map.isMoving() : map.moving?.())) return;
-    if (isTransitGap(counts())) reporter.report('transit-gap');
+    if (!(map.isMoving ? map.isMoving() : map.moving?.())) { gapFrames = 0; return; }
+    // One empty frame can be a tile landing mid-pinch; the #304 fault is
+    // transit staying gone across frames while the camera moves.
+    gapFrames = isTransitGap(counts()) ? gapFrames + 1 : 0;
+    if (gapFrames >= 3) reporter.report('transit-gap');
   });
   map.on('movestart', () => { movedAt = now(); lastFrame = now(); });
   const timer = setIntervalImpl(() => {

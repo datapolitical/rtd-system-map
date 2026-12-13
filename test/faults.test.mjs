@@ -99,6 +99,8 @@ test('watchMap samples a transit gap on a moving render frame (isMoving, no map.
   };
   const kinds = [];
   const stop = watchMap(map, { report: (k) => kinds.push(k) }, { setIntervalImpl: () => 0, clearIntervalImpl: () => {} });
+  handlers.render(); handlers.render();
+  assert.deepEqual(kinds, [], 'two frames are not yet the #304 fault');
   handlers.render();
   stop();
   assert.deepEqual(kinds, ['transit-gap']);

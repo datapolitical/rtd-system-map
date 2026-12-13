@@ -61,7 +61,7 @@ test('injected transit gap reaches the collector @deep', async ({ page }, testIn
     const layers = map.getStyle().layers.filter(({ id }) => /^(rail|bus)-/.test(id));
     const saved = layers.map(({ id }) => [id, map.getFilter(id)]);
     for (const { id } of layers) map.setFilter(id, ['boolean', false]);
-    await new Promise((resolve) => { map.once('moveend', resolve); map.easeTo({ zoom: map.getZoom() + 0.4, duration: 800, essential: true, easing: (t) => t }); });
+    await new Promise((resolve) => { map.once('moveend', resolve); map.easeTo({ zoom: map.getZoom() + 1, duration: 2500, essential: true, easing: (t) => t }); });
     for (const [id, filter] of saved) map.setFilter(id, filter);
   });
   await expect.poll(async () => count(await kinds(page), 'transit-gap')).toBeGreaterThan(count(before, 'transit-gap'));
