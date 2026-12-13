@@ -44,6 +44,15 @@ test('publish-check rejects a missing sheet zoom, an extra route zoom, an empty 
   assert.equal(problems.length, 4);
 });
 
+test('each drawing is cut to the last whole zoom it serves, so no band overzooms two levels (#523)', () => {
+  for (let i = 0; i < DRAWINGS.length; i++) {
+    const next = DRAWINGS[i + 1];
+    const { maxzoom } = drawingTileZooms(DRAWINGS[i]);
+    assert.equal(maxzoom, next ? Math.ceil(next.zoom) - 1 : Math.floor(DRAWINGS[i].zoom), `drawing ${DRAWINGS[i].id} (z${DRAWINGS[i].zoom})`);
+  }
+  assert.equal(drawingTileZooms(DRAWINGS[0]).maxzoom, 9);
+});
+
 test('publish-check runs the tile zoom assertion', async () => {
   const { readFile } = await import('node:fs/promises');
   const source = await readFile(new URL('../scripts/publish-check.mjs', import.meta.url), 'utf8');

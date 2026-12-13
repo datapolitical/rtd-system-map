@@ -22,7 +22,15 @@ export const DRAWINGS = [
   ...[11, 13, 15].map((zoom) => ({ id: (zoom - 8) / 2, zoom })),
 ].sort((a, b) => a.zoom - b.zoom);
 export const drawingAt = (zoom) => DRAWINGS.findLast((drawing) => drawing.zoom <= zoom) ?? DRAWINGS[0];
-export const drawingTileZooms = ({ zoom, whole }) => ({ minzoom: whole ? 0 : Math.floor(zoom) - 1, maxzoom: Math.floor(zoom) - 1 });
+export const drawingTileZooms = (drawing) => {
+  const i = DRAWINGS.findIndex((d) => d.id === drawing.id && d.zoom === drawing.zoom);
+  const next = DRAWINGS[i + 1];
+  // Tiles to the last whole zoom this drawing serves, not one under its own:
+  // cut a level coarser and the browser overzooms it up to two levels, so tile
+  // simplification's chords read as jagged rail between drawings (#523).
+  const maxzoom = next ? Math.ceil(next.zoom) - 1 : Math.floor(drawing.zoom);
+  return { minzoom: drawing.whole ? 0 : Math.floor(drawing.zoom) - 1, maxzoom };
+};
 
 export const sample = (table, index) => {
   const lo = Math.floor(index);
