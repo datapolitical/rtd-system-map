@@ -81,7 +81,11 @@ async function open({ location, timing = false }) {
     if (timing) { // only in the refresh page: wrapping a callback hides which script it came from, which the long-task culprits need
     const timed = (kind, f) => (typeof f !== 'function' ? f : function (...a) { const t = performance.now(); try { return f.apply(this, a); } finally { q.work.push({ t, ms: performance.now() - t, kind }); } });
     const d = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage');
-    Object.defineProperty(WebSocket.prototype, 'onmessage', { configurable: true, get() { return d.get.call(this); }, set(f) { d.set.call(this, timed('message', f)); } });
+    if (d) Object.defineProperty(WebSocket.prototype, 'onmessage', { configurable: true, get() { return d.get.call(this); }, set(f) { d.set.call(this, timed('message', f)); } });
+    else { // a routed WebSocket (page.routeWebSocket) has no native descriptor: time its handlers through addEventListener
+      const k = Symbol('onmessage'), add = WebSocket.prototype.addEventListener;
+      Object.defineProperty(WebSocket.prototype, 'onmessage', { configurable: true, get() { return this[k]?.f ?? null; }, set(f) { if (this[k]) this.removeEventListener('message', this[k].w); this[k] = typeof f === 'function' ? { f, w: timed('message', f) } : null; if (this[k]) add.call(this, 'message', this[k].w); } });
+    }
     for (const name of ['setTimeout', 'setInterval']) { const o = window[name].bind(window); window[name] = (f, ...r) => o(timed('timer', f), ...r); }
     }
     const tick = (t) => { q.raf.push(t); requestAnimationFrame(tick); };
@@ -231,6 +235,8 @@ try {
   for (const mode of MODES.filter((m) => m !== 'network')) {
     await setMode(t, mode); await view(t, 14.5);
     const costs = [], renders = [], where = [];
+    const cdp = process.argv.includes('--profile') ? await t.context.newCDPSession(t.page) : null; // where the main-thread time goes: top functions by self time
+    if (cdp) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
     for (let i = 0; i < REFRESHES; i++) {
       const r0 = await t.page.evaluate(() => window.__q.renders), t0 = await now(t.page);
       await t.push(); await wait(2500);
@@ -240,6 +246,13 @@ try {
       await wait(2500);
     }
     const row = { mode, refreshes: costs.length, medianMs: r1(median(costs)), p90Ms: r1(pct(costs, 0.9)), maxMs: r1(Math.max(...costs)), rendersPerUpdate: r1(renders.reduce((s, x) => s + x, 0) / renders.length) };
+    if (cdp) {
+      const { profile } = await cdp.send('Profiler.stop'), dt = {};
+      profile.samples.forEach((id, i) => { dt[id] = (dt[id] || 0) + (profile.timeDeltas[i] || 0); });
+      const by = {};
+      for (const n of profile.nodes) { const ms = (dt[n.id] || 0) / 1000; if (!ms) continue; const f = n.callFrame, k = `${f.functionName || '(anon)'} ${(f.url || '').replace(/^https?:\/\/[^/]+/, '')}:${f.lineNumber + 1}`; by[k] = (by[k] || 0) + ms; }
+      row.profileTop = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${Math.round(v)} ms  ${k}`);
+    }
     result.refresh.push(row);
     if (row.p90Ms > BUDGET.refreshMs) fail(`${mode} refresh`, `p90 ${row.p90Ms} ms of main-thread time in handlers and timers (budget ${BUDGET.refreshMs} ms), median ${row.medianMs} ms`);
   }
