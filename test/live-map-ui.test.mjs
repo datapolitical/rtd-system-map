@@ -163,6 +163,17 @@ async function lifecycle(t, indexState = 'available') {
   assert.equal(map.getPaintProperty('sheet-plain', 'line-opacity') ?? null, null, 'a value that was never set is unset again');
   assert.deepEqual(map.getPaintProperty('sheet-ramp', 'line-opacity'), ramp);
   for (const id of ['stop-letter-5', 'group-stop-3']) assert.deepEqual(map.getPaintProperty(id, 'icon-opacity'), full, 'leaving Go restores the lettered stops exactly');
+  // #447: in Go an alert mark steps up a little (GO_ALERT_CAP of its original size, still restrained,
+  // never overpowering); leaving Go puts Live's quieter values back.
+  const alertSize = ['interpolate', ['linear'], ['zoom'], 10, 0.2, 14, 0.45];
+  map.layers.set('live-alert-closed', { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', layout: { 'icon-size': alertSize }, paint: { 'icon-opacity': 0.62 } });
+  live.go.quiet(true);
+  assert.equal(map.getLayer('live-alert-closed').layout['icon-size'], 0.72 * 0.8, 'Go raises a closed mark a step, still restrained');
+  assert.equal(map.getPaintProperty('live-alert-closed', 'icon-opacity'), 0.85, 'Go raises a closed mark toward full colour, not all the way');
+  live.go.clear();
+  assert.deepEqual(map.getLayer('live-alert-closed').layout['icon-size'], alertSize, 'leaving Go restores the Live size');
+  assert.equal(map.getPaintProperty('live-alert-closed', 'icon-opacity'), 0.62, 'leaving Go restores the Live opacity');
+  map.layers.delete('live-alert-closed');
   for (const id of ['stop-letter-5', 'group-stop-3', 'street-name-5']) map.layers.delete(id);
   for (const id of ['sheet-line', 'sheet-plain', 'sheet-ramp', 'other-line', 'sheet-new']) map.layers.delete(id);
   assert.match(label.textContent, /Live, just now/);
