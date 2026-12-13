@@ -24,7 +24,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   replace('matchMedia', () => ({ matches: true }));
   replace('window', { sheetsAll: true }); // main.js sets this at first idle, after the sheets install
   replace('cancelAnimationFrame', () => {});
-  replace('fetch', async () => ({ ok: true, json: async () => ({ features: [] }) }));
+  replace('fetch', async (url) => ({ ok: true, json: async () => String(url).endsWith('/live-groups.json') ? {} : { features: [] } }));
   let socket;
   replace('WebSocket', class { constructor() { socket = this; } close() {} });
   class TestMap extends EventEmitter {

@@ -3,7 +3,7 @@ import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { liveFeed } from './live-feed.js';
 import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
 import { placeNumbers } from './live-numbers.js';
-import { settleMarks } from './live-places.js';
+import { settleMarks, nameLayerIds } from './live-places.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { tierOrder, tipFor } from './go.js';
@@ -155,7 +155,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     applyBadges(map, treatment);
   }
   let on = false, timer = null, rest = null, noteTimer = null, unavailable = false;
-  let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
+  let routes = null, tracks = null, routeGroups = null, alertNames, dataRequest = null, drawnLatest = null, positions = empty();
   let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
@@ -171,21 +171,28 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     return nowRequest;
   }
   function recomputeNow() {
-    if (!on || !nowData || typeof map.getStyle !== 'function' || !map.getStyle()) return;
+    if (!on || !nowData || !map.getSource('live-vehicles')) return;
     const now = clockIn(new Date(), nowData.index.tz);
     nowMinute = now.minutes;
     nowTiers = routeTiers(nowData.index, nowData.byPattern, now);
     const modes = routes ? new Map([...routes].map(([id, r]) => [id, r.mode])) : new Map();
     // Restyling every drawing's layers costs seconds on a phone (measured 8.5 s at 4x CPU, a stall once a minute): it is done only when what it
     // is made from changed (a route started or stopped running, or changed class), or the layers are new (install() forgets it).
-    const made = JSON.stringify([...nowTiers].map(([r, t]) => [r, t.running ? 1 : 0, t.cls ?? null]));
-    if (made !== nowDrawn) { applyLiveNow(map, nowTiers, modes); nowDrawn = made; }
+    const made = JSON.stringify([...nowTiers].map(([r, t]) => [r, t.running ? 1 : 0, t.cls ?? null]).sort(([a], [b]) => a.localeCompare(b)));
+    if (made !== nowDrawn) { applyLiveNow(map, nowTiers, modes, routeGroups); nowDrawn = made; if (goQuiet) quietMap(); }
     setLivePhrases(Object.fromEntries([...nowTiers].map(([r, t]) => [r, nowPhrase(t)])));
   }
   const stopListening = onStoppedAll(() => { nowData && recomputeNow(); });
   let said = status.textContent;
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
-  const draw = (data) => { positions = data; if (routes && map.getStyle?.()) decorate(data); map.getSource('live-vehicles')?.setData(data); };
+  const draw = (data) => {
+    positions = data;
+    const source = map.getSource('live-vehicles');
+    // getStyle serializes every layer, including Live's route expressions (#485).
+    // Source readiness is all this path needs; install decorates pending data itself.
+    if (routes && source) decorate(data);
+    source?.setData(data);
+  };
 
   let reinstalled = false;
   function install() {
@@ -234,6 +241,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
     // Same placement rule as the style the page builds (belowLabels, shared with main.js's mapStyle).
     const base = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
+    alertNames = nameLayerIds({ layers: base });
     for (const layer of alertLayers()) {
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
       for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
@@ -307,7 +315,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       numbersQueued = false;
       if (!on) return;
       settleMarks(map, {
-        positions, alertData, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: placeNumbers,
+        positions, alertData, nameLayers: alertNames, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: placeNumbers,
         setVehicles: () => map.getSource('live-vehicles')?.setData(positions),
         setAlerts: () => map.getSource('live-alerts')?.setData(alertData),
       });
@@ -351,6 +359,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       fetch(new URL('../data/platforms.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => {
         for (const f of g?.features ?? []) if (f.properties?.kind === 'mark' && f.properties.id != null && !platformMarks.has(String(f.properties.id))) platformMarks.set(String(f.properties.id), f.geometry.coordinates);
       }).catch(() => {}),
+      // Built from the same drawings as the tiles; ids cover the whole network, not
+      // just loaded tiles. Live off never requests this index or installs state.
+      fetch(new URL('../data/live-groups.json', import.meta.url)).then((r) => { if (!r.ok) throw new Error('No Live route index'); return r.json(); }).then((g) => { routeGroups = g; }),
     ]).catch((error) => { dataRequest = null; throw error; });
     try {
       [routes, tracks] = await dataRequest;

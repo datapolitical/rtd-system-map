@@ -51,8 +51,7 @@ export function nameLayerIds(style) {
  * Sets `off` ([x, y] px for the icon) and `toff` (the tag's offset in ems) and `hide` on each alert
  * mark in view; returns how many changed. A mark outside the view keeps what it had.
  */
-export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10 } = {}) {
-  const layers = nameLayerIds(map.getStyle?.());
+export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10, layers = nameLayerIds(map.getStyle?.()) } = {}) {
   const c = map.getCanvas?.();
   if (!c || !map.project || !map.queryRenderedFeatures) return 0;
   const W = c.clientWidth, H = c.clientHeight;
@@ -81,7 +80,7 @@ export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10 } = 
  * What Live does to its marks once the map has placed its names (the idle step). Steps run in the order they always did; each step is guarded, so one that throws (number placement, say)
  * is logged and never stops the others. Returns the names of the steps that threw.
  */
-export function settleMarks(map, { positions, alertData, setVehicles, setAlerts, trainsFrom, numbersFrom, numbers }) {
+export function settleMarks(map, { positions, alertData, setVehicles, setAlerts, trainsFrom, numbersFrom, numbers, nameLayers }) {
   const failed = [];
   const guard = (name, fn) => { try { fn(); } catch (e) { failed.push(name); console.warn(`Live: ${name} failed`, e); } };
   const z = map.getZoom();
@@ -89,6 +88,6 @@ export function settleMarks(map, { positions, alertData, setVehicles, setAlerts,
   // reads the `side` placeNumbers used to set beside a pin. Running it after every feed
   // update cost a storm of queryRenderedFeatures plus a second setData redraw cycle for a
   // property nothing draws. placeNumbers itself stays (tested pure logic, live-numbers.js).
-  guard('alerts', () => { if (z >= trainsFrom && alertData.features.length && placeAlerts(map, alertData.features)) setAlerts(); });
+  guard('alerts', () => { if (z >= trainsFrom && alertData.features.length && placeAlerts(map, alertData.features, { layers: nameLayers })) setAlerts(); });
   return failed;
 }

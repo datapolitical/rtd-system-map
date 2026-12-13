@@ -13,6 +13,7 @@
 // Alerts hook: live.js calls `setStoppedAll(['A', '15'])` with the routes whose alert stops
 // all their service; they draw as not running until the set changes.
 import { servicesOn, addDays, clock } from './panel/departures.js';
+import { TILE_LAYER } from './sheets/style.js';
 
 export const WINDOW_MIN = 90;
 
@@ -117,11 +118,13 @@ export function nowPhrase(tier) {
 // --- The restyle ---------------------------------------------------------------------------------
 // Captured originals per layer, so Live off (and every reapply) puts the static map back whole.
 let saved = null; // Map layerId -> { paint: {prop: value}, filter }
+let groupStates = new Map();
 const PAINT = ['line-width', 'line-opacity'];
 
-function capture(map) {
+function capture(layers) {
   saved = new Map();
-  for (const layer of map.getStyle()?.layers ?? []) {
+  groupStates = new Map();
+  for (const layer of layers) {
     if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|bus-part-time|bus-part-time-rim|bus-limited|pair-rim|pair-air|pair-air-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
     saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
   }
@@ -161,6 +164,13 @@ function restore(map) {
     } catch { /* keep restoring the remaining layers */ }
     try { if (orig.filter !== undefined) setFilterIfChanged(map, id, orig.filter); } catch { /* as above */ }
   }
+  for (const { source, ids } of groupStates.values()) {
+    if (!map.getSource(source)) continue;
+    for (const id of ids) for (const key of ['liveKnown', 'liveIdle', 'liveClass']) {
+      try { map.removeFeatureState({ source, sourceLayer: TILE_LAYER, id }, key); } catch { /* a removed source must not stop Live-off cleanup */ }
+    }
+  }
+  groupStates = new Map();
   saved = null;
 }
 
@@ -187,7 +197,7 @@ export function idleWidth(w, idle, hair) {
  * on it is idle, and its own width otherwise (unknown street). The zoom stays top-level:
  * MapLibre allows ['zoom'] only there, so each stop's value is rewritten in place.
  */
-function liveBusWidth(expr, runningByClass, liveIdle) {
+function liveBusWidth(expr, classTests, liveIdle) {
   if (!Array.isArray(expr)) return null;
   const [op] = expr;
   if (op === 'match') {
@@ -199,7 +209,7 @@ function liveBusWidth(expr, runningByClass, liveIdle) {
     const hairline = typeof byClass.c60 === 'number' ? Math.min(byClass.c60, 1.6) : 1.6;
     const out = ['case'];
     let any = false;
-    for (const c of TIER_CLASSES) if (runningByClass[c]?.length && byClass[c] !== undefined) { out.push(anyOf(runningByClass[c]), byClass[c]); any = true; }
+    for (const c of TIER_CLASSES) if (classTests[c] !== false && byClass[c] !== undefined) { out.push(classTests[c], byClass[c]); any = true; }
     out.push(liveIdle, hairline, expr);
     return any || liveIdle !== false ? out : null;
   }
@@ -207,7 +217,7 @@ function liveBusWidth(expr, runningByClass, liveIdle) {
     const out = expr.slice(0, 3);
     let changed = false;
     for (let i = 3; i + 1 < expr.length; i += 2) {
-      const v = liveBusWidth(expr[i + 1], runningByClass, liveIdle);
+      const v = liveBusWidth(expr[i + 1], classTests, liveIdle);
       out.push(expr[i], v ?? expr[i + 1]);
       if (v) changed = true;
     }
@@ -219,15 +229,15 @@ function liveBusWidth(expr, runningByClass, liveIdle) {
     // whatever parity the condition count gives it.
     const out = expr.slice();
     let changed = false;
-    for (let i = 2; i < expr.length - 1; i += 2) { const v = liveBusWidth(expr[i], runningByClass, liveIdle); if (v) { out[i] = v; changed = true; } }
-    const fb = liveBusWidth(expr.at(-1), runningByClass, liveIdle);
+    for (let i = 2; i < expr.length - 1; i += 2) { const v = liveBusWidth(expr[i], classTests, liveIdle); if (v) { out[i] = v; changed = true; } }
+    const fb = liveBusWidth(expr.at(-1), classTests, liveIdle);
     if (fb) { out[out.length - 1] = fb; changed = true; }
     return changed ? out : null;
   }
   if (['+', 'max', '*'].includes(op)) {
     const out = expr.slice();
     let changed = false;
-    for (let i = 1; i < expr.length; i++) { const v = liveBusWidth(expr[i], runningByClass, liveIdle); if (v) { out[i] = v; changed = true; } }
+    for (let i = 1; i < expr.length; i++) { const v = liveBusWidth(expr[i], classTests, liveIdle); if (v) { out[i] = v; changed = true; } }
     return changed ? out : null;
   }
   return null;
@@ -235,42 +245,70 @@ function liveBusWidth(expr, runningByClass, liveIdle) {
 const hasRoute = (route) => ['in', ['concat', ' ', route, ','], ['concat', ' ', ['coalesce', ['get', 'routes'], ''], ',']];
 const anyOf = (routes) => routes.length ? ['any', ...routes.map(hasRoute)] : false;
 
+/** The same strongest-running-tier / idle / unknown rule as the route expressions. */
+export function liveGroupState(routes, tiers) {
+  const known = routes.split(/, */).filter((r) => tiers.has(r)).map((r) => tiers.get(r));
+  const running = known.filter((t) => t.running);
+  return { liveKnown: known.length > 0, liveIdle: known.length > 0 && !running.length,
+    liveClass: TIER_CLASSES.find((c) => running.some((t) => t.cls === c)) ?? '' };
+}
+
+function updateRouteStates(map, tiers, groups) {
+  const byRoutes = new Map();
+  for (const [source, memberships] of Object.entries(groups)) {
+    if (!map.getSource(source)) continue;
+    for (const [routes, ids] of memberships) {
+      if (!byRoutes.has(routes)) byRoutes.set(routes, liveGroupState(routes, tiers));
+      const state = byRoutes.get(routes), key = `${source}|${routes}`, previous = groupStates.get(key);
+      if (previous && sameValue(previous.state, state)) continue;
+      for (const id of ids) map.setFeatureState({ source, sourceLayer: TILE_LAYER, id }, state);
+      groupStates.set(key, { source, ids, state });
+    }
+  }
+}
+
 /**
  * Restyle `map` for Live from a routeTiers result (and the directory's modes, to tell rail
  * route letters from bus numbers). Returns nothing; call clearLiveNow(map) to restore.
- * Safe to call again with fresh tiers: originals are restored and recaptured first.
+ * Originals are captured once. With the build's route-group index, bus expressions stay
+ * fixed and only changed feature states are sent; rail updates only when it starts/stops.
  */
-export function applyLiveNow(map, tiers, modes = new Map()) {
-  if (typeof map.getStyle !== 'function' || !map.getStyle()) return;
+export function applyLiveNow(map, tiers, modes = new Map(), groups = null) {
+  const layers = map.getStyle?.()?.layers;
+  if (!layers) return;
   // Capture originals once (#485), adding any layer that arrived since (a sheet installed
   // after Live first drew). Re-capturing every time meant restoring and rewriting every
   // layer on each minute change: the 9-10 s stall. Below, each layer is set only when its
   // new value differs from what it already carries.
-  if (!saved) { capture(map); }
+  if (!saved) { capture(layers); }
   else {
-    const have = new Map(map.getStyle().layers.map((l) => [l.id, l]));
+    const have = new Map(layers.map((l) => [l.id, l]));
     for (const id of [...saved.keys()]) if (!have.has(id)) saved.delete(id);
-    for (const layer of map.getStyle().layers) {
+    for (const layer of layers) {
       if (saved.has(layer.id)) continue;
       if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|bus-part-time|bus-part-time-rim|bus-limited|pair-rim|pair-air|pair-air-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
       saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
     }
   }
   if (!tiers?.size) return;
+  if (groups) updateRouteStates(map, tiers, groups);
 
   const notRunning = [...tiers].filter(([, t]) => !t.running).map(([r]) => r);
   const notRunningRail = notRunning.filter((r) => modes.get(r) === 'rail');
   const runningByClass = Object.fromEntries(TIER_CLASSES.map((c) => [c, []]));
   for (const [route, t] of tiers) if (t.running) runningByClass[t.cls]?.push(route);
   const known = [...tiers.keys()];
-  const liveIdle = ['all', anyOf(known), ['!', anyOf(known.filter((r) => tiers.get(r).running))]];
-  const liveFrequent = anyOf([...runningByClass.c15, ...runningByClass.c10, ...runningByClass.c5, ...runningByClass.c3]);
+  const classTests = Object.fromEntries(TIER_CLASSES.map((c) => [c, groups ? ['==', ['feature-state', 'liveClass'], c] : anyOf(runningByClass[c])]));
+  const liveIdle = groups ? ['boolean', ['feature-state', 'liveIdle'], false] : ['all', anyOf(known), ['!', anyOf(known.filter((r) => tiers.get(r).running))]];
+  const liveFrequent = groups ? ['in', ['coalesce', ['feature-state', 'liveClass'], ''], ['literal', TIER_CLASSES.slice(0, 4)]] : anyOf([...runningByClass.c15, ...runningByClass.c10, ...runningByClass.c5, ...runningByClass.c3]);
+  const railKey = JSON.stringify(notRunningRail.sort());
 
-  for (const layer of map.getStyle().layers) {
+  for (const layer of layers) {
     const orig = saved.get(layer.id);
     if (!orig) continue;
     const kind = layer.id.replace(/-\d+(\.\d+)?$/, '');
     if (kind === 'rail' || kind === 'rail-rim' || kind === 'rail-casing') {
+      if (orig.railKey === railKey) continue;
       const idle = notRunningRail.length ? ['in', ['get', 'route'], ['literal', notRunningRail]] : false;
       if (kind === 'rail') {
         const w = idleWidth(orig.paint['line-width'], idle, 1);
@@ -280,22 +318,34 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
         const w = idleWidth(orig.paint['line-width'], idle, 2.4);
         setPaintIfChanged(map, layer.id, 'line-width', w ?? orig.paint['line-width'] ?? 1);
       } else setPaintIfChanged(map, layer.id, 'line-opacity', ['case', idle, 0, 1]);
+      orig.railKey = railKey;
       continue;
     }
     if (kind === 'letter' || kind === 'letter-disc' || kind === 'letter-chip') {
+      if (orig.railKey === railKey) continue;
       if (orig.filter !== undefined) setFilterIfChanged(map, layer.id, notRunningRail.length ? ['all', orig.filter, ['!', ['in', ['get', 'route'], ['literal', notRunningRail]]]] : orig.filter);
+      orig.railKey = railKey;
       continue;
     }
     // Bus streets: width by the strongest tier running on the street, hairline when none runs.
     // Works on the real production shapes too: a zoom curve or an express/airport `case`
     // around the per-class match (sheetStyle continuous), not just a bare match.
-    const expr = liveBusWidth(orig.paint['line-width'], runningByClass, liveIdle);
+    // The state expressions are installed once. A tier change updates the affected ids,
+    // without touching paint (including Go's quiet opacity) or invalidating tiles.
+    if (groups && orig.stateApplied) continue;
+    const expr = liveBusWidth(orig.paint['line-width'], classTests, liveIdle);
     setPaintIfChanged(map, layer.id, 'line-width', expr ?? orig.paint['line-width'] ?? 1);
-    setPaintIfChanged(map, layer.id, 'line-opacity', ['case', liveIdle, 0.35, 1]);
+    let opacity = ['case', liveIdle, 0.35, 1];
     if (kind === 'bus-rim' || kind === 'bus-spine') {
       // The rim and spine belong to frequent streets; under Live they follow the live tier.
-      setFilterIfChanged(map, layer.id, ['all', orig.filter, ['any', ['!', anyOf(known)], liveFrequent]]);
+      if (groups) {
+        // Feature state is paint-only. A zero-opacity line has the same pixels as the
+        // former filter; line layers reserve no label space.
+        opacity = ['case', ['any', ['!', ['boolean', ['feature-state', 'liveKnown'], false]], liveFrequent], opacity, 0];
+      } else setFilterIfChanged(map, layer.id, ['all', orig.filter, ['any', ['!', anyOf(known)], liveFrequent]]);
     }
+    setPaintIfChanged(map, layer.id, 'line-opacity', opacity);
+    if (groups) orig.stateApplied = true;
   }
 }
 
@@ -307,5 +357,5 @@ export function clearLiveNow(map) { restore(map); }
  * layers, so drop them rather than restoring them onto the new layers. The next applyLiveNow
  * captures the new style's own paint.
  */
-export function forgetLiveNow() { saved = null; }
+export function forgetLiveNow() { saved = null; groupStates = new Map(); }
 

@@ -212,4 +212,5 @@ test('the live relay, the classic map and other pages are left alone', () => {
   assert.equal(w.handled('/live/arrivals'), false);
   assert.equal(w.handled('/api/live.json'), false);
   assert.equal(w.handled('/data/departures/A.json'), true);
+  assert.equal(w.handled('/data/live-groups.json'), true, 'Live ids belong to the same cached generation as their tiles');
 });
