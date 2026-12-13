@@ -223,6 +223,9 @@ const LAP_REACH = 500;
 // A terminal spur curling more than this many times the straight way from
 // its junction to its end is drawn straight.
 const SPUR_CURL = 1.3;
+// ...and no longer than this: concourse ramps are a couple of hundred metres;
+// a longer curl is a road of its own (a Park-n-Ride's loop road).
+const SPUR_MAX = 300;
 const LOOP_REACH = 220;
 const LOOP_MIN = 60;
 const PLACE_NEAR = 250;
@@ -404,7 +407,7 @@ function simplifyLoops(graph, places = [], stops = []) {
     const looseV = liveAt(v).length === 1;
     const lap = u !== v && chord > 0 && len >= LAP_TIMES * chord && chord <= LAP_CLOSE && reach <= LAP_REACH;
     const spurEnd = looseU !== looseV ? nodes[looseU ? u : v] : null;
-    const spur = spurEnd && len >= SPUR_CURL * chord && places.some((q) => dist(spurEnd, q) <= PLACE_NEAR);
+    const spur = spurEnd && len <= SPUR_MAX && len >= SPUR_CURL * chord && places.some((q) => dist(spurEnd, q) <= PLACE_NEAR);
     if (lap || spur) {
       drop(chainEdges);
       add(u, v, set);

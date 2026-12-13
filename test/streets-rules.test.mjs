@@ -124,15 +124,15 @@ test('LAP: a long lap between two junctions is drawn straight, a shorter ratio s
 // place within PLACE_NEAR is drawn straight to its end; the same spur with
 // no place near keeps its curl.
 test('terminal spur: a curl ending by a place is drawn straight, one ending nowhere is not', () => {
-  const spurRoute = [route('2', [m(0, 0), m(2000, 0)]), route('1', [m(500, 0), m(500, 200), m(700, 200), m(700, 80)])];
-  const near = buildStreets(spurRoute, new Map(), { precision: 6, places: [spot(700, 80)] }).streets;
+  const spurRoute = [route('2', [m(0, 0), m(2000, 0)]), route('1', [m(500, 0), m(500, 100), m(600, 100), m(600, 40)])];
+  const near = buildStreets(spurRoute, new Map(), { precision: 6, places: [spot(600, 40)] }).streets;
   const nearOne = withRoutes(near, '1');
   assert.equal(nearOne.length, 1, near.map((f) => f.properties.routes).join(' | '));
   assert.ok(northmost(nearOne) < 100, `the spur is still drawn round the ramp, to y = ${northmost(nearOne).toFixed(0)} m`);
-  assert.ok(Math.abs(lengthM(nearOne[0]) - Math.hypot(200, 80)) < 5, `${lengthM(nearOne[0]).toFixed(0)} m`);
+  assert.ok(Math.abs(lengthM(nearOne[0]) - Math.hypot(100, 40)) < 5, `${lengthM(nearOne[0]).toFixed(0)} m`);
   const far = buildStreets(spurRoute, new Map(), { precision: 6, places: [spot(3000, 3000)] }).streets;
   const farOne = withRoutes(far, '1');
-  assert.ok(reaches(farOne, 500, 200), 'the curl is gone');
+  assert.ok(reaches(farOne, 500, 100), 'the curl is gone');
 });
 
 // Fails if the tag is not written, or a street the same in both graphs is tagged too.
