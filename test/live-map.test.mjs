@@ -99,6 +99,19 @@ test('a missing reported heading keeps the vehicle and is distinguished from a r
   assert.deepEqual(features.map((f) => f.geometry.coordinates), [[-105, 40], [-105, 40]]);
 });
 
+test('a feed update jumps a vehicle to its new reported position in one step (2026-12-12 rule)', () => {
+  // vehicleFeatures is what redraw() hands to the source's setData: the drawn
+  // position must be exactly the new report, with no intermediate position.
+  const routes = new Map([['4', { mode: 'bus' }]]);
+  const tracks = trackIndex({ features: [] });
+  const before = vehicleFeatures(snapshot([row('bus1', '4', 0, 40)]), routes, {}, tracks);
+  const after = vehicleFeatures(snapshot([row('bus1', '4', 0, 40.002)]), routes, {}, tracks);
+  assert.equal(before.length, 1);
+  assert.deepEqual(before[0].geometry.coordinates, [-105, 40]);
+  assert.equal(after.length, 1);
+  assert.deepEqual(after[0].geometry.coordinates, [-105, 40.002], 'drawn at the new report at once, never between the two reports');
+});
+
 test('vehicle layers validate in both themes and carry every drawing threshold', () => {
   for (const theme of ['light', 'dark']) {
     const layers = vehicleLayers(theme);

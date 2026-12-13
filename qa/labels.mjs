@@ -39,7 +39,7 @@ try {
       await page.waitForFunction(() => window.sheetsMap.loaded() && !window.sheetsMap.isMoving(), null, { timeout: 60000 });
       await page.waitForTimeout(400);
       const before = await page.screenshot({ path: `${out}/${theme}-${zoom}-before.png` });
-      await page.evaluate(() => window.sheetsMap.panBy([100, 0], { duration: 0 }));
+      await page.evaluate(() => { window.sheetsMap.panBy([100, 0], { duration: 0 }); });
       await page.waitForFunction(() => window.sheetsMap.loaded() && !window.sheetsMap.isMoving(), null, { timeout: 60000 });
       await page.waitForTimeout(400);
       const after = await page.screenshot({ path: `${out}/${theme}-${zoom}-after.png` });

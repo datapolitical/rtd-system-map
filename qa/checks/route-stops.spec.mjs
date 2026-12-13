@@ -56,7 +56,7 @@ for (const mode of ['bus', 'rail']) test(`${mode}: a line's stops open its arriv
   await sheetPage.settled();
   expect(await page.evaluate(() => window.sheetsPick)).toEqual({ mode, route });
   for (const zoom of [12.99, 13.01, 14.99, 15.01, 16.3]) {
-    await page.evaluate((zoom) => window.sheetsMap.jumpTo({ zoom }), zoom);
+    await page.evaluate((zoom) => { window.sheetsMap.jumpTo({ zoom }); }, zoom);
     await sheetPage.settled();
     expect(await page.evaluate(() => window.sheetsMap.queryRenderedFeatures({ layers: ['route-stops'] }).length)).toBeGreaterThan(0);
   }
