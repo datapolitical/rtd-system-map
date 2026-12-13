@@ -262,9 +262,12 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
 
   function redrawAlerts(latest) {
-    const at = latest?.alerts?.at ?? null;
-    if (!routes || at === drawnAlertsAt) return;
-    drawnAlertsAt = at;
+    // Keyed on the alerts' content, not the feed's timestamp (#485): a new `at` with the same
+    // list redraws nothing. The platform marks are part of the key: they arrive on their own
+    // fetch, after the first alerts may already have drawn.
+    const key = JSON.stringify([latest?.alerts?.list ?? null, platformMarks.size]);
+    if (!routes || key === drawnAlertsAt) return;
+    drawnAlertsAt = key;
     const stationsDrawn = new Map([...stationPoints].map(([id, st]) => [id, platformMarks.has(id) ? { ...st, at: platformMarks.get(id) } : st]));
     alertData = alertFeatures(latest?.alerts, { routes, routeFeatures: routeFeatureList, stops: stopPoints, stations: stationsDrawn, aliases: meta.live?.routes ?? {} });
     map.getSource('live-alerts')?.setData(alertData);
@@ -277,9 +280,14 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (!routes || !tracks || drawnLatest === latest) return;
     drawnLatest = latest;
     const next = vehicleFeatures(latest, routes, meta.live?.routes ?? {}, tracks);
+    const inkFor = new Map(); // one contrast working per route per update, not per vehicle (#485)
     for (const f of next) {
-      const r = routes.get(f.properties.route);
-      f.properties.ink = r.color ? railInk(theme(), r.color).ink : PALETTES[theme()].ground;
+      const routeId = f.properties.route;
+      if (!inkFor.has(routeId)) {
+        const r = routes.get(routeId);
+        inkFor.set(routeId, r.color ? railInk(theme(), r.color).ink : PALETTES[theme()].ground);
+      }
+      f.properties.ink = inkFor.get(routeId);
     }
     // Vehicles jump to each new position (2026-12-09 decision); no gliding.
     const before = new Map(positions.features.map((f) => [f.properties.id, f.properties.side]));

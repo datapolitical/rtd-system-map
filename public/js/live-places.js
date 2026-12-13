@@ -85,12 +85,10 @@ export function settleMarks(map, { positions, alertData, setVehicles, setAlerts,
   const failed = [];
   const guard = (name, fn) => { try { fn(); } catch (e) { failed.push(name); console.warn(`Live: ${name} failed`, e); } };
   const z = map.getZoom();
-  guard('numbers', () => {
-    if (z >= numbersFrom && positions.features.length) {
-      const radius = 5.5 + 2 * Math.min(1, (z - numbersFrom) / 4);
-      if (numbers(map, positions.features, radius)) setVehicles();
-    }
-  });
+  // No numbers step (#485): a vehicle's route number is in its capsule image, and no layer
+  // reads the `side` placeNumbers used to set beside a pin. Running it after every feed
+  // update cost a storm of queryRenderedFeatures plus a second setData redraw cycle for a
+  // property nothing draws. placeNumbers itself stays (tested pure logic, live-numbers.js).
   guard('alerts', () => { if (z >= trainsFrom && alertData.features.length && placeAlerts(map, alertData.features)) setAlerts(); });
   return failed;
 }

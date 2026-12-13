@@ -126,6 +126,26 @@ function capture(map) {
     saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
   }
 }
+const sameValue = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** Set a paint property only when it would actually change (#485): every setPaintProperty
+ * recompiles the layer's expressions, so a restyle that rewrites hundreds of unchanged
+ * layers costs seconds. Returns whether it set anything. */
+function setPaintIfChanged(map, id, prop, value) {
+  if (typeof map.getPaintProperty !== 'function') { map.setPaintProperty(id, prop, value); return true; }
+  let now;
+  try { now = map.getPaintProperty(id, prop); } catch { return false; }
+  if (sameValue(now, value)) return false;
+  map.setPaintProperty(id, prop, value);
+  return true;
+}
+function setFilterIfChanged(map, id, filter) {
+  if (typeof map.getFilter !== 'function') { map.setFilter(id, filter); return true; }
+  let now;
+  try { now = map.getFilter(id); } catch { return false; }
+  if (sameValue(now, filter)) return false;
+  map.setFilter(id, filter);
+  return true;
+}
 function restore(map) {
   if (!saved) return;
   for (const [id, orig] of saved) {
@@ -137,9 +157,9 @@ function restore(map) {
       // they only ever had their filter changed. MapLibre also throws on an undefined
       // paint value, so an unset property is restored to its style-spec default
       // (line-opacity and line-width both default to 1): the same picture.
-      if (orig.type === 'line') for (const p of PAINT) map.setPaintProperty(id, p, orig.paint[p] ?? 1);
+      if (orig.type === 'line') for (const p of PAINT) setPaintIfChanged(map, id, p, orig.paint[p] ?? 1);
     } catch { /* keep restoring the remaining layers */ }
-    try { if (orig.filter !== undefined) map.setFilter(id, orig.filter); } catch { /* as above */ }
+    try { if (orig.filter !== undefined) setFilterIfChanged(map, id, orig.filter); } catch { /* as above */ }
   }
   saved = null;
 }
@@ -222,8 +242,20 @@ const anyOf = (routes) => routes.length ? ['any', ...routes.map(hasRoute)] : fal
  */
 export function applyLiveNow(map, tiers, modes = new Map()) {
   if (typeof map.getStyle !== 'function' || !map.getStyle()) return;
-  restore(map);
-  capture(map);
+  // Capture originals once (#485), adding any layer that arrived since (a sheet installed
+  // after Live first drew). Re-capturing every time meant restoring and rewriting every
+  // layer on each minute change: the 9-10 s stall. Below, each layer is set only when its
+  // new value differs from what it already carries.
+  if (!saved) { capture(map); }
+  else {
+    const have = new Map(map.getStyle().layers.map((l) => [l.id, l]));
+    for (const id of [...saved.keys()]) if (!have.has(id)) saved.delete(id);
+    for (const layer of map.getStyle().layers) {
+      if (saved.has(layer.id)) continue;
+      if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|bus-part-time|bus-part-time-rim|bus-limited|pair-rim|pair-air|pair-air-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
+      saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
+    }
+  }
   if (!tiers?.size) return;
 
   const notRunning = [...tiers].filter(([, t]) => !t.running).map(([r]) => r);
@@ -242,29 +274,27 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
       const idle = notRunningRail.length ? ['in', ['get', 'route'], ['literal', notRunningRail]] : false;
       if (kind === 'rail') {
         const w = idleWidth(orig.paint['line-width'], idle, 1);
-        if (w) map.setPaintProperty(layer.id, 'line-width', w);
-        map.setPaintProperty(layer.id, 'line-opacity', ['case', idle, 0.35, 1]);
+        setPaintIfChanged(map, layer.id, 'line-width', w ?? orig.paint['line-width'] ?? 1);
+        setPaintIfChanged(map, layer.id, 'line-opacity', ['case', idle, 0.35, 1]);
       } else if (kind === 'rail-rim') {
         const w = idleWidth(orig.paint['line-width'], idle, 2.4);
-        if (w) map.setPaintProperty(layer.id, 'line-width', w);
-      } else map.setPaintProperty(layer.id, 'line-opacity', ['case', idle, 0, 1]);
+        setPaintIfChanged(map, layer.id, 'line-width', w ?? orig.paint['line-width'] ?? 1);
+      } else setPaintIfChanged(map, layer.id, 'line-opacity', ['case', idle, 0, 1]);
       continue;
     }
     if (kind === 'letter' || kind === 'letter-disc' || kind === 'letter-chip') {
-      if (notRunningRail.length && orig.filter) {
-        map.setFilter(layer.id, ['all', orig.filter, ['!', ['in', ['get', 'route'], ['literal', notRunningRail]]]]);
-      }
+      if (orig.filter !== undefined) setFilterIfChanged(map, layer.id, notRunningRail.length ? ['all', orig.filter, ['!', ['in', ['get', 'route'], ['literal', notRunningRail]]]] : orig.filter);
       continue;
     }
     // Bus streets: width by the strongest tier running on the street, hairline when none runs.
     // Works on the real production shapes too: a zoom curve or an express/airport `case`
     // around the per-class match (sheetStyle continuous), not just a bare match.
     const expr = liveBusWidth(orig.paint['line-width'], runningByClass, liveIdle);
-    if (expr) map.setPaintProperty(layer.id, 'line-width', expr);
-    map.setPaintProperty(layer.id, 'line-opacity', ['case', liveIdle, 0.35, 1]);
+    setPaintIfChanged(map, layer.id, 'line-width', expr ?? orig.paint['line-width'] ?? 1);
+    setPaintIfChanged(map, layer.id, 'line-opacity', ['case', liveIdle, 0.35, 1]);
     if (kind === 'bus-rim' || kind === 'bus-spine') {
       // The rim and spine belong to frequent streets; under Live they follow the live tier.
-      map.setFilter(layer.id, ['all', orig.filter, ['any', ['!', anyOf(known)], liveFrequent]]);
+      setFilterIfChanged(map, layer.id, ['all', orig.filter, ['any', ['!', anyOf(known)], liveFrequent]]);
     }
   }
 }
