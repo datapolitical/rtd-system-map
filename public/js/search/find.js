@@ -55,7 +55,13 @@ function editWithin(a, b, cap) {
 const EXPAND = { stn: ['station'], sta: ['station'], ctr: ['center'], lightrail: ['light', 'rail'], lrt: ['light', 'rail'] };
 const expand = (tokens) => tokens.flatMap((t) => EXPAND[t] ?? [t]);
 
-function match(tokens, words) {
+// Every token against the word in its place in one whole name, near enough (one slip allowed).
+const inPlaceOf = (tokens, words) => tokens.length === words.length && tokens.every((t, i) => {
+  const w = words[i];
+  return w === t || w.startsWith(t) || (t.length >= 4 && editWithin(t, w, 1) <= 1);
+});
+
+function match(tokens, words, names = []) {
   let total = 0;
   for (const t of tokens) {
     let best = Infinity;
@@ -71,10 +77,7 @@ function match(tokens, words) {
   }
   // The whole name with one slip in it ("Unon Station") is still that name, not a weak match:
   // every token against the word in its place, near enough. Ranked above routes that only end there.
-  const inPlace = tokens.length === words.length && tokens.every((t, i) => {
-    const w = words[i];
-    return w === t || w.startsWith(t) || (t.length >= 4 && editWithin(t, w, 1) <= 1);
-  });
+  const inPlace = inPlaceOf(tokens, words) || names.some((n) => inPlaceOf(tokens, n));
   return (inPlace ? total * 0.3 : total) + words.length * 0.01;
 }
 // The query is the whole name, word for word.
@@ -144,7 +147,7 @@ export function find(index, query) {
     if (score !== null) found.routes.push({ kind: 'route', exact: score <= -9, score: score - (e.r.mode === 'rail' ? 0.5 : 0) + tier * 0.01 + (e.r.wk ?? 99) / 1000, e });
   }
   for (const e of index.stations ?? []) {
-    const score = match(tokens, e.words);
+    const score = match(tokens, e.words, [wordsOf(e.s.label), wordsOf(e.s.name)]);
     if (score !== null) found.stations.push({ kind: 'station', exact: whole(tokens, wordsOf(e.s.label)) || whole(tokens, wordsOf(e.s.name)), score: score + (e.s.served ? 0 : 0.5), e });
   }
   for (const e of index.places ?? []) {
