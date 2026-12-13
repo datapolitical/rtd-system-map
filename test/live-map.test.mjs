@@ -167,12 +167,12 @@ test('Live and Go consume the same accepted reports, aliases, trips and exact po
   const first = vehicleSnapshot(snapshot([row('train', '100X'), noHeading, row('old', 'X', STALE_S + 1), row('bad', '4', 0, NaN)]), routes, { '100X': 'X' }, tracks);
   assert.deepEqual(first.features.map((f) => f.properties.id), ['train', 'no-heading']);
   assert.deepEqual(first.vehicles, [
-    { id: 'train', route: 'X', mode: 'rail', at: [-105, 40], bearing: 90, trip: 'trip' },
-    { id: 'no-heading', route: '4', mode: 'bus', at: [-105, 40], bearing: null, trip: 'trip' },
+    { id: 'train', route: 'X', mode: 'rail', at: [-105, 40], bearing: 90, trip: 'trip', t: at },
+    { id: 'no-heading', route: '4', mode: 'bus', at: [-105, 40], bearing: null, trip: 'trip', t: at },
   ]);
   assert.deepEqual(first.features.map((f) => f.geometry.coordinates), first.vehicles.map((v) => v.at));
   const next = vehicleSnapshot(snapshot([row('train', '100X', 0, 40.002)]), routes, { '100X': 'X' }, tracks);
-  assert.deepEqual(next.vehicles, [{ id: 'train', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'trip' }]);
+  assert.deepEqual(next.vehicles, [{ id: 'train', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'trip', t: at }]);
   assert.deepEqual(vehicleSnapshot(null, routes, {}, tracks), { features: [], vehicles: [] });
 });
 
