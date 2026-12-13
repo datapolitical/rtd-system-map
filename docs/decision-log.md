@@ -1,5 +1,7 @@
 ## Decision log
 
+- 2026-12-13: The Key explains the close view (#492), found by the weekly check's first-timer reading (dark, p05-cc, finding 0a855365be50): no legend on the sheets map said what the solid rail lines, thin bus lines, dashes, station ticks and dots, letter bubbles or lettered-stop squares mean. A Key button above the theme button opens a panel for the drawing on screen — frequency first and largest, then trains, the express shield and airport plane with their pale dashed spine, numbers by a street, a bus hall and lettered stops; stop rings only from sheet 4, part-time dashes only at the overview where they are drawn. Every swatch comes from `style.js`'s constants through `key.js`, never a second drawing. The stop-group box (#198) is unchanged in behaviour; its corner choice now also keeps clear of the Key button and panel. Its place-name avoidance is #431, in parallel.
+
 - 2026-12-13: Chris authorized a Go-only collision experiment for #496 after
   #491. Vehicles keep their true reported positions and headings and jump on
   updates (Principle 1), but no longer reserve space for station/place names.
