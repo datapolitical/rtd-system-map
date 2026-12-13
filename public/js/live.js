@@ -290,18 +290,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     drawnLatest = latest;
     const { features: next, vehicles } = vehicleSnapshot(latest, routes, meta.live?.routes ?? {}, tracks);
     goVehicles = vehicles;
-    const inkFor = new Map(); // one contrast working per route per update, not per vehicle (#485)
-    for (const f of next) {
-      const routeId = f.properties.route;
-      if (!inkFor.has(routeId)) {
-        const r = routes.get(routeId);
-        inkFor.set(routeId, r.color ? railInk(theme(), r.color).ink : PALETTES[theme()].ground);
-      }
-      f.properties.ink = inkFor.get(routeId);
-    }
     // Vehicles jump to each new position (2026-12-09 decision); no gliding.
-    const before = new Map(positions.features.map((f) => [f.properties.id, f.properties.side]));
-    for (const f of next) if (before.get(f.properties.id)) f.properties.side = before.get(f.properties.id);
+    // The capsule image carries its own text and ink. The retired side-number labels'
+    // ink/side fields have no reader, so do not compute or send them with every report.
     draw({ type: 'FeatureCollection', features: next });
     goVersion++;
     scheduleNumbers();
