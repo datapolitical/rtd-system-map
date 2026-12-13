@@ -119,3 +119,9 @@ test('weekly job: a claude-* look.model runs the model step with the token file,
   assert.equal(engineOf('claude-opus-5-5'), 'claude');
   assert.equal(driftPlan({ model: 'claude-opus-5-5', premium: CONFIG.look.premium }).run, false);
 });
+
+test('weekly.mjs command line: the stations file path points at public/data from qa/screen/look', () => {
+  const src = readFileSync(new URL('../qa/screen/look/weekly.mjs', import.meta.url), 'utf8');
+  const rel = src.match(/new URL\('([^']*stations\.geojson)'/)[1];
+  assert.equal(rel, '../../../public/data/stations.geojson');
+});

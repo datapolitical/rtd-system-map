@@ -194,7 +194,7 @@ export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuest
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [run, ...rest] = process.argv.slice(2);
   const get = (k, d) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
-  const stations = JSON.parse(await readFile(new URL('../../public/data/stations.geojson', import.meta.url), 'utf8')).features.map((f) => f.properties);
+  const stations = JSON.parse(await readFile(new URL('../../../public/data/stations.geojson', import.meta.url), 'utf8')).features.map((f) => f.properties);
   const rep = await runWeekly(run, { model: get('--model', MODEL), maxCalls: +get('--max-calls', 60), maxQuestions: +get('--max-questions', 24), stations, ...(get('--scratch') ? { logPrefix: get('--scratch') } : {}), critiqueOnly: rest.includes('--critique-only'), questionsOnly: rest.includes('--questions-only') });
   console.log(JSON.stringify({ stats: rep.stats, seconds: rep.seconds, traceWrong: rep.traceWrong.length, trace: rep.trace.length, right: rep.trace.filter((r) => r.right).length }, null, 1));
 }
