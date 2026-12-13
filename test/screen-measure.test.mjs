@@ -2,7 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makeImage, setPx } from '../qa/screen/pixels.mjs';
-import { glyphNumbers, attach } from '../qa/screen/measure.mjs';
+import { glyphNumbers, attach, railTextOcclusion } from '../qa/screen/measure.mjs';
+
+test('rail visibility distinguishes a touched edge from an erased core', () => {
+  const T = makeImage(30, 40, [240, 240, 240, 255]);
+  const R = makeImage(30, 40);
+  for (let y = 2; y < 38; y++) for (let x = 10; x < 20; x++) {
+    setPx(T, x, y, [30, 130, 200]);
+    setPx(R, x, y, [255, 0, 0]);
+  }
+  const A = { ...T, data: T.data.slice() };
+  for (let y = 12; y < 18; y++) {
+    setPx(A, 10, y, [240, 240, 240]);
+    setPx(A, 11, y, [240, 240, 240]);
+    for (let x = 13; x < 17; x++) setPx(A, x, y, [50, 145, 215]);
+  }
+  const contacts = railTextOcclusion(A, T, R, { line: '#ff0000' }, { line: '#1e82c8' });
+  assert.equal(contacts.mask.reduce((sum, v) => sum + v, 0), 0, 'the core still has the line ink despite edge/halo blending');
+  for (let y = 12; y < 18; y++) for (let x = 10; x < 20; x++) setPx(A, x, y, [240, 240, 240]);
+  const hidden = railTextOcclusion(A, T, R, { line: '#ff0000' }, { line: '#1e82c8' });
+  assert.ok(hidden.mask.reduce((sum, v) => sum + v, 0) > 0, 'a real interruption across the core is detected');
+});
 
 // A 30x8 image: two "letters" (4x6 blocks) of glyph. `landed` marks which glyph pixels show.
 function scene({ hitSecond = 0 }) {

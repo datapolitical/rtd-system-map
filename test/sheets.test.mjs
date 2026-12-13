@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
 import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors } from '../scripts/lib/sheets.mjs';
+import { LOWEST } from '../public/js/sheets/style.js';
+import { railKeepout } from '../scripts/lib/sheets.mjs';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
@@ -1698,6 +1700,24 @@ test('a name set on a route\'s street has a second place off that route, for whe
   assert.deepEqual(n.left, []);
 });
 
+test('a district picked name clears real stop symbols even off its simplified route line', () => {
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const lines = railLines(all([line({ mode: 'rail', route: 'E', color: '#552683', slot: 0 }, [ll(0, -300), ll(0, 300)])]), whole);
+  const marks = stationMarks(all([point({ id: 1, name: 'Central', served: true, hub: true, lines: 'E' }, ll(0, 0))]), lines, whole);
+  const [before] = names(marks, lines, [], whole);
+  const position = [(before.box[0] + before.box[2]) / 2, (before.box[1] + before.box[3]) / 2];
+  const stop = { at: [...position], routes: ['28'] };
+  const [after] = names(marks, lines, [], whole, [], null, undefined, [stop]);
+  assert.deepEqual(after.box, before.box, 'ordinary Network name stays in place');
+  const alt = after.alts.find((a) => a.routes.includes('28'));
+  assert.ok(alt, 'text finds another free place for the selected route');
+  const [x, y] = stop.at;
+  assert.ok(x < alt.box[0] - 4 || x > alt.box[2] + 4 || y < alt.box[1] - 4 || y > alt.box[3] + 4, 'the stop and name remain separate');
+  assert.deepEqual(stop.at, position, 'the real stop never moves');
+});
+
 test('where a line at the side of a pack ends, the lines beside it carry straight on; where one in the middle ends, the others close up', () => {
   const s1 = SHEETS.find((s) => s.opens);
   const pitch = SIZES.rail[s1.id] + SIZES.gap[s1.id];
@@ -2009,6 +2029,47 @@ test('on the whole district a name\'s letters are held to it in pixels, at its s
   }
   const closer = drawSheet({ routes, stations, streets: all([]) }, SHEETS.find((s) => s.opens)).features;
   assert.ok(!closer.some((f) => f.properties.held), 'the other sheets rest at the zoom they are drawn at: their letters stay on the ground');
+});
+
+test('a district name wraps without losing words when its halo would sweep over unrelated rail', () => {
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const lines = railLines(all([
+    line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [ll(0, 0), ll(600, 0)]),
+    line({ mode: 'rail', route: 'B', color: '#C4D600', slot: 0 }, [ll(160, -150), ll(160, 150)]),
+  ]), whole);
+  const marks = stationMarks(all([
+    point({ id: 1, name: 'Central', served: true, hub: true, lines: 'A' }, ll(0, 0)),
+    point({ id: 2, name: 'Harbor Airport', served: true, lines: 'A', end: true }, ll(600, 0)),
+  ]), lines, whole);
+  const streets = [{ cls: 'c15', path: [ll(-100, 100), ll(250, 100)].map((p) => toPx(p, whole.zoom)) }];
+  const first = names(marks, lines, [], whole, streets);
+  const placed = first.find((n) => n.mark.id === 2);
+  assert.ok(placed?.arrow, 'the far name retains its directional arrow');
+  assert.ok(placed.text.includes('\n'), 'a short name can wrap to clear the unrelated rail');
+  assert.equal(placed.text.replace(/\s+/g, ' '), 'Harbor Airport', 'every word is preserved');
+  const scale = 2 ** (LOWEST - whole.zoom);
+  const left = placed.at[0] + (placed.box[0] - placed.at[0]) / scale;
+  assert.ok(left > o[0] + 160 + (SIZES.rail[whole.id] / 2 + 2) / scale, 'the name and halo stay east of the unrelated rail at minimum zoom');
+  assert.deepEqual(names(marks, lines, [], whole, streets), first, 'the same inputs give the same placements');
+});
+
+test('district rail exclusions cover the corridor without changing its real geometry', () => {
+  const whole = SHEETS.find((s) => s.whole), next = SHEETS.find((s) => s.opens);
+  const origin = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([origin[0] + x, origin[1] + y], whole.zoom);
+  const rail = line({ kind: 'rail', slot: -2 }, [ll(0, 0), ll(30, 0)]);
+  const input = [rail, { ...rail, properties: { kind: 'rail', slot: 1 } }];
+  const original = structuredClone(input);
+  const rooms = railKeepout(input, whole);
+  assert.ok(rooms.length > 0, 'city labels have built point exclusions');
+  assert.ok(rooms.every((f) => f.geometry.type === 'MultiPoint' && f.properties.room === 2 * (SIZES.rail[next.id] + SIZES.gap[next.id])), 'overlapping spines share their widest corridor');
+  const points = rooms.flatMap((f) => f.geometry.coordinates.map((c) => toPx(c, whole.zoom)));
+  const scale = 2 ** (next.zoom - whole.zoom);
+  for (let x = 0; x <= 30; x += 0.5) assert.ok(Math.min(...points.map((p) => dist(p, [origin[0] + x, origin[1]]))) * scale < 4, 'continuous coverage up to the next drawing');
+  assert.deepEqual(input, original, 'rail features are untouched');
+  assert.deepEqual(railKeepout(input, next), [], 'higher drawings are unchanged');
 });
 
 test('the whole district is framed on the frequent network, and a line running on past it is named where it leaves (#152)', () => {

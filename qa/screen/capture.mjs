@@ -82,7 +82,7 @@ export async function captureView(session, view, dir) {
     band = bandAt(bs, view.camera.zoom);
     // `move` (the default): the page was opened elsewhere and the camera is set after load, as a pinch ends somewhere.
     // `link`: the page was opened on the address itself (run.mjs opens a fresh page for the view); goTo only waits until it is drawn.
-    actual = await page.evaluate(goTo, { ...view.camera, expectId: band?.id ?? null });
+    actual = await page.evaluate(goTo, { ...view.camera, expectId: band?.id ?? null, route: view.selectedRoute });
   }
   let plant = null;
   if (view.plant) {
@@ -130,7 +130,7 @@ export async function captureView(session, view, dir) {
   const cap = {
     version: 1, id: view.id, set: view.set, why: view.why, theme: view.theme, viewport: view.viewport,
     size: { ...VIEWPORTS[view.viewport] },
-    camera: { requested: view.camera, actual }, drawing: band?.id ?? null, ...(picked ? { picked } : {}), ...(plant ? { plant } : {}), drawingOnScreen: drawing,
+    camera: { requested: view.camera, actual }, drawing: band?.id ?? null, ...(picked ? { picked } : {}), ...(view.selectedRoute ? { selectedRoute: view.selectedRoute } : {}), ...(plant ? { plant } : {}), drawingOnScreen: drawing,
     env: { engine: session.engine, version: session.version, renderer: session.renderer, dpr: VIEWPORTS[view.viewport].dpr },
     classes, controls, hiddenTopLevel: hidden, ...found, routeColours, ...data, arrive: view.arrive ?? 'move', seconds: (Date.now() - t0) / 1000,
   };
