@@ -651,7 +651,7 @@ map.on('idle', townsOnScreen);
 const nameBase = new Map();
 function namesOffChrome() {
   const n = activeDrawing().id;
-  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`].filter((id) => map.getLayer(id));
+  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`].filter((id) => map.getLayer(id));
   if (!ids.length) return;
   for (const id of ids) if (!nameBase.has(id)) nameBase.set(id, map.getFilter(id));
   const box = map.getContainer().getBoundingClientRect();
@@ -1659,13 +1659,22 @@ function markImage(id) {
 // the map inks it with the line's colour and rings it with ground as it does the circles. Its
 // edge is at 192 of 255, and a pixel on screen is 32 steps of it (MapLibre's SDF_PX).
 function discImage(id) {
-  const m = /^letter-disc-([\d.]+)$/.exec(id);
+  const m = /^letter-(disc|square)-([\d.]+)$/.exec(id);
   if (!m) return null;
-  const r = Number(m[1]) * 2;
+  const square = m[1] === 'square';
+  const r = Number(m[2]) * 2;
   const side = Math.ceil(2 * r + 12);
   const data = new Uint8ClampedArray(side * side * 4);
+  // Rounded-square distance (half-size r, corner radius r*0.38) for commuter rail; circle otherwise.
+  const corner = r * 0.38;
   for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
-    const d = Math.hypot(x + 0.5 - side / 2, y + 0.5 - side / 2);
+    const px = Math.abs(x + 0.5 - side / 2), py = Math.abs(y + 0.5 - side / 2);
+    let d;
+    if (!square) d = Math.hypot(px, py);
+    else {
+      const qx = px - (r - corner), qy = py - (r - corner);
+      d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) + (r - corner);
+    }
     const i = (y * side + x) * 4;
     data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (r - d) * 16))], i);
   }

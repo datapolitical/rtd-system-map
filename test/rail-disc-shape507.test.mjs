@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SHEETS, SIZES, toPx, toLonLat, railLines, letters, length } from '../scripts/lib/sheets.mjs';
+import { pickFrom, pickCard } from '../public/js/sheets/pick.js';
+import { keySections } from '../public/js/sheets/key.js';
+
+const sheet = SHEETS.find((s) => s.id === 2);
+const origin = toPx([-105, 39.75], sheet.zoom);
+const at = (x, y) => toLonLat([origin[0] + x, origin[1] + y], sheet.zoom);
+const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
+const all = (features) => ({ type: 'FeatureCollection', features });
+
+// Disc-spacing check (#507 from #316): along every drawn rail line, no stretch
+// may go without a letter disc (which now carries the commuter/light category).
+// Gaps are measured along the line's own path between successive discs, and
+// from each end to its first disc.
+test('every rail stretch has a category-bearing disc within disc-spacing of it', () => {
+  const rail = (route, slot, coords, railKind) => line({ mode: 'rail', route, color: '#57C1E9', slot, railKind }, coords);
+  const routes = all([
+    rail('A', -0.5, [at(0, 0), at(600, 0)], 'commuter'),
+    rail('C', 0.5, [at(0, 0), at(600, 0)], 'light'),
+    rail('E', 0, [0, 600].map((x) => at(x, 0)), 'light'),
+  ]);
+  const lines = railLines(routes, sheet);
+  const discs = letters(lines, [], sheet);
+  const every = SIZES.letterEvery[sheet.id];
+  for (const ln of lines) {
+    const mine = discs.filter((d) => d.route === ln.route);
+    assert.ok(mine.length >= 2, `${ln.route} has discs`);
+    for (const d of mine) assert.equal(d.railKind, ln.route === 'A' ? 'commuter' : 'light');
+    const path = ln.paths[0];
+    const total = length(path);
+    const along = mine.map((d) => {
+      // distance along path to nearest sample point of the disc's centre (discs sit on the path)
+      let best = 0, bd = Infinity, acc = 0;
+      for (let i = 0; i < path.length; i++) {
+        if (i) acc += Math.hypot(path[i][0] - path[i-1][0], path[i][1] - path[i-1][1]);
+        const dd = Math.hypot(path[i][0] - d.at[0], path[i][1] - d.at[1]);
+        if (dd < bd) { bd = dd; best = acc; }
+      }
+      return best;
+    }).sort((a,b)=>a-b);
+    assert.ok(along[0] <= 2 * every, `${ln.route}: first disc ${along[0].toFixed(0)}px from end > ${2*every}`);
+    assert.ok(total - along.at(-1) <= 2 * every, `${ln.route}: last disc ${total-along.at(-1)}px from end`);
+    for (let i = 1; i < along.length; i++) assert.ok(along[i]-along[i-1] <= 2.6 * every, `${ln.route}: disc gap ${along[i]-along[i-1]}px > ${2.6*every}`);
+  }
+});
+
+test('pick text names the family from railKind', () => {
+  assert.equal(pickFrom({ letter: { route: 'A', railKind: 'commuter' } }).note, 'Commuter rail');
+  assert.equal(pickFrom({ letter: { route: 'C', railKind: 'light' } }).note, 'Light rail');
+  assert.equal(pickFrom({ rail: [{ route: 'C', railKind: 'light' }, { route: 'A', railKind: 'commuter' }] }).note, 'Rail');
+  assert.equal(pickCard({ mode: 'rail', route: 'A' }, { railKind: 'commuter' }).note, 'Commuter rail');
+});
+
+test('key shows both shapes when both families are in the data', () => {
+  const sections = keySections({ rail: [{ route: 'C', color: '#009879', railKind: 'light' }, { route: 'A', color: '#57C1E9', railKind: 'commuter' }] });
+  const rows = sections.find((s) => s.id === 'trains').rows.filter((r) => r.swatch.kind === 'letterdisc');
+  assert.deepEqual(rows.map((r) => r.swatch.shape).sort(), ['disc', 'square']);
+  assert.match(rows.find((r) => r.swatch.shape === 'square').label, /Commuter/);
+});

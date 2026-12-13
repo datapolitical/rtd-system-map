@@ -35,7 +35,7 @@ function tangent(points, i) {
 
 export function canonicalTracks(raw, sheet) {
   const tracks = raw.joined.flatMap((line, i) => raw.tracks[i].map((t, run) => ({
-    route: line.route, color: line.color, run, original: t.pts,
+    route: line.route, color: line.color, ...(line.railKind?{railKind:line.railKind}:{}), run, original: t.pts,
     center: t.track.map((p) => [...p]), slots: easedSlots(t.pts),
   }))).sort((a, b) => a.route.localeCompare(b.route, 'en', { numeric: true }) || a.run - b.run);
   if (!tracks.length) return [];
@@ -206,14 +206,14 @@ export function railDrawing(raw, sheet, markStations) {
   function positioned(collect) {
     const lines = new Map();
     for (const track of tracks) {
-      const { route, color } = track;
-      if (!lines.has(route)) lines.set(route, { route, color, paths: [] });
+      const { route, color, railKind } = track;
+      if (!lines.has(route)) lines.set(route, { route, color, ...(railKind ? { railKind } : {}), paths: [] });
       const path = [];
       for (const { slot, points } of slotPieces(track)) {
         const moved = offset(points, slot * raw.pitch);
         path.push(...moved.slice(path.length ? 1 : 0));
         if (!collect) continue;
-        features.push({ type: 'Feature', properties: { kind: 'rail', route, color, slot },
+        features.push({ type: 'Feature', properties: { kind: 'rail', route, color, ...(railKind ? { railKind } : {}), slot },
           geometry: { type: 'LineString', coordinates: points.map((p) => toLonLat(p, sheet.zoom)) } });
         if (!reference.has(route)) reference.set(route, []);
         reference.get(route).push({ points, moved });
