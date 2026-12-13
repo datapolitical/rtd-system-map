@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 // The repo is public. An OpenCode key (prefix oc_sk_) in any committed file is
-// a leak. Tests use a fake value like oc_sk_TESTONLY0000000000, built from
+// a leak. Tests use a made-up value, built from
 // pieces so this file holds no key-shaped text of its own.
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BYTES = 3 * 1024 * 1024;
