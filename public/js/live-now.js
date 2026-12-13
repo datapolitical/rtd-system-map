@@ -338,7 +338,7 @@ export function scheduleLiveNow(map, tiers, modes = new Map(), { idle, budgetMs 
   const gen = planLiveNow(map, tiers, modes);
   const plan = { cancelled: false };
   pendingPlan = plan;
-  const later = idle ?? (typeof requestIdleCallback === 'function' ? (fn) => requestIdleCallback(fn, { timeout: 1000 }) : (fn) => setTimeout(fn, 0));
+  const later = idle ?? (typeof requestIdleCallback === 'function' ? (fn) => requestIdleCallback(fn) : (fn) => setTimeout(fn, 0)); // no forcing timeout: slices wait for real idle, never inside a pan (#485)
   const slice = () => {
     if (plan.cancelled || pendingPlan !== plan) return;
     const t0 = performance.now();

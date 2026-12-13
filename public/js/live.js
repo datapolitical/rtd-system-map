@@ -189,25 +189,34 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   // tile on every feed message; updateData sends only added/changed/removed features (matched
   // by properties.id via the source's promoteId) and the worker reloads only affected tiles.
   // The first send after a (re)install is a full setData, which also seeds the worker's index.
-  const sentCache = new Map(); // source id -> { ready, ids:Set }
+  const sentCache = new Map(); // source id -> { ready, sent: Map<id, JSON string of the feature last sent> }
   function sendFeatures(sourceId, data) {
     const src = map.getSource(sourceId);
     if (!src) return;
-    const cache = sentCache.get(sourceId) ?? { ready: false, ids: new Set() };
+    const cache = sentCache.get(sourceId) ?? { ready: false, sent: new Map() };
     const next = new Map();
-    for (const f of data.features ?? []) { const id = f.properties?.id; if (id != null) next.set(String(id), f); }
+    for (const f of data.features ?? []) { const id = f.properties?.id; if (id != null) next.set(String(id), JSON.stringify(f)); }
     let sent = false;
     if (cache.ready && typeof src.updateData === 'function') {
       try {
-        const add = [], update = [], remove = [];
-        for (const [id, f] of next) (cache.ids.has(id) ? update : add).push(f);
-        for (const id of cache.ids) if (!next.has(id)) remove.push(id);
-        src.updateData({ add, update, remove });
+        // A diff `update` entry is not a feature: it carries {id, newGeometry, addOrUpdateProperties}.
+        // A changed vehicle is therefore sent as remove+add of the whole feature (the worker's
+        // diff handling replaces it and reloads the tiles its old and new places touch);
+        // an unchanged one is not sent at all.
+        const add = [], remove = [];
+        for (const [id, json] of next) {
+          if (cache.sent.get(id) !== json) {
+            if (cache.sent.has(id)) remove.push(id);
+            add.push(JSON.parse(json));
+          }
+        }
+        for (const id of cache.sent.keys()) if (!next.has(id)) remove.push(id);
+        if (add.length || remove.length) src.updateData({ add, remove });
         sent = true;
       } catch { sent = false; }
     }
     if (!sent) { src.setData(data); cache.ready = true; }
-    cache.ids = new Set(next.keys());
+    cache.sent = next;
     sentCache.set(sourceId, cache);
   }
   const draw = (data) => { positions = data; if (routes && map.getStyle?.()) decorate(data); sendFeatures('live-vehicles', data); };
