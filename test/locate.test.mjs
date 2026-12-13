@@ -226,10 +226,26 @@ test('remembered-on + granted auto-starts with no prompt (on load)', async () =>
 
 function fakeDoc() {
   const listeners = new Map();
-  return { hidden: false, listeners,
+  const classes = new Set();
+  return { hidden: false, listeners, classes,
+    documentElement: { classList: { contains: (c) => classes.has(c), add: (c) => classes.add(c), remove: (c) => classes.delete(c) } },
     addEventListener(n, f) { listeners.set(n, f); },
     emit(n) { listeners.get(n)?.({}); } };
 }
+
+test('#522: iOS tip is deferred while Go is on (it would cover the rider dot), shown after on the next fix', async () => {
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage(), doc = fakeDoc();
+  const tip = { hidden: true };
+  const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose: fakeButton(), isAppleMobile: () => true, geolocation: geo, permissions: perms('prompt'), storage, doc });
+  await view.ready;
+  doc.classes.add('go');
+  button.click();
+  assert.equal(tip.hidden, true, 'no tip over the rider in Go');
+  assert.equal(storage.getItem('rtd-locate-tip'), null, 'not marked seen: it still gets its one showing');
+  doc.classes.delete('go');
+  geo.ok({ coords: { longitude: -104.99, latitude: 39.75, accuracy: 20, heading: null } });
+  assert.equal(tip.hidden, false, 'shown on the next fix once Go is off');
+});
 
 test('keyboard/VoiceOver off: the off button turns it off and hides itself', async () => {
   const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), offButton = fakeButton(), storage = fakeStorage();
