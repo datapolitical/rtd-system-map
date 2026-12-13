@@ -5,7 +5,7 @@ import { initLive, GO_FROM, vehicleLayers } from '../public/js/live.js';
 
 // Exercise the controller through its actual button/socket, including map lifecycle events.
 // DOM stubs do not stand in for visual or browser accessibility acceptance (Mac captures do).
-test('enabling during tile loading and changing theme restore vehicles with recolored images', async (t) => {
+async function lifecycle(t, indexState = 'available') {
   const saved = new Map();
   let map = null;
   const replace = (name, value) => { saved.set(name, Object.getOwnPropertyDescriptor(globalThis, name)); Object.defineProperty(globalThis, name, { configurable: true, writable: true, value }); };
@@ -24,7 +24,14 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   replace('matchMedia', () => ({ matches: true }));
   replace('window', { sheetsAll: true }); // main.js sets this at first idle, after the sheets install
   replace('cancelAnimationFrame', () => {});
-  replace('fetch', async (url) => ({ ok: true, json: async () => String(url).endsWith('/live-groups.json') ? {} : { features: [] } }));
+  replace('fetch', async (url) => {
+    if (!String(url).endsWith('/live-groups.json')) return { ok: true, json: async () => ({ features: [] }) };
+    if (indexState === 'offline') throw new Error('Connection failed');
+    return { ok: indexState !== 'missing', json: async () => {
+      if (indexState === 'unreadable') throw new SyntaxError('Invalid JSON');
+      return {};
+    } };
+  });
   let socket;
   replace('WebSocket', class { constructor() { socket = this; } close() {} });
   class TestMap extends EventEmitter {
@@ -161,7 +168,12 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   assert.equal(source().data.features.length, 0, 'a new activation cannot redraw the last session’s snapshot');
   assert.equal(label.textContent, 'Live');
   assert.equal(status.textContent, 'Loading live positions…');
-});
+}
+
+test('enabling during tile loading and changing theme restore vehicles with recolored images', (t) => lifecycle(t));
+for (const indexState of ['missing', 'unreadable', 'offline']) {
+  test(`a ${indexState} Live route index still permits exact positions, updates, theme changes and Live-off cleanup`, (t) => lifecycle(t, indexState));
+}
 
 test('QA hooks are not exposed in production, only when ?qa is asked for', async () => {
   const src = await (await import('node:fs/promises')).readFile(new URL('../public/js/live.js', import.meta.url), 'utf8');

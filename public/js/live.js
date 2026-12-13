@@ -364,7 +364,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       }).catch(() => {}),
       // Built from the same drawings as the tiles; ids cover the whole network, not
       // just loaded tiles. Live off never requests this index or installs state.
-      fetch(new URL('../data/live-groups.json', import.meta.url)).then((r) => { if (!r.ok) throw new Error('No Live route index'); return r.json(); }).then((g) => { routeGroups = g; }),
+      // Publishing requires it, but a failed request must still allow reported positions:
+      // null retains applyLiveNow's existing route-expression path for this session.
+      fetch(new URL('../data/live-groups.json', import.meta.url)).then((r) => { if (!r.ok) throw new Error('No Live route index'); return r.json(); }).then((g) => { routeGroups = g; }).catch(() => { routeGroups = null; }),
     ]).catch((error) => { dataRequest = null; throw error; });
     try {
       [routes, tracks] = await dataRequest;
