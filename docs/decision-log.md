@@ -2350,3 +2350,7 @@ not yet explained and stays open on #417.
   stands `nameBarSlack` px farther off, at one-bar stations too. Names that
   could be kept only far out, or across the PD street, came off their bars
   there; they now take the plain place.
+- 2026-12-13 (#518): laps (≥3× the straight way, ends ≤300 m, reach ≤500 m,
+  a frequent stretch on them) and terminal spurs (≤300 m, ≥1.6× curl,
+  serving a place) are tidied in `simplifyLoops` under the same boarded/
+  place protection as ramps and loops; DESIGN.md "Ramps" amended.

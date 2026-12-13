@@ -121,21 +121,37 @@ test('LAP: a long lap between two junctions is drawn straight, a shorter ratio s
   // The same long lap with nothing frequent on it (wk 60) stays as driven.
   const slow = streets([route('2', [m(0, 0), m(2000, 0)], 60), route('1', [m(0, 0), m(500, 0), m(500, 250), m(700, 250), m(700, 0), m(2000, 0)], 60)]);
   assert.ok(Math.abs(northmost(slow) - 250) < 2, `the infrequent lap is drawn as it is, to y = ${northmost(slow).toFixed(0)} m`);
+  // The same lap with riders boarding on it (stops along the far side) stays
+  // as drawn: a station's own loop (Decatur-Federal, #518 review).
+  const boarded = buildStreets(
+    [route('2', [m(0, 0), m(2000, 0)]), route('1', [m(0, 0), m(500, 0), m(500, 250), m(700, 250), m(700, 0), m(2000, 0)])],
+    new Map(),
+    { precision: 6, stops: [spot(500, 250), spot(700, 250)] },
+  ).streets;
+  assert.ok(Math.abs(northmost(boarded) - 250) < 2, `the boarded lap is drawn as it is, to y = ${northmost(boarded).toFixed(0)} m`);
 });
 
-// Fails if the terminal-spur rule is taken out (#518): a spur curling into a
-// place within PLACE_NEAR is drawn straight to its end; the same spur with
-// no place near keeps its curl.
-test('terminal spur: a curl ending by a place is drawn straight, one ending nowhere is not', () => {
-  const spurRoute = [route('2', [m(0, 0), m(2000, 0)]), route('1', [m(500, 0), m(500, 100), m(600, 100), m(600, 40)])];
-  const near = buildStreets(spurRoute, new Map(), { precision: 6, places: [spot(600, 40)] }).streets;
+// Fails if the terminal-spur rule is taken out (#518): a spur curling at
+// least SPUR_CURL times the straight way and serving a place ends at the
+// place along the spur; the same spur with no place near, an infrequent
+// one, and an ordinary L-turn (ratio ~1.4) keep their shape.
+test('terminal spur: a curl serving a place ends at the place, others keep their shape', () => {
+  const spurRoute = (wk = 15) => [route('2', [m(0, 0), m(2000, 0)]), route('1', [m(500, 0), m(500, 100), m(600, 100), m(600, 40)], wk)];
+  const near = buildStreets(spurRoute(), new Map(), { precision: 6, places: [spot(600, 40)] }).streets;
   const nearOne = withRoutes(near, '1');
   assert.equal(nearOne.length, 1, near.map((f) => f.properties.routes).join(' | '));
-  assert.ok(northmost(nearOne) < 100, `the spur is still drawn round the ramp, to y = ${northmost(nearOne).toFixed(0)} m`);
-  assert.ok(Math.abs(lengthM(nearOne[0]) - Math.hypot(100, 40)) < 5, `${lengthM(nearOne[0]).toFixed(0)} m`);
-  const far = buildStreets(spurRoute, new Map(), { precision: 6, places: [spot(3000, 3000)] }).streets;
-  const farOne = withRoutes(far, '1');
-  assert.ok(reaches(farOne, 500, 100), 'the curl is gone');
+  assert.ok(reaches(nearOne, 600, 100), 'the spur ends by the place');
+  assert.ok(Math.abs(lengthM(nearOne[0]) - 200) < 5, `${lengthM(nearOne[0]).toFixed(0)} m`);
+  const far = buildStreets(spurRoute(), new Map(), { precision: 6, places: [spot(3000, 3000)] }).streets;
+  assert.ok(reaches(withRoutes(far, '1'), 600, 40), 'the curl is gone');
+  const slow = buildStreets(spurRoute(60), new Map(), { precision: 6, places: [spot(600, 40)] }).streets;
+  assert.ok(reaches(withRoutes(slow, '1'), 600, 40), 'the infrequent curl is gone');
+  const lturn = buildStreets(
+    [route('2', [m(0, 0), m(2000, 0)]), route('1', [m(500, 0), m(500, 100), m(600, 100)])],
+    new Map(),
+    { precision: 6, places: [spot(600, 100)] },
+  ).streets;
+  assert.ok(reaches(withRoutes(lturn, '1'), 500, 100), 'the L-turn is gone');
 });
 
 // Fails if the tag is not written, or a street the same in both graphs is tagged too.

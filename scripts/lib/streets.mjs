@@ -224,7 +224,7 @@ const LAP_REACH = 500;
 const LAP_WK_MAX = 20;
 // A terminal spur curling more than this many times the straight way from
 // its junction to its end is drawn straight.
-const SPUR_CURL = 1.3;
+const SPUR_CURL = 1.6;
 // ...and no longer than this: concourse ramps are a couple of hundred metres;
 // a longer curl is a road of its own (a Park-n-Ride's loop road).
 const SPUR_MAX = 300;
@@ -395,29 +395,51 @@ function simplifyLoops(graph, places = [], stops = []) {
         edges[j].stretches = new Set();
       }
     };
-    // A lap between two junctions (Union Station, #518): a stretch three
-    // times longer than the way straight between its ends is the bus going
-    // round the block to come back, ends no more than LAP_CLOSE apart and
-    // reaching no farther than LAP_REACH. DETOUR_CLOSE above is too small
-    // for it and the straight across it is the turn the bus makes, so it is
-    // drawn straight whatever riders board on the lap. A terminal spur
-    // (one loose end) that ends within PLACE_NEAR of a place and curls more
-    // than SPUR_CURL times the straight way is the ramp into that place
-    // (Union Station's bus concourse): the line ends at the place drawn
-    // straight to it, not round the ramp.
+    // A lap between two junctions (#518): a stretch three times longer than
+    // the way straight between its ends, ends no more than LAP_CLOSE apart
+    // and reaching no farther than LAP_REACH, is the bus going round the
+    // block to come back — past DETOUR_CLOSE and LOOP_REACH above. It is
+    // tidied only as served() tidies a detour: a lap riders board on stays
+    // as drawn (a station's own loop at Decatur-Federal, #518 review), one
+    // serving a place ends at the place, and one with neither is drawn
+    // straight, the turn the bus makes. A terminal spur (one loose end,
+    // Union Station's bus concourse) curling at least SPUR_CURL times the
+    // straight way and serving a place the same way ends at the place along
+    // the spur, not round the ramp's far side; an ordinary L-turn (ratio
+    // ~1.4) and a spur nobody boards on stay as drawn. Both only where a
+    // frequent line uses the stretch: on a street with nothing much running,
+    // the shape as driven is the cue there is, and straightening it moved
+    // the ground a carried street name sat on (US 36 at DASH, #518).
     const looseU = liveAt(u).length === 1;
     const looseV = liveAt(v).length === 1;
-    // Only where a frequent line uses the lap: on a street with nothing
-    // much running, the lap as driven is the cue there is, and straightening
-    // it moved the ground a carried street name sat on (US 36 at DASH, #518).
     const frequent = [...set].some((s) => stretches[s].wk != null && stretches[s].wk <= LAP_WK_MAX);
-    const lap = frequent && u !== v && chord > 0 && len >= LAP_TIMES * chord && chord <= LAP_CLOSE && reach <= LAP_REACH;
-    const spurEnd = looseU !== looseV ? nodes[looseU ? u : v] : null;
-    const spur = spurEnd && len <= SPUR_MAX && len >= SPUR_CURL * chord && places.some((q) => dist(spurEnd, q) <= PLACE_NEAR);
-    if (lap || spur) {
-      drop(chainEdges);
-      add(u, v, set);
-      continue;
+    if (frequent && u !== v && chord > 0 && len >= LAP_TIMES * chord && chord <= LAP_CLOSE && reach <= LAP_REACH) {
+      const k = served(chain, true);
+      if (k > 0) {
+        shortEnd(chain, chainEdges, k, len);
+        continue;
+      }
+      if (k === 0) {
+        drop(chainEdges);
+        add(u, v, set);
+        continue;
+      }
+      // k < 0: riders board on the lap; it stays as drawn.
+    }
+    if (frequent && looseU !== looseV && chord > 0 && len <= SPUR_MAX && len >= SPUR_CURL * chord) {
+      const k = served(chain, false);
+      if (k > 0) {
+        // Keep the way from the junction to the place (node k), drop the
+        // rest of the spur past it.
+        const kept = new Set();
+        if (looseV) for (let i = 0; i < k; i++) kept.add(chainEdges[i]);
+        else for (let i = k; i < chainEdges.length; i++) kept.add(chainEdges[i]);
+        for (const j of chainEdges) if (!kept.has(j)) {
+          edgeOf.delete(`${edges[j].a}-${edges[j].b}`);
+          edges[j].stretches = new Set();
+        }
+        continue;
+      }
     }
     if (reach > LOOP_REACH) continue;
     if (u === v) {

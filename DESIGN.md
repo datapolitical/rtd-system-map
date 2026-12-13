@@ -1969,7 +1969,16 @@ streets that no longer met):
   ends within 100 m and no wider than 220 m, is the turn from one road to
   the other and is drawn straight. Where riders board on it (a bus stop
   within 30 m of it and more than 60 m from its ends) it stays as drawn:
-  the bus leaves the street to stop there.
+  the bus leaves the street to stop there. The same rule at three times
+  the straight way, ends within 300 m and reach within 500 m, where a
+  frequent line (headway 20 minutes or better) uses the stretch, is a
+  *lap* round the block: boarded, it stays as drawn; serving a place, it
+  ends at the place; with neither, it is drawn straight. A *spur* (one
+  loose end) under 300 m curling at least 1.6 times the straight way to a
+  place it serves ends at the place along the spur; an ordinary L-turn
+  and a spur nobody boards on stay as drawn. A ramp drawn straight across
+  a concourse is the exception to "turns are drawn square": there is no
+  street grid inside a bus concourse to be square to.
 - *Loops*: a stretch that leaves a junction and comes back to it, no
   farther from it than 220 m, is a turn there. If riders board on it (a
   stop on it, or a station or Park-n-Ride within 60 m of it), it is the
