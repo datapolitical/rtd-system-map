@@ -13,7 +13,7 @@ import { commonNames } from './common-names.mjs';
 import { textWidth } from '../glyphs.mjs';
 import { routeLine } from './routeline.mjs';
 import { stopBearing } from './stops.mjs';
-import { LOWEST } from '../../public/js/sheets/style.js';
+import { LOWEST, RAIL_KEEPOUT } from '../../public/js/sheets/style.js';
 import { routeStopRadius, ROUTE_STOP_STROKE } from '../../public/js/route-stops.js';
 
 /** The sheets: the zoom each is drawn for and which set of bus streets it uses. Sheet 0 is the
@@ -436,6 +436,30 @@ export function resample(path, step = 1) {
   }
   if (dist(out.at(-1), path.at(-1)) > 1e-6) out.push(path.at(-1));
   return out;
+}
+
+/** Invisible point symbols reserve the actual rail corridor for city lettering.
+ * Generated once, never on a camera move; no real feature is changed. */
+export function railKeepout(features, sheet) {
+  if (!sheet.whole) return [];
+  const next = SHEETS.find((s) => s.zoom > sheet.zoom) ?? sheet;
+  const step = RAIL_KEEPOUT.spacing / 2 ** (next.zoom - sheet.zoom);
+  const pitch = Math.max(SIZES.rail[sheet.id] + SIZES.gap[sheet.id], SIZES.rail[next.id] + SIZES.gap[next.id]);
+  const cells = new Map();
+  for (const f of features) {
+    if (f.properties.kind !== 'rail') continue;
+    const paths = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const room = Math.abs(f.properties.slot ?? 0) * pitch;
+    for (const path of paths) for (const p of resample(path.map((c) => toPx(c, sheet.zoom)), step)) {
+      const grid = p.map((v) => Math.round(v / step));
+      const key = grid.join(',');
+      if (!cells.has(key) || cells.get(key).room < room) cells.set(key, { room, at: grid.map((v) => v * step) });
+    }
+  }
+  // MultiPoints share properties and avoid thousands of duplicate feature records.
+  const groups = new Map();
+  for (const { room, at } of cells.values()) (groups.get(room) ?? groups.set(room, []).get(room)).push(toLonLat(at, sheet.zoom));
+  return [...groups].map(([room, coordinates]) => ({ type: 'Feature', properties: { kind: 'rail-room', room }, geometry: { type: 'MultiPoint', coordinates } }));
 }
 
 /** A path moved `by` pixels to its right (the way MapLibre's line-offset goes). */
@@ -4669,6 +4693,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   else for (const l of lines) {
     features.push(feature({ kind: 'rail', route: l.route, color: l.color }, { type: 'MultiLineString', coordinates: l.paths.map((p) => p.map(back)) }));
   }
+  features.push(...railKeepout(features, sheet));
   for (const m of marks) {
     const properties = { kind: 'station', shape: 'bar', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines };
     // A bar is drawn as a short round-ended line; a single stop is a bar of no length: a dot.

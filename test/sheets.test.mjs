@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
 import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
+import { railKeepout } from '../scripts/lib/sheets.mjs';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
@@ -1874,6 +1875,23 @@ test('a district name wraps without losing words when its halo would sweep over 
   const left = placed.at[0] + (placed.box[0] - placed.at[0]) / scale;
   assert.ok(left > o[0] + 160 + (SIZES.rail[whole.id] / 2 + 2) / scale, 'the name and halo stay east of the unrelated rail at minimum zoom');
   assert.deepEqual(names(marks, lines, [], whole, streets), first, 'the same inputs give the same placements');
+});
+
+test('district rail exclusions cover the corridor without changing its real geometry', () => {
+  const whole = SHEETS.find((s) => s.whole), next = SHEETS.find((s) => s.opens);
+  const origin = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([origin[0] + x, origin[1] + y], whole.zoom);
+  const rail = line({ kind: 'rail', slot: -2 }, [ll(0, 0), ll(30, 0)]);
+  const input = [rail, { ...rail, properties: { kind: 'rail', slot: 1 } }];
+  const original = structuredClone(input);
+  const rooms = railKeepout(input, whole);
+  assert.ok(rooms.length > 0, 'city labels have built point exclusions');
+  assert.ok(rooms.every((f) => f.geometry.type === 'MultiPoint' && f.properties.room === 2 * (SIZES.rail[next.id] + SIZES.gap[next.id])), 'overlapping spines share their widest corridor');
+  const points = rooms.flatMap((f) => f.geometry.coordinates.map((c) => toPx(c, whole.zoom)));
+  const scale = 2 ** (next.zoom - whole.zoom);
+  for (let x = 0; x <= 30; x += 0.5) assert.ok(Math.min(...points.map((p) => dist(p, [origin[0] + x, origin[1]]))) * scale < 4, 'continuous coverage up to the next drawing');
+  assert.deepEqual(input, original, 'rail features are untouched');
+  assert.deepEqual(railKeepout(input, next), [], 'higher drawings are unchanged');
 });
 
 test('the whole district is framed on the frequent network, and a line running on past it is named where it leaves (#152)', () => {

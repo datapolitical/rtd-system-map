@@ -80,6 +80,9 @@ export const OPENING = SHEETS.findIndex((s) => s.opens);
 // How far out and in the map goes (main.js); the ground's tiles reach as far (scripts/basemap.mjs).
 export const LOWEST = SHEETS[0].zoom - 0.6;
 export const HIGHEST = SHEETS.at(-1).zoom + 0.6;
+// Whole-district rail reserves lettering space with built points. Line-placement
+// glyphs can vanish on clipped/coarse rail pieces and leave city halos on rail.
+export const RAIL_KEEPOUT = { spacing: 3, size: 8, padding: 1, offsetScale: 3 };
 
 // Must match SIZES in scripts/lib/sheets.mjs: the build places lines side by side at these widths.
 const RAIL = { 0: 3, 1: 3.6, 2: 4.4, 3: 5.6, 4: 8 };
@@ -765,7 +768,12 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // Lettering keeps off the lines: unseen marks along rail and the busiest streets hold their
     // ground. MapLibre places the last layer first: rail's marks, then the route numbers (which
     // sit on their own streets but never on rail), then the streets' marks, then everything above.
-    layer('keep-off', 'symbol', { filter: kind('rail'), ...unseen });
+    layer('keep-off', 'symbol', sheet.whole ? { filter: kind('rail-room'), metadata: { ...band.metadata, 'rtd:collision-only': true },
+      layout: { 'symbol-placement': 'point', 'text-field': 'O', 'text-font': FONT.medium,
+        // The O's half-width covers the corridor's offset, plus air for the halo.
+        'text-size': ['+', RAIL_KEEPOUT.size, ['*', RAIL_KEEPOUT.offsetScale, ['get', 'room']]],
+        'text-padding': RAIL_KEEPOUT.padding, 'text-allow-overlap': true, 'text-rotation-alignment': 'viewport' },
+      paint: { 'text-opacity': 0 } } : { filter: kind('rail'), ...unseen });
     // What a hall is, down its length; placed first, so a street's name gives way to it.
     layer('hall-name', 'symbol', { filter: kind('hall-name'),
       layout: { 'symbol-placement': 'line-center', 'text-field': ['upcase', ['get', 'text']], 'text-font': FONT.medium, 'text-size': 9.5, 'text-letter-spacing': 0.18, 'text-padding': 6 },
@@ -813,6 +821,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
   for (const l of layers) {
     for (const [prop, initial] of Object.entries(SAME[l.type] ?? {})) {
       if (l.type === 'symbol' && !l.layout?.[prop.startsWith('text') ? 'text-field' : 'icon-image']) continue;
+      // Constant zero skips painting these dense invisible points; placement still
+      // reserves their boxes. Other symbol layers retain the shared-program rule.
+      if (prop === 'text-opacity' && l.metadata?.['rtd:collision-only']) continue;
       const v = l.paint?.[prop] ?? initial;
       // A value that follows the zoom can't sit inside a per-feature choice; one that already varies stays.
       if (typeof v === 'object' && !Array.isArray(v)) continue;
