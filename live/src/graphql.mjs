@@ -187,6 +187,24 @@ export function enrichStopsFromPublic(primary, pub) {
   return primary;
 }
 
+/** Fill stop_sequence (column 11) from TripUpdates: trip -> stop -> sequence (#539).
+ * The public VehiclePosition feed carries stop_id but no sequence (job 586 sample). */
+export function enrichSequenceFromTripUpdates(primary, feed) {
+  const byTrip = new Map();
+  for (const e of feed?.entities ?? []) {
+    const u = e.trip_update, trip = u?.trip?.trip;
+    if (!trip) continue;
+    const m = byTrip.get(trip) ?? byTrip.set(trip, new Map()).get(trip);
+    for (const s of u.stops ?? []) if (s.stop && s.sequence != null) m.set(s.stop, s.sequence);
+  }
+  for (const row of primary.list) {
+    if (row[11] != null || !row[9]) continue;
+    const seq = byTrip.get(row[2])?.get(row[9]);
+    if (seq != null) row[11] = seq;
+  }
+  return primary;
+}
+
 /**
  * Fetch every tile with `fetchImpl` (fetch's signature). Resolves to
  * `{ at, list }`; rejects with a SourceError naming the first thing wrong: a tile
