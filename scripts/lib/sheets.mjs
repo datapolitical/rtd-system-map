@@ -4900,7 +4900,10 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       // placed on the ground would drift off its name there. `px` places the disc, `em` its letter
       // (in the letter's own size), and `held` marks it (style.js: letter-chip).
       const held = (b) => {
-        const d = b.at.map((v, i) => v - attachment.center[i]);
+        // A line-end station's chip sits on the station itself, where the line
+        // ends, not floating beside the name past the tip (#523).
+        const at = m.end ? attachment.center : b.at;
+        const d = at.map((v, i) => v - attachment.center[i]);
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };
       };
