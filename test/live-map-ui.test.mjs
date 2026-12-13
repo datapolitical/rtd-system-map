@@ -108,7 +108,9 @@ async function lifecycle(t, indexState = 'available') {
   assert.deepEqual(map.getLayersOrder().slice(-2), ['my-location-halo', 'my-location-dot'], 'the dot and its halo stay on top of every layer');
   // Go's hand-over (#469): from GO_FROM Go's markers draw every vehicle and Live's small marks are off, by zoom range, not by a list of ids.
   assert.equal(map.getLayer('live-go-pill').minzoom, GO_FROM);
+  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], false, 'Go layer starts with its original empty-layer placement');
   live.go.fade(true);
+  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], true, 'Go body stops reserving names only while Go is on');
   for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], true, `${l.id} reserves no name space in Go`);
   const goParts = live.styleParts('dark');
   for (const l of goParts.over.filter((l) => l.source === 'live-vehicles' || l.source === 'live-go')) {
@@ -121,6 +123,7 @@ async function lifecycle(t, indexState = 'available') {
   assert.equal(map.getLayer('live-bus-dots').maxzoom, vehicleLayers().find((l) => l.id === 'live-bus-dots').maxzoom, 'a layer that ends sooner keeps its end');
   assert.equal(JSON.stringify(map.getLayer('live-buses').filter).includes('"!"'), false, 'no filter on a list of ids');
   live.go.fade(false);
+  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], false, 'even the empty Go layer restores its exact original placement');
   for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], l.layout['icon-ignore-placement'], `${l.id} restores exact Live placement`);
   for (const l of live.styleParts('light').over.filter((l) => l.source === 'live-vehicles')) {
     assert.equal(l.layout['icon-ignore-placement'], vehicleLayers().find((v) => v.id === l.id).layout['icon-ignore-placement'], `${l.id} retains Live placement in a new style`);
