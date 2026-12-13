@@ -115,10 +115,11 @@ test('alert placement runs when nothing throws and no vehicle is touched', () =>
   void map;
 });
 
-test('a throwing numbers step does not stop alert marks either', () => {
-  const { calls, args } = settleArgs({ numbers: () => { throw new Error('boom'); } });
-  const orig = console.warn; console.warn = () => {};
-  try { assert.deepEqual(settleMarks({ ...mapWith([[90, 90, 120, 110]]), getZoom: () => 12 }, args), ['numbers']); } finally { console.warn = orig; }
-  assert.equal(calls.alerts, 1);
+test('numbers are not placed at idle (#485): no layer draws the side they would take', () => {
+  let ran = 0;
+  const { calls, args } = settleArgs({ numbers: () => { ran++; throw new Error('boom'); } });
+  assert.deepEqual(settleMarks({ ...mapWith([[90, 90, 120, 110]]), getZoom: () => 12 }, args), []);
+  assert.equal(ran, 0, 'the idle step does not run number placement');
+  assert.equal(calls.alerts, 1, 'alert marks still settle');
 });
 
