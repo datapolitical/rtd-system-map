@@ -23,7 +23,7 @@ async function open(page, theme, commit = null) {
 
 test('healthy zoom 8.75 to 16 and back sends no report @deep', async ({ page }, testInfo) => {
   const before = await kinds(page);
-  await open(page, testInfo.project.use.colorScheme, 'healthy');
+  await open(page, testInfo.project.use.colorScheme, 'healthy-' + testInfo.project.name);
   await page.evaluate(async () => {
     const map = window.sheetsMap;
     const go = (zoom) => new Promise((resolve) => { map.once('moveend', resolve); map.easeTo({ zoom, duration: 1000, essential: true, easing: (t) => t }); });
@@ -36,24 +36,24 @@ test('healthy zoom 8.75 to 16 and back sends no report @deep', async ({ page }, 
   }
 });
 
-test('injected JS error reaches the collector @deep', async ({ page }) => {
+test('injected JS error reaches the collector @deep', async ({ page }, testInfo) => {
   const before = await kinds(page);
-  await open(page, 'light', 'inj-js-error');
+  await open(page, 'light', 'inj-js-error-' + testInfo.project.name);
   await page.evaluate(() => window.dispatchEvent(new ErrorEvent('error', { error: new TypeError('injected #305') })));
   await expect.poll(async () => count(await kinds(page), 'js-error')).toBeGreaterThan(count(before, 'js-error'));
 });
 
-test('injected tile failure reaches the collector @deep', async ({ page }) => {
+test('injected tile failure reaches the collector @deep', async ({ page }, testInfo) => {
   const before = await kinds(page);
   await page.route(/\/tiles\/(sheet|routes)-/, (route) => route.abort('failed'));
-  await open(page, 'light', 'inj-tile');
+  await open(page, 'light', 'inj-tile-' + testInfo.project.name);
   await page.evaluate(() => { window.sheetsMap.easeTo({ zoom: window.sheetsMap.getZoom() + 0.5, duration: 500, essential: true }); });
   await expect.poll(async () => count(await kinds(page), 'tile-failed')).toBeGreaterThan(count(before, 'tile-failed'));
 });
 
-test('injected transit gap reaches the collector @deep', async ({ page }) => {
+test('injected transit gap reaches the collector @deep', async ({ page }, testInfo) => {
   const before = await kinds(page);
-  await open(page, 'light', 'inj-gap');
+  await open(page, 'light', 'inj-gap-' + testInfo.project.name);
   await page.evaluate(async () => {
     const map = window.sheetsMap;
     // A false filter, not visibility: the drawing handoff owns visibility
