@@ -1421,7 +1421,10 @@ export function names(marks, lines, discs, sheet, streets = []) {
           // A pointing name stands on the frame's side of its line, its arrow at the end toward the edge.
           if (pointer && dx * pointer >= 0) continue;
           const n = Math.hypot(dx, dy);
-          const off = (rail / 2 + 5 + Math.abs((half[0] * dx + half[1] * dy) / n)) * reach;
+          // Leave a pixel of breathing room for the fixed-size halo beside a
+          // district station mark; its line can otherwise graze the halo's corner.
+          const nameGap = sheet.whole && !pointer ? 6 : 5;
+          const off = (rail / 2 + nameGap + Math.abs((half[0] * dx + half[1] * dy) / n)) * reach;
           const at = [c[0] + (dx / n) * off, c[1] + (dy / n) * off];
           const x0 = at[0] + (dx > 0 ? 0 : dx < 0 ? -w : -w / 2);
           // Beside its bar the name is level with it, and the row of letters hangs below.
