@@ -6,7 +6,7 @@
 #     were later undone included; binary files too),
 #   - every commit message and author/committer name in BASE..HEAD,
 #   - every file under OUTDIR.
-# For each: the exact KEY (when set) and anything shaped like an OpenCode key (the prefix oc, sk, then 8+ characters).
+# For each: the exact keys (KEY, KEY_OR, KEY_KILO when set) and anything shaped like an OpenCode key (the prefix oc, sk, then 8+ characters).
 # Exit 0 clean, 1 found, 2 could not check. Never prints what matched.
 # (A blob that is compressed hides its text from this scan; the job's checkout
 # is plain files, so only a job that compresses a key on purpose gets past.)
@@ -14,8 +14,10 @@ set -u
 BASE=${1:-}
 HEAD_REF=${2:-}
 OUTDIR=${3:-}
-KEY=${KEY:-}
-PAT='oc_sk_[A-Za-z0-9_]{8,}'
+# Exact values: KEY (OpenCode), KEY_OR (OpenRouter), KEY_KILO (Kilo); any may be empty.
+KEYS=()
+for k in "${KEY:-}" "${KEY_OR:-}" "${KEY_KILO:-}"; do [ -z "$k" ] || KEYS+=("$k"); done
+PAT='oc_sk_[A-Za-z0-9_]{8,}|sk-or-v1-[A-Za-z0-9]{16,}'
 
 fail() { echo "scan-outgoing: $1" >&2; exit 2; }
 
@@ -37,7 +39,7 @@ g() {
 }
 # scan_file FILE
 scan_file() {
-  [ -z "$KEY" ] || g -aqF -e "$KEY" -- "$1"
+  for k in ${KEYS[@]+"${KEYS[@]}"}; do g -aqF -e "$k" -- "$1"; done
   g -aqE -e "$PAT" -- "$1"
 }
 
@@ -55,7 +57,7 @@ git log --format='%an %ae %cn %ce%n%B' "$BASE..$HEAD_REF" > "$T/msgs" 2>/dev/nul
 scan_file "$T/msgs"
 
 # 3. The job's output folder.
-[ -z "$KEY" ] || g -arlF -e "$KEY" -- "$OUTDIR"
+for k in ${KEYS[@]+"${KEYS[@]}"}; do g -arlF -e "$k" -- "$OUTDIR"; done
 g -arlE -e "$PAT" -- "$OUTDIR"
 
 [ "$FOUND" = 1 ] && exit 1
