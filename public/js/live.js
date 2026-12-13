@@ -489,19 +489,19 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   // A route's capsule at a text size: the image is made when first needed (and again after a new style), its text drawn into it.
   let fontLoad = null;
-  function pillOf(route, text = shortRoute(route), size = LIVE_TEXT.bus) {
-    const key = `${route}|${size}`, known = pillFor.get(key);
+  function pillOf(route, text = shortRoute(route), size = LIVE_TEXT.bus, gold = false) {
+    const key = `${route}|${size}|${gold ? 'gold' : ''}`, known = pillFor.get(key);
     if (known && map.hasImage(known.name)) return known;
     if (typeof document !== 'undefined' && document.fonts && !document.fonts.check(FONT_CHECK)) {
       // The page's face is not in yet: draw nothing this round rather than a capsule in another face.
       fontLoad ??= document.fonts.load(FONT_CHECK).catch(() => {}).then(() => { fontLoad = null; pillFor = new Map(); goVersion++; if (on) refresh(); });
       return null;
     }
-    const fill = fillOf(route), ink = inkOn(fill), name = `cap-${theme()}-${size}-${fill.slice(1)}-${text}`;
+    const fill = fillOf(route), ink = inkOn(fill), name = `cap-${theme()}-${size}-${fill.slice(1)}-${text}${gold ? '-gold' : ''}`;
     try {
       const ratio = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 2)));
       const isRail = routes?.get(route)?.mode === 'rail';
-      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c,
+      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size, ...(gold ? { ring: '#caa116' } : {}) }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c,
         dot: `dot-${isRail ? 'r' : 'b'}-${theme()}-${fill.slice(1)}`, ...(isRail ? {} : { dotHeading: `dot-heading-${theme()}-${fill.slice(1)}` }) }; })();
       if (!map.hasImage(name)) map.addImage(name, made.c.data, { pixelRatio: made.c.pixelRatio });
       const r = isRail ? DOT.rail : DOT.bus, dotTheme = isRail ? 'light' : theme();
@@ -610,7 +610,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       // bubbleData hands over fresh records. Decorate those in place, as Live does,
       // instead of copying every feature and property object a second time.
       for (const f of data.features) {
-        const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size);
+        const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size, !!f.properties.gold);
         if (!made) continue;
         const bearing = f.properties.bearing;
         Object.assign(f.properties, { pill: made.name, text }, bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh]));

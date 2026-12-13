@@ -2453,6 +2453,23 @@
       "confidence": "data verification; no recorded screenshot camera"
     },
     {
+      "id": "535-marker-sizes",
+      "issue": 535,
+      "place": "Downtown, 16th/17th St and Champa, about z16",
+      "said": "bus markers are drawn at different sizes (52 large; 0 and 15 small; 83L/38/20/FR/15L medium) with no visible reason",
+      "kind": "marker-size",
+      "caught_by": ["marker-size"],
+      "seen_on": ["88328544"],
+      "latest": { "build": "88328544", "looked": "2026-12-13", "status": "still there on 88328544; fixed by mini/marker-size unifying pill sizes" },
+      "theme": "dark",
+      "zoom": 16,
+      "points": [[-104.9995, 39.7505], [-104.9985, 39.7495]],
+      "radius_px": 40,
+      "found_by": "Chris, live site, iPhone, dark, downtown, 2026-12-13 12:46 MST (issue #535)",
+      "pinned_by": "Worker rtd-system-map-390, from Chris's capture on deploy 88328544",
+      "confidence": "clear: Go MARKER_TEXT tiers 13/11/10 (go.js:156,201-203); Live bus 12px vs rail 13px (live-markers.js:88)"
+    },
+    {
       "id": "524-live-next-stop-arrows",
       "issue": 524,
       "place": "16th Street downtown Denver",
