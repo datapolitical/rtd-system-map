@@ -779,7 +779,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (sheet.whole || continuous) layer('letter-chip', 'symbol', { filter: kind('letter', ['all', held, namePlace, fixedName, ['!', nameCovers]]),
       layout: { 'icon-image': `letter-disc-${chipRadius}`, 'icon-size': small / chipRadius, 'icon-offset': ['get', 'px'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
         'text-field': ['get', 'route'], 'text-font': FONT.bold, 'text-size': small * LETTER_TEXT, 'text-offset': ['get', 'em'], 'text-allow-overlap': true, 'text-ignore-placement': true },
-      paint: { 'icon-color': railLine, 'icon-halo-color': c.ground, 'icon-halo-width': 1.5, 'text-color': unless(onRail, letterInk, byColor('ink', ['get', 'ink'], FADE.line)) } });
+      // A held chip belongs to the station name, as the name layer above reads: full while a bus
+      // is picked (Go) or its own line is, faded only under another picked rail line (#495).
+      paint: { 'icon-color': unless(['any', onRail, ['!=', BUS, '']], lineInk, byColor('line', ['get', 'color'], FADE.line)), 'icon-halo-color': c.ground, 'icon-halo-width': 1.5, 'text-color': unless(['any', onRail, ['!=', BUS, '']], letterInk, byColor('ink', ['get', 'ink'], FADE.line)) } });
     // A far end named where its line goes off a phone's screen carries an arrow at the end itself
     // (`pointer`: the build), held to the name in pixels and turned toward it; the font has no
     // arrows, so the page draws it (main.js, pointer-arrow), inked as the name is.

@@ -54,15 +54,16 @@ test('a bus number takes a side that misses a badge disc', () => {
   assert.notEqual(f.properties.side, 'b');
 });
 
-test('a name or badge yields to a vehicle: the body takes part in placement and always draws; its pointer does not', () => {
-  for (const layers of [vehicleLayers(), goLayers()]) {
+test('Live names still yield to vehicle bodies; Go vehicles neither collide nor reserve name space (#496)', () => {
+  for (const [go, layers] of [[false, vehicleLayers()], [true, goLayers(true)]]) {
     for (const l of layers) {
       assert.equal(l.layout['icon-allow-overlap'], true, `${l.id} always draws, at the true place`);
       const tip = /tip/.test(l.id);
-      assert.equal(l.layout['icon-ignore-placement'], tip, tip ? `${l.id}: a pointer alone does not clear names` : `${l.id}: a name that would sit under this body drops`);
+      assert.equal(l.layout['icon-ignore-placement'], go || tip, `${l.id}: only Go bodies stop reserving name space`);
     }
   }
   assert.ok(vehicleLayers().every((l) => !l.layout['text-field']), 'no text beside a vehicle to move: it is in the capsule');
+  assert.equal(goLayers().find((l) => l.id === 'live-go-pill').layout['icon-ignore-placement'], false, 'empty Go layer keeps its original value outside Go');
 });
 
 const at = 1_800_000_000;
