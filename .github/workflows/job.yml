@@ -240,20 +240,20 @@ jobs:
             git status --porcelain | head -n 8 > "$OUT/uncommitted"
             git commit -q -m "job $JOB_ID: files left uncommitted when the job ended" || stop "$UNCHECKED"
           fi
-          # The repo is public. Push nothing if any commit being pushed (every
-          # patch and message, not just the net diff) or the output folder holds
-          # the OpenCode key (exact value) or anything shaped like one. Nothing
-          # that matched is ever printed.
-          git log -p --format=%B "$BASE"..HEAD > "$RUNNER_TEMP/pushed.patch" 2>/dev/null || stop "$UNCHECKED"
-          LEAK=0
-          if [ -n "${KEY:-}" ]; then
-            grep -aqF -e "$KEY" "$RUNNER_TEMP/pushed.patch" && LEAK=1
-            grep -arlF -e "$KEY" "$OUT" >/dev/null 2>&1 && LEAK=1
-          fi
-          grep -aqE 'oc_sk_[A-Za-z0-9_]{8,}' "$RUNNER_TEMP/pushed.patch" && LEAK=1
-          grep -arlE 'oc_sk_[A-Za-z0-9_]{8,}' "$OUT" >/dev/null 2>&1 && LEAK=1
-          rm -f "$RUNNER_TEMP/pushed.patch"
-          [ "$LEAK" = 1 ] && stop "secret-like text in the job's output; nothing pushed"
+          # The repo is public. Push nothing if anything being pushed (every
+          # blob, binary or not, merges included, and every commit message) or
+          # the output folder holds the OpenCode key (exact value) or anything
+          # shaped like one. The script prints nothing it matched.
+          # The script comes from the base commit, not the checkout, so a job
+          # cannot edit the check it is judged by.
+          git show "$BASE:.github/scripts/scan-outgoing.sh" > "$RUNNER_TEMP/scan-outgoing.sh" 2>/dev/null || stop "$UNCHECKED"
+          SCAN=0
+          bash "$RUNNER_TEMP/scan-outgoing.sh" "$BASE" HEAD "$OUT" || SCAN=$?
+          case "$SCAN" in
+            0) ;;
+            1) stop "secret-like text in the job's output; nothing pushed" ;;
+            *) stop "$UNCHECKED" ;;
+          esac
           HEAD_SHA=$(git rev-parse HEAD)
           RC=$(cat "$OUT/agent-rc" 2>/dev/null || echo 91)
           if [ "$HEAD_SHA" != "$BASE" ]; then
