@@ -5,8 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  isKeyNameLayer, isKeyAlertLayer, keyNameLayerIds, keyAlertLayerIds,
+  isKeyNameLayer, isKeyAlertLayer, isKeyRouteLayer, keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds,
   distinctCount, slotScore, compareSlotScores, chooseSlot, coversProtected,
+  stationNameShown, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries,
+  boxesIntersect, polylineIntersectsRect, nameIdentity, routeIdentity,
 } from '../public/js/sheets/key-slot.js';
 
 const layer = (id, type = 'symbol', extra = {}) => ({ id, type, layout: {}, ...extra });
@@ -84,6 +86,106 @@ test('main.js scores corners with names and alert marks, as actually drawn', () 
   assert.match(main, /from '\.\/key-slot\.js'/, 'the corner scoring lives in key-slot.js');
   assert.match(main, /keyNameLayerIds\(/, 'place and station names join the count');
   assert.match(main, /keyAlertLayerIds\(/, 'Live alert marks join the count');
-  assert.match(main, /coversProtected\(/, 'a corner the map has slid a name or mark under is given up on settling');
-  assert.match(main, /chooseSlot\(free, slotCovers\)/, 'the least-covering free corner is chosen, protected first');
+  assert.match(main, /coversProtected\(scores/, 'a corner the map has slid a name or mark under is given up on settling');
+  assert.match(main, /chooseSlot\(free,/, 'the least-covering free corner is chosen, protected first');
+});
+
+// Gate 482 round 2 (#431): a name already dropped under the key (#435 filter /
+// #366 keepout marks) must still count against that corner, from its source box,
+// and route-number lists steer the key below names/marks.
+
+test('route-number layers are a protected tier of their own, below names and marks', () => {
+  const layers = [
+    layer('bus-number-3'), layer('bus-stack-3'), layer('picked-number-3'), layer('picked-stack-3'),
+    layer('bus-street-3'), layer('street-name-3'), layer('live-buses'),
+    layer('bus-number-3', 'symbol', { layout: { visibility: 'none' } }),
+  ];
+  assert.deepEqual(keyRouteLayerIds(layers), ['bus-number-3', 'bus-stack-3', 'picked-number-3', 'picked-stack-3']);
+  assert.ok(isKeyRouteLayer(layer('bus-stack-2.5')));
+  assert.ok(!isKeyRouteLayer(layer('bus-street-3')));
+});
+
+test('ranking: names and marks first, then route numbers, then network', () => {
+  const clearBusy = slotScore({ network: 999, names: 0, marks: 0, routes: 0 });
+  const routeOnly = slotScore({ network: 0, names: 0, marks: 0, routes: 1 });
+  const nameOnly = slotScore({ network: 0, names: 1, marks: 0, routes: 0 });
+  assert.ok(compareSlotScores(clearBusy, routeOnly) < 0, 'covering no route list beats covering one, however much network');
+  assert.ok(compareSlotScores(routeOnly, nameOnly) < 0, 'names and marks outrank route numbers');
+  const scores = {
+    'top-left': { network: 0, names: 0, marks: 0, routes: 1 }, // "19, 52" under the key
+    'bottom-left': { network: 500, names: 0, marks: 0, routes: 0 },
+  };
+  assert.equal(chooseSlot(['top-left', 'bottom-left'], (s) => scores[s]), 'bottom-left');
+  assert.equal(coversProtected({ names: 0, marks: 0, routes: 1 }), true, 'a settled corner over a route list is re-chosen');
+  assert.equal(coversProtected({ names: 0, marks: 0, routes: 0 }), false);
+});
+
+test('a station name shows only in the place the layer filter picks (namePlace)', () => {
+  const primary = { under: '|28|', railUnder: '|A|' };
+  assert.ok(stationNameShown(primary, {}));
+  assert.ok(!stationNameShown(primary, { bus: '28' }), 'gives way to a picked bus route running under it');
+  assert.ok(!stationNameShown(primary, { rail: 'A' }));
+  const alt = { alt: '|28|', railAlt: '|A|' };
+  assert.ok(!stationNameShown(alt, {}), 'an alternate place shows only for the pick it names');
+  assert.ok(stationNameShown(alt, { bus: '28', rail: 'A' }));
+  assert.ok(!stationNameShown({ edge: 'x' }, {}), 'edge alternates never show');
+});
+
+test('a station name hidden by the key itself still counts against its corner (bx box)', () => {
+  // Mirrors the pan case: point projected to (100, 170), measured box from the build.
+  const at = () => ({ x: 100, y: 170 });
+  const name = { properties: { nid: '0.0', name: 'Union Station', bx: '-60,-40,-10,-10' }, geometry: { type: 'Point', coordinates: [-105, 39.75] } };
+  const alt = { properties: { nid: '0.1', name: 'Union Station', bx: '-60,-40,-10,-10', alt: '|28|' }, geometry: { type: 'Point', coordinates: [-105, 39.75] } };
+  const KEY = { left: 12, top: 122, right: 184, bottom: 200 };
+  const entries = stationEntries([name, { ...name }, alt], at, {});
+  assert.equal(entries.length, 1, 'tiles duplicate a name once; the unpicked alternate does not show');
+  assert.ok(boxesIntersect(entries[0].box, KEY), 'its measured box runs under the key rect though nothing is rendered there');
+  assert.equal(nameIdentity({ layer: { id: 'name-3' }, properties: name.properties, geometry: name.geometry }), entries[0].id, 'source and rendered name are one identity');
+  assert.ok(!boxesIntersect(entries[0].box, { left: 200, top: 400, right: 300, bottom: 500 }));
+});
+
+test('a place name dropped by the keepout marks counts from its source point and size', () => {
+  const at = () => ({ x: 103, y: 160 });
+  const riverfront = { properties: { name: 'Riverfront', class: 'neighbourhood', rank: 21 }, geometry: { type: 'Point', coordinates: [-105.002, 39.755] } };
+  const KEY = { left: 12, top: 122, right: 184, bottom: 200 };
+  const entries = placeEntries([riverfront, { ...riverfront }], at, { sizeFor: () => ({ size: 10, spacing: 0.22 }), named: new Set() });
+  assert.equal(entries.length, 1, 'one place, however many tiles carry it');
+  assert.ok(boxesIntersect(entries[0].box, KEY));
+  const named = placeEntries([{ properties: { name: 'union station north', class: 'neighbourhood', rank: 41 }, geometry: riverfront.geometry }], at, { sizeFor: () => ({ size: 10, spacing: 0.22 }), named: new Set(['UNION STATION NORTH']) });
+  assert.equal(named.length, 0, 'a place sharing a station name is not lettered twice, so it is not counted');
+});
+
+test('a route list whose run passes under the key counts, rendered or not', () => {
+  const project = ([x, y]) => ({ x, y });
+  const line = { properties: { kind: 'bus-label', label: '19, 52' }, geometry: { type: 'LineString', coordinates: [[114, 119], [151, 143]] } };
+  const stack = { properties: { kind: 'bus-stack', label: '0, 15\n38, 52', angle: 0 }, geometry: { type: 'Point', coordinates: [150, 180] } };
+  const KEY = { left: 12, top: 122, right: 184, bottom: 200 };
+  const [lineEntry, stackEntry] = routeEntries([line, stack], project, 10);
+  assert.ok(polylineIntersectsRect(lineEntry.points, KEY, 18), 'the label run crosses the key top edge at 375px');
+  assert.ok(boxesIntersect(stackEntry.box, KEY), 'a stacked list centred in the corner counts');
+  assert.equal(routeIdentity({ properties: { label: '19, 52' } }), lineEntry.id, 'rendered and source runs are one route list');
+  assert.ok(polylineIntersectsRect([{ x: 122, y: 207 }, { x: 158, y: 231 }], KEY, 18), 'the run just below the key at 390px, glyphs beside the street, still counts');
+  assert.ok(!polylineIntersectsRect([{ x: 122, y: 240 }, { x: 158, y: 260 }], KEY, 18));
+});
+
+test('hall and landmark names count from their source points, clear air included', () => {
+  const at = () => ({ x: 150, y: 160 });
+  const halls = hallEntries([{ properties: { text: 'Civic Center', r: 10 }, geometry: { type: 'Point', coordinates: [0, 0] } }], at, 11);
+  assert.ok(boxesIntersect(halls[0].box, { left: 12, top: 122, right: 184, bottom: 200 }));
+  const marks = landmarkEntries([{ properties: { name: 'Somewhere', tier: 1 }, geometry: { type: 'Point', coordinates: [0, 0] } }], at);
+  assert.ok(boxesIntersect(marks[0].box, { left: 12, top: 122, right: 184, bottom: 200 }));
+  assert.ok(!boxesIntersect(marks[0].box, { left: 300, top: 400, right: 360, bottom: 460 }));
+});
+
+test('main.js scores corners from source boxes (hidden names count) plus rendered, on settling only', () => {
+  const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  for (const call of ['stationEntries(', 'placeEntries(', 'hallEntries(', 'landmarkEntries(', 'routeEntries(', 'slotScores(']) {
+    assert.ok(main.includes(call), call);
+  }
+  assert.match(main, /querySourceFeatures\(source,/, 'station/hall/route boxes come from source features, not the rendered frame');
+  assert.match(main, /function slotSourceEntries\(\)/, 'source boxes are built once per settling, from the sheet source');
+  const moving = main.slice(main.indexOf('function keyMoving'), main.indexOf('function placeKey'));
+  assert.ok(!moving.includes('slotScores'), 'no symbol or source queries while the map moves');
+  assert.match(main, /map\.on\('moveend', placeKey\)/);
+  assert.match(main, /map\.on\('idle', placeKey\)/);
 });

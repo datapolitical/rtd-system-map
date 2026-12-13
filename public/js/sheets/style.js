@@ -261,7 +261,7 @@ export const GROUP_INK = { light: ['#3a4560', '#b4441c', '#22775a'], dark: ['#c9
 const groupInk = ['to-string', ['%', ['coalesce', ['get', 'li'], 0], GROUP_INK.light.length]];
 
 // Station name size per sheet (SIZES.name in the build).
-const NAME_SIZE = { 0: 11, 1: 11.5, 2: 11.5, 3: 13, 4: 14.5 };
+export const NAME_SIZE = { 0: 11, 1: 11.5, 2: 11.5, 3: 13, 4: 14.5 };
 
 // A city at or under this rank in the tiles (Denver, Boulder, Aurora) is set a size up and a little brighter.
 export const PLACE_MAJOR_RANK = 8;

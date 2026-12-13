@@ -2906,12 +2906,16 @@ How it is built:
   the top edge, bottom left and right above the sheet and theme buttons) it
   takes one clear of the lettered stops and of the open card, keeps it while
   it stays clear, and otherwise moves to the clear corner covering the least
-  of what a rider would lose under it: a place or station name, or a Live
-  alert mark (a closed stop's X first), counts before the network lines, as
-  actually drawn, so a corner covering none beats any corner covering some,
-  and if every clear corner covers one the least-covering corner is taken
-  and the key stays on screen (#431). Only the key moves: names, alert marks
-  and vehicles are never shifted or hidden for it. While the map moves it
+  of what a rider would lose under it, in this order: a place or station name,
+  or a Live alert mark (a closed stop's X first), then a route-number list —
+  the numbers a rider acts on (Principle 1) — then the network lines, as
+  actually drawn and as their source features put them, so a name or route
+  list the key's own keep-out has already dropped still counts against its
+  corner and sends the key moving when the map stops (#431). A corner
+  covering none beats any corner covering some, and if every clear corner
+  covers one the least-covering corner is taken and the key stays on screen.
+  Only the key moves: names, route lists, alert marks and vehicles are never
+  shifted or hidden for it. While the map moves it
   stays where it is and fades out if its corner comes over a stop or the
   stops leave the screen; once the map stops it fades in again, moved if
   need be. A tap opens the full table on
