@@ -5,6 +5,26 @@ import { DRAWINGS, drawingAt } from './style.js';
 
 export const drawingId = ({ metadata }) => metadata?.['rtd:drawing'];
 
+// Shared layers can sit at a different anchor in the opening-only style (landmarks go
+// before its first symbol). Restore the full style's relative order as drawings arrive:
+// an old anchor left in place can otherwise put a drawing's lines over its own names.
+export function installDrawingLayers(map, specs) {
+  let before;
+  for (let i = specs.length - 1; i >= 0; i--) {
+    const spec = specs[i];
+    if (!map.getLayer(spec.id)) {
+      // A part's owner may not have installed its source yet (#416). A missing layer
+      // must never anchor the next insertion: MapLibre would drop that layer too.
+      if (spec.source && !map.getSource(spec.source)) continue;
+      map.style.addLayer(spec, before, { validate: false });
+    } else if (before) {
+      const order = map.getLayersOrder();
+      if (order.indexOf(spec.id) > order.indexOf(before)) map.style.moveLayer(spec.id, before);
+    }
+    if (map.getLayer(spec.id)) before = spec.id;
+  }
+}
+
 function warm(needed, target, active, moving) {
   const index = DRAWINGS.indexOf(target);
   // Keep both neighbours ready for a reversal. If the camera skips ahead
