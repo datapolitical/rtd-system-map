@@ -802,7 +802,10 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       layout: { 'text-field': 'O', 'text-font': FONT.medium, 'text-size': STOP_ROOM, 'text-allow-overlap': true, 'text-padding': 1.5, 'text-rotation-alignment': 'viewport' },
       paint: { 'text-opacity': 0 } });
     // RTD's stop groups: the table itself is a key on the screen (main.js, placeKey), not on the map.
-    if (n >= 2) {
+    // The squares exist only from sheet 3 (scripts/lib/sheets.mjs, groupStreetFrom, where the
+    // stops' own letters take over at stopFrom): no layer before it, so its band is the markers'
+    // threshold the key follows (#521).
+    if (n >= 3) {
       // A lettered stop's letter on its street, in the table's square: placed first of all, so
       // nothing is set over it (the build kept route numbers and names off it).
       layer('group-stop', 'symbol', { filter: kind('group-stop'),
