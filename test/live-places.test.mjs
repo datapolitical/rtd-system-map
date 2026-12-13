@@ -1,7 +1,7 @@
 // #366: Live's alert marks never sit on a name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { candidates, chooseOffset, boxAt, HALF, HOME, TAG, nameLayerIds, placeAlerts, settleMarks } from '../public/js/live-places.js';
+import { candidates, chooseOffset, boxAt, HALF, HOME, TAG, nameLayerIds, placeAlerts, settleMarks, VEHICLE_LAYERS } from '../public/js/live-places.js';
 
 const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
@@ -135,3 +135,23 @@ test('numbers are not placed at idle (#485): no layer draws the side they would 
   assert.equal(calls.alerts, 1, 'alert marks still settle');
 });
 
+
+test('an alert mark steps off a train capsule, not only off names (#366)', () => {
+  const queries = [];
+  const trainBox = [101, 81, 129, 109]; // where the train's letter capsule sits, over the X home corner
+  const map = {
+    getCanvas: () => ({ clientWidth: 390, clientHeight: 844 }),
+    getLayer: (id) => id === 'names' || VEHICLE_LAYERS.includes(id),
+    project: ([x, y]) => ({ x, y }),
+    queryRenderedFeatures: ([[x0, y0], [x1, y1]], opts) => {
+      queries.push(opts.layers);
+      const box = [x0, y0, x1, y1];
+      if (opts.layers.includes('live-trains') && meets(box, trainBox)) return [{}];
+      return [];
+    },
+  };
+  const [f] = [{ properties: { kind: 'closed' }, geometry: { coordinates: [100, 100] } }];
+  placeAlerts(map, [f], { layers: ['names'] });
+  assert.ok(queries.flat().includes('live-trains'), 'placement checks vehicle layers');
+  assert.equal(meets(boxAt(100, 100, f.properties.off, HALF.closed), trainBox), false);
+});
