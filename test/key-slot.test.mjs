@@ -5,10 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  isKeyNameLayer, isKeyAlertLayer, isKeyRouteLayer, isKeyLetterLayer, keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds,
+  isKeyNameLayer, isKeyAlertLayer, isKeyRouteLayer, isKeyLetterLayer, isKeyShieldLayer, keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds,
   distinctCount, slotScore, compareSlotScores, chooseSlot, coversProtected,
   stationNameShown, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries,
-  boxesIntersect, obbIntersectsRect, nameIdentity, routeIdentity, letterIdentity, countLetters, countRouteLists,
+  boxesIntersect, obbIntersectsRect, nameIdentity, routeIdentity, letterIdentity, countLetters, countRouteLists, shieldIdentity, countShields,
 } from '../public/js/sheets/key-slot.js';
 
 const layer = (id, type = 'symbol', extra = {}) => ({ id, type, layout: {}, ...extra });
@@ -234,6 +234,32 @@ test('rail letters are a protected tier of their own, as drawn', () => {
   assert.equal(coversProtected({ names: 0, marks: 0, letters: 1 }), true, 'a settled corner over a letter is re-chosen');
 });
 
+test('express shields count in corner scoring, with the protected tier (#502)', () => {
+  const layers = [
+    layer('express-shield-3'), layer('express-shield-2.5'),
+    layer('bus-number-3'), layer('name-3'), layer('letter-3'),
+    layer('express-shield-3', 'symbol', { layout: { visibility: 'none' } }),
+  ];
+  assert.deepEqual(keyShieldLayerIds(layers), ['express-shield-3', 'express-shield-2.5']);
+  assert.ok(isKeyShieldLayer(layer('express-shield-3')));
+  assert.ok(!isKeyShieldLayer(layer('express-3')));
+  const ff = { layer: { id: 'express-shield-3' }, properties: { shield: 'FF', kind: 'bus' }, geometry: { type: 'LineString', coordinates: [[0, 0], [10, 10]] } };
+  const lx = { layer: { id: 'express-shield-3' }, properties: { shield: 'LX', kind: 'bus' }, geometry: { type: 'LineString', coordinates: [[20, 20], [30, 30]] } };
+  assert.equal(countShields([ff, { ...ff }, lx]), 2, 'one shield from two tiles is one shield; another street is another');
+  assert.equal(shieldIdentity(ff), shieldIdentity({ ...ff }));
+  const clearBusy = slotScore({ network: 999, names: 0, marks: 0, letters: 0, shields: 0, routes: 0 });
+  const shieldOnly = slotScore({ network: 0, names: 0, marks: 0, letters: 0, shields: 1, routes: 0 });
+  assert.ok(compareSlotScores(clearBusy, shieldOnly) < 0, 'covering an express shield loses to covering none, however much network');
+  const routeOnly = slotScore({ network: 0, names: 0, marks: 0, letters: 0, shields: 0, routes: 1 });
+  assert.ok(compareSlotScores(routeOnly, shieldOnly) < 0, 'a shield outranks a route list: the protected tier beats the routes tier');
+  assert.equal(coversProtected({ names: 0, marks: 0, letters: 0, shields: 1 }), true, 'a settled corner over a shield is re-chosen');
+  const scores = {
+    'top-left': { names: 0, marks: 0, letters: 0, shields: countShields([ff]), routes: 0, network: 5 },
+    'bottom-left': { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 50 },
+  };
+  assert.equal(chooseSlot(['top-left', 'bottom-left'], (s) => scores[s]), 'bottom-left', 'the shield-free corner wins over the busier one');
+});
+
 test('hall and landmark names count from their source points, clear air included', () => {
   const at = () => ({ x: 150, y: 160 });
   const halls = hallEntries([{ properties: { text: 'Civic Center', r: 10 }, geometry: { type: 'Point', coordinates: [0, 0] } }], at, 11);
@@ -250,6 +276,8 @@ test('main.js scores corners from source boxes (hidden names count) plus rendere
   }
   assert.match(main, /keyLetterLayerIds\(/, 'rail letters join the count, as drawn');
   assert.match(main, /countLetters\(map\.queryRenderedFeatures/, 'letters are counted from rendered features');
+  assert.match(main, /keyShieldLayerIds\(/, 'express shields join the count (#502)');
+  assert.match(main, /countShields\(map\.queryRenderedFeatures/, 'shields are counted from rendered features, as drawn');
   assert.match(main, /countRouteLists\(routeIds\.length \? map\.queryRenderedFeatures/, 'route lists are counted from rendered features first');
   assert.ok(!main.includes('polylineIntersectsRect'), 'no padded street run scores a corner any more (gate 484)');
   assert.match(main, /querySourceFeatures\(source,/, 'station/hall/route boxes come from source features, not the rendered frame');
