@@ -153,7 +153,8 @@ export function bubbleText(b) {
  * The text size of a marker's number, in px: the first of the list (the bus the rider is most likely catching)
  * is larger than the rest, so one bus is the obvious one.
  */
-export const MARKER_TEXT = { mine: 13, rest: 11, other: 10 };
+// One pill size for every vehicle at a given zoom (#535): size carries no meaning a rider can read, so first/rest/other are the same.
+export const MARKER_TEXT = { mine: 12, rest: 12, other: 12 };
 /** Half a marker's width and height in px for `text` set at `size` px: the number, a few px of fill, the rounded ends. */
 export function pillHalf(text, size = MARKER_TEXT.mine) {
   return [0.31 * size * String(text).length + 6, 0.6 * size + 3];
@@ -196,7 +197,7 @@ export function markerOrder(list, picked = null) {
 /**
  * Each marker's size. A marker is drawn where its vehicle is, at its true position and heading, always (Chris, 2026-12-11:
  * "the whole point is showing the buses where they are"): nothing is moved, spread or left out to avoid an overlap, and
- * markers may overlap. The first of the list is drawn larger (the bus being caught); a secondary marker (`rest`) smaller.
+ * markers may overlap. Every marker is the same size (#535); the first/rest distinction is list order only, not size.
  */
 export function sizeMarkers(list) {
   return list.map((b) => ({ ...b, size: b.rest ? MARKER_TEXT.other : b === list[0] ? MARKER_TEXT.mine : MARKER_TEXT.rest }));

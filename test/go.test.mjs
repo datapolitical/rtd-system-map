@@ -113,13 +113,13 @@ test('bus tiers take their colour slot from the data: busiest first, ties by nam
 
 const mark = (id, route, bearing) => ({ ...veh(id, route, [0, 0], bearing), at: [Number(id.slice(1)) || 0, 0] });
 
-test('markers: the first of the list is the large one, the rest small', () => {
-  const drawn = sizeMarkers([mark('a', '16', 0), mark('b', '15L', 0), mark('c', '15L', 0)]);
-  assert.deepEqual(drawn.map((b) => [b.route, b.size]), [['16', MARKER_TEXT.mine], ['15L', MARKER_TEXT.rest], ['15L', MARKER_TEXT.rest]]);
-  assert.ok(MARKER_TEXT.mine > MARKER_TEXT.rest);
+test('markers: every vehicle is the same size, first or rest (#535)', () => {
+  const drawn = sizeMarkers([mark('a', '16', 0), mark('b', '15L', 0), { ...mark('c', '15L', 0), rest: true }]);
+  assert.deepEqual(drawn.map((b) => [b.route, b.size]), [['16', 12], ['15L', 12], ['15L', 12]]);
+  assert.equal(MARKER_TEXT.mine, MARKER_TEXT.rest); assert.equal(MARKER_TEXT.rest, MARKER_TEXT.other);
   const data = bubbleData(drawn).features.map((f) => f.properties);
-  assert.deepEqual(data.map((p) => p.size), [13, 11, 11], 'the number\'s size goes to the map with each marker');
-  assert.ok(data[1].tip < data[0].tip, 'a small marker has a small pointer');
+  assert.deepEqual(data.map((p) => p.size), [12, 12, 12], 'the number\'s size goes to the map with each marker');
+  assert.ok(data.every((p) => p.tip === data[0].tip), 'every marker has the same pointer size');
   // The layer multiplies the offset by the pointer's size: on screen it must sit just beyond that marker's own edge.
   for (const p of data) assert.ok(Math.abs(-p.tipOff[1] * p.tip - (pillEdge(p.text, 0, p.size) + 3 * p.tip)) < 1e-9);
 });
@@ -147,14 +147,14 @@ test('a marker is drawn with its route number inside and its pointer beyond its 
   assert.ok(f.properties.tipOff[1] < -pillHalf('15L')[1], 'the pointer sits beyond the marker\'s edge on its heading side');
 });
 
-test('every other vehicle of the feed gets a smaller marker (full colour) with no pointer, off screen too: there is no view test and no cap', () => {
+test('every other vehicle of the feed gets a same-size marker (full colour) with no pointer, off screen too: there is no view test and no cap', () => {
   const vs = [veh('a', '10', north(300), 180), veh('b', '20', north(900), 0), veh('c', '30', north(200), 90), veh('d', '40', north(5000), 0)];
   const out = restVehicles({ vehicles: vs, taken: new Set(['a']) });
   assert.deepEqual(out.map((b) => b.id), ['b', 'c', 'd'], 'every vehicle that has no main marker, the far one too');
   assert.ok(out.every((b) => b.rest && b.bearing == null));
   const [m] = sizeMarkers(out);
   assert.equal(m.size, MARKER_TEXT.other);
-  assert.ok(MARKER_TEXT.other < MARKER_TEXT.rest);
+  assert.equal(MARKER_TEXT.other, MARKER_TEXT.mine, 'a secondary marker is the same size as the first (#535)');
   const f = bubbleData([m]).features[0].properties;
   assert.equal(f.rest, true);
   assert.ok(!/undefined|NaN/.test(f.label), 'a secondary marker\'s label has no time to print');
