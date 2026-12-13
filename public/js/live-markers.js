@@ -85,7 +85,7 @@ export function tipImage() {
 }
 export const TIP_IMAGE = 'live-go-tip-white';
 /** Text sizes (px) of a vehicle's route in its capsule on the live map. The route is the dominant element. */
-export const LIVE_TEXT = { bus: 12, rail: 12 }; // one pill size for bus and rail alike (#535)
+export const LIVE_TEXT = { bus: 12, rail: 12 }; // Live: one pill size for bus and rail alike (#535). Go keeps its own near-trip tiers (go.js MARKER_TEXT).
 /** Round bodies at low zoom: radius in px and the pointer's offset in the pointer image's own units (scale `DOT_TIP`). */
 export const DOT = { bus: 4.5, rail: 6 };
 export const DOT_TIP = 0.5;

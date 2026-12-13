@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contrast, readableFill, inkOn, shortRoute, decorateVehicles, WHITE_TEXT, LIVE_TEXT } from '../public/js/live-markers.js';
+import { MARKER_TEXT } from '../public/js/go.js';
 import { tipFor, pillEdge, tierOrder } from '../public/js/go.js';
 
 test('a fill that white text cannot read on is darkened to 4.5:1; a readable one is left alone', () => {
@@ -60,4 +61,9 @@ test('only a known reported heading gets a directional dot; an unknown heading k
   assert.equal(JSON.stringify(data.features.map((f) => [f.geometry, f.properties.bearing])), before);
   assert.deepEqual(data.features.map((f) => f.properties.dot), ['plain', 'plain', 'plain']);
   assert.deepEqual(data.features.map((f) => f.properties.dotHeading), ['heading', undefined, undefined]);
+});
+
+test('Live pills are one size for bus and rail (#535); Go tiers carry meaning', () => {
+  assert.equal(LIVE_TEXT.bus, LIVE_TEXT.rail, 'a Live pill does not grow for rail');
+  assert.ok(MARKER_TEXT.mine > MARKER_TEXT.rest && MARKER_TEXT.rest >= MARKER_TEXT.other, 'Go: catching bus loudest, near-trip bubbles next, other vehicles smallest');
 });
