@@ -39,7 +39,7 @@ export function inkOn(fill) {
 /** One capsule with its text drawn into it, so stacked vehicles hide each other's text like their bodies (a symbol layer draws all
  * icons before all text). The route text sets the width, with even padding; a one-character route is nearly round. A thin outline
  * (dark on the light map, light on the dark one) and a slight shadow below. Returns the pixels and the capsule's size in CSS px. */
-export function capsuleImage(text, { fill, ink, theme, size }, ratio = 2) {
+export function capsuleImage(text, { fill, ink, theme, size, ring = null }, ratio = 2) {
   const probe = document.createElement('canvas').getContext('2d'); probe.font = FONT(size);
   // Principles 2 and 5: hug the route without reducing its type; keep equal room on both sides.
   const tw = probe.measureText(text).width, h = Math.round(size * 1.6), w = Math.max(h, Math.ceil(tw + h * 0.56)), m = 5;
@@ -50,7 +50,7 @@ export function capsuleImage(text, { fill, ink, theme, size }, ratio = 2) {
   ctx.shadowColor = SHADOW; ctx.shadowOffsetY = 1.5 * ratio; ctx.shadowBlur = 2.5 * ratio; // shadow units are image px
   ctx.fillStyle = fill; ctx.fill();
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  ctx.lineJoin = 'round'; ctx.lineWidth = 1.1; ctx.strokeStyle = theme === 'dark' ? 'rgba(240,244,250,0.92)' : 'rgba(12,18,26,0.85)'; ctx.stroke();
+  ctx.lineJoin = 'round'; ctx.lineWidth = ring ? 2.4 : 1.1; ctx.strokeStyle = ring ?? (theme === 'dark' ? 'rgba(240,244,250,0.92)' : 'rgba(12,18,26,0.85)'); ctx.stroke(); // a gold ring (Go, #535) replaces the usual ring: readable on light and dark, still a ring, not a fill
   ctx.font = FONT(size); ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.fillText(text, m + w / 2, y + size * 0.355);
   return { data: ctx.getImageData(0, 0, canvas.width, canvas.height), pixelRatio: ratio, hw: w / 2, hh: h / 2 };

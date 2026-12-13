@@ -7,7 +7,7 @@
 // It is not written to the address, history or storage, and no request carries it: the stops the
 // relay is asked about come from the map's centre rounded to ~1 km (go.js watchedStops), the
 // same thing the map's tile requests already show.
-import { bubbles, restVehicles, sizeMarkers, bubbleData, markerOrder, stopGrid, nearestStopsIn, watchedStops, alertsNear, distanceM, goList, goLine } from './go.js';
+import { bubbles, restVehicles, sizeMarkers, bubbleData, markerOrder, stopGrid, nearestStopsIn, watchedStops, alertsNear, distanceM, goList, goLine, riderStop } from './go.js';
 
 const ZOOM = 14.5;
 const MIN_ZOOM = 13; // the furthest out Go zooms on its own to bring the vehicles into view
@@ -76,7 +76,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
       line.classList.add('sr');
     }
     // Every vehicle of the feed gets a marker, the ones heading the rider's way the main one; one setData, off screen too.
-    live.go.draw(bubbleData(sizeMarkers([...order, ...restVehicles({ vehicles, taken: new Set(order.map((b) => b.id)) })])));
+    live.go.draw(bubbleData(sizeMarkers([...order, ...restVehicles({ vehicles, taken: new Set(order.map((b) => b.id)) })], riderStop(near)))); // gold ring only at one clear stop (#535)
   }
 
   // Called at the end of every Live refresh (every 5 s, and on each feed message): only what really changed is worked out again.

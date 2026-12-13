@@ -63,7 +63,8 @@ test('only a known reported heading gets a directional dot; an unknown heading k
   assert.deepEqual(data.features.map((f) => f.properties.dotHeading), ['heading', undefined, undefined]);
 });
 
-test('Live pills are one size for bus and rail (#535); Go tiers carry meaning', () => {
+test('Live and Go pills are one size for every vehicle (#535)', () => {
   assert.equal(LIVE_TEXT.bus, LIVE_TEXT.rail, 'a Live pill does not grow for rail');
-  assert.ok(MARKER_TEXT.mine > MARKER_TEXT.rest && MARKER_TEXT.rest >= MARKER_TEXT.other, 'Go: catching bus loudest, near-trip bubbles next, other vehicles smallest');
+  assert.equal(MARKER_TEXT.mine, MARKER_TEXT.rest); assert.equal(MARKER_TEXT.rest, MARKER_TEXT.other);
+  assert.equal(MARKER_TEXT.mine, LIVE_TEXT.bus, 'Go and Live draw the same pill size');
 });
