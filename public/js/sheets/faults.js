@@ -113,7 +113,7 @@ export function watchMap(map, reporter, { now = () => performance.now(), stallMs
   let movedAt = 0;
   map.on('render', () => {
     lastFrame = now();
-    if (!map.moving?.()) return;
+    if (!(map.isMoving ? map.isMoving() : map.moving?.())) return;
     if (isTransitGap(counts())) reporter.report('transit-gap');
   });
   map.on('movestart', () => { movedAt = now(); lastFrame = now(); });

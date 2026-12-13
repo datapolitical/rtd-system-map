@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { initialFaultState, recordReport, validateReport } from '../live/src/faults.mjs';
-import { browserFamily, createReporter, faultsOff, isTransitGap, watchTiles } from '../public/js/sheets/faults.js';
+import { browserFamily, createReporter, faultsOff, isTransitGap, watchMap, watchTiles } from '../public/js/sheets/faults.js';
 
 const good = (over = {}) => ({
   kind: 'js-error', zoom: 12.3456, centre: [-104.98765, 39.73924], drawing: '2', tiles: { loaded: 10, pending: 2 },
@@ -83,6 +83,25 @@ test('tile watcher reports failures and slow tiles, passes results through', asy
   const bad = watchTiles(reporter, { now: () => t, fetchImpl: async () => { throw new Error('down'); } });
   await assert.rejects(bad('https://x/tiles/sheet-2/1/2/3.pbf'));
   assert.deepEqual(kinds, ['tile-slow', 'tile-failed']);
+});
+
+test('watchMap samples a transit gap on a moving render frame (isMoving, no map.moving)', () => {
+  const handlers = {};
+  const layers = [
+    { id: 'ground-0', type: 'fill', source: 'ground' }, { id: 'roads-0', type: 'line', source: 'ground' },
+    { id: 'rail-0', type: 'line', source: 'routes-0' }, { id: 'bus-0', type: 'line', source: 'routes-0' },
+  ];
+  const map = {
+    on: (ev, fn) => { handlers[ev] = fn; },
+    getStyle: () => ({ layers }), getLayer: () => true,
+    isMoving: () => true, // MapLibre here has no moving()
+    queryRenderedFeatures: ({ layers: asked }) => asked.filter((id) => !id.startsWith('rail-') && !id.startsWith('bus-')).map((id) => ({ layer: { id } })),
+  };
+  const kinds = [];
+  const stop = watchMap(map, { report: (k) => kinds.push(k) }, { setIntervalImpl: () => 0, clearIntervalImpl: () => {} });
+  handlers.render();
+  stop();
+  assert.deepEqual(kinds, ['transit-gap']);
 });
 
 test('browser family and the off switch', () => {
