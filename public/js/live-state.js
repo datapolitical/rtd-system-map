@@ -104,7 +104,7 @@ export function vehicleSnapshot(latest, routes, aliases, tracks, warn = console.
     } });
     // Go consumes the same accepted reports. Decoding the rows and rebuilding eligibility
     // maps again in its getter cost ~3 ms per update at CPU x4 (#485).
-    vehicles.push({ id: v.id, route, mode: r.mode, at, bearing, trip: v.trip || null, t: v.at });
+    vehicles.push({ id: v.id, route, mode: r.mode, at, bearing, trip: v.trip || null, t: v.at, stop: v.stop || null, stopSequence: v.stop_sequence ?? null });
   }
   return { features, vehicles };
 }
