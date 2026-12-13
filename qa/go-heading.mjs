@@ -4,25 +4,37 @@
 // live.js pointer layer filters ['has','bearing'], so an omitted bearing draws
 // NO pointer — it does not mean north. Known 0° is a real north heading and
 // must stay distinct from omitted. Never coerce omitted to 0.
-export function canonicalHeading(properties = {}) {
-  const has = Object.prototype.hasOwnProperty.call(properties, 'bearing');
-  const value = has ? Number(properties.bearing) : null;
-  const known = has && properties.bearing != null && Number.isFinite(value);
+// Caller: qa/go-heading-gate.mjs (Mac gates import this module instead of
+// re-deriving `properties.bearing ?? 0`).
+function numeric(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'string' && value.trim() !== '' && /^-?\d+(\.\d+)?$/.test(value.trim())) return Number(value);
+  return null;
+}
+export function canonicalHeading(properties) {
+  const props = properties ?? {};
+  const has = Object.prototype.hasOwnProperty.call(props, 'bearing');
+  const value = has ? numeric(props.bearing) : null;
+  const known = value != null;
   return { known, bearing: known ? ((value % 360) + 360) % 360 : null };
 }
 export const angleDiff = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
-// Returns {ok, reason, canonical}. Secondary/rest markers: omitted is expected
-// pass; a known-bearing rest marker is checked against Live like any other.
-// Primary markers: known must match Live; unknown Live expects omitted.
-export function checkHeading(properties, liveBearing, { rest = false, tolerance = 0 } = {}) {
-  const c = canonicalHeading(properties);
-  const liveKnown = liveBearing != null && Number.isFinite(Number(liveBearing));
+const isRest = (v) => v === true || v === 1 || v === 'true' || v === '1';
+// Returns {ok, reason, canonical}. Rest is derived from the marker's own
+// `rest` property when the caller does not pass it explicitly. Secondary
+// markers: omitted is expected pass. Primary: known must match Live;
+// unknown Live expects omitted. A wrong known heading always fails.
+export function checkHeading(properties, liveBearing, { rest, tolerance = 0 } = {}) {
+  const props = properties ?? {};
+  const c = canonicalHeading(props);
+  const restFlag = rest != null ? !!rest : isRest(props.rest);
+  const live = numeric(liveBearing);
   if (!c.known) {
-    if (liveKnown && !rest) return { ok: false, reason: 'omitted-bearing-primary', canonical: c };
-    return { ok: true, reason: rest ? 'omitted-secondary-expected' : 'omitted-unknown-expected', canonical: c };
+    if (live != null && !restFlag) return { ok: false, reason: 'omitted-bearing-primary', canonical: c };
+    return { ok: true, reason: restFlag ? 'omitted-secondary-expected' : 'omitted-unknown-expected', canonical: c };
   }
-  if (!liveKnown) return { ok: false, reason: 'known-bearing-live-unknown', canonical: c };
-  const ok = angleDiff(c.bearing, Number(liveBearing)) <= tolerance;
+  if (live == null) return { ok: false, reason: 'known-bearing-live-unknown', canonical: c };
+  const ok = angleDiff(c.bearing, live) <= tolerance;
   return { ok, reason: ok ? 'known-match' : 'known-mismatch', canonical: c };
 }
 export function summarizeHeadings(list) {

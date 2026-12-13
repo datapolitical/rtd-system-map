@@ -16,7 +16,9 @@ test('secondary markers intentionally omit pointer and pass QA as omitted, not n
   const props = bubbleData(rest).features[0].properties;
   assert.equal('bearing' in props, false);
   assert.equal(checkHeading(props, 180, { rest: true }).ok, true);
-  assert.equal(checkHeading(props, 180, { rest: true }).reason, 'omitted-secondary-expected');
+  // Natural call with no flag: rest derived from bubbleData's own property (#505 review)
+  assert.equal(checkHeading(props, 180).ok, true);
+  assert.equal(checkHeading(props, 180).reason, 'omitted-secondary-expected');
 });
 
 test('known 0 and nonzero pass when matching Live; wrong known heading still fails', () => {
@@ -30,4 +32,14 @@ test('known 0 and nonzero pass when matching Live; wrong known heading still fai
   assert.equal(checkHeading({}, null).ok, true);
   // Known heading where Live unknown fails rather than inventing truth
   assert.equal(checkHeading({ bearing: 0 }, null).ok, false);
+});
+
+test('non-numeric sentinels and null properties are omitted, never north (#505 review)', () => {
+  for (const bad of ['', ' ', false, true, [], [90], {}, undefined]) {
+    assert.deepEqual(canonicalHeading({ bearing: bad }), { known: false, bearing: null }, JSON.stringify(bad));
+  }
+  assert.deepEqual(canonicalHeading(null), { known: false, bearing: null });
+  assert.deepEqual(canonicalHeading(undefined), { known: false, bearing: null });
+  assert.deepEqual(summarizeHeadings([null, { bearing: '0' }]), { knownNorth: 1, knownNonzero: 0, omitted: 1 });
+  assert.equal(checkHeading(null, 90).ok, false);
 });
