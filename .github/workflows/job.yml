@@ -91,6 +91,19 @@ jobs:
           if [ "$ENGINE" = opencode ]; then M=" $MODEL"; else M=""; fi
           echo "**job $JOB_ID**: $ENGINE$M on ${{ inputs.os }}, build $BUILD" >> "$GITHUB_STEP_SUMMARY"
 
+      # The key guard script, from the revision this workflow runs at. It is
+      # copied out before the job's checkout so the job cannot change it.
+      - uses: actions/checkout@v7
+        with:
+          path: guard
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Keep the key guard script apart from the job's files
+        run: |
+          cp guard/.github/scripts/scan-outgoing.sh "$RUNNER_TEMP/scan-outgoing.sh"
+          rm -rf guard
+
       # The credentials are not kept in the checkout, so the agent cannot push
       # or call gh; the last step pushes jobs/<id> with the token explicitly.
       - uses: actions/checkout@v7
@@ -244,21 +257,21 @@ jobs:
             git status --porcelain | head -n 8 > "$OUT/uncommitted"
             git commit -q -m "job $JOB_ID: files left uncommitted when the job ended" || stop "$UNCHECKED"
           fi
-          # The repo is public. Push nothing if any commit being pushed (every
-          # patch and message, not just the net diff) or the output folder holds
-          # the OpenCode key (exact value) or anything shaped like one. Nothing
-          # that matched is ever printed.
-          git log -p --format=%B "$BASE"..HEAD > "$RUNNER_TEMP/pushed.patch" 2>/dev/null || stop "$UNCHECKED"
-          LEAK=0
-          for K in "${KEY:-}" "${KEY_OR:-}" "${KEY_KILO:-}"; do
-            [ -n "$K" ] || continue
-            grep -aqF -e "$K" "$RUNNER_TEMP/pushed.patch" && LEAK=1
-            grep -arlF -e "$K" "$OUT" >/dev/null 2>&1 && LEAK=1
-          done
-          grep -aqE 'oc_sk_[A-Za-z0-9_]{8,}|sk-or-v1-[A-Za-z0-9]{16,}' "$RUNNER_TEMP/pushed.patch" && LEAK=1
-          grep -arlE 'oc_sk_[A-Za-z0-9_]{8,}|sk-or-v1-[A-Za-z0-9]{16,}' "$OUT" >/dev/null 2>&1 && LEAK=1
-          rm -f "$RUNNER_TEMP/pushed.patch"
-          [ "$LEAK" = 1 ] && stop "secret-like text in the job's output; nothing pushed"
+          # The repo is public. Push nothing if anything being pushed (every
+          # blob, binary or not, merges included, and every commit message) or
+          # the output folder holds the OpenCode key (exact value) or anything
+          # shaped like one. The script prints nothing it matched.
+          # The script comes from this workflow's own revision (first steps),
+          # not the job's checkout, so a job cannot edit the check it is judged
+          # by and an older job base still has one.
+          [ -s "$RUNNER_TEMP/scan-outgoing.sh" ] || stop "$UNCHECKED"
+          SCAN=0
+          bash "$RUNNER_TEMP/scan-outgoing.sh" "$BASE" HEAD "$OUT" || SCAN=$?
+          case "$SCAN" in
+            0) ;;
+            1) stop "secret-like text in the job's output; nothing pushed" ;;
+            *) stop "$UNCHECKED" ;;
+          esac
           HEAD_SHA=$(git rev-parse HEAD)
           RC=$(cat "$OUT/agent-rc" 2>/dev/null || echo 91)
           if [ "$HEAD_SHA" != "$BASE" ]; then
