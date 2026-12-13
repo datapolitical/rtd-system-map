@@ -23,12 +23,14 @@ export const DRAWINGS = [
 ].sort((a, b) => a.zoom - b.zoom);
 export const drawingAt = (zoom) => DRAWINGS.findLast((drawing) => drawing.zoom <= zoom) ?? DRAWINGS[0];
 export const drawingTileZooms = (drawing) => {
+  // Tiles a level finer for the wide drawings (zoom 12 and out): cut one under
+  // their own zoom and the browser overzooms them up to two levels between
+  // drawings, so tile simplification's chords read as jagged rail (#523).
+  // Closer drawings keep the old cut: a level finer everywhere takes the
+  // publish past Cloudflare Pages' 20,000-file limit.
   const i = DRAWINGS.findIndex((d) => d.id === drawing.id && d.zoom === drawing.zoom);
   const next = DRAWINGS[i + 1];
-  // Tiles to the last whole zoom this drawing serves, not one under its own:
-  // cut a level coarser and the browser overzooms it up to two levels, so tile
-  // simplification's chords read as jagged rail between drawings (#523).
-  const maxzoom = next ? Math.ceil(next.zoom) - 1 : Math.floor(drawing.zoom);
+  const maxzoom = drawing.zoom <= 12 && next ? Math.ceil(next.zoom) - 1 : Math.floor(drawing.zoom) - 1;
   return { minzoom: drawing.whole ? 0 : Math.floor(drawing.zoom) - 1, maxzoom };
 };
 
