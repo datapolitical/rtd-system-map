@@ -2,7 +2,7 @@
 # Scan what a queue job is about to push for the OpenCode key.
 #   scan-outgoing.sh BASE HEAD OUTDIR      (KEY from the environment, may be empty)
 # Looks at, as raw bytes (grep -a):
-#   - every blob reachable from HEAD and not from BASE (merges and commits that
+#   - every file and folder name and every blob reachable from HEAD and not from BASE (merges and commits that
 #     were later undone included; binary files too),
 #   - every commit message and author/committer name in BASE..HEAD,
 #   - every file under OUTDIR.
@@ -10,7 +10,7 @@
 # Exit 0 clean, 1 found, 2 could not check. Never prints what matched.
 # (A blob that is compressed hides its text from this scan; the job's checkout
 # is plain files, so only a job that compresses a key on purpose gets past.)
-set -u
+set -u -o pipefail
 BASE=${1:-}
 HEAD_REF=${2:-}
 OUTDIR=${3:-}
@@ -43,8 +43,9 @@ scan_file() {
   g -aqE -e "$PAT" -- "$1"
 }
 
-# 1. Blobs: raw bytes, one stream.
+# 1. Names (file and folder names in every tree) and blobs (raw bytes, one stream).
 git rev-list --objects "$BASE..$HEAD_REF" > "$T/objs" 2>/dev/null || fail "git rev-list failed"
+scan_file "$T/objs"   # lines are "id path": the paths are the entry names
 cut -d' ' -f1 "$T/objs" | git cat-file --batch-check='%(objecttype) %(objectname)' > "$T/types" 2>/dev/null \
   || fail "git cat-file failed"
 if grep -q missing "$T/types"; then fail "an object is missing"; fi

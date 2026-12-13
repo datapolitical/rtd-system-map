@@ -91,6 +91,19 @@ jobs:
           if [ "$ENGINE" = opencode ]; then M=" $MODEL"; else M=""; fi
           echo "**job $JOB_ID**: $ENGINE$M on ${{ inputs.os }}, build $BUILD" >> "$GITHUB_STEP_SUMMARY"
 
+      # The key guard script, from the revision this workflow runs at. It is
+      # copied out before the job's checkout so the job cannot change it.
+      - uses: actions/checkout@v7
+        with:
+          path: guard
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Keep the key guard script apart from the job's files
+        run: |
+          cp guard/.github/scripts/scan-outgoing.sh "$RUNNER_TEMP/scan-outgoing.sh"
+          rm -rf guard
+
       # The credentials are not kept in the checkout, so the agent cannot push
       # or call gh; the last step pushes jobs/<id> with the token explicitly.
       - uses: actions/checkout@v7
@@ -248,9 +261,10 @@ jobs:
           # blob, binary or not, merges included, and every commit message) or
           # the output folder holds the OpenCode key (exact value) or anything
           # shaped like one. The script prints nothing it matched.
-          # The script comes from the base commit, not the checkout, so a job
-          # cannot edit the check it is judged by.
-          git show "$BASE:.github/scripts/scan-outgoing.sh" > "$RUNNER_TEMP/scan-outgoing.sh" 2>/dev/null || stop "$UNCHECKED"
+          # The script comes from this workflow's own revision (first steps),
+          # not the job's checkout, so a job cannot edit the check it is judged
+          # by and an older job base still has one.
+          [ -s "$RUNNER_TEMP/scan-outgoing.sh" ] || stop "$UNCHECKED"
           SCAN=0
           bash "$RUNNER_TEMP/scan-outgoing.sh" "$BASE" HEAD "$OUT" || SCAN=$?
           case "$SCAN" in

@@ -102,6 +102,17 @@ test('key added and then deleted -> 1', opts, () => {
   done(s);
 });
 
+test('key only in a file name, undone later -> 1', opts, () => {
+  const s = scratch();
+  mkdirSync(join(s.dir, `d-${KEY}`));
+  writeFileSync(join(s.dir, `d-${KEY}`, 'f.txt'), 'clean\n');
+  commit(s.dir, 'name');
+  git(s.dir, 'rm', '-q', '-r', `d-${KEY}`);
+  commit(s.dir, 'remove');
+  assert.equal(scan(s), 1);
+  done(s);
+});
+
 test('key in a commit message -> 1', opts, () => {
   const s = scratch();
   writeFileSync(join(s.dir, 'b.txt'), 'ok\n');
