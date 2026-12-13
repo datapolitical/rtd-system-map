@@ -220,6 +220,8 @@ const DETOUR_CLOSE = 100;
 const LAP_TIMES = 3;
 const LAP_CLOSE = 300;
 const LAP_REACH = 500;
+// A lap is straightened only if some stretch on it comes at least this often.
+const LAP_WK_MAX = 20;
 // A terminal spur curling more than this many times the straight way from
 // its junction to its end is drawn straight.
 const SPUR_CURL = 1.3;
@@ -244,7 +246,7 @@ const STEM_SHORT = 120;
 function simplifyLoops(graph, places = [], stops = []) {
   const stopCells = new Cells(STOP_ON * 2);
   for (const q of stops) stopCells.add(q, q);
-  const { nodes, edges, edgeOf } = graph;
+  const { nodes, edges, edgeOf, stretches } = graph;
   const at = new Map();
   edges.forEach((e, i) => {
     for (const n of [e.a, e.b]) (at.get(n) ?? at.set(n, []).get(n)).push(i);
@@ -405,7 +407,11 @@ function simplifyLoops(graph, places = [], stops = []) {
     // straight to it, not round the ramp.
     const looseU = liveAt(u).length === 1;
     const looseV = liveAt(v).length === 1;
-    const lap = u !== v && chord > 0 && len >= LAP_TIMES * chord && chord <= LAP_CLOSE && reach <= LAP_REACH;
+    // Only where a frequent line uses the lap: on a street with nothing
+    // much running, the lap as driven is the cue there is, and straightening
+    // it moved the ground a carried street name sat on (US 36 at DASH, #518).
+    const frequent = [...set].some((s) => stretches[s].wk != null && stretches[s].wk <= LAP_WK_MAX);
+    const lap = frequent && u !== v && chord > 0 && len >= LAP_TIMES * chord && chord <= LAP_CLOSE && reach <= LAP_REACH;
     const spurEnd = looseU !== looseV ? nodes[looseU ? u : v] : null;
     const spur = spurEnd && len <= SPUR_MAX && len >= SPUR_CURL * chord && places.some((q) => dist(spurEnd, q) <= PLACE_NEAR);
     if (lap || spur) {

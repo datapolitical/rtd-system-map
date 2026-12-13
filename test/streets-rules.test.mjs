@@ -118,6 +118,9 @@ test('LAP: a long lap between two junctions is drawn straight, a shorter ratio s
   assert.ok(northmost(near) < 1, `the lap is still drawn, to y = ${northmost(near).toFixed(0)} m`);
   const far = lap(130, 200);
   assert.ok(Math.abs(northmost(far) - 130) < 2, `the shorter lap is drawn as it is, to y = ${northmost(far).toFixed(0)} m`);
+  // The same long lap with nothing frequent on it (wk 60) stays as driven.
+  const slow = streets([route('2', [m(0, 0), m(2000, 0)], 60), route('1', [m(0, 0), m(500, 0), m(500, 250), m(700, 250), m(700, 0), m(2000, 0)], 60)]);
+  assert.ok(Math.abs(northmost(slow) - 250) < 2, `the infrequent lap is drawn as it is, to y = ${northmost(slow).toFixed(0)} m`);
 });
 
 // Fails if the terminal-spur rule is taken out (#518): a spur curling into a
