@@ -23,7 +23,7 @@ so the only files left for that auto-commit are this report folder).
 - `node qa/cross-zoom/findings.mjs <raw> public/data qa/.scratch/gtfs.zip`
   — exit 0; verified every input hash, reproduced the same
   raw/group/byStatus totals, `observationsRemeasured: 0`.
-  Output copied here as `findings.json` (8.3 MB, all 12,714 groups).
+  Output was 8.3 MB (all 12,714 groups); omitted from git, reproducible via the scan, SHA-256 below.
 
 No dev server was started, so no PIDs were started or stopped.
 
@@ -218,7 +218,7 @@ unchanged in kind: all 7 original examples at 0, as in the
 - `REPORT.md` — this report
 - `counts.json` — machine-readable counts, fingerprints, input
   hashes, per-pair raw breakdowns, places, test results, caveats
-- `findings.json` — output of the independent `findings.mjs`
+- `findings.json` — output of the independent `findings.mjs` (8.3 MB, omitted from git; SHA-256 recorded above)
   remeasurement (all 12,714 groups with occurrences/classifications)
 - `build-data.log` — `npm run build:data` log (exit 0)
 - `cross-zoom.err` — stderr of the successful scan (zoom-pair lines)
