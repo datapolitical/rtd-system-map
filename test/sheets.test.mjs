@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX } from '../scripts/lib/sheets.mjs';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
@@ -1974,4 +1974,25 @@ test('#349 scope: from sheet 2 (zoom 12) up part-time streets are styled exactly
     }
     for (const n of [1, 1.5]) assert.ok(layers.some((l) => l.id === `bus-part-time-${n}`), `${theme}: the overview keeps its part-time layer`);
   }
+});
+
+test('unslivered carries a dropped side route only over the stretch it ran beside the kept street (#451)', () => {
+  // A block 12 by 200 px: the short bottom side (route SIDE) is the side not drawn.
+  // It runs beside Broadway (the long west side, route TRUNK) only at Broadway's south
+  // end, so SIDE must not be drawn along the rest of Broadway.
+  const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
+  const out = unslivered([
+    st('TRUNK', 'c15', [[0, 0], [0, 200]]),
+    st('TOP', 'c15', [[0, 200], [12, 200]]),
+    st('PAR', 'c15', [[12, 200], [12, 0]]),
+    st('SIDE', 'c60', [[12, 0], [0, 0]]),
+    st('WEXT', 'c30', [[0, 0], [-10, 0]]),
+    st('NEXT', 'c30', [[0, 200], [0, 210]]),
+    st('EEXT', 'c30', [[12, 200], [22, 200]]),
+    st('SEXT', 'c30', [[12, 0], [12, -10]]),
+  ], 1000, 8, 2);
+  const onBroadway = out.filter((o) => o.path.every((pt) => pt[0] === 0) && o.path.some((pt) => pt[1] > 20));
+  assert.ok(onBroadway.length, 'Broadway beyond the dropped side is still drawn');
+  assert.ok(onBroadway.every((o) => !o.routes.split(' ').includes('SIDE')), `SIDE drawn on Broadway far from where it ran: ${onBroadway.map((o) => o.routes).join(',')}`);
+  assert.ok(out.some((o) => o.routes.split(' ').includes('SIDE') && o.routes.split(' ').includes('TRUNK')), 'SIDE still carried where it ran beside Broadway');
 });
