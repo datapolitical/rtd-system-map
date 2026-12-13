@@ -12,7 +12,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { POLL_MS, VEHICLE_POLL_MS, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
-import { chooseVehicles, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
+import { chooseVehicles, enrichStopsFromPublic, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
 import { MAX_BYTES, initialFaultState, recordReport, validateReport } from './faults.mjs';
 
@@ -200,7 +200,11 @@ export class LiveRoom extends DurableObject {
       key: this.env.RTD_GRAPHQL_API_KEY,
       backoff: this.backoff,
       seenRoutes: this.seenRoutes,
-      fetchGraphql: (key) => fetchGraphqlVehicles({ key }),
+      fetchGraphql: async (key) => {
+        const gql = await fetchGraphqlVehicles({ key });
+        try { return enrichStopsFromPublic(gql, vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb')))); }
+        catch { return gql; } // public feed hiccup must not drop fresh GraphQL positions
+      },
       fetchPublic: async () => vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb'))),
       onOutcome: (o) => state && recordCycle(state, o, Date.now()),
     });

@@ -36,7 +36,7 @@ export const QUERY = `query GetVehiclesInBounds($bounds: VehicleBoundsInput!) {
     vehicles {
       id label lat lng bearing timestamp tripId routeId
       directionName occupancyStatus headsign
-      currentStop { name }
+      currentStop { id name }
     }
   }
 }`;
@@ -156,11 +156,35 @@ export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
       v.bearing == null ? null : Math.round(v.bearing),
       ms == null ? at : Math.floor(ms / 1000),
       occupancy < 0 ? null : occupancy,
-      String(v.currentStop?.name ?? ''),
+      String(v.currentStop?.id ?? v.currentStop?.name ?? ''),
       null,
+      v.stopSequence ?? v.currentStopSequence ?? v.currentStop?.sequence ?? null,
     ]);
   }
   return uncertain.length ? { at, list, uncertain } : { at, list };
+}
+
+/**
+ * Fill each GraphQL vehicle's next stop + sequence from the public feed (#539).
+ * Rows share VEHICLE_COLUMNS order: id 0, route 1, trip 2, stop 9, status 10, stop_sequence 11.
+ * Match by fleet id first, then trip+route. Public stop_id (exact id the page
+ * resolves) wins over a GraphQL name; positions/times are never touched.
+ */
+export function enrichStopsFromPublic(primary, pub) {
+  if (!pub?.list?.length) return primary;
+  const byId = new Map(), byTrip = new Map();
+  for (const r of pub.list) {
+    if (r[0]) byId.set(String(r[0]), r);
+    if (r[2]) byTrip.set(`${r[1]}|${r[2]}`, r);
+  }
+  for (const row of primary.list) {
+    const p = byId.get(String(row[0])) ?? byTrip.get(`${row[1]}|${row[2]}`);
+    if (!p) continue;
+    if (p[9]) row[9] = p[9];
+    if (row[10] == null && p[10] != null) row[10] = p[10];
+    if (p[11] != null) row[11] = p[11];
+  }
+  return primary;
 }
 
 /**
