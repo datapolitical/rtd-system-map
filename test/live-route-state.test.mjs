@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createExpression, validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { liveRouteGroups } from '../scripts/tiles.mjs';
-import { applyLiveNow, clearLiveNow, forgetLiveNow, liveGroupState } from '../public/js/live-now.js';
+import { applyLiveNow, captureLiveNow, clearLiveNow, forgetLiveNow, liveGroupState } from '../public/js/live-now.js';
 import { sheetStyle, TILE_LAYER } from '../public/js/sheets/style.js';
 
 test('tile ids are unique and route membership covers every bus stroke, without changing geometry', () => {
@@ -43,6 +43,24 @@ function harness() {
   };
   return { map, style, states, counts: () => ({ paints, filters, writes: [...writes] }), reset: () => { paints = filters = 0; writes = []; } };
 }
+
+test('Go paint and later sheets cannot replace the pristine Network captures', () => {
+  forgetLiveNow();
+  const h = harness(), original = structuredClone(h.map.getLayer('bus-2'));
+  captureLiveNow(h.map);
+  h.map.setPaintProperty('bus-2', 'line-opacity', ['*', 0.45, original.paint['line-opacity'] ?? 1]);
+  const late = { ...structuredClone(original), id: 'bus-99', paint: { 'line-width': 4, 'line-opacity': 0.7 } };
+  h.style.layers.push(late);
+  captureLiveNow(h.map); // later sheets arrive while the existing map is already quiet
+  h.map.setPaintProperty(late.id, 'line-opacity', ['*', 0.45, 0.7]);
+  applyLiveNow(h.map, new Map([['x', { running: true, cls: 'c30' }]]), new Map(), {});
+  clearLiveNow(h.map);
+  assert.deepEqual(h.map.getLayer('bus-2').paint['line-width'], original.paint['line-width']);
+  assert.deepEqual(h.map.getLayer('bus-2').paint['line-opacity'], original.paint['line-opacity'] ?? 1, 'Go fade is not captured as the original');
+  assert.equal(h.map.getLayer(late.id).paint['line-width'], 4);
+  assert.equal(h.map.getLayer(late.id).paint['line-opacity'], 0.7, 'new sheet gets its own untouched paint back');
+  forgetLiveNow();
+});
 
 test('a real tier change updates off-screen ids with zero paint or filter rewrites and clears only Live state', () => {
   forgetLiveNow();

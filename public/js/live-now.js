@@ -268,12 +268,10 @@ function updateRouteStates(map, tiers, groups) {
 }
 
 /**
- * Restyle `map` for Live from a routeTiers result (and the directory's modes, to tell rail
- * route letters from bus numbers). Returns nothing; call clearLiveNow(map) to restore.
- * Originals are captured once. With the build's route-group index, bus expressions stay
- * fixed and only changed feature states are sent; rail updates only when it starts/stops.
+ * Remember the untouched map before Go quiets it, including newly installed sheets.
+ * Existing originals survive repeated installs; only a replaced style forgets them.
  */
-export function applyLiveNow(map, tiers, modes = new Map(), groups = null) {
+export function captureLiveNow(map) {
   const layers = map.getStyle?.()?.layers;
   if (!layers) return;
   // Capture originals once (#485), adding any layer that arrived since (a sheet installed
@@ -290,7 +288,13 @@ export function applyLiveNow(map, tiers, modes = new Map(), groups = null) {
       saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
     }
   }
-  if (!tiers?.size) return;
+  return layers;
+}
+
+/** Install fixed bus paint once, then update only changed route states. */
+export function applyLiveNow(map, tiers, modes = new Map(), groups = null) {
+  const layers = captureLiveNow(map);
+  if (!layers || !tiers?.size) return;
   if (groups) updateRouteStates(map, tiers, groups);
 
   const notRunning = [...tiers].filter(([, t]) => !t.running).map(([r]) => r);

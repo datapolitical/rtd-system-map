@@ -11,7 +11,7 @@ import { decorateVehicles, capsuleImage, dotImage, tipImage, readableFill, inkOn
 import { vehicle } from './realtime.js';
 import { statusLine } from './live-status.js';
 import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
-import { applyLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
+import { applyLiveNow, captureLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
 import { raiseDot } from './locate.js';
@@ -197,6 +197,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   let reinstalled = false;
   function install() {
     if (!routes) return;
+    if (on) captureLiveNow(map); // originals must precede Go's quiet paint, even before tiers arrive
     // #424 gate rerun: copies made before every sheet was in keep narrow bands and lose text
     // placement (train letters, alert tags at z10), and main.js's post-sheets re-install can
     // miss us if this module finished loading after addOtherSheets ran. One re-install at the
@@ -584,7 +585,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // The fill of a route's marker, for the same badge in Go's list.
     fill: (route) => (routes?.get(route) ? fillOf(route) : null),
     // Step the network back (see quietMap): once when Go starts; install() does it again for new layers.
-    quiet(on) { goQuiet = !!on; quietMap(); },
+    quiet(on) { if (on) captureLiveNow(map); goQuiet = !!on; quietMap(); },
     // The vehicles not heading toward the rider stay as Live's small marks, faded.
     fade(on) { goFaded = on; fadeMarks(); },
   };
@@ -598,8 +599,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // The mode control (#400) turns Live on and off; a click on the segment is its own.
     setOn(want) { if (want !== on) toggle(); },
     alertTap,
-    // The style was replaced: what live-now captured belonged to the old one (clear it first).
-    styleChanged: () => { forgetLiveNow(); install(); },
+    // Adding later sheets retains existing originals. A theme replacement gets fresh ones.
+    styleChanged: ({ replaced = true } = {}) => { if (replaced) forgetLiveNow(); install(); },
     // Keep the source and its layers in a theme diff so the renderer can retain its tiles.
     // A line's alert mark goes behind each sheet's labels (names win; Mac job 116) and in front of
     // that sheet's lines (belowLabels); closed/elevator marks and vehicles go on top.
