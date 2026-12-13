@@ -28,11 +28,10 @@ export const BANDS = [
   { name: 'street', min: 14, max: Infinity },
 ];
 
-export const familyOf = (dir) => {
-  if (dir.startsWith('sheet-')) return 'sheet';
-  if (dir.startsWith('routes-')) return 'routes';
-  return dir;
-};
+// One archive family per tile directory (ground, sheet-1, routes-1, ...): different sheet
+// directories overlap at transition zooms with different bytes for the same coordinate, so
+// merging them (job 583: 352 duplicate coordinates) cannot build a valid archive.
+export const familyOf = (dir) => dir;
 
 const bandOf = (z) => BANDS.find((b) => z >= b.min && z <= b.max);
 

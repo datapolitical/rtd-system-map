@@ -10,11 +10,7 @@ export function usePmtiles(search = '') {
   return params.get('tiles') !== 'loose';
 }
 
-export const familyOf = (name) => {
-  if (name.startsWith('sheet-')) return 'sheet';
-  if (name.startsWith('routes-')) return 'routes';
-  return name;
-};
+export const familyOf = (name) => name; // archives are per tile directory (see pack-tiles.mjs)
 
 export function parseTilePath(pathname) {
   const match = /\/tiles\/([^/]+)\/(\d+)\/(\d+)\/(\d+)\.pbf$/.exec(pathname);
