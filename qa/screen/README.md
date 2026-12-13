@@ -280,14 +280,14 @@ webkit). A builder on mini starts it for its pushed branch; nothing runs on mini
 [notes/actions-vs-mac.md](notes/actions-vs-mac.md).
 
 ```
-gh workflow run screen-browser.yml --ref BRANCH -f url=https://map.chrisfnicholson.com -f set=pins -f engine=chromium -f theme=light -f os=ubuntu-24.04
+gh workflow run screen-browser.yml --ref BRANCH -f url=https://map.chrisfnicholson.com -f set=pins -f engine=webkit -f theme=light -f os=macos-latest
 gh run list --workflow screen-browser.yml --branch BRANCH --limit 1 --json databaseId,status   # the run id
 gh run watch ID --exit-status          # run in the background; the notice comes back, don't poll
-gh run download ID -n screen-browser-ID-ubuntu-24.04-chromium-light -D qa/.scratch/screen/gh-ID
+gh run download ID -n screen-browser-ID-macos-latest-webkit-light -D qa/.scratch/screen/gh-ID
 ```
 
 Inputs: `url`, `set` (pins, smoke, grid, around, picks, sweep, plants), `engine` (chromium|webkit), `theme`
-(light|dark|both), `os` (ubuntu-24.04|macos-latest). The artifact name is `screen-browser-<run id>-<os>-<engine>-<theme>`.
+(light|dark|both), `os` (ubuntu-24.04|macos-latest). Defaults are macos-latest + webkit, which matches the Mac label for label; Linux (`-f os=ubuntu-24.04 -f engine=chromium`) draws in software, so its pixel numbers differ from the Mac's. The artifact name is `screen-browser-<run id>-<os>-<engine>-<theme>`.
 `workflow_dispatch` works only for a workflow file that is on `main`; a pull request that edits the file runs it itself.
 It reports and fails only if the checks crash.
 

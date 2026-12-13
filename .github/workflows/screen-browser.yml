@@ -1,6 +1,6 @@
 # The screen checks that need a browser (npm run check:screen, qa/screen/run.mjs), run on GitHub's free hosted runners
 # (this repo is public) instead of on the Mac. Start it by hand with the workflow_dispatch inputs below, for any branch:
-#   gh workflow run screen-browser.yml --ref BRANCH -f url=URL -f set=pins -f engine=chromium -f theme=light -f os=ubuntu-24.04
+#   gh workflow run screen-browser.yml --ref BRANCH -f url=URL -f set=pins -f engine=webkit -f theme=light -f os=macos-latest
 # Dispatch only works once this file is on the default branch, so a pull request that changes this file also runs it
 # (the pins set on the live site, ubuntu + chromium and macOS + webkit) to prove it still works.
 #
@@ -27,7 +27,7 @@ on:
         description: Browser engine
         type: choice
         options: [chromium, webkit]
-        default: chromium
+        default: webkit
       theme:
         description: Theme
         type: choice
@@ -37,7 +37,7 @@ on:
         description: Runner
         type: choice
         options: [ubuntu-24.04, macos-latest]
-        default: ubuntu-24.04
+        default: macos-latest
   pull_request:
     paths:
       - '.github/workflows/screen-browser.yml'
@@ -46,7 +46,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: screen-browser-${{ github.ref }}-${{ github.event_name }}
+  group: screen-browser-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
