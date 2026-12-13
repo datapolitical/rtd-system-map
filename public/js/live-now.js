@@ -344,6 +344,13 @@ export function scheduleLiveNow(map, tiers, modes = new Map(), { idle, budgetMs 
   const later = idle ?? (typeof requestIdleCallback === 'function' ? (fn) => requestIdleCallback(fn) : (fn) => setTimeout(fn, 0)); // no forcing timeout: slices wait for real idle, never inside a pan (#485)
   const slice = () => {
     if (plan.cancelled || pendingPlan !== plan) return;
+    // Never inside a pan or zoom (#485): while the camera moves, wait for the next idle;
+    // the restyle is minute-scale information and loses nothing by landing between gestures.
+    if (typeof map.isMoving === 'function' && map.isMoving()) {
+      if (typeof map.once === 'function') map.once('idle', () => later(slice));
+      else later(slice);
+      return;
+    }
     const t0 = performance.now();
     let step;
     do {
