@@ -193,7 +193,8 @@ test('continuous drawings have exclusive bands, tiled sources and continuous rai
         const source = style.sources[`${set}-${at.id}`];
         assert.equal(source.type, 'vector');
         assert.ok(source.minzoom <= source.maxzoom);
-        if (i) assert.ok(source.maxzoom <= Math.floor(at.zoom) - 1, 'tiles can start loading before the boundary');
+        if (i) assert.ok(source.minzoom <= Math.floor(at.zoom) - 1, 'tiles can start loading before the boundary');
+        assert.equal(source.maxzoom, next ? Math.ceil(next.zoom) - 1 : Math.floor(at.zoom), 'tiles retain precision through the last served zoom');
       }
       const zoom = at.zoom + 0.5;
       const width = read(rail.paint['line-width'], latest.paint_line['line-width'], zoom);

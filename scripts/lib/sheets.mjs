@@ -1344,6 +1344,7 @@ export function farEnds(marks) {
  * a name that drawing has, put one on a bus street it was clear of, move one for a bus pick it
  * stood still for, or take one away from a bar it stood beside, that side is given up and the
  * names are placed again.
+ * `stops` supplies the real picked-route stop positions; text moves clear of their circles.
  */
 export function names(marks, lines, discs, sheet, streets = [], prior = null, pinOf = (at) => at, stops = []) {
   const plain = placeNames(marks, lines, discs, sheet, streets, null, null, pinOf, stops);
