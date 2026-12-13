@@ -2316,3 +2316,10 @@ not yet explained and stays open on #417.
   window.sheetsAll (main.js, first idle after addOtherSheets), so a cold load derives them
   in one pass against the full style — the button path's stack. Sources and over-layers
   still install at once. (Refs #416)
+- #305 (2026-12-13): The continuous map reports its own faults. `faults.js`
+  watches for a transit gap (#304's rule), failed/slow tiles, JS errors and
+  stalls, at most one report per kind per page load, off with `?faults=off`.
+  Reports carry no personal data (rounded centre, browser family, build
+  commit); the LiveRoom collector (`live/src/faults.mjs`) validates,
+  dedupes, rate-limits, keeps 14 days, and Puses a new kind or a burst at
+  most hourly. Serves Principle 1; draws nothing (Principle 5).
