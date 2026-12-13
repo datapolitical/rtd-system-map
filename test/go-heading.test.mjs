@@ -11,14 +11,13 @@ test('omitted bearing is not north; known 0 is north (#494)', () => {
   assert.deepEqual(summarizeHeadings([{}, { bearing: 0 }, { bearing: 90 }]), { knownNorth: 1, knownNonzero: 1, omitted: 1 });
 });
 
-test('secondary markers intentionally omit pointer and pass QA as omitted, not north', () => {
+test('secondary markers keep their known heading pointer (#524)', () => {
   const rest = restVehicles({ vehicles: [{ id: 'a', route: '10', at: [0, 0], bearing: 180 }], taken: new Set() });
   const props = bubbleData(rest).features[0].properties;
-  assert.equal('bearing' in props, false);
+  assert.equal(props.bearing, 180);
   assert.equal(checkHeading(props, 180, { rest: true }).ok, true);
-  // Natural call with no flag: rest derived from bubbleData's own property (#505 review)
-  assert.equal(checkHeading(props, 180).ok, true);
-  assert.equal(checkHeading(props, 180).reason, 'omitted-secondary-expected');
+  assert.equal(checkHeading(props, 180).reason, 'known-match');
+  assert.equal(checkHeading(props, 90).ok, false, 'a wrong heading on a secondary marker still fails');
 });
 
 test('known 0 and nonzero pass when matching Live; wrong known heading still fails', () => {
