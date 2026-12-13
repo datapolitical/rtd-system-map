@@ -9,6 +9,9 @@ Actions: run 49041295631 (PR #481). Mac: mac-job 391 (opencode, branch mac/actio
 | macos-latest + webkit | 5 min 10 s job; 316 findings | 319 findings |
 | pin score (both engines, all four runs) | 19 judged, found 0, missed 0, 7 not this stage, ok=false | the same |
 
+## Second Actions run (run 49042034822, commit 3f4f4043e, the notes commit)
+Same inputs, run again: ubuntu + chromium 4 m 25 s, 313 findings; macos + webkit 4 m 15 s, 317 findings. Pin score the same (19 judged, 0 found). Labels vs the Mac: chromium 120 of 514 identical, webkit 514 of 514, as in the first run. Finding counts moved by 1 between two Actions runs of the same code on the live site (312 to 313, 316 to 317), so a difference of 1 to 3 against the Mac is within run-to-run noise of the live page (vehicles, feed). Job time 4 to 7 minutes, mostly setup.
+
 ## What matches
 - Same 15 views, same camera and drawing in each, same 514 labels in the same order; label boxes are identical.
 - **webkit: macOS runner and Mac agree on every field of all 514 labels.** The finding counts still differ by 1 to 3 per kind (chrome-covers 2 vs 3, chrome-faint 3 vs 4, thumb-reach 7 vs 8), so something other than the label records moves the findings; not traced.
