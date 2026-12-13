@@ -203,6 +203,19 @@ test('with drawing metadata a mark goes behind the first label after the drawing
   assert.deepEqual(belowLabels(wide, { id: 'live-alert-routes', minzoom: 9.75 }).map((x) => [x.layer.minzoom, x.layer.maxzoom]), [[9.75, 11], [11, 24]]);
 });
 
+test('a drawing whose last shape carries no zoom band still copies in its lines\' band, so copies never stack (#447)', () => {
+  const d = (n, extra) => ({ metadata: { 'rtd:drawing': n }, ...extra });
+  const base = [
+    d(1, { id: 'roads-1', type: 'line', minzoom: 0, maxzoom: 11 }), d(1, { id: 'rail-1', type: 'line', minzoom: 0, maxzoom: 11 }),
+    d(1, { id: 'halo-1', type: 'line' }), // a band-less later shape must not widen the copy
+    d(1, { id: 'station-name-1', type: 'symbol', minzoom: 0, maxzoom: 11 }),
+    d(2, { id: 'roads-2', type: 'line', minzoom: 11, maxzoom: 24 }), d(2, { id: 'halo-2', type: 'line' }),
+    d(2, { id: 'station-name-2', type: 'symbol', minzoom: 11, maxzoom: 24 })];
+  const out = belowLabels(base, { id: 'live-alert-routes', minzoom: 9.75 });
+  assert.deepEqual(out.map((x) => [x.layer.id, x.layer.minzoom, x.layer.maxzoom]),
+    [['live-alert-routes-1', 9.75, 11], ['live-alert-routes-2', 11, 24]]);
+});
+
 test('a layer with its own maxzoom keeps it in every copy behind the labels (train dots stop at 9.75)', async () => {
   const base = [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 }, minzoom: 8, maxzoom: 24 }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }];
   const out = belowLabels(base, { id: 'live-train-dots', minzoom: 0, maxzoom: 9.75 });

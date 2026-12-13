@@ -82,8 +82,10 @@ export function belowLabels(base, layer) {
   for (const [n, rows] of groups) {
     const lastShape = rows.findLast(({ l }) => l.type !== 'symbol');
     const first = rows.find(({ l, i }) => l.type === 'symbol' && (!lastShape || i > lastShape.i));
-    // The drawing's zooms are its lines' (its label layers carry no band: 0 to 24, Mac job 138).
-    const band = lastShape?.l ?? first?.l ?? {};
+    // The drawing's zooms are its lines' (its label layers carry no band: 0 to 24, Mac job 138). Take the
+    // band from the drawing's first banded layer, not its last shape: a later band-less layer (a halo)
+    // would widen every copy to the full range and the copies would stack on each other (#447).
+    const band = rows.find(({ l }) => l.minzoom !== undefined || l.maxzoom !== undefined)?.l ?? lastShape?.l ?? first?.l ?? {};
     if (first) out.push({ before: first.l.id, layer: copy(`${layer.id}-${n}`, first, band.minzoom, band.maxzoom) });
   }
   if (out.length) return out.filter((x) => x.layer.minzoom < x.layer.maxzoom);
