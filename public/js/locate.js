@@ -77,6 +77,19 @@ export const appleMobile = () => {
     return Boolean(ios && !/CriOS|FxiOS|EdgiOS/.test(ua) && (/Safari/i.test(ua) || standalone));
   } catch { return false; }
 };
+/** The rider's dot and its white halo are the top two layers, always (#467): over every marker, pointer, line, name, stop letter
+ * and alert mark. Layers other modules add later (Live's alert marks, a drawing added after load) would cover them, so whoever adds
+ * layers calls this afterwards. A no-op when they are already last, so a settled map is not touched. */
+export const DOT_LAYERS = ['my-location-halo', 'my-location-dot'];
+export function raiseDot(map) {
+  try {
+    if (typeof map.moveLayer !== 'function' || typeof map.getLayersOrder !== 'function') return;
+    const order = map.getLayersOrder();
+    if (order.at(-2) === DOT_LAYERS[0] && order.at(-1) === DOT_LAYERS[1]) return;
+    for (const id of DOT_LAYERS) if (map.getLayer(id)) map.moveLayer(id);
+  } catch { /* a style change in flight: the next add raises them again */ }
+}
+
 export function initLocate(map, { onFix = null, button, offButton = null, status = null, statusMs = 6000, tip = null, tipClose = null, isAppleMobile, geolocation, permissions, storage, doc } = {}) {
   const store = storage ?? (() => { try { return globalThis.localStorage; } catch { return null; } })();
   const remember = (on) => { try { store?.setItem(CHOICE_KEY, on ? 'on' : 'off'); } catch {} };
@@ -98,6 +111,7 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
   let centredCentre = null; // the centre a locate easeTo actually put the camera on (S3): later fixes must not move this
   let suspended = false, choiceWritten = rememberedOn();
   let centreExtra = {}; // Go (#400): the zoom to take when it asks for the one centring
+  let holding = false;  // Go moves the camera itself (one move on entry): the first fix places the dot and does not centre
   let statusTimer = null;
   const say = (text) => {
     if (!status) return;
@@ -127,11 +141,11 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
     if (map.getSource('my-location')) map.removeSource('my-location');
   };
   const off = (message = '') => {
-    active = false; suspended = false; choiceWritten = false; data = null; lastCentre = null; centredCentre = null; welcomed = false; centredOnce = false; stopWatch(); remember(false); clearLayers();
+    holding = false; active = false; suspended = false; choiceWritten = false; data = null; lastCentre = null; centredCentre = null; welcomed = false; centredOnce = false; stopWatch(); remember(false); clearLayers();
     setButton(); say(message);
   };
   const deactivate = (message) => { // permission error: watch stops, choice cleared, map returns to off state
-    active = false; suspended = false; choiceWritten = false; data = null; lastCentre = null; centredCentre = null; welcomed = false; centredOnce = false; stopWatch(); remember(false); clearLayers(); setButton(); say(message);
+    holding = false; active = false; suspended = false; choiceWritten = false; data = null; lastCentre = null; centredCentre = null; welcomed = false; centredOnce = false; stopWatch(); remember(false); clearLayers(); setButton(); say(message);
   };
   const onPos = (pos, centre) => {
     const { longitude, latitude, accuracy, heading } = pos.coords;
@@ -146,7 +160,7 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
     // Centre once per activation (S2): later fixes only move the dot, so the
     // rider can pan away. {locate:true} eventData tells main.js this move must
     // never be written to the address/share link (S3 privacy).
-    if (centre && !centredOnce && map.easeTo) { centredOnce = true; centredCentre = [...lastCentre]; map.easeTo({ center: lastCentre, ...centreExtra }, { locate: true }); centreExtra = {}; }
+    if (centre && !centredOnce && !holding && map.easeTo) { centredOnce = true; centredCentre = [...lastCentre]; map.easeTo({ center: lastCentre, ...centreExtra }, { locate: true }); centreExtra = {}; }
   };
   let startFailed = false;
   const onErr = (err) => {
@@ -205,6 +219,7 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
   })();
   button.addEventListener('click', () => {
     if (suppressClick) { suppressClick = false; return; }
+    holding = false;
     if (active && lastCentre) { centredCentre = [...lastCentre]; map.easeTo?.({ center: lastCentre }, { locate: true }); return; } // explicit re-centre (S2), still never a share-link write (S3)
     startWatch(true);
   });
@@ -228,11 +243,14 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
       if (!active || !data) return null;
       return { sources: { 'my-location': { type: 'geojson', data } }, layers: locateLayers(data) };
     },
-    styleChanged() { if (active) ensure(); },
+    styleChanged() { if (active) { ensure(); raiseDot(map); } },
+    raise: () => raiseDot(map),
     off: () => off(),
     // Go (#400): entering it is the rider's own action, so it may start locate (asks once, like a tap on
     // the button) or, when it is already on, centre once more. Never starts a second watch.
-    start(extra = {}) {
+    start({ hold = false, ...extra } = {}) {
+      holding = hold; // Go: `start({ hold: true })` asks for location and leaves the camera alone; its later `start({ zoom, padding })` is the one move
+      if (hold) { if (!active) startWatch(true); return; }
       if (active && lastCentre) { centredCentre = [...lastCentre]; map.easeTo?.({ center: lastCentre, ...extra }, { locate: true }); return; }
       centreExtra = extra;
       startWatch(true);

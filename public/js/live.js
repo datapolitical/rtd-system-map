@@ -14,11 +14,15 @@ import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-ale
 import { applyLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
+import { raiseDot } from './locate.js';
 import { applyBadges, clearBadges, DEFAULT_TREATMENT } from './live-badges.js';
 
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
 export const GO_SOURCE = 'live-go';
+/** From this zoom in, Go's markers draw every vehicle (a style zoom range, never code run on a pan); below it Live's own small marks
+ * stay on, faded (Smooth in use, #469). One number, read by both sides of the hand-over. */
+export const GO_FROM = 12.5;
 /** Go (#400): the vehicles heading toward the rider are drawn as compact coloured markers: the route number inside and
  * a pointer on the side it is heading. Times and distances are in Go's list, never beside a marker (Chris, 2026-12-11).
  * How a marker looks is all here (goLayers, pillImage, tipImage), so another marker design swaps in at one place. */
@@ -30,9 +34,9 @@ export function goLayers() {
   // and the pointer's (`tip`) come with each point (go.js bubbleData); the capsules shrink a little when the map is zoomed out.
   const draw = { 'icon-allow-overlap': true, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
   return [
-    { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, filter: ['has', 'bearing'],
+    { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'bearing'],
       layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) } },
-    { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE, filter: ['has', 'pill'],
+    { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'pill'],
       layout: { ...draw, 'icon-ignore-placement': false, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) } }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
   ];
 }
@@ -154,7 +158,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
   let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
-  let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1;
+  let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
   async function loadNow() {
     nowRequest ??= (async () => {
       const base = new URL('../data/departures/', import.meta.url);
@@ -172,7 +176,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     nowMinute = now.minutes;
     nowTiers = routeTiers(nowData.index, nowData.byPattern, now);
     const modes = routes ? new Map([...routes].map(([id, r]) => [id, r.mode])) : new Map();
-    applyLiveNow(map, nowTiers, modes);
+    // Restyling every drawing's layers costs seconds on a phone (measured 8.5 s at 4x CPU, a stall once a minute): it is done only when what it
+    // is made from changed (a route started or stopped running, or changed class), or the layers are new (install() forgets it).
+    const made = JSON.stringify([...nowTiers].map(([r, t]) => [r, t.running ? 1 : 0, t.cls ?? null]));
+    if (made !== nowDrawn) { applyLiveNow(map, nowTiers, modes); nowDrawn = made; }
     setLivePhrases(Object.fromEntries([...nowTiers].map(([r, t]) => [r, nowPhrase(t)])));
   }
   const stopListening = onStoppedAll(() => { nowData && recomputeNow(); });
@@ -231,7 +238,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
       for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
     }
+    nowDrawn = null; // its layers are new: the restyle is made again
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
+    goVersion++; // and Go's markers name those images: Go draws them again at the refresh below
     decorate(positions); map.getSource('live-vehicles')?.setData(positions);
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
     for (const layer of goLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer);
@@ -248,6 +257,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     scheduleNumbers();
     // Rail lettering uses the theme's contrast-adjusted ink on its own route color.
     drawnLatest = null;
+    raiseDot(map); // layers added above (alert marks, Go's markers) never cover the rider's dot (#467)
     if (on) { recomputeNow(); refresh(); }
   }
 
@@ -275,6 +285,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     const before = new Map(positions.features.map((f) => [f.properties.id, f.properties.side]));
     for (const f of next) if (before.get(f.properties.id)) f.properties.side = before.get(f.properties.id);
     draw({ type: 'FeatureCollection', features: next });
+    goVersion++;
     scheduleNumbers();
   }
 
@@ -319,6 +330,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     }
     redraw(state.latest);
     if (on && nowData && nowMinute !== clockIn(new Date(), nowData.index.tz).minutes) recomputeNow();
+    for (const fn of goHooks) fn();
   }
 
   async function load() {
@@ -360,10 +372,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       setStoppedAll([]);
       clearLiveNow(map);
       clearBadges(map);
-      nowTiers = null; nowMinute = -1;
+      nowTiers = null; nowMinute = -1; nowDrawn = null;
       setLivePhrases(null);
       draw(empty());
-      goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); goFaded = false; pilled = []; fadeMarks();
+      goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); goFaded = false; fadeMarks();
       button.classList.remove('pulsing', 'stale');
       label.textContent = 'Live';
       said = '';
@@ -435,7 +447,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (known && map.hasImage(known.name)) return known;
     if (typeof document !== 'undefined' && document.fonts && !document.fonts.check(FONT_CHECK)) {
       // The page's face is not in yet: draw nothing this round rather than a capsule in another face.
-      fontLoad ??= document.fonts.load(FONT_CHECK).catch(() => {}).then(() => { fontLoad = null; pillFor = new Map(); if (on) refresh(); });
+      fontLoad ??= document.fonts.load(FONT_CHECK).catch(() => {}).then(() => { fontLoad = null; pillFor = new Map(); goVersion++; if (on) refresh(); });
       return null;
     }
     const fill = fillOf(route), ink = inkOn(fill), name = `cap-${theme()}-${size}-${fill.slice(1)}-${text}`;
@@ -454,9 +466,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     } catch { return null; } // a style still loading: the next refresh draws it
   }
   const decorate = (data) => decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor);
-  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and alert badges step back so
-  // the vehicles heading their way are what the eye lands on. Paint only. Go sets it again on every refresh, because
-  // the map swaps drawings as it zooms and a new style has its own layers; leaving Go puts each value back.
+  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings, lettered stops and alert badges step back so
+  // the vehicles heading their way are what the eye lands on. Paint only. It is applied when Go starts and again by install()
+  // (a drawing or a style was added: its layers are new), never on a refresh; leaving Go puts each value back.
   const QUIET = 0.45;
   let goQuiet = false;
   const quietWas = new Map(); // "layer|property" -> { was: the value before Go, set: the quieted value written }
@@ -473,7 +485,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       const l = map.getLayer(id);
       if (!l) continue;
       const drawn = typeof l.source === 'string' && /^(sheet-|routes-)/.test(l.source);
+      // RTD's lettered stops (X, Y, Z squares: `group-stop` and `stop-letter` of each drawing) step back with the lines (#470);
+      // place and street names stay as they are.
       const props = drawn && l.type === 'line' ? ['line-opacity'] : drawn && l.type === 'circle' ? ['circle-opacity', 'circle-stroke-opacity']
+        : drawn && l.type === 'symbol' && /^(group-stop|stop-letter)-\d+$/.test(id) ? ['icon-opacity', 'text-opacity']
         : id.startsWith('live-alert') ? ['icon-opacity'] : [];
       for (const prop of props) {
         const key = `${id}|${prop}`, now = map.getPaintProperty(id, prop), kept = quietWas.get(key);
@@ -484,23 +499,32 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     }
     if (!goQuiet) quietWas.clear();
   }
+  // Go hands the vehicles over to its own markers (#469): from GO_FROM in, Live's small marks are off (a layer zoom range or visibility,
+  // set once here and by install() for a new style, never a filter on a list of ids), and the vehicles' own marks below it are
+  // faded. Leaving Go puts each layer's range, visibility and opacity back.
+  const goShape = (l) => {
+    const lo = l.minzoom ?? 0, hi = l.maxzoom ?? 24;
+    return goFaded ? { lo, hi: Math.min(hi, GO_FROM), hidden: lo >= GO_FROM } : { lo, hi, hidden: false };
+  };
   function fadeMarks() {
-    if (typeof map.getStyle !== 'function') return;
-    for (const l of map.getStyle()?.layers ?? []) {
-      const base = VEHICLE_LAYERS.find((id) => l.id.startsWith(id));
-      if (!base) continue;
+    if (typeof map.getLayer !== 'function') return;
+    for (const l of vehicleLayers()) {
+      if (!map.getLayer(l.id)) continue;
+      const { lo, hi, hidden } = goShape(l);
+      map.setLayoutProperty(l.id, 'visibility', hidden ? 'none' : 'visible');
+      if (!hidden) map.setLayerZoomRange(l.id, lo, hi);
       for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? fadedOpacity() : offOpacity);
-      // A vehicle drawn as a Go pill has no second, small mark or number under it (they showed through the pill).
-      if (!markFilters.has(l.id)) markFilters.set(l.id, l.filter ?? null);
-      const own = markFilters.get(l.id);
-      // Every vehicle in view stays drawn: the ones with a Go marker (main or secondary) lose Live's small mark under it,
-      // and any vehicle there was no room to mark is still Live's own small mark.
-      const rest = goFaded && pilled.length ? ['!', ['in', ['get', 'id'], ['literal', pilled]]] : null;
-      map.setFilter(l.id, rest ? (own ? ['all', own, rest] : rest) : own);
     }
   }
-  const markFilters = new Map();
-  let pilled = [];
+  // The same, as layer definitions, for a style built while Go is on (a theme change).
+  const goStyled = (l) => {
+    if (!goFaded) return l;
+    const { lo, hi, hidden } = goShape(l);
+    return { ...l, minzoom: lo, maxzoom: hi, layout: { ...l.layout, ...(hidden ? { visibility: 'none' } : {}) },
+      ...(l.paint?.['icon-opacity'] !== undefined ? { paint: { ...l.paint, 'icon-opacity': fadedOpacity() } } : {}) };
+  };
+  let goVersion = 0; // counts the feed updates drawn: Go draws once for each
+  const goHooks = new Set(); // Go's update runs from Live's refresh: one timer (Smooth in use)
   const go = {
     vehicles() {
       const ids = new Set(positions.features.map((f) => f.properties.id));
@@ -512,6 +536,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     alerts: () => alertData.features,
     feedAt: () => feed.state().latest?.vehicles?.at ?? null,
     // `data` is go.js's bubbleData; each point takes its pill from its route (rail's own colour, a bus's tier).
+    // One setData for all of the feed's vehicles, off screen too. Which ones get the main marker is Go's business (rider and feed);
+    // what changes with zoom is the layers' own zoom ranges.
     draw(data) {
       goData = { type: 'FeatureCollection', features: data.features.map((f) => {
         const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size);
@@ -520,14 +546,15 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
         return { ...f, properties: { ...f.properties, pill: made.name, text, ...(bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh])) } };
       }).filter(Boolean) };
       map.getSource(GO_SOURCE)?.setData(goData);
-      const ids = goData.features.map((f) => f.properties.id).sort();
-      if (ids.join() !== pilled.join()) { pilled = ids; fadeMarks(); }
     },
-    clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); pilled = []; this.quiet(false); this.fade(false); },
+    clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); this.quiet(false); this.fade(false); },
+    version: () => goVersion,
+    // Go asks to be called at the end of each Live refresh; the returned function stops it.
+    onRefresh(fn) { goHooks.add(fn); return () => goHooks.delete(fn); },
     // The fill of a route's marker, for the same badge in Go's list.
     fill: (route) => (routes?.get(route) ? fillOf(route) : null),
-    // Step the network back (see quietMap); safe to call on every refresh.
-    quiet(on) { const was = goQuiet; goQuiet = !!on; quietMap(); if (was !== goQuiet) fadeMarks(); },
+    // Step the network back (see quietMap): once when Go starts; install() does it again for new layers.
+    quiet(on) { goQuiet = !!on; quietMap(); },
     // The vehicles not heading toward the rider stay as Live's small marks, faded.
     fade(on) { goFaded = on; fadeMarks(); },
   };
@@ -556,7 +583,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (!routes || !map.getSource('live-vehicles') || !map.getSource('live-alerts') || !map.getSource(GO_SOURCE)) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
         under: alertLayers().filter(underLabels).flatMap((l) => belowLabels(base, l)),
-        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers(), ...goLayers()] };
+        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers().map(goStyled), ...goLayers()] };
     },
   };
 }

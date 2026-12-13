@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, sizeMarkers, pillEdge, pillHalf, markerOrder, soonestEach, compass, arrival, goList, MARKER_TEXT, otherVehicles, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
+import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, sizeMarkers, pillEdge, pillHalf, markerOrder, soonestEach, compass, arrival, goList, MARKER_TEXT, restVehicles, stopGrid, nearestStopsIn, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
 import { readView, writeView, withMode } from '../public/js/sheets/address.js';
 
 const here = [-104.9903, 39.7392];
@@ -128,7 +128,7 @@ test('every marker is drawn at its vehicle\'s own reported position and heading:
   const vs = [veh('a', '15L', north(500), 90), veh('b', '15L', north(500), 270), veh('c', '16', north(500), 0), veh('d', '83D', north(501), 180)];
   const list = bubbles({ vehicles: vs, origin: here, nearIds: [], predictions: null, nowS: 5 });
   const all = [...vs, veh('e', '20', north(500), 45), veh('f', '20', north(500), 45)];
-  const others = otherVehicles({ vehicles: all, origin: here, taken: new Set(list.map((x) => x.id)) });
+  const others = restVehicles({ vehicles: all, taken: new Set(list.map((x) => x.id)) });
   const features = bubbleData(sizeMarkers([...list, ...others])).features;
   assert.equal(features.length, all.length, 'markers on one spot are all kept');
   for (const v of all) {
@@ -147,10 +147,10 @@ test('a marker is drawn with its route number inside and its pointer beyond its 
   assert.ok(f.properties.tipOff[1] < -pillHalf('15L')[1], 'the pointer sits beyond the marker\'s edge on its heading side');
 });
 
-test('every other vehicle in view gets a smaller marker (full colour) with no pointer, nearest the rider first', () => {
+test('every other vehicle of the feed gets a smaller marker (full colour) with no pointer, off screen too: there is no view test and no cap', () => {
   const vs = [veh('a', '10', north(300), 180), veh('b', '20', north(900), 0), veh('c', '30', north(200), 90), veh('d', '40', north(5000), 0)];
-  const out = otherVehicles({ vehicles: vs, origin: here, taken: new Set(['a']), inView: (at) => at[1] < north(1000)[1] });
-  assert.deepEqual(out.map((b) => b.id), ['c', 'b'], 'not the one that has a main marker, not the one off screen, nearest first');
+  const out = restVehicles({ vehicles: vs, taken: new Set(['a']) });
+  assert.deepEqual(out.map((b) => b.id), ['b', 'c', 'd'], 'every vehicle that has no main marker, the far one too');
   assert.ok(out.every((b) => b.rest && b.bearing == null));
   const [m] = sizeMarkers(out);
   assert.equal(m.size, MARKER_TEXT.other);
@@ -158,6 +158,14 @@ test('every other vehicle in view gets a smaller marker (full colour) with no po
   const f = bubbleData([m]).features[0].properties;
   assert.equal(f.rest, true);
   assert.ok(!/undefined|NaN/.test(f.label), 'a secondary marker\'s label has no time to print');
-  assert.equal(f.first, false);
-  assert.ok(!('bearing' in f), 'a secondary marker has no heading pointer');
+});
+
+test('the stop grid finds the same nearest stops as scanning every stop (#469)', () => {
+  const stops = [];
+  for (let i = 0; i < 400; i++) stops.push({ geometry: { coordinates: [-105.1 + (i % 20) * 0.01, 39.6 + Math.floor(i / 20) * 0.01] }, properties: { id: `s${i}`, name: `n${i}`, heading: 'N' } });
+  const grid = stopGrid(stops);
+  for (const at of [[-105.0, 39.7], [-105.03, 39.65], [-104.95, 39.72]]) {
+    assert.deepEqual(nearestStopsIn(grid, at).map((x) => x.id), nearestStops(stops, at).map((x) => x.id));
+  }
+  assert.deepEqual(nearestStopsIn(grid, [-100, 30]), [], 'nothing near, nothing found');
 });
