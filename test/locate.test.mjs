@@ -82,6 +82,23 @@ test('browser is never asked until the tap, and no location leaves the page', as
   assert.ok(storage.writes.length >= 1 && storage.writes.every(([k, v]) => k === 'rtd-locate-choice' && (v === 'on' || v === 'off')), JSON.stringify(storage.writes));
 });
 
+test('#522: Go hold, entry move armed while the prompt is pending, late first fix centres with Go zoom', async () => {
+  // watchPosition stays pending (the rider has not answered iOS yet)
+  const geo = { watches: 0, ok: null, err: null,
+    watchPosition(ok, err) { geo.watches++; geo.ok = ok; geo.err = err; return 3; }, clearWatch() {} };
+  const map = fakeMap(), button = fakeButton();
+  const view = initLocate(map, { button, status: { textContent: '' }, geolocation: geo, permissions: perms('prompt'), storage: fakeStorage(), doc: fakeDoc() });
+  await view.ready;
+  view.start({ hold: true }); // Go asks; camera untouched until Go moves it
+  assert.equal(map.centres.length, 0);
+  view.start({ zoom: 14.5, padding: { top: 8, bottom: 0, left: 0, right: 0 } }); // entry wait ran out: arm, no second watch
+  assert.equal(geo.watches, 1, 'arming starts no second watch');
+  assert.equal(map.centres.length, 0, 'still no fix, still no move');
+  geo.ok({ coords: { longitude: -104.99, latitude: 39.75, accuracy: 25, heading: null } }); // slow first grant lands
+  assert.deepEqual(map.centres.at(-1).center, [-104.99, 39.75], 'late fix centres on the rider');
+  assert.equal(map.centres.at(-1).zoom, 14.5, 'at Go\'s zoom');
+});
+
 test('on load with prompt state: geolocation is NOT called even if rider left it on', async () => {
   const geo = fakeGeo(), map = fakeMap(), button = fakeButton();
   const storage = fakeStorage({ 'rtd-locate-choice': 'on' });
