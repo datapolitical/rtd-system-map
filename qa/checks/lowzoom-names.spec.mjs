@@ -6,6 +6,7 @@ import { decodePng } from '../screen/pixels.mjs';
 import { readFile } from 'node:fs/promises';
 import { CONFIG } from '../screen/config.mjs';
 import { railInk } from '../../public/js/sheets/style.js';
+import { repaint } from '../screen/inpage.mjs';
 
 if (process.platform === 'darwin') {
   test.use({ launchOptions: { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } });
@@ -71,6 +72,47 @@ for (const { viewport, view } of cases) {
             for (let row = top; row < bottom; row++) for (let col = left; col < right; col++) underName += obscured.mask[row * obscured.w + col];
             expect(underName, `${text}: its name and halo must leave rail cores visible`).toBe(0);
           }
+        }
+      }
+      if (view.selectedRoute) {
+        // Diagnostic paint controls only: real stops stay at their positions.
+        // Include the halo, whose few lost pixels can evade an ink-only fraction.
+        const original = await session.page.evaluate(() => {
+          const m = window.sheetsMap;
+          return { fill: m.getPaintProperty('route-stops', 'circle-opacity'), stroke: m.getPaintProperty('route-stops', 'circle-stroke-opacity'), text: m.getPaintProperty('name-0', 'text-opacity') };
+        });
+        try {
+          const withStops = decodePng(await session.page.screenshot({ path: `${dir}/selected-name-stops.png` }));
+          await session.page.evaluate(() => {
+            const m = window.sheetsMap;
+            m.setPaintProperty('route-stops', 'circle-opacity', 0);
+            m.setPaintProperty('route-stops', 'circle-stroke-opacity', 0);
+          });
+          await session.page.evaluate(repaint);
+          const clear = decodePng(await session.page.screenshot({ path: `${dir}/selected-name-clear.png` }));
+          await session.page.evaluate(() => window.sheetsMap.setPaintProperty('name-0', 'text-opacity', 0));
+          await session.page.evaluate(repaint);
+          const noName = decodePng(await session.page.screenshot({ path: `${dir}/selected-name-off.png` }));
+          const differs = (a, b, i) => [0, 1, 2].some((c) => Math.abs(a.data[i * 4 + c] - b.data[i * 4 + c]) > 30);
+          for (const label of record.labels.filter((l) => l.cls === 'name' && l.id === 89 && l.text === 'Union Stn')) {
+            const [x, y, w, h] = label.box, dpr = capture.size.dpr;
+            let namePixels = 0, covered = 0;
+            for (let row = Math.max(0, Math.floor((y - 2) * dpr)); row < Math.min(clear.h, Math.ceil((y + h + 2) * dpr)); row++) {
+              for (let col = Math.max(0, Math.floor((x - 2) * dpr)); col < Math.min(clear.w, Math.ceil((x + w + 2) * dpr)); col++) {
+                const i = row * clear.w + col;
+                if (differs(clear, noName, i)) { namePixels++; if (differs(withStops, clear, i)) covered++; }
+              }
+            }
+            expect(namePixels, 'selected name and halo must have a nonempty pixel mask').toBeGreaterThanOrEqual(12);
+            expect(covered, 'true stop symbols must not cover the selected name or its halo').toBe(0);
+          }
+        } finally {
+          await session.page.evaluate((was) => {
+            const m = window.sheetsMap;
+            m.setPaintProperty('route-stops', 'circle-opacity', was.fill ?? null);
+            m.setPaintProperty('route-stops', 'circle-stroke-opacity', was.stroke ?? null);
+            m.setPaintProperty('name-0', 'text-opacity', was.text ?? null);
+          }, original);
         }
       }
       expect(session.errors).toEqual([]);
