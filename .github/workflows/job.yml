@@ -224,31 +224,36 @@ jobs:
           git config --global user.name "mac-job"
           git config --global user.email "mac-job@users.noreply.github.com"
           BASE=$(cat "$RUNNER_TEMP/base" 2>/dev/null || true)
-          [ -n "$BASE" ] || exit 0
-          git add -A
+          # Key guard, fail closed: whatever stops the check, push nothing.
+          stop() {
+            echo "$1"
+            rm -rf "${OUT:?}"/*
+            echo "$1" > "$OUT/final.md"
+            echo "93" > "$OUT/exit"
+            echo "**$1**" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+          UNCHECKED="could not check the job output; nothing pushed"
+          [ -n "$BASE" ] || stop "$UNCHECKED"
+          git add -A || stop "$UNCHECKED"
           if ! git diff --cached --quiet; then
             git status --porcelain | head -n 8 > "$OUT/uncommitted"
-            git commit -q -m "job $JOB_ID: files left uncommitted when the job ended"
+            git commit -q -m "job $JOB_ID: files left uncommitted when the job ended" || stop "$UNCHECKED"
           fi
-          # Key guard: the repo is public. Push nothing if the job's output
-          # holds the OpenCode key (exact value) or anything shaped like one.
-          # Only file names are printed, never the matching text.
+          # The repo is public. Push nothing if any commit being pushed (every
+          # patch and message, not just the net diff) or the output folder holds
+          # the OpenCode key (exact value) or anything shaped like one. Nothing
+          # that matched is ever printed.
+          git log -p --format=%B "$BASE"..HEAD > "$RUNNER_TEMP/pushed.patch" 2>/dev/null || stop "$UNCHECKED"
           LEAK=0
           if [ -n "${KEY:-}" ]; then
-            git diff "$BASE" HEAD | grep -a '^+' | grep -aqF -e "$KEY" && LEAK=1
+            grep -aqF -e "$KEY" "$RUNNER_TEMP/pushed.patch" && LEAK=1
             grep -arlF -e "$KEY" "$OUT" >/dev/null 2>&1 && LEAK=1
           fi
-          git diff "$BASE" HEAD | grep -a '^+' | grep -aqE 'oc_sk_[A-Za-z0-9_]{8,}' && LEAK=1
+          grep -aqE 'oc_sk_[A-Za-z0-9_]{8,}' "$RUNNER_TEMP/pushed.patch" && LEAK=1
           grep -arlE 'oc_sk_[A-Za-z0-9_]{8,}' "$OUT" >/dev/null 2>&1 && LEAK=1
-          if [ "$LEAK" = 1 ]; then
-            MSG="secret-like text in the job's output; nothing pushed"
-            echo "$MSG"
-            rm -rf "${OUT:?}"/*
-            echo "$MSG" > "$OUT/final.md"
-            echo "93" > "$OUT/exit"
-            echo "**$MSG**" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+          rm -f "$RUNNER_TEMP/pushed.patch"
+          [ "$LEAK" = 1 ] && stop "secret-like text in the job's output; nothing pushed"
           HEAD_SHA=$(git rev-parse HEAD)
           RC=$(cat "$OUT/agent-rc" 2>/dev/null || echo 91)
           if [ "$HEAD_SHA" != "$BASE" ]; then
