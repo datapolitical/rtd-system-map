@@ -1,0 +1,248 @@
+# Queue job: one job from mini's mac-job queue, run on GitHub's free runners.
+#
+# mac-job (mini) decides where a job runs. When it picks GitHub it pushes the
+# job's base commit to the branch jobs/<id> and dispatches this workflow with
+# the brief (gzip, base64), the engine and model, and the name of the live
+# build. This workflow checks out jobs/<id>, sets it up the way the Mac does
+# (node 22, npm ci, Playwright browsers, public/{data,poster,tiles,vendor} =
+# mini's live build), runs the brief, commits every result to jobs/<id> and
+# pushes only that branch. It never touches main, opens no PR and posts
+# nothing: mini fetches the branch, checks the sha, and deletes it.
+#
+# The live build (~160 MB, not in git) is a draft release's asset, uploaded by
+# mini's tick only when the live build changes. A draft release makes no tag
+# and shows nobody anything. It is downloaded once per runner image and kept in
+# the Actions cache, keyed by the build's name.
+#
+# Setup: the repository secret OPENCODE_GO_API_KEY (also used by agent.yml).
+# Pushes made with GITHUB_TOKEN start no other workflow; checks-preview.yml
+# ignores jobs/** anyway.
+name: Queue job
+run-name: Queue job ${{ inputs.id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: 'mac-job id (the branch is jobs/<id>)'
+        required: true
+        type: string
+      engine:
+        description: 'opencode runs the brief as a prompt; command runs it as a shell script'
+        required: true
+        type: choice
+        options: [opencode, command]
+        default: opencode
+      model:
+        description: 'OpenCode model (opencode jobs only; mac-job sends MAC_JOB_FREE_MODEL). The name must end in -free or the run fails. Command jobs use no model.'
+        required: false
+        type: string
+        default: ''
+      timeout:
+        description: 'Minutes the job may run (at most 340)'
+        required: false
+        type: string
+        default: '240'
+      os:
+        description: 'Runner'
+        required: true
+        type: choice
+        options: [ubuntu-24.04, macos-latest]
+        default: ubuntu-24.04
+      build:
+        description: 'Name of the draft release that holds the live build (build-<key>)'
+        required: true
+        type: string
+      prompt_gz:
+        description: 'The prompt or script, gzipped and base64-encoded'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  job:
+    # Pinned: Playwright 1.55.1 has no build for Ubuntu 26.04 (see agent.yml).
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: ${{ fromJSON(inputs.timeout) }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      JOB_ID: ${{ inputs.id }}
+      ENGINE: ${{ inputs.engine }}
+      MODEL: ${{ inputs.model }}
+      LIMIT_MIN: ${{ inputs.timeout }}
+      BUILD: ${{ inputs.build }}
+    steps:
+      - name: Check the inputs
+        run: |
+          case "$JOB_ID" in ''|*[!0-9]*) echo "bad job id"; exit 1;; esac
+          case "$LIMIT_MIN" in ''|*[!0-9]*) echo "bad timeout"; exit 1;; esac
+          [ "$LIMIT_MIN" -le 340 ] || { echo "timeout over 340 minutes"; exit 1; }
+          case "$BUILD" in build-[0-9a-f]*) ;; *) echo "bad build name"; exit 1;; esac
+          if [ "$ENGINE" = opencode ]; then
+            [ -n "$MODEL" ] || { echo "no model given: an opencode job needs a model whose name ends in -free"; exit 1; }
+            case "$MODEL" in *-free) ;; *) echo "refusing paid model (the name must end in -free): $MODEL"; exit 1;; esac
+          fi
+          echo "OUT=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ "$ENGINE" = opencode ]; then M=" $MODEL"; else M=""; fi
+          echo "**job $JOB_ID**: $ENGINE$M on ${{ inputs.os }}, build $BUILD" >> "$GITHUB_STEP_SUMMARY"
+
+      # The credentials are not kept in the checkout, so the agent cannot push
+      # or call gh; the last step pushes jobs/<id> with the token explicitly.
+      - uses: actions/checkout@v7
+        with:
+          ref: jobs/${{ inputs.id }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: npm ci
+        run: |
+          git rev-parse HEAD > "$RUNNER_TEMP/base"
+          npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
+          echo "PW_VERSION=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_ENV"
+
+      - name: Playwright browsers (cached by Playwright's version)
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~/.cache/ms-playwright' }}
+          key: pw-${{ runner.os }}-${{ runner.arch }}-${{ env.PW_VERSION }}
+
+      - name: Install Playwright browsers
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            npx playwright install chromium webkit
+          else
+            npx playwright install chromium
+            # The system libraries are not in the browser cache.
+            npx playwright install-deps chromium
+          fi
+
+      - name: Live build (cached by its name)
+        id: livecache
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/live-build
+          key: live-build-${{ inputs.build }}
+
+      - name: Download the live build on a cache miss
+        if: steps.livecache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/live-build"
+          rid=$(gh api --paginate "repos/$REPO/releases?per_page=100" \
+            --jq ".[] | select(.tag_name==\"$BUILD\") | .id" | head -n 1)
+          [ -n "$rid" ] || { echo "no release named $BUILD"; exit 1; }
+          aid=$(gh api "repos/$REPO/releases/$rid/assets" --jq '.[] | select(.name=="public.tar.gz") | .id' | head -n 1)
+          [ -n "$aid" ] || { echo "release $BUILD has no public.tar.gz"; exit 1; }
+          gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$aid" > "$RUNNER_TEMP/live-build/public.tar.gz"
+          ls -l "$RUNNER_TEMP/live-build/public.tar.gz"
+
+      - name: Unpack the live build into public/
+        run: |
+          mkdir -p public
+          tar -xzf "$RUNNER_TEMP/live-build/public.tar.gz" -C public
+          for d in data poster tiles vendor; do [ -d "public/$d" ] || { echo "public/$d missing from the build"; exit 1; }; done
+          du -sh public
+
+      - name: Install opencode (pinned)
+        if: inputs.engine == 'opencode'
+        run: |
+          curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.5
+          echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+
+      - name: Run the job
+        id: run
+        env:
+          OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+          PROMPT_GZ: ${{ inputs.prompt_gz }}
+          PORT: '8788'
+          LIVE_PORT: '8789'
+        run: |
+          git config --global user.name "mac-job"
+          git config --global user.email "mac-job@users.noreply.github.com"
+          printf '%s' "$PROMPT_GZ" | base64 -d | gunzip > "$RUNNER_TEMP/prompt.md"
+          echo "prompt: $(wc -c < "$RUNNER_TEMP/prompt.md") bytes" >> "$GITHUB_STEP_SUMMARY"
+          # Stop the agent a few minutes before the job limit, so the commit
+          # and push below still run. (macOS has no timeout command.)
+          SECS=$(( (LIMIT_MIN - 6) * 60 )); [ "$SECS" -gt 60 ] || SECS=60
+          T0=$(date +%s)
+          if [ "$ENGINE" = opencode ]; then
+            FLAGS=""
+            opencode run --help 2>&1 | grep -q -- '--auto' && FLAGS="--auto"
+            opencode run $FLAGS --format json -m "$MODEL" < "$RUNNER_TEMP/prompt.md" > "$OUT/stream.jsonl" 2> "$OUT/stderr.log" &
+          else
+            bash -eo pipefail "$RUNNER_TEMP/prompt.md" > "$OUT/stream.jsonl" 2>&1 &
+          fi
+          PID=$!
+          ( sleep "$SECS"; echo "stopped after the limit" >> "$OUT/stderr.log"; kill -TERM "$PID" 2>/dev/null ) &
+          WATCH=$!
+          RC=0; wait "$PID" || RC=$?
+          kill "$WATCH" 2>/dev/null || true
+          echo "$RC" > "$OUT/agent-rc"
+          echo "agent exit $RC after $(( $(date +%s) - T0 ))s" >> "$GITHUB_STEP_SUMMARY"
+          # The agent's last message is the report.
+          python3 - "$OUT" "$ENGINE" <<'PY'
+          import json, sys
+          out, engine = sys.argv[1], sys.argv[2]
+          texts, order = {}, []
+          for line in open(out + "/stream.jsonl", errors="replace"):
+              if engine == "command":
+                  texts.setdefault("c", []).append(line); order = ["c"]; continue
+              try: ev = json.loads(line)
+              except ValueError: continue
+              p = ev.get("part") or {}
+              if ev.get("type") == "text" and p.get("text"):
+                  m = p.get("messageID", "")
+                  if m not in texts: texts[m] = []; order.append(m)
+                  texts[m].append(p["text"])
+          if engine == "command":
+              final = "".join(texts.get("c", []))[-3500:]
+          else:
+              final = "\n".join(texts[order[-1]]) if order else ""
+          open(out + "/final.md", "w").write(final)
+          PY
+
+      - name: Commit everything and push jobs/<id> only
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config --global user.name "mac-job"
+          git config --global user.email "mac-job@users.noreply.github.com"
+          BASE=$(cat "$RUNNER_TEMP/base" 2>/dev/null || true)
+          [ -n "$BASE" ] || exit 0
+          git add -A
+          if ! git diff --cached --quiet; then
+            git status --porcelain | head -n 8 > "$OUT/uncommitted"
+            git commit -q -m "job $JOB_ID: files left uncommitted when the job ended"
+          fi
+          HEAD_SHA=$(git rev-parse HEAD)
+          RC=$(cat "$OUT/agent-rc" 2>/dev/null || echo 91)
+          if [ "$HEAD_SHA" != "$BASE" ]; then
+            AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+              push -q --force origin "$HEAD_SHA:refs/heads/jobs/$JOB_ID"
+          fi
+          echo "$RC $HEAD_SHA" > "$OUT/exit"
+          echo "result: $HEAD_SHA (base $BASE), agent exit $RC" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Leave the report for mini
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: job-${{ inputs.id }}
+          path: ${{ runner.temp }}/out
+          retention-days: 3
+          if-no-files-found: warn
