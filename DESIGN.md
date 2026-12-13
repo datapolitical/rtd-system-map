@@ -420,8 +420,10 @@ map for right now:
 - **Vehicles:** every vehicle is on the map at every zoom while Live is on
   (2026-12-09): small heading dots when zoomed out, growing without a jump
   into the usual pins; bus route numbers from zoom 12, train letters from
-  9.75. Vehicles keep moving while the map is panned or zoomed, and glide
-  to each newly reported position (2026-12-12; "Smooth in use"). A fade
+  9.75. Vehicles jump to each newly reported position — no glide, tween or
+  easing between reports, in Live, Go or anywhere (2026-12-12; "Smooth in
+  use"). Feed updates still land while the map is panned or zoomed, and
+  off-screen vehicles are drawn. A fade
   multiplier on route-line opacity (default 1, no fade) sits on top of the
   Live line drawing; Chris picks its value from review captures. Tapping
   Live never moves the camera. The dots are drawn at their own size (about
@@ -502,8 +504,8 @@ positions. Old positions stay in place with their age and a persistent plain
 warning, rather than silently disappearing. A loading/failure warning replaces
 zoom guidance until the feed recovers. The zoom guidance waits 600 ms after
 zooming stops and fades after seven seconds; panning does not repeat it.
-Arrows glide only between reported positions (700 ms), with no extrapolation;
-reduced motion disables the glide and pulse. Their rim separates vehicles
+Arrows jump to each reported position, with no extrapolation and no movement
+between reports; reduced motion disables the pulse. Their rim separates vehicles
 from the network in both themes; trains carry an upright route letter, and
 bus numbers yield to each other when they overlap.
 Each visible train keeps its upright letter with its arrow, even where
@@ -1135,9 +1137,9 @@ closes its socket and reconnects, getting the current state at once, when it's
 looked at again. A dropped connection is reopened with a growing wait, up to
 half a minute, spread so a relay restart isn't met by every page at once.
 Predictions (TripUpdate) are not relayed yet; they will be asked for per stop
-over the same socket while a stop or station panel is open. Vehicles glide
-between updates, while the map moves too, unless the user prefers reduced
-motion ("Smooth in use"). A vehicle whose own
+over the same socket while a stop or station panel is open. Vehicles jump
+to each update, updates landing while the map moves too; there is no movement
+between reports ("Smooth in use"). A vehicle whose own
 report is more than two minutes old is not drawn, and when the newest feed the
 relay has is that old, Live says positions aren't loading and shows the map
 without them. A departure is called live only when it comes from a prediction.
@@ -3520,16 +3522,12 @@ are deferred, not ruled out. See "Open questions".
   - The buses keep moving while the map is panned or zoomed (Chris,
     2026-12-12: "I think the buses should move while you're panning, if
     that's possible, to do well"). Each feed update lands at once, in the
-    middle of a gesture too; nothing waits for the map to stop. A vehicle on
-    or near the screen glides to its newly reported position over about a
-    second, along a straight line between two reports. It never runs ahead of
-    what RTD reported (Principle 1). Off-screen vehicles jump, and so does
-    every vehicle when the rider prefers reduced motion. The glide must not
-    redraw every vehicle on every frame (Classic did, with `setData`): it
-    updates only the moving vehicles near the view (MapLibre's
-    `updateData`), or moves them on the GPU. It holds the budgets above. If
-    it can't on the slowed CPU, vehicles jump instead, and updates still
-    land mid-pan.
+  middle of a gesture too; nothing waits for the map to stop. A vehicle
+  jumps to its newly reported position: no glide, tween or easing between
+  two reported positions, for any vehicle, on or off screen (Chris,
+  2026-12-12: artificial movement misrepresents where the vehicle really
+  is; Principle 1). "Smooth in use" means the map answers the rider's
+  fingers smoothly, not that vehicles animate.
   - Measured by the interaction check (#471): phone size, CPU slowed 4x, the
     Mac's GPU; scripted pans and zooms in Network, Live and Go downtown, a
     minute of refreshes, and entering Go. It reports long tasks, dropped
@@ -4143,7 +4141,7 @@ work against the real structure before asking for evaluation.
    Started 2026-11-07: the relay (a Durable Object, see "Live data"), the
    Live button, and vehicles on the map: trains from zoom 9.75 (at first 11) in their line's
    color with the letter from 12.5, buses from 13 with the number from 16
-   (14.5 since step 5), gliding between updates; a tap on a vehicle opens its route; Live is
+   (14.5 since step 5), jumping to each reported position; a tap on a vehicle opens its route; Live is
    remembered between visits; stale or missing positions are said so. The
    build learns the realtime route names. Not done: the schedule summary and
    live tiers, the not-running hairlines, the key's time choices, alerts on
