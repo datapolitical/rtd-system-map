@@ -2453,7 +2453,6 @@
       "confidence": "data verification; no recorded screenshot camera"
     },
     {
-<<<<<<< HEAD
       "id": "535-marker-sizes",
       "issue": 535,
       "place": "Downtown, 16th/17th St and Champa, about z16",
@@ -2469,7 +2468,8 @@
       "found_by": "Chris, live site, iPhone, dark, downtown, 2026-12-13 12:46 MST (issue #535)",
       "pinned_by": "Worker rtd-system-map-390, from Chris's capture on deploy 88328544",
       "confidence": "clear: Go MARKER_TEXT tiers 13/11/10 (go.js:156,201-203); Live bus 12px vs rail 13px (live-markers.js:88)"
-=======
+    },
+    {
       "id": "524-live-next-stop-arrows",
       "issue": 524,
       "place": "16th Street downtown Denver",
@@ -2494,7 +2494,6 @@
       "found_by": "Chris, live site on iPhone dark theme LIVE mode downtown, 2026-12-13 12:32 MST (issue #524)",
       "pinned_by": "Agent rtd-system-map-389, 2026-12-13",
       "confidence": "clear"
->>>>>>> origin/main
     }
   ]
 }
