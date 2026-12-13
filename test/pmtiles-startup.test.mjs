@@ -8,7 +8,7 @@ const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url
 const preload = html.match(/\(\(\) => \{\s*const params = new URLSearchParams\(location.search\);[\s\S]*?\n  \}\)\(\);/)[0];
 
 test('opening preload requests loose tiles only in file mode', () => {
-  for (const [search, expected] of [['', true], ['?tiles=pmtiles', false], ['?pmtiles', false]]) {
+  for (const [search, expected] of [['', false], ['?tiles=pmtiles', false], ['?tiles=loose', true], ['?pmtiles', false]]) {
     const calls = [];
     const context = { URLSearchParams, location: { search, hash: '' }, window: {}, innerWidth: 390, innerHeight: 664,
       document: { getElementById: () => ({ dataset: { view: '10/39/-105', early: '{"ground":10}' } }) },
@@ -39,9 +39,9 @@ test('map protocol saves archive tiles and recovers them offline', async () => {
   assert.equal(fileCalls, 1);
 });
 
-test('map startup enables the archive loader only for the switch', () => {
+test('map startup enables the archive loader by default, loose only on request', () => {
   const selection = main.match(/const search = new URLSearchParams\(location.search\);\s*const usePmtiles = [^;]+;/)[0];
-  for (const [search, expected] of [['', false], ['?tiles=pmtiles', true], ['?pmtiles', true], ['?timing', false]]) {
+  for (const [search, expected] of [['', true], ['?tiles=pmtiles', true], ['?pmtiles', true], ['?tiles=loose', false]]) {
     assert.equal(vm.runInNewContext(`${selection}\nusePmtiles`, { URLSearchParams, location: { search } }), expected, search);
   }
 });

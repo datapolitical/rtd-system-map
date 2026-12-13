@@ -146,8 +146,9 @@ test('splitBySize produces disjoint, exhaustive regions covering z14 and z15 til
 });
 
 test('PMTiles URL switch and path parsing helpers work cleanly', () => {
-  assert.equal(usePmtiles(''), false);
-  assert.equal(usePmtiles('?timing'), false);
+  assert.equal(usePmtiles(''), true);
+  assert.equal(usePmtiles('?timing'), true);
+  assert.equal(usePmtiles('?tiles=loose'), false);
   assert.equal(usePmtiles('?tiles=pmtiles'), true);
   assert.equal(usePmtiles('?pmtiles'), true);
   assert.equal(usePmtiles('?timing&tiles=pmtiles'), true);

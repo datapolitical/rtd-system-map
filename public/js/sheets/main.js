@@ -35,11 +35,11 @@ const zooms = SHEETS.map((s) => s.zoom);
 
 // Both at once: neither needs the other (index.html has already asked for them).
 const search = new URLSearchParams(location.search);
-const usePmtiles = search.get('tiles') === 'pmtiles' || search.has('pmtiles');
+const usePmtiles = search.get('tiles') !== 'loose';
 const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}, pmtilesLoader] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
-  usePmtiles ? import('./pmtiles.js').then((m) => m.createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href)) : null,
+  usePmtiles ? import('./pmtiles.js').then((m) => m.createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href).catch(() => null)) : null,
 ]);
 window.sheetsDrawing = drawing;
 const [[west, south], [east, north]] = meta.bounds.core;

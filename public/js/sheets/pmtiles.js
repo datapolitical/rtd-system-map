@@ -5,7 +5,9 @@ import { PMTiles, FetchSource } from '../../vendor/pmtiles.mjs';
 
 export function usePmtiles(search = '') {
   const params = new URLSearchParams(search);
-  return params.get('tiles') === 'pmtiles' || params.has('pmtiles');
+  // Archives are the published form (#297, the 20,000-file limit); loose files only on request,
+  // for a local build that has not been packed.
+  return params.get('tiles') !== 'loose';
 }
 
 export const familyOf = (name) => {

@@ -10,6 +10,7 @@
 //   node scripts/pack-tiles.mjs
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { buildPMTiles } from './lib/pmtiles-writer.mjs';
 
@@ -188,8 +189,9 @@ export async function packTiles(tilesDir = TILES, options = {}) {
       if (!inBand.length) continue;
       const areas = splitBySize(inBand, options.splitBytes, options.maxBytes);
       for (const area of areas) {
-        const file = `${family}-${band.name}${area.suffix}.pmtiles`;
         const buf = buildPMTiles(area.tiles);
+        // Content-hashed name: a service-worker cache keyed by URL can never serve a stale archive.
+        const file = `${family}-${band.name}${area.suffix}-${createHash('sha256').update(buf).digest('hex').slice(0, 12)}.pmtiles`;
         await writeFile(path.join(tilesDir, file), buf);
         const minZoom = Math.min(...area.tiles.map((t) => t.z));
         const maxZoom = Math.max(...area.tiles.map((t) => t.z));
@@ -213,11 +215,14 @@ export async function packTiles(tilesDir = TILES, options = {}) {
     archives: archives.map(({ tiles: _t, bytes: _b, ...entry }) => entry),
   };
   await writeFile(path.join(tilesDir, 'archives.json'), `${JSON.stringify(manifest)}\n`);
+  if (options.removeLoose) {
+    for (const dir of dirs) await rm(path.join(tilesDir, dir), { recursive: true, force: true });
+  }
   return { archives, totalTiles };
 }
 
 if (import.meta.main ?? process.argv[1] === import.meta.filename) {
-  const result = await packTiles();
+  const result = await packTiles(TILES, { removeLoose: process.argv.includes('--remove-loose') });
   for (const a of result.archives) {
     console.log(`${a.file}: ${a.tiles} tiles, ${(a.bytes / (1024 * 1024)).toFixed(2)} MiB, z${a.minZoom}-${a.maxZoom}${a.bounds ? ` [${a.bounds.join(',')}]` : ''}`);
   }

@@ -72,7 +72,7 @@ self.addEventListener('activate', (event) => {
   life.actStart = performance.now();
   event.waitUntil((async () => {
     const s = await state();
-    const live = new Set([STATE, ...[s.current, s.next, s.prev].filter(Boolean).flatMap((id) => [pageName(id), tileName(id)])]);
+    const live = new Set([STATE, ARCHIVES, ...[s.current, s.next, s.prev].filter(Boolean).flatMap((id) => [pageName(id), tileName(id)])]);
     // A cache this version doesn't name is an old one's (older workers' too). Deleting a
     // generation of up to TILE_CAP tiles takes seconds on a phone, and a fresh worker's
     // activation gates the first navigation it serves, so the deletions run behind the
@@ -148,9 +148,52 @@ async function saved(event, key, k) {
   return response;
 }
 
+
+// PMTiles archives (#297): the loader reads them by byte range, which the generation caches
+// cannot store (a 206 can't be replayed for a different range). So the first range request for
+// an archive downloads it whole (one request instead of header+directory+tile round trips),
+// keeps it under its content-hashed name, and every later range — cold, repeat or offline —
+// is sliced from that copy. One round trip per archive, then no network at all.
+const ARCHIVES = 'sheets-pmtiles-v1';
+const inflight = new Map();
+async function archiveBytes(href) {
+  const cache = await caches.open(ARCHIVES);
+  const hit = await cache.match(href);
+  if (hit) return hit.arrayBuffer();
+  if (!inflight.has(href)) inflight.set(href, (async () => {
+    const response = await fetch(href, { credentials: 'omit' });
+    if (!response.ok) throw new Error(`${response.status} ${href}`);
+    const bytes = await response.arrayBuffer();
+    await cache.put(href, new Response(bytes.slice(0)));
+    return bytes;
+  })().finally(() => inflight.delete(href)));
+  return inflight.get(href);
+}
+async function archiveResponse(request, url) {
+  const bytes = await archiveBytes(url.href);
+  const range = /bytes=(\d*)-(\d*)/.exec(request.headers.get('range') ?? '');
+  if (!range) return new Response(bytes, { headers: { 'content-length': String(bytes.byteLength), 'accept-ranges': 'bytes' } });
+  const start = range[1] ? Number(range[1]) : 0;
+  const end = range[2] ? Math.min(Number(range[2]), bytes.byteLength - 1) : bytes.byteLength - 1;
+  return new Response(bytes.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'content-range': `bytes ${start}-${end}/${bytes.byteLength}`,
+      'content-length': String(end - start + 1),
+      'accept-ranges': 'bytes',
+    },
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || request.headers.has('range')) return;
+  if (request.method !== 'GET') return;
+  const archiveUrl = new URL(request.url);
+  if (archiveUrl.origin === location.origin && archiveUrl.pathname.endsWith('.pmtiles')) {
+    event.respondWith(archiveResponse(request, archiveUrl));
+    return;
+  }
+  if (request.headers.has('range')) return;
   const url = new URL(request.url);
   const k = kind(url);
   if (!k) return;
