@@ -163,6 +163,7 @@ function addOtherSheets() {
   // in replaces them with the wide-band copies the button path gets. No-op until Live's route
   // data has landed (install guards on it), and Live-off pages have no liveView.
   liveView?.styleChanged();
+  locateView?.raise(); // layers added after the dot never cover it (#467)
   map._update(true);
 }
 

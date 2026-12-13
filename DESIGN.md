@@ -374,7 +374,8 @@ vehicles and alerts and adds, around the rider:
   marker, the bus being caught, is larger than the rest. Markers never sit on
   each other, on a neighbour's pointer or on the rider's dot; one with no
   clear place is not drawn, and its route is still in the list;
-- one list at the bottom, "Coming toward you": a row a route, soonest first,
+- (hidden for now, 2026-12-12, #468: the code stays behind one switch, `SHOW_LIST` in go-view.js; the map is padded for the mode switch only, and the rider sits in the clear area below it)
+  one list at the bottom, "Coming toward you": a row a route, soonest first,
   four at most, each with the marker's badge, which way it is going
   (Northbound, Eastbound…, from the vehicle's own heading), when ("3 min"
   from RTD's prediction at a stop near them where the feed has one; "est.",
@@ -383,7 +384,7 @@ vehicles and alerts and adds, around the rider:
   first row and the large marker. Under the rows, one line: how many more are
   heading this way or the nearest stop, the alerts nearby, and why this is from the
   map centre when it is;
-- a quiet map: the network's lines, stop rings and alert badges are drawn at
+- a quiet map: the network's lines, stop rings, RTD's lettered stops (X, Y, Z, #470) and alert badges are drawn at
   under half strength and Live's small marks for other vehicles are left out,
   so the markers are what the eye lands on. Names keep their full strength.
   Leaving Go puts every value back;
