@@ -216,6 +216,16 @@ test('a drawing whose last shape carries no zoom band still copies in its lines\
     [['live-alert-routes-1', 9.75, 11], ['live-alert-routes-2', 11, 24]]);
 });
 
+test('passed-in drawing bands win over a runtime style that has lost them, so copies never stack (#447)', () => {
+  const d = (n, extra) => ({ metadata: { 'rtd:drawing': n }, ...extra });
+  // As the running map serializes them after the handoff: every layer 0-24.
+  const base = [1, 2].flatMap((n) => [d(n, { id: `roads-${n}`, type: 'line', minzoom: 0, maxzoom: 24 }), d(n, { id: `place-${n}`, type: 'symbol', minzoom: 0, maxzoom: 24 })]);
+  const bands = new Map([[1, [0, 11]], [2, [11, 24]]]);
+  const out = belowLabels(base, { id: 'live-alert-routes', minzoom: 9.75 }, bands);
+  assert.deepEqual(out.map((x) => [x.layer.id, x.layer.minzoom, x.layer.maxzoom]),
+    [['live-alert-routes-1', 9.75, 11], ['live-alert-routes-2', 11, 24]]);
+});
+
 test('a layer with its own maxzoom keeps it in every copy behind the labels (train dots stop at 9.75)', async () => {
   const base = [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 }, minzoom: 8, maxzoom: 24 }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }];
   const out = belowLabels(base, { id: 'live-train-dots', minzoom: 0, maxzoom: 9.75 });

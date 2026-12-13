@@ -5,7 +5,7 @@ import { liveStatus, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, O
 import { placeNumbers } from './live-numbers.js';
 import { settleMarks, nameLayerIds } from './live-places.js';
 import { trackIndex } from './track.js';
-import { PALETTES, railInk } from './sheets/style.js';
+import { PALETTES, railInk, DRAWINGS } from './sheets/style.js';
 import { tierOrder, tipFor } from './go.js';
 import { decorateVehicles, capsuleImage, dotImage, tipImage, readableFill, inkOn, shortRoute, FONT_CHECK, TIP_IMAGE, LIVE_TEXT, DOT, DOT_TIP, dotTipOffset } from './live-markers.js';
 import { vehicle } from './realtime.js';
@@ -20,6 +20,9 @@ import { applyBadges, clearBadges, DEFAULT_TREATMENT } from './live-badges.js';
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
 export const GO_SOURCE = 'live-go';
+/** Each drawing's zoom band, from DRAWINGS itself: a style read back from the running map has lost
+ * them (the handoff gates sheet layers by rewriting minzoom), and full-range alert copies stack (#447). */
+export const drawingBands = new Map(DRAWINGS.map((d, i) => [d.id, [i ? d.zoom : 0, DRAWINGS[i + 1]?.zoom ?? 24]]));
 /** From this zoom in, Go's markers draw every vehicle (a style zoom range, never code run on a pan); below it Live's own small marks
  * stay on, faded (Smooth in use, #469). One number, read by both sides of the hand-over. */
 export const GO_FROM = 12.5;
@@ -261,7 +264,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     alertNames = nameLayerIds({ layers: base });
     for (const layer of alertLayers()) {
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
-      for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
+      for (const { before, layer: copy } of belowLabels(base, layer, drawingBands)) putCopy(copy, before);
     }
     nowDrawn = null; // its layers are new: the restyle is made again
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
