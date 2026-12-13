@@ -69,11 +69,12 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   // #485: an ordinary position update must not serialize the entire style (including
   // the large live route expressions), or rewrite any unchanged route paint.
   const styleReads = map.styleReads, paintWrites = map.paintWrites;
-  socket.onmessage({ data: JSON.stringify({ v: 1, kind: 'update', at: (at + 1) * 1000, vehicles: { at: at + 1, list: [['v', 'X', 't', 0, -105, 40.002, 90, at + 1]] } }) });
+  socket.onmessage({ data: JSON.stringify({ v: 1, kind: 'update', at: (at + 1) * 1000, vehicles: { at: at + 1, list: [['v', 'X', 'next-trip', 0, -105, 40.002, 90, at + 1]] } }) });
   assert.deepEqual(source().data.features[0].geometry.coordinates, [-105, 40.002], 'the update jumps to its exact reported position');
   assert.equal(source().data.features[0].properties.bearing, 90, 'the reported heading is kept');
   assert.equal(map.paintWrites - paintWrites, 0, 'unchanged status makes no paint writes');
   assert.equal(map.styleReads - styleReads, 0, 'a position update reads no full style');
+  assert.deepEqual(live.go.vehicles(), [{ id: 'v', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'next-trip' }], 'Go sees the exact same new report and trip');
   // #424 gate Q4: a copy made before the sheets installed carries a narrow per-drawing band and
   // loses tag placement; re-install (as addOtherSheets triggers) must replace it with the wide copy.
   const alertCopy = map.getLayer('live-alert-routes');
@@ -153,6 +154,7 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   assert.equal(map.updated - updatedBeforeTheme, 3, 'the three alert badges are refreshed for the new theme (vehicle capsule/dot images are re-made by decorate)');
   button.click();
   assert.equal(source().data.features.length, 0);
+  assert.deepEqual(live.go.vehicles(), [], 'turning Live off clears the accepted Go reports too');
   assert.equal(label.textContent, 'Live');
   assert.equal(status.textContent, '');
   button.click();

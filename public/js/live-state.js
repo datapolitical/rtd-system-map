@@ -37,9 +37,9 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
 /** Only vehicles on a known route with a recent individual report belong in a snapshot. */
 const unmatched = new Set();
 
-export function vehicleFeatures(latest, routes, aliases, tracks, warn = console.warn) {
+export function vehicleSnapshot(latest, routes, aliases, tracks, warn = console.warn) {
   const snapshot = latest?.vehicles;
-  const features = [];
+  const features = [], vehicles = [];
   for (const row of snapshot?.list ?? []) {
     const v = vehicle(row);
     if (!Number.isFinite(v.lon) || !Number.isFinite(v.lat) || Math.abs(v.lon) > 180 || Math.abs(v.lat) > 90 || !(v.at > 0) || snapshot.at - v.at > STALE_S) continue;
@@ -51,12 +51,18 @@ export function vehicleFeatures(latest, routes, aliases, tracks, warn = console.
     const r = routes.get(route);
     if (!r || !['rail', 'bus'].includes(r.mode)) continue;
     const off = r.mode === 'rail' && offTrack(tracks, route, v.lon, v.lat, OFF_TRACK_M);
-    features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [v.lon, v.lat] }, properties: {
+    const at = [v.lon, v.lat], bearing = Number.isFinite(v.bearing) ? v.bearing : null;
+    features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: at }, properties: {
       id: v.id, route, mode: r.mode, bearing: Number.isFinite(v.bearing) ? v.bearing : 0, headingKnown: Number.isFinite(v.bearing), off,
     } });
+    // Go consumes the same accepted reports. Decoding the rows and rebuilding eligibility
+    // maps again in its getter cost ~3 ms per update at CPU x4 (#485).
+    vehicles.push({ id: v.id, route, mode: r.mode, at, bearing, trip: v.trip || null });
   }
-  return features;
+  return { features, vehicles };
 }
+
+export function vehicleFeatures(...args) { return vehicleSnapshot(...args).features; }
 
 /** Debounced, expiring guidance; a loading/failure line always has priority.
  * Every vehicle is drawn at every zoom (2026-12-09); the only note left is

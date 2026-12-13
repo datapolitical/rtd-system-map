@@ -1,7 +1,7 @@
 // Live 1: positions over the continuous map. Frequency still describes the usual schedule.
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { liveFeed } from './live-feed.js';
-import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
+import { liveStatus, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
 import { placeNumbers } from './live-numbers.js';
 import { settleMarks, nameLayerIds } from './live-places.js';
 import { trackIndex } from './track.js';
@@ -155,7 +155,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     applyBadges(map, treatment);
   }
   let on = false, timer = null, rest = null, noteTimer = null, unavailable = false;
-  let routes = null, tracks = null, routeGroups = null, alertNames, dataRequest = null, drawnLatest = null, positions = empty();
+  let routes = null, tracks = null, routeGroups = null, alertNames, dataRequest = null, drawnLatest = null, positions = empty(), goVehicles = [];
   let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
@@ -287,7 +287,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     redrawAlerts(latest);
     if (!routes || !tracks || drawnLatest === latest) return;
     drawnLatest = latest;
-    const next = vehicleFeatures(latest, routes, meta.live?.routes ?? {}, tracks);
+    const { features: next, vehicles } = vehicleSnapshot(latest, routes, meta.live?.routes ?? {}, tracks);
+    goVehicles = vehicles;
     const inkFor = new Map(); // one contrast working per route per update, not per vehicle (#485)
     for (const f of next) {
       const routeId = f.properties.route;
@@ -326,7 +327,17 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   // and draw a recorded snapshot through the same path as a feed update.
   const qa = {
     setTreatment: (name) => { treatment = name; if (routes && map.getSource('live-vehicles')) install(); return on; },
-    drawSnapshot: (data) => { if (!on) return false; draw(data); numbersQueued = false; scheduleNumbers(); return true; },
+    drawSnapshot: (data) => {
+      if (!on) return false;
+      draw(data);
+      // The QA view can select different ids/routes. Preserve its existing Go contract;
+      // this decoding is confined to explicit snapshot injection, never a feed refresh.
+      const shown = new Map(data.features.map((f) => [f.properties.id, f.properties]));
+      goVehicles = (feed.state().latest?.vehicles?.list ?? []).map(vehicle).filter((v) => shown.has(v.id)).map((v) => ({
+        id: v.id, route: shown.get(v.id).route, mode: shown.get(v.id).mode, at: [v.lon, v.lat], bearing: Number.isFinite(v.bearing) ? v.bearing : null, trip: v.trip || null,
+      }));
+      numbersQueued = false; scheduleNumbers(); return true;
+    },
   };
 
   function refresh() {
@@ -394,6 +405,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       nowTiers = null; nowMinute = -1; nowDrawn = null;
       setLivePhrases(null);
       draw(empty());
+      goVehicles = [];
       goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); goFaded = false; fadeMarks();
       button.classList.remove('pulsing', 'stale');
       label.textContent = 'Live';
@@ -545,25 +557,24 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   let goVersion = 0; // counts the feed updates drawn: Go draws once for each
   const goHooks = new Set(); // Go's update runs from Live's refresh: one timer (Smooth in use)
   const go = {
-    vehicles() {
-      const ids = new Set(positions.features.map((f) => f.properties.id));
-      const modes = new Map(positions.features.map((f) => [f.properties.id, f.properties]));
-      return (feed.state().latest?.vehicles?.list ?? []).map(vehicle).filter((v) => ids.has(v.id)).map((v) => ({
-        id: v.id, route: modes.get(v.id).route, mode: modes.get(v.id).mode, at: [v.lon, v.lat], bearing: Number.isFinite(v.bearing) ? v.bearing : null, trip: v.trip || null,
-      }));
-    },
+    vehicles: () => goVehicles,
     alerts: () => alertData.features,
     feedAt: () => feed.state().latest?.vehicles?.at ?? null,
     // `data` is go.js's bubbleData; each point takes its pill from its route (rail's own colour, a bus's tier).
     // One setData for all of the feed's vehicles, off screen too. Which ones get the main marker is Go's business (rider and feed);
     // what changes with zoom is the layers' own zoom ranges.
     draw(data) {
-      goData = { type: 'FeatureCollection', features: data.features.map((f) => {
+      const features = [];
+      // bubbleData hands over fresh records. Decorate those in place, as Live does,
+      // instead of copying every feature and property object a second time.
+      for (const f of data.features) {
         const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size);
-        if (!made) return null;
+        if (!made) continue;
         const bearing = f.properties.bearing;
-        return { ...f, properties: { ...f.properties, pill: made.name, text, ...(bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh])) } };
-      }).filter(Boolean) };
+        Object.assign(f.properties, { pill: made.name, text }, bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh]));
+        features.push(f);
+      }
+      goData = { type: 'FeatureCollection', features };
       map.getSource(GO_SOURCE)?.setData(goData);
     },
     clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); this.quiet(false); this.fade(false); },

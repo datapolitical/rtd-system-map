@@ -4,7 +4,7 @@ import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { pillText } from '../public/js/age.js';
 import { STALE_S } from '../public/js/realtime.js';
 import { trackIndex } from '../public/js/track.js';
-import { liveStatus, positionAge, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, REST_MS, NOTE_MS, WAIT_MS, QUIET_MS } from '../public/js/live-state.js';
+import { liveStatus, positionAge, vehicleFeatures, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, REST_MS, NOTE_MS, WAIT_MS, QUIET_MS } from '../public/js/live-state.js';
 import { liveFeed } from '../public/js/live-feed.js';
 import { vehicleLayers } from '../public/js/live.js';
 
@@ -110,6 +110,21 @@ test('a feed update jumps a vehicle to its new reported position in one step (20
   assert.deepEqual(before[0].geometry.coordinates, [-105, 40]);
   assert.equal(after.length, 1);
   assert.deepEqual(after[0].geometry.coordinates, [-105, 40.002], 'drawn at the new report at once, never between the two reports');
+});
+
+test('Live and Go consume the same accepted reports, aliases, trips and exact positions in one snapshot', () => {
+  const routes = new Map([['X', { mode: 'rail' }], ['4', { mode: 'bus' }]]), tracks = trackIndex({ features: [] });
+  const noHeading = row('no-heading', '4'); noHeading[6] = null;
+  const first = vehicleSnapshot(snapshot([row('train', '100X'), noHeading, row('old', 'X', STALE_S + 1), row('bad', '4', 0, NaN)]), routes, { '100X': 'X' }, tracks);
+  assert.deepEqual(first.features.map((f) => f.properties.id), ['train', 'no-heading']);
+  assert.deepEqual(first.vehicles, [
+    { id: 'train', route: 'X', mode: 'rail', at: [-105, 40], bearing: 90, trip: 'trip' },
+    { id: 'no-heading', route: '4', mode: 'bus', at: [-105, 40], bearing: null, trip: 'trip' },
+  ]);
+  assert.deepEqual(first.features.map((f) => f.geometry.coordinates), first.vehicles.map((v) => v.at));
+  const next = vehicleSnapshot(snapshot([row('train', '100X', 0, 40.002)]), routes, { '100X': 'X' }, tracks);
+  assert.deepEqual(next.vehicles, [{ id: 'train', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'trip' }]);
+  assert.deepEqual(vehicleSnapshot(null, routes, {}, tracks), { features: [], vehicles: [] });
 });
 
 test('vehicle layers validate in both themes and carry every drawing threshold', () => {
