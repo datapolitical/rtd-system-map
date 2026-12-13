@@ -81,6 +81,25 @@ export function prepare(data) {
   return { data, bounds: [w, s, e, n] };
 }
 
+/** Stable, unique tile ids for Live's bus strokes, plus a compact index of their route
+ * memberships. State is installed for the whole drawing, including tiles not loaded yet. */
+export function liveRouteGroups(data) {
+  const used = new Set(data.features.map((f) => f.id).filter((id) => id != null));
+  const groups = new Map();
+  let next = 0;
+  for (const f of data.features) {
+    const p = f.properties ?? {};
+    if (!['bus', 'bus-pair'].includes(p.kind) || typeof p.routes !== 'string') continue;
+    if (f.id == null) {
+      while (used.has(next)) next++;
+      f.id = next++; used.add(f.id);
+    }
+    if (!groups.has(p.routes)) groups.set(p.routes, []);
+    groups.get(p.routes).push(f.id);
+  }
+  return [...groups];
+}
+
 /** Cuts one drawing's features into `name`'s tiles; returns how many it wrote. */
 export async function cutData(data, name, { minzoom, maxzoom }, out = OUT) {
   const { bounds: [w, s, e, n] } = prepare(data);
@@ -135,10 +154,14 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   }
   await rm(OUT, { recursive: true, force: true });
   let sheets = 0;
+  const liveGroups = {};
   for (const s of DRAWINGS) {
-    sheets += await cut(path.join(DATA, `sheet-${s.id}.geojson`), `sheet-${s.id}`, drawingTileZooms(s));
+    const data = JSON.parse(await readFile(path.join(DATA, `sheet-${s.id}.geojson`), 'utf8'));
+    liveGroups[`sheet-${s.id}`] = liveRouteGroups(data);
+    sheets += await cutData(data, `sheet-${s.id}`, drawingTileZooms(s));
     sheets += await cut(path.join(DATA, `sheet-${s.id}-routes.geojson`), `routes-${s.id}`, drawingTileZooms(s));
   }
+  await writeFile(path.join(DATA, 'live-groups.json'), JSON.stringify(liveGroups));
   const ground = await unpackGround();
   if (!ground) console.log('tiles: no basemap in basemap/ (run `npm run build:basemap`): the map draws no ground');
   console.log(`Cut ${sheets} sheet tiles and unpacked ${ground} ground tiles into public/tiles`);
