@@ -28,6 +28,10 @@ const scheme = matchMedia('(prefers-color-scheme: dark)');
 const root = document.documentElement;
 let manualTheme = root.dataset.themeManual === 'true';
 const theme = () => root.dataset.theme ?? (scheme.matches ? 'dark' : 'light');
+// #519 (Chris's choice): bus lines pass UNDER rail at crossings by default (style.js).
+// ?bridge=off is a QA comparison switch only; over/tick remain available for reference.
+const bridgeParam = new URLSearchParams(location.search).get('bridge');
+const bridge = ['off', 'over', 'tick'].includes(bridgeParam) ? bridgeParam : 'under';
 let liveView = null;
 let locateView = null;
 // The zoom each sheet is drawn for: what an address says, whatever the screen.
@@ -113,7 +117,7 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
 });
 // `only`: the drawings to install before the opening view is shown.
 function mapStyle(t, only = null) {
-  const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
+  const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only, bridge });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
   // Names keep out from under the page's controls (#366, keepout.js): the top layer, so it is placed before every name.

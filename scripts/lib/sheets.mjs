@@ -4428,6 +4428,152 @@ export const busWide = (cls, sheet) => {
   return [quiet, w / 1.4, busy][BUS_STEP[cls] ?? 0];
 };
 
+/**
+ * Where bus streets cross rail (#519, bridge mockups only; the page draws a crossing only
+ * under `?bridge=under|over|tick`, and `off` keeps today's order). Geometric, per drawing:
+ * a bus street's drawn path (screen px at the sheet's zoom) against every rail line's drawn
+ * path, segment against segment on a grid. A crossing counts only where the two run at
+ * least 20 degrees apart, so a bus street running beside or along a track is not a bridge.
+ * Crossings a bus street makes with the several lines of one shared-track pack (or a fan
+ * where they are still close) chain into one span, widened past the outer rail's rim along
+ * the bus street; a very long chain splits at its largest gap, so no span hides a whole
+ * street. Each result is the bus sub-path across the span plus, at each end, the short
+ * segment square across the bus street for the `tick` mockup's end caps. Nothing here
+ * names a place, a route or a street: `busStreets` are `{ path, cls }` in the sheet's
+ * pixels (any further properties are the caller's to copy onto the feature).
+ */
+export function bridgeCrossings(busStreets, railLineList, sheet) {
+  const railW = SIZES.rail[sheet.id];
+  const gap = SIZES.gap[sheet.id];
+  const pitch = railW + gap;
+  const cell = 32;
+  const key = (x, y) => `${x},${y}`;
+  const grid = new Map();
+  const railSegs = [];
+  for (const line of railLineList) for (const path of line.paths) {
+    const pts = simplify(path, 0.6);
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]];
+      if (dist(a, b) < 0.5) continue;
+      const at = railSegs.length;
+      railSegs.push([a, b]);
+      for (let cx = Math.floor(Math.min(a[0], b[0]) / cell); cx <= Math.floor(Math.max(a[0], b[0]) / cell); cx++)
+        for (let cy = Math.floor(Math.min(a[1], b[1]) / cell); cy <= Math.floor(Math.max(a[1], b[1]) / cell); cy++)
+          (grid.get(key(cx, cy)) ?? grid.set(key(cx, cy), []).get(key(cx, cy))).push(at);
+    }
+  }
+  if (!railSegs.length) return [];
+  const sinMin = Math.sin((20 * Math.PI) / 180);
+  const out = [];
+  busStreets.forEach((st, bi) => {
+    const path = st.path ?? [];
+    if (path.length < 2) return;
+    const total = length(path);
+    if (total < 2) return;
+    const cum = [0];
+    for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + dist(path[i - 1], path[i]));
+    const hits = [];
+    for (let i = 1; i < path.length; i++) {
+      const [a, b] = [path[i - 1], path[i]];
+      const [rx, ry] = [b[0] - a[0], b[1] - a[1]];
+      const rLen = Math.hypot(rx, ry);
+      if (!rLen) continue;
+      const seen = new Set();
+      for (let cx = Math.floor(Math.min(a[0], b[0]) / cell); cx <= Math.floor(Math.max(a[0], b[0]) / cell); cx++)
+        for (let cy = Math.floor(Math.min(a[1], b[1]) / cell); cy <= Math.floor(Math.max(a[1], b[1]) / cell); cy++)
+          for (const k of grid.get(key(cx, cy)) ?? []) seen.add(k);
+      for (const k of seen) {
+        const [c, d] = railSegs[k];
+        const [sx, sy] = [d[0] - c[0], d[1] - c[1]];
+        const sLen = Math.hypot(sx, sy);
+        if (!sLen) continue;
+        const den = rx * sy - ry * sx;
+        const sin = Math.abs(den) / (rLen * sLen);
+        if (sin < sinMin) continue;
+        const [qx, qy] = [c[0] - a[0], c[1] - a[1]];
+        const t = (qx * sy - qy * sx) / den;
+        const u = (qx * ry - qy * rx) / den;
+        if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+        hits.push({ along: cum[i - 1] + t * rLen, at: [a[0] + rx * t, a[1] + ry * t], sin });
+      }
+    }
+    if (!hits.length) return;
+    hits.sort((x, y) => x.along - y.along);
+    const deduped = hits.filter((h, i) => !i || h.along - hits[i - 1].along > 1.5);
+    // One span per pack the street crosses: crossings chain while the next is within a few
+    // pitches along the street, and an over-long chain splits at its largest gap.
+    const chainGap = 3.5 * pitch;
+    const clusters = [];
+    for (const h of deduped) {
+      const last = clusters.at(-1);
+      if (last && h.along - last.at(-1).along <= chainGap) last.push(h); else clusters.push([h]);
+    }
+    const spans = [];
+    const splitLong = (cluster) => {
+      if (cluster.length < 2 || cluster.at(-1).along - cluster[0].along <= 16 * pitch) return spans.push(cluster);
+      let widest = 1;
+      for (let i = 2; i < cluster.length; i++) if (cluster[i].along - cluster[i - 1].along > cluster[widest].along - cluster[widest - 1].along) widest = i;
+      splitLong(cluster.slice(0, widest));
+      splitLong(cluster.slice(widest));
+    };
+    clusters.forEach(splitLong);
+    for (const cluster of spans) {
+      const sin = Math.max(sinMin, Math.min(1, cluster.reduce((sum, h) => sum + h.sin, 0) / cluster.length));
+      // Past the outer rail's rim (rail half width and its ground gap) by a little air,
+      // measured along the bus street, so the span ends clear of the tracks it crosses.
+      const margin = (railW / 2 + gap + 2.5) / sin;
+      const from = Math.max(0, cluster[0].along - margin);
+      const to = Math.min(total, cluster.at(-1).along + margin);
+      if (to - from < 2) continue;
+      const span = partOf(path, from, to);
+      if (span.length < 2) continue;
+      out.push({ bus: bi, path: span, props: st });
+    }
+  });
+  // A street through a junction on the tracks is several pieces in the data, each owing a
+  // stub of span from the junction point: join spans that meet end to end and run on in
+  // roughly the same direction into the one span the street makes, in the wider piece's
+  // properties. Stubs shorter than a crossing's own width are dropped first: they are a
+  // piece ending on the rail, not a span across it.
+  const kept = out.filter((s) => length(s.path) >= Math.max(4, 0.6 * pitch));
+  const wideOf = (s) => busWide(s.props.xcls ?? s.props.cls, sheet);
+  const inward = (path, atStart) => {
+    const [p, q] = atStart ? [path[0], path[1] ?? path[0]] : [path.at(-1), path.at(-2) ?? path[0]];
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    return [(q[0] - p[0]) / d, (q[1] - p[1]) / d];
+  };
+  let merged = true;
+  while (merged) {
+    merged = false;
+    join: for (let i = 0; i < kept.length; i++) for (let j = i + 1; j < kept.length; j++) {
+      for (const aStart of [true, false]) for (const bStart of [true, false]) {
+        const [a, b] = [kept[i], kept[j]];
+        const [pa, pb] = [aStart ? a.path[0] : a.path.at(-1), bStart ? b.path[0] : b.path.at(-1)];
+        if (dist(pa, pb) > 3) continue;
+        const [ta, tb] = [inward(a.path, aStart), inward(b.path, bStart)];
+        if (ta[0] * tb[0] + ta[1] * tb[1] > -0.75) continue;
+        const first = aStart ? [...a.path].reverse() : a.path;
+        const second = bStart ? b.path : [...b.path].reverse();
+        const dom = wideOf(a) === wideOf(b) ? (length(a.path) >= length(b.path) ? a : b) : (wideOf(a) > wideOf(b) ? a : b);
+        kept[i] = { bus: dom.bus, props: dom.props, path: [...first, ...second.slice(1)] };
+        kept.splice(j, 1);
+        merged = true;
+        break join;
+      }
+    }
+  }
+  return kept.map((s) => {
+    const tickHalf = wideOf(s) / 2 + 3.5;
+    const ticks = [true, false].map((atStart) => {
+      const p = atStart ? s.path[0] : s.path.at(-1);
+      const dir = inward(s.path, atStart).map((v) => -v);
+      const perp = [-dir[1], dir[0]];
+      return [[p[0] - perp[0] * tickHalf, p[1] - perp[1] * tickHalf], [p[0] + perp[0] * tickHalf, p[1] + perp[1] * tickHalf]];
+    });
+    return { bus: s.bus, path: s.path, ticks, at: pointAlong(s.path, length(s.path) / 2) };
+  });
+}
+
 /** A sheet's pixels around a place, each set where something is drawn (lines, dots, boxes, rooms), grown by a margin. */
 export class Raster {
   constructor([x0, y0, x1, y1]) {
@@ -4912,6 +5058,22 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     features.push(feature({ kind: 'rail', route: l.route, color: l.color }, { type: 'MultiLineString', coordinates: l.paths.map((p) => p.map(back)) }));
   }
   features.push(...railKeepout(features, sheet));
+  // Bus/rail crossings (#519, bridgeCrossings, above): the short span of each bus street
+  // across the rail it crosses, in that street's own properties so the page inks it as the
+  // street, plus the two end ticks. From the zoom-12 sheet up, wherever both draw.
+  if (sheet.zoom >= 12) {
+    const streetsForBridge = bus.map((s) => ({ path: s.path, cls: s.cls,
+      ...(s.tier ? { tier: s.tier } : {}), ...(isExpress(s.routes, airport) ? { airport: true } : {}),
+      ...(isExpress(s.routes, express) ? { express: true } : {}), ...pairOf(s) }));
+    for (const crossing of bridgeCrossings(streetsForBridge, lines, sheet)) {
+      const s = bus[crossing.bus];
+      const mine = streetsForBridge[crossing.bus];
+      const { path: _path, ...props } = mine;
+      features.push(feature({ kind: 'bridge', cls: s.cls, routes: listed(s.routes), n: s.n, ...props },
+        { type: 'LineString', coordinates: crossing.path.map(back) }));
+      for (const tick of crossing.ticks) features.push(feature({ kind: 'bridge-tick' }, { type: 'LineString', coordinates: tick.map(back) }));
+    }
+  }
   for (const m of marks) {
     const properties = { kind: 'station', shape: 'bar', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines };
     // A bar is drawn as a short round-ended line; a single stop is a bar of no length: a dot.
