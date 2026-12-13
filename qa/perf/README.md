@@ -11,6 +11,22 @@ with a build in `public/data/`. Captures go to `qa/.scratch/perf/` (ignored by g
   pan and zoom. Prints JSON: paint times, long tasks, bytes per host for the
   opening view (`openBytes`) and for the pan and zoom (`panBytes`), the
   biggest files, and frame gaps during the interaction.
+- `interaction.mjs [--modes network,live,go] [--zooms 11,14.5,16] [--cpu 4] [--out FILE]`
+  (`npm run check:interaction`): **a check, not a measurement** (#471). The
+  budgets of DESIGN.md "Smooth in use", at phone size with the CPU slowed 4x and
+  the Mac's GPU (`browser-args.mjs`); run it as a Mac job. It serves `public/`
+  itself and stands in for the relay with the recorded feed in
+  `qa/fade-review/recorded`, moving every vehicle a little on each push, so runs
+  repeat. In Network, Live and Go downtown at each zoom it does three pans and a
+  zoom in and out, and records long tasks (with the script behind each, from the
+  long-animation-frame entries; "ours" means first-party scripts, not `vendor/`, account
+  for at least 25 ms of it), frame gaps, whether vehicles just off screen are already in the
+  mode's source, and whether any vehicle moved when a feed update landed
+  mid-pan. It then pushes a minute of refreshes (the main-thread time of the page's message handler and timer callbacks in the 2.5 s after each push, timed in the page; rendering shows in the frame gaps) and enters Go with
+  location on and off, counting camera moves. `--profile` adds a CPU profile of the refresh minute (top functions by self time) to the JSON. Exit 1 lists each broken budget;
+  the JSON is in `qa/.scratch/interaction/`. Run it on every change to Live, Go,
+  panning, zooming or the modes (docs/verification.md). Known failing example:
+  today's main in Go (#471).
 - `prof.mjs <url>`: CPU profile of one load; main-thread self time by script
   and by function. `WRF=1` forces `willReadFrequently` on every 2D canvas.
 - `same.mjs <urlA> <urlB> [tag] [views]`: the key's pictures and the map at
