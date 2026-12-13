@@ -96,7 +96,7 @@ let stopStatus = '';
 maplibregl.addProtocol('early', async ({ url }, abort) => {
   const plain = url.slice('early://'.length);
   const path = new URL(plain).pathname;
-  if (pmtilesLoader && isTile(path)) {
+  if (typeof pmtilesLoader !== 'undefined' && pmtilesLoader && isTile(path)) {
     let data;
     try {
       data = await pmtilesLoader.tile(path, abort.signal);

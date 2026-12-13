@@ -216,8 +216,8 @@ test('the live relay, the classic map and other pages are left alone', () => {
 });
 
 test('the PMTiles archive manifest is available offline', async () => {
-  const w = worker();
-  const answer = w.request('/tiles/archives.json');
-  w.network.reject(new Error('offline'));
-  assert.equal(await (await answer).text(), 'saved');
+  const w = worker({ '/tiles/archives.json': 'saved' });
+  await seed(w, ['/tiles/archives.json']);
+  w.state.offline = true;
+  assert.equal(await w.ask('/tiles/archives.json'), 'saved');
 });
