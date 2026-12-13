@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   isKeyNameLayer, isKeyAlertLayer, isKeyRouteLayer, isKeyLetterLayer, isKeyShieldLayer, keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds,
-  distinctCount, slotScore, compareSlotScores, chooseSlot, coversProtected,
+  distinctCount, slotScore, compareSlotScores, chooseSlot, coversProtected, isGroupMarkerLayer, groupMarkerLayerIds, markerLayersLive,
   stationNameShown, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries,
   boxesIntersect, obbIntersectsRect, nameIdentity, routeIdentity, letterIdentity, countLetters, countRouteLists, shieldIdentity, countShields,
 } from '../public/js/sheets/key-slot.js';
@@ -38,6 +38,32 @@ test("Live alert marks count, vehicles and Go markers do not move for the key", 
   assert.deepEqual(keyAlertLayerIds(layers), ['live-alert-closed', 'live-alert-elevator', 'live-alert-routes-3', 'live-alert-routes-place-3']);
   assert.ok(isKeyAlertLayer(layer('live-alert-closed')));
   assert.ok(!isKeyAlertLayer(layer('live-buses')));
+});
+
+test('the stop-group key shows only while its letter markers are live at this zoom (#521)', () => {
+  // Bands as style.js sets them for the marker layers: street squares from the
+  // drawing at zoom 14, stop letters from zoom 16 (fixtures mirror those bands;
+  // the rule reads them off the layers, no zoom repeated in key-slot.js/main.js).
+  const layers = [
+    layer('group-stop-3', 'symbol', { minzoom: 14, maxzoom: 15 }),
+    layer('group-stop-3.5', 'symbol', { minzoom: 15, maxzoom: 16 }),
+    layer('stop-letter-4', 'symbol', { minzoom: 16, maxzoom: 24 }),
+    layer('bus-number-2.5', 'symbol', { minzoom: 13, maxzoom: 14 }),
+  ];
+  assert.deepEqual(groupMarkerLayerIds(layers), ['group-stop-3', 'group-stop-3.5', 'stop-letter-4']);
+  assert.ok(isGroupMarkerLayer(layers[0]));
+  assert.equal(markerLayersLive(layers, 13), false, 'z13: key data exists but no X/Y/Z squares are drawn');
+  assert.equal(markerLayersLive(layers, 13.9), false);
+  assert.equal(markerLayersLive(layers, 14), true, 'z14: the street squares appear');
+  assert.equal(markerLayersLive(layers, 15.5), true);
+  assert.equal(markerLayersLive(layers, 16), true, 'z16: stop letters take over');
+  assert.equal(markerLayersLive([], 16), false);
+  assert.equal(markerLayersLive([layer('group-stop-3', 'symbol', { minzoom: 14, layout: { visibility: 'none' } })], 15), false);
+  const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  assert.match(main, /markerLayersLive\(map\.getStyle\(\)\.layers, map\.getZoom\(\)\)/, 'the key follows the markers\' own bands');
+  assert.match(main, /!keyMarkersLive\(\)\) return keyShown\(false\)/, 'placeKey hides the key below the marker threshold');
+  const style = fs.readFileSync(new URL('../public/js/sheets/style.js', import.meta.url), 'utf8');
+  assert.match(style, /if \(n >= 3\) \{\s*\n\s*\/\/ A lettered stop's letter on its street/, 'no street-square layer before the drawing that draws squares');
 });
 
 test('one drawn name or mark counted once, however many tiles the query came from', () => {

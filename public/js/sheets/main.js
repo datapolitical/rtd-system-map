@@ -13,7 +13,7 @@ import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../ro
 import { initLocate, keyBottomAnchor } from '../locate.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
 import { keySections, keySectionsHtml, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH } from './key.js';
-import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, distinctCount, countLetters, countShields, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
+import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, markerLayersLive, distinctCount, countLetters, countShields, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
 import { createReporter, faultsOff, tileCountsOf, watchErrors, watchMap, watchTiles } from './faults.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
@@ -1121,10 +1121,15 @@ function keyShown(on) {
 }
 // While the map moves: the key stays where it is, and fades out if that corner is no longer
 // free or its stops have left the screen; it fades back in if both come right again there.
+// The key explains letter markers, so it shows only while a marker layer is live at
+// this zoom (its own band, key-slot.js) — never at a zoom where the letters aren't drawn (#521).
+function keyMarkersLive() {
+  try { return markerLayersLive(map.getStyle().layers, map.getZoom()); } catch { return false; }
+}
 function keyMoving() {
   if (!keyBox || keyGroup === null) return;
   const stops = keyStops()[keyGroup];
-  keyShown(!(shown?.key) && stops.length > 0 && !!keySlot && slotFree(keySlot, stops));
+  keyShown(!(shown?.key) && keyMarkersLive() && stops.length > 0 && !!keySlot && slotFree(keySlot, stops));
 }
 // Once the map stops (or the card opens or closes): the group whose stops are in view, in its
 // corner if that is still free of its stops and covers no place or station name, Live alert
@@ -1139,7 +1144,7 @@ function placeKey() {
   if (!keyBox || !map.isStyleLoaded()) return;
   const stops = keyStops();
   const g = stops.findIndex((s) => s.length);
-  if (g < 0 || shown?.key) return keyShown(false);
+  if (g < 0 || shown?.key || !keyMarkersLive()) return keyShown(false);
   if (g !== keyGroup) {
     keyGroup = g;
     keySlot = null;
