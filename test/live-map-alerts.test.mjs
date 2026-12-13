@@ -185,3 +185,10 @@ test('a layer with its own maxzoom keeps it in every copy behind the labels (tra
   assert.deepEqual(vehicleLayers().map((l) => l.id), ['live-bus-dots', 'live-bus-dot-headings', 'live-bus-tips', 'live-buses', 'live-train-dot-tips', 'live-train-dots', 'live-train-tips', 'live-trains'], 'bus dots carry their heading in one image; capsule pointers under bodies, trains over buses');
   assert.equal([...vehicleLayers(), ...goLayers()].filter(underLabels).length, 0, 'no vehicle layer goes behind the names: they yield to a vehicle');
 });
+
+test('vehicle tip layers carry a typed array icon-offset, as the style spec requires (#475)', async () => {
+  const { vehicleLayers, goLayers } = await import('../public/js/live.js');
+  const tips = [...vehicleLayers(), ...goLayers()].filter((l) => l.id.endsWith('-tips') || l.id === 'live-go-tip');
+  assert.deepEqual(tips.map((l) => l.id), ['live-bus-tips', 'live-train-tips', 'live-go-tip']);
+  for (const l of tips) assert.deepEqual(l.layout['icon-offset'], ['array', 'number', 2, ['get', 'tipOff']], `${l.id}: a bare get validates as a string and MapLibre warns, falling back to 0,0`);
+});
