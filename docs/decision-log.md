@@ -1,5 +1,14 @@
 ## Decision log
 
+- 2026-12-13: Chris authorized a Go-only collision experiment for #496 after
+  #491. Vehicles keep their true reported positions and headings and jump on
+  updates (Principle 1), but no longer reserve space for station/place names.
+  This relaxes Principle 4 in Go only to measure the refresh benefit (Principle 2).
+  Live and Network stay unchanged. Capture real-data before/after pictures and
+  measure the unchanged interaction check; if Go p90 remains above 12 ms,
+  prototype a Go custom layer. Draft PR and decision question only; no merge
+  or deployment until the experiment is considered.
+
 - 2026-12-12: Go draws every vehicle once and does nothing on a pan (#469, "Smooth in use"). Chris: "draw all of the buses, even the ones off screen, and then be able to pan onto screen very easily." One source, one setData per feed update, driven from Live's refresh (one timer); Go's markers from z12.5 and Live's small marks below it are layer zoom ranges, not code on `move`; entering Go is one camera move. Also: the rider's dot is always the top two layers (#467); the "Coming toward you" list is hidden behind one switch (#468); lettered stops step back in Go's quiet map (#470). Approved by Chris 2026-12-12 (all five issues).
 - 2026-12-12: Buses keep moving while the map is panned or zoomed. Chris: "I think the buses should move while you're panning, if that's possible, to do well." Feed updates land mid-gesture, and vehicles on or near the screen glide to each newly reported position over about a second, never ahead of RTD's report. This replaces the 2026-12-09 line "vehicles jump to each new position", which recorded no reason, and resolves DESIGN.md saying both "jump" and "glide". For reference, the departures map Chris uses doesn't glide: its buses jump at each poll, every few seconds, and those polls keep landing during a pan. The glide must hold "Smooth in use" (no per-frame redraw of every vehicle, as Classic did); if it can't, vehicles jump. Work in #469, measured by #471.
 - 2026-12-12: Vehicles jump to each newly reported position; no glide, tween or easing, in Live, Go or anywhere. Chris: "Now remember, we didn't want these things to artificially slide. I want them to jump based on the updated data, I think artificial movement gives an improper indication of what's actually happening in reality." This replaces the glide part of the 2026-12-12 "Buses keep moving" entry below (commit `7be08e3e5`, which read a glide into "I think the buses should move while you're panning") and restores the 2026-12-09 rule, now with its reason: made-up movement misrepresents where the vehicle really is (Principle 1). Unchanged from that entry: feed updates land mid-gesture during a pan or zoom, and off-screen vehicles are drawn. "Smooth in use" means the map responds smoothly to the rider's fingers, not animated vehicles.

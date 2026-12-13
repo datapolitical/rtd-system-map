@@ -388,6 +388,13 @@ vehicles and alerts and adds, around the rider:
   under half strength and Live's small marks for other vehicles are left out,
   so the markers are what the eye lands on. Names keep their full strength.
   Leaving Go puts every value back;
+- Go-only collision experiment (#496, Chris 2026-12-13): vehicle icons allow
+  overlap and ignore placement, including the route text baked into their images.
+  Names no longer give way to vehicles; a bus may cover its own stop name.
+  This intentionally relaxes Principle 4 in Go to measure Principle 2's refresh
+  cost while preserving every reported position and heading (Principle 1).
+  Live and Network retain their existing placement. This is a draft experiment,
+  pending the measured before/after decision, not approval to extend it to Live;
 - less furniture: the search folds to a round button at the top right, beside
   the mode switch, and opens to the full field when tapped; the zoom steps,
   the theme button and the key step aside until Go is left.

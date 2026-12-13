@@ -28,8 +28,8 @@ export const GO_FROM = 12.5;
  * How a marker looks is all here (goLayers, pillImage, tipImage), so another marker design swaps in at one place. */
 export function goLayers() {
   // The marker and its pointer always draw (allow-overlap), at the vehicle's true place, and sit ABOVE the map's names and badges.
-  // A marker's body takes part in label placement (icon-ignore-placement false), so a name or badge that would sit under one yields
-  // (drops) while the marker is never moved or hidden: only text gives way (Chris, 2026-12-11; Principles 1 and 4). Secondary
+  // Go-only experiment (#496, Chris 2026-12-13): vehicles do not reserve name space. A vehicle can cover its own stop's name;
+  // its reported position and heading remain exact (Principle 1). Live keeps its existing name placement. Secondary
   // markers (not heading the rider's way) are smaller, not fainter, so every marker reads at full colour. The number's size (`size`)
   // and the pointer's (`tip`) come with each point (go.js bubbleData); the capsules shrink a little when the map is zoomed out.
   const draw = { 'icon-allow-overlap': true, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
@@ -37,7 +37,7 @@ export function goLayers() {
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'bearing'],
       layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['get', 'tipOff'], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'pill'],
-      layout: { ...draw, 'icon-ignore-placement': false, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) } }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
+      layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) } }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
   ];
 }
 // The marker's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
@@ -537,6 +537,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (!map.getLayer(l.id)) continue;
       const { lo, hi, hidden } = goShape(l);
       map.setLayoutProperty(l.id, 'visibility', hidden ? 'none' : 'visible');
+      // Includes the small Live marks used below GO_FROM. Restore each definition's
+      // exact original when Go ends; this never runs on a position update or pan.
+      map.setLayoutProperty(l.id, 'icon-ignore-placement', goFaded ? true : l.layout['icon-ignore-placement']);
       if (!hidden) map.setLayerZoomRange(l.id, lo, hi);
       for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? fadedOpacity() : offOpacity);
     }
@@ -545,7 +548,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   const goStyled = (l) => {
     if (!goFaded) return l;
     const { lo, hi, hidden } = goShape(l);
-    return { ...l, minzoom: lo, maxzoom: hi, layout: { ...l.layout, ...(hidden ? { visibility: 'none' } : {}) },
+    return { ...l, minzoom: lo, maxzoom: hi, layout: { ...l.layout, 'icon-ignore-placement': true, ...(hidden ? { visibility: 'none' } : {}) },
       ...(l.paint?.['icon-opacity'] !== undefined ? { paint: { ...l.paint, 'icon-opacity': fadedOpacity() } } : {}) };
   };
   let goVersion = 0; // counts the feed updates drawn: Go draws once for each

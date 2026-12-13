@@ -96,8 +96,7 @@ async function lifecycle(t, indexState = 'available') {
   live.styleChanged();
   assert.equal(map.getLayer('live-alert-routes-0'), undefined, 'stale copy removed on re-install');
   // v5: Go's pills and pointers sit ABOVE each drawing's names and badges, and still always draw.
-  // A marker body takes part in label placement, so a name that would sit under one yields (drops);
-  // the vehicle is never moved or hidden — only text gives way (live.js goLayers).
+  // Go's experiment lets names draw underneath markers; every vehicle still draws at its true position.
   const parts = live.styleParts('dark', [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 } }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }]);
   for (const id of ['live-go-pill', 'live-go-tip']) assert.ok(parts.over.some((l) => l.id === id), `${id} draws over the names`);
   assert.ok(!parts.under.some((x) => x.layer.id.startsWith('live-go-')), 'nothing of Go sits behind the names');
@@ -110,10 +109,22 @@ async function lifecycle(t, indexState = 'available') {
   // Go's hand-over (#469): from GO_FROM Go's markers draw every vehicle and Live's small marks are off, by zoom range, not by a list of ids.
   assert.equal(map.getLayer('live-go-pill').minzoom, GO_FROM);
   live.go.fade(true);
+  for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], true, `${l.id} reserves no name space in Go`);
+  const goParts = live.styleParts('dark');
+  for (const l of goParts.over.filter((l) => l.source === 'live-vehicles' || l.source === 'live-go')) {
+    assert.equal(l.layout['icon-allow-overlap'], true, `${l.id} always draws after a Go theme replacement`);
+    assert.equal(l.layout['icon-ignore-placement'], true, `${l.id} reserves no name space after a Go theme replacement`);
+  }
+  live.styleChanged();
+  for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], true, `${l.id} keeps Go placement on reinstall`);
   assert.equal(map.getLayer('live-trains').maxzoom, GO_FROM, 'Live\'s capsules end where Go\'s begin');
   assert.equal(map.getLayer('live-bus-dots').maxzoom, vehicleLayers().find((l) => l.id === 'live-bus-dots').maxzoom, 'a layer that ends sooner keeps its end');
   assert.equal(JSON.stringify(map.getLayer('live-buses').filter).includes('"!"'), false, 'no filter on a list of ids');
   live.go.fade(false);
+  for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], l.layout['icon-ignore-placement'], `${l.id} restores exact Live placement`);
+  for (const l of live.styleParts('light').over.filter((l) => l.source === 'live-vehicles')) {
+    assert.equal(l.layout['icon-ignore-placement'], vehicleLayers().find((v) => v.id === l.id).layout['icon-ignore-placement'], `${l.id} retains Live placement in a new style`);
+  }
   for (const l of vehicleLayers()) assert.deepEqual([map.getLayer(l.id).minzoom ?? 0, map.getLayer(l.id).maxzoom ?? 24], [l.minzoom ?? 0, l.maxzoom ?? 24], `leaving Go puts ${l.id} back`);
   // Go's quiet map (#400): the network's lines step back while Go is on, and come back exactly as they were.
   const faded = ['case', ['boolean', ['feature-state', 'dim'], false], 0.3, 1];
