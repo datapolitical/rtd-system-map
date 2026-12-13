@@ -190,5 +190,5 @@ test('vehicle tip layers build their icon-offset from numeric properties (#475)'
   const { vehicleLayers, goLayers } = await import('../public/js/live.js');
   const tips = [...vehicleLayers(), ...goLayers()].filter((l) => ['live-bus-tips', 'live-train-tips', 'live-go-tip'].includes(l.id));
   assert.deepEqual(tips.map((l) => l.id), ['live-bus-tips', 'live-train-tips', 'live-go-tip']);
-  for (const l of tips) assert.deepEqual(l.layout['icon-offset'], ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]], `${l.id}: an array property arrives stringified (warns, 0,0) and the array operator only asserts; semiliteral builds [x,y] from the numeric properties`);
+  for (const l of tips) assert.deepEqual(l.layout['icon-offset'], ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], `${l.id}: an array property arrives stringified (warns, 0,0) and the array operator only asserts; semiliteral builds [x,y] from the numeric properties`);
 });

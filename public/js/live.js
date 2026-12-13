@@ -35,7 +35,7 @@ export function goLayers() {
   const draw = { 'icon-allow-overlap': true, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'bearing'],
-      layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) } },
+      layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'pill'],
       layout: { ...draw, 'icon-ignore-placement': false, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) } }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
   ];
@@ -66,7 +66,7 @@ export function vehicleLayers() {
     paint: { 'icon-opacity': offOpacity } });
   // The pointer of a capsule: per-point scale and offset (tipFor, from the capsule's own measured size); `ramp` shrinks both together.
   const capTip = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
-    layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]], 'icon-size': scaledBy(ramp, ['get', 'tip']) },
+    layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(ramp, ['get', 'tip']) },
     paint: { 'icon-opacity': offOpacity } });
   const capsule = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
     layout: { ...draws, 'icon-ignore-placement': false, 'icon-image': ['get', 'pill'], 'icon-size': scaled(ramp, 1), 'symbol-sort-key': ['get', 'z'] }, // the route's text is in the image
