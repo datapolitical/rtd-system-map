@@ -69,7 +69,13 @@ function match(tokens, words) {
     if (best === Infinity) return null;
     total += best;
   }
-  return total + words.length * 0.01;
+  // The whole name with one slip in it ("Unon Station") is still that name, not a weak match:
+  // every token against the word in its place, near enough. Ranked above routes that only end there.
+  const inPlace = tokens.length === words.length && tokens.every((t, i) => {
+    const w = words[i];
+    return w === t || w.startsWith(t) || (t.length >= 4 && editWithin(t, w, 1) <= 1);
+  });
+  return (inPlace ? total * 0.3 : total) + words.length * 0.01;
 }
 // The query is the whole name, word for word.
 const whole = (tokens, words) => tokens.length === words.length && tokens.every((t, i) => t === words[i]);
