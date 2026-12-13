@@ -116,7 +116,9 @@ export function readTile(body, tile) {
  *   which for a few routes differs from GTFS (BOUND is BOND);
  * - timestamps arrive in milliseconds; a 2070 "no fix time" keeps the vehicle,
  *   dated to the snapshot, and names it in `uncertain`, never dropped or moved;
- * - direction is null (GraphQL names it, GTFS-RT numbers it) and occupancy is
+ * - the stop column carries GraphQL's currentStop name (the page resolves it to the
+ *   stop's coordinates to point at the next stop, #524), direction is null (GraphQL names
+ *   it, GTFS-RT numbers it) and occupancy is
  *   turned back into GTFS-RT's number.
  * A vehicle on two tiles' edge is kept once. `at` is the newest real report,
  * never more than a minute ahead of the relay's clock.
@@ -154,7 +156,7 @@ export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
       v.bearing == null ? null : Math.round(v.bearing),
       ms == null ? at : Math.floor(ms / 1000),
       occupancy < 0 ? null : occupancy,
-      '',
+      String(v.currentStop?.name ?? ''),
       null,
     ]);
   }
