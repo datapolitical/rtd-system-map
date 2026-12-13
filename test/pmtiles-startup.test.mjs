@@ -26,7 +26,7 @@ test('map protocol saves archive tiles and recovers them offline', async () => {
   const context = { URL, Response, Uint8Array, ArrayBuffer, isTile: (p) => p.startsWith('/tiles/'), notTile: () => false,
     window: {}, caches: { open: async () => cache }, maplibregl: { addProtocol: (_, fn) => { protocol = fn; } },
     pmtilesLoader: { tile: async () => { archiveCalls++; if (offline) throw Error('offline'); return new TextEncoder().encode('tile').buffer; } },
-    fetch: async () => { fileCalls++; return new Response('file'); }, readEarly: async () => new TextEncoder().encode('file').buffer };
+    fetch: async () => { fileCalls++; return new Response('file'); }, readEarly: async () => { fileCalls++; return new TextEncoder().encode('file').buffer; } };
   vm.runInNewContext(source, context);
   const request = { url: 'early://https://map.test/tiles/ground/10/1/1.pbf' };
   const abort = { signal: new AbortController().signal };
