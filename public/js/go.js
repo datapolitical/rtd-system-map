@@ -137,10 +137,11 @@ export function bubbles({ vehicles, origin, nearIds = [], predictions = null, no
 
 /**
  * Every vehicle that is not worth a full marker: `vehicles` as for bubbles(), `taken` the ids that already have one. Each is drawn
- * smaller, with no heading pointer, so the ones heading the rider's way stand out. No view test and no cap: the feed's own order.
+ * smaller — the ones heading the rider's way still stand out by size and order — but keeps its known heading and pointer:
+ * every vehicle shown in Go says which way it is going (#524). No view test and no cap: the feed's own order.
  */
 export function restVehicles({ vehicles, taken }) {
-  return vehicles.filter((v) => !taken.has(v.id)).map((v) => ({ ...v, bearing: null, rest: true }));
+  return vehicles.filter((v) => !taken.has(v.id)).map((v) => ({ ...v, rest: true }));
 }
 
 /** A bubble's words: "10 · 3 min · 0.6 mi", and "est." wherever RTD gave no prediction. */

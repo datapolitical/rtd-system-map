@@ -2451,6 +2451,32 @@
       "radius_px": 8,
       "found_by": "Issue #310, verified against the captured drawings and matching GTFS feed",
       "confidence": "data verification; no recorded screenshot camera"
+    },
+    {
+      "id": "524-live-next-stop-arrows",
+      "issue": 524,
+      "place": "16th Street downtown Denver",
+      "said": "vehicles show no direction in Live; the few arrows do not point to the next stop",
+      "kind": "hook",
+      "caught_by": ["hook"],
+      "seen_on": ["883285444"],
+      "latest": {
+        "build": "883285444",
+        "looked": "2026-12-13",
+        "status": "present: X/Y/Z/FR/20 pills with no arrow in LIVE downtown"
+      },
+      "theme": "dark",
+      "zoom": 16,
+      "points": [
+        [
+          -104.9903,
+          39.7525
+        ]
+      ],
+      "radius_px": 25,
+      "found_by": "Chris, live site on iPhone dark theme LIVE mode downtown, 2026-12-13 12:32 MST (issue #524)",
+      "pinned_by": "Agent rtd-system-map-389, 2026-12-13",
+      "confidence": "clear"
     }
   ]
 }

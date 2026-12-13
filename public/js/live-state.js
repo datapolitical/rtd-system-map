@@ -2,7 +2,7 @@
 import { pillText } from './age.js';
 import { POLL_MS, STALE_S, routeOf, vehicle } from './realtime.js';
 import { offTrack } from './track.js';
-import { distanceM, nextStopBearing } from './go.js';
+import { bearingDeg, distanceM, nextStopBearing } from './go.js';
 
 export const TRAINS_FROM = 9.75;
 export const NUMBERS_FROM = 12;
@@ -38,11 +38,35 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
 /** Only vehicles on a known route with a recent individual report belong in a snapshot. */
 const unmatched = new Set();
 
-export function vehicleSnapshot(latest, routes, aliases, tracks, warn = console.warn, stops = null) {
+// #524: stop-name matching must not hinge on exact wording. GraphQL's currentStop names and
+// the built stops file's names are written by different RTD systems (Street/Ave vs St/Avenue,
+// case, punctuation), so both sides are folded to one key before lookup.
+const NAME_WORDS = { street: 'st', avenue: 'ave', boulevard: 'blvd', drive: 'dr', road: 'rd', lane: 'ln', place: 'pl', court: 'ct', highway: 'hwy', parkway: 'pkwy', and: '&' };
+export const normalizeStopName = (name) => String(name ?? '').toLowerCase()
+  .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ')
+  .trim().split(/\s+/).map((w) => NAME_WORDS[w] ?? w).join(' ');
+const normalizedByName = new WeakMap();
+function stopsByNormalizedName(byName) {
+  if (!byName?.size) return null;
+  let index = normalizedByName.get(byName);
+  if (!index) {
+    index = new Map();
+    for (const [name, coords] of byName) {
+      const key = normalizeStopName(name);
+      index.set(key, [...(index.get(key) ?? []), ...coords]);
+    }
+    normalizedByName.set(byName, index);
+  }
+  return index;
+}
+
+export function vehicleSnapshot(latest, routes, aliases, tracks, warn = console.warn, stops = null, prior = null) {
   // #524: a vehicle's next stop, from the built stops file handed in by the page:
   // `stops.byId` (stop id -> [lon, lat], the public feed's `stop`) and `stops.byName`
   // (name -> [[lon, lat], ...], GraphQL's currentStop name). The nearest same-name stop
-  // serves GraphQL, whose names can repeat across the network.
+  // serves GraphQL, whose names can repeat across the network. `prior` is the page's map
+  // of each vehicle's last reported position ({at, t}); the heading between two reported
+  // positions needs no stop data at all, so arrows survive a relay that sends no stop.
   const snapshot = latest?.vehicles;
   const features = [], vehicles = [];
   for (const row of snapshot?.list ?? []) {
@@ -62,18 +86,25 @@ export function vehicleSnapshot(latest, routes, aliases, tracks, warn = console.
     // trip's reported next stop counts; with none, the reported bearing stands, and with
     // neither, no direction is shown (Principle 1). Position is never moved.
     let bearing = feedBearing;
-    if (v.trip && v.stop && stops?.byId?.size) {
-      const byId = stops.byId.get(String(v.stop));
-      const named = byId ? null : stops.byName?.get(String(v.stop));
+    if (v.trip && v.stop && (stops?.byId?.size || stops?.byName?.size)) {
+      const byId = stops.byId?.get(String(v.stop));
+      const named = byId ? null : (stops.byName?.get(String(v.stop)) ?? stopsByNormalizedName(stops.byName)?.get(normalizeStopName(v.stop)));
       const nextAt = byId ?? (named?.length ? named.reduce((best, c) => (distanceM(at, c) < distanceM(at, best) ? c : best)) : null);
-      bearing = nextStopBearing(at, nextAt) ?? feedBearing;
+      bearing = nextStopBearing(at, nextAt) ?? bearing;
+    }
+    if (bearing === feedBearing) {
+      // No (resolvable) next stop: the vehicle's own movement between its last two reported
+      // positions points along the route toward the next stop (#524). Reported positions
+      // only; under 25 m of travel the direction would be noise, as in nextStopBearing.
+      const prev = prior?.get(v.id);
+      if (prev && prev.t < v.at && distanceM(prev.at, at) >= 25) bearing = Math.round(bearingDeg(prev.at, at));
     }
     features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: at }, properties: {
       id: v.id, route, mode: r.mode, bearing: bearing ?? 0, headingKnown: bearing != null, off,
     } });
     // Go consumes the same accepted reports. Decoding the rows and rebuilding eligibility
     // maps again in its getter cost ~3 ms per update at CPU x4 (#485).
-    vehicles.push({ id: v.id, route, mode: r.mode, at, bearing, trip: v.trip || null });
+    vehicles.push({ id: v.id, route, mode: r.mode, at, bearing, trip: v.trip || null, t: v.at });
   }
   return { features, vehicles };
 }
