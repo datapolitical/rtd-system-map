@@ -34,10 +34,10 @@ on:
         options: [opencode, command]
         default: opencode
       model:
-        description: 'OpenCode model: the name must end in -free or the run fails (command jobs use no model)'
+        description: 'OpenCode model (opencode jobs only; mac-job sends MAC_JOB_FREE_MODEL). The name must end in -free or the run fails. Command jobs use no model.'
         required: false
         type: string
-        default: opencode-go/muse-ember-1.1-free
+        default: ''
       timeout:
         description: 'Minutes the job may run (at most 340)'
         required: false
@@ -83,6 +83,7 @@ jobs:
           [ "$LIMIT_MIN" -le 340 ] || { echo "timeout over 340 minutes"; exit 1; }
           case "$BUILD" in build-[0-9a-f]*) ;; *) echo "bad build name"; exit 1;; esac
           if [ "$ENGINE" = opencode ]; then
+            [ -n "$MODEL" ] || { echo "no model given: an opencode job needs a model whose name ends in -free"; exit 1; }
             case "$MODEL" in *-free) ;; *) echo "refusing paid model (the name must end in -free): $MODEL"; exit 1;; esac
           fi
           echo "OUT=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
