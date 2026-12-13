@@ -47,7 +47,7 @@ test('injected tile failure reaches the collector @deep', async ({ page }) => {
   const before = await kinds(page);
   await page.route(/\/tiles\/(sheet|routes)-/, (route) => route.abort('failed'));
   await open(page, 'light', 'inj-tile');
-  await page.evaluate(() => window.sheetsMap.easeTo({ zoom: window.sheetsMap.getZoom() + 0.5, duration: 500, essential: true }));
+  await page.evaluate(() => { window.sheetsMap.easeTo({ zoom: window.sheetsMap.getZoom() + 0.5, duration: 500, essential: true }); });
   await expect.poll(async () => count(await kinds(page), 'tile-failed')).toBeGreaterThan(count(before, 'tile-failed'));
 });
 
