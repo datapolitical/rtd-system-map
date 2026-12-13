@@ -1899,8 +1899,12 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       along.sort((a, b) => a - b);
       const total = r.o.len;
       // Runs of covered points separated by a gap: carry over each run, not between runs.
+      const reachPx = slim + snap;
       const runs = [];
-      for (const a of along) { if (!runs.length || a - runs.at(-1)[1] > Math.max(4, 2 * (slim + snap))) runs.push([a, a]); else runs.at(-1)[1] = a; }
+      for (const a of along) {
+        const lo = Math.max(0, a - reachPx), hi = Math.min(total, a + reachPx);
+        if (!runs.length || lo - runs.at(-1)[1] > reachPx) runs.push([lo, hi]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], hi);
+      }
       const cuts = [...new Set([0, ...runs.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
       const covered = (mid) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6);
       if (cuts.length <= 2 || runs.some(([lo, hi]) => lo <= 1 && hi >= total - 1)) {
