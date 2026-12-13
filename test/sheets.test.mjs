@@ -2031,6 +2031,29 @@ test('on the whole district a name\'s letters are held to it in pixels, at its s
   assert.ok(!closer.some((f) => f.properties.held), 'the other sheets rest at the zoom they are drawn at: their letters stay on the ground');
 });
 
+test('chips of lines ending together at one station are spaced, not stacked on the station (#536)', () => {
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const routes = all([
+    line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [ll(0, 0), ll(300, 0)]),
+    line({ mode: 'rail', route: 'B', color: '#C4D600', slot: 0 }, [ll(0, 0), ll(300, 0)]),
+  ]);
+  const stations = all([
+    point({ id: 1, name: 'Union Station', served: true, hub: true, lines: 'A B' }, ll(0, 0)),
+    point({ id: 2, name: 'Shared End', served: true, lines: 'A B', end: true }, ll(300, 0)),
+  ]);
+  const drawn = drawSheet({ routes, stations, streets: all([]) }, whole).features;
+  const endNid = drawn.find((f) => f.properties.shape === 'name' && f.properties.id === 2)?.properties.nid;
+  const held = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.held && f.properties.nid === endNid);
+  assert.deepEqual(held.map((f) => f.properties.route).sort(), ['A', 'B'], 'both lines ending together carry a chip');
+  const [a, b] = held;
+  const apart = Math.hypot(a.properties.px[0] - b.properties.px[0], a.properties.px[1] - b.properties.px[1]);
+  const r = SIZES.nameLetter[whole.id];
+  assert.ok(apart >= 2 * r, `chips sit apart (${apart}px), not stacked (${a.properties.px} / ${b.properties.px})`);
+  assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1 && Math.abs((a.properties.px[1] + b.properties.px[1]) / 2) < 1, 'the pair is centred on the station');
+});
+
 test('a district name wraps without losing words when its halo would sweep over unrelated rail', () => {
   const whole = SHEETS.find((s) => s.whole);
   const o = toPx([-105, 39.75], whole.zoom);
