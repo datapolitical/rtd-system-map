@@ -116,15 +116,24 @@ export function alertLayers() {
   const placed = (home) => ['case', ['has', 'off'], ['array', 'number', 2, ['get', 'off']], ['literal', home]];
   const shown = (kind) => ['all', ['==', ['get', 'kind'], kind], ['!=', ['get', 'hide'], true]];
   const common = { 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-size': 1 };
+  // Below z14 alert marks are secondary to the vehicles and the lines (#447, Principle 5): about half
+  // their full size at z10, growing to full size and full colour only from z14. Every alert still
+  // draws (`icon-allow-overlap` stays on) — only its size and opacity step back, like the vehicle
+  // capsules' zoom ramps above. The route tag text follows the same ramp.
+  const atZoom = (stops) => ['interpolate', ['linear'], ['zoom'], ...stops.flat()];
+  const alertOpacity = atZoom([[10, 0.6], [11, 0.72], [13, 0.88], [14, 1]]);
+  const alertSize = (full) => atZoom([[10, full * 0.5], [11, full * 0.62], [13, full * 0.85], [14, full]]);
   return [
     { id: 'live-alert-routes', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: shown('route'), layout: { ...common, 'icon-image': 'live-alert', 'icon-allow-overlap': true, 'icon-offset': placed([0, 0]), 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 13, 1], 'text-optional': true, 'text-field': ['get', 'route'],
-        'text-font': ['Overpass ExtraBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9.5, 13, 11], 'text-anchor': 'left', 'text-offset': ['case', ['has', 'toff'], ['array', 'number', 2, ['get', 'toff']], ['literal', [1.1, -0.4]]], 'text-allow-overlap': false, 'text-ignore-placement': false },
-      paint: { 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
+      filter: shown('route'), layout: { ...common, 'icon-image': 'live-alert', 'icon-allow-overlap': true, 'icon-offset': placed([0, 0]), 'icon-size': alertSize(1), 'text-optional': true, 'text-field': ['get', 'route'],
+        'text-font': ['Overpass ExtraBold'], 'text-size': atZoom([[10, 8], [11, 9], [13, 10.5], [14, 11]]), 'text-anchor': 'left', 'text-offset': ['case', ['has', 'toff'], ['array', 'number', 2, ['get', 'toff']], ['literal', [1.1, -0.4]]], 'text-allow-overlap': false, 'text-ignore-placement': false },
+      paint: { 'icon-opacity': alertOpacity, 'text-opacity': alertOpacity, 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
     { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: shown('closed'), layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.72, 'icon-offset': placed([10, -10]) } },
+      filter: shown('closed'), layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': alertSize(0.72), 'icon-offset': placed([10, -10]) },
+      paint: { 'icon-opacity': alertOpacity } },
     { id: 'live-alert-elevator', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: shown('elevator'), layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.85, 'icon-offset': placed([10, 10]) } },
+      filter: shown('elevator'), layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': alertSize(0.85), 'icon-offset': placed([10, 10]) },
+      paint: { 'icon-opacity': alertOpacity } },
   ];
 }
 

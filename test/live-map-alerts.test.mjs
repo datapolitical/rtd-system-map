@@ -147,11 +147,35 @@ test('a long alert text scrolls inside the popup and its close button is thumb-s
   assert.match(html, /\.live-alert-box \.maplibregl-popup-close-button \{[^}]*width: 32px; height: 32px/);
 });
 
+const atZoomValue = (expr, z) => {
+  if (typeof expr === 'number') return expr;
+  assert.deepEqual(expr.slice(0, 3), ['interpolate', ['linear'], ['zoom']]);
+  const stops = expr.slice(3);
+  if (z <= stops[0]) return stops[1];
+  for (let i = 0; i < stops.length - 2; i += 2) if (z <= stops[i + 2]) return stops[i + 1] + (stops[i + 3] - stops[i + 1]) * (z - stops[i]) / (stops[i + 2] - stops[i]);
+  return stops.at(-1);
+};
+
 test('a closed and an elevator mark on one stop do not sit on each other', async () => {
   const { alertLayers } = await import('../public/js/live.js');
-  const at = (id) => { const l = alertLayers().find((x) => x.id === id).layout; return l['icon-offset'].at(-1)[1].map((v) => v * l['icon-size']); }; // the offset a mark has when nothing moved it (live-places.js)
+  const at = (id) => { const l = alertLayers().find((x) => x.id === id).layout; return l['icon-offset'].at(-1)[1].map((v) => v * atZoomValue(l['icon-size'], 14)); }; // the offset a mark has when nothing moved it (live-places.js), at full size
   const [c, e] = [at('live-alert-closed'), at('live-alert-elevator')];
   assert.ok(Math.hypot(c[0] - e[0], c[1] - e[1]) >= 14, 'centres are at least a badge diameter apart');
+});
+
+test('alert marks are smaller and fainter below z14 but still drawn, and full-size from z14 (#447)', async () => {
+  const { alertLayers } = await import('../public/js/live.js');
+  for (const { id, layout, paint } of alertLayers()) {
+    assert.equal(layout['icon-allow-overlap'], true, `${id} still draws every alert`);
+    const sizes = [10, 11, 13, 14].map((z) => atZoomValue(layout['icon-size'], z));
+    const opacities = [10, 11, 13, 14].map((z) => atZoomValue(paint['icon-opacity'], z));
+    for (let i = 1; i < sizes.length; i++) assert.ok(sizes[i] > sizes[i - 1], `${id} grows with zoom`);
+    assert.ok(sizes[0] <= sizes[3] * 0.55, `${id} is about half size at z10`);
+    assert.ok(opacities[0] < 0.75 && opacities[3] === 1, `${id} is faded at z10 and full colour from z14`);
+  }
+  const route = alertLayers().find((l) => l.id === 'live-alert-routes');
+  assert.ok(atZoomValue(route.layout['text-size'], 10) < atZoomValue(route.layout['text-size'], 14), 'route tag text follows the ramp');
+  assert.ok(atZoomValue(route.paint['text-opacity'], 10) < 0.75, 'route tag text fades with its badge');
 });
 
 test('a line mark gets a copy in front of each sheet\'s lines and behind its labels, in that sheet\'s zooms', () => {
