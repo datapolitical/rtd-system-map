@@ -235,6 +235,8 @@ try {
   for (const mode of MODES.filter((m) => m !== 'network')) {
     await setMode(t, mode); await view(t, 14.5);
     const costs = [], renders = [], where = [];
+    const cdp = process.argv.includes('--profile') ? await t.context.newCDPSession(t.page) : null; // where the main-thread time goes: top functions by self time
+    if (cdp) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
     for (let i = 0; i < REFRESHES; i++) {
       const r0 = await t.page.evaluate(() => window.__q.renders), t0 = await now(t.page);
       await t.push(); await wait(2500);
@@ -244,6 +246,13 @@ try {
       await wait(2500);
     }
     const row = { mode, refreshes: costs.length, medianMs: r1(median(costs)), p90Ms: r1(pct(costs, 0.9)), maxMs: r1(Math.max(...costs)), rendersPerUpdate: r1(renders.reduce((s, x) => s + x, 0) / renders.length) };
+    if (cdp) {
+      const { profile } = await cdp.send('Profiler.stop'), dt = {};
+      profile.samples.forEach((id, i) => { dt[id] = (dt[id] || 0) + (profile.timeDeltas[i] || 0); });
+      const by = {};
+      for (const n of profile.nodes) { const ms = (dt[n.id] || 0) / 1000; if (!ms) continue; const f = n.callFrame, k = `${f.functionName || '(anon)'} ${(f.url || '').replace(/^https?:\/\/[^/]+/, '')}:${f.lineNumber + 1}`; by[k] = (by[k] || 0) + ms; }
+      row.profileTop = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${Math.round(v)} ms  ${k}`);
+    }
     result.refresh.push(row);
     if (row.p90Ms > BUDGET.refreshMs) fail(`${mode} refresh`, `p90 ${row.p90Ms} ms of main-thread time in handlers and timers (budget ${BUDGET.refreshMs} ms), median ${row.medianMs} ms`);
   }

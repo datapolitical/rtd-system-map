@@ -23,7 +23,7 @@ with a build in `public/data/`. Captures go to `qa/.scratch/perf/` (ignored by g
   for at least 25 ms of it), frame gaps, whether vehicles just off screen are already in the
   mode's source, and whether any vehicle moved when a feed update landed
   mid-pan. It then pushes a minute of refreshes (the main-thread time of the page's message handler and timer callbacks in the 2.5 s after each push, timed in the page; rendering shows in the frame gaps) and enters Go with
-  location on and off, counting camera moves. Exit 1 lists each broken budget;
+  location on and off, counting camera moves. `--profile` adds a CPU profile of the refresh minute (top functions by self time) to the JSON. Exit 1 lists each broken budget;
   the JSON is in `qa/.scratch/interaction/`. Run it on every change to Live, Go,
   panning, zooming or the modes (docs/verification.md). Known failing example:
   today's main in Go (#471).
