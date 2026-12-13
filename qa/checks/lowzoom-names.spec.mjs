@@ -82,17 +82,17 @@ for (const { viewport, view } of cases) {
           return { fill: m.getPaintProperty('route-stops', 'circle-opacity'), stroke: m.getPaintProperty('route-stops', 'circle-stroke-opacity'), text: m.getPaintProperty('name-0', 'text-opacity') };
         });
         try {
-          const withStops = decodePng(await session.page.screenshot({ path: `${dir}/selected-name-stops.png` }));
+          const withStops = await decodePng(await session.page.screenshot({ path: `${dir}/selected-name-stops.png` }));
           await session.page.evaluate(() => {
             const m = window.sheetsMap;
             m.setPaintProperty('route-stops', 'circle-opacity', 0);
             m.setPaintProperty('route-stops', 'circle-stroke-opacity', 0);
           });
           await session.page.evaluate(repaint);
-          const clear = decodePng(await session.page.screenshot({ path: `${dir}/selected-name-clear.png` }));
+          const clear = await decodePng(await session.page.screenshot({ path: `${dir}/selected-name-clear.png` }));
           await session.page.evaluate(() => { window.sheetsMap.setPaintProperty('name-0', 'text-opacity', 0); });
           await session.page.evaluate(repaint);
-          const noName = decodePng(await session.page.screenshot({ path: `${dir}/selected-name-off.png` }));
+          const noName = await decodePng(await session.page.screenshot({ path: `${dir}/selected-name-off.png` }));
           const differs = (a, b, i) => [0, 1, 2].some((c) => Math.abs(a.data[i * 4 + c] - b.data[i * 4 + c]) > 30);
           const selectedNames = record.labels.filter((l) => l.cls === 'name' && l.id === 89 && l.text?.replace(/\s+/g, ' ').trim() === 'Union Stn');
           expect(selectedNames.length, 'selected name halo control must measure a real label').toBeGreaterThan(0);
