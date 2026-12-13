@@ -5,6 +5,11 @@ import { createCanvas } from '@napi-rs/canvas';
 import { inkUnion, markLineDistance, measureEnds, measureRail, numberAngle, numbersByClass } from './lines.mjs';
 import { decodePng, difference, colourMask, strength, deviates, litMask, dilate, ring, components, lumAt, contrast, median, count, luminance } from './pixels.mjs';
 
+// The existing rail-agreement definition: ignore the antialiased edge and
+// recognize the route's ink within the renderer's channel variation.
+const RAIL_CORE = 3;
+const RAIL_COLOUR_TOLERANCE = 30;
+
 export const T = {
   lostWeight: 1.5, // a lost letter costs half as much again as its pixels: the reader has to guess it from the rest
   letterHit: 0.12, // share of a letter's pixels painted over that loses the whole letter
@@ -380,15 +385,45 @@ export function railAgreement(A, R, routeColours) {
   let rIn = 0, rAgree = 0, aIn = 0, aAlsoR = 0;
   const { w, h } = A, lit = litMask(R);
   for (const flat of Object.values(routeColours)) {
-    const core = erodeBy(colourMask(R, hexRgb(flat)), w, h, 3), idx = [];
+    const core = erodeBy(colourMask(R, hexRgb(flat)), w, h, RAIL_CORE), idx = [];
     for (let i = 0; i < core.length; i++) if (core[i]) idx.push(i);
     if (idx.length < 20) continue;
     const med = [0, 1, 2].map((c) => median(idx.map((i) => A.data[i * 4 + c])));
     const near = (i, tol) => Math.max(Math.abs(A.data[i * 4] - med[0]), Math.abs(A.data[i * 4 + 1] - med[1]), Math.abs(A.data[i * 4 + 2] - med[2])) <= tol;
-    for (const i of idx) { rIn++; if (near(i, 30)) rAgree++; }
+    for (const i of idx) { rIn++; if (near(i, RAIL_COLOUR_TOLERANCE)) rAgree++; }
     for (let i = 0; i < core.length; i++) if (near(i, 6)) { aIn++; if (lit[i]) aAlsoR++; }
   }
   return { inR: rIn ? r3(rAgree / rIn) : null, inA: aIn ? r3(aAlsoR / aIn) : null, n: [rIn, aIn] };
+}
+
+/** Rail cores visible with text transparent (T), but obscured when text is drawn (A).
+ * A bounding-box intersection alone cannot establish that a line was hidden: its
+ * antialiased edge can touch a word's halo while its core stays plainly visible.
+ * Uses the same core and colour tolerance as railAgreement. The style supplies
+ * each route's ink; T confirms it was visible before text. Station marks or a
+ * long label therefore cannot become the route's colour reference.
+ */
+export function railTextOcclusion(A, T, R, routeColours, routeInks) {
+  const { w, h } = R;
+  if ([A, T].some((img) => img.w !== w || img.h !== h)) throw new Error('rail visibility images differ in size');
+  const mask = new Uint8Array(w * h), routes = [];
+  const near = (img, i, rgb) => rgb.every((v, c) => Math.abs(img.data[i * 4 + c] - v) <= RAIL_COLOUR_TOLERANCE);
+  for (const [route, flat] of Object.entries(routeColours)) {
+    const rgb = [1, 3, 5].map((i) => parseInt(flat.slice(i, i + 2), 16));
+    const core = erodeBy(colourMask(R, rgb), w, h, RAIL_CORE), idx = [];
+    for (let i = 0; i < core.length; i++) if (core[i]) idx.push(i);
+    if (!idx.length) continue;
+    const colour = routeInks[route];
+    if (!/^#[0-9a-f]{6}$/i.test(colour ?? '')) throw new Error(`missing rail ink for ${route}`);
+    const ink = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+    let visible = 0, obscured = 0;
+    for (const i of idx) if (near(T, i, ink)) {
+      visible++;
+      if (!near(A, i, ink)) { mask[i] = 1; obscured++; }
+    }
+    routes.push({ route, ink, visible, obscured });
+  }
+  return { mask, w, h, routes };
 }
 function erodeBy(mask, w, h, n) { let m = mask; for (let k = 0; k < n; k++) m = erode(m, w, h); return m; }
 function erode(mask, w, h) {

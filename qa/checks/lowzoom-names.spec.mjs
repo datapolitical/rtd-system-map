@@ -1,10 +1,11 @@
 // The real-data, pixel regression for the five 2026-12-12 nightly faults (#466).
 import { test, expect } from '@playwright/test';
 import { openPage, closeSession, captureView } from '../screen/capture.mjs';
-import { measureView } from '../screen/measure.mjs';
-import { decodePng, litMask } from '../screen/pixels.mjs';
+import { measureView, railTextOcclusion } from '../screen/measure.mjs';
+import { decodePng } from '../screen/pixels.mjs';
 import { readFile } from 'node:fs/promises';
 import { CONFIG } from '../screen/config.mjs';
+import { railInk } from '../../public/js/sheets/style.js';
 
 if (process.platform === 'darwin') {
   test.use({ launchOptions: { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } });
@@ -28,10 +29,14 @@ for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
       const capture = await captureView(session, { ...view, viewport, theme, set: 'regression' }, dir);
       expect(capture.drawingOnScreen).toBe(0);
       expect(capture.camera.actual.timedOut).toBe(false);
-      // The real rail-only raster proves whether a name's halo would erase a
-      // line. Feature queries cannot establish that pixel visibility (#466).
-      const rails = await decodePng(await readFile(`${dir}/R.png`));
-      const railInk = litMask(rails);
+      // Compare real rail cores with and without text. A rectangle touching an
+      // antialiased edge does not by itself mean the rail became invisible.
+      const [painted, noText, rails] = await Promise.all(['A', 'T', 'R'].map(async (pass) => decodePng(await readFile(`${dir}/${pass}.png`))));
+      const inks = Object.fromEntries(capture.lines.filter((line) => /^rail-\d/.test(line.layer) && line.color && line.route != null)
+        .map((line) => [String(line.route), railInk(theme, line.color).line]));
+      const obscured = railTextOcclusion(painted, noText, rails, capture.routeColours, inks);
+      expect(obscured.routes.some((route) => route.visible > 0), 'rail cores must be measured, not absent').toBe(true);
+      await testInfo.attach('rail-core-visibility', { body: JSON.stringify(obscured.routes, null, 2), contentType: 'application/json' });
       const record = await measureView(dir);
       await testInfo.attach('label-pixels', { body: JSON.stringify(record.labels, null, 2), contentType: 'application/json' });
       await testInfo.attach('rider', { path: `${dir}/rider.png`, contentType: 'image/png' });
@@ -55,8 +60,8 @@ for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
             const right = Math.min(rails.w, Math.ceil((x + w + 2) * dpr));
             const bottom = Math.min(rails.h, Math.ceil((y + h + 2) * dpr));
             let underName = 0;
-            for (let row = top; row < bottom; row++) for (let col = left; col < right; col++) underName += railInk[row * rails.w + col];
-            expect(underName, `${text}: its name and halo must leave rail visible`).toBe(0);
+            for (let row = top; row < bottom; row++) for (let col = left; col < right; col++) underName += obscured.mask[row * rails.w + col];
+            expect(underName, `${text}: its name and halo must leave rail cores visible`).toBe(0);
           }
         }
       }
