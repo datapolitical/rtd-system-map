@@ -2323,3 +2323,30 @@ not yet explained and stays open on #417.
   commit); the LiveRoom collector (`live/src/faults.mjs`) validates,
   dedupes, rate-limits, keeps 14 days, and Puses a new kind or a burst at
   most hourly. Serves Principle 1; draws nothing (Principle 5).
+- 2026-12-05: A station name keeps the side it had on the wider drawing while it
+  still fits there (#156). `names()` is handed each name's anchor from the
+  previous drawing and prefers it if the box is clear of other names, rail and
+  marks, drawn bus streets, the frame, and its station's strays; only then does
+  it choose afresh. The bus streets are tested for as long as the drawing is on
+  screen, not only at its own zoom: a name keeps its pixels about its station
+  while the streets spread from it, and names clear at a drawing's own zoom had
+  a street run into them before the next. Keeping a side may only help: the kept
+  layout is held against the one made with nothing to follow, and a side is
+  given up wherever it would cost that layout a name, put a name on a bus street
+  it was clear of at any of those zooms, move a name for a bus pick it stood
+  still for, or take a name from beside one of a station's bars. Letting names
+  keep sides over bus streets had left only 10 first-side changes across the
+  drawings, but put station names on streets and moved far more of them under a
+  bus pick; with that ruled out, about 90 of the 179 changes remain (measured on
+  RTD's data of 2026-11-28). A platform name shown under a rail pick (#328)
+  takes its side only from such a name on the wider drawing, and the ordinary
+  name only from an ordinary one. The fade for a name that does move is the
+  page's job and is not drawn yet.
+- 2026-12-13: A station name that keeps its side from the wider drawing (#156)
+  stands within `nameBarNear` px of its bar and across no drawn line or bus
+  street from it, at a station of one bar as at several (#511, from the
+  PR #329 check at Yale, Florida, Dry Creek and Lamar). A kept side is also
+  given up wherever the plain place stood beside the bar and the kept one
+  stands `nameBarSlack` px farther off, at one-bar stations too. Names that
+  could be kept only far out, or across the PD street, came off their bars
+  there; they now take the plain place.
