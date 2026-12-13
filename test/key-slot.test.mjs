@@ -234,7 +234,7 @@ test('rail letters are a protected tier of their own, as drawn', () => {
   assert.equal(coversProtected({ names: 0, marks: 0, letters: 1 }), true, 'a settled corner over a letter is re-chosen');
 });
 
-test('express shields count in corner scoring, with the protected tier (#502)', () => {
+test('express shields count in corner scoring, below route lists (#502)', () => {
   const layers = [
     layer('express-shield-3'), layer('express-shield-2.5'),
     layer('bus-number-3'), layer('name-3'), layer('letter-3'),
@@ -251,7 +251,7 @@ test('express shields count in corner scoring, with the protected tier (#502)', 
   const shieldOnly = slotScore({ network: 0, names: 0, marks: 0, letters: 0, shields: 1, routes: 0 });
   assert.ok(compareSlotScores(clearBusy, shieldOnly) < 0, 'covering an express shield loses to covering none, however much network');
   const routeOnly = slotScore({ network: 0, names: 0, marks: 0, letters: 0, shields: 0, routes: 1 });
-  assert.ok(compareSlotScores(routeOnly, shieldOnly) < 0, 'a shield outranks a route list: the protected tier beats the routes tier');
+  assert.ok(compareSlotScores(routeOnly, shieldOnly) > 0, 'a route list outranks a shield (#502 Union gate: the only shield-free corner cut the 38/120X list, which names the same routes)');
   assert.equal(coversProtected({ names: 0, marks: 0, letters: 0, shields: 1 }), true, 'a settled corner over a shield is re-chosen');
   const scores = {
     'top-left': { names: 0, marks: 0, letters: 0, shields: countShields([ff]), routes: 0, network: 5 },

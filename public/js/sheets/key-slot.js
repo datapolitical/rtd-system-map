@@ -57,7 +57,10 @@ export const isKeyLetterLayer = (l) => l.type === 'symbol' && l.layout?.visibili
 
 /** Express shields as drawn (#502): the slanted shield naming an express route
  * along its street (style.js `express-shield`). A fact a rider acts on — this bus
- * is the express — so they steer the key with the names, marks and letters. The
+ * is the express — so it steers the key just below route lists: at Union the only
+ * shield-free corner cut a route list instead (gate after #501, #502), and the
+ * list usually names the same route, while a shield avoided at no such cost is
+ * still avoided. The
  * shield layer sets no allow-overlap but is placed before what follows it and
  * takes no part in the chrome filter (main.js namesOffChrome touches name and
  * letter layers only), so a shield under the key is still drawn under it and a
@@ -361,12 +364,12 @@ export function countRouteLists(renderedFeatures, sourceEntries, rect) {
   return ids.size;
 }
 
-/** One corner's score: names, alert marks, rail letters and express shields
- * first, then route lists, then network. */
+/** One corner's score: names, alert marks and rail letters first, then route
+ * lists, then express shields, then network. */
 export function slotScore({ network = 0, names = 0, marks = 0, letters = 0, shields = 0, routes = 0 } = {}) {
-  return { protected: names + marks + letters + shields, routes, network };
+  return { protected: names + marks + letters, routes, shields, network };
 }
-export const compareSlotScores = (a, b) => (a.protected - b.protected) || (a.routes - b.routes) || (a.network - b.network);
+export const compareSlotScores = (a, b) => (a.protected - b.protected) || (a.routes - b.routes) || ((a.shields ?? 0) - (b.shields ?? 0)) || (a.network - b.network);
 
 /** The least-covering of `slots` by `scoreOf` (raw counts per corner): protected
  * coverage first, then route lists, then network; a tie keeps the earliest slot,
