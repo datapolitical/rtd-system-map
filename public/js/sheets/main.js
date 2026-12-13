@@ -11,7 +11,7 @@ import { drawingHandoff, drawingId } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { initLocate, keyBottomAnchor } from '../locate.js';
-import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout } from './keepout.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
 import { keyNameLayerIds, keyAlertLayerIds, distinctCount, chooseSlot, coversProtected } from './key-slot.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
@@ -219,7 +219,10 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
-watchKeepout(map, () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#credit')]);
+// The page's controls that names keep out from under: the keepout marks' rectangles, and
+// (namesOffChrome, below) the station names the marks cannot hold back.
+const chromeElements = () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#credit')];
+watchKeepout(map, chromeElements);
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
   routesVisible: () => routeLines,
@@ -638,6 +641,35 @@ function townsOnScreen() {
 }
 map.on('moveend', townsOnScreen);
 map.on('idle', townsOnScreen);
+// A station's name keeps out from under the page's controls (#435): the name layer lets its
+// names overlap every other symbol (style.js), so the keepout marks cannot hold them back,
+// and a name could sit half under the search bar or the theme button. Each name's measured
+// box (`bx` in the tiles, px from its point) is checked against the controls' rectangles as
+// the town names above are checked against the screen's edges; a covered name, and its
+// letters, are left off rather than half-hidden. Panning brings the name back where it fits.
+const nameBase = new Map();
+function namesOffChrome() {
+  const n = activeDrawing().id;
+  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`].filter((id) => map.getLayer(id));
+  if (!ids.length) return;
+  for (const id of ids) if (!nameBase.has(id)) nameBase.set(id, map.getFilter(id));
+  const box = map.getContainer().getBoundingClientRect();
+  const rects = controlRects(chromeElements(), box);
+  const source = `sheet-${n}`;
+  const names = rects.length && map.getSource(source)
+    ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+    : [];
+  const dropped = [...new Set(coveredLabels(names, rects, (c) => map.project(c)))].sort();
+  const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
+  for (const id of ids) {
+    const base = nameBase.get(id);
+    const filter = clause ? (base ? ['all', base, clause] : clause) : base;
+    if (JSON.stringify(map.getFilter(id)) === JSON.stringify(filter)) continue;
+    map.setFilter(id, filter);
+  }
+}
+map.on('moveend', namesOffChrome);
+map.on('idle', namesOffChrome);
 // A street our own lettering names on the screen (a bus street's name, or the name leading its
 // route list) is not named again beside it by the ground's tiles (#174: "E 17th Ave" twice). The
 // two are matched in the short form the sheets set ("W Alameda Ave"), without a direction before
