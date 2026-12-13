@@ -596,9 +596,10 @@ export function chained(pieces, reach = 1.5, turned = (p) => [...p].reverse()) {
  */
 export function railLines(routes, sheet) {
   const { joined, tracks, pitch } = railTracks(routes, sheet);
-  return joined.map(({ route, color }, k) => ({
+  return joined.map(({ route, color, railKind }, k) => ({
     route,
     color,
+    ...(railKind ? { railKind } : {}),
     paths: tracks[k].map((t) => simplify(rounded(slotted(t, pitch, SIZES.ease), SIZES.round[sheet.id]))),
   }));
 }
@@ -616,15 +617,16 @@ export function railTracks(routes, sheet) {
   for (const f of routes.features) {
     const q = f.properties;
     if (q.mode !== 'rail' || f.geometry.type !== 'LineString') continue;
-    if (!lines.has(q.route)) lines.set(q.route, { route: q.route, color: q.color, pieces: [] });
+    if (!lines.has(q.route)) lines.set(q.route, { route: q.route, color: q.color, railKind: q.railKind, pieces: [] });
     // A third number rides along with each point: its slot.
     lines.get(q.route).pieces.push(f.geometry.coordinates.map((c) => [...toPx(c, sheet.zoom), q.slot ?? 0]));
   }
   // Pieces that meet are joined first. A scrap lying beside the line (a second track in
   // the data) is not part of the drawing; then a short break in the data is bridged.
-  const joined = [...lines.values()].map(({ route, color, pieces }) => ({
+  const joined = [...lines.values()].map(({ route, color, railKind, pieces }) => ({
     route,
     color,
+    ...(railKind ? { railKind } : {}),
     runs: whole(chained(apart(chained(pieces, 0.75, turned), 4 * pitch), 4 * pitch, turned), SIZES.busBlip),
   }));
   carriedOn(joined, sheet, pitch);
@@ -1202,7 +1204,7 @@ export function letters(lines, marks, sheet) {
           && !(alone && [i - near, i, i + near].some((j) => pts[j] && crowdedAt(j)));
       };
       const put = (i) => {
-        const letter = { route: line.route, color: line.color, ink: inkOn(line.color), at: pts[i], i };
+        const letter = { route: line.route, color: line.color, ...(line.railKind ? { railKind: line.railKind } : {}), ink: inkOn(line.color), at: pts[i], i };
         mine.push(letter);
         letterGrid.add(letter);
       };
@@ -5055,7 +5057,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   }
   if (rail) features.push(...rail.features);
   else for (const l of lines) {
-    features.push(feature({ kind: 'rail', route: l.route, color: l.color }, { type: 'MultiLineString', coordinates: l.paths.map((p) => p.map(back)) }));
+    features.push(feature({ kind: 'rail', route: l.route, color: l.color, ...(l.railKind ? { railKind: l.railKind } : {}) }, { type: 'MultiLineString', coordinates: l.paths.map((p) => p.map(back)) }));
   }
   features.push(...railKeepout(features, sheet));
   // Bus/rail crossings (#519, bridgeCrossings, above): the short span of each bus street
@@ -5101,7 +5103,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     const size = (SIZES.letterDisc[sheet.id] - 1.5) * SIZES.letterText;
     const attached = rail ? { px: shift.map((v) => Math.round(v * 100) / 100),
       em: [shift[0] / size, shift[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) } : {};
-    features.push(feature({ kind: 'letter', route: b.route, color: b.color, ink: b.ink, ...attached }, { type: 'Point', coordinates: back(center) }));
+    features.push(feature({ kind: 'letter', route: b.route, color: b.color, ink: b.ink, ...(b.railKind ? { railKind: b.railKind, square: b.railKind === 'commuter' } : {}), ...attached }, { type: 'Point', coordinates: back(center) }));
   }
   // A name with a second place for a picked route (names) says which picks it gives way to
   // (`under`), and each second place which picks show it (`alt`), as "|28|0|"; a name with no
@@ -5139,7 +5141,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };
       };
       const rows = [[place.letters, tag], ...(n.railOthers?.length ? [[n.bare, { railAlt: bars(n.railOthers) }]] : [])];
-      for (const [row, shown] of rows) for (const b of row) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, nid, ...(rail ? { stationId: m.id } : {}), ...shown, ...(sheet.whole || rail ? held(b, row) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
+      for (const [row, shown] of rows) for (const b of row) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, ...((lines.find((l) => l.route === b.route)?.railKind) ? { railKind: lines.find((l) => l.route === b.route).railKind, square: lines.find((l) => l.route === b.route).railKind === 'commuter' } : {}), nid, ...(rail ? { stationId: m.id } : {}), ...shown, ...(sheet.whole || rail ? held(b, row) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
       // A pointing name's arrow, held to it in pixels like its letters (style.js: pointer).
       if (place.arrow) features.push(feature({ kind: 'pointer', name: m.name, nid, ...tag, held: true, px: [place.arrow.at[0] - n.at[0], place.arrow.at[1] - n.at[1]].map(fixed), turn: place.arrow.turn }, { type: 'Point', coordinates: back(n.at) }));
     }
