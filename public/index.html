@@ -118,6 +118,7 @@
 <link rel="modulepreload" href="/js/sheets/keepout.js">
 <link rel="modulepreload" href="/js/sheets/key.js">
 <link rel="modulepreload" href="/js/sheets/key-slot.js">
+<link rel="modulepreload" href="/js/sheets/faults.js">
 <link rel="modulepreload" href="/js/sheets/zoomin.js">
 <!-- Named by style.js and pick.js, so without these they waited for those files to arrive first. -->
 <link rel="modulepreload" href="/js/color.js">
@@ -154,14 +155,14 @@
   #theme-toggle:disabled { opacity: 0.5; cursor: default; }
   #theme-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
   /* Locate (#386): beside the zoom steps, same card, shadow and 44px target; stacked above them so the zoom group stays a zoom group. */
-  #locate-wrap { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(80px, calc(env(safe-area-inset-bottom) + 72px)); width: 44px; height: 44px; }
+  #locate-wrap { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(80px, calc(env(safe-area-inset-bottom) + 72px)) + var(--card-lift, 0px)); width: 44px; height: 44px; }
   #locate-toggle { all: unset; position: absolute; inset: 0;
     display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--ink);
     box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-touch-callout: none; }
   #locate-toggle[aria-pressed="true"] { color: #1a73e8; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28), inset 0 0 0 1.5px color-mix(in srgb, #1a73e8 55%, transparent); }
   #locate-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
   #locate-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  #locate-status { position: absolute; left: max(64px, calc(env(safe-area-inset-left) + 48px)); bottom: max(88px, calc(env(safe-area-inset-bottom) + 80px));
+  #locate-status { position: absolute; left: max(64px, calc(env(safe-area-inset-left) + 48px)); bottom: calc(max(88px, calc(env(safe-area-inset-bottom) + 80px)) + var(--card-lift, 0px));
     max-width: min(70vw, 320px); margin: 0; padding: 7px 11px; border-radius: 10px; background: var(--card); color: var(--ink);
     box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; line-height: 1.35; }
   #locate-status:empty { display: none; }
@@ -172,7 +173,7 @@
   #locate-off[hidden] { display: none; }
   #locate-off:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   /* One-time iOS tip (#386): above the locate/status pills, bottom-left corner only, dismissed once. */
-  #locate-tip { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(184px, calc(env(safe-area-inset-bottom) + 176px));
+  #locate-tip { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(184px, calc(env(safe-area-inset-bottom) + 176px)) + var(--card-lift, 0px));
     display: flex; align-items: flex-start; gap: 8px; max-width: min(78vw, 340px); margin: 0; padding: 9px 8px 9px 12px; border-radius: 12px;
     background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; line-height: 1.35; }
   #locate-tip[hidden] { display: none; }
@@ -185,7 +186,7 @@
   /* The map's modes (#400): one segmented control, Network | Live | Go. Network is the plain map; Live adds the
      vehicles and alerts; Go (catching a bus) adds the vehicles heading your way and the nearest stops' departures. */
   #mode-control { pointer-events: auto; display: inline-flex; max-width: 100%; box-sizing: border-box; padding: 3px; gap: 2px; background: var(--card); border-radius: 24px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); }
-  #mode-control button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; min-width: 44px; padding: 0 13px; border-radius: 21px;
+  #mode-control button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; min-width: 44px; padding: 0 13px; border-radius: 22px;
     color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; min-width: 0; }
   #mode-control button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 38%, transparent); }
   #mode-control .live-text { overflow: hidden; text-overflow: ellipsis; }
@@ -229,9 +230,9 @@
   html.go:not(.go-search) #live-controls { top: var(--top); right: calc(max(12px, env(safe-area-inset-right)) + 52px); }
   /* The list lifts the locate button, its pill and its tip clear of it (go-view.js sets --go-lift to the list's height). */
   html.go { --go-lift: 150px; }
-  html.go #locate-wrap { bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 22px)) + var(--go-lift)); }
-  html.go #locate-status { bottom: calc(max(36px, calc(env(safe-area-inset-bottom) + 30px)) + var(--go-lift)); }
-  html.go #locate-tip { bottom: calc(max(132px, calc(env(safe-area-inset-bottom) + 126px)) + var(--go-lift)); }
+  html.go #locate-wrap { bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 22px)) + var(--go-lift) + var(--card-lift, 0px)); }
+  html.go #locate-status { bottom: calc(max(36px, calc(env(safe-area-inset-bottom) + 30px)) + var(--go-lift) + var(--card-lift, 0px)); }
+  html.go #locate-tip { bottom: calc(max(132px, calc(env(safe-area-inset-bottom) + 126px)) + var(--go-lift) + var(--card-lift, 0px)); }
   .live-alert-popup { font: 14px/1.45 system-ui, sans-serif; color: var(--ink); max-width: 260px; padding-right: 14px; }
   .live-alert-popup p { margin: 6px 0; white-space: pre-wrap; max-height: 9em; overflow-y: auto; overscroll-behavior: contain; }
   .live-alert-popup a { color: var(--ink); text-decoration: underline; }

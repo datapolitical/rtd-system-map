@@ -69,7 +69,7 @@ test('a failed stop list leaves Go off so tapping Go again retries', async () =>
   go.exit();
 });
 
-test('with the list switched on (#468) Go shows one list, a row a route, and the same vehicles as markers with the first one large', async () => {
+test('with the list switched on (#468) Go shows one list, a row a route, and the same vehicles as same-size markers (#535)', async () => {
   const { go, els, drawn, rows, calls } = rig(async () => ({ features: [] }), [bus('a', '15', 400), bus('b', '15L', 800), bus('c', '15', 1200), bus('d', '16', 1600)], { list: true });
   await go.enter();
   assert.equal(els.strip.hidden, false);
@@ -79,7 +79,7 @@ test('with the list switched on (#468) Go shows one list, a row a route, and the
   assert.deepEqual([row[0], row[1]], ['15', 'Southbound'], 'the badge and which way it is going');
   assert.equal(rows()[0].children[0].style.background, '#123456', 'the badge has its marker\'s colour');
   const marks = drawn.at(-1).features.map((f) => [f.properties.route, f.properties.size]);
-  assert.deepEqual(marks, [['15', 13], ['15L', 11], ['16', 11], ['15', 11]], 'every route has its marker before a route has a second');
+  assert.deepEqual(marks, [['15', 12], ['15L', 12], ['16', 12], ['15', 12]], 'every route has its marker before a route has a second, all one size (#535)');
   assert.ok(calls.includes('quiet:true'), 'the map steps back');
   assert.equal(els.line.classList.contains('sr'), true, 'the sentence stays for screen readers only once the list shows');
   go.exit();
@@ -88,12 +88,12 @@ test('with the list switched on (#468) Go shows one list, a row a route, and the
   assert.equal(els.strip.children.length, 0);
 });
 
-test('tapping a row picks the bus being caught: first row, pressed, the large marker; tapping again lets go', async () => {
+test('tapping a row picks the bus being caught: first row, pressed; tapping again lets go', async () => {
   const { go, drawn, rows } = rig(async () => ({ features: [] }), [bus('a', '15', 400), bus('b', '15L', 800), bus('d', '16', 1200)], { list: true });
   await go.enter();
   rows()[2].on.click[0]();
   assert.deepEqual(rows().map((b) => [b.dataset.route, b.attrs['aria-pressed']]), [['16', 'true'], ['15', 'false'], ['15L', 'false']]);
-  assert.deepEqual(drawn.at(-1).features.map((f) => [f.properties.route, f.properties.size]), [['16', 13], ['15', 11], ['15L', 11]]);
+  assert.deepEqual(drawn.at(-1).features.map((f) => [f.properties.route, f.properties.size]), [['16', 12], ['15', 12], ['15L', 12]], 'the picked bus is first, still the same pill size (#535)');
   rows()[0].on.click[0]();
   assert.deepEqual(rows().map((b) => [b.dataset.route, b.attrs['aria-pressed']]), [['15', 'false'], ['15L', 'false'], ['16', 'false']]);
   assert.equal(drawn.at(-1).features[0].properties.route, '15');
@@ -219,6 +219,28 @@ test('entering Go is one camera move: centre, zoom and padding together, with lo
     assert.equal(r.starts.filter((x) => !x.hold).length + r.eases.length, 1, 'later updates never move the camera');
     r.go.exit();
   }
+});
+
+test('#522: a fix that arrives after the entry wait (slow first grant) still centres and zooms on the rider, through locate', async () => {
+  // grants unset: locate stays inactive with no fix and no denial — the prompt
+  // is still unanswered when Go's entry wait runs out.
+  const r = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { zoom: 10 });
+  const realNow = Date.now;
+  try {
+    await r.go.enter();
+    assert.equal(r.eases.length + r.starts.filter((x) => !x.hold).length, 0, 'no camera move while the rider position is pending');
+    Date.now = () => realNow() + 10000; // past ENTRY_WAIT_MS, as on iOS when the rider answers the prompt slowly
+    r.feed(); // entryStep times out and commits
+    const armed = r.starts.filter((x) => !x.hold);
+    assert.equal(armed.length, 1, 'the entry move is handed to locate, so its late fix centres on the rider');
+    assert.ok(armed[0].zoom >= 13 && armed[0].zoom <= 14.5, 'and carries Go\'s zoom');
+    assert.equal(r.eases.length, 0, 'not spent on a plain move to the map centre');
+    // the late fix arriving: locate (holding cleared by that start) centres on it
+    r.locate.active = true; r.locate.lastCentre = here;
+    r.locate.start(armed[0]);
+    assert.equal(r.starts.filter((x) => !x.hold).length, 2, 'locate re-centres on the rider once the fix lands');
+  } finally { Date.now = realNow; }
+  r.go.exit();
 });
 
 test('the move waits for the first vehicles, and only so long (#469)', async () => {

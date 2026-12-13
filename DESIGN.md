@@ -388,6 +388,13 @@ vehicles and alerts and adds, around the rider:
   under half strength and Live's small marks for other vehicles are left out,
   so the markers are what the eye lands on. Names keep their full strength.
   Leaving Go puts every value back;
+- Go-only collision experiment (#496, Chris 2026-12-13): vehicle icons allow
+  overlap and ignore placement, including the route text baked into their images.
+  Names no longer give way to vehicles; a bus may cover its own stop name.
+  This intentionally relaxes Principle 4 in Go to measure Principle 2's refresh
+  cost while preserving every reported position and heading (Principle 1).
+  Live and Network retain their existing placement. This is a draft experiment,
+  pending the measured before/after decision, not approval to extend it to Live;
 - less furniture: the search folds to a round button at the top right, beside
   the mode switch, and opens to the full field when tapped; the zoom steps,
   the theme button and the key step aside until Go is left.
@@ -1111,6 +1118,36 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   never fails the cycle. Known behaviour: an outage that lasts through a polling
   gap over 10 minutes (nobody has Live open) clears the window and the "already
   alerted" flag, so it can alert again when polling resumes.
+
+### Fault reports: the page reports its own faults (#305)
+
+The continuous map watches itself while it moves and posts at most one
+report per kind per page load (`public/js/sheets/faults.js`, beside the
+map in `main.js`; `?faults=off` in the address turns it off entirely, and
+the map is then exactly as it was). The kinds are `transit-gap` (the
+#304 rule: base map drawn, no `rail-*`/`bus-*` transit, sampled on render
+frames while the camera moves, sustained over 3 frames), `tile-failed` and `tile-slow` (a tile
+request that fails or takes over 3 s), `js-error` (a JavaScript error or
+unhandled rejection; only the error's name is sent), and `stall` (the
+camera moved but no frame arrived for 5 s). A report carries only: the
+kind, zoom, centre (rounded to 3 decimals), the drawing, tiles loaded
+and pending, theme, viewport size, the browser family (Chrome, Safari,
+Firefox, Edge, Samsung, Opera or other — never the full user agent), the
+build commit from `/deploy-manifest.json`, and for tile kinds a short
+detail (the tile's last path parts) and duration. No personal data, no
+IP address (the collector buckets its rate limit by a hash of the
+address and never stores it), no cookies, no message text.
+
+Reports go to `/faults`, a Pages Function forwarding to the LiveRoom
+object beside the Live relay (`live/src/faults.mjs`), which allowlist-
+validates (4 KiB cap), dedupes by kind and build, rate-limits per
+reporter, and keeps reports for 14 days (at most 200) so one can be
+pinned as a find in `qa/recall/finds.json` on its build. A kind seen for
+the first time, or a burst of 8 in 10 minutes, pushes the same Pushover
+the Live watcher uses, at most once an hour. This serves Principle 1
+(nothing a rider acts on is wrong — a silent fault is how wrongness
+would otherwise go unheard) and changes nothing on the map (Principle
+5: the watcher draws nothing and adds no marks).
 
 What each feed is used for:
 

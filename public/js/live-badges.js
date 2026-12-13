@@ -2,6 +2,9 @@
 // the line's colour and letter at about the same size. Treatments change how the two read
 // apart while Live is on; clearBadges() puts the static map back exactly as it was.
 // Layer ids come from the style itself (every `letter*` layer), nothing about RTD is named here.
+// Held station chips (`letter-chip`, held to a station name) are exempt (#495): fading them to
+// 30% over their pale line colour washed the letter out in light Go, while the name beside
+// them stayed full. They belong to the name, not to the loose on-line badges below.
 
 /** How each treatment changes the badges and the train marks. `ring` is a contrast outline
  * around a train (width in CSS px), `halo` a soft glow in the line's colour outside it (blur in CSS

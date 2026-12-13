@@ -96,8 +96,7 @@ async function lifecycle(t, indexState = 'available') {
   live.styleChanged();
   assert.equal(map.getLayer('live-alert-routes-0'), undefined, 'stale copy removed on re-install');
   // v5: Go's pills and pointers sit ABOVE each drawing's names and badges, and still always draw.
-  // A marker body takes part in label placement, so a name that would sit under one yields (drops);
-  // the vehicle is never moved or hidden — only text gives way (live.js goLayers).
+  // Go's experiment lets names draw underneath markers; every vehicle still draws at its true position.
   const parts = live.styleParts('dark', [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 } }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }]);
   for (const id of ['live-go-pill', 'live-go-tip']) assert.ok(parts.over.some((l) => l.id === id), `${id} draws over the names`);
   assert.ok(!parts.under.some((x) => x.layer.id.startsWith('live-go-')), 'nothing of Go sits behind the names');
@@ -109,11 +108,26 @@ async function lifecycle(t, indexState = 'available') {
   assert.deepEqual(map.getLayersOrder().slice(-2), ['my-location-halo', 'my-location-dot'], 'the dot and its halo stay on top of every layer');
   // Go's hand-over (#469): from GO_FROM Go's markers draw every vehicle and Live's small marks are off, by zoom range, not by a list of ids.
   assert.equal(map.getLayer('live-go-pill').minzoom, GO_FROM);
+  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], false, 'Go layer starts with its original empty-layer placement');
   live.go.fade(true);
+  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], true, 'Go body stops reserving names only while Go is on');
+  for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], true, `${l.id} reserves no name space in Go`);
+  const goParts = live.styleParts('dark');
+  for (const l of goParts.over.filter((l) => l.source === 'live-vehicles' || l.source === 'live-go')) {
+    assert.equal(l.layout['icon-allow-overlap'], true, `${l.id} always draws after a Go theme replacement`);
+    assert.equal(l.layout['icon-ignore-placement'], true, `${l.id} reserves no name space after a Go theme replacement`);
+  }
+  live.styleChanged();
+  for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], true, `${l.id} keeps Go placement on reinstall`);
   assert.equal(map.getLayer('live-trains').maxzoom, GO_FROM, 'Live\'s capsules end where Go\'s begin');
   assert.equal(map.getLayer('live-bus-dots').maxzoom, vehicleLayers().find((l) => l.id === 'live-bus-dots').maxzoom, 'a layer that ends sooner keeps its end');
   assert.equal(JSON.stringify(map.getLayer('live-buses').filter).includes('"!"'), false, 'no filter on a list of ids');
   live.go.fade(false);
+  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], false, 'even the empty Go layer restores its exact original placement');
+  for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], l.layout['icon-ignore-placement'], `${l.id} restores exact Live placement`);
+  for (const l of live.styleParts('light').over.filter((l) => l.source === 'live-vehicles')) {
+    assert.equal(l.layout['icon-ignore-placement'], vehicleLayers().find((v) => v.id === l.id).layout['icon-ignore-placement'], `${l.id} retains Live placement in a new style`);
+  }
   for (const l of vehicleLayers()) assert.deepEqual([map.getLayer(l.id).minzoom ?? 0, map.getLayer(l.id).maxzoom ?? 24], [l.minzoom ?? 0, l.maxzoom ?? 24], `leaving Go puts ${l.id} back`);
   // Go's quiet map (#400): the network's lines step back while Go is on, and come back exactly as they were.
   const faded = ['case', ['boolean', ['feature-state', 'dim'], false], 0.3, 1];
@@ -149,6 +163,17 @@ async function lifecycle(t, indexState = 'available') {
   assert.equal(map.getPaintProperty('sheet-plain', 'line-opacity') ?? null, null, 'a value that was never set is unset again');
   assert.deepEqual(map.getPaintProperty('sheet-ramp', 'line-opacity'), ramp);
   for (const id of ['stop-letter-5', 'group-stop-3']) assert.deepEqual(map.getPaintProperty(id, 'icon-opacity'), full, 'leaving Go restores the lettered stops exactly');
+  // #447: in Go an alert mark steps up a little (GO_ALERT_CAP of its original size, still restrained,
+  // never overpowering); leaving Go puts Live's quieter values back.
+  const alertSize = ['interpolate', ['linear'], ['zoom'], 10, 0.2, 14, 0.45];
+  map.layers.set('live-alert-closed', { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', layout: { 'icon-size': alertSize }, paint: { 'icon-opacity': 0.62 } });
+  live.go.quiet(true);
+  assert.equal(map.getLayer('live-alert-closed').layout['icon-size'], 0.72 * 0.8, 'Go raises a closed mark a step, still restrained');
+  assert.equal(map.getPaintProperty('live-alert-closed', 'icon-opacity'), 0.85, 'Go raises a closed mark toward full colour, not all the way');
+  live.go.clear();
+  assert.deepEqual(map.getLayer('live-alert-closed').layout['icon-size'], alertSize, 'leaving Go restores the Live size');
+  assert.equal(map.getPaintProperty('live-alert-closed', 'icon-opacity'), 0.62, 'leaving Go restores the Live opacity');
+  map.layers.delete('live-alert-closed');
   for (const id of ['stop-letter-5', 'group-stop-3', 'street-name-5']) map.layers.delete(id);
   for (const id of ['sheet-line', 'sheet-plain', 'sheet-ramp', 'other-line', 'sheet-new']) map.layers.delete(id);
   assert.match(label.textContent, /Live, just now/);

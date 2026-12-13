@@ -126,6 +126,7 @@ test('a name with no measured box, and non-point features, are never dropped by 
 test('main.js drops covered station names (and their letters) off the map controls', () => {
   const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
   assert.match(main, /coveredLabels\(/);
+  assert.match(main, /#live-button/, 'the Live button is chrome a station name must keep off');
   assert.match(main, /map\.on\('moveend', namesOffChrome\)/);
   assert.match(main, /map\.on\('idle', namesOffChrome\)/);
   assert.ok(main.includes('`name-${n}`'), 'the station-name layer is filtered');

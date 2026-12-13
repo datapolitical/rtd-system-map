@@ -22,7 +22,17 @@ export const DRAWINGS = [
   ...[11, 13, 15].map((zoom) => ({ id: (zoom - 8) / 2, zoom })),
 ].sort((a, b) => a.zoom - b.zoom);
 export const drawingAt = (zoom) => DRAWINGS.findLast((drawing) => drawing.zoom <= zoom) ?? DRAWINGS[0];
-export const drawingTileZooms = ({ zoom, whole }) => ({ minzoom: whole ? 0 : Math.floor(zoom) - 1, maxzoom: Math.floor(zoom) - 1 });
+export const drawingTileZooms = (drawing) => {
+  // Tiles a level finer for the wide drawings (zoom 12 and out): cut one under
+  // their own zoom and the browser overzooms them up to two levels between
+  // drawings, so tile simplification's chords read as jagged rail (#523).
+  // Closer drawings keep the old cut: a level finer everywhere takes the
+  // publish past Cloudflare Pages' 20,000-file limit.
+  const i = DRAWINGS.findIndex((d) => d.id === drawing.id && d.zoom === drawing.zoom);
+  const next = DRAWINGS[i + 1];
+  const maxzoom = drawing.zoom <= 12 && next ? Math.ceil(next.zoom) - 1 : Math.floor(drawing.zoom) - 1;
+  return { minzoom: drawing.whole ? 0 : Math.floor(drawing.zoom) - 1, maxzoom };
+};
 
 export const sample = (table, index) => {
   const lo = Math.floor(index);
@@ -59,7 +69,7 @@ function smoothLayer(layer, nextLayer, drawing, next) {
     if (grow) {
       const at = drawing.zoom;
       const half = next ? ['+', start, ['*', 0.5 / (next.zoom - at), ['-', end, start]]] : start;
-      stops.splice(0, 1, [at, whenNew(['*', 0.35, start], start)], [at + 0.5, half]);
+      stops.splice(0, 1, [at, whenNew(['*', 0.75, start], start)], [at + 0.5, half]);
     }
     if (next) stops.push([next.zoom, end]);
     result[key] = { ...result[key], [prop]: zoomCurve(stops) };
@@ -80,6 +90,9 @@ export const OPENING = SHEETS.findIndex((s) => s.opens);
 // How far out and in the map goes (main.js); the ground's tiles reach as far (scripts/basemap.mjs).
 export const LOWEST = SHEETS[0].zoom - 0.6;
 export const HIGHEST = SHEETS.at(-1).zoom + 0.6;
+// Whole-district rail reserves lettering space with built points. Line-placement
+// glyphs can vanish on clipped/coarse rail pieces and leave city halos on rail.
+export const RAIL_KEEPOUT = { spacing: 4.5, size: 8, padding: 1, offsetScale: 3 };
 
 // Must match SIZES in scripts/lib/sheets.mjs: the build places lines side by side at these widths.
 // Exported for the Key (#492), whose swatches are these widths at the current drawing, never copies.
@@ -786,7 +799,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (sheet.whole || continuous) layer('letter-chip', 'symbol', { filter: kind('letter', ['all', held, namePlace, fixedName, ['!', nameCovers]]),
       layout: { 'icon-image': ['case', ['to-boolean', ['get', 'square']], `letter-square-${chipRadius}`, `letter-disc-${chipRadius}`], 'icon-size': small / chipRadius, 'icon-offset': ['get', 'px'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
         'text-field': ['get', 'route'], 'text-font': FONT.bold, 'text-size': small * LETTER_TEXT, 'text-offset': ['get', 'em'], 'text-allow-overlap': true, 'text-ignore-placement': true },
-      paint: { 'icon-color': railLine, 'icon-halo-color': c.ground, 'icon-halo-width': 1.5, 'text-color': unless(onRail, letterInk, byColor('ink', ['get', 'ink'], FADE.line)) } });
+      // A held chip belongs to the station name, as the name layer above reads: full while a bus
+      // is picked (Go) or its own line is, faded only under another picked rail line (#495).
+      paint: { 'icon-color': unless(['any', onRail, ['!=', BUS, '']], lineInk, byColor('line', ['get', 'color'], FADE.line)), 'icon-halo-color': c.ground, 'icon-halo-width': 1.5, 'text-color': unless(['any', onRail, ['!=', BUS, '']], letterInk, byColor('ink', ['get', 'ink'], FADE.line)) } });
     // A far end named where its line goes off a phone's screen carries an arrow at the end itself
     // (`pointer`: the build), held to the name in pixels and turned toward it; the font has no
     // arrows, so the page draws it (main.js, pointer-arrow), inked as the name is.
@@ -796,7 +811,12 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // Lettering keeps off the lines: unseen marks along rail and the busiest streets hold their
     // ground. MapLibre places the last layer first: rail's marks, then the route numbers (which
     // sit on their own streets but never on rail), then the streets' marks, then everything above.
-    layer('keep-off', 'symbol', { filter: kind('rail'), ...unseen });
+    layer('keep-off', 'symbol', sheet.whole ? { filter: kind('rail-room'), metadata: { ...band.metadata, 'rtd:collision-only': true },
+      layout: { 'symbol-placement': 'point', 'text-field': 'O', 'text-font': FONT.medium,
+        // The O's half-width covers the corridor's offset, plus air for the halo.
+        'text-size': ['+', RAIL_KEEPOUT.size, ['*', RAIL_KEEPOUT.offsetScale, ['get', 'room']]],
+        'text-padding': RAIL_KEEPOUT.padding, 'text-allow-overlap': true, 'text-rotation-alignment': 'viewport' },
+      paint: { 'text-opacity': 0 } } : { filter: kind('rail'), ...unseen });
     // What a hall is, down its length; placed first, so a street's name gives way to it.
     layer('hall-name', 'symbol', { filter: kind('hall-name'),
       layout: { 'symbol-placement': 'line-center', 'text-field': ['upcase', ['get', 'text']], 'text-font': FONT.medium, 'text-size': 9.5, 'text-letter-spacing': 0.18, 'text-padding': 6 },
@@ -807,7 +827,10 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       layout: { 'text-field': 'O', 'text-font': FONT.medium, 'text-size': STOP_ROOM, 'text-allow-overlap': true, 'text-padding': 1.5, 'text-rotation-alignment': 'viewport' },
       paint: { 'text-opacity': 0 } });
     // RTD's stop groups: the table itself is a key on the screen (main.js, placeKey), not on the map.
-    if (n >= 2) {
+    // The squares exist only from sheet 3 (scripts/lib/sheets.mjs, groupStreetFrom, where the
+    // stops' own letters take over at stopFrom): no layer before it, so its band is the markers'
+    // threshold the key follows (#521).
+    if (n >= 3) {
       // A lettered stop's letter on its street, in the table's square: placed first of all, so
       // nothing is set over it (the build kept route numbers and names off it).
       layer('group-stop', 'symbol', { filter: kind('group-stop'),
@@ -844,6 +867,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
   for (const l of layers) {
     for (const [prop, initial] of Object.entries(SAME[l.type] ?? {})) {
       if (l.type === 'symbol' && !l.layout?.[prop.startsWith('text') ? 'text-field' : 'icon-image']) continue;
+      // Constant zero skips painting these dense invisible points; placement still
+      // reserves their boxes. Other symbol layers retain the shared-program rule.
+      if (prop === 'text-opacity' && l.metadata?.['rtd:collision-only']) continue;
       const v = l.paint?.[prop] ?? initial;
       // A value that follows the zoom can't sit inside a per-feature choice; one that already varies stays.
       if (typeof v === 'object' && !Array.isArray(v)) continue;

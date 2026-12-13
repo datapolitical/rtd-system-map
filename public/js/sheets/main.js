@@ -7,13 +7,14 @@ import { onLivePhrases } from '../live-phrases.js';
 import { readView, writeView, withMode, drawsRoute, renamedRoutes } from './address.js';
 import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
-import { drawingHandoff, drawingId } from './drawing-handoff.js';
+import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { initLocate, keyBottomAnchor } from '../locate.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
 import { keySections, keySectionsHtml, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH } from './key.js';
-import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, distinctCount, countLetters, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
+import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, markerLiveFromZoom, distinctCount, countLetters, countShields, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
+import { createReporter, faultsOff, tileCountsOf, watchErrors, watchMap, watchTiles } from './faults.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -158,16 +159,7 @@ function mapStyle(t, only = null) {
 // test/pages.test.mjs validates the style with MapLibre's style spec.
 function addOtherSheets() {
   const all = mapStyle(theme()).layers;
-  let before;
-  for (let i = all.length - 1; i >= 0; i--) {
-    // #416: never add a layer whose source is not in the live style (a part offered before
-    // its owner installed its source): MapLibre throws at addLayer and on every frame after.
-    // The owner (Live, locate) adds source and layers itself once the style is loaded.
-    if (!map.getLayer(all[i].id) && (!all[i].source || map.getSource(all[i].source))) map.style.addLayer(all[i], before, { validate: false });
-    // Only a layer actually in the live style may anchor the next addLayer: a missing
-    // `before` makes MapLibre drop the layer, cascading the skip to everything below it.
-    if (map.getLayer(all[i].id)) before = all[i].id;
-  }
+  installDrawingLayers(map, all);
   handoff.attachLayers(all);
   // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
   // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
@@ -220,9 +212,26 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
+// Self-reported faults (#305): observe only, never touch the drawing. Off
+// with ?faults=off; otherwise at most one report per kind per page load.
+if (!faultsOff()) {
+  let buildCommit = null;
+  const reporter = createReporter({
+    send: (payload) => fetch('/faults', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }),
+    context: () => ({
+      zoom: map.getZoom(), centre: map.getCenter().toArray(), drawing: drawingAt(map.getZoom()).id,
+      ...tileCountsOf(map), theme: theme(), viewport: [innerWidth, innerHeight], ua: navigator.userAgent, commit: buildCommit,
+    }),
+  });
+  window.__faultReporter = reporter;
+  watchErrors(reporter);
+  window.fetch = watchTiles(reporter, {});
+  watchMap(map, reporter);
+  fetch('/deploy-manifest.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { buildCommit = m.commit ?? null; }).catch(() => {});
+}
 // The page's controls that names keep out from under: the keepout marks' rectangles, and
 // (namesOffChrome, below) the station names the marks cannot hold back.
-const chromeElements = () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#key-toggle'), document.querySelector('#key-panel'), document.querySelector('#credit')];
+const chromeElements = () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#live-button'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#key-toggle'), document.querySelector('#key-panel'), document.querySelector('#credit')];
 watchKeepout(map, chromeElements);
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
@@ -379,6 +388,12 @@ for (const [button, direction] of [[out, -1], [closer, 1]]) {
 // ground clears both.
 
 const card = document.querySelector('#card');
+// While a card is up, the locate pill rides above it instead of over its bottom line (#445);
+// --card-lift is the card's height (plus the few px between the card's foot and the pill's).
+const liftLocate = () => document.documentElement.style.setProperty('--card-lift', card.hidden ? '0px' : `${card.offsetHeight + 12}px`);
+new ResizeObserver(liftLocate).observe(card);
+new MutationObserver(liftLocate).observe(card, { attributes: true, attributeFilter: ['hidden'] });
+liftLocate();
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 let picked = null; // { mode: 'bus' | 'rail', route }
 let shown = null; // what the card names: { title, note, routes: [{ mode, route, color }] }
@@ -1066,6 +1081,7 @@ function slotScores() {
   const alertIds = present(keyAlertLayerIds(layers));
   const routeIds = present(keyRouteLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
   const letterIds = present(keyLetterLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
+  const shieldIds = present(keyShieldLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
   const networkIds = layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
   const source = slotSourceEntries();
   const sourceRoutes = routeIds.length ? source.routes : [];
@@ -1082,6 +1098,10 @@ function slotScores() {
       // Rail letters as rendered: they draw over collision, so the key's keepout
       // cannot hide one from this query while it stands over it.
       letters: letterIds.length ? countLetters(map.queryRenderedFeatures(box, { layers: letterIds })) : 0,
+      // Express shields as rendered (#502): placed before the lettering that
+      // follows and untouched by the chrome filter, so a shield drawn under the
+      // key still answers this query there.
+      shields: shieldIds.length ? countShields(map.queryRenderedFeatures(box, { layers: shieldIds })) : 0,
       // Route lists as rendered, plus their own tight glyph boxes from source for
       // a list the keepout has held off the corner the key now occupies.
       routes: countRouteLists(routeIds.length ? map.queryRenderedFeatures(box, { layers: routeIds }) : [], sourceRoutes, r),
@@ -1098,10 +1118,21 @@ function keyShown(on) {
 }
 // While the map moves: the key stays where it is, and fades out if that corner is no longer
 // free or its stops have left the screen; it fades back in if both come right again there.
+// The key explains letter markers, so it shows only at zooms where a marker layer is
+// drawn (#521). The threshold is read once from sheetStyle()'s own marker bands —
+// mapStyle widens every live band to 0–24 (above), so the map's style cannot say it.
+let markerFromZoom;
+function keyMarkersLive() {
+  if (markerFromZoom === undefined) {
+    try { markerFromZoom = markerLiveFromZoom(sheetStyle(theme(), stations, colors, { district, routeLines, lists, drawingLists, continuous: true }).layers) ?? Infinity; }
+    catch { markerFromZoom = Infinity; }
+  }
+  return map.getZoom() >= markerFromZoom;
+}
 function keyMoving() {
   if (!keyBox || keyGroup === null) return;
   const stops = keyStops()[keyGroup];
-  keyShown(!(shown?.key) && stops.length > 0 && !!keySlot && slotFree(keySlot, stops));
+  keyShown(!(shown?.key) && keyMarkersLive() && stops.length > 0 && !!keySlot && slotFree(keySlot, stops));
 }
 // Once the map stops (or the card opens or closes): the group whose stops are in view, in its
 // corner if that is still free of its stops and covers no place or station name, Live alert
@@ -1116,7 +1147,7 @@ function placeKey() {
   if (!keyBox || !map.isStyleLoaded()) return;
   const stops = keyStops();
   const g = stops.findIndex((s) => s.length);
-  if (g < 0 || shown?.key) return keyShown(false);
+  if (g < 0 || shown?.key || !keyMarkersLive()) return keyShown(false);
   if (g !== keyGroup) {
     keyGroup = g;
     keySlot = null;
@@ -1209,8 +1240,35 @@ function setKeyOpen(on, { focus = true } = {}) {
   } else if (focus) keyToggle.focus({ preventScroll: true });
 }
 if (keyToggle && keyPanel) {
-  keyToggle.addEventListener('click', () => setKeyOpen(!keyOpen));
-  keyClose?.addEventListener('click', () => setKeyOpen(false));
+  // Like the zoom steps above (#517): Safari on an iPhone may make no click of a tap
+  // within about 300 ms of the last one, so a touch (or pen) acts when the finger
+  // lifts and the click it may still make is not counted again. A mouse, a key or
+  // a screen reader still act on click alone.
+  let keyTappedAt = -Infinity;
+  const liftedOn = (el, e) => {
+    if (e.pointerType === 'mouse' || !e.isPrimary) return false;
+    const box = el.getBoundingClientRect();
+    return !(e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+  };
+  keyToggle.addEventListener('pointerup', (e) => {
+    if (!liftedOn(keyToggle, e)) return;
+    keyTappedAt = performance.now();
+    setKeyOpen(!keyOpen);
+  });
+  keyToggle.addEventListener('click', (e) => {
+    if (e.detail && performance.now() - keyTappedAt < 800) return;
+    setKeyOpen(!keyOpen);
+  });
+  let keyCloseTappedAt = -Infinity;
+  keyClose?.addEventListener('pointerup', (e) => {
+    if (!liftedOn(keyClose, e)) return;
+    keyCloseTappedAt = performance.now();
+    setKeyOpen(false);
+  });
+  keyClose?.addEventListener('click', (e) => {
+    if (e.detail && performance.now() - keyCloseTappedAt < 800) return;
+    setKeyOpen(false);
+  });
   keyPanel.addEventListener('keydown', (e) => { if (e.key === 'Escape') setKeyOpen(false); });
   map.on('moveend', () => { if (keyOpen) buildKeyPanel(); });
   map.on('idle', () => { if (keyOpen) buildKeyPanel(); });

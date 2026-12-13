@@ -99,6 +99,10 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
   const hideTip = () => { if (tip) tip.hidden = true; };
   const maybeShowTip = () => {
     if (!tip || tipSeen()) return;
+    // #522 visual finding: in Go the lifted tip lands exactly on the rider's dot
+    // in Go's clear band. Defer (without marking seen) while Go is on; the next
+    // fix after leaving Go shows it in its normal place.
+    if ((doc ?? globalThis.document)?.documentElement?.classList?.contains('go')) return;
     if (!(isAppleMobile ? isAppleMobile() : appleMobile())) return;
     try { store?.setItem(TIP_KEY, 'seen'); } catch {} // once ever, even if never dismissed
     tip.hidden = false;
