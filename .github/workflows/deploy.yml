@@ -23,7 +23,10 @@ concurrency:
 jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: build:data's poster step installs
+    # Playwright's chromium-headless-shell, which has no build for the
+    # ubuntu-26.04 image that ubuntu-latest now means (run 49052512191).
+    runs-on: ubuntu-24.04
     environment: production
     steps:
       - uses: actions/checkout@v7
