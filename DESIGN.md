@@ -3330,6 +3330,19 @@ tick across the lines", "Train arrow"). The key's button icon and the rail
 bullets in the Trains list are the interface's own, not marks on the map.
 - A note: not affiliated with RTD, and when the data was updated.
 
+On the production sheets map the same promise, in its own form (#492,
+2026-12-13): a Key button above the theme button opens a panel listing, for
+the drawing on screen, first how often buses come (the busiest streets first,
+each swatch the street layer's band, spine and ink at that drawing), then
+trains (the solid line, the letter bubble, the station tick or dot), the
+express shield and airport plane with their pale dashed spine, route numbers
+by a street, a bus hall, and lettered stops. Stop rings join on sheet 4
+(zoom 16), and the part-time dashes are shown only at the overview drawings,
+where they are drawn; close in those streets are plain thin lines, and the
+key says so. Every swatch is taken from `public/js/sheets/style.js`'s
+constants (`public/js/sheets/key.js` builds the rows), so the key cannot
+drift from the map. The stop-group box (#198) is separate and unchanged.
+
 Once the other times (Weekday evening, Saturday, Sunday, Pick a day and
 time) are built, they go under the title.
 

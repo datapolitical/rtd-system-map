@@ -82,10 +82,14 @@ export const LOWEST = SHEETS[0].zoom - 0.6;
 export const HIGHEST = SHEETS.at(-1).zoom + 0.6;
 
 // Must match SIZES in scripts/lib/sheets.mjs: the build places lines side by side at these widths.
-const RAIL = { 0: 3, 1: 3.6, 2: 4.4, 3: 5.6, 4: 8 };
-const GAP = { 0: 1.2, 1: 1.4, 2: 1.6, 3: 2, 4: 2.5 };
+// Exported for the Key (#492), whose swatches are these widths at the current drawing, never copies.
+export const RAIL = { 0: 3, 1: 3.6, 2: 4.4, 3: 5.6, 4: 8 };
+export const GAP = { 0: 1.2, 1: 1.4, 2: 1.6, 3: 2, 4: 2.5 };
 // SIZES.letterText and SIZES.letterLift: a line letter's size on its disc, and its drop below the middle.
-const [LETTER_TEXT, LETTER_LIFT] = [1.42, 0.06];
+export const [LETTER_TEXT, LETTER_LIFT] = [1.42, 0.06];
+// A line letter's disc radius and the smaller chip by a station name, per sheet (Key #492).
+export const LETTER_DISC = { 0: 7, 1: 7.4, 2: 8.2, 3: 9.4, 4: 10.6 };
+export const LETTER_CHIP = { 0: 5.2, 1: 5.6, 2: 6, 3: 6.6, 4: 7.4 };
 
 // The build's six headway classes are drawn as three steps: a bus every 10 minutes or better,
 // every 15, and every 30 or less often. More steps than three don't read as steps (DESIGN.md, "Five sheets").
@@ -114,7 +118,23 @@ export const BUS_SPINE = { mid: 0.45, top: 0.42 };
 // the purple lines and the red one, and never red.
 export const EXPRESS_HUE = 355;
 // The dashed line down the express's and the airport buses' spine.
-const DASH = { light: '#ffffff', dark: '#f1eef3' };
+export const DASH = { light: '#ffffff', dark: '#f1eef3' };
+// That dash's pattern and width (a share of the sheet's rail width), the part-time streets'
+// dashes at the overview, and the hall edge's width: exported so the Key (#492) shows the
+// same patterns the layers below draw, from these values.
+export const MARKED_DASH = { dasharray: [3, 2.5], width: (railWidth) => Math.max(0.8, railWidth * 0.16) };
+export const PART_TIME_DASH = [4, 3];
+export const LIMITED_DASH = [0.1, 2.2];
+export const WIDTH_FLOOR = { 0: 1.6, 1: 1.8, 2: 2, 3: 2.2, 4: 2.6 };
+export const HALL_EDGE = { 0: 0, 1: 0, 2: 1, 3: 1.2, 4: 1.6 };
+// A station mark's sizes, as shares of the rail width: a one-line station's dot is wider than
+// its line by this much, a tick across lines is this share as thick, a hub's tick is this much
+// more, and lines meeting back to back get a fat mark (this share, plus this much).
+export const STATION_DOT_OVER = 1.4;
+export const STATION_TICK = 0.72;
+export const STATION_HUB_OVER = 2.2;
+export const STATION_FAT = 1.6;
+export const STATION_FAT_OVER = 1;
 // Airport buses (the streets the build marks `airport`: the routes RTD files as SkyRide) are drawn the
 // same way again, in an indigo: between the bus blue and the E Line's purple, a little stronger than
 // the blue so the colour shows even on a quiet street, and a little lighter than the E Line in the
@@ -191,7 +211,7 @@ export const RAIL_OVER_BUS = 1.15;
 // orange turns brown and lime olive, so the line keeps RTD's colour and gets a casing instead.
 export const LIGHT_SHADE_MOST = 0.12;
 // A cased line's casing, each side, per sheet: it sits in the gap between lines that share track.
-const CASING = { 0: 0.5, 1: 0.6, 2: 0.7, 3: 0.8, 4: 1 };
+export const CASING = { 0: 0.5, 1: 0.6, 2: 0.7, 3: 0.8, 4: 1 };
 
 /** The same, in the express's rose, and in the airport buses' indigo. */
 export const expressInk = (theme, n) => busInk(theme, n, [], (EXPRESS_HUE * Math.PI) / 180);
@@ -459,7 +479,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const ptBody = (blue, red, indigo) => ['case', PICKED,
       inks(fadeTable(ptInkTable(blue.c15), FADE.line), fadeTable(ptInkTable(red.c15), FADE.line), fadeTable(ptInkTable(indigo.c15), FADE.line)),
       inks(ptInkTable(blue.c15), ptInkTable(red.c15), ptInkTable(indigo.c15))];
-    const widthFloor = sample({ 0: 1.6, 1: 1.8, 2: 2, 3: 2.2, 4: 2.6 }, sizing);
+    const widthFloor = sample(WIDTH_FLOOR, sizing);
     const ptWidth = ['max', byKey(rc, widths), widthFloor];
     const onExpress = ['==', ['get', 'express'], true];
     const onAirport = ['all', ['==', ['get', 'airport'], true], ['!', onExpress]];
@@ -496,22 +516,22 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     layer('bus-part-time-rim', 'line', { filter: kind('bus', onPartTime), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', ptWidth, 1.6] } });
     layer('bus-part-time', 'line', { filter: kind('bus', ['all', onPartTime, ['==', ['get', 'tier'], 'peak']]), layout: ROUND,
-      paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': [4, 3] } });
+      paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': PART_TIME_DASH } });
     layer('bus-limited', 'line', { filter: kind('bus', ['all', onPartTime, ['!=', ['get', 'tier'], 'peak']]), layout: { ...ROUND, 'line-cap': 'round' },
-      paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': [0.1, 2.2] } });
+      paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': LIMITED_DASH } });
     }
     layer('pair-air-spine', 'line', { filter: kind('bus-pair', airFrequent), layout: ROUND,
       paint: { 'line-color': airWhole(air), 'line-width': byKey(ac, spine), 'line-offset': airOffset } });
     // The express and the airport buses where they run often: a thin pale dashed line down the spine,
     // highway style. A quiet one stays a plain line, so neither looks more frequent than it is.
     layer('marked-dash', 'line', { filter: kind('bus', ['all', ['any', onExpress, onAirport], frequent]), layout: { 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': Math.max(0.8, w * 0.16), 'line-dasharray': [3, 2.5] } });
+      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': MARKED_DASH.width(w), 'line-dasharray': MARKED_DASH.dasharray } });
     layer('pair-air-dash', 'line', { filter: kind('bus-pair', airFrequent), layout: { 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': Math.max(0.8, w * 0.16), 'line-dasharray': [3, 2.5], 'line-offset': airOffset } });
+      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': MARKED_DASH.width(w), 'line-dasharray': MARKED_DASH.dasharray, 'line-offset': airOffset } });
     // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses
     // end on. It is drawn over them, so a street ends flat on the wall, not in a round blob across it.
     layer('hall', 'fill', { filter: kind('hall'), paint: { 'fill-color': c.hall } });
-    layer('hall-edge', 'line', { filter: kind('hall'), layout: ROUND, paint: { 'line-color': ['case', PICKED, fadeTo(c.hallEdge, FADE.text), c.hallEdge], 'line-width': sample({ 0: 0, 1: 0, 2: 1, 3: 1.2, 4: 1.6 }, sizing) } });
+    layer('hall-edge', 'line', { filter: kind('hall'), layout: ROUND, paint: { 'line-color': ['case', PICKED, fadeTo(c.hallEdge, FADE.text), c.hallEdge], 'line-width': sample(HALL_EDGE, sizing) } });
 
     // Bus stops: each one a ring, on the closest sheet.
     if (n >= 4) layers.push({ id: `stop-${n}`, type: 'circle', source: `sheet-${n}`, filter: ['all', ['==', ['get', 'kind'], 'stop'], ['!', ['has', 'letter']]], ...band,
@@ -568,9 +588,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // Stations: one white bar across the lines that stop there; the hub's is heavier.
     const bar = kind('station', ['==', ['get', 'shape'], 'bar']);
     // A station on one line is a dot a little wider than its line, so it reads as a station.
-    const thin = ['case', ['get', 'single'], w + 1.4, ['get', 'hub'], w * 0.72 + 2.2, w * 0.72];
+    const thin = ['case', ['get', 'single'], w + STATION_DOT_OVER, ['get', 'hub'], w * STATION_TICK + STATION_HUB_OVER, w * STATION_TICK];
     // Lines that meet back to back at a bar get a fat one, about half again as thick, with a divider down it.
-    const mark = ['case', ['get', 'fat'], ['+', ['*', 1.6, thin], 1], thin];
+    const mark = ['case', ['get', 'fat'], ['+', ['*', STATION_FAT, thin], STATION_FAT_OVER], thin];
     if (continuous) {
       const size = pitch(sizing) / pitch(n);
       const icon = { 'icon-size': size, 'icon-rotate': ['get', 'angle'], 'icon-offset': ['get', 'markOffset'], 'icon-rotation-alignment': 'map',
@@ -730,11 +750,10 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-anchor': ['get', 'anchor'], 'text-offset': ['get', 'offset'], 'text-justify': ['get', 'justify'], 'text-allow-overlap': true, 'text-padding': 3 },
       paint: { 'text-color': textInk(c.name, ['any', atStation, ['!=', BUS, '']]), 'text-halo-color': c.ground, 'text-halo-width': ['case', nameCovers, 1.2, 2] } });
     // Line letters, placed by the build where each line runs alone: a disc in the line's colour.
-    const disc = sample({ 0: 7, 1: 7.4, 2: 8.2, 3: 9.4, 4: 10.6 }, sizing);
+    const disc = sample(LETTER_DISC, sizing);
     // Beside a station's name the letters are smaller (scripts/lib/sheets.mjs, SIZES.nameLetter).
-    const chipRadii = { 0: 5.2, 1: 5.6, 2: 6, 3: 6.6, 4: 7.4 };
-    const small = sample(chipRadii, sizing);
-    const chipRadius = sample(chipRadii, n);
+    const small = sample(LETTER_CHIP, sizing);
+    const chipRadius = sample(LETTER_CHIP, n);
     // Its letter is LETTER_TEXT times the disc's radius, a little below the middle (LETTER_LIFT ems).
     const held = ['==', ['coalesce', ['get', 'held'], false], true];
     const loose = ['!', held];
@@ -742,7 +761,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const letterPaint = { 'text-color': unless(onRail, letterInk, byColor('ink', ['get', 'ink'], FADE.line)) };
     if (!continuous) layer('letter-disc', 'circle', { filter: letterFilter,
       paint: { 'circle-radius': ['case', ['to-boolean', ['get', 'small']], small, disc], 'circle-color': railLine, 'circle-stroke-color': c.ground, 'circle-stroke-width': 1.5 } });
-    const discRadius = sample({ 0: 7, 1: 7.4, 2: 8.2, 3: 9.4, 4: 10.6 }, n);
+    const discRadius = sample(LETTER_DISC, n);
     layer('letter', 'symbol', { filter: letterFilter,
       layout: { 'text-field': ['get', 'route'], 'text-font': FONT.bold, 'text-size': ['case', ['to-boolean', ['get', 'small']], small * LETTER_TEXT, disc * LETTER_TEXT],
         'text-allow-overlap': true, 'text-offset': continuous ? ['get', 'em'] : [0, LETTER_LIFT],
