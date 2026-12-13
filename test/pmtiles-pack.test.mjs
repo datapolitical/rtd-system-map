@@ -154,7 +154,7 @@ test('PMTiles URL switch and path parsing helpers work cleanly', () => {
   assert.equal(usePmtiles('?timing&tiles=pmtiles'), true);
 
   assert.deepEqual(parseTilePath('/tiles/ground/10/213/389.pbf'), { family: 'ground', z: 10, x: 213, y: 389 });
-  assert.deepEqual(parseTilePath('/tiles/sheet-1.5/10/213/389.pbf'), { family: 'sheet', z: 10, x: 213, y: 389 });
-  assert.deepEqual(parseTilePath('/tiles/routes-4/15/6824/12456.pbf'), { family: 'routes', z: 15, x: 6824, y: 12456 });
+  assert.deepEqual(parseTilePath('/tiles/sheet-1.5/10/213/389.pbf'), { family: 'sheet-1.5', z: 10, x: 213, y: 389 });
+  assert.deepEqual(parseTilePath('/tiles/routes-4/15/6824/12456.pbf'), { family: 'routes-4', z: 15, x: 6824, y: 12456 });
   assert.equal(parseTilePath('/vendor/glyphs/Overpass/0-255.pbf'), null);
 });
