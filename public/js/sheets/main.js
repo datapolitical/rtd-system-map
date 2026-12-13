@@ -13,7 +13,7 @@ import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../ro
 import { initLocate, keyBottomAnchor } from '../locate.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
 import { keySections, keySectionsHtml, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH } from './key.js';
-import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, distinctCount, countLetters, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
+import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, distinctCount, countLetters, countShields, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -1066,6 +1066,7 @@ function slotScores() {
   const alertIds = present(keyAlertLayerIds(layers));
   const routeIds = present(keyRouteLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
   const letterIds = present(keyLetterLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
+  const shieldIds = present(keyShieldLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
   const networkIds = layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
   const source = slotSourceEntries();
   const sourceRoutes = routeIds.length ? source.routes : [];
@@ -1082,6 +1083,10 @@ function slotScores() {
       // Rail letters as rendered: they draw over collision, so the key's keepout
       // cannot hide one from this query while it stands over it.
       letters: letterIds.length ? countLetters(map.queryRenderedFeatures(box, { layers: letterIds })) : 0,
+      // Express shields as rendered (#502): placed before the lettering that
+      // follows and untouched by the chrome filter, so a shield drawn under the
+      // key still answers this query there.
+      shields: shieldIds.length ? countShields(map.queryRenderedFeatures(box, { layers: shieldIds })) : 0,
       // Route lists as rendered, plus their own tight glyph boxes from source for
       // a list the keepout has held off the corner the key now occupies.
       routes: countRouteLists(routeIds.length ? map.queryRenderedFeatures(box, { layers: routeIds }) : [], sourceRoutes, r),
