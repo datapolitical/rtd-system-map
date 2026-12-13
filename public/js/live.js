@@ -1,9 +1,9 @@
 // Live 1: positions over the continuous map. Frequency still describes the usual schedule.
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { liveFeed } from './live-feed.js';
-import { liveStatus, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
+import { liveStatus, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
 import { placeNumbers } from './live-numbers.js';
-import { settleMarks } from './live-places.js';
+import { settleMarks, nameLayerIds } from './live-places.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk } from './sheets/style.js';
 import { tierOrder, tipFor } from './go.js';
@@ -11,7 +11,7 @@ import { decorateVehicles, capsuleImage, dotImage, tipImage, readableFill, inkOn
 import { vehicle } from './realtime.js';
 import { statusLine } from './live-status.js';
 import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
-import { applyLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
+import { applyLiveNow, captureLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
 import { raiseDot } from './locate.js';
@@ -155,7 +155,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     applyBadges(map, treatment);
   }
   let on = false, timer = null, rest = null, noteTimer = null, unavailable = false;
-  let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
+  let routes = null, tracks = null, routeGroups = null, alertNames, dataRequest = null, drawnLatest = null, positions = empty(), goVehicles = [];
   let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
@@ -171,25 +171,33 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     return nowRequest;
   }
   function recomputeNow() {
-    if (!on || !nowData || typeof map.getStyle !== 'function' || !map.getStyle()) return;
+    if (!on || !nowData || !map.getSource('live-vehicles')) return;
     const now = clockIn(new Date(), nowData.index.tz);
     nowMinute = now.minutes;
     nowTiers = routeTiers(nowData.index, nowData.byPattern, now);
     const modes = routes ? new Map([...routes].map(([id, r]) => [id, r.mode])) : new Map();
     // Restyling every drawing's layers costs seconds on a phone (measured 8.5 s at 4x CPU, a stall once a minute): it is done only when what it
     // is made from changed (a route started or stopped running, or changed class), or the layers are new (install() forgets it).
-    const made = JSON.stringify([...nowTiers].map(([r, t]) => [r, t.running ? 1 : 0, t.cls ?? null]));
-    if (made !== nowDrawn) { applyLiveNow(map, nowTiers, modes); nowDrawn = made; }
+    const made = JSON.stringify([...nowTiers].map(([r, t]) => [r, t.running ? 1 : 0, t.cls ?? null]).sort(([a], [b]) => a.localeCompare(b)));
+    if (made !== nowDrawn) { applyLiveNow(map, nowTiers, modes, routeGroups); nowDrawn = made; if (goQuiet) quietMap(); }
     setLivePhrases(Object.fromEntries([...nowTiers].map(([r, t]) => [r, nowPhrase(t)])));
   }
   const stopListening = onStoppedAll(() => { nowData && recomputeNow(); });
   let said = status.textContent;
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
-  const draw = (data) => { positions = data; if (routes && map.getStyle?.()) decorate(data); map.getSource('live-vehicles')?.setData(data); };
+  const draw = (data) => {
+    positions = data;
+    const source = map.getSource('live-vehicles');
+    // getStyle serializes every layer, including Live's route expressions (#485).
+    // Source readiness is all this path needs; install decorates pending data itself.
+    if (routes && source) decorate(data);
+    source?.setData(data);
+  };
 
   let reinstalled = false;
   function install() {
     if (!routes) return;
+    if (on) captureLiveNow(map); // originals must precede Go's quiet paint, even before tiers arrive
     // #424 gate rerun: copies made before every sheet was in keep narrow bands and lose text
     // placement (train letters, alert tags at z10), and main.js's post-sheets re-install can
     // miss us if this module finished loading after addOtherSheets ran. One re-install at the
@@ -234,6 +242,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
     // Same placement rule as the style the page builds (belowLabels, shared with main.js's mapStyle).
     const base = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
+    alertNames = nameLayerIds({ layers: base });
     for (const layer of alertLayers()) {
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
       for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
@@ -262,9 +271,12 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
 
   function redrawAlerts(latest) {
-    const at = latest?.alerts?.at ?? null;
-    if (!routes || at === drawnAlertsAt) return;
-    drawnAlertsAt = at;
+    // Keyed on the alerts' content, not the feed's timestamp (#485): a new `at` with the same
+    // list redraws nothing. The platform marks are part of the key: they arrive on their own
+    // fetch, after the first alerts may already have drawn.
+    const key = JSON.stringify([latest?.alerts?.list ?? null, platformMarks.size]);
+    if (!routes || key === drawnAlertsAt) return;
+    drawnAlertsAt = key;
     const stationsDrawn = new Map([...stationPoints].map(([id, st]) => [id, platformMarks.has(id) ? { ...st, at: platformMarks.get(id) } : st]));
     alertData = alertFeatures(latest?.alerts, { routes, routeFeatures: routeFeatureList, stops: stopPoints, stations: stationsDrawn, aliases: meta.live?.routes ?? {} });
     map.getSource('live-alerts')?.setData(alertData);
@@ -276,14 +288,11 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     redrawAlerts(latest);
     if (!routes || !tracks || drawnLatest === latest) return;
     drawnLatest = latest;
-    const next = vehicleFeatures(latest, routes, meta.live?.routes ?? {}, tracks);
-    for (const f of next) {
-      const r = routes.get(f.properties.route);
-      f.properties.ink = r.color ? railInk(theme(), r.color).ink : PALETTES[theme()].ground;
-    }
+    const { features: next, vehicles } = vehicleSnapshot(latest, routes, meta.live?.routes ?? {}, tracks);
+    goVehicles = vehicles;
     // Vehicles jump to each new position (2026-12-09 decision); no gliding.
-    const before = new Map(positions.features.map((f) => [f.properties.id, f.properties.side]));
-    for (const f of next) if (before.get(f.properties.id)) f.properties.side = before.get(f.properties.id);
+    // The capsule image carries its own text and ink. The retired side-number labels'
+    // ink/side fields have no reader, so do not compute or send them with every report.
     draw({ type: 'FeatureCollection', features: next });
     goVersion++;
     scheduleNumbers();
@@ -299,7 +308,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       numbersQueued = false;
       if (!on) return;
       settleMarks(map, {
-        positions, alertData, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: placeNumbers,
+        positions, alertData, nameLayers: alertNames, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: placeNumbers,
         setVehicles: () => map.getSource('live-vehicles')?.setData(positions),
         setAlerts: () => map.getSource('live-alerts')?.setData(alertData),
       });
@@ -310,7 +319,17 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   // and draw a recorded snapshot through the same path as a feed update.
   const qa = {
     setTreatment: (name) => { treatment = name; if (routes && map.getSource('live-vehicles')) install(); return on; },
-    drawSnapshot: (data) => { if (!on) return false; draw(data); numbersQueued = false; scheduleNumbers(); return true; },
+    drawSnapshot: (data) => {
+      if (!on) return false;
+      draw(data);
+      // The QA view can select different ids/routes. Preserve its existing Go contract;
+      // this decoding is confined to explicit snapshot injection, never a feed refresh.
+      const shown = new Map(data.features.map((f) => [f.properties.id, f.properties]));
+      goVehicles = (feed.state().latest?.vehicles?.list ?? []).map(vehicle).filter((v) => shown.has(v.id)).map((v) => ({
+        id: v.id, route: shown.get(v.id).route, mode: shown.get(v.id).mode, at: [v.lon, v.lat], bearing: Number.isFinite(v.bearing) ? v.bearing : null, trip: v.trip || null,
+      }));
+      numbersQueued = false; scheduleNumbers(); return true;
+    },
   };
 
   function refresh() {
@@ -343,6 +362,11 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       fetch(new URL('../data/platforms.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => {
         for (const f of g?.features ?? []) if (f.properties?.kind === 'mark' && f.properties.id != null && !platformMarks.has(String(f.properties.id))) platformMarks.set(String(f.properties.id), f.geometry.coordinates);
       }).catch(() => {}),
+      // Built from the same drawings as the tiles; ids cover the whole network, not
+      // just loaded tiles. Live off never requests this index or installs state.
+      // Publishing requires it, but a failed request must still allow reported positions:
+      // null retains applyLiveNow's existing route-expression path for this session.
+      fetch(new URL('../data/live-groups.json', import.meta.url)).then((r) => { if (!r.ok) throw new Error('No Live route index'); return r.json(); }).then((g) => { routeGroups = g; }).catch(() => { routeGroups = null; }),
     ]).catch((error) => { dataRequest = null; throw error; });
     try {
       [routes, tracks] = await dataRequest;
@@ -375,6 +399,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       nowTiers = null; nowMinute = -1; nowDrawn = null;
       setLivePhrases(null);
       draw(empty());
+      goVehicles = [];
       goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); goFaded = false; fadeMarks();
       button.classList.remove('pulsing', 'stale');
       label.textContent = 'Live';
@@ -526,25 +551,24 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   let goVersion = 0; // counts the feed updates drawn: Go draws once for each
   const goHooks = new Set(); // Go's update runs from Live's refresh: one timer (Smooth in use)
   const go = {
-    vehicles() {
-      const ids = new Set(positions.features.map((f) => f.properties.id));
-      const modes = new Map(positions.features.map((f) => [f.properties.id, f.properties]));
-      return (feed.state().latest?.vehicles?.list ?? []).map(vehicle).filter((v) => ids.has(v.id)).map((v) => ({
-        id: v.id, route: modes.get(v.id).route, mode: modes.get(v.id).mode, at: [v.lon, v.lat], bearing: Number.isFinite(v.bearing) ? v.bearing : null, trip: v.trip || null,
-      }));
-    },
+    vehicles: () => goVehicles,
     alerts: () => alertData.features,
     feedAt: () => feed.state().latest?.vehicles?.at ?? null,
     // `data` is go.js's bubbleData; each point takes its pill from its route (rail's own colour, a bus's tier).
     // One setData for all of the feed's vehicles, off screen too. Which ones get the main marker is Go's business (rider and feed);
     // what changes with zoom is the layers' own zoom ranges.
     draw(data) {
-      goData = { type: 'FeatureCollection', features: data.features.map((f) => {
+      const features = [];
+      // bubbleData hands over fresh records. Decorate those in place, as Live does,
+      // instead of copying every feature and property object a second time.
+      for (const f of data.features) {
         const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size);
-        if (!made) return null;
+        if (!made) continue;
         const bearing = f.properties.bearing;
-        return { ...f, properties: { ...f.properties, pill: made.name, text, ...(bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh])) } };
-      }).filter(Boolean) };
+        Object.assign(f.properties, { pill: made.name, text }, bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh]));
+        features.push(f);
+      }
+      goData = { type: 'FeatureCollection', features };
       map.getSource(GO_SOURCE)?.setData(goData);
     },
     clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); this.quiet(false); this.fade(false); },
@@ -554,7 +578,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // The fill of a route's marker, for the same badge in Go's list.
     fill: (route) => (routes?.get(route) ? fillOf(route) : null),
     // Step the network back (see quietMap): once when Go starts; install() does it again for new layers.
-    quiet(on) { goQuiet = !!on; quietMap(); },
+    quiet(on) { if (on) captureLiveNow(map); goQuiet = !!on; quietMap(); },
     // The vehicles not heading toward the rider stay as Live's small marks, faded.
     fade(on) { goFaded = on; fadeMarks(); },
   };
@@ -568,8 +592,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // The mode control (#400) turns Live on and off; a click on the segment is its own.
     setOn(want) { if (want !== on) toggle(); },
     alertTap,
-    // The style was replaced: what live-now captured belonged to the old one (clear it first).
-    styleChanged: () => { forgetLiveNow(); install(); },
+    // Adding later sheets retains existing originals. A theme replacement gets fresh ones.
+    styleChanged: ({ replaced = true } = {}) => { if (replaced) forgetLiveNow(); install(); },
     // Keep the source and its layers in a theme diff so the renderer can retain its tiles.
     // A line's alert mark goes behind each sheet's labels (names win; Mac job 116) and in front of
     // that sheet's lines (belowLabels); closed/elevator marks and vehicles go on top.
