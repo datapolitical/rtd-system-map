@@ -5,7 +5,7 @@ import { liveStatus, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, O
 import { placeNumbers } from './live-numbers.js';
 import { settleMarks, nameLayerIds } from './live-places.js';
 import { trackIndex } from './track.js';
-import { PALETTES, railInk } from './sheets/style.js';
+import { PALETTES, railInk, DRAWINGS } from './sheets/style.js';
 import { tierOrder, tipFor } from './go.js';
 import { decorateVehicles, capsuleImage, dotImage, tipImage, readableFill, inkOn, shortRoute, FONT_CHECK, TIP_IMAGE, LIVE_TEXT, DOT, DOT_TIP, dotTipOffset } from './live-markers.js';
 import { vehicle } from './realtime.js';
@@ -20,6 +20,9 @@ import { applyBadges, clearBadges, DEFAULT_TREATMENT } from './live-badges.js';
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
 export const GO_SOURCE = 'live-go';
+/** Each drawing's zoom band, from DRAWINGS itself: a style read back from the running map has lost
+ * them (the handoff gates sheet layers by rewriting minzoom), and full-range alert copies stack (#447). */
+export const drawingBands = new Map(DRAWINGS.map((d, i) => [d.id, [i ? d.zoom : 0, DRAWINGS[i + 1]?.zoom ?? 24]]));
 /** From this zoom in, Go's markers draw every vehicle (a style zoom range, never code run on a pan); below it Live's own small marks
  * stay on, faded (Smooth in use, #469). One number, read by both sides of the hand-over. */
 export const GO_FROM = 12.5;
@@ -98,6 +101,11 @@ function scaledBy(ramp, value) {
   return ['interpolate', ['linear'], ['zoom'], ...ramp.flatMap(([z, k]) => [z, ['*', value, k]])];
 }
 const scaled = (ramp, base) => (ramp.length === 1 ? base : ['interpolate', ['linear'], ['zoom'], ...ramp.flatMap(([z, k]) => [z, base * k])]);
+/** Live draws alert marks at this share of their original size, faded alike (#447); Go raises them only
+ * to GO_ALERT_CAP — somewhat more noticeable than in Live, never overpowering in any mode (Chris, 2026-12-13). */
+export const LIVE_ALERT_CAP = 0.62;
+export const GO_ALERT_CAP = 0.8;
+export const GO_ALERT_OPACITY = 0.85;
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export const underLabels = (layer) => layer.id === 'live-alert-routes';
 export const LIGHT_FADE = 0.4, DARK_FADE = 0.78;
@@ -116,15 +124,26 @@ export function alertLayers() {
   const placed = (home) => ['case', ['has', 'off'], ['array', 'number', 2, ['get', 'off']], ['literal', home]];
   const shown = (kind) => ['all', ['==', ['get', 'kind'], kind], ['!=', ['get', 'hide'], true]];
   const common = { 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-size': 1 };
+  // In Live an alert mark is secondary to the vehicles and the lines at every zoom (#447, Principle 5;
+  // Chris 2026-12-13): capped at LIVE_ALERT_CAP of its Go size and faded, on top of the same low-zoom
+  // ramp the vehicle capsules use (about half that again at z10, reaching the cap at z14). Every alert
+  // still draws (`icon-allow-overlap` stays on) and tapping it still shows it — only size and opacity
+  // step back. In Go a rider heading for a bus needs a closed stop to shout, so Go's quiet map raises
+  // these marks a step up (GO_ALERT_CAP, still restrained) instead of fading them (quietMap, below).
+  const atZoom = (stops) => ['interpolate', ['linear'], ['zoom'], ...stops.flat()];
+  const alertOpacity = atZoom([[10, 0.5], [11, 0.55], [13, 0.6], [14, LIVE_ALERT_CAP]]);
+  const alertSize = (full) => atZoom([[10, full * LIVE_ALERT_CAP * 0.5], [11, full * LIVE_ALERT_CAP * 0.62], [13, full * LIVE_ALERT_CAP * 0.85], [14, full * LIVE_ALERT_CAP]]);
   return [
     { id: 'live-alert-routes', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: shown('route'), layout: { ...common, 'icon-image': 'live-alert', 'icon-allow-overlap': true, 'icon-offset': placed([0, 0]), 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 13, 1], 'text-optional': true, 'text-field': ['get', 'route'],
-        'text-font': ['Overpass ExtraBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9.5, 13, 11], 'text-anchor': 'left', 'text-offset': ['case', ['has', 'toff'], ['array', 'number', 2, ['get', 'toff']], ['literal', [1.1, -0.4]]], 'text-allow-overlap': false, 'text-ignore-placement': false },
-      paint: { 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
+      filter: shown('route'), layout: { ...common, 'icon-image': 'live-alert', 'icon-allow-overlap': true, 'icon-offset': placed([0, 0]), 'icon-size': alertSize(1), 'text-optional': true, 'text-field': ['get', 'route'],
+        'text-font': ['Overpass ExtraBold'], 'text-size': atZoom([[10, 8], [11, 9], [13, 10.5], [14, 11]]), 'text-anchor': 'left', 'text-offset': ['case', ['has', 'toff'], ['array', 'number', 2, ['get', 'toff']], ['literal', [1.1, -0.4]]], 'text-allow-overlap': false, 'text-ignore-placement': false },
+      paint: { 'icon-opacity': alertOpacity, 'text-opacity': alertOpacity, 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
     { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: shown('closed'), layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.72, 'icon-offset': placed([10, -10]) } },
+      filter: shown('closed'), layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': alertSize(0.72), 'icon-offset': placed([10, -10]) },
+      paint: { 'icon-opacity': alertOpacity } },
     { id: 'live-alert-elevator', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: shown('elevator'), layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.85, 'icon-offset': placed([10, 10]) } },
+      filter: shown('elevator'), layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': alertSize(0.85), 'icon-offset': placed([10, 10]) },
+      paint: { 'icon-opacity': alertOpacity } },
   ];
 }
 
@@ -245,7 +264,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     alertNames = nameLayerIds({ layers: base });
     for (const layer of alertLayers()) {
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
-      for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
+      for (const { before, layer: copy } of belowLabels(base, layer, drawingBands)) putCopy(copy, before);
     }
     nowDrawn = null; // its layers are new: the restyle is made again
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
@@ -491,7 +510,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     } catch { return null; } // a style still loading: the next refresh draws it
   }
   const decorate = (data) => decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor);
-  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings, lettered stops and alert badges step back so
+  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and lettered stops step back so
   // the vehicles heading their way are what the eye lands on. Paint only. It is applied when Go starts and again by install()
   // (a drawing or a style was added: its layers are new), never on a refresh; leaving Go puts each value back.
   const QUIET = 0.45;
@@ -505,10 +524,30 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     const first = v[0] === 'step' ? 2 : 4; // a step's outputs are at 2, 4, 6…; an interpolate's at 4, 6, 8…
     return v.map((x, i) => (i >= first && (i - first) % 2 === 0 ? ['*', QUIET, x] : x));
   }
+  // In Go an alert mark steps up a little, not back (#447, Chris 2026-12-13): a rider heading for a bus
+  // should notice a closed stop sooner, but the mark stays restrained — GO_ALERT_CAP of its original
+  // size at GO_ALERT_OPACITY, still secondary to the vehicles, lines and names. Live's values return after.
+  const alertProminentSize = (id) => id.includes('-closed') ? 0.72 * GO_ALERT_CAP : id.includes('-elevator') ? 0.85 * GO_ALERT_CAP
+    : ['interpolate', ['linear'], ['zoom'], 10, 0.7 * GO_ALERT_CAP, 13, GO_ALERT_CAP];
   function quietMap() {
     for (const id of map.getLayersOrder?.() ?? []) {
       const l = map.getLayer(id);
       if (!l) continue;
+      if (id.startsWith('live-alert')) {
+        const sizeKey = `${id}|icon-size@layout`, keptSize = quietWas.get(sizeKey), nowSize = l.layout?.['icon-size'];
+        const oursSize = keptSize && same(nowSize, keptSize.set);
+        if (goQuiet && !oursSize && typeof map.setLayoutProperty === 'function') {
+          const set = alertProminentSize(id); quietWas.set(sizeKey, { was: nowSize, set }); map.setLayoutProperty(id, 'icon-size', set);
+        } else if (!goQuiet && oursSize && typeof map.setLayoutProperty === 'function') map.setLayoutProperty(id, 'icon-size', keptSize.was ?? null);
+        for (const prop of ['icon-opacity', 'text-opacity']) {
+          if (l.paint?.[prop] === undefined && map.getPaintProperty?.(id, prop) === undefined) continue;
+          const key = `${id}|${prop}`, now = map.getPaintProperty(id, prop), kept = quietWas.get(key);
+          const ours = kept && same(now, kept.set);
+          if (goQuiet && !ours) { quietWas.set(key, { was: now, set: GO_ALERT_OPACITY }); map.setPaintProperty(id, prop, GO_ALERT_OPACITY); }
+          else if (!goQuiet && ours) map.setPaintProperty(id, prop, kept.was ?? null);
+        }
+        continue;
+      }
       const drawn = typeof l.source === 'string' && /^(sheet-|routes-)/.test(l.source);
       // RTD's lettered stops (X, Y, Z squares: `group-stop` and `stop-letter` of each drawing) step back with the lines (#470);
       // place and street names stay as they are.
