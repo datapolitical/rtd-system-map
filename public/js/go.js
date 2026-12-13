@@ -203,7 +203,7 @@ export function bubbleWords(b) {
  */
 export function bubbleData(list) {
   return { type: 'FeatureCollection', features: list.map((b, i) => ({
-    type: 'Feature', geometry: { type: 'Point', coordinates: b.at },
+    type: 'Feature', id: b.id, geometry: { type: 'Point', coordinates: b.at },
     properties: { id: b.id, route: b.route, text: String(b.route), label: bubbleWords(b), est: b.est, first: i === 0 && !b.rest, rest: !!b.rest, size: b.size ?? MARKER_TEXT.mine, tip: tipScale(b.size ?? MARKER_TEXT.mine),
       ...(b.bearing == null ? {} : { bearing: b.bearing, ...tipFor(b.route, b.bearing, b.size ?? MARKER_TEXT.mine) }) },
   })) };

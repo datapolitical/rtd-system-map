@@ -51,7 +51,7 @@ export function vehicleFeatures(latest, routes, aliases, tracks, warn = console.
     const r = routes.get(route);
     if (!r || !['rail', 'bus'].includes(r.mode)) continue;
     const off = r.mode === 'rail' && offTrack(tracks, route, v.lon, v.lat, OFF_TRACK_M);
-    features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [v.lon, v.lat] }, properties: {
+    features.push({ type: 'Feature', id: v.id, geometry: { type: 'Point', coordinates: [v.lon, v.lat] }, properties: {
       id: v.id, route, mode: r.mode, bearing: Number.isFinite(v.bearing) ? v.bearing : 0, headingKnown: Number.isFinite(v.bearing), off,
     } });
   }

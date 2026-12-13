@@ -243,8 +243,8 @@ const anyOf = (routes) => routes.length ? ['any', ...routes.map(hasRoute)] : fal
  * live.js schedules the writes at idle in slices (scheduleLiveNow below). Writing is still
  * guarded per layer by setPaintIfChanged, so unchanged layers are never touched.
  */
-function planLiveNow(map, tiers, modes = new Map()) {
-  if (typeof map.getStyle !== 'function' || !map.getStyle()) return [];
+function* planLiveNow(map, tiers, modes = new Map()) {
+  if (typeof map.getStyle !== 'function' || !map.getStyle()) return;
   // Capture originals once (#485), adding any layer that arrived since (a sheet installed
   // after Live first drew). Re-capturing every time meant restoring and rewriting every
   // layer on each minute change.
@@ -258,7 +258,7 @@ function planLiveNow(map, tiers, modes = new Map()) {
       saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((pp) => [pp, layer.paint?.[pp]])), filter: layer.filter });
     }
   }
-  if (!tiers?.size) return [];
+  if (!tiers?.size) return;
 
   const notRunning = [...tiers].filter(([, t]) => !t.running).map(([r]) => r);
   const notRunningRail = notRunning.filter((r) => modes.get(r) === 'rail');
@@ -268,9 +268,9 @@ function planLiveNow(map, tiers, modes = new Map()) {
   const liveIdle = ['all', anyOf(known), ['!', anyOf(known.filter((r) => tiers.get(r).running))]];
   const liveFrequent = anyOf([...runningByClass.c15, ...runningByClass.c10, ...runningByClass.c5, ...runningByClass.c3]);
 
+  const paint = (id, prop, value) => { ops.push(['paint', id, prop, value]); };
+  const filter = (id, value) => { ops.push(['filter', id, null, value]); };
   const ops = [];
-  const paint = (id, prop, value) => ops.push(['paint', id, prop, value]);
-  const filter = (id, value) => ops.push(['filter', id, null, value]);
   for (const layer of map.getStyle().layers) {
     const orig = saved.get(layer.id);
     if (!orig) continue;
@@ -299,8 +299,9 @@ function planLiveNow(map, tiers, modes = new Map()) {
       // The rim and spine belong to frequent streets; under Live they follow the live tier.
       filter(layer.id, ['all', orig.filter, ['any', ['!', anyOf(known)], liveFrequent]]);
     }
+    yield ops.splice(0);
   }
-  return ops;
+  yield ops.splice(0);
 }
 
 function runOps(map, ops) {
@@ -319,7 +320,8 @@ function runOps(map, ops) {
  * synchronous form can stall for seconds (#485).
  */
 export function applyLiveNow(map, tiers, modes = new Map()) {
-  runOps(map, planLiveNow(map, tiers, modes));
+  const gen = planLiveNow(map, tiers, modes);
+  for (let step = gen.next(); !step.done; step = gen.next()) runOps(map, step.value);
 }
 
 // A scheduled restyle superseded by a newer one (or cancelled by clearLiveNow/forgetLiveNow):
@@ -333,21 +335,19 @@ let pendingPlan = null;
  * nothing; a newer schedule supersedes this one.
  */
 export function scheduleLiveNow(map, tiers, modes = new Map(), { idle, budgetMs = 8 } = {}) {
-  const ops = planLiveNow(map, tiers, modes);
+  const gen = planLiveNow(map, tiers, modes);
   const plan = { cancelled: false };
   pendingPlan = plan;
-  let i = 0;
   const later = idle ?? (typeof requestIdleCallback === 'function' ? (fn) => requestIdleCallback(fn, { timeout: 1000 }) : (fn) => setTimeout(fn, 0));
   const slice = () => {
     if (plan.cancelled || pendingPlan !== plan) return;
     const t0 = performance.now();
-    const chunk = [];
-    while (i < ops.length) {
-      chunk.push(ops[i++]);
-      if (performance.now() - t0 >= budgetMs) break;
-    }
-    runOps(map, chunk);
-    if (i < ops.length) later(slice);
+    let step;
+    do {
+      step = gen.next();
+      if (!step.done) runOps(map, step.value); // one layer's writes per pull; the budget check is after
+    } while (!step.done && performance.now() - t0 < budgetMs);
+    if (!step.done) later(slice);
     else if (pendingPlan === plan) pendingPlan = null;
   };
   later(slice);
