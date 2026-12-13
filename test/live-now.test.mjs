@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, forgetLiveNow, idleWidth, onStoppedAll, setStoppedAll, expand } from '../public/js/live-now.js';
+import { routeTiers, patternTimes, nowPhrase, applyLiveNow, scheduleLiveNow, clearLiveNow, forgetLiveNow, idleWidth, onStoppedAll, setStoppedAll, expand } from '../public/js/live-now.js';
 import { sheetStyle, STATE } from '../public/js/sheets/style.js';
 import { evaluate } from '../public/js/evaluate.js';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
@@ -265,5 +265,35 @@ test('a second apply with the same tiers sets no paint or filter (#485 stall)', 
   applyLiveNow(map, tiers, modes);
   assert.equal(sets, 0, 'an unchanged restyle touches no layer');
   clearLiveNow(map);
+  forgetLiveNow();
+});
+
+test('scheduleLiveNow writes in idle slices and lands on the applyLiveNow result (#485)', () => {
+  forgetLiveNow();
+  const layers = [
+    { id: 'bus-2', type: 'line', paint: { 'line-width': ['match', ['get', 'cls'], 'c30', 2, 'c60', 1.4, 1.4] }, filter: ['==', ['get', 'kind'], 'bus'] },
+    { id: 'rail-2', type: 'line', paint: { 'line-width': 5 }, filter: ['==', ['get', 'kind'], 'rail'] },
+    { id: 'rail-3', type: 'line', paint: { 'line-width': 6 }, filter: ['==', ['get', 'kind'], 'rail'] },
+  ];
+  const queued = [];
+  const map = {
+    getStyle: () => ({ layers }),
+    getLayer: (id) => layers.find((l) => l.id === id),
+    getPaintProperty: (id, prop) => layers.find((l) => l.id === id).paint[prop],
+    getFilter: (id) => layers.find((l) => l.id === id).filter,
+    setPaintProperty(id, prop, value) { layers.find((l) => l.id === id).paint[prop] = value; },
+    setFilter(id, filter) { layers.find((l) => l.id === id).filter = filter; },
+  };
+  const modes = new Map([['A', 'rail'], ['B', 'bus']]);
+  const tiers = new Map([['A', { running: false }], ['B', { running: true, cls: 'c30' }]]);
+  scheduleLiveNow(map, tiers, modes, { idle: (fn) => queued.push(fn), budgetMs: 0 });
+  // budgetMs 0: each slice writes at least one op, never the whole plan at once.
+  assert.ok(queued.length >= 1, 'a slice is scheduled at idle, not run synchronously');
+  let guard = 0;
+  while (queued.length && guard++ < 100) queued.shift()();
+  assert.ok(guard > 1, 'the plan took more than one slice');
+  assert.deepEqual(layers[1].paint['line-opacity'], ['case', ['in', ['get', 'route'], ['literal', ['A']]], 0.35, 1]);
+  clearLiveNow(map);
+  assert.equal(layers[1].paint['line-width'], 5, 'Live off restores the static map exactly');
   forgetLiveNow();
 });

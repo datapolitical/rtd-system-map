@@ -236,16 +236,18 @@ const hasRoute = (route) => ['in', ['concat', ' ', route, ','], ['concat', ' ', 
 const anyOf = (routes) => routes.length ? ['any', ...routes.map(hasRoute)] : false;
 
 /**
- * Restyle `map` for Live from a routeTiers result (and the directory's modes, to tell rail
- * route letters from bus numbers). Returns nothing; call clearLiveNow(map) to restore.
- * Safe to call again with fresh tiers: originals are restored and recaptured first.
+ * The restyle `map` for Live from a routeTiers result, as a list of paint/filter writes
+ * ([kind, layerId, property, value]; property null for a filter). Computing the plan is
+ * separable from writing it because one write (MapLibre recompiling a layer's expressions)
+ * can cost ~100 ms at phone CPU: a full synchronous apply is the 9-10 s stall (#485), so
+ * live.js schedules the writes at idle in slices (scheduleLiveNow below). Writing is still
+ * guarded per layer by setPaintIfChanged, so unchanged layers are never touched.
  */
-export function applyLiveNow(map, tiers, modes = new Map()) {
-  if (typeof map.getStyle !== 'function' || !map.getStyle()) return;
+function planLiveNow(map, tiers, modes = new Map()) {
+  if (typeof map.getStyle !== 'function' || !map.getStyle()) return [];
   // Capture originals once (#485), adding any layer that arrived since (a sheet installed
   // after Live first drew). Re-capturing every time meant restoring and rewriting every
-  // layer on each minute change: the 9-10 s stall. Below, each layer is set only when its
-  // new value differs from what it already carries.
+  // layer on each minute change.
   if (!saved) { capture(map); }
   else {
     const have = new Map(map.getStyle().layers.map((l) => [l.id, l]));
@@ -253,10 +255,10 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
     for (const layer of map.getStyle().layers) {
       if (saved.has(layer.id)) continue;
       if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|bus-part-time|bus-part-time-rim|bus-limited|pair-rim|pair-air|pair-air-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
-      saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
+      saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((pp) => [pp, layer.paint?.[pp]])), filter: layer.filter });
     }
   }
-  if (!tiers?.size) return;
+  if (!tiers?.size) return [];
 
   const notRunning = [...tiers].filter(([, t]) => !t.running).map(([r]) => r);
   const notRunningRail = notRunning.filter((r) => modes.get(r) === 'rail');
@@ -266,6 +268,9 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
   const liveIdle = ['all', anyOf(known), ['!', anyOf(known.filter((r) => tiers.get(r).running))]];
   const liveFrequent = anyOf([...runningByClass.c15, ...runningByClass.c10, ...runningByClass.c5, ...runningByClass.c3]);
 
+  const ops = [];
+  const paint = (id, prop, value) => ops.push(['paint', id, prop, value]);
+  const filter = (id, value) => ops.push(['filter', id, null, value]);
   for (const layer of map.getStyle().layers) {
     const orig = saved.get(layer.id);
     if (!orig) continue;
@@ -274,38 +279,87 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
       const idle = notRunningRail.length ? ['in', ['get', 'route'], ['literal', notRunningRail]] : false;
       if (kind === 'rail') {
         const w = idleWidth(orig.paint['line-width'], idle, 1);
-        setPaintIfChanged(map, layer.id, 'line-width', w ?? orig.paint['line-width'] ?? 1);
-        setPaintIfChanged(map, layer.id, 'line-opacity', ['case', idle, 0.35, 1]);
+        paint(layer.id, 'line-width', w ?? orig.paint['line-width'] ?? 1);
+        paint(layer.id, 'line-opacity', ['case', idle, 0.35, 1]);
       } else if (kind === 'rail-rim') {
         const w = idleWidth(orig.paint['line-width'], idle, 2.4);
-        setPaintIfChanged(map, layer.id, 'line-width', w ?? orig.paint['line-width'] ?? 1);
-      } else setPaintIfChanged(map, layer.id, 'line-opacity', ['case', idle, 0, 1]);
+        paint(layer.id, 'line-width', w ?? orig.paint['line-width'] ?? 1);
+      } else paint(layer.id, 'line-opacity', ['case', idle, 0, 1]);
       continue;
     }
     if (kind === 'letter' || kind === 'letter-disc' || kind === 'letter-chip') {
-      if (orig.filter !== undefined) setFilterIfChanged(map, layer.id, notRunningRail.length ? ['all', orig.filter, ['!', ['in', ['get', 'route'], ['literal', notRunningRail]]]] : orig.filter);
+      if (orig.filter !== undefined) filter(layer.id, notRunningRail.length ? ['all', orig.filter, ['!', ['in', ['get', 'route'], ['literal', notRunningRail]]]] : orig.filter);
       continue;
     }
     // Bus streets: width by the strongest tier running on the street, hairline when none runs.
-    // Works on the real production shapes too: a zoom curve or an express/airport `case`
-    // around the per-class match (sheetStyle continuous), not just a bare match.
     const expr = liveBusWidth(orig.paint['line-width'], runningByClass, liveIdle);
-    setPaintIfChanged(map, layer.id, 'line-width', expr ?? orig.paint['line-width'] ?? 1);
-    setPaintIfChanged(map, layer.id, 'line-opacity', ['case', liveIdle, 0.35, 1]);
+    paint(layer.id, 'line-width', expr ?? orig.paint['line-width'] ?? 1);
+    paint(layer.id, 'line-opacity', ['case', liveIdle, 0.35, 1]);
     if (kind === 'bus-rim' || kind === 'bus-spine') {
       // The rim and spine belong to frequent streets; under Live they follow the live tier.
-      setFilterIfChanged(map, layer.id, ['all', orig.filter, ['any', ['!', anyOf(known)], liveFrequent]]);
+      filter(layer.id, ['all', orig.filter, ['any', ['!', anyOf(known)], liveFrequent]]);
     }
+  }
+  return ops;
+}
+
+function runOps(map, ops) {
+  for (const [kind, id, prop, value] of ops) {
+    if (!map.getLayer(id)) continue;
+    try {
+      if (kind === 'paint') setPaintIfChanged(map, id, prop, value);
+      else setFilterIfChanged(map, id, value);
+    } catch { /* one layer's failure never stops the rest (see restore) */ }
   }
 }
 
+/**
+ * Restyle `map` for Live from a routeTiers result (and the directory's modes, to tell rail
+ * route letters from bus numbers), all at once. Prefer scheduleLiveNow on a live page: this
+ * synchronous form can stall for seconds (#485).
+ */
+export function applyLiveNow(map, tiers, modes = new Map()) {
+  runOps(map, planLiveNow(map, tiers, modes));
+}
+
+// A scheduled restyle superseded by a newer one (or cancelled by clearLiveNow/forgetLiveNow):
+// its remaining writes are dropped, the newest plan wins.
+let pendingPlan = null;
+
+/**
+ * scheduleLiveNow(map, tiers, modes): restyle like applyLiveNow, but the writes run at idle
+ * in slices of about `budgetMs` (#485), so a minute-change restyle never freezes a pan or
+ * zoom. `idle` schedules a slice (requestIdleCallback where the page has it). Returns
+ * nothing; a newer schedule supersedes this one.
+ */
+export function scheduleLiveNow(map, tiers, modes = new Map(), { idle, budgetMs = 8 } = {}) {
+  const ops = planLiveNow(map, tiers, modes);
+  const plan = { cancelled: false };
+  pendingPlan = plan;
+  let i = 0;
+  const later = idle ?? (typeof requestIdleCallback === 'function' ? (fn) => requestIdleCallback(fn, { timeout: 1000 }) : (fn) => setTimeout(fn, 0));
+  const slice = () => {
+    if (plan.cancelled || pendingPlan !== plan) return;
+    const t0 = performance.now();
+    const chunk = [];
+    while (i < ops.length) {
+      chunk.push(ops[i++]);
+      if (performance.now() - t0 >= budgetMs) break;
+    }
+    runOps(map, chunk);
+    if (i < ops.length) later(slice);
+    else if (pendingPlan === plan) pendingPlan = null;
+  };
+  later(slice);
+}
+
 /** Put the static map back exactly as it was (Live off). */
-export function clearLiveNow(map) { restore(map); }
+export function clearLiveNow(map) { if (pendingPlan) pendingPlan.cancelled = true; pendingPlan = null; restore(map); }
 
 /**
  * The style was replaced (a theme change): the captured originals belong to the old style's
  * layers, so drop them rather than restoring them onto the new layers. The next applyLiveNow
  * captures the new style's own paint.
  */
-export function forgetLiveNow() { saved = null; }
+export function forgetLiveNow() { if (pendingPlan) pendingPlan.cancelled = true; pendingPlan = null; saved = null; }
 
