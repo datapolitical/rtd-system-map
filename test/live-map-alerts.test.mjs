@@ -190,5 +190,5 @@ test('vehicle tip layers carry a typed array icon-offset, as the style spec requ
   const { vehicleLayers, goLayers } = await import('../public/js/live.js');
   const tips = [...vehicleLayers(), ...goLayers()].filter((l) => ['live-bus-tips', 'live-train-tips', 'live-go-tip'].includes(l.id));
   assert.deepEqual(tips.map((l) => l.id), ['live-bus-tips', 'live-train-tips', 'live-go-tip']);
-  for (const l of tips) assert.deepEqual(l.layout['icon-offset'], ['array', 'number', 2, ['get', 'tipOff']], `${l.id}: a bare get validates as a string and MapLibre warns, falling back to 0,0`);
+  for (const l of tips) assert.deepEqual(l.layout['icon-offset'], ['array', 'number', 2, ['get', 'tipOffX'], ['get', 'tipOffY']], `${l.id}: an array property arrives stringified and MapLibre warns, falling back to 0,0; numeric properties do not`);
 });
