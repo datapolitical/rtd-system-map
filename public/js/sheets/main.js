@@ -378,6 +378,12 @@ for (const [button, direction] of [[out, -1], [closer, 1]]) {
 // ground clears both.
 
 const card = document.querySelector('#card');
+// While a card is up, the locate pill rides above it instead of over its bottom line (#445);
+// --card-lift is the card's height (plus the few px between the card's foot and the pill's).
+const liftLocate = () => document.documentElement.style.setProperty('--card-lift', card.hidden ? '0px' : `${card.offsetHeight + 12}px`);
+new ResizeObserver(liftLocate).observe(card);
+new MutationObserver(liftLocate).observe(card, { attributes: true, attributeFilter: ['hidden'] });
+liftLocate();
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 let picked = null; // { mode: 'bus' | 'rail', route }
 let shown = null; // what the card names: { title, note, routes: [{ mode, route, color }] }

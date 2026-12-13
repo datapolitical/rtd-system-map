@@ -35,6 +35,26 @@ export function metres(a, b) {
 // How well every word of the query matches the words of a name: 0 is a perfect match, higher is
 // worse, null is no match. Each query word must start a word of the name (or, from three
 // letters, be inside one).
+// Edit distance behind a small cap: one slip in a word of four or more letters ("Unon", "colfx").
+function editWithin(a, b, cap) {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let min = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      min = Math.min(min, cur[j]);
+    }
+    if (min > cap) return cap + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+// Rider shorthand expands before matching (#445): "stn" is how a station is typed on a phone.
+const EXPAND = { stn: ['station'], sta: ['station'], ctr: ['center'], lightrail: ['light', 'rail'], lrt: ['light', 'rail'] };
+const expand = (tokens) => tokens.flatMap((t) => EXPAND[t] ?? [t]);
+
 function match(tokens, words) {
   let total = 0;
   for (const t of tokens) {
@@ -44,6 +64,7 @@ function match(tokens, words) {
       if (w === t) best = Math.min(best, i * 0.1);
       else if (w.startsWith(t)) best = Math.min(best, 1 + i * 0.1);
       else if (t.length >= 3 && w.includes(t)) best = Math.min(best, 3 + i * 0.1);
+      else if (t.length >= 4 && w.length >= 4 && editWithin(t, w, t.length >= 7 ? 2 : 1) <= (t.length >= 7 ? 2 : 1)) best = Math.min(best, 5 + i * 0.1);
     }
     if (best === Infinity) return null;
     total += best;
@@ -73,7 +94,7 @@ export function buildIndex({ directory = null, facilities = null, stops = null }
     r,
     code: fold(r.route),
     alias: r.code ? fold(r.code) : null, // RTD's map code for the route ("BOND" for the Bound)
-    words: wordsOf(`${r.route} ${r.mode === 'rail' ? 'line' : ''} ${r.name ?? ''}`),
+    words: wordsOf(`${r.route} ${r.mode === 'rail' ? 'line light rail' : ''} ${r.name ?? ''}`),
     goes: wordsOf((r.goes ?? []).map((g) => g.name).join(' ')),
   }));
   const stations = (directory?.stations ?? []).map((s) => ({
@@ -97,7 +118,7 @@ export function buildIndex({ directory = null, facilities = null, stops = null }
 /** Every match for a query, by group, best first. */
 export function find(index, query) {
   const q = fold(query).trim();
-  const tokens = wordsOf(query);
+  const tokens = expand(wordsOf(query));
   const compact = q.replace(/\s+/g, '');
   const found = { routes: [], stations: [], places: [], stops: [] };
   if (!tokens.length) return found;
