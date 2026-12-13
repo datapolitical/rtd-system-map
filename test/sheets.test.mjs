@@ -2044,7 +2044,8 @@ test('chips of lines ending together at one station are spaced, not stacked on t
     point({ id: 2, name: 'Shared End', served: true, lines: 'A B', end: true }, ll(300, 0)),
   ]);
   const drawn = drawSheet({ routes, stations, streets: all([]) }, whole).features;
-  const held = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.held && f.properties.stationId === 2);
+  const endNid = drawn.find((f) => f.properties.shape === 'name' && f.properties.id === 2)?.properties.nid;
+  const held = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.held && f.properties.nid === endNid);
   assert.deepEqual(held.map((f) => f.properties.route).sort(), ['A', 'B'], 'both lines ending together carry a chip');
   const [a, b] = held;
   const apart = Math.hypot(a.properties.px[0] - b.properties.px[0], a.properties.px[1] - b.properties.px[1]);
