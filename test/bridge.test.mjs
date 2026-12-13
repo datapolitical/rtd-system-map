@@ -1,0 +1,76 @@
+// The #519 bridge mockups: crossings are found geometrically (scripts/lib/sheets.mjs,
+// bridgeCrossings) and drawn only under ?bridge= (public/js/sheets/style.js). Synthetic
+// paths in a sheet's pixels; no place, route or street is named by the rule.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { bridgeCrossings, SHEETS } from '../scripts/lib/sheets.mjs';
+import { sheetStyle } from '../public/js/sheets/style.js';
+
+const sheet = SHEETS[3]; // zoom 14
+const bus = (path, cls = 'c15') => [{ path, cls }];
+const rail = (...paths) => [{ route: 'X', color: '#ff0000', paths }];
+
+test('a bus street crossing rail gets one span across the tracks, with end ticks', () => {
+  const [crossing] = bridgeCrossings(bus([[0, 50], [100, 50]]), rail([[50, 0], [50, 100]]), sheet);
+  assert.ok(crossing);
+  // Across the rail's rim each way, and clear of it: wider than the rail line, narrower than the street.
+  assert.ok(crossing.path[0][0] < 45 && crossing.path.at(-1)[0] > 55);
+  assert.ok(crossing.path[0][0] > 25 && crossing.path.at(-1)[0] < 75);
+  assert.equal(crossing.ticks.length, 2);
+  // Each tick runs square across the bus street (here vertical) at a span end.
+  for (const tick of crossing.ticks) {
+    assert.ok(Math.abs(tick[0][0] - tick[1][0]) < 0.01);
+    assert.ok(Math.abs(tick[1][1] - tick[0][1]) > 8);
+  }
+});
+
+test('a bus street running beside or along rail is not a crossing', () => {
+  assert.deepEqual(bridgeCrossings(bus([[0, 50], [100, 50]]), rail([[0, 55], [100, 55]]), sheet), []);
+  // Shallower than 20 degrees: a mere meeting, not a bridge.
+  const shallow = [[0, 0], [100, 18]];
+  assert.deepEqual(bridgeCrossings(bus([[0, 50], [100, 50]]), rail(shallow.map(([x, y]) => [x, y + 32])), sheet), []);
+});
+
+test('lines of one pack chain into a single span over the whole pack', () => {
+  const pack = rail([[40, 0], [40, 100]], [[55, 0], [55, 100]], [[70, 0], [70, 100]]);
+  const crossings = bridgeCrossings(bus([[0, 50], [115, 50]]), pack, sheet);
+  assert.equal(crossings.length, 1);
+  assert.ok(crossings[0].path[0][0] < 40 && crossings[0].path.at(-1)[0] > 70);
+});
+
+test('two corridors far apart on one street stay two spans', () => {
+  const crossings = bridgeCrossings(bus([[0, 50], [300, 50]]), rail([[50, 0], [50, 100]], [[250, 0], [250, 100]]), sheet);
+  assert.equal(crossings.length, 2);
+});
+
+test('pieces of one street meeting on the tracks join into the one span across', () => {
+  const pieces = [
+    { path: [[0, 50], [60, 50]], cls: 'c30' },
+    { path: [[60, 50], [110, 50]], cls: 'c15' },
+  ];
+  const crossings = bridgeCrossings(pieces, rail([[60, 0], [60, 100]]), sheet);
+  assert.equal(crossings.length, 1);
+  assert.ok(crossings[0].path[0][0] < 60 && crossings[0].path.at(-1)[0] > 60);
+});
+
+test('off draws exactly no bridge layers; under (the default), over and tick add theirs in order', () => {
+  const ids = (bridge) => sheetStyle('light', [], [], { continuous: true, only: [3], bridge }).layers.map((l) => l.id);
+  const byDefault = sheetStyle('light', [], [], { continuous: true, only: [2] }).layers.map((l) => l.id);
+  assert.ok(byDefault.includes('bridge-under-2'), 'default drawing must pass buses under rail from the zoom-12 sheet up');
+  const off = ids('off');
+  assert.ok(!off.some((id) => id.startsWith('bridge')));
+  const under = ids('under');
+  const at = under.indexOf('bridge-under-3');
+  assert.ok(at > under.indexOf('bus-spine-3') && at < under.indexOf('rail-rim-3') && at < under.indexOf('rail-3'));
+  // Under puts rail over the express too: its redraw still draws (so its solid spine shows
+  // away from crossings) but before the halo and the rail, not over them.
+  assert.ok(under.indexOf('bus-over-3') < at && at < under.indexOf('rail-3'));
+  const over = ids('over');
+  assert.ok(over.indexOf('bridge-casing-3') > over.indexOf('rail-3'));
+  assert.ok(over.indexOf('bridge-over-3') > over.indexOf('bridge-casing-3'));
+  assert.ok(over.indexOf('bridge-over-3') < over.indexOf('station-3'));
+  assert.ok(!over.some((id) => id.startsWith('bridge-tick')));
+  const tick = ids('tick');
+  assert.ok(tick.includes('bridge-tick-3'));
+  assert.ok(tick.indexOf('bridge-tick-3') > tick.indexOf('bridge-over-3'));
+});
