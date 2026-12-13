@@ -5,7 +5,7 @@ import { initLive, GO_FROM, vehicleLayers } from '../public/js/live.js';
 
 // Exercise the controller through its actual button/socket, including map lifecycle events.
 // DOM stubs do not stand in for visual or browser accessibility acceptance (Mac captures do).
-test('enabling during tile loading and changing theme restore vehicles with recolored images', async (t) => {
+async function lifecycle(t, indexState = 'available') {
   const saved = new Map();
   let map = null;
   const replace = (name, value) => { saved.set(name, Object.getOwnPropertyDescriptor(globalThis, name)); Object.defineProperty(globalThis, name, { configurable: true, writable: true, value }); };
@@ -24,11 +24,19 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   replace('matchMedia', () => ({ matches: true }));
   replace('window', { sheetsAll: true }); // main.js sets this at first idle, after the sheets install
   replace('cancelAnimationFrame', () => {});
-  replace('fetch', async () => ({ ok: true, json: async () => ({ features: [] }) }));
+  replace('fetch', async (url) => {
+    if (!String(url).endsWith('/live-groups.json')) return { ok: true, json: async () => ({ features: [] }) };
+    if (indexState === 'offline') throw new Error('Connection failed');
+    return { ok: indexState !== 'missing', json: async () => {
+      if (indexState === 'unreadable') throw new SyntaxError('Invalid JSON');
+      return {};
+    } };
+  });
   let socket;
   replace('WebSocket', class { constructor() { socket = this; } close() {} });
   class TestMap extends EventEmitter {
     sources = new globalThis.Map(); layers = new globalThis.Map(); images = new globalThis.Map(); updated = 0;
+    styleReads = 0; paintWrites = 0;
     isStyleLoaded() { return false; }
     getZoom() { return 15; } isZooming() { return false; }
     hasImage(id) { return this.images.has(id); } addImage(id, pixels) { this.images.set(id, pixels); }
@@ -36,14 +44,14 @@ test('enabling during tile loading and changing theme restore vehicles with reco
     getSource(id) { return this.sources.get(id); }
     addSource(id, source) { this.sources.set(id, { ...source, setData(data) { this.data = data; } }); }
     getLayer(id) { return this.layers.get(id); } addLayer(layer) { this.layers.set(layer.id, layer); } removeLayer(id) { this.layers.delete(id); }
-    getStyle() { return { layers: [...this.layers.values()] }; }
+    getStyle() { this.styleReads++; return { layers: [...this.layers.values()] }; }
     setFilter(id, filter) { const l = this.layers.get(id); if (l) l.filter = filter; }
     getLayersOrder() { return [...this.layers.keys()]; }
     moveLayer(id) { const l = this.layers.get(id); this.layers.delete(id); this.layers.set(id, l); }
     setLayoutProperty(id, prop, value) { const l = this.layers.get(id); l.layout = { ...l.layout, [prop]: value }; }
     setLayerZoomRange(id, min, max) { const l = this.layers.get(id); l.minzoom = min; l.maxzoom = max; }
     getPaintProperty(id, prop) { return this.layers.get(id).paint?.[prop]; }
-    setPaintProperty(id, prop, value) { const l = this.layers.get(id); l.paint = { ...l.paint, [prop]: value }; }
+    setPaintProperty(id, prop, value) { this.paintWrites++; const l = this.layers.get(id); l.paint = { ...l.paint, [prop]: value }; }
   }
   map = new TestMap();
   let theme = 'light';
@@ -65,6 +73,15 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   assert.equal(source().data.features.length, 1, 'first idle installs the pending overlay');
   assert.equal(map.layers.size, 13, 'eight vehicle layers (capsules, pointers and dot noses), three Live 2b alert layers and two Go layers (#400, v5)');
   assert.equal(live.styleParts('dark').sources['live-vehicles'].data, source().data, 'theme styles retain the current source data');
+  // #485: an ordinary position update must not serialize the entire style (including
+  // the large live route expressions), or rewrite any unchanged route paint.
+  const styleReads = map.styleReads, paintWrites = map.paintWrites;
+  socket.onmessage({ data: JSON.stringify({ v: 1, kind: 'update', at: (at + 1) * 1000, vehicles: { at: at + 1, list: [['v', 'X', 'next-trip', 0, -105, 40.002, 90, at + 1]] } }) });
+  assert.deepEqual(source().data.features[0].geometry.coordinates, [-105, 40.002], 'the update jumps to its exact reported position');
+  assert.equal(source().data.features[0].properties.bearing, 90, 'the reported heading is kept');
+  assert.equal(map.paintWrites - paintWrites, 0, 'unchanged status makes no paint writes');
+  assert.equal(map.styleReads - styleReads, 0, 'a position update reads no full style');
+  assert.deepEqual(live.go.vehicles(), [{ id: 'v', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'next-trip' }], 'Go sees the exact same new report and trip');
   // #424 gate Q4: a copy made before the sheets installed carries a narrow per-drawing band and
   // loses tag placement; re-install (as addOtherSheets triggers) must replace it with the wide copy.
   const alertCopy = map.getLayer('live-alert-routes');
@@ -144,13 +161,19 @@ test('enabling during tile loading and changing theme restore vehicles with reco
   assert.equal(map.updated - updatedBeforeTheme, 3, 'the three alert badges are refreshed for the new theme (vehicle capsule/dot images are re-made by decorate)');
   button.click();
   assert.equal(source().data.features.length, 0);
+  assert.deepEqual(live.go.vehicles(), [], 'turning Live off clears the accepted Go reports too');
   assert.equal(label.textContent, 'Live');
   assert.equal(status.textContent, '');
   button.click();
   assert.equal(source().data.features.length, 0, 'a new activation cannot redraw the last session’s snapshot');
   assert.equal(label.textContent, 'Live');
   assert.equal(status.textContent, 'Loading live positions…');
-});
+}
+
+test('enabling during tile loading and changing theme restore vehicles with recolored images', (t) => lifecycle(t));
+for (const indexState of ['missing', 'unreadable', 'offline']) {
+  test(`a ${indexState} Live route index still permits exact positions, updates, theme changes and Live-off cleanup`, (t) => lifecycle(t, indexState));
+}
 
 test('QA hooks are not exposed in production, only when ?qa is asked for', async () => {
   const src = await (await import('node:fs/promises')).readFile(new URL('../public/js/live.js', import.meta.url), 'utf8');

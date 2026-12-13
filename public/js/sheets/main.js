@@ -171,7 +171,7 @@ function addOtherSheets() {
   // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
   // in replaces them with the wide-band copies the button path gets. No-op until Live's route
   // data has landed (install guards on it), and Live-off pages have no liveView.
-  liveView?.styleChanged();
+  liveView?.styleChanged({ replaced: false });
   locateView?.raise(); // layers added after the dot never cover it (#467)
   map._update(true);
 }

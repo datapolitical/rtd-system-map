@@ -59,7 +59,13 @@ export function vehiclesFrom(feed) {
 }
 
 /** A vehicle row back into an object, for the page. */
-export const vehicle = (row) => Object.fromEntries(VEHICLE_COLUMNS.map((k, i) => [k, row[i]]));
+export const vehicle = (row) => {
+  // Avoid eleven temporary tuples per report (~6,400 per feed update in #485's
+  // fixture). The protocol's column table remains the single source of truth.
+  const decoded = {};
+  for (let i = 0; i < VEHICLE_COLUMNS.length; i++) decoded[VEHICLE_COLUMNS[i]] = row[i];
+  return decoded;
+};
 
 /**
  * The alerts in effect at `nowS` (seconds), from a decoded Alerts feed, with

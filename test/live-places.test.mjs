@@ -62,6 +62,18 @@ test('placeAlerts moves each mark off the names in view, skips off-screen ones, 
   assert.equal(placeAlerts(map, features), 0, 'a second pass over the same view changes nothing');
 });
 
+test('installed name-layer ids preserve alert placement without serializing the style again', () => {
+  const features = () => [{ properties: { kind: 'closed' }, geometry: { coordinates: [100, 100] } }];
+  const expected = features(), actual = features(), names = [[104, 80, 200, 100]];
+  placeAlerts(mapWith(names), expected);
+  const map = mapWith(names), read = map.getStyle;
+  let reads = 0;
+  map.getStyle = () => { reads++; return read(); };
+  placeAlerts(map, actual, { layers: ['names'] });
+  assert.deepEqual(actual, expected, 'same name collision, offset and visibility');
+  assert.equal(reads, 0, 'cached names avoid a full-style read after every vehicle update');
+});
+
 test('placeAlerts hides a mark boxed in by names', () => {
   const features = [{ properties: { kind: 'closed' }, geometry: { coordinates: [100, 100] } }];
   const map = mapWith([[0, 0, 400, 400]]);
@@ -115,10 +127,11 @@ test('alert placement runs when nothing throws and no vehicle is touched', () =>
   void map;
 });
 
-test('a throwing numbers step does not stop alert marks either', () => {
-  const { calls, args } = settleArgs({ numbers: () => { throw new Error('boom'); } });
-  const orig = console.warn; console.warn = () => {};
-  try { assert.deepEqual(settleMarks({ ...mapWith([[90, 90, 120, 110]]), getZoom: () => 12 }, args), ['numbers']); } finally { console.warn = orig; }
-  assert.equal(calls.alerts, 1);
+test('numbers are not placed at idle (#485): no layer draws the side they would take', () => {
+  let ran = 0;
+  const { calls, args } = settleArgs({ numbers: () => { ran++; throw new Error('boom'); } });
+  assert.deepEqual(settleMarks({ ...mapWith([[90, 90, 120, 110]]), getZoom: () => 12 }, args), []);
+  assert.equal(ran, 0, 'the idle step does not run number placement');
+  assert.equal(calls.alerts, 1, 'alert marks still settle');
 });
 
