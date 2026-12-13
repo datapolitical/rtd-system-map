@@ -185,7 +185,32 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   const stopListening = onStoppedAll(() => { nowData && recomputeNow(); });
   let said = status.textContent;
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
-  const draw = (data) => { positions = data; if (routes && map.getStyle?.()) decorate(data); map.getSource('live-vehicles')?.setData(data); };
+  // Differential source updates (#485): a full setData re-tiles and re-places every vehicle
+  // tile on every feed message; updateData sends only added/changed/removed features (matched
+  // by properties.id via the source's promoteId) and the worker reloads only affected tiles.
+  // The first send after a (re)install is a full setData, which also seeds the worker's index.
+  const sentCache = new Map(); // source id -> { ready, ids:Set }
+  function sendFeatures(sourceId, data) {
+    const src = map.getSource(sourceId);
+    if (!src) return;
+    const cache = sentCache.get(sourceId) ?? { ready: false, ids: new Set() };
+    const next = new Map();
+    for (const f of data.features ?? []) { const id = f.properties?.id; if (id != null) next.set(String(id), f); }
+    let sent = false;
+    if (cache.ready && typeof src.updateData === 'function') {
+      try {
+        const add = [], update = [], remove = [];
+        for (const [id, f] of next) (cache.ids.has(id) ? update : add).push(f);
+        for (const id of cache.ids) if (!next.has(id)) remove.push(id);
+        src.updateData({ add, update, remove });
+        sent = true;
+      } catch { sent = false; }
+    }
+    if (!sent) { src.setData(data); cache.ready = true; }
+    cache.ids = new Set(next.keys());
+    sentCache.set(sourceId, cache);
+  }
+  const draw = (data) => { positions = data; if (routes && map.getStyle?.()) decorate(data); sendFeatures('live-vehicles', data); };
 
   let reinstalled = false;
   function install() {
@@ -206,7 +231,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       return map.hasImage(name) ? map.updateImage(name, pixels) : map.addImage(name, pixels, { pixelRatio: 2 });
     };
     if (!map.hasImage(TIP_IMAGE)) map.addImage(TIP_IMAGE, tipImage(), { pixelRatio: 2 }); // capsules and round bodies are made per service colour when first needed (pillOf)
-    if (!map.getSource('live-vehicles')) map.addSource('live-vehicles', { type: 'geojson', data: positions });
+    if (!map.getSource('live-vehicles')) { map.addSource('live-vehicles', { type: 'geojson', data: positions, promoteId: 'id' }); sentCache.delete('live-vehicles'); }
     // A per-drawing copy made before the sheets installed carries that drawing's narrow zoom
     // band; the same copy made after (button path) carries the layer's own wide band (the live
     // style's bands are widened to 0-24). Replace a copy whose band no longer matches, so a
@@ -241,8 +266,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     nowDrawn = null; // its layers are new: the restyle is made again
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
     goVersion++; // and Go's markers name those images: Go draws them again at the refresh below
-    decorate(positions); map.getSource('live-vehicles')?.setData(positions);
-    if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
+    decorate(positions); sendFeatures('live-vehicles', positions);
+    if (!map.getSource(GO_SOURCE)) { map.addSource(GO_SOURCE, { type: 'geojson', data: goData, promoteId: 'id' }); sentCache.delete(GO_SOURCE); }
     for (const layer of goLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer);
     // Drop stale per-drawing copies this install did not derive (e.g. a narrow `…-0` copy from
     // before the sheets were in): they stay in the stack and steal text placement from the wide
@@ -308,7 +333,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (!on) return;
       settleMarks(map, {
         positions, alertData, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: placeNumbers,
-        setVehicles: () => map.getSource('live-vehicles')?.setData(positions),
+        setVehicles: () => sendFeatures('live-vehicles', positions),
         setAlerts: () => map.getSource('live-alerts')?.setData(alertData),
       });
     });
@@ -383,7 +408,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       nowTiers = null; nowMinute = -1; nowDrawn = null;
       setLivePhrases(null);
       draw(empty());
-      goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); goFaded = false; fadeMarks();
+      goData = empty(); sendFeatures(GO_SOURCE, goData); goFaded = false; fadeMarks();
       button.classList.remove('pulsing', 'stale');
       label.textContent = 'Live';
       said = '';
@@ -553,9 +578,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
         const bearing = f.properties.bearing;
         return { ...f, properties: { ...f.properties, pill: made.name, text, ...(bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh])) } };
       }).filter(Boolean) };
-      map.getSource(GO_SOURCE)?.setData(goData);
+      sendFeatures(GO_SOURCE, goData);
     },
-    clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); this.quiet(false); this.fade(false); },
+    clear() { goData = empty(); sendFeatures(GO_SOURCE, goData); this.quiet(false); this.fade(false); },
     version: () => goVersion,
     // Go asks to be called at the end of each Live refresh; the returned function stops it.
     onRefresh(fn) { goHooks.add(fn); return () => goHooks.delete(fn); },
@@ -589,7 +614,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       // on every frame after, and no vehicle draws. install() adds source and layers itself
       // once the style is loaded, so nothing is lost by waiting.
       if (!routes || !map.getSource('live-vehicles') || !map.getSource('live-alerts') || !map.getSource(GO_SOURCE)) return null;
-      return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
+      return { sources: { 'live-vehicles': { type: 'geojson', data: positions, promoteId: 'id' }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData, promoteId: 'id' } },
         under: alertLayers().filter(underLabels).flatMap((l) => belowLabels(base, l)),
         over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers().map(goStyled), ...goLayers()] };
     },
