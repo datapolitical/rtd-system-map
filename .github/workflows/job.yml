@@ -14,7 +14,7 @@
 # and shows nobody anything. It is downloaded once per runner image and kept in
 # the Actions cache, keyed by the build's name.
 #
-# Setup: the repository secret OPENCODE_GO_API_KEY (also used by agent.yml).
+# Setup: the repository secrets OPENCODE_GO_API_KEY (also used by agent.yml), OPENROUTER_API_KEY and KILO_API_KEY (the free OpenRouter and Kilo routes).
 # Pushes made with GITHUB_TOKEN start no other workflow; checks-preview.yml
 # ignores jobs/** anyway.
 name: Queue job
@@ -34,7 +34,7 @@ on:
         options: [opencode, command]
         default: opencode
       model:
-        description: 'OpenCode model (opencode jobs only; mac-job sends MAC_JOB_FREE_MODEL). The name must end in -free or the run fails. Command jobs use no model.'
+        description: 'OpenCode model (opencode jobs only; mac-job sends MAC_JOB_FREE_MODEL). The id must end in -free, or start with openrouter/ or kilo/ and end in :free, or the run fails. Command jobs use no model.'
         required: false
         type: string
         default: ''
@@ -83,8 +83,8 @@ jobs:
           [ "$LIMIT_MIN" -le 340 ] || { echo "timeout over 340 minutes"; exit 1; }
           case "$BUILD" in build-[0-9a-f]*) ;; *) echo "bad build name"; exit 1;; esac
           if [ "$ENGINE" = opencode ]; then
-            [ -n "$MODEL" ] || { echo "no model given: an opencode job needs a model whose name ends in -free"; exit 1; }
-            case "$MODEL" in *-free) ;; *) echo "refusing paid model (the name must end in -free): $MODEL"; exit 1;; esac
+            [ -n "$MODEL" ] || { echo "no model given: an opencode job needs a free model (-free, or openrouter/...:free, or kilo/...:free)"; exit 1; }
+            case "$MODEL" in *-free|openrouter/*:free|kilo/*:free) ;; *) echo "refusing paid model (the id must end in -free, or be openrouter/...:free or kilo/...:free): $MODEL"; exit 1;; esac
           fi
           echo "OUT=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/out"
@@ -167,6 +167,8 @@ jobs:
         env:
           # Only opencode jobs get the key; command jobs run without it.
           OPENCODE_GO_API_KEY: ${{ inputs.engine == 'opencode' && secrets.OPENCODE_GO_API_KEY || '' }}
+          OPENROUTER_API_KEY: ${{ inputs.engine == 'opencode' && secrets.OPENROUTER_API_KEY || '' }}
+          KILO_API_KEY: ${{ inputs.engine == 'opencode' && secrets.KILO_API_KEY || '' }}
           PROMPT_GZ: ${{ inputs.prompt_gz }}
           PORT: '8788'
           LIVE_PORT: '8789'
@@ -220,6 +222,8 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
           KEY: ${{ inputs.engine == 'opencode' && secrets.OPENCODE_GO_API_KEY || '' }}
+          KEY_OR: ${{ inputs.engine == 'opencode' && secrets.OPENROUTER_API_KEY || '' }}
+          KEY_KILO: ${{ inputs.engine == 'opencode' && secrets.KILO_API_KEY || '' }}
         run: |
           git config --global user.name "mac-job"
           git config --global user.email "mac-job@users.noreply.github.com"
@@ -246,12 +250,13 @@ jobs:
           # that matched is ever printed.
           git log -p --format=%B "$BASE"..HEAD > "$RUNNER_TEMP/pushed.patch" 2>/dev/null || stop "$UNCHECKED"
           LEAK=0
-          if [ -n "${KEY:-}" ]; then
-            grep -aqF -e "$KEY" "$RUNNER_TEMP/pushed.patch" && LEAK=1
-            grep -arlF -e "$KEY" "$OUT" >/dev/null 2>&1 && LEAK=1
-          fi
-          grep -aqE 'oc_sk_[A-Za-z0-9_]{8,}' "$RUNNER_TEMP/pushed.patch" && LEAK=1
-          grep -arlE 'oc_sk_[A-Za-z0-9_]{8,}' "$OUT" >/dev/null 2>&1 && LEAK=1
+          for K in "${KEY:-}" "${KEY_OR:-}" "${KEY_KILO:-}"; do
+            [ -n "$K" ] || continue
+            grep -aqF -e "$K" "$RUNNER_TEMP/pushed.patch" && LEAK=1
+            grep -arlF -e "$K" "$OUT" >/dev/null 2>&1 && LEAK=1
+          done
+          grep -aqE 'oc_sk_[A-Za-z0-9_]{8,}|sk-or-v1-[A-Za-z0-9]{16,}' "$RUNNER_TEMP/pushed.patch" && LEAK=1
+          grep -arlE 'oc_sk_[A-Za-z0-9_]{8,}|sk-or-v1-[A-Za-z0-9]{16,}' "$OUT" >/dev/null 2>&1 && LEAK=1
           rm -f "$RUNNER_TEMP/pushed.patch"
           [ "$LEAK" = 1 ] && stop "secret-like text in the job's output; nothing pushed"
           HEAD_SHA=$(git rev-parse HEAD)
