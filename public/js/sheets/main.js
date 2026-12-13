@@ -1214,8 +1214,35 @@ function setKeyOpen(on, { focus = true } = {}) {
   } else if (focus) keyToggle.focus({ preventScroll: true });
 }
 if (keyToggle && keyPanel) {
-  keyToggle.addEventListener('click', () => setKeyOpen(!keyOpen));
-  keyClose?.addEventListener('click', () => setKeyOpen(false));
+  // Like the zoom steps above (#517): Safari on an iPhone may make no click of a tap
+  // within about 300 ms of the last one, so a touch (or pen) acts when the finger
+  // lifts and the click it may still make is not counted again. A mouse, a key or
+  // a screen reader still act on click alone.
+  let keyTappedAt = -Infinity;
+  const liftedOn = (el, e) => {
+    if (e.pointerType === 'mouse' || !e.isPrimary) return false;
+    const box = el.getBoundingClientRect();
+    return !(e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+  };
+  keyToggle.addEventListener('pointerup', (e) => {
+    if (!liftedOn(keyToggle, e)) return;
+    keyTappedAt = performance.now();
+    setKeyOpen(!keyOpen);
+  });
+  keyToggle.addEventListener('click', (e) => {
+    if (e.detail && performance.now() - keyTappedAt < 800) return;
+    setKeyOpen(!keyOpen);
+  });
+  let keyCloseTappedAt = -Infinity;
+  keyClose?.addEventListener('pointerup', (e) => {
+    if (!liftedOn(keyClose, e)) return;
+    keyCloseTappedAt = performance.now();
+    setKeyOpen(false);
+  });
+  keyClose?.addEventListener('click', (e) => {
+    if (e.detail && performance.now() - keyCloseTappedAt < 800) return;
+    setKeyOpen(false);
+  });
   keyPanel.addEventListener('keydown', (e) => { if (e.key === 'Escape') setKeyOpen(false); });
   map.on('moveend', () => { if (keyOpen) buildKeyPanel(); });
   map.on('idle', () => { if (keyOpen) buildKeyPanel(); });
