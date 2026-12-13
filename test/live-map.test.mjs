@@ -4,7 +4,7 @@ import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { pillText } from '../public/js/age.js';
 import { STALE_S } from '../public/js/realtime.js';
 import { trackIndex } from '../public/js/track.js';
-import { liveStatus, positionAge, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, REST_MS, NOTE_MS, WAIT_MS, QUIET_MS } from '../public/js/live-state.js';
+import { liveStatus, positionAge, vehicleFeatures, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, REST_MS, NOTE_MS, WAIT_MS, QUIET_MS } from '../public/js/live-state.js';
 import { liveFeed } from '../public/js/live-feed.js';
 import { vehicleLayers } from '../public/js/live.js';
 
@@ -99,6 +99,25 @@ test('a missing reported heading keeps the vehicle and is distinguished from a r
   assert.deepEqual(features.map((f) => f.geometry.coordinates), [[-105, 40], [-105, 40]]);
 });
 
+test('a vehicle with no feed bearing points at its next stop; unknown trip/stop keeps no direction (#524)', () => {
+  const routes = new Map([['4', { mode: 'bus' }]]);
+  const stops = { byId: new Map([['next', [-104.99, 40]]]), byName: new Map([['Next Stop', [[-104.99, 40]]]]) };
+  const noBearing = row('no-bearing', '4'); noBearing[6] = null; noBearing[9] = 'next';
+  const byName = row('by-name', '4'); byName[6] = null; byName[9] = 'Next Stop';
+  const curve = row('curve', '4'); curve[6] = 0; curve[9] = 'next';
+  const unknown = row('unknown', '4'); unknown[6] = null; unknown[9] = 'nope';
+  const farStop = row('far', '4'); farStop[6] = null; farStop[9] = 'gone';
+  const snap = vehicleSnapshot(snapshot([noBearing, byName, curve, unknown, farStop]), routes, {}, trackIndex({ features: [] }), console.warn, stops);
+  const byIdMap = new Map(snap.vehicles.map((v) => [v.id, v]));
+  assert.equal(byIdMap.get('no-bearing').bearing, 90, 'east to the next stop, at the reported position');
+  assert.deepEqual(byIdMap.get('no-bearing').at, [-105, 40]);
+  assert.equal(byIdMap.get('by-name').bearing, 90, 'GraphQL stop name resolves to the same next stop');
+  assert.equal(byIdMap.get('curve').bearing, 90, 'next-stop direction wins over a stale north feed bearing');
+  assert.equal(byIdMap.get('unknown').bearing, null, 'unknown next stop: no invented direction (Principle 1)');
+  assert.equal(byIdMap.get('far').bearing, null);
+  assert.deepEqual(snap.features.map((f) => f.properties.headingKnown), [true, true, true, false, false]);
+});
+
 test('a feed update jumps a vehicle to its new reported position in one step (2026-12-12 rule)', () => {
   // vehicleFeatures is what redraw() hands to the source's setData: the drawn
   // position must be exactly the new report, with no intermediate position.
@@ -110,6 +129,21 @@ test('a feed update jumps a vehicle to its new reported position in one step (20
   assert.deepEqual(before[0].geometry.coordinates, [-105, 40]);
   assert.equal(after.length, 1);
   assert.deepEqual(after[0].geometry.coordinates, [-105, 40.002], 'drawn at the new report at once, never between the two reports');
+});
+
+test('Live and Go consume the same accepted reports, aliases, trips and exact positions in one snapshot', () => {
+  const routes = new Map([['X', { mode: 'rail' }], ['4', { mode: 'bus' }]]), tracks = trackIndex({ features: [] });
+  const noHeading = row('no-heading', '4'); noHeading[6] = null;
+  const first = vehicleSnapshot(snapshot([row('train', '100X'), noHeading, row('old', 'X', STALE_S + 1), row('bad', '4', 0, NaN)]), routes, { '100X': 'X' }, tracks);
+  assert.deepEqual(first.features.map((f) => f.properties.id), ['train', 'no-heading']);
+  assert.deepEqual(first.vehicles, [
+    { id: 'train', route: 'X', mode: 'rail', at: [-105, 40], bearing: 90, trip: 'trip' },
+    { id: 'no-heading', route: '4', mode: 'bus', at: [-105, 40], bearing: null, trip: 'trip' },
+  ]);
+  assert.deepEqual(first.features.map((f) => f.geometry.coordinates), first.vehicles.map((v) => v.at));
+  const next = vehicleSnapshot(snapshot([row('train', '100X', 0, 40.002)]), routes, { '100X': 'X' }, tracks);
+  assert.deepEqual(next.vehicles, [{ id: 'train', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'trip' }]);
+  assert.deepEqual(vehicleSnapshot(null, routes, {}, tracks), { features: [], vehicles: [] });
 });
 
 test('vehicle layers validate in both themes and carry every drawing threshold', () => {

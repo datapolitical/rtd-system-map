@@ -388,6 +388,13 @@ vehicles and alerts and adds, around the rider:
   under half strength and Live's small marks for other vehicles are left out,
   so the markers are what the eye lands on. Names keep their full strength.
   Leaving Go puts every value back;
+- Go-only collision experiment (#496, Chris 2026-12-13): vehicle icons allow
+  overlap and ignore placement, including the route text baked into their images.
+  Names no longer give way to vehicles; a bus may cover its own stop name.
+  This intentionally relaxes Principle 4 in Go to measure Principle 2's refresh
+  cost while preserving every reported position and heading (Principle 1).
+  Live and Network retain their existing placement. This is a draft experiment,
+  pending the measured before/after decision, not approval to extend it to Live;
 - less furniture: the search folds to a round button at the top right, beside
   the mode switch, and opens to the full field when tapped; the zoom steps,
   the theme button and the key step aside until Go is left.
@@ -1111,6 +1118,36 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   never fails the cycle. Known behaviour: an outage that lasts through a polling
   gap over 10 minutes (nobody has Live open) clears the window and the "already
   alerted" flag, so it can alert again when polling resumes.
+
+### Fault reports: the page reports its own faults (#305)
+
+The continuous map watches itself while it moves and posts at most one
+report per kind per page load (`public/js/sheets/faults.js`, beside the
+map in `main.js`; `?faults=off` in the address turns it off entirely, and
+the map is then exactly as it was). The kinds are `transit-gap` (the
+#304 rule: base map drawn, no `rail-*`/`bus-*` transit, sampled on render
+frames while the camera moves, sustained over 3 frames), `tile-failed` and `tile-slow` (a tile
+request that fails or takes over 3 s), `js-error` (a JavaScript error or
+unhandled rejection; only the error's name is sent), and `stall` (the
+camera moved but no frame arrived for 5 s). A report carries only: the
+kind, zoom, centre (rounded to 3 decimals), the drawing, tiles loaded
+and pending, theme, viewport size, the browser family (Chrome, Safari,
+Firefox, Edge, Samsung, Opera or other — never the full user agent), the
+build commit from `/deploy-manifest.json`, and for tile kinds a short
+detail (the tile's last path parts) and duration. No personal data, no
+IP address (the collector buckets its rate limit by a hash of the
+address and never stores it), no cookies, no message text.
+
+Reports go to `/faults`, a Pages Function forwarding to the LiveRoom
+object beside the Live relay (`live/src/faults.mjs`), which allowlist-
+validates (4 KiB cap), dedupes by kind and build, rate-limits per
+reporter, and keeps reports for 14 days (at most 200) so one can be
+pinned as a find in `qa/recall/finds.json` on its build. A kind seen for
+the first time, or a burst of 8 in 10 minutes, pushes the same Pushover
+the Live watcher uses, at most once an hour. This serves Principle 1
+(nothing a rider acts on is wrong — a silent fault is how wrongness
+would otherwise go unheard) and changes nothing on the map (Principle
+5: the watcher draws nothing and adds no marks).
 
 What each feed is used for:
 
@@ -2906,9 +2943,24 @@ How it is built:
   the top edge, bottom left and right above the sheet and theme buttons) it
   takes one clear of the lettered stops and of the open card, keeps it while
   it stays clear, and otherwise moves to the clear corner covering the least
-  of the network. While the map moves it stays where it is and fades out if
-  its corner comes over a stop or the stops leave the screen; once the map
-  stops it fades in again, moved if need be. A tap opens the full table on
+  of what a rider would lose under it, in this order: a place or station name,
+  a Live alert mark (a closed stop's X first) or a rail line's letter, then a
+  route-number list — the numbers a rider acts on (Principle 1) — then the
+  network lines. Each is scored by what is actually drawn: a name the key's
+  own keep-out has dropped is counted from its source box, and a route list
+  held off by that keep-out from its own glyphs' tight box (centred and lifted
+  as the page sets them, no pad grown round the street's run, which scored a
+  clear corner as covered at Union, gate 484), so either still counts against
+  its corner and sends the key moving when the map stops; a rail letter needs
+  no source box, as its layer draws over collision and the key's keep-out
+  cannot suppress it (#431). A corner
+  covering none beats any corner covering some, and if every clear corner
+  covers one the least-covering corner is taken and the key stays on screen.
+  Only the key moves: names, route lists, alert marks and vehicles are never
+  shifted or hidden for it. While the map moves it
+  stays where it is and fades out if its corner comes over a stop or the
+  stops leave the screen; once the map stops it fades in again, moved if
+  need be. A tap opens the full table on
   the card, and the key goes while that card is open. A picked route is
   marked in its row: its number as the card's pressed chip, its letter's
   square ringed. The build gives each sheet's lettered stops' places in
@@ -3329,6 +3381,19 @@ and when Live turns on or off. Each image has an alt naming the mark ("Small
 tick across the lines", "Train arrow"). The key's button icon and the rail
 bullets in the Trains list are the interface's own, not marks on the map.
 - A note: not affiliated with RTD, and when the data was updated.
+
+On the production sheets map the same promise, in its own form (#492,
+2026-12-13): a Key button above the theme button opens a panel listing, for
+the drawing on screen, first how often buses come (the busiest streets first,
+each swatch the street layer's band, spine and ink at that drawing), then
+trains (the solid line, the letter bubble, the station tick or dot), the
+express shield and airport plane with their pale dashed spine, route numbers
+by a street, a bus hall, and lettered stops. Stop rings join on sheet 4
+(zoom 16), and the part-time dashes are shown only at the overview drawings,
+where they are drawn; close in those streets are plain thin lines, and the
+key says so. Every swatch is taken from `public/js/sheets/style.js`'s
+constants (`public/js/sheets/key.js` builds the rows), so the key cannot
+drift from the map. The stop-group box (#198) is separate and unchanged.
 
 Once the other times (Weekday evening, Saturday, Sunday, Pick a day and
 time) are built, they go under the title.

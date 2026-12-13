@@ -51,12 +51,16 @@ export function nameLayerIds(style) {
  * Sets `off` ([x, y] px for the icon) and `toff` (the tag's offset in ems) and `hide` on each alert
  * mark in view; returns how many changed. A mark outside the view keeps what it had.
  */
-export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10 } = {}) {
-  const layers = nameLayerIds(map.getStyle?.());
+export const VEHICLE_LAYERS = ['live-trains', 'live-buses', 'live-go-pill', 'live-train-dots', 'live-bus-dots', 'live-bus-dot-headings'];
+export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10, layers = nameLayerIds(map.getStyle?.()) } = {}) {
   const c = map.getCanvas?.();
   if (!c || !map.project || !map.queryRenderedFeatures) return 0;
   const W = c.clientWidth, H = c.clientHeight;
-  const hits = (b) => { const ids = layers.filter((id) => !map.getLayer || map.getLayer(id)); return ids.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers: ids }).length > 0; };
+  // Vehicle capsules carry their route letter, so an alert mark on one hides that letter (#366:
+  // X marks over train letters at Union). Marks step off vehicles as they step off names; the
+  // vehicle itself never moves (Principle 1). Scoped to marks only, never to the map at large.
+  const allLayers = [...new Set([...layers, ...VEHICLE_LAYERS])];
+  const hits = (b) => { const ids = allLayers.filter((id) => !map.getLayer || map.getLayer(id)); return ids.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers: ids }).length > 0; };
   let changed = 0;
   const taken = []; // boxes the marks before this one took, so marks never sit on each other
   for (const f of features) {
@@ -81,16 +85,14 @@ export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10 } = 
  * What Live does to its marks once the map has placed its names (the idle step). Steps run in the order they always did; each step is guarded, so one that throws (number placement, say)
  * is logged and never stops the others. Returns the names of the steps that threw.
  */
-export function settleMarks(map, { positions, alertData, setVehicles, setAlerts, trainsFrom, numbersFrom, numbers }) {
+export function settleMarks(map, { positions, alertData, setVehicles, setAlerts, trainsFrom, numbersFrom, numbers, nameLayers }) {
   const failed = [];
   const guard = (name, fn) => { try { fn(); } catch (e) { failed.push(name); console.warn(`Live: ${name} failed`, e); } };
   const z = map.getZoom();
-  guard('numbers', () => {
-    if (z >= numbersFrom && positions.features.length) {
-      const radius = 5.5 + 2 * Math.min(1, (z - numbersFrom) / 4);
-      if (numbers(map, positions.features, radius)) setVehicles();
-    }
-  });
-  guard('alerts', () => { if (z >= trainsFrom && alertData.features.length && placeAlerts(map, alertData.features)) setAlerts(); });
+  // No numbers step (#485): a vehicle's route number is in its capsule image, and no layer
+  // reads the `side` placeNumbers used to set beside a pin. Running it after every feed
+  // update cost a storm of queryRenderedFeatures plus a second setData redraw cycle for a
+  // property nothing draws. placeNumbers itself stays (tested pure logic, live-numbers.js).
+  guard('alerts', () => { if (z >= trainsFrom && alertData.features.length && placeAlerts(map, alertData.features, { layers: nameLayers })) setAlerts(); });
   return failed;
 }

@@ -40,6 +40,7 @@ test('a capsule point keeps its coordinates and bearing; only drawing properties
   assert.equal(none.dot, undefined);
   // The pointer sits just past the capsule\'s measured edge on the reported bearing (here a 40 x 20 capsule heading east: 20 px).
   assert.ok(Math.abs(-bus.tipOff[1] * bus.tip - (pillEdge('15L', 90, LIVE_TEXT.bus, [20, 10]) + 3 * bus.tip)) < 1e-9);
+  assert.deepEqual([bus.tipOffX, bus.tipOffY], bus.tipOff, 'the numeric offset properties the tip layers read (#475) match tipOff');
   assert.ok(-bus.tipOff[1] * bus.tip > 20 && -bus.tipOff[1] * bus.tip < 24);
   assert.ok(bus.z > rail.z, 'the bus is further south (39.75 < 39.753): it draws over');
 });

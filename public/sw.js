@@ -31,7 +31,7 @@ const life = { install: null, actStart: null, actEnd: null, fetches: 0 };
 const ago = (t) => (t == null ? null : Math.round(t - T0));
 
 // The sheets page and what it fetches. Other pages (the classic map) are left to the network.
-const OWN = /^\/(?:|index\.html|js\/.+|vendor\/.+|data\/(?:meta\.json|sheets\.json|directory\.json|programs\.json|facilities\.geojson|stops\.geojson|route-stops\.geojson|departures\/[\w-]+\.json))$/;
+const OWN = /^\/(?:|index\.html|js\/.+|vendor\/.+|data\/(?:meta\.json|sheets\.json|directory\.json|live-groups\.json|programs\.json|facilities\.geojson|stops\.geojson|route-stops\.geojson|departures\/[\w-]+\.json))$/;
 const TILE = /^\/tiles\/[\w.-]+\/\d+\/\d+\/\d+\.pbf$/;
 
 const kind = (url) => {

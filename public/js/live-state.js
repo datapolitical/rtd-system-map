@@ -2,6 +2,7 @@
 import { pillText } from './age.js';
 import { POLL_MS, STALE_S, routeOf, vehicle } from './realtime.js';
 import { offTrack } from './track.js';
+import { distanceM, nextStopBearing } from './go.js';
 
 export const TRAINS_FROM = 9.75;
 export const NUMBERS_FROM = 12;
@@ -37,9 +38,13 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
 /** Only vehicles on a known route with a recent individual report belong in a snapshot. */
 const unmatched = new Set();
 
-export function vehicleFeatures(latest, routes, aliases, tracks, warn = console.warn) {
+export function vehicleSnapshot(latest, routes, aliases, tracks, warn = console.warn, stops = null) {
+  // #524: a vehicle's next stop, from the built stops file handed in by the page:
+  // `stops.byId` (stop id -> [lon, lat], the public feed's `stop`) and `stops.byName`
+  // (name -> [[lon, lat], ...], GraphQL's currentStop name). The nearest same-name stop
+  // serves GraphQL, whose names can repeat across the network.
   const snapshot = latest?.vehicles;
-  const features = [];
+  const features = [], vehicles = [];
   for (const row of snapshot?.list ?? []) {
     const v = vehicle(row);
     if (!Number.isFinite(v.lon) || !Number.isFinite(v.lat) || Math.abs(v.lon) > 180 || Math.abs(v.lat) > 90 || !(v.at > 0) || snapshot.at - v.at > STALE_S) continue;
@@ -51,12 +56,29 @@ export function vehicleFeatures(latest, routes, aliases, tracks, warn = console.
     const r = routes.get(route);
     if (!r || !['rail', 'bus'].includes(r.mode)) continue;
     const off = r.mode === 'rail' && offTrack(tracks, route, v.lon, v.lat, OFF_TRACK_M);
-    features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [v.lon, v.lat] }, properties: {
-      id: v.id, route, mode: r.mode, bearing: Number.isFinite(v.bearing) ? v.bearing : 0, headingKnown: Number.isFinite(v.bearing), off,
+    const at = [v.lon, v.lat], feedBearing = Number.isFinite(v.bearing) ? v.bearing : null;
+    // Prefer the direction to the NEXT stop over the feed's bearing (#524): on a curve the
+    // bearing can point along the road behind while the next stop lies ahead. Only a known
+    // trip's reported next stop counts; with none, the reported bearing stands, and with
+    // neither, no direction is shown (Principle 1). Position is never moved.
+    let bearing = feedBearing;
+    if (v.trip && v.stop && stops?.byId?.size) {
+      const byId = stops.byId.get(String(v.stop));
+      const named = byId ? null : stops.byName?.get(String(v.stop));
+      const nextAt = byId ?? (named?.length ? named.reduce((best, c) => (distanceM(at, c) < distanceM(at, best) ? c : best)) : null);
+      bearing = nextStopBearing(at, nextAt) ?? feedBearing;
+    }
+    features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: at }, properties: {
+      id: v.id, route, mode: r.mode, bearing: bearing ?? 0, headingKnown: bearing != null, off,
     } });
+    // Go consumes the same accepted reports. Decoding the rows and rebuilding eligibility
+    // maps again in its getter cost ~3 ms per update at CPU x4 (#485).
+    vehicles.push({ id: v.id, route, mode: r.mode, at, bearing, trip: v.trip || null });
   }
-  return features;
+  return { features, vehicles };
 }
+
+export function vehicleFeatures(...args) { return vehicleSnapshot(...args).features; }
 
 /** Debounced, expiring guidance; a loading/failure line always has priority.
  * Every vehicle is drawn at every zoom (2026-12-09); the only note left is

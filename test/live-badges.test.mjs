@@ -28,10 +28,10 @@ test('the picked treatment multiplies badge opacity and leaves names alone', () 
   const m = fakeMap();
   applyBadges(m, 'ringfade');
   assert.equal(m.layers[0].paint['text-opacity'], 0.8 * TREATMENTS.ringfade.badge.opacity);
-  assert.equal(m.layers[1].paint['icon-opacity'], TREATMENTS.ringfade.badge.opacity);
+  assert.equal(m.layers[1].paint['icon-opacity'], undefined, 'held station chips (letter-chip) stay full (#495)');
   assert.equal(m.layers[2].paint['circle-opacity'], TREATMENTS.ringfade.badge.opacity);
   assert.equal(m.layers[3].paint['text-opacity'], TREATMENTS.ringfade.badge.opacity, 'fractional drawings (letter-1.5) fade too');
-  assert.equal(m.layers[4].paint['icon-opacity'], TREATMENTS.ringfade.badge.opacity, 'letter-chip-2.5 fades too');
+  assert.equal(m.layers[4].paint['icon-opacity'], undefined, 'letter-chip-2.5 stays full too (#495)');
   assert.equal(m.layers[5].paint['circle-opacity'], TREATMENTS.ringfade.badge.opacity, 'letter-disc-3.5 fades too');
   assert.equal(m.layers[6].paint['text-opacity'], 1);
 });

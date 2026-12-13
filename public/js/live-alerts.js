@@ -74,7 +74,7 @@ export function routeMidpoint(feature) {
  * [{ before, layer }]. Without drawing metadata: one copy per place-label layer, or one layer
  * before the first symbol.
  */
-export function belowLabels(base, layer) {
+export function belowLabels(base, layer, bands = null) {
   const groups = new Map();
   base.forEach((l, i) => { const n = l.metadata?.['rtd:drawing']; if (n !== undefined) { if (!groups.has(n)) groups.set(n, []); groups.get(n).push({ l, i }); } });
   const copy = (id, at, min, max) => ({ ...layer, id, minzoom: Math.max(layer.minzoom ?? 0, min ?? 0), maxzoom: Math.min(layer.maxzoom ?? 24, max ?? 24) });
@@ -82,8 +82,15 @@ export function belowLabels(base, layer) {
   for (const [n, rows] of groups) {
     const lastShape = rows.findLast(({ l }) => l.type !== 'symbol');
     const first = rows.find(({ l, i }) => l.type === 'symbol' && (!lastShape || i > lastShape.i));
-    // The drawing's zooms are its lines' (its label layers carry no band: 0 to 24, Mac job 138).
-    const band = lastShape?.l ?? first?.l ?? {};
+    // The drawing's zooms are its lines' (its label layers carry no band: 0 to 24, Mac job 138). Take the
+    // band from the drawing's first banded layer, not its last shape: a later band-less layer (a halo)
+    // would widen every copy to the full range and the copies would stack on each other (#447).
+    // At runtime the drawing handoff rewrites every sheet layer's minzoom (0 or 24), so a style read
+    // back from the map has lost the bands: callers that know them (live.js, from DRAWINGS) pass them
+    // in, and they win over whatever the read-back layers claim (#447: full-range copies stack).
+    const known = bands?.get(n);
+    const band = known ? { minzoom: known[0], maxzoom: known[1] }
+      : rows.find(({ l }) => l.minzoom !== undefined || l.maxzoom !== undefined)?.l ?? lastShape?.l ?? first?.l ?? {};
     if (first) out.push({ before: first.l.id, layer: copy(`${layer.id}-${n}`, first, band.minzoom, band.maxzoom) });
   }
   if (out.length) return out.filter((x) => x.layer.minzoom < x.layer.maxzoom);

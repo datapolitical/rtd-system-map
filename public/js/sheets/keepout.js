@@ -49,6 +49,31 @@ const shows = (el) => {
   return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0.05;
 };
 
+/** Air around a station name's measured box, for its halo. */
+const NAME_PAD = 3;
+
+/**
+ * The `nid`s of the given station-name features whose measured box runs under one of `rects`
+ * (screen px, as from `controlRects`). The build writes each name's box as `bx` (px from the
+ * name's point, covering the name and its letters). `project([lon, lat]) -> {x, y}` places the
+ * point on screen. A covered name is dropped by filter (main.js), not half-hidden: the name
+ * layer lets its names overlap every other symbol, so the keepout marks above cannot hold
+ * them back (#435).
+ */
+export function coveredLabels(features, rects, project) {
+  const covered = [];
+  for (const f of features) {
+    const nid = f.properties?.nid;
+    if (nid == null || f.geometry?.type !== 'Point') continue;
+    const bx = String(f.properties.bx ?? '').split(',').map(Number);
+    if (bx.length !== 4 || bx.some((v) => !Number.isFinite(v))) continue;
+    const p = project(f.geometry.coordinates);
+    const box = { left: p.x + bx[0] - NAME_PAD, top: p.y + bx[1] - NAME_PAD, right: p.x + bx[2] + NAME_PAD, bottom: p.y + bx[3] + NAME_PAD };
+    if (rects.some((r) => box.left < r.right && box.right > r.left && box.top < r.bottom && box.bottom > r.top)) covered.push(nid);
+  }
+  return covered;
+}
+
 /** The visible controls' rectangles, relative to the map's own box. Hidden or zero-size ones are skipped. */
 export function controlRects(elements, box) {
   return elements.filter((el) => el && !el.hidden && shows(el)).map((el) => el.getBoundingClientRect())

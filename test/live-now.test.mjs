@@ -240,3 +240,30 @@ test('an open route card re-says its line when Live turns off (no stale Live wor
     assert.match(line, /Downtown – Aurora/);
   } finally { off(); setLivePhrases(null); }
 });
+
+test('a second apply with the same tiers sets no paint or filter (#485 stall)', () => {
+  forgetLiveNow();
+  const layers = [
+    { id: 'bus-2', type: 'line', paint: { 'line-width': ['match', ['get', 'cls'], 'c30', 2, 'c60', 1.4, 1.4] }, filter: ['==', ['get', 'kind'], 'bus'] },
+    { id: 'rail-2', type: 'line', paint: { 'line-width': 5 }, filter: ['==', ['get', 'kind'], 'rail'] },
+  ];
+  let sets = 0;
+  const map = {
+    getStyle: () => ({ layers }),
+    getLayer: (id) => layers.find((l) => l.id === id),
+    getPaintProperty: (id, prop) => layers.find((l) => l.id === id).paint[prop],
+    getFilter: (id) => layers.find((l) => l.id === id).filter,
+    setPaintProperty(id, prop, value) { sets++; layers.find((l) => l.id === id).paint[prop] = value; },
+    setFilter(id, filter) { sets++; layers.find((l) => l.id === id).filter = filter; },
+  };
+  const modes = new Map([['A', 'rail'], ['B', 'bus']]);
+  const tiers = new Map([['A', { running: true, cls: 'c30' }], ['B', { running: false, cls: 'none' }]]);
+  applyLiveNow(map, tiers, modes);
+  const first = sets;
+  assert.ok(first > 0, 'the first apply draws the Live restyle');
+  sets = 0;
+  applyLiveNow(map, tiers, modes);
+  assert.equal(sets, 0, 'an unchanged restyle touches no layer');
+  clearLiveNow(map);
+  forgetLiveNow();
+});

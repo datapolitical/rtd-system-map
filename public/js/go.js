@@ -42,6 +42,14 @@ export function bearingDeg(a, b) {
   return (Math.atan2(y, x) / RAD + 360) % 360;
 }
 export const angleBetween = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+/** Heading from a vehicle at `at` toward its next stop at `stopAt` (#524): the direction a rider
+ * acts on. Null when the stop is unknown or so close the direction to it is noise (<25 m, the
+ * same floor go.js uses for "heading toward you"); the caller then falls back to a reported
+ * bearing, or to no direction at all. Never invents a heading (Principle 1). */
+export function nextStopBearing(at, stopAt) {
+  if (!at || !stopAt || distanceM(at, stopAt) < 25) return null;
+  return Math.round(bearingDeg(at, stopAt));
+}
 
 /** "120 m", "0.6 mi": a rider's units. Under 0.1 mi (~160 m) it is given in feet's worth of metres. */
 export function distanceText(m) {
@@ -163,7 +171,10 @@ const TIP_GAP = 3, TIP_HALF = 5;
 /** A capsule's pointer for `text` at `size` px heading `bearing`: its scale and its offset in the pointer image's own units (Live and Go share it). */
 export function tipFor(text, bearing, size, half) {
   const tip = tipScale(size);
-  return { tip, tipOff: [0, -(pillEdge(text, bearing, size, half) / tip + TIP_GAP)] };
+  const y = -(pillEdge(text, bearing, size, half) / tip + TIP_GAP);
+  // tipOffX/tipOffY carry the same offset as plain numbers: a GeoJSON array property arrives in MapLibre
+  // stringified, so an icon-offset built from the array warns in validation and may fall back to 0,0 (#475).
+  return { tip, tipOff: [0, y], tipOffX: 0, tipOffY: y };
 }
 
 /** A route's soonest vehicle only, in the list's order. */
