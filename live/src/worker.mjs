@@ -14,10 +14,12 @@ import { POLL_MS, VEHICLE_POLL_MS, emptyState, message, predictionsByStop, refre
 import { decodeFeed } from './gtfsrt.mjs';
 import { chooseVehicles, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
+import { MAX_BYTES, initialFaultState, recordReport, validateReport } from './faults.mjs';
 
 // Where RTD publishes the feeds, unless the Worker's FEEDS var says otherwise.
 const RTD_FEEDS = 'https://open-data.rtd-denver.com/files/gtfs-rt/rtd/';
 const STATE_KEY = 'state';
+const FAULT_KEY = 'faults';
 const ALERT_STATE_KEY = 'alert-state';
 const FETCH_TIMEOUT_MS = 10_000;
 // Secret (never in the repo): RTD_GRAPHQL_API_KEY. Without it the relay uses the public feed only.
@@ -34,11 +36,42 @@ export class LiveRoom extends DurableObject {
     const { pathname } = new URL(request.url);
     if (pathname === '/stream' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') return this.connect(new URL(request.url).searchParams.get('for') === 'card');
     if (pathname === '/state') return json(message(await this.state(), 'snapshot'));
+    if (pathname === '/faults' && request.method === 'POST') return this.fault(request);
+    if (pathname === '/faults' && request.method === 'GET') return json({ reports: (await this.faultState()).reports });
     return json({ error: 'Not found' }, 404);
   }
 
   async state() {
     return (await this.ctx.storage.get(STATE_KEY)) ?? emptyState();
+  }
+
+  async faultState() {
+    return (await this.ctx.storage.get(FAULT_KEY)) ?? initialFaultState();
+  }
+
+  // One self-reported fault from a rider's phone (#305): size-capped,
+  // allowlist-validated, rate-limited and deduped in faults.mjs. A new kind
+  // or a burst pushes the same Pushover the Live watcher uses. The reporter
+  // bucket is a hash of the address Cloudflare hands us, never the address.
+  async fault(request) {
+    const declared = Number(request.headers.get('content-length') ?? 0);
+    if (declared > MAX_BYTES) return json({ error: 'Too large' }, 413);
+    const text = await request.text();
+    if (new TextEncoder().encode(text).length > MAX_BYTES) return json({ error: 'Too large' }, 413);
+    let body;
+    try { body = JSON.parse(text); } catch { return json({ error: 'Malformed' }, 400); }
+    const report = validateReport(body);
+    if (!report) return json({ error: 'Malformed' }, 400);
+    const bucket = request.headers.get('CF-Connecting-IP');
+    const key = bucket ? [...new TextEncoder().encode(bucket)].reduce((a, b) => (a * 31 + b) >>> 0, 0).toString(36) : 'anon';
+    const state = await this.faultState();
+    const { status, alert } = recordReport(state, report, Date.now(), key);
+    await this.ctx.storage.put(FAULT_KEY, state);
+    if (alert) {
+      const sender = pushoverSender({ token: this.env.PUSHOVER_APP_TOKEN, user: this.env.PUSHOVER_USER_KEY });
+      if (sender) { try { await sender(alert); } catch { /* stored either way */ } }
+    }
+    return json({ ok: true }, status);
   }
 
   // A new viewer: accept the socket (hibernatable, so an idle object costs
