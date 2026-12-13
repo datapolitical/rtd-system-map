@@ -1977,22 +1977,27 @@ test('#349 scope: from sheet 2 (zoom 12) up part-time streets are styled exactly
 });
 
 test('unslivered carries a dropped side route only over the stretch it ran beside the kept street (#451)', () => {
-  // A block 12 by 200 px: the short bottom side (route SIDE) is the side not drawn.
-  // It runs beside Broadway (the long west side, route TRUNK) only at Broadway's south
-  // end, so SIDE must not be drawn along the rest of Broadway.
+  // Broadway (TRUNK, the long west side) and the dropped east side enclose a thin strip:
+  // the east side's SIDE stretch runs beside Broadway (8 px east, y 0..120), then the side
+  // leaves diagonally to Broadway's north end. PART is on the short rung into Broadway's
+  // south corner only: it meets Broadway at that one corner, and must not be drawn along
+  // Broadway at all — pooling PART's stretch with SIDE's (the old behaviour) drew it
+  // along SIDE's stretch, with the fold distance widening both.
   const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
   const out = unslivered([
     st('TRUNK', 'c15', [[0, 0], [0, 200]]),
-    st('TOP', 'c15', [[0, 200], [12, 200]]),
-    st('PAR', 'c15', [[12, 200], [12, 0]]),
-    st('SIDE', 'c60', [[12, 0], [0, 0]]),
+    st('PART', 'c60', [[0, 0], [8, 0]]),
+    st('SIDE', 'c60', [[8, 0], [8, 120]]),
+    st('DIAG', 'c15', [[8, 120], [0, 200]]),
     st('WEXT', 'c30', [[0, 0], [-10, 0]]),
     st('NEXT', 'c30', [[0, 200], [0, 210]]),
-    st('EEXT', 'c30', [[12, 200], [22, 200]]),
-    st('SEXT', 'c30', [[12, 0], [12, -10]]),
-  ], 1000, 8, 2);
-  const onBroadway = out.filter((o) => o.path.every((pt) => pt[0] === 0) && o.path.some((pt) => pt[1] > 20));
-  assert.ok(onBroadway.length, 'Broadway beyond the dropped side is still drawn');
-  assert.ok(onBroadway.every((o) => !o.routes.split(' ').includes('SIDE')), `SIDE drawn on Broadway far from where it ran: ${onBroadway.map((o) => o.routes).join(',')}`);
-  assert.ok(out.some((o) => o.routes.split(' ').includes('SIDE') && o.routes.split(' ').includes('TRUNK')), 'SIDE still carried where it ran beside Broadway');
+    st('EEXT', 'c30', [[8, 120], [18, 120]]),
+  ], 1000, 10, 2);
+  const onBroadway = out.filter((o) => o.path.every((pt) => pt[0] === 0));
+  assert.ok(onBroadway.length, 'Broadway is still drawn');
+  const far = onBroadway.filter((o) => o.path.every((pt) => pt[1] >= 120));
+  assert.ok(far.length, 'Broadway beyond the dropped side is still drawn');
+  assert.ok(far.every((o) => !o.routes.split(' ').includes('SIDE')), `SIDE drawn on Broadway far from where it ran: ${far.map((o) => o.routes).join(',')}`);
+  assert.ok(onBroadway.every((o) => !o.routes.split(' ').includes('PART')), `PART drawn on Broadway, where it only met it at the corner: ${onBroadway.map((o) => o.routes).join(',')}`);
+  assert.ok(out.some((o) => o.routes.split(' ').includes('SIDE') && o.routes.split(' ').includes('TRUNK') && o.path.some((pt) => pt[1] < 120)), 'SIDE still carried where it ran beside Broadway');
 });

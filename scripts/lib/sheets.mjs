@@ -1888,34 +1888,60 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       const dropped = drop.filter((side) => beside(r.o, side)).flat().map((x) => x.o);
       const routes = routesOf(dropped);
       if (!routes.length) continue;
-      const all = [...new Set([...String(r.o.st.routes).split(' '), ...routes])];
+      const own = String(r.o.st.routes).split(' ').filter(Boolean);
+      const all = [...new Set([...own, ...routes])];
       const cls = CLASS_ORDER[Math.max(rank(r.o), top)];
-      // The dropped routes are carried only over the stretch they ran beside this street
-      // (#451: a route meeting a long trunk at its end was drawn along the whole trunk).
-      // Covered points give that stretch; split the kept street there so pieces outside
-      // it keep their own routes alone.
-      const along = [];
-      for (const o of dropped) for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= slim + snap) along.push(hit.along); }
-      along.sort((a, b) => a - b);
+      // Each dropped route is carried only over the stretch its own streets ran beside
+      // this street, split there so pieces outside it keep their own routes alone (#451:
+      // pooling every dropped street's stretch drew a route that only met this street at
+      // a corner — FF at the south end of the AB street, Bound at the end of the chord —
+      // along the whole street, because other dropped streets ran beside it all the way).
+      // A route's stretch is where its dropped streets' points lie within slim+snap of
+      // this street, by their place along it.
       const total = r.o.len;
-      // Runs of covered points separated by a gap: carry over each run, not between runs.
-      const reachPx = slim + snap;
-      const runs = [];
-      for (const a of along) {
-        const lo = Math.max(0, a - reachPx), hi = Math.min(total, a + reachPx);
-        if (!runs.length || lo - runs.at(-1)[1] > reachPx) runs.push([lo, hi]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], hi);
-      }
-      const cuts = [...new Set([0, ...runs.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
-      const covered = (mid) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6);
-      if (cuts.length <= 2 || runs.some(([lo, hi]) => lo <= 1 && hi >= total - 1)) {
+      const runsOf = (route) => {
+        const along = [];
+        for (const o of dropped) if (String(o.st.routes).split(' ').includes(route)) for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= slim + snap) along.push(hit.along); }
+        along.sort((a, b) => a - b);
+        // Widened by slim+snap each way, as the pooled stretch was: a dropped street
+        // drifting just past slim+snap from this one still runs beside it there, and
+        // its last within-reach point is not where it leaves this street.
+        const runs = [];
+        const reachPx = slim + snap;
+        for (const a of along) {
+          const lo = Math.max(0, a - reachPx), hi = Math.min(total, a + reachPx);
+          if (!runs.length || lo - runs.at(-1)[1] > reachPx) runs.push([lo, hi]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], hi);
+        }
+        return runs;
+      };
+      const byRoute = new Map(routes.map((route) => [route, runsOf(route)]));
+      const coversWhole = (route) => byRoute.get(route).some(([lo, hi]) => lo <= 1 && hi >= total - 1);
+      // The kept street is cut where the dropped streets together ran beside it (their
+      // pooled stretch), as before; each route is then carried only on the pieces its
+      // own stretch covers. Cutting per route instead moved every later strip's corners.
+      const pooled = [];
+      for (const o of dropped) for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= slim + snap) pooled.push(hit.along); }
+      pooled.sort((a, b) => a - b);
+      const pooledRuns = [];
+      for (const a of pooled) { if (!pooledRuns.length || a - pooledRuns.at(-1)[1] > Math.max(4, 2 * (slim + snap))) pooledRuns.push([a, a]); else pooledRuns.at(-1)[1] = a; }
+      if (routes.every(coversWhole)) {
         r.o.st = { ...r.o.st, routes: all.join(' '), n: Math.max(r.o.st.n ?? 0, all.length), cls };
         continue;
       }
+      const cuts = [...new Set([0, total, ...pooledRuns.flat()].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
+      // A route is carried on a piece only where its own stretch covers most of the
+      // piece: a stretch pooled from other routes is not one it ran beside this street
+      // over, and neither is the widened reach of a point where it only met this street
+      // at a corner (FF at the AB street's south end, Bound at the chord's end).
+      const carried = (from, to) => routes.filter((route) => {
+        const covered = byRoute.get(route).reduce((n, [lo, hi]) => n + Math.max(0, Math.min(hi, to) - Math.max(lo, from)), 0);
+        return covered >= 0.6 * (to - from);
+      });
       const pieces = [];
       for (let i = 0; i + 1 < cuts.length; i++) {
         if (cuts[i + 1] - cuts[i] < 0.5) continue;
-        const has = covered((cuts[i] + cuts[i + 1]) / 2);
-        pieces.push({ from: cuts[i], to: cuts[i + 1], routes: has ? all : String(r.o.st.routes).split(' '), has });
+        const got = carried(cuts[i], cuts[i + 1]);
+        pieces.push({ from: cuts[i], to: cuts[i + 1], routes: [...new Set([...own, ...got])], has: got.length > 0 });
       }
       if (!pieces.length) continue;
       const ends = [r.o.a];
