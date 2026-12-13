@@ -71,7 +71,7 @@ test('state widths equal the previous route expressions across real style layers
   const current = harness(); forgetLiveNow(); applyLiveNow(current.map, tiers, new Map(), {});
   assert.deepEqual(validateStyleMin(current.style), []);
   const ev = (expr, props, zoom, featureState) => {
-    const result = createExpression(expr);
+    const result = createExpression(expr, 'layers[live-state-test].paint.line-width');
     assert.equal(result.result, 'success');
     const value = result.value.evaluate({ zoom }, { type: 2, properties: props }, featureState);
     assert.equal(typeof value, 'number');
