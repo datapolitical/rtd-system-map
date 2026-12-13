@@ -57,13 +57,22 @@ export function stopBearing(tangent, travel, step = 15) {
  * which no trip calls at, #168), so a stop is kept only where a trip on one of
  * the build's typical days stops. `known` is every stop id the GTFS feed has
  * and `called` the ones its trips call at. A stop the feed doesn't know is
- * kept: that is the two sources out of step, not a stop without service. When
- * fewer than `share` of the stops are known to the feed at all, the ids no
- * longer match and nothing is dropped (returns null).
+ * kept when none of its routes is one the feed carries: that is the two
+ * sources out of step, not a stop without service. But a stop the feed
+ * doesn't know whose routes the feed does carry is gone from the timetable
+ * entirely (#452), so it is dropped too. `feedRoutes` is the set of drawn
+ * lines the feed carries trips for, and `lineOf(code)` names the drawn line
+ * a stop-layer code belongs to (a family member such as FF1 belongs to FF).
+ * When fewer than `share` of the stops are known to the feed at all, the ids
+ * no longer match and nothing is dropped (returns null).
  */
-export function unservedStops(stops, known, called, share = 0.9) {
+export function unservedStops(stops, known, called, { feedRoutes = new Set(), lineOf = (code) => code, share = 0.9 } = {}) {
   const ids = stops.map((f) => String(f.properties.id));
   const matched = ids.filter((id) => known.has(id)).length;
   if (!ids.length || matched < share * ids.length) return null;
-  return new Set(ids.filter((id) => known.has(id) && !called.has(id)));
+  return new Set(ids.filter((id, i) => {
+    if (known.has(id)) return !called.has(id);
+    const codes = String(stops[i].properties.routes ?? '').split(/[,\s]+/).filter(Boolean);
+    return codes.some((code) => feedRoutes.has(lineOf(code)));
+  }));
 }

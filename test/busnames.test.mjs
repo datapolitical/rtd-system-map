@@ -116,6 +116,27 @@ test('a stop no trip calls at is dropped; one the feed does not know is kept; id
   assert.equal(unservedStops(stops, new Set(['1']), called), null, 'the layer and the feed no longer share ids: nothing dropped');
 });
 
+test('a stop the feed does not know but whose route it carries is dropped; one on a route outside the feed is kept (#452)', () => {
+  const stop = (id, routes) => ({ properties: { id, routes } });
+  const filler = Array.from({ length: 40 }, (_, i) => String(101 + i));
+  const stops = [
+    ...['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].map((id) => stop(id, '21')),
+    ...filler.map((id) => stop(id, '21')),
+    stop('11', '21, 53'), // not in stops.txt at all, but the feed carries 21 and 53
+    stop('12', 'FF1'), // family code for a drawn line the feed carries
+    stop('13', '99X'), // a route the feed does not carry: kept, out of step
+    stop('14', null), // no routes named: kept
+  ];
+  const known = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', ...filler]);
+  const called = new Set(known);
+  const feedRoutes = new Set(['21', '53', 'FF']);
+  const lineOf = (code) => (code === 'FF1' ? 'FF' : code);
+  assert.deepEqual([...unservedStops(stops, known, called, { feedRoutes, lineOf })].sort(), ['11', '12'],
+    'unknown stops on feed routes dropped (FF1 via its family line); unknown stops off the feed kept');
+  assert.deepEqual([...unservedStops(stops, known, called)].sort(), [],
+    'without feed routes nothing unknown is dropped, as before');
+});
+
 test('stop directions read as words', () => {
   assert.equal(heading('N'), 'Northbound');
   assert.equal(heading('W'), 'Westbound');

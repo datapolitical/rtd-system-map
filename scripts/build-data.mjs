@@ -229,7 +229,15 @@ async function main() {
   {
     const called = new Set([...stopTimes.values()].flatMap((t) => t.stops));
     const known = new Set(readCsv(gtfs.text['stops.txt']).map((s) => s.stop_id));
-    const unserved = unservedStops(geo.stops, known, called);
+    // A stop the feed doesn't know at all but whose routes it carries has no
+    // trips anywhere in the timetable (#452): dropped by unservedStops.
+    const byCodeEarly = new Map(gtfsRoutes.flatMap((r) => [r.route_id, r.route_short_name].filter(Boolean).map((c) => [c, groupOf.get(r.route_id)])));
+    for (const [code, name] of renamed) byCodeEarly.set(code, name);
+    const feedRoutes = new Set([...members].filter(([, found]) => found.length).map(([route]) => route));
+    const unserved = unservedStops(geo.stops, known, called, {
+      feedRoutes,
+      lineOf: (code) => (feedRoutes.has(code) ? code : byCodeEarly.get(code) ?? code),
+    });
     if (unserved === null) console.log('  STOPS NOT CHECKED FOR SERVICE: the stops layer and GTFS no longer share stop ids');
     else {
       geo.stops = geo.stops.filter((f) => !unserved.has(String(f.properties.id)));
