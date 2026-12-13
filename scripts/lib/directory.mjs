@@ -103,6 +103,7 @@ export function directory({ routes, stations, stops, facilities, service, busEnd
       ...(p.code ? { code: p.code } : {}),
       name: p.name,
       mode: p.mode,
+      ...(p.railKind ? { railKind: p.railKind } : {}),
       tier: p.tier,
       color: p.color,
       wk: p.wk,

@@ -73,21 +73,33 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
 
   if (railLine) {
     const disc = sample(LETTER_DISC, drawingId);
+    // One row per rail family present in the data (#507): commuter rail's letter sits in a
+    // rounded square, light rail's in a circle. Falls back to the first line when the data
+    // carries no kind (older builds).
+    const letterRows = () => {
+      const mk = (r, shape, label, sub) => ({
+        id: `rail-letter-${shape}`, label, sub,
+        swatch: {
+          kind: 'letterdisc', shape, radius: disc, chipRadius: sample(LETTER_CHIP, drawingId),
+          color: (r.color ? railInk(theme, r.color) : railLine).line, ink: (r.color ? railInk(theme, r.color) : railLine).ink, letter: r.route,
+          textSize: disc * LETTER_TEXT, ground: c.ground,
+        },
+      });
+      const commuter = rail.find((r) => r.railKind === 'commuter' && r.route);
+      const light = rail.find((r) => r.railKind !== 'commuter' && r.route);
+      if (commuter && light) return [
+        mk(light, 'disc', 'Light rail letter', 'a circle: the light rail line’s letter, on its line. Smaller circles by a station’s name are the lines that stop there'),
+        mk(commuter, 'square', 'Commuter rail letter', 'a rounded square: the commuter rail line’s letter, on its line. Smaller squares by a station’s name are the lines that stop there'),
+      ];
+      return railFirst?.route ? [mk(railFirst, railFirst.railKind === 'commuter' ? 'square' : 'disc', 'Letter bubble', 'the train line’s letter, on its line. Smaller bubbles by a station’s name are the lines that stop there')] : [];
+    };
     sections.push({
       id: 'trains', title: 'Trains', rows: [
         {
           id: 'rail-solid', label: 'Train line', sub: 'a solid line in the line’s colour',
           swatch: { kind: 'rail', width: w, rim: sample(GAP, drawingId), color: railLine.line },
         },
-        ...(railFirst?.route ? [{
-          id: 'rail-letter', label: 'Letter bubble',
-          sub: 'the train line’s letter, on its line. Smaller bubbles by a station’s name are the lines that stop there',
-          swatch: {
-            kind: 'letterdisc', radius: disc, chipRadius: sample(LETTER_CHIP, drawingId),
-            color: railLine.line, ink: railLine.ink, letter: railFirst.route,
-            textSize: disc * LETTER_TEXT, ground: c.ground,
-          },
-        }] : []),
+        ...letterRows(),
         {
           id: 'station-mark', label: 'Train station',
           sub: 'a white tick across its lines, or a dot where one line stops',
@@ -223,7 +235,7 @@ function swatchHtml(s) {
     case 'rail':
       return lineBox(`<span style="position:relative;display:flex;align-items:center;justify-content:center;width:66px;height:${px(s.width + 2 * s.rim)};border-radius:${px((s.width + 2 * s.rim) / 2)}">${hLine(66, s.width, s.color)}</span>`);
     case 'letterdisc': {
-      const disc = (r, size) => `<span style="flex:none;display:grid;place-items:center;width:${px(2 * r)};height:${px(2 * r)};border-radius:50%;background:${s.color};border:1.5px solid ${s.ground};box-sizing:border-box;color:${s.ink};font-size:${px(size)};font-weight:800;line-height:1">${esc(s.letter)}</span>`;
+      const disc = (r, size) => `<span style="flex:none;display:grid;place-items:center;width:${px(2 * r)};height:${px(2 * r)};border-radius:${s.shape === 'square' ? '30%' : '50%'};background:${s.color};border:1.5px solid ${s.ground};box-sizing:border-box;color:${s.ink};font-size:${px(size)};font-weight:800;line-height:1">${esc(s.letter)}</span>`;
       return `<span style="display:flex;align-items:center;gap:8px;width:72px;justify-content:center">${disc(s.radius, s.textSize)}${disc(s.chipRadius, s.chipRadius * LETTER_TEXT)}</span>`;
     }
     case 'station': {

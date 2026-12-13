@@ -125,7 +125,7 @@ function capture(layers) {
   saved = new Map();
   groupStates = new Map();
   for (const layer of layers) {
-    if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|bus-part-time|bus-part-time-rim|bus-limited|pair-rim|pair-air|pair-air-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
+    if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|bus-part-time|bus-part-time-rim|bus-limited|pair-rim|pair-air|pair-air-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-square|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
     saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
   }
 }
@@ -284,7 +284,7 @@ export function captureLiveNow(map) {
     for (const id of [...saved.keys()]) if (!have.has(id)) saved.delete(id);
     for (const layer of layers) {
       if (saved.has(layer.id)) continue;
-      if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|bus-part-time|bus-part-time-rim|bus-limited|pair-rim|pair-air|pair-air-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
+      if (!/^(bus|bus-rim|bus-spine|bus-over|bus-over-rim|bus-over-spine|bus-part-time|bus-part-time-rim|bus-limited|pair-rim|pair-air|pair-air-spine|rail|rail-rim|rail-casing|letter|letter-disc|letter-square|letter-chip)-\d+(\.\d+)?$/.test(layer.id)) continue;
       saved.set(layer.id, { type: layer.type, paint: Object.fromEntries(PAINT.map((p) => [p, layer.paint?.[p]])), filter: layer.filter });
     }
   }
@@ -325,7 +325,7 @@ export function applyLiveNow(map, tiers, modes = new Map(), groups = null) {
       orig.railKey = railKey;
       continue;
     }
-    if (kind === 'letter' || kind === 'letter-disc' || kind === 'letter-chip') {
+    if (kind === 'letter' || kind === 'letter-disc' || kind === 'letter-chip' || kind === 'letter-square') {
       if (orig.railKey === railKey) continue;
       if (orig.filter !== undefined) setFilterIfChanged(map, layer.id, notRunningRail.length ? ['all', orig.filter, ['!', ['in', ['get', 'route'], ['literal', notRunningRail]]]] : orig.filter);
       orig.railKey = railKey;

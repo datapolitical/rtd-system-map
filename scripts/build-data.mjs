@@ -260,11 +260,17 @@ async function main() {
     const f = frequency.get(p.route) ?? {};
     if (f.weekday?.windows) otherTimes.set(p.route, f.weekday.windows);
     const rail = found.length > 0 && found.every((r) => isRail(r.route_type));
+    // Commuter vs light rail from GTFS route_type (#507, from #316): 2 is commuter rail, 0/1 light/subway.
+    // A route whose GTFS rows mix the two kinds must fail loudly, never be guessed at.
+    const kinds = new Set(found.map((r) => String(r.route_type) === '2' ? 'commuter' : 'light'));
+    if (rail && kinds.size > 1) throw new Error(`route ${p.route} mixes commuter and light rail route_types: ${found.map((r) => r.route_type).join(',')}`);
+    const railKind = rail ? [...kinds][0] : undefined;
     const color = rail && found.map((r) => r.route_color).find(Boolean);
     const textColor = rail && found.map((r) => r.route_text_color).find(Boolean);
     Object.assign(p, {
       gtfs: found.map((r) => r.route_short_name || r.route_id).join(' '),
       mode: rail ? 'rail' : 'bus',
+      ...(railKind ? { railKind } : {}),
       color: color ? `#${color}` : null,
       text_color: textColor ? `#${textColor}` : null,
       tier: found.length ? tierOf(f.weekday) : 'unknown',

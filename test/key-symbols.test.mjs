@@ -18,7 +18,7 @@ import {
 import { STREET_CLASSES } from '../public/js/frequency.js';
 
 const colors = ['#57C1E9', '#552683'];
-const rail = [{ route: 'A', color: '#57C1E9' }, { route: 'E', color: '#552683' }];
+const rail = [{ route: 'A', color: '#57C1E9', railKind: 'commuter' }, { route: 'E', color: '#552683', railKind: 'light' }];
 const groupLetters = ['X', 'Y', 'Z'];
 const at = (drawingId, theme = 'dark') => keySections({ theme, drawingId, colors, rail, groupLetters });
 const rows = (sections) => sections.flatMap((s) => s.rows);
@@ -30,7 +30,7 @@ test('at drawing 3 (z14) every Network-mode transit symbol has a key row', () =>
   const ids = rows(at(3)).map((r) => r.id);
   for (const id of [
     'freq-busiest', 'freq-top', 'freq-mid', 'freq-quiet', // frequency, busiest first
-    'rail-solid', 'rail-letter', 'station-mark',
+    'rail-solid', 'rail-letter-disc', 'rail-letter-square', 'station-mark',
     'marked-dash', 'express-shield', 'airport-plane', 'bus-numbers', 'hall',
     'letter-square',
   ]) assert.ok(ids.includes(id), `missing key row ${id} at z14`);
@@ -95,9 +95,13 @@ test('rail swatches equal the rail layer at that drawing', () => {
   assert.equal(row.swatch.width, w);
   assert.equal(row.swatch.rim, sample(GAP, 3));
   assert.equal(row.swatch.color, line);
-  const letter = byId(at(3, theme), 'rail-letter');
+  const letter = byId(at(3, theme), 'rail-letter-square');
   assert.equal(letter.swatch.radius, sample(LETTER_DISC, 3));
   assert.equal(letter.swatch.letter, 'A', 'the bubble carries a real line letter from the data');
+  const lightLetter = byId(at(3, theme), 'rail-letter-disc');
+  assert.equal(lightLetter.swatch.letter, 'E');
+  assert.equal(lightLetter.swatch.shape, 'disc');
+  assert.equal(letter.swatch.shape, 'square');
   assert.equal(letter.swatch.textSize, sample(LETTER_DISC, 3) * LETTER_TEXT);
   // And the map's own rail layer at zoom 14 carries that same width.
   const style = sheetStyle(theme, [], colors, { continuous: true, only: [3] });
