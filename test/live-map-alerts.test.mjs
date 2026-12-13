@@ -158,20 +158,22 @@ const atZoomValue = (expr, z) => {
 
 test('a closed and an elevator mark on one stop do not sit on each other', async () => {
   const { alertLayers } = await import('../public/js/live.js');
-  const at = (id) => { const l = alertLayers().find((x) => x.id === id).layout; return l['icon-offset'].at(-1)[1].map((v) => v * atZoomValue(l['icon-size'], 14)); }; // the offset a mark has when nothing moved it (live-places.js), at full size
-  const [c, e] = [at('live-alert-closed'), at('live-alert-elevator')];
-  assert.ok(Math.hypot(c[0] - e[0], c[1] - e[1]) >= 14, 'centres are at least a badge diameter apart');
+  for (const z of [10, 14]) {
+    const at = (id) => { const l = alertLayers().find((x) => x.id === id).layout; const size = atZoomValue(l['icon-size'], z); return { c: l['icon-offset'].at(-1)[1].map((v) => v * size), r: 10 * size }; }; // badge radius 10px at size 1 (live-places.js HALF)
+    const c = at('live-alert-closed'), e = at('live-alert-elevator');
+    assert.ok(Math.hypot(c.c[0] - e.c[0], c.c[1] - e.c[1]) >= c.r + e.r, `centres are at least a badge diameter apart at z${z}`);
+  }
 });
 
-test('alert marks are smaller and fainter below z14 but still drawn, and full-size from z14 (#447)', async () => {
-  const { alertLayers } = await import('../public/js/live.js');
+test('alert marks are quieter in Live at every zoom but still drawn (#447)', async () => {
+  const { alertLayers, LIVE_ALERT_CAP } = await import('../public/js/live.js');
   for (const { id, layout, paint } of alertLayers()) {
     assert.equal(layout['icon-allow-overlap'], true, `${id} still draws every alert`);
     const sizes = [10, 11, 13, 14].map((z) => atZoomValue(layout['icon-size'], z));
     const opacities = [10, 11, 13, 14].map((z) => atZoomValue(paint['icon-opacity'], z));
     for (let i = 1; i < sizes.length; i++) assert.ok(sizes[i] > sizes[i - 1], `${id} grows with zoom`);
-    assert.ok(sizes[0] <= sizes[3] * 0.55, `${id} is about half size at z10`);
-    assert.ok(opacities[0] < 0.75 && opacities[3] === 1, `${id} is faded at z10 and full colour from z14`);
+    assert.ok(sizes[0] <= sizes[3] * 0.55, `${id} is about half its z14 size at z10`);
+    assert.ok(opacities[0] < 0.75 && opacities[3] === LIVE_ALERT_CAP, `${id} stays faded in Live even at z14`);
   }
   const route = alertLayers().find((l) => l.id === 'live-alert-routes');
   assert.ok(atZoomValue(route.layout['text-size'], 10) < atZoomValue(route.layout['text-size'], 14), 'route tag text follows the ramp');

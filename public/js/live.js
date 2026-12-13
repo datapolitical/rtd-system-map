@@ -98,6 +98,8 @@ function scaledBy(ramp, value) {
   return ['interpolate', ['linear'], ['zoom'], ...ramp.flatMap(([z, k]) => [z, ['*', value, k]])];
 }
 const scaled = (ramp, base) => (ramp.length === 1 ? base : ['interpolate', ['linear'], ['zoom'], ...ramp.flatMap(([z, k]) => [z, base * k])]);
+/** Live draws alert marks at this share of their Go size, faded alike (#447); Go raises them to full. */
+export const LIVE_ALERT_CAP = 0.62;
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export const underLabels = (layer) => layer.id === 'live-alert-routes';
 export const LIGHT_FADE = 0.4, DARK_FADE = 0.78;
@@ -116,13 +118,15 @@ export function alertLayers() {
   const placed = (home) => ['case', ['has', 'off'], ['array', 'number', 2, ['get', 'off']], ['literal', home]];
   const shown = (kind) => ['all', ['==', ['get', 'kind'], kind], ['!=', ['get', 'hide'], true]];
   const common = { 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-size': 1 };
-  // Below z14 alert marks are secondary to the vehicles and the lines (#447, Principle 5): about half
-  // their full size at z10, growing to full size and full colour only from z14. Every alert still
-  // draws (`icon-allow-overlap` stays on) — only its size and opacity step back, like the vehicle
-  // capsules' zoom ramps above. The route tag text follows the same ramp.
+  // In Live an alert mark is secondary to the vehicles and the lines at every zoom (#447, Principle 5;
+  // Chris 2026-12-13): capped at LIVE_ALERT_CAP of its Go size and faded, on top of the same low-zoom
+  // ramp the vehicle capsules use (about half that again at z10, reaching the cap at z14). Every alert
+  // still draws (`icon-allow-overlap` stays on) and tapping it still shows it — only size and opacity
+  // step back. In Go a rider heading for a bus needs a closed stop to shout, so Go's quiet map raises
+  // these marks to full size and full colour instead of fading them (quietMap, below).
   const atZoom = (stops) => ['interpolate', ['linear'], ['zoom'], ...stops.flat()];
-  const alertOpacity = atZoom([[10, 0.6], [11, 0.72], [13, 0.88], [14, 1]]);
-  const alertSize = (full) => atZoom([[10, full * 0.5], [11, full * 0.62], [13, full * 0.85], [14, full]]);
+  const alertOpacity = atZoom([[10, 0.5], [11, 0.55], [13, 0.6], [14, LIVE_ALERT_CAP]]);
+  const alertSize = (full) => atZoom([[10, full * LIVE_ALERT_CAP * 0.5], [11, full * LIVE_ALERT_CAP * 0.62], [13, full * LIVE_ALERT_CAP * 0.85], [14, full * LIVE_ALERT_CAP]]);
   return [
     { id: 'live-alert-routes', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
       filter: shown('route'), layout: { ...common, 'icon-image': 'live-alert', 'icon-allow-overlap': true, 'icon-offset': placed([0, 0]), 'icon-size': alertSize(1), 'text-optional': true, 'text-field': ['get', 'route'],
@@ -500,7 +504,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     } catch { return null; } // a style still loading: the next refresh draws it
   }
   const decorate = (data) => decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor);
-  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings, lettered stops and alert badges step back so
+  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and lettered stops step back so
   // the vehicles heading their way are what the eye lands on. Paint only. It is applied when Go starts and again by install()
   // (a drawing or a style was added: its layers are new), never on a refresh; leaving Go puts each value back.
   const QUIET = 0.45;
@@ -514,10 +518,29 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     const first = v[0] === 'step' ? 2 : 4; // a step's outputs are at 2, 4, 6…; an interpolate's at 4, 6, 8…
     return v.map((x, i) => (i >= first && (i - first) % 2 === 0 ? ['*', QUIET, x] : x));
   }
+  // In Go an alert mark steps UP, not back (#447, Chris 2026-12-13): a rider heading for a bus must see
+  // that their stop is closed. Full size and full colour while Go is on; Live's quieter values return after.
+  const alertProminentSize = (id) => id.includes('-closed') ? 0.72 : id.includes('-elevator') ? 0.85
+    : ['interpolate', ['linear'], ['zoom'], 10, 0.7, 13, 1];
   function quietMap() {
     for (const id of map.getLayersOrder?.() ?? []) {
       const l = map.getLayer(id);
       if (!l) continue;
+      if (id.startsWith('live-alert')) {
+        const sizeKey = `${id}|icon-size@layout`, keptSize = quietWas.get(sizeKey), nowSize = l.layout?.['icon-size'];
+        const oursSize = keptSize && same(nowSize, keptSize.set);
+        if (goQuiet && !oursSize && typeof map.setLayoutProperty === 'function') {
+          const set = alertProminentSize(id); quietWas.set(sizeKey, { was: nowSize, set }); map.setLayoutProperty(id, 'icon-size', set);
+        } else if (!goQuiet && oursSize && typeof map.setLayoutProperty === 'function') map.setLayoutProperty(id, 'icon-size', keptSize.was ?? null);
+        for (const prop of ['icon-opacity', 'text-opacity']) {
+          if (l.paint?.[prop] === undefined && map.getPaintProperty?.(id, prop) === undefined) continue;
+          const key = `${id}|${prop}`, now = map.getPaintProperty(id, prop), kept = quietWas.get(key);
+          const ours = kept && same(now, kept.set);
+          if (goQuiet && !ours) { quietWas.set(key, { was: now, set: 1 }); map.setPaintProperty(id, prop, 1); }
+          else if (!goQuiet && ours) map.setPaintProperty(id, prop, kept.was ?? null);
+        }
+        continue;
+      }
       const drawn = typeof l.source === 'string' && /^(sheet-|routes-)/.test(l.source);
       // RTD's lettered stops (X, Y, Z squares: `group-stop` and `stop-letter` of each drawing) step back with the lines (#470);
       // place and street names stay as they are.
