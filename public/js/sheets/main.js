@@ -12,6 +12,7 @@ import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { initLocate, keyBottomAnchor } from '../locate.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout } from './keepout.js';
+import { keyNameLayerIds, keyAlertLayerIds, distinctCount, chooseSlot, coversProtected } from './key-slot.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -866,7 +867,8 @@ function placeCard({ station, lettered, stop, feature, departureRoute }, { focus
 // Where RTD letters its stops (downtown's 15th and 17th Streets), the table saying which routes
 // stop at which letter is a key on the screen, not a plate on the map: it shows whenever one of
 // the lettered stops is in view, in whichever corner of the screen is free of them, the open
-// card and the controls, and fades out while the map moves when its corner covers a stop or the
+// card and the controls, covering no place or station name or Live alert mark where a corner
+// avoids them (#431), and fades out while the map moves when its corner covers a stop or the
 // stops go off the screen, to fade in again, moved if need be, once the map stops (Chris,
 // 2026-11-25: "it should always be on screen when it is supposed to be on screen"). The build
 // says where each group's stops are on each sheet (sheets.json, groups). A tap opens its table
@@ -957,14 +959,28 @@ function slotFree(slot, stops) {
   }
   return true;
 }
+// How much of a corner a rider would lose under the key, as actually drawn (#431): the
+// place, station, hall and landmark names and the Live alert marks (a closed stop's X
+// first among them) whose placed words or icons meet the corner's rectangle, counted
+// once each however many tiles they came from (key-slot.js). A symbol query returns the
+// placed symbol meeting the rectangle, glyphs and icons, not just its anchor point, so
+// a name that runs into the corner counts though its point stands outside it. Only the
+// key moves for these: names and marks are never shifted or hidden for it.
+function slotProtected(slot) {
+  const r = slotRect(slot);
+  const layers = map.getStyle().layers;
+  const drawn = (ids) => {
+    const present = ids.filter((id) => !map.getLayer || map.getLayer(id));
+    return present.length ? distinctCount(map.queryRenderedFeatures([[r.left, r.top], [r.right, r.bottom]], { layers: present })) : 0;
+  };
+  return { names: drawn(keyNameLayerIds(layers)), marks: drawn(keyAlertLayerIds(layers)) };
+}
 // How much of the network a corner would cover: the sheet's lines, stops and areas drawn in its
-// rectangle. Not its lettering: a query over a symbol layer evaluates the layer's layout on the
-// tile's copy of each feature, whose list-valued properties (a name's offset) are strings, and
-// MapLibre warns of each.
+// rectangle, after the names and marks above (key-slot.js scores protected coverage first).
 function slotCovers(slot) {
   const r = slotRect(slot);
   const layers = map.getStyle().layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
-  return map.queryRenderedFeatures([[r.left, r.top], [r.right, r.bottom]], { layers }).length;
+  return { ...slotProtected(slot), network: map.queryRenderedFeatures([[r.left, r.top], [r.right, r.bottom]], { layers }).length };
 }
 function keyShown(on) {
   keyBox.classList.toggle('off', !on);
@@ -979,7 +995,11 @@ function keyMoving() {
   keyShown(!(shown?.key) && stops.length > 0 && !!keySlot && slotFree(keySlot, stops));
 }
 // Once the map stops (or the card opens or closes): the group whose stops are in view, in its
-// corner if that is still free, or else in the free corner covering the least of the network.
+// corner if that is still free of its stops and covers no place or station name or Live alert
+// mark, or else in the free corner covering the least of those first, then of the network. A
+// name the map has slid under the key, or a closure mark Live has just drawn there, sends it
+// moving; if every free corner covers a name or mark, the least-covering one is taken and the
+// key stays on screen (#431). Only the key moves.
 function placeKey() {
   if (!keyBox || !map.isStyleLoaded()) return;
   const stops = keyStops();
@@ -995,10 +1015,8 @@ function placeKey() {
   }
   const free = SLOTS.filter((slot) => slotFree(slot, stops[g]));
   if (!free.length) return keyShown(false);
-  if (!free.includes(keySlot)) {
-    const covers = free.map(slotCovers);
-    keySlot = free[covers.indexOf(Math.min(...covers))];
-  }
+  const keep = keySlot && free.includes(keySlot) && !coversProtected(slotProtected(keySlot));
+  if (!keep) keySlot = chooseSlot(free, slotCovers);
   const r = slotRect(keySlot);
   const moved = keyBox.dataset.slot !== keySlot;
   // A key that moves corner is set there unseen, then fades in.

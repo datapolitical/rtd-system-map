@@ -2906,9 +2906,15 @@ How it is built:
   the top edge, bottom left and right above the sheet and theme buttons) it
   takes one clear of the lettered stops and of the open card, keeps it while
   it stays clear, and otherwise moves to the clear corner covering the least
-  of the network. While the map moves it stays where it is and fades out if
-  its corner comes over a stop or the stops leave the screen; once the map
-  stops it fades in again, moved if need be. A tap opens the full table on
+  of what a rider would lose under it: a place or station name, or a Live
+  alert mark (a closed stop's X first), counts before the network lines, as
+  actually drawn, so a corner covering none beats any corner covering some,
+  and if every clear corner covers one the least-covering corner is taken
+  and the key stays on screen (#431). Only the key moves: names, alert marks
+  and vehicles are never shifted or hidden for it. While the map moves it
+  stays where it is and fades out if its corner comes over a stop or the
+  stops leave the screen; once the map stops it fades in again, moved if
+  need be. A tap opens the full table on
   the card, and the key goes while that card is open. A picked route is
   marked in its row: its number as the card's pressed chip, its letter's
   square ringed. The build gives each sheet's lettered stops' places in
