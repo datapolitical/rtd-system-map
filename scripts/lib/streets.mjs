@@ -215,6 +215,14 @@ const DETOUR = 2.5;
 // (a cloverleaf's whole interior); as the batch's laps (generalize.mjs,
 // THROUGH_CLOSE).
 const DETOUR_CLOSE = 100;
+// A lap (above) is a detour at three times the straight way, ends and reach
+// bounded by these: past them the stretch is a road in its own right.
+const LAP_TIMES = 3;
+const LAP_CLOSE = 300;
+const LAP_REACH = 500;
+// A terminal spur curling more than this many times the straight way from
+// its junction to its end is drawn straight.
+const SPUR_CURL = 1.3;
 const LOOP_REACH = 220;
 const LOOP_MIN = 60;
 const PLACE_NEAR = 250;
@@ -374,7 +382,7 @@ function simplifyLoops(graph, places = [], stops = []) {
     for (let k = 1; k < chain.length; k++) len += dist(nodes[chain[k - 1]], nodes[chain[k]]);
     if (len < LOOP_MIN) continue;
     const reach = Math.max(...chain.map((n) => dist(nodes[n], nodes[u])));
-    if (reach > LOOP_REACH) continue;
+    const chord = dist(nodes[u], nodes[v]);
     const set = new Set(e.stretches);
     const drop = (list) => {
       for (const j of list) {
@@ -382,6 +390,27 @@ function simplifyLoops(graph, places = [], stops = []) {
         edges[j].stretches = new Set();
       }
     };
+    // A lap between two junctions (Union Station, #518): a stretch three
+    // times longer than the way straight between its ends is the bus going
+    // round the block to come back, ends no more than LAP_CLOSE apart and
+    // reaching no farther than LAP_REACH. DETOUR_CLOSE above is too small
+    // for it and the straight across it is the turn the bus makes, so it is
+    // drawn straight whatever riders board on the lap. A terminal spur
+    // (one loose end) that ends within PLACE_NEAR of a place and curls more
+    // than SPUR_CURL times the straight way is the ramp into that place
+    // (Union Station's bus concourse): the line ends at the place drawn
+    // straight to it, not round the ramp.
+    const looseU = liveAt(u).length === 1;
+    const looseV = liveAt(v).length === 1;
+    const lap = u !== v && chord > 0 && len >= LAP_TIMES * chord && chord <= LAP_CLOSE && reach <= LAP_REACH;
+    const spurEnd = looseU !== looseV ? nodes[looseU ? u : v] : null;
+    const spur = spurEnd && len >= SPUR_CURL * chord && places.some((q) => dist(spurEnd, q) <= PLACE_NEAR);
+    if (lap || spur) {
+      drop(chainEdges);
+      add(u, v, set);
+      continue;
+    }
+    if (reach > LOOP_REACH) continue;
     if (u === v) {
       // A loop back to where it left: a turn there, if it hangs off a line.
       if (liveAt(u).length < 3) continue;

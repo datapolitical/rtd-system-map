@@ -109,6 +109,32 @@ test('DETOUR_CLOSE: a detour whose ends are 90 m apart is drawn straight, one wh
   assert.ok(Math.abs(lengthM(off[0]) - 410) < 5, `${lengthM(off[0])} m`);
 });
 
+// Fails if LAP_TIMES/LAP_CLOSE are taken out (#518, Union Station): a lap
+// three and a half times the straight way between its ends, ends 200 m
+// apart (past DETOUR_CLOSE), is drawn straight; one only 2.3 times is not.
+test('LAP: a long lap between two junctions is drawn straight, a shorter ratio stays', () => {
+  const lap = (leg, gap) => streets([route('2', [m(0, 0), m(2000, 0)]), route('1', [m(0, 0), m(500, 0), m(500, leg), m(500 + gap, leg), m(500 + gap, 0), m(2000, 0)])]);
+  const near = lap(250, 200);
+  assert.ok(northmost(near) < 1, `the lap is still drawn, to y = ${northmost(near).toFixed(0)} m`);
+  const far = lap(130, 200);
+  assert.ok(Math.abs(northmost(far) - 130) < 2, `the shorter lap is drawn as it is, to y = ${northmost(far).toFixed(0)} m`);
+});
+
+// Fails if the terminal-spur rule is taken out (#518): a spur curling into a
+// place within PLACE_NEAR is drawn straight to its end; the same spur with
+// no place near keeps its curl.
+test('terminal spur: a curl ending by a place is drawn straight, one ending nowhere is not', () => {
+  const spurRoute = [route('2', [m(0, 0), m(2000, 0)]), route('1', [m(500, 0), m(500, 200), m(700, 200), m(700, 80)])];
+  const near = buildStreets(spurRoute, new Map(), { precision: 6, places: [spot(700, 80)] }).streets;
+  const nearOne = withRoutes(near, '1');
+  assert.equal(nearOne.length, 1, near.map((f) => f.properties.routes).join(' | '));
+  assert.ok(northmost(nearOne) < 100, `the spur is still drawn round the ramp, to y = ${northmost(nearOne).toFixed(0)} m`);
+  assert.ok(Math.abs(lengthM(nearOne[0]) - Math.hypot(200, 80)) < 5, `${lengthM(nearOne[0]).toFixed(0)} m`);
+  const far = buildStreets(spurRoute, new Map(), { precision: 6, places: [spot(3000, 3000)] }).streets;
+  const farOne = withRoutes(far, '1');
+  assert.ok(reaches(farOne, 500, 200), 'the curl is gone');
+});
+
 // Fails if the tag is not written, or a street the same in both graphs is tagged too.
 test('zoom tags: a street the same in both graphs has none, a divided road is all tagged', () => {
   // Route 2 is a street of its own, 500 m north of route 1's divided road.
