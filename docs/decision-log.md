@@ -2350,3 +2350,4 @@ not yet explained and stays open on #417.
   stands `nameBarSlack` px farther off, at one-bar stations too. Names that
   could be kept only far out, or across the PD street, came off their bars
   there; they now take the plain place.
+- 2026-12-13: Vehicle pills are one size for every vehicle in Live and Go (#535, Chris): size tiers (Go 13/11/10px by list position, Live rail 13px vs bus 12px) carried no meaning a rider could read. In Go, the vehicles RTD predicts will stop at the stop the rider is at carry a gold ring instead of the usual ring; gold only when one stop is clearly the rider's (riderStop in go.js), never when two stops are nearly as near, and never for estimated or rest vehicles (Principle 1). Live has no gold ring.
