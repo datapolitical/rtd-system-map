@@ -1223,6 +1223,25 @@ export function letters(lines, marks, sheet) {
         if (mine.some((m) => m.i === i)) from = i;
         else if ((i - from) * 2 >= 2 * every && !mine.some((m) => m.i > i && (m.i - i) * 2 < every) && fits(i, false)) { put(i); from = i; }
       }
+      // A stretch longer than the usual spacing still without a letter goes blank when
+      // dense station bars leave nowhere the preferred clearance (#3: the W line's
+      // closely-spaced stations on the opening view). Give each such stretch one letter
+      // at its clearest point, at the minimum clearance, clear of other letters.
+      {
+        const bounds = [0, ...mine.map((m) => m.i).sort((x, y) => x - y), pts.length - 1];
+        for (let g = 0; g + 1 < bounds.length; g++) {
+          const [a, b] = [bounds[g], bounds[g + 1]];
+          if ((b - a) * 2 <= every * 1.5) continue;
+          const room = (p) => Math.min(...stops.map((s) => dist(s, p)), ...placed.map((s) => dist(s.at, p)), every);
+          let best = -1, bestRoom = -Infinity;
+          for (let i = a + 1; i < b; i++) {
+            if (!fits(i, false, clear)) continue;
+            const r = room(pts[i]);
+            if (r > bestRoom) { bestRoom = r; best = i; }
+          }
+          if (best >= 0) put(best);
+        }
+      }
       // A short line wholly inside a shared pack still needs its own letter. The first pass
       // prefers open track; if there is none, use the clearest point on this line among its
       // neighbours rather than leaving it identified only by colour.
@@ -5115,9 +5134,13 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     const under = { ...railTag, ...(n.alts.length ? { under: bars(n.alts.flatMap((a) => a.routes)) } : {}), ...(n.left.length ? { cover: bars(n.left) } : {}) };
     for (const [k, [place, tag]] of [[n, under], ...n.alts.map((a) => [a, { ...railTag, alt: bars(a.routes) }])].entries()) {
       const nid = `${ni}.${k}`;
-      const reach = [place.box, ...place.letters.map((b) => { const r = SIZES.nameLetter[sheet.id]; return [b.at[0] - r, b.at[1] - r, b.at[0] + r, b.at[1] + r]; })];
-      const bx = [Math.min(...reach.map((b) => b[0])) - n.at[0], Math.min(...reach.map((b) => b[1])) - n.at[1], Math.max(...reach.map((b) => b[2])) - n.at[0], Math.max(...reach.map((b) => b[3])) - n.at[1]].map(fixed).join(',');
       const attachment = rail && !place.arrow ? rail.attach(n.at, String(m.lines).split(' ')) : { center: n.at, shift: [0, 0] };
+      // The measured box follows the chips as drawn (held, below): an end station's row is
+      // centred on the station across its end, at the height beside/under the name.
+      const rowCx = place.letters.length ? place.letters.reduce((s, b) => s + b.at[0], 0) / place.letters.length : 0;
+      const chipX = (b) => (m.end && place.letters.length ? attachment.center[0] + b.at[0] - rowCx : b.at[0]);
+      const reach = [place.box, ...place.letters.map((b) => { const r = SIZES.nameLetter[sheet.id]; return [chipX(b) - r, b.at[1] - r, chipX(b) + r, b.at[1] + r]; })];
+      const bx = [Math.min(...reach.map((b) => b[0])) - n.at[0], Math.min(...reach.map((b) => b[1])) - n.at[1], Math.max(...reach.map((b) => b[2])) - n.at[0], Math.max(...reach.map((b) => b[3])) - n.at[1]].map(fixed).join(',');
       const nameSize = n.minor ? SIZES.nameMinor : SIZES.name[sheet.id];
       const offset = rail ? place.offset.map((v, i) => v + attachment.shift[i] / nameSize) : place.offset;
       features.push(feature({ kind: 'station', shape: 'name', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines, minor: n.minor, text: place.text, anchor: place.anchor, offset, justify: place.justify, nid,
@@ -5133,7 +5156,11 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         // ending together keep their row's spacing, centred on the station, so
         // no chip stacks on another (#536).
         const rc = [row.reduce((s, x) => s + x.at[0], 0) / row.length, row.reduce((s, x) => s + x.at[1], 0) / row.length];
-        const at = m.end ? [attachment.center[0] + b.at[0] - rc[0], attachment.center[1] + b.at[1] - rc[1]] : b.at;
+        // Centre the row on the station across the line's end, but keep the row's height
+        // beside/under the name as placed (#445): moving it onto the station's own height
+        // laid the chips over the name's first letters (Union's row over "Uni", the G chip
+        // over "CO" at Jefferson CO Govt-Golden), glyphs a chip may never cover.
+        const at = m.end ? [attachment.center[0] + b.at[0] - rc[0], b.at[1]] : b.at;
         const d = at.map((v, i) => v - attachment.center[i]);
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };

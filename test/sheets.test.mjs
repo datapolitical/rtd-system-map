@@ -379,6 +379,15 @@ test('a shared line stays lettered between dense station bars without touching t
   for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= SIZES.letterClear[sheet.id], 'the disc keeps the minimum air around the entire station bar');
 });
 
+test('a stretch of line between dense station bars still carries its letter (#445)', () => {
+  const lines = [{ route: 'W', color: '#009daa', paths: [[[0, 0], [900, 0]]] }];
+  const marks = Array.from({ length: 11 }, (_, i) => ({ ends: [[i * 38, -4], [i * 38, 10]], more: [] }));
+  const set = letters(lines, marks, sheet).filter((p) => p.route === 'W');
+  const clear = SIZES.letterClear[sheet.id];
+  assert.ok(set.some((p) => p.at[0] < 400), 'a letter on the dense stretch, not only past it');
+  for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= clear, 'the disc keeps the minimum air around a station bar');
+});
+
 test('a station bar is square across its line, and a line that ends at a station ends on its bar', () => {
   const rail = line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(0, 0), at(300, 120)]);
   const lines = railLines(all([rail]), sheet);
@@ -2051,7 +2060,8 @@ test('chips of lines ending together at one station are spaced, not stacked on t
   const apart = Math.hypot(a.properties.px[0] - b.properties.px[0], a.properties.px[1] - b.properties.px[1]);
   const r = SIZES.nameLetter[whole.id];
   assert.ok(apart >= 2 * r, `chips sit apart (${apart}px), not stacked (${a.properties.px} / ${b.properties.px})`);
-  assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1 && Math.abs((a.properties.px[1] + b.properties.px[1]) / 2) < 1, 'the pair is centred on the station');
+  assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1, 'the pair is centred on the station across its end');
+  assert.ok(Math.abs(a.properties.px[1]) > r && Math.abs(b.properties.px[1]) > r, 'the pair keeps the height beside/under the name, not on the station point where it would cover its glyphs (#445)');
 });
 
 test('a district name wraps without losing words when its halo would sweep over unrelated rail', () => {
