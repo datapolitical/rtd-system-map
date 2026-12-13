@@ -331,6 +331,19 @@ export function applyLiveNow(map, tiers, modes = new Map()) {
 // its remaining writes are dropped, the newest plan wins.
 let pendingPlan = null;
 
+const gestureAt = new WeakMap(); // map -> performance.now() of its last movestart
+function gestureRecent(map) {
+  if (typeof map.isMoving === 'function' && map.isMoving()) return true;
+  if (typeof map.on !== 'function') return false;
+  let at = gestureAt.get(map);
+  if (at === undefined) {
+    at = -Infinity;
+    gestureAt.set(map, at);
+    map.on('movestart', () => gestureAt.set(map, performance.now()));
+  }
+  return performance.now() - at < 1500;
+}
+
 /**
  * scheduleLiveNow(map, tiers, modes): restyle like applyLiveNow, but the writes run at idle
  * in slices of about `budgetMs` (#485), so a minute-change restyle never freezes a pan or
@@ -344,13 +357,10 @@ export function scheduleLiveNow(map, tiers, modes = new Map(), { idle, budgetMs 
   const later = idle ?? (typeof requestIdleCallback === 'function' ? (fn) => requestIdleCallback(fn) : (fn) => setTimeout(fn, 0)); // no forcing timeout: slices wait for real idle, never inside a pan (#485)
   const slice = () => {
     if (plan.cancelled || pendingPlan !== plan) return;
-    // Never inside a pan or zoom (#485): while the camera moves, wait for the next idle;
-    // the restyle is minute-scale information and loses nothing by landing between gestures.
-    if (typeof map.isMoving === 'function' && map.isMoving()) {
-      if (typeof map.once === 'function') map.once('idle', () => later(slice));
-      else later(slice);
-      return;
-    }
+    // Never inside a pan or zoom (#485): while the camera has moved in the last 1.5 s the
+    // slice waits (isMoving alone flickers false between mouse steps). The restyle is
+    // minute-scale information and loses nothing by landing between gestures.
+    if (gestureRecent(map)) { setTimeout(slice, 300); return; }
     const t0 = performance.now();
     let step;
     do {

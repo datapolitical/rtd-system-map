@@ -26,8 +26,10 @@ export function trackIndex(geojson) {
   return new Map([...parts].map(([route, segs]) => [route, Float64Array.from(segs)]));
 }
 
-/** The distance in metres from a point to the nearest of `segs`, or Infinity. */
-export function metresTo(segs, lon, lat) {
+/** The distance in metres from a point to the nearest of `segs`, or Infinity.
+ * With `limit`, stops at the first segment within it: callers that only ask "further than
+ * than the limit?" (offTrack) pay for the scan only until a near segment is found (#485). */
+export function metresTo(segs, lon, lat, limit = Infinity) {
   const kx = M_PER_DEG_LON * Math.cos((lat * Math.PI) / 180);
   const ky = M_PER_DEG_LAT;
   let best = Infinity;
@@ -39,6 +41,7 @@ export function metresTo(segs, lon, lat) {
     const len = dx * dx + dy * dy;
     const t = len ? Math.min(1, Math.max(0, -(ax * dx + ay * dy) / len)) : 0;
     const d = Math.hypot(ax + t * dx, ay + t * dy);
+    if (d <= limit) return d;
     if (d < best) best = d;
   }
   return best;
@@ -52,5 +55,5 @@ export function metresTo(segs, lon, lat) {
 export function offTrack(index, route, lon, lat, limit) {
   const segs = index?.get(route);
   if (!segs?.length) return false;
-  return metresTo(segs, lon, lat) > limit;
+  return metresTo(segs, lon, lat, limit) > limit;
 }

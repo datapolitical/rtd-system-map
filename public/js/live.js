@@ -189,37 +189,36 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   // tile on every feed message; updateData sends only added/changed/removed features (matched
   // by properties.id via the source's promoteId) and the worker reloads only affected tiles.
   // The first send after a (re)install is a full setData, which also seeds the worker's index.
-  const sentCache = new Map(); // source id -> { ready, sent: Map<id, signature of the feature last sent> }
+  const sentCache = new Map(); // source id -> { ready, sent: Map<id, feature last sent> }
   function sendFeatures(sourceId, data) {
     const src = map.getSource(sourceId);
     if (!src) return;
     const cache = sentCache.get(sourceId) ?? { ready: false, sent: new Map() };
     const next = new Map();
-    for (const f of data.features ?? []) {
-      const id = f.properties?.id;
-      if (id == null) continue;
-      // One-line signature of geometry + properties: cheaper than stringifying whole features.
-      const sig = `${f.geometry.coordinates[0]},${f.geometry.coordinates[1]}|` + Object.entries(f.properties)
-        .sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, v]) => `${k}=${Array.isArray(v) ? v.join(',') : v}`).join(';');
-      next.set(String(id), sig);
-    }
+    for (const f of data.features ?? []) { const id = f.properties?.id; if (id != null) next.set(String(id), f); }
     let sent = false;
     if (cache.ready && typeof src.updateData === 'function') {
       try {
-        // A diff `update` entry is not a feature: it carries {id, newGeometry, addOrUpdateProperties}.
-        // A changed vehicle is therefore sent as remove+add of the whole feature (the worker's
-        // diff handling replaces it and reloads the tiles its old and new places touch);
-        // an unchanged one is not sent at all.
-        const add = [], remove = [];
-        const byId = new Map((data.features ?? []).map((f) => [String(f.properties?.id), f]));
-        for (const [id, sig] of next) {
-          if (cache.sent.get(id) !== sig) {
-            if (cache.sent.has(id)) remove.push(id);
-            add.push(byId.get(id));
-          }
+        // MapLibre's diff `update` entry is a patch ({id, newGeometry, addOrUpdateProperties,
+        // removeProperties}), not a feature: sending only what changed keeps the worker
+        // postMessage small. New vehicles are `add`s, gone ones `remove`s.
+        const add = [], update = [], remove = [];
+        const sameVal = (a, b) => (Array.isArray(a) && Array.isArray(b) ? a.join(',') === b.join(',') : a === b);
+        for (const [id, f] of next) {
+          const prev = cache.sent.get(id);
+          if (!prev) { add.push(f); continue; }
+          const entry = { id: f.id ?? f.properties.id };
+          const [lng, lat] = f.geometry.coordinates, [plng, plat] = prev.geometry.coordinates;
+          if (lng !== plng || lat !== plat) entry.newGeometry = f.geometry;
+          const props = [];
+          for (const [k, v] of Object.entries(f.properties)) if (!sameVal(prev.properties[k], v)) props.push({ key: k, value: v });
+          const gone = Object.keys(prev.properties).filter((k) => !(k in f.properties));
+          if (props.length) entry.addOrUpdateProperties = props;
+          if (gone.length) entry.removeProperties = gone;
+          if (entry.newGeometry || props.length || gone.length) update.push(entry);
         }
         for (const id of cache.sent.keys()) if (!next.has(id)) remove.push(id);
-        if (add.length || remove.length) src.updateData({ add, remove });
+        if (add.length || update.length || remove.length) src.updateData({ add, update, remove });
         sent = true;
       } catch { sent = false; }
     }
