@@ -1521,6 +1521,27 @@ test('a name set on a route\'s street has a second place off that route, for whe
   assert.deepEqual(n.left, []);
 });
 
+test('a district picked-name alternative leaves room for the route\'s real stop symbols', () => {
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const lines = railLines(all([line({ mode: 'rail', route: 'E', color: '#552683', slot: 0 }, [ll(0, -300), ll(0, 300)])]), whole);
+  const marks = stationMarks(all([point({ id: 1, name: 'Central', served: true, hub: true, lines: 'E' }, ll(0, 0))]), lines, whole);
+  const streets = [-24, -12, 0, 12, 24].map((y) => ({ cls: 'c30', routes: y ? '1' : '28', n: 1, hw: 30,
+    path: [[o[0] - 200, o[1] + y], [o[0] + 200, o[1] + y]] }));
+  const [before] = names(marks, lines, [], whole, streets);
+  const first = before.alts.find((a) => a.routes.includes('28'));
+  assert.ok(first, 'a picked-route alternative exists');
+  const stop = { at: [(first.box[0] + first.box[2]) / 2, (first.box[1] + first.box[3]) / 2], routes: ['28'] };
+  const [after] = names(marks, lines, [], whole, streets, [stop]);
+  assert.deepEqual(after.box, before.box, 'ordinary Network name stays in place');
+  const alt = after.alts.find((a) => a.routes.includes('28'));
+  assert.ok(alt, 'text finds another free place for the selected route');
+  const [x, y] = stop.at;
+  assert.ok(x < alt.box[0] - 4 || x > alt.box[2] + 4 || y < alt.box[1] - 4 || y > alt.box[3] + 4, 'the stop and name remain separate');
+  assert.deepEqual(stop.at, [(first.box[0] + first.box[2]) / 2, (first.box[1] + first.box[3]) / 2], 'the real stop never moves');
+});
+
 test('where a line at the side of a pack ends, the lines beside it carry straight on; where one in the middle ends, the others close up', () => {
   const s1 = SHEETS.find((s) => s.opens);
   const pitch = SIZES.rail[s1.id] + SIZES.gap[s1.id];

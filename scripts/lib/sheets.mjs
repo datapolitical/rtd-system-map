@@ -14,6 +14,7 @@ import { textWidth } from '../glyphs.mjs';
 import { routeLine } from './routeline.mjs';
 import { stopBearing } from './stops.mjs';
 import { LOWEST } from '../../public/js/sheets/style.js';
+import { routeStopRadius, ROUTE_STOP_STROKE } from '../../public/js/route-stops.js';
 
 /** The sheets: the zoom each is drawn for and which set of bus streets it uses. Sheet 0 is the
  * whole district on one screen (#152); the page opens on sheet 1. */
@@ -1298,11 +1299,16 @@ export function farEnds(marks) {
  * nowhere clear to go is left for a closer sheet, unless it is the hub or a
  * line's end. Returns `{ mark, text, anchor, offset, justify }`, offset in ems.
  */
-export function names(marks, lines, discs, sheet, streets = []) {
+export function names(marks, lines, discs, sheet, streets = [], stops = []) {
   const rail = SIZES.rail[sheet.id];
   // The district drawing serves below its reference zoom too. Text stays the same
   // size there while the geography shrinks, so its halo needs room over that range.
   const lowestScale = sheet.whole ? Math.min(1, 2 ** (LOWEST - sheet.zoom)) : 1;
+  const stopRoom = (routeStopRadius(SHEETS.find((s) => s.zoom > sheet.zoom)?.zoom ?? sheet.zoom) + ROUTE_STOP_STROKE + 2) / lowestScale;
+  const stopsByRoute = new Map();
+  if (sheet.whole) for (const stop of stops) for (const route of stop.routes) {
+    (stopsByRoute.get(route) ?? stopsByRoute.set(route, []).get(route)).push(stop.at);
+  }
   const cell = 3;
   // What a name must not sit on, and how much each costs: rail and marks most, then busy
   // bus streets, then quiet ones.
@@ -1537,17 +1543,28 @@ export function names(marks, lines, discs, sheet, streets = []) {
   for (const n of set) {
     // Bus and rail picks are exclusive; the conditional rail name is never shown for a bus pick.
     if (n.railAlt.length) continue;
-    const under = new Set(streets.filter(near(n.box, 12)).filter((st) => covers(n.box, resample(st.path, 1).map((p) => [p, reach(st)])) > 0)
-      .flatMap((st) => String(st.routes).split(' ').filter(Boolean)));
+    // Selected stops are real marks too. Their fixed-size circles need room even
+    // below the drawing's reference zoom, just as the name's halo does.
+    const stopHits = (box, pts) => {
+      const low = box.map((v, i) => n.at[i % 2] + (v - n.at[i % 2]) / lowestScale);
+      const swept = [Math.min(box[0], low[0]), Math.min(box[1], low[1]), Math.max(box[2], low[2]), Math.max(box[3], low[3])];
+      return covers(swept, pts.map((p) => [p, stopRoom]));
+    };
+    const under = new Set([
+      ...streets.filter(near(n.box, 12)).filter((st) => covers(n.box, resample(st.path, 1).map((p) => [p, reach(st)])) > 0)
+        .flatMap((st) => String(st.routes).split(' ').filter(Boolean)),
+      ...[...stopsByRoute].filter(([, pts]) => stopHits(n.box, pts)).map(([route]) => route),
+    ]);
     for (const route of [...under].sort()) {
       const pts = streets.filter((st) => String(st.routes).split(' ').includes(route)).filter(near(n.box, 400)).flatMap((st) => resample(st.path, 1).map((p) => [p, reach(st)]));
-      const before = covers(n.box, pts);
+      const stopPoints = stopsByRoute.get(route) ?? [];
+      const before = covers(n.box, pts) + stopHits(n.box, stopPoints);
       // Nor on another name's second place for the same route.
       const moved = set.flatMap((o) => (o === n || o.railAlt.length ? [] : o.alts.filter((a) => a.routes.includes(route)).map((a) => a.box)));
       const clash = (box) => moved.filter((b) => touch(box, b)).length;
-      const alt = n.retry((box) => 60 * covers(box, pts) + 1000 * clash(box));
-      const after = covers(alt.box, pts);
-      if (alt.hits || clash(alt.box) || after >= before / 2 || (alt.anchor === n.anchor && alt.text === n.text && alt.offset.every((v, i) => v === n.offset[i]))) { n.left.push(route); continue; }
+      const alt = n.retry((box) => 60 * covers(box, pts) + 1000 * (clash(box) + stopHits(box, stopPoints)));
+      const after = covers(alt.box, pts) + stopHits(alt.box, stopPoints);
+      if (alt.hits || clash(alt.box) || stopHits(alt.box, stopPoints) || after >= before / 2 || (alt.anchor === n.anchor && alt.text === n.text && alt.offset.every((v, i) => v === n.offset[i]))) { n.left.push(route); continue; }
       const same = n.alts.find((a) => a.anchor === alt.anchor && a.text === alt.text && a.offset.every((v, i) => v === alt.offset[i]));
       if (same) same.routes.push(route);
       else { const { hits, ...kept } = alt; n.alts.push({ routes: [route], ...kept }); }
@@ -4447,7 +4464,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   const sides = new Map();
   const nearBus = streetIndex(bus);
   const side = (path, rows) => { if (!sides.has(path)) sides.set(path, labelSide({ path }, bus, size, rows, nearBus)); return sides.get(path); };
-  const stationNames = names(marks, lines, discs, sheet, bus);
+  const stationNames = names(marks, lines, discs, sheet, bus, endStops);
   // On the sheets between the table's and the stops', each lettered stop's letter in a square on
   // its street, placed before the route lists and street names, which keep off it (placeStreetLetters).
   let squares = [];

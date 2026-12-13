@@ -20,8 +20,10 @@ const views = [
   ] },
 ];
 
-for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
-  test(`lowest-zoom names read over bus streets: ${view.id}, ${viewport}`, async ({ browser, baseURL }, testInfo) => {
+const cases = ['phone', 'phone-bars'].flatMap((viewport) => views.map((view) => ({ viewport, view })));
+cases.push({ viewport: 'phone', view: { ...views[0], names: [{ text: 'Union Stn', id: 89 }], selectedRoute: { mode: 'bus', route: '12' } } });
+for (const { viewport, view } of cases) {
+  test(`lowest-zoom names read over bus streets: ${view.id}, ${viewport}${view.selectedRoute ? ', bus 12 selected' : ''}`, async ({ browser, baseURL }, testInfo) => {
     const theme = testInfo.project.name.endsWith('dark') ? 'dark' : 'light';
     const session = await openPage(browser, { url: baseURL, theme, viewport });
     try {
@@ -31,12 +33,18 @@ for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
       expect(capture.camera.actual.timedOut).toBe(false);
       // Compare real rail cores with and without text. A rectangle touching an
       // antialiased edge does not by itself mean the rail became invisible.
-      const [painted, noText, rails] = await Promise.all(['A', 'T', 'R'].map(async (pass) => decodePng(await readFile(`${dir}/${pass}.png`))));
-      const inks = Object.fromEntries(capture.lines.filter((line) => /^rail-\d/.test(line.layer) && line.color && line.route != null)
-        .map((line) => [String(line.route), railInk(theme, line.color).line]));
-      const obscured = railTextOcclusion(painted, noText, rails, capture.routeColours, inks);
-      expect(obscured.routes.some((route) => route.visible > 0), 'rail cores must be measured, not absent').toBe(true);
-      await testInfo.attach('rail-core-visibility', { body: JSON.stringify(obscured.routes, null, 2), contentType: 'application/json' });
+      let obscured;
+      if (!view.selectedRoute) {
+        const [painted, noText, rails] = await Promise.all(['A', 'T', 'R'].map(async (pass) => decodePng(await readFile(`${dir}/${pass}.png`))));
+        const inks = Object.fromEntries(capture.lines.filter((line) => /^rail-\d/.test(line.layer) && line.color && line.route != null)
+          .map((line) => [String(line.route), railInk(theme, line.color).line]));
+        obscured = railTextOcclusion(painted, noText, rails, capture.routeColours, inks);
+        expect(obscured.routes.some((route) => route.visible > 0), 'rail cores must be measured, not absent').toBe(true);
+        await testInfo.attach('rail-core-visibility', { body: JSON.stringify(obscured.routes, null, 2), contentType: 'application/json' });
+        expect(obscured.routes.reduce((sum, route) => sum + route.obscured, 0), 'every name and halo must leave rail cores visible').toBe(0);
+      } else {
+        expect(await session.page.evaluate(() => window.sheetsMap.getGlobalState().bus)).toBe(view.selectedRoute.route);
+      }
       const record = await measureView(dir);
       await testInfo.attach('label-pixels', { body: JSON.stringify(record.labels, null, 2), contentType: 'application/json' });
       await testInfo.attach('rider', { path: `${dir}/rider.png`, contentType: 'image/png' });
@@ -53,14 +61,14 @@ for (const viewport of ['phone', 'phone-bars']) for (const view of views) {
             expect(label.mark, `${text}: remains associated with its station mark`).toBeTruthy();
             expect(label.mark.d, `${text}: remains beside its hub`).toBeLessThanOrEqual(CONFIG.far.maxPx * CONFIG.far.hubFactor);
           }
-          if (label.cls === 'name') {
+          if (label.cls === 'name' && obscured) {
             const [x, y, w, h] = label.box, dpr = capture.size.dpr;
             const left = Math.max(0, Math.floor((x - 2) * dpr));
             const top = Math.max(0, Math.floor((y - 2) * dpr));
-            const right = Math.min(rails.w, Math.ceil((x + w + 2) * dpr));
-            const bottom = Math.min(rails.h, Math.ceil((y + h + 2) * dpr));
+            const right = Math.min(obscured.w, Math.ceil((x + w + 2) * dpr));
+            const bottom = Math.min(obscured.h, Math.ceil((y + h + 2) * dpr));
             let underName = 0;
-            for (let row = top; row < bottom; row++) for (let col = left; col < right; col++) underName += obscured.mask[row * rails.w + col];
+            for (let row = top; row < bottom; row++) for (let col = left; col < right; col++) underName += obscured.mask[row * obscured.w + col];
             expect(underName, `${text}: its name and halo must leave rail cores visible`).toBe(0);
           }
         }
