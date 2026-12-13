@@ -2,12 +2,25 @@
 // tests can read it: it takes the properties of the drawn features under the finger.
 
 import { freq } from '../often.js';
+import { livePhrase as livePhraseOf } from '../live-phrases.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 
 /** The routes in a drawn list: "0, 1, 15L" or a stacked "15L,\n19" -> ['0', '1', '15L', '19']. */
 export const routeList = (text) => String(text ?? '').split(/,\s*/).map((r) => r.trim()).filter(Boolean);
 const railTitle = (routes) => routes.length === 1 ? `${routes[0]} Line` : `${routes.slice(0, -1).join(', ')} and ${routes.at(-1)} Lines`;
+
+/**
+ * The drawing on screen already knows which buses use each street. If a picked bus's separate
+ * route line never drew there (for example, its tile failed), highlight those streets instead
+ * (style.js, pick-street); the line takes over whenever it draws. Run once the map is idle.
+ */
+export function busFallback(map, picked, drawing) {
+  if (picked?.mode !== 'bus') return;
+  const hasLine = (!map.getLayer || map.getLayer(`pick-bus-${drawing}`)) ? map.queryRenderedFeatures({ layers: [`pick-bus-${drawing}`] }).length > 0 : false;
+  const fallback = hasLine ? -1 : drawing;
+  if (map.getGlobalState().busFallbackSheet !== fallback) map.setGlobalStateProperty('busFallbackSheet', fallback);
+}
 
 /**
  * The card for the features under a tap, nearest kind first: a station, a line letter, a rail
@@ -19,7 +32,9 @@ export function pickFrom({ station, letter, rail = [], stop, label, bus } = {}) 
   if (letter) return { title: esc(railTitle([letter.route])), note: 'Rail', rail: [letter.route] };
   if (rail.length) return { title: esc(railTitle(rail.map((r) => r.route))), note: 'Rail', rail: rail.map((r) => r.route) };
   if (stop) return { title: esc(stop.name), note: ['Bus stop', stop.heading].filter(Boolean).join(' · '), bus: stop.routes };
-  if (label) return { title: routeList(label.label).length > 1 ? 'Routes on this street' : 'Route', note: 'Bus', bus: label.label };
+  // A list giving separated lines by their common name means the routes it carries.
+  const named = label && (label.routes ?? label.label);
+  if (label) return { title: routeList(named).length > 1 ? 'Routes on this street' : 'Route', note: 'Bus', bus: named };
   if (bus) {
     const often = bus.hw ? `A bus about every ${Math.round(bus.hw)} minutes on this street, weekday midday` : 'Bus';
     return { title: bus.n > 1 ? 'Routes on this street' : 'Route', bus: bus.routes, note: bus.express ? `Express · ${often}` : bus.airport ? `Airport bus · ${often}` : often };
@@ -38,7 +53,17 @@ export function pickCard({ mode, route } = {}, r = null) {
   // lines: its chip and RTD's name for it, then its two ends and how often it runs.
   const name = mode === 'rail' ? `${route} Line` : String(r.name ?? '');
   const goes = (r.goes ?? []).map((g) => routeEnd(g.name));
-  return { ...base, kind: 'route', name, line: [goes.join(' – '), freq(r)].filter(Boolean).join(' · ') };
+  // With Live on, the route says how it runs now (live-now.js, #369); otherwise its usual tier.
+  const livePhrase = livePhraseOf(route);
+  return { ...base, kind: 'route', name, line: [goes.join(' – '), livePhrase ?? freq(r)].filter(Boolean).join(' · ') };
+}
+
+/**
+ * The card an address naming a family now drawn as separate routes opens on (main.js): nothing is
+ * picked, and each of them is offered. `{ title, note, bus: 'list' }`.
+ */
+export function familyCard(name, routes) {
+  return { title: esc(`Route ${name}`), note: 'Bus · now separate routes', bus: routes.join(', ') };
 }
 
 /** An end as a card says it: "Olde Town Arvada Station" -> "Olde Town Arvada"; Union Station keeps its name. */

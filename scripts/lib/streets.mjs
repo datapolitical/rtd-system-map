@@ -469,7 +469,12 @@ function nodeParts(lines, stretches, tolerance, movedTolerance = tolerance) {
         if (seen.has(id) || id === a || id === b) continue;
         seen.add(id);
         const c = closest(nodes[id], A, B);
-        if (c.t > 0 && c.t < 1 && c.d <= tolerance) found.push({ id, t: c.t });
+        // A node that moved to a divided road's middle line joins a segment
+        // within the same reach that joins it to its neighbours, so the two
+        // carriageways of one road fall on one line instead of a sliver loop
+        // where their vertices don't line up.
+        const reach = movedNodes.has(id) ? movedTolerance : tolerance;
+        if (c.t > 0 && c.t < 1 && c.d <= reach) found.push({ id, t: c.t });
       }
     }
     return found.sort((x, y) => x.t - y.t).map((x) => x.id);
@@ -762,7 +767,7 @@ const evenly = (wk) => (wk ? Array.from({ length: Math.floor((HOURS * 60) / wk) 
  * the way its buses go. `loads` is busStretches' cells per route. Returns
  * { streets, report }: report counts the graph and its loose ends.
  */
-export function buildStreets(features, loads = new Map(), { precision = 5, simplify: tolerance = 1, classOf = classOfBph, nodeMeters = NODE_METERS, places = [], stops = [] } = {}) {
+export function buildStreets(features, loads = new Map(), { precision = 5, simplify: tolerance = 1, classOf = classOfBph, nodeMeters = NODE_METERS, places = [], stops = [], apart = new Set() } = {}) {
   const first = features.find((f) => partsOf(f.geometry).some((p) => p.length));
   if (!first) return { streets: [], report: {} };
   const { project, unproject } = projection(partsOf(first.geometry).find((p) => p.length)[0], precision);
@@ -813,8 +818,11 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
       // nearest its middle on its own line.
       const fwd = [];
       const back = [];
+      // Each route's own departures too, so a street can be rated for some of its routes alone (`split`).
+      const own = new Map();
       for (const [route, r] of routes) {
         if (!r.allDay) continue;
+        own.set(route, [fwd.length, back.length]);
         // The route's cell nearest the run's middle, one for each way its line
         // runs there: a street drawn once has one, but a divided road drawn
         // down its middle (#81) has a cell on each carriageway, each line
@@ -847,6 +855,21 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
         fwd.push(...(first.f.length || !second ? first.f : second.f));
         back.push(...(first.b.length || !second ? first.b : second.b));
       }
+      // Where a route that keeps its own line (`apart`: the airport buses) shares a street with other
+      // all-day routes, how often the apart routes come on their own, and the rest without them: the
+      // street is drawn as two lines there, each as wide as its own buses (#346).
+      const allDayNames = [...own.keys()];
+      const slices = new Map(allDayNames.map((r, i) => {
+        const [f0, b0] = own.get(r);
+        const [f1, b1] = i + 1 < allDayNames.length ? own.get(allDayNames[i + 1]) : [fwd.length, back.length];
+        return [r, [fwd.slice(f0, f1), back.slice(b0, b1)]];
+      }));
+      const split = (() => {
+        const mine = allDayNames.filter((r) => apart.has(r));
+        if (!mine.length || mine.length === allDayNames.length) return null;
+        const pick = (set) => { const f = [], b = []; for (const r of set) { const [x, y] = slices.get(r); f.push(...x); b.push(...y); } return Math.max(rate(f), rate(b)); };
+        return { a: pick(mine), x: pick(allDayNames.filter((r) => !apart.has(r))) };
+      })();
       const [rf, rb] = [rate(fwd), rate(back)];
       const oneway = rf > 0 && rb <= ONE_WAY * rf ? 1 : rb > 0 && rf <= ONE_WAY * rb ? -1 : 0;
       const bph = Math.max(rf, rb);
@@ -856,7 +879,7 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
     // A street that runs down a divided road's middle: its points came from
     // both carriageways and jitter, so it is drawn smoother (out to z16 only).
     const merged = run.nodes.some((n) => graph.movedNodes?.has(n));
-      return { pts, keep, names, routes, n, pt: names.length - n, bph, oneway, total, nodes: run.nodes, merged };
+      return { pts, keep, names, routes, n, pt: names.length - n, bph, oneway, total, nodes: run.nodes, merged, split };
     });
 
     // Twins: the other carriageway of a two-way road.
@@ -933,6 +956,7 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
           bph: Math.round(l.bph * 10) / 10,
           hw: l.bph > 0 ? Math.max(1, Math.round(60 / l.bph)) : null,
           cls: classOf(l.bph),
+          ...(l.split ? { split: { a: classOf(l.split.a), ahw: Math.max(1, Math.round(60 / l.split.a)), x: classOf(l.split.x), xhw: Math.max(1, Math.round(60 / l.split.x)) } } : {}),
           len: Math.round(length(pts)),
           ...(oneway ? { oneway: 1 } : {}),
           ...(partTime ? { tier: partTime } : {}),

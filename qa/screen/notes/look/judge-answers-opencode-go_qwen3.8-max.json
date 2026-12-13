@@ -1,0 +1,182 @@
+{
+ "j01": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The label sits immediately beside its station capsule with an ordinary small gap, not detached by 32 px."
+ },
+ "j02": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "In the rider crop the finder panel fully covers the spot where \"Westminster\" appears in the map crop, so the name is entirely hidden."
+ },
+ "j03": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Both crops show the same continuous, unbroken line; the claimed difference from build geometry is not visible in either picture."
+ },
+ "j04": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"Evans\" is fully visible inside the crop with no edge cutting it."
+ },
+ "j05": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The \"Alameda\" and \"Southmoor\" labels collide, with the upper label's pixels touching/overlapped by the lower one."
+ },
+ "j06": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The W badge floats detached with a clear gap from the teal line's ink, which stops short of its end."
+ },
+ "j07": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "\"38\" is drawn tilted about 45 degrees along the diagonal street and remains readable."
+ },
+ "j08": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"Denver Airport\" is fully visible with clear margin from the left edge."
+ },
+ "j09": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "\"1, 10, 23\" is tilted roughly 38 degrees following the roadway and stays legible."
+ },
+ "j10": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The label is bright white on a dark background (high contrast, dark theme), not low-contrast light-theme text."
+ },
+ "j11": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The ART glyph runs diagonally at about 45 degrees along the diagonal route and stays legible."
+ },
+ "j12": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The periwinkle bus line visibly crosses through the label box, drawing over part of the text."
+ },
+ "j13": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The 8 lies on its side with its loops side-by-side, i.e. about 90 degrees from horizontal, aligned with the vertical street."
+ },
+ "j14": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The full Louisiana / Pearl label sits well inside the view with clear margin at the left, nothing cut."
+ },
+ "j15": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The 32 sits level above the horizontal road, not tilted 45 degrees."
+ },
+ "j16": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The magenta bus band runs straight across Alameda, cutting through every letter."
+ },
+ "j17": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Both label lines end well before the right edge with clear margin, nothing clipped."
+ },
+ "j18": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "I-25 / Broadway is fully visible with clear top and right margins inside the crop."
+ },
+ "j19": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "No legible label appears in the framed area, consistent with text drawn at near-background contrast."
+ },
+ "j20": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Only lameda is visible; the leading A is cut off at the left edge."
+ },
+ "j21": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"Pecos Jct\" is fully inside the view with its left edge well clear of the crop edge."
+ },
+ "j22": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "\"19, 52\" runs vertical (90° from horizontal) along the vertical route, still legible."
+ },
+ "j23": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The letter badges sit below \"Union Station\" with a clear gap; nothing is drawn over the name."
+ },
+ "j24": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "\"Englewood\" floats far left of its own dot on the orange line and nearer Evans's dot, so the name looks misplaced."
+ },
+ "j25": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The dashed route line is drawn across the label's letters, partly obscuring the name."
+ },
+ "j26": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The N badge floats with a visible gap above where the magenta line begins, off the line's end."
+ },
+ "j27": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The \"9\" is drawn essentially upright, not turned 79 degrees."
+ },
+ "j28": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "\"Yale\" sits a slightly wider-than-usual gap from its tick on the line but stays clearly attached and readable."
+ },
+ "j29": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"10th / Osage\" is clean; the orange and purple lines pass to the right without touching the text."
+ },
+ "j30": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "\"Auraria West Campus\" is fully visible with no #finder overlay anywhere in the picture."
+ }
+}

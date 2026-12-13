@@ -1,0 +1,3520 @@
+{
+ "chrome-covers": [
+  {
+   "id": "chrome-covers#1",
+   "key": "chrome-covers|2.5|controls@phone-bars",
+   "theme": "dark",
+   "view": "grid-d2.5-bottom-39.60087_-104.90563",
+   "sentence": "Controls cover 23% of the phone-bars screen.",
+   "severity": "note",
+   "level": "share",
+   "crop": [
+    "chrome-covers-chrome-covers_2.5_controls_phone-bars-rider.png",
+    "chrome-covers-chrome-covers_2.5_controls_phone-bars-map.png"
+   ]
+  },
+  {
+   "id": "chrome-covers#2",
+   "key": "chrome-covers|3.5|controls@phone-bars",
+   "theme": "dark",
+   "view": "grid-d3.5-bottom-39.73482_-105.054",
+   "sentence": "Controls cover 23% of the phone-bars screen.",
+   "severity": "note",
+   "level": "share",
+   "crop": [
+    "chrome-covers-chrome-covers_3.5_controls_phone-bars-rider.png",
+    "chrome-covers-chrome-covers_3.5_controls_phone-bars-map.png"
+   ]
+  },
+  {
+   "id": "chrome-covers#3",
+   "key": "chrome-covers|1.5|controls@phone-bars",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.61817_-104.86423",
+   "sentence": "Controls cover 23% of the phone-bars screen.",
+   "severity": "note",
+   "level": "share",
+   "crop": [
+    "chrome-covers-chrome-covers_1.5_controls_phone-bars-rider.png",
+    "chrome-covers-chrome-covers_1.5_controls_phone-bars-map.png"
+   ]
+  },
+  {
+   "id": "chrome-covers#4",
+   "key": "chrome-covers|2|controls@phone-bars",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "Controls cover 28% of the phone-bars screen.",
+   "severity": "note",
+   "level": "share",
+   "crop": [
+    "chrome-covers-chrome-covers_2_controls_phone-bars-rider.png",
+    "chrome-covers-chrome-covers_2_controls_phone-bars-map.png"
+   ]
+  },
+  {
+   "id": "chrome-covers#5",
+   "key": "chrome-covers|3|controls@phone-bars",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.5403_-104.87113",
+   "sentence": "Controls cover 23% of the phone-bars screen.",
+   "severity": "note",
+   "level": "share",
+   "crop": [
+    "chrome-covers-chrome-covers_3_controls_phone-bars-rider.png",
+    "chrome-covers-chrome-covers_3_controls_phone-bars-map.png"
+   ]
+  },
+  {
+   "id": "chrome-covers#6",
+   "key": "chrome-covers|4|controls@phone-bars",
+   "theme": "dark",
+   "view": "grid-d4-bottom-39.55977_-104.87285",
+   "sentence": "Controls cover 23% of the phone-bars screen.",
+   "severity": "note",
+   "level": "share",
+   "crop": [
+    "chrome-covers-chrome-covers_4_controls_phone-bars-rider.png",
+    "chrome-covers-chrome-covers_4_controls_phone-bars-map.png"
+   ]
+  },
+  {
+   "id": "chrome-covers#7",
+   "key": "chrome-covers|0|controls@phone-bars",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-104.63182",
+   "sentence": "Controls cover 23% of the phone-bars screen.",
+   "severity": "note",
+   "level": "share",
+   "crop": [
+    "chrome-covers-chrome-covers_0_controls_phone-bars-rider.png",
+    "chrome-covers-chrome-covers_0_controls_phone-bars-map.png"
+   ]
+  },
+  {
+   "id": "chrome-covers#8",
+   "key": "chrome-covers|1|controls@phone-bars",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.41031_-104.80902",
+   "sentence": "Controls cover 23% of the phone-bars screen.",
+   "severity": "note",
+   "level": "share",
+   "crop": [
+    "chrome-covers-chrome-covers_1_controls_phone-bars-rider.png",
+    "chrome-covers-chrome-covers_1_controls_phone-bars-map.png"
+   ]
+  }
+ ],
+ "chrome-faint": [
+  {
+   "id": "chrome-faint#1",
+   "key": "chrome-faint|1|#credit",
+   "theme": "light",
+   "view": "grid-d1-bottom-39.96323_-105.02985",
+   "sentence": "\"OpenStreetMap\" in #credit has contrast 4.4:1, under 4.5:1.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "chrome-faint-chrome-faint_1_credit-rider.png",
+    "chrome-faint-chrome-faint_1_credit-map.png"
+   ]
+  },
+  {
+   "id": "chrome-faint#2",
+   "key": "chrome-faint|4|#credit",
+   "theme": "light",
+   "view": "grid-d4-top-39.60145_-104.88881",
+   "sentence": "\"Details\" in #credit has contrast 3.4:1, under 4.5:1.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "chrome-faint-chrome-faint_4_credit-rider.png",
+    "chrome-faint-chrome-faint_4_credit-map.png"
+   ]
+  },
+  {
+   "id": "chrome-faint#3",
+   "key": "chrome-faint|2|#key",
+   "theme": "light",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "3 texts in #key, the worst \"Z\", have contrast 4.0:1, under 4.5:1.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "chrome-faint-chrome-faint_2_key-rider.png",
+    "chrome-faint-chrome-faint_2_key-map.png"
+   ]
+  },
+  {
+   "id": "chrome-faint#4",
+   "key": "chrome-faint|2.5|#credit",
+   "theme": "dark",
+   "view": "grid-d2.5-middle-39.81832_-105.02017",
+   "sentence": "2 texts in #credit, the worst \"OpenStreetMap\", have contrast 4.2:1, under 4.5:1.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "chrome-faint-chrome-faint_2.5_credit-rider.png",
+    "chrome-faint-chrome-faint_2.5_credit-map.png"
+   ]
+  },
+  {
+   "id": "chrome-faint#5",
+   "key": "chrome-faint|2|#credit",
+   "theme": "light",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "\"OpenFreeMap\" in #credit has contrast 4.1:1, under 4.5:1.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "chrome-faint-chrome-faint_2_credit-rider.png",
+    "chrome-faint-chrome-faint_2_credit-map.png"
+   ]
+  }
+ ],
+ "end-detached": [
+  {
+   "id": "end-detached#1",
+   "key": "end-detached|1.5|E#250",
+   "theme": "dark",
+   "view": "grid-d1.5-top-39.51933_-104.87219",
+   "sentence": "The E line's ink stops 24.3 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1.5_E_250-rider.png",
+    "end-detached-end-detached_1.5_E_250-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#2",
+   "key": "end-detached|0|R#250",
+   "theme": "dark",
+   "view": "grid-d0-top-39.41166_-104.90077",
+   "sentence": "The R line's ink stops 11.6 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_0_R_250-rider.png",
+    "end-detached-end-detached_0_R_250-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#3",
+   "key": "end-detached|1|E#250",
+   "theme": "dark",
+   "view": "grid-d1-top-39.48346_-104.84361",
+   "sentence": "The E line's ink stops 29.5 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1_E_250-rider.png",
+    "end-detached-end-detached_1_E_250-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#4",
+   "key": "end-detached|0|C#64",
+   "theme": "dark",
+   "view": "grid-d0-top-39.69842_-104.90077",
+   "sentence": "The C line's ink stops 19.1 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_0_C_64-rider.png",
+    "end-detached-end-detached_0_C_64-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#5",
+   "key": "end-detached|4|T#1",
+   "theme": "dark",
+   "view": "grid-d4-bottom-39.70676_-104.99362",
+   "sentence": "The T line's ink stops 32.9 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_4_T_1-rider.png",
+    "end-detached-end-detached_4_T_1-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#6",
+   "key": "end-detached|4|B#89",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.75511_-105.00128",
+   "sentence": "The B line's ink stops 24.1 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_4_B_89-rider.png",
+    "end-detached-end-detached_4_B_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#7",
+   "key": "end-detached|2|E#89",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "The E line's ink stops 36.9 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_2_E_89-rider.png",
+    "end-detached-end-detached_2_E_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#8",
+   "key": "end-detached|4|A#89",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.75511_-105.00128",
+   "sentence": "The A line's ink stops 33.7 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_4_A_89-rider.png",
+    "end-detached-end-detached_4_A_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#9",
+   "key": "end-detached|4|G#89",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.75511_-105.00128",
+   "sentence": "The G line's ink stops 21.7 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_4_G_89-rider.png",
+    "end-detached-end-detached_4_G_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#10",
+   "key": "end-detached|3|T#1",
+   "theme": "light",
+   "view": "grid-d3-bottom-39.71323_-104.99534",
+   "sentence": "The T line's ink stops 27.2 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_3_T_1-rider.png",
+    "end-detached-end-detached_3_T_1-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#11",
+   "key": "end-detached|2|C#89",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "The C line's ink stops 30.8 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_2_C_89-rider.png",
+    "end-detached-end-detached_2_C_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#12",
+   "key": "end-detached|1.5|C#89",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "The C line's ink stops 44.6 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1.5_C_89-rider.png",
+    "end-detached-end-detached_1.5_C_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#13",
+   "key": "end-detached|1.5|A#89",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "The A line's ink stops 36 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1.5_A_89-rider.png",
+    "end-detached-end-detached_1.5_A_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#14",
+   "key": "end-detached|3.5|W#89",
+   "theme": "dark",
+   "view": "grid-d3.5-bottom-39.75209_-105.00569",
+   "sentence": "The W line's ink stops 21.5 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_3.5_W_89-rider.png",
+    "end-detached-end-detached_3.5_W_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#15",
+   "key": "end-detached|1|A#89",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "The A line's ink stops 20.3 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1_A_89-rider.png",
+    "end-detached-end-detached_1_A_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#16",
+   "key": "end-detached|2|W#89",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "The W line's ink stops 25.4 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_2_W_89-rider.png",
+    "end-detached-end-detached_2_W_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#17",
+   "key": "end-detached|1|E#89",
+   "theme": "dark",
+   "view": "grid-d1-middle-39.80613_-104.97137",
+   "sentence": "The E line's ink stops 23.7 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1_E_89-rider.png",
+    "end-detached-end-detached_1_E_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#18",
+   "key": "end-detached|2|G#89",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "The G line's ink stops 22.1 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_2_G_89-rider.png",
+    "end-detached-end-detached_2_G_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#19",
+   "key": "end-detached|1.5|G#89",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "The G line's ink stops 51.8 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1.5_G_89-rider.png",
+    "end-detached-end-detached_1.5_G_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#20",
+   "key": "end-detached|1|N#89",
+   "theme": "dark",
+   "view": "grid-d1-middle-39.80613_-104.97137",
+   "sentence": "The N line's ink stops 25.8 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1_N_89-rider.png",
+    "end-detached-end-detached_1_N_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#21",
+   "key": "end-detached|1.5|E#89",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "The E line's ink stops 39.2 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1.5_E_89-rider.png",
+    "end-detached-end-detached_1.5_E_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#22",
+   "key": "end-detached|0|T#121",
+   "theme": "dark",
+   "view": "grid-d0-middle-39.35556_-104.90674",
+   "sentence": "The T line's ink stops 13.6 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_0_T_121-rider.png",
+    "end-detached-end-detached_0_T_121-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#23",
+   "key": "end-detached|0|A#221",
+   "theme": "dark",
+   "view": "grid-d0-top-39.69842_-104.67216",
+   "sentence": "The A line's ink stops 169.7 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_0_A_221-rider.png",
+    "end-detached-end-detached_0_A_221-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#24",
+   "key": "end-detached|1.5|B#89",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "The B line's ink stops 46.4 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1.5_B_89-rider.png",
+    "end-detached-end-detached_1.5_B_89-map.png"
+   ]
+  },
+  {
+   "id": "end-detached#25",
+   "key": "end-detached|1.5|R#250",
+   "theme": "dark",
+   "view": "grid-d1.5-top-39.51933_-104.87219",
+   "sentence": "The R line's ink stops 19.8 px short of its end badge, with ground showing between.",
+   "severity": "fault",
+   "level": "badge",
+   "crop": [
+    "end-detached-end-detached_1.5_R_250-rider.png",
+    "end-detached-end-detached_1.5_R_250-map.png"
+   ]
+  }
+ ],
+ "label-covered": [
+  {
+   "id": "label-covered#1",
+   "key": "label-covered|0|place:Denver@39.72,-104.98",
+   "theme": "light",
+   "view": "grid-d0-middle-39.78264_-104.90674",
+   "sentence": "Letters of \"Denver\" cannot be read (bus painted over it).",
+   "severity": "note",
+   "level": "lost",
+   "crop": [
+    "label-covered-label-covered_0_place_Denver_39.72_-104.98-rider.png",
+    "label-covered-label-covered_0_place_Denver_39.72_-104.98-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#2",
+   "key": "label-covered|1.5|Central Park#219",
+   "theme": "dark",
+   "view": "grid-d1.5-middle-39.75732_-104.93233",
+   "sentence": "Ink over \"Central Park\" strike it but it reads (bus painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_1.5_Central_Park_219-rider.png",
+    "label-covered-label-covered_1.5_Central_Park_219-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#3",
+   "key": "label-covered|0|R#250",
+   "theme": "light",
+   "view": "grid-d0-bottom-39.34492_-104.63182",
+   "sentence": "Ink over \"R\" strike it but it reads (bus painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_0_R_250-rider.png",
+    "label-covered-label-covered_0_R_250-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#4",
+   "key": "label-covered|0|place:Broomfield@39.94,-105.06",
+   "theme": "light",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "Ink over \"Broomfield\" strike it but it reads (bus painted over it).",
+   "severity": "note",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_0_place_Broomfield_39.94_-105.06-rider.png",
+    "label-covered-label-covered_0_place_Broomfield_39.94_-105.06-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#5",
+   "key": "label-covered|1.5|Belleview#125",
+   "theme": "dark",
+   "view": "grid-d1.5-top-39.66264_-104.87219",
+   "sentence": "Ink over \"Belleview\" strike it but it reads (bus painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_1.5_Belleview_125-rider.png",
+    "label-covered-label-covered_1.5_Belleview_125-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#6",
+   "key": "label-covered|0|E#250",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-104.63182",
+   "sentence": "Ink over \"E\" strike it but it reads (bus painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_0_E_250-rider.png",
+    "label-covered-label-covered_0_E_250-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#7",
+   "key": "label-covered|1|place:Superior@39.96,-105.16",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.96323_-105.02985",
+   "sentence": "Ink over \"Superior\" strike it but it reads (bus painted over it).",
+   "severity": "note",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_1_place_Superior_39.96_-105.16-rider.png",
+    "label-covered-label-covered_1_place_Superior_39.96_-105.16-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#8",
+   "key": "label-covered|0|express-shield:?@39.84,-105.02",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "Letters of \"express-shield\" cannot be read (bus painted over it).",
+   "severity": "note",
+   "level": "lost",
+   "crop": [
+    "label-covered-label-covered_0_express-shield_39.84_-105.02-rider.png",
+    "label-covered-label-covered_0_express-shield_39.84_-105.02-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#9",
+   "key": "label-covered|0|place:Thornton@39.86,-104.96",
+   "theme": "light",
+   "view": "grid-d0-top-39.98399_-104.90077",
+   "sentence": "Ink over \"Thornton\" strike it but it reads (rail painted over it).",
+   "severity": "note",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_0_place_Thornton_39.86_-104.96-rider.png",
+    "label-covered-label-covered_0_place_Thornton_39.86_-104.96-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#10",
+   "key": "label-covered|1.5|Empower Field at Mile High#86",
+   "theme": "light",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "Ink over \"Empower Field at Mile High\" strike it but it reads (bus painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_1.5_Empower_Field_at_Mile_High_86-rider.png",
+    "label-covered-label-covered_1.5_Empower_Field_at_Mile_High_86-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#11",
+   "key": "label-covered|0|place:Denver@39.72,-104.92",
+   "theme": "light",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "Letters of \"Denver\" cannot be read (bus painted over it).",
+   "severity": "note",
+   "level": "lost",
+   "crop": [
+    "label-covered-label-covered_0_place_Denver_39.72_-104.92-rider.png",
+    "label-covered-label-covered_0_place_Denver_39.72_-104.92-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#12",
+   "key": "label-covered|1.5|10th / Osage#66",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "Ink over \"10th / Osage\" strike it but it reads (rail painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_1.5_10th_Osage_66-rider.png",
+    "label-covered-label-covered_1.5_10th_Osage_66-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#13",
+   "key": "label-covered|1|place:Aurora@39.74,-104.88",
+   "theme": "dark",
+   "view": "grid-d1-top-39.76992_-104.84361",
+   "sentence": "Ink over \"Aurora\" strike it but it reads (bus painted over it).",
+   "severity": "note",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_1_place_Aurora_39.74_-104.88-rider.png",
+    "label-covered-label-covered_1_place_Aurora_39.74_-104.88-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#14",
+   "key": "label-covered|1.5|Clear Creek / Federal#225",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "Ink over \"Clear Creek / Federal\" strike it but it reads (bus painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_1.5_Clear_Creek_Federal_225-rider.png",
+    "label-covered-label-covered_1.5_Clear_Creek_Federal_225-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#15",
+   "key": "label-covered|0|place:Denver@39.74,-104.98",
+   "theme": "dark",
+   "view": "grid-d0-top-39.69842_-104.90077",
+   "sentence": "Letters of \"Denver\" cannot be read (bus painted over it).",
+   "severity": "note",
+   "level": "lost",
+   "crop": [
+    "label-covered-label-covered_0_place_Denver_39.74_-104.98-rider.png",
+    "label-covered-label-covered_0_place_Denver_39.74_-104.98-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#16",
+   "key": "label-covered|0|Eastlake / 124th Ave#256",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-104.63182",
+   "sentence": "Letters of \"Eastlake / 124th Ave\" cannot be read (bus painted over it).",
+   "severity": "fault",
+   "level": "lost",
+   "crop": [
+    "label-covered-label-covered_0_Eastlake_124th_Ave_256-rider.png",
+    "label-covered-label-covered_0_Eastlake_124th_Ave_256-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#17",
+   "key": "label-covered|0|Jefferson CO Govt-Golden#184",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "Ink over \"Jefferson CO Govt-Golden\" strike it but it reads (bus painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_0_Jefferson_CO_Govt-Golden_184-rider.png",
+    "label-covered-label-covered_0_Jefferson_CO_Govt-Golden_184-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#18",
+   "key": "label-covered|0|place:Thornton@39.86,-105.06",
+   "theme": "light",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "Ink over \"Thornton\" strike it but it reads (bus painted over it).",
+   "severity": "note",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_0_place_Thornton_39.86_-105.06-rider.png",
+    "label-covered-label-covered_0_place_Thornton_39.86_-105.06-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#19",
+   "key": "label-covered|3.5|landmark:40th and Airport Station@39.76,-104.78",
+   "theme": "dark",
+   "view": "grid-d3.5-bottom-39.76935_-104.78487",
+   "sentence": "Ink over \"40th and Airport Station\" strike it but it reads (bus painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_3.5_landmark_40th_and_Airport_Station_39.76_-104.78-rider.png",
+    "label-covered-label-covered_3.5_landmark_40th_and_Airport_Station_39.76_-104.78-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#20",
+   "key": "label-covered|2.5|place:West Colfax@39.74,-105.04",
+   "theme": "dark",
+   "view": "grid-d2.5-top-39.74312_-105.03651",
+   "sentence": "Ink over \"West Colfax\" strike it but it reads (bus painted over it).",
+   "severity": "note",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_2.5_place_West_Colfax_39.74_-105.04-rider.png",
+    "label-covered-label-covered_2.5_place_West_Colfax_39.74_-105.04-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#21",
+   "key": "label-covered|0|place:Longmont@40.16,-105.10",
+   "theme": "light",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "Ink over \"Longmont\" strike it but it reads (bus painted over it).",
+   "severity": "note",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_0_place_Longmont_40.16_-105.10-rider.png",
+    "label-covered-label-covered_0_place_Longmont_40.16_-105.10-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#22",
+   "key": "label-covered|0|RidgeGate Parkway#250",
+   "theme": "dark",
+   "view": "grid-d0-middle-39.78264_-104.90674",
+   "sentence": "Letters of \"RidgeGate Parkway\" cannot be read (bus painted over it).",
+   "severity": "fault",
+   "level": "lost",
+   "crop": [
+    "label-covered-label-covered_0_RidgeGate_Parkway_250-rider.png",
+    "label-covered-label-covered_0_RidgeGate_Parkway_250-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#23",
+   "key": "label-covered|0|Wheat Ridge / Ward Road#222",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "Ink over \"Wheat Ridge / Ward Road\" strike it but it reads (bus painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_0_Wheat_Ridge_Ward_Road_222-rider.png",
+    "label-covered-label-covered_0_Wheat_Ridge_Ward_Road_222-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#24",
+   "key": "label-covered|0|place:Boulder@40.02,-105.28",
+   "theme": "light",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "Ink over \"Boulder\" strike it but it reads (bus painted over it).",
+   "severity": "note",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_0_place_Boulder_40.02_-105.28-rider.png",
+    "label-covered-label-covered_0_place_Boulder_40.02_-105.28-map.png"
+   ]
+  },
+  {
+   "id": "label-covered#25",
+   "key": "label-covered|0|Lincoln#121",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-104.63182",
+   "sentence": "Ink over \"Lincoln\" strike it but it reads (bus painted over it).",
+   "severity": "fault",
+   "level": "struck",
+   "crop": [
+    "label-covered-label-covered_0_Lincoln_121-rider.png",
+    "label-covered-label-covered_0_Lincoln_121-map.png"
+   ]
+  }
+ ],
+ "label-cut": [
+  {
+   "id": "label-cut#1",
+   "key": "label-cut|1|Pecos Jct#226",
+   "theme": "dark",
+   "view": "grid-d1-top-39.76992_-105.07223",
+   "sentence": "\"Pecos Jct\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1_Pecos_Jct_226-rider.png",
+    "label-cut-label-cut_1_Pecos_Jct_226-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#2",
+   "key": "label-cut|2.5|Denver Airport#221",
+   "theme": "dark",
+   "view": "grid-d2.5-bottom-39.84266_-104.68481",
+   "sentence": "\"Denver Airport\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_2.5_Denver_Airport_221-rider.png",
+    "label-cut-label-cut_2.5_Denver_Airport_221-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#3",
+   "key": "label-cut|0|RidgeGate Parkway#250",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-105.15704",
+   "sentence": "\"RidgeGate Parkway\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_0_RidgeGate_Parkway_250-rider.png",
+    "label-cut-label-cut_0_RidgeGate_Parkway_250-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#4",
+   "key": "label-cut|1.5|Littleton / Downtown#63",
+   "theme": "dark",
+   "view": "grid-d1.5-top-39.59102_-105.04365",
+   "sentence": "\"Littleton / Downtown\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1.5_Littleton_Downtown_63-rider.png",
+    "label-cut-label-cut_1.5_Littleton_Downtown_63-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#5",
+   "key": "label-cut|2.5|Fitzsimons#235",
+   "theme": "dark",
+   "view": "grid-d2.5-top-39.76099_-104.85076",
+   "sentence": "\"Fitzsimons\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_2.5_Fitzsimons_235-rider.png",
+    "label-cut-label-cut_2.5_Fitzsimons_235-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#6",
+   "key": "label-cut|1|Alameda#1",
+   "theme": "dark",
+   "view": "grid-d1-top-39.76992_-105.07223",
+   "sentence": "\"Alameda\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1_Alameda_1-rider.png",
+    "label-cut-label-cut_1_Alameda_1-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#7",
+   "key": "label-cut|1.5|Federal Center#182",
+   "theme": "dark",
+   "view": "grid-d1.5-middle-39.75732_-105.16655",
+   "sentence": "\"Federal Center\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1.5_Federal_Center_182-rider.png",
+    "label-cut-label-cut_1.5_Federal_Center_182-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#8",
+   "key": "label-cut|1|Wheat Ridge / Ward Road#222",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "\"Wheat Ridge / Ward Road\" is cut by the left edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1_Wheat_Ridge_Ward_Road_222-rider.png",
+    "label-cut-label-cut_1_Wheat_Ridge_Ward_Road_222-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#9",
+   "key": "label-cut|1.5|Original Thornton / 88th Ave#253",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.89435_-104.97464",
+   "sentence": "\"Original Thornton / 88th Ave\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1.5_Original_Thornton_88th_Ave_253-rider.png",
+    "label-cut-label-cut_1.5_Original_Thornton_88th_Ave_253-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#10",
+   "key": "label-cut|2|60th / Sheridan-Arvada Gold Strike#224",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.78173_-105.06896",
+   "sentence": "\"60th / Sheridan-Arvada Gold Strike\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_2_60th_Sheridan-Arvada_Gold_Strike_224-rider.png",
+    "label-cut-label-cut_2_60th_Sheridan-Arvada_Gold_Strike_224-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#11",
+   "key": "label-cut|1|Eastlake / 124th Ave#256",
+   "theme": "dark",
+   "view": "grid-d1-middle-39.80613_-104.97137",
+   "sentence": "\"Eastlake / 124th Ave\" is cut by the top edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1_Eastlake_124th_Ave_256-rider.png",
+    "label-cut-label-cut_1_Eastlake_124th_Ave_256-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#12",
+   "key": "label-cut|1.5|Ball Arena / Elitch Gardens#87",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "\"Ball Arena / Elitch Gardens\" is cut by the left edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1.5_Ball_Arena_Elitch_Gardens_87-rider.png",
+    "label-cut-label-cut_1.5_Ball_Arena_Elitch_Gardens_87-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#13",
+   "key": "label-cut|2|Knox#176",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "\"Knox\" is cut by the left edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_2_Knox_176-rider.png",
+    "label-cut-label-cut_2_Knox_176-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#14",
+   "key": "label-cut|0|Union Stn#89",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-104.63182",
+   "sentence": "\"Union Stn\" is cut by the left,top edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_0_Union_Stn_89-rider.png",
+    "label-cut-label-cut_0_Union_Stn_89-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#15",
+   "key": "label-cut|2|Ball Arena / Elitch Gardens#87",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "\"Ball Arena / Elitch Gardens\" is cut by the left edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_2_Ball_Arena_Elitch_Gardens_87-rider.png",
+    "label-cut-label-cut_2_Ball_Arena_Elitch_Gardens_87-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#16",
+   "key": "label-cut|3.5|Union Station#89",
+   "theme": "dark",
+   "view": "grid-d3.5-bottom-39.75209_-105.00569",
+   "sentence": "\"Union Station\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_3.5_Union_Station_89-rider.png",
+    "label-cut-label-cut_3.5_Union_Station_89-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#17",
+   "key": "label-cut|1|Federal Ctr#182",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.25067",
+   "sentence": "\"Federal Ctr\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1_Federal_Ctr_182-rider.png",
+    "label-cut-label-cut_1_Federal_Ctr_182-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#18",
+   "key": "label-cut|1.5|Jefferson CO Government-Golden#184",
+   "theme": "dark",
+   "view": "grid-d1.5-middle-39.75732_-105.16655",
+   "sentence": "\"Jefferson CO Government-Golden\" is cut by the left edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1.5_Jefferson_CO_Government-Golden_184-rider.png",
+    "label-cut-label-cut_1.5_Jefferson_CO_Government-Golden_184-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#19",
+   "key": "label-cut|1|Lamar#210",
+   "theme": "dark",
+   "view": "grid-d1-middle-39.6107_-104.97137",
+   "sentence": "\"Lamar\" is cut by the left edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1_Lamar_210-rider.png",
+    "label-cut-label-cut_1_Lamar_210-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#20",
+   "key": "label-cut|2|Dayton#130",
+   "theme": "dark",
+   "view": "grid-d2-top-39.64474_-104.8579",
+   "sentence": "\"Dayton\" is cut by the left edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_2_Dayton_130-rider.png",
+    "label-cut-label-cut_2_Dayton_130-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#21",
+   "key": "label-cut|2.5|Clear Creek / Federal#225",
+   "theme": "dark",
+   "view": "grid-d2.5-middle-39.81832_-105.02017",
+   "sentence": "\"Clear Creek / Federal\" is cut by the bottom edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_2.5_Clear_Creek_Federal_225-rider.png",
+    "label-cut-label-cut_2.5_Clear_Creek_Federal_225-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#22",
+   "key": "label-cut|1|Orchard#124",
+   "theme": "dark",
+   "view": "grid-d1-middle-39.6107_-104.97137",
+   "sentence": "\"Orchard\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1_Orchard_124-rider.png",
+    "label-cut-label-cut_1_Orchard_124-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#23",
+   "key": "label-cut|4|Jefferson CO Government-Golden#184",
+   "theme": "dark",
+   "view": "grid-d4-bottom-39.72835_-105.20064",
+   "sentence": "\"Jefferson CO Government-Golden\" is cut by the left edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_4_Jefferson_CO_Government-Golden_184-rider.png",
+    "label-cut-label-cut_4_Jefferson_CO_Government-Golden_184-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#24",
+   "key": "label-cut|2|Louisiana / Pearl#128",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "\"Louisiana / Pearl\" is cut by the right edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_2_Louisiana_Pearl_128-rider.png",
+    "label-cut-label-cut_2_Louisiana_Pearl_128-map.png"
+   ]
+  },
+  {
+   "id": "label-cut#25",
+   "key": "label-cut|1|Arapahoe at Village Center#2",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.41031_-104.80902",
+   "sentence": "\"Arapahoe at Village Center\" is cut by the top edge.",
+   "severity": "note",
+   "level": "edge",
+   "crop": [
+    "label-cut-label-cut_1_Arapahoe_at_Village_Center_2-rider.png",
+    "label-cut-label-cut_1_Arapahoe_at_Village_Center_2-map.png"
+   ]
+  }
+ ],
+ "label-faint": [
+  {
+   "id": "label-faint#1",
+   "key": "label-faint|3|street-name:South Bannock Street@39.72,-104.98",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.71323_-104.99534",
+   "sentence": "\"South Bannock Street\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_South_Bannock_Street_39.72_-104.98-rider.png",
+    "label-faint-label-faint_3_street-name_South_Bannock_Street_39.72_-104.98-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#2",
+   "key": "label-faint|3|street-name:West 10th Avenue@39.74,-105.20",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.7305_-105.20237",
+   "sentence": "\"West 10th Avenue\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_West_10th_Avenue_39.74_-105.20-rider.png",
+    "label-faint-label-faint_3_street-name_West_10th_Avenue_39.74_-105.20-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#3",
+   "key": "label-faint|3|bus-street:?@39.66,-104.92",
+   "theme": "light",
+   "view": "grid-d3-bottom-39.6614_-104.92633",
+   "sentence": "\"bus-street\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_bus-street_39.66_-104.92-rider.png",
+    "label-faint-label-faint_3_bus-street_39.66_-104.92-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#4",
+   "key": "label-faint|3|street-name:Park Meadows Boulevard@39.54,-104.88",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.5403_-104.87113",
+   "sentence": "\"Park Meadows Boulevard\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_Park_Meadows_Boulevard_39.54_-104.88-rider.png",
+    "label-faint-label-faint_3_street-name_Park_Meadows_Boulevard_39.54_-104.88-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#5",
+   "key": "label-faint|3|bus-street:?@39.70,-105.00",
+   "theme": "light",
+   "view": "grid-d3-bottom-39.71323_-104.99534",
+   "sentence": "\"bus-street\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_bus-street_39.70_-105.00-rider.png",
+    "label-faint-label-faint_3_bus-street_39.70_-105.00-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#6",
+   "key": "label-faint|3|street-name:?@39.74,-105.06",
+   "theme": "light",
+   "view": "grid-d3-top-39.73865_-105.05437",
+   "sentence": "\"street-name\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_39.74_-105.06-rider.png",
+    "label-faint-label-faint_3_street-name_39.74_-105.06-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#7",
+   "key": "label-faint|3|street-name:South Dahlia Street@39.66,-104.94",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.6614_-104.92633",
+   "sentence": "\"South Dahlia Street\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_South_Dahlia_Street_39.66_-104.94-rider.png",
+    "label-faint-label-faint_3_street-name_South_Dahlia_Street_39.66_-104.94-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#8",
+   "key": "label-faint|3|street-name:South Kalamath Street@39.72,-105.00",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.71323_-104.99534",
+   "sentence": "\"South Kalamath Street\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_South_Kalamath_Street_39.72_-105.00-rider.png",
+    "label-faint-label-faint_3_street-name_South_Kalamath_Street_39.72_-105.00-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#9",
+   "key": "label-faint|3|street-name:?@39.72,-104.82",
+   "theme": "light",
+   "view": "grid-d3-middle-39.71459_-104.82986",
+   "sentence": "\"street-name\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_39.72_-104.82-rider.png",
+    "label-faint-label-faint_3_street-name_39.72_-104.82-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#10",
+   "key": "label-faint|4|hall-name:?@39.76,-105.00",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.75511_-105.00128",
+   "sentence": "\"hall-name\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_4_hall-name_39.76_-105.00-rider.png",
+    "label-faint-label-faint_4_hall-name_39.76_-105.00-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#11",
+   "key": "label-faint|3|street-name:Jefferson County Parkway@39.74,-105.20",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.7305_-105.20237",
+   "sentence": "\"Jefferson County Parkway\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_Jefferson_County_Parkway_39.74_-105.20-rider.png",
+    "label-faint-label-faint_3_street-name_Jefferson_County_Parkway_39.74_-105.20-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#12",
+   "key": "label-faint|3|street-name:South Santa Fe Drive@39.72,-105.00",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.71323_-104.99534",
+   "sentence": "\"South Santa Fe Drive\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_South_Santa_Fe_Drive_39.72_-105.00-rider.png",
+    "label-faint-label-faint_3_street-name_South_Santa_Fe_Drive_39.72_-105.00-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#13",
+   "key": "label-faint|3|street-name:Johnson Road@39.74,-105.20",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.7305_-105.20237",
+   "sentence": "\"Johnson Road\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_Johnson_Road_39.74_-105.20-rider.png",
+    "label-faint-label-faint_3_street-name_Johnson_Road_39.74_-105.20-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#14",
+   "key": "label-faint|3|street-name:York Street@39.86,-104.96",
+   "theme": "light",
+   "view": "grid-d3-middle-39.86099_-104.95673",
+   "sentence": "\"York Street\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_York_Street_39.86_-104.96-rider.png",
+    "label-faint-label-faint_3_street-name_York_Street_39.86_-104.96-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#15",
+   "key": "label-faint|3|bus-street:W 44th Ave@39.78,-105.14",
+   "theme": "light",
+   "view": "grid-d3-bottom-39.78229_-105.13336",
+   "sentence": "\"W 44th Ave\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_bus-street_W_44th_Ave_39.78_-105.14-rider.png",
+    "label-faint-label-faint_3_bus-street_W_44th_Ave_39.78_-105.14-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#16",
+   "key": "label-faint|3|bus-street:W Alameda Ave@39.72,-105.00",
+   "theme": "light",
+   "view": "grid-d3-bottom-39.71323_-104.99534",
+   "sentence": "\"W Alameda Ave\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_bus-street_W_Alameda_Ave_39.72_-105.00-rider.png",
+    "label-faint-label-faint_3_bus-street_W_Alameda_Ave_39.72_-105.00-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#17",
+   "key": "label-faint|2|bus-number:12, 35@39.66,-104.98",
+   "theme": "light",
+   "view": "grid-d2-bottom-39.65276_-105.00224",
+   "sentence": "\"12, 35\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_2_bus-number_12_35_39.66_-104.98-rider.png",
+    "label-faint-label-faint_2_bus-number_12_35_39.66_-104.98-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#18",
+   "key": "label-faint|3|street-name:?@39.74,-105.20",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.7305_-105.20237",
+   "sentence": "\"street-name\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_39.74_-105.20-rider.png",
+    "label-faint-label-faint_3_street-name_39.74_-105.20-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#19",
+   "key": "label-faint|3|street-name:West 1st Avenue@39.72,-105.00",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.71323_-104.99534",
+   "sentence": "\"West 1st Avenue\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_West_1st_Avenue_39.72_-105.00-rider.png",
+    "label-faint-label-faint_3_street-name_West_1st_Avenue_39.72_-105.00-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#20",
+   "key": "label-faint|2|bus-number:FF@39.80,-104.92",
+   "theme": "light",
+   "view": "grid-d2-bottom-39.79092_-104.89183",
+   "sentence": "\"FF\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_2_bus-number_FF_39.80_-104.92-rider.png",
+    "label-faint-label-faint_2_bus-number_FF_39.80_-104.92-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#21",
+   "key": "label-faint|2|bus-number:?@39.62,-105.00",
+   "theme": "light",
+   "view": "grid-d2-bottom-39.65276_-105.00224",
+   "sentence": "\"bus-number\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_2_bus-number_39.62_-105.00-rider.png",
+    "label-faint-label-faint_2_bus-number_39.62_-105.00-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#22",
+   "key": "label-faint|3|street-name:Heritage Road@39.72,-105.20",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.7305_-105.20237",
+   "sentence": "\"Heritage Road\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_Heritage_Road_39.72_-105.20-rider.png",
+    "label-faint-label-faint_3_street-name_Heritage_Road_39.72_-105.20-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#23",
+   "key": "label-faint|3|street-name:?@39.72,-105.20",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.7305_-105.20237",
+   "sentence": "\"street-name\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_39.72_-105.20-rider.png",
+    "label-faint-label-faint_3_street-name_39.72_-105.20-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#24",
+   "key": "label-faint|3|street-name:?@39.70,-104.84",
+   "theme": "light",
+   "view": "grid-d3-middle-39.69016_-104.82986",
+   "sentence": "\"street-name\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_39.70_-104.84-rider.png",
+    "label-faint-label-faint_3_street-name_39.70_-104.84-map.png"
+   ]
+  },
+  {
+   "id": "label-faint#25",
+   "key": "label-faint|3|street-name:?@39.66,-104.92",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.6614_-104.92633",
+   "sentence": "\"street-name\" is drawn under 3:1 against what is around it.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-faint-label-faint_3_street-name_39.66_-104.92-rider.png",
+    "label-faint-label-faint_3_street-name_39.66_-104.92-map.png"
+   ]
+  }
+ ],
+ "label-far": [
+  {
+   "id": "label-far#1",
+   "key": "label-far|3.5|Colorado#127",
+   "theme": "dark",
+   "view": "grid-d3.5-middle-39.68099_-104.93965",
+   "sentence": "\"Colorado\" sits 32 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_3.5_Colorado_127-rider.png",
+    "label-far-label-far_3.5_Colorado_127-map.png"
+   ]
+  },
+  {
+   "id": "label-far#2",
+   "key": "label-far|2|Union Station#89",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "\"Union Station\" sits 52 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_2_Union_Station_89-rider.png",
+    "label-far-label-far_2_Union_Station_89-map.png"
+   ]
+  },
+  {
+   "id": "label-far#3",
+   "key": "label-far|3|Yale#126",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.6614_-104.92633",
+   "sentence": "\"Yale\" sits 36 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_3_Yale_126-rider.png",
+    "label-far-label-far_3_Yale_126-map.png"
+   ]
+  },
+  {
+   "id": "label-far#4",
+   "key": "label-far|2|Colorado#127",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.68405_-104.95185",
+   "sentence": "\"Colorado\" sits 43 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_2_Colorado_127-rider.png",
+    "label-far-label-far_2_Colorado_127-map.png"
+   ]
+  },
+  {
+   "id": "label-far#5",
+   "key": "label-far|1.5|I-25 / Broadway#62",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.61817_-104.97464",
+   "sentence": "\"I-25 / Broadway\" sits 26 px from its own mark, nearer another station's (25 px), with no leader line.",
+   "severity": "fault",
+   "level": "nearer-other",
+   "crop": [
+    "label-far-label-far_1.5_I-25_Broadway_62-rider.png",
+    "label-far-label-far_1.5_I-25_Broadway_62-map.png"
+   ]
+  },
+  {
+   "id": "label-far#6",
+   "key": "label-far|2.5|Dry Creek#122",
+   "theme": "dark",
+   "view": "grid-d2.5-middle-39.574_-104.86402",
+   "sentence": "\"Dry Creek\" sits 19 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_2.5_Dry_Creek_122-rider.png",
+    "label-far-label-far_2.5_Dry_Creek_122-map.png"
+   ]
+  },
+  {
+   "id": "label-far#7",
+   "key": "label-far|1|RidgeGate Parkway#250",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-104.80902",
+   "sentence": "\"RidgeGate Parkway\" sits 25 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_1_RidgeGate_Parkway_250-rider.png",
+    "label-far-label-far_1_RidgeGate_Parkway_250-map.png"
+   ]
+  },
+  {
+   "id": "label-far#8",
+   "key": "label-far|1|Yale#126",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-104.80902",
+   "sentence": "\"Yale\" sits 33 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_1_Yale_126-rider.png",
+    "label-far-label-far_1_Yale_126-map.png"
+   ]
+  },
+  {
+   "id": "label-far#9",
+   "key": "label-far|1.5|Pecos Jct#226",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "\"Pecos Jct\" sits 18 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_1.5_Pecos_Jct_226-rider.png",
+    "label-far-label-far_1.5_Pecos_Jct_226-map.png"
+   ]
+  },
+  {
+   "id": "label-far#10",
+   "key": "label-far|4|Arapahoe at Village Center#2",
+   "theme": "dark",
+   "view": "grid-d4-top-39.60145_-104.88881",
+   "sentence": "\"Arapahoe at Village Center\" sits 26 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_4_Arapahoe_at_Village_Center_2-rider.png",
+    "label-far-label-far_4_Arapahoe_at_Village_Center_2-map.png"
+   ]
+  },
+  {
+   "id": "label-far#11",
+   "key": "label-far|1.5|Arapahoe at Village Center#2",
+   "theme": "dark",
+   "view": "grid-d1.5-middle-39.65961_-104.85426",
+   "sentence": "\"Arapahoe at Village Center\" sits 21 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_1.5_Arapahoe_at_Village_Center_2-rider.png",
+    "label-far-label-far_1.5_Arapahoe_at_Village_Center_2-map.png"
+   ]
+  },
+  {
+   "id": "label-far#12",
+   "key": "label-far|0|Denver Airport#221",
+   "theme": "dark",
+   "view": "grid-d0-top-39.69842_-104.67216",
+   "sentence": "\"Denver Airport\" sits 171 px from its own mark, nearer another station's (68 px), with no leader line.",
+   "severity": "fault",
+   "level": "nearer-other",
+   "crop": [
+    "label-far-label-far_0_Denver_Airport_221-rider.png",
+    "label-far-label-far_0_Denver_Airport_221-map.png"
+   ]
+  },
+  {
+   "id": "label-far#13",
+   "key": "label-far|4|Southmoor#43",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.64987_-104.9172",
+   "sentence": "\"Southmoor\" sits 16 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_4_Southmoor_43-rider.png",
+    "label-far-label-far_4_Southmoor_43-map.png"
+   ]
+  },
+  {
+   "id": "label-far#14",
+   "key": "label-far|2|48th Ave / Brighton Blvd Nat'l Western Ctr#251",
+   "theme": "dark",
+   "view": "grid-d2-top-39.78779_-104.97221",
+   "sentence": "\"48th Ave / Brighton Blvd Nat'l Western Ctr\" sits 23 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_2_48th_Ave_Brighton_Blvd_Nat_l_Western_Ctr_251-rider.png",
+    "label-far-label-far_2_48th_Ave_Brighton_Blvd_Nat_l_Western_Ctr_251-map.png"
+   ]
+  },
+  {
+   "id": "label-far#15",
+   "key": "label-far|1|Garrison#180",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "\"Garrison\" sits 21 px from its own mark, nearer another station's (6 px), with no leader line.",
+   "severity": "fault",
+   "level": "nearer-other",
+   "crop": [
+    "label-far-label-far_1_Garrison_180-rider.png",
+    "label-far-label-far_1_Garrison_180-map.png"
+   ]
+  },
+  {
+   "id": "label-far#16",
+   "key": "label-far|1.5|Yale#126",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.61817_-104.97464",
+   "sentence": "\"Yale\" sits 17 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_1.5_Yale_126-rider.png",
+    "label-far-label-far_1.5_Yale_126-map.png"
+   ]
+  },
+  {
+   "id": "label-far#17",
+   "key": "label-far|3|Peoria#220",
+   "theme": "dark",
+   "view": "grid-d3-middle-39.76342_-104.84938",
+   "sentence": "\"Peoria\" sits 33 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_3_Peoria_220-rider.png",
+    "label-far-label-far_3_Peoria_220-map.png"
+   ]
+  },
+  {
+   "id": "label-far#18",
+   "key": "label-far|3|Colfax#232",
+   "theme": "dark",
+   "view": "grid-d3-top-39.73865_-104.82575",
+   "sentence": "\"Colfax\" sits 17 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_3_Colfax_232-rider.png",
+    "label-far-label-far_3_Colfax_232-map.png"
+   ]
+  },
+  {
+   "id": "label-far#19",
+   "key": "label-far|2|Olde Town Arvada#34",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.78173_-105.06896",
+   "sentence": "\"Olde Town Arvada\" sits 23 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_2_Olde_Town_Arvada_34-rider.png",
+    "label-far-label-far_2_Olde_Town_Arvada_34-map.png"
+   ]
+  },
+  {
+   "id": "label-far#20",
+   "key": "label-far|2|I-25 / Broadway#62",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "\"I-25 / Broadway\" sits 44 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_2_I-25_Broadway_62-rider.png",
+    "label-far-label-far_2_I-25_Broadway_62-map.png"
+   ]
+  },
+  {
+   "id": "label-far#21",
+   "key": "label-far|1|Union Station#89",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "\"Union Station\" sits 28 px from its own mark, nearer another station's (24 px), with no leader line.",
+   "severity": "fault",
+   "level": "nearer-other",
+   "crop": [
+    "label-far-label-far_1_Union_Station_89-rider.png",
+    "label-far-label-far_1_Union_Station_89-map.png"
+   ]
+  },
+  {
+   "id": "label-far#22",
+   "key": "label-far|3|Sky Ridge#248",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.5403_-104.87113",
+   "sentence": "\"Sky Ridge\" sits 32 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_3_Sky_Ridge_248-rider.png",
+    "label-far-label-far_3_Sky_Ridge_248-map.png"
+   ]
+  },
+  {
+   "id": "label-far#23",
+   "key": "label-far|1|I-25 / Broadway#62",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "\"I-25 / Broadway\" sits 20 px from its own mark, nearer another station's (14 px), with no leader line.",
+   "severity": "fault",
+   "level": "nearer-other",
+   "crop": [
+    "label-far-label-far_1_I-25_Broadway_62-rider.png",
+    "label-far-label-far_1_I-25_Broadway_62-map.png"
+   ]
+  },
+  {
+   "id": "label-far#24",
+   "key": "label-far|3.5|Union Station#89",
+   "theme": "dark",
+   "view": "grid-d3.5-bottom-39.75209_-105.00569",
+   "sentence": "\"Union Station\" sits 132 px from its own mark, with no leader line.",
+   "severity": "note",
+   "level": "far",
+   "crop": [
+    "label-far-label-far_3.5_Union_Station_89-rider.png",
+    "label-far-label-far_3.5_Union_Station_89-map.png"
+   ]
+  },
+  {
+   "id": "label-far#25",
+   "key": "label-far|0|Jefferson CO Govt-Golden#184",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "\"Jefferson CO Govt-Golden\" sits 24 px from its own mark, nearer another station's (11 px), with no leader line.",
+   "severity": "fault",
+   "level": "nearer-other",
+   "crop": [
+    "label-far-label-far_0_Jefferson_CO_Govt-Golden_184-rider.png",
+    "label-far-label-far_0_Jefferson_CO_Govt-Golden_184-map.png"
+   ]
+  }
+ ],
+ "label-overlap": [
+  {
+   "id": "label-overlap#1",
+   "key": "label-overlap|1|Garrison#180 + name:Federal Ctr",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "\"Garrison\" and \"Federal Ctr\" are drawn on top of each other.",
+   "severity": "fault",
+   "level": "merged",
+   "crop": [
+    "label-overlap-label-overlap_1_Garrison_180_name_Federal_Ctr-rider.png",
+    "label-overlap-label-overlap_1_Garrison_180_name_Federal_Ctr-map.png"
+   ]
+  }
+ ],
+ "label-under-control": [
+  {
+   "id": "label-under-control#1",
+   "key": "label-under-control|1|Westminster#228",
+   "theme": "light",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "95% of \"Westminster\" is hidden by #live-controls.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_1_Westminster_228-rider.png",
+    "label-under-control-label-under-control_1_Westminster_228-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#2",
+   "key": "label-under-control|3|bus-street:?@39.74,-105.06",
+   "theme": "dark",
+   "view": "grid-d3-top-39.73865_-105.05437",
+   "sentence": "79% of \"bus-street\" is hidden by #live-controls.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_3_bus-street_39.74_-105.06-rider.png",
+    "label-under-control-label-under-control_3_bus-street_39.74_-105.06-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#3",
+   "key": "label-under-control|2|place:?@39.70,-105.08",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-105.06896",
+   "sentence": "72% of \"place\" is hidden by #steps.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_2_place_39.70_-105.08-rider.png",
+    "label-under-control-label-under-control_2_place_39.70_-105.08-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#4",
+   "key": "label-under-control|2.5|bus-number:?@39.66,-105.00",
+   "theme": "dark",
+   "view": "grid-d2.5-middle-39.64738_-105.00065",
+   "sentence": "90% of \"bus-number\" is hidden by #finder.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_2.5_bus-number_39.66_-105.00-rider.png",
+    "label-under-control-label-under-control_2.5_bus-number_39.66_-105.00-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#5",
+   "key": "label-under-control|1|freeway:?@39.84,-104.98",
+   "theme": "dark",
+   "view": "grid-d1-top-39.91271_-104.95792",
+   "sentence": "70% of \"freeway\" is hidden by #steps.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_1_freeway_39.84_-104.98-rider.png",
+    "label-under-control-label-under-control_1_freeway_39.84_-104.98-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#6",
+   "key": "label-under-control|3.5|street-name:?@39.54,-104.88",
+   "theme": "dark",
+   "view": "grid-d3.5-middle-39.54645_-104.87134",
+   "sentence": "28% of \"street-name\" is hidden by #live-controls.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_3.5_street-name_39.54_-104.88-rider.png",
+    "label-under-control-label-under-control_3.5_street-name_39.54_-104.88-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#7",
+   "key": "label-under-control|1.5|Clear Creek / Federal#225",
+   "theme": "light",
+   "view": "grid-d1.5-middle-39.8549_-105.01041",
+   "sentence": "24% of \"Clear Creek / Federal\" is hidden by #steps.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_1.5_Clear_Creek_Federal_225-rider.png",
+    "label-under-control-label-under-control_1.5_Clear_Creek_Federal_225-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#8",
+   "key": "label-under-control|3|letter:W@39.72,-105.16",
+   "theme": "dark",
+   "view": "grid-d3-top-39.72077_-105.15438",
+   "sentence": "98% of \"W\" is hidden by #live-controls.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_3_letter_W_39.72_-105.16-rider.png",
+    "label-under-control-label-under-control_3_letter_W_39.72_-105.16-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#9",
+   "key": "label-under-control|4|letter:E@39.56,-104.88",
+   "theme": "light",
+   "view": "grid-d4-bottom-39.55977_-104.87285",
+   "sentence": "75% of \"E\" is hidden by #finder.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_4_letter_E_39.56_-104.88-rider.png",
+    "label-under-control-label-under-control_4_letter_E_39.56_-104.88-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#10",
+   "key": "label-under-control|2|C#89",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "100% of \"C\" is hidden by #finder.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_2_C_89-rider.png",
+    "label-under-control-label-under-control_2_C_89-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#11",
+   "key": "label-under-control|4|bus-street:?@39.76,-105.00",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.75511_-105.00128",
+   "sentence": "63% of \"bus-street\" is hidden by #credit.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_4_bus-street_39.76_-105.00-rider.png",
+    "label-under-control-label-under-control_4_bus-street_39.76_-105.00-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#12",
+   "key": "label-under-control|4|bus-number:?@39.72,-105.16",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.72355_-105.15262",
+   "sentence": "99% of \"bus-number\" is hidden by #finder.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_4_bus-number_39.72_-105.16-rider.png",
+    "label-under-control-label-under-control_4_bus-number_39.72_-105.16-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#13",
+   "key": "label-under-control|0|Eastlake / 124th Ave#256",
+   "theme": "dark",
+   "view": "grid-d0-middle-39.78264_-104.90674",
+   "sentence": "49% of \"Eastlake / 124th Ave\" is hidden by #live-controls.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_0_Eastlake_124th_Ave_256-rider.png",
+    "label-under-control-label-under-control_0_Eastlake_124th_Ave_256-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#14",
+   "key": "label-under-control|3.5|street-name:?@39.72,-105.10",
+   "theme": "dark",
+   "view": "grid-d3.5-bottom-39.73482_-105.1023",
+   "sentence": "30% of \"street-name\" is hidden by #credit.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_3.5_street-name_39.72_-105.10-rider.png",
+    "label-under-control-label-under-control_3.5_street-name_39.72_-105.10-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#15",
+   "key": "label-under-control|3|letter:C@39.72,-105.00",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.71323_-104.99534",
+   "sentence": "100% of \"C\" is hidden by #live-controls.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_3_letter_C_39.72_-105.00-rider.png",
+    "label-under-control-label-under-control_3_letter_C_39.72_-105.00-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#16",
+   "key": "label-under-control|1|freeway:?@40.10,-104.58",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.96323_-104.5882",
+   "sentence": "59% of \"freeway\" is hidden by #finder.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_1_freeway_40.10_-104.58-rider.png",
+    "label-under-control-label-under-control_1_freeway_40.10_-104.58-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#17",
+   "key": "label-under-control|2.5|place:?@39.72,-105.04",
+   "theme": "dark",
+   "view": "grid-d2.5-bottom-39.73914_-105.04365",
+   "sentence": "24% of \"place\" is hidden by #credit.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_2.5_place_39.72_-105.04-rider.png",
+    "label-under-control-label-under-control_2.5_place_39.72_-105.04-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#18",
+   "key": "label-under-control|1|County Line#119",
+   "theme": "light",
+   "view": "grid-d1-top-39.48346_-104.84361",
+   "sentence": "97% of \"County Line\" is hidden by #finder.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_1_County_Line_119-rider.png",
+    "label-under-control-label-under-control_1_County_Line_119-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#19",
+   "key": "label-under-control|1.5|Westminster#228",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "81% of \"Westminster\" is hidden by #finder.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_1.5_Westminster_228-rider.png",
+    "label-under-control-label-under-control_1.5_Westminster_228-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#20",
+   "key": "label-under-control|2|B#89",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "100% of \"B\" is hidden by #finder.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_2_B_89-rider.png",
+    "label-under-control-label-under-control_2_B_89-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#21",
+   "key": "label-under-control|2|letter:T@39.68,-104.98",
+   "theme": "light",
+   "view": "grid-d2-bottom-39.65276_-104.94704",
+   "sentence": "100% of \"T\" is hidden by #finder.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_2_letter_T_39.68_-104.98-rider.png",
+    "label-under-control-label-under-control_2_letter_T_39.68_-104.98-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#22",
+   "key": "label-under-control|2.5|bus-number:?@39.74,-105.04",
+   "theme": "dark",
+   "view": "grid-d2.5-top-39.74312_-105.03651",
+   "sentence": "100% of \"bus-number\" is hidden by #credit.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_2.5_bus-number_39.74_-105.04-rider.png",
+    "label-under-control-label-under-control_2.5_bus-number_39.74_-105.04-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#23",
+   "key": "label-under-control|1|Jefferson CO Government-Golden#184",
+   "theme": "dark",
+   "view": "grid-d1-middle-39.80613_-105.12752",
+   "sentence": "50% of \"Jefferson CO Government-Golden\" is hidden by #locate-wrap.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_1_Jefferson_CO_Government-Golden_184-rider.png",
+    "label-under-control-label-under-control_1_Jefferson_CO_Government-Golden_184-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#24",
+   "key": "label-under-control|1.5|freeway:?@39.56,-104.86",
+   "theme": "dark",
+   "view": "grid-d1.5-top-39.51933_-104.87219",
+   "sentence": "27% of \"freeway\" is hidden by #live-controls.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_1.5_freeway_39.56_-104.86-rider.png",
+    "label-under-control-label-under-control_1.5_freeway_39.56_-104.86-map.png"
+   ]
+  },
+  {
+   "id": "label-under-control#25",
+   "key": "label-under-control|2|letter:W@39.74,-105.12",
+   "theme": "light",
+   "view": "grid-d2-top-39.7163_-105.11509",
+   "sentence": "66% of \"W\" is hidden by #finder.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "label-under-control-label-under-control_2_letter_W_39.74_-105.12-rider.png",
+    "label-under-control-label-under-control_2_letter_W_39.74_-105.12-map.png"
+   ]
+  }
+ ],
+ "line-gap": [
+  {
+   "id": "line-gap#1",
+   "key": "line-gap|0|C@18,12",
+   "theme": "dark",
+   "view": "grid-d0-top-39.69842_-105.12938",
+   "sentence": "The C line's ink breaks for 3 px between two stations.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "line-gap-line-gap_0_C_18_12-rider.png",
+    "line-gap-line-gap_0_C_18_12-map.png"
+   ]
+  },
+  {
+   "id": "line-gap#2",
+   "key": "line-gap|1|A@7,9",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-104.80902",
+   "sentence": "The A line's ink breaks for 3 px between two stations.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "line-gap-line-gap_1_A_7_9-rider.png",
+    "line-gap-line-gap_1_A_7_9-map.png"
+   ]
+  },
+  {
+   "id": "line-gap#3",
+   "key": "line-gap|0|C@2,12",
+   "theme": "dark",
+   "view": "grid-d0-top-39.69842_-104.90077",
+   "sentence": "The C line's ink breaks for 3 px between two stations.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "line-gap-line-gap_0_C_2_12-rider.png",
+    "line-gap-line-gap_0_C_2_12-map.png"
+   ]
+  }
+ ],
+ "line-wobble": [
+  {
+   "id": "line-wobble#1",
+   "key": "line-wobble|0|R",
+   "theme": "light",
+   "view": "grid-d0-middle-39.78264_-104.90674",
+   "sentence": "The R line ripples 2.42 px off a smooth path where the build's geometry is 0.79 px (the build's geometry is smoother: a rendering fault).",
+   "severity": "fault",
+   "level": "ripple",
+   "crop": [
+    "line-wobble-line-wobble_0_R-rider.png",
+    "line-wobble-line-wobble_0_R-map.png"
+   ]
+  },
+  {
+   "id": "line-wobble#2",
+   "key": "line-wobble|4|A",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.75511_-105.00128",
+   "sentence": "The A line ripples 1.59 px off a smooth path where the build's geometry is 0.11 px (the build's geometry is smoother: a rendering fault).",
+   "severity": "fault",
+   "level": "ripple",
+   "crop": [
+    "line-wobble-line-wobble_4_A-rider.png",
+    "line-wobble-line-wobble_4_A-map.png"
+   ]
+  },
+  {
+   "id": "line-wobble#3",
+   "key": "line-wobble|0|T",
+   "theme": "dark",
+   "view": "grid-d0-top-39.69842_-104.90077",
+   "sentence": "The T line ripples 2.18 px off a smooth path where the build's geometry is 0.42 px (the build's geometry is smoother: a rendering fault).",
+   "severity": "fault",
+   "level": "ripple",
+   "crop": [
+    "line-wobble-line-wobble_0_T-rider.png",
+    "line-wobble-line-wobble_0_T-map.png"
+   ]
+  }
+ ],
+ "mark-covered": [
+  {
+   "id": "mark-covered#1",
+   "key": "mark-covered|0|station#224",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "A station mark (G) is 0% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_224-rider.png",
+    "mark-covered-mark-covered_0_station_224-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#2",
+   "key": "mark-covered|0|station#7",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-104.63182",
+   "sentence": "A station mark (A) is 0% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_7-rider.png",
+    "mark-covered-mark-covered_0_station_7-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#3",
+   "key": "mark-covered|0|station#183",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-105.15704",
+   "sentence": "A station mark (W) is 0% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_183-rider.png",
+    "mark-covered-mark-covered_0_station_183-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#4",
+   "key": "mark-covered|0|station#220",
+   "theme": "dark",
+   "view": "grid-d0-top-39.69842_-104.90077",
+   "sentence": "A station mark (A R) is 3% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_220-rider.png",
+    "mark-covered-mark-covered_0_station_220-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#5",
+   "key": "mark-covered|0|station#124",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-104.63182",
+   "sentence": "A station mark (E R T) is 1% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_124-rider.png",
+    "mark-covered-mark-covered_0_station_124-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#6",
+   "key": "mark-covered|0|station#219",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-104.63182",
+   "sentence": "A station mark (A) is 0% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_219-rider.png",
+    "mark-covered-mark-covered_0_station_219-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#7",
+   "key": "mark-covered|0|station#182",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-105.15704",
+   "sentence": "A station mark (W) is 0% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_182-rider.png",
+    "mark-covered-mark-covered_0_station_182-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#8",
+   "key": "mark-covered|0|letter-chip-0|68,67",
+   "theme": "dark",
+   "view": "grid-d0-middle-39.35556_-104.90674",
+   "sentence": "A badge is 74% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_letter-chip-0_68_67-rider.png",
+    "mark-covered-mark-covered_0_letter-chip-0_68_67-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#9",
+   "key": "mark-covered|0|letter-chip-0|167,4",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-105.15704",
+   "sentence": "A badge is 51% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_letter-chip-0_167_4-rider.png",
+    "mark-covered-mark-covered_0_letter-chip-0_167_4-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#10",
+   "key": "mark-covered|0|station#237",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-104.63182",
+   "sentence": "A station mark (A) is 9% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_237-rider.png",
+    "mark-covered-mark-covered_0_station_237-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#11",
+   "key": "mark-covered|0|letter-chip-0|17,67",
+   "theme": "dark",
+   "view": "grid-d0-top-39.69842_-104.67216",
+   "sentence": "A badge is 84% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_letter-chip-0_17_67-rider.png",
+    "mark-covered-mark-covered_0_letter-chip-0_17_67-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#12",
+   "key": "mark-covered|1|letter-chip-1|85,605",
+   "theme": "dark",
+   "view": "grid-d1-middle-39.6107_-104.81522",
+   "sentence": "A badge is 80% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_1_letter-chip-1_85_605-rider.png",
+    "mark-covered-mark-covered_1_letter-chip-1_85_605-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#13",
+   "key": "mark-covered|0|station#177",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-105.15704",
+   "sentence": "A station mark (W) is 0% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_177-rider.png",
+    "mark-covered-mark-covered_0_station_177-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#14",
+   "key": "mark-covered|0|station#229",
+   "theme": "light",
+   "view": "grid-d0-top-39.69842_-104.90077",
+   "sentence": "A station mark (R) is 7% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_229-rider.png",
+    "mark-covered-mark-covered_0_station_229-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#15",
+   "key": "mark-covered|0|station#255",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "A station mark (N) is 0% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_255-rider.png",
+    "mark-covered-mark-covered_0_station_255-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#16",
+   "key": "mark-covered|0|letter-chip-0|124,369",
+   "theme": "light",
+   "view": "grid-d0-middle-39.78264_-104.90674",
+   "sentence": "A badge is 37% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_letter-chip-0_124_369-rider.png",
+    "mark-covered-mark-covered_0_letter-chip-0_124_369-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#17",
+   "key": "mark-covered|0|letter-chip-0|68,590",
+   "theme": "dark",
+   "view": "grid-d0-middle-39.78264_-104.90674",
+   "sentence": "A badge is 73% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_letter-chip-0_68_590-rider.png",
+    "mark-covered-mark-covered_0_letter-chip-0_68_590-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#18",
+   "key": "mark-covered|2|letter-chip-2|82,42",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "A badge is 83% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_2_letter-chip-2_82_42-rider.png",
+    "mark-covered-mark-covered_2_letter-chip-2_82_42-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#19",
+   "key": "mark-covered|1.5|letter-chip-1.5|165,344",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "A badge is 81% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_1.5_letter-chip-1.5_165_344-rider.png",
+    "mark-covered-mark-covered_1.5_letter-chip-1.5_165_344-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#20",
+   "key": "mark-covered|0|station#181",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-105.15704",
+   "sentence": "A station mark (W) is 0% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_181-rider.png",
+    "mark-covered-mark-covered_0_station_181-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#21",
+   "key": "mark-covered|0|station#231",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-104.63182",
+   "sentence": "A station mark (R) is 0% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_231-rider.png",
+    "mark-covered-mark-covered_0_station_231-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#22",
+   "key": "mark-covered|3.5|letter-chip-3.5|83,182",
+   "theme": "dark",
+   "view": "grid-d3.5-top-39.77215_-104.99543",
+   "sentence": "A badge is 82% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_3.5_letter-chip-3.5_83_182-rider.png",
+    "mark-covered-mark-covered_3.5_letter-chip-3.5_83_182-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#23",
+   "key": "mark-covered|0|letter-chip-0|5,35",
+   "theme": "light",
+   "view": "grid-d0-top-39.41166_-104.90077",
+   "sentence": "A badge is 84% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_letter-chip-0_5_35-rider.png",
+    "mark-covered-mark-covered_0_letter-chip-0_5_35-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#24",
+   "key": "mark-covered|0|station#228",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "A station mark (B) is 0% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_station_228-rider.png",
+    "mark-covered-mark-covered_0_station_228-map.png"
+   ]
+  },
+  {
+   "id": "mark-covered#25",
+   "key": "mark-covered|0|letter-chip-0|211,626",
+   "theme": "light",
+   "view": "grid-d0-middle-39.78264_-104.90674",
+   "sentence": "A badge is 83% visible.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-covered-mark-covered_0_letter-chip-0_211_626-rider.png",
+    "mark-covered-mark-covered_0_letter-chip-0_211_626-map.png"
+   ]
+  }
+ ],
+ "mark-off-line": [
+  {
+   "id": "mark-off-line#1",
+   "key": "mark-off-line|0|station#228",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "A station mark (B) is 12.7 px from the B line, more than its radius 8.7 px.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-off-line-mark-off-line_0_station_228-rider.png",
+    "mark-off-line-mark-off-line_0_station_228-map.png"
+   ]
+  },
+  {
+   "id": "mark-off-line#2",
+   "key": "mark-off-line|0|station#231",
+   "theme": "dark",
+   "view": "grid-d0-middle-39.78264_-104.90674",
+   "sentence": "A station mark (R) is 10.8 px from the R line, more than its radius 6 px.",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "mark-off-line-mark-off-line_0_station_231-rider.png",
+    "mark-off-line-mark-off-line_0_station_231-map.png"
+   ]
+  }
+ ],
+ "name-missing": [
+  {
+   "id": "name-missing#1",
+   "key": "name-missing|0|station#228",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-105.15704",
+   "sentence": "The mark of Westminster Station is on screen with no name (it is an end station).",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "name-missing-name-missing_0_station_228-rider.png",
+    "name-missing-name-missing_0_station_228-map.png"
+   ]
+  },
+  {
+   "id": "name-missing#2",
+   "key": "name-missing|0|station#221",
+   "theme": "dark",
+   "view": "grid-d0-middle-39.78264_-104.56618",
+   "sentence": "The mark of Denver Airport Station is on screen with no name (the lettering plan names it in this drawing).",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "name-missing-name-missing_0_station_221-rider.png",
+    "name-missing-name-missing_0_station_221-map.png"
+   ]
+  },
+  {
+   "id": "name-missing#3",
+   "key": "name-missing|0|station#220",
+   "theme": "dark",
+   "view": "grid-d0-middle-39.78264_-104.90674",
+   "sentence": "The mark of Peoria Station is on screen with no name (it is an end station).",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "name-missing-name-missing_0_station_220-rider.png",
+    "name-missing-name-missing_0_station_220-map.png"
+   ]
+  },
+  {
+   "id": "name-missing#4",
+   "key": "name-missing|0|station#1",
+   "theme": "dark",
+   "view": "grid-d0-middle-39.78264_-104.90674",
+   "sentence": "The mark of Alameda Station is on screen with no name (it is an end station).",
+   "severity": "fault",
+   "level": null,
+   "crop": [
+    "name-missing-name-missing_0_station_1-rider.png",
+    "name-missing-name-missing_0_station_1-map.png"
+   ]
+  }
+ ],
+ "names-uneven": [
+  {
+   "id": "names-uneven#1",
+   "key": "names-uneven|1|line:B",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "On line B, 1 station is named bigger than a neighbour of equal or higher rank: Pecos Junction Station (over 41st / Fox Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1_line_B-rider.png",
+    "names-uneven-names-uneven_1_line_B-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#2",
+   "key": "names-uneven|0|line:T",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-105.15704",
+   "sentence": "On line T, 1 station is named bigger than a neighbour of equal or higher rank: Lincoln Station (over Alameda Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_0_line_T-rider.png",
+    "names-uneven-names-uneven_0_line_T-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#3",
+   "key": "names-uneven|1|line:C",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "On line C, 4 stations are named bigger than a neighbour of equal or higher rank: I-25 / Broadway Station (over Auraria West Campus Station, none); Evans Station (over Auraria West Campus Station, none; 10th / Osage Station, none); Englewood Station (over Auraria West Campus Station, none; 10th / Osage Station, none); Oxford-City of Sheridan Station (over Auraria West Campus Station, none; 10th / Osage Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1_line_C-rider.png",
+    "names-uneven-names-uneven_1_line_C-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#4",
+   "key": "names-uneven|2|line:E",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.65276_-104.94704",
+   "sentence": "On line E, 1 station is named bigger than a neighbour of equal or higher rank: University of Denver Station (over Louisiana / Pearl Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_2_line_E-rider.png",
+    "names-uneven-names-uneven_2_line_E-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#5",
+   "key": "names-uneven|1.5|line:B",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "On line B, 1 station is named bigger than a neighbour of equal or higher rank: Pecos Junction Station (over 41st / Fox Station, small).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1.5_line_B-rider.png",
+    "names-uneven-names-uneven_1.5_line_B-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#6",
+   "key": "names-uneven|1.5|line:W",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "On line W, 2 stations are named bigger than a neighbour of equal or higher rank: Knox Station (over Decatur-Federal Station, none); Perry Station (over Ball Arena / Elitch Gardens Station, small; Empower Field at Mile High, small; Auraria West Campus Station, small; Decatur-Federal Station, none; Knox Station, small).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1.5_line_W-rider.png",
+    "names-uneven-names-uneven_1.5_line_W-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#7",
+   "key": "names-uneven|1|line:A",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-104.80902",
+   "sentence": "On line A, 2 stations are named bigger than a neighbour of equal or higher rank: 61st / Pena Station (over Denver Airport Station, none; Central Park Station, none); 40th / Airport - Gateway Park Station (over Central Park Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1_line_A-rider.png",
+    "names-uneven-names-uneven_1_line_A-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#8",
+   "key": "names-uneven|1.5|line:E",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.61817_-104.97464",
+   "sentence": "On line E, 3 stations are named bigger than a neighbour of equal or higher rank: Colorado Station (over Louisiana / Pearl Station, small; University of Denver Station, small); Evans Station (over Louisiana / Pearl Station, small; University of Denver Station, small); Yale Station (over Louisiana / Pearl Station, small; University of Denver Station, small).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1.5_line_E-rider.png",
+    "names-uneven-names-uneven_1.5_line_E-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#9",
+   "key": "names-uneven|0|line:E",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-105.15704",
+   "sentence": "On line E, 2 stations are named bigger than a neighbour of equal or higher rank: Lincoln Station (over Union Station Transit Center, small; Alameda Station, none); RidgeGate Parkway Station (over Alameda Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_0_line_E-rider.png",
+    "names-uneven-names-uneven_0_line_E-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#10",
+   "key": "names-uneven|1.5|line:R",
+   "theme": "dark",
+   "view": "grid-d1.5-middle-39.65961_-104.85426",
+   "sentence": "On line R, 6 stations are named bigger than a neighbour of equal or higher rank: 2nd Ave / Abilene Station (over Aurora Metro Center Station, small); Florida Station (over Aurora Metro Center Station, small); Iliff Station (over Aurora Metro Center Station, small); Dayton Station (over Belleview Station, none); Orchard Station (over Belleview Station, none); Arapahoe at Village Center Station (over Belleview Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1.5_line_R-rider.png",
+    "names-uneven-names-uneven_1.5_line_R-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#11",
+   "key": "names-uneven|1.5|line:C",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "On line C, 1 station is named bigger than a neighbour of equal or higher rank: I-25 / Broadway Station (over Ball Arena / Elitch Gardens Station, small; Empower Field at Mile High, small; Auraria West Campus Station, small).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1.5_line_C-rider.png",
+    "names-uneven-names-uneven_1.5_line_C-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#12",
+   "key": "names-uneven|2|line:C",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "On line C, 3 stations are named bigger than a neighbour of equal or higher rank: Ball Arena / Elitch Gardens Station (over Empower Field at Mile High, small); Auraria West Campus Station (over Empower Field at Mile High, small); 10th / Osage Station (over Empower Field at Mile High, small).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_2_line_C-rider.png",
+    "names-uneven-names-uneven_2_line_C-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#13",
+   "key": "names-uneven|1|line:G",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "On line G, 1 station is named bigger than a neighbour of equal or higher rank: Pecos Junction Station (over 41st / Fox Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1_line_G-rider.png",
+    "names-uneven-names-uneven_1_line_G-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#14",
+   "key": "names-uneven|1|line:E",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.41031_-104.80902",
+   "sentence": "On line E, 3 stations are named bigger than a neighbour of equal or higher rank: County Line Station (over Dry Creek Station, none); Sky Ridge Station (over Dry Creek Station, none); Lone Tree City Center Station (over Dry Creek Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1_line_E-rider.png",
+    "names-uneven-names-uneven_1_line_E-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#15",
+   "key": "names-uneven|1|line:T",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.41031_-104.80902",
+   "sentence": "On line T, 1 station is named bigger than a neighbour of equal or higher rank: County Line Station (over Dry Creek Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1_line_T-rider.png",
+    "names-uneven-names-uneven_1_line_T-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#16",
+   "key": "names-uneven|2|line:W",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "On line W, 1 station is named bigger than a neighbour of equal or higher rank: Knox Station (over Decatur-Federal Station, small).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_2_line_W-rider.png",
+    "names-uneven-names-uneven_2_line_W-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#17",
+   "key": "names-uneven|0|line:A",
+   "theme": "dark",
+   "view": "grid-d0-bottom-40.00257_-104.63182",
+   "sentence": "On line A, 1 station is named bigger than a neighbour of equal or higher rank: Denver Airport Station (over Peoria Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_0_line_A-rider.png",
+    "names-uneven-names-uneven_0_line_A-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#18",
+   "key": "names-uneven|0|line:C",
+   "theme": "dark",
+   "view": "grid-d0-bottom-39.34492_-105.15704",
+   "sentence": "On line C, 1 station is named bigger than a neighbour of equal or higher rank: Littleton / Mineral Station (over Union Station Transit Center, small; Alameda Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_0_line_C-rider.png",
+    "names-uneven-names-uneven_0_line_C-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#19",
+   "key": "names-uneven|1|line:N",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "On line N, 2 stations are named bigger than a neighbour of equal or higher rank: Original Thornton / 88th Ave (over 48th Ave/Brighton Blvd@Nat'l Western Ctr, none); Commerce City / 72nd Ave (over 48th Ave/Brighton Blvd@Nat'l Western Ctr, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1_line_N-rider.png",
+    "names-uneven-names-uneven_1_line_N-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#20",
+   "key": "names-uneven|1|line:W",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.68732_-105.02985",
+   "sentence": "On line W, 5 stations are named bigger than a neighbour of equal or higher rank: Oak Station (over Auraria West Campus Station, none; Decatur-Federal Station, none; Lakewood-Wadsworth Station, none; Knox Station, none; Sheridan Station, none; Federal Center Station, none); Garrison Station (over Auraria West Campus Station, none; Decatur-Federal Station, none; Lakewood-Wadsworth Station, none; Knox Station, none; Sheridan Station, none; Federal Center Station, none); Lamar Station (over Auraria West Campus Station, none; Decatur-Federal Station, none; Lakewood-Wadsworth Station, none; Knox Station, none; Sheridan Station, none; Federal Center Station, none); Perry Station (over Auraria West Campus Station, none; Decatur-Federal Station, none; Lakewood-Wadsworth Station, none; Knox Station, none; Sheridan Station, none; Federal Center Station, none); Red Rocks College Station (over Decatur-Federal Station, none; Lakewood-Wadsworth Station, none; Knox Station, none; Sheridan Station, none; Federal Center Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1_line_W-rider.png",
+    "names-uneven-names-uneven_1_line_W-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#21",
+   "key": "names-uneven|1.5|line:N",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "On line N, 1 station is named bigger than a neighbour of equal or higher rank: Commerce City / 72nd Ave (over 48th Ave/Brighton Blvd@Nat'l Western Ctr, small).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1.5_line_N-rider.png",
+    "names-uneven-names-uneven_1.5_line_N-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#22",
+   "key": "names-uneven|1.5|line:G",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.7564_-104.97464",
+   "sentence": "On line G, 1 station is named bigger than a neighbour of equal or higher rank: Pecos Junction Station (over 41st / Fox Station, small).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1.5_line_G-rider.png",
+    "names-uneven-names-uneven_1.5_line_G-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#23",
+   "key": "names-uneven|1.5|line:T",
+   "theme": "dark",
+   "view": "grid-d1.5-bottom-39.61817_-104.97464",
+   "sentence": "On line T, 2 stations are named bigger than a neighbour of equal or higher rank: Colorado Station (over Louisiana / Pearl Station, small; University of Denver Station, small); Yale Station (over Louisiana / Pearl Station, small; University of Denver Station, small).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1.5_line_T-rider.png",
+    "names-uneven-names-uneven_1.5_line_T-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#24",
+   "key": "names-uneven|2|line:T",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.65276_-104.94704",
+   "sentence": "On line T, 1 station is named bigger than a neighbour of equal or higher rank: University of Denver Station (over Louisiana / Pearl Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_2_line_T-rider.png",
+    "names-uneven-names-uneven_2_line_T-map.png"
+   ]
+  },
+  {
+   "id": "names-uneven#25",
+   "key": "names-uneven|1|line:R",
+   "theme": "dark",
+   "view": "grid-d1-bottom-39.41031_-104.80902",
+   "sentence": "On line R, 3 stations are named bigger than a neighbour of equal or higher rank: County Line Station (over Dry Creek Station, none); Sky Ridge Station (over Dry Creek Station, none); Lone Tree City Center Station (over Dry Creek Station, none).",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "names-uneven-names-uneven_1_line_R-rider.png",
+    "names-uneven-names-uneven_1_line_R-map.png"
+   ]
+  }
+ ],
+ "number-rotated": [
+  {
+   "id": "number-rotated#1",
+   "key": "number-rotated|4|15, FreeRide@0,14",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.75511_-105.00128",
+   "sentence": "The bus number \"15, FreeRide\" is turned 47.6 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_4_15_FreeRide_0_14-rider.png",
+    "number-rotated-number-rotated_4_15_FreeRide_0_14-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#2",
+   "key": "number-rotated|3.5|15@13,4",
+   "theme": "dark",
+   "view": "grid-d3.5-bottom-39.75209_-105.00569",
+   "sentence": "The bus number \"15\" is turned 45.2 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_3.5_15_13_4-rider.png",
+    "number-rotated-number-rotated_3.5_15_13_4-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#3",
+   "key": "number-rotated|2.5|6@5,5",
+   "theme": "dark",
+   "view": "grid-d2.5-top-39.70736_-104.82218",
+   "sentence": "The bus number \"6\" is turned 56.7 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2.5_6_5_5-rider.png",
+    "number-rotated-number-rotated_2.5_6_5_5-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#4",
+   "key": "number-rotated|4|PD@6,6",
+   "theme": "dark",
+   "view": "grid-d4-top-39.60145_-104.88881",
+   "sentence": "The bus number \"PD\" is turned 66.1 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_4_PD_6_6-rider.png",
+    "number-rotated-number-rotated_4_PD_6_6-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#5",
+   "key": "number-rotated|2|120X, FF, LD1, LX2, RX@11,12",
+   "theme": "dark",
+   "view": "grid-d2-top-39.78779_-105.00079",
+   "sentence": "The bus number \"120X, FF, LD1, LX2, RX\" is turned 86.8 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_120X_FF_LD1_LX2_RX_11_12-rider.png",
+    "number-rotated-number-rotated_2_120X_FF_LD1_LX2_RX_11_12-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#6",
+   "key": "number-rotated|2.5|31@4,10",
+   "theme": "dark",
+   "view": "grid-d2.5-middle-39.81832_-105.02017",
+   "sentence": "The bus number \"31\" is turned 89.2 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2.5_31_4_10-rider.png",
+    "number-rotated-number-rotated_2.5_31_4_10-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#7",
+   "key": "number-rotated|2|30, 31@2,12",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "The bus number \"30, 31\" is turned 90 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_30_31_2_12-rider.png",
+    "number-rotated-number-rotated_2_30_31_2_12-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#8",
+   "key": "number-rotated|2.5|11@5,18",
+   "theme": "dark",
+   "view": "grid-d2.5-top-39.70736_-104.82218",
+   "sentence": "The bus number \"11\" is turned 84.6 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2.5_11_5_18-rider.png",
+    "number-rotated-number-rotated_2.5_11_5_18-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#9",
+   "key": "number-rotated|2.5|121, FF@10,18",
+   "theme": "dark",
+   "view": "grid-d2.5-top-39.76099_-104.85076",
+   "sentence": "The bus number \"121, FF\" is turned 89.6 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2.5_121_FF_10_18-rider.png",
+    "number-rotated-number-rotated_2.5_121_FF_10_18-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#10",
+   "key": "number-rotated|2|76@13,22",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.11266",
+   "sentence": "The bus number \"76\" is turned 90 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_76_13_22-rider.png",
+    "number-rotated-number-rotated_2_76_13_22-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#11",
+   "key": "number-rotated|3|24@9,17",
+   "theme": "dark",
+   "view": "grid-d3-top-39.685_-104.96149",
+   "sentence": "The bus number \"24\" is turned 90 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_3_24_9_17-rider.png",
+    "number-rotated-number-rotated_3_24_9_17-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#12",
+   "key": "number-rotated|2|51@11,18",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.78173_-105.06896",
+   "sentence": "The bus number \"51\" is turned 89.6 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_51_11_18-rider.png",
+    "number-rotated-number-rotated_2_51_11_18-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#13",
+   "key": "number-rotated|2.5|21, 130@9,17",
+   "theme": "dark",
+   "view": "grid-d2.5-top-39.70736_-104.82218",
+   "sentence": "The bus number \"21, 130\" is turned 89.6 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2.5_21_130_9_17-rider.png",
+    "number-rotated-number-rotated_2.5_21_130_9_17-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#14",
+   "key": "number-rotated|2.5|51@3,14",
+   "theme": "dark",
+   "view": "grid-d2.5-bottom-39.80817_-105.04365",
+   "sentence": "The bus number \"51\" is turned 86.2 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2.5_51_3_14-rider.png",
+    "number-rotated-number-rotated_2.5_51_3_14-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#15",
+   "key": "number-rotated|2|40@9,19",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.68405_-104.95185",
+   "sentence": "The bus number \"40\" is turned 90 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_40_9_19-rider.png",
+    "number-rotated-number-rotated_2_40_9_19-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#16",
+   "key": "number-rotated|2|9, ART@7,8",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "The bus number \"9, ART\" is turned 89 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_9_ART_7_8-rider.png",
+    "number-rotated-number-rotated_2_9_ART_7_8-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#17",
+   "key": "number-rotated|2|99@4,13",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.11266",
+   "sentence": "The bus number \"99\" is turned 81.9 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_99_4_13-rider.png",
+    "number-rotated-number-rotated_2_99_4_13-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#18",
+   "key": "number-rotated|4|PD@11,14",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.64987_-104.9172",
+   "sentence": "The bus number \"PD\" is turned 66.3 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_4_PD_11_14-rider.png",
+    "number-rotated-number-rotated_4_PD_11_14-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#19",
+   "key": "number-rotated|4|PD@12,4",
+   "theme": "dark",
+   "view": "grid-d4-bottom-39.55977_-104.87285",
+   "sentence": "The bus number \"PD\" is turned 80.7 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_4_PD_12_4-rider.png",
+    "number-rotated-number-rotated_4_PD_12_4-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#20",
+   "key": "number-rotated|2|1, 10, 23@5,5",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "The bus number \"1, 10, 23\" is turned 37.7 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_1_10_23_5_5-rider.png",
+    "number-rotated-number-rotated_2_1_10_23_5_5-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#21",
+   "key": "number-rotated|2|9, ART@5,10",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "The bus number \"9, ART\" is turned 88.8 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_9_ART_5_10-rider.png",
+    "number-rotated-number-rotated_2_9_ART_5_10-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#22",
+   "key": "number-rotated|2|76@13,21",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.11266",
+   "sentence": "The bus number \"76\" is turned 90 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_76_13_21-rider.png",
+    "number-rotated-number-rotated_2_76_13_21-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#23",
+   "key": "number-rotated|2|88@3,5",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.79092_-104.89183",
+   "sentence": "The bus number \"88\" is turned 89.1 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_88_3_5-rider.png",
+    "number-rotated-number-rotated_2_88_3_5-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#24",
+   "key": "number-rotated|2|38, 43@10,3",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "The bus number \"38, 43\" is turned 44.8 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_2_38_43_10_3-rider.png",
+    "number-rotated-number-rotated_2_38_43_10_3-map.png"
+   ]
+  },
+  {
+   "id": "number-rotated#25",
+   "key": "number-rotated|4|402L@5,13",
+   "theme": "dark",
+   "view": "grid-d4-bottom-39.55977_-104.87285",
+   "sentence": "The bus number \"402L\" is turned 37.2 degrees from horizontal.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-rotated-number-rotated_4_402L_5_13-rider.png",
+    "number-rotated-number-rotated_4_402L_5_13-map.png"
+   ]
+  }
+ ],
+ "number-sparse": [
+  {
+   "id": "number-sparse#1",
+   "key": "number-sparse|3|c60",
+   "theme": "dark",
+   "view": "grid-d3-middle-39.60458_-104.88842",
+   "sentence": "Bus lines of class c60 run 2379 px on screen and show 2 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_3_c60-rider.png",
+    "number-sparse-number-sparse_3_c60-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#2",
+   "key": "number-sparse|3|c30",
+   "theme": "dark",
+   "view": "grid-d3-bottom-39.71323_-104.99534",
+   "sentence": "Bus lines of class c30 run 1373 px on screen and show 1 number, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_3_c30-rider.png",
+    "number-sparse-number-sparse_3_c30-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#3",
+   "key": "number-sparse|3.5|c30",
+   "theme": "dark",
+   "view": "grid-d3.5-top-39.77215_-104.974",
+   "sentence": "Bus lines of class c30 run 919 px on screen and show 1 number, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_3.5_c30-rider.png",
+    "number-sparse-number-sparse_3.5_c30-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#4",
+   "key": "number-sparse|4|c30",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.65689_-104.84433",
+   "sentence": "Bus lines of class c30 run 679 px on screen and show 0 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_4_c30-rider.png",
+    "number-sparse-number-sparse_4_c30-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#5",
+   "key": "number-sparse|4|c60",
+   "theme": "dark",
+   "view": "grid-d4-top-39.68412_-104.96422",
+   "sentence": "Bus lines of class c60 run 2444 px on screen and show 0 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_4_c60-rider.png",
+    "number-sparse-number-sparse_4_c60-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#6",
+   "key": "number-sparse|2|c10",
+   "theme": "dark",
+   "view": "grid-d2-bottom-39.72187_-105.00224",
+   "sentence": "Bus lines of class c10 run 1546 px on screen and show 2 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_2_c10-rider.png",
+    "number-sparse-number-sparse_2_c10-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#7",
+   "key": "number-sparse|3.5|c60",
+   "theme": "dark",
+   "view": "grid-d3.5-bottom-39.79523_-105.10921",
+   "sentence": "Bus lines of class c60 run 1632 px on screen and show 1 number, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_3.5_c60-rider.png",
+    "number-sparse-number-sparse_3.5_c60-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#8",
+   "key": "number-sparse|2|c30",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "Bus lines of class c30 run 4198 px on screen and show 5 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_2_c30-rider.png",
+    "number-sparse-number-sparse_2_c30-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#9",
+   "key": "number-sparse|2.5|c30",
+   "theme": "dark",
+   "view": "grid-d2.5-bottom-39.84266_-104.68481",
+   "sentence": "Bus lines of class c30 run 2042 px on screen and show 1 number, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_2.5_c30-rider.png",
+    "number-sparse-number-sparse_2.5_c30-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#10",
+   "key": "number-sparse|3|c10",
+   "theme": "dark",
+   "view": "grid-d3-top-39.73865_-105.09723",
+   "sentence": "Bus lines of class c10 run 1260 px on screen and show 0 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_3_c10-rider.png",
+    "number-sparse-number-sparse_3_c10-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#11",
+   "key": "number-sparse|4|c15",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.72005_-105.1302",
+   "sentence": "Bus lines of class c15 run 674 px on screen and show 0 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_4_c15-rider.png",
+    "number-sparse-number-sparse_4_c15-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#12",
+   "key": "number-sparse|4|c10",
+   "theme": "dark",
+   "view": "grid-d4-middle-39.73758_-105.0237",
+   "sentence": "Bus lines of class c10 run 1768 px on screen and show 0 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_4_c10-rider.png",
+    "number-sparse-number-sparse_4_c10-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#13",
+   "key": "number-sparse|2|c60",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.92799_-104.95185",
+   "sentence": "Bus lines of class c60 run 1967 px on screen and show 1 number, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_2_c60-rider.png",
+    "number-sparse-number-sparse_2_c60-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#14",
+   "key": "number-sparse|2.5|c15",
+   "theme": "dark",
+   "view": "grid-d2.5-top-39.67158_-104.93649",
+   "sentence": "Bus lines of class c15 run 1318 px on screen and show 0 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_2.5_c15-rider.png",
+    "number-sparse-number-sparse_2.5_c15-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#15",
+   "key": "number-sparse|2|c15",
+   "theme": "dark",
+   "view": "grid-d2-middle-39.73291_-104.99089",
+   "sentence": "Bus lines of class c15 run 1348 px on screen and show 2 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_2_c15-rider.png",
+    "number-sparse-number-sparse_2_c15-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#16",
+   "key": "number-sparse|3.5|c15",
+   "theme": "dark",
+   "view": "grid-d3.5-bottom-39.76935_-104.78487",
+   "sentence": "Bus lines of class c15 run 1289 px on screen and show 0 numbers, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_3.5_c15-rider.png",
+    "number-sparse-number-sparse_3.5_c15-map.png"
+   ]
+  },
+  {
+   "id": "number-sparse#17",
+   "key": "number-sparse|2.5|c60",
+   "theme": "dark",
+   "view": "grid-d2.5-top-39.74312_-105.03651",
+   "sentence": "Bus lines of class c60 run 2122 px on screen and show 1 number, under one per 654 px.",
+   "severity": "note",
+   "level": null,
+   "crop": [
+    "number-sparse-number-sparse_2.5_c60-rider.png",
+    "number-sparse-number-sparse_2.5_c60-map.png"
+   ]
+  }
+ ]
+}

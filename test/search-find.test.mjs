@@ -150,6 +150,16 @@ test('metres between two points', () => {
   assert.ok(Math.abs(metres([-105, 39.75], [-105, 39.759]) - 1000) < 5);
 });
 
+// #445: misspellings and phone shorthand still find their place, ranked below the exact spelling.
+test('misspellings and shorthand find their place (#445)', () => {
+  assert.equal(top('Unon Station')[0][0], 'stations');
+  assert.equal(top('union stn')[0][1][0].e.s.label, 'Union Station');
+  assert.deepEqual(top('colfx')[0][1].map((x) => x.e.r.route), ['15', '15L']);
+  assert.ok(top('lightrail')[0][1].every((x) => x.e.r.mode === 'rail'));
+  // A word far from every name still finds nothing.
+  assert.deepEqual(shortList(find(index, 'zzzzqq')), []);
+});
+
 // Chris, 2026-11-27: search is its own module that never reads sheet state, so the zoomable map
 // uses it unchanged. Moving the map is the one function it is handed.
 test('search reads nothing of the sheets', () => {

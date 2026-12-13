@@ -2,32 +2,118 @@
 // these fail if the neighbouring drawings are not staged ahead of the camera.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DRAWINGS, drawingAt } from '../public/js/sheets/style.js';
-import { drawingHandoff } from '../public/js/sheets/drawing-handoff.js';
+import { DRAWINGS, drawingAt, sheetStyle, PALETTES } from '../public/js/sheets/style.js';
+import { drawingHandoff, installDrawingLayers } from '../public/js/sheets/drawing-handoff.js';
+import { withLandmarks } from '../public/js/sheets/zoomin.js';
 
 const [first, second, third, fourth] = DRAWINGS;
 const last = DRAWINGS.length - 1;
 
+// Model only MapLibre's ordered layer registry; use the actual production style specs.
+function layerRegistry(initial) {
+  const layers = [...initial.layers], moves = [];
+  const insert = (layer, before) => {
+    const at = before === undefined ? layers.length : layers.findIndex((l) => l.id === before);
+    assert.ok(at >= 0, `anchor ${before} exists`);
+    layers.splice(at, 0, layer);
+  };
+  const map = {
+    getLayer: (id) => layers.find((l) => l.id === id),
+    getSource: (id) => initial.sources[id],
+    getLayersOrder: () => layers.map((l) => l.id),
+    style: {
+      addLayer: (spec, before) => insert(spec, before),
+      moveLayer(id, before) {
+        const at = layers.findIndex((l) => l.id === id);
+        assert.ok(at >= 0);
+        const [layer] = layers.splice(at, 1);
+        insert(layer, before);
+        moves.push(id);
+      },
+    },
+  };
+  return { map, layers, moves };
+}
+
+test('late drawings keep the full paint order from every opening, in both themes (#466)', () => {
+  for (const theme of ['light', 'dark']) {
+    const style = (only = null) => withLandmarks(sheetStyle(theme, [], [], { continuous: true, only }), PALETTES[theme], theme);
+    const full = style();
+    for (const drawing of DRAWINGS) {
+      const initial = style([drawing.id]);
+      const { map, moves } = layerRegistry(initial);
+      installDrawingLayers(map, full.layers);
+      assert.deepEqual(map.getLayersOrder(), full.layers.map((l) => l.id), `${theme}, opening drawing ${drawing.id}`);
+      for (const layer of initial.layers) assert.equal(map.getLayer(layer.id), layer, 'existing layer objects and paint are retained');
+      const moved = moves.length;
+      installDrawingLayers(map, full.layers);
+      assert.equal(moves.length, moved, 'a correct order needs no further moves');
+    }
+  }
+});
+
+test('late drawings skip missing sources without using absent anchors or moving an outside overlay', () => {
+  const base = { id: 'base', type: 'background' };
+  const top = { id: 'top', type: 'symbol' };
+  const overlay = { id: 'outside-overlay', type: 'symbol' };
+  const { map } = layerRegistry({ layers: [base, top, overlay], sources: {} });
+  installDrawingLayers(map, [
+    base,
+    { id: 'available', type: 'background' },
+    { id: 'pending', type: 'symbol', source: 'not-installed' },
+    top,
+  ]);
+  assert.deepEqual(map.getLayersOrder(), ['base', 'available', 'top', 'outside-overlay']);
+  assert.equal(map.getLayer('pending'), undefined);
+});
+
+test('repairing an inverted pair moves the old anchor below an interleaved outside overlay', () => {
+  const base = { id: 'base', type: 'background' };
+  const first = { id: 'first', type: 'symbol' };
+  const last = { id: 'last', type: 'symbol' };
+  const overlay = { id: 'outside-overlay', type: 'symbol' };
+  const { map, moves } = layerRegistry({ layers: [base, last, overlay, first], sources: {} });
+  installDrawingLayers(map, [base, first, last]);
+  assert.deepEqual(map.getLayersOrder(), ['base', 'first', 'last', 'outside-overlay']);
+  assert.deepEqual(moves, ['first'], 'only the inverted anchor moves, down below its successor');
+  assert.equal(map.getLayer(overlay.id), overlay);
+});
+
 // A MapLibre stand-in with just what drawingHandoff reaches into.
-function fakeMap(zoom, initial) {
+function fakeMap(zoom, initial, { moving = true } = {}) {
   const sets = ['ground', 'sheet', 'routes'];
   const managers = Object.fromEntries(DRAWINGS.flatMap(({ id }) => sets.map((set) => [`${set}-${id}`, {
     used: false, getIds: () => [], getTileByID: () => null, update() {},
   }])));
   const layers = DRAWINGS.map(({ id }) => ({ id: `rail-${id}`, minzoom: 0, serialize: () => ({}), spec: { id: `rail-${id}`, metadata: { 'rtd:drawing': id } } }));
   const handlers = {};
-  const style = { tileManagers: managers, _updateSources() {}, queryRenderedFeatures: () => [] };
+  const queried = { layers: null };
+  const style = { tileManagers: managers, _updateSources() {}, queryRenderedFeatures: (geometry, options) => { queried.layers = options?.layers ?? null; return []; } };
   const map = {
     style, on: (type, fn) => { handlers[type] = fn; },
     getLayer: (id) => layers.find((l) => l.id === id), getLayersOrder: () => layers.map((l) => l.id),
-    getStyle: () => ({ layers: layers.map((l) => l.spec) }), isMoving: () => true,
+    getStyle: () => ({ layers: layers.map((l) => l.spec) }), isMoving: () => moving,
   };
   const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false });
   handlers['style.load']();
-  return { managers, style, handoff, update: (z) => style._updateSources({ zoom: z }, []) };
+  return { managers, style, handoff, queried, update: (z) => style._updateSources({ zoom: z }, []) };
 }
 
 const sheetUsed = (managers) => DRAWINGS.filter(({ id }) => managers[`sheet-${id}`].used);
+
+test('an untouched local opening requests only its drawing, even after the other layers attach', () => {
+  for (const drawing of DRAWINGS.filter((drawing) => !drawing.whole)) {
+    const { managers, update } = fakeMap(drawing.zoom, drawing, { moving: false });
+    update(drawing.zoom);
+    assert.deepEqual(sheetUsed(managers), [drawing]);
+  }
+});
+
+test('a district opening prepares its local lettering fallback before a cold fast zoom', () => {
+  const { managers, update } = fakeMap(first.zoom, first, { moving: false });
+  update(first.zoom);
+  assert.deepEqual(sheetUsed(managers), [first, second]);
+});
 
 test('on a fast zoom the staged drawings ahead and behind are requested before the boundary', () => {
   const zoom = third.zoom - 0.25; // just below the third drawing's boundary
@@ -52,4 +138,10 @@ test('a camera that skips ahead still requests the next step above the visible d
   const { managers, update } = fakeMap(zoom, third);
   update(zoom);
   assert.ok(sheetUsed(managers).includes(fourth), 'the step above the drawing still on screen');
+});
+
+test('a query naming a layer not in the style (rail-0 race) reaches MapLibre without it', () => {
+  const { style, queried } = fakeMap(first.zoom, first, { moving: false });
+  style.queryRenderedFeatures(null, { layers: [`rail-${first.id}`, 'rail-0-missing', 'gone'] });
+  assert.deepEqual(queried.layers, [`rail-${first.id}`]);
 });

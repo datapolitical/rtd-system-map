@@ -246,7 +246,8 @@ export function roomOfSheet(drawn, sheet) {
     } else if (p.kind === 'letter') {
       const r = (p.small ? SIZES.nameLetter[id] : SIZES.letterDisc[id]) + 1;
       for (const [x, y] of path(f)) room.add([x - r, y - r, x + r, y + r]);
-    } else if (p.kind === 'bus-label' || p.kind === 'bus-street') {
+    } else if (p.kind === 'bus-label' || (p.kind === 'bus-street' && !p.spare)) {
+      // A spare street name only fills free room (sheets.mjs, fillNames): a place name keeps its own.
       // The figures' one row and its halo, along the stretch they are set on.
       for (const part of lineParts(f.geometry.coordinates)) boxesAlong(part.map(px), listSize * 0.6 + 4, room);
     } else if (p.kind === 'bus-stack') {

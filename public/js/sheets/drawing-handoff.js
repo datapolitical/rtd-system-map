@@ -5,6 +5,26 @@ import { DRAWINGS, drawingAt } from './style.js';
 
 export const drawingId = ({ metadata }) => metadata?.['rtd:drawing'];
 
+// Shared layers can sit at a different anchor in the opening-only style (landmarks go
+// before its first symbol). Restore the full style's relative order as drawings arrive:
+// an old anchor left in place can otherwise put a drawing's lines over its own names.
+export function installDrawingLayers(map, specs) {
+  let before;
+  for (let i = specs.length - 1; i >= 0; i--) {
+    const spec = specs[i];
+    if (!map.getLayer(spec.id)) {
+      // A part's owner may not have installed its source yet (#416). A missing layer
+      // must never anchor the next insertion: MapLibre would drop that layer too.
+      if (spec.source && !map.getSource(spec.source)) continue;
+      map.style.addLayer(spec, before, { validate: false });
+    } else if (before) {
+      const order = map.getLayersOrder();
+      if (order.indexOf(spec.id) > order.indexOf(before)) map.style.moveLayer(spec.id, before);
+    }
+    if (map.getLayer(spec.id)) before = spec.id;
+  }
+}
+
 function warm(needed, target, active, moving) {
   const index = DRAWINGS.indexOf(target);
   // Keep both neighbours ready for a reversal. If the camera skips ahead
@@ -90,7 +110,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     const query = style.queryRenderedFeatures.bind(style);
     style.queryRenderedFeatures = (geometry, options, ...args) => {
       const requested = options?.layers ?? map.getLayersOrder();
-      const visible = [...requested].filter((id) => !hidden.has(id));
+      // A caller can name a staged layer before it attaches, or a layer a sheet
+      // swap has just removed; MapLibre throws on either. Drop missing layers
+      // here, at query time, alongside the hidden staged ones above.
+      const visible = [...requested].filter((id) => !hidden.has(id) && (!map.getLayer || map.getLayer(id)));
       return query(geometry, { ...options, layers: visible }, ...args);
     };
     // MapLibre sets manager.used from visible layers before this call. Add
@@ -99,7 +122,13 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     style._updateSources = (camera, coordinates) => {
       const target = drawingAt(camera.zoom);
       const needed = new Set([active, target]);
-      if (canWarm()) warm(needed, target, active, map.isMoving() || active !== target);
+      // The district's names can leave the viewport on a fast cold zoom.
+      // Its first local drawing is required fallback coverage, not speculation.
+      if (active.whole) needed.add(DRAWINGS[1]);
+      // Installing hidden layers after load must not download future views.
+      // Keep pre-boundary preparation and fallback coverage during a move/handoff.
+      const moving = map.isMoving() || active !== target;
+      if (canWarm() && moving) warm(needed, target, active, moving);
       const routes = routesVisible();
       for (const drawing of DRAWINGS) {
         const { id } = drawing;

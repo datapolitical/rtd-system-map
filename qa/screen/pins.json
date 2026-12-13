@@ -1,0 +1,628 @@
+{
+  "note": "Faults people found on the live map, each tied to a view. Names are the texts in the built data. `view` is the camera that shows it (settled by measurement, qa/screen/notes/first-run.md). `targets` are the label texts the measure should report on. Status: open, fixed, by-design or not-a-fault (a control).",
+  "pins": [
+    {
+      "id": "p01-8.9",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-covered",
+      "drawing": 0,
+      "view": {
+        "zoom": 8.9,
+        "lat": 39.8,
+        "lon": -104.97,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "bus lines painted over the letters of station names",
+      "targets": [
+        "Denver Airport",
+        "Eastlake /\n124th Ave",
+        "Wheat Ridge /\nWard Road",
+        "Jefferson CO\nGovt-Golden",
+        "Union Stn",
+        "Littleton /\nMineral",
+        "RidgeGate\nParkway",
+        "Lincoln"
+      ],
+      "low": [
+        "BROOMFIELD",
+        "THORNTON",
+        "DENVER"
+      ],
+      "status": "open",
+      "note": "Seen headless Chromium at 8.75 (Denver Airport, Eastlake, Wheat Ridge, Jefferson) and on a real iPhone (Union Stn, Littleton, RidgeGate, Lincoln). Basemap place names with lines through them are low severity. Build: live site 2026-12-11 evening.",
+      "notReproduced": [
+        "Littleton /\nMineral"
+      ],
+      "notReproducedWhy": "Seen on a real iPhone only; clean in headless Chromium and desktop WebKit (first-run.md).",
+      "shot": "shot-4"
+    },
+    {
+      "id": "p01-9.7-ne",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-covered",
+      "drawing": 0,
+      "view": {
+        "zoom": 9.7,
+        "lat": 39.82,
+        "lon": -104.85,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "top of drawing 0's band: looked worse",
+      "targets": [
+        "Denver Airport",
+        "Eastlake /\n124th Ave",
+        "Union Stn"
+      ],
+      "status": "open",
+      "note": "One zoom-9.7 view cannot hold all eight names on a phone; three views (ne, w, s) split them.",
+      "notReproduced": [
+        "Denver Airport",
+        "Eastlake /\n124th Ave"
+      ],
+      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here.",
+      "shot": "shot-3"
+    },
+    {
+      "id": "p01-9.7-w",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-covered",
+      "drawing": 0,
+      "view": {
+        "zoom": 9.7,
+        "lat": 39.77,
+        "lon": -105.1,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "top of drawing 0's band: looked worse",
+      "targets": [
+        "Wheat Ridge /\nWard Road",
+        "Jefferson CO\nGovt-Golden",
+        "Union Stn"
+      ],
+      "status": "open",
+      "note": "see p01-9.7-ne",
+      "notReproduced": [
+        "Wheat Ridge /\nWard Road"
+      ],
+      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here.",
+      "shot": "shot-3"
+    },
+    {
+      "id": "p01-9.7-s",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-covered",
+      "drawing": 0,
+      "view": {
+        "zoom": 9.7,
+        "lat": 39.56,
+        "lon": -104.95,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "top of drawing 0's band: looked worse",
+      "targets": [
+        "Littleton /\nMineral",
+        "RidgeGate\nParkway",
+        "Lincoln"
+      ],
+      "status": "open",
+      "note": "see p01-9.7-ne",
+      "notReproduced": [
+        "Littleton /\nMineral",
+        "RidgeGate\nParkway",
+        "Lincoln"
+      ],
+      "notReproducedWhy": "Measured in headless Chromium and desktop WebKit on a Mac (qa/screen/notes/first-run.md): at 9.7 these names are clean or struck under 0.05 of their pixels. The reported fault came from a real iPhone; not reproduced here.",
+      "shot": "shot-3"
+    },
+    {
+      "id": "p02",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-far",
+      "drawing": 0,
+      "view": {
+        "zoom": 8.9,
+        "lat": 39.8,
+        "lon": -104.97,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "Denver Airport",
+      "targets": [
+        "Denver Airport"
+      ],
+      "status": "open",
+      "note": "The name sits mid-map with an arrow, far from where the A Line leaves.",
+      "shot": "shot-4"
+    },
+    {
+      "id": "p03-N",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "end-detached",
+      "drawing": 0,
+      "view": {
+        "zoom": 9.7,
+        "lat": 39.82,
+        "lon": -104.85,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "N Line stops short of its end badge",
+      "status": "open",
+      "note": "Same camera as p01-9.7-ne.",
+      "shot": "shot-3",
+      "route": "N"
+    },
+    {
+      "id": "p03-G",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "end-detached",
+      "drawing": 0,
+      "view": {
+        "zoom": 9.7,
+        "lat": 39.77,
+        "lon": -105.1,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "G Line stops short of its end badge",
+      "status": "open",
+      "note": "Same camera as p01-9.7-w.",
+      "shot": "shot-3",
+      "route": "G"
+    },
+    {
+      "id": "p03-C",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "end-detached",
+      "drawing": 0,
+      "view": {
+        "zoom": 9.7,
+        "lat": 39.56,
+        "lon": -104.95,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "C Line stops short of its end badge",
+      "status": "open",
+      "note": "Same camera as p01-9.7-s.",
+      "shot": "shot-3",
+      "route": "C"
+    },
+    {
+      "id": "p04",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "line-wobble",
+      "drawing": 0,
+      "view": {
+        "zoom": 9.7,
+        "lat": 39.65,
+        "lon": -104.92,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "rail lines look hand drawn",
+      "status": "open",
+      "note": "Near zoom 9.7 in drawing 0.",
+      "shot": "shot-3"
+    },
+    {
+      "id": "p05-cc",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-under-control",
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.1,
+        "lat": 39.745,
+        "lon": -104.99,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "names under the search bar, the mode switch and the attribution line",
+      "targets": [
+        "Commerce City / 72nd Ave",
+        "Westminster",
+        "Englewood"
+      ],
+      "status": "open",
+      "note": "Commerce City / 72nd under the search bar, Westminster under the mode switch, Englewood under the attribution.",
+      "notReproduced": [
+        "Commerce City / 72nd Ave"
+      ],
+      "notReproducedWhy": "The name sits inside the box of #live-controls, in the transparent space beside the mode switch pill, and reads in the rider picture (hidden 0); it is cut by the right edge (label-cut), not hidden by a control.",
+      "shot": "shot-5"
+    },
+    {
+      "id": "p05-eng",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-under-control",
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.1,
+        "lat": 39.758,
+        "lon": -104.99,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "Englewood under the attribution line",
+      "targets": [
+        "Englewood"
+      ],
+      "status": "open",
+      "note": "Same zoom as p05-cc, moved down the screen so the name meets the attribution.",
+      "shot": "shot-5"
+    },
+    {
+      "id": "p05-wm",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-under-control",
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.1,
+        "lat": 39.727,
+        "lon": -104.99,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "Commerce City / 72nd and Westminster under the search bar",
+      "targets": [
+        "Commerce City / 72nd Ave",
+        "Westminster"
+      ],
+      "status": "open",
+      "note": "Same zoom as p05-cc, moved up the screen so the names meet the search bar.",
+      "shot": "shot-5"
+    },
+    {
+      "id": "p05-9.7",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-under-control",
+      "drawing": 0,
+      "view": {
+        "zoom": 9.7,
+        "lat": 39.813,
+        "lon": -104.9,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "Lincoln and RidgeGate Parkway under the attribution",
+      "targets": [
+        "Lincoln",
+        "RidgeGate\nParkway"
+      ],
+      "status": "open",
+      "note": "",
+      "shot": "shot-3"
+    },
+    {
+      "id": "p05-osage",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-under-control",
+      "drawing": 2,
+      "view": {
+        "zoom": 12.85,
+        "lat": 39.7628,
+        "lon": -104.999,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "10th / Osage under the attribution",
+      "targets": [
+        "10th /\nOsage"
+      ],
+      "status": "open",
+      "note": "",
+      "shot": "shot-1"
+    },
+    {
+      "id": "p06-12.85",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-cut",
+      "drawing": 2,
+      "view": {
+        "zoom": 12.85,
+        "lat": 39.7543,
+        "lon": -105.0018,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "names cut by the left edge",
+      "targets": [
+        "Ball Arena / Elitch Gardens",
+        "Empower Field at Mile High"
+      ],
+      "status": "open",
+      "note": "Near Union Station.",
+      "shot": "shot-1"
+    },
+    {
+      "id": "p06-11.9",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-cut",
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.9,
+        "lat": 39.7543,
+        "lon": -105.0018,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "names cut by the left edge",
+      "targets": [
+        "Ball Arena / Elitch Gardens",
+        "Empower Field at Mile High"
+      ],
+      "status": "open",
+      "note": "Near Union Station.",
+      "shot": "shot-2"
+    },
+    {
+      "id": "p07",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "names-uneven",
+      "also": [
+        "label-far"
+      ],
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.1,
+        "lat": 39.69,
+        "lon": -104.96,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "Alameda, Evans, Colorado and Yale named while neighbours are not; Yale's name sits away from its tick",
+      "targets": [
+        "Alameda",
+        "Evans",
+        "Colorado",
+        "Yale"
+      ],
+      "status": "open",
+      "note": "",
+      "shot": "shot-5"
+    },
+    {
+      "id": "p08-NE",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "colour-close",
+      "drawing": 0,
+      "view": {
+        "zoom": 8.9,
+        "lat": 39.8,
+        "lon": -104.97,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "N and E; E and the bus colour",
+      "status": "open",
+      "note": ""
+    },
+    {
+      "id": "p08-GC",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "colour-close",
+      "drawing": 2,
+      "view": {
+        "zoom": 12,
+        "lat": 39.7543,
+        "lon": -105.0018,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "G and C where they meet at Union Station",
+      "status": "open",
+      "note": "",
+      "shot": "shot-1"
+    },
+    {
+      "id": "p09-styles",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "judgment",
+      "drawing": 0,
+      "view": {
+        "zoom": 8.9,
+        "lat": 39.8,
+        "lon": -104.97,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "bus line styles (solid, dashed, pink dashed) are not explained anywhere",
+      "status": "open",
+      "note": "Also: the Live button's grey dot does not say on, off or loading; the zoom buttons take thumb space (same view)."
+    },
+    {
+      "id": "p09-grid",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "judgment",
+      "drawing": 2,
+      "view": {
+        "zoom": 12.85,
+        "lat": 39.7543,
+        "lon": -105.0018,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "the downtown bus grid reads as streets",
+      "status": "open",
+      "note": "",
+      "shot": "shot-1"
+    },
+    {
+      "id": "p10-control",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "truth-rail",
+      "drawing": 0,
+      "view": {
+        "zoom": 8.9,
+        "lat": 39.8,
+        "lon": -104.97,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "the rail lines shown (A, B, C, E, G, N, R, T, W) are RTD's current GTFS service",
+      "status": "not-a-fault",
+      "note": "A control: a detector must not report these lines as a proposal or as wrong."
+    },
+    {
+      "id": "p11-yale",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "label-far",
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.1,
+        "lat": 39.69,
+        "lon": -104.96,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "Yale's name floats away from its tick",
+      "targets": [
+        "Yale"
+      ],
+      "status": "open",
+      "note": "Name box 17 px from its mark, the usual gap is 5 to 14; the other distant names at this view are Belleview and I-25 / Broadway. Camera shared with p07.",
+      "shot": "shot-5"
+    },
+    {
+      "id": "p12-live-switch",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "judgment",
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.1,
+        "lat": 39.745,
+        "lon": -104.99,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "the Live switch does not show whether it is on",
+      "targets": [],
+      "status": "open",
+      "note": "In the Network, Live, Go switch the Live segment shows a grey dot; nothing says whether Live is on or off. A judgment, for the model review stage.",
+      "shot": "shot-5"
+    },
+    {
+      "id": "p13-zoom-buttons",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "judgment",
+      "drawing": 1.5,
+      "view": {
+        "zoom": 11.1,
+        "lat": 39.745,
+        "lon": -104.99,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "target": "the zoom buttons take thumb space",
+      "targets": [],
+      "status": "open",
+      "note": "The minus, fit and plus pill at bottom left is 132 x 44 css px; on a phone the thumb already has the locate and theme buttons. A judgment, for the model review stage.",
+      "shot": "shot-5"
+    },
+    {
+      "id": "p14-rotated",
+      "found": "2026-12-11",
+      "by": "reviewer of phone screenshots",
+      "kind": "number-rotated",
+      "drawing": 2.5,
+      "view": {
+        "zoom": 12.8489,
+        "lat": 39.75623,
+        "lon": -104.99858,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "shot": "shot-1",
+      "target": "bus numbers turned on the downtown grid",
+      "status": "open",
+      "note": "Downtown at 12.85: the route numbers are set along the lines and several read at a steep angle."
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot-1",
+      "view": {
+        "zoom": 12.8489,
+        "lat": 39.75623,
+        "lon": -104.99858,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "saw": "downtown: bus grid reads as streets, rotated numbers, G and C close, names cut at the left edge, 10th / Osage under the attribution"
+    },
+    {
+      "id": "shot-2",
+      "view": {
+        "zoom": 11.5133,
+        "lat": 39.75492,
+        "lon": -104.98921,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "saw": "names cut at the left edge"
+    },
+    {
+      "id": "shot-3",
+      "view": {
+        "zoom": 9.3583,
+        "lat": 39.79534,
+        "lon": -105.01159,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "saw": "regional: names struck through, wobbly rail, N, C and G short of their end badges, Lincoln and RidgeGate Parkway under the attribution"
+    },
+    {
+      "id": "shot-4",
+      "view": {
+        "zoom": 8.3738,
+        "lat": 39.7775,
+        "lon": -105.07284,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "saw": "district: names struck through, Denver Airport name far from its mark"
+    },
+    {
+      "id": "shot-5",
+      "view": {
+        "zoom": 10.842,
+        "lat": 39.74369,
+        "lon": -104.98468,
+        "theme": "dark",
+        "viewport": "phone-bars"
+      },
+      "saw": "city: names under the search bar and the mode switch, Englewood under the attribution, uneven naming, Yale off its tick"
+    }
+  ],
+  "shotsNote": "The five phone screenshots behind the pins, matched to exact cameras (station marks agree with a headless capture to 0.4 css px). The page on that phone is 402 x 654 css px (`phone-bars`). Each pin names the shot it came from in `shot`; score.mjs judges a pin on both its own view and its shot."
+}

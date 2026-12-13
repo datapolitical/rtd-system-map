@@ -1,0 +1,244 @@
+// Vehicle positions from RTD's GraphQL `vehiclesInBounds`, the relay's first
+// choice for vehicles, with the public VehiclePosition.pb as the fallback for a
+// whole cycle. Pure functions and injected `fetch`, so tests need no key and no
+// network. The key is passed in and only ever sent as a header: it must never
+// reach a log line, an error message or a stored state. See DESIGN.md, "Live data".
+
+export const GRAPHQL_URL = 'https://app-data.rtd-denver.com/graphql';
+export const FETCH_TIMEOUT_MS = 10_000;
+
+// The query grid is derived from RTD's own service geometry at build time
+// (scripts/live-tiles.mjs writes tiles.json from the built routes), never
+// handwritten here: if RTD's network grows, the next build's grid grows with
+// it. Each tile stays well under one square degree and small enough that a
+// busy tile stays under GraphQL's silent 500-vehicle stop.
+import tilesData from './tiles.json' with { type: 'json' };
+export const TILES = tilesData;
+
+/**
+ * Tiles covering `bounds` ([west, south, east, north], degrees), padded by
+ * `pad` degrees, each at most `stepLat` x `stepLng`. Pure, so the build and
+ * the tests share one definition of coverage.
+ */
+export function tilesForBounds([west, south, east, north], { stepLat = 0.3, stepLng = 0.3, pad = 0.1 } = {}) {
+  const w = west - pad, s = south - pad, e = east + pad, n = north + pad;
+  const tiles = [];
+  for (let lat = s; lat < n; lat += stepLat) for (let lng = w; lng < e; lng += stepLng) {
+    tiles.push({ name: `t${tiles.length}`, minLat: +lat.toFixed(5), minLng: +lng.toFixed(5), maxLat: +Math.min(lat + stepLat, n).toFixed(5), maxLng: +Math.min(lng + stepLng, e).toFixed(5) });
+  }
+  return tiles;
+}
+
+export const QUERY = `query GetVehiclesInBounds($bounds: VehicleBoundsInput!) {
+  vehiclesInBounds(bounds: $bounds) {
+    pollIntervalMs
+    truncated
+    vehicles {
+      id label lat lng bearing timestamp tripId routeId
+      directionName occupancyStatus headsign
+      currentStop { name }
+    }
+  }
+}`;
+
+// GTFS-RT's occupancy enum, in its numeric order; GraphQL gives the name.
+export const OCCUPANCY = ['Empty', 'ManySeatsAvailable', 'FewSeatsAvailable', 'StandingRoomOnly', 'CrushedStandingRoomOnly', 'Full', 'NotAcceptingPassengers', 'NoDataAvailable', 'NotBoardable'];
+
+// RTD's marker for "no fix time" is a timestamp in 2070.
+const NO_FIX_MS = Date.UTC(2060, 0, 1);
+
+const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
+
+/** A failure that says which tile and why, and never carries the key. */
+export class SourceError extends Error {
+  constructor(reason, tile, status = null) {
+    super(tile ? `${reason} (tile ${tile})` : reason);
+    this.reason = reason;
+    this.tile = tile ?? null;
+    this.status = status;
+  }
+}
+
+// Back-off after the key stops working: skip GraphQL for 5 minutes, doubling
+// (5, 10, 20, 30) while it keeps failing, and use the public feed meanwhile.
+export const BACKOFF_START_MS = 5 * 60_000;
+export const BACKOFF_MAX_MS = 30 * 60_000;
+
+/** A failure that means "the key or the API is not working", not "one tile hiccuped". */
+export const isKeyProblem = (e) => e instanceof SourceError && (e.status === 401 || e.status === 403 || e.reason === 'bad reply');
+
+/** In-memory back-off with an injected clock (`now()` in ms). */
+export function makeBackoff(now = Date.now) {
+  let until = 0;
+  let wait = 0;
+  let last = null;
+  return {
+    detail: () => last,
+    blocked: () => now() < until,
+    remainingMs: () => Math.max(0, until - now()),
+    fail(why = null) {
+      last = why;
+      wait = wait ? Math.min(wait * 2, BACKOFF_MAX_MS) : BACKOFF_START_MS;
+      until = now() + wait;
+      return wait;
+    },
+    ok() {
+      until = 0;
+      wait = 0;
+    },
+  };
+}
+
+/** The route names in `list` (a snapshot's rows) not yet in `seen`; adds them to `seen`. */
+export function newRouteNames(list, seen) {
+  const fresh = [];
+  for (const row of list) if (!seen.has(row[1])) fresh.push(row[1]), seen.add(row[1]);
+  return fresh.sort();
+}
+
+/**
+ * One tile's reply (`data.vehiclesInBounds`) as `{ truncated, vehicles }`. Throws
+ * if the reply isn't that shape.
+ */
+export function readTile(body, tile) {
+  const r = body?.data?.vehiclesInBounds;
+  if (body?.errors?.length || !r || !Array.isArray(r.vehicles)) throw new SourceError('bad reply', tile);
+  return { truncated: r.truncated === true, vehicles: r.vehicles };
+}
+
+/**
+ * The vehicles worth drawing from every tile's vehicles, in the same shape as
+ * `vehiclesFrom` (public/js/realtime.js): `{ at, list }`. Rows keep the same
+ * columns. Differences from the public feed, deliberately:
+ * - only vehicles with a trip (a vehicle with none is parked or in a garage; the
+ *   public feed leaves those out too);
+ * - `id` is the fleet number (GraphQL's label); `route` is RTD's short name,
+ *   which for a few routes differs from GTFS (BOUND is BOND);
+ * - timestamps arrive in milliseconds; a 2070 "no fix time" keeps the vehicle,
+ *   dated to the snapshot, and names it in `uncertain`, never dropped or moved;
+ * - the stop column carries GraphQL's currentStop name (the page resolves it to the
+ *   stop's coordinates to point at the next stop, #524), direction is null (GraphQL names
+ *   it, GTFS-RT numbers it) and occupancy is
+ *   turned back into GTFS-RT's number.
+ * A vehicle on two tiles' edge is kept once. `at` is the newest real report,
+ * never more than a minute ahead of the relay's clock.
+ */
+export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
+  const seen = new Set();
+  const real = [];
+  const picked = [];
+  for (const vehicles of tiles) {
+    for (const v of vehicles) {
+      const id = String(v.label || v.id || '');
+      if (!v.tripId || !v.routeId || !id || seen.has(id)) continue;
+      if (!(Math.abs(v.lat) > 0.001 && Math.abs(v.lng) > 0.001)) continue;
+      seen.add(id);
+      const ms = Number(v.timestamp);
+      const noFix = !(ms > 0) || ms >= NO_FIX_MS;
+      if (!noFix) real.push(ms);
+      picked.push({ v, id, ms: noFix ? null : ms });
+    }
+  }
+  // One vehicle with a bogus future time (below 2060) must not date the whole snapshot.
+  const at = real.length ? Math.min(Math.floor(Math.max(...real) / 1000), Math.floor(nowMs / 1000) + 60) : Math.floor(nowMs / 1000);
+  const list = [];
+  const uncertain = [];
+  for (const { v, id, ms } of picked) {
+    if (ms == null) uncertain.push(id);
+    const occupancy = OCCUPANCY.indexOf(v.occupancyStatus);
+    list.push([
+      id,
+      v.routeId,
+      v.tripId,
+      null,
+      round(v.lng, 5),
+      round(v.lat, 5),
+      v.bearing == null ? null : Math.round(v.bearing),
+      ms == null ? at : Math.floor(ms / 1000),
+      occupancy < 0 ? null : occupancy,
+      String(v.currentStop?.name ?? ''),
+      null,
+    ]);
+  }
+  return uncertain.length ? { at, list, uncertain } : { at, list };
+}
+
+/**
+ * Fetch every tile with `fetchImpl` (fetch's signature). Resolves to
+ * `{ at, list }`; rejects with a SourceError naming the first thing wrong: a tile
+ * that errors, times out, or comes back truncated. Never mixes in a partial result.
+ */
+export async function fetchGraphqlVehicles({ key, fetchImpl = fetch, nowMs = Date.now(), tiles = TILES, url = GRAPHQL_URL }) {
+  // The first 401/403 stops the other tiles' requests; they would fail the same way.
+  const stop = new AbortController();
+  const results = await Promise.all(
+    tiles.map(async ({ name, ...bounds }) => {
+      let res;
+      try {
+        res = await fetchImpl(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-api-key': key },
+          // Exactly the four bounds fields: any other (such as the name) fails the tile with a bare 400.
+          body: JSON.stringify({ query: QUERY, variables: { bounds: { minLat: bounds.minLat, minLng: bounds.minLng, maxLat: bounds.maxLat, maxLng: bounds.maxLng } } }),
+          signal: AbortSignal.any([stop.signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)]),
+        });
+      } catch (e) {
+        throw new SourceError(e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'timeout' : 'network error', name);
+      }
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) stop.abort();
+        throw new SourceError(`HTTP ${res.status}`, name, res.status);
+      }
+      let body;
+      try {
+        body = await res.json();
+      } catch {
+        throw new SourceError('bad reply', name);
+      }
+      const tile = readTile(body, name);
+      if (tile.truncated) throw new SourceError('truncated', name);
+      return tile.vehicles;
+    }),
+  );
+  return vehiclesFromTiles(results, nowMs);
+}
+
+/**
+ * The vehicles for one cycle, from one source only. With a key, GraphQL; on
+ * any trouble (or no key), the public feed for the whole cycle. One log line
+ * says which it was, and why when it was the public feed:
+ *   live vehicles: source=graphql count=N
+ *   live vehicles: source=public reason=no-key
+ *   live vehicles: source=public reason=graphql-failed detail=truncated (tile aurora)
+ * After a 401/403 or a bad reply the key is likely rotated: GraphQL is then skipped
+ * (reason=backoff) for 5 minutes, doubling to 30 while it keeps failing.
+ * `fetchPublic()` resolves to `{ at, list }` (and may reject, which is the caller's).
+ */
+export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = console.log, backoff = makeBackoff(), seenRoutes = new Set(), onOutcome = null }) {
+  const outcome = (o) => { try { onOutcome?.(o); } catch { /* bookkeeping must not break a cycle */ } };
+  if (!key) {
+    log('live vehicles: source=public reason=no-key');
+    outcome({ source: 'public', reason: 'no-key', detail: 'no-key' });
+    return fetchPublic();
+  }
+  if (backoff.blocked()) {
+    log(`live vehicles: source=public reason=backoff wait=${Math.ceil(backoff.remainingMs() / 1000)}s`);
+    outcome({ source: 'public', reason: 'graphql-failed', detail: backoff.detail() }); // still a fallback cycle, for the alert
+    return fetchPublic();
+  }
+  try {
+    const vehicles = await fetchGraphql(key);
+    backoff.ok();
+    log(`live vehicles: source=graphql count=${vehicles.list.length}`);
+    const fresh = newRouteNames(vehicles.list, seenRoutes);
+    if (fresh.length) log(`live vehicles: graphql route names new=${fresh.join(',')}`);
+    outcome({ source: 'graphql', reason: null, detail: null });
+    return vehicles;
+  } catch (e) {
+    const detail = e instanceof SourceError ? e.message : 'unexpected error';
+    const wait = isKeyProblem(e) ? backoff.fail(detail) : 0;
+    log(`live vehicles: source=public reason=graphql-failed detail=${detail}${wait ? ` backoff=${wait / 60_000}min` : ''}`);
+    outcome({ source: 'public', reason: 'graphql-failed', detail });
+    return fetchPublic();
+  }
+}

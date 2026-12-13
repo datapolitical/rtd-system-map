@@ -1,0 +1,178 @@
+[
+ {
+  "id": "label-covered#1",
+  "key": "label-covered|0|place:Denver@39.72,-104.98",
+  "sentence": "Letters of \"Denver\" cannot be read (bus painted over it).",
+  "model": "false/fault yes/misdescribes",
+  "reason": "The E of DENVER is hidden under the rail lines, but it is the orange and purple rail lines, not a bus line, that cover it.",
+  "crop": "label-covered-label-covered_0_place_Denver_39.72_-104.98-rider.png"
+ },
+ {
+  "id": "label-covered#2",
+  "key": "label-covered|1.5|Central Park#219",
+  "sentence": "Ink over \"Central Park\" strike it but it reads (bus painted over it).",
+  "model": "true/fault no/accurate",
+  "reason": "A thin bus line touches the top of Central Park but every letter reads.",
+  "crop": "label-covered-label-covered_1.5_Central_Park_219-rider.png"
+ },
+ {
+  "id": "label-covered#3",
+  "key": "label-covered|0|R#250",
+  "sentence": "Ink over \"R\" strike it but it reads (bus painted over it).",
+  "model": "false/fault no/misdescribes",
+  "reason": "The bus line only ends at the edge of the R shield; the R is fully readable.",
+  "crop": "label-covered-label-covered_0_R_250-rider.png"
+ },
+ {
+  "id": "label-covered#4",
+  "key": "label-covered|0|place:Broomfield@39.94,-105.06",
+  "sentence": "Ink over \"Broomfield\" strike it but it reads (bus painted over it).",
+  "model": "true/fault no/accurate",
+  "reason": "Thin road lines cross the faint spaced letters but BROOMFIELD still reads.",
+  "crop": "label-covered-label-covered_0_place_Broomfield_39.94_-105.06-rider.png"
+ },
+ {
+  "id": "label-covered#6",
+  "key": "label-covered|0|E#250",
+  "sentence": "Ink over \"E\" strike it but it reads (bus painted over it).",
+  "model": "false/fault no/misdescribes",
+  "reason": "The E shield is clean; the nearby bus line does not paint over it.",
+  "crop": "label-covered-label-covered_0_E_250-rider.png"
+ },
+ {
+  "id": "label-covered#7",
+  "key": "label-covered|1|place:Superior@39.96,-105.16",
+  "sentence": "Ink over \"Superior\" strike it but it reads (bus painted over it).",
+  "model": "false/fault no/misdescribes",
+  "reason": "SUPERIOR letters are clear; the line runs beside the label, not over it.",
+  "crop": "label-covered-label-covered_1_place_Superior_39.96_-105.16-rider.png"
+ },
+ {
+  "id": "label-covered#10",
+  "key": "label-covered|1.5|Empower Field at Mile High#86",
+  "sentence": "Ink over \"Empower Field at Mile High\" strike it but it reads (bus painted over it).",
+  "model": "false/fault no/misdescribes",
+  "reason": "The dashed bus line only ends at the label's left edge; all text is readable.",
+  "crop": "label-covered-label-covered_1.5_Empower_Field_at_Mile_High_86-rider.png"
+ },
+ {
+  "id": "label-covered#11",
+  "key": "label-covered|0|place:Denver@39.72,-104.92",
+  "sentence": "Letters of \"Denver\" cannot be read (bus painted over it).",
+  "model": "false/fault no/misdescribes",
+  "reason": "Roads cross between the spaced letters but DENVER is fully legible.",
+  "crop": "label-covered-label-covered_0_place_Denver_39.72_-104.92-rider.png"
+ },
+ {
+  "id": "label-covered#13",
+  "key": "label-covered|1|place:Aurora@39.74,-104.88",
+  "sentence": "Ink over \"Aurora\" strike it but it reads (bus painted over it).",
+  "model": "true/fault no/accurate",
+  "reason": "A bus line runs behind the letters of AURORA and shows between them, yet it reads.",
+  "crop": "label-covered-label-covered_1_place_Aurora_39.74_-104.88-rider.png"
+ },
+ {
+  "id": "label-covered#16",
+  "key": "label-covered|0|Eastlake / 124th Ave#256",
+  "sentence": "Letters of \"Eastlake / 124th Ave\" cannot be read (bus painted over it).",
+  "model": "false/fault yes/misdescribes",
+  "reason": "A bus curve strikes the bottom of 'Ave' but the label is still readable, not unreadable.",
+  "crop": "label-covered-label-covered_0_Eastlake_124th_Ave_256-rider.png"
+ },
+ {
+  "id": "label-covered#19",
+  "key": "label-covered|3.5|landmark:40th and Airport Station@39.76,-104.78",
+  "sentence": "Ink over \"40th and Airport Station\" strike it but it reads (bus painted over it).",
+  "model": "false/fault yes/misdescribes",
+  "reason": "A line erases letters ('a' in and, 'S' in Station), so it does not fully read as shown.",
+  "crop": "label-covered-label-covered_3.5_landmark_40th_and_Airport_Station_39.76_-104.78-rider.png"
+ },
+ {
+  "id": "label-covered#22",
+  "key": "label-covered|0|RidgeGate Parkway#250",
+  "sentence": "Letters of \"RidgeGate Parkway\" cannot be read (bus painted over it).",
+  "model": "false/fault yes/misdescribes",
+  "reason": "A dashed bus line strikes 'ge Gate' but the name is still readable, not unreadable.",
+  "crop": "label-covered-label-covered_0_RidgeGate_Parkway_250-rider.png"
+ },
+ {
+  "id": "label-covered#23",
+  "key": "label-covered|0|Wheat Ridge / Ward Road#222",
+  "sentence": "Ink over \"Wheat Ridge / Ward Road\" strike it but it reads (bus painted over it).",
+  "model": "true/fault no/accurate",
+  "reason": "Bus line touches the W of Ward only; both lines read clearly.",
+  "crop": "label-covered-label-covered_0_Wheat_Ridge_Ward_Road_222-rider.png"
+ },
+ {
+  "id": "label-covered#25",
+  "key": "label-covered|0|Lincoln#121",
+  "sentence": "Ink over \"Lincoln\" strike it but it reads (bus painted over it).",
+  "model": "true/fault no/accurate",
+  "reason": "Only a very faint line passes behind Lincoln; clearly readable.",
+  "crop": "label-covered-label-covered_0_Lincoln_121-rider.png"
+ },
+ {
+  "id": "label-under-control#24",
+  "key": "label-under-control|1.5|freeway:?@39.56,-104.86",
+  "sentence": "27% of \"freeway\" is hidden by #live-controls.",
+  "model": "false/fault no/misdescribes",
+  "reason": "The freeway label is not visible in the phone view at all, and no control is seen over it; it is a minor road label.",
+  "crop": "label-under-control-label-under-control_1.5_freeway_39.56_-104.86-rider.png"
+ },
+ {
+  "id": "label-cut#12",
+  "key": "label-cut|1.5|Ball Arena / Elitch Gardens#87",
+  "sentence": "\"Ball Arena / Elitch Gardens\" is cut by the left edge.",
+  "model": "false/fault no/misdescribes",
+  "reason": "The whole label 'Ball Arena / Elitch Gardens' is visible with open space to its left.",
+  "crop": "label-cut-label-cut_1.5_Ball_Arena_Elitch_Gardens_87-rider.png"
+ },
+ {
+  "id": "label-faint#3",
+  "key": "label-faint|3|bus-street:?@39.66,-104.92",
+  "sentence": "\"bus-street\" is drawn under 3:1 against what is around it.",
+  "model": "true/fault no/cannot tell",
+  "reason": "Rider frame is empty; map shows readable grey text on a white halo.",
+  "crop": "label-faint-label-faint_3_bus-street_39.66_-104.92-rider.png"
+ },
+ {
+  "id": "label-faint#15",
+  "key": "label-faint|3|bus-street:W 44th Ave@39.78,-105.14",
+  "sentence": "\"W 44th Ave\" is drawn under 3:1 against what is around it.",
+  "model": "false/fault no/misdescribes",
+  "reason": "Dark text on a white halo is readable.",
+  "crop": "label-faint-label-faint_3_bus-street_W_44th_Ave_39.78_-105.14-rider.png"
+ },
+ {
+  "id": "label-faint#16",
+  "key": "label-faint|3|bus-street:W Alameda Ave@39.72,-105.00",
+  "sentence": "\"W Alameda Ave\" is drawn under 3:1 against what is around it.",
+  "model": "false/fault no/misdescribes",
+  "reason": "Dark text on a white halo is readable.",
+  "crop": "label-faint-label-faint_3_bus-street_W_Alameda_Ave_39.72_-105.00-rider.png"
+ },
+ {
+  "id": "label-faint#17",
+  "key": "label-faint|2|bus-number:12, 35@39.66,-104.98",
+  "sentence": "\"12, 35\" is drawn under 3:1 against what is around it.",
+  "model": "false/fault no/misdescribes",
+  "reason": "Dark text on white halo, readable though small.",
+  "crop": "label-faint-label-faint_2_bus-number_12_35_39.66_-104.98-rider.png"
+ },
+ {
+  "id": "label-faint#20",
+  "key": "label-faint|2|bus-number:FF@39.80,-104.92",
+  "sentence": "\"FF\" is drawn under 3:1 against what is around it.",
+  "model": "false/fault no/misdescribes",
+  "reason": "Dark FF on white halo is readable though small.",
+  "crop": "label-faint-label-faint_2_bus-number_FF_39.80_-104.92-rider.png"
+ },
+ {
+  "id": "label-overlap#1",
+  "key": "label-overlap|1|Garrison#180 + name:Federal Ctr",
+  "sentence": "\"Garrison\" and \"Federal Ctr\" are drawn on top of each other.",
+  "model": "false/fault no/misdescribes",
+  "reason": "Garrison and Federal Ctr are stacked on separate lines with a clear gap and do not overlap; only their boxes sit close.",
+  "crop": "label-overlap-label-overlap_1_Garrison_180_name_Federal_Ctr-rider.png"
+ }
+]

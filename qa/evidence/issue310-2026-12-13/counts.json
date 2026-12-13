@@ -1,0 +1,898 @@
+{
+  "issue": 310,
+  "verify_date_utc": "2026-12-13",
+  "base_commit": "eae0c49295de108467475164813eaf00f9f5bff9",
+  "branch": "jobs/504",
+  "command_build_data": "RTD_GTFS_ZIP=$PWD/qa/.scratch/gtfs.zip npm run build:data",
+  "command_cross_zoom_bare": "npm run check:cross-zoom",
+  "command_cross_zoom_bare_exit": 1,
+  "command_cross_zoom_bare_error": "Provide the GTFS zip used for the build as the second argument or RTD_GTFS_ZIP",
+  "command_cross_zoom": "RTD_GTFS_ZIP=$PWD/qa/.scratch/gtfs.zip npm run --silent check:cross-zoom",
+  "command_cross_zoom_exit": 0,
+  "gtfs": {
+    "url": "https://www.rtd-denver.com/files/gtfs/google_transit.zip",
+    "sha256": "f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3",
+    "bytes": 21080779,
+    "version": "Sep26-37484-25-26-20261211-135420",
+    "start": "20260927",
+    "end": "20270327"
+  },
+  "meta_built": "2026-12-13T15:16:11.757Z",
+  "meta_code": "a12a706a915c8152728200b7a3664cf9aa3dd206497aa180c5c4f3fe850ad966",
+  "drawing": "b4745a606a10bf89b773548ec28696dbc2bcf985358d407532f859adb16e2df7",
+  "drawingCode": "e6206bdf8da5c45b43c345107e472d32e1c9020c25a42dad996adf841b51ad89",
+  "inputFingerprint": "2eaec0beb0b45f9f778f5625aa2001a6b6524d75a0a2e4980c4967bd67979eec",
+  "inputHashes": {
+    "meta.json": "8878a8c2375a07891b4fd89b3dcccb14176613f7b0d40b94f32ac42aab438840",
+    "routes.geojson": "3ee0fdbe41415601e85da4107ab4662441fcd4f917ef4abf17b144c5d47b24d4",
+    "sheet-0-routes.geojson": "bd7245d526b9a8eb54e4e2de778b161bd828e7faf9f46ef9300742462fa4c2ea",
+    "sheet-0.geojson": "cd08c7da4fa6fe7a89c830268397680123cde6f2aa935abe1e1a27ede19586b1",
+    "sheet-1-routes.geojson": "7a3aa70acba39ea3892704716674a574c4f5b416ab42e3a1312cddd18bcf4d61",
+    "sheet-1.5-routes.geojson": "c80971087297e1e5997beaa1afa609df11bbee8508ddcad15889c714c4223737",
+    "sheet-1.5.geojson": "1141f4238568c05fef6d70624ba27505ca63ecd93fa2715b0dcbaddd0872ed8c",
+    "sheet-1.geojson": "310dcf3b9062ce6616d425e4b0c10c57d03b9a6675ae5dd03bcc5d06b3ffeb1c",
+    "sheet-2-routes.geojson": "4a83ca5e0bdb0a81caeb27a28844a9a1f06211e227a221e8cf52feae7a42f49e",
+    "sheet-2.5-routes.geojson": "bfe92dc10a7ce75f50b9b3f2c76dc4e014b9bab3c1de885350349ee3b8eca56b",
+    "sheet-2.5.geojson": "48d00e9ea0a4aaafc37fbee07ad2409d6f65ec4428e5b7932ca359266464b04f",
+    "sheet-2.geojson": "74add1c12e28a25ca8ad67fc85714ddf2ed060aed21fd38d4011716080bebee4",
+    "sheet-3-routes.geojson": "2148a14edd2ddf466f9f4610ae1088aa57f42ce9ba603d5f5d0161c3fff82970",
+    "sheet-3.5-routes.geojson": "b3c23d826a5dde802de1d12360afecdc3db450713a209039161405d10789e66e",
+    "sheet-3.5.geojson": "37f212d9347d01ff0f22d941f821d5b5901e896edcef2357ed22abe5a8223897",
+    "sheet-3.geojson": "7b06bf7d4bf99a453d3fdcc7fad19e9159790bb139c5c6dae1a957d0bf056870",
+    "sheet-4-routes.geojson": "cd0c7bb62aa22b7cd1d7202120cda721fc016df463db2ca5ea73b4825baaebbe",
+    "sheet-4.geojson": "1d6104835bf6ab839c84f07db3e1274a718b6a219969b9d168f563944b83e8f8",
+    "sheets.json": "de4abb7d9b94b3516aaa0b2cf5569c6ce01a6c08ef4caf0d887cf5a7579baf6e",
+    "stops.geojson": "1b701d511fc3a9d320234af40c1e5567ffaf8b263ad18dc2abfcfb38753cd4e6"
+  },
+  "gtfsSha256": "f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3",
+  "sheets_json_drawing": "b4745a606a10bf89b773548ec28696dbc2bcf985358d407532f859adb16e2df7",
+  "sheets_json_code": "e6206bdf8da5c45b43c345107e472d32e1c9020c25a42dad996adf841b51ad89",
+  "raw_report_sha256": "75458d23218992ef2e275b417d1315cbf8877b37f54ed1d9b0ce895fab53f89b",
+  "raw_report_bytes": 34452999,
+  "raw_candidates": 38388,
+  "groups": 12714,
+  "duplicate_occurrences": 25674,
+  "by_status": {
+    "confirmed": 0,
+    "browser-required": 153,
+    "needs-topology-evidence": 1450,
+    "source-disagreement": 1,
+    "missing-evidence": 0,
+    "metadata-only": 11110
+  },
+  "groups_by_claim": {
+    "label": 153,
+    "branch": 184,
+    "loop": 85,
+    "connection": 26,
+    "meeting": 1155,
+    "corridor": 11111
+  },
+  "groups_by_claim_x_status": {
+    "branch|needs-topology-evidence": 184,
+    "connection|needs-topology-evidence": 26,
+    "corridor|metadata-only": 11110,
+    "corridor|source-disagreement": 1,
+    "label|browser-required": 153,
+    "loop|needs-topology-evidence": 85,
+    "meeting|needs-topology-evidence": 1155
+  },
+  "confirmed_by_claim": {},
+  "confirmed_total": 0,
+  "is_zero_confirmed_groups": true,
+  "label_groups": 153,
+  "label_groups_by_status": {
+    "browser-required": 153
+  },
+  "topology_groups_branch_loop_connection": 295,
+  "topology_groups_including_meeting": 1450,
+  "needs_topology_evidence_groups": 1450,
+  "known_finds_frozen_controls_verified": [
+    {
+      "id": "cross-zoom-quebec-terminal",
+      "cases": 1,
+      "routes": [
+        "73",
+        "83"
+      ]
+    },
+    {
+      "id": "cross-zoom-11-monaco-detour",
+      "cases": 1,
+      "routes": [
+        "11"
+      ]
+    },
+    {
+      "id": "cross-zoom-135-chambers-detour",
+      "cases": 2,
+      "routes": [
+        "135"
+      ]
+    },
+    {
+      "id": "cross-zoom-483-chambers-detour",
+      "cases": 1,
+      "routes": [
+        "483"
+      ]
+    },
+    {
+      "id": "cross-zoom-selected-23",
+      "cases": 1,
+      "routes": [
+        "23"
+      ]
+    },
+    {
+      "id": "cross-zoom-selected-80",
+      "cases": 1,
+      "routes": [
+        "80"
+      ]
+    },
+    {
+      "id": "cross-zoom-selected-206",
+      "cases": 1,
+      "routes": [
+        "206"
+      ]
+    }
+  ],
+  "places_7_original_examples": [
+    {
+      "id": "cross-zoom-quebec-terminal",
+      "routes": [
+        "73",
+        "83"
+      ],
+      "source": "terminals",
+      "count": 0,
+      "status": "clean",
+      "zooms": [
+        {
+          "zooms": [
+            8.75,
+            10
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            10,
+            11
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            11,
+            12
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            12,
+            13
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            13,
+            14
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            14,
+            15
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            15,
+            16
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        }
+      ],
+      "scope": "GTFS-contradicting geometry near recovered anchor; visibility unmeasured"
+    },
+    {
+      "id": "cross-zoom-11-monaco-detour",
+      "routes": [
+        "11"
+      ],
+      "source": "corridors",
+      "count": 0,
+      "status": "clean",
+      "zooms": [
+        {
+          "zooms": [
+            8.75,
+            10
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            10,
+            11
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            11,
+            12
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            12,
+            13
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            13,
+            14
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            14,
+            15
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            15,
+            16
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        }
+      ],
+      "scope": "GTFS-contradicting geometry near recovered anchor; visibility unmeasured"
+    },
+    {
+      "id": "cross-zoom-135-chambers-detour",
+      "routes": [
+        "135"
+      ],
+      "source": "corridors",
+      "count": 0,
+      "status": "clean",
+      "zooms": [
+        {
+          "zooms": [
+            8.75,
+            10
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            10,
+            11
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            11,
+            12
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            12,
+            13
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            13,
+            14
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            14,
+            15
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            15,
+            16
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        }
+      ],
+      "scope": "GTFS-contradicting geometry near recovered anchor; visibility unmeasured"
+    },
+    {
+      "id": "cross-zoom-483-chambers-detour",
+      "routes": [
+        "483"
+      ],
+      "source": "corridors",
+      "count": 0,
+      "status": "clean",
+      "zooms": [
+        {
+          "zooms": [
+            8.75,
+            10
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            10,
+            11
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            11,
+            12
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            12,
+            13
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            13,
+            14
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            14,
+            15
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            15,
+            16
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        }
+      ],
+      "scope": "GTFS-contradicting geometry near recovered anchor; visibility unmeasured"
+    },
+    {
+      "id": "cross-zoom-selected-23",
+      "routes": [
+        "23"
+      ],
+      "source": "pickedCorridors",
+      "count": 0,
+      "status": "clean",
+      "zooms": [
+        {
+          "zooms": [
+            8.75,
+            10
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            10,
+            11
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            11,
+            12
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            12,
+            13
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            13,
+            14
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            14,
+            15
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            15,
+            16
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        }
+      ],
+      "scope": "GTFS-contradicting geometry near recovered anchor; visibility unmeasured"
+    },
+    {
+      "id": "cross-zoom-selected-80",
+      "routes": [
+        "80"
+      ],
+      "source": "pickedCorridors",
+      "count": 0,
+      "status": "clean",
+      "zooms": [
+        {
+          "zooms": [
+            8.75,
+            10
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            10,
+            11
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            11,
+            12
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            12,
+            13
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            13,
+            14
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            14,
+            15
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            15,
+            16
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        }
+      ],
+      "scope": "GTFS-contradicting geometry near recovered anchor; visibility unmeasured"
+    },
+    {
+      "id": "cross-zoom-selected-206",
+      "routes": [
+        "206"
+      ],
+      "source": "pickedCorridors",
+      "count": 0,
+      "status": "clean",
+      "zooms": [
+        {
+          "zooms": [
+            8.75,
+            10
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            10,
+            11
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            11,
+            12
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            12,
+            13
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            13,
+            14
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            14,
+            15
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        },
+        {
+          "zooms": [
+            15,
+            16
+          ],
+          "count": 0,
+          "unknownRoutes": []
+        }
+      ],
+      "scope": "GTFS-contradicting geometry near recovered anchor; visibility unmeasured"
+    }
+  ],
+  "places_total_scoped_count": 0,
+  "raw_by_source": {
+    "corridors": 36259,
+    "pickedCorridors": 4,
+    "terminals": 0,
+    "labels": 459,
+    "topology": 329,
+    "pickedTopology": 4,
+    "meetings": 1333
+  },
+  "raw_by_source_and_claim": {
+    "corridors|corridor": 36259,
+    "topology|branch": 213,
+    "meetings|meeting": 1333,
+    "labels|label": 459,
+    "topology|connection": 26,
+    "pickedCorridors|corridor": 4,
+    "topology|loop": 90,
+    "pickedTopology|branch": 4
+  },
+  "raw_by_pair_and_source": {
+    "corridors": {
+      "8.75->10": 1135,
+      "10->11": 1706,
+      "11->12": 2699,
+      "12->13": 3436,
+      "13->14": 5769,
+      "14->15": 6569,
+      "15->16": 14945
+    },
+    "pickedCorridors": {
+      "8.75->10": 0,
+      "10->11": 0,
+      "11->12": 0,
+      "12->13": 1,
+      "13->14": 1,
+      "14->15": 1,
+      "15->16": 1
+    },
+    "terminals": {
+      "8.75->10": 0,
+      "10->11": 0,
+      "11->12": 0,
+      "12->13": 0,
+      "13->14": 0,
+      "14->15": 0,
+      "15->16": 0
+    },
+    "labels": {
+      "8.75->10": 0,
+      "10->11": 1,
+      "11->12": 39,
+      "12->13": 39,
+      "13->14": 66,
+      "14->15": 45,
+      "15->16": 269
+    },
+    "topology": {
+      "8.75->10": 6,
+      "10->11": 1,
+      "11->12": 1,
+      "12->13": 10,
+      "13->14": 14,
+      "14->15": 49,
+      "15->16": 248
+    },
+    "pickedTopology": {
+      "8.75->10": 0,
+      "10->11": 0,
+      "11->12": 0,
+      "12->13": 0,
+      "13->14": 0,
+      "14->15": 2,
+      "15->16": 2
+    },
+    "meetings": {
+      "8.75->10": 92,
+      "10->11": 141,
+      "11->12": 126,
+      "12->13": 104,
+      "13->14": 102,
+      "14->15": 117,
+      "15->16": 651
+    }
+  },
+  "recheck_findings_mjs": {
+    "inputFingerprint": "2eaec0beb0b45f9f778f5625aa2001a6b6524d75a0a2e4980c4967bd67979eec",
+    "observationsRemeasured": 0,
+    "exit": 0,
+    "note": "node qa/cross-zoom/findings.mjs qa/.scratch/issue310/cross-zoom-raw.json public/data qa/.scratch/gtfs.zip ; verified input hashes, reproduced same raw/groups/byStatus"
+  },
+  "tests": {
+    "test/cross-zoom-geometry.test.mjs": {
+      "tests": 24,
+      "pass": 24,
+      "fail": 0
+    },
+    "test/cross-zoom-coverage.test.mjs": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0
+    },
+    "test/bus-truth-310.test.mjs": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0
+    },
+    "core_cross_zoom_total": {
+      "tests": 32,
+      "pass": 32,
+      "fail": 0
+    },
+    "adjacent_identifiable": {
+      "test/bus-ends.test.mjs": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "test/chambers-strip.test.mjs": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "test/chambers-widest-strip.test.mjs": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "test/monaco-strip.test.mjs": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      "test/route11-monaco-strip.test.mjs": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0
+      },
+      "test/route483-strip.test.mjs": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0
+      },
+      "adjacent_total": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0
+      }
+    },
+    "all_listed_total": {
+      "tests": 50,
+      "pass": 50,
+      "fail": 0
+    }
+  },
+  "sole_source_disagreement_group": [
+    {
+      "id": "80427dc44646ed70",
+      "status": "source-disagreement",
+      "claim": "corridor",
+      "route": "83D",
+      "place": "Colfax & Broadway Civic Center Station",
+      "lon": -104.98675345795064,
+      "lat": 39.74013999999999,
+      "impactDistanceM": 101.7869277405353,
+      "classifications": {
+        "source-disagreement": 4,
+        "metadata-only": 6
+      },
+      "occurrences": [
+        {
+          "zooms": [
+            15,
+            16
+          ],
+          "source": "pickedCorridors",
+          "index": 0,
+          "status": "source-disagreement"
+        },
+        {
+          "zooms": [
+            14,
+            15
+          ],
+          "source": "pickedCorridors",
+          "index": 0,
+          "status": "source-disagreement"
+        },
+        {
+          "zooms": [
+            13,
+            14
+          ],
+          "source": "pickedCorridors",
+          "index": 0,
+          "status": "source-disagreement"
+        },
+        {
+          "zooms": [
+            12,
+            13
+          ],
+          "source": "pickedCorridors",
+          "index": 0,
+          "status": "source-disagreement"
+        },
+        {
+          "zooms": [
+            15,
+            16
+          ],
+          "source": "corridors",
+          "index": 48,
+          "status": "metadata-only"
+        },
+        {
+          "zooms": [
+            14,
+            15
+          ],
+          "source": "corridors",
+          "index": 13,
+          "status": "metadata-only"
+        },
+        {
+          "zooms": [
+            13,
+            14
+          ],
+          "source": "corridors",
+          "index": 37,
+          "status": "metadata-only"
+        },
+        {
+          "zooms": [
+            13,
+            14
+          ],
+          "source": "corridors",
+          "index": 38,
+          "status": "metadata-only"
+        },
+        {
+          "zooms": [
+            14,
+            15
+          ],
+          "source": "corridors",
+          "index": 12,
+          "status": "metadata-only"
+        },
+        {
+          "zooms": [
+            15,
+            16
+          ],
+          "source": "corridors",
+          "index": 40,
+          "status": "metadata-only"
+        }
+      ],
+      "evidence": {
+        "fineDistanceM": 0,
+        "gtfsDistanceM": 54.56405931311834,
+        "fineGtfsDistanceM": 54.56405931311834,
+        "toleranceM": 3.6735246987530767
+      },
+      "scope": "requires additional evidence"
+    }
+  ],
+  "caveats": [
+    "candidateStatus() in qa/cross-zoom/findings.mjs only promotes corridor (pickedCorridors, both sources disagree + fine/gtfs agreement) and terminal (gtfsDistance>tolerance) to 'confirmed'; branch/loop/connection/meeting are always 'needs-topology-evidence' and label is always 'browser-required'. Zero confirmed topology/label is structural, not proof of correctness.",
+    "Ordinary 'corridors' are classified 'metadata-only' by construction; their 11110 groups are not confirmed and not cleared.",
+    "Terminals: raw candidates 0 because current drawings carry no bus-end features (removed 2026-12-04, #309; qa/cross-zoom/README.md). Terminal zero is not evidence about where lines end on current drawings.",
+    "Label placement/visibility is unverified in this offline scan (placement:'unverified').",
+    "Places scoped counts check GTFS-contradicting geometry near recovered anchors only; visibility unmeasured (scope field in places)."
+  ]
+}

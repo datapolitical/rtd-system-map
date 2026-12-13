@@ -28,8 +28,9 @@ that issue.
 
 ## The bar
 
-The map must be both useful and beautiful. Visual work is not done
-until it is both. Put visual criteria in every change and check them:
+The map must be accurate first, then a pleasure to use, and beautiful
+(DESIGN.md, Principles 1 and 2). Work is not done until it is all of
+these. Put visual and in-use criteria in every change and check them:
 
 - Useful: a rider on a phone can tell what the place is, where each
   line stops, and where to change. Text legible and clear of other
@@ -37,6 +38,9 @@ until it is both. Put visual criteria in every change and check them:
 - Beautiful: calm, consistent with the rest of the map, no clutter, no
   stray marks, no clashing colours, nothing that looks broken or
   temporary.
+- Smooth: pans, zooms and taps answer at once and nothing pops in after
+  a pan. Anything that runs while the map is in use is measured with the
+  interaction check (#471) against DESIGN.md "Smooth in use".
 
 For visual work, take before/after captures (phone 402x874, Chromium,
 both themes) under `qa/.scratch/` in the worktree, look at them, and

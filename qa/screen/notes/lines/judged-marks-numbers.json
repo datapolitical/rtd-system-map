@@ -1,0 +1,94 @@
+{
+ "kinds": {
+  "mark-covered": {
+   "pool": 120,
+   "sampled": 25,
+   "keys": [
+    "mark-covered|0|station#182",
+    "mark-covered|3|letter-chip-3|153,124",
+    "mark-covered|1|letter-chip-1|85,605",
+    "mark-covered|0|station#256",
+    "mark-covered|0|station#250",
+    "mark-covered|0|station#130",
+    "mark-covered|0|letter-chip-0|17,67",
+    "mark-covered|0|station#184",
+    "mark-covered|0|station#63",
+    "mark-covered|0|letter-chip-0|219,615",
+    "mark-covered|0|station#64",
+    "mark-covered|0|letter-chip-0|308,9",
+    "mark-covered|3|letter-chip-3|153,123",
+    "mark-covered|0|letter-chip-0|291,300",
+    "mark-covered|3|letter-chip-3|256,183",
+    "mark-covered|0|station#2",
+    "mark-covered|0|station#227",
+    "mark-covered|0|station#65",
+    "mark-covered|0|letter-chip-0|66,167",
+    "mark-covered|0|letter-chip-0|167,527",
+    "mark-covered|0|station#228",
+    "mark-covered|1.5|letter-chip-1.5|254,337",
+    "mark-covered|0|letter-chip-0|261,108",
+    "mark-covered|0|station#235",
+    "mark-covered|0|station#7"
+   ]
+  },
+  "number-rotated": {
+   "pool": 110,
+   "sampled": 25,
+   "keys": [
+    "number-rotated|2|1, 10, 23@1,6",
+    "number-rotated|2|44, 72@9,9",
+    "number-rotated|4|PD@12,4",
+    "number-rotated|2|99@1,12",
+    "number-rotated|2|ART@8,11",
+    "number-rotated|4|15@5,9",
+    "number-rotated|4|15, 19@8,12",
+    "number-rotated|3.5|42, 45, 169@11,15",
+    "number-rotated|2|40@8,9",
+    "number-rotated|2|88@3,5",
+    "number-rotated|3.5|28, 52, 76@8,13",
+    "number-rotated|2.5|65@6,15",
+    "number-rotated|2|51@11,18",
+    "number-rotated|3|6@11,11",
+    "number-rotated|2|7@4,10",
+    "number-rotated|2|12@11,10",
+    "number-rotated|2.5|1@11,14",
+    "number-rotated|2|51@11,15",
+    "number-rotated|2|40@9,19",
+    "number-rotated|3|0, 0L, PD@13,4",
+    "number-rotated|2.5|121, FF@10,18",
+    "number-rotated|2|24@4,10",
+    "number-rotated|2|9, ART@7,8",
+    "number-rotated|2.5|51@3,6",
+    "number-rotated|2|9, ART@5,10"
+   ]
+  },
+  "number-sparse": {
+   "pool": 17,
+   "sampled": 17,
+   "keys": [
+    "number-sparse|2|c30",
+    "number-sparse|4|c60",
+    "number-sparse|4|c30",
+    "number-sparse|3|c60",
+    "number-sparse|2|c10",
+    "number-sparse|4|c15",
+    "number-sparse|2.5|c60",
+    "number-sparse|4|c10",
+    "number-sparse|2.5|c30",
+    "number-sparse|2|c15",
+    "number-sparse|3.5|c60",
+    "number-sparse|3|c30",
+    "number-sparse|3.5|c30",
+    "number-sparse|3.5|c15",
+    "number-sparse|3|c10",
+    "number-sparse|2.5|c15",
+    "number-sparse|2|c60"
+   ]
+  }
+ },
+ "sheet": {
+  "file": "qa/screen/notes/lines/judged-marks-numbers.jpg",
+  "bytes": 140975,
+  "quality": 30
+ }
+}

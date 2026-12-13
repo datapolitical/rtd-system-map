@@ -1,3 +1,4 @@
+import { checkURL } from '../scripts/lib/ports.mjs';
 // The sheets page with a screen reader's eyes (#14): the accessibility tree, axe-core, what the
 // live region says, focus and the tab order, in headless Chromium at 393×760 touch, both themes.
 // Usage: node qa/a11y.mjs [base url, default http://localhost:8788/] [out dir, default qa/.scratch/a11y]
@@ -7,7 +8,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const BASE = process.argv[2] ?? process.env.CHECK_URL ?? 'http://localhost:8788/';
+const BASE = process.argv[2] ?? `${checkURL()}/`;
 const OUT = process.argv[3] ?? 'qa/.scratch/a11y';
 await mkdir(OUT, { recursive: true });
 const results = [];

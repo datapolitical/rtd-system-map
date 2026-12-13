@@ -1,0 +1,390 @@
+{
+ "model": "gpt-6.3-astra",
+ "callsNote": "see stats",
+ "critique": {
+  "views": [
+   "dark|pin-p01-8.9",
+   "light|pin-p01-8.9",
+   "dark|pin-p05-cc",
+   "light|pin-p05-cc",
+   "dark|pin-p05-osage",
+   "light|pin-p05-osage",
+   "dark|shot-5"
+  ],
+  "works": [
+   "Dark and light pin-p01-8.9 give a recognizable picture of the regional network. The airport arrow and A badge make a particularly useful destination cue for a visitor.",
+   "Dark and light pin-p05-cc clearly distinguish individual stops from shared stations using white circles and bars. The B and G split at Pecos Jct is easy to follow.",
+   "Dark and light pin-p05-osage make Union Station immediately recognizable as a major interchange. The seven lettered badges tell riders which services are available.",
+   "Dark shot-5 has a strong visual hierarchy among the rail lines. The continuous colored paths make it easy to trace the C toward Evans and the southeast branch toward Colorado.",
+   "Across all seven views, the prominent search field explicitly welcomes routes, stations and stops. The selected Network tab makes the current mode clear."
+  ],
+  "doesNotWork": [
+   "Dark and light pin-p01-8.9 give Union Station surprisingly little visual prominence for the network's principal interchange. The green northern branch also lacks a clear destination and line identity.",
+   "Dark and light pin-p05-cc give intermediate stations such as 38th / Blake, 41st / Fox and Louisiana / Pearl extremely small lettering. A rider looking for their destination has to work much harder than someone looking for a major interchange.",
+   "Dark shot-5 shows numerous anonymous station symbols, including the shared station where B and G diverge. Riders can see that a stop exists without knowing which stop it is.",
+   "Dark shot-5 and both pin-p05-cc themes rely heavily on color to distinguish services south of Alameda. The red service is particularly difficult to identify by letter when choosing a train at I-25 / Broadway.",
+   "Dark and light pin-p05-osage introduce an unexplained X/Y/Z route table for 15th & 17th St. A newcomer cannot tell what the letters represent or how to find the corresponding boarding locations.",
+   "Light pin-p01-8.9 and dark shot-5 give the blue street and bus network considerable visual weight. Solid, dashed and dotted paths compete for attention without an obvious explanation of their meaning.",
+   "Light pin-p01-8.9 shows irregular dark marks along several rail corridors, especially the southern branches. They make the routes look rough and introduce uncertainty about whether the marks represent stops."
+  ],
+  "biggestFixes": [
+   {
+    "claim": "Make Union Station the unmistakable anchor of the regional map. Give it a distinctive interchange symbol and prominent name, and identify every branch with its line letter and destination, including the green northern branch.",
+    "view": "dark pin-p01-8.9, light pin-p01-8.9"
+   },
+   {
+    "claim": "Establish a readable minimum station-label size and prioritize named transfer stations at every zoom. Preserve intermediate station names wherever possible so riders can identify their stop and follow the sequence of stops.",
+    "view": "dark pin-p05-cc, light pin-p05-cc, dark shot-5"
+   },
+   {
+    "claim": "Repeat route letters at branching decisions and identify the destinations served by each branch. Start with C, E and T around Alameda and I-25 / Broadway so riders can choose a train without relying on color alone.",
+    "view": "dark shot-5, dark pin-p05-cc, light pin-p05-cc"
+   },
+   {
+    "claim": "Reduce the visual prominence of secondary bus corridors and street lines. Provide a compact key explaining rail, bus, express patterns and station symbols so riders can distinguish the available services.",
+    "view": "light pin-p01-8.9, dark shot-5, dark pin-p05-cc"
+   },
+   {
+    "claim": "Explain what X, Y and Z mean in the 15th & 17th St table and show matching identifiers at the relevant boarding locations. Make the table contextual to the rider's selected stop or bus service.",
+    "view": "dark pin-p05-osage, light pin-p05-osage"
+   },
+   {
+    "claim": "Simplify station rendering at regional zoom and remove the stray dark marks along rail lines. Keep the route strokes clean and continuous in the light theme.",
+    "view": "light pin-p01-8.9"
+   }
+  ],
+  "verified": [
+   {
+    "claim": "Make Union Station the unmistakable anchor of the regional map. Give it a distinctive interchange symbol and prominent name, and identify every branch with its line letter and destination, including the green northern branch.",
+    "view": "dark pin-p01-8.9, light pin-p01-8.9",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Establish a readable minimum station-label size and prioritize named transfer stations at every zoom. Preserve intermediate station names wherever possible so riders can identify their stop and follow the sequence of stops.",
+    "view": "dark pin-p05-cc, light pin-p05-cc, dark shot-5",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Repeat route letters at branching decisions and identify the destinations served by each branch. Start with C, E and T around Alameda and I-25 / Broadway so riders can choose a train without relying on color alone.",
+    "view": "dark shot-5, dark pin-p05-cc, light pin-p05-cc",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Reduce the visual prominence of secondary bus corridors and street lines. Provide a compact key explaining rail, bus, express patterns and station symbols so riders can distinguish the available services.",
+    "view": "light pin-p01-8.9, dark shot-5, dark pin-p05-cc",
+    "source": "model",
+    "verified": true
+   }
+  ]
+ },
+ "trace": [
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Wheat Ridge /\nWard Road",
+   "question": "Which lines stop at Wheat Ridge /\nWard Road?",
+   "truth": "G",
+   "answer": "G",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Jefferson CO\nGovt-Golden",
+   "question": "Which lines stop at Jefferson CO\nGovt-Golden?",
+   "truth": "W",
+   "answer": "W",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Wheat Ridge /\nWard Road",
+   "question": "Can you ride from Eastlake /\n124th Ave to Wheat Ridge /\nWard Road without changing? If not, where do you change?",
+   "truth": "no, a change is needed",
+   "answer": "No. Change from N to G at Union Stn.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "A, B and N, plus the gold, teal, orange and purple lines.",
+   "right": false,
+   "secondAnswer": "A, B, N, and the gold, teal, orange and purple lines."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Lincoln",
+   "question": "Which lines stop at Lincoln?",
+   "truth": "E, R, T",
+   "answer": "T",
+   "right": false,
+   "secondAnswer": "T, plus the purple and lime-green lines."
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Union Stn",
+   "question": "Can you ride from Eastlake /\n124th Ave to Union Stn without changing? If not, where do you change?",
+   "truth": "yes, direct on N",
+   "answer": "Yes, take the N line directly.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "A, B, C and E, plus the gold, teal and magenta lines.",
+   "right": false,
+   "secondAnswer": "A, B, C, E, and the gold, teal and magenta lines."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Littleton /\nMineral",
+   "question": "Which lines stop at Littleton /\nMineral?",
+   "truth": "C",
+   "answer": "C",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "RidgeGate\nParkway",
+   "question": "Which lines stop at RidgeGate\nParkway?",
+   "truth": "E, R",
+   "answer": "E and R",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Union Stn to Littleton /\nMineral",
+   "question": "Can you ride from Union Stn to Littleton /\nMineral without changing? If not, where do you change?",
+   "truth": "yes, direct on C",
+   "answer": "Yes, take the C line directly.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Wheat Ridge /\nWard Road",
+   "question": "Which lines stop at Wheat Ridge /\nWard Road?",
+   "truth": "G",
+   "answer": "G",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "B, C, G, N, W, and the light blue and purple lines.",
+   "right": false,
+   "secondAnswer": "B, C, G, N, W, and the light blue and purple lines."
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Wheat Ridge /\nWard Road",
+   "question": "Can you ride from Eastlake /\n124th Ave to Wheat Ridge /\nWard Road without changing? If not, where do you change?",
+   "truth": "no, a change is needed",
+   "answer": "No. Take N to Union Stn and change to G.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "A, B, C, E, and the gold, magenta and teal lines.",
+   "right": false,
+   "secondAnswer": "A, B, C, E, and the gold, magenta and teal lines."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Littleton /\nMineral",
+   "question": "Which lines stop at Littleton /\nMineral?",
+   "truth": "C",
+   "answer": "C",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "RidgeGate\nParkway",
+   "question": "Which lines stop at RidgeGate\nParkway?",
+   "truth": "E, R",
+   "answer": "E and R",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Union Stn to Littleton /\nMineral",
+   "question": "Can you ride from Union Stn to Littleton /\nMineral without changing? If not, where do you change?",
+   "truth": "yes, direct on C",
+   "answer": "Yes, take the C line directly.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "A, B, N, and the purple, orange, teal and gold lines.",
+   "right": false,
+   "secondAnswer": "A, B, N, and the purple, orange, teal and gold lines."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Littleton /\nMineral",
+   "question": "Which lines stop at Littleton /\nMineral?",
+   "truth": "C",
+   "answer": "The orange line.",
+   "right": false,
+   "secondAnswer": "The orange line."
+  },
+  {
+   "type": "direct",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Union Stn",
+   "question": "Can you ride from Eastlake /\n124th Ave to Union Stn without changing? If not, where do you change?",
+   "truth": "yes, direct on N",
+   "answer": "Yes, take the N line directly to Union Stn.",
+   "right": true
+  }
+ ],
+ "traceWrong": [
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "question": "Which lines stop at Union Stn?",
+   "answer": "B, C, G, N, W, and the light blue and purple lines.",
+   "secondAnswer": "B, C, G, N, W, and the light blue and purple lines.",
+   "truth": "A, B, C, E, G, N, W"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p04",
+   "theme": "dark",
+   "question": "Which lines stop at Union Stn?",
+   "answer": "A, B, C, E, and the gold, magenta and teal lines.",
+   "secondAnswer": "A, B, C, E, and the gold, magenta and teal lines.",
+   "truth": "A, B, C, E, G, N, W"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "question": "Which lines stop at Union Stn?",
+   "answer": "A, B, N, and the purple, orange, teal and gold lines.",
+   "secondAnswer": "A, B, N, and the purple, orange, teal and gold lines.",
+   "truth": "A, B, C, E, G, N, W"
+  },
+  {
+   "kind": "trace-wrong",
+   "source": "model",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "question": "Which lines stop at Littleton /\nMineral?",
+   "answer": "The orange line.",
+   "secondAnswer": "The orange line.",
+   "truth": "C"
+  }
+ ],
+ "stats": {
+  "calls": 6,
+  "cached": 0,
+  "retries": 0,
+  "input": 729753,
+  "output": 8063,
+  "cost": 0,
+  "byModel": {
+   "gpt-6.3-astra": {
+    "calls": 6,
+    "input": 729753,
+    "output": 8063
+   }
+  }
+ },
+ "seconds": 233
+}

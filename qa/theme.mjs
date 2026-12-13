@@ -1,3 +1,4 @@
+import { checkURL } from '../scripts/lib/ports.mjs';
 // Theme toggle: map/UI agreement, camera and pick preservation, keyboard access,
 // saved preference before paint, the placeholder in that theme, and responsive placement.
 // node qa/theme.mjs <site> [output]
@@ -6,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { SHEETS } from '../public/js/sheets/style.js';
-const base = process.argv[2] ?? 'http://localhost:8788/';
+const base = process.argv[2] ?? `${checkURL()}/`;
 const out = process.argv[3] ?? 'qa/.scratch/theme';
 await mkdir(out, { recursive: true });
 let browser;
@@ -52,7 +53,7 @@ try {
     await ready();
     const button = page.getByRole('button', { name: 'Dark mode', exact: true });
     for (const zoom of SHEETS.map((x) => x.zoom)) {
-      await page.evaluate((zoom) => window.sheetsMap.jumpTo({ zoom }), zoom); await ready();
+      await page.evaluate((zoom) => { window.sheetsMap.jumpTo({ zoom }); }, zoom); await ready();
       const before = await page.evaluate(() => ({ center: window.sheetsMap.getCenter().toArray(), zoom: window.sheetsMap.getZoom(), pick: window.sheetsPick, state: window.sheetsMap.getGlobalState(), card: document.querySelector('#card').textContent }));
       for (const expected of [other, system]) {
         await button.focus(); await page.keyboard.press('Enter'); await palette(expected);

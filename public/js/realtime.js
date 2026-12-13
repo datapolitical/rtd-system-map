@@ -11,6 +11,11 @@ export const SCHEMA = 1;
 // feeds about every 30 seconds, so this catches a change within about 8
 // seconds on average without asking twice for the same data very often.
 export const POLL_MS = 15_000;
+// How often vehicle positions are asked for while anyone has Live on. RTD's
+// GraphQL positions update every 10-15 seconds, and polling every 10 catches
+// each one (measured 2026-12-09). The page's own tests of "quiet" still use
+// POLL_MS, which is longer, so they are unaffected.
+export const VEHICLE_POLL_MS = 10_000;
 // Alerts change a few times a day; they're asked for once a minute.
 export const ALERTS_EVERY_MS = 60_000;
 // A vehicle whose own report is older than this is not drawn as current.
@@ -54,7 +59,13 @@ export function vehiclesFrom(feed) {
 }
 
 /** A vehicle row back into an object, for the page. */
-export const vehicle = (row) => Object.fromEntries(VEHICLE_COLUMNS.map((k, i) => [k, row[i]]));
+export const vehicle = (row) => {
+  // Avoid eleven temporary tuples per report (~6,400 per feed update in #485's
+  // fixture). The protocol's column table remains the single source of truth.
+  const decoded = {};
+  for (let i = 0; i < VEHICLE_COLUMNS.length; i++) decoded[VEHICLE_COLUMNS[i]] = row[i];
+  return decoded;
+};
 
 /**
  * The alerts in effect at `nowS` (seconds), from a decoded Alerts feed, with
@@ -75,6 +86,9 @@ export function alertsFrom(feed, nowS) {
       routes: uniq(a.entities.map((s) => s.route)),
       stops: uniq(a.entities.map((s) => s.stop)),
       trips: uniq(a.entities.map((s) => s.trip)),
+      // Routes named by a selector that is only the route (no trip, stop or direction): the
+      // only ones a NO_SERVICE effect can honestly say have stopped entirely.
+      routeOnly: uniq(a.entities.filter((s) => s.route && !s.trip && !s.stop && s.direction == null && s.direction_id == null).map((s) => s.route)),
       cause: a.cause ?? null,
       effect: a.effect ?? null,
       header: a.header ?? '',
@@ -92,14 +106,16 @@ export function alertsFrom(feed, nowS) {
  * returns a feed's bytes; `decode` turns them into `{ header, entities }`.
  * Alerts are fetched only when theirs are due. A feed that fails leaves its
  * last good data in place and is named in `problem`, with when the trouble
- * started. `seq` moves only when something a viewer sees has changed, so the
+ * started. `fetchVehicles`, when given, supplies the vehicles instead of the public
+ * feed. `seq` moves only when something a viewer sees has changed, so the
  * relay knows whether to send the state or just a tick.
  */
-export async function refresh(state, { fetchBytes, decode, now = Date.now() }) {
+export async function refresh(state, { fetchBytes, decode, now = Date.now(), fetchVehicles = null }) {
   const next = { ...state, at: now };
   const wantAlerts = now - (state.alertsAt ?? 0) >= ALERTS_EVERY_MS;
   const [veh, al] = await Promise.allSettled([
-    fetchBytes('VehiclePosition.pb').then((b) => vehiclesFrom(decode(b))),
+    // `fetchVehicles` (the relay's GraphQL-then-public choice) resolves to `{ at, list }`.
+    fetchVehicles ? fetchVehicles() : fetchBytes('VehiclePosition.pb').then((b) => vehiclesFrom(decode(b))),
     wantAlerts ? fetchBytes('Alerts.pb').then((b) => alertsFrom(decode(b), Math.floor(now / 1000))) : null,
   ]);
   const failed = [];

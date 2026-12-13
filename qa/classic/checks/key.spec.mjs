@@ -122,7 +122,7 @@ for (const zoom of [8.5, 10, 10.6, 12, 14]) {
       console.log(`${testInfo.project.name} ${zoom} ${m.mark}: mean ${r.mean.toFixed(2)}, ${r.within.toFixed(1)}% within 24`);
       expect.soft(r.mean, `${m.mark}: mean difference of 255`).toBeLessThanOrEqual(MAX_MEAN);
       expect.soft(r.within, `${m.mark}: % of pixels within 24`).toBeGreaterThanOrEqual(MIN_WITHIN);
-      await page.evaluate((n) => window.__map.setLayoutProperty(`probe${n}`, 'visibility', 'none'), k);
+      await page.evaluate((n) => { window.__map.setLayoutProperty(`probe${n}`, 'visibility', 'none'); }, k);
     }
   });
 }

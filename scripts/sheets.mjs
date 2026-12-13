@@ -12,11 +12,12 @@ import { letteringPlan, planReport } from './lib/lettering-plan.mjs';
 import { DRAWINGS, listKey } from '../public/js/sheets/style.js';
 import { resolveVisualFixes, visualFixReport } from './lib/visual-fixes.mjs';
 import visualFixes from './visual-fixes.json' with { type: 'json' };
+import { selectableStops } from '../public/js/route-stops.js';
 
 // The picture must match both the built transit drawing and the code that inks it.
 export async function drawingFingerprint(sheet) {
   const hash = createHash('sha256');
-  for (const name of ['sheets/style.js', 'sheets/main.js', 'sheets/drawing-handoff.js', 'sheets/view.js', 'color.js']) {
+  for (const name of ['sheets/style.js', 'sheets/main.js', 'sheets/drawing-handoff.js', 'sheets/view.js', 'sheets/zoomin.js', 'color.js']) {
     hash.update(await readFile(new URL(`../public/js/${name}`, import.meta.url)));
   }
   return hash.update(JSON.stringify(sheet)).digest('hex');
@@ -59,9 +60,20 @@ export async function writeSheets(dir) {
   const planKinds = new Set(['station', 'letter', 'bus-label', 'bus-stack', 'bus-street', 'hall-label', 'hall-name']);
   const planDrawings = [];
   const introducedAt = new Map();
+  // Widest first: each drawing is handed the one before it, whose street names it keeps (#159).
+  let wider = null;
+  const streetNames = [];
   for (const { zoom } of DRAWINGS) {
     const sheet = sheetAt(zoom);
-    const drawn = drawSheet(data, sheet, { continuous: true });
+    const drawn = drawSheet(data, sheet, { continuous: true, wider });
+    wider = { zoom: sheet.zoom, features: drawn.features };
+    const { nameHandover = [] } = drawn;
+    delete drawn.nameHandover;
+    streetNames.push(...nameHandover);
+    if (nameHandover.length) {
+      const n = (outcome) => nameHandover.filter((e) => e.outcome === outcome).length;
+      console.log(`street names into zoom ${sheet.zoom}: ${n('kept')} kept, ${n('carried')} carried, ${n('gave-way')} gave way`);
+    }
     drawn.features = drawn.features.filter((f) => {
       if (f.properties.kind !== 'group-key') return true;
       const { group, title, rows } = f.properties;
@@ -92,6 +104,9 @@ export async function writeSheets(dir) {
     for (const f of drawn.features) if (f.properties.shape === 'name') named.add(f.properties.name);
     for (const f of drawn.features) if (f.properties.kind === 'rail') colors.add(f.properties.color);
     await writeFile(path.join(dir, `sheet-${sheet.id}.geojson`), JSON.stringify(drawn));
+    if (sheet.id === DRAWINGS.at(-1).id) {
+      await writeFile(path.join(dir, 'route-stops.geojson'), JSON.stringify(selectableStops(drawn, data.stations, data.stops, data.routes)));
+    }
     planDrawings.push({ id: sheet.id, zoom: sheet.zoom, features: drawn.features.filter((f) => planKinds.has(f.properties.kind)) });
     drawingLists[sheet.id] = listsOf([...drawn.features, ...routeLines]);
     const count = (kind) => drawn.features.filter((f) => f.properties.kind === kind).length;
@@ -99,13 +114,15 @@ export async function writeSheets(dir) {
   }
   // One carried lettering plan (#234, #156): old labels claim their ground before new
   // ones, and every move, handover or disappearance has its reason in the plan.
-  const plan = letteringPlan(planDrawings, { carry: true });
+  const plan = letteringPlan(planDrawings, { carry: true, streetNames });
   const report = planReport(plan);
+  // What became of each wider drawing's street names; the page never asks for the plan.
+  plan.streetNames = streetNames;
   const raw = JSON.stringify(plan);
   await writeFile(path.join(dir, 'lettering-plan.json'), raw);
   console.log(`lettering plan: ${report.labels} labels on ${report.stops} drawings (${Object.entries(report.byKind).map(([k, n]) => `${n} ${k}`).join(', ')}), ${
     (Buffer.byteLength(raw) / 1e3).toFixed(0)} KB raw and ${(gzipSync(raw).length / 1e3).toFixed(0)} KB gzipped; ${
-    report.overlap.count} overlapping label pairs and ${report.carry.count} unrecorded zoom changes`);
+    report.overlap.count} overlapping label pairs, ${report.carry.count} unrecorded zoom changes and ${report.losses.length} street names lost`);
   // RTD's district, for the towns the whole-district sheet names (#152). A build without it names every town.
   const district = districtShape(await read('boundary').catch(() => null));
   await writeFile(path.join(dir, 'sheets.json'), JSON.stringify({ drawing: await drawingFingerprint(opening), code: await sheetsCode(), hub, stations: [...named], colors: [...colors], district, frame, groups: groups.filter(Boolean), visualFixes: fixReport,

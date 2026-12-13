@@ -1,3 +1,4 @@
+import { checkURL } from '../scripts/lib/ports.mjs';
 // Loading-sketch regression (index.html, #sketch; scripts/sketch.mjs): while the map's data is held
 // back, the opening view shows RTD's rail lines drawn in the page itself, in the theme's colours, and
 // a link to another view shows none. Saves the sketch and the live map that replaces it.
@@ -5,7 +6,7 @@
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
-const base = process.argv[2] ?? 'http://localhost:8788/';
+const base = process.argv[2] ?? `${checkURL()}/`;
 const out = process.argv[3] ?? 'qa/.scratch/poster';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();

@@ -1,0 +1,242 @@
+{
+ "chrome-covers#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Search, mode and bottom controls visibly cover Westminster, Pecos Jct and Englewood over about a fifth of the screen."
+ },
+ "chrome-covers#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Search, legend panel and bottom controls visibly cover top roads and the 10th/Osage name over about a fifth of the screen."
+ },
+ "chrome-faint#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Z is white on muted green at roughly 3:1, but the bold letter remains clearly legible."
+ },
+ "chrome-faint#2": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "4.5:1 is not under 4.5:1, and the Details credit bar sits over and obscures Parkway."
+ },
+ "control-unnamed#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The locate button visibly shows only a clear target icon with no text over an empty area."
+ },
+ "control-unnamed#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The locate button visibly shows only a target icon, but it covers the W badge and breaks the teal line."
+ },
+ "end-detached#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The yellow G line reaches the Union Station capsule and the G chip sits in the clear badge row under the station name."
+ },
+ "end-detached#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The red T badge floats with a visible gap beside the red line's end, off the line."
+ },
+ "gap-thin#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Purple E and lime R lines are distinct with a thin dark gap between them."
+ },
+ "gap-thin#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Yellow G and green B lines are distinct with a thin dark gap between them."
+ },
+ "ink-thin#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The white station dot is clearly visible on the purple line, a small mark with no visible defect."
+ },
+ "ink-thin#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The white station dot is clearly visible at the line crossing, with no visible defect despite its small size."
+ },
+ "label-covered#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Periwinkle bus lines cross every letter of Union Stn, obscuring the U and i and covering much of the text."
+ },
+ "label-covered#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Decatur-Federal glyphs are clean white with no line over them; the bus mesh is masked behind the label halo."
+ },
+ "label-cut#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Louisiana / Pearl runs off the right edge, leaving only Louisiana / visible."
+ },
+ "label-cut#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Decatur-Federal runs off the left edge, leaving only ederal visible."
+ },
+ "label-faint#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "BROOMFIELD is pale grey on a pale ground, low contrast and hard to read throughout."
+ },
+ "label-faint#2": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The shield number is black on pink where visible and hard to read because the pink line crosses it, not because it is faint."
+ },
+ "label-far#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The Jefferson label sits directly above its teal W chip and is readable, while the other G chip is far above, so the other mark is not closer."
+ },
+ "label-far#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The Ball Arena label ends well left of the white pill mark on the lines, a gap visibly about double the usual spacing."
+ },
+ "label-under-control#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The FF shield shown on the map alone is entirely absent under the dark finder panel in the rider view."
+ },
+ "label-under-control#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The C chip is washed out behind the translucent credit bar and its Details text, making the letter hard to read."
+ },
+ "line-gap#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The orange and teal lines run unbroken through the framed junction in both pictures, with no background gap."
+ },
+ "line-gap#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The teal line is one continuous stroke through the frame, with no break showing between stations."
+ },
+ "line-wobble#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The red E line has visibly ragged, stair-stepped edges along the curve in the frame."
+ },
+ "line-wobble#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The purple T line has visibly ragged, stair-stepped edges along the curve in the frame."
+ },
+ "mark-covered#1": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The G chip is fully visible in both pictures, while the framed end of the yellow line has no station mark and the chip floats off the line."
+ },
+ "mark-covered#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The purple N badge is complete and unobstructed in both pictures, with no part missing."
+ },
+ "mark-off-line#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "No distinct station mark is visible in the frame and the teal line runs continuous, so the tiny offset cannot be checked from the pictures."
+ },
+ "mark-off-line#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The framed mark sits below the diagonal line with a visible gap and is not centred on it, so it looks misplaced."
+ },
+ "name-missing#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The crop shows an FF route shield on a pink line continuing both ways, with no visible Westminster station mark or line end."
+ },
+ "name-missing#2": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "No Peoria station mark or name is visible at the cyan-yellow crossing, leaving a line junction unmarked."
+ },
+ "names-uneven#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The visible Knox lettering is large while Decatur-Federal beside the W circle is tiny and hard to read."
+ },
+ "names-uneven#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Alameda is named in similar-sized text to Lincoln and RidgeGate Parkway, not unnamed or smaller."
+ },
+ "number-rotated#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "ART is placed diagonally along the road at about 45 degrees and remains readable."
+ },
+ "number-rotated#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "19, 52 is placed vertically along the road at 90 degrees to horizontal and remains readable."
+ },
+ "number-sparse#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture does not show the class definition or a measurable 1382 px run, and visible numbers are readable."
+ },
+ "number-sparse#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture does not show the class definition or a measurable 3811 px run, and visible numbers are readable."
+ },
+ "thumb-reach#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The Network/Live/Go pill is shown near the top of the screen, far from the bottom thumb area."
+ },
+ "thumb-reach#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The search bar is shown at the very top of the screen, far from the bottom thumb area."
+ }
+}

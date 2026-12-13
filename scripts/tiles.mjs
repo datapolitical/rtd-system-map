@@ -33,6 +33,44 @@ const lat2y = (lat, z) => {
 };
 const each = (c, f) => (typeof c[0] === 'number' ? f(c) : c.forEach((d) => each(d, f)));
 
+// MapLibre's LineBucket discards consecutive equal vertices before drawing. Do
+// that after the cut's integer rounding, so the phone need not parse them (#193).
+// Keep separate lettering paths (bus-label, bus-street, hall-name) intact. Bus
+// paths also feed style.js's keep-off-bus, express-shield, airport-plane and
+// pair-plane symbols: pixel comparisons must cover those and the line layers.
+// Keep this allowlist conservative when the style adds kinds or consumers.
+// Rail's solid lines can also omit exactly collinear interiors, keeping bends
+// and reversals. Its invisible keep-off symbols still need pixel verification.
+// Bus paths keep collinear points (dash phase and along-line symbols). No
+// tolerance, precision change, or joining of separate parts is allowed here.
+// Audit sheetStyle's rail/rail-rim/rail-casing and keep-off when they change;
+// tiles-compact.test guards the solid paint assumption in both themes.
+// RAIL_KINDS in sheets.mjs also includes station/letter features, so it is not
+// this list of line-geometry consumers.
+const STROKES = new Set(['bus', 'bus-pair', 'rail', 'route-line']);
+const continuesStraight = (a, b, c) => {
+  const [ax, ay] = [b[0] - a[0], b[1] - a[1]];
+  const [bx, by] = [c[0] - b[0], c[1] - b[1]];
+  return ax * by === ay * bx && ax * bx + ay * by > 0;
+};
+function trimLineVertices(tile) {
+  // getTile returns the index's cached object; leave it available for another
+  // encoder (including a wrapped tile alias) exactly as the index made it.
+  return { ...tile, features: tile.features.map((f) => {
+    if (f.type !== 2 || !STROKES.has(f.tags?.kind)) return f;
+    return { ...f, geometry: f.geometry.map((line) => {
+      const kept = [];
+      for (const p of line) {
+        const last = kept.at(-1);
+        if (last && p[0] === last[0] && p[1] === last[1]) continue;
+        while (f.tags.kind === 'rail' && kept.length > 1 && continuesStraight(kept.at(-2), kept.at(-1), p)) kept.pop();
+        kept.push(p);
+      }
+      return kept.length >= 2 ? kept : line;
+    }) };
+  }) };
+}
+
 /** Reads a drawing for cutting: a list (a label's offset) goes in as its text, the way the style
  * looks it up (style.js, listKey), and the drawing's lon/lat bounds come back with it. */
 export function prepare(data) {
@@ -42,6 +80,25 @@ export function prepare(data) {
     each(f.geometry.coordinates, ([x, y]) => { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); });
   }
   return { data, bounds: [w, s, e, n] };
+}
+
+/** Stable, unique tile ids for Live's bus strokes, plus a compact index of their route
+ * memberships. State is installed for the whole drawing, including tiles not loaded yet. */
+export function liveRouteGroups(data) {
+  const used = new Set(data.features.map((f) => f.id).filter((id) => id != null));
+  const groups = new Map();
+  let next = 0;
+  for (const f of data.features) {
+    const p = f.properties ?? {};
+    if (!['bus', 'bus-pair'].includes(p.kind) || typeof p.routes !== 'string') continue;
+    if (f.id == null) {
+      while (used.has(next)) next++;
+      f.id = next++; used.add(f.id);
+    }
+    if (!groups.has(p.routes)) groups.set(p.routes, []);
+    groups.get(p.routes).push(f.id);
+  }
+  return [...groups];
 }
 
 /** Cuts one drawing's features into `name`'s tiles; returns how many it wrote. */
@@ -60,7 +117,7 @@ export async function cutData(data, name, { minzoom, maxzoom }, out = OUT) {
         const tile = index.getTile(z, x, y);
         if (!tile?.features.length) continue;
         await mkdir(path.join(out, name, `${z}`, `${x}`), { recursive: true });
-        await writeFile(path.join(out, name, `${z}`, `${x}`, `${y}.pbf`), fromGeojsonVt({ [TILE_LAYER]: tile }, { version: 2, extent: EXTENT }));
+        await writeFile(path.join(out, name, `${z}`, `${x}`, `${y}.pbf`), fromGeojsonVt({ [TILE_LAYER]: trimLineVertices(tile) }, { version: 2, extent: EXTENT }));
         written++;
       }
     }
@@ -98,10 +155,14 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   }
   await rm(OUT, { recursive: true, force: true });
   let sheets = 0;
+  const liveGroups = {};
   for (const s of DRAWINGS) {
-    sheets += await cut(path.join(DATA, `sheet-${s.id}.geojson`), `sheet-${s.id}`, drawingTileZooms(s));
+    const data = JSON.parse(await readFile(path.join(DATA, `sheet-${s.id}.geojson`), 'utf8'));
+    liveGroups[`sheet-${s.id}`] = liveRouteGroups(data);
+    sheets += await cutData(data, `sheet-${s.id}`, drawingTileZooms(s));
     sheets += await cut(path.join(DATA, `sheet-${s.id}-routes.geojson`), `routes-${s.id}`, drawingTileZooms(s));
   }
+  await writeFile(path.join(DATA, 'live-groups.json'), JSON.stringify(liveGroups));
   const ground = await unpackGround();
   if (!ground) console.log('tiles: no basemap in basemap/ (run `npm run build:basemap`): the map draws no ground');
   const packed = await packTiles(OUT);

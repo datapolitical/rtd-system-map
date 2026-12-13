@@ -69,7 +69,7 @@ export const inkReach = (f) => (Number.isFinite(f.properties?.size) ? f.properti
 const DEFAULT_TEXT = 12;
 const DEFAULT_HALO = 2;
 
-export function seamFaults(features, { zooms, buffer = TILING.buffer, whole = ['list-room', 'station', 'hall'], points = ['bus-list', 'bus-stack', 'bus-end', 'letter', 'name'] }) {
+export function seamFaults(features, { zooms, buffer = TILING.buffer, whole = ['list-room', 'station', 'hall'], points = ['bus-list', 'bus-stack', 'letter', 'name'] }) {
   const faults = [];
   for (const zoom of zooms) {
     for (const f of features) {

@@ -28,7 +28,7 @@ import { SHEETS, SIZES } from '../scripts/lib/sheets.mjs';
 import { loadGtfs, readCsv, shapePoints } from '../scripts/lib/gtfs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA = path.join(ROOT, 'public/data');
+const DATA = process.env.RTD_DATA_DIR ?? path.join(ROOT, 'public/data'); // the weekly round points this at the data the live site serves
 const GTFS_URL = 'https://www.rtd-denver.com/files/gtfs/google_transit.zip';
 const GTFS_ZIP = process.env.RTD_GTFS_ZIP ?? path.join(ROOT, 'qa/.scratch/gtfs.zip');
 const SLACK = 30; // metres: the two sources' own differences

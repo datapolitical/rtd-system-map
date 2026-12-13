@@ -1,0 +1,242 @@
+{
+ "chrome-covers#1": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "Controls hide Westminster, Pecos Jct and line ends visible in the clean map, but they occupy only about 11% of the screen, not 23%."
+ },
+ "chrome-covers#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The separate controls occupy only about 14% of the screen, leaving uncovered map between them, and no central line or label is obscured."
+ },
+ "chrome-faint#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "White Z on its green badge is clearly readable, but the exact 3.0:1 ratio and the count of four texts in the whole key cannot be told by eye from this crop."
+ },
+ "chrome-faint#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The Details text is washed-out grey on the pale translucent bar, noticeably fainter than the black map labels and hard to read at phone size."
+ },
+ "control-unnamed#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The control shows only a clear target icon with no visible text, overlap, or breakage."
+ },
+ "control-unnamed#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The screenshot shows a clear icon-only locate button with no visible text, but cannot reveal whether it has an accessible name, so no visible fault is shown."
+ },
+ "end-detached#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The white pill badge sits directly over the converging G-line ink at Union Station with no visible gap, appearing attached rather than detached."
+ },
+ "end-detached#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The red line ends short and the T badge sits clearly separated to its lower-left, so the badge is detached from the line end as described."
+ },
+ "gap-thin#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The adjacent colored lines run parallel with a continuous thin black gap between them, with no overlap, break, or illegibility."
+ },
+ "gap-thin#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The yellow and green lines run parallel with a thin but clear dark gap, with no overlap, break, or obscuring."
+ },
+ "ink-thin#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "At 3x the mark matches the stated small size yet remains a clearly visible white disc correctly placed on the magenta line, so no rider-visible fault."
+ },
+ "ink-thin#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The station mark is clearly visible at the crossing, but the crop has no scale reference to verify its exact stated size."
+ },
+ "label-covered#1": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The label is obscured mainly by pale slate lines crossing its letters, while the cyan bus line sits above it, so a bus does not cover all the covered pixels."
+ },
+ "label-covered#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "No bus line covers any letter of Decatur-Federal, which is fully readable; the bus lines pass just above and below it behind its halo."
+ },
+ "label-cut#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is cut off at the right edge, showing only \"Louisiana /\" and losing \"Pearl\"."
+ },
+ "label-cut#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The left edge truncates the label leaving only 'ederal' visible, so the station name is incomplete."
+ },
+ "label-faint#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "BROOMFIELD is in uniformly light grey on a pale ground, making the place name faint and hard to read at a glance."
+ },
+ "label-faint#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The pink shield is crossed and largely hidden by the diagonal pink line, not shown as faint text against its ground."
+ },
+ "label-far#1": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The teal mark below the name is its own mark close to the text, the yellow G mark above is far from it, and crossing lines obscure both the name and that mark."
+ },
+ "label-far#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The Ball Arena label sits well northwest of its station tick, with a gap visibly much larger than the labels beside their nearby ticks."
+ },
+ "label-under-control#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The FF express shield fully visible on the line in the map-only view is entirely covered by the dark finder panel in the rider view, with none of it showing."
+ },
+ "label-under-control#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The #credit bar washes out the disc and the 'Details' text crosses the C, leaving most of it obscured and unreadable."
+ },
+ "line-gap#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The teal line is continuous in the frame and any interruption is covered by the crossing orange and purple lines, with no visible 3 px background gap."
+ },
+ "line-gap#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The orange C line is covered by the teal line at their crossing, with orange visible on both sides and no blank 3 px gap."
+ },
+ "line-wobble#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The E line's edge visibly scallops away from the smooth bend by a few enlarged pixels, without breaking or obscuring anything."
+ },
+ "line-wobble#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The T line follows a continuous smooth curve with no visible ripple, break, or overlap."
+ },
+ "mark-covered#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The G station circle is fully visible and clear of the yellow line in both pictures."
+ },
+ "mark-covered#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The N badge is fully visible with nothing covering it."
+ },
+ "mark-off-line#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The station mark is overlapped and covered by the teal W line at the crossing rather than visibly separated from it, and the crossing looks normal to a rider."
+ },
+ "mark-off-line#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The pink line runs through the centre of the pink station bar, leaving fragments on both sides, so the bar is not separated from the line by more than its radius."
+ },
+ "name-missing#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The pink station mark is visible in the red box with no station name anywhere near it."
+ },
+ "name-missing#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The yellow line ends at the cyan line with tick ends visible either side but no name, and the cyan line breaks the tick."
+ },
+ "names-uneven#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "On the teal W line, the clipped large 'nox' label for the western white-dot station is far bigger than the tiny 'Decatur-Federal' label for its adjacent identical white-dot neighbour."
+ },
+ "names-uneven#2": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Alameda has no visible name or mark to check its size, neighbour distance or rank, but RidgeGate Parkway is struck through and hard to read."
+ },
+ "number-rotated#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "ART runs along the diagonal line at about 45 degrees and is legible with no overlap or break."
+ },
+ "number-rotated#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The number is rotated 90 degrees to align with the vertical route and remains readable, so it is not a rider-visible fault."
+ },
+ "number-sparse#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "No red frame marks the c15 lines and their total length and exact number count cannot be measured from the pictures, while the visible bus numbers are legible and the lines are unbroken."
+ },
+ "number-sparse#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The pink-maroon lines run a long way with only four visible label placements—the northern cluster, FF badge, FF/RX and 38—leaving long stretches, notably the northwestern loop, with no route number."
+ },
+ "thumb-reach#1": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The crop shows the pill near the top hiding a station name and parts of lines beneath it, but not the full screen needed to verify a 15% centre."
+ },
+ "thumb-reach#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The crop shows the finder pill clearly but no full-screen reference to verify its centre is at 5% or in the top 25%, and it shows no visual fault."
+ }
+}

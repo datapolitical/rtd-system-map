@@ -57,6 +57,8 @@ test('only alerts in effect now are kept, with what they apply to', () => {
   assert.deepEqual(open.stops, ['12875']);
   assert.equal(open.from, now - 60);
   assert.equal(open.to, null);
+  assert.deepEqual(open.routeOnly, [], 'route+stop selectors are stop-level, not route-only');
+  assert.deepEqual(list[2].routeOnly, ['A']);
   assert.equal(list[1].effect, 4);
   assert.deepEqual(list[1].trips, ['trip-1']);
   assert.equal(list[2].to, now + 10);
@@ -245,4 +247,11 @@ test('a watching page is sent its own stops and nothing else', () => {
 
 test('a feed that cannot be read is said, not sent as empty predictions', () => {
   assert.deepEqual(stopsMessage(null, ['A'], 5000), { v: 1, kind: 'stops', at: 5000, problem: true });
+});
+
+test('alertsFrom keeps which routes an alert names by themselves (not by trip, stop or direction)', () => {
+  const entities = [{ route: '15' }, { route: '16', trip: 't1' }, { route: '17', stop: 's1' }, { route: '18', direction: 0 }, { route: '19', direction_id: 1 }, { route: '20' }];
+  const { list } = alertsFrom(feed([{ id: 'x', alert: { periods: [], entities, effect: 1, header: '', description: '', url: '' } }]), T);
+  assert.deepEqual(list[0].routes, ['15', '16', '17', '18', '19', '20']);
+  assert.deepEqual(list[0].routeOnly, ['15', '20']);
 });

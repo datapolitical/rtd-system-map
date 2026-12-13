@@ -63,7 +63,7 @@ loop ran against the E Line and its stop ring sat on it.
    and choices (CLAUDE.md, "Review page"). It merges on his answer. A version
    is tagged only when he says so (CLAUDE.md, "Releases").
 
-9. Write it down. DESIGN.md gets the rule and a decision-log line in the
+9. Write it down. DESIGN.md gets the rule and a line in docs/decision-log.md in the
    same change; the issue gets a one-line progress comment at each step.
 
 ## The work log

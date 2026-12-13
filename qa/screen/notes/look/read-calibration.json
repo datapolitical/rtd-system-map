@@ -1,0 +1,155 @@
+{
+ "n": 181,
+ "baseline": 0,
+ "byPx": [
+  {
+   "lo": 0,
+   "hi": 0.02,
+   "n": 74,
+   "exact": 72,
+   "one-off": 0,
+   "wrong": 0,
+   "cannot-read": 2,
+   "misread": 0.02702702702702703,
+   "notExact": 0.027027027027026973
+  },
+  {
+   "lo": 0.02,
+   "hi": 0.05,
+   "n": 21,
+   "exact": 20,
+   "one-off": 0,
+   "wrong": 1,
+   "cannot-read": 0,
+   "misread": 0.047619047619047616,
+   "notExact": 0.04761904761904767
+  },
+  {
+   "lo": 0.05,
+   "hi": 0.1,
+   "n": 21,
+   "exact": 19,
+   "one-off": 0,
+   "wrong": 1,
+   "cannot-read": 1,
+   "misread": 0.09523809523809523,
+   "notExact": 0.09523809523809523
+  },
+  {
+   "lo": 0.1,
+   "hi": 0.15,
+   "n": 23,
+   "exact": 23,
+   "one-off": 0,
+   "wrong": 0,
+   "cannot-read": 0,
+   "misread": 0,
+   "notExact": 0
+  },
+  {
+   "lo": 0.15,
+   "hi": 0.2,
+   "n": 10,
+   "exact": 8,
+   "one-off": 0,
+   "wrong": 0,
+   "cannot-read": 2,
+   "misread": 0.2,
+   "notExact": 0.19999999999999996
+  },
+  {
+   "lo": 0.2,
+   "hi": 0.3,
+   "n": 8,
+   "exact": 7,
+   "one-off": 0,
+   "wrong": 0,
+   "cannot-read": 1,
+   "misread": 0.125,
+   "notExact": 0.125
+  },
+  {
+   "lo": 0.3,
+   "hi": 0.5,
+   "n": 12,
+   "exact": 11,
+   "one-off": 1,
+   "wrong": 0,
+   "cannot-read": 0,
+   "misread": 0.08333333333333333,
+   "notExact": 0.08333333333333337
+  },
+  {
+   "lo": 0.5,
+   "hi": 1.0001,
+   "n": 12,
+   "exact": 6,
+   "one-off": 1,
+   "wrong": 0,
+   "cannot-read": 5,
+   "misread": 0.5,
+   "notExact": 0.5
+  }
+ ],
+ "byLetter": [
+  {
+   "lo": 0,
+   "hi": 0.001,
+   "n": 94,
+   "exact": 91,
+   "one-off": 0,
+   "wrong": 1,
+   "cannot-read": 2,
+   "misread": 0.031914893617021274,
+   "notExact": 0.03191489361702127
+  },
+  {
+   "lo": 0.001,
+   "hi": 0.25,
+   "n": 18,
+   "exact": 17,
+   "one-off": 0,
+   "wrong": 1,
+   "cannot-read": 0,
+   "misread": 0.05555555555555555,
+   "notExact": 0.05555555555555558
+  },
+  {
+   "lo": 0.25,
+   "hi": 0.5,
+   "n": 23,
+   "exact": 20,
+   "one-off": 0,
+   "wrong": 0,
+   "cannot-read": 3,
+   "misread": 0.13043478260869565,
+   "notExact": 0.13043478260869568
+  },
+  {
+   "lo": 0.5,
+   "hi": 0.75,
+   "n": 11,
+   "exact": 11,
+   "one-off": 0,
+   "wrong": 0,
+   "cannot-read": 0,
+   "misread": 0,
+   "notExact": 0
+  },
+  {
+   "lo": 0.75,
+   "hi": 1.0001,
+   "n": 35,
+   "exact": 27,
+   "one-off": 2,
+   "wrong": 0,
+   "cannot-read": 6,
+   "misread": 0.22857142857142856,
+   "notExact": 0.22857142857142854
+  }
+ ],
+ "proposal": {
+  "struck": 0.15,
+  "lost": null
+ }
+}

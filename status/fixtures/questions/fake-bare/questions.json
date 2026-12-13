@@ -1,0 +1,1 @@
+{"project": "rtd-system-map", "batch": "fake-bare", "questions": [{"id": "b", "prompt": "Fake question with no picture", "choices": [{"key": "yes", "label": "Bigger (recommended)"}, {"key": "no", "label": "Keep as is"}]}]}
