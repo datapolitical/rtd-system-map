@@ -20,8 +20,8 @@ test('a view written to the address reads back the same, its centre to within ha
 });
 
 test("the address MapLibre wrote before still opens its view, and a bad one opens the page's own", () => {
-  assert.deepEqual(readView('#10/39.7192/-105.0018'), { zoom: 10, center: [-105.0018, 39.7192], pick: null });
-  assert.deepEqual(readView('#14.3'), { zoom: 14.3, center: null, pick: null }, 'the zoom alone, as the page read it');
+  assert.deepEqual(readView('#10/39.7192/-105.0018'), { zoom: 10, center: [-105.0018, 39.7192], pick: null, mode: 'network' });
+  assert.deepEqual(readView('#14.3'), { zoom: 14.3, center: null, pick: null, mode: 'network' }, 'the zoom alone, as the page read it');
   for (const bad of ['', '#', '#abc', '#1e3/1/1', '#99/39.7/-105', '#-3/39.7/-105', '#route=15', '#14x/39/-105']) {
     assert.equal(readView(bad), null, bad);
   }

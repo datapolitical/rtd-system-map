@@ -1,7 +1,7 @@
 # RTD system map: design specification
 
-> Current implementation: `main` deploys the five-sheet map. Smooth zoom is
-> developed separately on `zoom-154-merge`. Classic is preserved on
+> Current implementation: `main` is the production continuous map, launched
+> 2026-12-05. The separate smooth-zoom trial is retired. Classic is preserved on
 > `classic-archive`; its older interface details below are historical or planned
 > features, rather than a second deployed application. See
 > [the development guide](docs/development.md).
@@ -10,13 +10,13 @@
 This is the source of truth for what this site is, who it is for, and how it
 should look and behave. Read it before changing the map, the interface, or the
 data pipeline. When a decision changes, update this file and add a line to the
-decision log at the bottom.
+decision log in [docs/decision-log.md](docs/decision-log.md).
 
-The deployed front page is the five sheets: four for the network at closer
-scales and the whole district one step out from them ("Five sheets"). Old
-`/classic/` links redirect to that page.
-The smooth-zoom trial has its own branch and `/zoom/` entry point. Classic
-details elsewhere below describe the archive or planned features.
+The deployed front page zooms continuously from the whole district to street
+detail, using the build's drawings at several scales ("Five sheets"). Old
+`/classic/` links redirect to that page. `/zoom/` is gone, with no redirect.
+Classic and fixed-sheet interface details elsewhere below describe the archive,
+earlier design stages or planned features.
 
 ## Principles
 
@@ -27,8 +27,13 @@ the detail.
 1. **Nothing a rider acts on is wrong:** which line, which station, how
    often, where it goes. A drawing may be tidied; a fact may not ("It looks
    designed" under "Objective", "Zero maintenance", "Data").
-2. **Everything can be read:** contrast and size, in light and in dark, on a
-   phone ("Quality floor", "Dark mode", "Phones first").
+2. **It is a pleasure to use, and everything can be read.** Second only to
+   the facts (Chris, 2026-12-12: "UX is the most important thing other than
+   it being informationally accurate"). Every pan, zoom and tap answers at
+   once and stays smooth on a mid-range phone; whatever a rider pans or zooms
+   to is already drawn; nothing makes them wait, hunt or tap twice. Contrast
+   and size hold in light and in dark, on a phone ("Quality floor", "Smooth
+   in use", "Dark mode", "Phones first").
 3. **How often service comes is obvious at a glance.** It is the map's main
    job, and the lines carry it ("Objective", "Frequency and schedules",
    "Hierarchy").
@@ -47,6 +52,14 @@ where a line can't: DENVER and AURORA are not drawn in a phone's "Whole
 network" view, where no clear spot is near enough. And a clean drawing wins
 over the surveyed geometry (6) only until it would put a line on another
 street or past a station (1).
+
+"Looks great" means the whole experience, not a still picture (Chris,
+2026-12-12: "When I say that the design needs to look great, I am also
+talking about the user experience more broadly"). How the map moves,
+responds and loads is part of its design, and a capture can't show it. So
+anything that runs while the map is in use (Live, Go, panning, zooming, a
+mode switch) is measured in motion as well as looked at ("Smooth in use"
+under "Quality floor"; the Smooth gate in "Design review rubric").
 
 The design review rubric scores a change against these (see "Design review
 rubric").
@@ -149,68 +162,7 @@ features.
 
 ## Why: the research behind these choices
 
-- **Maps come before trip planners.** People look for transit information only
-  once they already consider transit an option (Farag & Lyons, 2010, 2012).
-  Trip planners answer a question you already have. A map shows what is
-  possible, which is how people find the question (Wessel, *Human Transit*).
-- **Frequency is the most useful thing a map can show.** In a Vienna
-  experiment, maps showing service frequency helped most on trips with
-  transfers, especially for novices; real-time positions helped most on simple
-  trips (Hochmair). Frequent-network maps show *when* service exists, not just
-  *where* (Walker). RTD's current map draws a route that comes every 10
-  minutes exactly like one that runs four times a day.
-- **Maps strongly shape decisions.** London riders weighted Tube map distance
-  twice as heavily as actual travel time (Guo, 2011). Redrawing one transfer
-  on the Paris RER map reversed riders' choices, and about a third misread
-  transfers (Grison et al., 2022). Clutter and ambiguous drawing cause wrong
-  choices.
-- **Whole-network bus maps are cluttered for local questions.** Riders find
-  them a useful reference but hard to read for "what's near me" (UK suburban
-  bus map research, 1982). Maps of a single stop's service improved accuracy
-  and speed (Evans, 2009).
-- **Live data helps, modestly.** Real-time arrivals cut perceived and actual
-  waits (Watkins et al., 2011, Seattle: 7.5 vs 9.9 minutes perceived) and
-  raised bus ridership about 2% (Brakewood et al., 2015, NYC; Tang &
-  Thakuriah, 2012, Chicago). Worth having, but it is a layer, not the product.
-- **Preference is not performance.** The most popular map designs in Maxwell
-  Roberts's studies caused the most journey-planning errors, and users did not
-  notice. We validate with task tests, not opinion.
-- **A typical-weekday map overstates service at night and on weekends.**
-  Counted from RTD's schedule (November 2026 feed) by departures in one hour at each
-  route's busiest stop, about 125 routes in all:
-
-  | When | Every 15 min or better | Not running |
-  |---|---|---|
-  | Weekday 7am | 32 (7 of them rail) | 16 |
-  | Weekday noon | 27 (7 rail) | 19 |
-  | Weekday 6pm | 22 (5 rail) | 16 |
-  | Weekday 9pm | 5 (no rail) | 44 |
-  | Weekday 11pm | 2 | 65 |
-  | Saturday noon | 20 (7 rail) | 26 |
-  | Sunday noon | 16 (7 rail) | 37 |
-  | Sunday 9pm | 2 | 55 |
-
-  A rider at a stop at 9pm, shown the noon map, sees 22 frequent lines that
-  aren't. That's why Live exists, and why the full map labels its frequencies
-  "weekdays 9 to 3".
-- **Other agencies' maps name what they draw** (survey, 2026-11-01, region
-  to street zoom, phone and desktop):
-  - **TransLink** (Vancouver): shows only rapid lines at region zoom. At city
-    zoom it repeats every route's number along its line and names every
-    station. At street zoom it shows every stop with its stop number.
-  - **RTD's own map** names each rail line along it at region zoom ("A-Line").
-  - **Google** draws rail only, but fills the map with places: neighborhoods,
-    hospitals, malls, the zoo.
-  - **TriMet** opens on downtown with vehicles moving live.
-  - **Metro Transit** (Minneapolis) shows every route number at once, which
-    is unreadable.
-  - **MTA** has retired its live subway map.
-
-  Our V2 drew lines one or two zoom levels before naming them. On the opening
-  view no line, station, or airport was named, which is why it felt like it
-  said less than it should.
-
-Links are in [Sources](#sources).
+Moved verbatim to [docs/research.md](docs/research.md). Links are in [docs/sources.md](docs/sources.md).
 
 ## Zero maintenance: RTD's changes flow through automatically
 
@@ -249,7 +201,9 @@ The code knows how to draw *kinds* of things, never *specific* things.
 - **Frequency is recomputed on every build** from whatever schedule RTD
   currently publishes. Representative dates (a typical weekday, Saturday, and
   Sunday) are chosen from the feed's own calendar, skipping holidays and
-  one-off exceptions, so a new runboard needs no configuration. Live is
+  one-off exceptions, so a new runboard needs no configuration. They come
+  from the schedule in effect when the map is built, not one the feed carries
+  for later. Live is
   worked out in the page from the published schedule and calendar, so the
   time of day, holidays, and service changes need no configuration either.
 
@@ -273,8 +227,18 @@ meant writing an algorithm for any network to tidy a single station).
   RTD's changes still flow through with nobody involved.
 - A general rule is still preferred where one place is a case of a pattern.
 
-Not built yet: neither the file nor the build's reading of it exists (#64).
-Until it does, every cleanup is still a rule in the build.
+The file is `scripts/visual-fixes.json`, read by the sheet build. Each entry
+must explain the visual fault and link its issue. A missing RTD id or changed
+geometry fingerprint skips and reports it; malformed entries and conflicting
+pins stop the build. The first supported entry pins a station name's side by
+RTD station id. Its optional inclusive `zooms: { "from": ..., "to": ... }`
+range covers every zoom between its ends; without one, the pin lasts the
+label's whole life. A station id that more than one source feature carries is
+ambiguous and skips like a missing one. `sheets.json` reports live and skipped
+entries (`applied: false`: the build resolves pins but draws none of them). Applying
+those pins to the zoomable map's lettering plan waits for #234 and #156;
+until then the register stays empty and every cleanup is still a rule in the
+build.
 
 ### Rule 2: we rebuild; Cloudflare only publishes
 
@@ -298,8 +262,8 @@ when we choose   npm run build:data on our machine (download, checks, sheets,
   in between. Each new map is built here, its pictures checked, and anything
   the new data draws badly fixed before it is committed. The alert says what
   changed and is sent once per change.
-- The data is built here and uploaded, not committed (`public/data/`, with the
-  loading pictures in `public/poster/`; `public/index.html` is committed).
+- The data is built here and uploaded, not committed (`public/data/`;
+  `public/index.html` is committed).
   `npm run deploy` runs the publish check (`npm run build`,
   `scripts/publish-check.mjs`), which downloads nothing, and uploads
   `public/` to Cloudflare Pages with wrangler; a merge publishes nothing. It
@@ -396,7 +360,55 @@ routes near a named place within 10 seconds.
 
 ### 2. Live: what's running now
 
-One button, always on screen, labeled **Live**. Turning it on redraws the same
+**Modes (#400).** One segmented control at the top, always on screen:
+**Network | Live | Go**. Network is the map as it always was and the default
+when the page opens. Live is the Live described below, under that name; the map
+does not move when it is chosen. **Go** is for catching a bus: it keeps Live's
+vehicles and alerts and adds, around the rider:
+
+- each vehicle heading toward them as a compact marker, like the departures
+  map Chris gave as the reference: a small filled pill with the route number
+  inside and a pointer on the side it is heading. Nothing is written beside a
+  marker. Its colour comes from RTD's data (a rail line's own GTFS colour; a
+  bus's service tier, in the order the data's frequencies give). The first
+  marker, the bus being caught, is larger than the rest. Markers never sit on
+  each other, on a neighbour's pointer or on the rider's dot; one with no
+  clear place is not drawn, and its route is still in the list;
+- (hidden for now, 2026-12-12, #468: the code stays behind one switch, `SHOW_LIST` in go-view.js; the map is padded for the mode switch only, and the rider sits in the clear area below it)
+  one list at the bottom, "Coming toward you": a row a route, soonest first,
+  four at most, each with the marker's badge, which way it is going
+  (Northbound, Eastbound…, from the vehicle's own heading), when ("3 min"
+  from RTD's prediction at a stop near them where the feed has one; "est.",
+  straight-line distance at a walking-pace bus speed, where it does not) and
+  how far. Tapping a row says "this is the one I'm catching": it becomes the
+  first row and the large marker. Under the rows, one line: how many more are
+  heading this way or the nearest stop, the alerts nearby, and why this is from the
+  map centre when it is;
+- a quiet map: the network's lines, stop rings, RTD's lettered stops (X, Y, Z, #470) and alert badges are drawn at
+  under half strength and Live's small marks for other vehicles are left out,
+  so the markers are what the eye lands on. Names keep their full strength.
+  Leaving Go puts every value back;
+- less furniture: the search folds to a round button at the top right, beside
+  the mode switch, and opens to the full field when tapped; the zoom steps,
+  the theme button and the key step aside until Go is left.
+
+Entering Go is the rider's own action, so it uses the opt-in location of #386
+under the same rules: the browser is asked once, only on that tap; location
+centres the map on the rider once, and panning is never fought. With location
+off or denied, Go works from the map centre ("From here") and says so.
+Location that Go turned on goes off again when Go is left, so Network and
+Live are as they were; location the rider already had on stays on. The
+rider's position stays in the page's memory: not in the address, history,
+storage or any request. The relay is asked for predictions at the stops
+nearest the map's centre rounded to about a kilometre, the same area the map's
+own requests already show. The mode is in the share link
+(`#14/39.72/-104.99?mode=go`), never Go's rider position; a link that opens in
+Go asks for nothing and works from the map centre. The control and Go's list
+are keep-out rectangles like every control (#366): names stay out from under
+them. The control fits a 375 px phone with the Live age pill inside
+its segment.
+
+Live, as before: one button's worth of behavior, now a segment. Turning it on redraws the same
 map for right now:
 
 - **Frequency:** lines are drawn by how often they run over the next 90
@@ -405,10 +417,29 @@ map for right now:
   keeps its shape. Each says when it starts again.
 - **Calendar:** holidays and service changes come from the feed's calendar,
   so on Thanksgiving Live shows Thanksgiving service.
-- **Vehicles:** trains move at their live positions from zoom 9.75, where
-  the rail letters begin, and buses from zoom 13, with their route numbers
-  from 14.5. When Live is on and part of that is out of view, the map says
-  so once (see below).
+- **Vehicles:** every vehicle is on the map at every zoom while Live is on
+  (2026-12-09): small heading dots when zoomed out, growing without a jump
+  into the usual pins; bus route numbers from zoom 12, train letters from
+  9.75. Vehicles jump to each newly reported position — no glide, tween or
+  easing between reports, in Live, Go or anywhere (2026-12-12; "Smooth in
+  use"). Feed updates still land while the map is panned or zoomed, and
+  off-screen vehicles are drawn. A fade
+  multiplier on route-line opacity (default 1, no fade) sits on top of the
+  Live line drawing; Chris picks its value from review captures. Tapping
+  Live never moves the camera. The dots are drawn at their own size (about
+  6 px at zoom 9 to 8 px at zoom 12, with a long visible heading tip), not a
+  shrunk pin. A bus number sits beside its own pin, on the side that is clear of
+  map labels (station, place, street and route names); pins may overlap each
+  other, numbers never cover a name, and a pin ringed by labels shows no number.
+- **Vehicle-marker v5 (choice pending):** Live and Go use level-text capsules
+  with slightly tighter, even side padding. At zoom 10 until bus capsules
+  take over at 12, a bus dot has a short attached nose on its reported
+  heading; an unknown heading keeps a plain circle. Below 10 the dots stay
+  round. The circle's centre, radius and service-colour fill stay fixed.
+  Dark bus dots use a thinner, softer rim and no shadow so their field does
+  not look busier than light; the fill is not faded. Principles 1 and 2 keep
+  facts and visibility ahead of the calmer silhouette (5 and 6). Closed-stop
+  Xs and route-alert ! marks are unchanged; #447 tracks their prominence.
 - **A train off its track is drawn fainter**, at 45%: one more than 200 m
   from its own line's track, as the map draws it (the routes file, read in
   the page and measured at each update; `public/js/track.js`). That is a
@@ -433,7 +464,20 @@ map for right now:
   - Tapping a mark shows RTD's text.
   - Only alerts in effect now that change service are drawn. The rest are in
     the panels.
-  - A line whose alert stops all its service draws as not running.
+  - A line whose alert stops all its service draws as not running, but only
+    when RTD's alert names the line itself (not one trip, stop or direction
+    of it) and is in effect now. A canceled trip leaves its line drawn
+    normally, with its alert mark.
+  - An elevator badge needs the alert's headline to be about the elevator; a
+    closure that only says to use one stays a closure.
+  - Marks go under place and station names, which are never covered. A line's
+    mark always draws; its tag (the route) shows where there is room, so the
+    whole-metro view shows a warning on each affected line and the letters
+    appear as the map zooms in.
+  - The alert's link is offered only if it is https. The popup's styling is
+    its own: other popups look the same with Live off.
+  - "Live alerts aren't loading" shows only when positions are fine and there
+    are alerts on the map; late or missing positions come first.
 
 While Live is on, the button reads "Live, just now" with the live mark: the
 age of the positions shown, never a clock time. Under 30 seconds old it says
@@ -443,15 +487,34 @@ dot stops pulsing and dims, and the age stays on the pill. Before the first
 positions arrive it reads just "Live". Tapping it again returns to the full
 map.
 
-Live says why when the screen shows nothing live. When it's turned on, and
-when the zoom later settles on the other side of a threshold, a line on the
-map says what's missing: below 9.75, "Zoom in to see the trains."; from 9.75
-to 13, "Trains are on the map. Zoom in for buses."; from 13, nothing. It waits
-for the zoom to rest for a moment, so a pinch doesn't make it chatter, and
-goes after a few seconds. A loading or failure line takes its place.
+Below zoom 12 the map says once "Zoom in for route numbers." — every vehicle
+is already drawn there, only the numbers wait. It never tells you to zoom in
+to see a vehicle. It waits for the zoom to rest for a moment, so a pinch
+doesn't make it chatter, and goes after a few seconds. A loading or failure
+line takes its place.
 
 If RTD's live feeds fail, Live still shows the schedule for now and says
 plainly that positions and alerts aren't loading.
+
+**Live 1 (#324)** adds positions to the continuous map; the 90-minute
+frequency drawing, not-running hairlines, alerts and vehicle panels follow
+later. Line widths still show the usual schedule. The Live button sits
+below search, stays available at every zoom and names the age of the feed's
+positions. Old positions stay in place with their age and a persistent plain
+warning, rather than silently disappearing. A loading/failure warning replaces
+zoom guidance until the feed recovers. The zoom guidance waits 600 ms after
+zooming stops and fades after seven seconds; panning does not repeat it.
+Arrows jump to each reported position, with no extrapolation and no movement
+between reports; reduced motion disables the pulse. Their rim separates vehicles
+from the network in both themes; trains carry an upright route letter, and
+bus numbers yield to each other when they overlap.
+Each visible train keeps its upright letter with its arrow, even where
+other labels compete for that space. Bus numbers start at the fractional
+camera zoom 14.5, independently of the symbol layout's integer zoom. Turning
+Live off forgets its snapshot: turning it on again waits for its own first
+positions. A warning keeps the stop-group key clear throughout its appearance
+and fade, and the words fade with the bubble. First keyboard activation
+keeps focus on Live while its optional code loads.
 
 *Done when:* someone can say within 10 seconds which lines near a named place
 are running often right now, and whether any of them has a problem.
@@ -483,9 +546,11 @@ next one?" and "is anything wrong?" in either view, Live or not:
     then by walking time.
   - Rail within about a 20-minute walk is included.
   - "Near me" does the same for your location.
+  - The browser owns the location prompt and how long an answer lasts (iOS Safari's default is one-time, then a 24-hour grant; the rider can change it in Settings), so the map asks at most on a tap, remembers only the rider's on/off choice, and never calls geolocation on load unless permission already reads "granted" (#386).
 
 Built on today's sheets (2026-11-27, #13): a stop's and a station's card
-show the next scheduled departures. Live predictions, alerts in panels and
+show the next departures, live where RTD has a prediction and scheduled
+otherwise (see "Departures", "Live times on a card"). Alerts in panels and
 the vehicle panel are not built; the vehicle panel and alert marks on the
 map wait for Live on the zoomable map (#251).
 
@@ -803,6 +868,42 @@ The panel is its own code and reads nothing of the sheets; the sheets' page
 only says which stop or station a card is for (`leaves` and
 `showDepartures` in `public/js/sheets/main.js`).
 
+**Live times on a card.** While a stop's or a station's card is open, the
+page asks the relay for RTD's predictions for that card's stops, and only
+those (`public/js/panel/live.js`; the relay's side is under "Live data").
+There is no Live button on the sheets: an open card is what asks.
+
+- A prediction takes the place of its own scheduled departure, matched by
+  trip, and reads as minutes ("4 min", "Now") with the live mark, the amber
+  dot of "Visual tokens". From an hour away it reads as a clock time, still
+  marked. A scheduled time stays a clock time with no mark. So a late bus
+  stays on the card past its scheduled time, and one that left early drops
+  off.
+- A call RTD marks skipped, or a cancelled trip, is left out: its scheduled
+  time would be wrong.
+- The card always says which kind it shows. With any live time its heading
+  is "Next departures, live" and a line under the rows says "Minutes are
+  RTD's live predictions. Clock times are scheduled." With none it is "Next
+  departures, scheduled".
+- Nothing stale is shown as live. Predictions count as live only while the
+  relay has answered in the last 50 seconds, RTD's feed could be read, and
+  the feed's own time is under two minutes old (`fresh` in `live.js`).
+  Otherwise the card is the timetable, and after 20 seconds without live
+  times, or at once when the relay says RTD's feed failed, it adds "Live
+  times aren't loading. These are scheduled."
+- A relay that knows nothing of predictions, or no relay, leaves the
+  timetable: the page works with either.
+
+To match by trip the build keeps each departure's trip id beside its time,
+in files of their own (`data/departures/trips-N.json`, about 1.7 MB
+compressed in all, 13 KB a file) that only a page showing live times reads.
+A trip's id is stored as its distance from the smallest id
+(`index.tripBase`). The same trip runs every weekday, so a prediction
+belongs to the departure of its trip scheduled within 90 minutes of it.
+Measured 2026-11-27: RTD's TripUpdate feed held 375 trips, all in the
+timetable, at 5,571 stops, with absolute times and no delays, and marked
+159 calls skipped.
+
 ### Station service: also from GTFS
 
 RTD's station layer lists every station, including ones with no trains right
@@ -853,10 +954,10 @@ Routes are matched between ArcGIS and GTFS in this order:
    short name is `FreeRide`.
 2. As a family RTD draws as one line, such as `FF` for FF1 to FF5. Family
    members share the map route's prefix and have exactly the same route name.
-   A route RTD's map draws on its own is never another's family member, so
-   225D and 225T stay their own lines while ATA, which has AT's name, joins
-   AT. A family's frequency is measured across all its members, as riders on
-   the shared trunk experience it.
+   A route RTD's map draws on its own is never another's family member. A
+   family's frequency is measured across all its members, as riders on the
+   shared trunk experience it, unless the family is drawn as separate lines
+   (below).
 3. Map routes that share a code with a FlexRide zone (`BMFX` and so on) are
    on-demand service with no timetable. The zone layer draws them, and they
    are left out of the route lines and the match check.
@@ -864,6 +965,30 @@ Routes are matched between ArcGIS and GTFS in this order:
 The build reports any map route that still doesn't match, and stops if more
 than 5% don't. It reports any GTFS route RTD's map doesn't draw (none today)
 without stopping.
+
+**Family members that are lines of their own are drawn apart.** Where two or
+more members of a bus family each go more than 500 m from every other
+member's way and each run all day (on the typical weekday, in each direction,
+never more than 3 hours between departures from 9 to 6), each of them is its
+own route: its own line, clipped from RTD's line to where it runs, its own
+frequency, lists, pick, card, directory entry and departures. Any other
+member stays with the rest of the family as one more line; a family with only
+one such member, or none, stays one line. Each separated line keeps the map's
+code as `code`, so a search for it finds them all, and RTD's stop lists are
+rewritten to the lines whose trips call there (`scripts/lib/forks.mjs`, with
+no route named). The build prints each family it separates. A street's list
+names each separated line that runs there; only where a list naming all of a
+family can't be set does it give their common name, the map's code, once
+(`scripts/lib/common-names.mjs`), and a pick or a tap still means both. Line
+styles are the same as any bus route's (#306).
+
+**An old name still works.** An address or saved link naming a route the
+sheets no longer draw is looked up as a `code` in the directory: where one
+drawn route carries it, that route is picked ("BOND" for the Bound); where
+several do (a family drawn apart), the map opens at the link's view with a
+card that offers each, nothing picked, since picking one for the reader would
+be a guess. Search for the code finds them all. Where one of the separated
+lines goes by the code itself, the code is that line.
 
 **Routes go by their timetable names.** ArcGIS `ROUTE` is RTD's own code
 for a route, and it is not always the name riders know: the map layer's
@@ -899,9 +1024,11 @@ site relays them, and the relay pushes rather than being polled: one
 Cloudflare Durable Object (`live/`, class `LiveRoom`) fetches the feeds
 while anyone has Live on and sends each change to every open page over a
 WebSocket (`/live/stream`, a Pages Function that hands the socket to the
-object; same-origin only). The object polls RTD every 15 seconds, asks for
+object; same-origin only). The object polls RTD for vehicles every 10 seconds
+(see "Vehicle positions: GraphQL first" below), sends the cards' predictions on the
+same 10-second beat (the TripUpdate feed itself is read at most once every 15), asks for
 alerts once a minute, stores the latest decoded state, and stops polling when
-the last page leaves, so RTD sees at most four requests a minute from the
+the last page leaves, so RTD sees a fixed, small number of requests a minute from the
 whole site, and nothing at all when nobody is watching. A page that connects
 gets the current state at once; one that sees nothing new gets a small tick
 so it knows the relay is alive. The object decodes the protobuf
@@ -926,21 +1053,93 @@ page puts a vehicle on its route by that table, and for an id the build never
 saw, tries the pattern the table shows (the leading number removed) if that
 names a route on the map; otherwise the vehicle isn't drawn.
 
+**Vehicle positions: GraphQL first, public feed as the fallback** (decided
+2026-12-09). When the Worker has the secret `RTD_GRAPHQL_API_KEY`, it reads
+vehicles from RTD's GraphQL `vehiclesInBounds` (`live/src/graphql.mjs`) every
+10 seconds (`VEHICLE_POLL_MS`), in seven tiles that cover the district. Those
+positions are about three times fresher than the public feed (each vehicle
+reports every 10-15 seconds against about 30) and carry headsign, direction and
+occupancy; the relay passes on the same columns as before. The key is the one
+RTD's NextRide app uses, not a public API, and can be rotated without notice;
+browsers are refused by it, so only the relay calls it. It lives only in
+Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
+- **One source per cycle.** If there is no key, or any tile errors, times out
+  (10 seconds) or comes back `truncated` (a query silently stops at 500
+  vehicles), the whole cycle uses `VehiclePosition.pb` instead; the two are
+  never mixed. With no key the relay behaves exactly as it did before.
+- Each cycle logs one line: `live vehicles: source=graphql count=N`, or
+  `live vehicles: source=public reason=no-key` or
+  `reason=graphql-failed detail=<what> (tile <name>)`. A truncated tile's name
+  says where the grid needs splitting.
+- Only vehicles with a trip are drawn (GraphQL also returns parked and garage
+  vehicles, about 713 against about 380). A `2070` timestamp means "no fix time":
+  the vehicle is kept, dated to the snapshot, and listed in the snapshot's
+  `uncertain` ids. GraphQL's `routeId` is the route's short name, which differs
+  from GTFS for a few routes (BOUND where GTFS says "Bound", route id BOND), so the
+  build adds each GTFS route's short name and the last part of its NextRide
+  `route_url` (upper-cased) to `meta.live.routes` (`routeNames` in
+  `scripts/lib/realtime.mjs`; derived, never listed by hand). The page logs each
+  realtime route name it can't place once per page load, and the relay logs each
+  GraphQL route name it sees once per object start (names only). `*LX` routes are
+  unpublished tripper buses with no headsign and are not on the map.
+- **Back-off.** After a 401/403 or a bad reply (a rotated key), GraphQL is skipped
+  for 5 minutes, doubling to 30 while it keeps failing, and the public feed serves
+  meanwhile (log: `reason=backoff`). The first 401/403 aborts the other tiles'
+  requests. The wait is in memory, so a restarted object tries once straight away.
+- The snapshot's `at` is never more than 60 seconds ahead of the relay's clock,
+  so one vehicle with a bogus future time can't date the whole snapshot. The
+  `uncertain` list is sent but nothing in the page reads it yet.
+- Polling still stops when nobody has Live open, so at most 8,640 alarm runs a
+  day, inside Cloudflare's free plan. TripUpdate and Alerts are unchanged.
+- **Backup-feed alerts** (`live/src/alerts.mjs`, decided 2026-12-09). The relay
+  keeps the last 30 vehicle cycles' sources in Durable Object storage and
+  pushes Chris a Pushover when at least 24 of the last 30 fell back to the
+  public feed (whatever the reason; one bad request never alerts), then
+  nothing more while it stays bad. After 30 GraphQL cycles in a row it sends
+  one recovery push and resets, so a later outage alerts again. A polling gap
+  over 10 minutes clears the window. Sends are time-boxed at 5 seconds, run
+  after the cycle has published, retry at most once a minute after a failure,
+  and never log the Pushover token, user key or request body. Without
+  `PUSHOVER_APP_TOKEN`/`PUSHOVER_USER_KEY` alerting is off (logged once per
+  object start) and the relay behaves as before.
+  A back-off cycle (above) counts as a fallback cycle, carrying the failure that
+  started it. The state is written at most once per cycle, and only when the
+  push bookkeeping or the count of fallback cycles changed or five minutes have
+  passed, so a steady run costs about 300 writes a day, not 8,640. A pending
+  alert still unsent when GraphQL has been back for 30 cycles is dropped, so it
+  can't arrive after recovery. A failure in alert bookkeeping is logged and
+  never fails the cycle. Known behaviour: an outage that lasts through a polling
+  gap over 10 minutes (nobody has Live open) clears the window and the "already
+  alerted" flag, so it can alert again when polling resumes.
+
 What each feed is used for:
 
 | Feed | Used for |
 |---|---|
 | VehiclePosition | Vehicles on the map, with heading and occupancy |
-| TripUpdate | Predicted departures in stop and station panels, and how late a vehicle is |
+| TripUpdate | Predicted departures in stop and station panels (built 2026-11-27, below), and how late a vehicle is |
 | Alerts | Alert marks on the map, and alert text in panels |
+
+**Predictions for a card's stops.** A page with only a stop's or a
+station's card open connects as a card (`/live/stream?for=card`) and says
+which stops it shows (`{"watch": [...]}`, at most 40). It is sent those
+stops' predictions and nothing else (`kind: "stops"`): each call's trip,
+time and route, and the trips RTD says will skip the stop. It is not sent
+the vehicles. The object asks RTD for `TripUpdate.pb` only while some card
+is watching a stop, at most once a poll, and reads it into memory, not
+storage (it is 340 KB). A feed it cannot read is said (`problem`), never
+sent as empty predictions. An empty watch list means the card closed; when
+no card watches and nobody has Live on, polling stops as before. Vehicle
+positions are asked for only while someone has Live on, not for cards.
 
 The page listens only while Live is on and the tab is visible; a hidden tab
 closes its socket and reconnects, getting the current state at once, when it's
 looked at again. A dropped connection is reopened with a growing wait, up to
 half a minute, spread so a relay restart isn't met by every page at once.
 Predictions (TripUpdate) are not relayed yet; they will be asked for per stop
-over the same socket while a stop or station panel is open. Vehicles glide
-between updates unless the user prefers reduced motion. A vehicle whose own
+over the same socket while a stop or station panel is open. Vehicles jump
+to each update, updates landing while the map moves too; there is no movement
+between reports ("Smooth in use"). A vehicle whose own
 report is more than two minutes old is not drawn, and when the newest feed the
 relay has is that old, Live says positions aren't loading and shows the map
 without them. A departure is called live only when it comes from a prediction.
@@ -1195,15 +1394,41 @@ carry the sense of place:
   label used to sit on Colfax and Broadway through 14.5).
 - **Water names** skip intermittent water bodies (this removed an
   OpenStreetMap joke name on a gravel pit).
+- **Street level, zoom 15 and up (#387).** Street names are bold, 12 to 14 px
+  and brighter from the drawing that serves zoom 15 (zoom 14's is as it was), so the streets around a stop read at a glance (they still sit
+  beside their street and give way to line labels and station names). A bus
+  stop shows the way its buses go with a mark ahead of its ring, along the
+  street it sits on. The direction is GTFS's: the way the trips that call there
+  go (the build, `travelDirections`); a stop where they disagree (a terminal, a
+  loop), or that is on no street, has no mark, not a guess. The build then
+  takes the street's way at the stop, the end the buses face. Landmarks are RTD's own
+  list (the Experience's search layer, `RTD_Search_Layers`), names only in a
+  warm italic, placed after every other name so each gives way to the rest: the build drops those
+  the map already names as stations or facilities and doubles, ranks the rest
+  by the bus stops within 250 m, and shows the best-served third from zoom 15,
+  the next from 16 and the rest from 17.
 - **Landmarks people give directions by** from zoom 14: hospitals, campuses,
   stadiums, museums, theaters, libraries, city halls, and the larger parks
   (parks in green italics). Names only, no icons.
+- **Landmark grounds** are tinted, both themes: a hospital's, a campus's or a
+  stadium's grounds, and the airport, in a pale warm wash. Which grounds count
+  is a rule over OpenStreetMap's tags, not a list of places: an OpenMapTiles
+  `landuse` area whose class is `hospital`, `university`, `college` or
+  `stadium`, or an `aeroway` area whose class is `aerodrome` (the airport). A
+  new or renamed place RTD serves is picked up the next time the ground tiles
+  are rebuilt. The wash stays close to the land's lightness, so a transit line
+  drawn over it keeps its 3:1 contrast.
+- **Buildings** from zoom 16: only the major ones. Ordinary building outlines
+  are dropped; what stays are the buildings tall enough to be points of
+  reference — a `render_height` of 24 m or more, OpenMapTiles' reading of OSM's
+  `height`/`building:levels` tags. Nothing names a building: a new tower shows
+  on the next tile rebuild.
 - **Relief** for the foothills, soft hillshade from free elevation tiles,
   because "the mountains are west" is how the region orients itself. It loads
   after the network so it never delays it.
 
 It drops what competes with transit: basemap railways (they look like RTD's
-lines), POI icons, and road colors.
+lines), POI icons, road colors, and ordinary building outlines.
 
 ### Rail line colors
 
@@ -1246,7 +1471,7 @@ screen in V2 step 3.
 
 | State | How it's drawn |
 |---|---|
-| Served | no mark below zoom 9 (stations a few pixels apart read as noise); from 9 to 10.25 a small tick across the track, or a dot (see "From far out"); from 11 a white capsule with an ink edge laid across the track, as wide as the lines it serves and turned to the track's direction (a circle where one line stops), crossfading with the tick from 10.25 to 11. The hub has a ring from 9.75 |
+| Served | no mark below zoom 9 (stations a few pixels apart read as noise); from 9 to 10.25 a small tick across the track, or a dot (see "From far out"); from 11 a white capsule with an ink edge laid across the track, as wide as the lines it serves and half a line's pitch past each of them, so it crosses every line that stops there and never reaches one that passes without stopping (a circle where one line stops), turned to the track's direction, crossfading with the tick from 10.25 to 11. The hub has a ring from 9.75 |
 | Returning | hollow gray ring and gray label, both from zoom 13. Panel: "Trains return Nov 23" |
 | No current service | hollow gray ring and gray label, both from zoom 13. Panel: "No train service right now" |
 
@@ -1558,7 +1783,8 @@ which lines share which track is a fact, never listed: improve the algorithm
 first. (This is a studied problem; see LOOM by Bast, Brosi and Storandt.)
 Where one place still draws badly, a visual fix for it may go in the fixes
 file "Rule 1" describes, tied to RTD's data so it drops out when RTD changes
-the place (not built yet, #64).
+the place (#64). Geometry edits still need an applying build pass; the
+register's first supported override is a station-name pin.
 
 ### Bus routes
 
@@ -1756,6 +1982,37 @@ width plus 30 m. What a sheet may leave off or draw simpler, by design:
   lies within the street drawn (the fold distance plus a street's width): a
   route is never drawn on another real street, even if keeping it on its
   own adds a small jog;
+- a junction branch is kept when a shared connector and two different
+  single-route legs would otherwise fold its route onto both legs, and both
+  legs leave its own RTD source guide by more than 2.5 pixels; a missing guide
+  leaves the ordinary strip rule unchanged. This guards the source-backed
+  route 11 branch at Monaco/Leetsdale without applying a route or place rule;
+- another branch is kept when both alternative streets are individually
+  readable, exactly one end shares onward service with one alternative, and
+  both alternatives leave the branch's source guide by more than 2.5 pixels.
+  The test uses whole sides rather than how RTD cut them into edges; this
+  protects the route 135 branch at Chambers/Quincy on zoom 10;
+- one route's own branch is also kept where a leg of its three-sided junction
+  is no longer than the slim-strip width plus one pixel: the branch lies
+  within 2 pixels of its source guide, each of the two legs carries one other
+  route and gets more than 2.5 pixels from that guide, and at most one end
+  shares onward service with a leg. The branch is then held against the wider
+  strips round the junction, and a leg route's single-route sides there may
+  ease toward their source as below. This protects the route 135 branch at
+  Chambers/Quincy and the route 11 branch along Mississippi at
+  Monaco/Leetsdale on the widest drawing. The route 11 case is a recorded
+  exception to source coverage: four neighbouring source samples (routes 10,
+  3, 3L and PD) move just past the two-pixel tolerance, to at most 2.16
+  pixels (decision log, 2026-12-04);
+- one route's own branch is kept, not moved onto a chain of other streets,
+  when it runs on none of the retained sides, those sides carry three distinct
+  route sets (of one, two and two routes, one pair sharing none) and at least
+  two sides leave the branch's source guide by more than 2.5 pixels. A
+  neighboring single-route side may then move at most 0.15 pixels toward its
+  own guide, only where no sampled point gets farther from it or drops out of
+  two-pixel coverage. This protects the route 483 branch at Chambers/Pheasant
+  Run on the widest drawing; the test is deliberately narrow because broader
+  ones removed valid coverage elsewhere;
 - a divided road drawn down its middle, and corners rounded within the fold
   distance. On sheet 4, 67% of drawn route lies on its street (within half
   its drawn width), 31% down the middle of a divided road and 2% rounded.
@@ -2078,7 +2335,7 @@ sheets start with that setting too, and have a 44 px circular sun/moon button
 in the lower-right corner. It switches the map and interface together and
 remembers the reader's choice locally. Until a choice is made, system changes
 recolour the open map. Theme changes preserve the view, card and picked route.
-A saved choice is applied before paint, including to the loading picture.
+A saved choice is applied before paint, including to the loading placeholder.
 The button has a stable accessible name, “Dark mode”, and reports its pressed
 state; its icon and tooltip show the mode a tap will choose.
 
@@ -2119,20 +2376,14 @@ state; its icon and tooltip show the mode a tap will choose.
 
 ## Five sheets
 
-The site's front page and its only map: RTD's data drawn as fixed sheets, built to be
-finished before it is clever. Think of five printed maps of the district, each drawn
-for one scale on a phone, each complete: every rail line and every bus route
-is on every sheet. The page rests only on a sheet. A scroll or a pinch goes
-to the next sheet the way it was heading, however short it was (a tenth of
-a zoom level by wheel, a quarter by pinch, so two fingers dragging the map
-do not change it); carried more than a third of the way past that sheet it
-goes on to the one after. The move is counted from where the reader's zoom
-began, not from the sheet shown, so a second scroll that catches the map on
-its way to a sheet carries on to that sheet and never sends it back. Issue
-#117 holds the work. At a fixed sheet zoom, panning moves the drawing without
-repositioning, shortening or hiding its labels to fit the screen. Names may
-be cropped by the viewport, as on a printed map. Zooming selects another
-built drawing; choosing a route may select its built name alternatives.
+The five sheets are the cartographic anchors for the front page's continuous
+map. The build draws the whole district at 8.75 and the network at every
+whole zoom from 10 through 16. Each drawing serves from its own zoom to the
+next drawing and is published as vector tiles. The camera can rest anywhere.
+The page cuts between drawings and interpolates widths and type sizes. Rail
+uses shared track centre lines with offsets in screen pixels, so a pack's
+spacing and its station bars follow the zoom together. New stop and street
+labels grow over half a zoom. Wording and sides are assigned by each drawing.
 
 The sheets are `public/index.html`, the only deployed application. Classic is
 preserved on `classic-archive` at commit
@@ -2141,74 +2392,45 @@ preserved on `classic-archive` at commit
 `/classic/*` to `/`, preserving view fragments. The current page asks for
 files from the site's root, including at addresses the host answers with it.
 
-`main` holds the current sheets. Smooth-zoom work stays on
-`zoom-154-merge`, in its own worktree and `/zoom/` preview, until reviewed.
-Shared/current-map fixes land on main first and then merge into that branch.
-See `docs/development.md` for the workflow and separate verification commands.
-`npm run check` exercises the sheets. Historical browser checks and renderer
-fixtures live outside `public/`, under `qa/classic/`; the frozen-build recall
-suite still checks the original historical drawings.
+The trial remains on `zoom-154-merge` with its separate `/zoom/` entry point.
+`npm run check` exercises the production page in both themes, including both
+sides of drawing boundaries. Historical browser checks and renderer fixtures
+live outside `public/`, under `qa/classic/`.
 
 | Sheet | Zoom | What it adds |
 |---|---|---|
 | 0 | 8.75 | The whole district on one screen: every rail line and bus street, the hub and each line's far end named, the towns in RTD's district. |
 | 1 | 10 | The network: rail lines whole, every bus street by how often a bus comes, the hub and line ends named. Tap a line for its routes. |
 | 2 | 12 | Every station named, route numbers along bus streets. |
-| 3 | 14 | One-way pairs on their own streets, names of the main streets. |
+| 3 | 14 | Divided roads as one line, one-way pairs on their own streets, names of the main streets. |
 | 4 | 16 | Every stop, buildings, platforms apart from each other. |
 
-**The whole district** (#152). Sheet 0 is one step out from sheet 1, where
-the page still opens: the whole rail network on one screen, with the bus
-streets, towns and freeways round it. It is drawn at zoom 8.75, where the
-rail network with its names (0.53° of longitude across) fills a phone's
-width from 360 px. It is the one sheet that does not always rest at the zoom
-it is drawn at: a phone is narrower than the network is tall, and a desktop
-is wider, so one zoom left the network small on one or the other. It rests
-as close as fits its frame (below) in the screen above the sheet buttons,
-44 px clear at the sides, where frequent lines end in a town whose name,
-centred on its point, needs the room (Boulder), and 16 px above and below,
-never farther out than 8.5 (a phone in Safari, its bars taking a quarter of
-its height, rests a little under 8.75 to show it all) and never past the
-point where sheet 1's band begins (`edge`, halfway between the two sheets'
-zooms, less 0.05). A 402 px phone rests at about 8.8 on its whole screen and about 8.7 in Safari; a desktop or a tablet
-stops at about 9.33 with room round the network. A turned phone or a
-resized window rests again for its new screen. It is the same procedure as
-the other sheets, with these differences, all set in `SIZES` and the page's
-tables:
+**Truth across zooms.** A zoomed-out drawing may leave information out, but
+what it does show must not be untrue at a closer zoom. A bus line makes
+claims about its route and corridor, the points it connects, its ends, its
+shared streets and junctions, its branches and loops, and the routes named by
+its labels. A closer drawing and the applicable GTFS shapes and trip endpoints
+are evidence for checking those claims. Compare positions using a tolerance
+expressed in pixels at the coarser drawing's zoom; an apparent difference
+within that tolerance is not by itself a contradiction. A missing feature at
+the closer zoom is not proof that the feature does not exist: check the source
+data, and report missing or ambiguous evidence separately. In particular, a
+geometric crossing alone does not establish a transfer or a junction, and a
+shape endpoint alone does not establish that every trip terminates there.
 
-- Stepping out to it by button, pinch or scroll frames the network,
-  wherever the reader was: side to side, the frequent bus network (streets
-  every 15 minutes or better), from Boulder to Parker; top to bottom, that
-  network and the rail lines, stations, letters, names and bus streets
-  within it (`wholeFrame`; the build writes it as `frame` in `sheets.json`),
-  so a town between its sides served by hourly buses (Longmont) is in. The
-  hourly bus streets out past its sides are left out: a few reach far past
-  the rest (Nederland), and framing them left the network small. A town's
-  name that would run off the screen there is left off until the reader
-  pans it into room (`townsOnScreen`, main.js): Parker sits at the frame's
-  corner, and its name was cut in half. The A line runs on past the
-  frame's east side to the airport, off the screen on a phone: its far
-  end's name is set on one row by the line where it goes off a phone's
-  screen (`namePointer.reach`, 14 px past the frame's side, inside the
-  32 px the page keeps there), on the frame's side of it, with an arrow
-  after it turned toward the end itself ("Denver Airport →"). The font has
-  no arrows, so the page draws it (`pointer-arrow`, main.js), held to the
-  name in pixels like its letters and inked like it. On a desktop, where
-  the end is on screen, the arrow points across to it. The +
-  button goes back to where the reader was, unless they moved the map on
-  sheet 0. A link that names a view on sheet 0 keeps its own centre. Its
-  address is written at the zoom the sheet is drawn at (`#8.75/…`), so a
-  link opens the same sheet on any screen. The network is centred on the
-  whole screen, side to side and top to bottom, and lifted only as far as
-  keeps it 16 px clear of the sheet buttons; a phone on its side, too short
-  for the network at zoom 8.75, centres it in the screen above them and
-  crops it evenly top and bottom. A turned phone or a resized window frames
-  it again, unless the reader has moved the map.
-- Only on sheet 0 can the reader pan half a screen past the routes' margin:
-  a phone held upright is taller than that margin at this zoom, and MapLibre
-  raises the zoom of a screen larger than its bounds. Back on the other
-  sheets the bounds are the routes' margin again, the ones the loading
-  picture is placed by.
+The selected bus route is checked against its own RTD source guide after
+street generalization, bridging and smoothing. Its whole path must stay
+inside a one-pixel source envelope at the drawing's zoom. Where it leaves
+that envelope, the build draws the source paths, simplified by at most a
+quarter pixel, with duplicate paths removed. This applies to every route
+from the data. Visual review of those source paths remains required on the Mac.
+
+**The whole district** (#152, #158). The page still opens at 10. The
+whole-district button fits the network into the available view above the
+zoom controls, with 44 px at either side. A turned phone or a resized window
+fits it again if the rider has kept that view. An address can also open a
+specific centre and zoom in the whole-district drawing.
+
 - The letters under a name are held to the name in pixels, at its station
   (`held`, `px`, `em`), and drawn as a disc image the page inks with the
   line's colour (`letter-chip`). A letter set on the ground, as on the other
@@ -2260,7 +2482,7 @@ other street and line faded; the same button, or a tap on empty ground,
 clears it. A picked bus route is one ink and one weight from end to end (the
 sheet's rail width, near-black in the light, near-white in the dark, no rail
 line's hue) on a rim of ground, so it reads as one line however many streets
-it takes; its stops are ringed over it on sheet 4, and place names step off
+it takes; picking a line shows all its stops at every zoom, and place names step off
 it rather than cut it. It is drawn from the route's own line on each sheet,
 which the build composes from the street pieces the route takes
 (`scripts/lib/routeline.mjs`): pieces whose ends meet are joined, gaps up to
@@ -2290,6 +2512,10 @@ pieces show no darker knots. Ground, streets' names and place names stay as
 they are. The pick is MapLibre global state (`bus`, `rail`) that each sheet's
 layers read, so it holds on every sheet and through zooms with no tile made
 again (`public/js/sheets/style.js`, `pick.js`).
+
+If the settled view has a picked bus but its composed line did not draw, the
+map highlights that bus's matching street pieces already in the drawing on
+screen (#288). The composed geometry takes precedence whenever it draws.
 
 How it is built:
 
@@ -2402,6 +2628,23 @@ How it is built:
   A street whose loose end stops a short walk (110 m) from a rail
   station's mark, heading for it, is led on to the mark: a route that turns
   round at a station ends at the station, not in the open beside it.
+  Routes that turn into a station are drawn reaching it on every drawing
+  (#308). The rules above judge a turn into a station's bays by its length
+  on the sheet, so on a wider sheet it passed for a barb or too small a
+  ring, and the street it left seemed to drive past the station. Each
+  station a drawing marks is held against RTD's streets: where one of its
+  bus routes passes a stop of that route within 250 m of the station (the
+  street within 60 m of the stop) at least 5 px and 30 m nearer than
+  anything the drawing shows of the route, the way there from the drawn
+  line is added from RTD's geometry, simplified to 2 px so a bay loop's
+  wiggles don't smudge, no heavier than its lightest stretch or than the
+  drawn line it leaves. The busiest ways are added first, so a quieter one
+  is cut back to where it leaves them. Only parts that stand clear of the
+  lines already drawn (6 px at their farthest) are added, so nothing is
+  doubled into a braid, and nothing is added into a bus station's hall.
+  Close in, where 5 px is only a few metres of a bay, the 30 m holds, so
+  no scrap hangs off a loop already drawn. Under 5 px of gain, as at
+  Southmoor on zoom 11, the line is left as it is.
   An end at a bus station's hall is not led on: that is where its buses go.
   A last stop behind a line's end (more than 100° round from the way the
   line ends, where the line ran on past it round a loop drawn simpler) is
@@ -2465,15 +2708,14 @@ How it is built:
   colour that would need more (lime, gold, orange, sky blue on cream) keeps
   RTD's colour and gets a thin casing of itself, darker. Pure white is for
   station marks. A stop's ring on sheet 4 is wider than the busiest street.
-  A bus line never ends in the open. Where it ends (no other street, rail
-  station or bus station's hall meets it) and a stop of one of its routes is
-  within 320 m, it is led on to that stop and ends on a ring there: ground
-  inside, in the line's own ink, a little wider than the line. Lines that
-  end at one stop, or at stops a ring's width apart (gates either side of a
-  highway), share one ring. An end with none of its stops that near is a
-  spur in the data, and the run back to the street it leaves is not drawn
-  when it is shorter than 1.6 km. Sheet 4 draws every stop, so its lines
-  already end on one.
+  A bus line ends plainly, with its own round end: no ring or other mark
+  (#309, 2026-12-04). Where it ends (no other street, rail station or bus
+  station's hall meets it) and a stop of one of its routes is within 320 m,
+  it is still led on to that stop, and lines that end at one stop, or at
+  stops a few pixels apart (gates either side of a highway), meet at one
+  point. An end with none of its stops that near is a spur in the data, and
+  the run back to the street it leaves is not drawn when it is shorter than
+  1.6 km. Stop and station symbols are unchanged.
 - **The express** (the Flatiron Flyer, FF) is drawn in rose. Which routes
   get it follows RTD's route category: the routes in the service category
   RTD files the FF under in its routes layer, read by the build
@@ -2483,7 +2725,7 @@ How it is built:
   (Chris), never by RTD's category name. A street the FF runs on is marked
   `express` and drawn exactly as any bus street of its frequency (the same
   band and spine, or plain line on a quieter stretch, the same widths,
-  steps and order among the buses, the same end ring), with only the hue
+  steps and order among the buses, the same plain end), with only the hue
   changed: rose (OKLCh hue 355°) in place of the blue, at the same
   lightness and chroma. No casing and no station dots: it is a bus, not a
   rail line (Chris: a rail-like drawing "looks too much like a rail line,
@@ -2508,7 +2750,18 @@ How it is built:
   the airport train. Where it runs often it gets the same dashed spine as
   the express; along it, a small plane seen from above, nose along the line,
   on a disc of ground. Where an airport bus shares a street with the
-  express, the street stays rose. A tap says "Airport bus", never RTD's
+  express, they are two lines side by side, as rail lines are (#346): the
+  express (with its shields and the street's other routes) stays where it
+  is, and the airport buses ride beside it, a rail gap of ground away, in
+  their own indigo with their planes. Each line's width comes from its own
+  frequency in RTD's schedule, and neither is drawn wider than the street it
+  splits. Which streets pair follows from the data, never a corridor list.
+  Ink buses sharing a street, one box of numbers per street and ink buses
+  under rail are unchanged. The express alone (a coloured named service) is
+  drawn again over rail from the third sheet (zoom 12) on a rim of ground,
+  below the stations, so it runs on to its station's mark instead of
+  vanishing under the tracks (#348); further out it stays under rail, where
+  drawn over it made a knot across the rail fan. A tap says "Airport bus", never RTD's
   category name. The shields and planes are placed before the labels, so
   labels and stop names keep clear of them, and they never stack.
 - **Every route is drawn.** A bus street too short to read at a sheet's scale
@@ -2547,7 +2800,12 @@ How it is built:
   two streets meet is made a corner both share: where one ends on the
   middle of another, where two cross, and where an end stops within a few
   pixels of a street (the end is led onto the street; the street does not
-  bend to it). Rings, strips and stubs are then judged between real
+  bend to it). Nearby ends of identical routes and frequency keep their
+  join when welding pulls them farther apart than a corner can reach.
+  The join is restored after rings and strips are tidied, so closing a gap
+  cannot make that cleanup move other routes to a different street. It
+  meets the final ends and stays within the source corridor of every route
+  it carries. Rings, strips and stubs are then judged between real
   corners. A strip is thin when its area over its length is under six
   pixels and it is at least three times as long as wide, so a small square
   block between streets that carry on past it is kept. Of a strip's sides
@@ -2648,9 +2906,24 @@ How it is built:
   the top edge, bottom left and right above the sheet and theme buttons) it
   takes one clear of the lettered stops and of the open card, keeps it while
   it stays clear, and otherwise moves to the clear corner covering the least
-  of the network. While the map moves it stays where it is and fades out if
-  its corner comes over a stop or the stops leave the screen; once the map
-  stops it fades in again, moved if need be. A tap opens the full table on
+  of what a rider would lose under it, in this order: a place or station name,
+  a Live alert mark (a closed stop's X first) or a rail line's letter, then a
+  route-number list — the numbers a rider acts on (Principle 1) — then the
+  network lines. Each is scored by what is actually drawn: a name the key's
+  own keep-out has dropped is counted from its source box, and a route list
+  held off by that keep-out from its own glyphs' tight box (centred and lifted
+  as the page sets them, no pad grown round the street's run, which scored a
+  clear corner as covered at Union, gate 484), so either still counts against
+  its corner and sends the key moving when the map stops; a rail letter needs
+  no source box, as its layer draws over collision and the key's keep-out
+  cannot suppress it (#431). A corner
+  covering none beats any corner covering some, and if every clear corner
+  covers one the least-covering corner is taken and the key stays on screen.
+  Only the key moves: names, route lists, alert marks and vehicles are never
+  shifted or hidden for it. While the map moves it
+  stays where it is and fades out if its corner comes over a stop or the
+  stops leave the screen; once the map stops it fades in again, moved if
+  need be. A tap opens the full table on
   the card, and the key goes while that card is open. A picked route is
   marked in its row: its number as the card's pressed chip, its letter's
   square ringed. The build gives each sheet's lettered stops' places in
@@ -2688,6 +2961,45 @@ How it is built:
   between lines. Each drawing places its lettering fresh, so the build plans
   lettering across zooms. The plan is #129. (Corrected 2026-11-27; until
   then this said the change was the page's alone.)
+- **One lettering plan.** `npm run build:sheets` writes
+  `public/data/lettering-plan.json` beside the sheets (#234, #156): every station
+  name, station letter, line letter, hall name, bus-street name and route list
+  once, with what it says, where its ink sits, its angle and size, the drawings
+  it shows on, and the label it took over from if any. Each label's ink box,
+  measured from the same glyph files the page loads, is the room it takes. The
+  build carries labels from the widest drawing inward, rank by rank: an old
+  label keeps its ground before a new one of its rank, a label missing from the
+  fresh drawing stays while its room is clear, and a split route list hands
+  over to its detailed successor. If a route list or street name's old and fresh
+  places are both blocked, it tries the nearest clear place along its own
+  alignment, alternating directions and going no farther than its own length
+  (or 48 px for a short list); it never moves across the street. Every move is
+  recorded with its collision. `npm run check:plan` reads the plan: no two
+  labels' ink may overlap on a drawing, and a label on one drawing must be on
+  the next within 2 px and no shorter unless the plan records why, as the
+  consistency proposal sets out. A route list takes over from a street name
+  only if its heading shows that name. A street name that goes with no such
+  successor is a loss: the check accepts it only where the drawing's own record
+  of the names it carried says it gave that name up there, and lists each one
+  with its place and reason. On the five sheets, fresh placement leaves 125
+  overlapping pairs and 3,181 unexplained zoom changes; the carried plan has no
+  overlaps, unexplained changes or labels that go with nothing taking over.
+  Nothing on the page reads it yet (#158).
+- **Sizes run between the sheets; switches are zooms (#155).** Every size
+  that has a value per sheet runs straight from one sheet's value to the
+  next, so a drawing at one of today's five zooms is exactly today's drawing,
+  and `drawSheet` takes any zoom from 8.75 to 16 without a sheet number.
+  Each "which sheet" test is the zoom at which the thing comes in. Street
+  merging is held in ground metres, not sheet pixels, so it only shrinks as
+  the map zooms in: two streets drawn apart at one zoom are never joined
+  again at a closer one.
+- **A divided road is one line out to zoom 16 (#81, #240).** From zoom 14,
+  the sheet draws the joined street graph as well; sheet 3 used to draw both
+  carriageways. At 41st / Fox the I-25 express braid and its crossing ramps
+  are gone, and the doubled bus ink on sheet 3 falls from 276.4 to 183.4 km
+  (express 38.6 to 16.7 km; small loops 75 to 54). Broadway and Lincoln and
+  the downtown one-way pairs stay two lines: they are different streets, not
+  two carriageways of one.
 
 ## Interface
 
@@ -2961,21 +3273,15 @@ The URL reflects what's open (`#route=15`, `#station=…`, `#here=lat,lon`) and
 when (`#at=sunday`, `#at=2026-11-27T18:00`, `#live`), so any view can be
 shared or bookmarked.
 
-On the sheets page (v1.0) there is no share button: the address is the link
-(#14, Chris 2026-11-14). It always holds the sheet, the centre and a picked
-route, `#14/39.72264/-104.99487/bus/ART` (MapLibre's `#zoom/lat/lon`, which
-the page read before, then the pick), rewritten in place with
-`history.replaceState` each time the map comes to rest or a route is picked,
-so Back still leaves the page. Opening it without a pick shows the same sheet and the centre to within half
-a pixel. Opening it with a pick shows the pick with the picked route's card
-open. Where the whole route fits on the link's sheet, it is framed whole in
-the map left clear above the card (`frame`, main.js) and the address
-rewritten to that view; a link to a closer sheet keeps its exact view, since
-it shows a place on the route. Closing the card clears the pick, as after a tap.
-A plain visit keeps its plain address until
-the view changes. An address that names no view or a centre off the map
-opens the opening view; a pick the sheets no longer draw is dropped. The rules
-are in `public/js/sheets/address.js`, with tests.
+The address is the share link (#14). It holds the current fractional zoom,
+centre and picked route, such as `#14.35/39.72264/-104.99487/bus/ART`.
+The page rewrites it in place when movement ends or a route is picked.
+Opening it restores the same view and optional route card. Closing the card
+clears the pick. A plain visit keeps its plain address until the view changes.
+An address that names no view or a centre off the map opens the default
+view. Routes removed from the build are dropped from old links. A mode other
+than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider
+position is never written.
 
 ### Link preview
 
@@ -3039,6 +3345,19 @@ tick across the lines", "Train arrow"). The key's button icon and the rail
 bullets in the Trains list are the interface's own, not marks on the map.
 - A note: not affiliated with RTD, and when the data was updated.
 
+On the production sheets map the same promise, in its own form (#492,
+2026-12-13): a Key button above the theme button opens a panel listing, for
+the drawing on screen, first how often buses come (the busiest streets first,
+each swatch the street layer's band, spine and ink at that drawing), then
+trains (the solid line, the letter bubble, the station tick or dot), the
+express shield and airport plane with their pale dashed spine, route numbers
+by a street, a bus hall, and lettered stops. Stop rings join on sheet 4
+(zoom 16), and the part-time dashes are shown only at the overview drawings,
+where they are drawn; close in those streets are plain thin lines, and the
+key says so. Every swatch is taken from `public/js/sheets/style.js`'s
+constants (`public/js/sheets/key.js` builds the rows), so the key cannot
+drift from the map. The stop-group box (#198) is separate and unchanged.
+
 Once the other times (Weekday evening, Saturday, Sunday, Pick a day and
 time) are built, they go under the title.
 
@@ -3054,6 +3373,18 @@ The page shows the map's frame, the key, and a quiet "Loading the
 network…" line at once; transit lines draw as soon as they arrive, even
 before every basemap tile is in. The attribution is a small "i" button on
 phones, not a full-width bar.
+
+The shipped MapLibre 6.19.0 bundles use class static blocks, which Safari
+on iOS first supported in 16.4.
+[WebKit release notes](https://webkit.org/blog/13966/webkit-features-in-safari-16-4/).
+
+If the map's startup module fails, the loading sketch stops and the status
+line says so. A parse error means the browser is too old to run the map, so
+the line asks the rider to update their device or open the map on a newer
+one; any other failure asks the rider to reload. The choice follows the
+failure itself, never the user-agent version, so it covers any browser too
+old to parse the bundle, not only older iOS. A different vendor build for
+iOS 15 would still need device verification (#275).
 
 ## Installed on a phone
 
@@ -3200,6 +3531,36 @@ are deferred, not ruled out. See "Open questions".
   is explained in #117. The browser report also records cropped names as
   information; cropping at screen edges and controls is expected while
   panning a fixed drawing.
+- **Smooth in use:** once the map is up, it never makes a rider wait
+  (Principle 2). The benchmark is the departures map Chris uses: each bus
+  there is a page element that slides with the map, so a pan runs none of its
+  code. This map must feel at least as smooth.
+  - Nothing we run is tied to the camera while it moves. Live and Go draw
+    every vehicle they know about in the map's own layers, off screen too, so
+    panning onto a bus finds it already there. Choosing what to draw from the
+    view and redrawing after each pan is not allowed. Anything that depends
+    on zoom (a marker's size, which marker) is a style expression, not code
+    run on `move`.
+  - A Live or Go refresh (every 5 s) costs under one frame (16 ms) of
+    main-thread time with the CPU slowed 4x, and one timer drives both, so
+    the map redraws once per update.
+  - During a pan or zoom no task of ours runs over 50 ms (the browser's own
+    "long task"); once it stops, the settling work stays under one frame.
+  - Entering a mode settles in one camera move.
+  - The buses keep moving while the map is panned or zoomed (Chris,
+    2026-12-12: "I think the buses should move while you're panning, if
+    that's possible, to do well"). Each feed update lands at once, in the
+  middle of a gesture too; nothing waits for the map to stop. A vehicle
+  jumps to its newly reported position: no glide, tween or easing between
+  two reported positions, for any vehicle, on or off screen (Chris,
+  2026-12-12: artificial movement misrepresents where the vehicle really
+  is; Principle 1). "Smooth in use" means the map answers the rider's
+  fingers smoothly, not that vehicles animate.
+  - Measured by the interaction check (#471): phone size, CPU slowed 4x, the
+    Mac's GPU; scripted pans and zooms in Network, Live and Go downtown, a
+    minute of refreshes, and entering Go. It reports long tasks, dropped
+    frames, each refresh's cost, and whether vehicles moved during a pan. A change to Live, Go, panning, zooming or
+    the modes runs it before merging; a result over budget fails.
 - **Speed:** a usable map in under 2 seconds on a mid-range phone over
   typical 4G (170 ms latency, 9 Mbps, a 4x slower CPU), with slow 4G (150 ms,
   1.6 Mbps) as a stretch. Measured 2026-11-05 on a 390 px phone: line-end
@@ -3232,6 +3593,15 @@ are deferred, not ruled out. See "Open questions".
     naming a route checks it against the routes `sheets.json` lists.
     Every tile, the sheets' and the ground's, comes from the site itself and
     is fetched by the page (`addProtocol`), so the service worker sees it.
+    After integer tile rounding, the build omits consecutive equal vertices
+    from bus and rail strokes and picked route lines (#193), just as
+    MapLibre's line parser does. Solid rail paths also omit exactly collinear
+    interior points that continue in the same direction: endpoints, bends,
+    reversals and separate parts stay put, with no tolerance or precision
+    change. Bus paths retain their collinear points because they carry dashes
+    and along-line symbols. All properties, features and separate label paths
+    are retained. Rail and bus collision reservations, shields and plane
+    symbols are included in the before/after pixel checks.
     Its HTML asks at once for the modules, `meta.json` and `sheets.json`,
     and a script in its head fetches the opening view's tiles, which the
     poster names (`data-early`), before the map is made. The glyphs the opening view letters
@@ -3241,60 +3611,55 @@ are deferred, not ruled out. See "Open questions".
     opening view waited for them. The glyphs are served as protobuf so
     Cloudflare compresses them (`public/_headers`). Measured 2026-11-12 on slow 4G (390 px phone, 4x
     CPU): drawn at 5.9 s, was 8.9 s; opening view settled at 6.5 s, was 12 s.
-  - Once a sheets view is at rest (from the opening on), the page loads the neighbouring sheets' tiles for that view, and the
-    tiles of each whole zoom between them, into MapLibre's cache (nearest
-    zoom first, again after each move), so the first step to a sheet draws
-    at once instead of showing bare ground. Every zoom at once was about
-    twice the work, all of it handled on the phone's main thread.
-  - No step goes to a sheet before its drawing and those tiles are in. A
-    tap on + or −, or a double tap, waits for them with a "Loading…" line
-    at the top of the screen, then steps; a pinch or a scroll stops at the
-    edge of the sheet shown (in, short of the next whole zoom; out, at the
-    sheet's own zoom), shows the same line, and steps on once they are in.
-    While a step waits, its own tiles are the only ones asked for. After 8
-    seconds (a dropped connection) the step goes ahead anyway, and on that
-    sheet no step waits again. A tap made during the wait adds a step to
-    it (#210): two taps on + go two sheets on, up to the last sheet, one
-    sheet at a time, each step waiting for its sheet as above (a move of
-    two sheets at once drew bare ground on the way: 2 of 8 frames, and 9
-    of 14 for three); a tap on − takes one off, and back to the sheet shown
-    ends the wait. A tap on + or − counts when the finger lifts, not on
-    the click Safari makes of it: Safari makes no click of a tap within
-    about 300 ms of the last, so quick taps were lost (#210). A double tap
-    on the map still goes one sheet on. The + and − keys step as the
-    buttons do. A pinch or a
-    scroll that meets the sheet's edge just after the next sheet is ready,
-    before the edge is let out, steps on too (it was lost). Measured on a 9 Mbps connection (local copy,
-    412 px phone): a step 0.3 s after the opening waited 1.2 to 1.5 s and
-    drew no blank frame, where the page before drew 9 or 10 blank frames.
-    Those tiles start loading at the opening, not at the first touch, so
-    the next sheet is finished as soon as on the page before.
+  - The opening requests only the visible drawing's tiles, except a whole-district
+    opening also prepares its first local drawing for lettering coverage during
+    a fast cold zoom. Opening preload
+    responses are shared by all their sources, with a separate transferable
+    buffer for each consumer. The page stages nearby drawings' tiles in
+    MapLibre while the camera moves, as soon as their tile zooms can cover
+    the view. The first-visit offline handoff reads tiles only from the HTTP
+    cache; an absent entry waits for a later controlled request.
+    At a drawing boundary, the outgoing lines and labels stay together until
+    the incoming transit and streets cover the viewport. Only one drawing
+    contributes transit, streets and label placement in a frame. If a fast move outgrows the
+    previous drawing's coverage, the page can use a coarser covering drawing
+    while the preferred tiles arrive. Pinch and scroll leave the camera at
+    their resulting zoom. The plus and minus buttons ease by one level, up to
+    the camera limits. A separate button fits the whole district.
   - MapLibre builds a GL program for each kind of layer and each mix of
     paint values that are fixed for the layer or vary by feature, and
     building them holds up the first drawing. Every line, circle and symbol
     layer gives its colour, width and opacity per feature, with the same
     values, so the opening needs 10 programs, not 17 (`style.js`, SAME).
   - MapLibre's stylesheet doesn't hold up the first paint: the page uses
-    none of its controls, and the picture covers the map until it is drawn.
+    none of its controls, and the placeholder covers the map until it is drawn.
   - The Overpass font swaps in when it arrives; until then "Loading…" is in
     the phone's own font, not hidden.
   - Each sheet's route lines (a route's whole path, drawn only for a picked bus route) are tiles
     of their own, `routes-N`, whose layers show from the first pick, or at the opening when the
     address picks a bus route (#193). They were about 40% of every sheet's bytes.
-  - While it loads, the sheets page shows a picture of the view it opens on,
-    with a "Loading…" line over it, and fades to the map once the map has
-    drawn that view (or at once, if a button is pressed first). The pictures
-    (`public/poster/`, one per theme for a phone and for a wider screen, about
-    60 to 150 KB each) are taken by `scripts/poster.mjs` at the end of every
-    build, from the site just built (`scripts/poster-build.mjs`), so they go
-    live with the drawing they show. A fingerprint of the opening drawing
-    and its rendering code is captured with the pictures, along with the
-    planet build the basemap is from (`data-ground`); the publish check fails
-    if that is not the committed basemap's. The picture stays
-    hidden unless its fingerprint matches the current `sheets.json`; a stale
-    picture cannot jump to a different drawing. The page centres the picture as the map is centred, and shifts it as the
-    map's bounds shift the view on a very wide screen. A link to another view,
-    or an address forcing a theme, gets the line on plain ground instead.
+  - While it loads, the sheets page shows RTD's rail lines on the map's
+    ground, each in its own colour (as the map draws it in that theme) and
+    where the map will draw it on the opening view, with the "Loading…"
+    line at the top. The whole network is visible at first paint. Its ink
+    builds once from the hub, each run timed by its distance from the hub,
+    and settles into a finished drawing before MapLibre starts (#261). The
+    finished lines and loading label hold until the map has drawn that view
+    (or the rider moves off it); then the sketch fades and the map lands on
+    the same lines. With reduced motion the lines are whole and still from
+    first paint and the sketch clears immediately when the map is ready.
+    The sketch is part of the page (an inline SVG of
+    about 14 KB, 4 KB compressed), so it is on screen with the first
+    bytes and asks for nothing: the map's downloads have the whole
+    connection from the start (#222). `scripts/sketch.mjs` writes it from
+    the built rail lines, the opening view and the map's colour rule
+    (`railInk`), as part of the build's picture step; the publish check
+    fails if it is not of the built lines. A link to another view gets the
+    line on plain ground. The build no longer takes loading pictures of
+    the opening view (the page stopped asking for them in #249; stopped
+    writing them in #250): `scripts/poster.mjs` still records the opening
+    view and its tile zooms (`data-view`, `data-early`), the drawing
+    programs, and the drawing and ground fingerprints the publish check reads.
   - MapLibre and the Overpass font are served from the site itself: no extra
     connections to a CDN or Google before the map can start.
   - Symbols are drawn on canvases kept in memory, not on the GPU
@@ -3370,9 +3735,12 @@ at `/zoom/`, both modes, over 12–14 including fractional samples and both
 sides of drawing boundaries. Classic's older fractional views are historical
 only. Include data-derived hub/shared-track/terminal examples, reproducible
 unfamiliar samples and the affected place. Judge the worst view, not the best.
-See [evaluation scope and evidence](docs/evaluation.md).
+See [evaluation scope and evidence](docs/evaluation.md). A change to Live,
+Go, panning, zooming or the modes is also judged in motion: the interaction
+check's numbers (#471) and a phone-size screen recording of the pans and the
+mode switch.
 
-**The gates.** Two things are not scored. They pass or fail (Chris,
+**The gates.** Three things are not scored. They pass or fail (Chris,
 2026-11-10: a score of "poster quality" means nothing for accuracy or
 contrast, and two reviewers gave the same build's accuracy 2 and 0).
 
@@ -3380,8 +3748,9 @@ contrast, and two reviewers gave the same build's accuracy 2 and 0).
 |---|---|---|
 | Accurate | 1 (It looks designed, within reason; Data) | A measured check fails (a line on the wrong street or past a station, a data cross-check), or a reviewer cites a capture that says something false. |
 | Legible | 2 (Quality floor; Dark mode) | A measured check fails (text under 4.5:1, or an essential line under 3:1, on what it sits on, in either theme), or a reviewer cites a capture of a word or mark that can't be read. |
+| Smooth | 2 (Quality floor: Smooth in use) | The interaction check is over budget (a long task during a pan or zoom, a refresh over one frame, more than one camera move entering a mode, a vehicle just off screen not drawn), or a reviewer cites a recording of lag, a marker popping in after a pan, or a tap that doesn't answer at once. |
 
-Where a check doesn't exist yet, the cited capture decides.
+Where a check doesn't exist yet, the cited capture or recording decides.
 
 **The scores.** The ten rows below are judged, 0 to 3. 0: broken or wrong.
 1: works, but looks careless or accidental. 2: good; nothing a rider would
@@ -3413,7 +3782,7 @@ rows. Three of them measured what a row already did, so simplicity is now
 part of Drawn on purpose, balance part of Calm and harmony part of Gorgeous;
 coherence and topographicity are rows of their own.
 
-**The test.** A version passes when both gates pass, no row is below 2, and
+**The test.** A version passes when all three gates pass, no row is below 2, and
 Gorgeous is at least 2 (aimed at 3). A pass is not a finish: the lowest row
 is named as the next work.
 
@@ -3491,125 +3860,11 @@ without sharing the implementation's assumptions. Its design is:
 
 ## V1 review (red team, 2026-11-01)
 
-What V1 got wrong, measured on real screens. V2 fixes each of these; the
-sections above describe the fixes.
-
-**Correctness**
-
-- Ten downtown stations with no trains were drawn exactly like served ones.
-- The D Line was labeled "Rush hours only" for five trips between 4 and 6am.
-- "Every 15 min on weekdays" was a midday figure presented as all-day.
-
-**Hierarchy and color**
-
-- A frequent bus was about as thick as a rail line, so rail didn't lead.
-- Against the land color, half the official rail colors and the lighter bus
-  tiers fall below 3:1:
-
-  | Line | Contrast | Line | Contrast |
-  |---|---|---|---|
-  | Bus, frequent | 6.08 | Rail A | 1.85 |
-  | Bus, every 30 | 3.36 | Rail G | 1.67 |
-  | Bus, hourly | 1.95 | Rail R | 1.45 |
-  | Bus, less than hourly | 1.63 | Rail C | 2.07 |
-  | Rail N | 5.51 | Rail W | 2.94 |
-  | Rail E | 9.47 | | |
-
-- Look-alikes: B and D (1.42 apart), E and N (1.72), and the A Line against
-  the every-30 bus blue (1.82). A blue bus palette made the A Line read as a
-  bus.
-- On shared track, lines swapped color as they overlapped, and C and D read
-  as yellow-and-green "hazard tape" because the dashed D was drawn on top.
-
-**Basemap and symbols**
-
-- Positron's italic capital neighborhood names, highway shields, and street
-  names larger than route numbers competed with transit.
-- Park-n-Rides and transit centers were "P" and "T" text squares; "T" reads as
-  the T Line.
-- FlexRide's green tint read as parks; the district mask had a hard edge; the
-  attribution was a full-width bar on phones.
-
-**Interface**
-
-- The legend gave route counts nobody needs and rail letters without
-  destinations, and on desktop it covered Boulder, because the opening view
-  didn't pad for it.
-- The screen was blank while data loaded.
-- Popups listed up to 20 routes with repeated wording; station popups listed
-  nearby buses but not the station's own trains.
-- The keyboard reached only the zoom and location buttons.
-
-**Speed**
-
-| Test | Basemap style | Transit visible | Idle |
-|---|---|---|---|
-| Desktop, local | | 1.6 s | 2.3 s |
-| Phone (150 ms latency, 1.6 Mbps, 4x slower CPU) | 5.2 s | 7.2 s | 8.4 s |
-
-The page waited for every data file, including 1.3 MB of bus stops, before
-creating the map, then waited for every basemap tile before drawing any
-transit. "Transit visible" here is when the first transit layer was added;
-filmed, transit reached the phone's screen with the basemap, at 8.4 s. V2's
-step 1 shows it at 6.7 s, measured the same way. Compressed sizes: routes 141 KB, stops 121 KB, boundary 28 KB.
+Moved verbatim, together with the V2 review, to [docs/red-team-reviews.md](docs/red-team-reviews.md).
 
 ## V2 review (red team, 2026-11-07)
 
-What V2 gets wrong, measured on Chris's phone in dark mode at zoom 10.5 and
-on headless captures at 9.2, 10.3, 11.2, 12 and 14 in both themes. V3 fixes
-each of these; the roadmap under "Milestones" says in what order.
-
-**Correctness**
-
-- Station marks looked like the other theme's. In dark mode the shared-track
-  bars read as bright white pills while single-line dots read dark. Checked
-  2026-11-07 with pixel probes in headless captures: every mark is drawn in
-  the right theme. The tick's light edge is 1.6 px on a mark 6 to 8 px tall,
-  drawn at 60 to 80 percent of its size from zoom 9 to 11, so the edge
-  covers most of the mark and a dark fill with a light edge reads light. A
-  weight problem, folded into step 2 of the roadmap.
-- The Key says "Weekdays, 9am to 3pm" on a Saturday morning, beside a Live
-  pill that says now. The two claims sit on one row.
-- Live is on at zoom 10 and nothing on the screen is live: trains draw
-  from 11 and buses from 13, and nothing says to zoom in. The pill's time
-  reads as a clock, not as the age of the data.
-
-**Marks and hierarchy**
-
-- Shared-track stations pile up. Between 10 and 11 the C, E and W corridor
-  has five stations within about a mile; each bar is as wide as three lines
-  and turned to the track where the track is curving, so they stack as
-  rotated pills at the one place people look first. The bar at the B and G
-  split sits crooked because the lines it spans aren't parallel there yet.
-- Union Station has no mark of its own from 9.75 to 11, and its name sits a
-  quarter of the screen west of it, in empty space. "Alameda",
-  "Decatur-Federal" and "Sheridan" float with no visible tie to a mark.
-- Rail letters were spaced 700 px apart, so the W and the T crossed a phone
-  screen with no letter: a color and nothing else. (Fixed 2026-11-07, step
-  4: 380 px, "Rail bullets".)
-- In dark mode frequent buses are white lines on a near-black ground, and
-  the bus network reads as a street grid; the ribbon up I-25 with the 25
-  shield on it reads as a freeway. Nothing outside the collapsed Key says
-  white means bus. (Fixed 2026-11-07, step 5: a periwinkle, and shields
-  give way to bus lines; "Dark mode".)
-- At 14 in light mode buses are ink arrows on ink bus lines and vanish into
-  the 16th Street grid; their numbers wait for 16. (Fixed 2026-11-07, step
-  5: a wide white ring, numbers from 14.5; "Symbols".)
-- The Key draws a rail station as a hollow ring; the map draws a dot at 10
-  and a capsule from 11, and the dot looks like the Key's bus stop.
-- A train in the Union Station yard draws in a park with no track near it
-  and reads as an error. (Fixed 2026-11-07, step 5: drawn at 45% when over
-  200 m from its line; "2. Live".)
-
-**What holds**
-
-Shared track (C, E and W; E and R; B and G; A and N) reads as separate
-ribbons with no overlap in both themes at every zoom. Rail leads buses,
-buses lead streets. The overview at 9 is a clean diagram. The train arrows
-read as vehicles, not stations, keep their letter upright, and open their
-route on a tap. The Union Station capsule at 14 is the mark this document
-describes. Live works end to end against the deployed relay, and its stale
-and failure states have words.
+Moved verbatim, together with the V1 review, to [docs/red-team-reviews.md](docs/red-team-reviews.md).
 
 ## Architecture
 
@@ -3635,7 +3890,7 @@ RTD GTFS ──────────────────────┼�
   Live tiers are computed in the page from the schedule summary and the
   clock, so the server never does per-visitor work. The relay is one Durable
   Object that polls RTD while anyone has Live on and pushes to every page
-  over WebSockets, so RTD sees at most four requests a minute however many
+  over WebSockets, so RTD sees at most a few dozen requests a minute however many
   people are watching, and the site's cost is a request per connection, not
   per poll (see "Live data").
 - MapLibre GL JS for the map, plain ES modules, no framework. MapLibre
@@ -3661,7 +3916,7 @@ The deployed page uses plain ES modules under `public/js/sheets/`:
 - `main.js`: startup, sheet transitions, selection, theme, offline loading and framing.
 - `style.js`: sheet scales, palettes, map sources and layers.
 - `pick.js`, `say.js`: hit testing, route cards and screen-reader wording.
-- `address.js`, `view.js`, `settle.js`: share links, visible space and zoom settling.
+- `address.js`, `view.js`: share links and keeping picked places visible.
 - `public/js/color.js` and `often.js`: shared colour and frequency helpers.
 
 `scripts/build-data.mjs` still builds the shared transit data, then
@@ -3914,7 +4169,7 @@ work against the real structure before asking for evaluation.
    Started 2026-11-07: the relay (a Durable Object, see "Live data"), the
    Live button, and vehicles on the map: trains from zoom 9.75 (at first 11) in their line's
    color with the letter from 12.5, buses from 13 with the number from 16
-   (14.5 since step 5), gliding between updates; a tap on a vehicle opens its route; Live is
+   (14.5 since step 5), jumping to each reported position; a tap on a vehicle opens its route; Live is
    remembered between visits; stale or missing positions are said so. The
    build learns the realtime route names. Not done: the schedule summary and
    live tiers, the not-running hairlines, the key's time choices, alerts on
@@ -3940,56 +4195,64 @@ work against the real structure before asking for evaluation.
 
 ### Launch and versions
 
-Decided 2026-11-13. The site is called launched at **v1.0**, when the
-"Launch (v1.0)" milestone closes: the agent has verified the five sheets
+The original **v1.0** launch was defined on 2026-11-13 by the
+"Launch (v1.0)" milestone: the agent verifies the five sheets
 in both themes, route highlighting, view URLs, offline use and accessibility
 (#14), with specific physical-device gaps recorded and resolved where required,
-and Chris has given concise release approval. Routine QA belongs to the agent;
+and Chris gives concise release approval. Routine QA belongs to the agent;
 release approval does not ask the user to repeat that test matrix. The page address
 is its share link; a custom domain is not a launch requirement. V1 to
 V3 above are the names of the design stages that led there, not releases.
-What comes after launch is in these milestones, in this order (decided
-2026-11-13; v2 and v2.x redrawn 2026-11-18; v1.3 added and v2 replanned
-2026-11-27):
 
-1. **v1.1: Sheets polish.** Faults on the sheets and in the bus data they
-   draw from. Released 2026-11-25.
-2. **v1.2: Fixes from the weekly round.** Fixes Chris picks in the weekly
-   map round, on today's sheets.
-3. **v1.3: Live, panels and search.** On today's sheets, only what carries
-   over to the zoomable map without being built twice: search, the route
-   panel with its frequency rows, and stop and station panels with next
-   departures and alerts. Each is its own module under `public/js/` that
-   never reads sheet state; moving the map is one small function, the only
-   part the zoomable map replaces. Route tracing and Live vehicles wait for
-   the zoomable map (#251).
-4. **v2: One zoomable map.** The sheets' drawing at every zoom from the
-   whole district to 16, one map that zooms smoothly, with the build
-   deciding every label. The milestone holds only the steps to it, in
-   order; the plan is #129. Classic is preserved on
-   `classic-archive`; its historical issues carry the `classic` label. Work on
-   the isolated smooth-zoom branch proceeds under regression and current-sheet
-   parity checks; blanket manual launch review is not an engineering gate.
-5. **v2.x: Other times, Live tiers, edge letters and relief.** On the
-   zoomable map: edge letters and relief, then Saturday, Sunday and evening
-   in the Key, and Live tiers, built on how other times fit the drawings
-   (#233); and route tracing and Live vehicles (#251).
-6. **Later.** Ideas with no date.
+**Already shipped:** v1.1's sheets polish was released 2026-11-25. The
+continuous map launched 2026-12-05 (#332, `0e8e31d`). Release 2 shipped
+2026-12-06 (#341, `cae8b1d`): a picked line's stops and next-arrivals card
+(#323), return-visit caching, load timing, a Flatiron Flyer drawing fix and
+removal of `/zoom/`. Shipped implementation does not establish every issue's
+acceptance: #323 still needs desktop and explicit readable-stops/highlight
+evidence, and #286 and #288 retain their phone checks.
 
-A fifth milestone, **Parked: recheck on the zoomable map**, is not a
-release and not planned work. It holds faults and leftovers written against
-the classic map's drawing, which the zoomable map replaces. Each is
-rechecked on the zoomable map before v2 is signed off (#161): one that
-still shows becomes a new issue, the rest close.
+The roadmap now uses three open milestones (Chris, 2026-12-06):
 
-Every open issue is labelled `sheets`, `classic` or `both` (the shared data
-pipeline or the site as a whole).
+1. **Fixes.** Current-map bugs, old-map rechecks and unfinished acceptance.
+   This includes the checks and visual review in #159 and #160, phone checks
+   in #286 and #288, the remaining #323 evidence and release close-out #161.
+   All ten issues formerly in **Parked: recheck on the zoomable map** remain
+   open here. Each original fault is rechecked on the continuous map: a fault
+   still present gets a linked current-map issue; otherwise the original
+   closes with the evidence. Moving issues out of Parked does not satisfy
+   these rechecks or change their done-when requirements.
+2. **Next.** The selected feature queue, in this order:
+   - Moving buses and trains (#324), with the remaining alerts and vehicle
+     panels (#13). Scheduled departures and stop-card prediction code have
+     already shipped; build only the missing behavior and verify it.
+   - End-to-end route tracing (#251), including route ends and a view that
+     leaves room for the panel. Existing highlight and stop picking are its
+     starting point.
+   - Other times: first measure and choose how their drawings fit (#233),
+     then add Saturday, Sunday and evening (#11).
+3. **Later.** Unscheduled work: sharing (#183 to #189), joint lettering
+   and basemap names (#331, #235), visual overrides (#64), ground and
+   water/area lettering (#241, #242), edge letters, relief, archive packing,
+   broader QA tools and research. These remain open with their acceptance
+   criteria; they are deferred, not cancelled. Live tiers and not-running
+   hairlines (#12) stay open with **no milestone**, explicitly off the roadmap.
+
+Fixes remains active alongside the feature queue. The former v1.2 milestone
+is now Fixes, and v2.x is Next. The empty v2, v1.3 and Parked milestones are
+retired as planning containers; their closure is not release sign-off. The
+superseded launch plan #129 is closed without claiming all its original steps
+were verified. Unfinished features and #159, #160 and #161 remain open. The
+`classic` label identifies historical reports; it is not current-map acceptance.
 
 A release is a tag on `main` (`v1.0`, `v1.1`, ...) with a GitHub Release
 listing the milestone's closed issues, made only after Chris's sign-off.
 Each group of new features that ships is a minor version; fixes between
-releases are not tagged. Cloudflare Pages still deploys every commit to
-`main`; a tag names a build worth going back to.
+releases are not tagged. A merge publishes nothing: `npm run deploy` uploads
+the checked build to Cloudflare Pages. A tag names a build worth going back to.
+Renaming or closing a roadmap milestone does not authorize a tag or release;
+#161 still requires the rechecks, verified candidate, release approval and
+`v2.0` tag.
 
 ## Open questions
 
@@ -4067,1806 +4330,8 @@ releases are not tagged. Cloudflare Pages still deploys every commit to
 
 ## Decision log
 
-- 2026-11-17: Chris requested a light/dark toggle in the lower-right corner
-  of the sheets. Use a 44 px sun/moon button aligned with the zoom controls,
-  clear of the credit and safe areas. Save a manual choice, apply it before
-  paint, and keep the map's view and route selection through a theme change.
-
-- 2026-11-17: Chris clarified that panning at a given zoom must leave the
-  drawing static. This supersedes #147's earlier screen-fit alternatives:
-  station names keep their built positions and are cropped at the screen
-  edge. Remove viewport-driven name flips and suppression, and use a fixed
-  centre anchor for place names. The first-load picture must match the
-  current drawing fingerprint before it is shown; refreshing an old picture
-  alone cannot prevent a later data rebuild from bringing the jump back.
-
-- 2026-11-17: A rail line left without a letter may use the configured
-  minimum air around a station bar instead of the preferred extra air
-  (#145). Measure that minimum from the whole bar. The fresh deployment
-  had no T letter: its clearest point was 20.6 px from a station, just under
-  the preferred 21 px, while the configured minimum is 15 px. The fallback
-  keeps the line identified without touching station marks or other discs.
-
-- 2026-11-16: Launch cleanup combines the signoff drawing and the keyboard
-  list / first-visit offline fixes in one candidate. A picked route keeps
-  its name while the map is dragged, Escape clears it, and an invalid route
-  in an updated address is dropped. Route hints promise highlighting.
-  Stop-group tables keep their full ink while a route is picked, with the
-  matching row emphasized. Rail cards name the line; visual separators are
-  left out of speech. A tapped place is moved clear of its card, including
-  in landscape. Zoom buttons from the opening view keep the hub in view.
-  Station names use measured font widths and can use a build-approved
-  alternative that fits inside the screen and clears other names and
-  controls. A short rail line sharing all its track still gets its letter;
-  a bus stop with no served bus route is omitted. Branch smoothing holds
-  shared junctions so the picked route stays connected. The directory is
-  saved on the first visit, and a network request stalled for 2.5 seconds
-  falls back to a saved copy while its refresh continues. These changes
-  address the audited launch and sheets-polish faults; phone signoff and
-  a real screen reader pass remain release requirements.
-- 2026-11-16: Capture scripts preserve the map's `main` landmark and fail
-  if it is hidden, so loading and sharing images contain the drawing after
-  the accessibility changes. Recall fixtures freeze their original planting
-  exclusions: adding a fault seen on a newer build must not move an older
-  fixture's planted faults or change what its baseline compares.
-
-- 2026-11-01: Objective set: frequency map answering "what can I take from
-  here, and how often?" Live vehicles are a bonus layer.
-- 2026-11-01: Fully public and independent: RTD ArcGIS + GTFS + GTFS-realtime,
-  hosted on Cloudflare Pages, code on GitHub. No trip planning.
-- 2026-11-01: Frequency comes from RTD's GTFS, going slightly beyond RTD's map
-  data, because it is the most useful thing a map can show.
-- 2026-11-01: Zero maintenance. Sources are discovered from RTD's Experience
-  item, nothing about the network is hardcoded, an hourly Cloudflare check
-  rebuilds when RTD changes anything, and a failed check keeps the last good
-  version live.
-- 2026-11-01: Build a light V1 first (real geography and data, plain
-  styling), then do the visual design as V2 with V1 as the canvas.
-- 2026-11-01: Route matching handles families (FF for FF1 to FF5) and
-  FlexRide codes, found from RTD's own data. The first build run without this
-  matched only 83% of routes; its check stopped the build, as designed.
-- 2026-11-01: Phones open on the rail network (the stations' extent); wider
-  screens open on the whole district.
-- 2026-11-01: V1 red-teamed (see "V1 review"). V2 is "trains in color, buses
-  in ink": a blue bus palette made the light-blue A Line read as a bus, and
-  only rail needs color to be told apart.
-- 2026-11-01: Official rail colors keep their hue but are darkened at build
-  time to reach 3:1 against the map, and bullet letters are white or ink by
-  contrast. Five of ten official colors fail 3:1 today.
-- 2026-11-01: Station service comes from GTFS, not RTD's station layer, which
-  still lists ten downtown stations with no trains. Unserved stations draw
-  gray and return to normal on their own when the feed has trains there.
-- 2026-11-01: "Rush hours only" requires trips both before 9am and between 3
-  and 8pm; other routes with no midday trips are "A few trips". The D Line
-  becomes "A few trips". Part-time rail is drawn beneath full-service rail.
-- 2026-11-01: Every frequency shown says it is a midday figure and gives the
-  first and last trip.
-- 2026-11-01: The feed's D Line trips (five a day, one way, on C Line track)
-  are positioning trains, not a line. A rail line that runs one way only and
-  stops only where other lines stop is not drawn or listed. This replaces
-  drawing the D as "A few trips".
-- 2026-11-01: Bus corridors are drawn by combined frequency, computed from
-  shared GTFS stops.
-- 2026-11-01: Loading is meta-first: the map starts after a few KB, layers are
-  added when the style parses, GeoJSON parses in the worker, and bus stops
-  load at stop zoom. MapLibre and Overpass are self-hosted. On a throttled
-  phone, V1 showed transit at 8.4 s and this shows it at 6.7 s. Preloading
-  the route data alongside the library made it slower, so the page doesn't.
-- 2026-11-01: MapLibre, not Leaflet: vector basemap styling, `line-offset` for
-  shared track, label collision, and WebGL performance outweigh its size.
-- 2026-11-01: The map is the interface: no single assumed question ("nearest
-  stop") and no fixed views; tapping anything explains it. Phones first.
-  Sense of place is a goal alongside looks: clear street names, highway
-  shields, neighborhoods, landmarks and relief, on a quiet basemap.
-- 2026-11-01: Rail keeps its official colors as fills, with a darker
-  same-hue outline for contrast, replacing darkened fills (which turned G and
-  C the same brown).
-- 2026-11-01: Highway shields are shown after all (reversing "no highway
-  shields"): they're how people orient, and the shield shape keeps them
-  distinct from bus route tags.
-- 2026-11-01: No title or tagline on the map. The key is a small button
-  that opens on demand ("weekday middays" lives in the key, over the bus
-  tiers). No zoom buttons on touch screens. Controls are solid white, in the
-  site's own style.
-- 2026-11-01: Points of interest from the project's own database are planned
-  for V3, appearing at neighborhood zoom.
-- 2026-11-01: MapLibre 6 (ES modules), not 4: current, patched for the
-  attribution XSS, with newer line and label rendering. A few hundred KB more
-  is acceptable for a map that should look its best.
-- 2026-11-01: Surveyed six agencies' and Google's online maps (see "Why").
-  Ours drew lines a zoom or two before naming them, so the opening view named
-  no line, station, or airport. New rule: name what you draw, and draw
-  lighter what can't be named yet. Labels move earlier (see "By zoom level").
-- 2026-11-01: The full network is the default view, because people looking
-  up a transit map expect to see all of it. A Live button turns it into right
-  now: next-90-minute frequency, idle lines as hairlines that say when they
-  start, vehicles, predictions, and alerts. This replaces "live vehicles are
-  a bonus layer". Making Live the default was considered and reversed: at
-  9pm it shows 5 frequent lines of 117, which reads as a broken map to
-  someone who came to see the network.
-- 2026-11-01: The full map is labeled as weekdays 9am to 3pm. Weekday
-  evening, Saturday, Sunday, and a picked time live in the key, not as more
-  buttons, and every time can be shared by link.
-- 2026-11-01: First visit opens on the whole network; returning visitors open
-  where they left off; the map never centers on your location by itself
-  (that would assume the question is "what's near me").
-- 2026-11-01: No trip planner, but place, stop, and "From here" panels link
-  to directions in Google Maps (Apple Maps on Apple devices).
-- 2026-11-01: The map, data, and schedule work offline after the first
-  visit. Spanish is planned for later.
-- 2026-11-01: Map labels in Overpass, from glyphs the build generates from
-  the same font package as the interface, replacing Noto Sans.
-- 2026-11-01: Rail is drawn from GTFS shapes, with RTD's map geometry as the
-  fallback. RTD's map draws some lines twice with tail track and spurs, which
-  made line ends look wrong (the E at RidgeGate). The build keeps each line's
-  track once, cuts tail track at the end stations, drops short kinks, and
-  moves stations onto their track.
-- 2026-11-01: Shared track is ordered by place, and a smaller place inherits
-  the order of a bigger one its lines run on into, so lines no longer cross
-  where one joins or leaves (E and R crossed at Lincoln).
-- 2026-11-01: Stations are capsules laid across the track, as wide as the
-  lines they serve, replacing circles that covered side-by-side lines.
-- 2026-11-01: Bus numbers are knocked out of their lines until zoom 14, with
-  outlined tags only from there. Filled navy tags from the opening view read
-  as highway shields, covered streets, and outweighed the buses they named
-  (user review).
-- 2026-11-01: Line-end signs name where trains say they're going (the GTFS
-  headsign without the line's name) rather than the station's full name, so
-  every sign fits on a phone ("Jeffco", not "Jefferson CO
-  Government-Golden"). Phones open on the stations and the signs together.
-- 2026-11-05: Line-end signs are arranged together, clear of each other at
-  every scale from the smallest phone in, replacing one sign at a time at a
-  single scale, which let signs meet at other scales and hid Lincoln and the
-  Union Station sign. Wheat Ridge Ward faces west because no arrangement
-  clears otherwise, so phones open at about zoom 8.4.
-- 2026-11-05: City names come after signs and step beside their point when a
-  sign covers it, so Denver shows with the Union Station sign. Route numbers
-  come last, placed in order so the ones left out share a street.
-- 2026-11-05: Wider screens frame rail and buses every 30 minutes or better,
-  not every route, so the network fills the screen.
-- 2026-11-05: The speed floor is typical 4G, under 2 seconds; slow 4G is a
-  stretch.
-- 2026-11-05: Route families: a route RTD's map draws on its own is never
-  another's family member. The outside review's rule that a variant left
-  unjoined fails the build is reversed: it flagged routes RTD draws on their
-  own, and a build that stops over a name breaks the zero-maintenance rule.
-- 2026-11-05: A bus ending within 400 m of a station goes to that station
-  (was 300 m), so the 15 and 20 go to Colfax Station, not "Billings", now
-  that route ends come from the trips.
-- 2026-11-05: Phones narrower than 360 px are not a target. A 320 px screen
-  would need about zoom 7.1 to show every sign whole, where signs meet, so
-  the westmost sign is cut by the edge there instead.
-
-- 2026-11-05: Bus frequency is measured per stretch of a route, not once per
-  route. The build cuts each drawn line into 50 m cells, matches them to GTFS
-  shapes, measures the weekday 9am to 3pm gap in each direction at the middle
-  of each stretch's longest run, and the worse direction sets the tier. Runs
-  under 600 m (300 m at a free end) merge into a neighbor. The Flatiron
-  Flyer family was drawn as every 15 min all the way to Aurora, where few
-  trips run, and routes 83, 225, 228, AB, AT and NB had the same error. 31 of
-  108 bus routes are split; `directory.json` keeps one entry per route.
-- 2026-11-05: When trips bunch, headway uses the average gap instead of the
-  median if the average is more than 1.5 times the median. In the November
-  2026 feed, bunched pairs ran at 4 times or more and ordinary drift stayed
-  under 1.4. Route 8's Broadway stretch went from every 7 min to every 30.
-- 2026-11-05: Streets shared by several routes get one label naming them
-  ("30 · 31"), from `busnames.geojson`, loaded lazily. This is naming only:
-  lines are still drawn per route, and combined frequency stays an open
-  question.
-- 2026-11-05: Stops carry `lines` (the drawn routes that stop there) and a
-  `heading`, because popups listed routes that pass but do not stop, with no
-  direction. `meta.json` gains `window`, `rail[].ends` and `counts.busnames`,
-  and `tiers` counts routes with a stretch in each tier. FlexRide `url` is
-  null for every zone; the page links RTD's general FlexRide page.
-- 2026-11-05: Basemap: Interstate and US highway shields fade out at 14.5–15
-  and 13–13.5, and US routes get their own notched shape, so "40" on Colfax
-  doesn't read as a bus tag. State highway numbers are not drawn. City names
-  fade out 12.5–13.5 and towns 13.5–14.5. From about zoom 14 street names sit
-  beside the street, not on it. Water names skip intermittent water.
-- 2026-11-05: Bus looks: every 31 min or more is one look and one key row
-  (`#78848F`), because the 30-minute, hourly and less-than-hourly looks could
-  not be told apart, and the key's swatches were in the wrong order.
-- 2026-11-05: The key's button shows a new icon, the word "Key" and the time
-  shown; the open key has "Buses", "Trains" and "On the map" sections, with
-  rows only for what the data has. Rail letters repeat about every 90 px on
-  phones and are placed before station names. Stations are ticks below zoom
-  10.25 and capsules from 11; a closed station's ring and name both show from
-  13.
-- 2026-11-05: The map is north-up and flat, with rotation and tilt off (also
-  stripped from the link), because a rotated map had no way back. It can't be
-  panned far outside RTD's area, a locate that lands outside leaves the map
-  where it was and says so, and a "Show the whole network" button joins the
-  map controls.
-- 2026-11-05: Short screens (under 500 px tall) open framed like phones, with
-  10 px side margins on phones. Known limit: on a tall phone the network
-  still fills only about a third of the height, because the line-end signs
-  set the opening zoom.
-- 2026-11-05: One panel replaces popups: a bottom sheet on phones (peek 120
-  px, half, full; opens fit to content up to half) and a 380 px card on the
-  left on desktop. A tag or rail letter opens its line; a shared-street label
-  opens a short list; a tap on lines opens "Routes here"; a stop, station
-  (trains first), Park-n-Ride or FlexRide zone opens its own panel; a tap on
-  nothing closes. A Park-n-Ride within 300 m of a station opens the station.
-- 2026-11-05: Route panels put the midday figure and "weekdays, 9am to 3pm"
-  together and the first and last trip on a separate line, and say "here"
-  and "No weekday service here; runs Saturday and Sunday" where stretches
-  differ. Choosing a route draws it over a white casing and fades the rest to
-  about 20%.
-- 2026-11-05: Loading order: `directory.json` after the first draw,
-  `busnames` from zoom 10.8, stops from zoom 14.
-- 2026-11-06: Search and the Lines list are built. Search is the top row on
-  phones and desktop, with a "Lines" button at its right end; the key moves
-  to the row under it. Search covers routes, stations, Park-n-Rides, transit
-  centers and stops, not addresses or landmarks. The review found nothing
-  could be found by name or opened by keyboard.
-- 2026-11-06: The separator in map labels is the bullet "•", not the middle
-  dot, because Overpass's middle dot has no width and "30 · 31" drew as
-  "30 ·31". Page text uses a drawn dot.
-- 2026-11-06: A highlighted bus route keeps each stretch's own tier color
-  and dash, so the lighter parts still read as less frequent.
-- 2026-11-06: Dark mode follows the system setting, with no toggle and
-  nothing stored. One palette (`palette.js` and CSS custom properties)
-  holds both themes, and a change re-colors in place. Bus tiers keep their
-  order (13.7, 7.9 and 3.9:1 on dark land). Rail colors under 4:1 on dark
-  land are lifted by rule (E, N and T today). This closes the "Dark mode"
-  open question.
-- 2026-11-06: A panel's title takes focus when it opens but shows no focus
-  ring, because the ring covered the line under it. Everything reachable by
-  Tab keeps its ring.
-- 2026-11-06: Where two stretches of a route meet, a stop or tap there
-  shows the busier stretch's frequency, because all of its buses pass that
-  spot. Stop 17731 showed route 83 as every 30 min when it is every 15.
-- 2026-11-06: In search, a station or Park-n-Ride whose whole name was
-  typed leads the list. "Union Station" used to open the C Line first.
-- 2026-11-06: A phone held sideways frames the network beside the search
-  bar and key. Under them, Boulder was cut off.
-- 2026-11-06: Shared-street labels name at most three routes when they would
-  run past 16 characters, never end in "+1", and repeat half as often when
-  long. Downtown Broadway read "0 • 0L • 83 • 10 +7" three times on one
-  phone screen; 41 labels ended in "+1"; the longest was 26 characters, now
-  17.
-- 2026-11-06: Every button and link gets `tabindex="0"`, because Safari's
-  Tab key skipped Lines, the map's buttons and every row in a panel. Checked
-  in Playwright's WebKit and Firefox builds: the Tab order now matches
-  Chrome's. The search box's focus ring and the results list's height have
-  fallbacks for browsers without `:has` and `dvh`.
-- 2026-11-06: Tall phones open centred on the full-strength network (rail
-  and buses every 30 minutes or better), not on rail alone: the stations'
-  width still sets the zoom, the frame grows north and south as far as the
-  height allows, and the bottom margin clears the buttons. Before, the
-  bottom third of a tall phone opened on empty map.
-- 2026-11-06: Every stretch was recounted from the raw GTFS, independently
-  of the build's code. Every "every N min" matched. One bug turned up: where
-  a shape passes a place twice, the build kept only the closer pass, and on
-  the airport approach that was the empty run back out past the last stop,
-  so the AB, AT and AL were drawn "a few trips a day" for 1 to 2 km where
-  their full service runs. Each trip pattern now takes its closest pass that
-  is in service. 170 stretches became 165; no other route changed.
-- 2026-11-06: Phones open zoomed in, not on the whole network (reverses
-  2026-11-01 and the phone framing of 2026-11-05). The whole network on a
-  phone was a strip of signs and station marks too small to read. Phones now
-  open on the middle 60% of weekday service, derived by the build
-  (`meta.bounds.core`; today central Denver and west Aurora, about zoom 10),
-  with a labelled "Whole network" button one tap away. Wider screens still
-  open on the whole network.
-- 2026-11-06: If the browser already allows location, the map opens on you
-  at zoom 13.5 (reverses "never centers on your location", 2026-11-01). The
-  page still never asks on load, a shared link still wins, and someone
-  outside RTD's area or already using the map is left where they are.
-- 2026-11-06: An overview below zoom 9: lines, a letter at each rail line's
-  end, and city names. Station ticks, the names on line-end signs, bus
-  numbers and FlexRide zones start at 9; station names and letters along the
-  lines at 9.75 (was 10.5), so every phone's opening view has them.
-- 2026-11-06: No sign at Union Station (reverses the ink hub sign of
-  2026-11-05). It named a station, not a line, over the busiest part of the
-  map; the station is named like any other.
-- 2026-11-06: City names are small letter-spaced capitals that give way to
-  rail, stations and station names from zoom 9 and sit beside their point
-  (replaces "City names come after signs", 2026-11-05). In the overview
-  they stay on their point.
-- 2026-11-06: Light-theme neighborhood, minor road, shield, water and park
-  labels darkened to 4.5:1 (closes the open question).
-- 2026-11-06: "Every mark earns its place" becomes a design principle,
-  after a review of the phone's opening view on a real phone found labels
-  placed where there was room, not where they were needed. Until zoom 11:
-  only stations where six or more routes meet are named (was: any station
-  with room, which named the N line's quiet end and left downtown bare);
-  towns, FlexRide zones, Interstate spurs and US highway shields are not
-  drawn; rail letters repeat every 110 px on phones, not 90. Towns are set
-  in small capitals like cities. "Whole network" hides while the whole
-  network is on screen.
-- 2026-11-06: Line-end signs are the line's letter alone at every zoom
-  (reverses "Line-end signs name where trains say they're going",
-  2026-11-01, and the names from zoom 9 in the overview entry above). Chris
-  asked for letters only; it was first applied only below zoom 9, which was
-  wrong. A destination on the map repeated the key and covered the map to
-  do it. End stations are named by the same rule as every other station.
-- 2026-11-06: Rail letters repeat every 90 px on phones narrower than
-  375 px, and stay at 110 px on the rest. With the smaller signs, 110 left
-  the C line with no letter in a 360 px phone's opening view.
-- 2026-11-06: "No name covers a line" becomes a design principle (Chris:
-  labels "should try to avoid covering lines at all costs. Even if that
-  means putting them a little off-centre"). Every drawn line holds names
-  off; a name moves up to 3.4 em to a clear spot or isn't drawn. Lighter
-  bus lines count from zoom 11.5. Station names may cross a lighter bus
-  line, nothing else may. Street names sit beside the street at every zoom.
-  City names follow the same rule at every zoom (ends "in the overview they
-  stay on their point", same day). Cost, accepted for now: DENVER and AURORA
-  are missing from some far-out views, Union Station is unnamed until about
-  zoom 12, and most main streets are named from about 13.5.
-- 2026-11-06: Line-end letters only below zoom 9.75 (was: to zoom 13). Chris:
-  with letters on the line close by, the ones at the ends "look
-  duplicative".
-- 2026-11-06: Shared track redone after Chris's screenshot of B, G, N and A
-  north of Union Station ("They don't line up"). Lines ease between slots
-  instead of stepping (closes the "smooth taper" gap); sharing carries
-  across lines 20 m apart in a chain; each pair of lines keeps its sides
-  through every place it runs through in a row (replaces "bigger places are
-  ordered first"); out-and-back stretches and sideways hops in RTD's paths
-  are dropped. B and G swapped sides at Union Station so they no longer
-  cross at Pecos Junction.
-- 2026-11-06: Reading right comes before matching the survey: the build may
-  nudge a line a little, by rule, where exact geometry looks wrong (Chris,
-  on the four lines ending raggedly at Union Station). First use: lines
-  that end side by side are carried on to end level.
-- 2026-11-06: New objective: the map looks designed, and is as accurate as
-  it can be while looking that way (Chris: "we want this to look intentional
-  and clean, like it was designed by a person"). Where exact geometry and a
-  clean drawing disagree, the clean drawing wins, within reason and by rule.
-  Applied to rail: lines sharing track are drawn as one pack on the middle
-  of their tracks and swing in and out of it over 300 m; every line is
-  rounded over 60 m either side, so corners in RTD's paths are curves.
-- 2026-11-06: The build places rail letters (replaces the spacing by screen
-  width, 110 and 90 px, of earlier entries). Lines on shared track
-  take turns by rule, not by which letter the map happened to draw; every
-  line has a letter at every zoom; letters keep clear of stations and each
-  other; and each letter sits on its own line rather than the middle of the
-  track.
-- 2026-11-06: Routes go by their timetable names, not RTD's map codes
-  (Chris: "BOND it's not the name of the route, it's the bound"). A map
-  route that is one GTFS route takes its `route_short_name`: BOND is shown
-  as Bound, FMR as MetroRide, FREE as FreeRide, LD as LD1. Families keep the
-  map's code. The map's code still works in search. With it, a service's
-  name at the start of every sign of a route is dropped from where it goes,
-  so the FreeRide goes to "Civic Center", not "MallRide Civic Center" (see
-  "Route panel wording"). Not changed: RTD's other sign abbreviations ("US36
-  & Bfld", "Gnprk/Lookout"); see "Open questions".
-- 2026-11-06: Publishing begun (milestone 6): Pages project connected to
-  the repository with the build on Cloudflare, so a build whose checks fail
-  leaves the live site as it was; the refresh is the Cloudflare Worker in
-  `refresh/`, as Rule 2 says (a scheduled GitHub Action was written first
-  and dropped: GitHub stops them in a quiet public repository). The Worker
-  treats a source it can't read as unchanged, so an RTD outage never
-  triggers a rebuild that would fail on the same outage.
-- 2026-11-06: Live. First production build succeeded; the refresh Worker is
-  deployed (cron `23 * * * *`, `DEPLOY_HOOK` secret set). From here, RTD's
-  data changes reach the site within about an hour with no one involved.
-- 2026-11-06: Bus numbers from zoom 13 are rows of pills, one per route,
-  filled in the tier's color, instead of one outlined box of numbers with a
-  count ("0 • 15 • 15L +13"). Chris's phone screenshot of downtown at night:
-  the boxes' outlines were the color of the streets, the dots between
-  numbers looked like stops, the same three numbers sat in three boxes
-  within four blocks, and nobody can act on "+13". One pill per route is how
-  bus maps number their lines. The count became a "+" pill, so stretches
-  with the same row merge; rows with a "+" leave at 15, where stops take
-  over. The panels' bus bullets are the same pill, so the map and the lists
-  match.
-- 2026-11-06: All bus route numbers taken off the map, at every zoom, the
-  same evening. Chris, on the pill rows: they can be read, but it isn't
-  intuitive what the information is telling you, and that isn't good map
-  design; start from a map with no labels at all and add only what is
-  absolutely necessary and makes sense. The three tries and what each got
-  wrong are under "Bus routes", "Numbers", with the rule for adding one
-  back. Rail letters, station names and street names stay for now; they are
-  the next things to question. The shared-street reader is still built and
-  tested, not drawn. The panels' bus bullets keep the pill look.
-- 2026-11-06: Station names at the metro zooms (9.75 to 11) go to the ends
-  of the rail lines, Union Station first, not to the stations where six or
-  more routes meet. Chris: "the station labels don't make sense"; the
-  screenshot named Decatur-Federal, Alameda, I-25 / Broadway, Englewood and
-  Olde Town Arvada and not Union Station or any line's end. Union Station's
-  name gets further anchor offsets of its own, since nothing nearer was ever
-  clear (see "Reading the map", "Station names go to the ends of the
-  lines").
-- 2026-11-06: The labeling rules grounded in the cartographic and transit-map
-  literature (new section, "Where the labeling rules come from"), at Chris's
-  ask: "there have to be best practices that should inform what these rules
-  should be." Two rules changed as a result, and the second principle was
-  reworded from "name what you draw" to "name what can be read as named",
-  which is what the week's failures had in common. Rail letters go from
-  every 200 px on a lone line (every 100 px shared among lines on shared
-  track) to one just past each fork and about once per line per screen,
-  700 px, evenly, between, after Imhof on repeating line labels: the phone
-  views had three C's, T's or E's each. The fork letter was added the same
-  hour: with letters only at the middles of lines, the phone's opening view
-  lost the W's, R's and A's (their middles are off its edge) and the
-  downtown view lost five of nine, since all nine radiate from one station
-  and their middles are miles out.
-  Station names stay within about two ems of their mark, corners first
-  (Imhof, Brewer), or aren't drawn; the hub's name alone may go further.
-  Judged on the four fixed phone views before and after.
-- 2026-11-07: The Live relay is a Durable Object that pushes, not a Pages
-  Function that is polled. The pull relay planned in V1 would have cost a
-  function invocation for every poll by every viewer (about 240 an hour each)
-  against a free allowance of 100,000 a day, and a hundred people with Live
-  on for an evening would have used most of it. One object polls RTD every
-  15 seconds while anyone is connected, stops when nobody is, and pushes
-  each change to every page over a hibernating WebSocket, so the cost is one
-  request per connection plus a fixed four a minute. Modelled on the
-  nextride departures board's relay, with no home server and no key: the
-  object fetches RTD's public feeds itself. The realtime route names (101E,
-  103W, 83L) are learned at build time from the trips both feeds name, not
-  listed, keeping Rule 1. Each vehicle is a rounded arrow turned to its
-  heading, a train in its line's color with its letter upright over it, a bus
-  in ink; distinct from the letter bullets that sit on the lines.
-- 2026-11-07: V3 is "right now": the V2 review's fixes first (station marks
-  in both themes, shared-track stations and names from 9 to 11, a letter on
-  every screen, buses that read as buses, a Key drawn by the map's code, a
-  Live pill that says what it shows), then other times, live tiers, alerts
-  and predictions, then the five-person test. Ordered so the first screen
-  is right before the schedule work, which is larger and separable.
-- 2026-11-07: Rail letters are placed 380 px apart (at the middle of each
-  zoom's range) instead of 700. A set is shown for a whole zoom because a
-  filter sees the zoom as a whole number, so 700 meant 990 px at the far end
-  and lines crossing a phone with no letter; 380 is 270 to 540 px.
-- 2026-11-07: The V2 review's "wrong theme" station marks did not
-  reproduce: pixel probes of headless captures at 10.3, 11.2, 12 and 14 in
-  both themes, with and without a mid-session switch, found every station
-  image and every rendered mark in the right theme. The look comes from the
-  tick's 1.6 px light edge on a 6 to 8 px mark drawn below full size, which
-  is most of the mark. No code changed; roadmap step 1 is withdrawn and the
-  edge's weight moves into step 2.
-- 2026-11-07: Live trains draw from zoom 9.75 (was 11), the letter zoom.
-  Checked on a phone in both themes at 9.75, 10.3 and 11 with Live on: about
-  31, 19 and 13 trains in view, small arrows in the line's color that sit on
-  the lines without covering the rail letters or station ticks, so nothing
-  failed and the lower zoom stays. Train letters stay at 12.5; at these
-  sizes they would cover the line's own letter bullets. Buses stay at 13.
-- 2026-11-07: The Live pill shows the age of the positions ("Live, just
-  now", "Live, 2 min ago"), never a clock time, and is redrawn every few
-  seconds. "Just now" is under 30 s, about the feed's own update interval.
-  Past the stale limit the age stays and the dot dims. The time it showed
-  read as the time of day, not as how current the data was.
-- 2026-11-07: When Live is on and trains or buses are out of view for the
-  zoom, a status line says so once ("Zoom in to see the trains." below 9.75;
-  "Trains are on the map. Zoom in for buses." to 13), on turning Live on and
-  when the zoom settles across a threshold, not on every zoom tick. It
-  clears itself, and never replaces a loading or failure line. The pill is
-  not used for this, so it keeps one job, saying how fresh the data is.
-- 2026-11-07: On shared track every line gets a letter before any gets a
-  second (a place for each line, if they fit), and each line's first letter
-  on a stretch is drawn first (`rank`, the layer's symbol-sort-key). The
-  browser check showed that was not enough: in downtown, letters of two
-  lines 22 px apart at the near end of a zoom collided and the map drew
-  one, and a line's second and third letters took room from another's
-  first. Letters now keep 28 px clear at the near end of their zoom, and a
-  line with a letter within 110 px counts as named there. Measured with
-  `check.cjs` on twenty seeded phone views at zoom 10 to 12: 10 of 20 at
-  700 px, 15 at 380, 16 of 20 now. The four that fail: two with a line's
-  stub of 60 to 130 px at the screen's edge (B, G, N; W), and two (C and W,
-  290 to 310 px of C on screen) where the nearest letters sit 95 to 105 px
-  off screen: a set is shown across a whole zoom, so spacing runs 270 to 540
-  px and cannot be both under 300 and over a third of a screen. Step 4
-  stays open.
-- 2026-11-07: Station marks from 9 to 11 are decided by the build from the
-  drawn track (`scripts/lib/stationmarks.mjs`, "Stations", "From far out").
-  A tick spans its lines only where they stay the same distance apart for
-  its own length either way, otherwise it is a dot (Pecos Junction, where B
-  and G part, was a crooked bar), turned to the stretch's direction rather
-  than the point's. A station nearer a stronger one along the track than the
-  longer mark plus 4 px waits for the zoom where it is clear, in quarter
-  zooms; only for one all its lines stop at, and never at a line's end. The
-  hub, found as the place where the most lines meet, has a ring from 9.75.
-  Edges are drawn for the size marks are seen at (1.1 px tick, 1.5 capsule
-  before scaling), so dark-mode ticks read dark. On a phone over the hub at
-  10 and 10.5, marks nearer than a mark's length went from 7 and 5 pairs to
-  none, overlapping ones from 1 to 0.
-- 2026-11-07: Station names sit with their nearest corner at most 1.4 ems
-  across and down from the station (was 1.8, and up to 6.2 for the hub),
-  so under two ems. The hub's name keeps that distance at every zoom and is
-  placed before every other station name and before the frequent buses'
-  keep-out, so it stays off rail and may cross a bus line; until now it
-  found room only a quarter of a phone's width away. Measured headlessly
-  over the hub at 10 to 14: every name within 24.4 px of its station, Union
-  Station's within 19 to 24 px at every zoom (was 53 and 71 at 10 and 10.5).
-- 2026-11-07: Edge letters: a runtime layer (`public/js/edgeletters.js`,
-  `rail-edge-letters`) puts a letter on each rail line on screen that has
-  none, 18 px in from where it enters, 28 px from other letters, once after
-  each move. Build-time letters can't know the screen, and sets that switch
-  only at whole zooms left 4 of 20 phone views with a line unnamed (edge
-  stubs, and 300 px stretches between two letters). Twenty random phone views
-  at zoom 10 to 12 now show a letter for every rail line that crosses them,
-  20 of 20 in light and 20 of 20 in dark. Roadmap step 4 is done.
-
-- 2026-11-07: Buses in dark mode are a periwinkle (OKLCH hue 265; frequent
-  #a1bdf9, every 30 #7c92c1, slow #667493), not near-white, which read as
-  streets: 9.2, 5.6 and 3.7 against land, 6.7, 4.1 and 2.7 against a road.
-  The Key's bus swatch is set from the palette, so it is the map's line in
-  both themes. A bus arrow is ink with a 2.5 px casing ring outside its
-  edge (13.5:1 against a frequent line in light, 10.3:1 in dark), and
-  20 to 26 are countable at 14 downtown. Bus numbers from 14.5 (was 16),
-  optional, so a number never hides an arrow. Highway shields give way to
-  every drawn bus line below the thin-line zoom, so none sit on a bus line
-  (3 to 5 per screen at 11 before). A train more than 200 m from its own
-  line's track is drawn at 45% (`public/js/track.js`); trains in service
-  measured within 120 m, the Union Station yard 226 to 310. Roadmap step 5
-  is done.
-- 2026-11-07: The Key draws nothing of its own (roadmap step 6). Every mark
-  is the map's image (`addSymbol`) at its layer's icon-size for the map's
-  zoom, or its layer's paint (circles, FlexRide, the district wash, bus
-  tiers), worked out from the layer definitions by `public/js/evaluate.js`.
-  The station row follows the zoom (none below 9, tick or dot to 10.625,
-  capsules after), the hub row shows while its ring does, and a Live
-  section (train and bus arrows, the pill dot's fresh, stale and off) shows
-  while Live is on. Redrawn on open, zoom, theme and Live. Below the
-  vehicles' zooms the Live rows say "zoom in to see them" rather than a
-  zoom number, which riders never see.
-- 2026-11-07: The page's code is split by concern: startup (`main.js`),
-  layers (`network.js`), drawn symbols (`symbols.js`) and the key
-  (`legend.js`), so agents and people each edit one concern in one file. The
-  sizes the build also needs are in one module (`sizes.js`) that both
-  import; before, `stationmarks.mjs` and `basemap.js` copied them by hand.
-- 2026-11-07: The "Done when" measurements of milestone 3 are kept as
-  Playwright Test specs in `qa/checks/` (`npm run check`), light and dark,
-  rather than as scripts in a scratch folder, so each step can be re-measured
-  after any change. They run against a dev server already up and never start
-  one: a server started from the config hid a server that had died mid-run.
-  `npm run dev` gives wrangler a 4 GB heap, since it leaks under the checks'
-  traffic and died twice at about 1.4 GB.
-- 2026-11-07: The checks name Chromium as their browser. Playwright's iPhone
-  14 profile defaults to WebKit, so they had been running there, where the
-  software-GL flags do nothing. WebKit's GPU process reached 8.4 GB in 90
-  seconds, and the 16 GB Mac ran out of memory and restarted.
-- 2026-11-08: The checks run on GitHub as a nightly and on every branch
-  preview, and the visual baselines are the runner's: six `-linux.png`
-  captures taken on GitHub's own runner are committed, a platform with no
-  baseline writes one from its run, says so in the job summary and passes
-  (a red run that only said "no baseline yet" opened #32), and a Checks
-  (baselines) workflow re-captures and commits them on request. A view is
-  read at the map's own rest, not after a quiet spell: the page places the
-  edge letters on idle, and after a teleport MapLibre can draw a dozen
-  frames on a slow renderer without ever going idle, so the check forces a
-  frame and waits for the letters to stop arriving (a quiet spell, or one
-  idle, read the view mid-work and reported a line with no letter on a map
-  that was about to draw one, #31).
-
-- 2026-11-08: A design review rubric ("Design review rubric"): ten rows,
-  each one of this document's principles, scored 0 to 3 from fixed phone
-  views in both themes, before and after; Accurate and Legible must be 3,
-  nothing below 2, a change is better only if no row drops and one rises,
-  and the scorer is never whoever did the work. Chris asked
-  for it after the bus bundling prototype was called a success for being
-  countable when it did not yet look good.
-
-- 2026-11-08: An independent `design-reviewer` agent does the second
-  scoring: read-only, its own Chromium captures, blind to the builder's
-  report. Chris asked whether a special-purpose reviewer should audit the
-  work.
-- 2026-11-08: The rubric also scores Roberts' five criteria (simplicity,
-  coherence, balance, harmony, topographicity), 0 to 3 each and reported as
-  their own total, because liking a map and using it well are uncorrelated
-  (Roberts, 2014); score usefulness and looks separately. The reviewer agent
-  and the cards in `scorecards.md` follow.
-
-- 2026-11-08: No wash outside RTD's district: the basemap is the same
-  everywhere inside the map's rectangular pan bounds. The wash hid towns,
-  roads and terrain past the boundary and gave the map a ragged edge; Chris:
-  "there's no reason to limit it to the RTD service area and it looks weird."
-  The page no longer loads the boundary layer.
-- 2026-11-08: Buses are drawn as streets by combined frequency, one line
-  per street, its width the rider's rate of every route on it, replacing
-  per-route lines and the trunk idea. Chris: "the trunks are not gonna
-  work... show the frequency of the section of road and just have it scale
-  up, so it's a single line but very thick", and on showing how many routes
-  share a street: "up to a certain point, you can draw a very thin dividing
-  line inside the line or something, or just make it doubly thick or
-  something, but like you can indicate the fact that there are multiple
-  lines without having to have like visibly separate lines and then maybe
-  we use something special on the places where there's just like too many
-  lines to have a divider or something." Hence `scripts/lib/streets.mjs`,
-  six width classes (`public/js/frequency.js`), hairline strands inside a
-  shared street from 13.5 where each strand has 2.6 px, and a core line on
-  streets with more than six routes. The rate is evenness-adjusted (the
-  expected wait of a rider arriving at random, not a count of buses), the
-  continuous form of the `feat/v2-finish` corridor prototype's interleaving
-  test; raw counts were rejected because a bunched pair would be drawn
-  twice as frequent as it is to a rider. Rail keeps the lead by hue, casing
-  and draw order; the busiest streets are allowed to be wider than rail
-  close in, since they carry more buses than a 15-minute line carries
-  trains (open whether to cap them). Part-time routes keep their own dashed
-  and dotted lines and add no width.
-
-- 2026-11-08: "Whole network" moves to the bottom row, left of Locate me,
-  and folds from words to its icon after five seconds. Chris: "let's move
-  that to the bottom row to the left of the arrow rather than above it. and
-  let's have it start out with the label and then shrink after like five
-  seconds down to the icon."
-- 2026-11-07: No native iOS app. A native build needs a Mac, 99 USD a year and
-  App Review for every change, and it trades away the shareable links the
-  secondary audience needs. WebKit already draws the whole network in 1.6 to
-  2.3 seconds at phone size, so the engine is not the problem: the gap on a
-  phone is interaction and Live, which V3 is closing, not the packaging.
-- 2026-11-07: On a phone the site is an installed web app (see "Installed on a
-  phone"): manifest, icons, theme color per theme, and the service worker
-  milestone 6 still owes. Installed rather than bookmarked, because Safari
-  deletes a site's storage after seven days without a visit while a Home
-  Screen web app's storage survives, and that is what makes the offline map
-  dependable.
-- 2026-11-07: The browser's tells are removed (bounce, pull-to-refresh, tap
-  flash, long-press callout, double-tap delay, zoom on focus), but page zoom
-  stays, because `user-scalable=no` would take the quality floor's WCAG AA
-  with it.
-- 2026-11-07: Back and the edge swipe close what's open, pushing the state
-  "Shareable links" defines, so a shared link and the back gesture are one
-  mechanism rather than two. It lands with V3 step 11's shareable links, and
-  the page takes the hash over from MapLibre's `hash` option, which only ever
-  replaced history entries and so never filled the back stack.
-- 2026-11-07: The screen stays awake while Live is on and the tab is visible;
-  the locate dot gets a heading cone where the device reports one, as an
-  enhancement; the visual viewport holds the panel above the search keyboard.
-- 2026-11-07: Push notifications deferred, not ruled out. They work on
-  installed web apps from iOS 16.4 with badging and without an Apple Developer
-  membership, and the Live relay is somewhere to send them from, but they need
-  stored per-user subscriptions and a privacy policy, and they rest on the
-  unsettled "Alert noise" question.
-- 2026-11-07: No haptics. Safari has no vibration API, and the switch trick
-  that produced one is a hack that newer iOS reportedly closed.
-- 2026-11-08: The README and "Frequency and schedules" say how the map's
-  frequency measure differs from RTD's 2016 service standards and DRCOG's
-  high-frequency stops, for RTD staff reading the code. The measure itself
-  is unchanged.
-- 2026-11-08: Three open questions settled (see "Open questions"). Frequent
-  does not require all-day service; span shows by switching times. Live
-  lines hold a new tier for about 10 minutes before changing at the edges of
-  the day. Alert marks only for alerts in effect now with a serious effect,
-  one mark per event, after a week's review of the feed.
-- 2026-11-08: This file is also published as the repository's wiki, one page
-  per "## " section with a grouped contents page, regenerated on every change
-  on main (`scripts/wiki.mjs`, `.github/workflows/wiki.yml`). This file stays
-  the only source; the wiki is never edited by hand.
-- 2026-11-08: Unattended work talks only through GitHub issue labels and
-  comments: a GitHub Actions worker (`.github/workflows/agent.yml`) does
-  the building, fixing and finding, and a home evaluator checks finished
-  work and writes the worker's next instructions. Either side can stop or
-  restart without the other noticing; the satellite overlay
-  (`qa/sat/render.py`) is how builders check their own work first.
-- 2026-11-08: The evaluator posts from the same GitHub account as the human,
-  so its comments carry the hidden mark `<!-- agent -->`. Without it the
-  worker read the evaluator's own pass note as the human's go-ahead and
-  would have started the issue again.
-- 2026-11-08: Work is credited to who made it (free model, DeepSeek or
-  Claude) in the commit author, a "Made by" line on every comment, and a
-  `made by:` label on the issue, so it is clear which models did which work.
-- 2026-11-08: The worker runs DeepSeek V4.1 Flash only, and only when there
-  is a reason to: instructions waiting, a human's answer, or a review once
-  the map on main has changed. Its first four runs, on the free models,
-  produced nothing: the models ended their turns early and the workflow
-  took that as success. Now a job is done only when the agent writes
-  `daily-summary.txt` (until then it is told to carry on), and the
-  workflow sets the labels after each run from what really happened on
-  GitHub, so a finished or stuck issue is never picked again by itself.
-- 2026-11-08: The free models are no longer used; DeepSeek V4.1 Flash does
-  all the building, on GitHub and on the home machine, and Claude still
-  evaluates. On most jobs they were given they ended their turns within
-  minutes, wrote a plan instead of the change, or left edits uncommitted,
-  while DeepSeek finished its jobs and asked for evaluation.
-- 2026-11-08: The checks get a model of the map in plain Node
-  (`qa/drawn/`): the page's own style, data, glyphs and symbols worked out as
-  line, mark and label geometry at any zoom and either theme, tile by tile,
-  with the basemap from the tiles the style names. Nothing in it restates a
-  width, colour, offset or font, so a styling change flows through; a drift
-  test in the browser keeps the two from parting (`drawn.spec.mjs`). It
-  exists because the screenshot checks only see zoom 9 to 14 of a phone
-  screen, and the next steps' checks need to see everywhere.
-- 2026-11-10: The checks are scored, not just run (`qa/recall/`). Every fault
-  a person finds is pinned on the build it was seen on (`finds.json`), and
-  faults are planted in a frozen build's data on purpose; `npm run
-  check:recall` reports how many of each the checks catch, and fails when a
-  change catches fewer. A report with few findings no longer counts as a good
-  map on its own: the checks had been tuned until the report came out clean
-  while most of the faults in #42 were still on the map.
-- 2026-11-10: A break in a line is judged as a rider sees it (#43,
-  `qa/drawn/routes.mjs`): each route is followed across every piece that
-  carries it, and a break is a line end with nothing drawn over it whose
-  route carries on just ahead across empty land. The old check compared
-  pieces inside one feature only, so it never saw a bus line, which is many
-  street features, break where one street meets the next.
-- 2026-11-10: A branch fails its map check when it adds a fault main
-  doesn't have (#45): every preview runs `npm run check:map` on itself and on
-  main's live site with the same checks, and the commit status `checks/map`
-  says what it adds and removes. An agent asks for a phone check only when
-  that passes or each new fault is answered in the issue.
-- 2026-11-10: Six principles, in priority order, at the top of this file
-  ("Principles"): nothing a rider acts on is wrong; everything can be read;
-  how often service comes is obvious; every label belongs to one thing; calm;
-  looks designed. Chris accepted the order after a review found the
-  principles spread over four sections with nothing to say which wins, so
-  each conflict (a city's name against a line, a clean drawing against the
-  survey) had been settled on its own.
-- 2026-11-10: The map must show which bus route is which without a tap, at
-  the appropriate zoom (reverses "buses carry no number" of 2026-11-06 as a
-  principle; the bar it set stays). Chris chose this over "weight says how
-  often, a tap says which": the Nov 8 bus cards had marked main down because
-  a rider can't say where a bus goes, a question this file had never
-  claimed. No number is drawn yet. The scheme and its zoom are #7, and until
-  one ties every number to one line or one street the map carries none.
-- 2026-11-10: Facts are never set by hand, but a visual fix for one named
-  place may be, in a file the build reads, tied to RTD's own ids and a
-  fingerprint of the geometry so it drops out when RTD changes the place
-  (narrows "always a rule in the build, never a hand edit of one spot" of
-  2026-11-06). Chris chose it because a general algorithm was being written
-  for single places: only Union Station has platform groups. Not built
-  (#64).
-- 2026-11-10: The rubric's Accurate and Legible are gates that pass or fail,
-  by the measured checks where they exist, and Roberts' five criteria are no
-  longer a second total: simplicity, balance and harmony join Drawn on
-  purpose, Calm and Gorgeous, and coherence and topographicity are rows. Ten
-  judged rows, out of 30. Chris agreed after two reviewers scored the same
-  main 24 and 21 and round two's accuracy 2 and 0, and because "poster
-  quality" means nothing for accuracy. The Nov 8 cards keep their old form.
-- 2026-11-10: No panel of people. The six validation tasks are run by an
-  automated task test (not built, #66), and Chris reviews the map himself
-  when he chooses. Replaces the five-person test of milestone 5 and V3 step
-  11.
-- 2026-11-10: Frequency stays a weekday 9am to 3pm measure (#35). A reviewer
-  found the 120 drawn hourly though it comes about every 30 minutes in rush
-  hours; ten routes are hourly at midday and about every 30 in rush hours,
-  and four go from every 30 to every 15 or better. The lines keep the
-  midday measure the key names, and the route panel gains weekday morning
-  and afternoon rush-hour rows in RTD's own periods, 6 to 9am and 3 to 6pm
-  (#22). A longer measuring day (6am to 7pm) was not adopted: the 120 would
-  still draw hourly, and the 8, 88 and 92 would drop from every 30 to
-  hourly. A time-of-day choice is looked at again once streets are drawn as
-  one line. Chris left the choice to the review; it took the research's
-  recommendation.
-- 2026-11-10: Bus streets are built on one street graph from RTD's own
-  lines (#80). RTD's routes share their streets' centrelines, so the build
-  joins the lines where they meet instead of finding shared streets by
-  proximity (35 m, 25 degrees), moving each to the middle of its routes and
-  stitching the pieces back together. On the union-building batch that
-  stitching broke bus lines in 346 places at z14 to z17 (#77); drawn from
-  the graph, a break can only come from RTD's lines, and the few there are
-  joined. Built in stages from main: the graph and widths with divided
-  roads as two lines (#80), divided roads as one line (#81), then the
-  batch's readable-geometry rules as graph operations (#82).
-- 2026-11-11: Bus terminals are RTD's bus-station facilities (class `BUS`
-  or `STN`), drawn as their halls from OpenStreetMap, with the lines that
-  board inside ending at the hall's edge, as round four drew them, now on
-  the street graph (#82). Round four found terminals from where streets
-  dangled, which counted breaks in the lines (#78); RTD's own class for its
-  bus stations names them instead. A divided road is one line out to z16
-  and its two carriageways from there in (#81, Chris's choice), and ramp
-  circles, small loops and terminal loops are drawn as the turn the bus
-  makes or a short end to the place it serves, on the graph (#82).
-- 2026-11-08: A station whose lines stop at platforms too far apart for one
-  mark gets a mark at each platform group, joined to the station's own mark by
-  a thin line (see "Platform groups"). The groups come from the GTFS child
-  stops, clustered by distance and by shared lines, so nothing knows a station
-  or a line, and the rule covers any station RTD splits this way, not the one
-  place it happens today. It replaces the known limit where Union Station's
-  four commuter lines ended with no mark, 273 m from the station's point.
-- 2026-11-08: A rail station draws its real shape from OpenStreetMap at build
-  time: its platforms, the canopy over them and its station building, matched
-  by tag and by the station's own platform stops, never by name (see "The
-  station's real shape"). Lines run along the platform they stop at to the
-  platform's real end, and a station with a station building takes the
-  platform group nearest it as its point, so Union Station's one name and
-  ring stand on the train hall and the historic building, not at the
-  light-rail tip RTD's single point falls on. A platform group's mark now
-  stands on the track at the platform's stops, where riders board, because a
-  line no longer ends there. The station building is drawn as the bus halls
-  are, a faint fill with no outline. (Ported onto the street-graph bus work
-  from the union-building batch, #83; that batch's bus terminal text is not
-  carried over.)
-- 2026-11-08: Round four, Union Station. A train runs the whole platform it
-  stops at, so a line ends at the platform's far end from the side it came in
-  on, and the lines of a terminal end together in one row with the station's
-  mark drawn across it, not fanned out at whichever end RTD's own route ends
-  happen to fall on (see "The station's real shape"). This is the rail half
-  of that round; its bus-hall changes are not ported, since the street graph
-  draws the halls and the lines that end at them.
-- 2026-11-11: "The rail line breaks at I-25 and Broadway" (a screenshot at
-  zoom 11). A line that leaves a pack eases to its own track over all the
-  room it has, up to 1.5 km, not within the 300 m it takes the other lines
-  to be 250 m away ("Shared track", step 8). And the two marks at Union
-  Station were still 12 degrees apart on the live map: once the lines were
-  cut at their marks they ended on the walk's line instead of crossing it,
-  and the mark was not turned; a track that ends within 2 m of the walk's
-  line now counts as crossing it.
-- 2026-11-11: Chris's review of the stations the evening they went out.
-  The light rail had no mark at its end at Union Station at zoom 13: a
-  platform group its lines end at is now marked from zoom 11 without waiting
-  to clear the station's own mark, by a filter on a whole zoom. The two
-  marks at Union Station are parallel, both along the walk. The gap between
-  T and E at Lincoln was wider than between E and R: lines sharing track are
-  put on one path and written to 0.1 m ("Shared track", step 9). Where a
-  line of a pack ends, the others take their places under its end mark
-  instead of easing afterwards (step 8). A line runs on parallel to its
-  platform, and ends under a hall's roof where there is one (the airport);
-  hall roofs are drawn like station buildings.
-- 2026-11-11: Stations, after looking at each terminus at a phone's size
-  (#83). A station a line ends at is marked at the line's end, and the line
-  runs straight along its platform to it; this replaces the cut at the stops
-  of 2026-11-10 below wherever the mark can stand at the end. Where a hall
-  lies between a station's platform groups, their marks stand in line with
-  it and the walk between them runs along it (Union Station), because a walk
-  at an angle across the hall is not how anyone would draw it; there the
-  lines are cut at the marks, and the platforms and roofs past the marks are
-  not drawn. The walk is a row of dots, not a hairline. Lines on tracks more
-  than 20 m apart are separate groups, so A has a mark at Peoria. A stop only
-  trains call at is not drawn as a bus stop. The hub's name stays off lines
-  from zoom 15. Lines ease between slots in thirty-seconds of a width.
-- 2026-11-12: The symbols' canvases are created with `willReadFrequently`
-  (#105). Profiled in headless Chromium, reading each symbol back off a GPU
-  canvas (`getImageData` for the map, `toDataURL` for the key) took 3 to
-  4.5 s and 1.3 s of the page's opening main-thread work; with the option,
-  about none. At the "Quality floor" profile (170 ms, 9 Mbps, 4x CPU) the
-  main thread was blocked 2.2 to 2.5 s during load instead of 4.8 to 5.8 s.
-  Drawing the symbols at build time into a sprite sheet was the other way;
-  it was not needed once the cost turned out to be the read, not the
-  drawing. The symbols look the same in both themes; only edge pixels'
-  anti-aliasing differs.
-- 2026-11-10: A rail line ends at the mark of the station it ends at, not
-  past it. Running each line along its platform to the platform's far end
-  while the mark stays at the stops, where riders board, left lines running
-  on past the station they end at: on the map-fixes branch's build that was
-  41 to 53 px at zoom 16 at Union Station's light rail (C, E, W), 51 at
-  Golden, 47 at Lincoln and 64 at the airport, and 16 overshoots in the route
-  check (#74, #75). The line is now cut where its
-  end station's mark, or its platform group's mark, crosses it (see "The
-  station's real shape").
-- 2026-11-08: Round three on the sketch evaluation. A place whose name is a
-  served station's label (the Union Station neighbourhood) is no longer named
-  by the basemap: the served stations' labels are read from stations.geojson
-  when the page loads and passed to the place layer, so the station has the
-  one name it deserves (see "Basemap"). On an approach where branches bunch at
-  one place, a line's letter shows once: the third-of-a-screen guard gains a
-  200 m floor in metres, and a place is only added for a full spacing of extra
-  track, which had rounded a half-over into a second letter on Union
-  Station's platform-short tails (see "Rail bullets"). The hub's name is now
-  placed before rail's keep-out as well as the buses', because at a station
-  the lines end there: every point beside the mark is on a track, and a
-  haloed name on its own station's tracks reads where no name at all does
-  not.
-- 2026-11-12: Links to the map get a preview: Open Graph and Twitter tags
-  titled "RTD system map", with a picture of central Denver made from the
-  live site by `scripts/og-image.mjs` (see "Link preview"). The picture is a
-  committed file, so it shows the map as it was when made; the route letters
-  are hidden because they stack at Union Station at that size (#114).
-- 2026-11-12: The browser tab says "RTD system map", as the link preview
-  does (was "Denver transit map (unofficial)"). The key's first line still
-  says the map is unofficial.
-- 2026-11-12: Four sheets (#117). Alongside the continuous map, the same data
-  is drawn as four finished phone maps at zooms 10, 12, 14 and 16, served at
-  `/sheets/`. Each sheet shows every route. The build places lines, station
-  marks, letters and names for each sheet's scale; the page holds only
-  colours and widths. Reason: the continuous map kept gaining per-zoom special
-  cases and was never finished at any one zoom. Continuous zoom comes back
-  later as drawing between sheets.
-- 2026-11-12: Sheets are drawn, not traced (#117). Station bars are squared
-  and the platforms of one terminal made parallel, ending lines curve into
-  their bar, divided roads and streets too close to tell apart are one
-  midline, short breaks in bus streets are bridged, and a bus line's weight
-  holds for a few blocks. Stops show only on sheet 4, and sheet 3 names only
-  main streets. Reason: Chris's phone review found each view had things that
-  were true to the ground and not beautiful; he asked for small fudges of
-  place and shape where they make the drawing clean.
-- 2026-11-12: Sheets draw bus stations' halls, and four more "drawn, not
-  traced" rules (#117). A hall wide enough to see on a sheet is a quiet room
-  that its buses' streets end on, square to the wall. A turnaround whose data
-  stops short of the street it leaves from is closed. Two ways round a strip
-  too thin to see into are one street. Along one street only blocks well
-  apart carry the route list, and a long list is three routes and a count.
-  A short stretch takes the weight of the busier street it runs into. Where
-  a rail line joins or leaves a pack, the others slide over about three times
-  as far as before. Reason: at Union Station and Civic Center bus streets
-  ended in mid-air where buses go indoors, turnarounds read as scraps, the
-  same long list repeated block after block downtown, and lines beside one
-  that ended jogged at its last station.
-- 2026-11-12: Sheets give bus streets real corners, and halls are squared
-  rooms. Streets are cut and joined wherever they meet before rings, strips
-  and stubs are judged; a stub is measured from its loose end to the first
-  corner where streets part; a slim turnaround loop is one street; two
-  streets tied by short links are one; a gathered turnaround never bends a
-  street running through it; a hall is the squared room over its outline
-  and no street is drawn inside one unless it crosses straight above.
-  Reason: stray spurs, the Decatur-Federal tangle, teardrop loops, ladder
-  cells and the torn outline of Civic Center's hall all came from streets
-  that touched without a shared corner, or from a surveyed shape drawn
-  true. The stub rule's old bound (half a percent of route length) is no
-  longer claimed; it was measured for single pieces.
-- 2026-11-12: Sheets set route numbers beside their street, not on it.
-  Reason: in the dark theme especially, the street showed through the
-  gaps between figures, so "0, 6, 10" read as "0-6-10".
-- 2026-11-12: Sheets' halls are a shade off the buildings in both themes.
-  Reason: in the dark theme a hall was the same tone as the blocks round
-  it, and in the light theme nearly so; only its edge showed.
-- 2026-11-12: Sheets draw a street straight across a cross street it met at
-  two corners a little apart. Reason: the two corners drew as a step in
-  the street with a break in its weight where the quieter link showed
-  between them.
-- 2026-11-12: Sheets keep one weight along a street where nothing else
-  meets it. Reason: pieces weighed apart left a short dark tick on the end
-  of a pale street at the downtown hub on sheet 1.
-- 2026-11-12: Sheets pair a slim loop's two sides by nearness. Reason: long
-  out-and-back loops whose way back ran a little longer were left as a
-  doubled line two pixels apart (on sheets 3 and 4).
-- 2026-11-12: Sheets draw the quietest bus streets brighter in the dark and a
-  shade darker in the light, each class still well above the one below.
-  Reason: on dark ground the hairline streets with a bus an hour faded out.
-- 2026-11-12: Sheets draw a street straight where it strays only a pixel or
-  two from a straight line. Reason: Colfax kept two gentle bends either side
-  of Lincoln on sheet 3, left by the divided road's middle found block by block.
-- 2026-11-12: Sheets cut a street that runs through a hall at both walls.
-  Reason: a quiet street across Union Station's hall read as a notch in the
-  room; streets crossing a hall had been left whole.
-- 2026-11-12: Sheets lead a street's loose end on to a rail station a short
-  walk ahead. Reason: the routes that turn round at Peoria ended in the open
-  south of the station on sheet 4; their loop is drawn as one street out to
-  its far end, after the rules that join loose ends to other streets run,
-  and those rules only look for streets, never stations.
-- 2026-11-12: Sheets set a street's numbers on the side with room, and only on
-  blocks long enough for them. Reason: south of downtown on sheet 2 the
-  numbers of one half of a one-way pair sat on the other half, and a
-  number on the short rung between them overran both.
-- 2026-11-12: Sheets end a line at its last station's bar, whatever tail
-  track runs on past it. Reason: on sheet 4 three light rail lines ran about
-  100 px past Union Station's bar to a ragged cut; a line counted as ending
-  only when its track stopped within three pitches of the station, which at
-  zoom 16 is a few yards.
-- 2026-11-12: Sheets set lines that end at one bar from either side beside
-  each other along it. Reason: on sheet 1 light rail and commuter rail met
-  head to head at Union Station's bar, so E read as running on into N.
-- 2026-11-12: Sheets draw lines that end back to back at one bar on a fat bar
-  with a divider down it, in place of two bars joined by a link. Reason:
-  Chris asked for Union Station on sheet 1 to be one marker, slightly fat,
-  with a divider through it, and found the angled link on sheet 2 confusing
-  and not beautiful.
-- 2026-11-12: Sheets round a street's turns and smooth its curves. Reason:
-  the FreeRide loop beside Union Station's light rail on sheet 4 turned in
-  sharp angles where its pieces met and was faceted between them; Chris
-  said it did not look hand drawn.
-- 2026-11-12: Sheets draw a turnaround's bow in one sweep. Reason: rounding
-  corners left the FreeRide loop by Union Station with a bulge and a pinch
-  from the route data; Chris saw a bend that made no sense.
-- 2026-11-12: Sheets don't lead a street that ends at a bus station's hall
-  on to a rail station. Reason: route 15's few trips out of Union Station's
-  hall were drawn back across to the light rail bar, a line that isn't
-  there, beside the FreeRide loop on sheet 4.
-- 2026-11-12: Sheets say which trains end where, and what a hall is. Where
-  two or more lines end together at a bar, the station's name carries their
-  letters in a row; a station's bar far from its first is named too; a long
-  hall is lettered "Bus concourse" (underground) or "Bus station" down its
-  length; a place that shares a station's name is not lettered by the ground
-  map; the closest sheet lists up to seven routes on a street before "+N";
-  street names sit beside their street on the closest sheet, where the bus
-  street's own marks had kept them off. Reason: Chris's red-team of Union
-  Station on sheet 4: no line letters in view, no name at the light rail
-  end, the hall read as a road, no street names, routes hidden behind "+N".
-- 2026-11-12: Sheets end rail at a hall's wall, set corners beside a wall on
-  it, keep a street no lighter than a street whose routes it all carries, and
-  leave out a stop ring half under a rail line. Reason: on sheet 4 at Union
-  Station the commuter lines ended inside the bus hall, the FreeRide loop
-  stopped five pixels short of it, a street carrying eleven routes was drawn
-  lighter than one of the two that fed it, the same "15, 19" was heavy on
-  one side of the hall and faint on the other, and a sliver of a stop ring
-  showed from under the light rail.
-- 2026-11-12: Sheets label a street across runs where no run of one list
-  holds it, listing every route on the lettered stretch. Reason: Chris saw
-  15th and 17th downtown unlabelled on sheet 3. Their lists change by a
-  route or two at almost every cross street, so no run of one list was
-  long enough for its sixteen or so routes. One row is preferred to two
-  stacked: a stack turned with the street claims a square around itself
-  on the page, and pushed the FreeRide and nearby labels off.
-- 2026-11-12: Sheets list every route on a street's label, or leave the
-  stretch unlabelled: no "+N". Reason: Chris, "it's absurd to have that on a
-  map". This replaces the three-routes-and-a-count rule and the seven-route
-  limit on sheet 4 from earlier the same day. Labels became their own
-  features along a run of blocks with one list, and the sheets' tiles are
-  drawn one zoom out with a wide margin so a label's stretch is whole in
-  the tile that places it.
-- 2026-11-12: Sheets put stop rings on their streets, keep a turnaround's
-  bow clear of rail, start a line's lead-in from its station, draw halls
-  over street ends, and give route lists one order. Reason: Chris's
-  red-team of Union Station on sheet 4: rings floated beside or between
-  streets; the FreeRide bow ran against the light rail and its bar; the
-  light rail wiggled just before its bar, because the lead-in was measured
-  from the tail track's end; streets ended in round blobs across the hall's
-  wall; one loop read "FreeRide, 15" and "15, FreeRide". A tapped stop or
-  street on the sheets also showed "undefined": the tap now reads what the
-  sheet holds.
-- 2026-11-12: Sheets: bus street weights follow the buses. Chris: "the
-  street grid lines in downtown don't make sense in terms of how thick they
-  are and where". Three rules handed a weight from one street to another
-  whatever routes each carried: an hourly street north of Colfax and
-  Broadway was drawn at the heaviest weight, and one short heavy piece of
-  route 28 made hundreds of pixels of it heavy. On sheet 2, streets drawn
-  heavier than their own measured service fell from 3,143 px to 270 px; on
-  sheet 4 from 223,931 px to 990 px.
-- 2026-11-12: Sheets: a scroll goes to the next sheet. Chris: "scrolling
-  just bounces you back out ... unless you scroll wheel in quite a lot".
-  The page judged a zoom against the sheet shown and needed a third of the
-  way; and MapLibre does not mark a single wheel notch as the reader's, so
-  one notch left the map between sheets. Checked in Chromium with real
-  wheel notches and pinches.
-- 2026-11-12: Sheets: two rows of route numbers where one does not fit
-  (Chris: "you can stack routes into two rows above a street").
-- 2026-11-12: Sheets: a line does not end at a station while another of its
-  stations lies beyond, and a name is never nearer another station's bar
-  than its own. On sheet 1 the E line was said to end at Lone Tree City
-  Center, and "RidgeGate Parkway" and "Lone Tree City Center" each sat
-  beside the other's bar (Chris: "this looks ugly and inaccurate").
-- 2026-11-12: Sheets: bars at the last stations of a line sit on their
-  lines, and a crowded last station is named beyond the line's end. Chris,
-  of the south end of E and R on sheet 1 after the fix above: "this still
-  looks ugly". The curve into RidgeGate reached fourteen pitches back, 70 px
-  on sheet 1, through Sky Ridge and Lone Tree City Center, and pulled the
-  lines up to 6 px off those stations' bars; and the large two-row
-  "RidgeGate Parkway" stood beside the small names of the stations before.
-- 2026-11-12: Sheets: a bend smaller than a line is wide is drawn straight.
-  Chris, of the south end of E and R on sheet 1: "So how do we fix it?" The
-  track there swings 10 px side to side within 17 px, which the rounding over
-  three line widths left as a 6 px kink between Sky Ridge and Lone Tree City
-  Center. The track is now also rounded over nine line widths each way, and
-  that straighter course is the one drawn wherever it stays within 0.7 of a
-  line's width of the first; no line moves further than that on any sheet.
-  The slide where a line ends at Lincoln, about 1 px, no longer shows on the
-  straight line and is unchanged. Names step out from a bar in smaller steps
-  (1, 1.4, 1.8, 2.8) so one beside a leaning line stays close.
-- 2026-11-12: Sheets: where a line at the side of a pack ends, the others
-  carry straight on. Chris, of E and R past Lincoln: "just have the E and R
-  continue. Don't have it bend inward to cover the T line. Just have the T
-  line stop". The data steps E and R half a place over where T ends, to
-  centre them on the track; the sheet slid them across over 26 px each side,
-  which read as the pack bending in over the line that had stopped. The
-  sheet now tells that step from a slide (the data slides in thirty-seconds
-  of a place), and where another line's track ends within a walk of it and
-  every line stepping there moves the same way, each keeps the place it had.
-  The main map is unchanged.
-- 2026-11-12: Sheets: a name does not line up with another station's bar.
-  On sheet 1 "Arapahoe at Village Center" stood up and to the right of its
-  bar, level with Orchard's, and read as Orchard's name; it was nearer its
-  own bar, so the nearness rule let it by. A name off on the diagonal, level
-  with neither its own bar nor in line with it, now gives way when another
-  bar within twice the distance is. Six names moved on sheets 1 and 2
-  (I-25 / Broadway on sheet 2 came in from far off to beside its bar) and
-  Arvada Ridge is left off sheet 1.
-- 2026-11-12: A branch preview named after a page opens on that page.
-  Reason: the `sheets` preview's root opened the main map, and Chris was
-  sent there for the sheets.
-- 2026-11-12: Only a page of the preview's own name moves its root, and
-  the checks open each build's own address. Reason: the site has no 404
-  page, so Cloudflare answers every path with the main map and "the page
-  exists" was true of any name: each build's own address
-  (`<hash>.rtd-system-map.pages.dev`) was sent to `/<hash>/`, a broken copy
-  of the main map. And the checks opened the `sheets` alias, were sent to
-  the sheets, and timed out waiting for the main map (the first finished run
-  on the branch, on 1688fd1). The page must now differ from the main map,
-  and `qa/checks/preview.mjs` reads the build's own address from
-  Cloudflare's summary.
-- 2026-11-12: The four sheets are the front page and the map they replace
-  is the Classic map at `/classic/`. Reason: Chris: "I want to migrate the
-  current main and rename it and make this the main"; asked which, he chose
-  the sheets as the front page and "Classic map at /classic/". The preview
-  redirect (`functions/index.js`) is gone, since every preview's root is now
-  the sheets. The classic map's scripts ask for their files from where the
-  scripts are, because MapLibre writes the address relative to the page and a
-  `<base>` tag would have sent it to the root. The checks still read the
-  classic map and find it on each site, so they also run on builds from
-  before the move.
-- 2026-11-12: The sheets' credit line no longer links to the Classic map.
-  Reason: Chris: "Remove the classic map from the credit line". The classic
-  map stays at `/classic/`, reached by its address.
-- 2026-11-12: The row of letters under a station's name lists each side's
-  lines by letter. Reason: Chris: "The order of the lines should be ABGNCEW
-  when you list them at Union Station like that". The row read G B N A W C E,
-  the order the lines lie across the bar, which reads as no order at all.
-- 2026-11-12: Sheets ring only stops a bus street serves: not a bus
-  station's gates, nor stops only trains call at. Reason: Union Station's
-  bus gates and rail tracks were scattered as rings over its hall and round
-  its bars on sheet 4.
-- 2026-11-12: Sheets keep route numbers off bus stops. Reason: a stop's ring
-  takes no part in placing lettering, so numbers landed on stops on sheet 4.
-- 2026-11-12: Sheets draw bus streets in three steps, the busiest as wide
-  as rail and below every rail line's contrast, with dim rail colours lifted
-  in the dark and pale ones cased in the light (#117, review items 1 to 3;
-  #114). Reason: in the dark the busiest streets were nearly white and the
-  downtown grid outshone the purple and red lines; five classes at 0.9 to
-  3.1 px in close greys read as gridlines, not steps; in the light lime,
-  gold and sky blue faded into the cream. Sheet 4's stop rings grow to stay
-  wider than the busiest street. The dark street grid is left as it was: at
-  1.09:1 against the ground it is well under the quietest bus step (2.27:1).
-- 2026-11-12: The opening sheet steps its bus streets more steeply (1.9, the
-  quiet step a 1 px hairline in a fainter grey), and in the dark the busiest
-  bus grey drops from OKLab L 0.63 to 0.60 and dim rail lifts keep their
-  chroma (#117). Reason: at 1.41 px the quiet step made the opening view's
-  outer grid read like chart gridlines; and no red bright enough to clear
-  the old floor (6.1:1) is still red, so T lifted to salmon #fe6156 and E
-  and N to lavender and orchid. Now T is #fb4b43, E #a673e3, N #d84af3, all
-  over a 5.4:1 floor.
-- 2026-11-12: The sheets page loads only the sheet it opens on first, and
-  asks for the opening view's files from its HTML (#125). Reason: on slow 4G
-  the page was blank for about 9 s, waiting on sheets that don't show at the
-  opening zoom.
-- 2026-11-12: While the sheets page loads it shows a picture of its opening
-  view with "Loading…" over it, then fades to the map (#125). Reason: Chris:
-  "have a loading thing show up in front of it, so it shows the map as a
-  static, and then it says loading…and then it goes to the actual thing".
-- 2026-11-12: Sheets place town and neighbourhood names by rank, before
-  route numbers and over bus streets (#117). Reason: placed last, behind the
-  marks that keep lettering off bus streets, they lost every busy area:
-  sheet 1 named Thornton and Niwot but not Denver, Aurora, Lakewood or
-  Boulder, sheet 2 named no town at all, and sheet 3 named "Quality Hill
-  Historic District" instead of Capitol Hill.
-- 2026-11-12: The front page's link preview is sheet 2 in the dark theme,
-  framed so every station name on the lines is whole. Reason: Chris asked
-  for "whichever one you think is the most captivating"; against the dark
-  ground the coloured lines are what the eye goes to, and the stadiums and
-  station names make it recognisably Denver. Sheet 3 at Union Station, the
-  first try at more detail, was mostly grey bus streets.
-- 2026-11-12: Sheets name bus streets from their stops' names, beside the
-  street after its route numbers, and shorten the ground map's street
-  names (#117). Reason: the ground map's names were kept off bus streets,
-  so sheet 3 named West 14th Avenue and Pine Street but not Colfax or
-  Broadway; set on a bus street's centreline they cut its line and read
-  muddy, and set ahead of the route lists they took 8 of 18 downtown.
-- 2026-11-12: On the sheets a street with a bus every 10 minutes is a band
-  at least 7 pixels wide, wider than rail on sheets 1 to 3, and the middle
-  step sits evenly between it and the quiet step (#117). Reason: Chris
-  asked why the Flatiron Flyer was "so insubstantial" and for the very
-  frequent lines to be more significant; at rail's width in a grey kept
-  under rail's contrast the frequent streets read as no more than the
-  grid. The pieces of the Flatiron Flyer still drawn as a hairline (to
-  Anschutz along I-70 and I-225, and through downtown to Civic Center) are
-  its peak-only legs, 4 to 17 trips a weekday with none at midday, so they
-  stay quiet.
-- 2026-11-13: The busiest bus step is back to rail's width, never wider,
-  and the two frequent steps read by a lit core down their middle instead
-  (#117). Reason: Chris found the 7 px band too heavy downtown, where
-  every street is frequent, and asked for a better way than width. A core
-  adds contrast without width, so Colfax and US 36 stand out on the
-  opening sheet while downtown weighs about what it did before the band.
-- 2026-11-13: Bus lines end on a mark: the ring of the stop their route
-  ends at, or, for a short spur near none of its stops, not drawn (#117).
-  Reason: Chris found line ends around US 36 and Interlocken that "don't
-  make any sense": AB and 228 stopped short of the US 36 & Flatiron
-  station, AB with a hook. Ends in the open went from 25 to 2 on sheet 1
-  and from 27 to 1 on sheet 2. The three left (the airport, Evergreen and
-  Parker) are where RTD's route data stops 400 m to 1 km short of the
-  stop, too far to lead on to by rule.
-- 2026-11-12: Sheet 4 names its bus streets: a name leads its street's
-  route list where the block holds both, and a name of its own slides along
-  its street to a stretch between stops and within one of the page's tiles
-  (#117). Reason: on sheet 4 a stop's ring every half block keeps lettering
-  off the street, so almost no name was set (none at Colfax and Broadway).
-  Over eight sheet-4 views names went from 7 to 17 and over three sheet-3
-  views from 6 to 14, with no route list lost. Colfax between Broadway and
-  Lincoln still has no room: two stops and its list fill the block.
-- 2026-11-13: Where RTD letters a street's stops (15th and 17th downtown),
-  the sheets give the routes in one table by letter, tied to the streets by
-  a bracket, and on sheet 4 each lettered stop shows its letter (#126).
-  Reason: the long row of every route on those streets was hard to read
-  and misleading, since any one stop serves one group. Chris approved the
-  table after a mock.
-- 2026-11-13: The table's bracket crosses its streets mid-block, at least
-  8 px off any street it doesn't cross, or where it has the most room if no
-  block gives that; and sheet 3 shows each lettered stop's letter in a
-  square on its street (#126). Reason: on sheet 3 the bracket ran about
-  3 px beside a cross street and read as a doubled street; and Chris asked
-  for the letters along 15th and 17th so the streets read X Y Z block by
-  block, matching the table. With the letters in the blocks, the bracket
-  has about 5 px at its best place on sheet 3, and a version without it
-  went to Chris to choose between.
-- 2026-11-13: Bracket removed: the table has no bracket or leader on any
-  sheet, and stays where it was (#126). Reason: with each stop's letter on
-  its street, the matching squares tie the table to the streets, and the
-  bracket was too faint to see on a phone.
-
-- 2026-11-13: Work is no longer credited by model: the `made_by` script,
-  its `gh` wrapper and the instruction to run it are gone. Reason: Chris
-  no longer uses DeepSeek here (the Agent workflow is switched off), and the
-  step made every commit and comment ask for permission.
-- 2026-11-13: Launch is v1.0, set by a "Launch (v1.0)" milestone: the four
-  sheets signed off, route highlight on the sheets, and #14. V3's remaining
-  steps (other times, Live tiers, alerts) move after launch. Releases are
-  tags on `main` after Chris's sign-off. Reason: the V3 milestone no longer
-  matched the work after the four-sheets decision, and nothing said what
-  launch meant.
-- 2026-11-13: A street's class is read from its wait rounded to whole
-  minutes, not its exact buses per hour. Reason: Chris saw route 83 west of
-  University drawn every 16 to 30 between stretches drawn every 15. Its wait
-  came out at 15 minutes and a few seconds (stop times filled in between
-  RTD's timepoints), so the line said every 30 while the panel said 15.
-- 2026-11-13: The roadmap after launch is v1.1 (sheets polish), v2 (one
-  zoomable map built from the sheets, carrying the classic map's
-  features), v2.x (other times and Live), then Later. The classic map is
-  paused until the sheets launch. Reason: Chris: the classic map waits
-  "until we get the sheets version working", and the goal is to make the
-  sheets infinitely zoomable and merge in the classic map's features.
-- 2026-11-13: Sheets: lines that share track are set beside one rounded
-  track (#128). Chris, of sheet 2: "the alignment for the C line at I-25 and
-  Broadway looks wrong". Each line's track was rounded on its own over up to
-  nine line widths, so past a fork its rounding leaned its own way early: C
-  pulled away from T and E between Alameda and I-25 / Broadway, 1.1 to 2.6
-  pitches from T where the data has them on one track. Where the data has
-  lines on one track, each now takes the mean of their rounded tracks, and
-  past the shared track a line eases back to its own over at least eight
-  line widths (slowly at both ends, so a straight line shows no corner). On
-  sheets 2 to 4, C, T and E stay a pitch apart (0.94 to 1.03) to the fork;
-  the other forks (Union Station, the B/G split, W at Decatur, Nine Mile)
-  also leave the pack at the fork, moving lines by at most 10 px on sheet 4.
-- 2026-11-13: Sheets: the tiles of every sheet around the view load while
-  the map rests. Chris: the first zoom to each sheet flashed black, and later
-  ones were fine. MapLibre makes a sheet's tiles only once the zoom reaches
-  it, so the first step drew bare ground until they came: 120 to 190 ms on a
-  desktop, 300 to 460 ms at the "Quality floor" phone profile. The page now
-  loads them ahead (MapLibre has no public way to, so it uses its tile
-  managers) and keeps room for them in a larger tile cache. Measured on the
-  live data, every first step in and out drew with no blank frame on both.
-- 2026-11-14: Sheets: tap a route to highlight it, the rest faded (#118). A
-  picked bus route is drawn in one ink and weight end to end, not each
-  street's grey, so it reads as one line; fading mixes colours toward the
-  ground instead of using opacity, so overlaps leave no knots.
-- 2026-11-14: Sheets: the address is the share link, no share button (#14,
-  Chris). It holds the sheet, centre and picked route, rewritten in place as
-  the view settles; old and malformed addresses open the opening view.
-- 2026-11-14: Sheets work offline after one visit (#14): a service worker,
-  network-first for the page's own files so a deploy is never held back,
-  cache-first for basemap tiles (versioned addresses), registered after the
-  first draw so the first load is no slower.
-- 2026-11-14: OpenStreetMap is named as a data source (#69): the basemap
-  and the stations' shapes. Its shapes join the count checks, which now
-  compare with the published site's counts on a fresh checkout (before, a
-  Cloudflare build had nothing to compare with and skipped them), and a hall
-  kept from the last build keeps its roof. OSM down falls back; OSM
-  answering with less than 70% of last time, or nothing, fails the build.
-- 2026-11-14: Screen reader pass on the sheets page (#14): named controls,
-  "Sheet N of 4", "Route 15" buttons, "Stop A" letters, a live region for
-  the card, steps and picks, a close button on the card, and AA tokens for
-  the card's quieter text (`--note`) and route rings (`--rim`).
-- 2026-11-14: Sheets: a street folded into a nearby one adds its routes
-  only along the stretch where the two run together, not along the whole
-  kept street (#136). Before, a block of two streets side by side put
-  routes on kilometres of street they never use (route 1 on Colfax from
-  Federal to downtown).
-- 2026-11-14: Sheets offline after one visit, for real (#133). The map's
-  drawing worker starts before the service worker exists, so on a first
-  visit its fetches (every sheet's drawing, the basemap tiles) never reached
-  the cache and the page opened offline only after a second visit. The page
-  now names them to the service worker: all four sheets, and the basemap
-  tiles of every sheet around each view it rests at during that first visit.
-- 2026-11-14: Sheets: "List what's in view" for a keyboard or a screen
-  reader (#135). The cards could only be opened by tapping the map, which a
-  screen reader can't aim. A button next after the map lists the stations,
-  stops, lines and routes drawn on screen; it shows only with the keyboard's
-  focus, so the map gains no visible control.
-- 2026-11-15: Sheets: no bright tick into faint streets (#117, Chris's phone
-  check: a stub east of US 36 at I-25 on sheet 1). A run of bus street
-  shorter than 14 px from a corner, leaving a street at least as wide, that
-  ends at a fork where every street going on is drawn at most half its
-  width, takes the widest of those streets' weight. Judged by the page's
-  widths, so it acts where the quiet step is a hairline (sheet 1: 11
-  places) and almost nowhere else (sheet 3: 1, a stub into a transit
-  centre's loop; sheets 2 and 4: none).
-- 2026-11-15: Sheets: the busiest streets a size up (#117, Chris: "Colfax
-  should be thicker"). A bus every 5 minutes or better (classes `c5`, `c3`)
-  is drawn 1.3 times rail's width on sheets 1 to 3, core included; a bus
-  every 10 minutes stays at rail's width. Taken from the build's classes,
-  so it is whichever streets RTD runs that often. Downtown stays open:
-  those classes are about an eighth of its bus ink on sheet 3.
-- 2026-11-15: Sheets: bus streets in blue, frequent ones as a tint (#117,
-  Chris picked "Tint firmer" of eight options). The greys and lit core give
-  way to one blue in the hue the rail colours leave free; a frequent street
-  is a pale band with a spine of its step's ink. Teal was dropped: it sat
-  10° from the W line. Rail's inks are unchanged.
-- 2026-11-15: Sheets: the Flatiron Flyer in rose (#117, Chris picked "Rose"
-  over silver and none). First drawn as a cased line a step below rail with
-  station dots; Chris: it "looks too much like a rail line, and not like
-  the 15". Now drawn as any bus street of its frequency with only the hue
-  changed. Which routes are rose follows RTD's route category (the one RTD
-  files the FF under); RTD's regional routes stay regular buses ("the
-  flyer can stay a separate color"). Silver was dropped: near the white of
-  station marks in the dark.
-- 2026-11-15: FF drawn as an express in rose, not called BRT (Chris, 2026-11-15).
-- 2026-11-15: Express and airport marks (#117). Chris picked a dashed
-  centre plus shields for the FF over a shadow and chevrons (chevrons read
-  as stop marks at phone size), then a lozenge shield over a diamond and a
-  hexagon. Airport buses (RTD's SkyRide category) get their own colour, the
-  dashed centre and a plane; Chris picked indigo over jade. Slate was
-  dropped (looked like any street), amber can't fit between the C and G
-  lines, and light blue is the A Line's. The indigo was lifted a little
-  lighter after the pick so it tells from the E Line in the light theme.
-- 2026-11-15: Sheets: a street folded into one beside it adds its routes
-  only along the stretch they share (#117). Before, the kept street took
-  them along its whole length, so a route a block beside a long street was
-  drawn all down it (Chris: the AT east of County Line). Every sheet's bus
-  pieces checked against each route's own GTFS shape: 655 piece-routes off
-  their shape before, 3 after: on sheet 1 the 24 near Civic Center, where
-  a thin strip of two streets is drawn as one at that scale, and on sheet 4
-  the 59's end loop, drawn off its own shape (a shape fault, not a route on
-  the wrong street).
-- 2026-11-15: Sheets: a turnaround's sweep is drawn only where it stays
-  within a street's width of the street, and a side of a thin strip that is
-  not drawn hands its routes only to the sides drawn beside it (#117).
-  Reason: on sheet 4 the 59's end loop round blocks was swapped for one
-  curve about 450 m inside it (and loops of the PD, 73, 3 and 15 were bent
-  the same way on sheets 3 and 4); on sheet 1 the 24's short crossing of
-  the strip between Colfax and 14th handed it to the whole strip, so it was
-  drawn to Civic Center. Pieces carrying a route off its line (RTD's route
-  layer, which the sheets are drawn from; first written here as its GTFS
-  shape, which agrees with it to a metre): 3 to 0 on all four sheets.
-- 2026-11-15: Route accuracy is checked from data, every sheet, against
-  both of RTD's sources (`npm run check:accuracy`, "Route accuracy" under
-  Bus routes), and what the sheets may leave off or draw simpler is written
-  down there (#117). Fixes: a ring too small to draw leads the streets that
-  met it round to its point (the 169L and AT stopped 1 km short on Peña
-  Boulevard on sheet 2); an end a hair off a street just short of its corner
-  is led to the corner (the 169L dropped by 61st and Peña on sheet 3); a
-  turnaround loop carries only the routes that go round it (the 42, 88 and
-  105 were drawn 80 m round the 28's loop on sheet 3); a strip's ladder
-  rails are never more than a slim width apart; a street is cut wherever its routes change,
-  however short the run, not merged into its neighbours'. Reason: Chris asked that accuracy be settled from
-  GTFS and RTD's published lines, not by eye. What the check couldn't
-  explain: 84 pieces and stretches to 0 (most were the simplifications now
-  written down; the rest came from these causes).
-
-- 2026-11-15: No route is drawn on a street it doesn't take, and no
-  route's end of 250 m or more is left off, on any sheet (#117). Two ways
-  round a strip are one street only where the way not drawn lies within the
-  street drawn; a short end, a terminal loop and a ring gathered to a point
-  are left off only while under 250 m too; ends a hair apart in a row weld
-  to one corner (the nearest), and a street drawn out and back keeps its
-  tip where another street meets it. Reason: Chris's bar is a map that is
-  accurate: on sheet 1 the 72 and the 28 were drawn up to 670 m off, on the
-  FF's and the 20's streets, and on sheet 2 the 65's end toward Thomas
-  Jefferson High School was left off for 590 m. `check:accuracy` holds
-  both: 0 on all four sheets.
-- 2026-11-15: Sheets: a picked route reads as one clean line, framed whole,
-  with a two-line card (#117). The picked bus line is the route's own
-  composed line (joined, gaps closed, stubs and a close second street
-  dropped, smoothed, round ends) instead of its street pieces drawn again; a
-  name it runs under keeps a tight halo and drops its letter row while it is
-  picked, not a knockout; a pick link frames the whole route above the card
-  where it fits on the link's sheet; and a station name the screen's edge or the
-  page's own controls would cut is hidden whole. Reason: Chris, from the 28
-  picked on sheet 1: "this isn't how this should look, right?" (a tangle at
-  Union Station, stair steps, gaps, a knockout reading as a gap, an arrow
-  end, a card saying "Route / Bus / 28" over a quarter of the screen, the
-  route not framed, names cut at the edges).
-- 2026-11-15: Sheets: a picked bus route has no station name on it, and a
-  link with a pick opens that route's card (#117). A name a route runs under
-  has a second place off it, shown while that route is picked; with none,
-  its halo knocks the route out under the name. Reason: Chris, from a review
-  link with the 28 picked: "The Union Station label sits on top of route
-  28", and the route lit up with no card saying which route it was until he
-  tapped it.
-- 2026-11-18: The whole district as sheet 0, at zoom 8, one step out from
-  the sheet the page opens on (#152). Stepping out frames the whole network;
-  it names only the hub and each line's far end, and only towns in RTD's
-  district. Reason: Chris asked for a full system view one more zoom-out
-  level on mobile. A first draft zoomed out about the reader's place, cut
-  names off at the screen's edge, set the hub's name on Westminster's, and
-  lettered Greeley and Windsor; on 2026-11-18 he chose framing and left the
-  naming and the towns to Claude.
-- 2026-11-18: Sheet 0 drawn at zoom 8.75 and framed on the rail network,
-  resting as close as fits it on each screen, up to just short of sheet 1's
-  band; a name's letters are held to it in pixels there. Reason: on his
-  phone Chris found zoom 8 "a little too zoomed out", and asked what the
-  view looks like at its best size on a phone and on a desktop. Of one zoom
-  for every screen, or a zoom that fits each screen, he chose the second.
-  He then asked that it be properly centred: it had been centred in the
-  screen above the sheet buttons, which sit only in a corner on a desktop,
-  so the network stood high; it is centred on the whole screen now.
-- 2026-11-18: Sheet 0 framed on the frequent bus network side to side and
-  the rail within it top to bottom, 32 px clear at the sides; the airport's
-  name set where the A line leaves the frame, pointing to it. Reason: Chris
-  sent his own phone view, panned and pinched to about zoom 8.94 with
-  Boulder to Parker across and the A line running off the east side, and
-  said: "I think it needs to be this, but with a fix to the label, so that
-  you can see that it's Denver airport off to the side". Framed on the rail,
-  a 402 px phone rested at 8.94 too but centred on the airport; the new
-  frame rests a 402 px phone at 8.94 on his view.
-- 2026-11-18: The airport's name moved up to where the A line goes off a
-  phone's screen, on one row, with a drawn arrow turned toward the airport
-  in place of "›". Reason: Chris, on the first version: "the Denver airport
-  label is in the wrong place on that map. It's way too low, and the arrow
-  isn't pointing to the right place"; "Maybe it literally says Denver
-  airport with an arrow". It had been set where the line crosses the
-  frame's side, below the bend where the line turns north to the airport.
-- 2026-11-18: A tap on a line or street with one route picks it at once and
-  shows the route's small card, not the full card with its one route as a
-  button to tap. Reason: Chris, on a tap on the T line: "the box that comes
-  up showing the line is huge compared to what it needs to be, and it only
-  has one line, so obviously that one is the one that should be selected
-  automatically".
-- 2026-11-18: Other lines' letters are hidden, not faded, while a route is
-  picked, on the sheets and the classic map (#153). Reason: a faded E disc on
-  the shared track sat on the picked T line, so it didn't read as one
-  unbroken line.
-- 2026-11-18: The roadmap after launch redrawn around the zoomable map. v2
-  ends when the map zooms smoothly, and its milestone holds only the steps
-  to that, in order (#129, #154 to #161). The classic map's features move
-  to v2.x, now "Classic features, other times and Live". Faults written
-  against the classic map's drawing move to a new milestone, "Parked:
-  recheck on the zoomable map", and are rechecked before v2 is signed off.
-  Reason: Chris asked for the issues to be sorted into the roadmap to v2
-  and the rest. The v2 milestone mixed the path to the zoomable map with
-  faults in a drawing it replaces, and the smooth zoom can ship before the
-  classic features come over.
-- 2026-11-21: Separate the active map versions for handoff. Preserve Classic on
-  `classic-archive` at `811135f`, remove its page, startup and CSS from the deployed
-  site, and move its remaining renderer dependencies and browser checks into
-  `qa/classic/` for historical regressions. Old Classic links redirect to the
-  current map. `main` owns the sheets, `zoom-prototype-154` owns the smooth-zoom
-  experiment, and current/shared fixes flow from main into the trial. Standard
-  browser and nightly health checks now exercise the sheets. Reason: Chris
-  asked to make the version separation concrete while both active tracks continue.
-
-- 2026-11-21: Routine visual and interaction QA belongs to the implementation
-  agent. It inspects captures, fixes defects, proves regression checks on bad
-  examples and recommends technical choices from evidence. Replace blanket
-  user inspection of every sheet or zoom band with that verification. User
-  requests are limited to prepared device-only checks, unresolved product
-  tradeoffs and brief formal-release approval. Quality requirements and honest
-  reporting of real-device evidence gaps remain. Isolated engineering can
-  continue under parity checks while those requests are pending. Reason: Chris
-  asked the agent to take on fixing and evaluation rather than defaulting to
-  extensive manual review. The workflow is in `docs/verification.md`.
-
-- 2026-11-21: Make evaluation version-specific and evidence-backed. Current-sheet
-  whole-feature audits and fingerprinted captures are distinct from historical
-  Classic recall. Report detector blind spots, triage heuristic findings, and
-  keep unmeasured criteria explicit. Fixes require rider priority and comparable
-  before/after evidence; preserve score minimums and agent-owned routine QA.
-  See docs/evaluation.md and the dated scorecard.
-- 2026-11-23: The whole district's frame takes in the bus streets between its
-  sides top to bottom, keeps 44 px at the sides, may rest as far out as 8.5,
-  and leaves off a town's name that would run off the screen. Reason: on the
-  v1.0 launch check Chris said "On my phone, Longmont is cut off, and I have
-  to scroll a little bit". In Safari his map is about 402 by 655 px; Longmont
-  lay north of the frame, and Boulder's and Parker's names ran off the sides.
-- 2026-11-23: Each stop letter of a table in its own colour, by row, on the
-  streets, the stops, the table and the card. Reason: Chris, on the
-  neighbourhood sheet: "Let's make the XYZ stops different colors or something
-  so that they're easy to distinguish because the letters are small. The
-  alternative is to make the XYZ letters bigger." Bigger squares don't fit:
-  on sheet 3 they stand about 22 px apart along the street.
-- 2026-11-23: A stop each way either side of a crossing is one ring at the
-  crossing. Reason: Chris, on the street sheet: "The pair of free ride stops
-  aren't helpful. Those should just be a single stop at the intersection."
-  The rule comes from RTD's stop names, so it applies wherever a route has a
-  stop each way within 50 m at one crossing (686 rings fewer on sheet 4).
-- 2026-11-23: The loading pictures are taken in the build that deploys
-  them, not from the live site afterwards. Reason: after each change the
-  live page showed "Loading…" on plain ground until a GitHub job had taken
-  new pictures and Cloudflare had built again, and for up to a day after a
-  new basemap tile build. Chris: "Why don't we just rebuild it when we push
-  the change?" The refresh Worker now also rebuilds on a new tile build.
-- 2026-11-23: The pair rule above is for free routes only, the ones RTD names
-  free (the FreeRide and the MetroRide). Reason: shown the same
-  rule on route 65 at Monaco & Mansfield, Chris picked "FreeRide only".
-
-- 2026-11-24: Stops snap to their line from up to 100 m, stops no trip calls
-  at are dropped, and the hub's name carries the letter of a line whose far
-  end is too near to name (#168). Reason: the evaluation found 22 stops off
-  their lines on the street sheet (station bays and set-back stops the drawn
-  street passes, and six Ward Rd stops for a 52 that no longer runs there)
-  and no B letter on the whole district.
-- 2026-11-24: The street graph is tidied after each merge pass, and a line
-  whose last stop is behind its end ends level with the stop (#102). A sheet
-  names a street one way, the ground map's name for a street our labels
-  name on screen is hidden, and a bus station that isn't a rail station's is
-  named beside its hall from sheet 3 (#174). Reason: the v1.0 check found a
-  spike and a hook at Eastlake / 124th, "Colfax" beside "Colfax Ave", the
-  same street named twice, and Civic Center's hall with no name. The line
-  is cut level with the stop only where it ran on 40 m or less; farther is
-  the bus's way round to turn, drawn to its tip (the 323 on Olympia Ave).
-  Stops the same way round that land ring on ring keep a ring each (the
-  120L's Gate B had become part of Gate A's ring). The picked route's own
-  street names stay on the screen while it is picked.
-- 2026-11-24: The map is built on our machine and committed; Cloudflare only
-  publishes (Rule 2). The hourly check sends a phone alert instead of
-  rebuilding, and `npm run build` on Cloudflare checks that the committed
-  data was made by the code going live. Reason: Chris: "I don't actually want
-  it to check RTD data and rebuild, because there's probably things we're
-  gonna need to tweak when there's new map data." RTD's schedules change
-  three times a year, so building those by hand costs little, and each
-  Cloudflare build no longer takes about 12 minutes. This replaces the
-  2026-11-01 entry's automatic rebuild and the refresh Worker.
-- 2026-11-24: The site has a favicon, a Home Screen icon and a manifest
-  (#177), and the build retakes the link preview. The icon is a square of the
-  real map at Union Station, exactly as drawn. Reason: Chris turned down an
-  icon drawn for the purpose ("There is no station that looks like your fake
-  example!") and then the same map with its streets and names hidden ("You
-  hide too much and it's a meaningless image"), and picked the middle of three
-  real squares.
-- 2026-11-24: On sheet 2 a small box stands for the 15th & 17th table: its
-  title, its letters and "Tap", tied to downtown by a hairline; a tap opens
-  the full table (#170). It may lie over quiet bus streets, since no place
-  clear of them is near enough. Reason: Chris asked for "a downtown table or
-  some kind of box that represents downtown" on the city sheet, where the
-  table didn't fit, and picked the small box from three mocks.
-- 2026-11-24: A turnaround whose own path runs against rail is drawn as a
-  sweep clear of it, even where the sweep strays further from the street
-  than the rule for smoothing allows (#97). Reason: Chris, of Union Station:
-  the light rail "overlaps the bus routes in a way that a hand drawn map
-  wouldn't". The 15 and FreeRide loop's own path ran against the E Line and
-  its stop ring sat on it; the street was right, the rail drawn wider.
-- 2026-11-25: Map work follows one written method (docs/refining.md) and
-  keeps a work log as it happens, shown under its step on the roadmap;
-  docs/upkeep.md says how the map is kept working. A weekly round
-  (qa/round/) sweeps the map and proposes fixes on the review page, and only
-  what Chris picks is fixed. Reason: Chris: "this type of process is what we want to have going
-  on regularly to refine the map", and once it is finished "it should be
-  clear how we're doing what we're doing to keep it working".
-- 2026-11-25: The live page shows a timing readout when its address has
-  ?timing (public/js/timing.js, loaded only then): when the files arrived,
-  the tiles were ready and the opening view was drawn. Reason: a visit took
-  about six seconds on Chris's phone, while the test copy opened in under a
-  second there; only the live address on his phone can show the difference.
-- 2026-11-25: The opening does less on the phone's main thread (PageSpeed
-  Insights' mobile score, which counts each long task the page makes the
-  phone wait through): the farther sheets, the warmed tiles and the offline
-  copy start at the reader's first touch or 5 seconds after the opening
-  (the two neighbouring sheets still load at once, so an early step finds
-  its drawing);
-  the warmed tiles are the neighbouring sheets' only; layers share GL
-  programs (17 to 10, the drawing unchanged to the pixel); MapLibre's
-  stylesheet no longer blocks the first paint; and the stop tables' plates
-  are drawn on CPU canvases, which the sheets page had missed (#105).
-- 2026-11-25: Sheets: no step before the next sheet is ready. Chris: an
-  early step still flashed bare ground, so the map should not zoom until it
-  can, and say it is loading. A tap or double tap waits with a "Loading…"
-  line and then steps; a pinch or a scroll stops at the sheet's edge with
-  the same line and steps on once the tiles are in; 8 seconds at most. The
-  farther sheets now wait until a step either way is ready, so they never
-  hold one up. Chris: the wait made a step slower than before; the tiles a
-  step needs now load from the opening, not the first touch.
-- 2026-11-25: The 15th & 17th table is a key on the screen, not a plate or
-  a small box on the map (#198, replacing the box of 2026-11-24 and the
-  plate placed on open ground): it shows in a free corner whenever a
-  lettered stop is in view, and fades out and in, moving corner if need be,
-  as the map moves. Reason: the weekly round found the table hard to read
-  at Union Station, and Chris: "it should always be on screen when it is
-  supposed to be on screen, and so we can move it to different locations on
-  the page that we have and fade it in and out once you scroll around".
-- 2026-11-25: The pick check counts a stub only beside the rest of a
-  route's line. A route drawn whole as one part shorter than a stub is
-  listed as small, for information. Reason: the only two stubs it found
-  were the FreeRide and the MetroRide on the whole-district sheet, each
-  drawn whole as one 8 px dash, with nothing for it to be left over from.
-  Chris said go.
-- 2026-11-25: The opening view's glyphs are fetched by the page's head and
-  handed to the map, not preloaded, and the punctuation glyph files hold
-  only what a label can use (about 10 KB sent to about 2 KB each). Reason:
-  on Chris's iPhone the opening view was ready within 70 ms of the glyphs
-  arriving in each of four runs, and they arrived last: the timing readout
-  showed seven glyph and font requests where Chrome makes four, which reads
-  as Safari fetching the preloaded files again when the map asked. The drawing is
-  unchanged to the pixel (5 zooms, both themes).
-- 2026-11-25: The sheets are cut into vector tiles when the site is
-  published, not sent whole for the phone to cut, and the basemap's tiles
-  are the site's own (`basemap/`, from OpenFreeMap's planet file, trimmed to
-  what the style draws), not fetched from OpenFreeMap's tile server.
-  Offline, the page keeps the tiles of places looked at instead of every
-  sheet's whole drawing. Reason: on Chris's iPhone the opening waited on
-  the phone parsing and cutting the opening sheet and on a second
-  connection for the ground, and every sheet's whole file was downloaded
-  in the background (sheet 4's 4.85 MB). Chris: "Don't we also want to
-  serve the base map ourselves?" and "Yes, let's do that."
-- 2026-11-25: The map starts with the opening sheet's layers only and adds
-  the other sheets' layers once it is first ready, and the opening sets its
-  sheet without a move. Reason: the timing readout's map-worker rows on
-  Chris's iPhone showed each worker reading the whole style, two-thirds of
-  it for sheets not in view (37 to 158 ms a worker), and the opening's
-  380 ms move to the zoom the map was already at kept MapLibre from calling
-  the map ready until it ended (a reload ready at 785 ms, drawn by 664).
-  The drawing is unchanged to the pixel at 18 views in both themes, and a
-  step through every sheet gives the same layers in the same order.
-  Chris said go.
-- 2026-11-25: Sheets: a tap during a step's wait adds a step (#210). Each
-  tap on + or − counts from the sheet the map is going to, not the one
-  shown, clamped at the first and last sheets; − during a wait for + ends
-  it. The map goes one sheet at a time, each step waiting for its sheet.
-  The + and − keys go the same way instead of through MapLibre's own
-  keyboard zoom. Reason: three taps on + during a wait gave one step, since
-  each asked for the same next sheet. The checks wait while a step is held.
-- 2026-11-25: Sheets: + and − step when the finger lifts (#210), and the
-  click a browser makes of that tap is not counted again; a click with no
-  touch before it (a mouse, a key, a screen reader) steps as before.
-  Reason: on Chris's iPhone quick taps were lost; Safari makes no click of
-  a tap within about 300 ms of the last one.
-- 2026-11-26: The page head builds the map's drawing programs in a worker
-  (OffscreenCanvas, KHR_parallel_shader_compile) while the map downloads,
-  from the programs recorded from the map when the pictures are taken
-  (public/data/programs.json, kept in the offline copy; the publish check fails if they are from
-  another drawing or MapLibre). The head also asks at once for color.js and
-  often.js. Reason: on iPhone 17 Pros in AWS Device Farm that had never
-  opened the map, MapLibre building its ten programs at its first draw
-  blocked the page about 600 ms (Chris's own phone keeps them, so his runs
-  never showed it); with the worker, the time from the code arriving to a
-  live map fell from 864 and 941 ms to 586 to 655 ms in four runs, and
-  reloads are unchanged. Waiting on each program in the worker held up the
-  map's own first GL call and saved nothing, so the worker never waits on
-  them. Chris: find "what is causing it to be slower than it needs to be".
-- 2026-11-26: Steps keep making the other sheets' tiles ahead (main.js warm(),
-  which reaches into MapLibre's tile managers), and now go at once if a
-  MapLibre update takes away what it uses (canWarm). Reason: asked whether it
-  is worth what it costs a future maintainer, Chris had it measured. In 24
-  first visits on mini (headless, emulated 9 Mbps phone connection,
-  alternating), a step 3 s after the map appeared showed 0 blank frames and
-  finished in 0.79 s with it, against 11 to 15 of about 20 frames blank and
-  1.02 s without. A tap the moment the map appears waits about 1 s and
-  finishes later (1.75 s against 0.98 s), but with no blank frames. With the
-  internals renamed and no check, the step waited the whole 8 s cap before
-  going; test/maplibre-internals.test.mjs now fails when an update renames
-  them. Chris: "Do the second one" (measure it before deciding).
-- 2026-11-26: MapLibre 6.15.0 -> 6.19.0. The version stays pinned exactly, so
-  a rebuild never changes it on its own; it moves only by a change like this
-  one, checked before and after. Reason: it had not moved since the map was
-  built, four releases behind, and 6.16 fixes two iPhone faults that hit the
-  map from the Home Screen (it stopped loading after iOS shut down its
-  workers; it shrank to one pixel on return from the background). Checked: on
-  mini 18 views and 7 steps identical to 6.15 to the pixel; on the Mac in
-  WebKit (Safari 26's engine) at iPhone size, 20 views in light and dark
-  identical, opening and steps as fast, no new errors. Chris: "Update, with
-  the Mac check".
-- 2026-11-27: The Overpass font is swap-display, not block. Reason: on
-  Chris's iPhone at about 0.65 Mbit/s (the page's ?timing readout), the font
-  came in at 8.3 s with everything else, and the block-display "Loading…"
-  line kept the screen empty until 8.4 s. Holding the map's downloads until
-  the loading picture is in (#222, branch first-paint) showed the picture
-  much sooner on slow links but drew the map 0.3 s later on typical 4G; it
-  waits until real load times (Cloudflare Web Analytics) say how many
-  visits are on slow connections. Chris agreed: land the font change alone.
-- 2026-11-27: The built map (`public/data/`, `public/poster/`) is no longer
-  committed; `npm run deploy` uploads `public/` to Cloudflare Pages from mini
-  after the publish check, and a merge publishes nothing. Reason: the built
-  files were most of what each pull request changed, and Cloudflare's build
-  only re-checked what mini had already built.
-- 2026-11-27: Live, the route panel and route tracing, stop and station
-  panels with next departures and alerts, and search come to today's sheets
-  first, in a new milestone, v1.3 (#162, #13, #22, #238), built so the
-  zoomable map reuses them. Other times and Live tiers stay in v2.x until
-  #233 settles how they fit the zoomable map's drawings, since each drawing
-  holds one time's frequency classes and route lists. The v2 plan (#129) is
-  rewritten from the zoom trial, the consistency proposal and Chris's
-  answers of 2026-11-26. In order: the other-times decision (#233); the
-  groundwork, one lettering plan the build writes and the page draws
-  (#234); base-map names placed by our build (#235); streets that only
-  split and sizes as zoom rules (#155, with #81 moved out of Parked); what
-  carries between zooms (#156); then hand fixes that hold across zooms
-  (#64), landmark tints (#243), our own ground (#241) and area and river
-  lettering (#242), which Chris put next after the lettering; then
-  drawings at every whole zoom (#157), zooms 8.75 to 12 (#236), tiles
-  (#237), the page, checks, review and close. The zoom-14 sheet's express
-  braid is fixed on today's map first (#240; Chris, 2026-11-27). Reason:
-  since Classic left the site on 2026-11-21 the live map has no Live,
-  search or other times, and a tap gives a short card with no departures
-  ("What people can do", items 2 to 5); most of these sit on top of the
-  drawing rather than in it; and the plan of 2026-11-18 no longer
-  described the work the trial found. Chris: yes to both.
-- 2026-11-27: The project is moving to the zoomable map, so today's sheets
-  get only what carries over to it easily: search (#238), the route panel
-  with its frequency rows (#162, #22) and next departures and alert panels
-  (#13). Route tracing and Live vehicles wait for the zoomable map (#251,
-  in v2.x): tracing draws from the sheets' own route-line layers (#193) and
-  Live vehicles depend on how v2 serves its drawings (#237), so either
-  would be built twice. Each v1.3 piece is its own module under
-  `public/js/` that never reads sheet state (no sheet numbers, no sheet
-  layers, no step code); moving the map to a result or a card is one small
-  function, the only part v2 replaces. This narrows the v1.3 entry above of
-  the same day. Chris, about 15:30 MST.
-- 2026-11-27: Search on today's sheets (#238). The box is the top row, as
-  "Layout" has it, so the loading line and the keyboard's "List what's in
-  view" button moved under it, and a picked route from a link is framed
-  below it. A place search finds is ringed on the map: a tap marks its own
-  place with the finger, a search result has none. The "Lines" button is
-  not part of this; the keyboard's list of what is in view stays.
-- 2026-11-27: The route panel on today's sheets (#162) with weekday
-  rush-hour and evening rows (#22). The panel is folded under the picked
-  route's two-line card, so the card still covers as little of the map as
-  it did; "Times through the week" opens it. #22 was not blocked on #11:
-  the rows need two more measures per route, in windows DESIGN.md already
-  set, and #11 is the Key's time chooser. One-way rush service says "one
-  direction": the less-frequent-direction rule alone gave an express no
-  rush-hour figure at all.
-- 2026-11-27: The section "Four sheets" is now "Five sheets" (#229, phase 2).
-  The map has had five since sheet 0 joined (#152); entries above keep
-  their wording. Text that described the removed classic map's link
-  picture and tab title now says old classic links redirect.
-- 2026-11-27: The smooth-zoom trial's branch is `zoom-154-merge` (PR #224),
-  not `zoom-prototype-154`. On 2026-11-23 the trial's history was rewritten
-  without the tailnet addresses in its fix register, under the new name, and
-  the old branch left GitHub. Every commit of the old branch has a twin
-  there with the same change, so no work was lost.
-- 2026-11-27: Next departures on today's sheets (#13), scheduled first.
-  The build publishes every stop's timetable in small files and the page
-  works out "next" for today's real calendar, so nothing is rebuilt daily
-  and a holiday shows its own timetable. Scheduled times are clock times;
-  minutes are kept for live predictions, which are not built: RTD's
-  TripUpdate feed reaches the page only through the Live relay, and Live
-  waits for the zoomable map (#251). Alerts in panels are not built
-  either: the relay asks RTD for alerts only while someone has Live on.
+Moved verbatim to [docs/decision-log.md](docs/decision-log.md); add new entries there.
 
 ## Sources
 
-- Guo, Z. (2011). Mind the map! The impact of transit maps on path choice in
-  public transit. *Transportation Research Part A* 45(7).
-  [Working paper](https://wagner.nyu.edu/files/faculty/publications/Mind_the_Map_Guo_Zhan_2010.pdf)
-- Grison, Leprévost & Morgagni (2022). Do you believe in transit schematic
-  maps? [Listing](https://timetableworld.com/?p=29315)
-- Roberts, M. J. (2014). What's your theory of effective schematic map
-  design? [PDF](https://repository.essex.ac.uk/11368/1/Roberts-Theoretical.pdf)
-- Roberts & Rose (2016). Map-induced journey-planning biases for a simple
-  network. [PDF](https://repository.essex.ac.uk/17832/1/Roberts_Rose_TRA_2017.pdf);
-  Roberts, Gray & Lesnik (2017), preference versus performance.
-  [PDF](https://repository.essex.ac.uk/17237/1/1-s2.0-S1071581916300751-main.pdf)
-- Hochmair, Vienna route-choice experiment.
-  [Summary](https://nextcity.org/urbanist-news/frequency-and-real-time-info-help-transit-riders-most)
-- RTD (2016). Transit Service Policies & Standards, revised July 22, 2016.
-  [PDF](https://cdn.rtd-denver.com/image/upload/v1707247621/service-standards-7-2016_rg0fun.pdf)
-- DRCOG (2022). Denver Region Data Brief: the COVID-19 pandemic's effect on
-  high-frequency transit. [PDF](https://drcog.org/sites/default/files/acc/RPD-FL-DATABRIEFFREQUENCY-EN-ACC-24-06-14-V1.pdf)
-- Walker, J., frequent network maps.
-  [Coverage](https://www.geekwire.com/2012/seattle-redesigns-public-transit-maps-emphasis-frequency/)
-- Wessel, N., why trip planners aren't enough.
-  [Human Transit](https://humantransit.org/?p=21188)
-- Watkins et al. (2011). Where is my bus? *Transportation Research Part A*.
-  [Listing](https://iaorifors.com/paper/72407)
-- Brakewood, Macfarlane & Watkins (2015). Real-time information and bus
-  ridership in New York City. *Transportation Research Part C* 53.
-  [Listing](https://www.worldtransitresearch.info/research/5519)
-- Tang & Thakuriah (2012). Ridership effects of real-time bus information,
-  Chicago. *Transportation Research Part C* 22.
-  [Listing](https://www.worldtransitresearch.info/research/4150)
-- Farag & Lyons (2010, 2012), public transport information use.
-  [2010](https://uwe-repository.worktribe.com/OutputFile/984779),
-  [2012](https://uwe-repository.worktribe.com/index.php/OutputFile/999706)
-- Grotenhuis, Wiegmans & Rietveld (2007). Desired quality of integrated
-  multimodal travel information. *Transport Policy* 14(1).
-  [Listing](https://ideas.repec.org/a/eee/trapol/v14y2007i1p27-38.html)
-- Le-Klähn, Gerike & Hall (2014). Visitor users vs. non-users of public
-  transport: Munich.
-  [Listing](https://fis.tu-dresden.de/portal/en/publications/visitor-users-vs-nonusers-of-public-transport(935b5533-12cc-46bb-af35-cdb1656d0676).html)
-- Evans, G. (2009). The design and applications of the stop-specific bus map.
-  [PDF](https://icaci.org/files/documents/ICC_proceedings/ICC2009/html/refer/17_14.pdf)
-- Results of research into a new suburban bus map (1982).
-  [Listing](https://timetableworld.com/?p=29405)
-- Bast, Brosi & Storandt (2018). Efficient generation of geographically
-  accurate transit maps (LOOM).
-- Online maps surveyed (2026-11-01): TransLink's
-  [interactive map](https://experience.arcgis.com/experience/258b7d75a1d146e7bd4570bdbdf3713d)
-  and [system maps](https://www.translink.ca/schedules-and-maps/transit-system-maps);
-  RTD's [system map](https://www.rtd-denver.com/system-map); Metro Transit's
-  [schedules and maps](https://www.metrotransit.org/schedules-maps); TriMet's
-  [home page map](https://trimet.org/home/) and its
-  [release notes](https://support.trimet.org/hc/en-us/articles/4481465890971-TriMet-website-release-notes);
-  the MTA's [maps](https://www.mta.info/maps); Google Maps' transit layer.
-- Walker, J., on TriMet's frequent-network map and the history of frequent
-  network maps. [2015](https://humantransit.org/2015/10/new-trimet-map-focuses-more-heavily-on-the-frequent-network.html),
-  [2009](https://humantransit.org/2009/06/frequent-network-maps-an-obvious-idea-that-took-forever-to-happen.html);
-  on his own [Seattle](https://humantransit.org/?p=22774) and on
-  [Spokane's](https://humantransit.org/?p=22139) frequent network maps.
-- Labeling (read 2026-11-06 for "Where the labeling rules come from"):
-  Imhof, E. (1975). Positioning names on maps. *The American Cartographer*
-  2(2), as summarized with later practice in
-  [Labeling (map design)](https://en.wikipedia.org/wiki/Labeling_(map_design));
-  Brewer, C. (2015). *Designing Better Maps*, and Penn State's
-  [label placement](https://courses.ems.psu.edu/geog486/node/557) lesson
-  built on it; Kern & Brewer (2008) on Imhof's rules as the basis of
-  automated placement
-  ([Cartographic Perspectives 60](https://cartographicperspectives.org/index.php/journal/article/download/cp60-kern-brewer/pdf/1397));
-  Nöllenburg & Wolff (2011). Drawing and labeling high-quality metro maps by
-  mixed-integer programming. *IEEE TVCG* 17(5)
-  ([PDF](https://i11www.iti.kit.edu/extra/publications/nw-dlhqm-10.pdf));
-  Railway Technology, [Easy as A to B: the art of the transit map](https://www.railway-technology.com/features/featureeasy-as-a-to-b-the-art-of-the-transit-map-4215400/);
-  Halifax Transit's bus map redesign
-  ([SEGD](https://segd.org/projects/content-halifax-transit-bus-map-and-street-signage-redesign/));
-  Classifying the diversity of bus mapping systems
-  ([Glasgow](http://eprints.gla.ac.uk/150750/1/150750.pdf));
-  Bus route map design and cognitive load, *IJGI* 11(6):338
-  ([MDPI](https://www.mdpi.com/2220-9964/11/6/338));
-  Mapbox, [optimize map label placement](https://docs.mapbox.com/help/dive-deeper/optimize-map-label-placement/)
-  and Mapbox Streets v8's zoom tiers.
-  [PDF](https://ad-publications.informatik.uni-freiburg.de/SIGSPATIAL_transitmaps_2018.pdf)
+Moved verbatim to [docs/sources.md](docs/sources.md).

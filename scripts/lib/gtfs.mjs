@@ -101,6 +101,9 @@ export const iso = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
  * Pick a typical weekday, Saturday, and Sunday from the feed's own calendar.
  * Looks at the next eight weeks, skips dates with exceptions (holidays and
  * one-off changes), and uses the service pattern most of those days share.
+ * A feed can carry the next schedule weeks before it starts, so each kind of
+ * day stops looking at the first date that shares no service with the first
+ * one found: the schedule in effect, however few of its days are left.
  */
 export function representativeDates(text, today) {
   const calendar = readCsv(text['calendar.txt']);
@@ -112,6 +115,8 @@ export function representativeDates(text, today) {
   let day = parseYmd(ymd(today) > feedStart ? ymd(today) : feedStart);
 
   const patterns = Object.fromEntries(Object.keys(KINDS).map((k) => [k, new Map()]));
+  const current = {};
+  const replaced = new Set();
   for (let i = 0; i < 56 && ymd(day) <= feedEnd; i++, day = new Date(day.getTime() + 864e5)) {
     const date = ymd(day);
     if (exceptions.has(date)) continue;
@@ -120,6 +125,14 @@ export function representativeDates(text, today) {
       .map((c) => c.service_id)
       .sort();
     const kind = Object.keys(KINDS).find((k) => KINDS[k].includes(day.getUTCDay()));
+    if (replaced.has(kind)) continue;
+    if (services.length) {
+      current[kind] ??= new Set(services);
+      if (!services.some((s) => current[kind].has(s))) {
+        replaced.add(kind);
+        continue;
+      }
+    }
     const key = services.join(' ');
     const seen = patterns[kind].get(key) ?? { date, services, days: 0 };
     seen.days++;

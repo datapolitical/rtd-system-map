@@ -1,0 +1,908 @@
+{
+ "label": "candidate",
+ "base": "http://127.0.0.1:8792/",
+ "browserVersion": "140.0.7339.186",
+ "results": [
+  {
+   "view": "union-z16-phone-light",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": {
+    "width": 402,
+    "height": 655
+   },
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.00067,
+     39.7536
+    ]
+   },
+   "resourceTimingDrawingTiles": {
+    "count": 2,
+    "encodedBodySize": 36322,
+    "decodedBodySize": 80482
+   },
+   "resourceTimingByDir": {
+    "sheet-4": {
+     "count": 1,
+     "encoded": 15869,
+     "decoded": 35327
+    },
+    "sheet-3.5": {
+     "count": 1,
+     "encoded": 20453,
+     "decoded": 45155
+    }
+   },
+   "resourceTimingAllCount": 31,
+   "resourceTimingGeojsonSheetRequests": 0,
+   "responseDrawingTiles": {
+    "count": 2,
+    "decodedBodyBytesViaPlaywrightBody": 80482,
+    "contentEncodingSample": [
+     "gzip"
+    ]
+   },
+   "responseGeojsonSheetRequests": 0,
+   "timingSample": [
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6826/12434.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 16169,
+     "encodedBodySize": 15869,
+     "decodedBodySize": 35327
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-3.5/14/3413/6217.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 20753,
+     "encodedBodySize": 20453,
+     "decodedBodySize": 45155
+    }
+   ],
+   "responseSample": [
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6826/12434.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 35327
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-3.5/14/3413/6217.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 45155
+    }
+   ]
+  },
+  {
+   "view": "union-z16.6-desktop-dark",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.6/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": {
+    "width": 1440,
+    "height": 900
+   },
+   "camera": {
+    "zoom": 16.6,
+    "center": [
+     -105.00067,
+     39.7536
+    ]
+   },
+   "resourceTimingDrawingTiles": {
+    "count": 3,
+    "encodedBodySize": 50098,
+    "decodedBodySize": 110966
+   },
+   "resourceTimingByDir": {
+    "sheet-4": {
+     "count": 2,
+     "encoded": 29645,
+     "decoded": 65811
+    },
+    "sheet-3.5": {
+     "count": 1,
+     "encoded": 20453,
+     "decoded": 45155
+    }
+   },
+   "resourceTimingAllCount": 32,
+   "resourceTimingGeojsonSheetRequests": 0,
+   "responseDrawingTiles": {
+    "count": 3,
+    "decodedBodyBytesViaPlaywrightBody": 110966,
+    "contentEncodingSample": [
+     "gzip"
+    ]
+   },
+   "responseGeojsonSheetRequests": 0,
+   "timingSample": [
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6826/12434.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 16169,
+     "encodedBodySize": 15869,
+     "decodedBodySize": 35327
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12434.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 14076,
+     "encodedBodySize": 13776,
+     "decodedBodySize": 30484
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-3.5/14/3413/6217.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 20753,
+     "encodedBodySize": 20453,
+     "decodedBodySize": 45155
+    }
+   ],
+   "responseSample": [
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6826/12434.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 35327
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12434.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 30484
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-3.5/14/3413/6217.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 45155
+    }
+   ]
+  },
+  {
+   "view": "busheavy-z16-phone-dark",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": {
+    "width": 402,
+    "height": 655
+   },
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -104.98706,
+     39.74157
+    ]
+   },
+   "resourceTimingDrawingTiles": {
+    "count": 8,
+    "encodedBodySize": 84205,
+    "decodedBodySize": 185415
+   },
+   "resourceTimingByDir": {
+    "sheet-4": {
+     "count": 4,
+     "encoded": 30370,
+     "decoded": 66413
+    },
+    "sheet-3.5": {
+     "count": 4,
+     "encoded": 53835,
+     "decoded": 119002
+    }
+   },
+   "resourceTimingAllCount": 47,
+   "resourceTimingGeojsonSheetRequests": 0,
+   "responseDrawingTiles": {
+    "count": 8,
+    "decodedBodyBytesViaPlaywrightBody": 185415,
+    "contentEncodingSample": [
+     "gzip"
+    ]
+   },
+   "responseGeojsonSheetRequests": 0,
+   "timingSample": [
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12435.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 10789,
+     "encodedBodySize": 10489,
+     "decodedBodySize": 23524
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12436.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 7278,
+     "encodedBodySize": 6978,
+     "decodedBodySize": 14697
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6828/12435.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 7073,
+     "encodedBodySize": 6773,
+     "decodedBodySize": 14637
+    }
+   ],
+   "responseSample": [
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12435.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 23524
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12436.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 14697
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6828/12435.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 14637
+    }
+   ]
+  },
+  {
+   "view": "union-z10-phone-light",
+   "url": "http://127.0.0.1:8792/?theme=light#10/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": {
+    "width": 402,
+    "height": 655
+   },
+   "camera": {
+    "zoom": 10,
+    "center": [
+     -105.00067,
+     39.7536
+    ]
+   },
+   "resourceTimingDrawingTiles": {
+    "count": 9,
+    "encodedBodySize": 281435,
+    "decodedBodySize": 634295
+   },
+   "resourceTimingByDir": {
+    "sheet-1": {
+     "count": 2,
+     "encoded": 75291,
+     "decoded": 170700
+    },
+    "sheet-0": {
+     "count": 1,
+     "encoded": 24107,
+     "decoded": 57872
+    },
+    "sheet-1.5": {
+     "count": 6,
+     "encoded": 182037,
+     "decoded": 405723
+    }
+   },
+   "resourceTimingAllCount": 58,
+   "resourceTimingGeojsonSheetRequests": 0,
+   "responseDrawingTiles": {
+    "count": 9,
+    "decodedBodyBytesViaPlaywrightBody": 634295,
+    "contentEncodingSample": [
+     "gzip"
+    ]
+   },
+   "responseGeojsonSheetRequests": 0,
+   "timingSample": [
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-1/9/106/194.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 40214,
+     "encodedBodySize": 39914,
+     "decodedBodySize": 90125
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-1/9/106/193.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 35677,
+     "encodedBodySize": 35377,
+     "decodedBodySize": 80575
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-0/7/26/48.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 24407,
+     "encodedBodySize": 24107,
+     "decodedBodySize": 57872
+    }
+   ],
+   "responseSample": [
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-1/9/106/194.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 90125
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-1/9/106/193.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 80575
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-0/7/26/48.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 57872
+    }
+   ]
+  },
+  {
+   "view": "union-z8.75-desktop-light",
+   "url": "http://127.0.0.1:8792/?theme=light#8.75/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": {
+    "width": 1440,
+    "height": 900
+   },
+   "camera": {
+    "zoom": 8.75,
+    "center": [
+     -105.00067,
+     39.7536
+    ]
+   },
+   "resourceTimingDrawingTiles": {
+    "count": 17,
+    "encodedBodySize": 307587,
+    "decodedBodySize": 800834
+   },
+   "resourceTimingByDir": {
+    "sheet-0": {
+     "count": 2,
+     "encoded": 48214,
+     "decoded": 115683
+    },
+    "sheet-1": {
+     "count": 15,
+     "encoded": 259373,
+     "decoded": 685151
+    }
+   },
+   "resourceTimingAllCount": 92,
+   "resourceTimingGeojsonSheetRequests": 0,
+   "responseDrawingTiles": {
+    "count": 17,
+    "decodedBodyBytesViaPlaywrightBody": 800834,
+    "contentEncodingSample": [
+     "gzip"
+    ]
+   },
+   "responseGeojsonSheetRequests": 0,
+   "timingSample": [
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-0/7/26/48.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 24407,
+     "encodedBodySize": 24107,
+     "decodedBodySize": 57872
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-0/7/27/48.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 24407,
+     "encodedBodySize": 24107,
+     "decodedBodySize": 57811
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-1/9/106/194.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 40214,
+     "encodedBodySize": 39914,
+     "decodedBodySize": 90125
+    }
+   ],
+   "responseSample": [
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-0/7/26/48.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 57872
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-0/7/27/48.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 57811
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-1/9/106/194.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 90125
+    }
+   ]
+  },
+  {
+   "view": "union-z16-desktop-light",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": {
+    "width": 1440,
+    "height": 900
+   },
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.00067,
+     39.7536
+    ]
+   },
+   "resourceTimingDrawingTiles": {
+    "count": 5,
+    "encodedBodySize": 72298,
+    "decodedBodySize": 157736
+   },
+   "resourceTimingByDir": {
+    "sheet-4": {
+     "count": 3,
+     "encoded": 37181,
+     "decoded": 81516
+    },
+    "sheet-3.5": {
+     "count": 2,
+     "encoded": 35117,
+     "decoded": 76220
+    }
+   },
+   "resourceTimingAllCount": 37,
+   "resourceTimingGeojsonSheetRequests": 0,
+   "responseDrawingTiles": {
+    "count": 5,
+    "decodedBodyBytesViaPlaywrightBody": 157736,
+    "contentEncodingSample": [
+     "gzip"
+    ]
+   },
+   "responseGeojsonSheetRequests": 0,
+   "timingSample": [
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6826/12434.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 16169,
+     "encodedBodySize": 15869,
+     "decodedBodySize": 35327
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6825/12434.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 7836,
+     "encodedBodySize": 7536,
+     "decodedBodySize": 15705
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12434.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 14076,
+     "encodedBodySize": 13776,
+     "decodedBodySize": 30484
+    }
+   ],
+   "responseSample": [
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6826/12434.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 35327
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12434.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 30484
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6825/12434.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 15705
+    }
+   ]
+  },
+  {
+   "view": "civic-z16-desktop-dark",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": {
+    "width": 1440,
+    "height": 900
+   },
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -104.98706,
+     39.74157
+    ]
+   },
+   "resourceTimingDrawingTiles": {
+    "count": 8,
+    "encodedBodySize": 84205,
+    "decodedBodySize": 185415
+   },
+   "resourceTimingByDir": {
+    "sheet-4": {
+     "count": 4,
+     "encoded": 30370,
+     "decoded": 66413
+    },
+    "sheet-3.5": {
+     "count": 4,
+     "encoded": 53835,
+     "decoded": 119002
+    }
+   },
+   "resourceTimingAllCount": 47,
+   "resourceTimingGeojsonSheetRequests": 0,
+   "responseDrawingTiles": {
+    "count": 8,
+    "decodedBodyBytesViaPlaywrightBody": 185415,
+    "contentEncodingSample": [
+     "gzip"
+    ]
+   },
+   "responseGeojsonSheetRequests": 0,
+   "timingSample": [
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12435.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 10789,
+     "encodedBodySize": 10489,
+     "decodedBodySize": 23524
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12436.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 7278,
+     "encodedBodySize": 6978,
+     "decodedBodySize": 14697
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-4/15/6828/12435.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 7073,
+     "encodedBodySize": 6773,
+     "decodedBodySize": 14637
+    }
+   ],
+   "responseSample": [
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12435.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 23524
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6827/12436.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 14697
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-4/15/6828/12435.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 14637
+    }
+   ]
+  },
+  {
+   "view": "raillong-se-z14-phone-light",
+   "url": "http://127.0.0.1:8792/?theme=light#14/39.70719/-104.85352",
+   "theme": "light",
+   "viewport": {
+    "width": 402,
+    "height": 655
+   },
+   "camera": {
+    "zoom": 14,
+    "center": [
+     -104.85352,
+     39.70719
+    ]
+   },
+   "resourceTimingDrawingTiles": {
+    "count": 12,
+    "encodedBodySize": 92929,
+    "decodedBodySize": 186583
+   },
+   "resourceTimingByDir": {
+    "sheet-3": {
+     "count": 4,
+     "encoded": 24604,
+     "decoded": 46390
+    },
+    "sheet-2.5": {
+     "count": 4,
+     "encoded": 59261,
+     "decoded": 124572
+    },
+    "sheet-3.5": {
+     "count": 4,
+     "encoded": 9064,
+     "decoded": 15621
+    }
+   },
+   "resourceTimingAllCount": 53,
+   "resourceTimingGeojsonSheetRequests": 0,
+   "responseDrawingTiles": {
+    "count": 12,
+    "decodedBodyBytesViaPlaywrightBody": 186583,
+    "contentEncodingSample": [
+     "gzip"
+    ]
+   },
+   "responseGeojsonSheetRequests": 0,
+   "timingSample": [
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-3/13/1709/3109.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 5372,
+     "encodedBodySize": 5072,
+     "decodedBodySize": 9364
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-3/13/1709/3110.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 5618,
+     "encodedBodySize": 5318,
+     "decodedBodySize": 9573
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-3/13/1710/3109.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 7664,
+     "encodedBodySize": 7364,
+     "decodedBodySize": 14199
+    }
+   ],
+   "responseSample": [
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-3/13/1709/3109.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 9364
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-3/13/1709/3110.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 9573
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-3/13/1710/3109.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 14199
+    }
+   ]
+  },
+  {
+   "view": "raillong-se-z15-desktop-dark",
+   "url": "http://127.0.0.1:8792/?theme=dark#15/39.70719/-104.85352",
+   "theme": "dark",
+   "viewport": {
+    "width": 1440,
+    "height": 900
+   },
+   "camera": {
+    "zoom": 15,
+    "center": [
+     -104.85352,
+     39.70719
+    ]
+   },
+   "resourceTimingDrawingTiles": {
+    "count": 16,
+    "encodedBodySize": 49335,
+    "decodedBodySize": 91605
+   },
+   "resourceTimingByDir": {
+    "sheet-3.5": {
+     "count": 4,
+     "encoded": 9064,
+     "decoded": 15621
+    },
+    "sheet-3": {
+     "count": 4,
+     "encoded": 24604,
+     "decoded": 46390
+    },
+    "sheet-4": {
+     "count": 8,
+     "encoded": 15667,
+     "decoded": 29594
+    }
+   },
+   "resourceTimingAllCount": 57,
+   "resourceTimingGeojsonSheetRequests": 0,
+   "responseDrawingTiles": {
+    "count": 16,
+    "decodedBodyBytesViaPlaywrightBody": 91605,
+    "contentEncodingSample": [
+     "gzip"
+    ]
+   },
+   "responseGeojsonSheetRequests": 0,
+   "timingSample": [
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-3.5/14/3419/6219.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 2237,
+     "encodedBodySize": 1937,
+     "decodedBodySize": 3055
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-3.5/14/3419/6220.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 1921,
+     "encodedBodySize": 1621,
+     "decodedBodySize": 2669
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-3.5/14/3420/6219.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 3395,
+     "encodedBodySize": 3095,
+     "decodedBodySize": 5792
+    }
+   ],
+   "responseSample": [
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-3.5/14/3419/6219.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 3055
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-3.5/14/3419/6220.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 2669
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-3.5/14/3420/6219.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 5792
+    }
+   ]
+  },
+  {
+   "view": "raillong-se-z12.5-phone-dark",
+   "url": "http://127.0.0.1:8792/?theme=dark#12.5/39.70719/-104.85352",
+   "theme": "dark",
+   "viewport": {
+    "width": 402,
+    "height": 655
+   },
+   "camera": {
+    "zoom": 12.5,
+    "center": [
+     -104.85352,
+     39.70719
+    ]
+   },
+   "resourceTimingDrawingTiles": {
+    "count": 10,
+    "encodedBodySize": 178482,
+    "decodedBodySize": 386348
+   },
+   "resourceTimingByDir": {
+    "sheet-2": {
+     "count": 1,
+     "encoded": 42355,
+     "decoded": 97636
+    },
+    "sheet-1.5": {
+     "count": 1,
+     "encoded": 52262,
+     "decoded": 117750
+    },
+    "sheet-2.5": {
+     "count": 4,
+     "encoded": 59261,
+     "decoded": 124572
+    },
+    "sheet-3": {
+     "count": 4,
+     "encoded": 24604,
+     "decoded": 46390
+    }
+   },
+   "resourceTimingAllCount": 64,
+   "resourceTimingGeojsonSheetRequests": 0,
+   "responseDrawingTiles": {
+    "count": 10,
+    "decodedBodyBytesViaPlaywrightBody": 386348,
+    "contentEncodingSample": [
+     "gzip"
+    ]
+   },
+   "responseGeojsonSheetRequests": 0,
+   "timingSample": [
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-2/11/427/777.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 42655,
+     "encodedBodySize": 42355,
+     "decodedBodySize": 97636
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-1.5/10/213/388.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 52562,
+     "encodedBodySize": 52262,
+     "decodedBodySize": 117750
+    },
+    {
+     "name": "http://127.0.0.1:8792/tiles/sheet-2.5/12/854/1554.pbf",
+     "initiatorType": "fetch",
+     "transferSize": 20110,
+     "encodedBodySize": 19810,
+     "decodedBodySize": 42916
+    }
+   ],
+   "responseSample": [
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-2/11/427/777.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 97636
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-2.5/12/854/1554.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 42916
+    },
+    {
+     "url": "http://127.0.0.1:8792/tiles/sheet-1.5/10/213/388.pbf",
+     "status": 200,
+     "contentEncoding": "gzip",
+     "contentLengthHeader": null,
+     "bodyLen": 117750
+    }
+   ]
+  }
+ ]
+}

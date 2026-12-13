@@ -3,7 +3,7 @@
 Read [DESIGN.md](DESIGN.md) before changing the map, interface, or data
 pipeline. It is the source of truth for the objective, audience, data sources,
 visual design, and milestones. If a decision changes, update DESIGN.md and add
-a line to its decision log in the same change.
+a line to docs/decision-log.md in the same change.
 
 Never write a real server or tailnet address into a committed file; the repo
 is public. Read it from `RTD_REVIEW_ORIGIN` or `RTD_SITE_URL`, or write a path
@@ -17,14 +17,14 @@ RTD's data at build time so RTD's changes flow through with no code change
 
 - `npm run build:data` downloads RTD's public ArcGIS layers and GTFS into
   `public/data/` and takes the loading pictures. It runs on our own machine,
-  by hand, and its output (`public/data/`, `public/poster/`) is not committed
+  by hand, and its output (`public/data/`) is not committed
   (DESIGN.md, Rule 2). `npm run build:sheets` redraws the sheets and pictures
   from the data on disk, for a drawing change without RTD's newer data.
   `npm run build` runs the publish check: it fails if the built data wasn't
   made by the code beside it. `npm run deploy` runs that check and uploads
   `public/` to Cloudflare Pages: from a branch it makes a preview at
   `<branch>.rtd-system-map.pages.dev`, from `main` it publishes the live site.
-  A merge publishes nothing. The smooth-zoom trial is never committed.
+  A merge publishes nothing.
   `refresh/watch.mjs` sends the phone alert when RTD changes.
 - `npm run dev` serves the site locally with `wrangler pages dev` on port 8788;
   `npm run dev:live` runs the Live relay (a Durable Object in `live/`) beside
@@ -67,17 +67,18 @@ we are" section from them (closed issues show as done).
   out, with a work log kept as it happens. Rebuilding for RTD's new data and
   what watches the live site are in [docs/upkeep.md](docs/upkeep.md).
 - Read [docs/development.md](docs/development.md) for the branch boundaries.
-  `main` owns the current sheet map; `zoom-154-merge` owns smooth-zoom
-  experiments; `classic-archive` preserves the earlier application. Do not
-  merge the archive back into main or restore Classic under `public/`.
-  Fix shared/current-map faults on main first, then bring main into the
-  smooth-zoom branch. Its preview and checks must explicitly exercise `/zoom/`.
+  `main` owns the one continuous map; `classic-archive` preserves the earlier
+  application. Do not merge the archive back into main or restore Classic
+  under `public/`. The smooth-zoom trial is retired; `/zoom/` is gone, with no redirect.
 - `npm run check` checks the current sheet map. `check:classic*` requires an
   explicitly selected archive server and never substitutes for a current-map check.
 
-- The bar is a map that is both useful and beautiful. Visual work isn't done
-  until it is both. Put visual criteria in every builder brief and every
-  review.
+- The bar is a map that is accurate first, then a pleasure to use, and
+  beautiful (DESIGN.md, Principles 1 and 2). "Looks great" includes how it
+  feels: smooth pans and zooms, taps that answer at once, nothing popping in.
+  Work isn't done until it is all of these. Put visual criteria and in-use
+  criteria (what runs on every pan, zoom and refresh, and its measured cost
+  against "Smooth in use") in every builder brief and every review.
 - Several sessions share a checkout and switch its branch without warning.
   Do feature work in its own worktree (`git worktree add`), and check
   `git branch --show-current` in the same command as `git commit`.

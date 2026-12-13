@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly screen checks: start the Mac job, wait, update the findings list (qa/screen/nightly-start.sh)
+
+[Service]
+Type=oneshot
+# RTD_COORDINATOR and RTD_MAC_RESULTS (and optionally RTD_REPO, RTD_SCREEN_STORE) are set in this file, kept outside the repository.
+EnvironmentFile=%h/.config/rtd-screen.env
+WorkingDirectory=%h/rtd-system-map-main
+ExecStart=%h/rtd-system-map-main/qa/screen/nightly-start.sh
+# The script waits for the job: up to its limit plus 15 minutes.
+TimeoutStartSec=100min

@@ -1,0 +1,88 @@
+// Live 1's drawing and status rules. All route facts come from the build.
+import { pillText } from './age.js';
+import { POLL_MS, STALE_S, routeOf, vehicle } from './realtime.js';
+import { offTrack } from './track.js';
+
+export const TRAINS_FROM = 9.75;
+export const NUMBERS_FROM = 12;
+export const OFF_TRACK_M = 200;
+export const OFF_TRACK_OPACITY = 0.45;
+export const QUIET_MS = POLL_MS * 4;
+export const WAIT_MS = 10_000;
+export const REST_MS = 600;
+export const NOTE_MS = 7000;
+
+/** Age uses the feed's own timestamp; receipt of an old cached snapshot cannot freshen it. */
+export const positionAge = (latest, now) => latest?.vehicles?.at > 0 ? Math.max(0, now / 1000 - latest.vehicles.at) : null;
+
+export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false, preparing = false }) {
+  const age = positionAge(latest, now);
+  const stale = age != null && age > STALE_S;
+  const problem = failed || latest?.problem?.feeds?.includes('vehicles');
+  const alertsProblem = latest?.problem?.feeds?.includes('alerts');
+  let line = null;
+  if (incompatible) line = 'Live needs a newer version of this page. Reload to get it.';
+  else if (unavailable) line = 'Live positions can’t be drawn right now. Try Live again.';
+  else if (problem) line = age == null ? 'Live positions aren’t loading right now.' : 'Live positions aren’t loading. Showing the last positions.';
+  else if (stale) line = `Live positions last updated ${pillText(age).slice(6)}. Waiting for an update.`;
+  else if (preparing) line = waited < WAIT_MS ? 'Loading live positions…' : 'Live positions can’t be drawn right now. Try Live again.';
+  else if (age == null) line = waited < WAIT_MS ? 'Loading live positions…' : 'Live positions aren’t loading right now.';
+  // Last, and only with alerts on the map to go stale: a feed hiccup that leaves nothing to
+  // draw is not worth a line, and positions being late or missing matter more.
+  else if (alertsProblem && latest.alerts?.list?.length) line = 'Live alerts aren’t loading right now. Positions are unaffected.';
+  else if (!latest.vehicles.list.length) line = 'No live positions reported right now.';
+  return { age, stale, line, pulse: age != null && !stale && !problem && !incompatible && !unavailable && !preparing, text: pillText(age) };
+}
+
+/** Only vehicles on a known route with a recent individual report belong in a snapshot. */
+const unmatched = new Set();
+
+export function vehicleSnapshot(latest, routes, aliases, tracks, warn = console.warn) {
+  const snapshot = latest?.vehicles;
+  const features = [], vehicles = [];
+  for (const row of snapshot?.list ?? []) {
+    const v = vehicle(row);
+    if (!Number.isFinite(v.lon) || !Number.isFinite(v.lat) || Math.abs(v.lon) > 180 || Math.abs(v.lat) > 90 || !(v.at > 0) || snapshot.at - v.at > STALE_S) continue;
+    const route = routeOf(v.route, aliases, (r) => routes.has(r));
+    if (!route && v.route && !unmatched.has(v.route)) {
+      unmatched.add(v.route); // names only, once per page load
+      warn(`live: no map route for realtime route name ${v.route}`);
+    }
+    const r = routes.get(route);
+    if (!r || !['rail', 'bus'].includes(r.mode)) continue;
+    const off = r.mode === 'rail' && offTrack(tracks, route, v.lon, v.lat, OFF_TRACK_M);
+    const at = [v.lon, v.lat], bearing = Number.isFinite(v.bearing) ? v.bearing : null;
+    features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: at }, properties: {
+      id: v.id, route, mode: r.mode, bearing: Number.isFinite(v.bearing) ? v.bearing : 0, headingKnown: Number.isFinite(v.bearing), off,
+    } });
+    // Go consumes the same accepted reports. Decoding the rows and rebuilding eligibility
+    // maps again in its getter cost ~3 ms per update at CPU x4 (#485).
+    vehicles.push({ id: v.id, route, mode: r.mode, at, bearing, trip: v.trip || null });
+  }
+  return { features, vehicles };
+}
+
+export function vehicleFeatures(...args) { return vehicleSnapshot(...args).features; }
+
+/** Debounced, expiring guidance; a loading/failure line always has priority.
+ * Every vehicle is drawn at every zoom (2026-12-09); the only note left is
+ * that route numbers begin at zoom 12, shown at most once per Live session. */
+export function zoomGuidance() {
+  let noted = -1, resting = 0, expires = 0, line = null;
+  return {
+    reset() { noted = -1; resting = 0; expires = 0; line = null; },
+    moved(now) { resting = now + REST_MS; },
+    read(zoom, now, { blocked = false, moving = false } = {}) {
+      if (blocked) { noted = -1; line = null; return null; }
+      if (now >= expires) line = null;
+      if (moving || now < resting) return line;
+      const next = zoom < NUMBERS_FROM ? 0 : 1;
+      if (next !== noted) {
+        noted = next;
+        line = zoom < NUMBERS_FROM ? 'Zoom in for route numbers.' : null;
+        expires = now + NOTE_MS;
+      }
+      return line;
+    },
+  };
+}

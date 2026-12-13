@@ -1,0 +1,71 @@
+{
+ "kinds": {
+  "end-detached": {
+   "pool": 33,
+   "sampled": 25,
+   "keys": [
+    "end-detached|3.5|W#89",
+    "end-detached|2|B#89",
+    "end-detached|1.5|C#89",
+    "end-detached|0|G#222",
+    "end-detached|4|G#89",
+    "end-detached|2|W#89",
+    "end-detached|4|A#89",
+    "end-detached|1|E#89",
+    "end-detached|1|E#250",
+    "end-detached|0|C#64",
+    "end-detached|1.5|G#89",
+    "end-detached|3|T#1",
+    "end-detached|2|E#89",
+    "end-detached|1|R#250",
+    "end-detached|4|T#1",
+    "end-detached|2|G#89",
+    "end-detached|1|A#89",
+    "end-detached|1.5|N#89",
+    "end-detached|4|N#89",
+    "end-detached|0|E#250",
+    "end-detached|1.5|A#89",
+    "end-detached|1|N#89",
+    "end-detached|1.5|E#250",
+    "end-detached|0|N#256",
+    "end-detached|4|B#89"
+   ]
+  },
+  "line-wobble": {
+   "pool": 8,
+   "sampled": 8,
+   "keys": [
+    "line-wobble|1|W",
+    "line-wobble|0|A",
+    "line-wobble|4|A",
+    "line-wobble|0|W",
+    "line-wobble|2|W",
+    "line-wobble|0|R",
+    "line-wobble|0|T",
+    "line-wobble|1.5|W"
+   ]
+  },
+  "line-gap": {
+   "pool": 3,
+   "sampled": 3,
+   "keys": [
+    "line-gap|0|C@18,12",
+    "line-gap|1|A@7,9",
+    "line-gap|0|C@2,12"
+   ]
+  },
+  "mark-off-line": {
+   "pool": 2,
+   "sampled": 2,
+   "keys": [
+    "mark-off-line|0|station#231",
+    "mark-off-line|0|station#228"
+   ]
+  }
+ },
+ "sheet": {
+  "file": "qa/screen/notes/lines/judged-lines.jpg",
+  "bytes": 142745,
+  "quality": 38
+ }
+}

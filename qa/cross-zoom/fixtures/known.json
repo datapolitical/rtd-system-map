@@ -1,0 +1,143 @@
+[
+  {
+    "pin": "cross-zoom-quebec-terminal",
+    "fixture": "aurora-terminal.json",
+    "claim": "terminal",
+    "routes": [
+      "73",
+      "83"
+    ],
+    "cases": [
+      {
+        "coarse": "coarse",
+        "finer": "finer",
+        "zoom": 0,
+        "evidence": [
+          "gtfs"
+        ]
+      }
+    ]
+  },
+  {
+    "pin": "cross-zoom-11-monaco-detour",
+    "fixture": "monaco-route11.json",
+    "claim": "corridor",
+    "routes": [
+      "11"
+    ],
+    "cases": [
+      {
+        "coarse": "coarse",
+        "finer": "finer",
+        "zoom": 0,
+        "evidence": [
+          "fine",
+          "gtfs"
+        ]
+      }
+    ]
+  },
+  {
+    "pin": "cross-zoom-135-chambers-detour",
+    "fixture": "route135-chambers.json",
+    "claim": "corridor",
+    "routes": [
+      "135"
+    ],
+    "cases": [
+      {
+        "coarse": "widest",
+        "finer": "wide",
+        "zoom": 0,
+        "evidence": [
+          "gtfs"
+        ]
+      },
+      {
+        "coarse": "coarse",
+        "finer": "finer",
+        "zoom": 1,
+        "evidence": [
+          "fine",
+          "gtfs"
+        ]
+      }
+    ]
+  },
+  {
+    "pin": "cross-zoom-483-chambers-detour",
+    "fixture": "route483-chambers.json",
+    "claim": "corridor",
+    "routes": [
+      "483"
+    ],
+    "cases": [
+      {
+        "coarse": "coarse",
+        "finer": "finer",
+        "zoom": 0,
+        "evidence": [
+          "fine",
+          "gtfs"
+        ]
+      }
+    ]
+  },
+  {
+    "pin": "cross-zoom-selected-23",
+    "fixture": "selected-23.json",
+    "claim": "corridor",
+    "routes": [
+      "23"
+    ],
+    "cases": [
+      {
+        "coarse": "coarse",
+        "finer": "finer",
+        "zoom": 0,
+        "evidence": [
+          "fine",
+          "gtfs"
+        ]
+      }
+    ]
+  },
+  {
+    "pin": "cross-zoom-selected-80",
+    "fixture": "selected-80.json",
+    "claim": "corridor",
+    "routes": [
+      "80"
+    ],
+    "cases": [
+      {
+        "coarse": "coarse",
+        "finer": "finer",
+        "zoom": 0,
+        "evidence": [
+          "fine",
+          "gtfs"
+        ]
+      }
+    ]
+  },
+  {
+    "pin": "cross-zoom-selected-206",
+    "fixture": "selected-206.json",
+    "claim": "corridor",
+    "routes": [
+      "206"
+    ],
+    "cases": [
+      {
+        "coarse": "coarse",
+        "finer": "finer",
+        "zoom": 0,
+        "evidence": [
+          "fine",
+          "gtfs"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,367 @@
+{
+ "model": "claude-opus-5-5",
+ "callsNote": "see stats",
+ "critique": {
+  "views": [
+   "dark|pin-p01-8.9",
+   "light|pin-p01-8.9",
+   "dark|pin-p05-cc",
+   "light|pin-p05-cc",
+   "dark|pin-p05-osage",
+   "light|pin-p05-osage",
+   "dark|shot-5"
+  ],
+  "works": [
+   "Overview (pin-p01-8.9, dark and light): the rail lines are bright and thick, and the bus grid is muted behind them, so a first-time rider sees the rail backbone right away.",
+   "Overview: each end of the line has its name plus a coloured letter bullet (N Eastlake/124th, C Littleton/Mineral, G Wheat Ridge/Ward Road, A Denver Airport). A rider can tell where each line goes without a legend.",
+   "Union Station (pin-p05-cc, pin-p05-osage, shot-5): the row of line bullets under 'Union Station' (A B G N C E W) says plainly that this is the main transfer point and which lines stop there.",
+   "Line bullets repeat along the lines (B, G, N, A, C, E in pin-p05-cc and shot-5), so a rider who zooms in partway along a line still knows which line it is.",
+   "The station marks follow a clear rule: white bars across shared tracks and dots on single-line tracks. A rider can see where several lines share a platform.",
+   "pin-p05-osage: bus route numbers are written along the streets (19, 52; 38, 43; 8; 28). This shows which bus runs on which street without tapping.",
+   "Both themes keep the same line colours and the same layout, so a rider can switch themes without having to learn the map again.",
+   "The search bar and the map controls are large, simple, and placed where a phone user expects them."
+  ],
+  "doesNotWork": [
+   "Overview, dark (pin-p01-8.9): the blue bus network is nearly as bright and thick as the rail lines, especially the routes outside town and the dashed ones. The rail lines and the street grid blur together.",
+   "The pink regional or express bus lines (FF, I-70 EXPR, the pink line from the northwest in the overview) look like rail lines. They are thick, have their own colour and carry track-like dashes, so a rider may think they are trains.",
+   "Dashed blue, dashed pink and solid lines mean different things, but no key explains them in any view.",
+   "The 15TH & 17TH ST box with X / Y / Z chips (pin-p05-osage, dark and light) is not explained. A first-time rider won't know what X, Y and Z mean or which streets they are on.",
+   "Station name sizes vary with no clear reason in pin-p05-cc: Alameda, Evans and Pecos Jct are large, while 41st/Fox, Louisiana/Pearl, University of Denver, 38th/Blake and Clear Creek/Federal are tiny. Busy stations look less important than quiet ones.",
+   "Some line colours are hard to tell apart in dark mode: red vs orange where the C, D and E lines run together, magenta N vs purple E, and cyan A vs teal W. On a dark background these depend on small differences in shade.",
+   "Union Station's name and bullets sit away from the station capsule in pin-p05-osage and pin-p05-cc. The A and N bullets near the capsule look like a separate station.",
+   "Rail station names compete with area names (DENVER, AURORA, COMMERCE CITY) and road names (I-25, US 6, I-70) that are drawn in a similar style. In shot-5, 'Perry' sits on a dashed highway next to 'US 6'.",
+   "At the overview level (pin-p01-8.9), Union Station gets no stronger mark than any other point, even though it is where all the lines meet.",
+   "The Network / Live / Go buttons are unclear to a first-time rider. Nothing says what 'Go' does."
+  ],
+  "biggestFixes": [
+   {
+    "claim": "Push the bus network further back in dark mode: thinner, dimmer, lower contrast. Rail lines should be the only bold coloured lines at city zoom.",
+    "view": "dark pin-p01-8.9"
+   },
+   {
+    "claim": "Restyle the regional and express buses (FF, RX, I-70 EXPR) so they can't be taken for rail. Use the same colour family as the other buses, or a thin line marked 'bus', and drop the track-like dashes.",
+    "view": "dark pin-p05-cc / shot-5 / light pin-p01-8.9"
+   },
+   {
+    "claim": "Make the 15th & 17th St box self-explanatory. Say what X, Y and Z mean (which street or direction), or show the groups on the map itself.",
+    "view": "dark pin-p05-osage / light pin-p05-osage"
+   },
+   {
+    "claim": "Set station name sizes by how important the station is: transfer stations and end stations largest, all other rail stops at one readable size. Stops like 41st/Fox and University of Denver should not be tiny while Evans is large.",
+    "view": "dark pin-p05-cc / light pin-p05-cc"
+   },
+   {
+    "claim": "Keep the Union Station name, its bullet row and the station capsule together as one unit, and give Union Station a stronger mark at overview zoom.",
+    "view": "dark pin-p05-osage / light pin-p01-8.9"
+   },
+   {
+    "claim": "Add a small key (collapsible is fine) that explains rail vs bus, dashed lines and the station marks.",
+    "view": "light pin-p01-8.9"
+   },
+   {
+    "claim": "Spread the dark-mode line colours further apart (red vs orange, N magenta vs E purple, A cyan vs W teal), or add outlines or labels where lines run side by side.",
+    "view": "dark pin-p05-cc / shot-5"
+   },
+   {
+    "claim": "Make area and road names clearly different from station names: lighter weight, letter-spaced, muted colour.",
+    "view": "shot-5"
+   }
+  ],
+  "verified": [
+   {
+    "claim": "Push the bus network further back in dark mode: thinner, dimmer, lower contrast. Rail lines should be the only bold coloured lines at city zoom.",
+    "view": "dark pin-p01-8.9",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Restyle the regional and express buses (FF, RX, I-70 EXPR) so they can't be taken for rail. Use the same colour family as the other buses, or a thin line marked 'bus', and drop the track-like dashes.",
+    "view": "dark pin-p05-cc / shot-5 / light pin-p01-8.9",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Keep the Union Station name, its bullet row and the station capsule together as one unit, and give Union Station a stronger mark at overview zoom.",
+    "view": "dark pin-p05-osage / light pin-p01-8.9",
+    "source": "model",
+    "verified": true
+   },
+   {
+    "claim": "Add a small key (collapsible is fine) that explains rail vs bus, dashed lines and the station marks.",
+    "view": "light pin-p01-8.9",
+    "source": "model",
+    "verified": true
+   }
+  ]
+ },
+ "trace": [
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N line only (magenta).",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Wheat Ridge /\nWard Road",
+   "question": "Which lines stop at Wheat Ridge /\nWard Road?",
+   "truth": "G",
+   "answer": "G line only (gold).",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Jefferson CO\nGovt-Golden",
+   "question": "Which lines stop at Jefferson CO\nGovt-Golden?",
+   "truth": "W",
+   "answer": "Only the teal line. Its badge letter is hidden at this size, so I can't read it; it is probably W.",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Wheat Ridge /\nWard Road",
+   "question": "Can you ride from Eastlake /\n124th Ave to Wheat Ridge /\nWard Road without changing? If not, where do you change?",
+   "truth": "no, a change is needed",
+   "answer": "No. The N line runs from Eastlake / 124th Ave and the G line from Wheat Ridge / Ward Road. Both meet downtown at Union Stn, so change there from the N to the G.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N line only (magenta).",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "Only the B line (green) has a badge at Union Stn. Several other lines pass through the station area, but they aren't labelled there.",
+   "right": false,
+   "secondAnswer": "Only the B line (green) has a badge at Union Stn. Other coloured lines also run into the station: orange, yellow, magenta, light blue, teal and purple. Their letters aren't shown there, so I can't confirm from this map that they stop at Union Stn."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Lincoln",
+   "question": "Which lines stop at Lincoln?",
+   "truth": "E, R, T",
+   "answer": "Only the T line (red).",
+   "right": false,
+   "secondAnswer": "The T line (red). The Lincoln label is mostly hidden behind the map's attribution text in this view, but the red T badge sits below it. The purple and yellow-green lines run close by, but they have no badge at Lincoln."
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Union Stn",
+   "question": "Can you ride from Eastlake /\n124th Ave to Union Stn without changing? If not, where do you change?",
+   "truth": "yes, direct on N",
+   "answer": "Probably yes, on the N line: the magenta line runs from Eastlake / 124th Ave south into Union Stn. But the station's badge shows only the B line, so this is less certain.",
+   "right": false,
+   "secondAnswer": "It looks like yes, on the N line. The magenta N line runs from Eastlake / 124th Ave south into the Union Stn area. Union Stn's only badge is B, though, so the map doesn't confirm that the N line stops there."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "Only the B line (green) has a badge at Union Stn.",
+   "right": false,
+   "secondAnswer": "Only the B line (green) has a badge at Union Stn. Several other lines meet there (orange, yellow, magenta, light blue, teal and purple), but none of them is labelled at the station."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Littleton /\nMineral",
+   "question": "Which lines stop at Littleton /\nMineral?",
+   "truth": "C",
+   "answer": "Only the C line (orange).",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "RidgeGate\nParkway",
+   "question": "Which lines stop at RidgeGate\nParkway?",
+   "truth": "E, R",
+   "answer": "E and R",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Union Stn to Littleton /\nMineral",
+   "question": "Can you ride from Union Stn to Littleton /\nMineral without changing? If not, where do you change?",
+   "truth": "yes, direct on C",
+   "answer": "Yes, it looks like no change is needed. The orange D line seems to run from the Union Stn area straight to Littleton / Mineral. The badge letter is hard to read at this size.",
+   "right": false,
+   "secondAnswer": "It looks like yes, no change needed. The orange line runs from the Union Stn area south to Littleton / Mineral. Its badge letter is too small to read clearly; it is probably D."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Wheat Ridge /\nWard Road",
+   "question": "Which lines stop at Wheat Ridge /\nWard Road?",
+   "truth": "G",
+   "answer": "G",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "The only badge printed at Union Stn is B. The A, G, N, W and E lines also appear to meet there.",
+   "right": false,
+   "secondAnswer": "The only badge printed at Union Stn is B (green). The A (light blue), G (yellow), N (magenta) and W (teal) lines also seem to run into it, as do the orange line and the purple E line. None of them is labelled at the station."
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Wheat Ridge /\nWard Road",
+   "question": "Can you ride from Eastlake /\n124th Ave to Wheat Ridge /\nWard Road without changing? If not, where do you change?",
+   "truth": "no, a change is needed",
+   "answer": "No. Take the N line from Eastlake / 124th Ave to Union Stn, then change to the G line for Wheat Ridge / Ward Road.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "The only badge printed at Union Stn is B. The A, G, N, W and E lines also appear to meet there.",
+   "right": false,
+   "secondAnswer": "The only badge printed at Union Stn is B (green). Lines in the A, G, N and W colours (light blue, yellow, magenta, teal) also run into it, along with orange and purple lines. Their letters aren't shown at the station."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Littleton /\nMineral",
+   "question": "Which lines stop at Littleton /\nMineral?",
+   "truth": "C",
+   "answer": "D (orange). The badge letter is hard to read at this size.",
+   "right": false,
+   "secondAnswer": "The orange line, which ends there. The badge letter is too small to read clearly; it is probably D."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "RidgeGate\nParkway",
+   "question": "Which lines stop at RidgeGate\nParkway?",
+   "truth": "E, R",
+   "answer": "E and R",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Union Stn to Littleton /\nMineral",
+   "question": "Can you ride from Union Stn to Littleton /\nMineral without changing? If not, where do you change?",
+   "truth": "yes, direct on C",
+   "answer": "Yes, it looks like no change is needed. The orange D line seems to run from the Union Stn area straight to Littleton / Mineral. The badge letter is hard to read at this size.",
+   "right": false,
+   "secondAnswer": "It looks like yes, no change needed. The orange line runs from the Union Stn area straight to Littleton / Mineral. Its badge letter is hard to read at this size; it is probably D."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "The N line (magenta). Its N badge is at Eastlake / 124th Ave, which is the end of the line.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "The only badge printed at Union Stn is the green B. Several other coloured lines also run into it: the magenta N, the light-blue A (from Denver Airport), a teal line and a yellow-orange line. Their letters aren't shown at the station.",
+   "right": false,
+   "secondAnswer": "The only badge printed at Union Stn is the green B. Other coloured lines also run into the station: the magenta N, the light-blue A (from Denver Airport), a teal line, a yellow-orange line, an orange line and a purple line. Their letters aren't shown at the station."
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Littleton /\nMineral",
+   "question": "Which lines stop at Littleton /\nMineral?",
+   "truth": "C",
+   "answer": "Only the orange line reaches Littleton / Mineral, and it ends there. The station label is cut off at the edge of the map, so its letter can't be read.",
+   "right": false,
+   "secondAnswer": "Only the orange line reaches Littleton / Mineral, and it ends there. Its letter can't be read because the station's badge is hidden behind the map controls in the bottom-left corner."
+  },
+  {
+   "type": "direct",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Union Stn",
+   "question": "Can you ride from Eastlake /\n124th Ave to Union Stn without changing? If not, where do you change?",
+   "truth": "yes, direct on N",
+   "answer": "Yes, no change is needed. The N line (magenta) runs straight from Eastlake / 124th Ave to Union Stn.",
+   "right": true
+  }
+ ],
+ "traceWrong": [],
+ "stats": {
+  "calls": 7,
+  "cached": 0,
+  "retries": 0,
+  "input": 362330,
+  "output": 10866,
+  "cost": 1.0085528,
+  "byModel": {
+   "claude-opus-5-5": {
+    "calls": 7,
+    "input": 362330,
+    "output": 10866
+   }
+  }
+ },
+ "seconds": 139
+}

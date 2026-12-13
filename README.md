@@ -20,15 +20,11 @@ affiliated with RTD.
 To report a problem or send a change, start with
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The front page is five sheets, each drawn for one scale. Live vehicles and the
-earlier map's other features are planned for the smooth-zoom replacement. The
-earlier Classic application is preserved on the
-[`classic-archive` branch](https://github.com/datapolitical/rtd-system-map/tree/classic-archive).
-Old `/classic/` links redirect to the current map.
-
-Development has two active tracks: the current map on `main`, and the
-smooth-zoom trial on `zoom-154-merge`. See
-[the development guide](docs/development.md) for the branches, folders and checks.
+The front page zooms continuously through built drawings, from the whole
+district to individual stops. The earlier Classic application is preserved
+on the [`classic-archive` branch](https://github.com/datapolitical/rtd-system-map/tree/classic-archive).
+Old `/classic/` links redirect to the current map. The development guide
+covers the [production page and the earlier zoom trial](docs/development.md).
 
 **How it's built: [the design specification](DESIGN.md)**, also [in the
 wiki](https://github.com/datapolitical/rtd-system-map/wiki), one page per
@@ -51,6 +47,14 @@ npm run check      # current sheet map: health, interactions and old-link redire
 npm run check:sheets # the longer sheet-map regression checks
 ```
 
+For parallel worktrees, set `PORT` and `LIVE_PORT` in both terminals, for example
+`PORT=8790 LIVE_PORT=8791 npm run dev` and
+`PORT=8790 LIVE_PORT=8791 npm run dev:live`. QA/check commands use `PORT` too;
+explicit URL arguments and `CHECK_URL` take precedence. The defaults remain
+8788/8789. Each worktree has its own Wrangler discovery registry, shared by
+its page server and Live relay, so Live still connects automatically. Inspector
+ports are assigned automatically. Stop both servers when finished.
+
 `npm run check` needs `npm run dev` running and Playwright's Chromium
 (`npx playwright install chromium`). The current map's checks need no Live relay.
 `CHECK_URL` selects a preview instead. See [the checks guide](qa/checks/README.md).
@@ -60,7 +64,7 @@ npm run check:sheets # the longer sheet-map regression checks
 [DESIGN.md](DESIGN.md) is the source of truth for the objective, audience,
 data, map design, interface and milestones. Read it before changing the map,
 the interface or the data pipeline (CLAUDE.md says the same). When a decision
-changes, update it and add a line to its decision log. Nothing about RTD's
+changes, update it and add a line to docs/decision-log.md. Nothing about RTD's
 network is written into the code; the build derives it from RTD's data.
 
 ### Layout

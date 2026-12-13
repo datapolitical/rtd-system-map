@@ -72,10 +72,11 @@ Work on a branch from `main`. Open the pull request against `main`.
 
 ## DESIGN.md
 
-[DESIGN.md](DESIGN.md) is the full specification and its decision log. It is
+[DESIGN.md](DESIGN.md) is the full specification; its decision log is
+[docs/decision-log.md](docs/decision-log.md). It is
 long. Don't read it first; search it for the part you're changing. If your
-change alters a decision, update DESIGN.md and add a line to its decision
-log in the same pull request.
+change alters a decision, update DESIGN.md and add a line to
+[docs/decision-log.md](docs/decision-log.md) in the same pull request.
 
 ## Conduct, security and licence
 

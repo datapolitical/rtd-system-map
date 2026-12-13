@@ -1,0 +1,305 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
+import { pillText } from '../public/js/age.js';
+import { STALE_S } from '../public/js/realtime.js';
+import { trackIndex } from '../public/js/track.js';
+import { liveStatus, positionAge, vehicleFeatures, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, REST_MS, NOTE_MS, WAIT_MS, QUIET_MS } from '../public/js/live-state.js';
+import { liveFeed } from '../public/js/live-feed.js';
+import { vehicleLayers } from '../public/js/live.js';
+
+const at = 1_800_000_000;
+const row = (id, route, age = 0, lat = 40) => [id, route, 'trip', 0, -105, lat, 90, at - age];
+const snapshot = (list = [row('train', 'X')], extra = {}) => ({ v: 1, kind: 'snapshot', at: at * 1000, vehicles: { at, list }, ...extra });
+const statusAt = (age, options = {}) => liveStatus({ latest: snapshot(), now: (at + age) * 1000, waited: 0, ...options });
+
+test('the pill ages without a new snapshot; exact freshness boundaries and future clocks', () => {
+  for (const [seconds, text] of [[0, 'Live, just now'], [29.999, 'Live, just now'], [30, 'Live, 1 min ago'], [89.999, 'Live, 1 min ago'], [90, 'Live, 2 min ago'], [120.001, 'Live, 2 min ago'], [600, 'Live, 10 min ago']]) {
+    assert.equal(statusAt(seconds).text, text);
+  }
+  assert.equal(positionAge(null, at * 1000), null);
+  assert.equal(positionAge(snapshot(), (at - 10) * 1000), 0);
+  assert.equal(pillText(undefined), 'Live');
+  assert.equal(statusAt(STALE_S).pulse, true);
+  assert.equal(statusAt(STALE_S + 0.01).pulse, false);
+  assert.equal(statusAt(STALE_S + 0.01).stale, true);
+  assert.match(statusAt(STALE_S + 0.01).line, /2 min ago/);
+});
+
+test('a failing alerts feed never outranks positions that are late, missing or still preparing, nor shows with nothing to draw', () => {
+  const alertsFailing = (list = [{ id: 'a' }]) => snapshot(undefined, { problem: { feeds: ['alerts'] }, alerts: { at, list } });
+  assert.match(statusAt(STALE_S + 5, { latest: alertsFailing() }).line, /2 min ago/, 'stale positions come first');
+  assert.match(statusAt(10, { latest: alertsFailing(), preparing: true }).line, /Loading/, 'preparing comes first');
+  assert.match(liveStatus({ latest: { v: 1, kind: 'snapshot', at: at * 1000, problem: { feeds: ['alerts'] }, alerts: { at, list: [{ id: 'a' }] } }, now: at * 1000, waited: 0 }).line, /Loading/, 'no positions yet comes first');
+  assert.equal(statusAt(10, { latest: snapshot(undefined, { problem: { feeds: ['alerts'] } }) }).line, null, 'alerts never loaded: nothing to draw, no line');
+  assert.equal(statusAt(10, { latest: alertsFailing([]) }).line, null, 'alerts loaded empty: nothing to draw, no line');
+});
+
+test('loading, transport, feed and protocol failures are plain and retain the last age', () => {
+  const waiting = { latest: null, now: at * 1000, waited: WAIT_MS - 1 };
+  assert.match(liveStatus(waiting).line, /Loading/);
+  assert.equal(liveStatus(waiting).text, 'Live');
+  assert.equal(liveStatus(waiting).pulse, false);
+  assert.match(liveStatus({ ...waiting, waited: WAIT_MS }).line, /aren’t loading/);
+  assert.match(statusAt(10, { failed: true }).line, /Showing the last positions/);
+  assert.equal(statusAt(10, { failed: true }).pulse, false);
+  assert.match(statusAt(10, { latest: snapshot([], { problem: { feeds: ['vehicles'] } }) }).line, /aren’t loading/);
+  const alertsFailing = { problem: { feeds: ['alerts'] }, alerts: { at, list: [{ id: 'a' }] } };
+  assert.match(statusAt(10, { latest: snapshot(undefined, alertsFailing) }).line, /alerts aren’t loading.*Positions are unaffected/);
+  assert.match(statusAt(10, { incompatible: true }).line, /Reload/);
+  assert.match(statusAt(10, { unavailable: true }).line, /can’t be drawn/);
+  assert.match(statusAt(10, { preparing: true }).line, /Loading/);
+  assert.equal(statusAt(10, { preparing: true }).pulse, false);
+  assert.match(statusAt(10, { preparing: true, waited: WAIT_MS }).line, /can’t be drawn/);
+  assert.match(statusAt(10, { latest: snapshot([]) }).line, /No live positions/);
+});
+
+test('zoom guidance never asks to zoom in to see vehicles; numbers note only below 12, once', () => {
+  const g = zoomGuidance();
+  for (const z of [8, 9, 9.74, 10, 11.9]) {
+    const line = g.read(z, 0);
+    assert.equal(line, z === 8 ? 'Zoom in for route numbers.' : line);
+    assert.doesNotMatch(line ?? '', /see (the )?(trains|buses)/);
+  }
+  assert.equal(g.read(11.9, 100 + REST_MS), 'Zoom in for route numbers.');
+  assert.equal(g.read(12, 20_000), null);
+  assert.equal(g.read(15, 21_000), null);
+  g.reset();
+  assert.equal(g.read(9, 24_000), 'Zoom in for route numbers.');
+  assert.equal(g.read(9, 24_000 + NOTE_MS), null);
+});
+
+test('loading/failure preempts hints and recovery explains the settled zoom', () => {
+  const g = zoomGuidance();
+  assert.equal(g.read(9, 0, { blocked: true }), null);
+  g.moved(100);
+  assert.equal(g.read(11, 100 + REST_MS - 1, { blocked: true }), null);
+  assert.match(g.read(11, 1000), /route numbers/);
+  assert.equal(g.read(12, 1100, { blocked: true }), null);
+  assert.equal(g.read(12, 1300), null);
+});
+
+test('vehicle features use learned aliases, their own tracks and individual report age', () => {
+  const routes = new Map([['X', { mode: 'rail' }], ['Y', { mode: 'rail' }], ['4', { mode: 'bus' }]]);
+  const tracks = trackIndex({ features: [{ properties: { route: 'X', mode: 'rail' }, geometry: { type: 'LineString', coordinates: [[-105.01, 40], [-104.99, 40]] } }] });
+  const list = [row('on', '100X'), row('off', '100X', 0, 40.003), row('unknown-track', 'Y', 0, 40.003), row('bus', '4', 0, 40.003), row('edge', 'X', STALE_S), row('old', 'X', STALE_S + 1), row('unknown', 'Z'), row('bad', 'X', 0, NaN)];
+  const features = vehicleFeatures(snapshot(list), routes, { '100X': 'X' }, tracks);
+  assert.deepEqual(features.map((f) => f.properties.id), ['on', 'off', 'unknown-track', 'bus', 'edge']);
+  assert.deepEqual(features.map((f) => f.properties.off), [false, true, false, false, false]);
+  assert.equal(features[0].properties.route, 'X');
+  assert.equal(vehicleFeatures(null, routes, {}, tracks).length, 0);
+});
+
+test('a missing reported heading keeps the vehicle and is distinguished from a real northbound bearing', () => {
+  const missing = row('unknown-heading', '4'); missing[6] = null;
+  const north = row('north', '4'); north[6] = 0;
+  const features = vehicleFeatures(snapshot([missing, north]), new Map([['4', { mode: 'bus' }]]), {}, trackIndex({ features: [] }));
+  assert.deepEqual(features.map((f) => f.properties.id), ['unknown-heading', 'north']);
+  assert.deepEqual(features.map((f) => f.properties.headingKnown), [false, true]);
+  assert.deepEqual(features.map((f) => f.geometry.coordinates), [[-105, 40], [-105, 40]]);
+});
+
+test('a feed update jumps a vehicle to its new reported position in one step (2026-12-12 rule)', () => {
+  // vehicleFeatures is what redraw() hands to the source's setData: the drawn
+  // position must be exactly the new report, with no intermediate position.
+  const routes = new Map([['4', { mode: 'bus' }]]);
+  const tracks = trackIndex({ features: [] });
+  const before = vehicleFeatures(snapshot([row('bus1', '4', 0, 40)]), routes, {}, tracks);
+  const after = vehicleFeatures(snapshot([row('bus1', '4', 0, 40.002)]), routes, {}, tracks);
+  assert.equal(before.length, 1);
+  assert.deepEqual(before[0].geometry.coordinates, [-105, 40]);
+  assert.equal(after.length, 1);
+  assert.deepEqual(after[0].geometry.coordinates, [-105, 40.002], 'drawn at the new report at once, never between the two reports');
+});
+
+test('Live and Go consume the same accepted reports, aliases, trips and exact positions in one snapshot', () => {
+  const routes = new Map([['X', { mode: 'rail' }], ['4', { mode: 'bus' }]]), tracks = trackIndex({ features: [] });
+  const noHeading = row('no-heading', '4'); noHeading[6] = null;
+  const first = vehicleSnapshot(snapshot([row('train', '100X'), noHeading, row('old', 'X', STALE_S + 1), row('bad', '4', 0, NaN)]), routes, { '100X': 'X' }, tracks);
+  assert.deepEqual(first.features.map((f) => f.properties.id), ['train', 'no-heading']);
+  assert.deepEqual(first.vehicles, [
+    { id: 'train', route: 'X', mode: 'rail', at: [-105, 40], bearing: 90, trip: 'trip' },
+    { id: 'no-heading', route: '4', mode: 'bus', at: [-105, 40], bearing: null, trip: 'trip' },
+  ]);
+  assert.deepEqual(first.features.map((f) => f.geometry.coordinates), first.vehicles.map((v) => v.at));
+  const next = vehicleSnapshot(snapshot([row('train', '100X', 0, 40.002)]), routes, { '100X': 'X' }, tracks);
+  assert.deepEqual(next.vehicles, [{ id: 'train', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'trip' }]);
+  assert.deepEqual(vehicleSnapshot(null, routes, {}, tracks), { features: [], vehicles: [] });
+});
+
+test('vehicle layers validate in both themes and carry every drawing threshold', () => {
+  for (const theme of ['light', 'dark']) {
+    const layers = vehicleLayers(theme);
+    assert.deepEqual(validateStyleMin({ version: 8, glyphs: 'https://example.com/{fontstack}/{range}.pbf', sources: { 'live-vehicles': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } }, layers }), []);
+    const L = (id) => layers.find((l) => l.id === id);
+    const bus = L('live-buses'), train = L('live-trains'), busDots = L('live-bus-dots'), busHeadings = L('live-bus-dot-headings'), trainDots = L('live-train-dots');
+    assert.equal(train.minzoom, TRAINS_FROM);
+    assert.equal(trainDots.maxzoom, TRAINS_FROM);
+    // Buses are drawn at every zoom: a round body below 12, the capsule with its number from 12.
+    assert.equal(busDots.minzoom, undefined, 'bus dots drawn at every zoom from 8 up');
+    assert.equal(busDots.maxzoom, busHeadings.minzoom, 'the joined heading dot takes over without a gap');
+    assert.equal(busHeadings.minzoom, 10, 'no heading nose further out, where it would be noise');
+    assert.equal(busHeadings.maxzoom, NUMBERS_FROM);
+    assert.equal(bus.minzoom, NUMBERS_FROM);
+    for (const d of [busDots, trainDots]) assert.equal(d.layout['text-field'], undefined, 'a round body carries no text');
+    // Text stays level; the plain circles are symmetric. The joined heading silhouette rotates as one image, with no text.
+    for (const l of [bus, train, busDots, trainDots]) assert.equal(l.layout['icon-rotate'], undefined, `${l.id} does not rotate`);
+    for (const id of ['live-bus-tips', 'live-train-tips', 'live-train-dot-tips']) {
+      assert.deepEqual(L(id).layout['icon-rotate'], ['get', 'bearing'], `${id} turns to the reported bearing`);
+      assert.equal(L(id).layout['icon-rotation-alignment'], 'map');
+    }
+    for (const l of [bus, train]) {
+      assert.deepEqual(l.layout['icon-image'], ['get', 'pill'], 'the capsule is one image, its route text drawn into it: the text can neither rotate nor be hidden apart from its body');
+      assert.equal(l.layout['text-field'], undefined);
+      assert.equal(l.layout['icon-allow-overlap'], true, 'the capsule always draws, at the true place');
+      assert.deepEqual(l.filter[2], ['has', 'pill']);
+    }
+    assert.deepEqual(bus.paint['icon-opacity'], ['case', ['boolean', ['get', 'off'], false], 0.45, 1]);
+    assert.deepEqual(busDots.paint['icon-opacity'], bus.paint['icon-opacity']);
+    assert.equal(train.paint['icon-opacity'][2], 0.45);
+    for (const d of [busDots, trainDots]) assert.deepEqual(d.layout['icon-image'], ['get', 'dot'], 'a round body is in its service colour');
+    assert.equal(L('live-bus-dot-tips'), undefined, 'bus direction is joined to its body, never a detached white triangle');
+    assert.deepEqual(busHeadings.layout['icon-image'], ['case', ['has', 'dotHeading'], ['get', 'dotHeading'], ['get', 'dot']], 'unknown heading retains the plain dot');
+    assert.deepEqual(busHeadings.layout['icon-rotate'], ['case', ['has', 'dotHeading'], ['get', 'bearing'], 0]);
+    assert.equal(busHeadings.layout['icon-rotation-alignment'], 'map');
+    assert.equal(busHeadings.layout['icon-allow-overlap'], true, 'every vehicle stays at its reported position');
+    assert.equal(busHeadings.layout['icon-ignore-placement'], false, 'names can yield to the joined silhouette');
+    assert.equal(busHeadings.layout['text-field'], undefined);
+    assert.deepEqual(busHeadings.paint['icon-opacity'], busDots.paint['icon-opacity'], 'heading dots are never additionally faded');
+    assert.equal(layers.find((l) => l.id === 'live-bus-numbers'), undefined, 'a number lives in its capsule, not beside it');
+  }
+});
+
+function harness(random) {
+  let now = at * 1000, changes = 0;
+  const sockets = [], jobs = new Set();
+  class Socket {
+    constructor(url) { this.url = url; sockets.push(this); }
+    close() { this.closed = true; this.onclose?.(); }
+    send(message) { this.onmessage({ data: typeof message === 'string' ? message : JSON.stringify(message) }); }
+  }
+  const feed = liveFeed('wss://example.com/live/stream', { Socket, changed: () => changes++, clock: () => now, ...(random ? { random } : {}),
+    later: (fn, wait) => { const j = { fn, wait }; jobs.add(j); return j; }, cancel: (j) => jobs.delete(j),
+  });
+  return { feed, sockets, jobs, advance: (ms) => { now += ms; }, changes: () => changes,
+    retry: () => { const j = [...jobs][0]; jobs.delete(j); j.fn(); } };
+}
+
+test('ticks preserve the snapshot and its age increases without new positions', () => {
+  const h = harness();
+  h.feed.start();
+  h.sockets[0].send(snapshot());
+  assert.equal(positionAge(h.feed.state().latest, h.feed.state().now), 0);
+  h.advance(5000);
+  assert.equal(positionAge(h.feed.state().latest, h.feed.state().now), 5);
+  h.sockets[0].send({ v: 1, kind: 'tick', at: (at + 5) * 1000 });
+  assert.equal(h.feed.state().latest.vehicles.at, at);
+  h.advance(120_000);
+  assert.equal(liveStatus(h.feed.state()).stale, true);
+});
+
+test('the relay waking with an old stored snapshot cannot make old positions look fresh', () => {
+  const h = harness();
+  h.advance(3600_000);
+  h.feed.start();
+  h.sockets[0].send(snapshot());
+  assert.equal(positionAge(h.feed.state().latest, h.feed.state().now), 3600);
+  assert.equal(liveStatus(h.feed.state()).stale, true);
+  h.sockets[0].send({ v: 1, kind: 'tick', at: at * 1000 });
+  assert.equal(liveStatus(h.feed.state()).pulse, false);
+});
+
+test('a failure keeps positions, retries, and a valid snapshot recovers', () => {
+  const h = harness();
+  h.feed.start();
+  h.sockets[0].send(snapshot());
+  h.sockets[0].onerror();
+  assert.equal(h.feed.state().failed, true);
+  assert.ok(h.feed.state().latest);
+  assert.equal(h.jobs.size, 1);
+  h.retry();
+  assert.equal(h.sockets.length, 2);
+  h.sockets[1].send(snapshot());
+  assert.equal(h.feed.state().failed, false);
+  assert.equal(h.jobs.size, 0);
+});
+
+test('reconnect back-off is jittered: identical failures do not retry in lock-step', () => {
+  const waitsFor = (random) => {
+    const h = harness(random);
+    h.feed.start();
+    const waits = [];
+    for (let i = 0; i < 4; i++) {
+      h.sockets.at(-1).onerror();
+      waits.push([...h.jobs][0].wait);
+      h.retry();
+    }
+    h.feed.stop();
+    return waits;
+  };
+  // random()=0 -> 0.5x, random()=1 -> 1.5x of the same 1,2,4,8s schedule.
+  assert.deepEqual(waitsFor(() => 0), [500, 1000, 2000, 4000]);
+  assert.deepEqual(waitsFor(() => 1), [1500, 3000, 6000, 12000]);
+  const varied = waitsFor(() => 0.25);
+  assert.deepEqual(varied, [750, 1500, 3000, 6000]);
+});
+
+test('explicit opt-out clears positions; a new activation waits for its own first snapshot', () => {
+  const h = harness();
+  h.feed.start();
+  h.sockets[0].send(snapshot());
+  assert.ok(h.feed.state().latest);
+  h.feed.pause(true);
+  assert.ok(h.feed.state().latest, 'hiding retains last-known positions within the same session');
+  h.feed.stop();
+  assert.equal(h.feed.state().latest, null);
+  h.feed.pause(false);
+  h.feed.start();
+  assert.equal(h.feed.state().latest, null);
+  assert.equal(liveStatus(h.feed.state()).text, 'Live');
+  assert.equal(liveStatus(h.feed.state()).pulse, false);
+  h.sockets[0].send(snapshot());
+  assert.equal(h.feed.state().latest, null, 'a retired socket cannot refill the cache');
+  h.sockets.at(-1).send(snapshot());
+  assert.equal(liveStatus(h.feed.state()).text, 'Live, just now');
+});
+
+test('malformed and incompatible messages never replace the last usable snapshot', () => {
+  const h = harness();
+  h.feed.start();
+  h.sockets[0].send(snapshot());
+  for (const message of ['broken', 'null', { v: 9, at: 1, kind: 'tick' }, { v: 1, kind: 'snapshot' }, snapshot({ bad: true }) , snapshot([null])]) {
+    h.sockets[0].send(message);
+    assert.equal(h.feed.state().incompatible, true);
+    assert.equal(h.feed.state().latest.vehicles.list.length, 1);
+  }
+  h.sockets[0].send(snapshot());
+  assert.equal(h.feed.state().incompatible, false);
+});
+
+test('quiet sockets reconnect; hiding, stopping and old callbacks cannot revive Live', () => {
+  const h = harness();
+  h.feed.start();
+  h.advance(QUIET_MS + 1);
+  h.feed.check();
+  assert.equal(h.sockets[0].closed, true);
+  assert.equal(h.sockets.length, 2);
+  h.feed.check();
+  assert.equal(h.sockets.length, 2, 'a new connection gets its own time to answer');
+  h.feed.pause(true);
+  assert.equal(h.sockets[1].closed, true);
+  assert.equal(h.jobs.size, 0);
+  h.feed.pause(false);
+  assert.equal(h.sockets.length, 3);
+  h.feed.stop();
+  h.sockets[0].send(snapshot());
+  assert.equal(h.feed.state().latest, null);
+  assert.equal(h.jobs.size, 0);
+  assert.equal(h.sockets[2].closed, true);
+});
+
+test('Go dims vehicles but never hides them: the dark ground keeps a higher floor than the light', async () => {
+  const { LIGHT_FADE, DARK_FADE } = await import('../public/js/live.js');
+  assert.ok(DARK_FADE >= 0.7 && DARK_FADE < 1, 'dark dim stays clearly visible');
+  assert.ok(DARK_FADE > LIGHT_FADE);
+});

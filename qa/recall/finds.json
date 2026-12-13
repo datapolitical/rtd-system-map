@@ -1903,7 +1903,7 @@
       "id": "117-names-clipped",
       "issue": 117,
       "place": "Names at the screen's edges and under the card, sheet 1",
-      "said": "Thornton Crossroads / 104th, Oak, Federal Ctr, Fl\u2026 cut at the edges; Alameda, Littleton / Downtown under the card and credit",
+      "said": "Thornton Crossroads / 104th, Oak, Federal Ctr, Fl… cut at the edges; Alameda, Littleton / Downtown under the card and credit",
       "kind": "name-clipped",
       "caught_by": [
         "name-clipped"
@@ -2205,6 +2205,252 @@
       "found_by": "Chris, on his iPhone, on the #215 preview (hold-taps), 2026-11-25",
       "pinned_by": "Claude; an interaction fault: Safari makes no click of a tap within about 300 ms of the last, and the buttons stepped only on clicks. qa/checks/steps.spec.mjs ('two quick taps on +, as Safari delivers them') drops those clicks as Safari does; it fails on b074d26 and passes on the fix, 2026-11-25",
       "confidence": "clear"
+    },
+    {
+      "id": "288-alameda-pick-no-line",
+      "issue": 288,
+      "place": "Alameda Avenue with route 3 selected, sheet 2",
+      "said": "The route chip and map numbers turn white while Alameda Avenue stays dim.",
+      "kind": "pick-line-missing",
+      "caught_by": ["pick-line-missing"],
+      "theme": "dark",
+      "zoom": 12,
+      "points": [[-104.98207, 39.71228]],
+      "radius_px": 20,
+      "capture": { "view": "12/39.73090/-104.98619", "size": [402, 654] },
+      "seen_on": ["8b0bb6c"],
+      "found_by": "Chris, on iPhone Safari, 2026-11-28",
+      "pinned_by": "Codex, from the Safari screenshot. qa/checks/sheets.spec.mjs exercises the same visible failure by returning HTTP 503 for the route tile.",
+      "confidence": "clear"
+    },
+    {
+      "id": "cross-zoom-quebec-terminal",
+      "place": "South Quebec Street near Leetsdale Drive",
+      "said": "the drawing puts a terminal circle on the shared 73 and 83 line in mid-street",
+      "kind": "false-terminal",
+      "caught_by": [
+        "terminal"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "latest": {
+        "build": "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308",
+        "looked": "2026-12-04",
+        "status": "seen on recovered preview drawing; moot since bus end marks were removed (#309)"
+      },
+      "theme": "dark",
+      "zoom": 10,
+      "zoom_note": "coarse drawing used by the regression control; the screenshot camera zoom is unknown",
+      "points": [
+        [
+          -104.90337,
+          39.69201
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Chris, phone screenshot of the zoom preview, 2026-11-28",
+      "pinned_by": "Matched the screenshot circle to the nearby built mark and its named routes",
+      "confidence": "approximate screenshot-to-ground match; the screenshot camera position and exact zoom are not recorded"
+    },
+    {
+      "id": "cross-zoom-11-monaco-detour",
+      "place": "South Monaco Parkway at Leetsdale Drive",
+      "said": "the wide drawing sends route 11 north along Monaco and onto Leetsdale, while the closer drawing and GTFS put it on Mississippi",
+      "kind": "false-corridor",
+      "caught_by": [
+        "corridor"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "latest": {
+        "build": "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308",
+        "looked": "2026-11-28",
+        "status": "seen on recovered preview drawing"
+      },
+      "theme": "dark",
+      "zoom": 10,
+      "zoom_note": "coarse drawing used by the regression control; the screenshot camera zoom is unknown",
+      "points": [
+        [
+          -104.91275,
+          39.702917
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Chris, phone screenshot of the zoom preview, 2026-11-28",
+      "pinned_by": "Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed",
+      "confidence": "approximate screenshot-to-ground match; the screenshot camera position and exact zoom are not recorded"
+    },
+    {
+      "id": "cross-zoom-135-chambers-detour",
+      "place": "South Chambers Road at Quincy Avenue",
+      "said": "the wide drawing sends route 135 north along Chambers with route 153 and then west; the closer drawing and GTFS take 135 diagonally across it",
+      "kind": "false-corridor",
+      "caught_by": [
+        "corridor"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "latest": {
+        "build": "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308",
+        "looked": "2026-11-28",
+        "status": "seen on recovered preview drawing"
+      },
+      "theme": "dark",
+      "zoom": 8.75,
+      "zoom_note": "coarse drawing used by the regression control; the screenshot camera zoom is unknown",
+      "points": [
+        [
+          -104.810327,
+          39.638496
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Chris, phone screenshots of the zoom preview, 2026-11-28",
+      "pinned_by": "Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed",
+      "confidence": "approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded"
+    },
+    {
+      "id": "304-boulder-drawing-flash",
+      "issue": 304,
+      "place": "Downtown Boulder Station",
+      "said": "Transit, streets and labels disappear while land cover remains during the pinch",
+      "kind": "drawing-gap",
+      "caught_by": [
+        "drawing-gap"
+      ],
+      "seen_on": [
+        "34d9ff1"
+      ],
+      "latest": {
+        "build": "34d9ff1",
+        "looked": "2026-11-28",
+        "status": "whole drawing absent in the throttled pinch frame on the parent of the handoff fix"
+      },
+      "theme": "dark",
+      "zoom": 13.18056,
+      "points": [
+        [
+          -105.27653,
+          40.01703
+        ]
+      ],
+      "radius_px": 25,
+      "capture": {
+        "view": "13.18056/40.01703/-105.27653",
+        "size": [
+          390,
+          664
+        ],
+        "px": [
+          [
+            195,
+            332
+          ]
+        ]
+      },
+      "found_by": "Chris, pinching into Boulder on an iPhone in dark mode, 2026-11-28 (issue #304)",
+      "pinned_by": "Codex, from the manual Playwright cold-pinch capture, 2026-11-28",
+      "confidence": "clear"
+    },
+    {
+      "id": "cross-zoom-483-chambers-detour",
+      "place": "South Chambers Road near Pheasant Run",
+      "said": "the widest drawing places route 483 on Chambers and Quincy, while the closer drawing and GTFS place it on a different corridor",
+      "kind": "false-corridor",
+      "caught_by": [
+        "corridor"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "latest": {
+        "build": "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308",
+        "looked": "2026-11-28",
+        "status": "seen on recovered preview drawing"
+      },
+      "theme": "dark",
+      "zoom": 8.75,
+      "zoom_note": "coarse drawing used by the regression control; the screenshot camera zoom is unknown",
+      "points": [
+        [
+          -104.812654,
+          39.635414
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Chris, phone screenshots of the zoom preview, 2026-11-28",
+      "pinned_by": "Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed",
+      "confidence": "approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded"
+    },
+    {
+      "id": "cross-zoom-selected-23",
+      "place": "W 14th Ave & Newland St",
+      "said": "selected route 23 follows an unsupported corridor",
+      "kind": "false-corridor",
+      "caught_by": [
+        "corridor"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "zoom": 8.75,
+      "points": [
+        [
+          -105.0688465,
+          39.73884150020845
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Issue #310, verified against the captured drawings and matching GTFS feed",
+      "confidence": "data verification; no recorded screenshot camera"
+    },
+    {
+      "id": "cross-zoom-selected-80",
+      "place": "Washington St & 78th Pl",
+      "said": "selected route 80 follows an unsupported corridor",
+      "kind": "false-corridor",
+      "caught_by": [
+        "corridor"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "zoom": 8.75,
+      "points": [
+        [
+          -104.97904383694208,
+          39.84034645547116
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Issue #310, verified against the captured drawings and matching GTFS feed",
+      "confidence": "data verification; no recorded screenshot camera"
+    },
+    {
+      "id": "cross-zoom-selected-206",
+      "place": "Baseline Rd & Meadowbrook Dr",
+      "said": "selected route 206 follows an unsupported corridor",
+      "kind": "false-corridor",
+      "caught_by": [
+        "corridor"
+      ],
+      "seen_on": [
+        "8ce85ebcccd8821d86add424df8e7fd1caaf21c6973c10b7ef84cb3aebfd3308"
+      ],
+      "zoom": 8.75,
+      "points": [
+        [
+          -105.244606,
+          40.00090951087241
+        ]
+      ],
+      "radius_px": 8,
+      "found_by": "Issue #310, verified against the captured drawings and matching GTFS feed",
+      "confidence": "data verification; no recorded screenshot camera"
     }
   ]
 }

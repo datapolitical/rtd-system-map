@@ -1,0 +1,242 @@
+{
+ "j01": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Alameda label ends well left of its station tick, a gap much larger than the text height."
+ },
+ "j02": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The Westminster area is covered by the search panel in the rider view, leaving it fully invisible."
+ },
+ "j03": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The colored line edges show clear small wiggles along the curve instead of a smooth arc."
+ },
+ "j04": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Evans is fully inside the picture, well above its bottom edge."
+ },
+ "j05": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Southmoor and the Alameda text behind it touch at the tops of the letters, garbling Alameda."
+ },
+ "j06": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The W badge floats northwest of the teal line endpoint with a clear gap between them."
+ },
+ "j07": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "38 is tilted diagonally along the street at about 45 degrees but remains readable."
+ },
+ "j08": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Denver Airport is fully inside the picture, well right of its left edge."
+ },
+ "j09": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "1, 10, 23 follows the diagonal route at roughly 38 degrees and remains readable."
+ },
+ "j10": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "41st / Fox is bright white on a near-black background, giving high contrast."
+ },
+ "j11": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "ART runs diagonally about 45 degrees along the parallel lines and remains clearly readable."
+ },
+ "j12": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Thin bus lines cross many letters, covering parts of the E, a and 2 and partly obscuring the name."
+ },
+ "j13": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The 8 lies on its side at about 90 degrees, resembling an infinity sign and hard to read as a bus number."
+ },
+ "j14": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Louisiana / Pearl is fully inside both pictures and is not cut by the left edge."
+ },
+ "j15": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "32 sits horizontally on the line, not turned 44.7 degrees."
+ },
+ "j16": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A thick magenta bus line covers almost the whole Alameda label, leaving only letter tops and bottoms visible."
+ },
+ "j17": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Eastlake / 124th Ave is fully inside the picture with its right end well away from the edge."
+ },
+ "j18": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "I-25 / Broadway is fully inside the picture, cut by neither the top nor the right edge."
+ },
+ "j19": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "No Alameda text pixels are visible in either picture, so no low-contrast text is shown."
+ },
+ "j20": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Only lameda is shown at the left edge, with the A cut off."
+ },
+ "j21": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Pecos Jct is fully visible inside the crop, with its P well away from the left edge."
+ },
+ "j22": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "19, 52 runs vertically alongside its vertical road line as an aligned road label."
+ },
+ "j23": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Union Station's letters are complete and clear, with underlying lines masked by the halo rather than drawn over them."
+ },
+ "j24": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Englewood sits far from its lower white station dot and closer to Evans's dot, unlike Evans's close label."
+ },
+ "j25": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A pale route line is drawn over the h in Wheat, leaving it partly obscured."
+ },
+ "j26": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The pink N badge floats well above the end of the pink line with a clear gap between them."
+ },
+ "j27": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The 9 is upright with a horizontal baseline, not turned near-vertical."
+ },
+ "j28": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Yale is only slightly farther than usual from its nearest white tick and its association with that station is clear."
+ },
+ "j29": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "10th / Osage is complete and clear, with no bus line drawn over its letters."
+ },
+ "j30": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Auraria West Campus is fully visible and no finder element hides part of it."
+ },
+ "j31": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "28 is horizontal, not turned about 90 degrees."
+ },
+ "j32": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The dark finder panel covers the top of the Commerce text, hiding roughly a third of it in the crop."
+ },
+ "j33": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "OpenFreeMap is faint grey on a near-black background, well under readable contrast."
+ },
+ "j34": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "3 is upright and horizontal, not turned about 90 degrees."
+ },
+ "j35": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "38, 43 runs diagonally along the road at about 45 degrees and is clearly readable."
+ },
+ "j36": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "116X, CV, EV is horizontal, not turned about 90 degrees."
+ },
+ "j37": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "20 is horizontal, not turned about 90 degrees."
+ },
+ "j38": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Littleton / Mineral is fully visible with nothing covering it."
+ },
+ "j39": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Westminster's box sits well above its station dot, farther than the usual close gap and separated by a road."
+ },
+ "j40": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "Perry is drawn on top of the blue bus line, breaking it with its halo; the bus does not cover Perry's letters."
+ }
+}

@@ -1,3 +1,4 @@
+import { checkURL } from '../../scripts/lib/ports.mjs';
 // The design review's fixed views (DESIGN.md, "Design review rubric"), both
 // themes, on one contact sheet, so a builder or reviewer reads GitHub's
 // captures instead of taking their own.
@@ -16,7 +17,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { mapPath } from '../lib/where.mjs';
 
-const BASE = (process.env.CHECK_URL || 'http://127.0.0.1:8788').replace(/\/$/, '');
+const BASE = checkURL();
 const outIndex = process.argv.indexOf('--out');
 const OUT = outIndex >= 0 ? process.argv[outIndex + 1] : 'qa/review';
 

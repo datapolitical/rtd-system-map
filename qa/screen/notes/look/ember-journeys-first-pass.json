@@ -1,0 +1,261 @@
+{
+ "model": "opencode-go/muse-ember-1.1-free",
+ "stats": {
+  "calls": 2,
+  "cached": 1,
+  "retries": 0,
+  "input": 49528,
+  "output": 28338,
+  "cost": 0,
+  "byModel": {
+   "opencode-go/muse-ember-1.1-free": {
+    "calls": 2,
+    "input": 49528,
+    "output": 28338
+   }
+  }
+ },
+ "seconds": 191,
+ "rows": [
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N line (magenta)",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Wheat Ridge /\nWard Road",
+   "question": "Which lines stop at Wheat Ridge /\nWard Road?",
+   "truth": "G",
+   "answer": "G line (gold)",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Jefferson CO\nGovt-Golden",
+   "question": "Which lines stop at Jefferson CO\nGovt-Golden?",
+   "truth": "W",
+   "answer": "W line (teal)",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-8.9",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Wheat Ridge /\nWard Road",
+   "question": "Can you ride from Eastlake /\n124th Ave to Wheat Ridge /\nWard Road without changing? If not, where do you change?",
+   "truth": "no, a change is needed",
+   "answer": "No. Ride the N line from Eastlake / 124th Ave to Union Stn, then change to the G line to Wheat Ridge / Ward Road.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N line (magenta)",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "A (cyan), B (green), C (orange), E (purple), G (gold), N (magenta) and W (teal) lines",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Lincoln",
+   "question": "Which lines stop at Lincoln?",
+   "truth": "E, R, T",
+   "answer": "T line (red)",
+   "right": false
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-ne",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Union Stn",
+   "question": "Can you ride from Eastlake /\n124th Ave to Union Stn without changing? If not, where do you change?",
+   "truth": "yes, direct on N",
+   "answer": "Yes. Direct on the N line (magenta) from Eastlake / 124th Ave to Union Stn, no change needed.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "A (cyan), B (green), C (orange), E (purple), G (gold), N (magenta) and W (teal) lines",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Littleton /\nMineral",
+   "question": "Which lines stop at Littleton /\nMineral?",
+   "truth": "C",
+   "answer": "C line (orange)",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "RidgeGate\nParkway",
+   "question": "Which lines stop at RidgeGate\nParkway?",
+   "truth": "E, R",
+   "answer": "E (purple) and R (yellow) lines",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-s",
+   "theme": "dark",
+   "station": "Union Stn to Littleton /\nMineral",
+   "question": "Can you ride from Union Stn to Littleton /\nMineral without changing? If not, where do you change?",
+   "truth": "yes, direct on C",
+   "answer": "Yes - direct on the orange C line, no change",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "N (magenta) line only",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Wheat Ridge /\nWard Road",
+   "question": "Which lines stop at Wheat Ridge /\nWard Road?",
+   "truth": "G",
+   "answer": "G (gold) line only",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "A (light blue), B (green), C (orange), D (red), E (purple), G (gold), N (magenta), and W (teal) lines",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p01-9.7-w",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Wheat Ridge /\nWard Road",
+   "question": "Can you ride from Eastlake /\n124th Ave to Wheat Ridge /\nWard Road without changing? If not, where do you change?",
+   "truth": "no, a change is needed",
+   "answer": "No - change at Union Stn",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "A (light blue), B (green), C (orange), D (red), E (purple), G (gold), N (magenta), and W (teal) lines",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Littleton /\nMineral",
+   "question": "Which lines stop at Littleton /\nMineral?",
+   "truth": "C",
+   "answer": "C (orange) line only",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "RidgeGate\nParkway",
+   "question": "Which lines stop at RidgeGate\nParkway?",
+   "truth": "E, R",
+   "answer": "E (purple) and R (yellow) lines",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p04",
+   "theme": "dark",
+   "station": "Union Stn to Littleton /\nMineral",
+   "question": "Can you ride from Union Stn to Littleton /\nMineral without changing? If not, where do you change?",
+   "truth": "yes, direct on C",
+   "answer": "Yes - direct on the orange C line, no change",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave",
+   "question": "Which lines stop at Eastlake /\n124th Ave?",
+   "truth": "N",
+   "answer": "Only the N Line, the magenta/pink line with the pink N badge at Eastlake / 124th Ave.",
+   "right": true
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Union Stn",
+   "question": "Which lines stop at Union Stn?",
+   "truth": "A, B, C, E, G, N, W",
+   "answer": "A, B, C, E, F, G, N and W lines stop at Union Stn: cyan A, green B, orange C, red E, purple F, gold G, magenta N and teal W all converge at the Union Stn dot. The lime R line does not go there.",
+   "right": false
+  },
+  {
+   "type": "lines-at",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Littleton /\nMineral",
+   "question": "Which lines stop at Littleton /\nMineral?",
+   "truth": "C",
+   "answer": "Only the orange C Line, the southwest line whose orange stroke ends at the partially visible Littleton / Mineral label at the lower left.",
+   "right": true
+  },
+  {
+   "type": "direct",
+   "view": "pin-p05-9.7",
+   "theme": "dark",
+   "station": "Eastlake /\n124th Ave to Union Stn",
+   "question": "Can you ride from Eastlake /\n124th Ave to Union Stn without changing? If not, where do you change?",
+   "truth": "yes, direct on N",
+   "answer": "Yes. Ride the magenta N Line directly south from Eastlake / 124th Ave to Union Stn, with no change.",
+   "right": true
+  }
+ ]
+}

@@ -1,3 +1,4 @@
+import { checkURL } from '../../scripts/lib/ports.mjs';
 // npm run check:evidence -- --url http://127.0.0.1:8788 --profile sheets
 // --seed picks the sampled stations; --count how many (default 3); --sample-zooms
 // the zooms they are captured at (default 14 for sheets, 13.37 for the trial).
@@ -8,6 +9,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { compareToSource } from './compare.mjs';
 import { auditSheet, sampleStations } from './checks.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 
@@ -18,7 +20,7 @@ const arg = (name, fallback) => {
 const profile = arg('profile', 'sheets');
 if (!['sheets', 'smooth-zoom'].includes(profile)) throw new Error('Choose --profile sheets or smooth-zoom. Classic is historical recall only.');
 const root = path.resolve(arg('source-root', '.'));
-const base = new URL(arg('url', 'http://127.0.0.1:8788'));
+const base = new URL(arg('url', checkURL()));
 const out = path.resolve(arg('out', `qa/.scratch/evaluation/${profile}`));
 const seed = Number(arg('seed', '21'));
 const count = Number(arg('count', '3'));
@@ -47,9 +49,7 @@ try {
     const response = await context.request.get(new URL(relative, base).href);
     if (!response.ok()) throw new Error(`${relative}: HTTP ${response.status()}`);
     const bytes = await response.body();
-    const expected = await fs.readFile(path.join(publicRoot, relative));
-    if (hash(bytes) !== hash(expected)) throw new Error(`${relative}: server bytes differ from --source-root`);
-    report.files[relative] = { sha256: hash(bytes), bytes: bytes.length };
+    report.files[relative] = await compareToSource(relative, bytes, publicRoot);
     return bytes;
   };
   const load = async (name) => JSON.parse(await readPublic(`data/${name}`));

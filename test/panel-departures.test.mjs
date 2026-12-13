@@ -112,6 +112,14 @@ test('the holiday shows its own timetable; a day with no service shows none', ()
   assert.match(departuresHtml(none), /No departures in the next 3 hours/);
 });
 
+test('a picked line shows only its own departures, preserving both directions and timetable names', () => {
+  const next = upcoming([record('100')], index, at('20261130', 7, 55), { only: (route) => route === '9' });
+  assert.deepEqual(next.rows.map((r) => [r.route, r.name, r.headsign]), [
+    ['9', '9', 'Downtown'], ['9', '9', 'Uptown'], ['9', '9L', 'Downtown'],
+  ]);
+  assert.deepEqual(upcoming([record('100')], index, at('20261130', 7, 55), { only: (route) => route === 'R' }).rows, []);
+});
+
 test('a service day runs past midnight: last night\'s late trips are still to come', () => {
   // 11:45pm Monday: the 11:50pm, then the 12:10am that belongs to Monday's service.
   assert.deepEqual(flat(upcoming([record('100')], index, at('20261130', 23, 45))), ['9 Downtown 11:50pm,12:10am']);
@@ -143,8 +151,8 @@ test('times and dates', () => {
   assert.equal(addDays('20261201', -1), '20261130');
   assert.equal(addDays('20261231', 1), '20270101');
   // Denver's clock, whatever the device's: 2026-11-28 02:30 UTC is 7:30pm on the 27th there.
-  assert.deepEqual(clockIn(new Date('2026-11-28T02:30:00Z'), 'America/Denver'), { date: '20261127', minutes: 19 * 60 + 30 });
-  assert.deepEqual(clockIn(new Date('2026-07-01T06:05:00Z'), 'America/Denver'), { date: '20260701', minutes: 5 }); // daylight time
+  assert.deepEqual(clockIn(new Date('2026-11-28T02:30:00Z'), 'America/Denver'), { date: '20261127', minutes: 19 * 60 + 30, seconds: 0 });
+  assert.deepEqual(clockIn(new Date('2026-07-01T06:05:41Z'), 'America/Denver'), { date: '20260701', minutes: 5, seconds: 41 }); // daylight time
   assert.equal(accessible({ a: 1 }), 'Wheelchair accessible');
   assert.equal(accessible({ a: 2 }), 'Not wheelchair accessible');
   assert.equal(accessible({ a: 0 }), '');

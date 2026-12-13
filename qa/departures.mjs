@@ -36,6 +36,10 @@ if (mode === 'data') {
   if (missing.length) {
     const onMap = missing.filter((f) => f.properties.lines);
     console.log(`${missing.length} drawn stops are not in RTD's timetable (${onMap.length} of them on a route the map draws: ${[...new Set(onMap.map((f) => f.properties.lines))].join(', ') || 'none'}); their card says the timetable lists no trips there`);
+    // A drawn stop on a route the map draws must have trips in the timetable (#452):
+    // the build drops stops the feed doesn't know when the feed carries their route,
+    // so one reaching here with lines means that rule broke.
+    check(onMap.length === 0, `${onMap.length} drawn stops on a drawn route have no record in RTD's timetable: ${onMap.map((f) => `${f.properties.id} (${f.properties.lines})`).join(', ')}`);
   }
   const directory = readJson(path.join(dir, 'directory.json'));
   const served = directory.stations.filter((s) => s.served);

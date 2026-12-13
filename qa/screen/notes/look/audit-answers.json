@@ -1,0 +1,1610 @@
+{
+ "chrome-covers#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Controls sit at the edges over empty ground; the percentage cannot be checked and nothing useful is hidden."
+ },
+ "chrome-covers#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Search bar and buttons sit over plain streets; no line, name or mark is hidden."
+ },
+ "chrome-covers#3": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The credit strip runs over the Sky Ridge name and the line's end at the bottom edge, and the search bar clips the top."
+ },
+ "chrome-covers#4": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The legend card hides the Union Station badges and part of Ball Arena, the sun button covers Univ of Denver, and the credit strip covers Evans."
+ },
+ "chrome-covers#5": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The credit strip overlaps the E badge at the bottom edge; the rest is clear."
+ },
+ "chrome-covers#6": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The sun button covers the three rail lines at the bottom right, and the Live/Go pill clips a station label and badge at the top left."
+ },
+ "chrome-covers#7": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The Live/Go pill hides part of the Lincoln label and T badge near the top left."
+ },
+ "chrome-covers#8": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The Live/Go pill hides the end of a station name and its badge, and the top of Village Center is cut by the screen edge."
+ },
+ "chrome-faint#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The grey underlined credit text is readable over the light map; 4.4 vs 4.5 cannot be judged by eye."
+ },
+ "chrome-faint#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Details is grey on a pale background and legible, though a little weak; 3.4:1 cannot be confirmed by eye."
+ },
+ "chrome-faint#3": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "White Z on a green tile is readable; the numbers and the count of 3 cannot be checked."
+ },
+ "chrome-faint#4": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Grey credit text over a dark map with a faint yellow line is readable; contrast figures cannot be checked."
+ },
+ "chrome-faint#5": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "OpenFreeMap is readable grey on a light map beside the lines; 4.1:1 cannot be checked."
+ },
+ "end-detached#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The E and R lines stop at their white terminal bar and the badges sit in the station label below with ground between, as designed, so it is not a broken end."
+ },
+ "end-detached#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The R line ends at its tick; the E and R chips belong to the RidgeGate label, not an end badge the line should reach."
+ },
+ "end-detached#3": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Lines end at the terminal bar and the badges sit under the station name; this is the normal terminus look."
+ },
+ "end-detached#4": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The orange C line ends in open space well above the C badge, with only a thin road between, so it reads as stopping short."
+ },
+ "end-detached#5": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The T line runs on through Alameda and does not end; the real problem is the Go button covering the Alameda name."
+ },
+ "end-detached#6": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Lines end at the white terminal bar at Union Station and the badges sit with the name; it reads as a normal terminus."
+ },
+ "end-detached#7": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The E line is continuous to the terminal bar; the visible fault is the search bar and Network pill covering the Union Station name and badges."
+ },
+ "end-detached#8": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The A line ends at the terminal bar; the badges in the label are apart from it by design and nothing is broken."
+ },
+ "end-detached#9": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The G line ends at the white bar and the badge row sits with the station name; not a broken line."
+ },
+ "end-detached#10": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The T line runs through the whole picture past Alameda; it does not stop anywhere."
+ },
+ "end-detached#11": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The C line is continuous; what shows is the search bar and tabs covering the Union Station name and the A badge."
+ },
+ "end-detached#12": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The C line ends at the terminal bar and its chip is in the Union Station label to the right; the gap is the label offset, not a gap in the line."
+ },
+ "end-detached#13": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The A line runs unbroken to its own A badge and on to the terminal bar; it does not stop short of a badge."
+ },
+ "end-detached#14": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The W line ends at the terminal bar and the C E W chips sit above it with the name; label chips, not a detached end."
+ },
+ "end-detached#15": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The A line is continuous through the A badge to the terminal bar; nothing stops short."
+ },
+ "end-detached#16": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The W line is continuous; the visible fault is the search bar and Network pill hiding the Union Station name and some badges."
+ },
+ "end-detached#17": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The E line ends at the terminal bar and the badge row sits beside the label, the usual terminus layout."
+ },
+ "end-detached#18": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The G line is intact; the search bar and pill cover the Union Station name and the A and B badges."
+ },
+ "end-detached#19": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The G line ends at the white bar and the badges are in the label to the right; clear and readable."
+ },
+ "end-detached#20": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The N line runs unbroken through its N badge to the terminal bar; the label chips are separate."
+ },
+ "end-detached#21": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The E line ends at the terminal bar and the chips sit beside the label; this is the intended terminus look."
+ },
+ "end-detached#22": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The red T line ends just above the T badge with a small gap, and the Go pill covers the Lincoln name leaving only 'In'."
+ },
+ "end-detached#23": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The A line's end is far from the A badge, which sits under the Network pill with the Airport name; the control hides the badge, not a broken line."
+ },
+ "end-detached#24": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The B line ends at the terminal bar and the badges sit with the Union Station name; normal terminus."
+ },
+ "end-detached#25": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The E and R lines end at the tick and the chips sit under the RidgeGate label; not a detached end."
+ },
+ "label-covered#1": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The E of DENVER is hidden under the rail lines, but it is the orange and purple rail lines, not a bus line, that cover it."
+ },
+ "label-covered#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "A thin bus line touches the top of Central Park but every letter reads."
+ },
+ "label-covered#3": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The bus line only ends at the edge of the R shield; the R is fully readable."
+ },
+ "label-covered#4": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Thin road lines cross the faint spaced letters but BROOMFIELD still reads."
+ },
+ "label-covered#5": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "The crop shows only a cut-off fragment of the label next to a short line."
+ },
+ "label-covered#6": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The E shield is clean; the nearby bus line does not paint over it."
+ },
+ "label-covered#7": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "SUPERIOR letters are clear; the line runs beside the label, not over it."
+ },
+ "label-covered#8": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "The express shield is a tiny pink mark with an unreadable glyph at this size; nothing is visibly over it."
+ },
+ "label-covered#9": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The rail line hides the N in THORNTON, not merely striking it, though the word can be inferred."
+ },
+ "label-covered#10": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The dashed bus line only ends at the label's left edge; all text is readable."
+ },
+ "label-covered#11": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Roads cross between the spaced letters but DENVER is fully legible."
+ },
+ "label-covered#12": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A white station tick sits on the end of 'Osage' but the label reads; it crowds the text."
+ },
+ "label-covered#13": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "A bus line runs behind the letters of AURORA and shows between them, yet it reads."
+ },
+ "label-covered#14": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A vertical bus line cuts through the F of Federal; label still reads but is struck."
+ },
+ "label-covered#15": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Bus lines cover the D and lower parts of the letters; only ENVER tops are visible."
+ },
+ "label-covered#16": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "A bus curve strikes the bottom of 'Ave' but the label is still readable, not unreadable."
+ },
+ "label-covered#17": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A bus line crosses the f and the v of Govt; text reads but is struck."
+ },
+ "label-covered#18": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "Rail crosses the N and leaves a gap; a letter is hidden rather than just struck."
+ },
+ "label-covered#19": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "A line erases letters ('a' in and, 'S' in Station), so it does not fully read as shown."
+ },
+ "label-covered#20": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "WEST sits on the bus line, which is notched around it; reads but cluttered."
+ },
+ "label-covered#21": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A short bus segment replaces the N stem in LONGMONT; still reads."
+ },
+ "label-covered#22": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "A dashed bus line strikes 'ge Gate' but the name is still readable, not unreadable."
+ },
+ "label-covered#23": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Bus line touches the W of Ward only; both lines read clearly."
+ },
+ "label-covered#24": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Bus and rail lines cross the U L D of BOULDER; it reads but is struck."
+ },
+ "label-covered#25": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Only a very faint line passes behind Lincoln; clearly readable."
+ },
+ "label-cut#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Only the P of the label is visible at the right edge."
+ },
+ "label-cut#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Label reads 'Denver Air' and is clipped at the right edge."
+ },
+ "label-cut#3": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Only 'Ric / Pa' of RidgeGate Parkway shows, clipped at right."
+ },
+ "label-cut#4": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "'Littlet' and 'Downt' are clipped at the right edge."
+ },
+ "label-cut#5": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Only 'Fitz' is visible at the right edge."
+ },
+ "label-cut#6": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "'Alamed' is clipped at the right edge."
+ },
+ "label-cut#7": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "'Federa' is clipped at the right edge."
+ },
+ "label-cut#8": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Label begins mid-word ('Ridge /', 'rd Road') at the left edge."
+ },
+ "label-cut#9": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Label ends '/ 88t' at the right edge."
+ },
+ "label-cut#10": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Label stops after 'Arvada' at the right edge, losing 'Gold Strike'."
+ },
+ "label-cut#11": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Top of the text '124th Ave' is clipped at the top edge."
+ },
+ "label-cut#12": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The whole label 'Ball Arena / Elitch Gardens' is visible with open space to its left."
+ },
+ "label-cut#13": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Only 'nox' shows; the K is cut at the left edge."
+ },
+ "label-cut#14": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Label is clipped at the top and left, showing only the lower part of 'Stn'."
+ },
+ "label-cut#15": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Only 'ardens' is visible; the start is cut at the left edge."
+ },
+ "label-cut#16": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is visibly clipped at the right edge of the picture."
+ },
+ "label-cut#17": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is visibly clipped at the right edge of the picture."
+ },
+ "label-cut#18": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is visibly clipped at the left edge of the picture."
+ },
+ "label-cut#19": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is visibly clipped at the left edge of the picture."
+ },
+ "label-cut#20": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is visibly clipped at the left edge of the picture."
+ },
+ "label-cut#21": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is visibly clipped at the bottom edge of the picture."
+ },
+ "label-cut#22": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is visibly clipped at the right edge of the picture."
+ },
+ "label-cut#23": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is visibly clipped at the left edge of the picture."
+ },
+ "label-cut#24": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is visibly clipped at the right edge of the picture."
+ },
+ "label-cut#25": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The name is visibly clipped at the top edge of the picture."
+ },
+ "label-faint#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dark grey vertical name on dark map is barely legible."
+ },
+ "label-faint#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dim grey text on dark background, hard to read."
+ },
+ "label-faint#3": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Rider frame is empty; map shows readable grey text on a white halo."
+ },
+ "label-faint#4": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Very dim vertical text on dark map."
+ },
+ "label-faint#5": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Frame is empty in rider picture; map shows readable dark text on a white halo."
+ },
+ "label-faint#6": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Mid-grey text on light map is readable, contrast borderline."
+ },
+ "label-faint#7": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Tiny dim grey text on dark map."
+ },
+ "label-faint#8": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dim text on dark map, hard to read."
+ },
+ "label-faint#9": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Grey on light, readable, contrast borderline."
+ },
+ "label-faint#10": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Bus concourse text is dim blue-grey on a dark blue fill."
+ },
+ "label-faint#11": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dim grey text on dark map."
+ },
+ "label-faint#12": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dim small text on dark map."
+ },
+ "label-faint#13": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dim text on dark map."
+ },
+ "label-faint#14": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Grey on light but large and readable."
+ },
+ "label-faint#15": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Dark text on a white halo is readable."
+ },
+ "label-faint#16": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Dark text on a white halo is readable."
+ },
+ "label-faint#17": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Dark text on white halo, readable though small."
+ },
+ "label-faint#18": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dim text on dark map, hard to read."
+ },
+ "label-faint#19": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dim grey text on dark map."
+ },
+ "label-faint#20": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Dark FF on white halo is readable though small."
+ },
+ "label-faint#21": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Tiny dark number on halo along a line; legible-ish, rider frame shows little."
+ },
+ "label-faint#22": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dim text on dark map."
+ },
+ "label-faint#23": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dim text on dark map."
+ },
+ "label-faint#24": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Grey on light with halo, readable; line crosses start of name."
+ },
+ "label-faint#25": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Dim tiny text on dark map next to a line."
+ },
+ "label-far#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Label sits just above the E/T badges; distance is not clearly 32 px but no real ambiguity."
+ },
+ "label-far#2": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "Map shows label directly above its badges; in the rider view the label is hidden behind the search bar and controls."
+ },
+ "label-far#3": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Yale sits directly above its badges, clearly belongs to them."
+ },
+ "label-far#4": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Label is well off to the right of the E badge with only roads nearby, so its owner is ambiguous."
+ },
+ "label-far#5": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The name floats above the line with no tick directly beside it, between other stations' ticks, so which mark it belongs to is unclear; pixel distances cannot be checked."
+ },
+ "label-far#6": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The name sits just right of the station tick on the line and reads clearly; the gap is small and obviously its own mark."
+ },
+ "label-far#7": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "The crop does not show the frame's label clearly (only a red sliver at the bottom edge), so the placement cannot be judged."
+ },
+ "label-far#8": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Yale sits to the right of the line across a street with no tick touching it, but it is the only name nearby and reads fine."
+ },
+ "label-far#9": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Pecos Jct sits a short way right of the station tick on the line, alone and readable, with no other name to confuse it with."
+ },
+ "label-far#10": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The name and its E R T badges sit a little left of the station tick, clear and readable; the gap is modest."
+ },
+ "label-far#11": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "At this zoom the name's lower half is tucked under the zoom control and the credit line, so it is clipped for a rider."
+ },
+ "label-far#12": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Only the end of the name 'rport' shows at the left edge, with the A badge and an arrow beneath; the name is cut at the crop and hard to relate to its mark, so the distances cannot be checked."
+ },
+ "label-far#13": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Southmoor with E and T badges sits left of the line near its tick, readable and unambiguous."
+ },
+ "label-far#14": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The long name runs across street lines and sits well apart from the station dot; the name is cut at the crop edge so the full relation cannot be seen."
+ },
+ "label-far#15": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Garrison sits below its dot and is nearer its own row of dots than Federal Ctr; the two names stack closely but are readable, with a dashed line passing close."
+ },
+ "label-far#16": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Yale sits right of the line, close to the tick, clearly readable."
+ },
+ "label-far#17": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Peoria sits above its A and R badges and the station mark is below the blue line; it reads clearly and pairs with its badges."
+ },
+ "label-far#18": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Colfax is drawn directly on top of a street line which breaks behind the name, and the station dot is off to the right, so the name does not clearly attach to it."
+ },
+ "label-far#19": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Olde Town Arvada sits below-right of its station dot on the line, readable over faint streets."
+ },
+ "label-far#20": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "The name sits beside a highway with no tick or mark touching it, near the credit line, so it floats unattached to a mark."
+ },
+ "label-far#21": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Union Station with its line badges sits just right of the big station mark and is readable, though the DENVER district name is nearby."
+ },
+ "label-far#22": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Sky Ridge and its E R badges sit right of the line near the station tick, readable on faint streets."
+ },
+ "label-far#23": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "I-25 / Broadway has no mark adjacent and sits between Alameda and Evans, so a rider could read it as belonging to Evans."
+ },
+ "label-far#24": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "The crop shows only the end of 'Union Station' at the top and a sliver of the frame at the edge; the claimed 132 px distance cannot be confirmed."
+ },
+ "label-far#25": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "A road line runs through the text of Jefferson CO Govt-Golden, striking through letters, and the name sits above-left of its mark with Wheat Ridge / Ward Road close above."
+ },
+ "label-overlap#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "Garrison and Federal Ctr are stacked on separate lines with a clear gap and do not overlap; only their boxes sit close."
+ },
+ "label-under-control#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The Westminster name sits entirely behind the Live/Go control pill in the rider picture, so a station name is hidden."
+ },
+ "label-under-control#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The Sheridan Blvd street label is hidden behind the search bar; it is a minor street name that reappears when panned."
+ },
+ "label-under-control#3": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The LAKEWOOD district label is hidden behind the top of the zoom control, a floating control that map content normally slides under."
+ },
+ "label-under-control#4": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "A route-number plate (35) is mostly under the search bar; minor road marker."
+ },
+ "label-under-control#5": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The I-25 freeway label is mostly behind the zoom control; minor and repeated elsewhere."
+ },
+ "label-under-control#6": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Part of the Park Meadows Dr street name runs under the Live pill and the rest is visible beyond the crop; minor."
+ },
+ "label-under-control#7": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The first letters of the Clear Creek / Federal station name are cut off by the zoom control, so the name is clipped."
+ },
+ "label-under-control#8": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The W line badge is behind the Network pill and the nearby search bar; it is a repeated line badge and hides only under a floating control."
+ },
+ "label-under-control#9": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The E badge is mostly under the search bar; the rest of the line is still visible and the control is floating."
+ },
+ "label-under-control#10": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The C badge in the Union Station row is behind the search bar in the rider picture; a floating control over map content."
+ },
+ "label-under-control#11": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The 16th St street name is partly under the credit line at the screen bottom; minor street name."
+ },
+ "label-under-control#12": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The bus route number plate 116X, CV, EV is hidden under the search bar; minor and moves with panning."
+ },
+ "label-under-control#13": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The first line 'Eastlake /' of the station name is hidden by the Live/Go pill, leaving only '24th Ave' visible."
+ },
+ "label-under-control#14": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The Garrison street name runs down under the credit line; minor street label."
+ },
+ "label-under-control#15": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The C badge is behind the Network pill while the line continues; a repeated badge under a floating control."
+ },
+ "label-under-control#16": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The I-76 freeway shield is behind the search bar; minor and the road remains."
+ },
+ "label-under-control#17": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The BARNUM WEST district label is partly under the credit line at the bottom; the text stays readable below."
+ },
+ "label-under-control#18": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The County Line label sits under the white search box in the phone view and is not readable."
+ },
+ "label-under-control#19": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Only the W of Westminster peeks out; the rest is under the search box."
+ },
+ "label-under-control#20": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The B chip from the map is not visible in the phone view; the search box sits over its place."
+ },
+ "label-under-control#21": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The T chip is under the search box edge in the phone view."
+ },
+ "label-under-control#22": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "A tiny bus number sits right under the credit 'Details' text and is not visible."
+ },
+ "label-under-control#23": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The locate button covers the right half of the Jefferson CO Government-Golden label."
+ },
+ "label-under-control#24": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The freeway label is not visible in the phone view at all, and no control is seen over it; it is a minor road label."
+ },
+ "label-under-control#25": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The W chip is under the opaque search box; only the box text shows."
+ },
+ "line-gap#1": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The teal line is continuous through the frame; only its edge is ragged."
+ },
+ "line-gap#2": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The light blue A line runs unbroken through the frame; a white tick is a station mark."
+ },
+ "line-gap#3": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The teal line is unbroken in both pictures."
+ },
+ "line-wobble#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The lime line has a visibly ragged, jagged outline."
+ },
+ "line-wobble#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The lines look smooth with only faint edge bumps; a 1.6 px ripple is not clearly visible."
+ },
+ "line-wobble#3": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The red and purple lines have visibly jagged, bumpy edges."
+ },
+ "mark-covered#1": {
+  "sentence": "true",
+  "fault": "cannot tell",
+  "wording": "accurate",
+  "reason": "No station mark is visible at the spot in either picture, and nothing covers it; unclear if one should be drawn."
+ },
+ "mark-covered#2": {
+  "sentence": "true",
+  "fault": "cannot tell",
+  "wording": "accurate",
+  "reason": "No mark is seen at the frame on the blue line, with or without the frame."
+ },
+ "mark-covered#3": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The search box covers the place where the station should be and no mark shows."
+ },
+ "mark-covered#4": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Where the blue and lime lines meet there is only a tiny tick and no station mark."
+ },
+ "mark-covered#5": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The station on the lines is under the Network pill and not visible."
+ },
+ "mark-covered#6": {
+  "sentence": "true",
+  "fault": "cannot tell",
+  "wording": "accurate",
+  "reason": "No mark is seen on the blue line at the frame; nothing covers it."
+ },
+ "mark-covered#7": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The search box covers the station place; no mark shows."
+ },
+ "mark-covered#8": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The C chip is not visible in the phone view at all, not 74% visible."
+ },
+ "mark-covered#9": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The teal chip is about half cut off by the search box."
+ },
+ "mark-covered#10": {
+  "sentence": "true",
+  "fault": "cannot tell",
+  "wording": "accurate",
+  "reason": "Only a tiny tick is visible next to the blue line, no real mark."
+ },
+ "mark-covered#11": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The A chip is almost entirely hidden behind the Network pill; only a sliver shows, not 84%."
+ },
+ "mark-covered#12": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The E and R chips under RidgeGate Parkway are hidden by the control bar, not 80% visible."
+ },
+ "mark-covered#13": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The search box covers the station place; no mark shows."
+ },
+ "mark-covered#14": {
+  "sentence": "true",
+  "fault": "cannot tell",
+  "wording": "accurate",
+  "reason": "Only tiny ticks beside the lime line; no clear station mark."
+ },
+ "mark-covered#15": {
+  "sentence": "true",
+  "fault": "cannot tell",
+  "wording": "accurate",
+  "reason": "No mark at the frame on a plain road in either picture; nothing covers it."
+ },
+ "mark-covered#16": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The green chip is partly covered by the thick blue line."
+ },
+ "mark-covered#17": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The C chip is fully hidden behind the control panel in the phone view."
+ },
+ "mark-covered#18": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The Union Station chips are not visible in the phone view; the search box covers the place."
+ },
+ "mark-covered#19": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "All the chips under Union Station are fully visible and nothing covers them."
+ },
+ "mark-covered#20": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The search box covers the station place; no mark shows."
+ },
+ "mark-covered#21": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The search box covers the station on the lime line."
+ },
+ "mark-covered#22": {
+  "sentence": "false",
+  "fault": "no",
+  "wording": "misdescribes",
+  "reason": "The B and G chips are fully visible and unobstructed."
+ },
+ "mark-covered#23": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The C chip is tucked against the search box edge and slightly clipped."
+ },
+ "mark-covered#24": {
+  "sentence": "true",
+  "fault": "cannot tell",
+  "wording": "accurate",
+  "reason": "No mark at the end of the green line in either picture; nothing covers it."
+ },
+ "mark-covered#25": {
+  "sentence": "false",
+  "fault": "yes",
+  "wording": "misdescribes",
+  "reason": "The T chip is faded and mostly hidden behind the credit text bar, not 83% visible."
+ },
+ "mark-off-line#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The mark sits visibly below the pink line, not on it."
+ },
+ "mark-off-line#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The small mark floats to the right of the blue line, detached."
+ },
+ "name-missing#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The end-station mark has no name beside it."
+ },
+ "name-missing#2": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The airport mark at the line end shows no name."
+ },
+ "name-missing#3": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The mark at the crossing carries no name."
+ },
+ "name-missing#4": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "No station mark is clearly visible in the frame, so a missing name cannot be judged."
+ },
+ "names-uneven#1": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Pecos Jct is large while 41st / Fox is tiny or absent in the same view."
+ },
+ "names-uneven#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Lincoln is named at normal size; Alameda is off screen."
+ },
+ "names-uneven#3": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Names are a uniform size here; the neighbours cited are off screen."
+ },
+ "names-uneven#4": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Colorado, Yale and Southmoor look uniform; University of Denver is off screen."
+ },
+ "names-uneven#5": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Pecos Jct is large next to the tiny 41st / Fox label."
+ },
+ "names-uneven#6": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Perry and Knox are large while Decatur-Federal and Ball Arena names are tiny."
+ },
+ "names-uneven#7": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Neighbours cited are off screen, but the 61st / Pena name is cut off behind the Network control."
+ },
+ "names-uneven#8": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Colorado and Yale are large; Louisiana / Pearl and University of Denver are tiny."
+ },
+ "names-uneven#9": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Lincoln is named; the neighbours are off screen and nothing else looks uneven."
+ },
+ "names-uneven#10": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Florida, Iliff and Dayton are large; Aurora Metro Center is small (2nd Ave / Abilene looks small too)."
+ },
+ "names-uneven#11": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "I-25 / Broadway is large while Ball Arena, Empower Field and Auraria West are tiny."
+ },
+ "names-uneven#12": {
+  "sentence": "cannot tell",
+  "fault": "yes",
+  "wording": "cannot tell",
+  "reason": "Neighbour Empower Field is off screen; the Alameda name is cut by a control."
+ },
+ "names-uneven#13": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "41st / Fox is not in view; Pecos Jct looks like the other names."
+ },
+ "names-uneven#14": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The named stations cited are mostly off screen; nothing uneven shows."
+ },
+ "names-uneven#15": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "County Line and Dry Creek are not both clearly in view."
+ },
+ "names-uneven#16": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Knox is large while Decatur-Federal is tiny."
+ },
+ "names-uneven#17": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Denver Airport is named; Peoria is off screen."
+ },
+ "names-uneven#18": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Littleton / Mineral is named; the neighbours cited are off screen."
+ },
+ "names-uneven#19": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Commerce City is large while the 48th Ave label is tiny in the same area."
+ },
+ "names-uneven#20": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Names are a uniform size; the unnamed neighbours are just dots."
+ },
+ "names-uneven#21": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Commerce City is large against the small 48th Ave label."
+ },
+ "names-uneven#22": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Pecos Jct is large against the tiny 41st / Fox label."
+ },
+ "names-uneven#23": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "Colorado and Yale are large; Louisiana / Pearl and University of Denver are tiny."
+ },
+ "names-uneven#24": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "University of Denver is off screen; Colorado, Yale and Southmoor look uniform."
+ },
+ "names-uneven#25": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Dry Creek and the cited names are not clearly shown in this view."
+ },
+ "number-rotated#1": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The label follows the street at about 45 degrees and reads fine."
+ },
+ "number-rotated#2": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The 15 is tilted along the street but is clear."
+ },
+ "number-rotated#3": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The tiny 6 is tilted and looks like a swirl, hard to read."
+ },
+ "number-rotated#4": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "PD is steeply tilted and hard to read quickly."
+ },
+ "number-rotated#5": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The long label runs vertically along the road and is legible."
+ },
+ "number-rotated#6": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The 31 is vertical on the road; readable with a head tilt."
+ },
+ "number-rotated#7": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The tiny vertical label is squeezed on the road and barely legible."
+ },
+ "number-rotated#8": {
+  "sentence": "true",
+  "fault": "yes",
+  "wording": "accurate",
+  "reason": "The small 11 is turned nearly vertical and hard to read."
+ },
+ "number-rotated#9": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The label runs vertically along a vertical line, reading bottom to top, and is legible."
+ },
+ "number-rotated#10": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "The crop shows only a tiny clipped corner of a label; nothing readable."
+ },
+ "number-rotated#11": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Label 24 runs sideways along the vertical street, legible and on the line's side."
+ },
+ "number-rotated#12": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Label 51 is turned about 90 degrees beside the vertical street, legible, no clash."
+ },
+ "number-rotated#13": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "Label follows the vertical line, readable, not on top of anything."
+ },
+ "number-rotated#14": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "51 tilts steeply along a near-vertical line, matching the sentence; readable."
+ },
+ "number-rotated#15": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "40 runs sideways along the vertical line, legible."
+ },
+ "number-rotated#16": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "9, ART reads vertically along the street, legible."
+ },
+ "number-rotated#17": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "The 99 label is tiny and hard to read at this size; angle looks steep but its legibility is unclear."
+ },
+ "number-rotated#18": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "PD sits at a steep angle following the diagonal line, readable."
+ },
+ "number-rotated#19": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "PD tilts steeply along the near-vertical line, readable."
+ },
+ "number-rotated#20": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "The label follows the curved line at a moderate angle; small but readable."
+ },
+ "number-rotated#21": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "9, ART reads vertically along the street, legible."
+ },
+ "number-rotated#22": {
+  "sentence": "cannot tell",
+  "fault": "cannot tell",
+  "wording": "cannot tell",
+  "reason": "The pictures show no clear 76 label; only a red box and a '22' elsewhere."
+ },
+ "number-rotated#23": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "88 is small but sits upright-sideways on the vertical line, readable."
+ },
+ "number-rotated#24": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "38, 43 follows the diagonal line at about 45 degrees; small but readable."
+ },
+ "number-rotated#25": {
+  "sentence": "true",
+  "fault": "no",
+  "wording": "accurate",
+  "reason": "402L follows the curved road at about 37 degrees, clearly readable."
+ },
+ "number-sparse#1": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#2": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#3": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#4": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "Cannot verify the class or count; the view shows some numbers but nothing obviously missing or broken."
+ },
+ "number-sparse#5": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#6": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#7": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#8": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#9": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#10": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#11": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#12": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#13": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#14": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#15": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#16": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ },
+ "number-sparse#17": {
+  "sentence": "cannot tell",
+  "fault": "no",
+  "wording": "cannot tell",
+  "reason": "The picture cannot confirm the line-class lengths or counts; visible bus numbers look reasonably placed and nothing looks broken."
+ }
+}

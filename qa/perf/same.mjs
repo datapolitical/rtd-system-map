@@ -1,3 +1,4 @@
+import { checkURL, port } from '../../scripts/lib/ports.mjs';
 // Before/after: are the key's pictures and the map's pixels the same? Both themes.
 import { chromium, devices } from 'playwright';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
@@ -6,7 +7,7 @@ await mkdir('qa/.scratch/perf', { recursive: true });
 // Browser: CHROMIUM=/path/to/chrome to pick one; SOFTWARE_GL=1 for machines
 // with no GPU (WebGL in SwiftShader: timings then run high).
 const BROWSER = { executablePath: process.env.CHROMIUM || undefined, args: process.env.SOFTWARE_GL ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] };
-const [A, B] = [process.argv[2] || 'http://127.0.0.1:8824/', process.argv[3] || 'http://127.0.0.1:8823/'];
+const [A, B] = [process.argv[2] || checkURL(process.env, 'http://127.0.0.1:8824/') + '/', process.argv[3] || `http://127.0.0.1:${port('COMPARE_PORT', 8823)}/`];
 const tag = process.argv[4] || 'ab';
 const only = process.argv[5];
 const views0 = { whole: '#10/39.74/-104.99', union: '#15.5/39.7530/-105.0003', boulder: '#14/40.017/-105.276', i25: '#13/39.70/-104.99' };

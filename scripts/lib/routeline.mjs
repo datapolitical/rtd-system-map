@@ -63,7 +63,7 @@ export function smoothed(path, sigma) {
   return simplify(out, 0.15);
 }
 
-export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, sigma = 3, guide = [], far = 0 } = {}) {
+export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, sigma = 3, guide = [], far = 0, maxDrift = Infinity } = {}) {
   const raw = pieces.filter((p) => p.length > 1 && length(p) > 1e-6).map((p) => p.map((q) => [...q]));
   const report = { pieces: raw.length, bridged: 0, gaps: 0, dropped: 0, stubs: 0 };
   if (!raw.length) return { paths: [], ...report };
@@ -290,7 +290,26 @@ export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, 
   const touches = (p, e) => all.some((q) => q !== p && nearest(q, e).d <= snap);
   const kept = all.filter((p, i) => !i || length(p) >= stub || (touches(p, p[0]) && touches(p, p.at(-1))));
   report.stubs += all.length - kept.length;
-  return { paths: kept, ...report };
+  // Generalized street memberships and bridges can put a selected route on
+  // another street. The source guide is a fact; the simplified path is only
+  // a drawing. Keep it only while every segment stays within its envelope.
+  if (guide.length && Number.isFinite(maxDrift) && maxDrift > 0) {
+    const ground = new Grid(maxDrift);
+    for (const path of guide) for (const p of resample(path, maxDrift / 2)) ground.add(p, p);
+    const supported = kept.every((path) => resample(path, maxDrift / 2).every((p) => ground.near(p, maxDrift).some((q) => dist(p, q) <= maxDrift / 2)));
+    if (!supported) {
+      const seen = new Set(), paths = [];
+      for (const path of guide) {
+        if (path.length < 2) continue;
+        const key = JSON.stringify(path), reverse = JSON.stringify([...path].reverse());
+        if (seen.has(key) || seen.has(reverse)) continue;
+        seen.add(key);
+        paths.push(simplify(path, maxDrift / 4));
+      }
+      return { paths, ...report, sourceFallback: true };
+    }
+  }
+  return { paths: kept, ...report, sourceFallback: false };
 }
 
 /** The stretch of a guide line from near `a` to near `b`, its ends set on them; null if neither line passes both within `reach`, or the way round is far longer than the gap. */

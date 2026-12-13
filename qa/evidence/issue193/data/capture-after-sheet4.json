@@ -1,0 +1,1270 @@
+{
+ "label": "after",
+ "subset": "sheet4",
+ "base": "http://127.0.0.1:8792/",
+ "browserVersion": "140.0.7339.186",
+ "locations": {
+  "union": [
+   -105.00067,
+   39.7536
+  ],
+  "busHeavy": [
+   -104.98706,
+   39.74157
+  ],
+  "express": [
+   -105.20802,
+   39.974319
+  ],
+  "airport": [
+   -104.897158,
+   39.960124
+  ],
+  "pair": [
+   -105.168738,
+   39.958814
+  ]
+ },
+ "records": [
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z15.99-light-phone402x655.png",
+   "label": "after",
+   "job": "union-z15.99",
+   "group": "sheet4",
+   "hash": "#15.99/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=light#15.99/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 15.99,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00284149566443,
+      39.750879823420235
+     ],
+     [
+      -104.99849850433611,
+      39.75632006916274
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z15.99-light-desktop1440x900.png",
+   "label": "after",
+   "job": "union-z15.99",
+   "group": "sheet4",
+   "hash": "#15.99/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=light#15.99/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 15.99,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00844849193206,
+      39.74986232518728
+     ],
+     [
+      -104.99289150806906,
+      39.757337472008345
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z15.99-dark-phone402x655.png",
+   "label": "after",
+   "job": "union-z15.99",
+   "group": "sheet4",
+   "hash": "#15.99/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=dark#15.99/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 15.99,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00284149566443,
+      39.750879823420235
+     ],
+     [
+      -104.99849850433611,
+      39.75632006916274
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z15.99-dark-desktop1440x900.png",
+   "label": "after",
+   "job": "union-z15.99",
+   "group": "sheet4",
+   "hash": "#15.99/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=dark#15.99/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 15.99,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00844849193206,
+      39.74986232518728
+     ],
+     [
+      -104.99289150806906,
+      39.757337472008345
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16-light-phone402x655.png",
+   "label": "after",
+   "job": "union-z16",
+   "group": "sheet4",
+   "hash": "#16/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.0028264960481,
+      39.75089861342147
+     ],
+     [
+      -104.9985135039522,
+      39.756301280641736
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16-light-desktop1440x900.png",
+   "label": "after",
+   "job": "union-z16",
+   "group": "sheet4",
+   "hash": "#16/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00839476196263,
+      39.74988814388897
+     ],
+     [
+      -104.99294523803667,
+      39.75731165609926
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16-dark-phone402x655.png",
+   "label": "after",
+   "job": "union-z16",
+   "group": "sheet4",
+   "hash": "#16/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.0028264960481,
+      39.75089861342147
+     ],
+     [
+      -104.9985135039522,
+      39.756301280641736
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16-dark-desktop1440x900.png",
+   "label": "after",
+   "job": "union-z16",
+   "group": "sheet4",
+   "hash": "#16/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00839476196263,
+      39.74988814388897
+     ],
+     [
+      -104.99294523803667,
+      39.75731165609926
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.25-light-phone402x655.png",
+   "label": "after",
+   "job": "union-z16.25",
+   "group": "sheet4",
+   "hash": "#16.25/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=light#16.25/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.25,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00248338979603,
+      39.75132842079489
+     ],
+     [
+      -104.99885661020357,
+      39.75587150429294
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.25-light-desktop1440x900.png",
+   "label": "after",
+   "job": "union-z16.25",
+   "group": "sheet4",
+   "hash": "#16.25/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=light#16.25/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.25,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00716572464282,
+      39.750478726880885
+     ],
+     [
+      -104.99417427535609,
+      39.75672113168753
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.25-dark-phone402x655.png",
+   "label": "after",
+   "job": "union-z16.25",
+   "group": "sheet4",
+   "hash": "#16.25/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.25/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.25,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00248338979603,
+      39.75132842079489
+     ],
+     [
+      -104.99885661020357,
+      39.75587150429294
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.25-dark-desktop1440x900.png",
+   "label": "after",
+   "job": "union-z16.25",
+   "group": "sheet4",
+   "hash": "#16.25/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.25/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.25,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00716572464282,
+      39.750478726880885
+     ],
+     [
+      -104.99417427535609,
+      39.75672113168753
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.5-light-phone402x655.png",
+   "label": "after",
+   "job": "union-z16.5",
+   "group": "sheet4",
+   "hash": "#16.5/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=light#16.5/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.5,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00219487297919,
+      39.75168984220147
+     ],
+     [
+      -104.99914512702097,
+      39.75551010482934
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.5-light-desktop1440x900.png",
+   "label": "after",
+   "job": "union-z16.5",
+   "group": "sheet4",
+   "hash": "#16.5/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=light#16.5/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.5,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00613223156793,
+      39.75097534208501
+     ],
+     [
+      -104.99520776843408,
+      39.75622455790966
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.5-dark-phone402x655.png",
+   "label": "after",
+   "job": "union-z16.5",
+   "group": "sheet4",
+   "hash": "#16.5/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.5/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.5,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00219487297919,
+      39.75168984220147
+     ],
+     [
+      -104.99914512702097,
+      39.75551010482934
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.5-dark-desktop1440x900.png",
+   "label": "after",
+   "job": "union-z16.5",
+   "group": "sheet4",
+   "hash": "#16.5/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.5/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.5,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00613223156793,
+      39.75097534208501
+     ],
+     [
+      -104.99520776843408,
+      39.75622455790966
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.6-light-phone402x655.png",
+   "label": "after",
+   "job": "union-z16.6",
+   "group": "sheet4",
+   "hash": "#16.6/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=light#16.6/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.6,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00209275679667,
+      39.7518177614098
+     ],
+     [
+      -104.99924724320188,
+      39.755382192477924
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.6-light-desktop1440x900.png",
+   "label": "after",
+   "job": "union-z16.6",
+   "group": "sheet4",
+   "hash": "#16.6/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=light#16.6/39.75360/-105.00067",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.6,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00576644225967,
+      39.75115111069783
+     ],
+     [
+      -104.99557355774094,
+      39.756048802241594
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.6-dark-phone402x655.png",
+   "label": "after",
+   "job": "union-z16.6",
+   "group": "sheet4",
+   "hash": "#16.6/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.6/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.6,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00209275679667,
+      39.7518177614098
+     ],
+     [
+      -104.99924724320188,
+      39.755382192477924
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/union-z16.6-dark-desktop1440x900.png",
+   "label": "after",
+   "job": "union-z16.6",
+   "group": "sheet4",
+   "hash": "#16.6/39.75360/-105.00067",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.6/39.75360/-105.00067",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.6,
+    "center": [
+     -105.00067,
+     39.7536
+    ],
+    "bounds": [
+     [
+      -105.00576644225967,
+      39.75115111069783
+     ],
+     [
+      -104.99557355774094,
+      39.756048802241594
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z15.99-light-phone402x655.png",
+   "label": "after",
+   "job": "busheavy-civic-z15.99",
+   "group": "sheet4",
+   "hash": "#15.99/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=light#15.99/39.74157/-104.98706",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 15.99,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.98923149566488,
+      39.738849348424196
+     ],
+     [
+      -104.98488850433657,
+      39.74429054416828
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z15.99-light-desktop1440x900.png",
+   "label": "after",
+   "job": "busheavy-civic-z15.99",
+   "group": "sheet4",
+   "hash": "#15.99/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=light#15.99/39.74157/-104.98706",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 15.99,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.99483849193125,
+      39.737831672522674
+     ],
+     [
+      -104.97928150806825,
+      39.74530812468933
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z15.99-dark-phone402x655.png",
+   "label": "after",
+   "job": "busheavy-civic-z15.99",
+   "group": "sheet4",
+   "hash": "#15.99/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=dark#15.99/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 15.99,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.98923149566488,
+      39.738849348424196
+     ],
+     [
+      -104.98488850433657,
+      39.74429054416828
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z15.99-dark-desktop1440x900.png",
+   "label": "after",
+   "job": "busheavy-civic-z15.99",
+   "group": "sheet4",
+   "hash": "#15.99/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=dark#15.99/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 15.99,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.99483849193125,
+      39.737831672522674
+     ],
+     [
+      -104.97928150806825,
+      39.74530812468933
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16-light-phone402x655.png",
+   "label": "after",
+   "job": "busheavy-civic-z16",
+   "group": "sheet4",
+   "hash": "#16/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.74157/-104.98706",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.98921649604743,
+      39.73886814170484
+     ],
+     [
+      -104.98490350395154,
+      39.74427175236448
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16-light-desktop1440x900.png",
+   "label": "after",
+   "job": "busheavy-civic-z16",
+   "group": "sheet4",
+   "hash": "#16/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=light#16/39.74157/-104.98706",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.99478476196226,
+      39.73785749573199
+     ],
+     [
+      -104.97933523803628,
+      39.74528230427123
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16-dark-phone402x655.png",
+   "label": "after",
+   "job": "busheavy-civic-z16",
+   "group": "sheet4",
+   "hash": "#16/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.98921649604743,
+      39.73886814170484
+     ],
+     [
+      -104.98490350395154,
+      39.74427175236448
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16-dark-desktop1440x900.png",
+   "label": "after",
+   "job": "busheavy-civic-z16",
+   "group": "sheet4",
+   "hash": "#16/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=dark#16/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.99478476196226,
+      39.73785749573199
+     ],
+     [
+      -104.97933523803628,
+      39.74528230427123
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.25-light-phone402x655.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.25",
+   "group": "sheet4",
+   "hash": "#16.25/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=light#16.25/39.74157/-104.98706",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.25,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.98887338979603,
+      39.739298024132324
+     ],
+     [
+      -104.98524661020356,
+      39.743841900965236
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.25-light-desktop1440x900.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.25",
+   "group": "sheet4",
+   "hash": "#16.25/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=light#16.25/39.74157/-104.98706",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.25,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.99355572464316,
+      39.73844818184929
+     ],
+     [
+      -104.98056427535641,
+      39.744691676734334
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.25-dark-phone402x655.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.25",
+   "group": "sheet4",
+   "hash": "#16.25/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.25/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.25,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.98887338979603,
+      39.739298024132324
+     ],
+     [
+      -104.98524661020356,
+      39.743841900965236
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.25-dark-desktop1440x900.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.25",
+   "group": "sheet4",
+   "hash": "#16.25/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.25/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.25,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.99355572464316,
+      39.73844818184929
+     ],
+     [
+      -104.98056427535641,
+      39.744691676734334
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.5-light-phone402x655.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.5",
+   "group": "sheet4",
+   "hash": "#16.5/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=light#16.5/39.74157/-104.98706",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.5,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.98858487297909,
+      39.73965950864843
+     ],
+     [
+      -104.98553512702087,
+      39.743480438388644
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.5-light-desktop1440x900.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.5",
+   "group": "sheet4",
+   "hash": "#16.5/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=light#16.5/39.74157/-104.98706",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.5,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.99252223156739,
+      39.73894488376877
+     ],
+     [
+      -104.98159776843353,
+      39.74419501623643
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.5-dark-phone402x655.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.5",
+   "group": "sheet4",
+   "hash": "#16.5/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.5/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.5,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.98858487297909,
+      39.73965950864843
+     ],
+     [
+      -104.98553512702087,
+      39.743480438388644
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.5-dark-desktop1440x900.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.5",
+   "group": "sheet4",
+   "hash": "#16.5/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.5/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.5,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.99252223156739,
+      39.73894488376877
+     ],
+     [
+      -104.98159776843353,
+      39.74419501623643
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.6-light-phone402x655.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.6",
+   "group": "sheet4",
+   "hash": "#16.6/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=light#16.6/39.74157/-104.98706",
+   "theme": "light",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.6,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.98848275679711,
+      39.73978745019127
+     ],
+     [
+      -104.98563724320229,
+      39.74335250369725
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.6-light-desktop1440x900.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.6",
+   "group": "sheet4",
+   "hash": "#16.6/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=light#16.6/39.74157/-104.98706",
+   "theme": "light",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.6,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.99215644225947,
+      39.73912068307271
+     ],
+     [
+      -104.98196355774073,
+      39.74401922987468
+     ]
+    ],
+    "theme": "light",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.6-dark-phone402x655.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.6",
+   "group": "sheet4",
+   "hash": "#16.6/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.6/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": "phone402x655",
+   "camera": {
+    "zoom": 16.6,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.98848275679711,
+      39.73978745019127
+     ],
+     [
+      -104.98563724320229,
+      39.74335250369725
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  },
+  {
+   "file": "qa/.scratch/issue193/captures-after/busheavy-civic-z16.6-dark-desktop1440x900.png",
+   "label": "after",
+   "job": "busheavy-civic-z16.6",
+   "group": "sheet4",
+   "hash": "#16.6/39.74157/-104.98706",
+   "url": "http://127.0.0.1:8792/?theme=dark#16.6/39.74157/-104.98706",
+   "theme": "dark",
+   "viewport": "desktop1440x900",
+   "camera": {
+    "zoom": 16.6,
+    "center": [
+     -104.98706,
+     39.74157
+    ],
+    "bounds": [
+     [
+      -104.99215644225947,
+      39.73912068307271
+     ],
+     [
+      -104.98196355774073,
+      39.74401922987468
+     ]
+    ],
+    "theme": "dark",
+    "dpr": 1,
+    "ready": true
+   },
+   "browserVersion": "140.0.7339.186"
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "views": [
+  {
+   "name": "raillong-se",
+   "coords": [
+    -104.85352,
+    39.70719
+   ],
+   "source": "center of sheet-2 z11 tile 427/777 (2963 rail vertices removed, top held-out tile outside Union/Civic)",
+   "zooms": [
+    11,
+    12,
+    12.5,
+    13,
+    14,
+    15
+   ]
+  },
+  {
+   "name": "raillong-north",
+   "coords": [
+    -104.99634,
+    39.76633
+   ],
+   "source": "center of sheet-3.5 z14 tile 3413/6216 (2671 rail vertices removed)",
+   "zooms": [
+    13,
+    14,
+    15
+   ]
+  }
+ ]
+}

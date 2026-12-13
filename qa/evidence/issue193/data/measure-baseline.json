@@ -1,0 +1,1411 @@
+{
+ "label": "baseline",
+ "generatedFromCwd": "/Users/myagent/mac-jobs.noindex/163/wt",
+ "geojson": {
+  "files": 16,
+  "raw": 31847380,
+  "gzipPerFileSum": 5267550,
+  "brotliPerFileSum": 2837548,
+  "gzipConcat": 5268213,
+  "brotliConcat": 2517466,
+  "perFile": {
+   "public/data/sheet-0-routes.geojson": {
+    "bytes": 662582,
+    "gzip": 54190,
+    "brotli": 37406,
+    "features": 3555,
+    "vertices": 11272,
+    "consecDupLonLat": 30,
+    "exactDupLineFeatures": 14,
+    "kinds": {
+     "route-line": 3555
+    }
+   },
+   "public/data/sheet-0.geojson": {
+    "bytes": 382059,
+    "gzip": 56425,
+    "brotli": 38051,
+    "features": 1411,
+    "vertices": 6953,
+    "consecDupLonLat": 2,
+    "exactDupLineFeatures": 0,
+    "kinds": {
+     "bus": 883,
+     "bus-pair": 3,
+     "bus-stack": 14,
+     "bus-label": 94,
+     "rail": 321,
+     "station": 74,
+     "letter": 20,
+     "pointer": 2
+    }
+   },
+   "public/data/sheet-1-routes.geojson": {
+    "bytes": 719487,
+    "gzip": 67728,
+    "brotli": 45128,
+    "features": 3555,
+    "vertices": 13887,
+    "consecDupLonLat": 29,
+    "exactDupLineFeatures": 10,
+    "kinds": {
+     "route-line": 3555
+    }
+   },
+   "public/data/sheet-1.5-routes.geojson": {
+    "bytes": 792741,
+    "gzip": 85734,
+    "brotli": 54944,
+    "features": 3555,
+    "vertices": 17251,
+    "consecDupLonLat": 29,
+    "exactDupLineFeatures": 8,
+    "kinds": {
+     "route-line": 3555
+    }
+   },
+   "public/data/sheet-1.5.geojson": {
+    "bytes": 826640,
+    "gzip": 131792,
+    "brotli": 83261,
+    "features": 2773,
+    "vertices": 16582,
+    "consecDupLonLat": 9,
+    "exactDupLineFeatures": 0,
+    "kinds": {
+     "bus": 1772,
+     "bus-pair": 7,
+     "bus-stack": 9,
+     "bus-label": 374,
+     "rail": 381,
+     "station": 180,
+     "letter": 50
+    }
+   },
+   "public/data/sheet-1.geojson": {
+    "bytes": 598700,
+    "gzip": 90862,
+    "brotli": 59165,
+    "features": 2152,
+    "vertices": 11208,
+    "consecDupLonLat": 7,
+    "exactDupLineFeatures": 0,
+    "kinds": {
+     "bus": 1398,
+     "bus-pair": 6,
+     "bus-label": 227,
+     "bus-stack": 9,
+     "rail": 355,
+     "station": 133,
+     "letter": 24
+    }
+   },
+   "public/data/sheet-2-routes.geojson": {
+    "bytes": 912220,
+    "gzip": 111472,
+    "brotli": 69103,
+    "features": 3555,
+    "vertices": 22737,
+    "consecDupLonLat": 29,
+    "exactDupLineFeatures": 6,
+    "kinds": {
+     "route-line": 3555
+    }
+   },
+   "public/data/sheet-2.5-routes.geojson": {
+    "bytes": 1089456,
+    "gzip": 152963,
+    "brotli": 88156,
+    "features": 3555,
+    "vertices": 30873,
+    "consecDupLonLat": 29,
+    "exactDupLineFeatures": 5,
+    "kinds": {
+     "route-line": 3555
+    }
+   },
+   "public/data/sheet-2.5.geojson": {
+    "bytes": 1786592,
+    "gzip": 329429,
+    "brotli": 189621,
+    "features": 4352,
+    "vertices": 47650,
+    "consecDupLonLat": 21,
+    "exactDupLineFeatures": 0,
+    "kinds": {
+     "hall": 1,
+     "bus": 2550,
+     "bus-pair": 11,
+     "bus-label": 1106,
+     "bus-stack": 23,
+     "rail": 393,
+     "station": 152,
+     "letter": 116
+    }
+   },
+   "public/data/sheet-2.geojson": {
+    "bytes": 1149913,
+    "gzip": 196139,
+    "brotli": 118756,
+    "features": 3472,
+    "vertices": 26198,
+    "consecDupLonLat": 13,
+    "exactDupLineFeatures": 0,
+    "kinds": {
+     "bus": 2193,
+     "bus-pair": 8,
+     "bus-label": 653,
+     "bus-stack": 9,
+     "rail": 391,
+     "station": 157,
+     "letter": 61
+    }
+   },
+   "public/data/sheet-3-routes.geojson": {
+    "bytes": 1259601,
+    "gzip": 188147,
+    "brotli": 104988,
+    "features": 3555,
+    "vertices": 38686,
+    "consecDupLonLat": 10,
+    "exactDupLineFeatures": 1,
+    "kinds": {
+     "route-line": 3555
+    }
+   },
+   "public/data/sheet-3.5-routes.geojson": {
+    "bytes": 1306656,
+    "gzip": 200344,
+    "brotli": 109039,
+    "features": 3555,
+    "vertices": 40847,
+    "consecDupLonLat": 0,
+    "exactDupLineFeatures": 0,
+    "kinds": {
+     "route-line": 3555
+    }
+   },
+   "public/data/sheet-3.5.geojson": {
+    "bytes": 5100863,
+    "gzip": 962214,
+    "brotli": 487077,
+    "features": 8683,
+    "vertices": 159210,
+    "consecDupLonLat": 90,
+    "exactDupLineFeatures": 0,
+    "kinds": {
+     "hall": 3,
+     "hall-label": 2,
+     "bus": 3401,
+     "bus-pair": 16,
+     "bus-label": 3342,
+     "bus-stack": 22,
+     "group-stop": 14,
+     "bus-street": 1026,
+     "rail": 393,
+     "station": 145,
+     "letter": 319
+    }
+   },
+   "public/data/sheet-3.geojson": {
+    "bytes": 2982976,
+    "gzip": 562464,
+    "brotli": 302878,
+    "features": 6089,
+    "vertices": 86293,
+    "consecDupLonLat": 38,
+    "exactDupLineFeatures": 0,
+    "kinds": {
+     "hall": 3,
+     "hall-label": 2,
+     "bus": 2927,
+     "bus-pair": 13,
+     "bus-label": 1885,
+     "bus-stack": 17,
+     "group-stop": 14,
+     "bus-street": 454,
+     "rail": 393,
+     "station": 146,
+     "letter": 235
+    }
+   },
+   "public/data/sheet-4-routes.geojson": {
+    "bytes": 1313714,
+    "gzip": 201471,
+    "brotli": 109825,
+    "features": 3555,
+    "vertices": 41171,
+    "consecDupLonLat": 0,
+    "exactDupLineFeatures": 0,
+    "kinds": {
+     "route-line": 3555
+    }
+   },
+   "public/data/sheet-4.geojson": {
+    "bytes": 10963180,
+    "gzip": 1876176,
+    "brotli": 940150,
+    "features": 22144,
+    "vertices": 315338,
+    "consecDupLonLat": 132,
+    "exactDupLineFeatures": 0,
+    "kinds": {
+     "hall": 3,
+     "hall-name": 1,
+     "hall-label": 2,
+     "bus": 4646,
+     "bus-pair": 20,
+     "bus-label": 6177,
+     "bus-stack": 17,
+     "bus-street": 3397,
+     "rail": 393,
+     "station": 141,
+     "letter": 517,
+     "stop": 6830
+    }
+   }
+  }
+ },
+ "tiles": {
+  "dirs": [
+   "routes-0",
+   "routes-1",
+   "routes-1.5",
+   "routes-2",
+   "routes-2.5",
+   "routes-3",
+   "routes-3.5",
+   "routes-4",
+   "sheet-0",
+   "sheet-1",
+   "sheet-1.5",
+   "sheet-2",
+   "sheet-2.5",
+   "sheet-3",
+   "sheet-3.5",
+   "sheet-4"
+  ],
+  "raw": 20284691,
+  "gzipPerFileSum": 10101176,
+  "brotliPerFileSum": 9097657,
+  "perDir": {
+   "routes-0": {
+    "files": 37,
+    "raw": 1209317,
+    "gzipPerFile": 403149,
+    "brotliPerFile": 322598,
+    "features": 54170,
+    "parts": 54170,
+    "vertsByKind": {
+     "route-line": 143208
+    },
+    "consecDupByKind": {
+     "route-line": 2128
+    },
+    "consecDupRemovableByKind": {
+     "route-line": 0
+    },
+    "collinearByKind": {
+     "route-line": 1254
+    },
+    "propKeys": {
+     "kind": 54170,
+     "routes": 54170
+    }
+   },
+   "routes-1": {
+    "files": 12,
+    "raw": 363216,
+    "gzipPerFile": 165473,
+    "brotliPerFile": 146326,
+    "features": 14390,
+    "parts": 14400,
+    "vertsByKind": {
+     "route-line": 55908
+    },
+    "consecDupByKind": {
+     "route-line": 524
+    },
+    "consecDupRemovableByKind": {
+     "route-line": 0
+    },
+    "collinearByKind": {
+     "route-line": 64
+    },
+    "propKeys": {
+     "kind": 14390,
+     "routes": 14390
+    }
+   },
+   "routes-1.5": {
+    "files": 18,
+    "raw": 403453,
+    "gzipPerFile": 202929,
+    "brotliPerFile": 183613,
+    "features": 14536,
+    "parts": 14558,
+    "vertsByKind": {
+     "route-line": 69680
+    },
+    "consecDupByKind": {
+     "route-line": 404
+    },
+    "consecDupRemovableByKind": {
+     "route-line": 0
+    },
+    "collinearByKind": {
+     "route-line": 38
+    },
+    "propKeys": {
+     "kind": 14536,
+     "routes": 14536
+    }
+   },
+   "routes-2": {
+    "files": 42,
+    "raw": 474742,
+    "gzipPerFile": 260696,
+    "brotliPerFile": 241468,
+    "features": 14806,
+    "parts": 14868,
+    "vertsByKind": {
+     "route-line": 92244
+    },
+    "consecDupByKind": {
+     "route-line": 342
+    },
+    "consecDupRemovableByKind": {
+     "route-line": 14
+    },
+    "collinearByKind": {
+     "route-line": 44
+    },
+    "propKeys": {
+     "kind": 14806,
+     "routes": 14806
+    }
+   },
+   "routes-2.5": {
+    "files": 104,
+    "raw": 595066,
+    "gzipPerFile": 353259,
+    "brotliPerFile": 328500,
+    "features": 15489,
+    "parts": 15572,
+    "vertsByKind": {
+     "route-line": 126196
+    },
+    "consecDupByKind": {
+     "route-line": 134
+    },
+    "consecDupRemovableByKind": {
+     "route-line": 14
+    },
+    "collinearByKind": {
+     "route-line": 10
+    },
+    "propKeys": {
+     "kind": 15489,
+     "routes": 15489
+    }
+   },
+   "routes-3": {
+    "files": 286,
+    "raw": 745953,
+    "gzipPerFile": 474697,
+    "brotliPerFile": 433012,
+    "features": 16548,
+    "parts": 16678,
+    "vertsByKind": {
+     "route-line": 159660
+    },
+    "consecDupByKind": {
+     "route-line": 54
+    },
+    "consecDupRemovableByKind": {
+     "route-line": 14
+    },
+    "collinearByKind": {
+     "route-line": 96
+    },
+    "propKeys": {
+     "kind": 16548,
+     "routes": 16548
+    }
+   },
+   "routes-3.5": {
+    "files": 827,
+    "raw": 912148,
+    "gzipPerFile": 625364,
+    "brotliPerFile": 568114,
+    "features": 19218,
+    "parts": 19500,
+    "vertsByKind": {
+     "route-line": 173948
+    },
+    "consecDupByKind": {
+     "route-line": 2
+    },
+    "consecDupRemovableByKind": {
+     "route-line": 2
+    },
+    "collinearByKind": {
+     "route-line": 126
+    },
+    "propKeys": {
+     "kind": 19218,
+     "routes": 19218
+    }
+   },
+   "routes-4": {
+    "files": 2378,
+    "raw": 1177101,
+    "gzipPerFile": 888378,
+    "brotliPerFile": 823761,
+    "features": 24359,
+    "parts": 24890,
+    "vertsByKind": {
+     "route-line": 186024
+    },
+    "consecDupByKind": {
+     "route-line": 8
+    },
+    "consecDupRemovableByKind": {
+     "route-line": 8
+    },
+    "collinearByKind": {
+     "route-line": 112
+    },
+    "propKeys": {
+     "kind": 24359,
+     "routes": 24359
+    }
+   },
+   "sheet-0": {
+    "files": 37,
+    "raw": 1204765,
+    "gzipPerFile": 472466,
+    "brotliPerFile": 391551,
+    "features": 28876,
+    "parts": 24916,
+    "vertsByKind": {
+     "bus": 40700,
+     "bus-pair": 284,
+     "bus-label": 5892,
+     "rail": 21828
+    },
+    "consecDupByKind": {
+     "bus": 12,
+     "bus-pair": 0,
+     "bus-label": 14,
+     "rail": 584
+    },
+    "consecDupRemovableByKind": {
+     "bus": 0,
+     "bus-pair": 0,
+     "rail": 584
+    },
+    "collinearByKind": {
+     "bus": 36,
+     "bus-pair": 0,
+     "bus-label": 12,
+     "rail": 4894
+    },
+    "propKeys": {
+     "kind": 28876,
+     "cls": 22010,
+     "routes": 19124,
+     "n": 22010,
+     "hw": 16950,
+     "airport": 1264,
+     "acls": 452,
+     "xcls": 452,
+     "label": 2982,
+     "angle": 2520,
+     "side": 732,
+     "route": 4034,
+     "color": 4034,
+     "slot": 3314,
+     "shape": 2664,
+     "id": 2664,
+     "name": 2736,
+     "hub": 2664,
+     "end": 2664,
+     "lines": 2664,
+     "single": 2016,
+     "fat": 2016,
+     "markOffset": 2016,
+     "mark": 2016,
+     "introduced": 3384,
+     "minor": 648,
+     "text": 648,
+     "anchor": 648,
+     "offset": 648,
+     "justify": 648,
+     "nid": 1440,
+     "bx": 648,
+     "under": 576,
+     "cover": 180,
+     "small": 720,
+     "ink": 720,
+     "stationId": 720,
+     "held": 792,
+     "px": 792,
+     "em": 720,
+     "alt": 792,
+     "turn": 72,
+     "express": 1296,
+     "shield": 1296,
+     "pair": 326,
+     "ahw": 326,
+     "xhw": 326
+    }
+   },
+   "sheet-1": {
+    "files": 12,
+    "raw": 385732,
+    "gzipPerFile": 166468,
+    "brotliPerFile": 145828,
+    "features": 8732,
+    "parts": 8068,
+    "vertsByKind": {
+     "bus": 16240,
+     "bus-label": 3252,
+     "bus-pair": 156,
+     "rail": 24768
+    },
+    "consecDupByKind": {
+     "bus": 0,
+     "bus-label": 40,
+     "bus-pair": 0,
+     "rail": 14
+    },
+    "consecDupRemovableByKind": {
+     "bus": 0,
+     "bus-pair": 0,
+     "rail": 14
+    },
+    "collinearByKind": {
+     "bus": 2,
+     "bus-label": 12,
+     "bus-pair": 8,
+     "rail": 6450
+    },
+    "propKeys": {
+     "kind": 8732,
+     "cls": 6648,
+     "routes": 5706,
+     "n": 6648,
+     "hw": 5100,
+     "label": 970,
+     "airport": 352,
+     "express": 450,
+     "shield": 450,
+     "pair": 104,
+     "acls": 136,
+     "ahw": 104,
+     "xcls": 136,
+     "xhw": 104,
+     "angle": 296,
+     "route": 1528,
+     "color": 1528,
+     "slot": 1432,
+     "shape": 532,
+     "id": 532,
+     "name": 532,
+     "hub": 532,
+     "end": 532,
+     "lines": 532,
+     "single": 260,
+     "fat": 260,
+     "markOffset": 260,
+     "mark": 260,
+     "ink": 96,
+     "px": 96,
+     "em": 96,
+     "minor": 272,
+     "text": 272,
+     "anchor": 272,
+     "offset": 272,
+     "justify": 272,
+     "nid": 308,
+     "bx": 272,
+     "under": 72,
+     "introduced": 276,
+     "alt": 96,
+     "side": 68,
+     "cover": 44,
+     "small": 36,
+     "stationId": 36,
+     "held": 36
+    }
+   },
+   "sheet-1.5": {
+    "files": 18,
+    "raw": 522799,
+    "gzipPerFile": 228867,
+    "brotliPerFile": 202505,
+    "features": 11263,
+    "parts": 10314,
+    "vertsByKind": {
+     "bus": 24732,
+     "bus-label": 5032,
+     "bus-pair": 188,
+     "rail": 35776
+    },
+    "consecDupByKind": {
+     "bus": 0,
+     "bus-label": 40,
+     "bus-pair": 0,
+     "rail": 12
+    },
+    "consecDupRemovableByKind": {
+     "bus": 0,
+     "bus-pair": 0,
+     "rail": 12
+    },
+    "collinearByKind": {
+     "bus": 0,
+     "bus-label": 16,
+     "bus-pair": 4,
+     "rail": 9300
+    },
+    "propKeys": {
+     "kind": 11263,
+     "cls": 8774,
+     "routes": 7246,
+     "n": 8774,
+     "hw": 6484,
+     "label": 1556,
+     "side": 74,
+     "angle": 304,
+     "airport": 464,
+     "express": 640,
+     "shield": 640,
+     "pair": 132,
+     "acls": 176,
+     "ahw": 132,
+     "xcls": 176,
+     "xhw": 132,
+     "route": 1741,
+     "color": 1741,
+     "slot": 1541,
+     "shape": 720,
+     "id": 720,
+     "name": 720,
+     "hub": 720,
+     "end": 720,
+     "lines": 720,
+     "single": 268,
+     "fat": 268,
+     "markOffset": 268,
+     "mark": 268,
+     "ink": 200,
+     "px": 200,
+     "em": 200,
+     "minor": 452,
+     "text": 452,
+     "anchor": 452,
+     "offset": 452,
+     "justify": 452,
+     "nid": 544,
+     "bx": 452,
+     "under": 156,
+     "alt": 248,
+     "introduced": 200,
+     "cover": 64,
+     "small": 92,
+     "stationId": 92,
+     "held": 92
+    }
+   },
+   "sheet-2": {
+    "files": 42,
+    "raw": 679096,
+    "gzipPerFile": 305582,
+    "brotliPerFile": 275152,
+    "features": 14236,
+    "parts": 13334,
+    "vertsByKind": {
+     "bus": 36712,
+     "bus-label": 8372,
+     "bus-pair": 284,
+     "rail": 59224
+    },
+    "consecDupByKind": {
+     "bus": 0,
+     "bus-label": 62,
+     "bus-pair": 0,
+     "rail": 4
+    },
+    "consecDupRemovableByKind": {
+     "bus": 0,
+     "bus-pair": 0,
+     "rail": 4
+    },
+    "collinearByKind": {
+     "bus": 4,
+     "bus-label": 22,
+     "bus-pair": 0,
+     "rail": 17146
+    },
+    "propKeys": {
+     "kind": 14236,
+     "cls": 11734,
+     "routes": 9082,
+     "n": 11734,
+     "hw": 8128,
+     "label": 2688,
+     "airport": 664,
+     "express": 794,
+     "shield": 794,
+     "pair": 156,
+     "acls": 224,
+     "ahw": 156,
+     "xcls": 224,
+     "xhw": 156,
+     "angle": 304,
+     "side": 92,
+     "route": 1838,
+     "color": 1838,
+     "slot": 1594,
+     "shape": 628,
+     "id": 628,
+     "name": 628,
+     "hub": 628,
+     "end": 628,
+     "lines": 628,
+     "single": 268,
+     "fat": 268,
+     "markOffset": 268,
+     "mark": 268,
+     "ink": 244,
+     "px": 244,
+     "em": 244,
+     "minor": 360,
+     "text": 360,
+     "anchor": 360,
+     "offset": 360,
+     "justify": 360,
+     "nid": 424,
+     "bx": 360,
+     "under": 104,
+     "alt": 120,
+     "cover": 12,
+     "introduced": 16,
+     "street": 76,
+     "groups": 76,
+     "others": 76,
+     "small": 64,
+     "stationId": 64,
+     "held": 64
+    }
+   },
+   "sheet-2.5": {
+    "files": 104,
+    "raw": 972368,
+    "gzipPerFile": 442102,
+    "brotliPerFile": 401647,
+    "features": 18126,
+    "parts": 16976,
+    "vertsByKind": {
+     "bus": 55064,
+     "bus-label": 14056,
+     "bus-pair": 468,
+     "rail": 121300
+    },
+    "consecDupByKind": {
+     "bus": 6,
+     "bus-label": 116,
+     "bus-pair": 0,
+     "rail": 12
+    },
+    "consecDupRemovableByKind": {
+     "bus": 4,
+     "bus-pair": 0,
+     "rail": 12
+    },
+    "collinearByKind": {
+     "bus": 0,
+     "bus-label": 20,
+     "bus-pair": 0,
+     "rail": 37196
+    },
+    "propKeys": {
+     "kind": 18126,
+     "cls": 15358,
+     "routes": 10830,
+     "n": 15358,
+     "hw": 9618,
+     "label": 4588,
+     "airport": 858,
+     "express": 1096,
+     "shield": 1096,
+     "pair": 224,
+     "acls": 332,
+     "ahw": 224,
+     "xcls": 332,
+     "xhw": 224,
+     "angle": 364,
+     "side": 132,
+     "route": 2100,
+     "color": 2100,
+     "slot": 1636,
+     "shape": 608,
+     "id": 612,
+     "name": 612,
+     "hub": 608,
+     "end": 608,
+     "lines": 608,
+     "single": 272,
+     "fat": 272,
+     "markOffset": 272,
+     "mark": 272,
+     "ink": 464,
+     "px": 464,
+     "em": 464,
+     "minor": 336,
+     "text": 336,
+     "anchor": 336,
+     "offset": 336,
+     "justify": 336,
+     "nid": 484,
+     "bx": 336,
+     "under": 76,
+     "alt": 116,
+     "street": 82,
+     "groups": 82,
+     "others": 82,
+     "railUnder": 96,
+     "small": 148,
+     "stationId": 148,
+     "held": 148,
+     "railAlt": 64,
+     "cover": 4
+    }
+   },
+   "sheet-3": {
+    "files": 287,
+    "raw": 1581110,
+    "gzipPerFile": 734160,
+    "brotliPerFile": 668906,
+    "features": 26042,
+    "parts": 24428,
+    "vertsByKind": {
+     "bus": 74708,
+     "bus-label": 25520,
+     "bus-street": 6588,
+     "bus-pair": 712,
+     "rail": 239408
+    },
+    "consecDupByKind": {
+     "bus": 2,
+     "bus-label": 160,
+     "bus-street": 8,
+     "bus-pair": 0,
+     "rail": 24
+    },
+    "consecDupRemovableByKind": {
+     "bus": 2,
+     "bus-pair": 0,
+     "rail": 24
+    },
+    "collinearByKind": {
+     "bus": 6,
+     "bus-label": 4,
+     "bus-street": 38,
+     "bus-pair": 0,
+     "rail": 74024
+    },
+    "propKeys": {
+     "kind": 26042,
+     "cls": 22660,
+     "routes": 12974,
+     "n": 20774,
+     "hw": 11181,
+     "label": 9820,
+     "lines": 2470,
+     "spare": 1346,
+     "street": 3488,
+     "side": 154,
+     "id": 596,
+     "name": 652,
+     "text": 320,
+     "r": 8,
+     "airport": 1152,
+     "express": 1320,
+     "shield": 1320,
+     "pair": 262,
+     "acls": 406,
+     "ahw": 262,
+     "xcls": 406,
+     "xhw": 262,
+     "angle": 340,
+     "route": 2656,
+     "color": 2656,
+     "slot": 1716,
+     "shape": 584,
+     "hub": 584,
+     "end": 584,
+     "single": 272,
+     "fat": 272,
+     "markOffset": 272,
+     "mark": 272,
+     "ink": 940,
+     "px": 940,
+     "em": 940,
+     "minor": 312,
+     "anchor": 312,
+     "offset": 312,
+     "justify": 312,
+     "nid": 692,
+     "bx": 312,
+     "under": 64,
+     "alt": 104,
+     "small": 380,
+     "stationId": 380,
+     "held": 380,
+     "cover": 8,
+     "groups": 80,
+     "others": 80,
+     "group": 56,
+     "letter": 56,
+     "li": 56,
+     "heading": 56,
+     "railUnder": 96,
+     "railAlt": 64
+    }
+   },
+   "sheet-3.5": {
+    "files": 828,
+    "raw": 2604946,
+    "gzipPerFile": 1224924,
+    "brotliPerFile": 1117753,
+    "features": 38168,
+    "parts": 36260,
+    "vertsByKind": {
+     "bus": 105908,
+     "bus-label": 42440,
+     "bus-street": 13156,
+     "bus-pair": 1016,
+     "rail": 479348
+    },
+    "consecDupByKind": {
+     "bus": 0,
+     "bus-label": 352,
+     "bus-street": 28,
+     "bus-pair": 0,
+     "rail": 32
+    },
+    "consecDupRemovableByKind": {
+     "bus": 0,
+     "bus-pair": 0,
+     "rail": 32
+    },
+    "collinearByKind": {
+     "bus": 2,
+     "bus-label": 12,
+     "bus-street": 56,
+     "bus-pair": 0,
+     "rail": 144912
+    },
+    "propKeys": {
+     "kind": 38168,
+     "cls": 34282,
+     "routes": 16138,
+     "n": 30010,
+     "hw": 13703,
+     "label": 18298,
+     "lines": 4852,
+     "spare": 2932,
+     "street": 6572,
+     "side": 232,
+     "id": 592,
+     "name": 648,
+     "text": 316,
+     "r": 8,
+     "airport": 1368,
+     "express": 1470,
+     "shield": 1470,
+     "pair": 298,
+     "acls": 548,
+     "ahw": 298,
+     "xcls": 548,
+     "xhw": 298,
+     "angle": 360,
+     "route": 3132,
+     "color": 3132,
+     "slot": 1856,
+     "shape": 580,
+     "hub": 580,
+     "end": 580,
+     "single": 272,
+     "fat": 272,
+     "markOffset": 272,
+     "mark": 272,
+     "ink": 1276,
+     "px": 1276,
+     "em": 1276,
+     "minor": 308,
+     "anchor": 308,
+     "offset": 308,
+     "justify": 308,
+     "nid": 592,
+     "bx": 308,
+     "under": 60,
+     "alt": 64,
+     "small": 284,
+     "stationId": 284,
+     "held": 284,
+     "groups": 96,
+     "others": 96,
+     "group": 56,
+     "letter": 56,
+     "li": 56,
+     "heading": 56
+    }
+   },
+   "sheet-4": {
+    "files": 2395,
+    "raw": 6452879,
+    "gzipPerFile": 3152662,
+    "brotliPerFile": 2846923,
+    "features": 95918,
+    "parts": 66138,
+    "vertsByKind": {
+     "bus": 179980,
+     "bus-label": 68148,
+     "bus-street": 40232,
+     "bus-pair": 2076,
+     "rail": 956020,
+     "hall-name": 12
+    },
+    "consecDupByKind": {
+     "bus": 18,
+     "bus-label": 514,
+     "bus-street": 28,
+     "bus-pair": 0,
+     "rail": 80,
+     "hall-name": 0
+    },
+    "consecDupRemovableByKind": {
+     "bus": 14,
+     "bus-pair": 0,
+     "rail": 80
+    },
+    "collinearByKind": {
+     "bus": 12,
+     "bus-label": 60,
+     "bus-street": 60,
+     "bus-pair": 4,
+     "rail": 269980,
+     "hall-name": 0
+    },
+    "propKeys": {
+     "kind": 95918,
+     "cls": 63651,
+     "routes": 51309,
+     "n": 49367,
+     "hw": 20487,
+     "label": 39818,
+     "id": 27902,
+     "name": 27902,
+     "heading": 27320,
+     "lines": 14848,
+     "street": 5162,
+     "spare": 4446,
+     "text": 306,
+     "r": 8,
+     "airport": 2499,
+     "express": 2083,
+     "shield": 2083,
+     "pair": 452,
+     "acls": 886,
+     "ahw": 452,
+     "xcls": 886,
+     "xhw": 452,
+     "angle": 340,
+     "side": 296,
+     "route": 4199,
+     "color": 4199,
+     "slot": 2131,
+     "shape": 564,
+     "hub": 564,
+     "end": 564,
+     "single": 272,
+     "fat": 272,
+     "markOffset": 272,
+     "mark": 272,
+     "ink": 2068,
+     "px": 2068,
+     "em": 2068,
+     "minor": 292,
+     "anchor": 292,
+     "offset": 292,
+     "justify": 292,
+     "nid": 576,
+     "bx": 292,
+     "under": 56,
+     "alt": 56,
+     "small": 284,
+     "stationId": 284,
+     "held": 284,
+     "groups": 96,
+     "others": 96,
+     "letter": 56,
+     "li": 56
+    }
+   }
+  }
+ },
+ "locations": {
+  "union": {
+   "name": "Union Station Transit Center",
+   "coords": [
+    -105.00067,
+    39.7536
+   ],
+   "props": {
+    "id": 89,
+    "name": "Union Station Transit Center",
+    "label": "Union Station",
+    "served": true,
+    "lines": "A B C E G N W",
+    "returns": null,
+    "end": true,
+    "hub": true,
+    "span": 4,
+    "bearing": 45,
+    "buses": "0 9 15 15L 19 23 83L 120X FF FreeRide LD1 LX2 MetroRide",
+    "links": 20,
+    "tick": 1,
+    "tickBearing": 45,
+    "tickFrom": 9,
+    "meet": true
+   }
+  },
+  "unionCoordsUsed": [
+   -105.00067,
+   39.7536
+  ],
+  "busHeavyTop5ExcludedUnionArea": [
+   {
+    "name": "Civic Center Station (16th Drop-Off)",
+    "id": "35030",
+    "lines": "0L 3L 8 19 32 44 48 83D 116X CV EV PD RX",
+    "nLines": 13,
+    "coords": [
+     -104.98706,
+     39.74157
+    ]
+   },
+   {
+    "name": "15th St & Cleveland Pl",
+    "id": "17698",
+    "lines": "0 6 8 10 15 15L 19 32 44 48 83L",
+    "nLines": 11,
+    "coords": [
+     -104.98924,
+     39.74118
+    ]
+   },
+   {
+    "name": "Lincoln St & 13th Ave",
+    "id": "14965",
+    "lines": "0 0L 3L 6 10 83D 83L 116X CV EV PD",
+    "nLines": 11,
+    "coords": [
+     -104.98603,
+     39.7367
+    ]
+   },
+   {
+    "name": "Broadway & W 9th Ave",
+    "id": "12463",
+    "lines": "0 0L 3L 83D 83L 116X CV EV PD",
+    "nLines": 9,
+    "coords": [
+     -104.98756,
+     39.72973
+    ]
+   },
+   {
+    "name": "Broadway & W 13th Ave",
+    "id": "12427",
+    "lines": "0 0L 3L 83D 83L 116X CV EV PD",
+    "nLines": 9,
+    "coords": [
+     -104.98754,
+     39.73637
+    ]
+   }
+  ],
+  "busHeavy": {
+   "name": "Civic Center Station (16th Drop-Off)",
+   "id": "35030",
+   "lines": "0L 3L 8 19 32 44 48 83D 116X CV EV PD RX",
+   "nLines": 13,
+   "coords": [
+    -104.98706,
+    39.74157
+   ]
+  },
+  "expressSheet3Longest": {
+   "props": {
+    "kind": "bus",
+    "cls": "c15",
+    "routes": "AB, FF",
+    "n": 2,
+    "hw": 15,
+    "airport": true,
+    "express": true,
+    "shield": "FF",
+    "pair": true,
+    "acls": "c60",
+    "ahw": 60,
+    "xcls": "c15",
+    "xhw": 15
+   },
+   "coords": [
+    -105.20802,
+    39.974319
+   ],
+   "lenKm": 5.285597361461802,
+   "geomType": "LineString"
+  },
+  "airportSheet3Longest": {
+   "props": {
+    "kind": "bus",
+    "cls": "c30",
+    "routes": "AB, AL",
+    "n": 2,
+    "hw": 30,
+    "airport": true
+   },
+   "coords": [
+    -104.897158,
+    39.960124
+   ],
+   "lenKm": 10.739116772860633,
+   "geomType": "LineString"
+  },
+  "pairSheet3Longest": {
+   "props": {
+    "kind": "bus-pair",
+    "routes": "AB",
+    "acls": "c60",
+    "xcls": "c15"
+   },
+   "coords": [
+    -105.168738,
+    39.958814
+   ],
+   "lenKm": 6.793728976049894,
+   "geomType": "LineString"
+  },
+  "expressSheet4Longest": {
+   "props": {
+    "kind": "bus",
+    "cls": "c15",
+    "routes": "AB, FF",
+    "n": 2,
+    "hw": 15,
+    "airport": true,
+    "express": true,
+    "shield": "FF",
+    "pair": true,
+    "acls": "c60",
+    "ahw": 60,
+    "xcls": "c15",
+    "xhw": 15
+   },
+   "coords": [
+    -105.208254,
+    39.974401
+   ],
+   "lenKm": 5.686502977296961,
+   "geomType": "LineString"
+  },
+  "airportSheet4Longest": {
+   "props": {
+    "kind": "bus",
+    "cls": "c60",
+    "routes": "AT",
+    "n": 1,
+    "hw": 60,
+    "airport": true
+   },
+   "coords": [
+    -104.786555,
+    39.82281
+   ],
+   "lenKm": 7.439351578970011,
+   "geomType": "LineString"
+  },
+  "pairSheet4Longest": {
+   "props": {
+    "kind": "bus-pair",
+    "routes": "AB",
+    "acls": "c60",
+    "xcls": "c15"
+   },
+   "coords": [
+    -105.167754,
+    39.957789
+   ],
+   "lenKm": 12.251353310403783,
+   "geomType": "LineString"
+  },
+  "frequentBusSheet4Longest": {
+   "props": {
+    "kind": "bus",
+    "cls": "c15",
+    "routes": "AB, FF",
+    "n": 2,
+    "hw": 15,
+    "airport": true,
+    "express": true,
+    "shield": "FF",
+    "pair": true,
+    "acls": "c60",
+    "ahw": 60,
+    "xcls": "c15",
+    "xhw": 15
+   },
+   "coords": [
+    -105.208254,
+    39.974401
+   ],
+   "lenKm": 5.686502977296961,
+   "geomType": "LineString"
+  },
+  "railSheet4Longest": {
+   "props": {
+    "kind": "rail",
+    "route": "A",
+    "color": "#57C1E9",
+    "slot": 0
+   },
+   "coords": [
+    -104.788847,
+    39.763272
+   ],
+   "lenKm": 35.049825621401745,
+   "geomType": "LineString"
+  },
+  "railSheet3Longest": {
+   "props": {
+    "kind": "rail",
+    "route": "A",
+    "color": "#57C1E9",
+    "slot": 0
+   },
+   "coords": [
+    -104.788859,
+    39.763217
+   ],
+   "lenKm": 34.86519819810109,
+   "geomType": "LineString"
+  }
+ }
+}

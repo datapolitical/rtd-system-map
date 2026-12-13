@@ -5,7 +5,9 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { writeSheets } from './sheets.mjs';
 import path from 'node:path';
-import { discoverLayers, downloadLayer } from './lib/arcgis.mjs';
+import { discoverLayers, discoverSearchLayers, downloadLayer } from './lib/arcgis.mjs';
+import { landmarkSet } from './lib/landmarks.mjs';
+import { travelDirections } from './lib/travel.mjs';
 import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS } from './lib/gtfs.mjs';
 import { RT_FEEDS, liveRoutes } from './lib/realtime.mjs';
 import { coreBounds } from './lib/core.mjs';
@@ -19,7 +21,9 @@ import { stationService } from './lib/stations.mjs';
 import { stationMarks } from './lib/stationmarks.mjs';
 import { alongWalk, groupPlatforms, groupPoints, meters, platformMarks, walkPoint } from './lib/platforms.mjs';
 import { busStretches } from './lib/stretches.mjs';
+import { forkedFamilies, forkedStops, splitForks } from './lib/forks.mjs';
 import { buildStreets } from './lib/streets.mjs';
+import { airportRoutes } from './lib/sheets.mjs';
 import { BUILDING_R, terminalFootprints } from './lib/footprints.mjs';
 import { extendLineToPlatforms, hallRoofs, platformsToMarks, stationStructures } from './lib/structures.mjs';
 import { clipAtHalls, shortenAtHall, stopsOfHalls } from './lib/halls.mjs';
@@ -50,6 +54,8 @@ const ROLES = {
   flexride: { geometry: 'esriGeometryPolygon', fields: ['NAME', 'ROUTE'] },
   boundary: { geometry: 'esriGeometryPolygon', fields: ['BND'], without: ['DIRECTORNAME'] },
 };
+// RTD's landmarks are in the Experience's search data source, not its web map (DESIGN.md, "Data").
+const SEARCH_ROLES = { landmarks: { geometry: 'esriGeometryPoint', fields: ['NAME', 'ADDRESS', 'LANDMARK_ID'] } };
 
 // About a meter, in degrees: plenty for drawing, and it keeps the files the
 // map loads first small. Coordinates are rounded to match (5 decimals).
@@ -97,6 +103,7 @@ const TRANSFORMS = {
   // A zone's page, if RTD's layer ever carries one (today it has none).
   flexride: (p) => ({ name: p.NAME, route: p.ROUTE, url: Object.entries(p).find(([k, v]) => /^(url|link|web|website)$/i.test(k) && v)?.[1] ?? null }),
   boundary: () => ({}),
+  landmarks: (p) => ({ name: p.NAME, address: p.ADDRESS }),
 };
 
 // The name a map label shows: without the "Station" every station shares, the
@@ -107,9 +114,9 @@ function stationLabel(name) {
   return short !== name ? short : name.replace(/\s+Station$/i, '');
 }
 
-function assignRoles(layers) {
+function assignRoles(layers, wanted = ROLES) {
   return Object.fromEntries(
-    Object.entries(ROLES).map(([role, want]) => {
+    Object.entries(wanted).map(([role, want]) => {
       const matches = layers.filter(
         (l) =>
           l.geometryType === want.geometry &&
@@ -138,9 +145,11 @@ async function main() {
   console.log(`Checking counts against ${previous?.counts ? (previous.built ?? 'the last build') : 'nothing (no last build found)'}`);
 
   console.log("Reading RTD's map and downloading GTFS…");
-  const [source, gtfs] = await Promise.all([discoverLayers(EXPERIENCE.portal, EXPERIENCE.id), loadGtfs(GTFS_URL, GTFS_CACHE)]);
+  const [source, searchLayers, gtfs] = await Promise.all([discoverLayers(EXPERIENCE.portal, EXPERIENCE.id), discoverSearchLayers(EXPERIENCE.portal, EXPERIENCE.id), loadGtfs(GTFS_URL, GTFS_CACHE)]);
   console.log(`  web map: ${source.webmap.title} (${source.webmap.id}), ${source.layers.length} layers`);
-  const roles = assignRoles(source.layers);
+  // The landmarks are optional: if the search layer is gone or no longer matches, the map draws none and says so.
+  const optional = (() => { try { return assignRoles(searchLayers, SEARCH_ROLES); } catch (e) { console.log(`  NO LANDMARKS: ${e.message}`); return {}; } })();
+  const roles = { ...assignRoles(source.layers), ...optional };
 
   console.log('Downloading layers…');
   const geo = {};
@@ -155,6 +164,10 @@ async function main() {
     }),
   );
 
+  // The landmarks the map draws: the ones it doesn't already name, ranked by the buses that serve them.
+  geo.landmarks = landmarkSet(geo.landmarks ?? [], [...geo.stations, ...geo.facilities], geo.stops);
+  console.log(`  landmarks drawn: ${geo.landmarks.length}`);
+
   // Join RTD's map routes to GTFS. Map routes that share a code with a
   // FlexRide zone are on-demand service with no timetable; the zone layer
   // draws them, so they are left out of the route lines.
@@ -163,8 +176,16 @@ async function main() {
   const flexLines = geo.routes.filter((f) => flexCodes.has(f.properties.route)).length;
   geo.routes = geo.routes.filter((f) => !flexCodes.has(f.properties.route));
   const drawn = new Set(geo.routes.map((f) => f.properties.route));
+  const timezone = readCsv(gtfs.text['agency.txt'])[0]?.agency_timezone || 'America/Denver';
+  const today = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date())}T00:00:00Z`);
+  const dates = representativeDates(gtfs.text, today);
   const matches = new Map(); // RTD's map code -> its GTFS routes
   for (const { properties: p } of geo.routes) if (!matches.has(p.route)) matches.set(p.route, matchGtfs(p, gtfsRoutes, drawn));
+  // A line RTD draws once whose timetable routes each leave the others' way and run all day is
+  // drawn as that many lines (#306).
+  const forked = forkedFamilies(gtfs.text, dates, matches);
+  geo.routes = splitForks(geo.routes, matches, forked);
+  console.log(`  drawn as separate lines: ${[...forked.forks].map(([code, list]) => `${code} -> ${list.map((m) => m.name).join(', ')}`).join('; ') || 'none'}`);
   // From here on a route goes by the name riders know it by ("Bound"), and
   // keeps the map's code for it ("BOND") only so a search for the code finds it.
   const nameOf = riderNames(matches);
@@ -186,9 +207,6 @@ async function main() {
   const live = await liveRoutes(gtfs.text, groupOf);
 
   console.log('Measuring frequency…');
-  const timezone = readCsv(gtfs.text['agency.txt'])[0]?.agency_timezone || 'America/Denver';
-  const today = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date())}T00:00:00Z`);
-  const dates = representativeDates(gtfs.text, today);
   // The same pass over stop_times keeps each drawn route's trips' stops, for
   // measuring bus frequency stretch by stretch below.
   const stopTimes = new Map();
@@ -197,17 +215,41 @@ async function main() {
     keep: (t) => Boolean(t.shape_id && groupOf.has(t.route_id)),
   });
   for (const [kind, d] of Object.entries(dates)) console.log(`  typical ${kind}: ${d.date} (${d.services.join(', ')})`);
+  // RTD's stops list a separated family by its map code: each stop gets the routes calling there.
+  const calls = new Map(); // stop id -> the separated routes calling
+  const separated = new Set([...forked.forks.values()].flatMap((list) => list.map((m) => m.name)));
+  for (const t of readCsv(gtfs.text['trips.txt'])) {
+    const route = groupOf.get(t.route_id);
+    if (!separated.has(route)) continue;
+    for (const stop of stopTimes.get(t.trip_id)?.stops ?? []) (calls.get(stop) ?? calls.set(stop, new Set()).get(stop)).add(route);
+  }
+  forkedStops(geo.stops, forked.forks, calls);
   // A stop no trip calls at on the typical days isn't drawn or listed: RTD's stops
   // layer can still list a route that no longer serves it (#168).
   {
     const called = new Set([...stopTimes.values()].flatMap((t) => t.stops));
     const known = new Set(readCsv(gtfs.text['stops.txt']).map((s) => s.stop_id));
-    const unserved = unservedStops(geo.stops, known, called);
+    // A stop the feed doesn't know at all but whose routes it carries has no
+    // trips anywhere in the timetable (#452): dropped by unservedStops.
+    const byCodeEarly = new Map(gtfsRoutes.flatMap((r) => [r.route_id, r.route_short_name].filter(Boolean).map((c) => [c, groupOf.get(r.route_id)])));
+    for (const [code, name] of renamed) byCodeEarly.set(code, name);
+    const feedRoutes = new Set([...members].filter(([, found]) => found.length).map(([route]) => route));
+    const unserved = unservedStops(geo.stops, known, called, {
+      feedRoutes,
+      lineOf: (code) => (feedRoutes.has(code) ? code : byCodeEarly.get(code) ?? code),
+    });
     if (unserved === null) console.log('  STOPS NOT CHECKED FOR SERVICE: the stops layer and GTFS no longer share stop ids');
     else {
       geo.stops = geo.stops.filter((f) => !unserved.has(String(f.properties.id)));
       console.log(`  stops no trip calls at on the typical days (not drawn): ${unserved.size}`);
     }
+  }
+  // Which way each stop's buses go, from the trips that call there (the stop's direction mark, #387).
+  {
+    const place = new Map(readCsv(gtfs.text['stops.txt']).map((r) => [r.stop_id, [Number(r.stop_lon), Number(r.stop_lat)]]));
+    const travel = travelDirections([...stopTimes.values()].map((t) => t.stops), (id) => { const p = place.get(id); return p && Number.isFinite(p[0]) && Number.isFinite(p[1]) ? p : null; });
+    for (const { properties: p } of geo.stops) if (travel.has(String(p.id))) p.travel = travel.get(String(p.id));
+    console.log(`  stops with a direction from GTFS: ${geo.stops.filter((f) => f.properties.travel !== undefined).length} of ${geo.stops.length}`);
   }
 
   // The route panel's rush-hour and evening rows (#22), kept beside the drawn routes, not on
@@ -717,6 +759,8 @@ async function main() {
     precision: PRECISION,
     places: [...geo.stations, ...geo.facilities].map((f) => f.geometry.coordinates),
     stops: geo.stops.map((f) => f.geometry.coordinates),
+    // The airport buses (RTD's SkyRide category) keep their own line where they share a street (#346).
+    apart: airportRoutes({ features: geo.routes }),
   });
   geo.streets = built.streets;
   // No line through a hall: each ends where it meets one, where its buses go in.
@@ -840,6 +884,8 @@ async function main() {
   await mkdir(path.join(next, 'departures'), { recursive: true });
   await writeFile(path.join(next, 'departures', 'index.json'), JSON.stringify(tables.index));
   await Promise.all(tables.files.map((file, k) => writeFile(path.join(next, 'departures', `${k}.json`), JSON.stringify(file))));
+  // Each departure's trip, for live predictions: read only by a page that is showing them.
+  await Promise.all(tables.tripFiles.map((file, k) => writeFile(path.join(next, 'departures', `trips-${k}.json`), JSON.stringify(file))));
   console.log(`  departures: ${tables.departures} at ${tables.stops} stops (${tables.ends} more where trips only end), in ${tables.files.length} files of about ${Math.round(tables.chars / tables.files.length / 1000)} KB; ${Object.keys(tables.index.stations).length} stations' platforms`);
   // The sheets are drawn from the files just written (DESIGN.md, "Five sheets").
   await writeSheets(next);

@@ -12,6 +12,7 @@ limited cases that warrant a user/device check.
 | Command | Scope |
 |---|---|
 | `npm run check` | Health at every sheet scale; route selection, theme switching, reload, Escape and retired Classic links |
+| `npx playwright test -c qa/playwright.config.mjs zoom-handoff` | Manual cold-cache pinch and ease at Alameda and Boulder in both themes, plus tile warming. Logs and frames in `qa/.scratch/zoom-handoff/` |
 | `npm run check:health` | The sheet-map health check only; also run nightly |
 | `npm run check:sheets` | Longer existing sheet regression script, including label and card checks |
 | `npm run check:a11y` | Current sheets: axe, accessibility tree, announcements and focus |

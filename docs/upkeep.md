@@ -13,8 +13,12 @@ September) and edits its map or republishes its feed now and then between.
 1. The hourly check on the build machine (`refresh/watch.mjs`, run by the
    user timer in `refresh/systemd/`) asks RTD whether anything
    changed since the live site's data was built, and sends one phone alert
-   naming what changed. It rebuilds nothing. `node refresh/watch.mjs --dry-run`
-   shows what it would say.
+   naming what changed. It also alerts when a schedule the feed already
+   carried takes effect: the feed's next schedule is often published weeks
+   before its start date, and the bytes do not change on that date, so the
+   check reads the live site's departures index for the earliest service
+   period that starts after the build. It rebuilds nothing.
+   `node refresh/watch.mjs --dry-run` shows what it would say.
 2. In a worktree from main, run `npm run build:data`. It downloads RTD's
    layers and GTFS, draws the five sheets and takes the loading pictures.
 3. Look at the result before deploying: `npm test`, the route check
@@ -23,8 +27,7 @@ September) and edits its map or republishes its feed now and then between.
    new runboard's frequencies). Anything the new data draws badly is fixed as
    in refining.md before it goes live.
 4. Commit `public/index.html`, `public/icons`, `public/manifest.webmanifest`
-   and `public/og.png` (the build rewrites them). `public/data` and
-   `public/poster` are not committed. Push a branch, run `npm run deploy`
+   and `public/og.png` (the build rewrites them). `public/data` is not committed. Push a branch, run `npm run deploy`
    from it, check the preview at `<branch>.rtd-system-map.pages.dev`, and
    merge.
 5. A merge does not publish. From `main`, with the merged commit checked out
@@ -39,27 +42,70 @@ refuses to upload when it fails, or when the worktree has uncommitted changes
 (`--allow-dirty` overrides that). It also refuses unless `HEAD` is the commit
 GitHub has for the branch (push first, or pull if behind; `--dry-run` reports
 this without failing), and, from `main`, when `public/` holds ignored files
-beyond the built site (such as `public/data/zoom-prototype/` or
-`public/data.next/`); on a branch those are listed as "also uploading (preview
-only)" and sent, so a trial can be previewed. It writes `public/deploy-manifest.json`
+beyond the built site (such as `public/data.next/`); on a branch those are listed as "also uploading (preview
+only)" and sent, so an experiment can be previewed. It writes `public/deploy-manifest.json`
 (commit, branch, dirty or not, when the data was built) and runs
 `wrangler pages deploy public` for the project `rtd-system-map`, with the
 current branch name and commit. A branch other than `main` becomes a preview
 at `<branch>.rtd-system-map.pages.dev`; `main` becomes the live site. Open
 `/deploy-manifest.json` on the site to see which commit it is.
 
+After a successful deploy from `main`, the script also replaces `data/`,
+`tiles/` and `vendor/` in the canonical build on mini,
+`/srv/projects/rtd-system-map/public` (set `RTD_CANONICAL_PUBLIC` to another
+folder, or `none` to skip), with what it just uploaded. That folder is the one
+copy to build from; keep no backup folders. To roll back the live site, use
+Cloudflare's previous deployments, not a local copy.
+
 Wrangler reads its credentials from the environment: `CLOUDFLARE_API_TOKEN`
 is the contents of `~/.config/cloudflare/mini-sites.token` in the account that
 runs the build on mini, and `CLOUDFLARE_ACCOUNT_ID` is the Cloudflare account's
 ID. Neither is kept in the repository.
 
+### Deploy from GitHub
+
+A GitHub Actions runner can deploy the live site, so a deploy need not wait
+for the Mac. `.github/workflows/deploy.yml` runs only when started by hand
+from `main` (`workflow_dispatch`, and the job refuses any other ref), in the
+`production` environment, whose secrets are the same two names above. It
+checks out `main`, runs `npm ci` and `npm run build:data` (the data is not in
+git), then `npm run deploy`, whose publish check still guards the upload,
+and afterwards confirms the live `/deploy-manifest.json` names the commit it
+just deployed. To run it:
+
+```
+gh workflow run deploy.yml --ref main
+gh run watch
+```
+
+The Mac route above still works and is unchanged.
+
+### A preview that honours Range requests
+
+`*.rtd-system-map.pages.dev` answers a `Range` request with 200 and the whole
+file, so anything that reads slices (a PMTiles test, issue #297) can't be
+tested there. `preview-map.chrisfnicholson.com` is a custom domain on our
+zone whose proxied CNAME points at one branch alias, and a zone Cache Rule
+("Preview map respect origin") makes the edge cache it, so it answers 206.
+Production `map.` works the same way. Switch the branch with one command (it
+edits only that CNAME; the alias is the part before `.rtd-system-map.pages.dev`):
+
+```
+python3 -I /srv/projects/sites/preview-branch.py ALIAS   # or: show, main
+```
+
+Deploy the branch first (`npm run deploy`), switch, then check
+`curl -sI -H 'Range: bytes=0-99' https://preview-map.chrisfnicholson.com/data/labels.geojson`
+for `206` and `content-range`. Set up and checked 2026-11-28; details in the
+sites repo README. It rests on `main` when no branch needs it (switched back 2026-12-05).
+
 Cloudflare's Git integration no longer builds previews. Set it to stop
 building production too when this change is merged.
 
-A fresh checkout has no `public/data` or `public/poster`, so run
+A fresh checkout has no `public/data`, so run
 `npm run build:data` (about six minutes) before `npm run deploy`, `npm run dev`
 or the tests that read the built map; those tests skip when it is missing.
-The smooth-zoom trial's build is never committed or deployed from `main`.
+The smooth-zoom trial is retired (2026-12-05); `/zoom/` is gone, with no redirect.
 
 ## When the basemap should be newer
 
@@ -78,7 +124,7 @@ left out.
 
 `npm run build:sheets` redraws the sheets, pictures and icons from the
 data on disk, so a drawing fix does not bring in RTD's newer data with it.
-Commit what it changes outside `public/data` and `public/poster` with the
+Commit what it changes outside `public/data` with the
 code. `node scripts/publish-check.mjs` run locally gives the same answer
 `npm run deploy` will.
 

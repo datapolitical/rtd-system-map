@@ -1,12 +1,13 @@
+import { checkURL } from '../scripts/lib/ports.mjs';
 // Theme toggle: map/UI agreement, camera and pick preservation, keyboard access,
-// saved preference before paint, the correct poster, and responsive placement.
+// saved preference before paint, the placeholder in that theme, and responsive placement.
 // node qa/theme.mjs <site> [output]
 import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { SHEETS } from '../public/js/sheets/style.js';
-const base = process.argv[2] ?? 'http://localhost:8788/';
+const base = process.argv[2] ?? `${checkURL()}/`;
 const out = process.argv[3] ?? 'qa/.scratch/theme';
 await mkdir(out, { recursive: true });
 let browser;
@@ -52,7 +53,7 @@ try {
     await ready();
     const button = page.getByRole('button', { name: 'Dark mode', exact: true });
     for (const zoom of SHEETS.map((x) => x.zoom)) {
-      await page.evaluate((zoom) => window.sheetsMap.jumpTo({ zoom }), zoom); await ready();
+      await page.evaluate((zoom) => { window.sheetsMap.jumpTo({ zoom }); }, zoom); await ready();
       const before = await page.evaluate(() => ({ center: window.sheetsMap.getCenter().toArray(), zoom: window.sheetsMap.getZoom(), pick: window.sheetsPick, state: window.sheetsMap.getGlobalState(), card: document.querySelector('#card').textContent }));
       for (const expected of [other, system]) {
         await button.focus(); await page.keyboard.press('Enter'); await palette(expected);
@@ -67,17 +68,23 @@ try {
     await page.emulateMedia({ colorScheme: system }); await palette(other);
     assert.equal(await page.evaluate(() => localStorage.getItem('rtd-sheets-theme')), other);
 
-    // Hold the map back so a saved preference and its poster can be checked before draw.
+    // Hold the map back so a saved preference and its placeholder can be checked before draw.
     let release; const gate = new Promise((done) => { release = done; });
     await page.route('**/data/meta.json', async (route) => { await gate; await route.continue(); });
     try {
       await page.goto(base, { waitUntil: 'commit' });
-      await page.waitForFunction(() => document.querySelector('#poster img.whole')?.complete, null, { timeout: 30000 });
+      await page.waitForSelector('#sketch path', { timeout: 30000 });
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), other);
-      assert.ok((await page.locator('#poster img').evaluate((i) => i.currentSrc)).includes(`-${other}`));
+      // The placeholder is drawn in the saved theme's ground, not the device's.
+      const ground = await page.evaluate(() => [getComputedStyle(document.querySelector('#poster')).backgroundColor, getComputedStyle(document.documentElement).getPropertyValue('--ground').trim()]);
+      assert.equal(ground[1], other === 'dark' ? '#0e141d' : '#f5f3ef');
+      // The sketch's lines take that theme's colours (scripts/sketch.mjs, --l and --d).
+      const ink = await page.evaluate(() => { const p = document.querySelector('#sketch path'); const s = getComputedStyle(p); return [s.stroke, s.getPropertyValue(document.documentElement.dataset.theme === 'dark' ? '--d' : '--l').trim()]; });
+      const hex = (rgb) => '#' + rgb.match(/\d+/g).slice(0, 3).map((v) => Number(v).toString(16).padStart(2, '0')).join('');
+      assert.equal(hex(ink[0]), ink[1].toLowerCase());
     } finally { release(); }
     await palette(other); await page.unroute('**/data/meta.json');
-    results.push({ system, check: 'saved preference overrides device setting before paint and uses matching poster', ok: true });
+    results.push({ system, check: 'saved preference overrides device setting before paint and draws the placeholder in it', ok: true });
 
     for (const [width, height] of [[393, 760], [852, 393], [1440, 900]]) {
       await page.setViewportSize({ width, height }); await ready();

@@ -11,9 +11,7 @@ const read = (page) => fs.readFileSync(path.join(PUBLIC, page, 'index.html'), 'u
 // What a page asks its own site for, as written and as the path it comes to.
 const refs = (page) => [...read(page).matchAll(/(?:href|src)="([^"#]+)"|url\(([^)]+)\)/g)].map((m) => m[1] ?? m[2]).filter((ref) => !/^[a-z]+:/.test(ref));
 const asked = (page) => refs(page).map((ref) => new URL(ref, `http://site/${page}`).pathname);
-// public/poster/ is made by npm run build:sheets on our machine and not kept in git (docs/upkeep.md).
 // Without it these checks skip, loudly, instead of failing.
-const NO_POSTER = fs.existsSync(path.join(PUBLIC, 'poster')) ? false : 'public/poster/ is not built here: run npm run build:sheets';
 
 test('the sheet map is the only deployed application; old Classic links redirect to it', () => {
   assert.ok(asked('').includes('/js/sheets/main.js'), 'the front page runs the sheets');
@@ -28,8 +26,8 @@ test('the sheet map is the only deployed application; old Classic links redirect
 
 test('each page asks only for files the site has', () => {
   for (const page of ['']) {
-    // data/ and vendor/ are made by the build and not kept in git; so is poster/.
-    for (const p of asked(page).filter((p) => !/^\/(data|vendor)\//.test(p) && !(NO_POSTER && p.startsWith('/poster/')))) {
+    // data/ and vendor/ are made by the build and not kept in git.
+    for (const p of asked(page).filter((p) => !/^\/(data|vendor)\//.test(p))) {
       assert.ok(fs.existsSync(path.join(PUBLIC, p, p.endsWith('/') ? 'index.html' : '')), `${page || '/'} asks for ${p}`);
     }
     for (const made of ['/vendor/maplibre-gl.css', '/vendor/overpass-latin.woff2']) assert.ok(asked(page).includes(made), `${page || '/'} reaches ${made}`);
@@ -96,27 +94,30 @@ test('a list a feature carries is looked up from the build\'s table, as the tile
   for (const o of offsets) assert.deepEqual(o, ['match', ['get', 'offset'], listKey([0, -1.2]), ['literal', [0, -1.2]], listKey([0.5, 0]), ['literal', [0.5, 0]], ['literal', [0, 0]]]);
 });
 
-test('the front page shows a picture of its opening view while the map loads', { skip: NO_POSTER }, async () => {
+test('the front page shows the rail lines drawing in, drawn in the page itself, while the map loads', async () => {
   const html = read('');
-  const [, view, bounds] = html.match(/<div id="poster" data-view="([^"]*)" data-bounds="([^"]*)" data-drawing="[^"]*"[^>]*>/) ?? [];
-  // scripts/poster.mjs writes these: the view the pictures show, and the map's bounds the page shifts them by.
-  assert.match(view ?? '', /^\d+(\.\d+)?\/-?\d+\.\d+\/-?\d+\.\d+$/, 'the view the pictures show');
-  const [w, s, e, n] = (bounds ?? '').split(',').map(Number);
-  assert.ok(w < e && s < n, 'the map bounds');
-  const [, lat, lon] = view.split('/').map(Number);
-  assert.ok(w < lon && lon < e && s < lat && lat < n, 'the view is inside them');
-  // Every picture the page can choose is there, one per theme and screen.
-  const pictures = [...html.matchAll(/\/poster\/[\w-]+\.webp/g)].map((m) => m[0]);
-  assert.ok(pictures.length >= 4);
-  for (const p of pictures) assert.ok(fs.existsSync(path.join(PUBLIC, p)), `${p} is in public/`);
-  // The buttons start as they are on the opening sheet, so nothing changes under the picture when the script runs.
-  // The page opens on sheet 1, one step in from the whole district (#152): a wider sheet is there.
-  const { SHEETS, OPENING } = await import('../public/js/sheets/style.js');
-  assert.ok(OPENING > 0, 'the page opens one step in from the widest sheet');
-  assert.doesNotMatch(html, /<button id="out"[^>]* disabled>/);
-  const dots = html.match(/<div id="sheets"[^>]*>((?:<i(?: class="on")?><\/i>)+)<\/div>/)?.[1] ?? '';
-  assert.deepEqual([...dots.matchAll(/<i( class="on")?>/g)].map((m) => Boolean(m[1])), SHEETS.map((_, i) => i === OPENING), 'one dot per sheet, the opening one lit');
-  assert.match(html, new RegExp(`<div id="sheets"[^>]*aria-label="Sheet ${OPENING + 1} of ${SHEETS.length}"`));
+  const [, view] = html.match(/<div id="poster" data-view="([^"]*)" data-drawing="[^"]*"[^>]*>/) ?? [];
+  assert.match(view ?? '', /^\d+(\.\d+)?\/-?\d+\.\d+\/-?\d+\.\d+$/, 'the opening view');
+  // Nothing to download before the map can start (#222): the sketch is part of the page.
+  const poster = html.slice(html.indexOf('<div id="poster"'), html.indexOf('<p id="loading"'));
+  const svg = poster.match(/<svg id="sketch"[^>]*aria-hidden="true"[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+  assert.ok(svg, 'the sketch, hidden from screen readers');
+  // A group per rail line with its colour in both themes: the line faint, and its timed runs.
+  const groups = [...svg.matchAll(/<g style="--l:(#[0-9a-f]{6});--d:(#[0-9a-f]{6})"><path class="base" d="M[-\d. M]+"\/>((?:<path style="--t:\d+" d="M[-\d. ]+"\/>)+)<\/g>/gi)];
+  assert.ok(groups.length >= 1 && groups.length === (svg.match(/<g /g) ?? []).length, 'every rail line, with its colour in both themes and its runs');
+  assert.doesNotMatch(poster, /\b(?:src|href)=/, 'no file of its own');
+  assert.doesNotMatch(html, /\/poster\//, 'the page asks for no loading picture');
+  assert.match(html, /<p id="loading" role="status"><span>Loading…<\/span><\/p>/);
+  assert.match(html, /@media \(prefers-reduced-motion: no-preference\) \{\s*#poster:not\(\.settled, \.gone\) #sketch path:not\(\.base\) \{ animation: sketch-ink [^;]+ backwards; \}/);
+  assert.doesNotMatch(html, /stroke-dashoffset|#loading span[^{}]*\{[^}]*animation:/, 'no continuous animation on the loading overlay');
+  // It is of the built rail lines and opening view, when they are here (scripts/sketch.mjs; the publish check too).
+  if (fs.existsSync(path.join(PUBLIC, 'data', 'routes.geojson'))) {
+    const { sketch } = await import('../scripts/sketch.mjs');
+    assert.equal(html.match(/<svg id="sketch"[\s\S]*?<\/svg>/)[0], await sketch(), 'run node scripts/sketch.mjs');
+  }
+  assert.match(html, /<button id="in" aria-label="Zoom in">/);
+  assert.match(html, /<button id="out" aria-label="Zoom out">/);
+  assert.match(html, /<button id="whole"[^>]+aria-label="Show whole district"/);
 });
 
 test('the front page works at any address the host answers with it', () => {
@@ -163,5 +164,56 @@ test('every script the pages run parses as a module (#152: a name declared twice
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : d.name.endsWith('.js') ? [path.join(dir, d.name)] : []));
   for (const file of walk(path.join(PUBLIC, 'js'))) {
     assert.doesNotThrow(() => execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' }), path.relative(PUBLIC, file));
+  }
+});
+
+test('continuous drawings have exclusive bands, tiled sources and continuous rail pitch', async () => {
+  const { DRAWINGS, SHEETS, drawingAt, sheetStyle } = await import('../public/js/sheets/style.js');
+  const { SIZES } = await import('../scripts/lib/sheets.mjs');
+  const { validateStyleMin, createPropertyExpression, latest } = await import('@maplibre/maplibre-gl-style-spec');
+  assert.deepEqual(DRAWINGS.map((d) => d.zoom), [8.75, 10, 11, 12, 13, 14, 15, 16]);
+
+  const read = (property, spec, zoom, properties = {}) => {
+    const value = createPropertyExpression(property, 'test', spec);
+    assert.equal(value.result, 'success');
+    return value.value.evaluate({ zoom }, { properties });
+  };
+  for (const theme of ['light', 'dark']) {
+    const style = sheetStyle(theme, [], ['#ffffff'], { continuous: true, routeLines: true });
+    assert.deepEqual(validateStyleMin(style).map((e) => e.message), []);
+    for (const [i, at] of DRAWINGS.entries()) {
+      const next = DRAWINGS[i + 1];
+      const layer = (name, drawing = at) => style.layers.find((l) => l.id === `${name}-${drawing.id}`);
+      const rail = layer('rail');
+      assert.equal(rail.minzoom, i ? at.zoom : 0);
+      assert.equal(rail.maxzoom, next?.zoom ?? 24);
+      assert.deepEqual(drawingAt(at.zoom), at);
+      if (next) assert.deepEqual(drawingAt(next.zoom - 0.01), at);
+      for (const set of ['sheet', 'routes']) {
+        const source = style.sources[`${set}-${at.id}`];
+        assert.equal(source.type, 'vector');
+        assert.ok(source.minzoom <= source.maxzoom);
+        if (i) assert.ok(source.maxzoom <= Math.floor(at.zoom) - 1, 'tiles can start loading before the boundary');
+      }
+      const zoom = at.zoom + 0.5;
+      const width = read(rail.paint['line-width'], latest.paint_line['line-width'], zoom);
+      const pitch = read(rail.paint['line-offset'], latest.paint_line['line-offset'], zoom, { slot: 1 });
+      const other = read(rail.paint['line-offset'], latest.paint_line['line-offset'], zoom, { slot: -1 });
+      assert.ok(pitch > width);
+      assert.equal(pitch, -other);
+      const anchor = SHEETS.findLast((s) => s.zoom <= zoom);
+      const upper = SHEETS.find((s) => s.zoom >= zoom) ?? anchor;
+      const t = anchor === upper ? 0 : (zoom - anchor.zoom) / (upper.zoom - anchor.zoom);
+      const atPitch = (s) => SIZES.rail[s.id] + SIZES.gap[s.id];
+      assert.ok(Math.abs(pitch - (atPitch(anchor) + (atPitch(upper) - atPitch(anchor)) * t)) < 1e-9);
+      if (next) {
+        const spec = latest.paint_line['line-width'];
+        assert.equal(read(rail.paint['line-width'], spec, next.zoom), read(layer('rail', next).paint['line-width'], spec, next.zoom));
+      }
+    }
+    const ring = style.layers.find((l) => l.id === 'stop-4').paint['circle-radius'];
+    const spec = latest.paint_circle['circle-radius'];
+    assert.ok(read(ring, spec, 16) < read(ring, spec, 16.25));
+    assert.equal(read(ring, spec, 16.5), 4);
   }
 });

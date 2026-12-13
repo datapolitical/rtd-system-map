@@ -11,6 +11,11 @@ export const SCHEMA = 1;
 // feeds about every 30 seconds, so this catches a change within about 8
 // seconds on average without asking twice for the same data very often.
 export const POLL_MS = 15_000;
+// How often vehicle positions are asked for while anyone has Live on. RTD's
+// GraphQL positions update every 10-15 seconds, and polling every 10 catches
+// each one (measured 2026-12-09). The page's own tests of "quiet" still use
+// POLL_MS, which is longer, so they are unaffected.
+export const VEHICLE_POLL_MS = 10_000;
 // Alerts change a few times a day; they're asked for once a minute.
 export const ALERTS_EVERY_MS = 60_000;
 // A vehicle whose own report is older than this is not drawn as current.
@@ -54,7 +59,13 @@ export function vehiclesFrom(feed) {
 }
 
 /** A vehicle row back into an object, for the page. */
-export const vehicle = (row) => Object.fromEntries(VEHICLE_COLUMNS.map((k, i) => [k, row[i]]));
+export const vehicle = (row) => {
+  // Avoid eleven temporary tuples per report (~6,400 per feed update in #485's
+  // fixture). The protocol's column table remains the single source of truth.
+  const decoded = {};
+  for (let i = 0; i < VEHICLE_COLUMNS.length; i++) decoded[VEHICLE_COLUMNS[i]] = row[i];
+  return decoded;
+};
 
 /**
  * The alerts in effect at `nowS` (seconds), from a decoded Alerts feed, with
@@ -75,6 +86,9 @@ export function alertsFrom(feed, nowS) {
       routes: uniq(a.entities.map((s) => s.route)),
       stops: uniq(a.entities.map((s) => s.stop)),
       trips: uniq(a.entities.map((s) => s.trip)),
+      // Routes named by a selector that is only the route (no trip, stop or direction): the
+      // only ones a NO_SERVICE effect can honestly say have stopped entirely.
+      routeOnly: uniq(a.entities.filter((s) => s.route && !s.trip && !s.stop && s.direction == null && s.direction_id == null).map((s) => s.route)),
       cause: a.cause ?? null,
       effect: a.effect ?? null,
       header: a.header ?? '',
@@ -92,14 +106,16 @@ export function alertsFrom(feed, nowS) {
  * returns a feed's bytes; `decode` turns them into `{ header, entities }`.
  * Alerts are fetched only when theirs are due. A feed that fails leaves its
  * last good data in place and is named in `problem`, with when the trouble
- * started. `seq` moves only when something a viewer sees has changed, so the
+ * started. `fetchVehicles`, when given, supplies the vehicles instead of the public
+ * feed. `seq` moves only when something a viewer sees has changed, so the
  * relay knows whether to send the state or just a tick.
  */
-export async function refresh(state, { fetchBytes, decode, now = Date.now() }) {
+export async function refresh(state, { fetchBytes, decode, now = Date.now(), fetchVehicles = null }) {
   const next = { ...state, at: now };
   const wantAlerts = now - (state.alertsAt ?? 0) >= ALERTS_EVERY_MS;
   const [veh, al] = await Promise.allSettled([
-    fetchBytes('VehiclePosition.pb').then((b) => vehiclesFrom(decode(b))),
+    // `fetchVehicles` (the relay's GraphQL-then-public choice) resolves to `{ at, list }`.
+    fetchVehicles ? fetchVehicles() : fetchBytes('VehiclePosition.pb').then((b) => vehiclesFrom(decode(b))),
     wantAlerts ? fetchBytes('Alerts.pb').then((b) => alertsFrom(decode(b), Math.floor(now / 1000))) : null,
   ]);
   const failed = [];
@@ -118,6 +134,66 @@ export async function refresh(state, { fetchBytes, decode, now = Date.now() }) {
     JSON.stringify(next.problem?.feeds ?? null) !== JSON.stringify(state.problem?.feeds ?? null);
   if (changed) next.seq = (state.seq ?? 0) + 1;
   return next;
+}
+
+// --- Predictions for the stops a card shows (TripUpdate) ----------------------------------
+// A page with a stop's or a station's card open says which stops it wants (`watch`), and gets
+// only those stops' predictions back, each poll, while the card is open. The relay asks RTD for
+// the trip updates only while some page is watching a stop.
+
+// How many stops one page may watch (a station's platforms, with room), and how long a stop id may be.
+export const WATCH_MOST = 40;
+const STOP_ID = /^[\w .:-]{1,24}$/;
+// Predictions this old are not shown as live: RTD regenerates the feed about every 30 seconds.
+export const PREDICTIONS_STALE_S = 120;
+
+/** The stops a page asks to watch, from the text it sent: `{"watch": ["12563", …]}`. Null when it isn't that. */
+export function watchList(text) {
+  let asked;
+  try { asked = JSON.parse(text)?.watch; } catch { return null; }
+  if (!Array.isArray(asked)) return null;
+  return [...new Set(asked.filter((id) => typeof id === 'string' && STOP_ID.test(id)))].slice(0, WATCH_MOST);
+}
+
+/**
+ * Every stop's predictions, from a decoded TripUpdate feed: `{ at, byStop }`, `at` the feed's
+ * own time (seconds) and `byStop` a Map of stop id -> `{ times: [[trip, time, route]], skipped: [trip] }`.
+ * A call's time is its departure, or its arrival where RTD gives no departure. A call RTD marks
+ * skipped has no time: the trip does not stop there, so its scheduled time must not be shown.
+ */
+export function predictionsByStop(feed) {
+  const byStop = new Map();
+  const of = (stop) => byStop.get(stop) ?? byStop.set(stop, { times: [], skipped: [] }).get(stop);
+  for (const e of feed.entities) {
+    const u = e.trip_update;
+    const trip = u?.trip?.trip;
+    if (!trip) continue;
+    // 3 is CANCELED: none of the trip's calls run.
+    const canceled = u.trip.relationship === 3;
+    for (const call of u.stops ?? []) {
+      if (!call.stop) continue;
+      const time = call.departure?.time ?? call.arrival?.time;
+      if (canceled || call.relationship === 1) of(call.stop).skipped.push(trip);
+      else if (time) of(call.stop).times.push([trip, time, u.trip.route ?? '']);
+    }
+  }
+  for (const s of byStop.values()) s.times.sort((a, b) => a[1] - b[1]);
+  return { at: feed.header?.timestamp ?? 0, byStop };
+}
+
+/**
+ * What a watching page is sent: its own stops' predictions and nothing else. `index` is
+ * predictionsByStop's result, or null when the feed could not be read, which the page is told
+ * (`problem`) so it shows the timetable and says so.
+ */
+export function stopsMessage(index, stops, now) {
+  if (!index) return { v: SCHEMA, kind: 'stops', at: now, problem: true };
+  const out = {};
+  for (const id of stops) {
+    const s = index.byStop.get(id);
+    if (s && (s.times.length || s.skipped.length)) out[id] = { times: s.times, ...(s.skipped.length ? { skipped: s.skipped } : {}) };
+  }
+  return { v: SCHEMA, kind: 'stops', at: now, feed: index.at, stops: out };
 }
 
 /** The message a viewer gets: the whole state, as a snapshot or an update. */
