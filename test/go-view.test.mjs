@@ -221,6 +221,28 @@ test('entering Go is one camera move: centre, zoom and padding together, with lo
   }
 });
 
+test('#522: a fix that arrives after the entry wait (slow first grant) still centres and zooms on the rider, through locate', async () => {
+  // grants unset: locate stays inactive with no fix and no denial — the prompt
+  // is still unanswered when Go's entry wait runs out.
+  const r = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { zoom: 10 });
+  const realNow = Date.now;
+  try {
+    await r.go.enter();
+    assert.equal(r.eases.length + r.starts.filter((x) => !x.hold).length, 0, 'no camera move while the rider position is pending');
+    Date.now = () => realNow() + 10000; // past ENTRY_WAIT_MS, as on iOS when the rider answers the prompt slowly
+    r.feed(); // entryStep times out and commits
+    const armed = r.starts.filter((x) => !x.hold);
+    assert.equal(armed.length, 1, 'the entry move is handed to locate, so its late fix centres on the rider');
+    assert.ok(armed[0].zoom >= 13 && armed[0].zoom <= 14.5, 'and carries Go\'s zoom');
+    assert.equal(r.eases.length, 0, 'not spent on a plain move to the map centre');
+    // the late fix arriving: locate (holding cleared by that start) centres on it
+    r.locate.active = true; r.locate.lastCentre = here;
+    r.locate.start(armed[0]);
+    assert.equal(r.starts.filter((x) => !x.hold).length, 2, 'locate re-centres on the rider once the fix lands');
+  } finally { Date.now = realNow; }
+  r.go.exit();
+});
+
 test('the move waits for the first vehicles, and only so long (#469)', async () => {
   const r = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { version: 0, grants: true });
   await r.go.enter();

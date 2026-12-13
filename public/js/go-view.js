@@ -171,7 +171,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     if ((live.go.version() > 0 && !waiting) || Date.now() - entry.since > ENTRY_WAIT_MS) commit();
   }
   function commit() {
-    const { ask } = entry;
+    const { ask, rider } = entry;
     entry = null; clearTimeout(entryPoll);
     const { top, bottom, box, ok } = clear();
     const padding = ok ? { top, bottom, left: 0, right: 0 } : undefined;
@@ -184,7 +184,12 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     }
     const extra = { ...(zoom != null ? { zoom } : {}), ...(padding ? { padding } : {}) };
     if (!Object.keys(extra).length) return;
-    if (zoom != null && locate.active && locate.lastCentre) locate.start(extra);
+    // #522: the rider's first fix may arrive after this entry move (the permission
+    // prompt is answered, then GPS resolves — routinely slower than ENTRY_WAIT_MS
+    // on iOS Safari). Going through locate.start even with no fix yet clears its
+    // hold and arms this zoom, so the late fix itself centres and zooms on the
+    // rider. Denied/unavailable keeps the plain move to the map centre instead.
+    if (zoom != null && rider && !locate.denied) locate.start(extra);
     else map.easeTo(extra, { locate: true });
   }
 
