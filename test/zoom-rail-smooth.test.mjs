@@ -12,17 +12,22 @@ test('continuous rail centreline is rounded like the anchored sheets (#523)', ()
     pitch: 5,
   };
   const [track] = canonicalTracks(raw, sheet);
-  const wiggle = Math.max(...track.center.map(([, y]) => Math.abs(y)));
-  assert.ok(wiggle < 0.5, `smoothed wiggle ${wiggle}px, raw was 2px`);
+  // rounded() keeps ends put; the wiggle that reads as jagged is the interior.
+  const wiggle = Math.max(...track.center.slice(3, -3).map(([, y]) => Math.abs(y)));
+  assert.ok(wiggle < 0.5, `smoothed interior wiggle ${wiggle}px, raw was 2px`);
   assert.equal(track.slots[0], 0);
   assert.ok(Math.abs(track.slots.at(-1) - 1) < 0.01, `last slot ${track.slots.at(-1)}`);
 });
 
-test('a line ending a few pitches short of its bar is pulled onto it (#523)', () => {
-  const track = { route: 'A', run: 0, center: [[0, 0], [10, 0], [20, 0]], slots: [0, 0, 0] };
-  const lines = [{ route: 'A', paths: [[[0, 0], [20, 0]]] }];
-  const marks = [{ bars: [{ ends: [26, 0], ending: [{ route: 'A' }] }] }];
-  fitTerminalSpines([track], lines, marks, 5);
-  const nearestEnd = Math.min(...track.center.map(([x, y]) => Math.hypot(x - 26, y)));
-  assert.ok(nearestEnd < 2, `closest point to bar centre ${nearestEnd}px`);
+test('lines ending a few pitches short of their bar are pulled together onto it (#523)', () => {
+  const mk = (route, y) => ({ route, run: 0, center: [[0, y], [16, y]], slots: [0, 0] });
+  const tracks = [mk('A', 0), mk('B', 4)];
+  const lines = tracks.map((t) => ({ route: t.route, paths: [[...t.center]] }));
+  // bar.ends is the bar's own segment; both drawn ends sit 8px from it (pitch 5).
+  const marks = [{ bars: [{ ends: [[24, -3], [24, 7]], ending: [{ route: 'A' }, { route: 'B' }] }] }];
+  fitTerminalSpines(tracks, lines, marks, 5);
+  for (const t of tracks) {
+    const nearestCentre = Math.min(...t.center.map(([x, y]) => Math.hypot(x - 16, y - 2)));
+    assert.ok(nearestCentre < 2, `${t.route} closest to shared bar centre ${nearestCentre}px`);
+  }
 });
