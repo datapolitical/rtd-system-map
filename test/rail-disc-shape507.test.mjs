@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SHEETS, SIZES, toPx, toLonLat, railLines, letters, length } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, railLines, letters, length, resample } from '../scripts/lib/sheets.mjs';
 import { pickFrom, pickCard } from '../public/js/sheets/pick.js';
 import { keySections } from '../public/js/sheets/key.js';
 
@@ -31,7 +31,7 @@ test('every rail stretch has a category-bearing disc within disc-spacing of it',
     const mine = discs.filter((d) => d.route === ln.route);
     assert.ok(mine.length >= 2, `${ln.route} has discs`);
     for (const d of mine) assert.equal(d.railKind, ln.route === 'A' ? 'commuter' : 'light');
-    const path = ln.paths[0];
+    const path = resample(ln.paths[0], 2); // dense samples: discs sit between sparse vertices
     const total = length(path);
     const along = mine.map((d) => {
       // distance along path to nearest sample point of the disc's centre (discs sit on the path)
