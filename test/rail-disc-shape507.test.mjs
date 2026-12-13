@@ -17,9 +17,12 @@ const all = (features) => ({ type: 'FeatureCollection', features });
 test('every rail stretch has a category-bearing disc within disc-spacing of it', () => {
   const rail = (route, slot, coords, railKind) => line({ mode: 'rail', route, color: '#57C1E9', slot, railKind }, coords);
   const routes = all([
-    rail('A', -0.5, [at(0, 0), at(600, 0)], 'commuter'),
-    rail('C', 0.5, [at(0, 0), at(600, 0)], 'light'),
-    rail('E', 0, [0, 600].map((x) => at(x, 0)), 'light'),
+    rail('A', 0, [at(0, 0), at(600, 0)], 'commuter'),
+    // C and E share track to x=300, then branch apart so each has open track of its own.
+    rail('C', -0.5, [at(0, 0), at(300, 0)], 'light'),
+    rail('C', 0, [at(300, 0), at(600, 150)], 'light'),
+    rail('E', 0.5, [at(0, 0), at(300, 0)], 'light'),
+    rail('E', 0, [at(300, 0), at(600, -150)], 'light'),
   ]);
   const lines = railLines(routes, sheet);
   const discs = letters(lines, [], sheet);
