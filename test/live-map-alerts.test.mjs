@@ -185,3 +185,10 @@ test('a layer with its own maxzoom keeps it in every copy behind the labels (tra
   assert.deepEqual(vehicleLayers().map((l) => l.id), ['live-bus-dots', 'live-bus-dot-headings', 'live-bus-tips', 'live-buses', 'live-train-dot-tips', 'live-train-dots', 'live-train-tips', 'live-trains'], 'bus dots carry their heading in one image; capsule pointers under bodies, trains over buses');
   assert.equal([...vehicleLayers(), ...goLayers()].filter(underLabels).length, 0, 'no vehicle layer goes behind the names: they yield to a vehicle');
 });
+
+test('vehicle tip layers build their icon-offset from numeric properties (#475)', async () => {
+  const { vehicleLayers, goLayers } = await import('../public/js/live.js');
+  const tips = [...vehicleLayers(), ...goLayers()].filter((l) => ['live-bus-tips', 'live-train-tips', 'live-go-tip'].includes(l.id));
+  assert.deepEqual(tips.map((l) => l.id), ['live-bus-tips', 'live-train-tips', 'live-go-tip']);
+  for (const l of tips) assert.deepEqual(l.layout['icon-offset'], ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], `${l.id}: an array property arrives stringified (warns, 0,0) and the array operator only asserts; semiliteral builds [x,y] from the numeric properties`);
+});

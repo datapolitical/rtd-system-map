@@ -163,7 +163,10 @@ const TIP_GAP = 3, TIP_HALF = 5;
 /** A capsule's pointer for `text` at `size` px heading `bearing`: its scale and its offset in the pointer image's own units (Live and Go share it). */
 export function tipFor(text, bearing, size, half) {
   const tip = tipScale(size);
-  return { tip, tipOff: [0, -(pillEdge(text, bearing, size, half) / tip + TIP_GAP)] };
+  const y = -(pillEdge(text, bearing, size, half) / tip + TIP_GAP);
+  // tipOffX/tipOffY carry the same offset as plain numbers: a GeoJSON array property arrives in MapLibre
+  // stringified, so an icon-offset built from the array warns in validation and may fall back to 0,0 (#475).
+  return { tip, tipOff: [0, y], tipOffX: 0, tipOffY: y };
 }
 
 /** A route's soonest vehicle only, in the list's order. */

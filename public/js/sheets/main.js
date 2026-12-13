@@ -1,7 +1,7 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
-import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
+import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
 import { pickFrom, pickCard, familyCard, routeList, busFallback } from './pick.js';
 import { onLivePhrases } from '../live-phrases.js';
 import { readView, writeView, withMode, drawsRoute, renamedRoutes } from './address.js';
@@ -11,8 +11,9 @@ import { drawingHandoff, drawingId } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { initLocate, keyBottomAnchor } from '../locate.js';
-import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout } from './keepout.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
 import { keySections, keySectionsHtml, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH } from './key.js';
+import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, distinctCount, countLetters, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -219,7 +220,10 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
-watchKeepout(map, () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#key-toggle'), document.querySelector('#key-panel'), document.querySelector('#credit')]);
+// The page's controls that names keep out from under: the keepout marks' rectangles, and
+// (namesOffChrome, below) the station names the marks cannot hold back.
+const chromeElements = () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#key-toggle'), document.querySelector('#key-panel'), document.querySelector('#credit')];
+watchKeepout(map, chromeElements);
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
   routesVisible: () => routeLines,
@@ -638,6 +642,35 @@ function townsOnScreen() {
 }
 map.on('moveend', townsOnScreen);
 map.on('idle', townsOnScreen);
+// A station's name keeps out from under the page's controls (#435): the name layer lets its
+// names overlap every other symbol (style.js), so the keepout marks cannot hold them back,
+// and a name could sit half under the search bar or the theme button. Each name's measured
+// box (`bx` in the tiles, px from its point) is checked against the controls' rectangles as
+// the town names above are checked against the screen's edges; a covered name, and its
+// letters, are left off rather than half-hidden. Panning brings the name back where it fits.
+const nameBase = new Map();
+function namesOffChrome() {
+  const n = activeDrawing().id;
+  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`].filter((id) => map.getLayer(id));
+  if (!ids.length) return;
+  for (const id of ids) if (!nameBase.has(id)) nameBase.set(id, map.getFilter(id));
+  const box = map.getContainer().getBoundingClientRect();
+  const rects = controlRects(chromeElements(), box);
+  const source = `sheet-${n}`;
+  const names = rects.length && map.getSource(source)
+    ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+    : [];
+  const dropped = [...new Set(coveredLabels(names, rects, (c) => map.project(c)))].sort();
+  const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
+  for (const id of ids) {
+    const base = nameBase.get(id);
+    const filter = clause ? (base ? ['all', base, clause] : clause) : base;
+    if (JSON.stringify(map.getFilter(id)) === JSON.stringify(filter)) continue;
+    map.setFilter(id, filter);
+  }
+}
+map.on('moveend', namesOffChrome);
+map.on('idle', namesOffChrome);
 // A street our own lettering names on the screen (a bus street's name, or the name leading its
 // route list) is not named again beside it by the ground's tiles (#174: "E 17th Ave" twice). The
 // two are matched in the short form the sheets set ("W Alameda Ave"), without a direction before
@@ -867,7 +900,8 @@ function placeCard({ station, lettered, stop, feature, departureRoute }, { focus
 // Where RTD letters its stops (downtown's 15th and 17th Streets), the table saying which routes
 // stop at which letter is a key on the screen, not a plate on the map: it shows whenever one of
 // the lettered stops is in view, in whichever corner of the screen is free of them, the open
-// card and the controls, and fades out while the map moves when its corner covers a stop or the
+// card and the controls, covering no place or station name, Live alert mark, rail letter or route-number
+// list where a corner avoids them (#431), and fades out while the map moves when its corner covers a stop or the
 // stops go off the screen, to fade in again, moved if need be, once the map stops (Chris,
 // 2026-11-25: "it should always be on screen when it is supposed to be on screen"). The build
 // says where each group's stops are on each sheet (sheets.json, groups). A tap opens its table
@@ -965,14 +999,97 @@ function slotFree(slot, stops) {
   }
   return true;
 }
-// How much of the network a corner would cover: the sheet's lines, stops and areas drawn in its
-// rectangle. Not its lettering: a query over a symbol layer evaluates the layer's layout on the
-// tile's copy of each feature, whose list-valued properties (a name's offset) are strings, and
-// MapLibre warns of each.
-function slotCovers(slot) {
-  const r = slotRect(slot);
-  const layers = map.getStyle().layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
-  return map.queryRenderedFeatures([[r.left, r.top], [r.right, r.bottom]], { layers }).length;
+// How much of a corner a rider would lose under the key (#431, gates 482 and 484):
+// the place, station, hall and landmark names, the Live alert marks (a closed
+// stop's X first among them), the rail lines' letters and the route-number lists
+// whose words meet the corner's rectangle, counted once each. Names, route lists
+// and letters are scored by what is actually drawn, with a source fallback only
+// where the key itself hides what it covers (key-slot.js): a name slid under the
+// key is dropped by namesOffChrome (#435) or held off by the keepout marks (#366),
+// so names keep their source boxes (a station name's measured `bx`, a place, hall
+// or landmark name's estimated box); a route list slid under the key is held off
+// by the same keepout marks (the route symbols place with collision on), so route
+// lists keep a tight source box for their own glyphs — centred and lifted as
+// style.js sets them, with no pad grown round the street's run, which scored a
+// corner clear in pixels as covering lists (gate 484, Union). Rail letters are
+// scored as rendered alone: their layers draw over collision, so the key's
+// keepout cannot suppress them, and the held chips the #435 filter can drop sit
+// inside their station name's box, already counted there. Source boxes do not
+// depend on where the key stands, and moving the key can only shrink a corner's
+// rendered part, so choosing on settling cannot oscillate. Only the key moves for
+// these: names, route lists, letters and marks are never shifted or hidden for it.
+// Scored once per settling (slotScores, called from placeKey on moveend/idle),
+// never while the map moves.
+function slotSourceEntries() {
+  const n = activeDrawing().id;
+  const sheetSource = `sheet-${n}`;
+  const project = (c) => map.project(c);
+  const sourceFeatures = (source, opts) => {
+    try { return map.getSource(source) ? map.querySourceFeatures(source, opts) : []; } catch { return []; }
+  };
+  let state = {};
+  try { state = map.getGlobalState() ?? {}; } catch {}
+  const station = stationEntries(sourceFeatures(sheetSource, { sourceLayer: TILE_LAYER,
+    filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] }), project, state);
+  // Place names as this drawing sets them (style.js): cities and towns on the wide
+  // drawings, neighbourhoods closer in, a place sharing a station's name not set twice.
+  const classes = n < 2.5 ? ['city', 'town'] : ['suburb', 'quarter', 'neighbourhood'];
+  const place = placeEntries(sourceFeatures('ground', { sourceLayer: 'place',
+    filter: ['in', ['get', 'class'], ['literal', classes]] }), project, {
+    named: new Set(stations.map((s) => String(s).toUpperCase())),
+    sizeFor: (p) => {
+      const major = p.class === 'city' && Number(p.rank ?? 99) <= PLACE_MAJOR_RANK;
+      return { size: sample(PLACE_SIZE, n) + (major ? 2 : 0), spacing: major ? 0.26 : 0.22 };
+    },
+  });
+  const hall = hallEntries(sourceFeatures(sheetSource, { sourceLayer: TILE_LAYER,
+    filter: ['==', ['get', 'kind'], 'hall-label'] }), project, sample(NAME_SIZE, n) - 2);
+  const tiers = [[1, 15], [2, 16], [3, 17]].filter(([, minzoom]) => map.getZoom() >= minzoom).map(([tier]) => tier);
+  const landmark = tiers.length ? landmarkEntries(sourceFeatures('landmarks',
+    { filter: ['in', ['get', 'tier'], ['literal', tiers]] }), project) : [];
+  // A route list's lift beside its street, as style.js sets it (liftBeside): beside
+  // a paired street, clear of both lines and the gap between them.
+  const numberSize = sample(NUMBER_SIZE, n);
+  const streetWidth = (p) => (p.acls
+    ? busStreetWidth(n, p.xcls ?? p.cls) + 2 * sample(RAIL_GAP, n) + 2 * busStreetWidth(n, p.acls)
+    : busStreetWidth(n, p.cls));
+  const liftFor = (p, stack) => (-numberOffset(n, streetWidth(p)) + (stack ? ROW_HEIGHT / 2 : 0)) * numberSize;
+  const routes = routeEntries(sourceFeatures(sheetSource, { sourceLayer: TILE_LAYER,
+    filter: ['in', ['get', 'kind'], ['literal', ['bus-label', 'bus-stack']]] }), project, numberSize, liftFor);
+  return { station, place, hall, landmark, routes };
+}
+function slotScores() {
+  const n = activeDrawing().id;
+  const layers = map.getStyle().layers;
+  const present = (ids) => ids.filter((id) => !map.getLayer || map.getLayer(id));
+  const nameIds = present(keyNameLayerIds(layers));
+  const alertIds = present(keyAlertLayerIds(layers));
+  const routeIds = present(keyRouteLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
+  const letterIds = present(keyLetterLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
+  const networkIds = layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
+  const source = slotSourceEntries();
+  const sourceRoutes = routeIds.length ? source.routes : [];
+  const scores = {};
+  for (const slot of SLOTS) {
+    const r = slotRect(slot);
+    const box = [[r.left, r.top], [r.right, r.bottom]];
+    const names = new Set();
+    if (nameIds.length) for (const f of map.queryRenderedFeatures(box, { layers: nameIds })) names.add(nameIdentity(f));
+    for (const e of [...source.station, ...source.place, ...source.hall, ...source.landmark]) if (boxesIntersect(e.box, r)) names.add(e.id);
+    scores[slot] = {
+      names: names.size,
+      marks: alertIds.length ? distinctCount(map.queryRenderedFeatures(box, { layers: alertIds })) : 0,
+      // Rail letters as rendered: they draw over collision, so the key's keepout
+      // cannot hide one from this query while it stands over it.
+      letters: letterIds.length ? countLetters(map.queryRenderedFeatures(box, { layers: letterIds })) : 0,
+      // Route lists as rendered, plus their own tight glyph boxes from source for
+      // a list the keepout has held off the corner the key now occupies.
+      routes: countRouteLists(routeIds.length ? map.queryRenderedFeatures(box, { layers: routeIds }) : [], sourceRoutes, r),
+      // How much of the network a corner would cover, after the counts above.
+      network: networkIds.length ? map.queryRenderedFeatures(box, { layers: networkIds }).length : 0,
+    };
+  }
+  return scores;
 }
 function keyShown(on) {
   keyBox.classList.toggle('off', !on);
@@ -987,7 +1104,14 @@ function keyMoving() {
   keyShown(!(shown?.key) && stops.length > 0 && !!keySlot && slotFree(keySlot, stops));
 }
 // Once the map stops (or the card opens or closes): the group whose stops are in view, in its
-// corner if that is still free, or else in the free corner covering the least of the network.
+// corner if that is still free of its stops and covers no place or station name, Live alert
+// mark, rail letter or route-number list, or else in the free corner covering the least of
+// those first (names, marks and letters, then route lists: key-slot.js), then of the
+// network. A name or route list the map has slid under the key — counted from its source
+// box, since the key's own keepout has dropped it from what is rendered — a rail letter
+// now under it, or a closure mark Live has just drawn there, sends it moving; if every
+// free corner covers one of them, the least-covering one is taken and the key stays on
+// screen (#431). Only the key moves.
 function placeKey() {
   if (!keyBox || !map.isStyleLoaded()) return;
   const stops = keyStops();
@@ -1003,10 +1127,9 @@ function placeKey() {
   }
   const free = SLOTS.filter((slot) => slotFree(slot, stops[g]));
   if (!free.length) return keyShown(false);
-  if (!free.includes(keySlot)) {
-    const covers = free.map(slotCovers);
-    keySlot = free[covers.indexOf(Math.min(...covers))];
-  }
+  const scores = slotScores();
+  const keep = keySlot && free.includes(keySlot) && !coversProtected(scores[keySlot]);
+  if (!keep) keySlot = chooseSlot(free, (slot) => scores[slot]);
   const r = slotRect(keySlot);
   const moved = keyBox.dataset.slot !== keySlot;
   // A key that moves corner is set there unseen, then fades in.
