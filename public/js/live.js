@@ -175,7 +175,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   let on = false, timer = null, rest = null, noteTimer = null, unavailable = false;
   let routes = null, tracks = null, routeGroups = null, alertNames, dataRequest = null, drawnLatest = null, positions = empty(), goVehicles = [];
-  let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
+  let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
   async function loadNow() {
@@ -307,7 +307,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     redrawAlerts(latest);
     if (!routes || !tracks || drawnLatest === latest) return;
     drawnLatest = latest;
-    const { features: next, vehicles } = vehicleSnapshot(latest, routes, meta.live?.routes ?? {}, tracks);
+    const { features: next, vehicles } = vehicleSnapshot(latest, routes, meta.live?.routes ?? {}, tracks, console.warn, { byId: stopPoints, byName: stopNames });
     goVehicles = vehicles;
     // Vehicles jump to each new position (2026-12-09 decision); no gliding.
     // The capsule image carries its own text and ink. The retired side-number labels'
@@ -376,7 +376,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     dataRequest ??= Promise.all([
       directory().then((d) => { if (!d.routes?.length) throw new Error('No route directory'); stationPoints = new Map((d.stations ?? []).map((st) => [String(st.id), { at: st.at, name: st.name }])); return new Map(d.routes.map((r) => [r.route, r])); }),
       fetch(new URL('../data/routes.geojson', import.meta.url)).then((r) => { if (!r.ok) throw new Error('No tracks'); return r.json(); }).then((g) => { routeFeatureList = g.features ?? []; return trackIndex(g); }),
-      fetch(new URL('../data/stops.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => { stopPoints = new Map((g?.features ?? []).map((f) => [String(f.properties.id), f.geometry.coordinates])); }).catch(() => {}),
+      fetch(new URL('../data/stops.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => { stopPoints = new Map((g?.features ?? []).map((f) => [String(f.properties.id), f.geometry.coordinates]));
+        stopNames = new Map();
+        for (const f of g?.features ?? []) { const n = f.properties?.name; if (n) stopNames.set(n, [...(stopNames.get(n) ?? []), f.geometry.coordinates]); } }).catch(() => {}),
       // (Live 2b) Rail alert marks belong on the drawn station mark (platforms file), not the directory point.
       fetch(new URL('../data/platforms.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => {
         for (const f of g?.features ?? []) if (f.properties?.kind === 'mark' && f.properties.id != null && !platformMarks.has(String(f.properties.id))) platformMarks.set(String(f.properties.id), f.geometry.coordinates);
