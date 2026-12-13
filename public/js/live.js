@@ -64,11 +64,11 @@ export function vehicleLayers() {
       'icon-rotate': ['case', ['has', 'dotHeading'], ['get', 'bearing'], 0], 'icon-rotation-alignment': 'map', 'icon-size': scaled(BUS_DOT_RAMP, 1) },
     paint: { 'icon-opacity': offOpacity } });
   // A train's round body keeps its separate pointer below its capsule threshold.
-  const dotTip = (id, mode, r, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'dot'),
+  const dotTip = (id, mode, r, ramp, extra) => base(id, { ...extra, filter: ['all', hasMode(mode, 'dot'), ['==', ['get', 'headingKnown'], true]],
     layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': dotTipOffset(r), 'icon-size': scaled(ramp, DOT_TIP) },
     paint: { 'icon-opacity': offOpacity } });
   // The pointer of a capsule: per-point scale and offset (tipFor, from the capsule's own measured size); `ramp` shrinks both together.
-  const capTip = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
+  const capTip = (id, mode, ramp, extra) => base(id, { ...extra, filter: ['all', hasMode(mode, 'pill'), ['==', ['get', 'headingKnown'], true]],
     layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(ramp, ['get', 'tip']) },
     paint: { 'icon-opacity': offOpacity } });
   const capsule = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
@@ -175,7 +175,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   let on = false, timer = null, rest = null, noteTimer = null, unavailable = false;
   let routes = null, tracks = null, routeGroups = null, alertNames, dataRequest = null, drawnLatest = null, positions = empty(), goVehicles = [];
-  let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
+  let priorPos = new Map(), pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
   async function loadNow() {
@@ -307,7 +307,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     redrawAlerts(latest);
     if (!routes || !tracks || drawnLatest === latest) return;
     drawnLatest = latest;
-    const { features: next, vehicles } = vehicleSnapshot(latest, routes, meta.live?.routes ?? {}, tracks, console.warn, { byId: stopPoints, byName: stopNames });
+    const { features: next, vehicles } = vehicleSnapshot(latest, routes, meta.live?.routes ?? {}, tracks, console.warn, { byId: stopPoints, byName: stopNames }, priorPos);
+    priorPos = new Map(vehicles.map((v) => [v.id, { at: v.at, t: v.t }])); // this poll's reported positions are the next poll's movement baseline (#524)
     goVehicles = vehicles;
     // Vehicles jump to each new position (2026-12-09 decision); no gliding.
     // The capsule image carries its own text and ink. The retired side-number labels'
