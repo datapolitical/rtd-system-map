@@ -436,7 +436,14 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   if (!controlled) button.addEventListener('click', toggle);
   map.on('zoom', () => { if (on) { guidance.moved(Date.now()); clearTimeout(rest); } });
   map.on('moveend', scheduleNumbers);
-  map.on('zoomend', () => { if (on) { guidance.moved(Date.now()); rest = setTimeout(refresh, REST_MS); } });
+  map.on('zoomend', () => {
+    if (on) {
+      guidance.moved(Date.now()); rest = setTimeout(refresh, REST_MS);
+      // Layers the restyle skipped for being outside the old zoom band are planned now that
+      // this band shows them (#485); tiers are current ones, writes run at idle in slices.
+      if (nowTiers && routes) scheduleLiveNow(map, nowTiers, new Map([...routes].map(([id, r]) => [id, r.mode])));
+    }
+  });
   map.on('style.load', install);
   map.on('load', install);
   document.addEventListener('visibilitychange', () => { feed.pause(document.hidden); if (!document.hidden) { feed.check(); refresh(); } });

@@ -187,7 +187,7 @@ export function idleWidth(w, idle, hair) {
  * on it is idle, and its own width otherwise (unknown street). The zoom stays top-level:
  * MapLibre allows ['zoom'] only there, so each stop's value is rewritten in place.
  */
-function liveBusWidth(expr, runningByClass, liveIdle) {
+function liveBusWidth(expr, runningByClass, liveIdle, classAnyOf = null) {
   if (!Array.isArray(expr)) return null;
   const [op] = expr;
   if (op === 'match') {
@@ -199,7 +199,7 @@ function liveBusWidth(expr, runningByClass, liveIdle) {
     const hairline = typeof byClass.c60 === 'number' ? Math.min(byClass.c60, 1.6) : 1.6;
     const out = ['case'];
     let any = false;
-    for (const c of TIER_CLASSES) if (runningByClass[c]?.length && byClass[c] !== undefined) { out.push(anyOf(runningByClass[c]), byClass[c]); any = true; }
+    for (const c of TIER_CLASSES) if (runningByClass[c]?.length && byClass[c] !== undefined) { out.push(classAnyOf?.[c] ?? anyOf(runningByClass[c]), byClass[c]); any = true; }
     out.push(liveIdle, hairline, expr);
     return any || liveIdle !== false ? out : null;
   }
@@ -207,7 +207,7 @@ function liveBusWidth(expr, runningByClass, liveIdle) {
     const out = expr.slice(0, 3);
     let changed = false;
     for (let i = 3; i + 1 < expr.length; i += 2) {
-      const v = liveBusWidth(expr[i + 1], runningByClass, liveIdle);
+      const v = liveBusWidth(expr[i + 1], runningByClass, liveIdle, classAnyOf);
       out.push(expr[i], v ?? expr[i + 1]);
       if (v) changed = true;
     }
@@ -219,15 +219,15 @@ function liveBusWidth(expr, runningByClass, liveIdle) {
     // whatever parity the condition count gives it.
     const out = expr.slice();
     let changed = false;
-    for (let i = 2; i < expr.length - 1; i += 2) { const v = liveBusWidth(expr[i], runningByClass, liveIdle); if (v) { out[i] = v; changed = true; } }
-    const fb = liveBusWidth(expr.at(-1), runningByClass, liveIdle);
+    for (let i = 2; i < expr.length - 1; i += 2) { const v = liveBusWidth(expr[i], runningByClass, liveIdle, classAnyOf); if (v) { out[i] = v; changed = true; } }
+    const fb = liveBusWidth(expr.at(-1), runningByClass, liveIdle, classAnyOf);
     if (fb) { out[out.length - 1] = fb; changed = true; }
     return changed ? out : null;
   }
   if (['+', 'max', '*'].includes(op)) {
     const out = expr.slice();
     let changed = false;
-    for (let i = 1; i < expr.length; i++) { const v = liveBusWidth(expr[i], runningByClass, liveIdle); if (v) { out[i] = v; changed = true; } }
+    for (let i = 1; i < expr.length; i++) { const v = liveBusWidth(expr[i], runningByClass, liveIdle, classAnyOf); if (v) { out[i] = v; changed = true; } }
     return changed ? out : null;
   }
   return null;
@@ -267,6 +267,8 @@ function* planLiveNow(map, tiers, modes = new Map()) {
   const known = [...tiers.keys()];
   const liveIdle = ['all', anyOf(known), ['!', anyOf(known.filter((r) => tiers.get(r).running))]];
   const liveFrequent = anyOf([...runningByClass.c15, ...runningByClass.c10, ...runningByClass.c5, ...runningByClass.c3]);
+  const classAnyOf = Object.fromEntries(TIER_CLASSES.map((c) => [c, anyOf(runningByClass[c] ?? [])]));
+  const zoomNow = typeof map.getZoom === 'function' ? map.getZoom() : null; // layers outside this band are planned when zoom brings them in (#485)
 
   const paint = (id, prop, value) => { ops.push(['paint', id, prop, value]); };
   const filter = (id, value) => { ops.push(['filter', id, null, value]); };
@@ -274,6 +276,7 @@ function* planLiveNow(map, tiers, modes = new Map()) {
   for (const layer of map.getStyle().layers) {
     const orig = saved.get(layer.id);
     if (!orig) continue;
+    if (zoomNow != null && (zoomNow < (layer.minzoom ?? 0) || zoomNow >= (layer.maxzoom ?? 24))) continue;
     const kind = layer.id.replace(/-\d+(\.\d+)?$/, '');
     if (kind === 'rail' || kind === 'rail-rim' || kind === 'rail-casing') {
       const idle = notRunningRail.length ? ['in', ['get', 'route'], ['literal', notRunningRail]] : false;
@@ -292,7 +295,7 @@ function* planLiveNow(map, tiers, modes = new Map()) {
       continue;
     }
     // Bus streets: width by the strongest tier running on the street, hairline when none runs.
-    const expr = liveBusWidth(orig.paint['line-width'], runningByClass, liveIdle);
+    const expr = liveBusWidth(orig.paint['line-width'], runningByClass, liveIdle, classAnyOf);
     paint(layer.id, 'line-width', expr ?? orig.paint['line-width'] ?? 1);
     paint(layer.id, 'line-opacity', ['case', liveIdle, 0.35, 1]);
     if (kind === 'bus-rim' || kind === 'bus-spine') {
