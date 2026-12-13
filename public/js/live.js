@@ -189,13 +189,20 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   // tile on every feed message; updateData sends only added/changed/removed features (matched
   // by properties.id via the source's promoteId) and the worker reloads only affected tiles.
   // The first send after a (re)install is a full setData, which also seeds the worker's index.
-  const sentCache = new Map(); // source id -> { ready, sent: Map<id, JSON string of the feature last sent> }
+  const sentCache = new Map(); // source id -> { ready, sent: Map<id, signature of the feature last sent> }
   function sendFeatures(sourceId, data) {
     const src = map.getSource(sourceId);
     if (!src) return;
     const cache = sentCache.get(sourceId) ?? { ready: false, sent: new Map() };
     const next = new Map();
-    for (const f of data.features ?? []) { const id = f.properties?.id; if (id != null) next.set(String(id), JSON.stringify(f)); }
+    for (const f of data.features ?? []) {
+      const id = f.properties?.id;
+      if (id == null) continue;
+      // One-line signature of geometry + properties: cheaper than stringifying whole features.
+      const sig = `${f.geometry.coordinates[0]},${f.geometry.coordinates[1]}|` + Object.entries(f.properties)
+        .sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, v]) => `${k}=${Array.isArray(v) ? v.join(',') : v}`).join(';');
+      next.set(String(id), sig);
+    }
     let sent = false;
     if (cache.ready && typeof src.updateData === 'function') {
       try {
@@ -204,10 +211,11 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
         // diff handling replaces it and reloads the tiles its old and new places touch);
         // an unchanged one is not sent at all.
         const add = [], remove = [];
-        for (const [id, json] of next) {
-          if (cache.sent.get(id) !== json) {
+        const byId = new Map((data.features ?? []).map((f) => [String(f.properties?.id), f]));
+        for (const [id, sig] of next) {
+          if (cache.sent.get(id) !== sig) {
             if (cache.sent.has(id)) remove.push(id);
-            add.push(JSON.parse(json));
+            add.push(byId.get(id));
           }
         }
         for (const id of cache.sent.keys()) if (!next.has(id)) remove.push(id);
