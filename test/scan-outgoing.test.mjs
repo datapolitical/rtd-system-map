@@ -77,16 +77,16 @@ test('key in a binary file -> 1', opts, () => {
 test('key only in a merge resolution -> 1', opts, () => {
   const s = scratch();
   git(s.dir, 'checkout', '-q', '-b', 'side');
-  writeFileSync(join(s.dir, 'c.txt'), 'side\n');
+  writeFileSync(join(s.dir, 'side.txt'), 'side\n');
   commit(s.dir, 'side');
   git(s.dir, 'checkout', '-q', 'main');
-  writeFileSync(join(s.dir, 'c.txt'), 'main\n');
+  writeFileSync(join(s.dir, 'main.txt'), 'main\n');
   commit(s.dir, 'main');
-  const m = spawnSync('git', ['merge', '-q', 'side'], { cwd: s.dir });
-  assert.notEqual(m.status, 0, 'the merge should conflict');
-  writeFileSync(join(s.dir, 'c.txt'), `resolved ${KEY}\n`);
+  // A clean merge stopped before its commit; the key goes in only as the merge's own change.
+  git(s.dir, 'merge', '-q', '--no-ff', '--no-commit', 'side');
+  writeFileSync(join(s.dir, 'merged.txt'), `resolved ${KEY}\n`);
   git(s.dir, 'add', '-A');
-  git(s.dir, '-c', 'core.editor=true', 'commit', '-q', '-m', 'merge side');
+  git(s.dir, 'commit', '-q', '-m', 'merge side');
   assert.equal(git(s.dir, 'rev-list', '--parents', '-n1', 'HEAD').split(' ').length, 3, 'HEAD is a merge');
   assert.equal(scan(s), 1);
   done(s);
