@@ -84,6 +84,9 @@ export const HIGHEST = SHEETS.at(-1).zoom + 0.6;
 // Must match SIZES in scripts/lib/sheets.mjs: the build places lines side by side at these widths.
 const RAIL = { 0: 3, 1: 3.6, 2: 4.4, 3: 5.6, 4: 8 };
 const GAP = { 0: 1.2, 1: 1.4, 2: 1.6, 3: 2, 4: 2.5 };
+/** The gap between lines side by side, per sheet: also the air between a paired
+ * street's two lines, which its route list's lift clears (liftBeside below). */
+export const RAIL_GAP = GAP;
 // SIZES.letterText and SIZES.letterLift: a line letter's size on its disc, and its drop below the middle.
 const [LETTER_TEXT, LETTER_LIFT] = [1.42, 0.06];
 
@@ -184,6 +187,8 @@ export const MAJOR_BUILDING_HEIGHT = 24;
 // Bus street widths by class, per sheet.
 export const BUS_WIDTH = Object.fromEntries(Object.entries(RAIL).map(([n, w]) => [n,
   Object.fromEntries(Object.entries(BUS_STEP).map(([k, s]) => [k, Math.round([QUIET[n], w / MID_UNDER_TOP, BUSIEST.includes(k) ? w * BUSIEST_OVER_RAIL[n] : w][s] * 100) / 100]))]));
+/** A bus street's drawn width at drawing `n` (sampled between sheets as the layers sample it). */
+export const busStreetWidth = (n, cls) => sample(SHEETS.map(({ id }) => BUS_WIDTH[id][cls]), n);
 
 // Rail stands out from the busiest bus street by at least this much more contrast with the ground.
 export const RAIL_OVER_BUS = 1.15;

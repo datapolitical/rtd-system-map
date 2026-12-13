@@ -5,10 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  isKeyNameLayer, isKeyAlertLayer, isKeyRouteLayer, keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds,
+  isKeyNameLayer, isKeyAlertLayer, isKeyRouteLayer, isKeyLetterLayer, keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds,
   distinctCount, slotScore, compareSlotScores, chooseSlot, coversProtected,
   stationNameShown, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries,
-  boxesIntersect, polylineIntersectsRect, nameIdentity, routeIdentity,
+  boxesIntersect, obbIntersectsRect, nameIdentity, routeIdentity, letterIdentity, countLetters, countRouteLists,
 } from '../public/js/sheets/key-slot.js';
 
 const layer = (id, type = 'symbol', extra = {}) => ({ id, type, layout: {}, ...extra });
@@ -155,17 +155,83 @@ test('a place name dropped by the keepout marks counts from its source point and
   assert.equal(named.length, 0, 'a place sharing a station name is not lettered twice, so it is not counted');
 });
 
-test('a route list whose run passes under the key counts, rendered or not', () => {
+test('a route list whose glyphs pass under the key counts, rendered or not (tight box)', () => {
   const project = ([x, y]) => ({ x, y });
-  const line = { properties: { kind: 'bus-label', label: '19, 52' }, geometry: { type: 'LineString', coordinates: [[114, 119], [151, 143]] } };
-  const stack = { properties: { kind: 'bus-stack', label: '0, 15\n38, 52', angle: 0 }, geometry: { type: 'Point', coordinates: [150, 180] } };
+  // The page's lift beside a street of this class at size 10 (style.js numberOffset):
+  // the street's half width, 1.5px of air and half the figures' height, a stack
+  // half a row farther.
+  const liftFor = (p, stack) => (2.19 / 2 + 1.5 + 0.36 * 10) + (stack ? (1.15 / 2) * 10 : 0);
+  const line = { properties: { kind: 'bus-label', label: '19, 52', cls: 'c30' }, geometry: { type: 'LineString', coordinates: [[114, 119], [151, 143]] } };
+  const stack = { properties: { kind: 'bus-stack', label: '0, 15\n38, 52', angle: 0, cls: 'c30' }, geometry: { type: 'Point', coordinates: [150, 180] } };
   const KEY = { left: 12, top: 122, right: 184, bottom: 200 };
-  const [lineEntry, stackEntry] = routeEntries([line, stack], project, 10);
-  assert.ok(polylineIntersectsRect(lineEntry.points, KEY, 18), 'the label run crosses the key top edge at 375px');
-  assert.ok(boxesIntersect(stackEntry.box, KEY), 'a stacked list centred in the corner counts');
+  const [lineEntry, stackEntry] = routeEntries([line, stack], project, 10, liftFor);
+  assert.ok(obbIntersectsRect(lineEntry.box, KEY), 'the label glyphs cross the key top edge at 375px');
+  assert.ok(obbIntersectsRect(stackEntry.box, KEY), 'a stacked list centred in the corner counts at its lifted place');
   assert.equal(routeIdentity({ properties: { label: '19, 52' } }), lineEntry.id, 'rendered and source runs are one route list');
-  assert.ok(polylineIntersectsRect([{ x: 122, y: 207 }, { x: 158, y: 231 }], KEY, 18), 'the run just below the key at 390px, glyphs beside the street, still counts');
-  assert.ok(!polylineIntersectsRect([{ x: 122, y: 240 }, { x: 158, y: 260 }], KEY, 18));
+  assert.equal(countRouteLists([], [lineEntry], KEY), 1, 'a list the keepout suppressed under the key still counts from its source box');
+  assert.equal(countRouteLists([line], [lineEntry], KEY), 1, 'rendered and source copies of one list are one list');
+});
+
+// Gate 484 (#431): at Union the 18px pad round a label's street run scored the
+// clear top-left corner as covering two lists (pixels: none) over the top-right
+// really cutting one, and the B disc under the key counted for nothing. Route
+// scoring now uses what is drawn plus each list's own glyph box, and rail letters
+// count with the names. Numbers are Union's at 375x844, measured on the live map:
+// key rects (12,122)-(184,200) and (191,122)-(363,200), the "19, 52" stretch just
+// below the top-left rect, the "38, 120X, ..." stretch down through the top-right.
+test('gate 484: a padded-estimate hit with no drawn label scores 0 routes; a drawn label scores', () => {
+  const project = ([x, y]) => ({ x, y });
+  const widths = { c15: 4, c30: 2.19 }; // busStreetWidth on sheet 3
+  const liftFor = (p, stack) => (widths[p.cls] / 2 + 1.5 + 0.36 * 10) + (stack ? (1.15 / 2) * 10 : 0);
+  const below = { properties: { kind: 'bus-label', label: '19, 52', cls: 'c30' }, geometry: { type: 'LineString', coordinates: [[114, 207], [151, 231]] } };
+  const TOPLEFT = { left: 12, top: 122, right: 184, bottom: 200 };
+  const [entry] = routeEntries([below], project, 10, liftFor);
+  assert.ok(!obbIntersectsRect(entry.box, TOPLEFT), 'its glyphs sit below the corner: the 18px pad round its run reached the rect, its letters do not');
+  assert.equal(countRouteLists([], routeEntries([below], project, 10, liftFor), TOPLEFT), 0, 'no drawn label and no glyph box in the corner: 0 routes');
+  assert.equal(countRouteLists([below], [], TOPLEFT), 1, 'a rendered label meeting the corner counts, drawn or from source alone');
+});
+
+test('gate 484: Union top-left wins over top-right, which cuts a list and covers B', () => {
+  const project = ([x, y]) => ({ x, y });
+  const widths = { c15: 4, c30: 2.19 };
+  const liftFor = (p, stack) => (widths[p.cls] / 2 + 1.5 + 0.36 * 10) + (stack ? (1.15 / 2) * 10 : 0);
+  const feat = (label, cls, coordinates) => ({ properties: { kind: 'bus-label', label, cls }, geometry: { type: 'LineString', coordinates } });
+  const near = feat('19, 52', 'c30', [[114, 207], [151, 231]]); // glyphs just below the top-left rect
+  const cut = feat('38, 120X, FF, LD1, LX2, RX', 'c15', [[320, 56], [322, 135], [329, 214]]); // down through the top-right rect
+  const entries = routeEntries([near, cut], project, 10, liftFor);
+  const TOPLEFT = { left: 12, top: 122, right: 184, bottom: 200 };
+  const TOPRIGHT = { left: 191, top: 122, right: 363, bottom: 200 };
+  // As drawn with the key in the top-right (before): the cut list is held off by
+  // the key's keepout (rendered: none there), the B disc still draws (its layer
+  // allows overlap) and "19, 52" meets the top-left rect's edge in the query.
+  const bDisc = { layer: { id: 'letter-3' }, properties: { route: 'B', px: '-1.36,0.44' }, geometry: { type: 'Point', coordinates: [-104.996, 39.763] } };
+  const scores = {
+    'top-left': { names: 0, marks: 0, letters: 0, routes: countRouteLists([near], entries, TOPLEFT), network: 5 },
+    'top-right': { names: 0, marks: 0, letters: countLetters([bDisc]), routes: countRouteLists([], entries, TOPRIGHT), network: 5 },
+  };
+  assert.equal(scores['top-right'].routes, 1, 'the suppressed list still counts against the corner it is cut in, from its glyph box');
+  assert.equal(scores['top-right'].letters, 1, 'the B disc under the key counts with the names');
+  assert.equal(chooseSlot(['top-right', 'top-left'], (s) => scores[s]), 'top-left', 'the clear corner wins: no letter covered, where the other cuts a list and covers B');
+  assert.ok(coversProtected(scores['top-right']), 'a settled corner over B is given up');
+});
+
+test('rail letters are a protected tier of their own, as drawn', () => {
+  const layers = [
+    layer('letter-3'), layer('letter-chip-3'), layer('letter-2.5'),
+    layer('letter-disc-3', 'circle'), layer('bus-number-3'), layer('name-3'),
+    layer('letter-3', 'symbol', { layout: { visibility: 'none' } }),
+  ];
+  assert.deepEqual(keyLetterLayerIds(layers), ['letter-3', 'letter-chip-3', 'letter-2.5']);
+  assert.ok(isKeyLetterLayer(layer('letter-chip-0')));
+  assert.ok(!isKeyLetterLayer(layer('letter-disc-3', 'circle')));
+  const b = { layer: { id: 'letter-3' }, properties: { route: 'B', px: '-1.36,0.44' }, geometry: { type: 'Point', coordinates: [292, 137] } };
+  const n = { layer: { id: 'letter-3' }, properties: { route: 'N', px: '3.21,1.55' }, geometry: { type: 'Point', coordinates: [346, 245] } };
+  assert.equal(countLetters([b, { ...b }, n]), 2, 'one disc from two tiles is one letter; another disc is another');
+  assert.equal(letterIdentity(b), letterIdentity({ ...b }));
+  const clearBusy = slotScore({ network: 999, names: 0, marks: 0, letters: 0, routes: 0 });
+  const letterOnly = slotScore({ network: 0, names: 0, marks: 0, letters: 1, routes: 0 });
+  assert.ok(compareSlotScores(clearBusy, letterOnly) < 0, 'covering a rail letter loses to covering none, however much network');
+  assert.equal(coversProtected({ names: 0, marks: 0, letters: 1 }), true, 'a settled corner over a letter is re-chosen');
 });
 
 test('hall and landmark names count from their source points, clear air included', () => {
@@ -182,6 +248,10 @@ test('main.js scores corners from source boxes (hidden names count) plus rendere
   for (const call of ['stationEntries(', 'placeEntries(', 'hallEntries(', 'landmarkEntries(', 'routeEntries(', 'slotScores(']) {
     assert.ok(main.includes(call), call);
   }
+  assert.match(main, /keyLetterLayerIds\(/, 'rail letters join the count, as drawn');
+  assert.match(main, /countLetters\(map\.queryRenderedFeatures/, 'letters are counted from rendered features');
+  assert.match(main, /countRouteLists\(routeIds\.length \? map\.queryRenderedFeatures/, 'route lists are counted from rendered features first');
+  assert.ok(!main.includes('polylineIntersectsRect'), 'no padded street run scores a corner any more (gate 484)');
   assert.match(main, /querySourceFeatures\(source,/, 'station/hall/route boxes come from source features, not the rendered frame');
   assert.match(main, /function slotSourceEntries\(\)/, 'source boxes are built once per settling, from the sheet source');
   const moving = main.slice(main.indexOf('function keyMoving'), main.indexOf('function placeKey'));

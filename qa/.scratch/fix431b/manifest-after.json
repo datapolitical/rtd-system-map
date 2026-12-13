@@ -1,0 +1,1699 @@
+[
+  {
+    "file": "after-a-pan-390x844-light-before-pan.png",
+    "scenario": "pan-before",
+    "probe": {
+      "center": [
+        -105.00067,
+        39.7536
+      ],
+      "zoom": 14,
+      "keySlot": "top-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        122,
+        184,
+        200
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [
+          {
+            "layer": "bus-number-3",
+            "props": {
+              "kind": "bus-label",
+              "cls": "c30",
+              "label": "19, 52",
+              "n": 2
+            },
+            "geom": "LineString",
+            "coords": "[[-105.00381588935852,39.76068007486529],[-105.00223875045776,39.75989655800052]]"
+          }
+        ],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "120X, FF, LD1, LX2, RX",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -50,
+            166
+          ]
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-a-pan-390x844-light-after-pan.png",
+    "scenario": "pan-after [0,160]",
+    "probe": {
+      "center": [
+        -105.00067000000001,
+        39.7483208557029
+      ],
+      "zoom": 14,
+      "keySlot": "bottom-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        630,
+        184,
+        708
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [
+          {
+            "layer": "bus-number-3",
+            "props": {
+              "kind": "bus-label",
+              "cls": "c10",
+              "label": "16",
+              "n": 1
+            },
+            "geom": "LineString",
+            "coords": "[[-105.00768899917603,39.74026448960319],[-105.00680387020111,39.74024386474122]]"
+          }
+        ],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        }
+      ],
+      "filters": {
+        "name-3": "no-nid-clause len=570",
+        "letter-3": "no-nid-clause len=909",
+        "letter-chip-3": "no-nid-clause len=672"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-a-pan-390x844-light-after-pan.png",
+    "scenario": "pan slot stability",
+    "slot1": "bottom-left",
+    "slot2": "bottom-left"
+  },
+  {
+    "file": "after-b-route-375x667-light-network.png",
+    "scenario": "route-label",
+    "theme": "light",
+    "size": "375x667",
+    "probe": {
+      "center": [
+        -105.00067,
+        39.7536
+      ],
+      "zoom": 14,
+      "keySlot": "top-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        122,
+        184,
+        200
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "place",
+          "name": "Lower Highland",
+          "cls": "neighbourhood",
+          "rank": 24,
+          "px": [
+            -38,
+            140
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Union Station North",
+          "cls": "neighbourhood",
+          "rank": 41,
+          "px": [
+            266,
+            160
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Lower Highland",
+          "cls": "neighbourhood",
+          "rank": 21,
+          "px": [
+            -38,
+            140
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Union Station North",
+          "cls": "neighbourhood",
+          "rank": 37,
+          "px": [
+            266,
+            160
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Lower Highland",
+          "cls": "neighbourhood",
+          "rank": 21,
+          "px": [
+            -38,
+            140
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Union Station North",
+          "cls": "neighbourhood",
+          "rank": 37,
+          "px": [
+            266,
+            160
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Lower Highland",
+          "cls": "neighbourhood",
+          "rank": 19,
+          "px": [
+            -38,
+            140
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Union Station North",
+          "cls": "neighbourhood",
+          "rank": 33,
+          "px": [
+            266,
+            160
+          ]
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\",\"14.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\",\"14.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\",\"14.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-b-route-375x667-dark-network.png",
+    "scenario": "route-label",
+    "theme": "dark",
+    "size": "375x667",
+    "probe": {
+      "center": [
+        -105.00067,
+        39.7536
+      ],
+      "zoom": 14,
+      "keySlot": "top-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        122,
+        184,
+        200
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "place",
+          "name": "Lower Highland",
+          "cls": "neighbourhood",
+          "rank": 24,
+          "px": [
+            -38,
+            140
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Union Station North",
+          "cls": "neighbourhood",
+          "rank": 41,
+          "px": [
+            266,
+            160
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Lower Highland",
+          "cls": "neighbourhood",
+          "rank": 21,
+          "px": [
+            -38,
+            140
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Union Station North",
+          "cls": "neighbourhood",
+          "rank": 37,
+          "px": [
+            266,
+            160
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Lower Highland",
+          "cls": "neighbourhood",
+          "rank": 21,
+          "px": [
+            -38,
+            140
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Union Station North",
+          "cls": "neighbourhood",
+          "rank": 37,
+          "px": [
+            266,
+            160
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Lower Highland",
+          "cls": "neighbourhood",
+          "rank": 19,
+          "px": [
+            -38,
+            140
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Union Station North",
+          "cls": "neighbourhood",
+          "rank": 33,
+          "px": [
+            266,
+            160
+          ]
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\",\"14.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\",\"14.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\",\"14.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-b-route-375x844-light-network.png",
+    "scenario": "route-label",
+    "theme": "light",
+    "size": "375x844",
+    "probe": {
+      "center": [
+        -105.00067,
+        39.7536
+      ],
+      "zoom": 14,
+      "keySlot": "top-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        122,
+        184,
+        200
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [
+          {
+            "layer": "bus-number-3",
+            "props": {
+              "kind": "bus-label",
+              "cls": "c30",
+              "label": "19, 52",
+              "n": 2
+            },
+            "geom": "LineString",
+            "coords": "[[-105.00381588935852,39.76068007486529],[-105.00223875045776,39.75989655800052]]"
+          }
+        ],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "120X, FF, LD1, LX2, RX",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -58,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -58,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -58,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -58,
+            166
+          ]
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-b-route-375x844-dark-network.png",
+    "scenario": "route-label",
+    "theme": "dark",
+    "size": "375x844",
+    "probe": {
+      "center": [
+        -105.00067,
+        39.7536
+      ],
+      "zoom": 14,
+      "keySlot": "top-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        122,
+        184,
+        200
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [
+          {
+            "layer": "bus-number-3",
+            "props": {
+              "kind": "bus-label",
+              "cls": "c30",
+              "label": "19, 52",
+              "n": 2
+            },
+            "geom": "LineString",
+            "coords": "[[-105.00381588935852,39.76068007486529],[-105.00223875045776,39.75989655800052]]"
+          }
+        ],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "120X, FF, LD1, LX2, RX",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -58,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -58,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -58,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -58,
+            166
+          ]
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-b-route-390x844-light-network.png",
+    "scenario": "route-label",
+    "theme": "light",
+    "size": "390x844",
+    "probe": {
+      "center": [
+        -105.00067,
+        39.7536
+      ],
+      "zoom": 14,
+      "keySlot": "top-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        122,
+        184,
+        200
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [
+          {
+            "layer": "bus-number-3",
+            "props": {
+              "kind": "bus-label",
+              "cls": "c30",
+              "label": "19, 52",
+              "n": 2
+            },
+            "geom": "LineString",
+            "coords": "[[-105.00381588935852,39.76068007486529],[-105.00223875045776,39.75989655800052]]"
+          }
+        ],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "120X, FF, LD1, LX2, RX",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -50,
+            166
+          ]
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-b-route-390x844-dark-network.png",
+    "scenario": "route-label",
+    "theme": "dark",
+    "size": "390x844",
+    "probe": {
+      "center": [
+        -105.00067,
+        39.7536
+      ],
+      "zoom": 14,
+      "keySlot": "top-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        122,
+        184,
+        200
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [
+          {
+            "layer": "bus-number-3",
+            "props": {
+              "kind": "bus-label",
+              "cls": "c30",
+              "label": "19, 52",
+              "n": 2
+            },
+            "geom": "LineString",
+            "coords": "[[-105.00381588935852,39.76068007486529],[-105.00223875045776,39.75989655800052]]"
+          }
+        ],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "120X, FF, LD1, LX2, RX",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -50,
+            166
+          ]
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-c-union-390x844-light-network.png",
+    "scenario": "union-static",
+    "theme": "light",
+    "probe": {
+      "center": [
+        -105.00067,
+        39.7536
+      ],
+      "zoom": 14,
+      "keySlot": "top-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        122,
+        184,
+        200
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [
+          {
+            "layer": "bus-number-3",
+            "props": {
+              "kind": "bus-label",
+              "cls": "c30",
+              "label": "19, 52",
+              "n": 2
+            },
+            "geom": "LineString",
+            "coords": "[[-105.00381588935852,39.76068007486529],[-105.00223875045776,39.75989655800052]]"
+          }
+        ],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "120X, FF, LD1, LX2, RX",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -50,
+            166
+          ]
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-c-union-390x844-dark-network.png",
+    "scenario": "union-static",
+    "theme": "dark",
+    "probe": {
+      "center": [
+        -105.00067,
+        39.7536
+      ],
+      "zoom": 14,
+      "keySlot": "top-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        122,
+        184,
+        200
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [
+          {
+            "layer": "bus-number-3",
+            "props": {
+              "kind": "bus-label",
+              "cls": "c30",
+              "label": "19, 52",
+              "n": 2
+            },
+            "geom": "LineString",
+            "coords": "[[-105.00381588935852,39.76068007486529],[-105.00223875045776,39.75989655800052]]"
+          }
+        ],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "120X, FF, LD1, LX2, RX",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "19, 52",
+          "geom": "LineString"
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 12,
+          "px": [
+            -50,
+            166
+          ]
+        },
+        {
+          "kind": "place",
+          "name": "Highland",
+          "cls": "suburb",
+          "rank": 13,
+          "px": [
+            -50,
+            166
+          ]
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"12.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-c-colfax-375x667-light-network.png",
+    "scenario": "colfax-net",
+    "theme": "light",
+    "probe": {
+      "center": [
+        -104.9925,
+        39.7465
+      ],
+      "zoom": 14,
+      "keySlot": "bottom-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        453,
+        184,
+        531
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [
+          {
+            "layer": "bus-number-3",
+            "props": {
+              "kind": "bus-label",
+              "cls": "c10",
+              "label": "16",
+              "n": 1,
+              "street": "W Colfax Ave"
+            },
+            "geom": "LineString",
+            "coords": "[[-104.99726057052612,39.740087115588466],[-104.99244332313538,39.7400664906734]]"
+          }
+        ],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        }
+      ],
+      "filters": {
+        "name-3": "no-nid-clause len=570",
+        "letter-3": "no-nid-clause len=909",
+        "letter-chip-3": "no-nid-clause len=672"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-c-colfax-375x667-light-live.png",
+    "scenario": "colfax-live",
+    "theme": "light",
+    "probe": {
+      "center": [
+        -104.9925,
+        39.7465
+      ],
+      "zoom": 14,
+      "keySlot": "bottom-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        453,
+        184,
+        531
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-c-colfax-375x667-light-network-again.png",
+    "scenario": "colfax-live-off",
+    "theme": "light",
+    "probe": {
+      "center": [
+        -104.9925,
+        39.7465
+      ],
+      "zoom": 14,
+      "keySlot": "bottom-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        453,
+        184,
+        531
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-c-colfax-375x667-dark-network.png",
+    "scenario": "colfax-net",
+    "theme": "dark",
+    "probe": {
+      "center": [
+        -104.9925,
+        39.7465
+      ],
+      "zoom": 14,
+      "keySlot": "bottom-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        453,
+        184,
+        531
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [
+          {
+            "layer": "bus-number-3",
+            "props": {
+              "kind": "bus-label",
+              "cls": "c10",
+              "label": "16",
+              "n": 1,
+              "street": "W Colfax Ave"
+            },
+            "geom": "LineString",
+            "coords": "[[-104.99726057052612,39.740087115588466],[-104.99244332313538,39.7400664906734]]"
+          }
+        ],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        }
+      ],
+      "filters": {
+        "name-3": "no-nid-clause len=570",
+        "letter-3": "no-nid-clause len=909",
+        "letter-chip-3": "no-nid-clause len=672"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-c-colfax-375x667-dark-live.png",
+    "scenario": "colfax-live",
+    "theme": "dark",
+    "probe": {
+      "center": [
+        -104.9925,
+        39.7465
+      ],
+      "zoom": 14,
+      "keySlot": "bottom-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        453,
+        184,
+        531
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  },
+  {
+    "file": "after-c-colfax-375x667-dark-network-again.png",
+    "scenario": "colfax-live-off",
+    "theme": "dark",
+    "probe": {
+      "center": [
+        -104.9925,
+        39.7465
+      ],
+      "zoom": 14,
+      "keySlot": "bottom-left",
+      "keyOff": false,
+      "keyRect": [
+        12,
+        453,
+        184,
+        531
+      ],
+      "keyText": "15th & 17th StX11515L20Y102832384344Z068919485283L",
+      "renderedInKey": {
+        "names": [],
+        "letters": [],
+        "routes": [],
+        "alerts": []
+      },
+      "srcStationNamesInKey": [],
+      "srcOtherInKey": [
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "16",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        },
+        {
+          "kind": "bus-label",
+          "label": "ART",
+          "geom": "LineString"
+        }
+      ],
+      "filters": {
+        "name-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]",
+        "letter-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]",
+        "letter-chip-3": "\"nid\"],\"\"],[\"literal\",[\"0.1\",\"0.2\",\"67.0\"]]]]]"
+      },
+      "globalState": {
+        "bus": "",
+        "rail": "",
+        "busFallbackSheet": -1
+      }
+    }
+  }
+]

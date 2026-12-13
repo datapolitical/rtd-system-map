@@ -2907,11 +2907,16 @@ How it is built:
   takes one clear of the lettered stops and of the open card, keeps it while
   it stays clear, and otherwise moves to the clear corner covering the least
   of what a rider would lose under it, in this order: a place or station name,
-  or a Live alert mark (a closed stop's X first), then a route-number list —
-  the numbers a rider acts on (Principle 1) — then the network lines, as
-  actually drawn and as their source features put them, so a name or route
-  list the key's own keep-out has already dropped still counts against its
-  corner and sends the key moving when the map stops (#431). A corner
+  a Live alert mark (a closed stop's X first) or a rail line's letter, then a
+  route-number list — the numbers a rider acts on (Principle 1) — then the
+  network lines. Each is scored by what is actually drawn: a name the key's
+  own keep-out has dropped is counted from its source box, and a route list
+  held off by that keep-out from its own glyphs' tight box (centred and lifted
+  as the page sets them, no pad grown round the street's run, which scored a
+  clear corner as covered at Union, gate 484), so either still counts against
+  its corner and sends the key moving when the map stops; a rail letter needs
+  no source box, as its layer draws over collision and the key's keep-out
+  cannot suppress it (#431). A corner
   covering none beats any corner covering some, and if every clear corner
   covers one the least-covering corner is taken and the key stays on screen.
   Only the key moves: names, route lists, alert marks and vehicles are never

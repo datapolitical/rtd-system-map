@@ -1,26 +1,34 @@
 // Which corner the stop-group key stands in (#431): free of the group's stops first
 // (main.js keeps that rule), then covering the least of what a rider came to see.
-// Ranking, in order (Principles 1 and 2 over 5): a place or station name or a Live
-// alert mark under the key is a fact hidden, a route-number list under it is the
-// number a rider acts on, and only then do the network lines a corner covers count.
-// So a corner covering none of the names or marks beats any covering some, a corner
-// covering no route list beats one covering some when names and marks tie, and if
-// every clear corner covers some the least-covering is taken. Only the key moves:
-// names, route lists, marks and vehicles never do.
+// Ranking, in order (Principles 1 and 2 over 5): a place or station name, a Live
+// alert mark or a rail line's letter under the key is a fact hidden, a route-number
+// list under it is the number a rider acts on, and only then do the network lines a
+// corner covers count. So a corner covering none of the names, marks or letters
+// beats any covering some, a corner covering no route list beats one covering some
+// when names, marks and letters tie, and if every clear corner covers some the
+// least-covering is taken. Only the key moves: names, route lists, letters, marks
+// and vehicles never do.
 //
-// Scoring must not depend on where the key now stands. A name under the key is
-// dropped by the #435 filter or held off by the #366 keepout marks, so a query over
-// what is rendered finds nothing there and the corner looks clear — the pan fault
-// in gate 482 — and a route list suppressed by the keepout marks is likewise
-// invisible to a rendered query. Each corner is therefore scored by the union of
-// what is rendered there and what its source features put there: a station name's
-// measured `bx` box (#435), a place, hall or landmark name's estimated box from its
-// point and letter size, and a route list's own run (its `bus-label` segment, or a
-// `bus-stack` point with its turning). Source geometry does not move when the key
-// does, so a corner's score is the same occupied or not and re-choosing on settling
-// can never send the key back and forth: the rendered part can only shrink where
-// the key sits, never grow, so the chosen corner stays chosen. main.js scores
-// once per settling (moveend/idle), never while the map moves.
+// Scoring must use what is actually drawn, and must not depend on where the key now
+// stands. Names: a name under the key is dropped by the #435 filter or held off by
+// the #366 keepout marks, so a name is scored by the union of what is rendered and
+// its source box (a station name's measured `bx`, a place, hall or landmark name's
+// estimated box). Route lists: the `bus-number`/`bus-stack` symbols are placed with
+// collision on (their layout sets no allow-overlap), so the key's own keepout marks
+// suppress a list slid under the key — a rendered query alone scores that corner 0
+// and would keep the key there. They are therefore scored by the union of what is
+// rendered and a tight box for the glyphs themselves (routeEntries: the label's own
+// centre, turned by its street, lifted beside it as style.js sets it, at its letter
+// size), with no padding grown round the street's run: gate 484 showed an 18px pad
+// round the run scoring a corner clear in pixels as covering two lists, over the
+// corner really cutting one. Rail letters need no source box: the letter layers set
+// allow-overlap (and the held chips ignore placement), loose discs carry no `nid`
+// for the #435 filter to drop, and a held chip dropped with its station name is
+// already counted in that name's `bx` box; they are scored as rendered.
+// Settling cannot oscillate: source boxes do not move when the key does, and moving
+// the key can only shrink a corner's rendered part (its keepout suppresses what is
+// under it), never grow it, so a corner chosen over another stays chosen. main.js
+// scores once per settling (moveend/idle), never while the map moves.
 
 /** Layers whose words the key must not cover: place names, station names, a bus hall's
  * name and landmark names, each drawing's own copy. Street lettering is not a place
@@ -37,13 +45,20 @@ export const isKeyAlertLayer = (l) => l.type === 'symbol' && l.layout?.visibilit
 
 /** Route-number lists as drawn: a bus street's numbers and stacks, and the picked
  * route's copies of them. A rider acts on these numbers (Principle 1), so they
- * steer the key below names and marks and above the network lines. */
+ * steer the key below names, marks and letters and above the network lines. */
 export const isKeyRouteLayer = (l) => l.type === 'symbol' && l.layout?.visibility !== 'none'
   && (/^(bus-number|bus-stack|picked-number|picked-stack)-/.test(l.id));
+
+/** Rail line letters as drawn: a line's letter on its disc along the line, and the
+ * small held letters beside a station name. The letter a rider reads a line by,
+ * so they steer the key with the names and marks above it. */
+export const isKeyLetterLayer = (l) => l.type === 'symbol' && l.layout?.visibility !== 'none'
+  && /^letter(-chip)?-/.test(l.id);
 
 export const keyNameLayerIds = (layers) => (layers ?? []).filter(isKeyNameLayer).map((l) => l.id);
 export const keyAlertLayerIds = (layers) => (layers ?? []).filter(isKeyAlertLayer).map((l) => l.id);
 export const keyRouteLayerIds = (layers) => (layers ?? []).filter(isKeyRouteLayer).map((l) => l.id);
+export const keyLetterLayerIds = (layers) => (layers ?? []).filter(isKeyLetterLayer).map((l) => l.id);
 
 /** Distinct features in a query result: the same drawn name or mark can come back once
  * per tile it touches, and it is still one name the key would hide. */
@@ -71,6 +86,18 @@ export function nameIdentity(f) {
 
 /** One identity for a route list: its numbers, however many runs carry them. */
 export const routeIdentity = (f) => `route|${String(f.properties?.label ?? '').replace(/\s+/g, ' ').trim()}`;
+
+/** One identity for a rail letter as drawn: its line, its held offset (held chips
+ * share their station's point) and its place, so the same disc from two tiles is
+ * one letter and two discs of one line are two. */
+export const letterIdentity = (f) => `letter|${f.properties?.route ?? ''}|${f.properties?.px ?? ''}|${coordsKey(f.geometry)}`;
+
+/** Distinct rail letters in a query result. */
+export function countLetters(features) {
+  const seen = new Set();
+  for (const f of features ?? []) seen.add(letterIdentity(f));
+  return seen.size;
+}
 
 /** Rectangles in screen px: do they meet? Touching counts — a glyph the key's edge
  * just reaches is half under it. */
@@ -149,36 +176,33 @@ export function landmarkBox(p, point, size = 11.5) {
   return centeredBox(point, width + 2 * reach, height + 2 * reach);
 }
 
-/** A stacked route list's box: its lines turned by the street's `angle`, centred
- * on its point with air for the lift beside the street. */
-export function stackBox(p, point, size) {
-  const lines = String(p?.label ?? '').split('\n');
-  const width = Math.max(0, ...lines.map((l) => l.length)) * size * 0.62;
-  const height = lines.length * size * 1.15;
-  const a = ((Number(p?.angle ?? 0)) * Math.PI) / 180, cos = Math.abs(Math.cos(a)), sin = Math.abs(Math.sin(a));
-  return centeredBox(point, width * cos + height * sin + 36, width * sin + height * cos + 36);
+/** Does a turned box (a route list's own glyphs: `centre`, unit axes `u` along the
+ * lettering and `v` across it, half sizes `halfW`/`halfH` in px) meet `rect`?
+ * Separating-axis test on the rect's axes and the box's own. Touching counts. */
+export function obbIntersectsRect(box, rect) {
+  if (!box || !rect) return false;
+  const corners = [
+    { x: rect.left, y: rect.top }, { x: rect.right, y: rect.top },
+    { x: rect.left, y: rect.bottom }, { x: rect.right, y: rect.bottom },
+  ];
+  for (const a of [{ x: 1, y: 0 }, { x: 0, y: 1 }, box.u, box.v ?? { x: -box.u.y, y: box.u.x }]) {
+    const dots = corners.map((c) => c.x * a.x + c.y * a.y);
+    const rLo = Math.min(...dots), rHi = Math.max(...dots);
+    const cDot = box.centre.x * a.x + box.centre.y * a.y;
+    const radius = box.halfW * Math.abs(box.u.x * a.x + box.u.y * a.y) + box.halfH * Math.abs((box.v ?? { x: -box.u.y, y: box.u.x }).x * a.x + (box.v ?? { x: -box.u.y, y: box.u.x }).y * a.y);
+    if (cDot + radius < rLo || rHi < cDot - radius) return false;
+  }
+  return true;
 }
 
-/** Does a projected polyline meet `rect` grown by `pad`? A route list's glyphs sit
- * beside its street by up to about that much, so the run is grown a little. */
-export function polylineIntersectsRect(points, rect, pad = 0) {
-  if (!points?.length) return false;
-  const r = { left: rect.left - pad, top: rect.top - pad, right: rect.right + pad, bottom: rect.bottom + pad };
-  if (points.length === 1) return points[0].x >= r.left && points[0].x <= r.right && points[0].y >= r.top && points[0].y <= r.bottom;
-  for (let i = 1; i < points.length; i++) {
-    const [x1, y1] = [points[i - 1].x, points[i - 1].y], [x2, y2] = [points[i].x, points[i].y];
-    // Liang-Barsky: the segment clipped to the rect is non-empty.
-    const dx = x2 - x1, dy = y2 - y1;
-    let t0 = 0, t1 = 1, ok = true;
-    for (const [p, q] of [[-dx, x1 - r.left], [dx, r.right - x1], [-dy, y1 - r.top], [dy, r.bottom - y1]]) {
-      if (p === 0) { if (q < 0) { ok = false; break; } }
-      else if (p < 0) { if (q / p > t1) { ok = false; break; } t0 = Math.max(t0, q / p); }
-      else if (q / p < t0) { ok = false; break; }
-      else t1 = Math.min(t1, q / p);
-    }
-    if (ok && t0 <= t1) return true;
-  }
-  return false;
+/** Screen-px width of route lettering at `size`: figures at about 0.52 em a
+ * character (the build plans 0.5em, plus the layer's 0.02em letter spacing), and
+ * a leading street name — mixed case, wider — with its em-space separator. */
+function routeTextWidth(p, size) {
+  const lineWidth = (text, em) => String(text ?? '').length * size * em;
+  const rows = String(p?.label ?? '').split('\n');
+  const widest = Math.max(0, ...rows.map((row) => lineWidth(row, 0.52)));
+  return widest + (p?.street ? lineWidth(p.street, 0.55) + size : 0);
 }
 
 const pointOf = (f, project) => (f.geometry?.type === 'Point' ? project(f.geometry.coordinates) : null);
@@ -233,31 +257,89 @@ export function landmarkEntries(features, project, size = 11.5) {
   return out;
 }
 
-/** Source entries for route lists: a `bus-label` run as its projected points (its
- * glyphs sit along it), a `bus-stack` as its turned box. Every run is its own
- * entry; main.js counts distinct list identities among those meeting a corner. */
-export function routeEntries(features, project, size) {
+/** Source entries for route lists, as the glyphs themselves: a tight turned box
+ * (`obbIntersectsRect`) centred where the page sets the lettering — the middle of
+ * a `bus-label`'s stretch (read left to right, as the layer reads it), or a
+ * `bus-stack`'s point — lifted beside its street by `liftFor(p, stack)` px (the
+ * page's own lift, style.js: liftBeside with numberOffset, a stack half a row
+ * farther), turned by the street, at the lettering's size. No air is grown round
+ * the street's run: the run is the street, and its glyphs sit on one side of it,
+ * so a pad round the run scores clear corners as covered (gate 484). Every run is
+ * its own entry; counting is by list identity (countRouteLists). */
+export function routeEntries(features, project, size, liftFor = () => 0) {
   const out = [];
   const walk = (c, pts) => { if (typeof c?.[0] === 'number') pts.push(project(c)); else (c ?? []).forEach((x) => walk(x, pts)); };
   for (const f of features ?? []) {
-    const kind = f.properties?.kind;
+    const p = f.properties ?? {}, kind = p.kind;
     if (kind !== 'bus-label' && kind !== 'bus-stack') continue;
     const id = routeIdentity(f);
+    const side = p.side === -1 ? -1 : 1;
     if (kind === 'bus-stack') {
       const point = pointOf(f, project);
-      if (point) out.push({ id, box: stackBox(f.properties, point, size) });
+      if (!point) continue;
+      const a = (Number(p.angle ?? 0) * Math.PI) / 180;
+      let u = { x: Math.cos(a), y: Math.sin(a) };
+      if (u.x < 0) u = { x: -u.x, y: -u.y }; // lettering keeps upright, as the layer flips it
+      const rows = String(p.label ?? '').split('\n').length;
+      const centre = {
+        x: point.x + u.y * liftFor(p, true) * side,
+        y: point.y - u.x * liftFor(p, true) * side,
+      };
+      out.push({
+        id,
+        box: {
+          centre, u, v: { x: -u.y, y: u.x },
+          halfW: routeTextWidth(p, size) / 2 + 1,
+          // Row centres a row-height apart (style.js ROW_HEIGHT), ink about 0.4em
+          // either side of the outer rows' centres.
+          halfH: ((rows - 1) * size * 1.15) / 2 + size * 0.4,
+        },
+      });
     } else {
-      const points = [];
-      walk(f.geometry?.coordinates, points);
-      if (points.length) out.push({ id, points });
+      const pts = [];
+      walk(f.geometry?.coordinates, pts);
+      if (pts.length < 2) continue;
+      if (pts[0].x > pts.at(-1).x || (pts[0].x === pts.at(-1).x && pts[0].y > pts.at(-1).y)) pts.reverse();
+      const lengths = [0];
+      for (let i = 1; i < pts.length; i++) lengths.push(lengths[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+      let i = 1;
+      while (i < pts.length - 1 && lengths[i] < lengths.at(-1) / 2) i++;
+      const [a, b] = [pts[i - 1], pts[i]];
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const u = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+      const t = (lengths.at(-1) / 2 - lengths[i - 1]) / len;
+      const mid = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+      const lift = liftFor(p, false);
+      const centre = { x: mid.x + u.y * lift * side, y: mid.y - u.x * lift * side };
+      out.push({
+        id,
+        box: {
+          centre, u, v: { x: -u.y, y: u.x },
+          halfW: routeTextWidth(p, size) / 2 + 1,
+          // Half the figures' height (0.36em, style.js numberOffset) and a breath:
+          // the ink, not the glyph cell MapLibre collides by.
+          halfH: size * 0.4,
+        },
+      });
     }
   }
   return out;
 }
 
-/** One corner's score: names and alert marks first, then route lists, then network. */
-export function slotScore({ network = 0, names = 0, marks = 0, routes = 0 } = {}) {
-  return { protected: names + marks, routes, network };
+/** Route lists a corner would hide: those rendered there (by identity), plus those
+ * whose own glyph box meets the corner — the second catches a list the key's
+ * keepout has suppressed in its own corner, which a rendered query scores 0. */
+export function countRouteLists(renderedFeatures, sourceEntries, rect) {
+  const ids = new Set();
+  for (const f of renderedFeatures ?? []) ids.add(routeIdentity(f));
+  for (const e of sourceEntries ?? []) if (obbIntersectsRect(e.box, rect)) ids.add(e.id);
+  return ids.size;
+}
+
+/** One corner's score: names, alert marks and rail letters first, then route
+ * lists, then network. */
+export function slotScore({ network = 0, names = 0, marks = 0, letters = 0, routes = 0 } = {}) {
+  return { protected: names + marks + letters, routes, network };
 }
 export const compareSlotScores = (a, b) => (a.protected - b.protected) || (a.routes - b.routes) || (a.network - b.network);
 
@@ -273,6 +355,7 @@ export function chooseSlot(slots, scoreOf) {
   return best;
 }
 
-/** Whether a corner covers a name, a Live mark or a route list worth keeping clear
- * of, so a settled corner covering one is given up and re-chosen. */
-export const coversProtected = ({ names = 0, marks = 0, routes = 0 } = {}) => names + marks + routes > 0;
+/** Whether a corner covers a name, a Live mark, a rail letter or a route list
+ * worth keeping clear of, so a settled corner covering one is given up and
+ * re-chosen. */
+export const coversProtected = ({ names = 0, marks = 0, letters = 0, routes = 0 } = {}) => names + marks + letters + routes > 0;

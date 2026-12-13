@@ -1,7 +1,7 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
-import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
+import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
 import { pickFrom, pickCard, familyCard, routeList, busFallback } from './pick.js';
 import { onLivePhrases } from '../live-phrases.js';
 import { readView, writeView, withMode, drawsRoute, renamedRoutes } from './address.js';
@@ -12,7 +12,7 @@ import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { initLocate, keyBottomAnchor } from '../locate.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
-import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, distinctCount, chooseSlot, coversProtected, nameIdentity, routeIdentity, boxesIntersect, polylineIntersectsRect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
+import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, distinctCount, countLetters, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -899,7 +899,7 @@ function placeCard({ station, lettered, stop, feature, departureRoute }, { focus
 // Where RTD letters its stops (downtown's 15th and 17th Streets), the table saying which routes
 // stop at which letter is a key on the screen, not a plate on the map: it shows whenever one of
 // the lettered stops is in view, in whichever corner of the screen is free of them, the open
-// card and the controls, covering no place or station name, Live alert mark or route-number
+// card and the controls, covering no place or station name, Live alert mark, rail letter or route-number
 // list where a corner avoids them (#431), and fades out while the map moves when its corner covers a stop or the
 // stops go off the screen, to fade in again, moved if need be, once the map stops (Chris,
 // 2026-11-25: "it should always be on screen when it is supposed to be on screen"). The build
@@ -991,20 +991,27 @@ function slotFree(slot, stops) {
   }
   return true;
 }
-// How much of a corner a rider would lose under the key (#431, gate 482): the place,
-// station, hall and landmark names, the Live alert marks (a closed stop's X first
-// among them) and the route-number lists whose words meet the corner's rectangle,
-// counted once each. Names and route lists are the union of what is rendered there
-// and what their source features put there (key-slot.js): a name the map has slid
-// under the key is dropped by namesOffChrome (#435) or held off by the keepout
-// marks (#366), and a route list there may be held off the same way, so a rendered
-// query alone finds nothing in the very corner the key occupies and would keep it.
-// Source boxes — a station name's measured `bx`, a place/hall/landmark name's
-// estimated box, a route list's own run — do not depend on where the key stands, so
-// the score is the same occupied or not and choosing on settling cannot oscillate.
-// Only the key moves for these: names, route lists and marks are never shifted or
-// hidden for it. Scored once per settling (slotScores, called from placeKey on
-// moveend/idle), never while the map moves.
+// How much of a corner a rider would lose under the key (#431, gates 482 and 484):
+// the place, station, hall and landmark names, the Live alert marks (a closed
+// stop's X first among them), the rail lines' letters and the route-number lists
+// whose words meet the corner's rectangle, counted once each. Names, route lists
+// and letters are scored by what is actually drawn, with a source fallback only
+// where the key itself hides what it covers (key-slot.js): a name slid under the
+// key is dropped by namesOffChrome (#435) or held off by the keepout marks (#366),
+// so names keep their source boxes (a station name's measured `bx`, a place, hall
+// or landmark name's estimated box); a route list slid under the key is held off
+// by the same keepout marks (the route symbols place with collision on), so route
+// lists keep a tight source box for their own glyphs — centred and lifted as
+// style.js sets them, with no pad grown round the street's run, which scored a
+// corner clear in pixels as covering lists (gate 484, Union). Rail letters are
+// scored as rendered alone: their layers draw over collision, so the key's
+// keepout cannot suppress them, and the held chips the #435 filter can drop sit
+// inside their station name's box, already counted there. Source boxes do not
+// depend on where the key stands, and moving the key can only shrink a corner's
+// rendered part, so choosing on settling cannot oscillate. Only the key moves for
+// these: names, route lists, letters and marks are never shifted or hidden for it.
+// Scored once per settling (slotScores, called from placeKey on moveend/idle),
+// never while the map moves.
 function slotSourceEntries() {
   const n = activeDrawing().id;
   const sheetSource = `sheet-${n}`;
@@ -1032,8 +1039,15 @@ function slotSourceEntries() {
   const tiers = [[1, 15], [2, 16], [3, 17]].filter(([, minzoom]) => map.getZoom() >= minzoom).map(([tier]) => tier);
   const landmark = tiers.length ? landmarkEntries(sourceFeatures('landmarks',
     { filter: ['in', ['get', 'tier'], ['literal', tiers]] }), project) : [];
+  // A route list's lift beside its street, as style.js sets it (liftBeside): beside
+  // a paired street, clear of both lines and the gap between them.
+  const numberSize = sample(NUMBER_SIZE, n);
+  const streetWidth = (p) => (p.acls
+    ? busStreetWidth(n, p.xcls ?? p.cls) + 2 * sample(RAIL_GAP, n) + 2 * busStreetWidth(n, p.acls)
+    : busStreetWidth(n, p.cls));
+  const liftFor = (p, stack) => (-numberOffset(n, streetWidth(p)) + (stack ? ROW_HEIGHT / 2 : 0)) * numberSize;
   const routes = routeEntries(sourceFeatures(sheetSource, { sourceLayer: TILE_LAYER,
-    filter: ['in', ['get', 'kind'], ['literal', ['bus-label', 'bus-stack']]] }), project, sample(NUMBER_SIZE, n));
+    filter: ['in', ['get', 'kind'], ['literal', ['bus-label', 'bus-stack']]] }), project, numberSize, liftFor);
   return { station, place, hall, landmark, routes };
 }
 function slotScores() {
@@ -1043,6 +1057,7 @@ function slotScores() {
   const nameIds = present(keyNameLayerIds(layers));
   const alertIds = present(keyAlertLayerIds(layers));
   const routeIds = present(keyRouteLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
+  const letterIds = present(keyLetterLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
   const networkIds = layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
   const source = slotSourceEntries();
   const sourceRoutes = routeIds.length ? source.routes : [];
@@ -1053,15 +1068,15 @@ function slotScores() {
     const names = new Set();
     if (nameIds.length) for (const f of map.queryRenderedFeatures(box, { layers: nameIds })) names.add(nameIdentity(f));
     for (const e of [...source.station, ...source.place, ...source.hall, ...source.landmark]) if (boxesIntersect(e.box, r)) names.add(e.id);
-    const routes = new Set();
-    if (routeIds.length) for (const f of map.queryRenderedFeatures(box, { layers: routeIds })) routes.add(routeIdentity(f));
-    for (const e of sourceRoutes) {
-      if (e.box ? boxesIntersect(e.box, r) : polylineIntersectsRect(e.points, r, 18)) routes.add(e.id);
-    }
     scores[slot] = {
       names: names.size,
       marks: alertIds.length ? distinctCount(map.queryRenderedFeatures(box, { layers: alertIds })) : 0,
-      routes: routes.size,
+      // Rail letters as rendered: they draw over collision, so the key's keepout
+      // cannot hide one from this query while it stands over it.
+      letters: letterIds.length ? countLetters(map.queryRenderedFeatures(box, { layers: letterIds })) : 0,
+      // Route lists as rendered, plus their own tight glyph boxes from source for
+      // a list the keepout has held off the corner the key now occupies.
+      routes: countRouteLists(routeIds.length ? map.queryRenderedFeatures(box, { layers: routeIds }) : [], sourceRoutes, r),
       // How much of the network a corner would cover, after the counts above.
       network: networkIds.length ? map.queryRenderedFeatures(box, { layers: networkIds }).length : 0,
     };
@@ -1082,12 +1097,13 @@ function keyMoving() {
 }
 // Once the map stops (or the card opens or closes): the group whose stops are in view, in its
 // corner if that is still free of its stops and covers no place or station name, Live alert
-// mark or route-number list, or else in the free corner covering the least of those first
-// (names and marks, then route lists: key-slot.js), then of the network. A name or route
-// list the map has slid under the key — counted from its source box, since the key's own
-// keepout has dropped it from what is rendered — or a closure mark Live has just drawn
-// there, sends it moving; if every free corner covers one of them, the least-covering one
-// is taken and the key stays on screen (#431). Only the key moves.
+// mark, rail letter or route-number list, or else in the free corner covering the least of
+// those first (names, marks and letters, then route lists: key-slot.js), then of the
+// network. A name or route list the map has slid under the key — counted from its source
+// box, since the key's own keepout has dropped it from what is rendered — a rail letter
+// now under it, or a closure mark Live has just drawn there, sends it moving; if every
+// free corner covers one of them, the least-covering one is taken and the key stays on
+// screen (#431). Only the key moves.
 function placeKey() {
   if (!keyBox || !map.isStyleLoaded()) return;
   const stops = keyStops();
