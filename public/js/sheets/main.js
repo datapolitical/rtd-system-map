@@ -13,7 +13,7 @@ import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../ro
 import { initLocate, keyBottomAnchor } from '../locate.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
 import { keySections, keySectionsHtml, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH } from './key.js';
-import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, markerLayersLive, distinctCount, countLetters, countShields, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
+import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, markerLiveFromZoom, distinctCount, countLetters, countShields, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
 import { createReporter, faultsOff, tileCountsOf, watchErrors, watchMap, watchTiles } from './faults.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
@@ -1121,10 +1121,16 @@ function keyShown(on) {
 }
 // While the map moves: the key stays where it is, and fades out if that corner is no longer
 // free or its stops have left the screen; it fades back in if both come right again there.
-// The key explains letter markers, so it shows only while a marker layer is live at
-// this zoom (its own band, key-slot.js) — never at a zoom where the letters aren't drawn (#521).
+// The key explains letter markers, so it shows only at zooms where a marker layer is
+// drawn (#521). The threshold is read once from sheetStyle()'s own marker bands —
+// mapStyle widens every live band to 0–24 (above), so the map's style cannot say it.
+let markerFromZoom;
 function keyMarkersLive() {
-  try { return markerLayersLive(map.getStyle().layers, map.getZoom()); } catch { return false; }
+  if (markerFromZoom === undefined) {
+    try { markerFromZoom = markerLiveFromZoom(sheetStyle(theme(), stations, colors, { district, routeLines, lists, drawingLists, continuous: true }).layers) ?? Infinity; }
+    catch { markerFromZoom = Infinity; }
+  }
+  return map.getZoom() >= markerFromZoom;
 }
 function keyMoving() {
   if (!keyBox || keyGroup === null) return;

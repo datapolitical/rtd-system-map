@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   isKeyNameLayer, isKeyAlertLayer, isKeyRouteLayer, isKeyLetterLayer, isKeyShieldLayer, keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds,
-  distinctCount, slotScore, compareSlotScores, chooseSlot, coversProtected, isGroupMarkerLayer, groupMarkerLayerIds, markerLayersLive,
+  distinctCount, slotScore, compareSlotScores, chooseSlot, coversProtected, isGroupMarkerLayer, groupMarkerLayerIds, markerLayersLive, markerLiveFromZoom,
   stationNameShown, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries,
   boxesIntersect, obbIntersectsRect, nameIdentity, routeIdentity, letterIdentity, countLetters, countRouteLists, shieldIdentity, countShields,
 } from '../public/js/sheets/key-slot.js';
@@ -59,8 +59,11 @@ test('the stop-group key shows only while its letter markers are live at this zo
   assert.equal(markerLayersLive(layers, 16), true, 'z16: stop letters take over');
   assert.equal(markerLayersLive([], 16), false);
   assert.equal(markerLayersLive([layer('group-stop-3', 'symbol', { minzoom: 14, layout: { visibility: 'none' } })], 15), false);
+  assert.equal(markerLiveFromZoom(layers), 14, 'the threshold is the first marker band\'s own minzoom');
+  assert.equal(markerLiveFromZoom([]), null);
   const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
-  assert.match(main, /markerLayersLive\(map\.getStyle\(\)\.layers, map\.getZoom\(\)\)/, 'the key follows the markers\' own bands');
+  assert.match(main, /markerLiveFromZoom\(sheetStyle\(theme\(\), stations, colors/, 'the threshold comes from the built style, before mapStyle widens its bands');
+  assert.doesNotMatch(main, /markerLayersLive\(map\.getStyle/, 'the live style\'s widened bands would always read live (job 538 pictures)');
   assert.match(main, /!keyMarkersLive\(\)\) return keyShown\(false\)/, 'placeKey hides the key below the marker threshold');
   const style = fs.readFileSync(new URL('../public/js/sheets/style.js', import.meta.url), 'utf8');
   assert.match(style, /if \(n >= 3\) \{\s*\n\s*\/\/ A lettered stop's letter on its street/, 'no street-square layer before the drawing that draws squares');

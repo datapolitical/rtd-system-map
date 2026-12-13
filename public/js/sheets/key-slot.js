@@ -81,6 +81,13 @@ export const groupMarkerLayerIds = (layers) => (layers ?? []).filter(isGroupMark
 /** A marker layer is live at `zoom` when the zoom sits in its own band. */
 export const markerLayersLive = (layers, zoom) => (layers ?? []).filter(isGroupMarkerLayer)
   .some((l) => (l.minzoom ?? -Infinity) <= zoom && zoom < (l.maxzoom ?? Infinity));
+/** The zoom the first marker layer opens at, from the built style's own bands.
+ * main.js reads this from sheetStyle() before mapStyle widens every band to
+ * 0–24 for the worker, so the threshold stays the markers', never a repeat here. */
+export const markerLiveFromZoom = (layers) => {
+  const opens = (layers ?? []).filter(isGroupMarkerLayer).map((l) => l.minzoom ?? 0);
+  return opens.length ? Math.min(...opens) : null;
+};
 
 export const keyNameLayerIds = (layers) => (layers ?? []).filter(isKeyNameLayer).map((l) => l.id);
 export const keyAlertLayerIds = (layers) => (layers ?? []).filter(isKeyAlertLayer).map((l) => l.id);
