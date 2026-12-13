@@ -36,3 +36,10 @@ test('unknown next stop = no arrow, never invented', () => {
   const { features } = vehicleSnapshot({ vehicles: { at: NOW / 1000, list } }, routes, {}, null, () => {}, { byId: new Map(), byName: new Map() }, null);
   assert.equal(features[0].properties.headingKnown, false);
 });
+
+import { enrichSequenceFromTripUpdates } from '../live/src/graphql.mjs';
+test('stop_sequence filled from TripUpdates for the vehicle trip+stop', () => {
+  const list = [['1515','15','t1',1,-104.99,39.75,null,NOW/1000,null,'14800',2,null]];
+  enrichSequenceFromTripUpdates({list}, { entities: [{ trip_update: { trip: { trip: 't1' }, stops: [{ stop: '14800', sequence: 12 }] } }] });
+  assert.equal(list[0][11], 12);
+});
