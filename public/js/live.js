@@ -158,7 +158,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   let routes = null, tracks = null, dataRequest = null, drawnLatest = null, positions = empty();
   let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
-  let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1;
+  let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
   async function loadNow() {
     nowRequest ??= (async () => {
       const base = new URL('../data/departures/', import.meta.url);
@@ -176,7 +176,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     nowMinute = now.minutes;
     nowTiers = routeTiers(nowData.index, nowData.byPattern, now);
     const modes = routes ? new Map([...routes].map(([id, r]) => [id, r.mode])) : new Map();
-    applyLiveNow(map, nowTiers, modes);
+    // Restyling every drawing's layers costs seconds on a phone (measured 8.5 s at 4x CPU, a stall once a minute): it is done only when what it
+    // is made from changed (a route started or stopped running, or changed class), or the layers are new (install() forgets it).
+    const made = JSON.stringify([...nowTiers].map(([r, t]) => [r, t.running ? 1 : 0, t.cls ?? null]));
+    if (made !== nowDrawn) { applyLiveNow(map, nowTiers, modes); nowDrawn = made; }
     setLivePhrases(Object.fromEntries([...nowTiers].map(([r, t]) => [r, nowPhrase(t)])));
   }
   const stopListening = onStoppedAll(() => { nowData && recomputeNow(); });
@@ -235,6 +238,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
       for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
     }
+    nowDrawn = null; // its layers are new: the restyle is made again
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
     goVersion++; // and Go's markers name those images: Go draws them again at the refresh below
     decorate(positions); map.getSource('live-vehicles')?.setData(positions);
@@ -368,7 +372,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       setStoppedAll([]);
       clearLiveNow(map);
       clearBadges(map);
-      nowTiers = null; nowMinute = -1;
+      nowTiers = null; nowMinute = -1; nowDrawn = null;
       setLivePhrases(null);
       draw(empty());
       goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); goFaded = false; fadeMarks();
