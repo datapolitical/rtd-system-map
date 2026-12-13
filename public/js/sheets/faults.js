@@ -66,7 +66,7 @@ export function watchTiles(reporter, { fetchImpl, now = () => performance.now(),
     try { p = base(input, options); } catch (e) { done(true); throw e; }
     Promise.resolve(p).then(
       (res) => done(!res || res.ok === false),
-      () => done(true),
+      (e) => { if (e?.name !== 'AbortError') done(true); }, // a tile MapLibre cancels mid-zoom is not a failure
     );
     return p;
   };

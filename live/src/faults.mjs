@@ -53,6 +53,8 @@ export function validateReport(input) {
     ms: int(input.ms, 0, 3_600_000),
   };
   if (!out.drawing || !out.browser) return null;
+  if (input.commit != null && out.commit === null) return null;
+  if (input.detail != null && out.detail === null) return null;
   return out;
 }
 

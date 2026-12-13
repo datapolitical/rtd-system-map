@@ -13,14 +13,17 @@ const kinds = async (page) => {
 };
 const count = (reports, kind) => reports.filter((r) => r.kind === kind).length;
 
-async function open(page, theme) {
+async function open(page, theme, commit = null) {
+  // A unique build commit per test: the collector dedupes by kind+build
+  // across page loads, so injections must not collide with each other.
+  if (commit) await page.route('**/deploy-manifest.json', (route) => route.fulfill({ json: { commit } }));
   await page.goto(`/?theme=${theme}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady);
 }
 
 test('healthy zoom 8.75 to 16 and back sends no report @deep', async ({ page }, testInfo) => {
   const before = await kinds(page);
-  await open(page, testInfo.project.use.colorScheme);
+  await open(page, testInfo.project.use.colorScheme, 'healthy');
   await page.evaluate(async () => {
     const map = window.sheetsMap;
     const go = (zoom) => new Promise((resolve) => { map.once('moveend', resolve); map.easeTo({ zoom, duration: 1000, essential: true, easing: (t) => t }); });
@@ -35,7 +38,7 @@ test('healthy zoom 8.75 to 16 and back sends no report @deep', async ({ page }, 
 
 test('injected JS error reaches the collector @deep', async ({ page }) => {
   const before = await kinds(page);
-  await open(page, 'light');
+  await open(page, 'light', 'inj-js-error');
   await page.evaluate(() => window.dispatchEvent(new ErrorEvent('error', { error: new TypeError('injected #305') })));
   await expect.poll(async () => count(await kinds(page), 'js-error')).toBeGreaterThan(count(before, 'js-error'));
 });
@@ -43,20 +46,23 @@ test('injected JS error reaches the collector @deep', async ({ page }) => {
 test('injected tile failure reaches the collector @deep', async ({ page }) => {
   const before = await kinds(page);
   await page.route(/\/tiles\/(sheet|routes)-/, (route) => route.abort('failed'));
-  await open(page, 'light');
+  await open(page, 'light', 'inj-tile');
   await page.evaluate(() => window.sheetsMap.easeTo({ zoom: window.sheetsMap.getZoom() + 0.5, duration: 500, essential: true }));
   await expect.poll(async () => count(await kinds(page), 'tile-failed')).toBeGreaterThan(count(before, 'tile-failed'));
 });
 
 test('injected transit gap reaches the collector @deep', async ({ page }) => {
   const before = await kinds(page);
-  await open(page, 'light');
+  await open(page, 'light', 'inj-gap');
   await page.evaluate(async () => {
     const map = window.sheetsMap;
-    const layers = map.getStyle().layers.filter(({ id }) => /^(rail|bus)-/.test(id)).map(({ id }) => id);
-    for (const id of layers) map.setLayoutProperty(id, 'visibility', 'none');
+    // A false filter, not visibility: the drawing handoff owns visibility
+    // per zoom and would undo 'none' on the next frame.
+    const layers = map.getStyle().layers.filter(({ id }) => /^(rail|bus)-/.test(id));
+    const saved = layers.map(({ id }) => [id, map.getFilter(id)]);
+    for (const { id } of layers) map.setFilter(id, ['boolean', false]);
     await new Promise((resolve) => { map.once('moveend', resolve); map.easeTo({ zoom: map.getZoom() + 0.4, duration: 800, essential: true, easing: (t) => t }); });
-    for (const id of layers) map.setLayoutProperty(id, 'visibility', 'visible');
+    for (const [id, filter] of saved) map.setFilter(id, filter);
   });
   await expect.poll(async () => count(await kinds(page), 'transit-gap')).toBeGreaterThan(count(before, 'transit-gap'));
 });
