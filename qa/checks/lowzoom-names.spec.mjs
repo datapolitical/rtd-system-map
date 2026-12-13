@@ -90,7 +90,7 @@ for (const { viewport, view } of cases) {
           });
           await session.page.evaluate(repaint);
           const clear = decodePng(await session.page.screenshot({ path: `${dir}/selected-name-clear.png` }));
-          await session.page.evaluate(() => window.sheetsMap.setPaintProperty('name-0', 'text-opacity', 0));
+          await session.page.evaluate(() => { window.sheetsMap.setPaintProperty('name-0', 'text-opacity', 0); });
           await session.page.evaluate(repaint);
           const noName = decodePng(await session.page.screenshot({ path: `${dir}/selected-name-off.png` }));
           const differs = (a, b, i) => [0, 1, 2].some((c) => Math.abs(a.data[i * 4 + c] - b.data[i * 4 + c]) > 30);
