@@ -12,7 +12,8 @@ import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { initLocate, keyBottomAnchor } from '../locate.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
-import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, distinctCount, countLetters, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
+import { keySections, keySectionsHtml, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH } from './key.js';
+import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, distinctCount, countLetters, countShields, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
 import { createReporter, faultsOff, tileCountsOf, watchErrors, watchMap, watchTiles } from './faults.js';
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
@@ -239,7 +240,7 @@ if (!faultsOff()) {
 }
 // The page's controls that names keep out from under: the keepout marks' rectangles, and
 // (namesOffChrome, below) the station names the marks cannot hold back.
-const chromeElements = () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#credit')];
+const chromeElements = () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#live-button'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#key-toggle'), document.querySelector('#key-panel'), document.querySelector('#credit')];
 watchKeepout(map, chromeElements);
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
@@ -1000,6 +1001,13 @@ function slotFree(slot, stops) {
     const c = card.getBoundingClientRect();
     if (overlaps(r, { left: c.left - box.left, top: c.top - box.top, right: c.right - box.left, bottom: c.bottom - box.top }, 8)) return false;
   }
+  // The Key's button and open panel (#492) are HTML over the map like the card: no slot under either.
+  const box2 = map.getContainer().getBoundingClientRect();
+  for (const el of [document.querySelector('#key-toggle'), document.querySelector('#key-panel')]) {
+    if (!el || el.hidden) continue;
+    const c = el.getBoundingClientRect();
+    if (c.width && overlaps(r, { left: c.left - box2.left, top: c.top - box2.top, right: c.right - box2.left, bottom: c.bottom - box2.top }, 8)) return false;
+  }
   // Go's strip along the bottom (#400) is HTML over the map like the card: no slot under it.
   const strip = document.querySelector('#go-strip:not([hidden])');
   if (strip) {
@@ -1076,6 +1084,7 @@ function slotScores() {
   const alertIds = present(keyAlertLayerIds(layers));
   const routeIds = present(keyRouteLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
   const letterIds = present(keyLetterLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
+  const shieldIds = present(keyShieldLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
   const networkIds = layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
   const source = slotSourceEntries();
   const sourceRoutes = routeIds.length ? source.routes : [];
@@ -1092,6 +1101,10 @@ function slotScores() {
       // Rail letters as rendered: they draw over collision, so the key's keepout
       // cannot hide one from this query while it stands over it.
       letters: letterIds.length ? countLetters(map.queryRenderedFeatures(box, { layers: letterIds })) : 0,
+      // Express shields as rendered (#502): placed before the lettering that
+      // follows and untouched by the chrome filter, so a shield drawn under the
+      // key still answers this query there.
+      shields: shieldIds.length ? countShields(map.queryRenderedFeatures(box, { layers: shieldIds })) : 0,
       // Route lists as rendered, plus their own tight glyph boxes from source for
       // a list the keepout has held off the corner the key now occupies.
       routes: countRouteLists(routeIds.length ? map.queryRenderedFeatures(box, { layers: routeIds }) : [], sourceRoutes, r),
@@ -1185,6 +1198,51 @@ if (keyBox) {
     // From the keyboard (a click with no pointer), the card takes the key's focus: the key is gone.
     if (e.detail === 0) (card.querySelector('button:not(.close)') ?? card.querySelector('button.close')).focus({ preventScroll: true });
   });
+}
+
+// --- The Key (#492): what the marks mean ----------------------------------------
+// A button always on screen (index.html, #key-toggle) opens a panel listing, for the drawing on
+// screen now, every transit symbol it draws and what it means (key.js builds the rows from
+// style.js's own constants and the data's colours and letters, so a swatch is the map's mark at
+// its drawn size). The stop-group key above is unchanged: it still appears where a lettered stop
+// is in view, in a free corner, and its corner choice now also keeps clear of this button and
+// panel (slotFree). The panel rebuilds when the map settles at a new drawing or the theme
+// changes, closes when a card opens over it or Go steps the furniture aside, and gives its
+// focus back to the button on close.
+const keyToggle = document.querySelector('#key-toggle');
+const keyPanel = document.querySelector('#key-panel');
+const keyBody = document.querySelector('#key-body');
+const keyClose = document.querySelector('#key-close');
+let keyOpen = false;
+function buildKeyPanel() {
+  keyBody.innerHTML = keySectionsHtml(keySections({
+    theme: theme(), drawingId: activeDrawing().id, colors, rail: meta.rail ?? [],
+    groupLetters: groupList(stopGroups[0]?.rows ?? '').map((r) => r.letter),
+  }));
+}
+function setKeyOpen(on, { focus = true } = {}) {
+  if (!keyToggle || !keyPanel) return;
+  keyOpen = on;
+  keyPanel.hidden = !on;
+  keyToggle.setAttribute('aria-expanded', String(on));
+  if (on) {
+    buildKeyPanel();
+    placeKey();
+    if (focus) keyClose?.focus({ preventScroll: true });
+  } else if (focus) keyToggle.focus({ preventScroll: true });
+}
+if (keyToggle && keyPanel) {
+  keyToggle.addEventListener('click', () => setKeyOpen(!keyOpen));
+  keyClose?.addEventListener('click', () => setKeyOpen(false));
+  keyPanel.addEventListener('keydown', (e) => { if (e.key === 'Escape') setKeyOpen(false); });
+  map.on('moveend', () => { if (keyOpen) buildKeyPanel(); });
+  map.on('idle', () => { if (keyOpen) buildKeyPanel(); });
+  new MutationObserver(() => { if (!card.hidden) setKeyOpen(false, { focus: false }); })
+    .observe(card, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  new MutationObserver(() => { if (keyOpen) buildKeyPanel(); })
+    .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(() => { if (root.classList.contains('go')) setKeyOpen(false, { focus: false }); })
+    .observe(root, { attributes: true, attributeFilter: ['class'] });
 }
 
 // --- What's in view, for a keyboard or a screen reader (#135) ----------------------
@@ -1602,7 +1660,7 @@ function markImage(id) {
   if (!m) return null;
   const [, kind, theme] = m;
   const c = PALETTES[theme];
-  const [w, h] = kind === 'express-shield' ? [18, 10] : [13, 13];
+  const [w, h] = kind === 'express-shield' ? [EXPRESS_SHIELD.w, EXPRESS_SHIELD.h] : [AIRPORT_PLANE, AIRPORT_PLANE];
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
   const ctx = canvas.getContext('2d', { willReadFrequently: true }); // read back at once (groupImage)
@@ -1616,11 +1674,7 @@ function markImage(id) {
     lozenge(1.4); ctx.fillStyle = expressInk(theme, 2).c10; ctx.fill();
   } else {
     ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2, 0, 2 * Math.PI); ctx.fillStyle = c.ground; ctx.fill();
-    ctx.translate(w / 2, h / 2); ctx.fillStyle = airportInk(theme, 2).c10; ctx.beginPath();
-    ctx.moveTo(5.2, 0); ctx.quadraticCurveTo(5, -0.9, 3.6, -0.9); ctx.lineTo(1, -0.9); ctx.lineTo(-1.6, -5); ctx.lineTo(-2.8, -5); ctx.lineTo(-1.2, -0.9);
-    ctx.lineTo(-3.6, -0.9); ctx.lineTo(-4.6, -2.4); ctx.lineTo(-5.4, -2.4); ctx.lineTo(-4.8, 0);
-    ctx.lineTo(-5.4, 2.4); ctx.lineTo(-4.6, 2.4); ctx.lineTo(-3.6, 0.9); ctx.lineTo(-1.2, 0.9); ctx.lineTo(-2.8, 5); ctx.lineTo(-1.6, 5); ctx.lineTo(1, 0.9);
-    ctx.lineTo(3.6, 0.9); ctx.quadraticCurveTo(5, 0.9, 5.2, 0); ctx.closePath(); ctx.fill();
+    ctx.translate(w / 2, h / 2); ctx.fillStyle = airportInk(theme, 2).c10; ctx.fill(new Path2D(PLANE_PATH));
   }
   return { width: canvas.width, height: canvas.height, data: ctx.getImageData(0, 0, canvas.width, canvas.height).data };
 }

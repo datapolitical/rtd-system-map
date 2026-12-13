@@ -208,6 +208,19 @@ test('a picked route has no other line\'s letter on it (#153)', () => {
   }
 });
 
+test('a held station chip reads full under a picked bus, faded only under another rail line (#495)', () => {
+  const style = sheetStyle('light', [], ['#57C1E9'], { continuous: true });
+  const chip = layer(style, 'letter-chip-2');
+  const props = { kind: 'letter', color: '#57C1E9', ink: '#10151d', route: 'G' };
+  const at = (prop, state) => evaluate(plain(chip.paint[prop]), { props, state: { ...none, ...state } });
+  for (const prop of ['icon-color', 'text-color']) {
+    const full = at(prop, {});
+    assert.equal(at(prop, { bus: '28' }), full, `${prop} stays full while a bus is picked (Go)`);
+    assert.equal(at(prop, { rail: 'G' }), full, `${prop} stays full on its own line`);
+    assert.notEqual(at(prop, { rail: 'W' }), full, `${prop} fades under another picked rail line`);
+  }
+});
+
 test('a picked route\'s card says what the route is, from RTD\'s directory, in two short lines (#117)', () => {
   // Chris: "'Route / Bus / 28' says almost nothing" and "it covers about a quarter of the screen".
   const r = { route: '28', mode: 'bus', name: '28th Avenue', tier: 'hourly', wk: 60, goes: [{ name: 'Olde Town Arvada Station' }, { name: 'Central Park Station' }] };

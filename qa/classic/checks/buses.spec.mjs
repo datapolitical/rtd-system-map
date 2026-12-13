@@ -30,11 +30,12 @@ test('bus arrows at 14 have a ring that reads on the line', async ({ mapPage }, 
     return m.queryRenderedFeatures({ layers: ['vehicles-bus'] }).map((f) => {
       const size = L.layout.get('icon-size').evaluate({ type: 1, properties: f.properties }, {}, { zoom: m.getZoom() });
       const p = m.project(f.geometry.coordinates);
-      return { x: p.x, y: p.y, bearing: f.properties.bearing ?? 0, size };
+      return { x: p.x, y: p.y, bearing: f.properties.bearing == null ? null : Number(f.properties.bearing), size };
     }).filter((a) => a.x > 0 && a.y > 0 && a.x < innerWidth && a.y < innerHeight && document.elementFromPoint(a.x, a.y)?.tagName === 'CANVAS');
   });
   const ratios = [];
   for (const a of arrows) {
+    if (a.bearing == null) continue; // omitted heading: no pointer, not north (#494)
     const k = a.size * dpr;
     const ringR = (GEOM.r + GEOM.stroke / 2 - Math.min(0.5, GEOM.stroke / 4)) * k; // inside the ring's outer half
     const aroundR = (GEOM.r + GEOM.stroke / 2) * k + 2.5 * dpr;

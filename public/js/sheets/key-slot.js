@@ -55,10 +55,25 @@ export const isKeyRouteLayer = (l) => l.type === 'symbol' && l.layout?.visibilit
 export const isKeyLetterLayer = (l) => l.type === 'symbol' && l.layout?.visibility !== 'none'
   && /^letter(-chip)?-/.test(l.id);
 
+/** Express shields as drawn (#502): the slanted shield naming an express route
+ * along its street (style.js `express-shield`). A fact a rider acts on — this bus
+ * is the express — so it steers the key just below route lists: at Union the only
+ * shield-free corner cut a route list instead (gate after #501, #502), and the
+ * list usually names the same route, while a shield avoided at no such cost is
+ * still avoided. The
+ * shield layer sets no allow-overlap but is placed before what follows it and
+ * takes no part in the chrome filter (main.js namesOffChrome touches name and
+ * letter layers only), so a shield under the key is still drawn under it and a
+ * rendered query sees it there; no source box is needed, and scoring on what is
+ * drawn cannot oscillate when the key moves. */
+export const isKeyShieldLayer = (l) => l.type === 'symbol' && l.layout?.visibility !== 'none'
+  && /^express-shield-/.test(l.id);
+
 export const keyNameLayerIds = (layers) => (layers ?? []).filter(isKeyNameLayer).map((l) => l.id);
 export const keyAlertLayerIds = (layers) => (layers ?? []).filter(isKeyAlertLayer).map((l) => l.id);
 export const keyRouteLayerIds = (layers) => (layers ?? []).filter(isKeyRouteLayer).map((l) => l.id);
 export const keyLetterLayerIds = (layers) => (layers ?? []).filter(isKeyLetterLayer).map((l) => l.id);
+export const keyShieldLayerIds = (layers) => (layers ?? []).filter(isKeyShieldLayer).map((l) => l.id);
 
 /** Distinct features in a query result: the same drawn name or mark can come back once
  * per tile it touches, and it is still one name the key would hide. */
@@ -96,6 +111,19 @@ export const letterIdentity = (f) => `letter|${f.properties?.route ?? ''}|${f.pr
 export function countLetters(features) {
   const seen = new Set();
   for (const f of features ?? []) seen.add(letterIdentity(f));
+  return seen.size;
+}
+
+/** One identity for an express shield as drawn: its route name and the street it
+ * rides, so the same shield from two tiles is one shield. Repeated shields along
+ * one street share a geometry and count once — what steers the key is that a
+ * corner covers a shield at all. */
+export const shieldIdentity = (f) => `shield|${f.properties?.shield ?? ''}|${coordsKey(f.geometry)}`;
+
+/** Distinct express shields in a query result. */
+export function countShields(features) {
+  const seen = new Set();
+  for (const f of features ?? []) seen.add(shieldIdentity(f));
   return seen.size;
 }
 
@@ -337,11 +365,11 @@ export function countRouteLists(renderedFeatures, sourceEntries, rect) {
 }
 
 /** One corner's score: names, alert marks and rail letters first, then route
- * lists, then network. */
-export function slotScore({ network = 0, names = 0, marks = 0, letters = 0, routes = 0 } = {}) {
-  return { protected: names + marks + letters, routes, network };
+ * lists, then express shields, then network. */
+export function slotScore({ network = 0, names = 0, marks = 0, letters = 0, shields = 0, routes = 0 } = {}) {
+  return { protected: names + marks + letters, routes, shields, network };
 }
-export const compareSlotScores = (a, b) => (a.protected - b.protected) || (a.routes - b.routes) || (a.network - b.network);
+export const compareSlotScores = (a, b) => (a.protected - b.protected) || (a.routes - b.routes) || ((a.shields ?? 0) - (b.shields ?? 0)) || (a.network - b.network);
 
 /** The least-covering of `slots` by `scoreOf` (raw counts per corner): protected
  * coverage first, then route lists, then network; a tie keeps the earliest slot,
@@ -355,7 +383,7 @@ export function chooseSlot(slots, scoreOf) {
   return best;
 }
 
-/** Whether a corner covers a name, a Live mark, a rail letter or a route list
- * worth keeping clear of, so a settled corner covering one is given up and
- * re-chosen. */
-export const coversProtected = ({ names = 0, marks = 0, letters = 0, routes = 0 } = {}) => names + marks + letters + routes > 0;
+/** Whether a corner covers a name, a Live mark, a rail letter, an express shield
+ * or a route list worth keeping clear of, so a settled corner covering one is
+ * given up and re-chosen. */
+export const coversProtected = ({ names = 0, marks = 0, letters = 0, shields = 0, routes = 0 } = {}) => names + marks + letters + shields + routes > 0;
