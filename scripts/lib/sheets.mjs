@@ -11,9 +11,10 @@ import { railDrawing } from './zoom-rail.mjs';
 import { sideLines } from './pairs.mjs';
 import { commonNames } from './common-names.mjs';
 import { textWidth } from '../glyphs.mjs';
-import { DRAWINGS, LOWEST, HIGHEST } from '../../public/js/sheets/style.js';
+import { DRAWINGS, LOWEST, HIGHEST, RAIL_KEEPOUT } from '../../public/js/sheets/style.js';
 import { routeLine } from './routeline.mjs';
 import { stopBearing } from './stops.mjs';
+import { routeStopRadius, ROUTE_STOP_STROKE } from '../../public/js/route-stops.js';
 
 /** The sheets: the zoom each is drawn for and which set of bus streets it uses. Sheet 0 is the
  * whole district on one screen (#152); the page opens on sheet 1. */
@@ -443,6 +444,30 @@ export function resample(path, step = 1) {
   }
   if (dist(out.at(-1), path.at(-1)) > 1e-6) out.push(path.at(-1));
   return out;
+}
+
+/** Invisible point symbols reserve the actual rail corridor for city lettering.
+ * Generated once, never on a camera move; no real feature is changed. */
+export function railKeepout(features, sheet) {
+  if (!sheet.whole) return [];
+  const next = SHEETS.find((s) => s.zoom > sheet.zoom) ?? sheet;
+  const step = RAIL_KEEPOUT.spacing / 2 ** (next.zoom - sheet.zoom);
+  const pitch = Math.max(SIZES.rail[sheet.id] + SIZES.gap[sheet.id], SIZES.rail[next.id] + SIZES.gap[next.id]);
+  const cells = new Map();
+  for (const f of features) {
+    if (f.properties.kind !== 'rail') continue;
+    const paths = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const room = Math.abs(f.properties.slot ?? 0) * pitch;
+    for (const path of paths) for (const p of resample(path.map((c) => toPx(c, sheet.zoom)), step)) {
+      const grid = p.map((v) => Math.round(v / step));
+      const key = grid.join(',');
+      if (!cells.has(key) || cells.get(key).room < room) cells.set(key, { room, at: grid.map((v) => v * step) });
+    }
+  }
+  // MultiPoints share properties and avoid thousands of duplicate feature records.
+  const groups = new Map();
+  for (const { room, at } of cells.values()) (groups.get(room) ?? groups.set(room, []).get(room)).push(toLonLat(at, sheet.zoom));
+  return [...groups].map(([room, coordinates]) => ({ type: 'Feature', properties: { kind: 'rail-room', room }, geometry: { type: 'MultiPoint', coordinates } }));
 }
 
 /** A path moved `by` pixels to its right (the way MapLibre's line-offset goes). */
@@ -1319,13 +1344,14 @@ export function farEnds(marks) {
  * a name that drawing has, put one on a bus street it was clear of, move one for a bus pick it
  * stood still for, or take one away from a bar it stood beside, that side is given up and the
  * names are placed again.
+ * `stops` supplies the real picked-route stop positions; text moves clear of their circles.
  */
-export function names(marks, lines, discs, sheet, streets = [], prior = null, pinOf = (at) => at) {
-  const plain = placeNames(marks, lines, discs, sheet, streets, null, null, pinOf);
+export function names(marks, lines, discs, sheet, streets = [], prior = null, pinOf = (at) => at, stops = []) {
+  const plain = placeNames(marks, lines, discs, sheet, streets, null, null, pinOf, stops);
   if (!prior) return plain;
   const refused = new Set();
   for (;;) {
-    const kept = placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf);
+    const kept = placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, stops);
     const give = givenUp(plain, kept, streets, sheet);
     if (!give.length) return kept;
     for (const key of give) refused.add(key);
@@ -1469,8 +1495,16 @@ function barLink([p, q], box) {
 }
 
 /** `names`, one pass: a side the wider drawing gave is tried unless its name is in `refused`. */
-function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf) {
+function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, stops) {
   const rail = SIZES.rail[sheet.id];
+  // The district drawing serves below its reference zoom too. Text stays the same
+  // size there while the geography shrinks, so its halo needs room over that range.
+  const lowestScale = sheet.whole ? Math.min(1, 2 ** (LOWEST - sheet.zoom)) : 1;
+  const stopRoom = (routeStopRadius(SHEETS.find((s) => s.zoom > sheet.zoom)?.zoom ?? sheet.zoom) + ROUTE_STOP_STROKE + 2) / lowestScale;
+  const stopsByRoute = new Map();
+  if (sheet.whole) for (const stop of stops) for (const route of stop.routes) {
+    (stopsByRoute.get(route) ?? stopsByRoute.set(route, []).get(route)).push(stop.at);
+  }
   const under = prior ? underName(streets, sheet) : null;
   // Drawn streets and lines as segments, for whether one lies across the link from a bar to a
   // kept name (#511); only a kept side is ever measured against them.
@@ -1496,10 +1530,13 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf) 
   for (const l of lines) for (const path of l.paths) for (const p of resample(path, 2)) stamp(p, rail / 2 + 1.5, 4);
   for (const d of discs) stamp(d.at, 9, 4);
   for (const m of marks) for (const bar of [m.ends, ...m.more]) for (const p of resample(bar, 2)) stamp(p, rail / 2 + 2, 4);
-  const inked = (box) => {
+  const inked = (box, minimum = 0) => {
     let n = 0;
     for (let x = Math.floor(box[0] / cell); x <= Math.floor(box[2] / cell); x++) {
-      for (let y = Math.floor(box[1] / cell); y <= Math.floor(box[3] / cell); y++) n += ink.get(`${x},${y}`) ?? 0;
+      for (let y = Math.floor(box[1] / cell); y <= Math.floor(box[3] / cell); y++) {
+        const cost = ink.get(`${x},${y}`) ?? 0;
+        if (cost >= minimum) n += cost;
+      }
     }
     return n;
   };
@@ -1621,7 +1658,10 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf) 
           // A pointing name stands on the frame's side of its line, its arrow at the end toward the edge.
           if (pointer && dx * pointer >= 0) continue;
           const n = Math.hypot(dx, dy);
-          const off = (rail / 2 + 5 + Math.abs((half[0] * dx + half[1] * dy) / n)) * reach;
+          // Leave a pixel of breathing room for the fixed-size halo beside a
+          // district station mark; its line can otherwise graze the halo's corner.
+          const nameGap = sheet.whole && !pointer ? 6 : 5;
+          const off = (rail / 2 + nameGap + Math.abs((half[0] * dx + half[1] * dy) / n)) * reach;
           const at = [c[0] + (dx / n) * off, c[1] + (dy / n) * off];
           const x0 = at[0] + (dx > 0 ? 0 : dx < 0 ? -w : -w / 2);
           // Beside its bar the name is level with it, and the row of letters hangs below.
@@ -1650,6 +1690,19 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf) 
           const beyond = last && ((c[0] - before[0]) * dx + (c[1] - before[1]) * dy) / n / dist(c, before) > 0.9;
           const crowded = last && dist(c, before) < tall && !beyond;
           const extraScore = extra ? extra(box) : 0;
+          // In reference pixels, a fixed-size word sweeps away from its anchor as
+          // the map zooms out. Reserve that swept box, including its halo. Rail,
+          // station marks and existing letters (cost 4) take priority over the
+          // softer street/placement costs for an off-map destination, whose arrow
+          // preserves its association. Names beside a station retain their existing
+          // association costs: forcing rail clearance must not send a hub's name
+          // away from its mark (#466).
+          const words = [x0 + (pointer < 0 ? arrowRoom : 0), y0, x0 + w - (pointer > 0 ? arrowRoom : 0), y0 + tall];
+          const atLowest = words.map((v, i) => c[i % 2] + (v - c[i % 2]) / lowestScale);
+          const air = 2 / lowestScale;
+          const swept = [Math.min(words[0], atLowest[0]) - air, Math.min(words[1], atLowest[1]) - air,
+            Math.max(words[2], atLowest[2]) + air, Math.max(words[3], atLowest[3]) + air];
+          const railHits = sheet.whole && pointer ? inked(swept, 4) : 0;
           const score = hits * 1000 + inked(box) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
           // The text stands clear of the arrow, which sits level with its first row.
           const tx = at[0] - pointer * arrowRoom;
@@ -1657,14 +1710,14 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf) 
           // Where the wider drawing named it, and it still fits there: clear of everything above,
           // of every drawn bus street for as long as the drawing is on screen, within
           // `nameBarNear` px of its bar, and across no drawn line or bus street from it (#511).
-          let keep = Boolean(was) && anchor === was && !extra && hits === 0 && !strays && hardInk(box) === 0 && spill(box) === 0
+          let keep = Boolean(was) && anchor === was && !extra && hits === 0 && railHits === 0 && !strays && hardInk(box) === 0 && spill(box) === 0
             && under(box, pin, minor).every((x) => !x.n);
           if (keep) {
             const link = barLink(bar.ends, box);
             keep = link.gap <= SIZES.nameBarNear && !across(link);
           }
-          const candidate = { text, score, hits, box, anchor, tall, extraScore, arrow, keep, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
-          if (!best || (candidate.keep !== best.keep ? candidate.keep : score < best.score)) best = candidate;
+          const candidate = { text, score, railHits, hits, box, anchor, tall, extraScore, arrow, keep, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
+          if (!best || railHits < best.railHits || (railHits === best.railHits && (candidate.keep !== best.keep ? candidate.keep : score < best.score))) best = candidate;
         }
       }
       return best;
@@ -1672,9 +1725,10 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf) 
     // A name is written out where it has room; where it would sit on lines or stand off from
     // its mark, the shortened name is used if that sits better.
     // Between stations too close for two rows, it is set in one.
-    // A pointing name reads on one row, beside its arrow.
+    // A pointing name prefers one row; even a short name may use two if that
+    // keeps its halo off a rail line over the district drawing's zoom range.
     const texts = pointer
-      ? [m.name, shortened(m.name), wrapped(m.name), wrapped(shortened(m.name))]
+      ? [m.name, shortened(m.name), wrapped(m.name, sheet.whole), wrapped(shortened(m.name), sheet.whole)]
       : [wrapped(m.name), wrapped(shortened(m.name)), wrapped(m.name).replace('\n', ' '), wrapped(shortened(m.name)).replace('\n', ' ')];
     const choose = (extra = null, self = null) => {
       let best = placed(texts[0], extra, self);
@@ -1682,9 +1736,9 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf) 
         // A name that keeps the wider drawing's side is settled. A picked platform's name otherwise
         // gives way only to a name or a station: under a rail pick the bus streets it covers are
         // faded, and the name reads as the one it replaced.
-        if (best.keep || (railAlt.length ? !best.hits : best.score < SIZES.nameShorten)) break;
+        if (best.keep || (!best.railHits && (railAlt.length ? !best.hits : best.score < SIZES.nameShorten))) break;
         const tried = placed(text, extra, self);
-        if (tried.keep || tried.score < best.score - 1) best = tried;
+        if (tried.railHits < best.railHits || (tried.railHits === best.railHits && (tried.keep !== best.keep ? tried.keep : tried.score < best.score - 1))) best = tried;
       }
       return best;
     };
@@ -1730,17 +1784,28 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf) 
   for (const n of set) {
     // Bus and rail picks are exclusive; the conditional rail name is never shown for a bus pick.
     if (n.railAlt.length) continue;
-    const under = new Set(streets.filter(near(n.box, 12)).filter((st) => covers(n.box, resample(st.path, 1).map((p) => [p, reach(st)])) > 0)
-      .flatMap((st) => String(st.routes).split(' ').filter(Boolean)));
+    // Selected stops are real marks too. Their fixed-size circles need room even
+    // below the drawing's reference zoom, just as the name's halo does.
+    const stopHits = (box, pts) => {
+      const low = box.map((v, i) => n.pin[i % 2] + (v - n.pin[i % 2]) / lowestScale);
+      const swept = [Math.min(box[0], low[0]), Math.min(box[1], low[1]), Math.max(box[2], low[2]), Math.max(box[3], low[3])];
+      return covers(swept, pts.map((p) => [p, stopRoom]));
+    };
+    const under = new Set([
+      ...streets.filter(near(n.box, 12)).filter((st) => covers(n.box, resample(st.path, 1).map((p) => [p, reach(st)])) > 0)
+        .flatMap((st) => String(st.routes).split(' ').filter(Boolean)),
+      ...[...stopsByRoute].filter(([, pts]) => stopHits(n.box, pts)).map(([route]) => route),
+    ]);
     for (const route of [...under].sort()) {
       const pts = streets.filter((st) => String(st.routes).split(' ').includes(route)).filter(near(n.box, 400)).flatMap((st) => resample(st.path, 1).map((p) => [p, reach(st)]));
-      const before = covers(n.box, pts);
+      const stopPoints = stopsByRoute.get(route) ?? [];
+      const before = covers(n.box, pts) + stopHits(n.box, stopPoints);
       // Nor on another name's second place for the same route.
       const moved = set.flatMap((o) => (o === n || o.railAlt.length ? [] : o.alts.filter((a) => a.routes.includes(route)).map((a) => a.box)));
       const clash = (box) => moved.filter((b) => touch(box, b)).length;
-      const alt = n.retry((box) => 60 * covers(box, pts) + 1000 * clash(box));
-      const after = covers(alt.box, pts);
-      if (alt.hits || clash(alt.box) || after >= before / 2 || (alt.anchor === n.anchor && alt.text === n.text && alt.offset.every((v, i) => v === n.offset[i]))) { n.left.push(route); continue; }
+      const alt = n.retry((box) => 60 * covers(box, pts) + 1000 * (clash(box) + stopHits(box, stopPoints)));
+      const after = covers(alt.box, pts) + stopHits(alt.box, stopPoints);
+      if (alt.hits || clash(alt.box) || stopHits(alt.box, stopPoints) || after >= before / 2 || (alt.anchor === n.anchor && alt.text === n.text && alt.offset.every((v, i) => v === n.offset[i]))) { n.left.push(route); continue; }
       const same = n.alts.find((a) => a.anchor === alt.anchor && a.text === alt.text && a.offset.every((v, i) => v === alt.offset[i]));
       if (same) same.routes.push(route);
       else { const { hits, ...kept } = alt; n.alts.push({ routes: [route], ...kept }); }
@@ -2558,12 +2623,12 @@ export function shortened(name) {
 }
 
 /** A long name on two rows: broken at its slash, or at the space nearest its middle. */
-function wrapped(name) {
+function wrapped(name, compact = false) {
   // A name RTD writes with an at-sign or a tight slash is set as words: 'A/B@C' is 'A / B' over 'C'.
   const text = String(name).replace(/\s*@\s*/, '\n').replace(/(\S)\/(\S)/g, '$1 / $2');
   if (text.includes('\n')) return text;
   if (text.includes(' / ')) return text.replace(' / ', ' /\n');
-  if (text.length <= 14 || !text.includes(' ')) return text;
+  if ((!compact && text.length <= 14) || !text.includes(' ')) return text;
   const spaces = [...text.matchAll(/ /g)].map((s) => s.index);
   const at = spaces.sort((a, b) => Math.abs(a - text.length / 2) - Math.abs(b - text.length / 2))[0];
   return `${text.slice(0, at)}\n${text.slice(at + 1)}`;
@@ -4641,7 +4706,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   const nearBus = streetIndex(bus);
   const side = (path, rows) => { if (!sides.has(path)) sides.set(path, labelSide({ path }, bus, size, rows, nearBus)); return sides.get(path); };
   const stationNames = names(marks, lines, discs, sheet, bus, wider ? namePriors(wider, sheet.zoom) : null,
-    rail ? (at, routes) => rail.attach(at, routes).center : undefined);
+    rail ? (at, routes) => rail.attach(at, routes).center : undefined, endStops);
   // On the sheets between the table's and the stops', each lettered stop's letter in a square on
   // its street, placed before the route lists and street names, which keep off it (placeStreetLetters).
   let squares = [];
@@ -4846,6 +4911,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   else for (const l of lines) {
     features.push(feature({ kind: 'rail', route: l.route, color: l.color }, { type: 'MultiLineString', coordinates: l.paths.map((p) => p.map(back)) }));
   }
+  features.push(...railKeepout(features, sheet));
   for (const m of marks) {
     const properties = { kind: 'station', shape: 'bar', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines };
     // A bar is drawn as a short round-ended line; a single stop is a bar of no length: a dot.

@@ -2,11 +2,82 @@
 // these fail if the neighbouring drawings are not staged ahead of the camera.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DRAWINGS, drawingAt } from '../public/js/sheets/style.js';
-import { drawingHandoff } from '../public/js/sheets/drawing-handoff.js';
+import { DRAWINGS, drawingAt, sheetStyle, PALETTES } from '../public/js/sheets/style.js';
+import { drawingHandoff, installDrawingLayers } from '../public/js/sheets/drawing-handoff.js';
+import { withLandmarks } from '../public/js/sheets/zoomin.js';
 
 const [first, second, third, fourth] = DRAWINGS;
 const last = DRAWINGS.length - 1;
+
+// Model only MapLibre's ordered layer registry; use the actual production style specs.
+function layerRegistry(initial) {
+  const layers = [...initial.layers], moves = [];
+  const insert = (layer, before) => {
+    const at = before === undefined ? layers.length : layers.findIndex((l) => l.id === before);
+    assert.ok(at >= 0, `anchor ${before} exists`);
+    layers.splice(at, 0, layer);
+  };
+  const map = {
+    getLayer: (id) => layers.find((l) => l.id === id),
+    getSource: (id) => initial.sources[id],
+    getLayersOrder: () => layers.map((l) => l.id),
+    style: {
+      addLayer: (spec, before) => insert(spec, before),
+      moveLayer(id, before) {
+        const at = layers.findIndex((l) => l.id === id);
+        assert.ok(at >= 0);
+        const [layer] = layers.splice(at, 1);
+        insert(layer, before);
+        moves.push(id);
+      },
+    },
+  };
+  return { map, layers, moves };
+}
+
+test('late drawings keep the full paint order from every opening, in both themes (#466)', () => {
+  for (const theme of ['light', 'dark']) {
+    const style = (only = null) => withLandmarks(sheetStyle(theme, [], [], { continuous: true, only }), PALETTES[theme], theme);
+    const full = style();
+    for (const drawing of DRAWINGS) {
+      const initial = style([drawing.id]);
+      const { map, moves } = layerRegistry(initial);
+      installDrawingLayers(map, full.layers);
+      assert.deepEqual(map.getLayersOrder(), full.layers.map((l) => l.id), `${theme}, opening drawing ${drawing.id}`);
+      for (const layer of initial.layers) assert.equal(map.getLayer(layer.id), layer, 'existing layer objects and paint are retained');
+      const moved = moves.length;
+      installDrawingLayers(map, full.layers);
+      assert.equal(moves.length, moved, 'a correct order needs no further moves');
+    }
+  }
+});
+
+test('late drawings skip missing sources without using absent anchors or moving an outside overlay', () => {
+  const base = { id: 'base', type: 'background' };
+  const top = { id: 'top', type: 'symbol' };
+  const overlay = { id: 'outside-overlay', type: 'symbol' };
+  const { map } = layerRegistry({ layers: [base, top, overlay], sources: {} });
+  installDrawingLayers(map, [
+    base,
+    { id: 'available', type: 'background' },
+    { id: 'pending', type: 'symbol', source: 'not-installed' },
+    top,
+  ]);
+  assert.deepEqual(map.getLayersOrder(), ['base', 'available', 'top', 'outside-overlay']);
+  assert.equal(map.getLayer('pending'), undefined);
+});
+
+test('repairing an inverted pair moves the old anchor below an interleaved outside overlay', () => {
+  const base = { id: 'base', type: 'background' };
+  const first = { id: 'first', type: 'symbol' };
+  const last = { id: 'last', type: 'symbol' };
+  const overlay = { id: 'outside-overlay', type: 'symbol' };
+  const { map, moves } = layerRegistry({ layers: [base, last, overlay, first], sources: {} });
+  installDrawingLayers(map, [base, first, last]);
+  assert.deepEqual(map.getLayersOrder(), ['base', 'first', 'last', 'outside-overlay']);
+  assert.deepEqual(moves, ['first'], 'only the inverted anchor moves, down below its successor');
+  assert.equal(map.getLayer(overlay.id), overlay);
+});
 
 // A MapLibre stand-in with just what drawingHandoff reaches into.
 function fakeMap(zoom, initial, { moving = true } = {}) {
