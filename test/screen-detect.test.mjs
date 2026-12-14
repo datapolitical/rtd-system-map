@@ -35,6 +35,15 @@ test('label-covered: clean name raises nothing; struck and lost levels; short na
   assert.match(f.key, /^label-covered\|1\|/);
 });
 
+test('#581 pixel control: a road struck through a landmark name is caught; a clean landmark passes', () => {
+  const clean = labelCovered([rec([lab({ cls: 'landmark', text: 'Elitch Gardens', coveredPx: 0, covered: 0, coveredBy: {} })])], cfg);
+  assert.equal(clean.length, 0, 'clean control passes');
+  const planted = labelCovered([rec([lab({ cls: 'landmark', text: 'Elitch Gardens', coveredPx: 0.3, covered: 0.8, coveredBy: { road: 0.9, other: 0.1 } })])], cfg);
+  assert.equal(planted.length, 1, 'planted strike is caught');
+  assert.equal(planted[0].cls, 'landmark');
+  assert.equal(planted[0].level, 'lost');
+});
+
 test('config.severity caps a kind to a note (measured rate under 70%) and never raises one', () => {
   const r = rec([lab({ faint: 0.4 })]);
   assert.equal(labelFaint([r], cfg)[0].severity, 'fault', 'the detector alone says fault');
@@ -87,7 +96,8 @@ test('name-missing: planned, end or hub station with a mark and no name', () => 
   const m = (id, box = [100, 300, 9, 9]) => ({ cls: 'station', id, box });
   const r = rec([lab({ id: 9 })], { marks: [m(7), m(8, [150, 350, 9, 9]), m(9, [200, 400, 9, 9]), m(5, [250, 450, 9, 9])] });
   const f = nameMissing([r], cfg);
-  assert.deepEqual(f.map((x) => x.target).sort(), ['station#7', 'station#8']);
+  assert.deepEqual(f.map((x) => x.target).sort(), ['station#7'], 'end station 8 is not flagged where the plan covers the drawing and does not name it (#550)');
+  assert.deepEqual(nameMissing([rec([], { drawing: 2, marks: [m(8)] })], cfg).map((x) => x.target), ['station#8'], 'with no plan for the drawing, an unnamed end station still flags');
   const hidden = rec([], { marks: [m(7, [100, 120, 9, 9])], controls: [{ sel: '#finder', box: [0, 0, 400, 100] }] });
   assert.equal(nameMissing([hidden], cfg).length, 0, 'a mark under a control is not in clear view');
   assert.ok(planIndex({ labels: [{ kind: 'station-name', id: 'station-name:7:0#1', stops: [{ sheet: 1 }] }] })[1].has(7));

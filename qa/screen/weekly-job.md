@@ -9,6 +9,14 @@ The job: capture the map on the Mac, run the rules and the weekly model step, an
 faults to the job's own branch. The server that started you adds them to the findings list afterwards
 (`findings-list.mjs --weekly`).
 
+## When `look.model` is a Claude model
+
+If `look.model` in `qa/screen/config.mjs` is a `claude-*` name (the fallback, `claude-opus-5-5`), the model step runs through Claude Code and
+needs the token file. Put `LOOK_CLAUDE_TOKEN_FILE="$HOME/.claude-oauth-token"` in front of the command in step 1, for example
+`LOOK_CLAUDE_TOKEN_FILE="$HOME/.claude-oauth-token" npm run check:screen:weekly -- ...`. The code reads the file and hands its text to the
+model command only; never print, log, copy or commit the token, and do not read the file yourself. With a free `look.model` leave it out.
+The drift check (step 3) skips itself for a Claude model, because it would spend a plan.
+
 ## Before you start
 
 1. Run `git status --short`. It must print nothing. If it prints anything, stop and report it.
@@ -34,9 +42,18 @@ Run each command exactly as written. After each, write down whether it worked.
    `trace-wrong` is held back until `qa/screen/look/models.md` has a line starting `Journey questions: trusted`.
    Do not edit that file, and do not add a `trace-wrong` fault by hand.
 
-3. Commit the file to this job's branch:
+3. The drift check (about 4 model calls; it does nothing when `look.model` is a premium model, and says so):
+
+   `node qa/screen/look/drift.mjs run --out qa/.scratch/screen/drift`
+
+   It prints `drift check: N of 40 right, caught N, rejected N`, or `drift check skipped: ...`. Copy that line. If it fails, report the
+   first 10 lines of its error and carry on with step 4 (the weekly faults are still worth keeping).
+
+4. Commit the files to this job's branch:
 
    `mkdir -p weekly-results && cp qa/.scratch/screen/weekly/weekly.json qa/.scratch/screen/weekly/model-report.json weekly-results/`
+
+   `cp qa/.scratch/screen/drift/drift.json qa/.scratch/screen/drift/judge-scores.json qa/.scratch/screen/drift/judge-answers-*.json weekly-results/ 2>/dev/null || true`
 
    `git add -f weekly-results`
 
@@ -51,7 +68,9 @@ Report exactly these lines, with the numbers filled in, and nothing else:
 - model calls: N
 - tokens: N (input N, output N)
 - cost: the cost figure from the `weekly model step:` line
+- second look: asked N, retried N, unparsed N (from `secondLook` in `model-report.json`); parse failures N
 - confirmed model faults: N
+- drift check: the line from step 3
 - trace-wrong held back: N
 - branch: NAME
 - anything that failed: the step and the first 10 lines of its error, or "nothing"

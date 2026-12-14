@@ -96,18 +96,22 @@ specialize only after seeing what people actually do.
 street, at every zoom, by the line's weight. And which routes run on it,
 without a tap, from the zoom where a rider is choosing a bus (Chris,
 2026-11-10: the map must show which route is which, at the appropriate zoom
-level). The first is drawn. The second is not yet: three ways of numbering
-the lines failed (see "Bus routes", "Numbers"), and the scheme and its zoom
-are still to be found (#7).
+level). The first is drawn at every zoom. The second is drawn from zoom
+12: each bus street's routes are named beside the street, without a tap,
+and from zoom 14 the street's name may lead that list (see "Bus routes",
+"Numbers"). Below 12, a tap says which route a line is. Three earlier ways
+of numbering the lines failed and were pulled (see "Bus routes",
+"Numbers").
 
 **Name what can be read as named.** A train line carries its letter along
 it, so any line on screen can be told from the others; a station is named
-where its name can sit beside it; a bus route is named where its number can
-be tied to one line or one street, and until a way of doing that passes
-review it is named by a tap. A label goes on the map only where a reader can
-tell at a glance what it belongs to. Bus numbers along shared streets were
-tried three ways and failed that test, so the map carries none today, not an
-ambiguous one (see "Map design"). Comparing V2 with other agencies'
+where its name can sit beside it; a bus street is named, from zoom 12, by
+the list of its routes beside it — tied to that one street, and from zoom
+14 that street's name may lead the list. A label goes on the map only where a
+reader can tell at a glance what it belongs to. Three earlier ways of numbering
+shared streets failed that test and were pulled (see "Bus routes",
+"Numbers"); below zoom 12, where no number is drawn, a tap names the route,
+not an ambiguous label (see "Map design"). Comparing V2 with other agencies'
 maps had found unnamed lines its biggest gap (see "Why"); a week of
 screenshots found labels that couldn't be tied to their lines a worse one.
 
@@ -156,9 +160,10 @@ its next departures in either view.
 
 **People who talk about the system.** Advocates, journalists, and elected
 officials need a clear picture of where Denver has useful transit and when.
-A frequency map at any time of the week ("here's Denver's Sunday network")
-is that picture, and every view can be shared as a link. They need no extra
-features.
+The opening picture is one time, weekday daytime (decided 2026-12-13,
+#233); a frequency map at another time of the week ("here's Denver's Sunday
+network") is a secondary, opt-in view under PMTiles (#297), when built,
+and every view can be shared as a link. They need no extra features.
 
 ## Why: the research behind these choices
 
@@ -351,7 +356,8 @@ route RTD runs, drawn by how often it comes on a typical weekday, 9am to 3pm:
 - Rail lines are the strongest element, in their official colors.
 
 Rail lines carry their letter, and stations their name, where it can be read
-as theirs (see "Map design"). Bus lines carry no number yet (see "Bus
+as theirs (see "Map design"). Bus streets carry no number at this view;
+from zoom 12 each carries the list of its routes beside it (see "Bus
 routes", "Numbers").
 Stations without trains for now are drawn gray (see "Station service").
 
@@ -567,10 +573,20 @@ of this address?" in under 30.
 
 ### 4. Other times of the week
 
-The full map shows weekday daytime, and its key says so. The key also offers
-Weekday evening, Saturday, Sunday, or a day and time you pick:
+Decided 2026-12-13 (#233, Chris): the map stays a picture of service at one
+time, weekday daytime (the build's 9am–3pm measure), as it is now. Most
+transit maps work this way: it shows what the system offers, not what is
+running this minute, and someone looking late at night may be planning the
+next day and want the full map. The key says so ("Weekdays, 9am to 3pm").
 
-- The map redraws for the time you chose, and the key's title says which.
+Other times (Weekday evening, Saturday, Sunday) become a secondary,
+opt-in feature, worked out as part of PMTiles (#297), not now; nothing
+from the #233 candidates is built under #233. If other times are built
+later:
+
+- The reader picks the time; the map never switches to the current time
+  on its own. (Live is separate: it shows the next 90 minutes.)
+- The map redraws for the time chosen, and the key's title says which.
 - The choice is part of the link, so "Denver's Sunday network" can be shared.
 - Turning on Live replaces the chosen time with now. Turning it off returns
   to the chosen time.
@@ -686,11 +702,11 @@ follows the time the map shows:
 
 | Time shown | Window |
 |---|---|
-| Weekday daytime (the full map, the default) | 9am to 3pm on a representative weekday |
-| Saturday, Sunday | 9am to 3pm on a representative date |
-| Weekday evening | 7 to 10pm on a representative weekday |
+| Weekday daytime (the full map, the default, decided 2026-12-13, #233) | 9am to 3pm on a representative weekday |
+| Saturday, Sunday (secondary, opt-in; part of PMTiles #297, not built now) | 9am to 3pm on a representative date |
+| Weekday evening (secondary, opt-in; part of PMTiles #297, not built now) | 7 to 10pm on a representative weekday |
 | Live | the next 90 minutes of today's service |
-| A day and time you pick | the 90 minutes from then, on that date's service |
+| A day and time you pick (with the secondary other-times feature, #297) | the 90 minutes from then, on that date's service |
 
 Times are Denver's, whatever time zone the device is set to. Representative
 dates come from the feed's calendar (see Rule 1). Live and a picked time use
@@ -833,8 +849,9 @@ publishes:
   FlexRide page (a named constant in `public/js/select.js`).
 - **A schedule summary:** each route's departure times at its reference stop,
   for each direction and service pattern, plus the calendar with its
-  exceptions. It loads in the background after the map draws, so Live and
-  the other times switch instantly. It must stay small: tens of KB
+  exceptions. It loads in the background after the map draws, so Live
+  switches instantly (and, when other times are built as a secondary
+  feature under PMTiles #297, those times too). It must stay small: tens of KB
   compressed, measured on every build.
 - **Per-route timetables:** compact stop patterns with trip start times and
   offsets, one small file per route. They load when a stop, station, or route
@@ -1212,13 +1229,15 @@ below):
   yet, the letter sits at each end instead: both at once said the same thing
   twice. The letter is the whole label: where a line goes is in the key, the
   Lines list and the line's panel, not on the map.
-- Buses carry no number today, and must carry one from the zoom where a
-  rider is choosing a bus (Chris, 2026-11-10). On a shared street a number
-  beside the line can't be tied to one of the lines there, which is why the
-  three schemes tried so far came off the map (see "Bus routes", "Numbers").
-  Until a scheme ties each number to one line or one street (#7), a tap says
-  which route it is: no number is better than one that can't be read as
-  named. The lines' weight says how often a bus comes at every zoom.
+- Buses carry their routes beside the street, from zoom 12 (Chris,
+  2026-11-10: the map must show which route is which, without a tap, at the
+  zoom where a rider is choosing a bus). The list names every route on that
+  street, so it is tied to one street, not to one line picked out of the
+  lines sharing it; from zoom 14 the street's name may lead the list. Three
+  earlier schemes that tried to tie a number to one line came off the map
+  (see "Bus routes", "Numbers"). Below zoom 12 a tap says which route it
+  is: no number is better than one that can't be read as named. The lines'
+  weight says how often a bus comes at every zoom.
 - A station's name sits within about two ems of its mark, or isn't drawn at
   that zoom. The one exception is the hub where most lines end (Union
   Station), whose name may go further out until every station is named.
@@ -1329,6 +1348,13 @@ what it leaves to us:
   occasionally," and "too much repetition can be overwhelming." So: a
   letter at least once a screen, evenly, on shared track at the same rate
   per line as alone.
+- **A list with no spaced place** (#321): where spacing leaves a run
+  homeless, its list may still be set grown along its stretch, only where
+  the figures' stretch carries every route it names, clear of neighbouring
+  lists' figures and of station-name ink (Principles 1 and 4 over 5). The
+  page lets those tagged lists stand over padding alone; every other list
+  keeps off. Measured on RTD's data (2026-12-14): 15 lists gained at
+  zoom 12 and none lost, the Nine Mile list among them.
 - **Transit maps name their termini** ("Route termini should be clearly
   marked, especially if trains or buses refer to those endpoints on their
   signboards," Railway Technology on transit map design; Nöllenburg & Wolff
@@ -1349,9 +1375,9 @@ what it leaves to us:
   when each number has its own line; a 2021 study (MDPI, IJGI 11(6):338)
   found map-style bus layouts impose more cognitive load than linear ones.
   Our pills sat on streets shared by two to four routes of different tiers,
-  the known-bad case. So: no numbers on the map until each can be tied to
-  one line or one street; Halifax's one line and one box per street is the
-  form the sources support.
+  the known-bad case. So: numbers only where each is tied to
+  one line or one street — Halifax's one line and one box per street is the
+  form the sources support, and ours, beside each bus street from zoom 12.
 - **Density by zoom** is an industry convention, not a measured rule: Mapbox
   tiers its data by zoom and shows transit stops from 11; the Google and
   Apple transit patents keep line colors at every zoom and hold station
@@ -2122,10 +2148,21 @@ list; the map's bus lines are streets.
 
 **Numbers.** The map must show which route is which without a tap, at the
 appropriate zoom (Chris, 2026-11-10; see "What the bus lines say" under
-"Objective"). It doesn't yet: the map carries no bus route numbers today.
-The lines' weight says how often a bus comes; a tap on a line says which
-route it is and where it goes, and from zoom 16 each stop names the routes
-that serve it. Numbers on the lines were tried three ways over a
+"Objective"). It now does, from zoom 12 (`public/js/sheets/style.js`, the
+`bus-number` and `bus-stack` layers, drawn only from sheet 2 — zoom 12 in
+both that file's and `scripts/lib/sheets.mjs`'s `SHEETS`): beside each bus
+street, on the side the build chose for that stretch, sits the list of
+every route that street carries, in one row, or in two stacked rows where
+one row is too long for its stretch, set clear of the line itself so no
+figure is cut by it. Below zoom 12 there are no such layers, the lines'
+weight says how often a bus comes, and a tap on a line says which route it
+is and where it goes. The list is tied to one street, not to one line
+picked out of the lines sharing it, which is what the earlier schemes
+could not do. From zoom 14 (`scripts/lib/sheets.mjs`,
+`SIZES.streetNameFrom: 14`) that street's name may lead its list, and bus
+streets are named beside the street from their stops, in room the numbers
+left (`style.js`, `bus-street` from sheet 3). From zoom 16 each stop names
+the routes that serve it. Numbers on the lines were tried three ways over a
 week and pulled on 2026-11-06, when Chris's phone screenshots of downtown
 showed that even the best of them could be read but not understood: a
 reader could see "0 0L 83 +" and not know what it was telling them.
@@ -2147,19 +2184,17 @@ reader could see "0 0L 83 +" and not know what it was telling them.
   apart; and on the dark map a frequent pill and an every-30 pill were both
   near white, so the fill said nothing.
 
-The rule from here: numbers come back, at the zoom where a rider is choosing
-a bus, with a scheme in which a reader can tie every number to one line or
-one street, placed clear of every line, and shown to pass on the rubric's
-fixed views. Which scheme and which zoom are not decided; #7 researches how
-other maps place route numbers and proposes schemes for Chris to choose
-from. Until one passes, the map carries no number, not an ambiguous one.
-Where routes share a street the build still reads the street as one
+The scheme that passed ties every number to one street, shown from zoom
+12, the zoom where a rider is choosing a bus, placed clear of the line
+itself and shown to pass on the rubric's fixed views. Below that zoom a
+tap says which route a line is, and no ambiguous number is drawn in its
+place. Where routes share a street the build still reads the street as one
 (`scripts/lib/busnames.mjs`: routes within 35 m and 25 degrees of each other
 are one run, named strongest tier first, a route's per-tier stretches joined
-end to end, neighbouring stretches with the same names merged), so a shared
-street can be named once when a reason to name it is shown; the file it
+end to end, neighbouring stretches with the same names merged); the file it
 writes is not loaded by the page. The drawn streets come from
-`streets.mjs`, which uses the same alongside rule.
+`streets.mjs`, and `scripts/lib/sheets.mjs` sets each street's routes
+beside it.
 
 **Streets by combined frequency are built** (above); the earlier plan to
 count only stops both routes serve was dropped in favour of the rider's
@@ -2173,8 +2208,8 @@ Each bus tier fades in over about a zoom level rather than popping on.
 |---|---|---|
 | Below 9 (the overview: a phone's "Whole network") | Relief. Rail, with each line's letter at both ends and nothing else on it. Bus streets with a bus every 15 minutes or better, with no numbers. City names where they clear the lines. Main Interstate shields. No station marks, no FlexRide zones. | Alert marks on rail |
 | 9–11.5 (phones open at about 10, laptops at about 9.4) | Station ticks from 9. The letter at each rail line's end stays until 9.75. Every-16-to-30 streets from 9, fading in. From 9.75: rail letters along the lines, in place of the ones at the ends, and the names of the stations where lines end. Streets with a bus every 31 minutes or more from 10.5. Stations are small ticks (or dots, where lines part) to 10.25, one per cluster; capsules from 11. The hub's ring from 9.75 to 11. From 11: every station's name, town names, FlexRide zones, Interstate spur and US highway shields, and part-time buses. | Train positions from 9.75, closed stations |
-| 11.5–13 | Names keep off every bus line, not only the frequent ones. Main street names from 12, beside the street, where no line crosses them. Park-n-Rides and transit centers from 12.5. No bus numbers (see "Numbers"). | |
-| 13–14.5 | Most main streets named from about 13.5. Closed stations, ring and name together, from 13. Landmarks from 14. City names are gone by 13.5, towns by 14.5. | Bus positions, alert marks on bus routes |
+| 11.5–13 | Names keep off every bus line, not only the frequent ones. Main street names from 12, beside the street, where no line crosses them. Park-n-Rides and transit centers from 12.5. Bus route numbers along bus streets from 12 (see "Numbers"). | |
+| 13–14.5 | Most main streets named from about 13.5. Closed stations, ring and name together, from 13. Landmarks from 14. From 14, bus streets are named beside the street, and a street's name may lead its route list. City names are gone by 13.5, towns by 14.5. | Bus positions, alert marks on bus routes |
 | 14.5 and up | Smaller streets. Bus stops are loaded from zoom 14, when first needed, and drawn from 15. | Buses' route numbers, closed stops crossed out |
 | 16 and up | Stop names, with the routes that serve each stop | |
 
@@ -2390,21 +2425,33 @@ state; its icon and tooltip show the mode a tap will choose.
   from `public/js/palette.js`. Every interface color is a CSS custom property
   in `app.css`, with a dark set under the media query. No color literal sits
   in a layer definition.
-- **The hierarchy is the same, inverted.** On dark land (`#161B21`) the most
+- **The hierarchy is the same, inverted.** On dark land (`#0E141D`) the most
   frequent buses are the brightest and thickest, with the same widths and the
-  same dashes and dots as the light theme (12.3, 7.4 and 3.5:1 there).
+  same dashes and dots as the light theme (against the light land 6.2, 4.8 and
+  3.7:1, busiest to quietest; #585).
 - **Buses are a hue, not white.** On a dark map, near-white lines are what
   streets look like, and a white bus grid read as a street grid: the bus up
   I-25, with the 25 shield on it, read as the freeway (V2 review). So the
   dark tiers are one periwinkle, OKLCH hue 265, lighter and stronger by
-  tier: `#A1BDF9`, `#7C92C1`, `#667493`. Against the land 9.2, 5.6 and
-  3.7:1; against a dark road (`#2B343D`) 6.7, 4.1 and 2.7:1, so even the
-  lightest tier stands off the street it runs on. The hue is the light
+  tier: `#90AAE1`, `#7D92BE`, `#5D6C89`. Against the land 7.9, 5.9 and
+  3.5:1; against a dark road (`#131A25`) 7.5, 5.6 and 3.3:1, so even the
+  quietest tier stands off the street it runs on. In the light the same
+  steps are `#405990`, `#556B9A`, `#6D7D9F`: against the land 6.2, 4.8 and
+  3.7:1; against a light road (`#E9E6E0`) 5.5, 4.3 and 3.3:1. Every tier,
+  in the bus blue and in the express rose and airport indigo drawn the same
+  way, stands at least 3:1 against both the land and a road in both themes
+  (#585, replacing the quiet step's 2.4:1 light and 2.8:1 dark against the
+  land, under which route 120 at #13/39.9146/-105.020 read as its road, old
+  #34; `test/bus-tier-contrast.test.mjs` asserts it), and each step still
+  stands at least a quarter again above the one below, so the quiet step
+  gained contrast without joining the frequent ones. The one-pixel hairline
+  the opening sheets draw the quiet step in stays nearer the land, as
+  before: there it is the whole outer street grid. The hue is the light
   theme's navy ink (hue 251) turned a little toward violet, so the two
   themes' buses are one family, and it sits in the widest gap between rail
   colors: the A's sky blue is 226 and the E's purple, lifted, 303. It is not
   amber (Live) or green (parks). Frequent buses are no longer brighter than
-  the rail lines (lightness 0.80, where the A is 0.76 and the G 0.81), so
+  the rail lines (dark lightness 0.74, where the A is 0.76 and the G 0.81), so
   rail still leads. Roads keep their dark gray and draw under every bus line,
   and a highway shield gives way to any bus line drawn ("Basemap").
 - **Rail colors still come from RTD's data.** In dark, a line whose official
@@ -2821,7 +2868,12 @@ How it is built:
   `terminals.geojson`) RTD's route lines stop at the door. A hall at least
   five pixels wide on a sheet is drawn as a quiet filled shape, a shade off
   both the ground and the buildings round it in either theme, edged in a
-  line that reads against it, under the streets and stops. The stops the build
+  line that reads against it, under the streets and stops. From the zoom-12
+  drawing (the first that serves 12.5) a hall that is a real room on the
+  ground — at least ten metres across, its area over its longest reach — is
+  drawn however few pixels wide it is there: transit centers from 12.5
+  ("By zoom level"), and a room under five pixels wide at zoom 12 is still
+  the place its streets end at (#568). The stops the build
   counted as the station's are not ringed, nor are stops only trains call at:
   the hall and the bar stand for them. Its shape is a squared room:
   the tightest rectangle round the surveyed outline, along its own lie,
@@ -3137,7 +3189,8 @@ Live is off. Where the map opens is the first of these that applies:
 1. **A shared link** opens on what it shares, and nothing moves it.
 2. **Your location, if the browser already allows it.** The map opens on
    you at zoom 13.5 (about a 20-minute walk each way), with your blue dot.
-   The bus lines around you carry no numbers yet (see "Bus routes",
+   The bus lines around you are numbered from zoom 12, so at 13.5 they
+   already carry their routes beside the street (see "Bus routes",
    "Numbers"). The page never asks for your location
    on load: it checks the permission, and only an existing "allowed" counts.
    If you've started using the map before the position arrives, or you're
@@ -3184,7 +3237,7 @@ Without a card or a caption, the first screen answers:
 
 - **What the network is:** every line in view, drawn by how often it comes.
 - **What each line is:** rail letters along the lines. Bus lines are not
-  numbered yet (see "Bus routes", "Numbers").
+  numbered at this zoom (from 12 they are; see "Bus routes", "Numbers").
 - **Where the stations are, and what they're called.**
 - **Where things are:** city and town names, kept quiet and off the lines.
 - **That there's more:** the "Whole network" button.
@@ -3222,7 +3275,9 @@ exact route number comes first; trains come before buses on a tie. A route
 shown by its timetable name is also found by RTD's map code for it ("BOND"
 finds the Bound). When the
 words typed are a station's or Park-n-Ride's whole name, that group leads,
-so "Union Station" is the station, then the lines that go there. Choosing a
+so "Union Station" is the station, then the lines that go there. A station
+typed by part of its name leads the lines and buses matched no better, and a
+route matched better than the station still leads it (#549). Choosing a
 result moves the map there and opens its panel. An empty result says so in
 plain words.
 
@@ -3404,8 +3459,11 @@ key says so. Every swatch is taken from `public/js/sheets/style.js`'s
 constants (`public/js/sheets/key.js` builds the rows), so the key cannot
 drift from the map. The stop-group box (#198) is separate and unchanged.
 
-Once the other times (Weekday evening, Saturday, Sunday, Pick a day and
-time) are built, they go under the title.
+Other times are a secondary, opt-in feature worked out as part of PMTiles
+(#297; decided 2026-12-13, #233). When they are built (Weekday evening,
+Saturday, Sunday, Pick a day and time — reader-picked, never switching to
+now on its own), they go under the title. Until then the title names the
+one time the map shows: weekday daytime.
 
 It shows what a symbol means, not statistics about it: no route counts.
 Rows appear only when the data has that thing (the closed-station row only
@@ -3427,10 +3485,17 @@ on iOS first supported in 16.4.
 If the map's startup module fails, the loading sketch stops and the status
 line says so. A parse error means the browser is too old to run the map, so
 the line asks the rider to update their device or open the map on a newer
-one; any other failure asks the rider to reload. The choice follows the
-failure itself, never the user-agent version, so it covers any browser too
-old to parse the bundle, not only older iOS. A different vendor build for
-iOS 15 would still need device verification (#275).
+one. A browser with no WebGL (or one whose WebGL context creation fails,
+MapLibre's `GPUInitializationError`) gets a different message (#548): the map
+needs WebGL (graphics acceleration), and a reload will not give it one, so
+the line says to turn on hardware acceleration, update the browser or open
+the map in another browser, and links to RTD's own schedules on RTD's site,
+which still work there. Any other failure asks the rider to reload, as does
+a WebGL context lost mid-session: the browser had WebGL, MapLibre tries to
+restore the context, and the reload advice shows until it does. The choice
+follows the failure itself, never the user-agent version, so it covers any
+browser too old to parse the bundle, not only older iOS. A different vendor
+build for iOS 15 would still need device verification (#275).
 
 ## Installed on a phone
 
@@ -3713,8 +3778,10 @@ are deferred, not ruled out. See "Open questions".
     and the key, and a read off a GPU canvas waits for the GPU. That wait
     was over half the page's opening main-thread time (#105).
 - **Offline:** after the first visit, a service worker keeps the page, the
-  map data, and the schedule, so the full map, other times, and scheduled
-  departures work with no signal (underground at Union Station, say). Live
+  map data, and the schedule, so the full map and scheduled departures
+  work with no signal (underground at Union Station, say) — and, when
+  other times are built as a secondary feature under PMTiles (#297),
+  those too. Live
   says it's offline. Tiles already seen are kept up to a size cap.
   This is dependable only once the site is on the Home Screen, where
   Safari's seven-day deletion of a site's storage does not apply (see
@@ -3881,8 +3948,10 @@ Not whether anyone likes the map (see "Preference is not performance" under
    weekday noon? At 9pm?
 6. Is anything wrong on the W Line right now?
 
-Tasks 1, 5 and 6 need Live or the key's other times; tasks 2 to 4 should work
-from the opening view without either.
+Tasks 1, 5 and 6 need Live (task 3's Sunday and task 5's 9pm half also need
+the secondary other-times feature, #297, not built now); tasks 2 to 4 should
+work from the opening view without either. The opening view is one time,
+weekday daytime (decided 2026-12-13, #233).
 
 **Who tries them.** The implementation agent, using the available browser
 tools and direct data checks, with rendered inspection as well as assertions.
@@ -4100,7 +4169,8 @@ work against the real structure before asking for evaluation.
       *Done when:* every route and station can be opened by keyboard, and a
       tapped route is unmistakable on a phone.
 3. **V3, right now: what the map says matches the moment.** Fix what the
-   V2 review found, then finish Live and other times, in this order. Steps
+   V2 review found, then finish Live (other times are secondary under
+   PMTiles #297, decided 2026-12-13 in #233), in this order. Steps
    1 to 7 are the first screen, each a few hours and independent of the
    schedule work; 8 to 10 are the build; 11 closes the version.
    1. **Station marks hold their theme.** Withdrawn 2026-11-07: pixel
@@ -4185,12 +4255,16 @@ work against the real structure before asking for evaluation.
       the dot's states (fresh, stale, off) are named in the Key's Live row.
       *Done when:* Live on at any zoom shows something live or says why
       not, and nothing on the pill can be read as the time of day.
-   8. **Other times: the key's time choices.** The schedule summary in the
-      build (tiers per route for weekday midday, weekday evening, Saturday,
-      Sunday, and now), and a chooser in the Key's title. The Key opens on
-      the time it is, so a Saturday morning says Saturday.
-      *Done when:* validation task 5 is answerable, and the Key never names
-      a time other than the one the lines are drawn for.
+   8. **Other times: the key's time choices (secondary, under PMTiles #297;
+      decided 2026-12-13, #233).** Not built now: the main map stays at
+      weekday daytime. When PMTiles lands, work out evening, Saturday and
+      Sunday as an opt-in secondary view here (#11 waits on #297): the
+      schedule summary in the build (tiers per route for weekday midday,
+      weekday evening, Saturday, Sunday, and now), and a chooser in the
+      Key's title. The reader picks the time; the Key never switches to
+      the current time on its own.
+      *Done when:* validation task 5 is answerable at the picked time, and
+      the Key never names a time other than the one the lines are drawn for.
    9. **Live tiers and hairlines.** From the summary and the feeds, the
       next-90-minute tier per route when Live is on, hairlines for lines not
       running with when they start, holding a tier a few minutes at the
@@ -4218,7 +4292,8 @@ work against the real structure before asking for evaluation.
    (14.5 since step 5), jumping to each reported position; a tap on a vehicle opens its route; Live is
    remembered between visits; stale or missing positions are said so. The
    build learns the realtime route names. Not done: the schedule summary and
-   live tiers, the not-running hairlines, the key's time choices, alerts on
+   live tiers, the not-running hairlines, the key's time choices (secondary
+   under PMTiles #297; the map stays weekday daytime, #233), alerts on
    the map (the relay carries them, the page doesn't draw them yet),
    predictions and vehicle panels.
 4. **From here, search, near me, shareable links, Directions.**
@@ -4275,8 +4350,10 @@ The roadmap now uses three open milestones (Chris, 2026-12-06):
    - End-to-end route tracing (#251), including route ends and a view that
      leaves room for the panel. Existing highlight and stop picking are its
      starting point.
-   - Other times: first measure and choose how their drawings fit (#233),
-     then add Saturday, Sunday and evening (#11).
+   - Other times (decided 2026-12-13, #233): the map stays at one time,
+     weekday daytime. Saturday, Sunday and evening are a secondary,
+     opt-in feature worked out as part of PMTiles (#297; #11 waits on
+     #297), reader-picked and never switching to now on its own.
 3. **Later.** Unscheduled work: sharing (#183 to #189), joint lettering
    and basemap names (#331, #235), visual overrides (#64), ground and
    water/area lettering (#241, #242), edge letters, relief, archive packing,
@@ -4307,12 +4384,16 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
   busiest are no longer capped at rail's width on sheets 1 to 3 (decided
   2026-11-15, decision log). Still open: the right threshold for strands against a core line
   (six routes today).
-- **Span (decided 2026-11-08):** "Frequent" does not also require all-day
-  service. A strict test (4 or more departures in every hour from 6am to 8pm)
-  leaves only 4 routes: FreeRide, 15, 31, and SKIP, and even 15-minute rail
-  fails it at the edges of the day. Lines keep the frequency of the window
-  the Key names ("Weekdays, 9am to 3pm"), and span shows by switching times
-  (milestone 8: Saturday, Sunday, evening), not as a stricter tier.
+- **Span (decided 2026-11-08; resolved 2026-12-13, #233):** "Frequent" does
+  not also require all-day service. A strict test (4 or more departures in
+  every hour from 6am to 8pm) leaves only 4 routes: FreeRide, 15, 31, and
+  SKIP, and even 15-minute rail fails it at the edges of the day. Lines keep
+  the frequency of the window the Key names. Resolved by #233 (Chris,
+  2026-12-13): the map stays at one time, weekday daytime ("Weekdays, 9am
+  to 3pm"), not as a stricter tier and not switching times on its own.
+  Span at other times (Saturday, Sunday, evening) shows only if built
+  later as a secondary, opt-in feature under PMTiles (#297, milestone 8;
+  #11 waits on #297), picked by the reader.
 - **Rail frequency (decided, weights open):** weekday midday, A, C, E, G, R,
   T, and W run every 15 minutes; N every 30; and B hourly. (The feed's D
   trips are positioning trains and aren't drawn; see "Trains that aren't a

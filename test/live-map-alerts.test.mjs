@@ -147,6 +147,35 @@ test('a long alert text scrolls inside the popup and its close button is thumb-s
   assert.match(html, /\.live-alert-box \.maplibregl-popup-close-button \{[^}]*width: 32px; height: 32px/);
 });
 
+test('the popup scroll box is a labelled, keyboard-focusable region (#546)', async () => {
+  const { alertPopupContent } = await import('../public/js/live.js');
+  assert.equal(typeof alertPopupContent, 'function', 'the popup content is built by alertPopupContent');
+  const fakeEl = () => ({ children: [], attrs: {}, className: '', textContent: '',
+    setAttribute(k, v) { this.attrs[k] = v; }, append(...els) { this.children.push(...els); } });
+  const prev = globalThis.document;
+  globalThis.document = { createElement: () => fakeEl() };
+  try {
+    const el = alertPopupContent({ header: 'Detour on the E Line', description: 'Long alert text that needs scrolling. '.repeat(4), url: 'https://www.rtd-denver.com/alert' });
+    const body = el.children[1];
+    assert.equal(body.textContent.startsWith('Long alert text'), true);
+    assert.equal(body.tabIndex, 0, 'keyboard users can tab to the scroll box and scroll it with the arrow keys');
+    assert.equal(body.attrs.role, 'region');
+    assert.equal(body.attrs['aria-label'], 'Alert details', 'a screen reader names the scroll box for what it holds');
+    assert.equal(el.children[2].href, 'https://www.rtd-denver.com/alert', 'the https link still follows the text');
+    const emptyBody = alertPopupContent({}).children[1];
+    assert.notEqual(emptyBody.tabIndex, 0, 'no alert text: no pointless tab stop');
+  } finally {
+    if (prev === undefined) delete globalThis.document; else globalThis.document = prev;
+  }
+});
+
+test('the popup scroll box shows a visible focus ring (#546)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /\.live-alert-popup p:focus-visible \{[^}]*outline: 2px solid/, 'focused by keyboard, the scroll box draws its ring');
+  assert.match(html, /\.live-alert-popup p \{[^}]*overflow-y: auto/, 'the box still scrolls: the ring is on the thing that scrolls');
+});
+
 const atZoomValue = (expr, z) => {
   if (typeof expr === 'number') return expr;
   assert.deepEqual(expr.slice(0, 3), ['interpolate', ['linear'], ['zoom']]);

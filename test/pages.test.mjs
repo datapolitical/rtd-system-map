@@ -51,10 +51,15 @@ test('the front page asks at once for what its opening view needs, and only that
   // zooms the map drew it from (data-early, scripts/poster.mjs), and no sheet's whole drawing.
   assert.ok(!preloads.some((p) => /^\/data\/sheet-/.test(p)), 'no sheet is fetched whole');
   const early = JSON.parse((read('').match(/<div id="poster"[^>]*\sdata-early="([^"]*)"/)?.[1] ?? '{}').replaceAll('&quot;', '"'));
-  const { tileZooms } = await import('../public/js/sheets/style.js');
+  const { DRAWINGS, drawingTileZooms, tileZooms } = await import('../public/js/sheets/style.js');
   assert.deepEqual(Object.keys(early).sort(), ['ground', `sheet-${SHEETS[OPENING].id}`], 'the opening sheet and the ground');
-  assert.equal(early[`sheet-${SHEETS[OPENING].id}`], tileZooms(OPENING).maxzoom, 'the opening sheet\'s tiles');
-  // Every module the page's script imports, so none waits for the one that names it.
+  const opening = DRAWINGS.find((d) => d.id === SHEETS[OPENING].id && d.zoom === SHEETS[OPENING].zoom);
+  // The poster records the tile zoom the opening view actually loaded, which is the
+  // opening drawing's own zoom band or its sheet band's, by where the capture sat.
+  assert.ok([tileZooms(OPENING).maxzoom, drawingTileZooms(opening).maxzoom].includes(early[`sheet-${SHEETS[OPENING].id}`]), 'the opening drawing\'s tiles');
+  // Every module the page's script imports statically, so none waits for the one that names it.
+  // Modules main.js loads dynamically after sheetsready (load speed) are deliberately not
+  // preloaded; test/load-speed.test.mjs holds that list.
   const main = fs.readFileSync(path.join(PUBLIC, 'js/sheets/main.js'), 'utf8');
   for (const [, from] of main.matchAll(/^import .* from '([^']+)';$/gm)) {
     assert.ok(preloads.includes(new URL(from, 'http://site/js/sheets/').pathname), `${from} is preloaded`);

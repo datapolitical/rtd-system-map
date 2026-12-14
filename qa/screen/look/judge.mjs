@@ -4,6 +4,8 @@
 //   node qa/screen/look/judge.mjs build PINS_RUN PLANTS_RUN [--seed S]    items + key + crops into notes/look (no model)
 //   node qa/screen/look/judge.mjs run --model M [--max-calls N]            one batched pass, 10 per call -> judge-answers-MODEL.json
 //   node qa/screen/look/judge.mjs score [--model M]                        right / wrong / cannot tell, caught, rejected, per model
+// `run` and `score` take --dir D to read and write answers in D instead of notes/look (the weekly drift check); `score` takes --out FILE for the scores.
+// A premium model runs only when config look.premium lists it; OpenCode runs only a -free model (judgeCommand).
 // The scored verdict is the audit's `sentence` answer: true / false / cannot tell. A real fault answered true is caught; a
 // false claim answered false is rejected; "cannot tell" is never right.
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -143,7 +145,12 @@ async function build(pinsRun, plantsRun, seed) {
 }
 
 const readJson = async (f) => JSON.parse(await readFile(f, 'utf8'));
-const answersFile = (model) => `${DIR}judge-answers-${model.replace(/[^A-Za-z0-9.-]+/g, '_')}.json`;
+const safe = (model) => model.replace(/[^A-Za-z0-9.-]+/g, '_');
+const answersFile = (model, dir = DIR) => `${dir}judge-answers-${safe(model)}.json`;
+/** The model command of a judging run: the same rules as every model step (model.mjs). A premium name runs only when config
+ * look.premium lists it, and OpenCode runs only a model whose name ends in -free. Naming a model on the command line allows nothing. */
+export const judgeCommand = (engines = {}) => engineCommand({ allow: CONFIG.look.premium ?? [], engines });
+const withSlash = (d) => (d.endsWith('/') ? d : `${d}/`);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [cmd, ...rest] = process.argv.slice(2);
@@ -153,9 +160,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   else if (cmd === 'run') {
     const model = get('--model'); if (!model) throw new Error('--model M');
     const { items } = await readJson(`${DIR}judge-items.json`);
-    const file = answersFile(model), answers = existsSync(file) ? await readJson(file) : {};
-    // a measurement run names its model on the command line, so that model is allowed here without being listed in config look.premium
-    const m = makeModel({ command: engineCommand({ allow: [...(CONFIG.look.premium ?? []), model] }), logFile: `qa/.scratch/screen/judge-calls-${model.replace(/[^A-Za-z0-9.-]+/g, '_')}.jsonl`, maxCalls: +get('--max-calls', 8) });
+    // --dir D: answers go to D (a drift check), with a model cache of its own so a rerun is a real measurement
+    const dir = get('--dir') ? withSlash(get('--dir')) : DIR;
+    if (dir !== DIR) await mkdir(dir, { recursive: true });
+    const file = answersFile(model, dir), answers = existsSync(file) ? await readJson(file) : {};
+    const m = makeModel({ command: judgeCommand(), logFile: `qa/.scratch/screen/judge-calls-${safe(model)}.jsonl`, maxCalls: +get('--max-calls', 8), ...(dir !== DIR ? { cacheDir: `${dir}model-cache` } : {}) });
     const pending = items.filter((it) => !answers[it.id]), started = Date.now();
     const asks = pending.map((it) => ({ images: it.files.map((f) => `${DIR}${f}`), text: `Finding ${it.id}: ${promptFor(it)}` }));
     let err = null;
@@ -171,11 +180,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (err) process.exitCode = 1;
   } else if (cmd === 'score') {
     const { key } = await readJson(`${DIR}judge-key.json`);
-    const files = (await readdir(DIR)).filter((f) => /^judge-answers-.*\.json$/.test(f) && (!get('--model') || f === `judge-answers-${get('--model').replace(/[^A-Za-z0-9.-]+/g, '_')}.json`));
+    const dir = get('--dir') ? withSlash(get('--dir')) : DIR;
+    const files = (await readdir(dir)).filter((f) => /^judge-answers-.*\.json$/.test(f) && (!get('--model') || f === `judge-answers-${safe(get('--model'))}.json`));
     const out = {};
-    for (const f of files) out[f.replace(/^judge-answers-|\.json$/g, '')] = scoreJudge(key, await readJson(`${DIR}${f}`));
+    for (const f of files) out[f.replace(/^judge-answers-|\.json$/g, '')] = scoreJudge(key, await readJson(`${dir}${f}`));
     console.log('| model | right | wrong | cannot tell | caught /20 | rejected /20 |\n|---|---|---|---|---|---|');
     for (const [m, r] of Object.entries(out)) console.log(`| ${m} | ${r.right} | ${r.wrong} | ${r.cannotTell}${r.unanswered ? ` (+${r.unanswered} unanswered)` : ''} | ${r.caught} | ${r.rejected} |`);
-    await writeFile(`${DIR}judge-scores.json`, JSON.stringify(out, null, 1));
+    await writeFile(`${get('--out') ?? `${dir}judge-scores.json`}`, JSON.stringify(out, null, 1));
   } else console.error('build | run | score');
 }

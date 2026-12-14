@@ -81,14 +81,15 @@ export const CONFIG = {
   },
   // Screen-look model steps (look/model.mjs): one model for every picture question, named once here.
   // The nightly run never loads the model code. A premium model runs only when listed in `premium`.
-  // Ember (free) for now. Astra 6.3 through Codex is one line away: model: 'gpt-6.3-astra', at the reasoning level it was measured at
-  // (`effort`), about 2% of the Codex plan's weekly limit per weekly run (look/models.md). `prices` would turn token counts into a cost.
+  // Ember (free) for now. Opus 5.5 is the fallback: model: 'claude-opus-5-5' runs through Claude Code with the token file (weekly-job.md). `effort` is Codex's reasoning level, kept for a Codex model measured later (look/models.md). `prices` would turn token counts into a cost.
   look: {
-    premium: ['gpt-6.3-astra'],
+    premium: ['claude-opus-5-5'], // the fallback if the free model drifts (look/drift.mjs); switching to it is one line, `model: 'claude-opus-5-5'`
     prices: {},
     model: 'opencode-go/muse-ember-1.1-free',
     effort: 'xhigh',
     batch: 10, // findings or labels read per call, at most
+    // The weekly drift check (look/drift.mjs): the frozen 40-item answer key on look.model when it is free. Below either floor, the coordinator hears once.
+    drift: { minRight: 34, minCaught: 17 }, // of 40 items, and of its 20 real faults (look/models.md, judging with an answer key: Ember 37 and 19)
   },
   // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind
   // counts as a fault only when at least 70% of a sample of at least 10 is real, that is the sentence is true of the crop pair and a rider would see

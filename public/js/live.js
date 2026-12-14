@@ -147,6 +147,24 @@ export function alertLayers() {
   ];
 }
 
+/** The alert popup's contents (#546): long RTD text scrolls in the box (index.html), so the box is a
+ * labelled region a keyboard or screen-reader user can tab to and scroll; with no text there is no tab stop. */
+export function alertPopupContent(p) {
+  const el = document.createElement('div'); el.className = 'live-alert-popup';
+  const title = document.createElement('b'); title.textContent = p.header || p.name || 'Service alert';
+  const body = document.createElement('p'); body.textContent = p.description || p.header || '';
+  if (body.textContent) {
+    body.tabIndex = 0;
+    body.setAttribute('role', 'region');
+    body.setAttribute('aria-label', 'Alert details');
+  }
+  el.append(title, body);
+  // RTD's text arrives through the relay: only an https link is offered.
+  const link = safeHttps(p.url);
+  if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'RTD alert'; el.append(a); }
+  return el;
+}
+
 function badge(kind, ground) {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 56;
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
@@ -179,6 +197,30 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   let priorPos = new Map(), pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
+  // A restored Live (the address's mode, turned on before the map has drawn) must not parse
+  // its data ahead of the first frame: on a return visit the service worker answers
+  // routes.geojson and every departures file at once, and parsing them on the main thread
+  // held the first render back by well over a second under throttling. Live still turns on
+  // — and its feed still starts — at once; only this data work waits, for the first render
+  // (sheetsready) and then idle time with a short bound, so the same vehicles and tiers
+  // arrive, moments later. The departures follow the routes (toggle): started together,
+  // their 257 parses queue ahead of the one routes parse the vehicles wait on. A tap
+  // after the map has drawn starts at once, as before.
+  function afterFirstRender(start) {
+    if (typeof window === 'undefined' || window.sheetsReady || typeof window.addEventListener !== 'function') return start();
+    let fired = false, fallback = null;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      clearTimeout(fallback);
+      window.removeEventListener?.('sheetsready', fire);
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => { if (on) start(); }, { timeout: 300 });
+      else if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(() => { if (on) start(); }));
+      else if (on) start();
+    };
+    fallback = setTimeout(fire, 4000); // the map never drew (no style, no tiles): Live's data still loads
+    window.addEventListener('sheetsready', fire, { once: true });
+  }
   async function loadNow() {
     nowRequest ??= (async () => {
       const base = new URL('../data/departures/', import.meta.url);
@@ -406,8 +448,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (on) {
       feed.pause(document.hidden);
       feed.start();
-      load();
-      loadNow().then(() => recomputeNow()).catch(() => {});
+      afterFirstRender(() => { load().then(() => loadNow()).then(() => recomputeNow()).catch(() => {}); });
       refresh();
       timer = setInterval(() => { feed.check(); refresh(); }, 5000);
     } else {
@@ -447,13 +488,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     const hit = map.queryRenderedFeatures(box, { layers: marks })[0];
     if (!hit) return false;
     const p = hit.properties;
-    const el = document.createElement('div'); el.className = 'live-alert-popup';
-    const title = document.createElement('b'); title.textContent = p.header || p.name || 'Service alert';
-    const body = document.createElement('p'); body.textContent = p.description || p.header || '';
-    el.append(title, body);
-    // RTD's text arrives through the relay: only an https link is offered.
-    const link = safeHttps(p.url);
-    if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'RTD alert'; el.append(a); }
+    const el = alertPopupContent(p);
     alertPopup?.remove();
     const wide = Math.max(200, Math.min(300, innerWidth - 48));
     alertPopup = new maplibregl.Popup({ className: 'live-alert-box', anchor: e.point.y < innerHeight / 2 ? 'top' : 'bottom', closeOnClick: true, maxWidth: `${wide}px`, offset: 18 }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);

@@ -258,3 +258,16 @@ test("a picked route keeps its own numbers and its stops' letters (v1.0 check)",
     assert.equal(evaluate(layer(style, 'pick-letter-4').filter, { props: { kind: 'stop', routes: '15L' }, state: picked }), false);
   }
 });
+
+test('a bus hall keeps its name when a route through it is picked (issue #160, Boulder AB at z15)', () => {
+  // The picked route's keep-off corridor runs round the hall (AB loops Downtown Boulder's hall on
+  // three sides), so every anchor of the hall name fell inside it and the name vanished at its own
+  // station. The name is set after keep-off-pick, so the corridor cannot keep it off; the picked
+  // route's own numbers still come first, so a list keeps its room before the name.
+  const style = sheetStyle('light', [], ['#57C1E9']);
+  const at = (id) => style.layers.findIndex((l) => l.id === id);
+  for (const n of [3, 4]) {
+    assert.ok(at(`hall-label-${n}`) > at(`keep-off-pick-${n}`), `sheet ${n}: the hall name is set after keep-off-pick`);
+    assert.ok(at(`hall-label-${n}`) < at(`picked-number-${n}`), `sheet ${n}: the hall name still gives way to the picked numbers`);
+  }
+});

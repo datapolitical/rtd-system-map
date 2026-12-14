@@ -2,7 +2,7 @@
 // these fail if the neighbouring drawings are not staged ahead of the camera.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DRAWINGS, drawingAt, sheetStyle, PALETTES } from '../public/js/sheets/style.js';
+import { DRAWINGS, SHEETS, drawingAt, sheetStyle, PALETTES } from '../public/js/sheets/style.js';
 import { drawingHandoff, installDrawingLayers } from '../public/js/sheets/drawing-handoff.js';
 import { withLandmarks } from '../public/js/sheets/zoomin.js';
 
@@ -37,7 +37,7 @@ function layerRegistry(initial) {
 
 test('late drawings keep the full paint order from every opening, in both themes (#466)', () => {
   for (const theme of ['light', 'dark']) {
-    const style = (only = null) => withLandmarks(sheetStyle(theme, [], [], { continuous: true, only }), PALETTES[theme], theme);
+    const style = (only = null) => withLandmarks(sheetStyle(theme, [], [], { continuous: true, only }), PALETTES[theme], theme, SHEETS.at(-1).zoom);
     const full = style();
     for (const drawing of DRAWINGS) {
       const initial = style([drawing.id]);
