@@ -325,6 +325,19 @@ function simplifyLoops(graph, places = [], stops = []) {
     // stop there. A loop ends at its stop farthest out.
     return detour ? -1 : boarded.reduce((a, b) => (b.away > a.away ? b : a)).k;
   };
+  // The interior node of a stretch nearest a place, when a place lies
+  // within PLACE_ON of the stretch itself (#516): the point where a line
+  // serving that place ends, whatever the stretch's shape.
+  const placeOn = (chain) => {
+    let best = null;
+    for (let k = 1; k < chain.length - 1; k++) {
+      for (const q of places) {
+        const d = dist(nodes[chain[k]], q);
+        if (d <= PLACE_ON && (!best || d < best.d)) best = { k, d };
+      }
+    }
+    return best ? best.k : 0;
+  };
   // Keep the shorter way from an end of the stretch to node k; drop the rest.
   const shortEnd = (chain, chainEdges, k, len) => {
     let there = 0;
@@ -427,6 +440,26 @@ function simplifyLoops(graph, places = [], stops = []) {
       if (k > 0) {
         // Keep the way from the junction to the place (node k), drop the
         // rest of the spur past it.
+        const kept = new Set();
+        if (looseV) for (let i = 0; i < k; i++) kept.add(chainEdges[i]);
+        else for (let i = k; i < chainEdges.length; i++) kept.add(chainEdges[i]);
+        for (const j of chainEdges) if (!kept.has(j)) {
+          edgeOf.delete(`${edges[j].a}-${edges[j].b}`);
+          edges[j].stretches = new Set();
+        }
+        continue;
+      }
+    }
+    // A terminal spur serving a place ends at the place (#516, Union
+    // Station's bus concourse): a spur a route of 30 minutes or better
+    // runs on, no longer than SPUR_MAX, with a place within PLACE_ON of
+    // it, is cut at its point nearest the place and the ramp or turnaround
+    // beyond it goes — however gently it curls. A spur no place lies on,
+    // and one only an infrequent route runs on, keep their shape.
+    if (looseU !== looseV && len <= SPUR_MAX) {
+      const regular = [...set].some((s) => stretches[s].wk != null && stretches[s].wk <= LAP_WK_MAX * 1.5);
+      const k = regular ? placeOn(chain) : 0;
+      if (k > 0) {
         const kept = new Set();
         if (looseV) for (let i = 0; i < k; i++) kept.add(chainEdges[i]);
         else for (let i = k; i < chainEdges.length; i++) kept.add(chainEdges[i]);
