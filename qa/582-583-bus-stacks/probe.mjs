@@ -31,7 +31,7 @@ const out = [];
 try {
   for (const name of wanted) {
     const v = VIEWS[name];
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, colorScheme: 'light', serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: Number(process.env.VH || 844) }, hasTouch: true, isMobile: true, deviceScaleFactor: Number(process.env.DSF || 2), colorScheme: 'light', serviceWorkers: 'block' });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -50,10 +50,17 @@ try {
         if (exp === 'hide-keepoff') hide('keep-off-4');
         if (exp === 'hide-others') { hide('hall-name-4'); hide('place-4'); }
         if (exp === 'hide-all-keepers') { hide('keep-off-stop-4'); hide('keep-off-4'); hide('hall-name-4'); hide('place-4'); hide('keep-off-bus-4'); }
+        if (exp === 'jump166') { m.jumpTo({ zoom: 16.6 }); }
+        if (exp === 'jump166spec') {
+          // spec's lists() at 16.0 first, then jump (bisecting spec vs probe)
+          const layers = m.getLayersOrder().filter((id) => /^(bus-stack|bus-number|picked-stack|picked-number)(-homeless)?-4$/.test(id));
+          m.queryRenderedFeatures({ layers: layers.filter((id) => m.getLayer(id)) });
+          m.jumpTo({ zoom: 16.6 });
+        }
         if (exp === 'lc-allow') { allow('bus-stack-4'); allow('bus-number-4'); if (m.getLayer('bus-number-4')) m.setLayoutProperty('bus-number-4', 'symbol-placement', 'line-center'); }
         if (exp === 'sp160-allow') { allow('bus-stack-4'); allow('bus-number-4'); if (m.getLayer('bus-number-4')) m.setLayoutProperty('bus-number-4', 'symbol-spacing', 160); }
       }, EXP);
-      await page.waitForTimeout(1500);
+      await page.waitForTimeout(EXP.startsWith('jump166') ? 5000 : 1500);
     }
     const info = await page.evaluate(() => {
       const m = window.sheetsMap;
