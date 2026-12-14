@@ -56,15 +56,33 @@ export function landmarkLayers(c, theme, deepestZoom) {
 /** The id (before the drawing's number) of the unseen marks along every bus line that landmark names keep off. */
 export const LANDMARK_KEEP_OFF = 'keep-off-landmark';
 /**
- * Adds the landmarks to a style: their layers, then the keep-off marks for bus lines (taken out of
- * where the drawing put them), all before every other symbol layer. The map places symbols last layer
- * first, so a landmark is placed after every name and mark, and after the bus lines' marks, which
- * block nothing else.
+ * Adds the landmarks to a style, one copy per drawing band, before that band's first symbol layer.
+ * MapLibre places symbols last layer first, so within the drawing on screen a landmark is placed
+ * after every name and mark and gives way; and because the copy sits after that drawing's road and
+ * line layers, the paint order cannot strike its glyphs through (#581: a single copy before the
+ * first symbol of the first drawing was painted over by every later drawing's ground lines).
+ * Only one band is on screen at a time (bands are disjoint zoom ranges), so the copies never show
+ * twice. The keep-off marks stay where their drawing put them, inside their band.
  */
 export function withLandmarks(style, c, theme, deepestZoom) {
-  const keep = style.layers.filter((l) => l.id.startsWith(`${LANDMARK_KEEP_OFF}-`));
-  style.layers = style.layers.filter((l) => !keep.includes(l));
   style.sources.landmarks = landmarkSource();
-  style.layers.splice(Math.max(0, style.layers.findIndex((l) => l.type === 'symbol')), 0, ...landmarkLayers(c, theme, deepestZoom), ...keep);
+  const base = landmarkLayers(c, theme, deepestZoom);
+  const out = [];
+  let group = -1;
+  let lastBand = null;
+  for (const layer of style.layers) {
+    const band = layer.minzoom != null || layer.maxzoom != null ? `${layer.minzoom ?? 0}|${layer.maxzoom ?? 24}` : null;
+    if (band !== lastBand) { group += 1; lastBand = band; }
+    if (band && layer.type === 'symbol' && !out.some((l) => l.__landmarkGroup === group)) {
+      const [min, max] = band.split('|').map(Number);
+      for (const copy of base) {
+        const lo = Math.max(copy.minzoom, min);
+        if (lo >= max) continue;
+        out.push({ ...copy, id: `${copy.id}-${group}`, minzoom: lo, maxzoom: max > 0 ? max : undefined, __landmarkGroup: group });
+      }
+    }
+    out.push(layer);
+  }
+  style.layers = out.map(({ __landmarkGroup, ...l }) => l);
   return style;
 }

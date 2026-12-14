@@ -35,6 +35,15 @@ test('label-covered: clean name raises nothing; struck and lost levels; short na
   assert.match(f.key, /^label-covered\|1\|/);
 });
 
+test('#581 pixel control: a road struck through a landmark name is caught; a clean landmark passes', () => {
+  const clean = labelCovered([rec([lab({ cls: 'landmark', text: 'Elitch Gardens', coveredPx: 0, covered: 0, coveredBy: {} })])], cfg);
+  assert.equal(clean.length, 0, 'clean control passes');
+  const planted = labelCovered([rec([lab({ cls: 'landmark', text: 'Elitch Gardens', coveredPx: 0.3, covered: 0.8, coveredBy: { road: 0.9, other: 0.1 } })])], cfg);
+  assert.equal(planted.length, 1, 'planted strike is caught');
+  assert.equal(planted[0].extra.cls, 'landmark');
+  assert.equal(planted[0].level, 'lost');
+});
+
 test('config.severity caps a kind to a note (measured rate under 70%) and never raises one', () => {
   const r = rec([lab({ faint: 0.4 })]);
   assert.equal(labelFaint([r], cfg)[0].severity, 'fault', 'the detector alone says fault');
