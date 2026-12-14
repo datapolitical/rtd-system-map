@@ -1,8 +1,9 @@
-# Rider journeys: answer key + seeded task generator (#333, steps 1–2)
+# Rider journeys: answer key + seeded task generator + browser harness (#333, steps 1–4)
 
-The first slice of the automated rider-journey evaluation in #333:
-**step 1, the answer key**, and **step 2, the task spec**. Steps 3–7 (the
-browser harness, first end-to-end run, random-exploration pass, real-rider
+The automated rider-journey evaluation in #333:
+**step 1, the answer key**, **step 2, the task spec**, **step 3, the
+Playwright harness**, and **step 4, the first end-to-end run**
+([RUN-1.md](RUN-1.md)). Steps 5–7 (random-exploration pass, real-rider
 calibration, runbook) are not built yet — see "What comes next".
 
 Every answer a simulated rider gives is graded here against RTD's own
@@ -15,7 +16,11 @@ own build output.
 |---|---|
 | `answer-key.mjs` | Independent reader of RTD's GTFS zip, GTFS-realtime protobufs (`Alerts.pb`, `TripUpdate.pb`, `VehiclePosition.pb`) and ArcGIS facilities layer, plus the per-kind grader. |
 | `tasks.mjs` | Seeded generator: turns a feed into the 20 plan tasks (5 personas), each with a prompt, finish line and expected answer. |
+| `extract.mjs` | Pure transcription of what a rider reads off a card (clocks, frequency phrases, headsigns) into grader answers. |
+| `harness.mjs` | Playwright driver: search, tap, read the card, per-step trace + screenshots, grade. Start-small drivers (C1 C2 C4 V1 V2); everything else `not-gradable` with a reason. |
+| `RUN-1.md`, `run-1/` | First end-to-end run (step 4): verdicts, pictures read, findings. |
 | `../../test/journeys.test.mjs` | Unit tests on a synthetic mini-GTFS and hand-encoded GTFS-RT. Wrong answers must fail. |
+| `../../test/journeys-harness.test.mjs` | Extractor + harness-plan tests (planted wrong clocks/tiers, not-gradable dispatch). |
 
 ## Independence (the rule that makes grading mean anything)
 
@@ -63,8 +68,27 @@ Generation over the real feed takes about a minute; tests over the fixture
 take under a second.
 
 ```sh
-node --test test/journeys.test.mjs   # or: npm run check:journeys
+node --test test/journeys.test.mjs test/journeys-harness.test.mjs   # or: npm run check:journeys
 ```
+
+## The harness (step 3)
+
+```sh
+PORT=8788 npm run dev &        # the site, real RTD data in public/data
+LIVE_PORT=8789 npm run dev:live &   # the Live relay (C2 alerts; C4 tiers are local)
+npm run journeys:run -- --ids C1,C2,C4,V1,V2 --seed 333 --theme light --out qa/journeys/run-1
+```
+
+Chromium, 390×844, light or dark (`--theme`). Each task gets a fresh
+page, drives search → tap result → read the card exactly as a rider
+would, and records a per-step trace (the four cognitive-walkthrough
+questions plus a think-aloud, the action, a screenshot) in
+`<out>/results.json`, with `<out>/report.md` sorted confident-wrong
+first. Options: `--at ISO` (simulated rider instant; default the next
+weekday service date at 10:07 in the feed's time zone, held with
+Playwright's clock as in `qa/departures.mjs`), `--now` (everything at
+the real instant), `--base URL` (default `checkURL()`), `--out DIR`
+(default `qa/.scratch/journeys/run-<stamp>`).
 
 ## Answer shapes and grading
 
@@ -131,6 +155,11 @@ because address search is not built; its expected answer (routes within a
 stations/routes, built segment by segment in the test) and GTFS-RT bytes
 encoded by a hand-written protobuf encoder in the test — so the decoder is
 checked against an independent writer, not against the build's own decoder.
+`test/journeys-harness.test.mjs` (13 tests) covers the harness's pure side:
+card-clock transcription (12-hour edges, live-relative refusal), tier
+boundaries (16 min is not 15-or-better), picking the named route's row over
+the first row, the simulated-time zone conversion, and the not-gradable
+dispatch for A1–A3/R3. Both files run under `npm run check:journeys`.
 
 - **Known-good controls with hand-computed truth:** e.g. the next `10`
   departure at the fixture stop at 10:07 is 10:15; the last is 21:17;
@@ -168,16 +197,50 @@ answers graded `unanswered`; the C4 90-minute window broke at midnight;
 A3 listed buses among the "next trains". Generation takes ~50 s on the
 full feed (headways are recomputed per route; memoised within a run).
 
+## Drivers, times and not-gradable tasks
+
+| Task | Driver (rider path) | Answer transcribed from |
+|---|---|---|
+| C1 | search the stop number, read the stop card | the named route's first clock on the card |
+| C2 | Live on, search the route, tap its alert badge if drawn | the popup headline, or `[]` when no badge is drawn for the route after a relay snapshot |
+| C4 | search the route; read the card + “Times through the week”, then Live on and read the restated card | “Every … min (now)” phrases → tiers |
+| V1 | search the airport station | the departure row headed to the prompt's destination |
+| V2 | search the hub station, expand “All departures and lines” | rail chips (lines) + departure headsigns (ends) |
+
+C2 is a now-answer: its route is picked by the seeded generation, but
+its expected alerts are recomputed from a fresh `Alerts.pb` at the
+driving instant. If the Live relay never delivers a snapshot within
+90 s, C2 returns `not-gradable` (environment), never a guessed “none”.
+
+A1–A3 (screen-reader journeys) and R3 (share-link round-trip) return
+`not-gradable` with a reason: keyboard reachability is not VoiceOver
+speech, and the `url-roundtrip` check has no driver yet. Tasks outside
+the start-small slice likewise return `not-gradable` until their
+drivers land (step 7). A driver error is `not-gradable` with the error
+kept in the trace, never a pass.
+
+Live-relative departure times (“4 min”, “Now”) cannot be graded as
+clocks and transcribe to no answer; the Network-mode cards the drivers
+read show scheduled clocks.
+
+## First end-to-end run (step 4): [RUN-1.md](RUN-1.md)
+
+Seed 333, light theme, 2026-12-14: C1, C2, C4, V1 `right`; V2 `wrong`.
+The V2 lines part is exact; its ends part fails the key's exact
+headsign-string set while naming every outbound terminal readably —
+a key-semantics finding recorded in RUN-1, not hidden by loosening
+the grader. The C2 tap-a-badge branch was verified against a route
+with a drawn detour alert (route 12 control shot in `run-1/shots/`).
+
 ## What comes next (#333 plan)
 
-3. **Harness** — Playwright on the Mac machine, per-step cognitive
-   walkthrough + trace + screenshots, reusing `qa/lib/page.mjs`; grades
-   through `gradeJourney`. A1–A3 and R3 wait on this, as does the
-   `url-roundtrip` check.
-4. **First end-to-end run** — 2 personas × 5 tasks (`START_SMALL_IDS`).
 5. **Random-exploration pass** against invariants.
 6. **Real-rider calibration**; then runbook + findings→issues (step 7) and
-   scaling to all 20 tasks.
+   scaling to all 20 tasks. Also open from Run 1: the V2 ends grading
+   by terminal station rather than raw headsign strings (answer-key
+   change, needs its own regression tests), a dark-theme run, and the
+   planted-fault build check in the issue's "Done when".
 
 Estimate spent so far: step 1 (answer key) + step 2 (task spec) ≈ the
-plan's 180 + 60 min. The harness (step 3, ≈240 min) is the next undone step.
+plan's 180 + 60 min; step 3 (harness) + step 4 (first run) ≈ the
+plan's 240 + 180 min. Steps 5–7 remain.
