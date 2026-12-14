@@ -24,7 +24,9 @@ The front page zooms continuously through built drawings, from the whole
 district to individual stops. The earlier Classic application is preserved
 on the [`classic-archive` branch](https://github.com/datapolitical/rtd-system-map/tree/classic-archive).
 Old `/classic/` links redirect to the current map. The development guide
-covers the [production page and the earlier zoom trial](docs/development.md).
+covers the [branches and the longer checks](docs/development.md), and
+[docs/architecture.md](docs/architecture.md) shows how the pieces fit
+together.
 
 **How it's built: [the design specification](DESIGN.md)**, also [in the
 wiki](https://github.com/datapolitical/rtd-system-map/wiki), one page per
@@ -33,19 +35,22 @@ behaves, and how it's checked.
 
 ### Run it
 
-You need Node 22 and Cloudflare's Wrangler CLI (`npm install -g wrangler`).
+You need Node 22. Wrangler and Playwright come with `npm install`.
 
 ```sh
-npm install        # also copies MapLibre and the font into public/vendor/
-npm run build:data # downloads RTD's public data into public/data/ (built here, not in git)
-npm run build      # checks the built site is whole and current (the publish check)
-npm run deploy     # uploads public/ to Cloudflare Pages: a preview from a branch, the live site from main
-npm run dev        # serves the site at http://127.0.0.1:8788
-npm run dev:live   # the Live relay, on 8789; the site finds it on its own
-npm test           # unit tests, plain Node, no browser
-npm run check      # current sheet map: health, interactions and old-link redirects
-npm run check:sheets # the longer sheet-map regression checks
+npm install                      # also copies MapLibre and the font into public/vendor/
+npx playwright install chromium  # the browser the checks use
+npm test                         # unit tests, plain Node, no browser
+npm run build:data               # downloads RTD's public data into public/data/ (built here, not in git)
+npm run dev                      # serves the site at http://127.0.0.1:8788
+npm run dev:live                 # the Live relay, on 8789; the site finds it on its own
+npm run check                    # current sheet map: health, interactions and old-link redirects
+npm run check:sheets             # the longer sheet-map regression checks
 ```
+
+The maintainer builds and deploys; a contributor opens a pull request and
+does not deploy. [CONTRIBUTING.md](CONTRIBUTING.md) covers the first-change
+path and the checks a pull request must pass.
 
 For parallel worktrees, set `PORT` and `LIVE_PORT` in both terminals, for example
 `PORT=8790 LIVE_PORT=8791 npm run dev` and
@@ -62,8 +67,8 @@ ports are assigned automatically. Stop both servers when finished.
 ### Design
 
 [DESIGN.md](DESIGN.md) is the source of truth for the objective, audience,
-data, map design, interface and milestones. Read it before changing the map,
-the interface or the data pipeline (CLAUDE.md says the same). When a decision
+data, map design, interface and milestones. Search it for the part you are
+changing; read [the principles](DESIGN.md#principles) first. When a decision
 changes, update it and add a line to docs/decision-log.md. Nothing about RTD's
 network is written into the code; the build derives it from RTD's data.
 
@@ -81,10 +86,26 @@ network is written into the code; the build derives it from RTD's data.
   It rebuilds nothing.
 - `functions/`: Pages Functions that connect the site to the relay.
 - `test/`: unit tests, run with `npm test`.
-- `qa/`: the current browser checks in `qa/checks/`, and the Classic-era
-  brief for a QA agent ([qa/BRIEF.md](qa/BRIEF.md)) with its findings.
-  `qa/classic/` holds historical checks and the renderer fixture used by
-  frozen-build regressions; it is outside the deployed `public/` directory.
+- `qa/`: the browser and data checks. [qa/README.md](qa/README.md) says which
+  folders are current-map checks, which are historical, and which are the
+  maintainer's agent tooling.
+
+### Automation (maintainer setup)
+
+These are for the maintainer's own workflow; a contributor does not need them.
+
+- `.github/workflows/agent.yml`, `.github/daily/`, `.claude/agents/` and
+  `opencode.json` run scheduled agent work.
+- `review/` is the phone review page, and `status/` is the live status page.
+  Their data and settings stay outside git.
+- `refresh/` sends the maintainer a phone alert when RTD's data changes.
+- The maintainer runs `npm run build` (the publish check) and then
+  `npm run deploy`; an outside contributor never needs either.
+- The `needs Chris` label asks the maintainer for a decision;
+  `made by:` records which model did the work.
+
+Every change still follows the rules in [CONTRIBUTING.md](CONTRIBUTING.md),
+whatever tool made it.
 
 ## Data
 

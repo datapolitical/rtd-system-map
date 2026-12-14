@@ -1,5 +1,16 @@
 # RTD system map
 
+> **Who this file is for.** Most of it describes the maintainer's agent setup
+> and is not needed to send a change. If you are an outside contributor, start
+> with [CONTRIBUTING.md](CONTRIBUTING.md). The rules every change follows are
+> the two "Never" paragraphs below (no real server or tailnet addresses, no
+> hardcoded RTD network facts), the evidence bar in
+> [docs/evaluation.md](docs/evaluation.md), and the branch boundaries in
+> [docs/development.md](docs/development.md). The status page, review page,
+> agent progress files, `.github/daily/`, `.claude/agents/`, `opencode.json`,
+> and the `needs Chris` and `made by:` labels belong to the maintainer's
+> automation and can be ignored.
+
 Read [DESIGN.md](DESIGN.md) before changing the map, interface, or data
 pipeline. It is the source of truth for the objective, audience, data sources,
 visual design, and milestones. If a decision changes, update DESIGN.md and add
@@ -70,7 +81,7 @@ we are" section from them (closed issues show as done).
   `main` owns the one continuous map; `classic-archive` preserves the earlier
   application. Do not merge the archive back into main or restore Classic
   under `public/`. The smooth-zoom trial is retired; `/zoom/` is gone, with no redirect.
-- `npm run check` checks the current sheet map. `check:classic*` requires an
+- `npm run check` checks the current sheet map. `classic:*` requires an
   explicitly selected archive server and never substitutes for a current-map check.
 
 - The bar is a map that is accurate first, then a pleasure to use, and

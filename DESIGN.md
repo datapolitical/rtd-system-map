@@ -1,5 +1,15 @@
 # RTD system map: design specification
 
+> **Who this document is for.** It is the project's specification and decision
+> record. Every change follows the [Principles](#principles), "Zero
+> maintenance", and the evidence bar in "Validation" and
+> [docs/evaluation.md](docs/evaluation.md). Some sections also describe the
+> maintainer's agent workflow (the status page, review page, agent progress
+> files, and the `needs Chris` and `made by:` labels); an outside contributor
+> can skip those. If you are sending your first change, start with
+> [CONTRIBUTING.md](CONTRIBUTING.md). This file is a reference to search, not
+> something to read from top to bottom.
+
 > Current implementation: `main` is the production continuous map, launched
 > 2026-12-05. The separate smooth-zoom trial is retired. Classic is preserved on
 > `classic-archive`; its older interface details below are historical or planned
@@ -8,9 +18,9 @@
 
 
 This is the source of truth for what this site is, who it is for, and how it
-should look and behave. Read it before changing the map, the interface, or the
-data pipeline. When a decision changes, update this file and add a line to the
-decision log in [docs/decision-log.md](docs/decision-log.md).
+should look and behave. Search it before changing the map, the interface, or
+the data pipeline. When a decision changes, update this file and add a line to
+the decision log in [docs/decision-log.md](docs/decision-log.md).
 
 The deployed front page zooms continuously from the whole district to street
 detail, using the build's drawings at several scales ("Five sheets"). Old
@@ -18,7 +28,37 @@ detail, using the build's drawings at several scales ("Five sheets"). Old
 Classic and fixed-sheet interface details elsewhere below describe the archive,
 earlier design stages or planned features.
 
+**Contents**
+
+- [Principles](#principles) — the six priorities, in order.
+- [Objective](#objective) — what the site is for and what opens.
+- [Who it is for](#who-it-is-for) — riders, people on the move, and the people who talk about the system.
+- [Why: the research behind these choices](#why-the-research-behind-these-choices) — moved to [docs/research.md](docs/research.md).
+- [Zero maintenance: RTD's changes flow through automatically](#zero-maintenance-rtds-changes-flow-through-automatically) — the three build rules.
+- [Non-goals](#non-goals) — what the site deliberately does not do.
+- [What people can do, in priority order](#what-people-can-do-in-priority-order) — the map, Live, tapping, other times, search, rail and transfers.
+- [Data](#data) — where every layer and schedule comes from.
+- [Map design](#map-design) — the drawing rules, from colors to labels.
+- [Five sheets](#five-sheets) — the five scales and how the page moves between them.
+- [Interface](#interface) — layout, opening state, panels, search and links.
+- [Installed on a phone](#installed-on-a-phone) — the Home Screen and browser behavior.
+- [Voice](#voice) — the words the map uses.
+- [Quality floor](#quality-floor) — the minimum for a change to be done.
+- [Design review rubric](#design-review-rubric) — the card a drawing change is checked on.
+- [Validation](#validation) — how the finished map is tried by a rider.
+- [V1 review](#v1-review-red-team-2026-11-01) and [V2 review](#v2-review-red-team-2026-11-07) — moved to [docs/red-team-reviews.md](docs/red-team-reviews.md).
+- [Architecture](#architecture) — how the build, the site and Live fit together.
+- [Unattended work](#unattended-work) — the maintainer's agent loop.
+- [Milestones](#milestones) — what each version is.
+- [Open questions](#open-questions) — decisions not yet made.
+- [Decision log](#decision-log) — moved to [docs/decision-log.md](docs/decision-log.md).
+- [Sources](#sources) — moved to [docs/sources.md](docs/sources.md).
+
 ## Principles
+
+**In short:** six priorities in order: accuracy, use, frequency, label
+ownership, calm, and looking designed. When two pull against each other, the
+higher one wins.
 
 Six principles, in priority order. When two of them pull against each other,
 the higher one wins (Chris, 2026-11-10). The sections named after each carry
@@ -65,6 +105,10 @@ The design review rubric scores a change against these (see "Design review
 rubric").
 
 ## Objective
+
+**In short:** open to all of Denver's transit, where it goes, how often it
+comes, and where you are. One tap turns it into Live, what is running right
+now.
 
 Open the site and see **all of Denver's transit** at a glance: where service
 goes, **how often** it comes, and where you are in relation to it. That's
@@ -148,6 +192,9 @@ you on the map.
 
 ## Who it is for
 
+**In short:** riders choosing service at a place, riders on the move who need
+what is running, and the people who explain the system to others.
+
 **People finding out what transit they can use** at a specific place:
 everyday riders (at home, at a new job), new residents, apartment hunters,
 occasional riders, visitors. They want the whole network and how often each
@@ -170,6 +217,9 @@ and every view can be shared as a link. They need no extra features.
 Moved verbatim to [docs/research.md](docs/research.md). Links are in [docs/sources.md](docs/sources.md).
 
 ## Zero maintenance: RTD's changes flow through automatically
+
+**In short:** derive the network from RTD's data, rebuild and look before
+publishing, and never let a bad update break the site.
 
 When RTD edits its map or publishes a new schedule, nobody should have to
 touch the code for routine changes: new or retired routes, a new rail line,
@@ -334,6 +384,9 @@ updated Oct 30"), so a stale map is visible to everyone.
 
 ## Non-goals
 
+**In short:** the site is not a trip planner, a fare seller or an account
+service. It links out for those jobs.
+
 - **Trip planning (A to B directions).** Google Maps and Transit do this well.
   Link out to them instead: place, stop, and "From here" panels have a
   Directions link that opens transit directions to that spot in Google Maps,
@@ -343,6 +396,9 @@ updated Oct 30"), so a stale map is visible to everyone.
   and every page says it is not affiliated with RTD.
 
 ## What people can do, in priority order
+
+**In short:** six rider jobs, in order: see the whole network, use Live, tap
+anything, look at other times, search, and understand rail and transfers.
 
 ### 1. See the whole network
 
@@ -619,6 +675,9 @@ drawn side by side, never on top of each other.
 - **Spanish.** The interface in Spanish, chosen from the device's language.
 
 ## Data
+
+**In short:** RTD's ArcGIS layers and GTFS supply the network, schedules and
+live vehicles; OpenStreetMap supplies the ground and place search.
 
 All data is public. The network, its schedules and its live trains come from
 RTD. Two things come from OpenStreetMap:
@@ -1211,6 +1270,10 @@ geocoder that allows cross-site requests, limited to the Denver region. RTD's
 own address layer covers only RTD facilities.
 
 ## Map design
+
+**In short:** four drawing rules serve the principles: trains in color, buses
+in ink; name what can be read as named; every mark earns its place; no name
+covers a line.
 
 Four rules shape the drawing, and each serves one of the numbered principles
 at the top of this document (see "Principles"): trains in color, buses in ink
@@ -2474,6 +2537,9 @@ state; its icon and tooltip show the mode a tap will choose.
 
 ## Five sheets
 
+**In short:** five drawings anchor the continuous map, from the whole district
+to street detail. The page cuts between them and interpolates widths and type.
+
 The five sheets are the cartographic anchors for the front page's continuous
 map. The build draws the whole district at 8.75 and the network at every
 whole zoom from 10 through 16. Each drawing serves from its own zoom to the
@@ -3130,6 +3196,9 @@ How it is built:
 
 ## Interface
 
+**In short:** one calm map, a few 44 px controls, panels that explain what was
+tapped, search, and shareable links.
+
 **Clean, at the quality of the best product design,** in this site's own
 look rather than anyone else's: nothing on screen without a job, a few
 controls all the same size (44 px), solid white with soft depth instead of
@@ -3528,6 +3597,9 @@ build for iOS 15 would still need device verification (#275).
 
 ## Installed on a phone
 
+**In short:** a web page that from the second launch feels like an app, with
+no native build and no app store.
+
 The site is a web page and stays one. On a phone it should be
 indistinguishable from an app from the second launch onward, and everything
 here is reachable from a URL: no app store, no native build, no Mac.
@@ -3643,6 +3715,9 @@ are deferred, not ruled out. See "Open questions".
 
 ## Voice
 
+**In short:** use riders' words, always say when, and never mix live service
+with scheduled service.
+
 - Name things the way riders do: "Every 10 min", "Rush hours only", "No
   Sunday service". Never "headway" or "runboard".
 - Say when. In Live, "Every 10 min now", "Not running now, starts 5:12am",
@@ -3656,6 +3731,9 @@ are deferred, not ruled out. See "Open questions".
   and GTFS feeds."
 
 ## Quality floor
+
+**In short:** the minimum for a change to be done: accurate, readable and
+smooth on a phone, in both themes, and working offline.
 
 - **Stable names:** a sheet keeps the station-name positions chosen by the
   build while it is panned. Screen edges and controls crop the drawing;
@@ -3863,6 +3941,9 @@ are deferred, not ruled out. See "Open questions".
 
 ## Design review rubric
 
+**In short:** one card per drawing change, with the Accurate, Legible and
+Smooth gates and ten rows scored from evidence, never invented.
+
 Every change to what the map draws is checked on this card before it is
 called done, and the card goes with it (Chris, 2026-11-08: "it has to be
 useful and look gorgeous"; "you should have clear design evaluation
@@ -3961,6 +4042,9 @@ QA step (updated 2026-11-21).
 
 ## Validation
 
+**In short:** a model acting as a new rider tries named tasks in a phone-size
+browser, and a confident wrong answer ranks worst.
+
 Before a version is called done, the agent tries the applicable tasks in a
 phone-size browser and measures completion, time and wrong answers. Physical
 device behavior is checked separately where the available tools cannot verify it.
@@ -4011,6 +4095,9 @@ Moved verbatim, together with the V2 review, to [docs/red-team-reviews.md](docs/
 Moved verbatim, together with the V1 review, to [docs/red-team-reviews.md](docs/red-team-reviews.md).
 
 ## Architecture
+
+**In short:** RTD data flows through one build into static sheets and tiles,
+while one Live relay polls RTD and pushes changes to open pages.
 
 ```
 hourly check (refresh/watch.mjs) ── RTD changed? ──> phone alert
@@ -4083,6 +4170,9 @@ explicitly enabled.
 
 ## Unattended work
 
+**In short:** the maintainer's worker and coordinator work through GitHub
+issues and labels. A contributor can skip this section.
+
 The map is worked on continuously in two halves that talk only through
 GitHub issue labels and comments, so either side can stop or restart
 without the other noticing.
@@ -4136,6 +4226,10 @@ terminals, structures and stations on top, so a builder checks their own
 work against the real structure before asking for evaluation.
 
 ## Milestones
+
+**In short:** V1, V2 and V3 were design stages on the way to the launched
+continuous map; the roadmap now runs Fixes, Next and Later, and a release
+follows the maintainer's sign-off.
 
 1. **V1, the layout (done 2026-11-01):** the full data build, with sources
    discovered from the Experience item, frequency tiers, and checks. RTD's
@@ -4407,6 +4501,10 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
 `v2.0` tag.
 
 ## Open questions
+
+**In short:** the decisions still open (combined-service threshold, alert
+filtering, vehicle zoom, names and director districts) stay here with their
+evidence; resolved ones stay as history.
 
 - **Shared streets by combined frequency (decided 2026-11-08):** each
   street is drawn once at the rider's combined rate (see "Bus routes"). The

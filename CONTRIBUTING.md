@@ -38,9 +38,10 @@ npm run check                    # in a second terminal, with npm run dev runnin
 `npm run build:data` needs the internet and no keys. `npm run check` runs
 the current map in Chromium in light and dark: health at every sheet scale,
 route selection, theme switching, reload, Escape and old links.
-[docs/development.md](docs/development.md) explains the branches and the
-longer checks, and [qa/checks/README.md](qa/checks/README.md) lists every
-check.
+[docs/architecture.md](docs/architecture.md) shows how the pipeline and the
+folders fit together, [docs/development.md](docs/development.md) explains the
+branches and the longer checks, and [qa/checks/README.md](qa/checks/README.md)
+lists every check.
 
 Work on a branch from `main`. Open the pull request against `main`.
 
