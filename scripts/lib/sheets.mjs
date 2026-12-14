@@ -221,6 +221,14 @@ export const SIZES = {
   // zoom 14, where the curve cut across the corner and the line read as running
   // diagonally off its street.
   busCornerMetres: 12,
+  // A street's own bends, smoothed in `filleted` over `busTurn` px, may move a
+  // point at most this far from its street on the ground (#516): at zoom 13-14
+  // the pixel window is most of a block ramp, and smoothing a hairpin bend
+  // over it drew a hook across the block corner (the pink ramp hook west of
+  // the Union Station chips). Bounded in metres, not dropped, so a gentle
+  // curve still reads smooth. Never binds on the wide sheets, where the
+  // window is already a fraction of this.
+  busBendMetres: 12,
   // A turnaround sweep (`arced`) is the drawing's own smoothing, so it may
   // move a line at most this far from the street it runs on, on the ground
   // (#516): bounded only by the rail clearance in pixels it redrew a street
@@ -234,6 +242,14 @@ export const SIZES = {
   // the zoom 14-15 drawings, where that cut was measured; the closer drawing
   // already draws the turn within metres.
   busRoundMetres: 6,
+  // A street kept after a parallel one folds into it is drawn midway between
+  // the two, so the pull toward the folded street may move it at most this far
+  // on the ground (#516): on the wide sheets the merge distance is most of a
+  // downtown block, and the halfway pull stair-stepped a straight street (the
+  // Market St diagonal, #516 knot) across the blocks beside it, vertices more
+  // than 100 m from any street. The pull is capped toward the kept street's
+  // own line instead of being dropped, so a divided road still middles.
+  busPullMetres: 20,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
@@ -2628,9 +2644,18 @@ export function arced(streets, away = () => Infinity, clear = 0, along = Infinit
  * straight still bend (an L, a loop's corner), the bend is rounded: both are cut back by up to
  * `radius` pixels and joined by a curve, and a third street meeting them there ends on its
  * middle. A corner where a street carries straight on, or where four or more meet, is left.
- * Each street's own bends are smoothed over half that, so a curve has no facets.
+ * Each street's own bends are smoothed over half that, so a curve has no facets. With
+ * `bendMax`, no point is moved farther than that many pixels from where it was, by the
+ * corner rounding or by the smoothing of its own bends (#516): a pixel-sized turn radius
+ * is most of a block on the wide sheets, where the curve cut across the corner and read
+ * as going diagonally off its street.
  */
-export function filleted(streets, radius) {
+export function filleted(streets, radius, bendMax = Infinity) {
+  const clamp = (p, o) => {
+    const dx = p[0] - o[0], dy = p[1] - o[1];
+    const d = Math.hypot(dx, dy);
+    return d > bendMax && d > 0 ? [o[0] + (dx / d) * bendMax, o[1] + (dy / d) * bendMax] : p;
+  };
   const edges = cornered(streets).map((e) => ({ ...e, path: e.st.path.map((p) => [...p]) }));
   const at = new Map();
   edges.forEach((e, i) => { if (e.a !== e.b) for (const k of [e.a, e.b]) at.set(k, [...(at.get(k) ?? []), i]); });
@@ -2661,7 +2686,7 @@ export function filleted(streets, radius) {
     const [p, q] = [pointAlong(px, reach), pointAlong(py, reach)];
     const bez = (t) => [0, 1].map((j) => (1 - t) * (1 - t) * p[j] + 2 * (1 - t) * t * c[j] + t * t * q[j]);
     const steps = 8;
-    const half = (from, to) => Array.from({ length: steps + 1 }, (_, i) => bez(from + ((to - from) * i) / steps));
+    const half = (from, to) => Array.from({ length: steps + 1 }, (_, i) => clamp(bez(from + ((to - from) * i) / steps), c));
     const mid = bez(0.5);
     put(best.x, k, [...half(0.5, 0), ...partOf(px, reach, length(px)).slice(1)]);
     put(best.y, k, [...half(0.5, 1), ...partOf(py, reach, length(py)).slice(1)]);
@@ -2673,7 +2698,12 @@ export function filleted(streets, radius) {
     }
   }
   // Each street's own bends are smoothed the same way, so a curve has no facets; ends stay put.
-  return edges.map((e) => ({ ...e.st, path: e.path.length > 2 ? simplify(rounded(e.path, radius / 2), 0.2) : e.path }));
+  // The smoothing moves a point at most `bendMax` pixels from where it was (#516).
+  return edges.map((e) => {
+    if (e.path.length <= 2) return { ...e.st, path: e.path };
+    const smoothed = rounded(e.path, radius / 2, bendMax);
+    return { ...e.st, path: simplify(smoothed, 0.2) };
+  });
 }
 
 /**
@@ -3010,7 +3040,11 @@ export function stationWays(bus, streets, stations, marks, stops, sheet, walls =
       const drawn = bus.filter((st) => String(st.routes).split(' ').includes(route));
       if (!drawn.length) continue;
       const reached = Math.min(...drawn.map((st) => nearest(st.path, here).d));
-      if (reached - dist(bay.at, here) < gain) continue;
+      // Already there only if the drawn street actually passes the bay: a
+      // street that folds back short of it can still come within `gain` of
+      // the bay's distance from the station, and a turn into the bays that
+      // stops there would leave the route short (#516).
+      if (reached - dist(bay.at, here) < gain && drawn.some((st) => nearest(st.path, bay.at).d <= SIZES.busSnap)) continue;
       // The shortest way along the route's streets from there to one the sheet draws it on.
       const best = new Map([[bay, { d: 0 }]]);
       const open = [bay];
@@ -3122,6 +3156,10 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   const joined = new Set();
   for (const { a, b } of pairs.sort((x, y) => x.d - y.d)) {
     if (joined.has(a) || joined.has(b)) continue;
+    // A street that already passes the end it would join to is there already:
+    // joining draws it out and back along itself, a spike a rider reads as a
+    // hairpin (#516). The end is left for the walk below, which agrees.
+    if (nearest(a.e.path, b.p).d <= 0.5 || nearest(b.e.path, a.p).d <= 0.5) continue;
     joined.add(a).add(b);
     if (a.end) a.e.path.push(b.p); else a.e.path.unshift(b.p);
     a.e.len = length(a.e.path);
@@ -3143,6 +3181,10 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
         if (hit.d <= walkTo && (!best || hit.d < best.d)) best = hit;
       }
       if (!best) continue;
+      // A street that already passes the point it would be led to is there
+      // already: leading its end back to it draws the street out and back
+      // along itself, a spike a rider reads as a hairpin (#516).
+      if (nearest(x.e.path, best.at).d <= 0.5) continue;
       if (x.end) x.e.path.push(best.at); else x.e.path.unshift(best.at);
       x.e.len = length(x.e.path);
     }
@@ -3214,8 +3256,21 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // (then the longer) is kept and carries the other's routes. Streets that meet end to end
   // are never folded into each other, so no street gains a gap.
   const cell = mergeDistance(sheet, lat);
-  // The merge-distance rounding's reach on the ground, on the zoom 14-15 drawings (#82).
-  const roundMax = sheet.zoom >= 14 && sheet.zoom <= 15 ? SIZES.busRoundMetres * perMetre : Infinity;
+  // The merge-distance rounding's reach on the ground (#82 stage 3, #516).
+  // It was bounded only on the zoom 14-15 drawings, where the cut was
+  // measured. On the wide sheets the merge distance is most of a downtown
+  // block, and averaging across it is what stair-stepped the Market St
+  // diagonal (#516 knot): a point may move at most busRoundMetres, never
+  // below a pixel, which would switch the rounding off where the tidies
+  // downstream are tuned with it on. From zoom 12 to 13 the bound is not
+  // applied: there a turn into a station's bays is shorter than the merge
+  // distance, and the bay-turn tidies (#308) fold it back on itself unless
+  // its corner is smoothed over the full window; the zoom 12 drawing was
+  // verified clean at Union Station as it stands (qa/516-chris-view). On
+  // the zoom 14-15 drawings the bound is exactly busRoundMetres, as before.
+  const roundMax = sheet.zoom >= 14 && sheet.zoom <= 15 ? SIZES.busRoundMetres * perMetre
+    : (sheet.zoom < 12 || sheet.zoom >= 13) ? Math.max(1, SIZES.busRoundMetres * perMetre)
+    : Infinity;
   const step = Math.min(2, cell / 3);
   const grid = new Map();
   const at = (p, dx = 0, dy = 0) => `${Math.floor(p[0] / cell) + dx},${Math.floor(p[1] / cell) + dy}`;
@@ -3308,13 +3363,21 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     }
   }
   // Move each kept street to the middle of what was folded into it, then bring the streets
-  // that met at a corner back to one point.
+  // that met at a corner back to one point. The move toward the middle is capped on the
+  // ground (`busPullMetres`, #516), never below a pixel: a folded neighbour a
+  // block away must not pull this street half a block off its own line, which
+  // on the wide sheets bent a straight street into a staircase across the
+  // blocks; and below a pixel the pull would vanish where the widest sheets
+  // draw a divided road as one line by middling it.
+  const pullMax = Math.max(1, SIZES.busPullMetres * perMetre);
   for (const e of kept) {
     e.moved = e.pts.map((w, i) => {
       const from = e.pull[i];
       if (!from) return w.p;
       const mid = [from.reduce((x, q) => x + q[0], 0) / from.length, from.reduce((y, q) => y + q[1], 0) / from.length];
-      return lerp(w.p, mid, 0.5);
+      const to = lerp(w.p, mid, 0.5);
+      const d = dist(w.p, to);
+      return d > pullMax && d > 0 ? lerp(w.p, to, pullMax / d) : to;
     });
   }
   const corners = new Map();
@@ -3424,7 +3487,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // of its street on the ground (#516): the clearance in pixels is ~50 m at
   // zoom 14, and a sweep that far off its street draws the route elsewhere.
   const railClear = SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3;
-  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, railClear, Math.min(railClear, SIZES.busSweepMetres * perMetre)), Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre)), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, railClear, Math.min(railClear, SIZES.busSweepMetres * perMetre)), Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre), SIZES.busBendMetres * perMetre), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
   // Restore joins only after the loop/strip cleanup: letting a new link close a strip
   // during that cleanup can move its other routes onto the wrong side. Its source ends
   // were neighbors before welding; find their final ends and keep all existing streets.
