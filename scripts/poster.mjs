@@ -150,10 +150,10 @@ async function openingRanges(view, earlyJson, archiveList) {
     pos = pos + count; // skip runLengths (same varint walk would be longer; recompute below properly)
     // Re-walk properly: runLengths, then lengths, then offsets.
     let at = rd(raw, 0)[1]; const take = (n2) => { const out = []; for (let i = 0; i < n2; i++) { const [v, p2] = rd(raw, at); at = p2; out.push(v); } return out; };
-    take(count); take(count); const L = take(count), O = take(count);
+    const runsArr = take(count); take(count); const L = take(count), O = take(count);
     let prevEnd = tileOff;
     const abs = new Map();
-    for (let i = 0; i < count; i++) { const o = O[i] === 0 ? prevEnd : tileOff + O[i] - 1; abs.set(ids[i], o); prevEnd = o + L[i]; lens[i] = L[i]; offs[i] = o; }
+    for (let i = 0; i < count; i++) { const o = O[i] === 0 ? prevEnd : tileOff + O[i] - 1; if (runsArr[i] > 0) abs.set(ids[i], o); prevEnd = o + L[i]; lens[i] = L[i]; offs[i] = o; }
     for (const t of list) {
       const id = zxyId(t.z, t.x, t.y), start = abs.get(id);
       if (start != null) ranges[t.path] = [file, start, start + lens[ids.indexOf(id)] - 1, tileComp];

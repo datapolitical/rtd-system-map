@@ -134,7 +134,6 @@ const readEarly = async (plain, signal) => {
   return isTile(path) && notTile(data) ? new ArrayBuffer(0) : data;
 };
 let routeStopData = { type: 'FeatureCollection', features: [] };
-let pruneCounter = 0;
 const readRouteStops = routeStopSource(new URL('../../data/route-stops.geojson', import.meta.url));
 let stopRequest = 0;
 let stopStatus = '';
@@ -164,17 +163,9 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
       if (saved) return { data: await saved.arrayBuffer() };
       throw error;
     }
-    if (data.byteLength) {
-      try {
-        const cache = await caches.open('sheets-tiles-v3');
-        await cache.put(plain, new Response(data));
-        pruneCounter += 1;
-        if (pruneCounter % 50 === 0) {
-          const keys = await cache.keys();
-          for (const old of keys.slice(0, Math.max(0, keys.length - 3000))) await cache.delete(old);
-        }
-      } catch { /* Cache Storage can be unavailable or full; the downloaded tile still works. */ }
-    }
+    // No per-tile copy into sheets-tiles-v3: the service worker's range cache already
+    // holds these bytes for repeat visits, and writing/scanning a second whole-tile
+    // cache on the pan/zoom path cost time on every tile (review of PR #577).
     return { data };
   }
   const early = window.early?.[path];

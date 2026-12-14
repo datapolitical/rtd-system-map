@@ -673,7 +673,7 @@
           const abs = new Map();
           for (let i = 0; i < count; i++) {
             const o = offs[i] === 0 ? prevEnd : tileOff + offs[i] - 1;
-            abs.set(ids[i], o);
+            if (runs[i] > 0) abs.set(ids[i], o);
             prevEnd = o + lens[i];
           }
           for (const t of list) {
