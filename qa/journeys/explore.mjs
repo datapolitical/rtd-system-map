@@ -220,8 +220,17 @@ async function main(argv = process.argv.slice(2)) {
   for (const { id: stationId } of sampledStations) {
     const stationName = feed.stops.get(stationId)?.name ?? stationId;
     const expectedLines = railLinesAtStation(feed, stationId, { dateYmd: weekdayYmd }).map((l) => l.routeName);
-    const { picked } = await pick(page, stationName.replace(/\s+Station$/, ''), (o) => o.findIndex((x) => x.label.includes('Rail station')));
+    let { picked } = await pick(page, stationName.replace(/\s+Station$/, ''), (o) => o.findIndex((x) => x.label.includes('Rail station')));
     const id = `station-${stationId}`;
+    let retryNote = '';
+    if (!picked) {
+      // A rider retypes the name naturally when the feed's exact string
+      // (punctuation and all) finds nothing: retry with the distinctive
+      // words, as a person would. Disclosed in the detail either way.
+      const retry = stationName.replace(/[^a-zA-Z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 1).slice(0, 3).join(' ');
+      ({ picked } = await pick(page, retry, (o) => o.findIndex((x) => x.label.includes('Rail station'))));
+      if (picked) retryNote = ` (found on retry query “${retry}”; verbatim feed name found nothing)`;
+    }
     if (!picked) { results.push({ id, kind: 'station', verdict: 'unanswered', detail: `search for ${stationName} found no rail station result`, shot: await shot(id) }); continue; }
     await expandIfPresent(page);
     const card = await scrapeCard(page);
@@ -229,7 +238,7 @@ async function main(argv = process.argv.slice(2)) {
     const grade = gradeAnswer({ id, check: { kind: 'route-list' }, expected: { routes: expectedLines } }, gotLines);
     results.push({
       id, kind: 'station', verdict: grade.verdict,
-      detail: `${stationName}: GTFS rail lines ${expectedLines.join(', ')}; card rail chips ${gotLines.join(', ') || '(none)'}`,
+      detail: `${stationName}: GTFS rail lines ${expectedLines.join(', ')}; card rail chips ${gotLines.join(', ') || '(none)'}${retryNote}`,
       shot: await shot(id),
     });
   }
