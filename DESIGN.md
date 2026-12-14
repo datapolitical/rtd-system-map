@@ -2821,7 +2821,10 @@ How it is built:
   stops a few pixels apart (gates either side of a highway), meet at one
   point. An end with none of its stops that near is a spur in the data, and
   the run back to the street it leaves is not drawn when it is shorter than
-  1.6 km. Stop and station symbols are unchanged.
+  1.6 km. Stop and station symbols are unchanged. Where a street ends at a
+  station on the rail it crosses, the line is not given the pass-under gap
+  there: the station's mark already covers the crossing, and the halo's gap
+  would leave the line short of the mark it ends at (#586).
 - **The express** (the Flatiron Flyer, FF) is drawn in rose. Which routes
   get it follows RTD's route category: the routes in the service category
   RTD files the FF under in its routes layer, read by the build

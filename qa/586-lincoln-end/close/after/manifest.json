@@ -1,0 +1,282 @@
+[
+  {
+    "place": "Lincoln Station",
+    "c": [
+      39.545363,
+      -104.869546
+    ],
+    "z": 15,
+    "stem": "lincoln-z15",
+    "theme": "light",
+    "file": "lincoln-z15-light.png",
+    "ms": 5867,
+    "errors": [],
+    "zoom": 15,
+    "center": [
+      -104.869546,
+      39.545363
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Lincoln Station",
+    "c": [
+      39.545363,
+      -104.869546
+    ],
+    "z": 15,
+    "stem": "lincoln-z15",
+    "theme": "dark",
+    "file": "lincoln-z15-dark.png",
+    "ms": 3981,
+    "errors": [],
+    "zoom": 15,
+    "center": [
+      -104.869546,
+      39.545363
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Lincoln Station",
+    "c": [
+      39.545363,
+      -104.869546
+    ],
+    "z": 16,
+    "stem": "lincoln-z16",
+    "theme": "light",
+    "file": "lincoln-z16-light.png",
+    "ms": 3246,
+    "errors": [],
+    "zoom": 16,
+    "center": [
+      -104.869546,
+      39.545363
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Lincoln Station",
+    "c": [
+      39.545363,
+      -104.869546
+    ],
+    "z": 16,
+    "stem": "lincoln-z16",
+    "theme": "dark",
+    "file": "lincoln-z16-dark.png",
+    "ms": 3245,
+    "errors": [],
+    "zoom": 16,
+    "center": [
+      -104.869546,
+      39.545363
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Lincoln Station",
+    "c": [
+      39.545363,
+      -104.869546
+    ],
+    "z": 16.6,
+    "stem": "lincoln-z16.6",
+    "theme": "light",
+    "file": "lincoln-z16.6-light.png",
+    "ms": 3702,
+    "errors": [],
+    "zoom": 16.6,
+    "center": [
+      -104.869546,
+      39.545363
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Lincoln Station",
+    "c": [
+      39.545363,
+      -104.869546
+    ],
+    "z": 16.6,
+    "stem": "lincoln-z16.6",
+    "theme": "dark",
+    "file": "lincoln-z16.6-dark.png",
+    "ms": 2922,
+    "errors": [],
+    "zoom": 16.6,
+    "center": [
+      -104.869546,
+      39.545363
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Peoria Station",
+    "c": [
+      39.767433,
+      -104.851101
+    ],
+    "z": 16.6,
+    "stem": "peoria-z16.6",
+    "theme": "light",
+    "file": "peoria-z16.6-light.png",
+    "ms": 2949,
+    "errors": [],
+    "zoom": 16.6,
+    "center": [
+      -104.851101,
+      39.767433
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Peoria Station",
+    "c": [
+      39.767433,
+      -104.851101
+    ],
+    "z": 16.6,
+    "stem": "peoria-z16.6",
+    "theme": "dark",
+    "file": "peoria-z16.6-dark.png",
+    "ms": 3239,
+    "errors": [],
+    "zoom": 16.6,
+    "center": [
+      -104.851101,
+      39.767433
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Pecos Junction",
+    "c": [
+      39.805136,
+      -105.005037
+    ],
+    "z": 16.6,
+    "stem": "pecos-z16.6",
+    "theme": "light",
+    "file": "pecos-z16.6-light.png",
+    "ms": 3189,
+    "errors": [],
+    "zoom": 16.6,
+    "center": [
+      -105.005037,
+      39.805136
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Pecos Junction",
+    "c": [
+      39.805136,
+      -105.005037
+    ],
+    "z": 16.6,
+    "stem": "pecos-z16.6",
+    "theme": "dark",
+    "file": "pecos-z16.6-dark.png",
+    "ms": 3284,
+    "errors": [],
+    "zoom": 16.6,
+    "center": [
+      -105.005037,
+      39.805136
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Nederland High School",
+    "c": [
+      39.9536,
+      -105.52548
+    ],
+    "z": 16.6,
+    "stem": "nederland-z16.6",
+    "theme": "light",
+    "file": "nederland-z16.6-light.png",
+    "ms": 3177,
+    "errors": [],
+    "zoom": 16.6,
+    "center": [
+      -105.52548,
+      39.9536
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Nederland High School",
+    "c": [
+      39.9536,
+      -105.52548
+    ],
+    "z": 16.6,
+    "stem": "nederland-z16.6",
+    "theme": "dark",
+    "file": "nederland-z16.6-dark.png",
+    "ms": 3545,
+    "errors": [],
+    "zoom": 16.6,
+    "center": [
+      -105.52548,
+      39.9536
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Pine Junction",
+    "c": [
+      39.5186,
+      -105.1172
+    ],
+    "z": 16.6,
+    "stem": "pinejunction-z16.6",
+    "theme": "light",
+    "file": "pinejunction-z16.6-light.png",
+    "ms": 2652,
+    "errors": [],
+    "zoom": 16.6,
+    "center": [
+      -105.1172,
+      39.5186
+    ],
+    "moving": false,
+    "loaded": true
+  },
+  {
+    "place": "Pine Junction",
+    "c": [
+      39.5186,
+      -105.1172
+    ],
+    "z": 16.6,
+    "stem": "pinejunction-z16.6",
+    "theme": "dark",
+    "file": "pinejunction-z16.6-dark.png",
+    "ms": 2540,
+    "errors": [],
+    "zoom": 16.6,
+    "center": [
+      -105.1172,
+      39.5186
+    ],
+    "moving": false,
+    "loaded": true
+  }
+]
