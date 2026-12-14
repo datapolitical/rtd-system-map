@@ -84,6 +84,7 @@ export async function writeSheets(dir) {
     wider = { zoom: sheet.zoom, features: drawn.features };
     const { nameHandover = [] } = drawn;
     delete drawn.nameHandover;
+    delete drawn.nameOptions;
     streetNames.push(...nameHandover);
     if (nameHandover.length) {
       const n = (outcome) => nameHandover.filter((e) => e.outcome === outcome).length;

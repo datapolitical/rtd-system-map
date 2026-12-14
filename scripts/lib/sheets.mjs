@@ -1697,12 +1697,19 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     const options = new Map();
     const betterOption = (a, b) => !b || a.railHits < b.railHits
       || (a.railHits === b.railHits && (a.hits < b.hits || (a.hits === b.hits && a.score < b.score)));
-    // Hard constraints first: no rail ink, then no name collision, then the side chosen across
-    // zooms, then a kept wider side, then the drawing's own cost.
+    // Hard constraints first: no rail ink, then no name collision. The side chosen across
+    // zooms is then a strong bias carried in the score (SIDE_COST on any other side), not
+    // an absolute: a clear opposite side wins where the chosen one is heavily obstructed
+    // (the score gap beats the cost), and a picked-route second place can leave it the
+    // same way. Within one side (or with no chosen side), a kept wider side still settles
+    // the place before the drawing's own cost.
     const betterPlacement = (a, b) => {
       if (a.railHits !== b.railHits) return a.railHits < b.railHits;
       if (a.hits !== b.hits) return a.hits < b.hits;
-      if (a.pref !== b.pref) return a.pref;
+      if (a.pref !== b.pref) {
+        if (a.score !== b.score) return a.score < b.score;
+        return a.pref;
+      }
       if (a.keep !== b.keep) return a.keep;
       return a.score < b.score;
     };
@@ -1823,7 +1830,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
       const letters = row.map((l, i) => ({ route: l.route, color: l.color, ink: inkOn(l.color), at: [left + r + i * (2 * r + 2), b.box[1] + b.tall + 3 + r] }));
       // The arrow turns to the end itself, clockwise from east in degrees, as MapLibre turns an icon.
       const arrow = b.arrow && { at: b.arrow, turn: Math.round((Math.atan2(mid[1] - b.arrow[1], mid[0] - b.arrow[0]) * 180) / Math.PI) };
-      const result = { text: b.text, box: b.box, anchor: b.anchor, offset: b.offset, justify, letters, arrow, hits: b.hits };
+      const result = { text: b.text, box: b.box, anchor: b.anchor, offset: b.offset, justify, letters, arrow, hits: b.hits,
+        ...(pref && b.anchor !== pref ? { sideWhy: `the side chosen across zooms (${pref}) is not clear here; placed ${b.anchor}` } : {}) };
       return result;
     };
     const { hits, ...chosen } = finish(best);
@@ -5499,7 +5507,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       const nameSize = n.minor ? SIZES.nameMinor : SIZES.name[sheet.id];
       const offset = rail ? place.offset.map((v, i) => v + attachment.shift[i] / nameSize) : place.offset;
       features.push(feature({ kind: 'station', shape: 'name', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines, minor: n.minor, text: place.text, anchor: place.anchor, side: place.anchor, offset, justify: place.justify, nid,
-        ...(k === 0 && n.sideWhy ? { sideWhy: n.sideWhy } : {}),
+        ...((place.sideWhy ?? (k === 0 ? n.sideWhy : null)) ? { sideWhy: place.sideWhy ?? n.sideWhy } : {}),
         bx: rail ? bx.split(',').map((v, i) => fixed(Number(v) + attachment.shift[i % 2])).join(',') : bx, ...tag },
         { type: 'Point', coordinates: back(attachment.center) }));
       // On the whole district a name's letters are held to it in pixels, at its station: the page

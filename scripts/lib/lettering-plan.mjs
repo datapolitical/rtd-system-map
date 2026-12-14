@@ -489,6 +489,29 @@ function *alignmentPlacements(stop, zoom) {
  * left for that integration, not guessed here.
  */
 export function carryLettering(freshPlan, { streetNames = [] } = {}) {
+  // The side chosen across zooms, where the drawing itself named it: a stop that could
+  // not take that side carries the drawing's own reason naming it (sheets.mjs prefers
+  // each name's joint side and records why it left it). Parse only that; never guess the
+  // chosen side from a neighbouring stop's side, which may itself be the deviation.
+  const chosenSide = new Map();
+  for (const l of freshPlan.labels) {
+    if (l.kind !== 'station-name') continue;
+    for (const s of l.stops) {
+      const m = s.sideWhy?.match(/chosen across zooms \(([^)]+)\)/);
+      if (m) chosenSide.set(l.key, m[1]);
+    }
+  }
+  // The accurate side reason for a stop at `zoom` whose side differs from `wasSide`:
+  // the drawing's own reason when it gave one, else the known chosen side, else only
+  // the change itself — never a chosen-side claim the evidence does not support.
+  const accurateSideWhy = (key, wasSide, stop, zoom) => {
+    if (stop.sideWhy) return stop.sideWhy;
+    if (!wasSide || !stop.side || wasSide === stop.side) return null;
+    const pref = chosenSide.get(key);
+    if (pref && stop.side === pref) return `returns to the side chosen across zooms (${pref}) at zoom ${zoom}`;
+    if (pref) return `the side chosen across zooms (${pref}) is not clear at zoom ${zoom}; placed ${stop.side}`;
+    return `the side changes from ${wasSide} at zoom ${zoom}; placed ${stop.side}`;
+  };
   const labels = new Map();
   const freshLabels = new Map(freshPlan.labels.map((label) => [label.id, label]));
   const placedAs = new Map();
@@ -593,12 +616,16 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
       if (source.kind === 'station-name' && now && !source.partOf) {
         const moved = { ...now.stop };
         const sideChanged = old.stop.side && moved.side && old.stop.side !== moved.side;
+        const reasons = [];
         if (sideChanged) {
-          moved.sideWhy = moved.sideWhy ?? `the side chosen across zooms (${old.stop.side}) is not clear at zoom ${drawing.zoom}; placed ${moved.side}`;
-          moved.why = moved.sideWhy;
-        } else if (distanceAt(old.stop.at, moved.at, drawing.zoom) > MOVE_PX) {
-          moved.why = moved.why ?? `tracks its station's bar at zoom ${drawing.zoom}`;
+          moved.sideWhy = accurateSideWhy(source.key, old.stop.side, moved, drawing.zoom);
+          if (moved.sideWhy) reasons.push(moved.sideWhy);
         }
+        if (moved.text.replace(/\s+/g, ' ').length < old.stop.text.replace(/\s+/g, ' ').length)
+          reasons.push(`handover: the closer drawing changes the wording at zoom ${drawing.zoom}`);
+        if (!reasons.length && distanceAt(old.stop.at, moved.at, drawing.zoom) > MOVE_PX)
+          reasons.push(`tracks its station's bar at zoom ${drawing.zoom}`);
+        if (reasons.length) moved.why = moved.why ? [moved.why, ...reasons.filter((r) => r !== moved.why)].join('; ') : reasons.join('; ');
         const freshHits = room.hits(stopBox(moved, drawing.zoom));
         if (!freshHits.length) {
           take(source, moved, false);
@@ -617,6 +644,11 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
       };
       delete held.carried;
       delete held.why;
+      // The previous stop's side reason names that stop's zoom and place; a held stop
+      // must not inherit it verbatim. Keep only a reason the fresh stop gives for this
+      // same side at this zoom.
+      delete held.sideWhy;
+      if (now?.stop.sideWhy && held.side && held.side === now.stop.side) held.sideWhy = now.stop.sideWhy;
       if (now) {
         delete held.retained;
         if (now.stop.street) held.street = now.stop.street;
@@ -638,6 +670,8 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
       let fullReason = reason;
       if (now) {
         const moved = { ...now.stop, why: reason };
+        const sideWhy = accurateSideWhy(source.key, old.stop.side, moved, drawing.zoom);
+        if (sideWhy) moved.sideWhy = sideWhy;
         const freshHits = source.partOf ? [] : room.hits(stopBox(moved, drawing.zoom));
         if (!freshHits.length) {
           take(source, moved, false);
@@ -761,25 +795,87 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
   }
   // A repeated label (a line's letter, a route list, a street name) may lose the copy at
   // one place while another copy of the same identity starts on the next drawing. Record
-  // that as a handover to the nearest such copy, rather than as an unexplained loss (#331).
+  // that as a handover to another copy, rather than as an unexplained loss (#331).
   // Station names are not repeated: they keep the ordinary handover rules above.
+  // The copies are matched together, not one greedy label at a time: the first ending
+  // copy must not take the only candidate a later copy can reach (290/250/690/150 px:
+  // A1 to B1 150, A1 to B2 290, A2 to B1 250, A2 to B2 out of reach) and leave it with a
+  // spurious gave-way when a fault-free assignment exists. Within each same-key group
+  // at each zoom, take a minimum-cost matching of the most pairs within 300 px.
   const repeated = new Set(['line-letter', 'route-list', 'street-name']);
   const nextZoom = new Map(freshPlan.drawings.slice(1).map((d, i) => [freshPlan.drawings[i].zoom, d.zoom]));
+  const hasChild = new Set(out.filter((c) => c.parent).map((c) => c.parent));
+  const groups = new Map();
+  const groupOf = (kind, key, zoom) => {
+    const k = `${kind}\0${key}\0${zoom}`;
+    let g = groups.get(k);
+    if (!g) groups.set(k, (g = { zoom, ends: [], starts: [] }));
+    return g;
+  };
   for (const l of out) {
-    if (!repeated.has(l.kind) || l.to === lastZoom) continue;
-    if (out.some((c) => c.parent === l.id)) continue;
+    if (!repeated.has(l.kind) || l.to === lastZoom || hasChild.has(l.id)) continue;
     const zoom = nextZoom.get(l.to);
-    let best = null;
-    for (const c of out) {
-      if (c === l || c.kind !== l.kind || c.key !== l.key || c.from !== zoom || c.parent) continue;
+    if (zoom == null) continue;
+    groupOf(l.kind, l.key, zoom).ends.push(l);
+  }
+  for (const c of out) {
+    if (!repeated.has(c.kind) || c.parent) continue;
+    const g = groups.get(`${c.kind}\0${c.key}\0${c.from}`);
+    if (g) g.starts.push(c);
+  }
+  for (const { zoom, ends, starts } of groups.values()) {
+    if (!ends.length || !starts.length) continue;
+    const E = ends.length, S = starts.length, SRC = 0, SNK = 1 + E + S;
+    const graph = Array.from({ length: SNK + 1 }, () => []);
+    const link = (a, b, cap, cost) => {
+      const f = { to: b, rev: graph[b].length, cap, cost };
+      graph[b].push({ to: a, rev: graph[a].length, cap: 0, cost: -cost });
+      graph[a].push(f);
+      return f;
+    };
+    for (let i = 0; i < E; i++) link(SRC, 1 + i, 1, 0);
+    for (let j = 0; j < S; j++) link(1 + E + j, SNK, 1, 0);
+    const edgeRef = ends.map((l, i) => starts.map((c, j) => {
       const d = distanceAt(l.stops.at(-1).at, c.stops[0].at, zoom);
-      if (!best || d < best.d) best = { c, d };
+      return d <= 300 ? link(1 + i, 1 + E + j, 1, d) : null;
+    }));
+    // Successive shortest augmenting paths: each augmentation adds one matched pair at
+    // the cheapest remaining cost (Bellman-Ford, for the residual reverse edges).
+    for (;;) {
+      const dist = Array(SNK + 1).fill(Infinity), prevNode = Array(SNK + 1).fill(-1), prevEdge = Array(SNK + 1).fill(-1);
+      dist[SRC] = 0;
+      let changed = true;
+      for (let iter = 0; iter <= SNK && changed; iter++) {
+        changed = false;
+        for (let u = 0; u <= SNK; u++) {
+          if (!Number.isFinite(dist[u])) continue;
+          graph[u].forEach((e, ei) => {
+            if (e.cap > 0 && dist[e.to] > dist[u] + e.cost) { dist[e.to] = dist[u] + e.cost; prevNode[e.to] = u; prevEdge[e.to] = ei; changed = true; }
+          });
+        }
+      }
+      if (!Number.isFinite(dist[SNK]) || prevNode[SNK] < 0) break;
+      const seenPath = new Set();
+      let reaches = true;
+      for (let v = SNK; v !== SRC; v = prevNode[v]) {
+        if (v < 0 || seenPath.has(v)) { reaches = false; break; }
+        seenPath.add(v);
+      }
+      if (!reaches) break;
+      for (let v = SNK; v !== SRC; v = prevNode[v]) {
+        const e = graph[prevNode[v]][prevEdge[v]];
+        e.cap -= 1;
+        graph[v][e.rev].cap += 1;
+      }
     }
-    if (!best || best.d > 300) continue;
-    const reason = `handover: another copy of this ${l.kind} continues at zoom ${zoom}`;
-    best.c.parent = l.id;
-    best.c.stops[0].why ??= reason;
-    l.why = l.why ? `${reason}; ${l.why}` : reason;
+    ends.forEach((l, i) => starts.forEach((c, j) => {
+      const e = edgeRef[i][j];
+      if (!e || e.cap !== 0) return;
+      const reason = `handover: another copy of this ${l.kind} continues at zoom ${zoom}`;
+      c.parent = l.id;
+      c.stops[0].why ??= reason;
+      l.why = l.why ? `${reason}; ${l.why}` : reason;
+    }));
   }
   return { ...freshPlan, version: 2, placement: 'carried', labels: out };
 }
