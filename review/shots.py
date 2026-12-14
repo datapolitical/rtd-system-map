@@ -303,17 +303,27 @@ def comments_by_target(home: Path = HOME) -> dict:
 # {
 #   "title": "...", "intro": "...", "status": "...",          plain text
 #   "ask": "What Chris must do or decide, and how to answer",  REQUIRED
+#   "commit": "<40-hex build commit the pictures show>",       REQUIRED (#607)
+#   "evaluate": {the one verdict from `npm run evaluate`},     REQUIRED (#607)
+#       {"verdict": "pass|fail|incomplete", "commit": "<same commit>",
+#        "gates": {"Accurate": "...", "Legible": "...", "Smooth": "..."},
+#        "failing": ["the failing rules in plain words"],      (empty unless fail)
+#        "fingerprint": "<evaluate.json fingerprint.report>",  optional
+#        "url": "https://.../evaluate.md"}                      optional full report
 #   "choices": ["Blue", "Ink", "Tint"],                         optional one-tap answers to "ask"
 #   "links": [{"label": "...", "url": "https://..."}],          optional, shown at the end
 #   "sections": [{"heading": "...", "note": "...", "items": [
 #       {"id": "union-15-light", "title": "...", "text": "...",
 #        "ask": "...",                                            optional: this item needs an answer
+#        "measured": "...",                                       optional: its measured value, shown with the ask
 #        "choices": ["Keep", "Drop"],                             optional one-tap answers for this item
 #        "before": "img/a.jpg", "after": "img/b.jpg",            a flip pair, or
 #        "labels": ["Blue", "Tint"],                              optional names for the pair (default Before/After)
 #        "images": ["img/c.png"],                                 a plain gallery (or neither)
 #        "links": [{"label": "...", "url": "https://..."}]}]}]
 # }
+# `shotctl publish --evaluate evaluate.json` derives the "evaluate" block from
+# the report instead of the manifest carrying it by hand.
 # Image paths are relative to the manifest. Every item gets its own comment thread
 # (target "item:REVIEW/ITEM"); the review as a whole has one too ("review:REVIEW").
 
@@ -348,7 +358,122 @@ def _links(v) -> list[dict]:
     return out[:12]
 
 
-def create_review(home: Path, manifest: Path, session: str = "") -> str:
+# ---------- the evaluated version's verdict (#607, #248 draft H) ----------
+#
+# A review request carries one verdict from `npm run evaluate` (#600): the
+# overall word, the three gates, the failing rules in plain words and the
+# build commit, beside the pictures. Publishing refuses a manifest without
+# one, or whose verdict's commit does not match the build the pictures were
+# captured from (the manifest's "commit"), so Chris never reads a verdict
+# for a different version than the one he is looking at.
+
+EVALUATE_COMMAND = "npm run evaluate -- --url <preview>"
+GATE_NAMES = ("Accurate", "Legible", "Smooth")
+VERDICTS = {"pass", "fail", "incomplete"}
+GATE_VERDICTS = {"pass", "fail", "unmeasured"}
+COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
+FINGERPRINT_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _evaluate_hint(why: str) -> ShotsError:
+    return ShotsError(f"{why} Run {EVALUATE_COMMAND}, then embed its summary as "
+                      "\"evaluate\" (verdict, gates, failing rules in plain words and the "
+                      "build commit), or pass its evaluate.json with "
+                      "`shotctl publish --evaluate <evaluate.json>`.")
+
+
+def evaluate_summary(report) -> dict:
+    """The manifest's "evaluate" block, derived from an evaluate.json report (#600).
+
+    The failing rules are the failed gates and rows, each with its worst
+    example in the report's own words. Anything missing is refused, naming
+    the report and the command that writes it."""
+    if not isinstance(report, dict):
+        raise _evaluate_hint("Cannot read the evaluate report: it is not an evaluate.json object.")
+    gates_in, rows = report.get("gates"), report.get("rows") or {}
+    fingerprint = report.get("fingerprint") if isinstance(report.get("fingerprint"), dict) else {}
+    source = fingerprint.get("source") if isinstance(fingerprint.get("source"), dict) else {}
+    commit = source.get("commit")
+    if (report.get("overall") not in VERDICTS or not isinstance(gates_in, dict)
+            or not COMMIT_RE.match(commit or "")):
+        raise _evaluate_hint("Cannot read the evaluate report: it needs overall, the "
+                             "Accurate/Legible/Smooth gates and fingerprint.source.commit.")
+    gates, failing = {}, []
+
+    def worst_of(entry) -> str:
+        return _text(entry.get("worst"), 300) if isinstance(entry, dict) else ""
+
+    for name in GATE_NAMES:
+        entry = gates_in.get(name)
+        verdict = entry.get("verdict") if isinstance(entry, dict) else entry
+        if verdict not in GATE_VERDICTS:
+            raise _evaluate_hint(f"Cannot read the evaluate report: gate {name} has no pass/fail/unmeasured verdict.")
+        gates[name] = verdict
+        if verdict == "fail":
+            failing.append(f"{name}: {worst_of(entry) or 'failed (see the full report)'}")
+    if isinstance(rows, dict):
+        for name, entry in rows.items():
+            if isinstance(entry, dict) and entry.get("verdict") == "fail":
+                failing.append(f"{name}: {worst_of(entry) or 'failed (see the full report)'}")
+    out = {"verdict": report["overall"], "commit": commit, "gates": gates, "failing": failing[:20]}
+    if FINGERPRINT_RE.match(fingerprint.get("report") or ""):
+        out["fingerprint"] = fingerprint["report"]
+    return out
+
+
+def _evaluate_block(v, commit) -> dict:
+    """Validate and normalize an embedded "evaluate" block against the pictures' commit."""
+    if not isinstance(commit, str) or not COMMIT_RE.match(commit):
+        raise _evaluate_hint("The manifest needs \"commit\": the 40-hex build commit the "
+                             "pictures were captured from, matching the embedded evaluate report.")
+    if not isinstance(v, dict):
+        raise _evaluate_hint("The manifest needs an embedded evaluate report (\"evaluate\": {...}).")
+    ev_commit = v.get("commit")
+    if not isinstance(ev_commit, str) or not COMMIT_RE.match(ev_commit):
+        raise _evaluate_hint("The embedded evaluate report needs its own build \"commit\".")
+    if ev_commit != commit:
+        raise ShotsError(f"The evaluate report's commit ({ev_commit}) does not match the "
+                         f"pictures' build commit ({commit}): fingerprint mismatch. "
+                         f"Run {EVALUATE_COMMAND} on that build and embed its verdict.")
+    verdict = v.get("verdict")
+    if verdict not in VERDICTS:
+        raise _evaluate_hint(f"The evaluate report's verdict must be pass, fail or incomplete, not {verdict!r}.")
+    gates_in = v.get("gates")
+    if not isinstance(gates_in, dict):
+        raise _evaluate_hint("The embedded evaluate report needs its Accurate/Legible/Smooth gates.")
+    gates = {}
+    for name in GATE_NAMES:
+        if gates_in.get(name) not in GATE_VERDICTS:
+            raise _evaluate_hint(f"The evaluate report's {name} gate must be pass, fail or unmeasured.")
+        gates[name] = gates_in[name]
+    failing_raw = v.get("failing") or []
+    if (not isinstance(failing_raw, list)
+            or not all(isinstance(x, str) and x.strip() for x in failing_raw)):
+        raise _evaluate_hint("The evaluate report's \"failing\" must list the failing rules "
+                             "in plain words, e.g. [\"Smooth: ...\"].")
+    failing = [_text(x, 300) for x in failing_raw][:20]
+    if "fail" in gates.values() and verdict != "fail":
+        raise _evaluate_hint(f"The evaluate verdict ({verdict}) disagrees with its gates: a failed gate is a fail.")
+    if verdict == "pass" and any(g != "pass" for g in gates.values()):
+        raise _evaluate_hint("The evaluate verdict disagrees with its gates: pass needs every gate passed.")
+    if verdict == "fail" and not failing:
+        raise _evaluate_hint("A failing evaluate verdict must name the failing rules in plain "
+                             "words in \"failing\" (an empty list hides what failed).")
+    fingerprint = v.get("fingerprint") or ""
+    if fingerprint and not (isinstance(fingerprint, str) and FINGERPRINT_RE.match(fingerprint)):
+        raise _evaluate_hint("The evaluate report's fingerprint must be the 64-hex "
+                             "fingerprint.report from evaluate.json.")
+    out = {"verdict": verdict, "commit": ev_commit, "gates": gates, "failing": failing}
+    if fingerprint:
+        out["fingerprint"] = fingerprint
+    url = v.get("url")
+    if isinstance(url, str) and url.startswith("https://") and len(url) < 2000:
+        out["url"] = url
+    return out
+
+
+
+def create_review(home: Path, manifest: Path, session: str = "", evaluate_report=None) -> str:
     manifest = Path(manifest).resolve()
     try:
         spec = json.loads(manifest.read_text(encoding="utf-8"))
@@ -359,6 +484,17 @@ def create_review(home: Path, manifest: Path, session: str = "") -> str:
     if not _text(spec.get("ask")):
         raise ShotsError("The manifest needs an \"ask\": what Chris must do or decide, and how to answer. "
                          "A report that needs nothing from him does not belong on the review tab.")
+    commit = spec.get("commit")
+    if evaluate_report is not None:
+        evaluate = evaluate_summary(evaluate_report)
+        if spec.get("evaluate") is not None:
+            inline = _evaluate_block(spec.get("evaluate"), commit)
+            if (inline["commit"], inline["verdict"], inline["gates"]) != (evaluate["commit"], evaluate["verdict"], evaluate["gates"]):
+                raise ShotsError("The manifest's embedded evaluate report and the --evaluate report "
+                                 "disagree (fingerprint mismatch). Publish the manifest with one of them.")
+    else:
+        evaluate = spec.get("evaluate")
+    evaluate = _evaluate_block(evaluate, commit)
     base = manifest.parent
     now = time.time()
     rid = f"r-{stamp(now)}-{secrets.token_hex(3)}"
@@ -396,7 +532,8 @@ def create_review(home: Path, manifest: Path, session: str = "") -> str:
                 raise ShotsError(f"Each item needs a unique id of a-z, 0-9 and dashes: {iid!r}")
             ids.add(iid)
             item = {"id": iid, "title": _text(it.get("title"), 200), "text": _text(it.get("text")),
-                    "ask": _text(it.get("ask")), "links": _links(it.get("links"))}
+                    "ask": _text(it.get("ask")), "measured": _text(it.get("measured"), 500),
+                    "links": _links(it.get("links"))}
             if it.get("choices") is not None:
                 item["choices"] = _choices(it.get("choices"))
             if it.get("before") or it.get("after"):
@@ -421,19 +558,25 @@ def create_review(home: Path, manifest: Path, session: str = "") -> str:
     write_json_atomic(d / "meta.json", {
         "id": rid, "title": _text(spec.get("title"), 200), "ask": _text(spec.get("ask")),
         "intro": _text(spec.get("intro")), "choices": choices,
+        "commit": commit, "evaluate": evaluate,
         "status_note": _text(spec.get("status")), "links": _links(spec.get("links")),
         "sections": sections, "created": now, "session": session, "status": "open",
     })
     return rid
 
 
-def quick_review(home: Path, title: str, text: str, images: list[Path], session: str = "", ask: str = "") -> str:
-    """One-item review from a few image files (shotctl ask --title ... --ask ... img...)."""
+def quick_review(home: Path, title: str, text: str, images: list[Path], session: str = "", ask: str = "",
+                 evaluate=None, commit: str = "", measured: str = "") -> str:
+    """One-item review from a few image files (shotctl ask --title ... --ask ... --evaluate ... img...).
+
+    `evaluate` is the summary block from evaluate_summary() (or an inline one);
+    `commit` the build the pictures show. Both are required, as in create_review."""
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
-        spec = {"title": title, "ask": ask, "sections": [{"heading": "", "items": [{
-            "id": "item", "title": title, "text": text,
-            "images": [str(Path(p).resolve()) for p in images]}]}]}
+        spec = {"title": title, "ask": ask, "commit": commit, "evaluate": evaluate,
+                "sections": [{"heading": "", "items": [{
+                    "id": "item", "title": title, "text": text, "measured": measured,
+                    "images": [str(Path(p).resolve()) for p in images]}]}]}
         m = Path(tmp) / "manifest.json"
         m.write_text(json.dumps(spec), encoding="utf-8")
         return create_review(home, m, session)
@@ -486,6 +629,7 @@ def list_reviews(home: Path = HOME, by_target: dict | None = None) -> list[dict]
             status = "commented"
         out.append({
             "id": d.name, "title": m.get("title", ""), "ask": m.get("ask", ""), "intro": m.get("intro", ""),
+            "commit": m.get("commit", ""), "evaluate": m.get("evaluate"),
             "status_note": m.get("status_note", ""), "links": m.get("links", []),
             "sections": sections, "created": local(m.get("created")), "ts": m.get("created", 0),
             "status": status, "close_note": m.get("close_note", ""),
