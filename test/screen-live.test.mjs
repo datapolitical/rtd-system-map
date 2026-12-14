@@ -2,10 +2,10 @@
 // (qa/screen/live.mjs). Synthetic images, no browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { alertExpected, judgeLive } from '../qa/screen/live.mjs';
+import { alertExpected, judgeLive, loadRecordedFeed, VIEWPORT } from '../qa/screen/live.mjs';
 import { makeImage, setPx } from '../qa/screen/pixels.mjs';
 
-const DPR = 3, W = 402, H = 654;
+const DPR = VIEWPORT.dpr, W = VIEWPORT.w, H = VIEWPORT.h;
 
 /** A black image with a filled css-px rectangle (the stand-in for a mark's ink). */
 function mark(rects) {
@@ -100,16 +100,27 @@ test('an alert mark over a station name is a dominates fault', () => {
   assert.equal(over.findings.find((f) => f.kind === 'live-dominates').measure.share, 1);
 });
 
+test('a name painted over an alert mark is readable; an alert painted over it is a fault', () => {
+  const C = mark([[185, 193, 30, 14, [255, 0, 0]]]);
+  const Z = mark([[188, 195, 24, 10]]);
+  const judgeAt = (A, B) => judgeLive({ feed: { vehicles: { list: [] } }, drawn: { source: { vehicles: [], alerts: [], go: [] }, layers: {} },
+    atOf: new Map(), L: mark([]), P: mark([]), Z, C, A, B, classes: { name: { colour: [255, 0, 0] } }, zoom: 10, theme: 'light', mode: 'live', view: 'test' });
+  assert.deepEqual(judgeAt(mark([[188, 195, 24, 10], [185, 193, 30, 14, [255, 0, 0]]]), Z).findings, [],
+    'the name changes the screen over the alert mark, so it is on top and readable');
+  const hidden = judgeAt(Z, Z);
+  assert.ok(hidden.findings.some((f) => f.kind === 'live-dominates'), 'the screen is the same with labels off: the alert covers the name');
+});
+
 test('a name painted over a vehicle is readable; A vs B tells that from a vehicle painted over it (#622)', () => {
   const feed = [row('A1')];
   const d = { source: { vehicles: [{ props: { id: 'A1' }, at: [200, 200] }], alerts: [], go: [] }, layers: {} };
   const C = mark([[185, 193, 30, 14, [255, 0, 0]]]);
-  const L = mark([[197, 197, 6, 6]]); // the vehicle's body at the same place as the name
+  const L = mark([[188, 195, 24, 10]]); // the vehicle's body under the name's letters
   const judgeAt = (A, B) => judgeLive({ feed: { vehicles: { list: feed } }, drawn: d, atOf: new Map([['A1', [200, 200]]]),
     L, P: mark([]), Z: mark([]), C, A, B, classes: { name: { colour: [255, 0, 0] } }, zoom: 12, theme: 'dark', mode: 'live', view: 'test' });
-  assert.deepEqual(judgeAt(mark([[197, 197, 6, 6], [185, 193, 30, 14, [255, 0, 0]]]), mark([[197, 197, 6, 6]])).findings, [],
+  assert.deepEqual(judgeAt(mark([[188, 195, 24, 10], [185, 193, 30, 14, [255, 0, 0]]]), L).findings, [],
     'the name changes the screen, so it is on top and readable');
-  const hidden = judgeAt(mark([[197, 197, 6, 6]]), mark([[197, 197, 6, 6]]));
+  const hidden = judgeAt(L, L);
   assert.ok(hidden.findings.some((f) => f.kind === 'live-dominates'), 'the screen is the same with labels off: the vehicle covers the name');
 });
 
@@ -118,4 +129,52 @@ test('a mark at the screen edge is not judged: it may be clipped', () => {
   const d = { ...drawn(), layers: {} };
   const j = judgeLive({ feed: { vehicles: { list: feed } }, drawn: d, atOf: new Map([['A1', [8, 100]]]), L: mark([]), P: mark([]), Z: base().Z, C: mark([]), classes: {}, zoom: 14, theme: 'dark', mode: 'live', view: 'test' });
   assert.deepEqual(j.findings, [], 'a vehicle 8 px from the edge is outside what the screen can show whole');
+});
+
+test('the arrow follows the reported next stop, not the feed bearing (#524)', () => {
+  const feed = [row('A1', 0)]; // the feed says due north
+  const drawn = { source: { vehicles: [{ props: { id: 'A1' }, at: [100, 100] }], alerts: [], go: [] },
+    layers: { 'live-bus-tips': [{ props: { id: 'A1', bearing: 0, headingKnown: true }, at: [100, 100] }] } };
+  const judgeNext = (P) => judgeLive({ feed: { vehicles: { list: feed } }, drawn, atOf: new Map([['A1', [100, 100]]]),
+    nextOf: new Map([['A1', [100, 130]]]), L: mark([[97, 97, 6, 6]]), P, Z: mark([]), C: mark([]), classes: {},
+    zoom: 16, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(judgeNext(mark([[99, 112, 3, 4]])).findings, [], 'the pointer is south, toward the next stop');
+  const wrong = judgeNext(mark([[99, 84, 3, 4]]));
+  assert.deepEqual(wrong.findings.map((f) => f.kind), ['live-heading-off'], 'the pointer is north: on the feed bearing, not the next stop');
+  assert.equal(wrong.findings[0].measure.basis, 'next stop');
+  assert.ok(wrong.findings[0].measure.diff > 150);
+});
+
+test('the committed feed is a labelled recording of real RTD positions and alerts', async () => {
+  const doc = await loadRecordedFeed();
+  assert.equal(doc.recorded, true);
+  assert.match(doc.label, /Recorded real RTD/);
+  assert.equal(doc.snapshot.kind, 'snapshot');
+  assert.ok(doc.snapshot.vehicles.list.length >= 1);
+  assert.ok(doc.snapshot.alerts.list.length >= 1);
+  for (const r of doc.snapshot.vehicles.list) {
+    assert.ok(Number.isFinite(r[4]) && Math.abs(r[4]) <= 180 && Number.isFinite(r[5]) && Math.abs(r[5]) <= 90, `vehicle ${r[0]} has a real position`);
+    assert.ok(r[7] > 0, `vehicle ${r[0]} has a report time`);
+  }
+  assert.ok(Object.keys(doc.nextStops).length >= 1, 'at least one reported next stop is recorded from RTD’s stops file');
+});
+
+test('a pointer layer copied onto a numbered drawing is still judged', () => {
+  const feed = [row('A1', 90)];
+  const d = drawn();
+  d.layers = { 'live-bus-tips-4': d.layers['live-bus-tips'] }; // the drawing copies suffix the layer id
+  const at = new Map([['A1', [100, 100]]]);
+  const clean = judgeLive({ feed: { vehicles: { list: feed } }, drawn: d, atOf: at, L: base().L, P: base().P, Z: base().Z, C: mark([]), classes: {}, zoom: 14, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(clean.findings, [], 'the east pointer on the east bearing is clean');
+  const wrong = judgeLive({ feed: { vehicles: { list: feed } }, drawn: d, atOf: at, L: base().L, P: mark([[86, 99, 4, 3]]), Z: base().Z, C: mark([]), classes: {}, zoom: 14, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(wrong.findings.map((f) => f.kind), ['live-heading-off'], 'a west pointer is found on the copied layer');
+});
+
+test('a label dropped by another label or badge is not blamed on Live ink', () => {
+  const C = mark([[200, 200, 30, 14, [255, 0, 0]]]);
+  const flat = mark([[200, 200, 30, 14, [255, 0, 0]]]);
+  const j = judgeLive({ feed: { vehicles: { list: [] } }, drawn: { source: { vehicles: [], alerts: [], go: [] }, layers: {} },
+    atOf: new Map(), L: mark([]), P: mark([]), Z: mark([]), C, A: flat, B: flat, // the label is in neither screen: dropped
+    classes: { name: { colour: [255, 0, 0] } }, zoom: 10, theme: 'light', mode: 'live', view: 'test' });
+  assert.deepEqual(j.findings, [], 'no live ink is under it');
 });

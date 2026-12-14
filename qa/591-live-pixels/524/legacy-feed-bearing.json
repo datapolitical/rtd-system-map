@@ -1,0 +1,195 @@
+{
+ "planted": {
+  "planted": "legacy-bearing",
+  "vehicles": 8,
+  "changed": 5
+ },
+ "findings": [
+  {
+   "kind": "live-heading-off",
+   "severity": "fault",
+   "view": "dark/live-16-39.754--105.000",
+   "theme": "dark",
+   "mode": "live",
+   "target": "pointer 20261214_A_A_1",
+   "text": "vehicle 20261214_A_A_1's pointer is at 360° but its next stop is 221°",
+   "measure": {
+    "angle": 360,
+    "bearing": 221,
+    "diff": 138,
+    "basis": "next stop"
+   },
+   "box": null
+  }
+ ],
+ "names": [
+  {
+   "cls": "name",
+   "box": [
+    17.7,
+    472,
+    2,
+    1.7
+   ],
+   "px": 25,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    51,
+    472,
+    4.7,
+    10.3
+   ],
+   "px": 215,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    64.3,
+    472,
+    4.7,
+    10.3
+   ],
+   "px": 233,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    70.3,
+    472,
+    2,
+    1.7
+   ],
+   "px": 26,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    0,
+    472.3,
+    7,
+    10.3
+   ],
+   "px": 269,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    42.3,
+    472.7,
+    7.3,
+    10
+   ],
+   "px": 324,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    9.3,
+    474.7,
+    6.7,
+    8
+   ],
+   "px": 298,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    18,
+    474.7,
+    1.7,
+    8
+   ],
+   "px": 116,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    30.7,
+    474.7,
+    6.3,
+    8
+   ],
+   "px": 266,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    70.3,
+    474.7,
+    2,
+    8
+   ],
+   "px": 139,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    83,
+    474.7,
+    6.7,
+    8
+   ],
+   "px": 298,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    22,
+    475,
+    6.7,
+    7.3
+   ],
+   "px": 266,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    57,
+    475,
+    6,
+    7.7
+   ],
+   "px": 285,
+   "covered": 0,
+   "alert": 0
+  },
+  {
+   "cls": "name",
+   "box": [
+    74.3,
+    475,
+    6.7,
+    7.3
+   ],
+   "px": 264,
+   "covered": 0,
+   "alert": 0
+  }
+ ]
+}

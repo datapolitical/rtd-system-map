@@ -78,7 +78,7 @@ export function setPass({ mode, colours, classOf, routeColours, keep }) {
       // Live's own marks alone on black, keeping their own images and colours. keep: 'body' (default: vehicle
       // bodies, no pointers), 'tip' (pointers only) or 'alert' (alert marks only). Every other layer is off.
       const live = l.id.startsWith('live-');
-      const tip = /-tips?$/.test(l.id) || l.id === 'live-go-tip';
+      const tip = /-tips?(?:-\d+(?:\.\d+)?)?$/.test(l.id) || l.id === 'live-go-tip';
       const alert = l.id.startsWith('live-alert');
       const want = live && (keep === 'tip' ? tip : keep === 'alert' ? alert : !tip && !alert);
       if (l.type === 'background') { set(l.id, 'background-color', '#000000'); set(l.id, 'background-opacity', 1); }
