@@ -110,3 +110,13 @@ Checks: `test/screen-live.test.mjs` 19/19. `npm run check:recall`: nothing worse
 `baseline.json`. Full `npm test`: 1803 tests, 1797 pass, 3 fail (the known front-page
 sketch test, and pmtiles-pack/pmtiles-warm on this worktree's missing
 `public/vendor/pmtiles.mjs`; neither touches this change), 3 skipped.
+
+## Residual heading readings resolved (2026-12-14, `qa/591-heading-piles/`)
+
+Every remaining `live-heading-off` reading was probed on pixels: in each case the
+vehicle's own tip is at its expected place (separate, on bearing, or inside a merged
+blob covering that place) and the old nearest-to-centre rule blamed a neighbour's tip
+landing on the centre. No drawing fault; the detector now attributes tips by expected
+tip place and stands down on merged ink (planted flips still caught on both feeds,
+real-feed smoke 0 findings in all 18 views). Evidence and numbers:
+[../591-heading-piles/README.md](../591-heading-piles/README.md).
