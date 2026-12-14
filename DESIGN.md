@@ -808,7 +808,10 @@ the afternoon. Where only one direction comes twice or more in a window, the
 row gives that direction's frequency and says "one direction"; a window with
 one trip says "1 trip", and with none "No trips". These figures are in
 `directory.json` only (`wk_am`, `wk_pm`, `wk_eve`, `wk_one`, and the hours
-themselves in `windows`), so the drawings do not change.
+themselves in `windows`), so the drawings do not change. Each route entry also carries
+`aliases`: the other codes RTD publishes for that route (its GTFS route names for the family
+the map draws as one line, such as 228A for the 228 or FF1 for FF), so search finds the code
+a rider's timetable prints and leads to the grouped route (#696).
 
 **Bus routes are measured by stretch, not once per route.** A bus route can
 come every 15 minutes in one place and a few times a day in another: the
