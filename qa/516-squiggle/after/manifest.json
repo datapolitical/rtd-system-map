@@ -1,0 +1,79 @@
+{
+  "base": "http://127.0.0.1:8792",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "shots": [
+    {
+      "name": "after-z13-dark",
+      "theme": "dark",
+      "hash": "#13/39.7528/-105.0015",
+      "file": "after-z13-dark.png",
+      "actual": {
+        "zoom": 13,
+        "center": [
+          -105.0015,
+          39.7528
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "after-z14-dark",
+      "theme": "dark",
+      "hash": "#14/39.7528/-105.0015",
+      "file": "after-z14-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0015,
+          39.7528
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "after-z15-dark",
+      "theme": "dark",
+      "hash": "#15/39.7528/-105.0015",
+      "file": "after-z15-dark.png",
+      "actual": {
+        "zoom": 15,
+        "center": [
+          -105.0015,
+          39.7528
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "after-z16-dark",
+      "theme": "dark",
+      "hash": "#16/39.7528/-105.0015",
+      "file": "after-z16-dark.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.0015,
+          39.7528
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "after-z14-light",
+      "theme": "light",
+      "hash": "#14/39.7528/-105.0015",
+      "file": "after-z14-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0015,
+          39.7528
+        ]
+      },
+      "errors": []
+    }
+  ]
+}
