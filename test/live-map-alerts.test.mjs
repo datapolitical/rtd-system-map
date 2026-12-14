@@ -147,11 +147,66 @@ test('a long alert text scrolls inside the popup and its close button is thumb-s
   assert.match(html, /\.live-alert-box \.maplibregl-popup-close-button \{[^}]*width: 32px; height: 32px/);
 });
 
+test('the popup scroll box is a labelled, keyboard-focusable region (#546)', async () => {
+  const { alertPopupContent } = await import('../public/js/live.js');
+  assert.equal(typeof alertPopupContent, 'function', 'the popup content is built by alertPopupContent');
+  const fakeEl = () => ({ children: [], attrs: {}, className: '', textContent: '',
+    setAttribute(k, v) { this.attrs[k] = v; }, append(...els) { this.children.push(...els); } });
+  const prev = globalThis.document;
+  globalThis.document = { createElement: () => fakeEl() };
+  try {
+    const el = alertPopupContent({ header: 'Detour on the E Line', description: 'Long alert text that needs scrolling. '.repeat(4), url: 'https://www.rtd-denver.com/alert' });
+    const body = el.children[1];
+    assert.equal(body.textContent.startsWith('Long alert text'), true);
+    assert.equal(body.tabIndex, 0, 'keyboard users can tab to the scroll box and scroll it with the arrow keys');
+    assert.equal(body.attrs.role, 'region');
+    assert.equal(body.attrs['aria-label'], 'Alert details', 'a screen reader names the scroll box for what it holds');
+    assert.equal(el.children[2].href, 'https://www.rtd-denver.com/alert', 'the https link still follows the text');
+    const emptyBody = alertPopupContent({}).children[1];
+    assert.notEqual(emptyBody.tabIndex, 0, 'no alert text: no pointless tab stop');
+  } finally {
+    if (prev === undefined) delete globalThis.document; else globalThis.document = prev;
+  }
+});
+
+test('the popup scroll box shows a visible focus ring (#546)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /\.live-alert-popup p:focus-visible \{[^}]*outline: 2px solid/, 'focused by keyboard, the scroll box draws its ring');
+  assert.match(html, /\.live-alert-popup p \{[^}]*overflow-y: auto/, 'the box still scrolls: the ring is on the thing that scrolls');
+});
+
+const atZoomValue = (expr, z) => {
+  if (typeof expr === 'number') return expr;
+  assert.deepEqual(expr.slice(0, 3), ['interpolate', ['linear'], ['zoom']]);
+  const stops = expr.slice(3);
+  if (z <= stops[0]) return stops[1];
+  for (let i = 0; i < stops.length - 2; i += 2) if (z <= stops[i + 2]) return stops[i + 1] + (stops[i + 3] - stops[i + 1]) * (z - stops[i]) / (stops[i + 2] - stops[i]);
+  return stops.at(-1);
+};
+
 test('a closed and an elevator mark on one stop do not sit on each other', async () => {
   const { alertLayers } = await import('../public/js/live.js');
-  const at = (id) => { const l = alertLayers().find((x) => x.id === id).layout; return l['icon-offset'].at(-1)[1].map((v) => v * l['icon-size']); }; // the offset a mark has when nothing moved it (live-places.js)
-  const [c, e] = [at('live-alert-closed'), at('live-alert-elevator')];
-  assert.ok(Math.hypot(c[0] - e[0], c[1] - e[1]) >= 14, 'centres are at least a badge diameter apart');
+  for (const z of [10, 14]) {
+    const at = (id) => { const l = alertLayers().find((x) => x.id === id).layout; const size = atZoomValue(l['icon-size'], z); return { c: l['icon-offset'].at(-1)[1].map((v) => v * size), r: 10 * size }; }; // badge radius 10px at size 1 (live-places.js HALF)
+    const c = at('live-alert-closed'), e = at('live-alert-elevator');
+    assert.ok(Math.hypot(c.c[0] - e.c[0], c.c[1] - e.c[1]) >= c.r + e.r, `centres are at least a badge diameter apart at z${z}`);
+  }
+});
+
+test('alert marks are quieter in Live at every zoom but still drawn (#447)', async () => {
+  const { alertLayers, LIVE_ALERT_CAP } = await import('../public/js/live.js');
+  for (const { id, layout, paint } of alertLayers()) {
+    assert.equal(layout['icon-allow-overlap'], true, `${id} still draws every alert`);
+    const sizes = [10, 11, 13, 14].map((z) => atZoomValue(layout['icon-size'], z));
+    const opacities = [10, 11, 13, 14].map((z) => atZoomValue(paint['icon-opacity'], z));
+    for (let i = 1; i < sizes.length; i++) assert.ok(sizes[i] > sizes[i - 1], `${id} grows with zoom`);
+    assert.ok(sizes[0] <= sizes[3] * 0.55, `${id} is about half its z14 size at z10`);
+    assert.ok(opacities[0] < 0.75 && opacities[3] === LIVE_ALERT_CAP, `${id} stays faded in Live even at z14`);
+  }
+  const route = alertLayers().find((l) => l.id === 'live-alert-routes');
+  assert.ok(atZoomValue(route.layout['text-size'], 10) < atZoomValue(route.layout['text-size'], 14), 'route tag text follows the ramp');
+  assert.ok(atZoomValue(route.paint['text-opacity'], 10) < 0.75, 'route tag text fades with its badge');
 });
 
 test('a line mark gets a copy in front of each sheet\'s lines and behind its labels, in that sheet\'s zooms', () => {
@@ -175,6 +230,29 @@ test('with drawing metadata a mark goes behind the first label after the drawing
   // Label layers carry no band (0 to 24): the copy takes its drawing's lines' zooms (Mac job 138).
   const wide = base.map((l) => l.type === 'symbol' ? { ...l, minzoom: 0, maxzoom: 24 } : l);
   assert.deepEqual(belowLabels(wide, { id: 'live-alert-routes', minzoom: 9.75 }).map((x) => [x.layer.minzoom, x.layer.maxzoom]), [[9.75, 11], [11, 24]]);
+});
+
+test('a drawing whose last shape carries no zoom band still copies in its lines\' band, so copies never stack (#447)', () => {
+  const d = (n, extra) => ({ metadata: { 'rtd:drawing': n }, ...extra });
+  const base = [
+    d(1, { id: 'roads-1', type: 'line', minzoom: 0, maxzoom: 11 }), d(1, { id: 'rail-1', type: 'line', minzoom: 0, maxzoom: 11 }),
+    d(1, { id: 'halo-1', type: 'line' }), // a band-less later shape must not widen the copy
+    d(1, { id: 'station-name-1', type: 'symbol', minzoom: 0, maxzoom: 11 }),
+    d(2, { id: 'roads-2', type: 'line', minzoom: 11, maxzoom: 24 }), d(2, { id: 'halo-2', type: 'line' }),
+    d(2, { id: 'station-name-2', type: 'symbol', minzoom: 11, maxzoom: 24 })];
+  const out = belowLabels(base, { id: 'live-alert-routes', minzoom: 9.75 });
+  assert.deepEqual(out.map((x) => [x.layer.id, x.layer.minzoom, x.layer.maxzoom]),
+    [['live-alert-routes-1', 9.75, 11], ['live-alert-routes-2', 11, 24]]);
+});
+
+test('passed-in drawing bands win over a runtime style that has lost them, so copies never stack (#447)', () => {
+  const d = (n, extra) => ({ metadata: { 'rtd:drawing': n }, ...extra });
+  // As the running map serializes them after the handoff: every layer 0-24.
+  const base = [1, 2].flatMap((n) => [d(n, { id: `roads-${n}`, type: 'line', minzoom: 0, maxzoom: 24 }), d(n, { id: `place-${n}`, type: 'symbol', minzoom: 0, maxzoom: 24 })]);
+  const bands = new Map([[1, [0, 11]], [2, [11, 24]]]);
+  const out = belowLabels(base, { id: 'live-alert-routes', minzoom: 9.75 }, bands);
+  assert.deepEqual(out.map((x) => [x.layer.id, x.layer.minzoom, x.layer.maxzoom]),
+    [['live-alert-routes-1', 9.75, 11], ['live-alert-routes-2', 11, 24]]);
 });
 
 test('a layer with its own maxzoom keeps it in every copy behind the labels (train dots stop at 9.75)', async () => {

@@ -22,6 +22,8 @@ export function evaluate(expr, { zoom = 0, props = {}, state = {} } = {}) {
       return args[0];
     case 'get':
       return props[args[0]] ?? null;
+    case 'has':
+      return Object.hasOwn(props, args[0]);
     case 'global-state':
       return state[args[0]] ?? null;
     case 'coalesce':
@@ -30,6 +32,10 @@ export function evaluate(expr, { zoom = 0, props = {}, state = {} } = {}) {
         if (v != null) return v;
       }
       return null;
+    case 'to-boolean': {
+      const v = ev(args[0]);
+      return typeof v === 'boolean' ? v : v == null ? false : Boolean(v);
+    }
     case 'boolean': {
       const v = ev(args[0]);
       return typeof v === 'boolean' ? v : args.length > 1 ? ev(args[1]) : Boolean(v);

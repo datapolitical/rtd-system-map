@@ -42,6 +42,14 @@ export function bearingDeg(a, b) {
   return (Math.atan2(y, x) / RAD + 360) % 360;
 }
 export const angleBetween = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+/** Heading from a vehicle at `at` toward its next stop at `stopAt` (#524): the direction a rider
+ * acts on. Null when the stop is unknown or so close the direction to it is noise (<25 m, the
+ * same floor go.js uses for "heading toward you"); the caller then falls back to a reported
+ * bearing, or to no direction at all. Never invents a heading (Principle 1). */
+export function nextStopBearing(at, stopAt) {
+  if (!at || !stopAt || distanceM(at, stopAt) < 25) return null;
+  return Math.round(bearingDeg(at, stopAt));
+}
 
 /** "120 m", "0.6 mi": a rider's units. Under 0.1 mi (~160 m) it is given in feet's worth of metres. */
 export function distanceText(m) {
@@ -129,10 +137,11 @@ export function bubbles({ vehicles, origin, nearIds = [], predictions = null, no
 
 /**
  * Every vehicle that is not worth a full marker: `vehicles` as for bubbles(), `taken` the ids that already have one. Each is drawn
- * smaller, with no heading pointer, so the ones heading the rider's way stand out. No view test and no cap: the feed's own order.
+ * smaller — the ones heading the rider's way still stand out by size and order — but keeps its known heading and pointer:
+ * every vehicle shown in Go says which way it is going (#524). No view test and no cap: the feed's own order.
  */
 export function restVehicles({ vehicles, taken }) {
-  return vehicles.filter((v) => !taken.has(v.id)).map((v) => ({ ...v, bearing: null, rest: true }));
+  return vehicles.filter((v) => !taken.has(v.id)).map((v) => ({ ...v, rest: true }));
 }
 
 /** A bubble's words: "10 · 3 min · 0.6 mi", and "est." wherever RTD gave no prediction. */
@@ -142,10 +151,22 @@ export function bubbleText(b) {
 }
 
 /**
- * The text size of a marker's number, in px: the first of the list (the bus the rider is most likely catching)
- * is larger than the rest, so one bus is the obvious one.
+ * The text size of a marker's number, in px. One size for every vehicle (#535, Chris 2026-12-13):
+ * size carries no meaning a rider can read, so first, bubbles and rest are all the same. What marks
+ * the vehicles that will stop where the rider is, instead, is a gold ring (sizeMarkers' `gold`).
  */
-export const MARKER_TEXT = { mine: 13, rest: 11, other: 10 };
+export const MARKER_TEXT = { mine: 12, rest: 12, other: 12 };
+/** The stop the rider is at, when Go can tell which one: the nearest stop, clearly nearest.
+ * `near` is nearestStopsIn's list (nearest first, each with `dist` in metres). Returns its id, or
+ * null when there is no stop close by, or the next stop is nearly as close (ambiguous between
+ * several stops: no gold ring may claim one stop over another, Principle 1). */
+export const RIDER_STOP_MAX_M = 200, RIDER_STOP_CLEAR_M = 100;
+export function riderStop(near) {
+  const [first, second] = near ?? [];
+  if (!first || first.dist > RIDER_STOP_MAX_M) return null;
+  if (second && second.dist - first.dist < RIDER_STOP_CLEAR_M) return null;
+  return String(first.id);
+}
 /** Half a marker's width and height in px for `text` set at `size` px: the number, a few px of fill, the rounded ends. */
 export function pillHalf(text, size = MARKER_TEXT.mine) {
   return [0.31 * size * String(text).length + 6, 0.6 * size + 3];
@@ -188,10 +209,13 @@ export function markerOrder(list, picked = null) {
 /**
  * Each marker's size. A marker is drawn where its vehicle is, at its true position and heading, always (Chris, 2026-12-11:
  * "the whole point is showing the buses where they are"): nothing is moved, spread or left out to avoid an overlap, and
- * markers may overlap. The first of the list is drawn larger (the bus being caught); a secondary marker (`rest`) smaller.
+ * markers may overlap. Every marker is the same size (#535). A marker whose vehicle RTD predicts at
+ * the rider's own stop (`stopId`, from riderStop) is flagged `gold` for a gold ring; estimates and
+ * rest vehicles never are.
  */
-export function sizeMarkers(list) {
-  return list.map((b) => ({ ...b, size: b.rest ? MARKER_TEXT.other : b === list[0] ? MARKER_TEXT.mine : MARKER_TEXT.rest }));
+export function sizeMarkers(list, stopId = null) {
+  return list.map((b) => ({ ...b, size: b.rest ? MARKER_TEXT.other : b === list[0] ? MARKER_TEXT.mine : MARKER_TEXT.rest,
+    gold: stopId != null && !b.rest && !b.est && b.stop != null && String(b.stop) === String(stopId) }));
 }
 
 /** The words beside a vehicle's pill on the map: its route number is in the pill itself. */
@@ -207,7 +231,7 @@ export function bubbleWords(b) {
 export function bubbleData(list) {
   return { type: 'FeatureCollection', features: list.map((b, i) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: b.at },
-    properties: { id: b.id, route: b.route, text: String(b.route), label: bubbleWords(b), est: b.est, first: i === 0 && !b.rest, rest: !!b.rest, size: b.size ?? MARKER_TEXT.mine, tip: tipScale(b.size ?? MARKER_TEXT.mine),
+    properties: { id: b.id, route: b.route, text: String(b.route), label: bubbleWords(b), est: b.est, gold: !!b.gold, first: i === 0 && !b.rest, rest: !!b.rest, size: b.size ?? MARKER_TEXT.mine, tip: tipScale(b.size ?? MARKER_TEXT.mine),
       ...(b.bearing == null ? {} : { bearing: b.bearing, ...tipFor(b.route, b.bearing, b.size ?? MARKER_TEXT.mine) }) },
   })) };
 }

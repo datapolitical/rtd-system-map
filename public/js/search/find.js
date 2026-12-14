@@ -35,7 +35,33 @@ export function metres(a, b) {
 // How well every word of the query matches the words of a name: 0 is a perfect match, higher is
 // worse, null is no match. Each query word must start a word of the name (or, from three
 // letters, be inside one).
-function match(tokens, words) {
+// Edit distance behind a small cap: one slip in a word of four or more letters ("Unon", "colfx").
+function editWithin(a, b, cap) {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let min = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      min = Math.min(min, cur[j]);
+    }
+    if (min > cap) return cap + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+// Rider shorthand expands before matching (#445): "stn" is how a station is typed on a phone.
+const EXPAND = { stn: ['station'], sta: ['station'], ctr: ['center'], lightrail: ['light', 'rail'], lrt: ['light', 'rail'] };
+const expand = (tokens) => tokens.flatMap((t) => EXPAND[t] ?? [t]);
+
+// Every token against the word in its place in one whole name, near enough (one slip allowed).
+const inPlaceOf = (tokens, words) => tokens.length === words.length && tokens.every((t, i) => {
+  const w = words[i];
+  return w === t || w.startsWith(t) || (t.length >= 4 && editWithin(t, w, 1) <= 1);
+});
+
+function match(tokens, words, names = []) {
   let total = 0;
   for (const t of tokens) {
     let best = Infinity;
@@ -44,11 +70,15 @@ function match(tokens, words) {
       if (w === t) best = Math.min(best, i * 0.1);
       else if (w.startsWith(t)) best = Math.min(best, 1 + i * 0.1);
       else if (t.length >= 3 && w.includes(t)) best = Math.min(best, 3 + i * 0.1);
+      else if (t.length >= 4 && w.length >= 4 && editWithin(t, w, t.length >= 7 ? 2 : 1) <= (t.length >= 7 ? 2 : 1)) best = Math.min(best, 5 + i * 0.1);
     }
     if (best === Infinity) return null;
     total += best;
   }
-  return total + words.length * 0.01;
+  // The whole name with one slip in it ("Unon Station") is still that name, not a weak match:
+  // every token against the word in its place, near enough. Ranked above routes that only end there.
+  const inPlace = inPlaceOf(tokens, words) || names.some((n) => inPlaceOf(tokens, n));
+  return (inPlace ? total * 0.3 : total) + words.length * 0.01;
 }
 // The query is the whole name, word for word.
 const whole = (tokens, words) => tokens.length === words.length && tokens.every((t, i) => t === words[i]);
@@ -73,7 +103,7 @@ export function buildIndex({ directory = null, facilities = null, stops = null }
     r,
     code: fold(r.route),
     alias: r.code ? fold(r.code) : null, // RTD's map code for the route ("BOND" for the Bound)
-    words: wordsOf(`${r.route} ${r.mode === 'rail' ? 'line' : ''} ${r.name ?? ''}`),
+    words: wordsOf(`${r.route} ${r.mode === 'rail' ? 'line light rail' : ''} ${r.name ?? ''}`),
     goes: wordsOf((r.goes ?? []).map((g) => g.name).join(' ')),
   }));
   const stations = (directory?.stations ?? []).map((s) => ({
@@ -97,7 +127,7 @@ export function buildIndex({ directory = null, facilities = null, stops = null }
 /** Every match for a query, by group, best first. */
 export function find(index, query) {
   const q = fold(query).trim();
-  const tokens = wordsOf(query);
+  const tokens = expand(wordsOf(query));
   const compact = q.replace(/\s+/g, '');
   const found = { routes: [], stations: [], places: [], stops: [] };
   if (!tokens.length) return found;
@@ -112,17 +142,18 @@ export function find(index, query) {
       const far = own === null ? match(tokens, e.goes) : null;
       score = own ?? (far === null ? null : 4 + far);
     }
-    // Ties go to trains, then to the route that comes most often.
+    // Ties go to trains, then to the route that comes most often. `quality` is the match alone,
+    // before those tiebreaks, so shortList can compare a route with a station alike (#549).
     const tier = Math.max(0, TIERS.indexOf(e.r.tier));
-    if (score !== null) found.routes.push({ kind: 'route', exact: score <= -9, score: score - (e.r.mode === 'rail' ? 0.5 : 0) + tier * 0.01 + (e.r.wk ?? 99) / 1000, e });
+    if (score !== null) found.routes.push({ kind: 'route', exact: score <= -9, quality: score, score: score - (e.r.mode === 'rail' ? 0.5 : 0) + tier * 0.01 + (e.r.wk ?? 99) / 1000, e });
   }
   for (const e of index.stations ?? []) {
-    const score = match(tokens, e.words);
-    if (score !== null) found.stations.push({ kind: 'station', exact: whole(tokens, wordsOf(e.s.label)) || whole(tokens, wordsOf(e.s.name)), score: score + (e.s.served ? 0 : 0.5), e });
+    const score = match(tokens, e.words, [wordsOf(e.s.label), wordsOf(e.s.name)]);
+    if (score !== null) found.stations.push({ kind: 'station', exact: whole(tokens, wordsOf(e.s.label)) || whole(tokens, wordsOf(e.s.name)), quality: score, score: score + (e.s.served ? 0 : 0.5), e });
   }
   for (const e of index.places ?? []) {
     const score = match(tokens, e.words);
-    if (score !== null) found.places.push({ kind: 'place', exact: whole(tokens, e.words), score, e });
+    if (score !== null) found.places.push({ kind: 'place', exact: whole(tokens, e.words), quality: score, score, e });
   }
   const digits = /^\d+$/.test(compact) && compact.length >= 3;
   for (const e of index.stops ?? []) {
@@ -130,7 +161,7 @@ export function find(index, query) {
     if (digits && e.id === compact) score = -10;
     else if (digits && e.id.startsWith(compact)) score = -5;
     else score = match(tokens, e.words);
-    if (score !== null) found.stops.push({ kind: 'stop', exact: score === -10, score, e });
+    if (score !== null) found.stops.push({ kind: 'stop', exact: score === -10, quality: score, score, e });
   }
   const name = (x) => x.e.r?.route ?? x.e.s?.label ?? x.e.p?.name ?? '';
   const order = (a, b) => a.score - b.score || natural(name(a), name(b)) || natural(a.e.id ?? '', b.e.id ?? '');
@@ -140,9 +171,16 @@ export function find(index, query) {
 
 /**
  * The short list shown: at most eight, in groups. Each group gets its share and the room a
- * group doesn't use goes to the next. A group whose best match is the whole name leads ("Union
- * Station" is the station, then the lines that go there); one whose best match is weak (a route
- * found only by where it ends) goes last. Returns `[[group, [match]]]`.
+ * group doesn't use goes to the next. Groups are ordered by how well each group's best match
+ * fits the typing, best first: a whole name (or an exact route number) leads ("Union Station"
+ * is the station, then the lines that go there; "15" is route 15); a match by word-start --
+ * each typed word is a word of the name, or its start -- comes next; a weak match (words found
+ * inside other words, or a route found only by where it ends) goes last. Within a tier a
+ * station or a route is placed by its match alone (`quality`, before the rail and frequency
+ * tiebreaks in `score`): a station typed by part of its name therefore leads the lines and
+ * buses matched no better (#549), while a route matched better still leads the station. A
+ * Park-n-Ride or a bus stop keeps its place behind the tied stations and routes. Returns
+ * `[[group, [match]]]`.
  */
 export function shortList(found) {
   const take = Object.fromEntries(ORDER.map((g) => [g, Math.min(found[g].length, QUOTA[g])]));
@@ -159,10 +197,18 @@ export function shortList(found) {
     take[g] -= less;
     over -= less;
   }
-  const place = (list) => (list[0].exact ? -1 : list[0].score >= WEAK ? 1 : 0);
+  const quality = (list) => list[0].quality ?? list[0].score;
+  const tier = (list) => (list[0].exact ? 0 : quality(list) >= WEAK ? 2 : 1);
+  // A station or route is placed in its tier by its match alone; the other groups keep their
+  // order behind them. On a tie the station comes first, then the route, as ORDER has the
+  // Park-n-Rides before the bus stops.
+  const RANKS = { stations: 0, routes: 1, places: 2, stops: 3 };
+  const strength = ([g, list]) => (g === 'stations' || g === 'routes' ? quality(list) : Infinity);
   return ORDER.map((g) => [g, found[g].slice(0, take[g])])
     .filter(([, list]) => list.length)
-    .sort((a, b) => place(a[1]) - place(b[1]));
+    .sort((a, b) => tier(a[1]) - tier(b[1])
+      || (strength(a) === strength(b) ? 0 : strength(a) - strength(b))
+      || RANKS[a[0]] - RANKS[b[0]]);
 }
 
 const frequency = (r) => {

@@ -69,6 +69,26 @@ export const isKeyLetterLayer = (l) => l.type === 'symbol' && l.layout?.visibili
 export const isKeyShieldLayer = (l) => l.type === 'symbol' && l.layout?.visibility !== 'none'
   && /^express-shield-/.test(l.id);
 
+/** The letter markers the stop-group key explains (#521): a lettered stop's square on
+ * its street (`group-stop`, from the drawing that first draws the squares) and, once
+ * stops themselves are drawn, the letter in a stop's square (`stop-letter`). The key
+ * may show only while such a layer is live at the map's zoom — the markers' own band
+ * (minzoom/maxzoom in style.js), never a zoom number repeated here — or it would name
+ * letters (X, Y, Z) the rider cannot see (Principles 4 and 5). */
+export const isGroupMarkerLayer = (l) => l.type === 'symbol' && l.layout?.visibility !== 'none'
+  && /^(group-stop|stop-letter)-/.test(l.id);
+export const groupMarkerLayerIds = (layers) => (layers ?? []).filter(isGroupMarkerLayer).map((l) => l.id);
+/** A marker layer is live at `zoom` when the zoom sits in its own band. */
+export const markerLayersLive = (layers, zoom) => (layers ?? []).filter(isGroupMarkerLayer)
+  .some((l) => (l.minzoom ?? -Infinity) <= zoom && zoom < (l.maxzoom ?? Infinity));
+/** The zoom the first marker layer opens at, from the built style's own bands.
+ * main.js reads this from sheetStyle() before mapStyle widens every band to
+ * 0–24 for the worker, so the threshold stays the markers', never a repeat here. */
+export const markerLiveFromZoom = (layers) => {
+  const opens = (layers ?? []).filter(isGroupMarkerLayer).map((l) => l.minzoom ?? 0);
+  return opens.length ? Math.min(...opens) : null;
+};
+
 export const keyNameLayerIds = (layers) => (layers ?? []).filter(isKeyNameLayer).map((l) => l.id);
 export const keyAlertLayerIds = (layers) => (layers ?? []).filter(isKeyAlertLayer).map((l) => l.id);
 export const keyRouteLayerIds = (layers) => (layers ?? []).filter(isKeyRouteLayer).map((l) => l.id);

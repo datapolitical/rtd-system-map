@@ -103,26 +103,22 @@
 <link rel="stylesheet" href="/vendor/maplibre-gl.css" media="print" onload="this.media='all'">
 <link rel="modulepreload" href="/js/route-stops.js">
 <!-- Everything the opening view needs is asked for here, at once, instead of each file waiting
-     for the one that names it (DESIGN.md, "Quality floor"). Its tiles are fetched by the script
-     after the placeholder, which knows the view. -->
+     for the one that names it (DESIGN.md, "Quality floor"). Modules the first frame does not
+     need (pick/say/live-phrases/address/key/key-slot/faults/locate/often) are not preloaded:
+     main.js loads them after sheetsready or on first use, so maplibre and main.js do not
+     share the link and 4x-CPU parse with them (load speed, Principle 2). Its tiles are
+     fetched by the script after the placeholder, which knows the view. -->
 <link rel="modulepreload" href="/js/sheets/main.js">
+<link rel="modulepreload" href="/js/sheets/startup.js">
 <link rel="modulepreload" href="/vendor/maplibre-gl.mjs">
 <link rel="modulepreload" href="/js/sheets/style.js">
 <link rel="modulepreload" href="/js/sheets/drawing-handoff.js">
 <link rel="modulepreload" href="/js/sheets/fit.js">
-<link rel="modulepreload" href="/js/sheets/pick.js">
-<link rel="modulepreload" href="/js/live-phrases.js">
-<link rel="modulepreload" href="/js/sheets/address.js">
-<link rel="modulepreload" href="/js/sheets/say.js">
 <link rel="modulepreload" href="/js/sheets/view.js">
 <link rel="modulepreload" href="/js/sheets/keepout.js">
-<link rel="modulepreload" href="/js/sheets/key.js">
-<link rel="modulepreload" href="/js/sheets/key-slot.js">
 <link rel="modulepreload" href="/js/sheets/zoomin.js">
 <!-- Named by style.js and pick.js, so without these they waited for those files to arrive first. -->
 <link rel="modulepreload" href="/js/color.js">
-<link rel="modulepreload" href="/js/often.js">
-<link rel="modulepreload" href="/js/locate.js">
 <link rel="preload" href="/data/meta.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="/data/sheets.json" as="fetch" crossorigin="anonymous">
 <!-- The font early too: the loading line is set in it. It swaps in when it arrives; until then the
@@ -154,14 +150,14 @@
   #theme-toggle:disabled { opacity: 0.5; cursor: default; }
   #theme-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
   /* Locate (#386): beside the zoom steps, same card, shadow and 44px target; stacked above them so the zoom group stays a zoom group. */
-  #locate-wrap { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(80px, calc(env(safe-area-inset-bottom) + 72px)); width: 44px; height: 44px; }
+  #locate-wrap { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(80px, calc(env(safe-area-inset-bottom) + 72px)) + var(--card-lift, 0px)); width: 44px; height: 44px; }
   #locate-toggle { all: unset; position: absolute; inset: 0;
     display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--ink);
     box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-touch-callout: none; }
   #locate-toggle[aria-pressed="true"] { color: #1a73e8; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28), inset 0 0 0 1.5px color-mix(in srgb, #1a73e8 55%, transparent); }
   #locate-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
   #locate-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  #locate-status { position: absolute; left: max(64px, calc(env(safe-area-inset-left) + 48px)); bottom: max(88px, calc(env(safe-area-inset-bottom) + 80px));
+  #locate-status { position: absolute; left: max(64px, calc(env(safe-area-inset-left) + 48px)); bottom: calc(max(88px, calc(env(safe-area-inset-bottom) + 80px)) + var(--card-lift, 0px));
     max-width: min(70vw, 320px); margin: 0; padding: 7px 11px; border-radius: 10px; background: var(--card); color: var(--ink);
     box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; line-height: 1.35; }
   #locate-status:empty { display: none; }
@@ -172,7 +168,9 @@
   #locate-off[hidden] { display: none; }
   #locate-off:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   /* One-time iOS tip (#386): above the locate/status pills, bottom-left corner only, dismissed once. */
-  #locate-tip { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(184px, calc(env(safe-area-inset-bottom) + 176px));
+  #locate-recovery { position: absolute; left: 52px; top: 6px; margin: 0; padding: 7px 12px; border-radius: 999px; background: var(--card, #fff); color: var(--ink, #111); border: 1px solid var(--border-strong, #999); font: 13px/1.2 var(--font-sans, system-ui, sans-serif); cursor: pointer; white-space: nowrap; }
+  #locate-recovery[hidden] { display: none; }
+  #locate-tip { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(184px, calc(env(safe-area-inset-bottom) + 176px)) + var(--card-lift, 0px));
     display: flex; align-items: flex-start; gap: 8px; max-width: min(78vw, 340px); margin: 0; padding: 9px 8px 9px 12px; border-radius: 12px;
     background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; line-height: 1.35; }
   #locate-tip[hidden] { display: none; }
@@ -185,7 +183,7 @@
   /* The map's modes (#400): one segmented control, Network | Live | Go. Network is the plain map; Live adds the
      vehicles and alerts; Go (catching a bus) adds the vehicles heading your way and the nearest stops' departures. */
   #mode-control { pointer-events: auto; display: inline-flex; max-width: 100%; box-sizing: border-box; padding: 3px; gap: 2px; background: var(--card); border-radius: 24px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); }
-  #mode-control button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; min-width: 44px; padding: 0 13px; border-radius: 21px;
+  #mode-control button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; min-width: 44px; padding: 0 13px; border-radius: 22px;
     color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; min-width: 0; }
   #mode-control button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 38%, transparent); }
   #mode-control .live-text { overflow: hidden; text-overflow: ellipsis; }
@@ -229,11 +227,12 @@
   html.go:not(.go-search) #live-controls { top: var(--top); right: calc(max(12px, env(safe-area-inset-right)) + 52px); }
   /* The list lifts the locate button, its pill and its tip clear of it (go-view.js sets --go-lift to the list's height). */
   html.go { --go-lift: 150px; }
-  html.go #locate-wrap { bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 22px)) + var(--go-lift)); }
-  html.go #locate-status { bottom: calc(max(36px, calc(env(safe-area-inset-bottom) + 30px)) + var(--go-lift)); }
-  html.go #locate-tip { bottom: calc(max(132px, calc(env(safe-area-inset-bottom) + 126px)) + var(--go-lift)); }
+  html.go #locate-wrap { bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 22px)) + var(--go-lift) + var(--card-lift, 0px)); }
+  html.go #locate-status { bottom: calc(max(36px, calc(env(safe-area-inset-bottom) + 30px)) + var(--go-lift) + var(--card-lift, 0px)); }
+  html.go #locate-tip { bottom: calc(max(132px, calc(env(safe-area-inset-bottom) + 126px)) + var(--go-lift) + var(--card-lift, 0px)); }
   .live-alert-popup { font: 14px/1.45 system-ui, sans-serif; color: var(--ink); max-width: 260px; padding-right: 14px; }
   .live-alert-popup p { margin: 6px 0; white-space: pre-wrap; max-height: 9em; overflow-y: auto; overscroll-behavior: contain; }
+  .live-alert-popup p:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
   .live-alert-popup a { color: var(--ink); text-decoration: underline; }
   .live-alert-box.maplibregl-popup { z-index: 60; }
   .live-alert-box .maplibregl-popup-content { background: var(--card); color: var(--ink); border-radius: 12px; box-shadow: 0 2px 14px rgb(0 0 0 / .25); }
@@ -465,7 +464,12 @@
   #loading { position: absolute; left: 50%; top: var(--under); transform: translateX(-50%); margin: 0; padding: 7px 15px 6px;
     background: var(--card); color: var(--ink); border-radius: 16px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
   #poster.failed #sketch { display: none; }
-  #poster.failed #loading { box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); white-space: normal; text-align: center; }
+  #poster.failed #loading { box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); white-space: normal; text-align: center; font-size: 14px; line-height: 1.4; padding: 10px 14px; }
+  /* The no-WebGL message's link to RTD's schedules (startup.js), in the pill's ink so it reads in both themes. */
+  #poster.failed #loading a, #map-error a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+  /* A WebGL context lost while the map is up (startup.js, watchWebglContext): the reload advice, in a pill like the loading line's, on screen until the context is restored. */
+  #map-error { position: absolute; z-index: 3; left: 50%; top: var(--under); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 10px 14px;
+    background: var(--card); color: var(--ink); border-radius: 16px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center; }
   @media (prefers-reduced-motion: reduce) { #poster, #key { transition: none; } #sketch path:not(.base) { animation: none; } }
 </style>
 </head>
@@ -487,6 +491,8 @@
   <p class="sr" role="status"></p>
 </form>
 <div id="map"></div>
+<!-- Shown only if the map's WebGL context is lost mid-session (main.js, startup.js): the reload advice, gone again when MapLibre restores the context. -->
+<p id="map-error" role="alert" hidden></p>
 <!-- What a tap names. Next after the map, so a screen reader reaches it from there (#14). -->
 <div id="card" role="region" aria-labelledby="card-title" hidden></div>
 <button id="key" type="button" class="off" aria-hidden="true" tabindex="-1"></button>
@@ -564,7 +570,7 @@
 <button id="locate-off" type="button" aria-label="Turn off my location" title="Turn off my location" hidden>&times;</button>
 </div>
 <p id="locate-status" role="status"></p>
-<div id="locate-tip" hidden><span>To stop iPhone asking each time: tap aA in the address bar, Website Settings, Location, Allow.</span><button id="locate-tip-close" type="button" aria-label="Dismiss tip">&times;</button></div>
+<div id="locate-tip" hidden><span data-safari>To stop iPhone asking each time: open the page menu in the address bar, Website Settings, Location, Allow.</span><span data-standalone hidden>In the home-screen app iPhone may ask each time it opens. In Safari you can set Location to Allow.</span><button id="locate-tip-close" type="button" aria-label="Dismiss tip">&times;</button></div>
 <div id="steps" role="group" aria-label="Map zoom">
   <button id="out" aria-label="Zoom out">&minus;</button>
   <button id="whole" type="button" aria-label="Show whole district" title="Show whole district">
@@ -580,13 +586,15 @@
 </main>
 <footer id="credit">Unofficial. Data: RTD<span class="sep" aria-hidden="true">·</span><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span class="sep" aria-hidden="true">·</span><a href="https://openfreemap.org">OpenFreeMap</a></footer>
 <script type="module">
-  import { startupFailure } from '/js/sheets/startup.js';
+  import { showStartupFailure, webglSupported } from '/js/sheets/startup.js';
   // Catch parse errors in dependencies as well as failures while the map starts.
   // The message follows the failure itself (a parse error means the browser is too
-  // old), never a user-agent version.
+  // old; a WebGL failure means it cannot draw the map at all, which a reload will
+  // not fix), never a user-agent version. The WebGL probe runs only here, on the
+  // failure path, so a good visit draws nothing extra.
   import('/js/sheets/main.js').catch((error) => {
     document.getElementById('poster').classList.add('failed');
-    document.getElementById('loading').textContent = startupFailure(error);
+    showStartupFailure(document.getElementById('loading'), error, webglSupported());
     console.error(error);
   });
 </script>

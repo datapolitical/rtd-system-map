@@ -11,9 +11,9 @@ export function labelLayers() {
 }
 
 /** Move the camera with the page's own address fragment and wait until it is drawn. */
-export async function goTo({ zoom, lat, lon, expectId }) {
+export async function goTo({ zoom, lat, lon, expectId, route }) {
   const map = window.sheetsMap;
-  location.hash = `#${zoom}/${lat}/${lon}`;
+  location.hash = `#${zoom}/${lat}/${lon}${route ? `/${route.mode}/${encodeURIComponent(route.route)}` : ''}`;
   const t0 = performance.now();
   const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
   for (;;) {
@@ -22,7 +22,8 @@ export async function goTo({ zoom, lat, lon, expectId }) {
     const there = Math.abs(map.getZoom() - zoom) < 0.01 && Math.abs(c.lat - lat) < 1e-4 && Math.abs(c.lng - lon) < 1e-4;
     const layer = expectId != null && map.getLayer(`name-${expectId}`);
     const drawn = expectId == null || (layer && layer.minzoom < 24);
-    if (there && drawn && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded() && map.loaded()) break;
+    const selected = !route || map.getGlobalState()[route.mode] === route.route;
+    if (there && drawn && selected && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded() && map.loaded()) break;
     if (performance.now() - t0 > 60000) break;
     await new Promise((ok) => setTimeout(ok, 50));
   }
