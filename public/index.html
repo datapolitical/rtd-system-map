@@ -539,13 +539,22 @@
   // The opening view's tiles, fetched now and handed to the map as it asks for them (main.js,
   // "early"): each tile set it draws the view from, at the zoom of its tiles there (data-early,
   // which scripts/poster.mjs read off the map), for this screen. Not for a view a link names.
+  // Loose tiles are fetched whole. Packed tiles (#297) are fetched by byte range instead:
+  // archives.json, then each opening archive's 16 KiB header, its root directory (from the
+  // header), and the opening tiles (from the directory) — the same ranges the PMTiles
+  // library asks for, so the loader reuses these bytes (window.__pmtilesWarmed) and the
+  // service worker's range cache answers them on a repeat visit with no network at all.
+  // Without this warm-up the first PMTiles visit waited archives.json -> header ->
+  // directory -> tiles serially after main.js loaded (measured ~2 s slower than loose on
+  // first visit, #297), and a repeat visit re-read the header on every tile.
   (() => {
     const params = new URLSearchParams(location.search);
-    if (params.get('tiles') !== 'loose') return;
+    const loose = params.get('tiles') === 'loose';
     const poster = document.getElementById('poster');
     const [z, lat, lon] = poster.dataset.view.split('/').map(Number);
     if (location.hash.length > 1 || !Number.isFinite(lon)) return;
     const early = (window.early ??= {});
+    const paths = [];
     for (const [name, tz] of Object.entries(JSON.parse(poster.dataset.early || '{}'))) {
       const n = 2 ** tz;
       const size = (512 * 2 ** z) / n; // a tile's width on the screen
@@ -553,16 +562,118 @@
       const cy = ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2) * n;
       for (let x = Math.floor(cx - innerWidth / 2 / size); x <= Math.floor(cx + innerWidth / 2 / size); x++) {
         for (let y = Math.floor(cy - innerHeight / 2 / size); y <= Math.floor(cy + innerHeight / 2 / size); y++) {
-          const path = `/tiles/${name}/${tz}/${x}/${y}.pbf`;
-          // A tile the site doesn't have is empty: the host answers it with the front page.
-          // It comes back with the tiles' own type (_headers), so it is known by its "<".
-          early[path] = fetch(path).then(async (r) => {
-            const data = r.ok ? await r.arrayBuffer() : new ArrayBuffer(0);
-            return new Uint8Array(data)[0] === 0x3c ? new ArrayBuffer(0) : data;
-          }, () => null);
+          paths.push(`/tiles/${name}/${tz}/${x}/${y}.pbf`);
         }
       }
     }
+    if (paths.length === 0) return;
+    if (loose) {
+      for (const path of paths) {
+        // A tile the site doesn't have is empty: the host answers it with the front page.
+        // It comes back with the tiles' own type (_headers), so it is known by its "<".
+        early[path] = fetch(path).then(async (r) => {
+          const data = r.ok ? await r.arrayBuffer() : new ArrayBuffer(0);
+          return new Uint8Array(data)[0] === 0x3c ? new ArrayBuffer(0) : data;
+        }, () => null);
+      }
+      return;
+    }
+    // Packed form: warm the range reads. window.__pmtilesRange(url, range) fetches one
+    // range and memoises it (the loader's FetchSource asks for the same ranges);
+    // window.__pmtilesEarly[path] resolves with the tile's decompressed bytes for the
+    // map's "early" protocol, which prefers it over a fresh archive read.
+    const warmed = (window.__pmtilesWarmed ??= new Map());
+    const rangeFetch = (window.__pmtilesRange = (url, range) => {
+      const key = `${url}|${range}`;
+      let p = warmed.get(key);
+      if (!p) {
+        p = fetch(url, { headers: { range } }).then(async (r) => {
+          if (!r.ok && r.status !== 206) return null;
+          const buf = await r.arrayBuffer();
+          return buf.byteLength ? buf : null;
+        }, () => null);
+        warmed.set(key, p);
+      }
+      return p;
+    });
+    const u64 = (buf, off) => { const v = new DataView(buf); return v.getUint32(off, true) + v.getUint32(off + 4, true) * 4294967296; };
+    const infl = (o, t) => (t === 0 ? o : t === 2 && typeof DecompressionStream !== 'undefined'
+      ? new Response(new Response(o).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : o);
+    (window.__pmtilesEarly ??= {});
+    (async () => {
+      let manifest;
+      try { manifest = await (await fetch('/tiles/archives.json')).json(); } catch { return; }
+      const archives = manifest?.archives ?? [];
+      const byFile = new Map();
+      const need = new Map(); // file -> [{path,z,x,y}]
+      for (const path of paths) {
+        const m = /\/tiles\/([^/]+)\/(\d+)\/(\d+)\/(\d+)\.pbf$/.exec(path);
+        if (!m) continue;
+        const [, family, zs, xs, ys] = m;
+        const [tz, tx, ty] = [Number(zs), Number(xs), Number(ys)];
+        const a = archives.find((e) => e.family === family && tz >= e.minZoom && tz <= e.maxZoom && (!e.bounds || (() => {
+          const shift = tz - e.refZoom;
+          const rx = shift >= 0 ? Math.floor(tx / 2 ** shift) : tx * 2 ** (-shift);
+          const ry = shift >= 0 ? Math.floor(ty / 2 ** shift) : ty * 2 ** (-shift);
+          const [minX, minY, maxX, maxY] = e.bounds;
+          return rx >= minX && rx < maxX && ry >= minY && ry < maxY;
+        })()));
+        if (!a) continue;
+        byFile.set(a.file, a);
+        if (!need.has(a.file)) need.set(a.file, []);
+        need.get(a.file).push({ path, z: tz, x: tx, y: ty });
+      }
+      for (const [file, list] of need) {
+        const url = `/tiles/${file}`;
+        (async () => {
+          const headBuf = await rangeFetch(url, 'bytes=0-16383');
+          if (!headBuf) return;
+          const rootOff = u64(headBuf, 8), rootLen = u64(headBuf, 16);
+          const tileOff = u64(headBuf, 56), tileComp = new DataView(headBuf).getUint8(98), intComp = new DataView(headBuf).getUint8(97);
+          const dirBuf = await rangeFetch(url, `bytes=${rootOff}-${rootOff + rootLen - 1}`);
+          if (!dirBuf) return;
+          const raw = await infl(dirBuf, intComp);
+          // PMTiles directory: counts, tile-id deltas, runLengths, lengths, offsets (varints).
+          const rd = (buf, at) => { let v = 0, sh = 0, i = at; for (;;) { const b = buf[i++]; v += (b & 127) * 2 ** sh; if (b < 128) return [v, i]; sh += 7; } };
+          const u8 = new Uint8Array(raw);
+          let [count, pos] = rd(u8, 0);
+          const ids = [], runs = [], lens = [], offs = [];
+          let acc = 0;
+          for (let i = 0; i < count; i++) { const [d, p2] = rd(u8, pos); pos = p2; acc += d; ids.push(acc); }
+          for (let i = 0; i < count; i++) { const [v2, p2] = rd(u8, pos); pos = p2; runs.push(v2); }
+          for (let i = 0; i < count; i++) { const [v2, p2] = rd(u8, pos); pos = p2; lens.push(v2); }
+          for (let i = 0; i < count; i++) { const [v2, p2] = rd(u8, pos); pos = p2; offs.push(v2); }
+          // zxyToTileId (Hilbert order) as in the PMTiles spec.
+          const zxyId = (tz, tx, ty) => {
+            const rot = (n, x, y, rx, ry) => { if (ry === 0) { if (rx === 1) { x = n - 1 - x; y = n - 1 - y; } const t = x; x = y; y = t; } return [x, y]; };
+            let d = 0, x = tx, y = ty;
+            for (let s = 2 ** (tz - 1); s > 0; s >>= 1) { const rx = (x & s) > 0 ? 1 : 0, ry = (y & s) > 0 ? 1 : 0; d += s * s * ((3 * rx) ^ ry); [x, y] = rot(s, x, y, rx, ry); }
+            let base = 0; for (let lev = 0; lev < tz; lev++) base += 4 ** lev;
+            return base + d;
+          };
+          // Offsets are 1-based (0 means "previous end"); rebuild absolute byte offsets.
+          let prevEnd = tileOff;
+          const abs = new Map();
+          for (let i = 0; i < count; i++) {
+            const o = offs[i] === 0 ? prevEnd : tileOff + offs[i] - 1;
+            abs.set(ids[i], o);
+            prevEnd = o + lens[i];
+          }
+          for (const t of list) {
+            const id = zxyId(t.z, t.x, t.y);
+            const entry = abs.get(id);
+            if (entry == null) { /* missing tile or leaf directory: leave unset so the loader resolves it */ continue; }
+            const idx = ids.indexOf(id);
+            const len = lens[idx];
+            window.__pmtilesEarly[t.path] = rangeFetch(url, `bytes=${entry}-${entry + len - 1}`).then(async (buf) => {
+              if (!buf) return new ArrayBuffer(0);
+              const out = await infl(buf, tileComp);
+              return out;
+            });
+          }
+        })().catch(() => {});
+      }
+    })().catch(() => {});
   })();
 </script>
 <div id="locate-wrap">

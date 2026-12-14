@@ -7,14 +7,16 @@ const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf
 const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
 const preload = html.match(/\(\(\) => \{\s*const params = new URLSearchParams\(location.search\);[\s\S]*?\n  \}\)\(\);/)[0];
 
-test('opening preload requests loose tiles only in file mode', () => {
-  for (const [search, expected] of [['', false], ['?tiles=pmtiles', false], ['?tiles=loose', true], ['?pmtiles', false]]) {
+test('opening preload warms tiles in both modes (loose whole, packed by range)', async () => {
+  for (const [search, expected] of [['', true], ['?tiles=pmtiles', true], ['?tiles=loose', true], ['?pmtiles', true]]) {
     const calls = [];
     const context = { URLSearchParams, location: { search, hash: '' }, window: {}, innerWidth: 390, innerHeight: 664,
       document: { getElementById: () => ({ dataset: { view: '10/39/-105', early: '{"ground":10}' } }) },
-      fetch: (url) => { calls.push(url); return Promise.resolve(new Response('tile')); }, Response, Uint8Array };
+      fetch: (url) => { calls.push(String(url)); return Promise.resolve(new Response(JSON.stringify({ version: 1, archives: [] }), { headers: { 'content-type': 'application/json' } })); }, Response, Uint8Array };
     vm.runInNewContext(preload, context);
-    assert.equal(calls.length > 0, expected, search);
+    // The packed warm-up issues its archives.json fetch asynchronously after this tick.
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(calls.length > 0, expected, search + ': ' + calls.join(', '));
   }
 });
 

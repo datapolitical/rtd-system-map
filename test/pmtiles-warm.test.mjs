@@ -1,0 +1,112 @@
+// #297 repeat-visit regression: the opening view's tiles must start loading in
+// the head script (as loose tiles do, #218-#220), not after main.js creates the
+// loader. The head script cannot import the PMTiles library (no module graph
+// there), so it warms the exact byte ranges the loader will ask for: header,
+// root directory and the opening tiles. These tests run the head script and
+// the loader against a scripted range network and count range reads.
+// Without the warm-up the first visit waited archives.json -> header ->
+// directory -> tiles serially (about 3.7 s at 4G vs 1.6 s loose, measured
+// 2026-12-13); with it the ranges overlap the script loads.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { buildPMTiles } from '../scripts/lib/pmtiles-writer.mjs';
+import { createLoaderFromManifest, openingRangeRequests } from '../public/js/sheets/pmtiles.js';
+
+const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+
+// The head warm-up script (index.html): find the inline script that fills window.early tiles.
+function headScript() {
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const s = scripts.find((t) => t.includes('data-early') && t.includes('__pmtilesRange')) || scripts.find((t) => t.includes('data-early'));
+  assert.ok(s, 'head opening-tile warm-up script exists');
+  return s;
+}
+function runHead({ search = '', hash = '', fetchImpl }) {
+  const calls = [];
+  const context = {
+    URLSearchParams, location: { search, hash }, window: {}, innerWidth: 390, innerHeight: 664,
+    document: { getElementById: () => ({ dataset: { view: '10/39.747/-104.98', early: '{"ground":10,"sheet-1":9}' } }) },
+    fetch: (url, opts) => { calls.push({ url: String(url), opts }); return fetchImpl(url, opts); },
+    Response, Uint8Array, ArrayBuffer, JSON, Math, Number, encodeURIComponent,
+  };
+  context.window = context; // window.early etc. land on the sandbox global like a page
+  vm.runInNewContext(headScript(), context);
+  return { calls, window: context };
+}
+
+test('head script warms PMTiles ranges for the opening view by default', async () => {
+  const { calls, window } = runHead({
+    fetchImpl: async (url, opts) => {
+      const u = String(url);
+      if (u.endsWith('archives.json')) return new Response(JSON.stringify({ version: 1, archives: [] }), { status: 200 });
+      return new Response(new Uint8Array(16), { status: 206, headers: { 'content-range': 'bytes 0-15/1000' } });
+    },
+  });
+  // Allow the async warm-up chain to run.
+  await new Promise((r) => setTimeout(r, 50));
+  assert.ok(calls.some((c) => c.url.endsWith('/tiles/archives.json')), 'archives.json fetched in head: ' + calls.map((c) => c.url).join(', '));
+  assert.ok(window.__pmtilesRange, 'warm range helper exposed for the loader');
+});
+
+test('head script does not warm PMTiles ranges in loose mode', async () => {
+  const { calls } = runHead({
+    search: '?tiles=loose',
+    fetchImpl: async () => new Response(new Uint8Array(4), { status: 200 }),
+  });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.ok(!calls.some((c) => c.url.endsWith('archives.json')), 'no archives.json fetch in loose mode');
+  assert.ok(calls.some((c) => c.url.includes('/tiles/ground/')), 'loose tiles still fetched in loose mode');
+});
+
+test('openingRangeRequests lists one header range per opening archive', () => {
+  const reqs = openingRangeRequests([{ family: 'ground', file: 'g.pmtiles', minZoom: 8, maxZoom: 11 }], [
+    { family: 'ground', z: 10, x: 212, y: 387 },
+    { family: 'ground', z: 10, x: 213, y: 388 },
+  ], 'https://example.test/tiles/');
+  assert.equal(reqs.length, 1, 'one header range per archive (tiles follow from the directory): ' + JSON.stringify(reqs));
+  assert.ok(reqs[0].url.endsWith('g.pmtiles') && reqs[0].range === 'bytes=0-16383', 'the 16 KiB header range');
+});
+
+test('loader shares one header+directory read across opening tiles', async () => {
+  const tiles = [];
+  for (const [z, x, y] of [[10, 212, 387], [10, 212, 388], [10, 213, 387], [10, 213, 388]]) {
+    tiles.push({ z, x, y, data: Buffer.from(`tile-${z}/${x}/${y}`) });
+  }
+  const archive = buildPMTiles(tiles);
+  const reads = [];
+  // A FetchSource-shaped source over the in-memory archive (same shape the pack test uses).
+  const source = {
+    getKey: () => 'https://example.test/tiles/g.pmtiles',
+    getBytes: async (offset, length) => {
+      reads.push([offset, offset + length - 1]);
+      return { data: archive.buffer.slice(archive.byteOffset + offset, archive.byteOffset + offset + length) };
+    },
+  };
+  const { PMTiles } = await import('pmtiles');
+  const reader = new PMTiles(source);
+  const loader = createLoaderFromManifest(
+    { version: 1, archives: [{ family: 'ground', file: 'g.pmtiles', minZoom: 10, maxZoom: 10 }] },
+    'https://example.test/tiles/',
+    () => reader,
+  );
+  const got = await Promise.all(tiles.map((t) => loader.tile(`/tiles/ground/${t.z}/${t.x}/${t.y}.pbf`)));
+  assert.deepEqual(got.map((b) => Buffer.from(b).toString()), tiles.map((t) => `tile-${t.z}/${t.x}/${t.y}`));
+  // One header read (0-16383) and one directory read serve all four tiles; a fresh
+  // reader per tile would read header+directory four times (8+ reads).
+  const headerReads = reads.filter(([a, b]) => a === 0 && b === 16383).length;
+  assert.equal(headerReads, 1, `header read once, reads: ${JSON.stringify(reads)}`);
+  assert.ok(reads.length <= 2 + tiles.length, `reads bounded (header+dir+tiles): ${JSON.stringify(reads)}`);
+});
+
+test('map protocol hands opening tiles to the map without a second archive read (towncrier: early reuse)', async () => {
+  // The protocol handler must prefer a warmed opening promise (window.early[path])
+  // over starting a new archive read, exactly as loose tiles do — otherwise the
+  // warm-up ranges are fetched twice and the first draw still waits serially.
+  const source = main.match(/maplibregl\.addProtocol\('early',[\s\S]*?\n\}\);/)[0];
+  assert.match(source, /window\.early/, 'protocol consults window.early');
+  assert.ok(source.indexOf('window.early') < source.indexOf('pmtilesLoader.tile') || /early\?\.\[path\]/.test(source),
+    'opening promise is checked before (or instead of) a fresh archive read for opening tiles');
+});

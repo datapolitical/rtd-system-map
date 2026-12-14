@@ -1,7 +1,17 @@
 // Page-side PMTiles loader behind the ?tiles=pmtiles (or ?pmtiles) switch (issue #297).
 // Reads /tiles/archives.json (produced by scripts/pack-tiles.mjs) and resolves individual
 // /tiles/<set>/<z>/<x>/<y>.pbf requests via HTTP range requests to the matching archive.
-import { PMTiles, FetchSource } from '../../vendor/pmtiles.mjs';
+//
+// Load speed (#297 repeat/first visit): the opening view's range reads start in the head
+// script (index.html) while the page's modules load, exactly as loose opening tiles do
+// (window.early). The head script cannot import the PMTiles library, so it fetches the
+// opening tiles' byte ranges itself (header is 16 KiB; directories follow from the header;
+// tiles follow from the directory) and hands this loader promises to reuse. Reuse is by
+// URL+range in a page map, and the service worker's range cache (public/sw.js) keys the
+// same ranges, so a repeat visit issues no archive network reads at all. All readers
+// share one header/directory cache, so a view's tiles cost one header read and one
+// directory read per archive, not one per tile.
+import { PMTiles, FetchSource, SharedPromiseCache } from '../../vendor/pmtiles.mjs';
 
 export function usePmtiles(search = '') {
   const params = new URLSearchParams(search);
@@ -42,13 +52,54 @@ const toArrayBuffer = (data) => (
     : data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength)
 );
 
-export function createLoaderFromManifest(manifest, baseUrl, open = (url) => new PMTiles(new FetchSource(url))) {
+// The range requests the opening view needs, in the order they can start: the 16 KiB
+// header first (every archive), then one read per opening tile. Directory reads need
+// the header, so they are not listed here; the loader issues them from the warmed
+// header (see warmedRangeFetch below). `tiles` is [{family,z,x,y}].
+export function openingRangeRequests(archives, tiles, baseUrl) {
+  const byFile = new Map();
+  for (const t of tiles) {
+    const a = findArchive(archives, t.family, t.z, t.x, t.y);
+    if (a) byFile.set(a.file, a);
+  }
+  const reqs = [];
+  for (const a of byFile.values()) {
+    reqs.push({ url: new URL(a.file, baseUrl).href, range: 'bytes=0-16383' });
+  }
+  return reqs;
+}
+
+// A FetchSource that answers from warmed range promises (window.__pmtilesWarmed, filled
+// by the head script) instead of fetching again. Ranges are `bytes=<start>-<end>`
+// exactly as FetchSource asks; the head script stores each range's bytes under
+// `${url}|${range}`. Anything not warmed falls through to the network.
+export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed) {
+  const source = new FetchSource(url);
+  if (!warmed || typeof warmed.get !== 'function') return source;
+  const inner = source.getBytes.bind(source);
+  source.getBytes = async (offset, length, signal, etag) => {
+    const range = `bytes=${offset}-${offset + length - 1}`;
+    const hit = warmed.get(`${url}|${range}`);
+    if (hit) {
+      const bytes = await hit;
+      if (bytes && bytes.byteLength) return { data: bytes };
+    }
+    return inner(offset, length, signal, etag);
+  };
+  return source;
+}
+
+export function createLoaderFromManifest(manifest, baseUrl, open = null, warmed = globalThis.__pmtilesWarmed) {
   const archives = manifest?.archives ?? [];
+  const cache = new SharedPromiseCache(500);
   const readers = new Map();
+  const inflight = new Map();
+  const openDefault = (url) => new PMTiles(warmedFetchSource(url, warmed), cache);
+  const openReader = open ?? openDefault;
   const readerFor = (file) => {
     let reader = readers.get(file);
     if (!reader) {
-      reader = open(new URL(file, baseUrl).href);
+      reader = openReader(new URL(file, baseUrl).href);
       readers.set(file, reader);
     }
     return reader;
@@ -59,8 +110,20 @@ export function createLoaderFromManifest(manifest, baseUrl, open = (url) => new 
       if (!parsed) return new ArrayBuffer(0);
       const archive = findArchive(archives, parsed.family, parsed.z, parsed.x, parsed.y);
       if (!archive) return new ArrayBuffer(0);
-      const result = await readerFor(archive.file).getZxy(parsed.z, parsed.x, parsed.y, signal);
-      return result?.data ? toArrayBuffer(result.data) : new ArrayBuffer(0);
+      const key = `${archive.file}|${parsed.z}/${parsed.x}/${parsed.y}`;
+      let pending = inflight.get(key);
+      if (!pending) {
+        // One in-flight read per tile (the two ground sources ask for the same tile):
+        // concurrent requests share it instead of each starting its own range reads.
+        pending = (async () => {
+          const result = await readerFor(archive.file).getZxy(parsed.z, parsed.x, parsed.y, signal);
+          return result?.data ? toArrayBuffer(result.data) : new ArrayBuffer(0);
+        })();
+        inflight.set(key, pending);
+        pending.catch(() => inflight.delete(key));
+      }
+      const data = await pending;
+      return data.slice(0);
     },
   };
 }
