@@ -1061,6 +1061,36 @@ test('the build finds the airport buses by RTD\'s route category, not a route li
   assert.deepEqual([...airportRoutes(routes)].sort(), ['AB', 'AT']);
 });
 
+test('an airport route gets one plane on a stretch, on a straight clear of stops and bends', () => {
+  const s4 = SHEETS.find((s) => s.id === 4);
+  const o4 = toPx([-105, 39.75], s4.zoom);
+  const at4 = (x, y) => toLonLat([o4[0] + x, o4[1] + y], s4.zoom);
+  const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 1, hw: 15 }, coords);
+  const routes = all([
+    line({ mode: 'bus', route: 'AB', category: 'SKYRIDE' }, [at4(0, 0), at4(500, 80)]),
+    line({ mode: 'bus', route: '15', category: 'METRO LOCAL' }, [at4(0, 200), at4(600, 200)]),
+  ]);
+  const stops = all([
+    point({ name: 'A & 1', lines: 'AB' }, at4(20, 0)),
+    point({ name: 'A & 2', lines: 'AB' }, at4(120, 0)),
+    point({ name: 'A & 3', lines: 'AB' }, at4(350, 80)),
+    point({ name: 'B & 1', lines: '15' }, at4(20, 200)),
+  ]);
+  const streets = all([
+    street('AB', [at4(0, 0), at4(100, 0)]),
+    street('AB', [at4(100, 0), at4(100, 80)]),
+    street('AB', [at4(100, 80), at4(500, 80)]),
+    street('15', [at4(0, 200), at4(600, 200)]),
+  ]);
+  const drawn = drawSheet({ routes, stations: all([]), streets, terminals: null, stops }, s4).features;
+  const planes = drawn.filter((f) => f.properties.kind === 'airport-plane');
+  assert.equal(planes.length, 1, 'one plane for the route, not one for each street piece');
+  const [x, y] = toPx(planes[0].geometry.coordinates, s4.zoom);
+  assert.ok(Math.abs(y - (o4[1] + 80)) < 1, 'on the long straight, not the bend');
+  assert.ok(x - o4[0] > 110 && x - o4[0] < 490, 'between the bend and the far end');
+  assert.ok(Math.abs(x - (o4[0] + 350)) > 20, 'clear of a stop');
+});
+
 test('the airport buses are drawn as any bus street of their frequency, in indigo, with a plane; clear of the rail lines and the bus blue', async () => {
   const { sheetStyle, busInk, airportInk, airportWash, AIRPORT } = await import('../public/js/sheets/style.js');
   const { toOklch } = await import('../public/js/color.js');
@@ -1083,6 +1113,9 @@ test('the airport buses are drawn as any bus street of their frequency, in indig
     assert.equal(paint('bus-spine-2', 'c10', { airport: true }), air.c10, `${theme}: its spine in indigo`);
     const plane = layers.find((l) => l.id === 'airport-plane-2');
     assert.equal(plane.layout['icon-image'], `airport-plane-${theme}`);
+    assert.deepEqual(plane.layout['icon-rotate'], ['get', 'angle']);
+    assert.equal(plane.layout['icon-rotation-alignment'], 'map');
+    assert.equal(plane.layout['symbol-placement'], undefined, 'one point per stretch, not repeated along a line');
     const dash = layers.find((l) => l.id === 'marked-dash-2');
     const on = (props) => evaluate(dash.filter, { props: { kind: 'bus', ...props }, state: { bus: '', rail: '' } });
     assert.ok(on({ cls: 'c15', airport: true }) && on({ cls: 'c10', express: true }), `${theme}: frequent airport and express streets get the dash`);
