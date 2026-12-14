@@ -1398,20 +1398,20 @@ test('on sheet 3 a corner is rounded on the ground, not most of a block: the cur
   assert.ok(worst < 1.2, `drawn line strays ${worst.toFixed(2)} px off its streets at the corner (uncapped 6 px radius it is over 2 px)`);
 });
 
-test('rounding holds a sharp turn where the street turns: the average does not cut across the corner (#516)', () => {
+test('rounding with held turns keeps a sharp turn where the street turns: the average does not cut across it (#516)', () => {
   // A moving average over ±7 px (sheet 3's merge distance) cuts an L corner
   // 3.5 px inside it: at zoom 14 that is a lane and a half off the street the
-  // bus turns at, and a tight multi-point turn (Downing/29th) farther. A point
-  // where the path turns sharply is held, and each arm is averaged on its own.
+  // bus turns at, and a tight multi-point turn (Downing/29th) farther. With
+  // turns held, each arm is averaged on its own and the corner stays put.
   const corner = [[0, 0], [40, 0], [40, -40]];
-  const out = rounded(corner, 7);
-  assert.ok(nearest(out, [40, 0]).d < 1, `the corner is held, cut ${nearest(out, [40, 0]).d.toFixed(2)} px inside it`);
+  const out = rounded(corner, 7, true);
+  assert.ok(nearest(out, [40, 0]).d < 1, `the corner is kept, cut ${nearest(out, [40, 0]).d.toFixed(2)} px inside it`);
   const hairpin = [[0, 0], [30, 0], [30, -6], [36, -6], [36, -40]];
-  const bent = rounded(hairpin, 7);
+  const bent = rounded(hairpin, 7, true);
   assert.ok(nearest(bent, [30, 0]).d < 1 && nearest(bent, [30, -6]).d < 1, 'a tight turn is kept where the route runs it');
-  // A wandering straight is still smoothed: holding corners is not holding jitter.
+  // A wandering straight is still smoothed: holding turns is not holding jitter.
   const wiggle = [[0, 0], [5, 1], [10, -1], [15, 1], [20, 0], [30, 0]];
-  const smooth = rounded(wiggle, 3);
+  const smooth = rounded(wiggle, 3, true);
   assert.ok(Math.max(...smooth.map((p) => Math.abs(p[1]))) < 0.75, 'the wander is averaged down');
 });
 
