@@ -2364,6 +2364,16 @@ not yet explained and stays open on #417.
   rebuilt at deploy, was fine; the SPA fallback answers missing `.pbf` requests
   with index HTML at 200, so nothing 404s. Publish-check already refused such a
   deploy; dev now refuses to serve the blank band silently either.
+- 2026-12-13 (#548): a browser with no WebGL no longer gets "Reload the page",
+  which cannot give it a graphics context. MapLibre's WebGL creation failure
+  (its `GPUInitializationError`), or a failed webgl2 probe after any other
+  startup failure, now says the map needs WebGL (graphics acceleration), to
+  turn on hardware acceleration, update or change browser, and links to RTD's
+  own schedules on RTD's site (the host the build already reads RTD's feed
+  from). A context lost mid-session keeps the reload advice: MapLibre tries
+  to restore it, and the advice shows in `#map-error` until it does. The
+  choice still follows the failure itself (`public/js/sheets/startup.js`),
+  never the user agent.
 - 2026-12-13 (#549): in search's short list, groups are ordered by how well the typing
   fits -- whole name or exact route number first, then a match by word-start, then a weak
   match -- and within a tier a station or route is placed by its match alone, before the
