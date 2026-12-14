@@ -20,11 +20,11 @@
 This is the source of truth for what this site is, who it is for, and how it
 should look and behave. Search it before changing the map, the interface, or
 the data pipeline. When a decision changes, update this file and add a line to
-the decision log in [docs/decision-log.md](docs/decision-log.md).
+the decision log in [docs/decisions/](docs/decisions/).
 
 The design record is four documents (#68): [the principles](docs/principles.md)
 (six priorities, in order), this file (the specification), the
-[decision log](docs/decision-log.md) (what was decided, and why), and
+[decision log](docs/decisions/) (what was decided, and why), and
 [measurements](docs/measurements.md) (what was measured, milestone by
 milestone). Update the one a change belongs to; this file stays the
 specification.
@@ -58,7 +58,7 @@ earlier design stages or planned features.
 - [Unattended work](#unattended-work) — the maintainer's agent loop.
 - [Milestones](#milestones) — the release rules and the Fixes / Next / Later roadmap; the measured record of V1–V3 is in [docs/measurements.md](docs/measurements.md).
 - [Open questions](#open-questions) — decisions not yet made.
-- [Decision log](#decision-log) — moved to [docs/decision-log.md](docs/decision-log.md).
+- [Decision log](#decision-log) — moved to [docs/decisions/](docs/decisions/).
 - [Sources](#sources) — moved to [docs/sources.md](docs/sources.md).
 
 ## Principles
@@ -4375,7 +4375,7 @@ evidence; resolved ones stay as history.
 
 ## Decision log
 
-Moved verbatim to the built [docs/decision-log.md](docs/decision-log.md); add new entries as a file in docs/decisions/.
+Moved to [docs/decisions/](docs/decisions/) (one file per change; `npm run decisions` builds the combined log from them); add new entries as a file in docs/decisions/.
 
 ## Sources
 

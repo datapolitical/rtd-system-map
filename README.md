@@ -72,7 +72,7 @@ changing; read [the principles](docs/principles.md#principles) first. When a
 decision changes, update the document it belongs to — the principles, the
 specification (DESIGN.md), the decision log or the measurements
 ([docs/measurements.md](docs/measurements.md)) — and add a line to
-docs/decision-log.md. Nothing about RTD's network is written into the code;
+docs/decisions/. Nothing about RTD's network is written into the code;
 the build derives it from RTD's data.
 
 ### Layout
