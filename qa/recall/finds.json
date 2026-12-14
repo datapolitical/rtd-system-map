@@ -2545,9 +2545,9 @@
         "883285444"
       ],
       "latest": {
-        "build": "883285444",
-        "looked": "2026-12-13",
-        "status": "present: X/Y/Z/FR/20 pills with no arrow in LIVE downtown"
+        "build": "95acf0b + #591 worktree",
+        "looked": "2026-12-14",
+        "status": "gone: the recorded A train's arrow points 221° at its next stop; the old feed-bearing rule (360°) is caught by the same check"
       },
       "theme": "dark",
       "zoom": 16,
@@ -2561,7 +2561,7 @@
       "found_by": "Chris, live site on iPhone dark theme LIVE mode downtown, 2026-12-13 12:32 MST (issue #524)",
       "pinned_by": "Agent rtd-system-map-389, 2026-12-13",
       "confidence": "clear",
-      "unscored": "Not scored (#593): Live vehicle-arrow direction on the current map (build 883285444), outside recall's scope, which is frozen historical Classic fixtures only. No detector emits a vehicle-heading kind (hook in qa/drawn is about route-line ends) and the drawn model does not open Live vehicle layers."
+      "unscored": "Not scored by recall (#593): Live vehicle-arrow direction on the current map, outside recall's scope, which is frozen historical Classic fixtures only. qa/screen/live.mjs now checks the arrow by pixels on a recorded relay feed (qa/591-live-pixels/524); recall itself still does not open Live vehicle layers."
     }
   ]
 }
