@@ -166,9 +166,9 @@ test('the connection says which stops it wants, takes the answers, and lets go w
   assert.deepEqual(made[0].sent, [], 'not before the connection is open');
   made[0].open();
   assert.deepEqual(made[0].sent, [{ watch: ['100'] }]);
-  made[0].say({ v: 1, kind: 'snapshot', vehicles: {} });
+  made[0].say({ v: 2, kind: 'snapshot', vehicles: {} });
   assert.equal(w.state(), null);
-  made[0].say({ v: 1, kind: 'stops', at: 1, feed: 500, stops: { 100: { times: [['1001', 600, '9']] } } });
+  made[0].say({ v: 2, kind: 'stops', at: 1, feed: 500, stops: { 100: { times: [['1001', 600, '9']] } } });
   assert.deepEqual([w.state().at, w.state().feed, changes], [777, 500, 1]);
   // The same stops again: nothing more is sent. Other stops: asked for, and the old answer is dropped.
   w.watch(['100']);
@@ -193,7 +193,7 @@ test('a dropped connection is picked up again the next time the card asks', () =
   made[1].open();
   assert.deepEqual(made[1].sent, [{ watch: ['100'] }]);
   // A late answer on the dropped connection is not taken.
-  made[0].say({ v: 1, kind: 'stops', at: 1, feed: 1, stops: {} });
+  made[0].say({ v: 2, kind: 'stops', at: 1, feed: 1, stops: {} });
   assert.equal(w.state(), null);
 });
 
