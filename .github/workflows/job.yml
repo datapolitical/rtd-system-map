@@ -136,8 +136,18 @@ jobs:
             npx playwright install chromium webkit
           else
             npx playwright install chromium
-            # The system libraries are not in the browser cache.
-            npx playwright install-deps chromium
+            # The system libraries are not in the browser cache. The runner's
+            # Microsoft apt source can answer 403 ("no longer signed"), which
+            # fails apt-get update; Playwright needs nothing from it.
+            sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list \
+              /etc/apt/sources.list.d/microsoft-prod.sources
+            sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* 2>/dev/null \
+              | xargs -r sudo rm -f || true
+            npx playwright install-deps chromium || {
+              echo "install-deps failed; retrying once"
+              sleep 5
+              npx playwright install-deps chromium
+            }
           fi
 
       - name: Live build (cached by its name)
