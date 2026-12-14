@@ -169,6 +169,8 @@ test('place spur: a mild curl past a place ends at the place (#516)', () => {
   assert.ok(!reaches(cut, 600, 160), 'the ramp past the place is gone');
   const kept = withRoutes(mild(30, [3000, 3000]), '1');
   assert.ok(reaches(kept, 600, 160), 'with no place on it, the spur keeps its end');
+  const slow = withRoutes(mild(60), '1');
+  assert.ok(reaches(slow, 600, 160), 'a route less often than every 30 minutes keeps its end');
 });
 
 // Fails if the tag is not written, or a street the same in both graphs is tagged too.
