@@ -2207,6 +2207,20 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         }
         cover.set(route, runs);
       }
+      // Split only where a carried route's covered stretch is a proper part of this street
+      // (for separate dropped sides, cover over each side's own points *without* the
+      // widening, so holes between separate touches stay uncarried); a route beside the
+      // street all the way, or a bow whose every point lies within the fold reach, keeps
+      // the ordinary pooled carry over the whole piece (#451). Pieces outside every
+      // covered run keep this street's own routes alone.
+      const meetsEndOnly = (runs) => runs.length && runs.every(([lo, hi]) => hi - lo < total - 1);
+
+      const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x))])];
+      const partial = [...cover.entries()].filter(([, runs]) => meetsEndOnly(runs));
+      if (!partial.length) {
+        r.o.st = { ...r.o.st, routes: pooled.join(' '), n: Math.max(r.o.st.n ?? 0, pooled.length), cls };
+        continue;
+      }
       const allRuns = [...cover.values()].flat();
       const carried = (mid) => [...cover.entries()].filter(([, runs]) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6)).map(([route]) => route);
       const cuts = [...new Set([0, ...allRuns.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
