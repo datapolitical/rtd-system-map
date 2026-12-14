@@ -49,8 +49,14 @@ try {
   // Step 3: tap Union Station.
   await go(15, UNION.at);
   const pt = await page.evaluate(([lon, lat]) => { const p = window.sheetsMap.project([lon, lat]); return { x: p.x, y: p.y }; }, UNION.at);
-  await page.mouse.click(pt.x, pt.y);
-  await page.waitForTimeout(2000);
+  // A tap can land before that zoom's station layer has drawn; retry until the card answers,
+  // so a harness race is never read as a map verdict (#333 rerun, mac-job 1029).
+  for (let tap = 0; tap < 6; tap++) {
+    await page.mouse.click(pt.x, pt.y);
+    await page.waitForTimeout(1200);
+    if (await page.evaluate(() => /Union Station/.test(document.getElementById('card-title')?.textContent ?? ''))) break;
+  }
+  await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/step3-union-tap.png` });
   const panelText = await page.evaluate(() => document.body.innerText);
   steps.push({ n: 3, action: `tap Union Station at projected (${Math.round(pt.x)},${Math.round(pt.y)})`, png: 'step3-union-tap.png', panelExcerpt: panelText.slice(0, 800) });
