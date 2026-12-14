@@ -11,14 +11,29 @@ Before (mini live build geometry; sheet-4.geojson bus features):
   outside the capsule's west tip (about 19 px), leaving the visible gap
   in before/lincoln-z16.6-*.png.
 
-After (npm run build:sheets with the fix):
+After #630 (npm run build:sheets with the geometry fix):
 - 483 loose end: [-104.869659, 39.545357], half a pitch (5.25 px at z16,
   4.8 m on the ground) inside the bar's west end, at the westernmost
   rail line's slot. Distance to Gate B: 46.1 m (unchanged, by design:
   the line passes Gate B and ends at the station mark).
-- At zoom 16.6 the end is about 16 screen px west of the centre, inside
-  the capsule icon's span, so the line meets the capsule/discs with no
-  gap (after/lincoln-z16.6-*.png). At zoom 16 it also meets the mark.
+- Geometry alone put the end inside the capsule at zoom 16.6, but the
+  drawn line still stopped short: the #519 `under` bridge halo (a
+  ground-colour span over the bus at each rail crossing, style.js
+  `bridge-under`) erased the last approach, because the crossing span ran
+  to the street's own end.
+
+This pass (#586, the pass-under halo), measured on close/before vs
+close/after (390x844@2x, exact body/mark colours, min pixel distance):
+- Lincoln, light and dark, each theme:
+  * zoom 15: 2.2 CSS px before and after (already met the mark).
+  * zoom 16: 4.9 -> 2.2 CSS px (9.8 -> 4.5 device px).
+  * zoom 16.6: 14.5 -> 2.2 CSS px (29.0 -> 4.5 device px).
+  2.2 px is the mark's own halo; the line now reaches the E disc.
+- Peoria (held out, a terminal span on the rail): the line also reached
+  the station bar only after this pass (close/before vs close/after).
+- On sheet 4, 19 of 119 bridge spans run to a street end and are marked
+  `terminal`; through crossings keep their halo.
+
 
 All routes, sheet 4 (loose ends: bus-feature endpoints no other bus
 feature meets or passes within 1.5 m; nearest no-travel stop of the
@@ -42,3 +57,8 @@ the name in the before (live-build) drawings. Rebuilding sheet 4
 without this fix gives the same centred chips, so that difference is
 rebuild drift between the live build and this branch's code, not this
 change (verified by rebuilding with the fix reversed).
+
+Directories: `before/` and `after/` are the #630 rebuild pair (geometry
+only). `close/before` is this checkout built with #630 but before the
+halo change; `close/after` is the same build with the halo change. Both
+close captures use loose tiles and Live off. `capture.mjs` made them.

@@ -604,8 +604,10 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (n >= 2 && bridge === 'under') expressOverRail();
     // The #519 mockups' `under`: at each bus/rail crossing (the build's `bridge` spans) a
     // ground-colour halo over the bus street, under the rail drawn whole over it, so the bus
-    // reads as passing under with a clean gap either side of the tracks. Off: no such layer.
-    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge'), layout: ROUND,
+    // reads as passing under with a clean gap either side of the tracks. A span that runs to
+    // the street's own end is not a pass-under: the line arrives at its station there, and the
+    // station's mark covers the rail, so the halo would leave a gap before the mark (#586).
+    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge', ['!=', ['get', 'terminal'], true]), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 5] } });
     // Rail: every line whole, with a rim of ground so lines side by side stay apart.
     layer('rail-rim', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': c.ground, 'line-width': w + 2 * gap } });

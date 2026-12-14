@@ -4612,7 +4612,10 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
       if (to - from < 2) continue;
       const span = partOf(path, from, to);
       if (span.length < 2) continue;
-      out.push({ bus: bi, path: span, props: st });
+      // A span that runs to the street's own end is the street arriving at the station it
+      // ends at, not passing under the rail on its way somewhere: the ground halo must not
+      // erase that last approach (the station's mark covers the crossing).
+      out.push({ bus: bi, path: span, props: st, freeStart: from <= 0, freeEnd: to >= total });
     }
   });
   // A street through a junction on the tracks is several pieces in the data, each owing a
@@ -4640,7 +4643,8 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
         const first = aStart ? [...a.path].reverse() : a.path;
         const second = bStart ? b.path : [...b.path].reverse();
         const dom = wideOf(a) === wideOf(b) ? (length(a.path) >= length(b.path) ? a : b) : (wideOf(a) > wideOf(b) ? a : b);
-        kept[i] = { bus: dom.bus, props: dom.props, path: [...first, ...second.slice(1)] };
+        kept[i] = { bus: dom.bus, props: dom.props, path: [...first, ...second.slice(1)],
+          freeStart: aStart ? a.freeEnd : a.freeStart, freeEnd: bStart ? b.freeEnd : b.freeStart };
         kept.splice(j, 1);
         merged = true;
         break join;
@@ -4655,7 +4659,7 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
       const perp = [-dir[1], dir[0]];
       return [[p[0] - perp[0] * tickHalf, p[1] - perp[1] * tickHalf], [p[0] + perp[0] * tickHalf, p[1] + perp[1] * tickHalf]];
     });
-    return { bus: s.bus, path: s.path, ticks, at: pointAlong(s.path, length(s.path) / 2) };
+    return { bus: s.bus, path: s.path, ticks, at: pointAlong(s.path, length(s.path) / 2), terminal: s.freeStart || s.freeEnd };
   });
 }
 
@@ -5163,7 +5167,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       const s = bus[crossing.bus];
       const mine = streetsForBridge[crossing.bus];
       const { path: _path, ...props } = mine;
-      features.push(feature({ kind: 'bridge', cls: s.cls, routes: listed(s.routes), n: s.n, ...props },
+      features.push(feature({ kind: 'bridge', cls: s.cls, routes: listed(s.routes), n: s.n, ...props, ...(crossing.terminal ? { terminal: true } : {}) },
         { type: 'LineString', coordinates: crossing.path.map(back) }));
       for (const tick of crossing.ticks) features.push(feature({ kind: 'bridge-tick' }, { type: 'LineString', coordinates: tick.map(back) }));
     }
