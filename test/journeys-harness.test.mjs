@@ -5,7 +5,7 @@
 // route's row picked.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows, parseShareHash } from '../qa/journeys/extract.mjs';
+import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows, parseShareHash, sundayHeadwayFromRows, busRoutesFromCard, spacesFromSearchText } from '../qa/journeys/extract.mjs';
 import { gradeJourney } from '../qa/journeys/tasks.mjs';
 import { buildFeed, localParts } from '../qa/journeys/answer-key.mjs';
 import { planTask, NOT_GRADABLE_REASONS, simulatedAt, zonedInstant } from '../qa/journeys/harness.mjs';
@@ -164,4 +164,76 @@ test('harness plan: start-small tasks get drivers, A1-A3 are not-gradable with r
   const c3 = planTask({ id: 'C3', check: { kind: 'last-departure' } });
   assert.equal(c3.driver, null);
   assert.ok(c3.reason.length > 10);
+});
+
+test('Run 3 drivers: P2 P4 R4 V3 V4 planned; C3 P1 P3 R1 R2 stay not-gradable with task-specific reasons', () => {
+  for (const id of ['P2', 'P4', 'R4', 'V3', 'V4']) {
+    assert.ok(planTask({ id }).driver, `${id} needs a driver`);
+  }
+  for (const id of ['C3', 'P1', 'P3', 'R1', 'R2']) {
+    const plan = planTask({ id });
+    assert.equal(plan.driver, null, `${id} must not be fake-driven`);
+    assert.equal(plan.reason, NOT_GRADABLE_REASONS[id], `${id} needs its own reason, not the generic one`);
+    assert.match(plan.reason, /not-gradable/);
+  }
+});
+
+test('sundayHeadwayFromRows reads the panel Sunday row, never Saturday or the headline', () => {
+  const rows = [
+    { label: 'Weekdays, 6 to 9am', value: 'Every 15 min' },
+    { label: 'Saturday, 9am to 3pm', value: 'Every 60 min' },
+    { label: 'Sunday, 9am to 3pm', value: 'Every 30 min' },
+  ];
+  assert.deepEqual(sundayHeadwayFromRows(rows), { minutes: 30, raw: 'Every 30 min' });
+  assert.deepEqual(sundayHeadwayFromRows([{ label: 'Sunday', value: 'No service' }]), { minutes: null, raw: 'No service' });
+  assert.deepEqual(sundayHeadwayFromRows([{ label: 'Sunday', value: 'A few trips' }]), { minutes: null, raw: 'A few trips' });
+  assert.deepEqual(sundayHeadwayFromRows([]), { minutes: null, raw: '' });
+});
+
+test('busRoutesFromCard takes bus chips only, deduped, never rail lines', () => {
+  const chips = [
+    { route: 'A', mode: 'rail' }, { route: '15', mode: 'bus' },
+    { route: '15', mode: 'bus' }, { route: '0', mode: 'bus' }, { route: 'W', mode: 'rail' },
+  ];
+  assert.deepEqual(busRoutesFromCard(chips), ['15', '0']);
+  assert.deepEqual(busRoutesFromCard([]), []);
+});
+
+test('spacesFromSearchText reads the parking-spaces figure a rider sees in search', () => {
+  assert.equal(spacesFromSearchText('Park-n-Ride · 1,234 parking spaces'), 1234);
+  assert.equal(spacesFromSearchText('Park-n-Ride · 742 parking spaces'), 742);
+  assert.equal(spacesFromSearchText('Transit center'), null);
+  assert.equal(spacesFromSearchText(''), null);
+});
+
+test('P4-style composite: ends by terminal identity plus Sunday minutes; either part wrong fails', () => {
+  const task = {
+    id: 'P4',
+    check: { kind: 'composite', parts: [{ kind: 'line-ends', from: 'ends' }, { kind: 'headway-minutes', from: 'sundayHeadwayMinutes' }] },
+    expected: {
+      terminals: [
+        { id: 'S1', name: 'Union Station', names: ['Union Station'] },
+        { id: 'S2', name: 'Nine Mile Station', names: ['Nine Mile Station', 'Nine Mile'] },
+      ],
+      sundayHeadwayMinutes: 30,
+    },
+  };
+  assert.equal(gradeJourney(task, { ends: ['Union Station', 'Nine Mile'], sundayHeadwayMinutes: 30 }).verdict, 'right');
+  assert.equal(gradeJourney(task, { ends: ['Union Station', 'Nine Mile'], sundayHeadwayMinutes: 60 }).verdict, 'wrong');
+  assert.equal(gradeJourney(task, { ends: ['Union Station', 'Downtown'], sundayHeadwayMinutes: 30 }).verdict, 'wrong');
+});
+
+test('R4 station-served and P2 no-direct-train answers grade both ways', () => {
+  const served = { id: 'R4', check: { kind: 'station-served' }, expected: { served: true } };
+  assert.equal(gradeJourney(served, { served: true }).verdict, 'right');
+  assert.equal(gradeJourney(served, { served: false }).verdict, 'wrong');
+  const noDirect = { id: 'P2', check: { kind: 'rail-path' }, expected: { direct: false, line: null } };
+  assert.equal(gradeJourney(noDirect, { direct: false }).verdict, 'right');
+  assert.equal(gradeJourney(noDirect, { line: 'A' }).verdict, 'wrong');
+});
+
+test('V4 facilities answer grades name and spaces from the search result', () => {
+  const task = { id: 'V4', check: { kind: 'facilities' }, expected: { name: 'Example Park-n-Ride', spaces: 742 } };
+  assert.equal(gradeJourney(task, { name: 'Example Park-n-Ride', spaces: spacesFromSearchText('Park-n-Ride · 742 parking spaces') }).verdict, 'right');
+  assert.equal(gradeJourney(task, { name: 'Example Park-n-Ride', spaces: 700 }).verdict, 'wrong');
 });

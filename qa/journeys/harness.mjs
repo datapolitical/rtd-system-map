@@ -34,24 +34,29 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkURL } from '../../scripts/lib/ports.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
-import { alertsForRoute, loadGtfs, loadRtFeed, localParts, nextDateOfKind } from './answer-key.mjs';
+import { alertsForRoute, discoverFacilitiesLayer, fetchFacilities, loadGtfs, loadRtFeed, localParts, nextDateOfKind } from './answer-key.mjs';
 import { generateTasks, gradeJourney, START_SMALL_IDS } from './tasks.mjs';
-import { clockToHHMM, nextDepartureFor, parseShareHash, railPathFromRows, routeCardLine, stationAnswer, tierFromPhrase } from './extract.mjs';
+import { busRoutesFromCard, clockToHHMM, nextDepartureFor, parseShareHash, railPathFromRows, routeCardLine, spacesFromSearchText, stationAnswer, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
 
 export const NOT_GRADABLE_REASONS = {
   A1: 'not-gradable: screen-reader journey. Opening the Key by keyboard can be probed, but a harness cannot hear what a screen reader says about thick vs dashed lines; that needs a real-device VoiceOver pass (plan step 6).',
   A2: 'not-gradable: screen-reader journey. Keyboard reachability of a route panel is not the same as a screen-reader rider arriving at it; VoiceOver on a real device is a follow-up (plan step 6).',
   A3: 'not-gradable: screen-reader journey. Accessible name/order can be probed, but what a rider without sight actually hears (station name, next trains) needs a real-device VoiceOver pass (plan step 6).',
+  C3: 'not-gradable: the stop card shows next departures only, never the last trip tonight, and the route panel\'s last trip is route-wide on weekdays, not this stop tonight. No honest transcription exists until a card states a stop\'s last departure (recorded in RUN-3).',
+  P1: 'not-gradable: the prompt place is seeded from a real stop because address search is not built, and no card or list ranks the buses within a walk of a place. A rider path does not exist yet.',
+  P3: 'not-gradable: no single card states whether this stop has 15-minute-or-better service at noon and at 9 pm; the stop card shows next departures only, and the panel evening row is per route. Driving it honestly needs every route at the stop opened in turn.',
+  R1: 'not-gradable: no rider surface lists the Sunday 30-minutes-or-better network in one place; enumerating it would mean panning the whole map and reading every line chip, which this harness cannot do honestly.',
+  R2: 'not-gradable: no rider surface lists every 15-minutes-or-better line within 2 km of downtown in one place; a pan-and-read enumeration cannot be transcribed faithfully here.',
 };
 
-const DRIVER_IDS = ['C1', 'C2', 'C4', 'V1', 'V2', 'R3'];
+const DRIVER_IDS = ['C1', 'C2', 'C4', 'V1', 'V2', 'R3', 'P2', 'P4', 'R4', 'V3', 'V4'];
 
 /** Which driver (if any) runs a task, and why not when none does. Pure; tested. */
 export function planTask(task) {
   const id = task?.id;
   if (DRIVER_IDS.includes(id)) return { driver: id, notGradable: false, reason: null };
   const reason = NOT_GRADABLE_REASONS[id] ??
-    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C4, V1, V2, R3); scaling to the other tasks is step 7.`;
+    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C4, V1, V2, R3, P2, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
   return { driver: null, notGradable: true, reason };
 }
 
@@ -185,6 +190,9 @@ async function scrapeCard(page) {
       headline: card.querySelector('#route-more .headline')?.innerText?.replace(/\s+/g, ' ').trim() ?? null,
       rows,
       chips: [...card.querySelectorAll('button[data-route]')].map((b) => ({ route: b.dataset.route, mode: b.dataset.mode })),
+      panelRows: [...card.querySelectorAll('#route-more .week dt')].map((dt) => ({
+        label: dt.innerText.trim(), value: dt.nextElementSibling?.innerText?.trim() ?? '',
+      })),
       departuresText: card.querySelector('.departures')?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
     };
   });
@@ -451,7 +459,132 @@ async function driveR3(page, trace, task) {
   };
 }
 
-const DRIVERS = { C1: driveC1, C2: driveC2, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3 };
+async function expandCard(page, trace, taskId, what, why) {
+  const expand = page.locator('#card button.all-departures');
+  if (!(await expand.count())) return null;
+  await expand.first().click();
+  await page.waitForTimeout(1200);
+  await waitCard(page);
+  const card = await scrapeCard(page);
+  await trace.step(what, {
+    shot: 'expanded', note: why,
+    walkthrough: cw('unfold the full serving list', 'the link at the card\'s foot', 'its label says it shows all lines', 'every row is listed', 'Three rows cannot be all of them.'),
+  });
+  return card;
+}
+
+async function driveP2(page, trace, task, feed) {
+  const originName = task.expected?.boardingStationName ?? '';
+  const destName = feed.stops.get(task.check?.toStation)?.name ?? /to (.+?) by train/.exec(task.prompt)?.[1] ?? '';
+  const picked = await searchAndPick(page, trace, {
+    query: originName.replace(/\s+Station$/, ''),
+    walkthrough: searchWalk(originName, `get to ${destName} by train`),
+    choose: (opts) => opts.findIndex((o) => o.label.includes('Rail station')),
+  });
+  if (!picked) return { answer: null, notes: [`no rail station result for ${originName}`] };
+  let card = await scrapeCard(page);
+  card = (await expandCard(page, trace, task.id, 'expand the station card', `rows before expand: ${card.rows.map((r) => `${cleanChip(r.chip)} to ${r.headsign}`).join('; ')}`)) ?? card;
+  await trace.step('read the origin station card', {
+    shot: 'card', note: `rows: ${card.rows.map((r) => `${cleanChip(r.chip)} to ${r.headsign}`).join('; ')}`,
+    walkthrough: cw('see whether a train here goes to my destination', 'departure rows naming their destination', 'the row headed to my destination', 'a line is named or none is', `From ${originName}: is there a train to ${destName}?`),
+  });
+  const rows = card.rows.map((r) => ({ chip: cleanChip(r.chip), headsign: r.headsign, times: r.times }));
+  const direct = railPathFromRows(rows, destName);
+  return direct
+    ? { answer: direct, notes: [] }
+    : { answer: { direct: false }, notes: ['no departure row to the destination on the fully expanded card'] };
+}
+
+async function driveV3(page, trace, task, feed) {
+  const stationName = feed.stops.get(task.context?.stationId)?.name ?? '';
+  const picked = await searchAndPick(page, trace, {
+    query: stationName,
+    walkthrough: searchWalk(stationName, 'see which buses also stop here'),
+    choose: (opts) => opts.findIndex((o) => o.label.includes('Rail station')),
+  });
+  if (!picked) return { answer: null, notes: [`no rail station result for ${stationName}`] };
+  let card = await scrapeCard(page);
+  card = (await expandCard(page, trace, task.id, 'expand “All departures and lines”', `chips before expand: ${card.chips.map((c) => `${c.route} (${c.mode})`).join(', ')}`)) ?? card;
+  const buses = busRoutesFromCard(card.chips);
+  await trace.step('read the bus lines on the station card', {
+    shot: 'card', note: `bus chips: ${buses.join(', ') || '(none)'}; all chips: ${card.chips.map((c) => `${c.route} (${c.mode})`).join(', ')}`,
+    walkthrough: cw('list every bus at this station', 'the route chips and departure rows on the expanded card', 'bus chips name the buses here', 'the bus list is read', `Which buses also serve ${stationName}?`),
+  });
+  return { answer: buses, notes: ['buses are the expanded station card\'s bus chips; the key counts stops within 250 m, so a bus only at a nearby separate stop is a genuine map/key gap, recorded rather than smoothed over'] };
+}
+
+async function driveP4(page, trace, task, feed) {
+  const routeName = feed.routes.get(task.context?.routeId)?.name
+    ?? /route ([^:]+):/.exec(task.prompt)?.[1] ?? task.context?.routeId;
+  const picked = await searchAndPick(page, trace, {
+    query: routeName,
+    walkthrough: searchWalk(`route ${routeName}`, 'read its ends and its Sunday frequency'),
+    choose: (opts) => opts.findIndex((o) => o.label.toLowerCase().startsWith(`route ${routeName.toLowerCase()},`) || o.label.toLowerCase().startsWith(`${routeName.toLowerCase()} line,`)),
+  });
+  if (!picked) return { answer: null, notes: [`no route result for ${routeName}`] };
+  let card = await scrapeCard(page);
+  const ends = routeCardLine(card.line ?? '').ends;
+  await trace.step('read the route card ends', {
+    shot: 'network', note: `line: ${card.line}`,
+    walkthrough: cw('name where the route goes', 'the card\'s second line, before the "·"', 'the two ends either side of the dash', 'the ends are stated', `Route ${routeName} — where does it go?`),
+  });
+  const more = page.locator('#card button.more');
+  if (await more.count()) {
+    await more.first().click();
+    await page.waitForTimeout(700);
+    card = await scrapeCard(page);
+    await trace.step('open “Times through the week”', {
+      shot: 'panel', note: `rows: ${card.panelRows.map((r) => `${r.label}: ${r.value}`).join('; ')}`,
+      walkthrough: cw('read the Sunday figure', 'the folded panel under the card', 'the Sunday row states its own frequency', 'Sunday is stated in minutes or as no service', 'And on Sunday — how often?'),
+    });
+  }
+  const sunday = sundayHeadwayFromRows(card.panelRows);
+  return {
+    answer: { ends, sundayHeadwayMinutes: sunday.minutes },
+    notes: [`card ends: ${ends.join(' – ') || '(none)'}; Sunday row read: “${sunday.raw || '(panel row not found)'}”`],
+  };
+}
+
+async function driveR4(page, trace, task, feed) {
+  const stationName = feed.stops.get(task.context?.stationId)?.name ?? '';
+  const picked = await searchAndPick(page, trace, {
+    query: stationName,
+    walkthrough: searchWalk(stationName, 'tell whether anything serves it this week'),
+    choose: (opts) => opts.findIndex((o) => o.main.toLowerCase() === stationName.toLowerCase()
+      || o.label.toLowerCase().includes(stationName.toLowerCase())),
+  });
+  if (!picked) {
+    return { answer: { served: false }, notes: [`search for ${stationName} found no station result a rider could open`] };
+  }
+  const card = await scrapeCard(page);
+  const noTrips = /lists no trips|no trips here|aren’t loading/i.test(card.departuresText ?? '');
+  const served = !noTrips && (card.rows.length > 0 || card.chips.length > 0);
+  await trace.step('read whether the station is served', {
+    shot: 'card', note: `search label: “${picked.label}”; rows: ${card.rows.length}, chips: ${card.chips.length}; departures: ${card.departuresText}`,
+    walkthrough: cw('see whether trains or buses call here', 'the station card and its departure rows', 'rows and chips mean service is shown', 'service this week is visible or absent', `Is ${stationName} served at all?`),
+  });
+  return { answer: { served }, notes: [`search result said: “${picked.label}”`] };
+}
+
+async function driveV4(page, trace, task) {
+  const facilityName = task.expected?.name ?? '';
+  const options = await searchOptions(page, facilityName);
+  const normName = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+  let idx = options.findIndex((o) => normName(o.main) === normName(facilityName));
+  if (idx < 0) idx = options.findIndex((o) => normName(o.main).includes(normName(facilityName)));
+  await trace.step(`search “${facilityName}” (nearest Park-n-Ride)`, {
+    shot: 'search', note: idx >= 0 ? `chose “${options[idx].label}”` : `no exact result; saw: ${options.map((o) => o.label).join(' / ')}`,
+    walkthrough: cw('find the nearest Park-n-Ride and its size', 'the search results, which state parking spaces', 'the result matching the nearest facility', 'a spaces figure is stated beside its name', 'What is the nearest Park-n-Ride, and how big?'),
+  });
+  if (idx < 0 || !options.length) return { answer: null, notes: [`search for ${facilityName} found no matching facility result`] };
+  const opt = options[idx < 0 ? 0 : idx];
+  return {
+    answer: { name: opt.main, spaces: spacesFromSearchText(`${opt.label} ${opt.sub}`) },
+    notes: [`search result read: “${opt.label}”`],
+  };
+}
+
+const DRIVERS = { C1: driveC1, C2: driveC2, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P2: driveP2, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
 
 // --- run ----------------------------------------------------------------------
 
@@ -508,8 +641,18 @@ async function main(argv = process.argv.slice(2)) {
   const feed = await loadGtfs();
   let rtAlerts = null;
   try { rtAlerts = await loadRtFeed('Alerts.pb'); } catch (e) { console.error(`alerts feed unavailable: ${e.message}`); }
+  // V4's expected answer comes from RTD's ArcGIS facilities layer (the
+  // answer key's own fetch, never the map's build); fetch it only when
+  // V4 is asked for, since generation without it honestly skips V4.
+  let facilities = null;
+  if (opts.ids.includes('V4')) {
+    try {
+      const layer = await discoverFacilitiesLayer();
+      facilities = await fetchFacilities(layer.url);
+    } catch (e) { console.error(`facilities feed unavailable: ${e.message}`); }
+  }
   const atSim = opts.now ? new Date() : (opts.at ? new Date(opts.at) : simulatedAt(feed));
-  const { tasks, skipped } = generateTasks(feed, { seed: opts.seed, at: atSim, tasks: opts.ids, rtAlerts });
+  const { tasks, skipped } = generateTasks(feed, { seed: opts.seed, at: atSim, tasks: opts.ids, rtAlerts, facilities });
   const byId = new Map(tasks.map((t) => [t.id, t]));
   const skipReason = new Map(skipped.map((s) => [s.id, s.reason]));
   let mapBuilt = null;
