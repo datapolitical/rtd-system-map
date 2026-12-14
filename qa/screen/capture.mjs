@@ -89,6 +89,10 @@ export async function captureView(session, view, dir) {
     plant = { id: view.plant, ...(await applyPlant(page, view.plant, zooms.ids, view.hint ?? null)) };
     actual = await page.evaluate(() => { const c = window.sheetsMap.getCenter(); return { zoom: window.sheetsMap.getZoom(), lat: c.lat, lon: c.lng }; });
   }
+  // A name dropped under a control (namesOffChrome, public/js/sheets/main.js) starts a symbol fade-out on
+  // idle. Read after it: mid-fade, queryRenderedFeatures no longer lists the name but its pixels still paint,
+  // so the piece has no text and its box looks covered (the 2026-12-14 check at 39.70,-104.96).
+  await page.waitForTimeout(400);
   const layers = await page.evaluate(labelLayers);
   const classes = {};
   for (const l of layers) {

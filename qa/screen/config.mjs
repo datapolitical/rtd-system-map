@@ -12,6 +12,7 @@ export const CONFIG = {
     hiddenSkip: 0.5,    // a label this much hidden by a control is reported as under a control, not as covered (judged sheet: seven of 25 were that)
     underSkip: 0.5,     // box mostly inside a control's box: the control's finding, not this one's
     onLineClasses: ['freeway', 'street-name', 'bus-number', 'bus-stack', 'bus-street'], // our style classes for text set on a line (judged sheet 2: nine of 25 were these, by design)
+    cutOnScreen: 0.5,   // a cut name with less than this share of its build box on screen is a cut finding, not a covered one (label-covered.mjs)
     minPx: 12,          // glyph pixels: fewer is too small to judge (measure.mjs: minGlyph)
   },
   faint: {

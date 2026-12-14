@@ -264,6 +264,8 @@ export async function measureView(dir, { keep = false } = {}) {
       const gbox = [bx0, by0, bx1, by1], box = toCss(gbox, dpr);
       const f = attach(box, cls, names, taken, cap.plant?.reach ?? T.reach);
       const p = f?.props ?? {};
+      const built = f ? builtBox(f) : null;
+      const onScreen = built ? r3(overlap(box, built) / area(built)) : null;
       const under = cap.controls.map((c) => ({ sel: c.sel, share: r3(overlap(box, c.box) / area(box)) })).filter((u) => u.share > 0);
       const lab = {
         ...(cls === 'bus-number' || cls === 'bus-stack' ? { busCls: p.cls ?? null, angle: cls === 'bus-number' ? numberAngle(box, f?.pts) : null, propAngle: p.angle ?? null } : {}),
@@ -272,7 +274,7 @@ export async function measureView(dir, { keep = false } = {}) {
         ...(p.lines != null ? { lines: p.lines } : {}), ...(p.route != null ? { routes: p.route } : {}),
         minor: p.minor ?? null, end: p.end ?? null, hub: p.hub ?? null,
         anchor: f?.anchor ?? null, box, px: g.px, ink: g.ink, covered: g.covered, coveredPx: g.coveredPx, faint: g.faint,
-        hidden: g.hidden, under, cut: cutEdges(gbox, f, cap.size), mark: null, stable: g.px >= T.minGlyph, _gbox: gbox,
+        hidden: g.hidden, under, cut: cutEdges(gbox, f, cap.size), onScreen, mark: null, stable: g.px >= T.minGlyph, _gbox: gbox,
       };
       // Keep this label's glyph pixels (for overlaps) and the pixels painted over (for what covers it).
       const own = [];

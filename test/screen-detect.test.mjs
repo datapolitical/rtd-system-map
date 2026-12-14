@@ -35,6 +35,14 @@ test('label-covered: clean name raises nothing; struck and lost levels; short na
   assert.match(f.key, /^label-covered\|1\|/);
 });
 
+test('label-covered: a box with no text is not a name, and a cut sliver is label-cut', () => {
+  assert.equal(labelCovered([rec([lab({ text: null, id: null, coveredPx: 1, covered: 1 })])], cfg).length, 0, 'an unattached box (reported as "name") is not measured');
+  assert.equal(labelCovered([rec([lab({ text: '   ', coveredPx: 1, covered: 1 })])], cfg).length, 0, 'blank text is not a name');
+  assert.equal(labelCovered([rec([lab({ text: '60th / Sheridan-Arvada Gold Strike', coveredPx: 1, covered: 1, cut: 'left', onScreen: 0.02 })])], cfg).length, 0, '4 px of a 198 px box is a cut name, not a covered one');
+  assert.equal(labelCovered([rec([lab({ text: 'Perry', coveredPx: 0.6, covered: 0.9, cut: 'left', onScreen: 0.9 })])], cfg).length, 1, 'a partly cut name that still reads can be covered');
+  assert.equal(labelCovered([rec([lab({ text: 'Perry', coveredPx: 0.6, covered: 0.9 })])], cfg).length, 1, 'an on-screen named label still reports');
+});
+
 test('#581 pixel control: a road struck through a landmark name is caught; a clean landmark passes', () => {
   const clean = labelCovered([rec([lab({ cls: 'landmark', text: 'Elitch Gardens', coveredPx: 0, covered: 0, coveredBy: {} })])], cfg);
   assert.equal(clean.length, 0, 'clean control passes');
@@ -64,6 +72,7 @@ test('label-under-control uses hidden, names the control', () => {
   const f = labelUnderControl([rec([lab({ hidden: 0.9, under: [{ sel: '#finder', share: 1 }] }), lab({ text: 'B', id: 2, hidden: 0.05 })])], cfg);
   assert.equal(f.length, 1);
   assert.equal(f[0].measure.control, '#finder');
+  assert.equal(labelUnderControl([rec([lab({ text: null, hidden: 0.9, under: [{ sel: '#finder', share: 1 }] })])], cfg).length, 0, 'a dropped name (no text) is not a control fault');
 });
 
 test('label-cut: a fault only on views the page chose', () => {

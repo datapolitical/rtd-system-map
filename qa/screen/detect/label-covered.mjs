@@ -21,6 +21,13 @@ export function labelCovered(records, config) {
   const out = [];
   for (const rec of records) for (const lab of rec.labels) {
     if (!lab.stable || lab.px < config.covered.minPx) continue;
+    // A box with no attached text is not a name whose pixels can be counted: an icon, or a symbol the
+    // tile no longer lists (the report calls it "name"). label-cut and mark-covered own its geometry.
+    if (!squash(lab.text)) continue;
+    // A name cut down to a sliver is label-cut's finding: its few visible pixels are not the name, and
+    // a line over them says nothing about a name the rider cannot see (60th/Sheridan at p05-wm shows
+    // 4 px of a 198 px box). A partially cut name that still reads is not skipped: onScreen stays high.
+    if (lab.cut && lab.onScreen != null && lab.onScreen < config.covered.cutOnScreen) continue;
     const lv = level(lab, config.covered);
     if (!lv) continue;
     // Mostly under a control: the control hides it; that is label-under-control's finding, and A (controls hidden) says nothing about what a rider sees.
