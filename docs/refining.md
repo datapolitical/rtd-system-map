@@ -71,7 +71,7 @@ loop ran against the E Line and its stop ring sat on it.
    contributor puts the same evidence in the pull request; the maintainer
    reviews it there.
 
-9. Write it down. DESIGN.md gets the rule and a line in docs/decision-log.md in the
+9. Write it down. DESIGN.md gets the rule and a file in docs/decisions/ in the
    same change; the issue gets a one-line progress comment at each step.
 
 ## The work log (maintainer's machine)

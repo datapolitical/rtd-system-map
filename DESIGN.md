@@ -1424,7 +1424,7 @@ maps (its published standards cover line diagrams and stop graphics).
 views (390 × 844, dark where the night screenshots came from): the metro at
 10.5 over downtown, the west side at 10.7, the south at 10.2, downtown at
 14.3 (`node views.cjs` in the session scratchpad takes them headless). The
-change gets a decision-log line that says what the views showed.
+change gets a file in docs/decisions/ that says what the views showed.
 
 ### Hierarchy (strongest to quietest)
 
@@ -4354,7 +4354,7 @@ evidence; resolved ones stay as history.
 
 ## Decision log
 
-Moved verbatim to [docs/decision-log.md](docs/decision-log.md); add new entries there.
+Moved verbatim to the built [docs/decision-log.md](docs/decision-log.md); add new entries as a file in docs/decisions/.
 
 ## Sources
 

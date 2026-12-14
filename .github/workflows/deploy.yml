@@ -46,6 +46,8 @@ jobs:
       - name: Count the files the deploy would publish
         run: node scripts/file-count.mjs
       - run: npm ci
+      - name: Build the decision log (not in git)
+        run: npm run decisions
       - name: Build the data (not in git)
         run: npm run build:data
       - name: Deploy to Cloudflare Pages
