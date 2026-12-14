@@ -72,7 +72,7 @@ test('buses, trains and Go pills are drawn at their reported coordinates, whatev
   // Two trains on one spot (a station's platforms) stay on it: nothing fans them apart (#426).
   rows.push(['t1', 'W', 'trip3', 0, -105.0, 39.753, 45, at], ['t2', 'A', 'trip4', 0, -105.0, 39.753, 90, at]);
   const routes = new Map([['83L', { mode: 'bus' }], ['15', { mode: 'bus' }], ['W', { mode: 'rail' }], ['A', { mode: 'rail' }]]);
-  const feats = vehicleFeatures({ v: 1, kind: 'snapshot', at: at * 1000, vehicles: { at, list: rows } }, routes, {}, trackIndex([]));
+  const feats = vehicleFeatures({ v: 2, kind: 'snapshot', at: at * 1000, vehicles: { at, list: rows } }, routes, {}, trackIndex([]));
   const before = feats.map((f) => JSON.stringify(f.geometry.coordinates));
   assert.deepEqual(feats.map((f) => f.geometry.coordinates), rows.map((r) => [r[4], r[5]]));
   const alertData = { features: [{ properties: { kind: 'closed' }, geometry: { coordinates: [100, 100] } }] };

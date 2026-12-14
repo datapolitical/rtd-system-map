@@ -968,8 +968,9 @@ test('a route number never sits on a stop: each stop holds its ground, placed be
 test('bus streets are three steps of one blue in the hue the rail colours leave free; each frequent street a band under every rail line with a spine down it', async () => {
   const { PALETTES, BUS_STEP, BUS_SPINE, railInk, busInk, busWash, busHue } = await import('../public/js/sheets/style.js');
   const { contrast, toOklch } = await import('../public/js/color.js');
-  // A thin line of light on dark ground reads fainter than the same contrast in ink on paper.
-  const least = { light: 1.8, dark: 2.2 };
+  // Every tier stands at least 3:1 against the ground (#585); against a road
+  // too is bus-tier-contrast.test.mjs's assertion, road being the binding case.
+  const least = { light: 3, dark: 3 };
   // Line colours as RTD gives them; the rule must hold for any of them.
   const colors = ['#57C1E9', '#4E9D2D', '#F79239', '#552683', '#F6B221', '#9F26B5', '#C4D600', '#B71318', '#009DAA'];
   const deg = (a, b) => { const d = Math.abs(a - b) * 180 / Math.PI % 360; return Math.min(d, 360 - d); };
@@ -1639,6 +1640,24 @@ test('a homeless list is set on its own page layer, allowed over padding alone (
     const plain = layers.find((l) => l.id === 'bus-number-2');
     assert.ok(JSON.stringify(plain.filter).includes('homeless'), 'the plain layer leaves tagged lists to their own');
     assert.notEqual(plain.layout['text-allow-overlap'], true, 'every other list still keeps off');
+  }
+});
+
+test('sheet-4 lists always draw: overlap allowed, design spacing at the tile cut (#582/#583)', async () => {
+  const { sheetStyle } = await import('../public/js/sheets/style.js');
+  for (const theme of ['light', 'dark']) {
+    const layers = sheetStyle(theme).layers;
+    for (const id of ['bus-number-4', 'bus-stack-4', 'picked-number-4', 'picked-stack-4']) {
+      const layer = layers.find((l) => l.id === id);
+      assert.ok(layer, `${id} exists`);
+      assert.equal(layer.layout['text-allow-overlap'], true, `${id}: a build-placed list is never silently dropped by placement`);
+    }
+    // Tiles are cut one zoom under the drawing, so spacing baked at the tile
+    // zoom doubles on screen at z16: 160 tile px lands the design 320 px.
+    assert.equal(layers.find((l) => l.id === 'bus-number-4').layout['symbol-spacing'], 160);
+    // The rule is scoped to the deepest drawing: shallower lists keep off.
+    assert.notEqual(layers.find((l) => l.id === 'bus-number-3').layout['text-allow-overlap'], true);
+    assert.equal(layers.find((l) => l.id === 'bus-number-3').layout['symbol-spacing'], 260);
   }
 });
 

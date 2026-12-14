@@ -1,0 +1,21 @@
+#544 byte measurement vs REAL RTD public feeds
+base: https://open-data.rtd-denver.com/files/gtfs-rt/rtd/
+started: 2026-12-14T00:47:39.863Z
+VEHICLE_POLL_MS=10000 updates/hour=360 MB=1e6 bytes
+
+polls succeeded: 4/4
+
+poll 1: seq=1 vehiclesAt=1797209251 vehicles=288 alertsAt=1797209251 alerts=52 fullSnapshotBytes=51286 | (first poll)
+poll 2: seq=1 vehiclesAt=1797209251 vehicles=288 alertsAt=1797209251 alerts=52 fullSnapshotBytes=51286 | transition: seqChanged=false changedVehicles=0 gone=0 deltaBytes=87 tickBytes=48 alertsInDelta=false
+poll 3: seq=2 vehiclesAt=1797209281 vehicles=285 alertsAt=1797209281 alerts=53 fullSnapshotBytes=51368 | transition: seqChanged=true changedVehicles=262 gone=3 deltaBytes=49371 tickBytes=48 alertsInDelta=true
+poll 4: seq=2 vehiclesAt=1797209281 vehicles=285 alertsAt=1797209281 alerts=53 fullSnapshotBytes=51368 | transition: seqChanged=false changedVehicles=0 gone=0 deltaBytes=87 tickBytes=48 alertsInDelta=false
+
+--- summary (task definitions) ---
+full snapshot bytes per poll: 51286, 51286, 51368, 51368 (sum=205308, mean=51327.0)
+delta bytes per seq-changed transition: 49371 (mean=49371.0)
+OLD: mean full 51327.0 B x 360/hr = 18.478 MB/hour
+NEW (amortized: snapshot/30 + delta*29/30): 49436.2 B/update x 360/hr = 17.797 MB/hour
+NEW delta-only (no snapshots): 17.774 MB/hour
+ratio OLD/NEW (amortized): 1.04x reduction; percent saved: 3.7%
+observed window (4 polls): OLD sum=205308 B, NEW worker-rule sum=100753 B
+finished: 2026-12-14T00:48:26.616Z

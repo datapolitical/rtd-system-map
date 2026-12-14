@@ -35,7 +35,7 @@
  * name and does not steer the key as a name (#431 scope); route lists steer it at the
  * next rank (isKeyRouteLayer). */
 export const isKeyNameLayer = (l) => l.type === 'symbol' && l.layout?.visibility !== 'none'
-  && (/^place-/.test(l.id) || /^name-/.test(l.id) || /^hall-label-/.test(l.id) || /^landmark-\d+$/.test(l.id));
+  && (/^place-/.test(l.id) || /^name-/.test(l.id) || /^hall-label-/.test(l.id) || /^landmark-\d+(-\d+)?$/.test(l.id));
 
 /** Live's alert marks as drawn: a closed stop's X, an elevator badge and a route's
  * warning badge, including the badge's per-drawing copies. Vehicle markers are not
@@ -115,7 +115,7 @@ export function nameIdentity(f) {
   if (/^name-/.test(id)) return `station|${p.nid ?? c}`;
   if (/^place-/.test(id)) return `place|${String(p.name ?? '').toUpperCase()}|${c}`;
   if (/^hall-label-/.test(id)) return `hall|${p.text ?? p.name ?? ''}|${c}`;
-  if (/^landmark-\d+$/.test(id)) return `landmark|${p.name ?? ''}|${c}`;
+  if (/^landmark-\d+(-\d+)?$/.test(id)) return `landmark|${p.name ?? ''}|${c}`;
   return `${id}|${p.nid ?? p.name ?? p.text ?? ''}|${c}`;
 }
 

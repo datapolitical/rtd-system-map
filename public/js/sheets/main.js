@@ -71,9 +71,18 @@ let locateView = null;
 const zooms = SHEETS.map((s) => s.zoom);
 
 // Both at once: neither needs the other (index.html has already asked for them).
-const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}] = await Promise.all([
+const search = new URLSearchParams(location.search);
+const usePmtiles = search.get('tiles') !== 'loose';
+const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}, pmtilesLoader] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
+  usePmtiles ? import('./pmtiles.js').then((m) => {
+    // The build-time archive list stamped into #poster (data-archives) means no
+    // archives.json round-trip before the first tile range (#297); fall back to fetching it.
+    let stamped = [];
+    try { stamped = JSON.parse(document.getElementById('poster')?.dataset.archives || '[]'); } catch { stamped = []; }
+    return stamped.length ? m.createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href) : m.createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href);
+  }).catch(() => null) : null,
 ]);
 window.sheetsDrawing = drawing;
 const [[west, south], [east, north]] = meta.bounds.core;
@@ -131,6 +140,34 @@ let stopStatus = '';
 maplibregl.addProtocol('early', async ({ url }, abort) => {
   const plain = url.slice('early://'.length);
   const path = new URL(plain).pathname;
+  // The opening view's archives were warmed by the head script (index.html): its range
+  // reads are already in flight (and, on a repeat visit, answered by the worker's range
+  // cache). Hand those bytes to the map first, as loose opening tiles are handed over,
+  // instead of waiting for a fresh archive read to resolve the same tile (#297).
+  const warmed = typeof window !== 'undefined' ? window.__pmtilesEarly?.[path] : null;
+  if (warmed && isTile(path)) {
+    const data = await warmed.catch(() => null);
+    if (data?.byteLength) {
+      const buf = data instanceof ArrayBuffer ? data : data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+      return { data: buf.slice(0) };
+    }
+    // Empty or failed warm-up: fall through to the loader and its tile-cache fallback below.
+  }
+  if (typeof pmtilesLoader !== 'undefined' && pmtilesLoader && isTile(path)) {
+    let data;
+    try {
+      data = await pmtilesLoader.tile(path, abort.signal);
+    } catch (error) {
+      if (abort.signal.aborted) throw error;
+      const saved = await caches.open('sheets-tiles-v3').then((cache) => cache.match(plain)).catch(() => null);
+      if (saved) return { data: await saved.arrayBuffer() };
+      throw error;
+    }
+    // No per-tile copy into sheets-tiles-v3: the service worker's range cache already
+    // holds these bytes for repeat visits, and writing/scanning a second whole-tile
+    // cache on the pan/zoom path cost time on every tile (review of PR #577).
+    return { data };
+  }
   const early = window.early?.[path];
   if (early) {
     const data = await early;
@@ -158,7 +195,8 @@ function mapStyle(t, only = null) {
   style.sources[KEEPOUT_SOURCE] = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
   style.layers.push(keepoutLayer(['Overpass Medium']));
   // Landmark names come before every other symbol layer, so they are placed last and give way (zoomin.js).
-  withLandmarks(style, PALETTES[t], t);
+  // The last tier opens at the deepest sheet's own zoom (16), never past the map's maxZoom (16.6).
+  withLandmarks(style, PALETTES[t], t, SHEETS.at(-1).zoom);
   const live = liveView?.styleParts(t, style.layers);
   if (live) {
     Object.assign(style.sources, live.sources);

@@ -34,15 +34,17 @@ export function directionLayer(c, theme, layer, kind) {
 
 // Landmarks, RTD's own list (public/data/landmarks.geojson, scripts/lib/landmarks.mjs: the ones the map
 // does not already name, each with a `tier` by how many buses serve it): names only, in a warm italic,
-// the best served from zoom 15, the next from 16, the rest from 17. Their layers come before every
+// the best served from zoom 15, the next from 16, the rest from the deepest drawing
+// (`deepestZoom`, the sheet's own zoom: the map's maxZoom is that plus the 0.6 the page allows past the last sheet,
+// so a tier gated above it would never show at all, #160). Their layers come before every
 // other symbol layer, and the map places symbols last layer first, so a landmark's name is placed
 // after every station, stop, street and line name and is the one that gives way.
 const LANDMARK_INK = { dark: '#cdb88c', light: '#7a5a1c' };
 export function landmarkSource() {
   return { type: 'geojson', data: new URL('../../data/landmarks.geojson', import.meta.url).href };
 }
-export function landmarkLayers(c, theme) {
-  return [[1, 15], [2, 16], [3, 17]].map(([tier, minzoom]) => ({
+export function landmarkLayers(c, theme, deepestZoom) {
+  return [[1, 15], [2, 16], [3, deepestZoom]].map(([tier, minzoom]) => ({
     id: `landmark-${tier}`, type: 'symbol', source: 'landmarks', minzoom, filter: ['==', ['get', 'tier'], tier],
     layout: { 'text-field': ['get', 'name'], 'text-font': FONT.italic, 'text-size': 11.5, 'text-max-width': 7, 'text-padding': 2,
       // Tries the point itself, then each side of it, up to 2.4 ems off (DESIGN.md allows a name 3.4 ems), before giving the name up.
@@ -54,15 +56,47 @@ export function landmarkLayers(c, theme) {
 /** The id (before the drawing's number) of the unseen marks along every bus line that landmark names keep off. */
 export const LANDMARK_KEEP_OFF = 'keep-off-landmark';
 /**
- * Adds the landmarks to a style: their layers, then the keep-off marks for bus lines (taken out of
- * where the drawing put them), all before every other symbol layer. The map places symbols last layer
- * first, so a landmark is placed after every name and mark, and after the bus lines' marks, which
- * block nothing else.
+ * Adds the landmarks to a style, one copy per drawing band, after that band's last line layer
+ * and before its first placed symbol. MapLibre places symbols last layer first, so within the
+ * drawing on screen a landmark is placed after every name and mark and gives way; and because the
+ * copy sits after that drawing's road and line layers, the paint order cannot strike its glyphs
+ * through (#581: a single copy before the first symbol of the first drawing was painted over by
+ * every later drawing's ground lines; and the deepest drawing's first symbol precedes its
+ * bus-over/rail/pick lines, so "before the first symbol" still left those lines over the glyphs).
+ * The keep-off marks stay where their drawing put them, inside their band, after the copy.
+ * Only one band is on screen at a time (bands are disjoint zoom ranges), so the copies never show
+ * twice. A copy's id carries its band's own minzoom, so an opening-only style (one drawing
+ * installed first, the rest staged in later) names the same layer the full style does.
  */
-export function withLandmarks(style, c, theme) {
-  const keep = style.layers.filter((l) => l.id.startsWith(`${LANDMARK_KEEP_OFF}-`));
-  style.layers = style.layers.filter((l) => !keep.includes(l));
+export function withLandmarks(style, c, theme, deepestZoom) {
   style.sources.landmarks = landmarkSource();
-  style.layers.splice(Math.max(0, style.layers.findIndex((l) => l.type === 'symbol')), 0, ...landmarkLayers(c, theme), ...keep);
+  const base = landmarkLayers(c, theme, deepestZoom);
+  const isLandmark = (l) => /^landmark-\d+(-\d+(\.\d+)?)?$/.test(l.id) && l.id !== 'landmark-airport';
+  const bandOf = (l) => (l.minzoom != null || l.maxzoom != null ? `${l.minzoom ?? 0}|${l.maxzoom ?? 24}` : null);
+  // Insert after the band's last line but before its first placed symbol: overlapped,
+  // placement-ignored symbols (stop letters, direction arrows) before the lines keep the
+  // drawing's own order, the lines moving after them is the drawing's own stacking, and a
+  // landmark placed among them would paint under those lines, so lines come first.
+  const insertAt = (band, min) => {
+    let at = -1;
+    style.layers.forEach((l, i) => { if (bandOf(l) === band && l.type === 'line') at = i + 1; });
+    const placed = (l) => l.type === 'symbol' && !isLandmark(l)
+      && l.layout?.['text-ignore-placement'] !== true && l.layout?.['icon-ignore-placement'] !== true;
+    const firstPlaced = style.layers.findIndex((l) => bandOf(l) === band && placed(l));
+    const firstLine = style.layers.findIndex((l) => bandOf(l) === band && l.type === 'line');
+    if (at < 0) at = style.layers.findIndex((l) => bandOf(l) === band);
+    if (firstPlaced >= 0 && (firstLine < 0 || firstPlaced < firstLine)) at = firstPlaced;
+    return at < 0 ? style.layers.length : at;
+  };
+  const bands = [...new Set(style.layers.map(bandOf).filter(Boolean))];
+  for (const band of bands) {
+    const [min, max] = band.split('|').map(Number);
+    const copies = base.flatMap((copy) => {
+      const lo = Math.max(copy.minzoom, min);
+      return lo < max ? [{ ...copy, id: `${copy.id}-${min}`, minzoom: lo, maxzoom: max > 0 ? max : undefined }] : [];
+    });
+    if (!copies.length) continue;
+    style.layers.splice(insertAt(band, min), 0, ...copies);
+  }
   return style;
 }

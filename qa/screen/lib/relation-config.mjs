@@ -19,6 +19,17 @@ export const RELATION_CONFIG = {
     'relation-crossing': 'findings cluster at one place (Union Station area, drawing 2), 12 picks cover about 2 places, so no honest rate; capped to note until deduplicated',
   },
 
+  // The record behind each capped kind (the minimum-evidence rule is in qa/screen/lib/triage.mjs):
+  // `judged` findings looked at one by one, `real` of them showing something untrue, `all` when every
+  // finding of the run was judged. Disposition: 'fault' (at the bar), 'repair' (a note until the named
+  // repair is made and it is re-judged), 'retire' (drop the kind) or 'unrated' (too few to judge).
+  triage: {
+    'shape-loop': { judged: 12, real: 0, disposition: 'repair', evidence: 'notes/relations.md, Triage', next: 'match real faces with corner rounding and divided roads allowed (notes/relations.md, side problems)' },
+    'relation-position': { judged: 2, real: 1, all: true, disposition: 'unrated', evidence: 'notes/relations.md, Triage', next: 'only 2 findings exist; judge at least 6 after the next run' },
+    'relation-crossing': { judged: 0, real: 0, disposition: 'repair', evidence: 'notes/relations.md, Triage', next: 'dedupe by place, then judge 12 distinct places (the 12 picks covered about 2)' },
+    'transfer-false': { judged: 12, real: 2, disposition: 'repair', evidence: 'notes/relations.md, Triage', next: 'dedupe by station and guard the picture edge, then re-judge' },
+  },
+
   grade: {
     'shape-loop': { unit: 'px across (equivalent diameter)', accept: 6, refuse: 16, source: 'fault 16, BSS07 topology; a closed shape under 6 px across fills in at the lines\' own width, over 16 px is plainly a loop' },
     'relation-position': { unit: 'degrees between the drawn and the real compass bearing (pairs); real rank of the drawn nearest neighbour (stations)', accept: 30, refuse: 60, source: 'fault 8, gap 1, G11/R23: a quarter of a right angle is the width of a compass point (22.5) rounded up; a right angle (90) is "drawn west of, really south of", so 60 is two thirds of it', nearest: { accept: 3, refuse: 6 } },

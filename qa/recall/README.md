@@ -32,6 +32,23 @@ that count as catching it. A kind no detector reports yet (`hook`,
 shows what is not covered instead of leaving it out. `latest` says what the
 fault looks like on the newest frozen build.
 
+**Unscored finds.** A find is scored only on a frozen fixture whose commit
+it was seen on. A find seen on no frozen fixture carries `unscored`: the
+stated reason it cannot be scored, and `test/recall.test.mjs` fails if one
+lacks it or if a scored find carries one (#593). As of 2026-12-14 there are
+32: 15 picked-route faults on the retired Classic sheets (the model opens a
+build with no selection state and no detector emits pick kinds), 3
+route-off-shape faults (#117; no detector emits the kind, and the seen
+builds' preview deployments were never recorded — a branch preview serves
+only its latest, already-fixed build, so the seen build cannot be
+recovered), 5 interaction or motion faults the settled-frame harness cannot
+replay (pan churn, the first-load jump, lost taps caught by
+`qa/checks/steps.spec.mjs`, the #304 pinch flash), 7 cross-zoom candidates
+(confirmed and scored by the `qa/cross-zoom` controls instead; their
+`seen_on` is a drawing fingerprint, not a commit, so no fixture can be
+frozen from it), and 2 current-map Live faults, outside this suite's frozen
+Classic scope.
+
 `pins.mjs` writes `finds.json`. Each pin keeps the capture view and the
 picture pixels it was read from, so anyone can open the same view and check
 it. To add a find:
@@ -115,6 +132,40 @@ tar --sort=name --mtime='2026-11-10 00:00Z' --owner=0 --group=0 --numeric-owner 
   -cf - -C qa/recall/fixtures <sha7> | gzip -n -9 > <sha7>.tar.gz
 gh release upload checks-fixtures <sha7>.tar.gz
 ```
+
+## The stability tier
+
+The geometric plants above cannot express a fault that only exists while the
+page is in use: a name flickering during a zoom, a view drawn one way after a
+pan and another way from a link, a lost tap, a drawing flash. `stability.mjs`
+scores those kinds without a browser, on records written in the shape a real
+run saves:
+
+| Kind | Detector | What the induced record breaks | Recorded in a real run by |
+|---|---|---|---|
+| `flicker` | `qa/screen/phone/flicker.mjs` | a name shown, gone and shown again within one zoom while its place is on screen | `qa/screen/phone/drive.mjs` |
+| `arrival-differs` | `qa/screen/arrival.mjs` | a label or mark drawn after moving the camera and not from the view's address | `qa/screen/arrival.mjs` |
+| `label-pan` | `labelPan` (here) | a label that flips, changes words or vanishes after a 100 px pan | `qa/labels.mjs` |
+| `drawing-gap` | `drawingGaps` (here) | ground drawn with no transit at all while the camera crosses drawings; a run of three is a stall | `qa/checks/zoom-handoff.spec.mjs` (`frames.json`) |
+| `lost-tap` | `lostTaps` (here) | a tap during a zoom that asks for the same step as the tap before it | `qa/checks/steps.spec.mjs` |
+
+Each kind has an induced record and a clean control. A kind passes only when
+the detector finds the induced fault and raises nothing on the clean control.
+The `lost-tap` clean probe is a real recorded burst of three quick taps
+(`stability/lost-tap-probe.json`, recorded 2026-12-14 on 6278b13); the induced
+record replays the pre-fix page, which asked for the same step on every tap.
+The other records are built from the fault's description, in the shape the
+named check saves. The summary prints induced faults caught / kinds and clean
+controls that raised / controls with denominators, and the stability finds in
+`finds.json` (`label-pan`, `lost-tap` ×2, `drawing-gap`) as must-find pins,
+each reproduced by its kind's induced record. The tier writes
+`out/stability.json` and a section of `coverage.md`; it never changes the
+ratchet.
+
+`interaction-budget` is listed unmeasured, not scored: `qa/perf/interaction.mjs`
+(the #471 check) needs a Mac GPU, and on a machine with software GL
+(SwiftShader) its frame timings are meaningless (`qa/perf/README.md`). Its
+budgets are not rebuilt or lowered here.
 
 ## The ratchet
 

@@ -1,0 +1,80 @@
+#544e final verification (branch mini/live-data-diet @ dbe35dc5, job branch mac/live544e)
+tested commit (code under verification): dbe35dc513c3c51ff289364db2576fd38e718be7 "fix(live): gzip large relay frames for pages advertising DecompressionStream (#544)"
+HEAD at start: dbe35dc513c3c51ff289364db2576fd38e718be7 (verified: git rev-parse HEAD)
+origin/main: 673f0fe58fd787a8c74b990c55487e62d0923d62 is an ancestor of HEAD — moved but already contained, no merge needed (no rebase)
+date: 2026-12-14 (Node v22.23.5)
+No npm ci/install run. No dev servers started (Node-only verification as instructed; PORT=8788/LIVE_PORT=8789 unused, no PIDs to stop).
+
+--- 1) Syntax ---
+node --check live/src/worker.mjs  -> OK
+node --check public/js/live-feed.js -> OK
+node --check public/js/live.js -> OK
+(also re-checked post-fix: all OK)
+
+--- 2) Tests ---
+a) Targeted set (pre-fix, at dbe35dc5):
+  node --test test/live-delta.test.mjs test/live.test.mjs test/live-map.test.mjs test/live-map-ui.test.mjs test/panel-live.test.mjs test/live-graphql.test.mjs test/labels-vs-vehicles.test.mjs
+  -> exit 0; # tests 91 # pass 91 # fail 0
+
+b) Full npm test at dbe35dc5 (pre-fix): FLAKE FOUND — the #544 gzip test is timing-fragile under full-suite parallelism
+  run 1: exit 0; # tests 1537 # pass 1534 # fail 0 # skipped 3
+  run 2: exit 1; # tests 1537 # pass 1533 # fail 1 # skipped 3
+  run 3: exit 1; # tests 1537 # pass 1533 # fail 1 # skipped 3
+  single-file control pre-fix: node --test test/live-delta.test.mjs x20 -> 20/20 pass (5 tests each)
+  failure verbatim (run 2):
+not ok 589 - a gzipped binary frame is decompressed and applied like a text snapshot (\#544 wire compression)
+  ---
+  duration_ms: 24.380833
+  type: 'test'
+  location: '/Users/myagent/mac-jobs.noindex/636/wt/test/live-delta.test.mjs:63:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'vehicles')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/myagent/mac-jobs.noindex/636/wt/test/live-delta.test.mjs:70:35)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+  cause: the test waited exactly two setImmediate ticks for the async DecompressionStream path
+  (public/js/live-feed.js:36-37) to land; under full-suite parallel load that is not enough, so
+  feed.state().latest was still null at the assert. Production code is unaffected (browsers take
+  as long as they take; nothing asserts a tick count).
+
+c) TEST FIX (required — full suite failed 2 of 3 pre-fix runs on this test):
+  test/live-delta.test.mjs only: replaced the two-tick wait with a bounded poll (up to 5s) for
+  feed.state().latest. Assertion unchanged (binary gzip frame decoded to snapshot; incompatible=false).
+  detector control (qa/.scratch/control544e.mjs, not committed): feeding a NON-gzip binary frame
+  through the same liveFeed/bounded-wait path -> latest=null incompatible=true, i.e. a broken gzip
+  path still fails this test. The fix removes the tick-count assumption, not the check.
+  (Not a detector rule/threshold change; check:recall not applicable. No production code changed.)
+
+d) Post-fix results:
+  targeted set again: exit 0; # tests 91 # pass 91 # fail 0
+  full npm test run 1: exit 0; # tests 1537 # pass 1534 # fail 0 # cancelled 0 # skipped 3
+  full npm test run 2: exit 0; # tests 1537 # pass 1534 # fail 0 # cancelled 0 # skipped 3
+
+--- 3) Worker gzip path end-to-end in Node ---
+worker.mjs cannot be imported in Node (expected; nothing imported from it):
+  node -e "import('./live/src/worker.mjs')" -> import FAIL: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. Received protocol 'cloudflare:'
+Simulated exactly, copied verbatim:
+  worker gzipped() (live/src/worker.mjs:32-33): new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())
+  client (public/js/live-feed.js:36-37): await new Response(new Blob([e.data]).stream().pipeThrough(new DecompressionStream('gzip'))).text() with e.data = ArrayBuffer of the gzipped bytes
+Messages built from real RTD feeds (VehiclePosition.pb + Alerts.pb fetched from https://open-data.rtd-denver.com/files/gtfs-rt/rtd/; vehiclesFrom/alertsFrom/refresh/message/deltaMessage from public/js/realtime.js; decodeFeed from live/src/gtfsrt.mjs — the measure544 approach). Snapshot from poll 1; delta = deltaMessage(poll1 -> next changed poll) (seq moved on poll 2, 10s later; a same-bytes delta would be empty, so a genuine second real poll was used). Script: qa/.scratch/verify544e.mjs (gitignored scratch, output reproduced verbatim below).
+Output verbatim:
+started 2026-12-14T01:18:58.268Z
+node v22.23.5; CompressionStream=function DecompressionStream=function
+poll1: seq=1 vehicles=273 alerts=53 problem=null
+snapshot: raw=50424B gzipped=12885B roundtrip PASS
+poll2: seq=2 vehicles=271 alerts=53
+delta semantic (applyMessage(snapshot,delta) == next rows): PASS
+delta kind: changed=230 seen=25 gone=2 alerts=false problem=false
+delta: raw=12429B gzipped=2899B roundtrip PASS
+RESULT: PASS (snapshot + delta gzip round-trips byte-identical)
+finished 2026-12-14T01:19:08.819Z  (exit 0)
+Sizes: snapshot 50424B raw -> 12885B gz (3.91x); delta 12429B raw -> 2899B gz (4.29x). Both byte-identical after CompressionStream('gzip') -> DecompressionStream('gzip').
+
+--- Conclusion ---
+#544 worker gzip wire path verified end-to-end in Node against real feeds: PASS.
+One test-only fix required and applied (bounded wait in test/live-delta.test.mjs; detector control passes; full suite 2/2 green post-fix vs 2/3 failing pre-fix). No production code changes.
+Push: blocked in this job (mac-job rules) — commits land on local branch mac/live544e for mini to copy; nothing pushed to any remote.

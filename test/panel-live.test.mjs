@@ -116,9 +116,9 @@ test('fresh means the relay answered lately, the feed was read, and the feed is 
 test('only the relay\'s predictions for this page are taken; anything else is ignored', () => {
   const sent = JSON.stringify(stopsMessage(predictionsByStop({ header: { timestamp: 500 }, entities: [{ id: 'a', trip_update: { trip: { trip: '1001', route: '9' }, stops: [{ stop: '100', departure: { time: 600 } }] } }] }), ['100'], 9000));
   assert.deepEqual(received(sent, 9100), { at: 9100, feed: 500, problem: false, stops: { 100: { times: [['1001', 600, '9']] } } });
-  assert.deepEqual(received('{"v":1,"kind":"stops","at":1,"problem":true}', 5), { at: 5, feed: 0, problem: true, stops: {} });
-  assert.equal(received('{"v":1,"kind":"snapshot","vehicles":{}}', 5), null, 'an older relay\'s vehicles are not predictions');
-  assert.equal(received('{"v":2,"kind":"stops"}', 5), null, 'a version this page does not know');
+  assert.deepEqual(received('{"v":2,"kind":"stops","at":1,"problem":true}', 5), { at: 5, feed: 0, problem: true, stops: {} });
+  assert.equal(received('{"v":2,"kind":"snapshot","vehicles":{}}', 5), null, 'an older relay\'s vehicles are not predictions');
+  assert.equal(received('{"v":3,"kind":"stops"}', 5), null, 'a version this page does not know');
   assert.equal(received('nonsense', 5), null);
 });
 
@@ -166,9 +166,9 @@ test('the connection says which stops it wants, takes the answers, and lets go w
   assert.deepEqual(made[0].sent, [], 'not before the connection is open');
   made[0].open();
   assert.deepEqual(made[0].sent, [{ watch: ['100'] }]);
-  made[0].say({ v: 1, kind: 'snapshot', vehicles: {} });
+  made[0].say({ v: 2, kind: 'snapshot', vehicles: {} });
   assert.equal(w.state(), null);
-  made[0].say({ v: 1, kind: 'stops', at: 1, feed: 500, stops: { 100: { times: [['1001', 600, '9']] } } });
+  made[0].say({ v: 2, kind: 'stops', at: 1, feed: 500, stops: { 100: { times: [['1001', 600, '9']] } } });
   assert.deepEqual([w.state().at, w.state().feed, changes], [777, 500, 1]);
   // The same stops again: nothing more is sent. Other stops: asked for, and the old answer is dropped.
   w.watch(['100']);
@@ -193,7 +193,7 @@ test('a dropped connection is picked up again the next time the card asks', () =
   made[1].open();
   assert.deepEqual(made[1].sent, [{ watch: ['100'] }]);
   // A late answer on the dropped connection is not taken.
-  made[0].say({ v: 1, kind: 'stops', at: 1, feed: 1, stops: {} });
+  made[0].say({ v: 2, kind: 'stops', at: 1, feed: 1, stops: {} });
   assert.equal(w.state(), null);
 });
 

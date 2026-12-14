@@ -1,5 +1,6 @@
 ## Decision log
 
+- 2026-12-14: Route numbers are on the map (#7): DESIGN.md's "Numbers" (and the passages that repeated it) now record the current sheets map — each bus street's routes beside it from zoom 12, the street's name leading its list from zoom 14 — instead of saying the map carries no bus numbers; docs only, no drawing change.
 - 2026-12-14: Bus halls that are real rooms draw from the zoom-12 drawing (#568): DESIGN.md's "By zoom level" table says transit centers from 12.5, but a hall was drawn only where it was at least five pixels wide in its drawing's pixels, so Downtown Boulder (2.3 px at zoom 12, 34 m across) and Wade Blank Civic Center (1.3 px, 19 m) had no mark until zoom 14, and Union Station's hall none at 12.5. From the zoom-12 drawing — the first that serves 12.5 — a hall at least ten metres across (its area over its longest reach) is drawn however narrow it is in pixels; narrower halls still wait for five pixels. The hall's name beside it stays from sheet 3 (zoom 14).
 - 2026-12-13: A station's row of line letters never covers its name (#547): centring an ending station's row on the station (#523, #536) put the row across the name's first letters at the opening view, where the name starts just past the bar (Union Station read "on Station"). Where the centred row would touch the name's text, the row keeps the place the name was scored with, under the text; the name does not move (Principle 4). Rows centred clear of their text are unchanged.
 - 2026-12-13: The map stays at one time (#233): weekday daytime, the build's 9am–3pm measure, as it is now. Most transit maps work this way; it shows what the system offers, not what is running this minute, and someone looking late at night may be planning the next day and want the full map. Other times (evening, Saturday, Sunday) become a secondary, opt-in feature worked out as part of PMTiles (#297; #11 waits on #297), not now — nothing from the #233 candidates is built under #233. If built later, the reader picks the time; the map never switches to the current time on its own. Resolves the "Span" open question in DESIGN.md. Decided by Chris 2026-12-13.
@@ -2404,3 +2405,16 @@ not yet explained and stays open on #417.
   (the 483 at Lincoln, the Peoria corridor, route 19 at Pecos Junction), each
   end moving about 5 m along its bar, and no other drawn end changes.
   DESIGN.md amended ("led on to the mark").
+- 2026-12-14 (#585): the quiet (hourly and less) bus tier's ink is raised to at
+  least 3:1 against both the land and a road in both themes (before: light
+  2.41:1 against the land and 2.14:1 against a road, dark 2.81:1 and 2.65:1,
+  so route 120 at #13/39.9146/-105.020 read as its road, old #34). In the
+  light the quiet step darkens (OKLCh lightness 0.70 to 0.59) and the middle
+  step with it (0.56 to 0.53) so each step still stands at least a quarter
+  again above the one below; in the dark the quiet step lightens (0.48 to
+  0.53). Widths are unchanged, so the tier order still reads at a glance
+  (Principle 3) and the quiet step does not dominate. The express rose and
+  airport indigo steps, drawn the same way, meet the floor too.
+  `test/bus-tier-contrast.test.mjs` asserts every tier against land and road
+  in both themes. The opening sheets' one-pixel hairline for the quiet step
+  stays nearer the land, as before. DESIGN.md "Dark mode" figures amended.

@@ -10,7 +10,7 @@
 //   npx wrangler deploy --config live/wrangler.toml
 
 import { DurableObject } from 'cloudflare:workers';
-import { POLL_MS, VEHICLE_POLL_MS, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
+import { POLL_MS, VEHICLE_POLL_MS, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
 import { chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
@@ -24,6 +24,15 @@ const ALERT_STATE_KEY = 'alert-state';
 const FETCH_TIMEOUT_MS = 10_000;
 // Secret (never in the repo): RTD_GRAPHQL_API_KEY. Without it the relay uses the public feed only.
 
+// Wire compression (#544): Durable Object WebSockets cannot negotiate
+// permessage-deflate, so a page that advertises `?gz=1` (it has
+// DecompressionStream) is sent large messages as one gzipped binary frame
+// instead of text. Measured on real feeds: gzip6 is 3.9x smaller on the old
+// full message; ticks stay text (gzip would grow them).
+const gzipped = async (text) =>
+  new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+const WIRE_GZIP_MIN = 512;
+
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -34,7 +43,7 @@ export class LiveRoom extends DurableObject {
 
   async fetch(request) {
     const { pathname } = new URL(request.url);
-    if (pathname === '/stream' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') return this.connect(new URL(request.url).searchParams.get('for') === 'card');
+    if (pathname === '/stream' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') { const q = new URL(request.url).searchParams; return this.connect(q.get('for') === 'card', q.get('gz') === '1'); }
     if (pathname === '/state') return json(message(await this.state(), 'snapshot'));
     if (pathname === '/faults' && request.method === 'POST') return this.fault(request);
     if (pathname === '/faults' && request.method === 'GET') return json({ reports: (await this.faultState()).reports });
@@ -78,11 +87,15 @@ export class LiveRoom extends DurableObject {
   // nothing between polls), send what we have, and make sure polling is on.
   // A page with only a card open (`card`) is not sent the vehicles: it says which stops it is
   // showing (webSocketMessage) and gets those stops' predictions.
-  async connect(card = false) {
+  async connect(card = false, gz = false) {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [card ? 'card' : 'viewer']);
     const state = await this.state();
-    if (!card) server.send(JSON.stringify(message(state, 'snapshot')));
+    if (!card) server.serializeAttachment({ gz, seq: state.seq }); // last seq this socket was given (#555 race guard)
+    if (!card) {
+      const text = JSON.stringify(message(state, 'snapshot'));
+      server.send(gz && text.length > WIRE_GZIP_MIN ? await gzipped(text) : text);
+    }
     // Polling stops when the last viewer leaves (see alarm). It restarts here,
     // now, so the first viewer isn't shown minutes-old positions for long.
     const alarm = await this.ctx.storage.getAlarm();
@@ -138,10 +151,22 @@ export class LiveRoom extends DurableObject {
     // Stored before anyone sees it, so a viewer connecting now can't get a
     // snapshot older than the update everyone else just got.
     await this.ctx.storage.put(STATE_KEY, next);
-    const text = JSON.stringify(next.seq !== state.seq ? message(next, 'update') : tick(next));
-    for (const socket of viewers) {
+    // Deltas only (#544): changed vehicles + changed alerts. A full snapshot
+    // every 30 seqs (and on connect) bounds any drift; a seq gap resyncs too.
+    const text = JSON.stringify(next.seq === state.seq ? tick(next)
+      : next.seq % 30 === 0 ? message(next, 'snapshot') : deltaMessage(state, next));
+    // Re-read viewers after the put: one who connected mid-poll got the previous
+    // snapshot and must apply this delta, not seq-gap into a reconnect flap. The
+    // per-socket seq (set at connect, updated per send) skips anyone who already
+    // has this seq (e.g. a snapshot taken after the put) (#555 review).
+    const current = this.ctx.getWebSockets('viewer');
+    const gzText = current.some((s) => s.deserializeAttachment()?.gz) && text.length > WIRE_GZIP_MIN ? await gzipped(text) : null;
+    for (const socket of current) {
+      const att = socket.deserializeAttachment() ?? {};
+      if (next.seq !== state.seq && (att.seq ?? 0) >= next.seq) continue; // already has it; ticks (seq unchanged) still go to all, as the page's quiet check needs them
       try {
-        socket.send(text);
+        socket.send(gzText && att.gz ? gzText.slice() : text); // slice: a sent buffer may detach
+        socket.serializeAttachment({ ...att, seq: next.seq });
       } catch {
         try {
           socket.close(1011, 'Delivery failed');
