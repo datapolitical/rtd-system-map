@@ -57,8 +57,10 @@ const selected = (route, config) =>
 function normalizeDirections(text, routeIds) {
   const rows = readCsv(text['trips.txt']);
   if (!rows.length || !('direction_id' in rows[0])) return text;
-  const esc = (v) => (/[",
-]/.test(v ?? '') ? `"${String(v).replaceAll('"', '""')}"` : v ?? '');
+  const esc = (v) => {
+    const value = String(v ?? '');
+    return /[",]/.test(value) || value.includes(String.fromCharCode(10)) ? `"${value.replaceAll('"', '""')}"` : value;
+  };
   const body = rows.map((r) => {
     const row = routeIds.has(r.route_id) ? { ...r, direction_id: `${r.route_id}:${r.direction_id ?? ''}` } : r;
     return Object.values(row).map(esc).join(',');
