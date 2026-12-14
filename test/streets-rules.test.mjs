@@ -137,14 +137,14 @@ test('LAP: a long lap between two junctions is drawn straight, a shorter ratio s
 // one, and an ordinary L-turn (ratio ~1.4) keep their shape.
 test('terminal spur: a curl serving a place ends at the place, others keep their shape', () => {
   const spurRoute = (wk = 15) => [route('2', [m(0, 0), m(2000, 0)]), route('1', [m(500, 0), m(500, 100), m(600, 100), m(600, 40)], wk)];
-  const near = buildStreets(spurRoute(), new Map(), { precision: 6, places: [spot(600, 40)] }).streets;
+  const near = buildStreets(spurRoute(), new Map(), { precision: 6, places: [spot(600, 60)] }).streets;
   const nearOne = withRoutes(near, '1');
   assert.equal(nearOne.length, 1, near.map((f) => f.properties.routes).join(' | '));
   assert.ok(reaches(nearOne, 600, 100), 'the spur ends by the place');
   assert.ok(Math.abs(lengthM(nearOne[0]) - 200) < 5, `${lengthM(nearOne[0]).toFixed(0)} m`);
   const far = buildStreets(spurRoute(), new Map(), { precision: 6, places: [spot(3000, 3000)] }).streets;
   assert.ok(reaches(withRoutes(far, '1'), 600, 40), 'the curl is gone');
-  const slow = buildStreets(spurRoute(60), new Map(), { precision: 6, places: [spot(600, 40)] }).streets;
+  const slow = buildStreets(spurRoute(60), new Map(), { precision: 6, places: [spot(600, 60)] }).streets;
   assert.ok(reaches(withRoutes(slow, '1'), 600, 40), 'the infrequent curl is gone');
   const lturn = buildStreets(
     [route('2', [m(0, 0), m(2000, 0)]), route('1', [m(500, 0), m(500, 100), m(600, 100)])],
