@@ -2209,7 +2209,6 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       const paths = side.map((r) => r.o.st.path);
       return pts.filter((p) => paths.some((path) => nearest(path, p).d <= slim + snap)).length >= pts.length / 2;
     };
-    let splitN = 0;
     for (const r of keep.flat()) {
       const dropped = drop.filter((side) => beside(r.o, side)).flat().map((x) => x.o);
       if (!dropped.length) continue;
