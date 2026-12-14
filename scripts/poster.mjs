@@ -11,6 +11,8 @@ import { chromium } from 'playwright';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { readPack } from './lib/basemap.mjs';
+import { gunzipSync } from 'node:zlib';
+import { readdir } from 'node:fs/promises';
 
 const site = process.argv[2] ?? 'https://rtd-system-map.pages.dev/';
 const PAGE = fileURLToPath(new URL('../public/index.html', import.meta.url));
@@ -97,6 +99,69 @@ const [drawing] = drawings;
 const [early] = earlies;
 // The ground the opening view shows: the site's own, which the publish check compares with basemap/.
 const ground = (await readPack())?.planet ?? '';
+
+// Exact byte ranges of the opening view's tiles inside their PMTiles archives, stamped
+// into #poster (data-ranges) so the head script fetches opening tiles directly — no
+// header -> directory -> tile serial chain on first visit (#297). Derived from the built
+// archives and this recorded view at the sizes the poster is recorded at; everything else
+// still resolves through the loader.
+async function openingRanges(view, earlyJson, archiveList) {
+  const [z, lat, lon] = view.split('/').map(Number);
+  const early = JSON.parse(earlyJson);
+  const paths = new Set();
+  for (const { width, height } of SIZES) for (const [name, tz] of Object.entries(early)) {
+    const n = 2 ** tz, size = (512 * 2 ** z) / n;
+    const cx = ((lon + 180) / 360) * n;
+    const cy = ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2) * n;
+    for (let x = Math.floor(cx - width / 2 / size); x <= Math.floor(cx + width / 2 / size); x++)
+      for (let y = Math.floor(cy - height / 2 / size); y <= Math.floor(cy + height / 2 / size); y++)
+        paths.add(`/tiles/${name}/${tz}/${x}/${y}.pbf`);
+  }
+  const find = (family, tz, tx, ty) => archiveList.find((e) => e.family === family && tz >= e.minZoom && tz <= e.maxZoom && (!e.bounds || (() => {
+    const sh = tz - e.refZoom, rx = sh >= 0 ? Math.floor(tx / 2 ** sh) : tx * 2 ** (-sh), ry = sh >= 0 ? Math.floor(ty / 2 ** sh) : ty * 2 ** (-sh);
+    const [a, b, c, d] = e.bounds; return rx >= a && rx < c && ry >= b && ry < d;
+  })()));
+  const u64 = (buf, off) => Number(buf.readBigUInt64LE(off));
+  const rd = (buf, at) => { let v = 0, sh = 0, i = at; for (;;) { const b = buf[i++]; v += (b & 127) * 2 ** sh; if (b < 128) return [v, i]; sh += 7; } };
+  const zxyId = (tz, tx, ty) => {
+    const rot = (n, x, y, rx, ry) => { if (ry === 0) { if (rx === 1) { x = n - 1 - x; y = n - 1 - y; } const t = x; x = y; y = t; } return [x, y]; };
+    let d = 0, x = tx, y = ty;
+    for (let s2 = 2 ** (tz - 1); s2 > 0; s2 >>= 1) { const rx = (x & s2) > 0 ? 1 : 0, ry = (y & s2) > 0 ? 1 : 0; d += s2 * s2 * ((3 * rx) ^ ry); [x, y] = rot(s2, x, y, rx, ry); }
+    let base = 0; for (let lev = 0; lev < tz; lev++) base += 4 ** lev;
+    return base + d;
+  };
+  const byFile = new Map();
+  for (const path of paths) {
+    const m = /^\/tiles\/([^/]+)\/(\d+)\/(\d+)\/(\d+)\.pbf$/.exec(path);
+    if (!m) continue;
+    const a = find(m[1], +m[2], +m[3], +m[4]);
+    if (a) { if (!byFile.has(a.file)) byFile.set(a.file, []); byFile.get(a.file).push({ path, z: +m[2], x: +m[3], y: +m[4] }); }
+  }
+  const ranges = {};
+  for (const [file, list] of byFile) {
+    const buf = await readFile(new URL(`../public/tiles/${file}`, import.meta.url));
+    const rootOff = u64(buf, 8), rootLen = u64(buf, 16), tileOff = u64(buf, 56), intComp = buf[97], tileComp = buf[98];
+    let raw = buf.subarray(rootOff, rootOff + rootLen);
+    if (intComp === 2) raw = gunzipSync(raw);
+    let [count, pos] = rd(raw, 0);
+    const ids = [], lens = [], offs = [];
+    let acc = 0;
+    for (let i = 0; i < count; i++) { const [d, p2] = rd(raw, pos); pos = p2; acc += d; ids.push(acc); }
+    pos = pos + count; // skip runLengths (same varint walk would be longer; recompute below properly)
+    // Re-walk properly: runLengths, then lengths, then offsets.
+    let at = rd(raw, 0)[1]; const take = (n2) => { const out = []; for (let i = 0; i < n2; i++) { const [v, p2] = rd(raw, at); at = p2; out.push(v); } return out; };
+    take(count); take(count); const L = take(count), O = take(count);
+    let prevEnd = tileOff;
+    const abs = new Map();
+    for (let i = 0; i < count; i++) { const o = O[i] === 0 ? prevEnd : tileOff + O[i] - 1; abs.set(ids[i], o); prevEnd = o + L[i]; lens[i] = L[i]; offs[i] = o; }
+    for (const t of list) {
+      const id = zxyId(t.z, t.x, t.y), start = abs.get(id);
+      if (start != null) ranges[t.path] = [file, start, start + lens[ids.indexOf(id)] - 1, tileComp];
+    }
+  }
+  return ranges;
+}
+
 const attr = (v) => String(v).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const html = await readFile(PAGE, 'utf8');
 if (!/<div id="poster"[^>]*>/.test(html)) throw new Error('index.html has no <div id="poster" data-view> to write the view in');
@@ -108,5 +173,6 @@ try {
   const { archives: built } = JSON.parse(await readFile(new URL('../public/tiles/archives.json', import.meta.url), 'utf8'));
   archives = JSON.stringify(built);
 } catch { /* loose build: nothing to embed */ }
-await writeFile(PAGE, html.replace(/<div id="poster"[^>]*>/, `<div id="poster" data-view="${view}" data-drawing="${drawing}" data-ground="${attr(ground)}" data-early="${attr(early)}" data-archives="${attr(archives)}">`));
+const ranges = archives ? await openingRanges(view, early, JSON.parse(archives)) : {};
+await writeFile(PAGE, html.replace(/<div id="poster"[^>]*>/, `<div id="poster" data-view="${view}" data-drawing="${drawing}" data-ground="${attr(ground)}" data-early="${attr(early)}" data-archives="${attr(archives)}" data-ranges="${attr(JSON.stringify(ranges))}">`));
 console.log(`the view: ${view}`);
