@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, rounded, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
@@ -1396,6 +1396,46 @@ test('on sheet 3 a corner is rounded on the ground, not most of a block: the cur
     worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
   }
   assert.ok(worst < 1.2, `drawn line strays ${worst.toFixed(2)} px off its streets at the corner (uncapped 6 px radius it is over 2 px)`);
+});
+
+test('rounding holds a sharp turn where the street turns: the average does not cut across the corner (#516)', () => {
+  // A moving average over ±7 px (sheet 3's merge distance) cuts an L corner
+  // 3.5 px inside it: at zoom 14 that is a lane and a half off the street the
+  // bus turns at, and a tight multi-point turn (Downing/29th) farther. A point
+  // where the path turns sharply is held, and each arm is averaged on its own.
+  const corner = [[0, 0], [40, 0], [40, -40]];
+  const out = rounded(corner, 7);
+  assert.ok(nearest(out, [40, 0]).d < 1, `the corner is held, cut ${nearest(out, [40, 0]).d.toFixed(2)} px inside it`);
+  const hairpin = [[0, 0], [30, 0], [30, -6], [36, -6], [36, -40]];
+  const bent = rounded(hairpin, 7);
+  assert.ok(nearest(bent, [30, 0]).d < 1 && nearest(bent, [30, -6]).d < 1, 'a tight turn is kept where the route runs it');
+  // A wandering straight is still smoothed: holding corners is not holding jitter.
+  const wiggle = [[0, 0], [5, 1], [10, -1], [15, 1], [20, 0], [30, 0]];
+  const smooth = rounded(wiggle, 3);
+  assert.ok(Math.max(...smooth.map((p) => Math.abs(p[1]))) < 0.75, 'the wander is averaged down');
+});
+
+test('on sheet 3 a turnaround sweep stays within metres of its street, not the rail clearance in pixels (#516)', () => {
+  // The sweep that smooths a turnaround bow is the drawing's own: bounded only
+  // by the rail clearance (14.4 px at zoom 14, ~53 m) it redrew FreeRide at
+  // Union half a block off the street it runs on. Bounded on the ground
+  // (busSweepMetres), a bow whose sweep would stray farther keeps its own path.
+  const street = (coords) => line({ mode: 'bus', cls: 'c15', routes: '1', n: 2, hw: 15, zoom: 'near' }, coords);
+  // A bow close to its sweep: the sweep strays ~13 px from it, inside the old
+  // 14.4 px rail-clearance bound but outside 20 m (~5 px) on the ground.
+  const bow = [[0, 0], [-3, -20], [30, -45], [50, -55], [70, -48], [90, -25], [100, 0]];
+  const data = { routes: all([]), stations: all([]), terminals: null, streets: all([
+    street(bow.map(([x, y]) => at3(x, y))), street([[0, 0], [100, 0]].map(([x, y]) => at3(x, y))),
+  ]) };
+  const bus = drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus' && f.geometry.type === 'LineString');
+  assert.ok(bus.length, 'the streets are drawn');
+  const arms = [bow, [[0, 0], [100, 0]]].flatMap((path) => path.slice(1).map((p, i) => [path[i], p]));
+  let worst = 0;
+  for (const f of bus) for (const c of f.geometry.coordinates) {
+    const p = toPx(c, near.zoom).map((v, i) => v - origin3[i]);
+    worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
+  }
+  assert.ok(worst < 6, `drawn line strays ${worst.toFixed(2)} px off its streets (the old rail-clearance bound let its sweep stray ~10 px)`);
 });
 
 test("a turnaround's bow is drawn in one sweep: no bulge or pinch from the route data", () => {

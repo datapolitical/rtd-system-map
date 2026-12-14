@@ -217,6 +217,11 @@ export const SIZES = {
   // zoom 14, where the curve cut across the corner and the line read as running
   // diagonally off its street.
   busCornerMetres: 12,
+  // A turnaround sweep (`arced`) is the drawing's own smoothing, so it may
+  // move a line at most this far from the street it runs on, on the ground
+  // (#516): bounded only by the rail clearance in pixels it redrew a street
+  // half a block off its course at zoom 14, where the clearance is ~50 m.
+  busSweepMetres: 20,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
@@ -507,23 +512,42 @@ export function rounded(path, radius) {
   const pts = resample(path, 1);
   const r = Math.max(1, Math.round(radius));
   if (pts.length < 2 * r + 3) return pts;
-  let now = pts;
-  // Two passes of a moving average are close to a Gaussian.
-  for (let pass = 0; pass < 2; pass++) {
-    const next = now.map((p, i) => {
-      const k = Math.min(r, i, now.length - 1 - i);
-      if (!k) return p;
-      let x = 0;
-      let y = 0;
-      for (let j = i - k; j <= i + k; j++) {
-        x += now[j][0];
-        y += now[j][1];
-      }
-      return [x / (2 * k + 1), y / (2 * k + 1)];
-    });
-    now = next;
+  // A sharp turn stays where the path turns (#516): averaging across it cuts
+  // the corner inside the street — over ±7 px at zoom 14 that is metres off
+  // the road a bus turns at, and a tight multi-point turn farther. A point
+  // whose way in and way out (3 px each side) turn by more than 60° is held,
+  // and each stretch between held points is averaged on its own, ends pinned.
+  const held = [0];
+  for (let i = 3; i < pts.length - 3; i++) {
+    const u = [pts[i][0] - pts[i - 3][0], pts[i][1] - pts[i - 3][1]];
+    const v = [pts[i + 3][0] - pts[i][0], pts[i + 3][1] - pts[i][1]];
+    const lu = Math.hypot(u[0], u[1]);
+    const lv = Math.hypot(v[0], v[1]);
+    if (lu && lv && (u[0] * v[0] + u[1] * v[1]) / (lu * lv) < 0.5) held.push(i);
   }
-  return now;
+  held.push(pts.length - 1);
+  const out = [];
+  for (let s = 0; s < held.length - 1; s++) {
+    let seg = pts.slice(held[s], held[s + 1] + 1);
+    if (seg.length >= 2 * r + 3) {
+      // Two passes of a moving average are close to a Gaussian.
+      for (let pass = 0; pass < 2; pass++) {
+        seg = seg.map((p, i) => {
+          const k = Math.min(r, i, seg.length - 1 - i);
+          if (!k) return p;
+          let x = 0;
+          let y = 0;
+          for (let j = i - k; j <= i + k; j++) {
+            x += seg[j][0];
+            y += seg[j][1];
+          }
+          return [x / (2 * k + 1), y / (2 * k + 1)];
+        });
+      }
+    }
+    out.push(...(s ? seg.slice(1) : seg));
+  }
+  return out;
 }
 
 /** Douglas-Peucker: drop points that move the path less than `tolerance` pixels. */
@@ -3309,7 +3333,11 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
-  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3), Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre)), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  // A sweep stands clear of rail by this much, but stays within busSweepMetres
+  // of its street on the ground (#516): the clearance in pixels is ~50 m at
+  // zoom 14, and a sweep that far off its street draws the route elsewhere.
+  const railClear = SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3;
+  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, railClear, Math.min(railClear, SIZES.busSweepMetres * perMetre)), Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre)), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
   // Restore joins only after the loop/strip cleanup: letting a new link close a strip
   // during that cleanup can move its other routes onto the wrong side. Its source ends
   // were neighbors before welding; find their final ends and keep all existing streets.
