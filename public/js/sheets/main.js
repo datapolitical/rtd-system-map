@@ -2,19 +2,48 @@
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
-import { pickFrom, pickCard, familyCard, routeList, busFallback } from './pick.js';
-import { onLivePhrases } from '../live-phrases.js';
-import { readView, writeView, withMode, drawsRoute, renamedRoutes } from './address.js';
-import { routeName, zoomSaid, pickSaid, cardSaid, inkOn } from './say.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
-import { initLocate, keyBottomAnchor } from '../locate.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
-import { keySections, keySectionsHtml, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH } from './key.js';
-import { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, markerLiveFromZoom, distinctCount, countLetters, countShields, countRouteLists, chooseSlot, coversProtected, nameIdentity, boxesIntersect, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } from './key-slot.js';
-import { createReporter, faultsOff, tileCountsOf, watchErrors, watchMap, watchTiles } from './faults.js';
+
+// Modules the first frame does not need (load speed, Principle 2): they load
+// after sheetsready, or on first use, and every control awaits them. Only
+// what the opening view draws — maplibre, style.js (and its zoomin/color),
+// fit, drawing-handoff, route-stops, keepout, view — stays static and
+// preloaded. pick/say/live-phrases are tap-time words; address is read at
+// once below but its file is tiny and share links must open exactly; faults
+// observes only, so it starts after the first frame; locate's button waits
+// for a tap; key/key-slot serve the Key panel and the stop-group key.
+//   defer: dynamic import() after sheetsready, following live.js/panel.
+let pickCode = null, sayCode = null, addressCode = null, locateCode = null, keyCode = null, keySlotCode = null, faultsCode = null;
+let pickPromise = null, sayPromise = null, addressPromise = null, locatePromise = null, keyPromise = null, keySlotPromise = null, faultsPromise = null;
+const loadPick = () => (pickPromise ??= import('./pick.js').then((m) => { pickCode = m; return m; }));
+const loadSay = () => (sayPromise ??= import('./say.js').then((m) => { sayCode = m; return m; }));
+const loadAddress = () => (addressPromise ??= import('./address.js').then((m) => { addressCode = m; return m; }));
+const loadLocate = () => (locatePromise ??= import('../locate.js').then((m) => { locateCode = m; return m; }));
+const loadKey = () => (keyPromise ??= import('./key.js').then((m) => { keyCode = m; return m; }));
+const loadKeySlot = () => (keySlotPromise ??= import('./key-slot.js').then((m) => { keySlotCode = m; return m; }));
+// Small synchronous fallbacks so a tap or a settling in the milliseconds
+// before the deferred files land behaves exactly as before.
+const routeName = (r) => (sayCode ? sayCode.routeName(r) : (r.mode === 'rail' ? `${r.route} Line` : `Route ${r.route}`));
+const zoomSaid = (z) => (sayCode ? sayCode.zoomSaid(z) : `Zoom ${Number(z.toFixed(2))}`);
+const pickSaid = (p) => (sayCode ? sayCode.pickSaid(p) : (p ? `${routeName(p)} shown, the rest faded` : 'Cleared'));
+const cardSaid = (d) => (sayCode ? sayCode.cardSaid(d) : '');
+const inkOn = (c) => (sayCode ? sayCode.inkOn(c) : '#10151d');
+const routeList = (t) => (pickCode ? pickCode.routeList(t) : String(t ?? '').split(/,\s*/).map((r) => r.trim()).filter(Boolean));
+const keyBottomAnchor = ({ tipVisible = false, locateTop = null, statusTop = null, tipTop = null, stepsTop }) => {
+  const tops = [stepsTop];
+  if (Number.isFinite(locateTop)) tops.push(locateTop);
+  if (Number.isFinite(statusTop)) tops.push(statusTop);
+  if (tipVisible && Number.isFinite(tipTop)) tops.push(tipTop);
+  return Math.min(...tops);
+};
+// address.js is needed before the camera is set, so it loads now in parallel
+// with meta/sheets (below), still off the modulepreload list: parse overlaps
+// the data fetches instead of queuing behind them.
+const addressReady = loadAddress();
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -65,6 +94,7 @@ const onMap = ([lon, lat]) => {
   const [[w, s], [e, n]] = roomy();
   return lon >= w && lon <= e && lat >= s && lat <= n;
 };
+const { readView, writeView, withMode, drawsRoute, renamedRoutes } = await addressReady;
 const view = readView(location.hash);
 const asked = view?.center && !onMap(view.center) ? null : view;
 const clampZoom = (z) => Math.max(LOWEST, Math.min(HIGHEST, z));
@@ -218,20 +248,30 @@ const map = new maplibregl.Map({
 performance.mark('rtd:map-made');
 // Self-reported faults (#305): observe only, never touch the drawing. Off
 // with ?faults=off; otherwise at most one report per kind per page load.
-if (!faultsOff()) {
-  let buildCommit = null;
-  const reporter = createReporter({
-    send: (payload) => fetch('/faults', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }),
-    context: () => ({
-      zoom: map.getZoom(), centre: map.getCenter().toArray(), drawing: drawingAt(map.getZoom()).id,
-      ...tileCountsOf(map), theme: theme(), viewport: [innerWidth, innerHeight], ua: navigator.userAgent, commit: buildCommit,
-    }),
-  });
-  window.__faultReporter = reporter;
-  watchErrors(reporter);
-  window.fetch = watchTiles(reporter, {});
-  watchMap(map, reporter);
-  fetch('/deploy-manifest.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { buildCommit = m.commit ?? null; }).catch(() => {});
+// Load speed: faults.js loads after sheetsready (it observes only, so a
+// delivery a few hundred ms later loses nothing the map draws).
+{
+  const startFaults = async () => {
+    try {
+      faultsCode = await (faultsPromise ??= import('./faults.js').then((m) => { faultsCode = m; return m; }));
+    } catch { return; }
+    const { createReporter, faultsOff, tileCountsOf, watchErrors, watchMap, watchTiles } = faultsCode;
+    if (faultsOff()) return;
+    let buildCommit = null;
+    const reporter = createReporter({
+      send: (payload) => fetch('/faults', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }),
+      context: () => ({
+        zoom: map.getZoom(), centre: map.getCenter().toArray(), drawing: drawingAt(map.getZoom()).id,
+        ...tileCountsOf(map), theme: theme(), viewport: [innerWidth, innerHeight], ua: navigator.userAgent, commit: buildCommit,
+      }),
+    });
+    window.__faultReporter = reporter;
+    watchErrors(reporter);
+    window.fetch = watchTiles(reporter, {});
+    watchMap(map, reporter);
+    fetch('/deploy-manifest.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { buildCommit = m.commit ?? null; }).catch(() => {});
+  };
+  if (window.sheetsReady) startFaults(); else window.addEventListener('sheetsready', startFaults, { once: true });
 }
 // The page's controls that names keep out from under: the keepout marks' rectangles, and
 // (namesOffChrome, below) the station names the marks cannot hold back.
@@ -245,7 +285,18 @@ const activeDrawing = handoff.active;
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // Locate (#386): opt-in only; nothing is asked of the browser until its button is tapped.
-locateView = initLocate(map, { button: document.querySelector('#locate-toggle'), status: document.querySelector('#locate-status'), offButton: document.querySelector('#locate-off'), tip: document.querySelector('#locate-tip'), tipClose: document.querySelector('#locate-tip-close') });
+// Load speed: locate.js loads after sheetsready (or on the first tap on the
+// button, which the button forwards until init lands): the button is visible
+// from the first paint, and a tap right after it awaits the import.
+const locateButtonEl = document.querySelector('#locate-toggle');
+const initLocateDeferred = async () => {
+  if (locateView) return locateView;
+  const m = await loadLocate();
+  locateView ??= m.initLocate(map, { button: locateButtonEl, status: document.querySelector('#locate-status'), offButton: document.querySelector('#locate-off'), tip: document.querySelector('#locate-tip'), tipClose: document.querySelector('#locate-tip-close') });
+  return locateView;
+};
+locateButtonEl?.addEventListener('click', (e) => { if (!locateView) { e.preventDefault(); initLocateDeferred(); } }, true);
+if (window.sheetsReady) initLocateDeferred(); else window.addEventListener('sheetsready', () => { initLocateDeferred(); }, { once: true });
 // A theme change only recolours the drawing; keep its camera, card and route selection.
 const themeButton = document.querySelector('#theme-toggle');
 function themeButtonState() {
@@ -459,7 +510,7 @@ async function showRouteStops(p) {
   } catch { if (request !== stopRequest) return; stopStatus = 'error'; }
   updateStopHint();
 }
-map.on('idle', () => busFallback(map, picked, activeDrawing().id));
+map.on('idle', () => { if (pickCode) pickCode.busFallback(map, picked, activeDrawing().id); });
 function chip(r) {
   const on = picked?.mode === r.mode && picked.route === r.route;
   const look = r.mode === 'rail' ? ` style="background:${esc(r.color)};color:${esc(inkOn(r.color))}"` : '';
@@ -505,7 +556,9 @@ function tell(what, { pick = null, announce = true } = {}) {
   const routes = routesOf(what);
   const hint = hintFor(routes);
   const sayCard = (details) => {
-    if (announce) say([pick && pickSaid(pick), cardSaid({ ...details, routes })].filter(Boolean).join('. '));
+    if (!announce) return;
+    const heard = () => [pick && pickSaid(pick), cardSaid({ ...details, routes })].filter(Boolean).join('. ');
+    if (sayCode) say(heard()); else loadSay().then(() => { if (shown === what) say(heard()); }).catch(() => say(heard()));
   };
   // A picked route's own card: its chip and RTD's name on one line, its ends and how often it
   // runs under them, and nothing else, so it covers as little of the map as it can (DESIGN.md).
@@ -551,13 +604,18 @@ function tell(what, { pick = null, announce = true } = {}) {
 // An open route card's line carries Live's wording while Live is on; when Live turns off (or
 // the minute-old tiers roll), re-say it from the picked route's entry so no stale Live words
 // outlive Live. Shown stays the card's routes; only the line is rebuilt.
-onLivePhrases(() => {
+const registerLivePhrases = async () => {
+  const { onLivePhrases } = await import('../live-phrases.js');
+  onLivePhrases(() => {
   if (card.hidden || shown?.kind !== 'route' || !shown.entry) return;
   const p = picked ?? (shown.routes?.[0] ? { mode: shown.routes[0].mode, route: shown.routes[0].route } : null);
   if (!p) return;
-  const what = pickCard(p, shown.entry);
+  if (!pickCode) { loadPick(); return; }
+  const what = pickCode.pickCard(p, shown.entry);
   if (what && what.line !== shown.line) tell({ ...what, entry: shown.entry, routes: shown.routes }, { pick: p });
-});
+  });
+};
+registerLivePhrases().catch(() => {});
 // Closing the card is a tap on empty ground: the card goes, and so does a pick.
 function close({ focus = false } = {}) {
   if (card.hidden && !picked) return;
@@ -729,8 +787,10 @@ map.on('idle', () => {
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
-map.on('click', (e) => {
+map.on('click', async (e) => {
   if (liveView?.alertTap?.(e)) return;
+  await Promise.all([loadPick(), loadSay()]);
+  const { pickFrom } = pickCode;
   opener = null;
   found.remove();
   foundPlace = null;
@@ -905,10 +965,12 @@ function placeCard({ station, lettered, stop, feature, departureRoute }, { focus
     found.setLngLat(selectedAt).addTo(map);
   }
   if (lettered) {
+    if (!pickCode) { loadPick().then(() => placeCard({ station, lettered, stop, feature, departureRoute }, { focus })); return; }
     tell({ title: esc(lettered.name), note: `Bus stop ${lettered.letter}${lettered.heading ? ` · ${lettered.heading}` : ''}`,
       groups: groupList(`${lettered.letter} ${routeList(lettered.routes).join(' ')}`), ...leaves({ stop: lettered }) });
   } else {
-    const what = pickFrom({ station, stop });
+    if (!pickCode) { loadPick().then(() => placeCard({ station, lettered, stop, feature, departureRoute }, { focus })); return; }
+    const what = pickCode.pickFrom({ station, stop });
     tell({ title: what.title, note: what.note, departureRoute, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')], ...leaves({ station, stop }) });
   }
   // Opened from the list, the card takes the focus its button had: the button is gone.
@@ -1040,6 +1102,7 @@ function slotFree(slot, stops) {
 // Scored once per settling (slotScores, called from placeKey on moveend/idle),
 // never while the map moves.
 function slotSourceEntries() {
+  if (!keySlotCode) return { station: [], place: [], hall: [], landmark: [], routes: [] };
   const n = activeDrawing().id;
   const sheetSource = `sheet-${n}`;
   const project = (c) => map.project(c);
@@ -1078,6 +1141,8 @@ function slotSourceEntries() {
   return { station, place, hall, landmark, routes };
 }
 function slotScores() {
+  if (!keySlotCode) return Object.fromEntries(SLOTS.map((slot) => [slot, { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 0 }]));
+  const { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, distinctCount, countLetters, countShields, countRouteLists, nameIdentity, boxesIntersect } = keySlotCode;
   const n = activeDrawing().id;
   const layers = map.getStyle().layers;
   const present = (ids) => ids.filter((id) => !map.getLayer || map.getLayer(id));
@@ -1128,7 +1193,8 @@ function keyShown(on) {
 let markerFromZoom;
 function keyMarkersLive() {
   if (markerFromZoom === undefined) {
-    try { markerFromZoom = markerLiveFromZoom(sheetStyle(theme(), stations, colors, { district, routeLines, lists, drawingLists, continuous: true }).layers) ?? Infinity; }
+    if (!keySlotCode) return false;
+    try { markerFromZoom = keySlotCode.markerLiveFromZoom(sheetStyle(theme(), stations, colors, { district, routeLines, lists, drawingLists, continuous: true }).layers) ?? Infinity; }
     catch { markerFromZoom = Infinity; }
   }
   return map.getZoom() >= markerFromZoom;
@@ -1163,8 +1229,9 @@ function placeKey() {
   const free = SLOTS.filter((slot) => slotFree(slot, stops[g]));
   if (!free.length) return keyShown(false);
   const scores = slotScores();
-  const keep = keySlot && free.includes(keySlot) && !coversProtected(scores[keySlot]);
-  if (!keep) keySlot = chooseSlot(free, (slot) => scores[slot]);
+  if (!keySlotCode) { loadKeySlot().then(() => placeKey()); return; }
+  const keep = keySlot && free.includes(keySlot) && !keySlotCode.coversProtected(scores[keySlot]);
+  if (!keep) keySlot = keySlotCode.chooseSlot(free, (slot) => scores[slot]);
   const r = slotRect(keySlot);
   const moved = keyBox.dataset.slot !== keySlot;
   // A key that moves corner is set there unseen, then fades in.
@@ -1227,7 +1294,8 @@ const keyBody = document.querySelector('#key-body');
 const keyClose = document.querySelector('#key-close');
 let keyOpen = false;
 function buildKeyPanel() {
-  keyBody.innerHTML = keySectionsHtml(keySections({
+  if (!keyCode) { loadKey().then(() => { if (keyOpen) buildKeyPanel(); }); return; }
+  keyBody.innerHTML = keyCode.keySectionsHtml(keyCode.keySections({
     theme: theme(), drawingId: activeDrawing().id, colors, rail: meta.rail ?? [],
     groupLetters: groupList(stopGroups[0]?.rows ?? '').map((r) => r.letter),
   }));
@@ -1430,7 +1498,8 @@ async function setMode(next, { ask = true } = {}) {
         if (run !== modeRun) return;
         const streamUrl = new URL('../../live/stream?for=card', import.meta.url);
         streamUrl.protocol = streamUrl.protocol === 'https:' ? 'wss:' : 'ws:';
-        goView ??= initGo({ map, live: liveView, locate: locateView, liveCode, streamUrl: streamUrl.href,
+        const locate = locateView ?? await initLocateDeferred().catch(() => null);
+        goView ??= initGo({ map, live: liveView, locate, liveCode, streamUrl: streamUrl.href,
           loadStops: () => fetch(new URL('../../data/stops.geojson', import.meta.url)).then((r) => { if (!r.ok) throw new Error('stops'); return r.json(); }),
           els: { root: document.documentElement, line: document.querySelector('#go-line'), strip: document.querySelector('#go-strip'), control: document.querySelector('#mode-control'), finder: document.querySelector('#finder') } });
       }
@@ -1464,11 +1533,12 @@ function frame(r) {
   if (fit.zoom !== zoom) map.panBy([0, (pad.bottom - pad.top) / 2], { duration: 0 });
 }
 function openCard(p, { framed = false, entry } = {}) {
-  if (!pickCard(p ?? {})) return;
+  if (!pickCode) { loadPick().then(() => openCard(p, { framed, entry })); return; }
+  if (!pickCode.pickCard(p ?? {})) return;
   let routeCard = null;
   const fill = (r, announce = false) => {
     if (picked !== p || (routeCard && shown !== routeCard)) return;
-    const what = pickCard(p, r);
+    const what = pickCode.pickCard(p, r);
     routeCard = { ...what, entry: r, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')] };
     tell(routeCard, { pick: p, announce });
   };
@@ -1495,7 +1565,8 @@ function applyAddressPick(p) {
     const names = renamedRoutes(d.routes, drawnRoutes, p);
     if (names.length === 1) return open({ mode: p.mode, route: names[0] });
     if (!names.length) return;
-    const what = familyCard(p.route, names);
+    if (!pickCode) { loadPick().then(() => { if (asking === addresses) applyAddressPick(p); }); return; }
+    const what = pickCode.familyCard(p.route, names);
     selectedAt = null;
     tell({ ...what, routes: buses(what.bus) });
   });
@@ -1518,7 +1589,8 @@ function goTo(r, from) {
     if (!drawsRoute(drawnRoutes, p)) {
       // A route RTD lists that the sheets don't draw: its card, with nothing to highlight.
       setPick(null);
-      const what = pickCard(p, r.entry);
+      if (!pickCode) { loadPick().then(() => goTo(r, from)); return focus(); }
+      const what = pickCode.pickCard(p, r.entry);
       tell({ ...what, entry: r.entry, routes: [] });
       return focus();
     }
@@ -1580,6 +1652,10 @@ map.once('load', () => {
   window.sheetsReady = true;
   window.dispatchEvent(new Event('sheetsready'));
   requestAnimationFrame(() => requestAnimationFrame(addOtherSheets));
+  // Load speed: the deferred modules land now, after the first frame, so a
+  // tap right after first paint finds them already loading (and awaits them).
+  const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(fn, 0);
+  idle(() => { loadPick().catch(() => {}); loadSay().catch(() => {}); loadKey().catch(() => {}); loadKeySlot().catch(() => {}); loadLocate().catch(() => {}); });
 });
 map.once('idle', () => {
   performance.mark('rtd:idle');
@@ -1699,7 +1775,8 @@ function markImage(id) {
   if (!m) return null;
   const [, kind, theme] = m;
   const c = PALETTES[theme];
-  const [w, h] = kind === 'express-shield' ? [EXPRESS_SHIELD.w, EXPRESS_SHIELD.h] : [AIRPORT_PLANE, AIRPORT_PLANE];
+  const shield = keyCode?.EXPRESS_SHIELD ?? { w: 18, h: 10 };
+  const [w, h] = kind === 'express-shield' ? [shield.w, shield.h] : [(keyCode?.AIRPORT_PLANE ?? 13), (keyCode?.AIRPORT_PLANE ?? 13)];
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
   const ctx = canvas.getContext('2d', { willReadFrequently: true }); // read back at once (groupImage)
@@ -1713,7 +1790,7 @@ function markImage(id) {
     lozenge(1.4); ctx.fillStyle = expressInk(theme, 2).c10; ctx.fill();
   } else {
     ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2, 0, 2 * Math.PI); ctx.fillStyle = c.ground; ctx.fill();
-    ctx.translate(w / 2, h / 2); ctx.fillStyle = airportInk(theme, 2).c10; ctx.fill(new Path2D(PLANE_PATH));
+    ctx.translate(w / 2, h / 2); ctx.fillStyle = airportInk(theme, 2).c10; if (keyCode?.PLANE_PATH) ctx.fill(new Path2D(keyCode.PLANE_PATH));
   }
   return { width: canvas.width, height: canvas.height, data: ctx.getImageData(0, 0, canvas.width, canvas.height).data };
 }

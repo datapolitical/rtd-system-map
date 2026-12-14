@@ -103,27 +103,21 @@
 <link rel="stylesheet" href="/vendor/maplibre-gl.css" media="print" onload="this.media='all'">
 <link rel="modulepreload" href="/js/route-stops.js">
 <!-- Everything the opening view needs is asked for here, at once, instead of each file waiting
-     for the one that names it (DESIGN.md, "Quality floor"). Its tiles are fetched by the script
-     after the placeholder, which knows the view. -->
+     for the one that names it (DESIGN.md, "Quality floor"). Modules the first frame does not
+     need (pick/say/live-phrases/address/key/key-slot/faults/locate/often) are not preloaded:
+     main.js loads them after sheetsready or on first use, so maplibre and main.js do not
+     share the link and 4x-CPU parse with them (load speed, Principle 2). Its tiles are
+     fetched by the script after the placeholder, which knows the view. -->
 <link rel="modulepreload" href="/js/sheets/main.js">
 <link rel="modulepreload" href="/vendor/maplibre-gl.mjs">
 <link rel="modulepreload" href="/js/sheets/style.js">
 <link rel="modulepreload" href="/js/sheets/drawing-handoff.js">
 <link rel="modulepreload" href="/js/sheets/fit.js">
-<link rel="modulepreload" href="/js/sheets/pick.js">
-<link rel="modulepreload" href="/js/live-phrases.js">
-<link rel="modulepreload" href="/js/sheets/address.js">
-<link rel="modulepreload" href="/js/sheets/say.js">
 <link rel="modulepreload" href="/js/sheets/view.js">
 <link rel="modulepreload" href="/js/sheets/keepout.js">
-<link rel="modulepreload" href="/js/sheets/key.js">
-<link rel="modulepreload" href="/js/sheets/key-slot.js">
-<link rel="modulepreload" href="/js/sheets/faults.js">
 <link rel="modulepreload" href="/js/sheets/zoomin.js">
 <!-- Named by style.js and pick.js, so without these they waited for those files to arrive first. -->
 <link rel="modulepreload" href="/js/color.js">
-<link rel="modulepreload" href="/js/often.js">
-<link rel="modulepreload" href="/js/locate.js">
 <link rel="preload" href="/data/meta.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="/data/sheets.json" as="fetch" crossorigin="anonymous">
 <!-- The font early too: the loading line is set in it. It swaps in when it arrives; until then the
