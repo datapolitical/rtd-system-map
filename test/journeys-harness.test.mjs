@@ -5,7 +5,7 @@
 // route's row picked.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows } from '../qa/journeys/extract.mjs';
+import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows, parseShareHash } from '../qa/journeys/extract.mjs';
 import { gradeJourney } from '../qa/journeys/tasks.mjs';
 import { buildFeed, localParts } from '../qa/journeys/answer-key.mjs';
 import { planTask, NOT_GRADABLE_REASONS, simulatedAt, zonedInstant } from '../qa/journeys/harness.mjs';
@@ -134,12 +134,28 @@ test('simulated rider time is 10:07 in the feed zone, on a weekday service date 
   assert.deepEqual([localParts(feed, sim).ymd, localParts(feed, sim).seconds], ['20260105', 607 * 60]);
 });
 
-test('harness plan: start-small tasks get drivers, A1-A3/R3 are not-gradable with reasons', () => {
-  for (const id of ['C1', 'C2', 'C4', 'V1', 'V2']) {
+test('parseShareHash reads a share link view and refuses junk', () => {
+  assert.deepEqual(parseShareHash('#14/39.75000/-104.99000'), { zoom: 14, centre: [-104.99, 39.75], mode: 'network' });
+  assert.deepEqual(parseShareHash('#14/39.75/-104.99?mode=live'), { zoom: 14, centre: [-104.99, 39.75], mode: 'live' });
+  assert.equal(parseShareHash('#14/91/-104.99'), null, 'latitude off the world');
+  assert.equal(parseShareHash(''), null);
+  assert.equal(parseShareHash('#abc'), null);
+});
+
+test('R3 url-roundtrip grades the reopened camera, a moved view fails', () => {
+  const task = { id: 'R3', check: { kind: 'url-roundtrip' }, expected: { view: { centre: [-104.99, 39.75], zoom: 14 } } };
+  assert.equal(gradeJourney(task, { centre: [-104.99001, 39.75001], zoom: 14 }).verdict, 'right');
+  assert.equal(gradeJourney(task, { centre: [-104.95, 39.75], zoom: 14 }).verdict, 'wrong', 'a centre kilometres away is not the shared view');
+  assert.equal(gradeJourney(task, { centre: [-104.99, 39.75], zoom: 10 }).verdict, 'wrong', 'the whole-district zoom is not the shared view');
+  assert.equal(gradeJourney(task, null).verdict, 'unanswered');
+});
+
+test('harness plan: start-small tasks get drivers, A1-A3 are not-gradable with reasons', () => {
+  for (const id of ['C1', 'C2', 'C4', 'V1', 'V2', 'R3']) {
     assert.ok(planTask({ id }).driver, `${id} needs a driver`);
   }
-  for (const id of ['A1', 'A2', 'A3', 'R3']) {
-    const plan = planTask({ id, gradedBy: 'harness', check: { kind: id === 'R3' ? 'url-roundtrip' : 'harness-a11y' } });
+  for (const id of ['A1', 'A2', 'A3']) {
+    const plan = planTask({ id, gradedBy: 'harness', check: { kind: 'harness-a11y' } });
     assert.equal(plan.driver, null, `${id} must not be fake-driven`);
     assert.equal(plan.notGradable, NOT_GRADABLE_REASONS[id] ? true : false, `${id} needs its reason`);
     assert.match(plan.reason, /not-gradable|not driven|VoiceOver|round-trip|device/i);

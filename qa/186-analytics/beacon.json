@@ -1,0 +1,37 @@
+{
+  "url": "https://map.chrisfnicholson.com/",
+  "ms": 7967,
+  "beaconInDom": {
+    "src": "https://static.cloudflareinsights.com/beacon.min.js",
+    "token": "0f75f04019e5482db7ec3aff6929e93b"
+  },
+  "hits": [
+    {
+      "kind": "request",
+      "method": "GET",
+      "url": "https://static.cloudflareinsights.com/beacon.min.js",
+      "postData": null,
+      "t": "2026-12-14T11:16:42.459Z"
+    },
+    {
+      "kind": "response",
+      "status": 200,
+      "url": "https://static.cloudflareinsights.com/beacon.min.js",
+      "t": "2026-12-14T11:16:42.489Z"
+    },
+    {
+      "kind": "request",
+      "method": "POST",
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "postData": "{\"startTime\":1797247002293,\"pageloadId\":\"cc9fffe1-fbdf-438c-a300-f2d01ab60266\",\"eventType\":1,\"nt\":\"navigate\",\"location\":\"https://map.chrisfnicholson.com/\",\"versions\":{\"js\":\"2026.10.1\",\"timings\":2},\"bi\":{\"be\":\"Blink\",\"bev\":\"140\",\"bv\":\"140\",\"ov\":\"7\"},\"memory\":{\"totalJSHeapSize\":10000000,\"usedJSHeapSize\":10000000,\"jsHeapSizeLimit\":3760000000},\"firstPaint\":0,\"firstContentfulPaint\":0,\"timingsV2\":{\"nextHopProtocol\":\"h2\",\"domainLookupStart\":2,\"domainLookupEnd\":5,\"connectStart\":5,\"connectEnd\":73,\"secureConnectionStart\":7,\"requestStart\":73,\"responseStart\":155,\"responseEnd\":156,\"domInteractive\":171,\"domComplete\":251,\"loadEventStart\":251,\"loadEventEnd\":251,\"finalResponseHeadersStart\":155,\"firstInterimResponseStart\":0,\"transferSize\":22779,\"decodedBodySize\":82377},\"siteToken\":\"0f75f04019e5482db7ec3aff6929e93b\",\"st\":2}",
+      "t": "2026-12-14T11:16:42.549Z"
+    },
+    {
+      "kind": "response",
+      "status": 204,
+      "url": "https://cloudflareinsights.com/cdn-cgi/rum",
+      "t": "2026-12-14T11:16:42.570Z"
+    }
+  ],
+  "consoleErrors": []
+}

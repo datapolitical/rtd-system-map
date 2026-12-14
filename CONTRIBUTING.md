@@ -15,6 +15,11 @@ or easier to use.
 
 Open an issue before a large change, so we can agree on the approach first.
 
+Small, self-contained issues are labelled `good first issue`; bigger pieces
+that welcome help are labelled `help wanted`. If neither is open for the part
+you want to change, comment on an existing issue or open one and describe what
+you would like to do.
+
 ## Who builds and deploys
 
 The maintainer builds RTD's data and deploys the site. You open a pull
@@ -38,9 +43,10 @@ npm run check                    # in a second terminal, with npm run dev runnin
 `npm run build:data` needs the internet and no keys. `npm run check` runs
 the current map in Chromium in light and dark: health at every sheet scale,
 route selection, theme switching, reload, Escape and old links.
-[docs/development.md](docs/development.md) explains the branches and the
-longer checks, and [qa/checks/README.md](qa/checks/README.md) lists every
-check.
+[docs/architecture.md](docs/architecture.md) shows how the pipeline and the
+folders fit together, [docs/development.md](docs/development.md) explains the
+branches and the longer checks, and [qa/checks/README.md](qa/checks/README.md)
+lists every check.
 
 Work on a branch from `main`. Open the pull request against `main`.
 
@@ -72,11 +78,14 @@ Work on a branch from `main`. Open the pull request against `main`.
 
 ## DESIGN.md
 
-[DESIGN.md](DESIGN.md) is the full specification; its decision log is
-[docs/decision-log.md](docs/decision-log.md). It is
-long. Don't read it first; search it for the part you're changing. If your
-change alters a decision, update DESIGN.md and add a line to
-[docs/decision-log.md](docs/decision-log.md) in the same pull request.
+[DESIGN.md](DESIGN.md) is the full specification; the principles are in
+[docs/principles.md](docs/principles.md), the decision log in
+[docs/decision-log.md](docs/decision-log.md), and what was measured, milestone
+by milestone, in [docs/measurements.md](docs/measurements.md). The
+specification is long. Don't read it first; search it for the part you're
+changing. If your change alters a decision, update the document it belongs
+to and add a line to [docs/decision-log.md](docs/decision-log.md) in the same
+pull request.
 
 ## Conduct, security and licence
 

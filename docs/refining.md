@@ -3,9 +3,15 @@
 How a fault on the map is found, understood, fixed and released. Every piece
 of drawing work goes this way, whether Chris found the fault on his phone or a
 weekly round did. [evaluation.md](evaluation.md) says what evidence a fix
-needs and [verification.md](verification.md) what the agent checks itself;
-this is the order the work goes in. Each step below names the real case that
-set it, so the reason stays with the rule.
+needs and [verification.md](verification.md) what is checked before a change
+is called done; this is the order the work goes in. Each step below names the
+real case that set it, so the reason stays with the rule.
+
+**If you are an outside contributor,** steps 1 to 7 and 9 are yours. Step 8
+is the maintainer's phone review page; send the same before/after pictures
+and evidence in your pull request instead. The work log in "The work log"
+belongs to the maintainer's machine and is not needed for a contribution.
+
 
 The worked example throughout is #97: at Union Station the 15/FreeRide bus
 loop ran against the E Line and its stop ring sat on it.
@@ -61,12 +67,14 @@ loop ran against the E Line and its stop ring sat on it.
 
 8. Chris decides. Before and after go on the review page with an `ask`
    and choices (CLAUDE.md, "Review page"). It merges on his answer. A version
-   is tagged only when he says so (CLAUDE.md, "Releases").
+   is tagged only when he says so (CLAUDE.md, "Releases"). An outside
+   contributor puts the same evidence in the pull request; the maintainer
+   reviews it there.
 
 9. Write it down. DESIGN.md gets the rule and a line in docs/decision-log.md in the
    same change; the issue gets a one-line progress comment at each step.
 
-## The work log
+## The work log (maintainer's machine)
 
 Each piece of work keeps a log while it happens: the problem in Chris's
 words, what was measured, what the ground shows, the cause, what was tried
@@ -79,7 +87,7 @@ in this repository: `worklog.py new|add|state` in the work-log folder there,
 whose header says how to use it. One log per issue, filed under the roadmap
 step it belongs to.
 
-## The weekly round
+## The weekly round (maintainer setup)
 
 Once a week a round runs steps 1 and 2 over the live map and proposes; Chris
 picks what gets fixed, and each pick then goes through steps 3 to 9. It is

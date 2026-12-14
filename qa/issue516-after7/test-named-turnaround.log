@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: a turnaround whose own path runs against rail is drawn as a sweep beside it within the bound, and keeps its path where rail is far
+ok 1 - a turnaround whose own path runs against rail is drawn as a sweep beside it within the bound, and keeps its path where rail is far
+  ---
+  duration_ms: 8.560492
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102.996109
