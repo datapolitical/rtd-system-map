@@ -105,12 +105,15 @@ export const iso = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
  * A feed can carry the next schedule weeks before it starts, so each kind of
  * day stops looking at the first date that shares no service with the first
  * one found: the schedule in effect, however few of its days are left.
- * The search is also bounded by the schedule period in effect on the build
- * day itself (the earliest end date among the services running that kind of day): a build in the last
- * days of a period, after that period's last Sunday say, must not take its
- * first Sunday from the next period (issue #357). A kind with no day left in
- * the period is taken from the eight weeks before the build day, inside the
- * same period, by the same most-common-pattern rule.
+ * The search is also bounded, per kind of day, by the latest end date among
+ * the services running that kind that are in effect on the build day: a
+ * build in the last days of a period, after that period's last Sunday say,
+ * must not take its first Sunday from the next period (issue #357), while a
+ * same-kind service that ends early must not cut the kind short (the
+ * most-common-pattern rule then picks the period's typical service set).
+ * A kind with no service in effect has no forward search at all: it is
+ * taken from the nearest earlier day with service, still in the period
+ * whose pattern that nearest day carries.
  */
 export function representativeDates(text, today) {
   const calendar = readCsv(text['calendar.txt']);
@@ -123,14 +126,16 @@ export function representativeDates(text, today) {
   let day = parseYmd(anchor);
   // The period in effect on the build day ends when its first service ends.
   const inEffect = calendar.filter((c) => c.start_date <= anchor && anchor <= c.end_date);
-  // Bounds are per kind of day, from the services that run on that kind: a
-  // weekday-only extra service ending early must not cut Saturdays short.
+  // Bounds are per kind of day, from the services that run on that kind and
+  // are in effect on the build day. The end is the latest of theirs: a
+  // weekday-only extra ending early must not cut Saturdays short, and a
+  // same-kind extra ending early must not cut its own kind short either.
+  // A kind with no service in effect gets no forward days (end at the build
+  // day); the backward search below supplies it, never the next period.
+  // With nothing in effect at all, the whole feed is the fallback.
   const kindBounds = (kind) => {
     const runs = inEffect.filter((c) => KINDS[kind].some((d) => c[WEEKDAY_FIELDS[d]] === '1'));
-    return {
-      end: runs.length ? runs.map((c) => c.end_date).sort()[0] : feedEnd,
-      start: runs.length ? runs.map((c) => c.start_date).sort()[0] : feedStart,
-    };
+    return { end: runs.length ? runs.map((c) => c.end_date).sort().at(-1) : inEffect.length ? anchor : feedEnd };
   };
   const bounds = Object.fromEntries(Object.keys(KINDS).map((k) => [k, kindBounds(k)]));
 
@@ -168,19 +173,25 @@ export function representativeDates(text, today) {
   }
 
   // A kind with no day left in the period (the build is after its last
-  // Sunday, say): take it from the days just before the build, still inside
-  // the period. Only when a period is in effect, so a build after the feed
-  // ends still fails below rather than quietly reusing the last period.
+  // Sunday, say), or none in effect at all: take the nearest earlier day
+  // that has service for that kind. Nearest, not most common over eight
+  // weeks: a majority vote reaching back can cross into the previous
+  // period, where the carry-over pattern outnumbers the current one.
+  // Only when a period is in effect, so a build after the feed ends still
+  // fails below rather than quietly reusing the last period.
   const missing = new Set(Object.keys(KINDS).filter((k) => !patterns[k].size));
   if (inEffect.length && missing.size) {
     let back = new Date(parseYmd(anchor).getTime() - 864e5);
-    for (let i = 0; i < 56; i++, back = new Date(back.getTime() - 864e5)) {
+    for (let i = 0; i < 56 && missing.size; i++, back = new Date(back.getTime() - 864e5)) {
       const date = ymd(back);
       if (exceptions.has(date)) continue;
       const kind = kindOf(back.getUTCDay());
-      if (!missing.has(kind) || date < bounds[kind].start) continue;
+      if (!missing.has(kind)) continue;
       const services = servicesOn(date, back.getUTCDay());
-      if (services.length) note(kind, date, services);
+      if (services.length) {
+        note(kind, date, services);
+        missing.delete(kind);
+      }
     }
   }
 

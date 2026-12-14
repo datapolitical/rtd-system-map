@@ -100,5 +100,65 @@ test('a weekday-only service ending early does not cut Saturday or Sunday short 
   const dates = representativeDates(text, new Date('2026-12-14T12:00:00Z'));
   assert.deepEqual(dates.saturday.services, ['SA']);
   assert.deepEqual(dates.sunday.services, ['SU']);
+  assert.deepEqual(dates.weekday.services, ['WK'], 'the same-kind extra ending early must not make its pattern the typical weekday');
   assert.ok(dates.saturday.date >= '2026-12-19');
+});
+
+test('a same-kind extra service ending early does not steal or abort its kind (#357 re-review)', () => {
+  const head = 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date';
+  const satCalendar = [
+    head,
+    'WK,1,1,1,1,1,0,0,20261213,20270327',
+    'SA,0,0,0,0,0,1,0,20261213,20270327',
+    'SU,0,0,0,0,0,0,1,20261213,20270327',
+    'EXTRA_SA,0,0,0,0,0,1,0,20261206,20261216',
+  ].join('\n');
+  const satText = { 'calendar.txt': satCalendar, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  assert.deepEqual(representativeDates(satText, new Date('2026-12-14T12:00:00Z')).saturday.services, ['SA']);
+
+  const sunCalendar = [
+    head,
+    'WK,1,1,1,1,1,0,0,20261213,20270327',
+    'SA,0,0,0,0,0,1,0,20261213,20270327',
+    'SU,0,0,0,0,0,0,1,20261213,20270327',
+    'EXTRA_SU,0,0,0,0,0,0,1,20261213,20261216',
+  ].join('\n');
+  const sunDates = 'service_id,date,exception_type\nSU,20261213,2';
+  const sunText = { 'calendar.txt': sunCalendar, 'calendar_dates.txt': sunDates };
+  assert.deepEqual(representativeDates(sunText, new Date('2026-12-14T12:00:00Z')).sunday.services, ['SU']);
+});
+
+test('a kind whose service has ended is taken from just before the build, never from the next period (#357 re-review)', () => {
+  const calendar = [
+    'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+    'NOW_WK,1,1,1,1,1,0,0,20260927,20270102',
+    'NOW_SA,0,0,0,0,0,1,0,20260927,20270102',
+    'NOW_SU,0,0,0,0,0,0,1,20260927,20261220',
+    'NEXT_WK,1,1,1,1,1,0,0,20270103,20270327',
+    'NEXT_SA,0,0,0,0,0,1,0,20270103,20270327',
+    'NEXT_SU,0,0,0,0,0,0,1,20270103,20270327',
+  ].join('\n');
+  const text = { 'calendar.txt': calendar, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  const dates = representativeDates(text, new Date('2026-12-28T12:00:00Z'));
+  assert.deepEqual(dates.sunday.services, ['NOW_SU']);
+  assert.equal(dates.sunday.date, '2026-12-20');
+});
+
+test('the backward pick stays in the current period when a carry-over service spans both (#357 re-review)', () => {
+  const calendar = [
+    'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+    'WK_OLD,1,1,1,1,1,0,0,20260927,20261219',
+    'SA_OLD,0,0,0,0,0,1,0,20260927,20261219',
+    'WK_NEW,1,1,1,1,1,0,0,20261220,20270102',
+    'SA_NEW,0,0,0,0,0,1,0,20261220,20270102',
+    'SU_CARRY,0,0,0,0,0,0,1,20260927,20270327',
+    'SU_OLD,0,0,0,0,0,0,1,20260927,20261219',
+    'SU_NEW,0,0,0,0,0,0,1,20261220,20270102',
+    'NEXT_WK,1,1,1,1,1,0,0,20270103,20270327',
+    'NEXT_SA,0,0,0,0,0,1,0,20270103,20270327',
+    'NEXT_SU,0,0,0,0,0,0,1,20270103,20270327',
+  ].join('\n');
+  const text = { 'calendar.txt': calendar, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  const dates = representativeDates(text, new Date('2026-12-30T12:00:00Z'));
+  assert.deepEqual(dates.sunday.services, ['SU_CARRY', 'SU_NEW']);
 });
