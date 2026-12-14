@@ -2216,11 +2216,14 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         pieces.push({ from: cuts[i], to: cuts[i + 1], routes: has ? all : String(r.o.st.routes).split(' '), has });
       }
       if (!pieces.length) continue;
+      // Every piece is sliced from the street as it was: the first piece replaces
+      // r.o.st, so slicing later pieces from it would cut beyond its new end (#629 review).
+      const orig = r.o.st;
       const ends = [r.o.a];
-      for (let i = 1; i < pieces.length; i++) { const k = `split:${splitN++}`; ends.push(k); where.set(k, pointAlong(r.o.st.path, pieces[i].from)); }
+      for (let i = 1; i < pieces.length; i++) { const k = `split:${splitN++}`; ends.push(k); where.set(k, pointAlong(orig.path, pieces[i].from)); }
       ends.push(r.o.b);
       pieces.forEach((piece, i) => {
-        const st = { ...r.o.st, routes: [...new Set(piece.routes)].join(' '), n: Math.max(r.o.st.n ?? 0, piece.routes.length), cls: piece.has ? cls : r.o.st.cls, path: partOf(r.o.st.path, piece.from, piece.to) };
+        const st = { ...orig, routes: [...new Set(piece.routes)].join(' '), n: Math.max(orig.n ?? 0, piece.routes.length), cls: piece.has ? cls : orig.cls, path: partOf(orig.path, piece.from, piece.to) };
         const edge = i === 0 ? r.o : { st, a: ends[i], b: ends[i + 1], len: length(st.path) };
         if (i === 0) { r.o.st = st; r.o.len = length(st.path); }
         else { edges.push(edge); add(edge); }

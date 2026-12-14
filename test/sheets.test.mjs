@@ -2398,3 +2398,26 @@ test('unslivered carries a dropped side route only over the stretch it ran besid
   assert.ok(withSide.every((o) => o.path.every((pt) => pt[1] >= 10 && pt[1] <= 190)), `SIDE drawn on Broadway beyond where it ran: ${withSide.map((o) => o.routes + '@' + o.path.map((p) => p[1]).join('-')).join(',')}`);
   assert.ok(onBroadway.some((o) => !o.routes.split(' ').includes('SIDE')), 'Broadway ends keep their own routes alone');
 });
+
+test('unslivered slices every split piece from the original street, so later pieces survive (#629 review)', () => {
+  // SIDE runs beside the middle piece of Broadway in two separated stretches, so that
+  // piece splits three ways: covered, bare, covered. Slicing the later pieces from the
+  // first (shortened) piece would make them zero-length and lose them.
+  const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
+  const out = unslivered([
+    st('TRUNK', 'c15', [[0, 0], [0, 20]]),
+    st('TRUNK', 'c15', [[0, 20], [0, 180]]),
+    st('TRUNK', 'c15', [[0, 180], [0, 200]]),
+    st('RUNG', 'c15', [[0, 20], [6, 20]]),
+    st('SIDE', 'c60', [[6, 20], [6, 80]]),
+    st('SIDE', 'c60', [[6, 120], [6, 180]]),
+    st('RUNG', 'c15', [[6, 180], [0, 180]]),
+    st('NEXT', 'c30', [[0, 200], [0, 210]]),
+    st('SEXT', 'c30', [[6, 20], [16, 20]]),
+    st('NEXT', 'c30', [[6, 180], [16, 180]]),
+  ], 1000, 8, 2);
+  const mid = out.filter((o) => o.path.every((pt) => pt[0] === 0) && o.path.some((pt) => pt[1] > 20) && o.path.some((pt) => pt[1] < 180));
+  assert.ok(mid.some((o) => o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] < 90)), `first covered stretch carried: ${mid.map((o) => o.routes + '@' + o.path.map((p) => p[1]).join('-')).join(',')}`);
+  assert.ok(mid.some((o) => o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] > 110)), 'second covered stretch (after the bare middle) is still drawn');
+  assert.ok(mid.some((o) => !o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] > 90) && o.path.some((pt) => pt[1] < 130)), 'the bare middle piece between them is still drawn');
+});
