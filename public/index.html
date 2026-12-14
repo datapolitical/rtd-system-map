@@ -336,6 +336,10 @@
   #card.arrival > b { font-size: 14.5px; }
   #card.arrival span.head { margin-top: 6px; font-size: 11px; letter-spacing: 0.02em; }
   #card.arrival .next { gap: 4px 7px; margin-top: 5px; }
+  /* How often the row runs (js/panel/departures.js): under its destination, quieter, so the times stay the loud part. */
+  #card .next .every { display: block; font-size: 11.5px; color: var(--note); }
+  /* A hub's collapsed list is one row per line; it scrolls inside the card rather than covering the map. */
+  #card.arrival .next { max-height: 42vh; overflow-y: auto; }
   #card.arrival .next span { font-size: 13px; }
   #card .next button.chip { all: unset; box-sizing: border-box; cursor: pointer; touch-action: manipulation; display: grid; place-items: center;
     min-width: 32px; height: 28px; padding: 0 6px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--rim); font-size: 12.5px; font-weight: 700; color: var(--ink); }
