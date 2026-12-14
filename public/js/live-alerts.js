@@ -99,6 +99,30 @@ export function belowLabels(base, layer, bands = null) {
   return places.map((p) => ({ before: p.id, layer: copy(`${layer.id}-${p.id}`, p, p.minzoom, p.maxzoom) })).filter((x) => x.layer.minzoom < x.layer.maxzoom);
 }
 
+/**
+ * Where a live vehicle copy sits so every label of a drawing paints over it: before the first
+ * label after the drawing's last line. `belowLabels` cannot do this for vehicles: a drawing's
+ * line-letter disc is a round shape after its station names, so "the first label after the last
+ * shape" would put a capsule over the names (#622). Copies are limited to that drawing's zooms;
+ * the same band rule and read-back fallback as belowLabels. Without drawing metadata, defer to it.
+ */
+export function belowSheetLabels(base, layer, bands = null) {
+  const groups = new Map();
+  base.forEach((l, i) => { const n = l.metadata?.['rtd:drawing']; if (n !== undefined) { if (!groups.has(n)) groups.set(n, []); groups.get(n).push({ l, i }); } });
+  const copy = (id, min, max) => ({ ...layer, id, minzoom: Math.max(layer.minzoom ?? 0, min ?? 0), maxzoom: Math.min(layer.maxzoom ?? 24, max ?? 24) });
+  const out = [];
+  for (const [n, rows] of groups) {
+    const lastLine = rows.findLast(({ l }) => l.type === 'line');
+    const first = rows.find(({ l, i }) => l.type === 'symbol' && (!lastLine || i > lastLine.i));
+    if (!first) continue;
+    const known = bands?.get(n);
+    const band = known ? { minzoom: known[0], maxzoom: known[1] }
+      : rows.find(({ l }) => l.minzoom !== undefined || l.maxzoom !== undefined)?.l ?? lastLine?.l ?? first.l;
+    out.push({ before: first.l.id, layer: copy(`${layer.id}-${n}`, band.minzoom, band.maxzoom) });
+  }
+  return out.length ? out.filter((x) => x.layer.minzoom < x.layer.maxzoom) : belowLabels(base, layer, bands);
+}
+
 /** An alert's link as an https URL, or null: RTD's text comes through the relay, so nothing else is offered. */
 export function safeHttps(url) {
   try { const u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password ? u.href : null; } catch { return null; }

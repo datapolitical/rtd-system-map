@@ -59,7 +59,10 @@ export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10, lay
   // Vehicle capsules carry their route letter, so an alert mark on one hides that letter (#366:
   // X marks over train letters at Union). Marks step off vehicles as they step off names; the
   // vehicle itself never moves (Principle 1). Scoped to marks only, never to the map at large.
-  const allLayers = [...new Set([...layers, ...VEHICLE_LAYERS])];
+  // Bodies are per-drawing copies (`live-buses-2.5`, #622): find the copies the map actually has.
+  const order = typeof map.getLayersOrder === 'function' ? map.getLayersOrder() : VEHICLE_LAYERS;
+  const vehicleIds = order.filter((id) => VEHICLE_LAYERS.some((base) => id === base || id.startsWith(`${base}-`)));
+  const allLayers = [...new Set([...layers, ...vehicleIds])];
   const hits = (b) => { const ids = allLayers.filter((id) => !map.getLayer || map.getLayer(id)); return ids.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers: ids }).length > 0; };
   let changed = 0;
   const taken = []; // boxes the marks before this one took, so marks never sit on each other

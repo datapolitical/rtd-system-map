@@ -16,13 +16,14 @@
 //   node qa/screen/live.mjs --url http://127.0.0.1:$PORT --plants   the clean view, then each planted fault
 //   node qa/screen/live.mjs --url http://127.0.0.1:$PORT --pin 524  one named pin's camera and theme
 //
-// Output under --out (default qa/.scratch/screen/live): per view rider.png, L.png (Live's marks on black),
-// P.png (pointers), Z.png (alert marks), C.png (labels only), record.json; findings in summary.json.
+// Output under --out (default qa/.scratch/screen/live): per view rider.png, map.png (A, the screen),
+// B.png (labels transparent), L.png (Live's marks on black), P.png (pointers), Z.png (alert marks),
+// C.png (labels only), record.json; findings in summary.json. A vs B shows which glyphs actually landed.
 import { chromium } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decodePng, litMask, colourMask, components, count } from './pixels.mjs';
+import { decodePng, difference, litMask, colourMask, components, count } from './pixels.mjs';
 import { CLASS_COLOURS } from './capture.mjs';
 import { labelLayers, setPass, repaint, findControls } from './inpage.mjs';
 
@@ -67,10 +68,35 @@ export function alertExpected(feature, zoom) {
 function openFeedProbe(url) {
   const s = new WebSocket(url);
   window.__feedProbe = { latest: null, socket: s, seen: 0 };
+  // The relay sends deltas after its first snapshot (#544): fold them the way the page does
+  // (public/js/realtime.js, applyMessage) so `latest` is always the whole state the page was last sent.
+  let state = null;
+  const decode = (enc, old, feedAt) => [
+    enc[0], enc[1] ?? old?.[1] ?? null, enc[2] ?? old?.[2] ?? null, enc[3],
+    Math.round(((old?.[4] ?? 0) * 1e5 + enc[4])) / 1e5, Math.round(((old?.[5] ?? 0) * 1e5 + enc[5])) / 1e5,
+    enc[6], feedAt + enc[7], enc[8], enc[9] ?? old?.[9] ?? '', enc[10], enc[11],
+  ];
   s.onmessage = (e) => {
     try {
       const m = JSON.parse(e.data);
-      if ((m.kind === 'snapshot' || m.kind === 'update') && m.vehicles && m.alerts) { window.__feedProbe.latest = m; window.__feedProbe.seen++; }
+      if (m.kind === 'snapshot' && m.vehicles && m.alerts) {
+        state = { seq: m.seq, at: m.at, vehicles: m.vehicles, alerts: m.alerts };
+        window.__feedProbe.latest = { ...m, kind: 'snapshot' };
+        window.__feedProbe.seen++;
+        return;
+      }
+      if (m.kind !== 'update' || !state || m.seq !== state.seq + 1) return;
+      const byId = new Map((state.vehicles?.list ?? []).map((r) => [r[0], r]));
+      for (const id of m.gone ?? []) byId.delete(id);
+      for (const enc of m.changed ?? []) byId.set(enc[0], decode(enc, byId.get(enc[0]), m.vehiclesAt));
+      for (const [id, at] of m.seen ?? []) { const r = byId.get(id); if (r) byId.set(id, r.map((v, i) => (i === 7 ? at : v))); }
+      state = {
+        seq: m.seq, at: m.at,
+        vehicles: { at: m.vehiclesAt, list: [...byId.values()] },
+        alerts: 'alerts' in m ? m.alerts : state.alerts,
+      };
+      window.__feedProbe.latest = { ...m, kind: 'update', vehicles: state.vehicles, alerts: state.alerts };
+      window.__feedProbe.seen++;
     } catch { /* not ours */ }
   };
 }
@@ -179,10 +205,14 @@ function near(mask, w, h, dpr, x, y, r) {
  * (alert marks) passes, and the names' C pass. Pure: images and plain data in, findings out.
  * `atOf` maps a vehicle id to its screen point (projected by the page's own camera).
  */
-export function judgeLive({ feed, drawn, atOf, L, P, Z, C, classes, zoom, theme, mode, view, knownIds = null }) {
+export function judgeLive({ feed, drawn, atOf, L, P, Z, C, A = null, B = null, classes, zoom, theme, mode, view, knownIds = null }) {
   const findings = [];
   const { w, h } = L, dpr = VIEWPORT.dpr, W = w / dpr, H = h / dpr;
   const inkL = inkOf(L), inkP = inkOf(P), inkZ = inkOf(Z);
+  // What the labels actually did on the rendered screen: pixels that change when labels are made
+  // transparent (A vs B) are label ink that landed; pixels unchanged are covered or dropped.
+  // The L pass alone cannot tell a capsule painted over a name from a name painted over it (#622).
+  const landed = A && B ? difference(A, B) : null;
   const make = (kind, f) => findings.push({ kind, severity: f.severity ?? 'fault', view, theme, mode, target: f.target ?? null, text: f.text, measure: f.measure ?? {}, box: f.box ?? null });
   // Only the rows the page knows how to draw (a route the map doesn't know is not a fault of the drawing),
   // and only where the screen can show them: ink is judged in the viewport.
@@ -247,7 +277,7 @@ export function judgeLive({ feed, drawn, atOf, L, P, Z, C, classes, zoom, theme,
       const under = (m, x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const q = (y + dy) * w + (x + dx); if (q >= 0 && q < m.length && m[q]) return true; } return false; };
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         if (!mask[y * w + x]) continue;
-        if (under(inkL, x, y)) covered++;
+        if (landed ? !landed[y * w + x] : under(inkL, x, y)) covered++;
         if (under(inkZ, x, y)) byAlert++;
       }
       const share = covered / it.count, alertShare = byAlert / it.count;
@@ -318,6 +348,10 @@ async function capturePasses(page, dir, { colours, classOf }) {
   await page.evaluate(findControls, { hide: true });
   await page.evaluate(repaint);
   await page.screenshot({ path: `${dir}/map.png` });
+  await page.evaluate(setPass, { mode: 'B' });
+  await page.evaluate(repaint);
+  await page.screenshot({ path: `${dir}/B.png` });
+  await page.evaluate(setPass, { mode: 'restore' });
   await page.evaluate(setPass, { mode: 'C', colours, classOf });
   await page.evaluate(repaint);
   await page.screenshot({ path: `${dir}/C.png` });
@@ -359,9 +393,9 @@ async function runView(browser, { url, theme, mode, camera, out, plants = false 
     const drawn = await page.evaluate(liveDrawn);
     const atOf = new Map((await projectRows(page, feed.vehicles.list.map((r) => [String(r[0]), r[4], r[5]]))).map(([id, x, y]) => [String(id), [x, y]]));
     const imgs = {};
-    for (const n of ['L', 'P', 'Z', 'C']) imgs[n] = await readFile(`${dir}/${n}.png`).then(decodePng);
+    for (const n of ['A', 'B', 'L', 'P', 'Z', 'C']) imgs[n] = await readFile(`${dir}/${n === 'A' ? 'map' : n}.png`).then(decodePng);
     const classes = Object.fromEntries(Object.entries(classColours).map(([k, v]) => [k, { colour: v }]));
-    const judge = (d, passes) => judgeLive({ feed, drawn: d, atOf, L: passes.L, P: passes.P, Z: passes.Z, C: passes.C, classes, zoom: camera.zoom, theme, mode, view: result.view });
+    const judge = (d, passes) => judgeLive({ feed, drawn: d, atOf, L: passes.L, P: passes.P, Z: passes.Z, C: passes.C, A: passes.A, B: passes.B, classes, zoom: camera.zoom, theme, mode, view: result.view });
     const clean = judge(drawn, imgs);
     const knownIds = new Set(drawn.source.vehicles.map((f) => String(f.props.id)));
     result.camera = { requested: camera, actual: { zoom: drawn.zoom, lat: drawn.centre[1], lon: drawn.centre[0] } };
