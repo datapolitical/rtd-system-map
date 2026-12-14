@@ -87,7 +87,8 @@ test('name-missing: planned, end or hub station with a mark and no name', () => 
   const m = (id, box = [100, 300, 9, 9]) => ({ cls: 'station', id, box });
   const r = rec([lab({ id: 9 })], { marks: [m(7), m(8, [150, 350, 9, 9]), m(9, [200, 400, 9, 9]), m(5, [250, 450, 9, 9])] });
   const f = nameMissing([r], cfg);
-  assert.deepEqual(f.map((x) => x.target).sort(), ['station#7', 'station#8']);
+  assert.deepEqual(f.map((x) => x.target).sort(), ['station#7'], 'end station 8 is not flagged where the plan covers the drawing and does not name it (#550)');
+  assert.deepEqual(nameMissing([rec([], { drawing: 2, marks: [m(8)] })], cfg).map((x) => x.target), ['station#8'], 'with no plan for the drawing, an unnamed end station still flags');
   const hidden = rec([], { marks: [m(7, [100, 120, 9, 9])], controls: [{ sel: '#finder', box: [0, 0, 400, 100] }] });
   assert.equal(nameMissing([hidden], cfg).length, 0, 'a mark under a control is not in clear view');
   assert.ok(planIndex({ labels: [{ kind: 'station-name', id: 'station-name:7:0#1', stops: [{ sheet: 1 }] }] })[1].has(7));

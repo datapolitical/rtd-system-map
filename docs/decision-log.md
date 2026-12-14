@@ -1,5 +1,6 @@
 ## Decision log
 
+- 2026-12-13: The map stays at one time (#233): weekday daytime, the build's 9am–3pm measure, as it is now. Most transit maps work this way; it shows what the system offers, not what is running this minute, and someone looking late at night may be planning the next day and want the full map. Other times (evening, Saturday, Sunday) become a secondary, opt-in feature worked out as part of PMTiles (#297; #11 waits on #297), not now — nothing from the #233 candidates is built under #233. If built later, the reader picks the time; the map never switches to the current time on its own. Resolves the "Span" open question in DESIGN.md. Decided by Chris 2026-12-13.
 - 2026-12-13: The Key explains the close view (#492), found by the weekly check's first-timer reading (dark, p05-cc, finding 0a855365be50): no legend on the sheets map said what the solid rail lines, thin bus lines, dashes, station ticks and dots, letter bubbles or lettered-stop squares mean. A Key button above the theme button opens a panel for the drawing on screen — frequency first and largest, then trains, the express shield and airport plane with their pale dashed spine, numbers by a street, a bus hall and lettered stops; stop rings only from sheet 4, part-time dashes only at the overview where they are drawn. Every swatch comes from `style.js`'s constants through `key.js`, never a second drawing. The stop-group box (#198) is unchanged in behaviour; its corner choice now also keeps clear of the Key button and panel. Its place-name avoidance is #431, in parallel.
 - 2026-12-13: Stop-group key: route lists are scored by what is drawn, rail letters count with the names (#431 gate 484 fix round 2, Principles 1 and 2 over 5; orchestrator: true information beats calm): the 18px pad round a route list's street run scored Union's clear top-left corner as covering two lists over the top-right really cutting one (and covering the B disc, which counted for nothing), so a list now counts as rendered plus its own tight glyph box from source — centred on its stretch, lifted beside its street as the page sets it, at its letter size — which still catches a list the key's keep-out suppressed under the key, without scoring clear corners; names keep the gate-482 source union, since the #435/keep-out drops make rendered-only impossible there. A rail line's letter (`letter-*`/`letter-chip-*`) counts in the protected tier as rendered: those layers draw over collision, so the keep-out cannot suppress them, and a held chip dropped with its station name is already in that name's measured box. Ranking: names, Live marks and letters, then route lists, then network; no oscillation, as source boxes do not move and a moved key can only shrink a corner's rendered part. Supersedes the route-list-by-its-run part of the gate-482 entry below. Only the key moves.
 - 2026-12-13: Chris authorized a Go-only collision experiment for #496 after
@@ -2350,6 +2351,10 @@ not yet explained and stays open on #417.
   stands `nameBarSlack` px farther off, at one-bar stations too. Names that
   could be kept only far out, or across the PD street, came off their bars
   there; they now take the plain place.
+- 2026-12-13 (#518): laps (≥3× the straight way, ends ≤300 m, reach ≤500 m,
+  a frequent stretch on them) and terminal spurs (≤300 m, ≥1.6× curl,
+  serving a place) are tidied in `simplifyLoops` under the same boarded/
+  place protection as ramps and loops; DESIGN.md "Ramps" amended.
 - 2026-12-13: Vehicle pills are one size for every vehicle in Live and Go (#535, Chris): size tiers (Go 13/11/10px by list position, Live rail 13px vs bus 12px) carried no meaning a rider could read. In Go, the vehicles RTD predicts will stop at the stop the rider is at carry a gold ring instead of the usual ring; gold only when one stop is clearly the rider's (riderStop in go.js), never when two stops are nearly as near, and never for estimated or rest vehicles (Principle 1). Live has no gold ring.
 - 2026-12-14: A route list whose run is within the spacing reach of a neighbour's
   label is homeless (#321): it may still be set grown along its street, only where
@@ -2361,3 +2366,10 @@ not yet explained and stays open on #417.
   133/135/139/483/AT list; by pixels 14 draw, one bent glyph the page does not
   set); across all drawings +33 route lists and -3 street names in the lettering
   plan, still with no overlapping pairs.
+- 2026-12-13 (#549): in search's short list, groups are ordered by how well the typing
+  fits -- whole name or exact route number first, then a match by word-start, then a weak
+  match -- and within a tier a station or route is placed by its match alone, before the
+  rail and frequency tiebreaks. A station typed by part of its name ("unio", "peor")
+  therefore leads the lines and buses matched no better, instead of sitting after them;
+  a route matched better (route 15 for "15", "Broadway" for "broadway") still leads.
+  DESIGN.md "Search" amended.

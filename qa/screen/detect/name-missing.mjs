@@ -47,7 +47,13 @@ export function nameMissing(records, config) {
       // A name piece the page could not attribute to a station (no id) but that stands beside the mark is its name.
       if (rec.labels.some((l) => l.cls === 'name' && l.id == null && gap(l.box, m.box) <= e.nearPx)) continue;
       const st = stations[m.id] ?? {};
-      const why = planned.has(m.id) ? 'the lettering plan names it in this drawing' : st.end || st.hub ? `it is ${st.hub ? 'a hub' : 'an end'} station` : null;
+      // The lettering plan is the build's own word for a drawing it covers (#550): the whole-district
+      // drawing names far ends only, and a far end beside the hub is left to the hub's name (#168), so
+      // an end/hub mark the plan does not name there is a settled no-name, not a missing one. The
+      // end/hub fallback stands only for a drawing the plan says nothing about.
+      const hasPlan = rec.drawing in plan;
+      const why = planned.has(m.id) ? 'the lettering plan names it in this drawing'
+        : !hasPlan && (st.end || st.hub) ? `it is ${st.hub ? 'a hub' : 'an end'} station` : null;
       if (!why) continue;
       done.add(m.id);
       out.push(make(rec, config, {

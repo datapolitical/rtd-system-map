@@ -12,16 +12,16 @@ async function open(sheetPage, at) {
 
 test('zoom buttons ease one level and the fractional camera survives reload', async ({ sheetPage }) => {
   const { page } = sheetPage;
-  await open(sheetPage, 12.35);
+  await open(sheetPage, 12.6);
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await sheetPage.settled();
-  expect(await zoom(page)).toBeCloseTo(13.35, 5);
+  expect(await zoom(page)).toBeCloseTo(13.6, 5);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await sheetPage.settled();
-  expect(await zoom(page)).toBeCloseTo(13.35, 5);
+  expect(await zoom(page)).toBeCloseTo(13.6, 5);
   await page.getByRole('button', { name: 'Zoom out' }).click();
   await sheetPage.settled();
-  expect(await zoom(page)).toBeCloseTo(12.35, 5);
+  expect(await zoom(page)).toBeCloseTo(12.6, 5);
 });
 
 test('two rapid touch taps advance two levels even if Safari drops a click', async ({ sheetPage }) => {
@@ -39,7 +39,25 @@ test('two rapid touch taps advance two levels even if Safari drops a click', asy
   await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
   await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
   await sheetPage.settled();
-  expect(await zoom(page)).toBeCloseTo(13.3, 5);
+  expect(await zoom(page)).toBeCloseTo(13.5, 5);
+});
+
+test('#508: + taps from the opening view rest past the label grow, not on its edge', async ({ sheetPage }) => {
+  const { page } = sheetPage;
+  await open(sheetPage, DRAWINGS.find((d) => d.opens).zoom);
+  for (let i = 0; i < 4; i++) {
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await sheetPage.settled();
+    const at = await zoom(page);
+    const drawing = DRAWINGS.findLast((d) => d.zoom <= at);
+    // Resting within the first half zoom of a drawing means its new labels
+    // are still growing (style.js smoothLayer) — the #508 fault.
+    expect(at - drawing.zoom).toBeGreaterThanOrEqual(0.5);
+  }
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await sheetPage.settled();
+  const back = await zoom(page);
+  expect(back - DRAWINGS.findLast((d) => d.zoom <= back).zoom).toBeGreaterThanOrEqual(0.5);
 });
 
 test('the whole-district control frames the network from a fractional zoom', async ({ sheetPage }) => {

@@ -103,27 +103,21 @@
 <link rel="stylesheet" href="/vendor/maplibre-gl.css" media="print" onload="this.media='all'">
 <link rel="modulepreload" href="/js/route-stops.js">
 <!-- Everything the opening view needs is asked for here, at once, instead of each file waiting
-     for the one that names it (DESIGN.md, "Quality floor"). Its tiles are fetched by the script
-     after the placeholder, which knows the view. -->
+     for the one that names it (DESIGN.md, "Quality floor"). Modules the first frame does not
+     need (pick/say/live-phrases/address/key/key-slot/faults/locate/often) are not preloaded:
+     main.js loads them after sheetsready or on first use, so maplibre and main.js do not
+     share the link and 4x-CPU parse with them (load speed, Principle 2). Its tiles are
+     fetched by the script after the placeholder, which knows the view. -->
 <link rel="modulepreload" href="/js/sheets/main.js">
 <link rel="modulepreload" href="/vendor/maplibre-gl.mjs">
 <link rel="modulepreload" href="/js/sheets/style.js">
 <link rel="modulepreload" href="/js/sheets/drawing-handoff.js">
 <link rel="modulepreload" href="/js/sheets/fit.js">
-<link rel="modulepreload" href="/js/sheets/pick.js">
-<link rel="modulepreload" href="/js/live-phrases.js">
-<link rel="modulepreload" href="/js/sheets/address.js">
-<link rel="modulepreload" href="/js/sheets/say.js">
 <link rel="modulepreload" href="/js/sheets/view.js">
 <link rel="modulepreload" href="/js/sheets/keepout.js">
-<link rel="modulepreload" href="/js/sheets/key.js">
-<link rel="modulepreload" href="/js/sheets/key-slot.js">
-<link rel="modulepreload" href="/js/sheets/faults.js">
 <link rel="modulepreload" href="/js/sheets/zoomin.js">
 <!-- Named by style.js and pick.js, so without these they waited for those files to arrive first. -->
 <link rel="modulepreload" href="/js/color.js">
-<link rel="modulepreload" href="/js/often.js">
-<link rel="modulepreload" href="/js/locate.js">
 <link rel="preload" href="/data/meta.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="/data/sheets.json" as="fetch" crossorigin="anonymous">
 <!-- The font early too: the loading line is set in it. It swaps in when it arrives; until then the
@@ -173,6 +167,8 @@
   #locate-off[hidden] { display: none; }
   #locate-off:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   /* One-time iOS tip (#386): above the locate/status pills, bottom-left corner only, dismissed once. */
+  #locate-recovery { position: absolute; left: 52px; top: 6px; margin: 0; padding: 7px 12px; border-radius: 999px; background: var(--card, #fff); color: var(--ink, #111); border: 1px solid var(--border-strong, #999); font: 13px/1.2 var(--font-sans, system-ui, sans-serif); cursor: pointer; white-space: nowrap; }
+  #locate-recovery[hidden] { display: none; }
   #locate-tip { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(184px, calc(env(safe-area-inset-bottom) + 176px)) + var(--card-lift, 0px));
     display: flex; align-items: flex-start; gap: 8px; max-width: min(78vw, 340px); margin: 0; padding: 9px 8px 9px 12px; border-radius: 12px;
     background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; line-height: 1.35; }
@@ -565,7 +561,7 @@
 <button id="locate-off" type="button" aria-label="Turn off my location" title="Turn off my location" hidden>&times;</button>
 </div>
 <p id="locate-status" role="status"></p>
-<div id="locate-tip" hidden><span>To stop iPhone asking each time: tap aA in the address bar, Website Settings, Location, Allow.</span><button id="locate-tip-close" type="button" aria-label="Dismiss tip">&times;</button></div>
+<div id="locate-tip" hidden><span data-safari>To stop iPhone asking each time: open the page menu in the address bar, Website Settings, Location, Allow.</span><span data-standalone hidden>In the home-screen app iPhone may ask each time it opens. In Safari you can set Location to Allow.</span><button id="locate-tip-close" type="button" aria-label="Dismiss tip">&times;</button></div>
 <div id="steps" role="group" aria-label="Map zoom">
   <button id="out" aria-label="Zoom out">&minus;</button>
   <button id="whole" type="button" aria-label="Show whole district" title="Show whole district">

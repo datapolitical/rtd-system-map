@@ -215,6 +215,19 @@ const DETOUR = 2.5;
 // (a cloverleaf's whole interior); as the batch's laps (generalize.mjs,
 // THROUGH_CLOSE).
 const DETOUR_CLOSE = 100;
+// A lap (above) is a detour at three times the straight way, ends and reach
+// bounded by these: past them the stretch is a road in its own right.
+const LAP_TIMES = 3;
+const LAP_CLOSE = 300;
+const LAP_REACH = 500;
+// A lap is straightened only if some stretch on it comes at least this often.
+const LAP_WK_MAX = 20;
+// A terminal spur curling more than this many times the straight way from
+// its junction to its end is drawn straight.
+const SPUR_CURL = 1.6;
+// ...and no longer than this: concourse ramps are a couple of hundred metres;
+// a longer curl is a road of its own (a Park-n-Ride's loop road).
+const SPUR_MAX = 300;
 const LOOP_REACH = 220;
 const LOOP_MIN = 60;
 const PLACE_NEAR = 250;
@@ -233,7 +246,7 @@ const STEM_SHORT = 120;
 function simplifyLoops(graph, places = [], stops = []) {
   const stopCells = new Cells(STOP_ON * 2);
   for (const q of stops) stopCells.add(q, q);
-  const { nodes, edges, edgeOf } = graph;
+  const { nodes, edges, edgeOf, stretches } = graph;
   const at = new Map();
   edges.forEach((e, i) => {
     for (const n of [e.a, e.b]) (at.get(n) ?? at.set(n, []).get(n)).push(i);
@@ -374,7 +387,7 @@ function simplifyLoops(graph, places = [], stops = []) {
     for (let k = 1; k < chain.length; k++) len += dist(nodes[chain[k - 1]], nodes[chain[k]]);
     if (len < LOOP_MIN) continue;
     const reach = Math.max(...chain.map((n) => dist(nodes[n], nodes[u])));
-    if (reach > LOOP_REACH) continue;
+    const chord = dist(nodes[u], nodes[v]);
     const set = new Set(e.stretches);
     const drop = (list) => {
       for (const j of list) {
@@ -382,6 +395,49 @@ function simplifyLoops(graph, places = [], stops = []) {
         edges[j].stretches = new Set();
       }
     };
+    // A lap between two junctions (#518): a stretch three times longer than
+    // the way straight between its ends, ends no more than LAP_CLOSE apart
+    // and reaching no farther than LAP_REACH, is the bus going round the
+    // block to come back — past DETOUR_CLOSE and LOOP_REACH above. It is
+    // straightened only when nobody boards on it and no place is served by
+    // it (served() === 0): a boarded lap stays as drawn (the 6/43 hook at
+    // Union and the Decatur-Federal station loop both have stops/gates on
+    // them, #518 evidence), and a place-served lap is left to the detour
+    // rule below. A terminal spur (one loose end, Union Station's bus
+    // concourse) curling at least SPUR_CURL times the straight way and
+    // serving a place ends at the place along the spur, not round the
+    // ramp's far side; an ordinary L-turn (ratio ~1.4) and a spur nobody
+    // boards on stay as drawn. Both only where a frequent line uses the
+    // stretch: on a street with nothing much running, the shape as driven
+    // is the cue there is, and straightening it moved the ground a carried
+    // street name sat on (US 36 at DASH, #518).
+    const looseU = liveAt(u).length === 1;
+    const looseV = liveAt(v).length === 1;
+    const frequent = [...set].some((s) => stretches[s].wk != null && stretches[s].wk <= LAP_WK_MAX);
+    if (frequent && u !== v && chord > 0 && len >= LAP_TIMES * chord && chord <= LAP_CLOSE && reach <= LAP_REACH) {
+      if (served(chain, true) === 0) {
+        drop(chainEdges);
+        add(u, v, set);
+        continue;
+      }
+      // Riders board on it, or it serves a place: it stays as drawn.
+    }
+    if (frequent && looseU !== looseV && chord > 0 && len <= SPUR_MAX && len >= SPUR_CURL * chord) {
+      const k = served(chain, false);
+      if (k > 0) {
+        // Keep the way from the junction to the place (node k), drop the
+        // rest of the spur past it.
+        const kept = new Set();
+        if (looseV) for (let i = 0; i < k; i++) kept.add(chainEdges[i]);
+        else for (let i = k; i < chainEdges.length; i++) kept.add(chainEdges[i]);
+        for (const j of chainEdges) if (!kept.has(j)) {
+          edgeOf.delete(`${edges[j].a}-${edges[j].b}`);
+          edges[j].stretches = new Set();
+        }
+        continue;
+      }
+    }
+    if (reach > LOOP_REACH) continue;
     if (u === v) {
       // A loop back to where it left: a turn there, if it hangs off a line.
       if (liveAt(u).length < 3) continue;
