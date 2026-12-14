@@ -15,6 +15,11 @@ or easier to use.
 
 Open an issue before a large change, so we can agree on the approach first.
 
+Small, self-contained issues are labelled `good first issue`; bigger pieces
+that welcome help are labelled `help wanted`. If neither is open for the part
+you want to change, comment on an existing issue or open one and describe what
+you would like to do.
+
 ## Who builds and deploys
 
 The maintainer builds RTD's data and deploys the site. You open a pull
