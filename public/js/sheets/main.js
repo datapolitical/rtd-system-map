@@ -823,7 +823,7 @@ function namesOffChrome() {
   const at = (c) => map.project(c);
   const dropped = [...new Set([
     ...coveredLabels(names, rects, at, scale),
-    ...edgeLabels(names.filter((f) => f.properties.nid != null && pointing.has(f.properties.nid)), { width: box.width, height: box.height }, at),
+    ...edgeLabels(names.filter((f) => f.properties.nid != null && pointing.has(f.properties.nid)), { width: box.width, height: box.height }, at, scale),
   ])].sort();
   const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
   for (const id of ids) {
