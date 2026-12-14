@@ -45,6 +45,7 @@
     "watch:rtd": "node refresh/watch.mjs",
     "check:nightly": "node qa/screen/nightly.mjs",
     "check:nightly:list": "node qa/screen/findings-list.mjs",
+    "check:operate": "node qa/operate/report.mjs --check",
     "report:screen": "node qa/screen/report.mjs"
   },
   "devDependencies": {

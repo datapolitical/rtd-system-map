@@ -2,6 +2,10 @@
 
 The ordered principles in DESIGN.md determine priority; evidence determines
 which claims are justified. A passing command covers only its stated scope.
+[qa/operate/README.md](../qa/operate/README.md) is the command and tier
+runbook; its generated [coverage matrix](../qa/operate/COVERAGE.md) indexes
+every registered rule and fault class to its check, pin or plant, and names
+what remains unmeasured.
 
 **If you are an outside contributor,** the short version is in
 [CONTRIBUTING.md](../CONTRIBUTING.md): run the checks your change needs, keep
