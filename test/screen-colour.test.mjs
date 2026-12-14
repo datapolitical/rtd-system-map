@@ -186,6 +186,28 @@ test('meetingPairs finds touching, crossing and near lines, not far ones', () =>
   assert.equal(apart.size, 0, '13 px apart does not');
 });
 
+test('a quiet airport bus line stands clear of every drawn rail line in both themes', async () => {
+  // The nightly finding E~bus-c60-airport-tier-peak (dark, drawings 2 and 2.5): a quiet-step
+  // airport street (the tier-peak class is one) drawn in an indigo 13.6 CIEDE2000 from the
+  // drawn violet rail ink where the two meet. The quiet airport tone is derived from the rail
+  // colours RTD gives (style.js) and must clear every drawn rail ink with margin over the
+  // detector's thresholds (normal 16, each colour-vision view 6), in normal and simulated
+  // vision, in both themes. No line is named: every colour in the list is checked.
+  const { airportInk, railInk } = await import('../public/js/sheets/style.js');
+  const colors = ['#57C1E9', '#4E9D2D', '#F79239', '#552683', '#F6B221', '#9F26B5', '#C4D600', '#B71318', '#009DAA'];
+  for (const theme of ['dark', 'light']) {
+    const quiet = parse(airportInk(theme, 2, colors).c60).rgb;
+    for (const color of colors) {
+      const rail = parse(railInk(theme, color).line).rgb;
+      const at = `${theme}: quiet airport ink vs drawn rail ${railInk(theme, color).line} (from ${color})`;
+      assert.ok(deltaE(quiet, rail) >= 17, `${at} in normal vision`);
+      for (const view of ['protan', 'deutan', 'tritan']) {
+        assert.ok(deltaE(simulate(quiet, view), simulate(rail, view)) >= 6.5, `${at} as ${view} sees it`);
+      }
+    }
+  }
+});
+
 // The real style, built in Node. Needs the built data (public/data/, not committed): skipped without it.
 import fs from 'node:fs';
 const HAVE_DATA = fs.existsSync(new URL('../public/data/sheets.json', import.meta.url)) && fs.existsSync(new URL('../public/data/sheet-3.geojson', import.meta.url));

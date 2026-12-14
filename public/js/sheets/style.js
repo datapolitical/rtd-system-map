@@ -152,26 +152,50 @@ export const STATION_HUB_OVER = 2.2;
 export const STATION_FAT = 1.6;
 export const STATION_FAT_OVER = 1;
 // Airport buses (the streets the build marks `airport`: the routes RTD files as SkyRide) are drawn the
-// same way again, in an indigo: between the bus blue and the E Line's purple, a little stronger than
-// the blue so the colour shows even on a quiet street, and a little lighter than the E Line in the
-// light theme so the two don't meet as near twins. Its tones: chroma × `chroma` (× `quiet` more on the
-// quiet step, a thin line), and each tone lifted by `lift` in OKLab L.
-export const AIRPORT = { hue: 278, chroma: 1.5, quiet: 1.8, lift: { light: 0.02, dark: 0.04 } };
+// same way again, in an indigo: between the bus blue and the violet rail purple, a little stronger than
+// the blue so the colour shows even on a quiet street, and a little lighter than that purple in the
+// light theme. Its tones: chroma × `chroma` (× `quiet` more on the quiet step, a thin line), and each
+// tone lifted by `lift` in OKLab L. The quiet step is a thin plain line — no band, spine or dash to
+// strengthen it — so in the dark, where a violet rail ink is lifted toward its lightness, its tone
+// takes a hue derived from RTD's rail colours (`airportQuietHue`: the bus hue warmed toward the
+// violet hue bounding the widest rail gap, never within `railHueOff` of it) and sits `quietLift`
+// darker, so a quiet airport street (a part-time one included) stands clear of every drawn rail
+// line where they meet. The frequent steps keep `hue`; their band, spine, dash and plane carry them.
+export const AIRPORT = { hue: 278, chroma: 1.5, quiet: 1.8, lift: { light: 0.02, dark: 0.04 }, quietLift: { light: 0, dark: -0.02 }, quietHueShift: 5, railHueOff: 25 };
 const steps = (quiet, mid, top) => Object.fromEntries(Object.entries(BUS_STEP).map(([k, s]) => [k, [quiet, mid, top][s]]));
 
 // The bus blue's hue: the middle of the widest gap RTD's rail colours leave round the colour
 // wheel, so no bus street reads as a rail line (DESIGN.md, "Five sheets"). Greys don't count.
 // With no line colours to go by (a test), a blue.
 export const BUS_HUE_FALLBACK = (267 * Math.PI) / 180;
-export function busHue(colors = []) {
+/** The widest gap between RTD's rail hues: `{ start, gap }` in radians, or null with no hues to go by. */
+function widestRailGap(colors = []) {
   const turn = 2 * Math.PI;
   const hues = colors.map(toOklch).filter(([, C]) => C >= 0.04).map(([, , h]) => h).sort((a, b) => a - b);
   let best = null;
   hues.forEach((h, i) => {
     const gap = (i + 1 < hues.length ? hues[i + 1] : hues[0] + turn) - h;
-    if (!best || gap > best.gap) best = { gap, h: (h + gap / 2) % turn };
+    if (!best || gap > best.gap) best = { gap, start: h };
   });
-  return best ? best.h : BUS_HUE_FALLBACK;
+  return best;
+}
+export function busHue(colors = []) {
+  const best = widestRailGap(colors);
+  return best ? (best.start + best.gap / 2) % (2 * Math.PI) : BUS_HUE_FALLBACK;
+}
+/**
+ * The quiet airport step's hue, derived from the rail colours: the bus hue (the widest gap's
+ * middle) warmed `quietHueShift` degrees toward the hue bounding that gap at its far end,
+ * never within `railHueOff` of it — so the thin quiet line keeps clear of that rail line's
+ * drawn ink, whatever colour RTD gives it. With no colours to go by, the fallback bus hue
+ * warmed the same way.
+ */
+export function airportQuietHue(colors = []) {
+  const deg = Math.PI / 180;
+  const best = widestRailGap(colors);
+  if (!best) return BUS_HUE_FALLBACK + AIRPORT.quietHueShift * deg;
+  const shift = Math.min(AIRPORT.quietHueShift * deg, Math.max(0, best.gap / 2 - AIRPORT.railHueOff * deg));
+  return (best.start + best.gap / 2 + shift) % (2 * Math.PI);
 }
 
 export const PALETTES = {
@@ -241,9 +265,9 @@ export const CASING = { 0: 0.5, 1: 0.6, 2: 0.7, 3: 0.8, 4: 1 };
 /** The same, in the express's rose, and in the airport buses' indigo. */
 export const expressInk = (theme, n) => busInk(theme, n, [], (EXPRESS_HUE * Math.PI) / 180);
 export const expressWash = (theme) => busWash(theme, [], (EXPRESS_HUE * Math.PI) / 180);
-const AIRPORT_TINT = (theme) => ({ chroma: AIRPORT.chroma, quiet: AIRPORT.quiet, lift: AIRPORT.lift[theme] });
-export const airportInk = (theme, n) => busInk(theme, n, [], (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme));
-export const airportWash = (theme) => busWash(theme, [], (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme));
+const AIRPORT_TINT = (theme, colors = []) => ({ chroma: AIRPORT.chroma, quiet: AIRPORT.quiet, lift: AIRPORT.lift[theme], quietLift: AIRPORT.quietLift[theme], quietHue: airportQuietHue(colors) });
+export const airportInk = (theme, n, colors = []) => busInk(theme, n, colors, (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme, colors));
+export const airportWash = (theme, colors = []) => busWash(theme, colors, (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme, colors));
 // The express shield and the airport plane, as main.js draws them (markImage)
 // and key.js swatches them: sizes and the plane's path live here, in the
 // already-static style module, so the missing-image resolver never depends on
@@ -252,11 +276,11 @@ export const EXPRESS_SHIELD = { w: 18, h: 10 };
 export const AIRPORT_PLANE = 13;
 export const PLANE_PATH = 'M5.2 0 Q5 -0.9 3.6 -0.9 L1 -0.9 L-1.6 -5 L-2.8 -5 L-1.2 -0.9 L-3.6 -0.9 '
   + 'Q-4.6 -2.4 -5.4 -2.4 L-4.8 0 L-5.4 2.4 Q-4.6 2.4 -3.6 0.9 L-1.2 0.9 L-2.8 5 L-1.6 5 L1 0.9 L3.6 0.9 Q5 0.9 5.2 0 Z';
-const PLAIN = { chroma: 1, quiet: 1, lift: 0 };
-/** Each bus class's ink on one sheet (a frequent step's spine): the opening sheet draws its quiet step as a faint hairline. */
-export const busInk = (theme, n, colors = [], h = busHue(colors), { chroma, quiet, lift } = PLAIN) => {
+const PLAIN = { chroma: 1, quiet: 1, lift: 0, quietLift: 0, quietHue: null };
+/** Each bus class's ink on one sheet (a frequent step's spine): the opening sheet draws its quiet step as a faint hairline. A tint may set the quiet step apart (`quietLift` in L, `quietHue` in place of `h`); the airport buses do, above. */
+export const busInk = (theme, n, colors = [], h = busHue(colors), { chroma, quiet, lift, quietLift = 0, quietHue = null } = PLAIN) => {
   const t = PALETTES[theme].busTone;
-  return steps(...[n <= 1 ? t.hairline : t.quiet, t.mid, t.top].map(([L, C], j) => fromOklch(L + lift, C * chroma * (j === 0 ? quiet : 1), h)));
+  return steps(...[n <= 1 ? t.hairline : t.quiet, t.mid, t.top].map(([L, C], j) => fromOklch(L + lift + (j === 0 ? quietLift : 0), C * chroma * (j === 0 ? quiet : 1), j === 0 && quietHue != null ? quietHue : h)));
 };
 /** The frequent steps' band, laid over the ground: `{ c15, c10, c5, c3 }`. */
 export const busWash = (theme, colors = [], h = busHue(colors), { chroma } = PLAIN) => {
@@ -494,7 +518,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const frequent = ['in', rc, ['literal', ['c15', 'c10', 'c5', 'c3']]];
     const ink = busInk(theme, n, colors);
     const rose = expressInk(theme, n);
-    const air = airportInk(theme, n);
+    const air = airportInk(theme, n, colors);
     // A quiet street is a line in its ink; a frequent one is its band (busWash), with its spine on top.
     // An express street is the same in rose, an airport bus's in indigo (the express wins where both run).
     // At the overview (drawings before sheet 2: 0, 1 and the zoom-11 one) the pale wash band reads as a
@@ -511,7 +535,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const solid = (tone) => (overview ? { ...tone, ...Object.fromEntries(quietKeys.map((k) => [k, tone.c15])) } : tone);
     const body = overview ? ink : { ...ink, ...busWash(theme, colors) };
     const roseBody = overview ? solid(rose) : { ...rose, ...expressWash(theme) };
-    const airBody = overview ? solid(air) : { ...air, ...airportWash(theme) };
+    const airBody = overview ? solid(air) : { ...air, ...airportWash(theme, colors) };
     // A street only part-time routes run on (`tier`, from the build: rush hours dashed, a few
     // trips dotted) is not drawn as a solid quiet street: at every zoom it takes its own dashed
     // or dotted line in the mid bus ink, wide enough to read as a route (#349). Its `n` is 0.

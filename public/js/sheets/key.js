@@ -137,8 +137,8 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
         id: 'airport-plane', label: 'Airport bus',
         sub: 'indigo line with a small plane along it',
         swatch: {
-          ...bandSwatch('airport', airportInk(theme, drawingId), airportWash(theme)),
-          planeFill: airportInk(theme, 2).c10, planeDisc: c.ground, planeSize: AIRPORT_PLANE, planePath: PLANE_PATH,
+          ...bandSwatch('airport', airportInk(theme, drawingId, colors), airportWash(theme, colors)),
+          planeFill: airportInk(theme, 2, colors).c10, planeDisc: c.ground, planeSize: AIRPORT_PLANE, planePath: PLANE_PATH,
         },
       },
       ...(drawingId >= 2 ? [{
