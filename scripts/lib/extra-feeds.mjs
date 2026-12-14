@@ -68,8 +68,65 @@ function normalizeDirections(text, routeIds) {
   return { ...text, 'trips.txt': [Object.keys(rows[0]).join(','), ...body].join('\n') };
 }
 
+const csvText = (rows) => {
+  const esc = (v) => {
+    const value = String(v ?? '');
+    return /[",]/.test(value) || value.includes(String.fromCharCode(10)) ? `"${value.replaceAll('"', '""')}"` : value;
+  };
+  if (!rows.length) return '';
+  return [Object.keys(rows[0]).join(','), ...rows.map((r) => Object.values(r).map(esc).join(','))].join('\n');
+};
+const secsOf = (t) => { const [h, m, sec] = String(t).split(':').map(Number); return h * 3600 + m * 60 + (sec || 0); };
+const clockOf = (sec) => [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map((n) => String(n).padStart(2, '0')).join(':');
+
+// Some feeds (Passio does) run a trip as a frequency: one template trip in
+// stop_times, departing every headway between start and end
+// (frequencies.txt). The shared measures read explicit stop_times, so expand
+// each selected route's frequency trips into the explicit trips they run —
+// the same departures a rider sees, generated from the feed, not assumed.
+function expandFrequencies(text, trips, routeIds) {
+  const freqRows = readCsv(text['frequencies.txt']);
+  const freqOf = new Map(freqRows.map((f) => [f.trip_id, f]));
+  const expandable = trips.filter((t) => freqOf.has(t.trip_id) && routeIds.has(t.route_id));
+  if (!expandable.length) return text;
+  const template = new Map();
+  for (const row of readCsv(text['stop_times.txt'])) {
+    if (freqOf.has(row.trip_id)) (template.get(row.trip_id) ?? template.set(row.trip_id, []).get(row.trip_id)).push(row);
+  }
+  const moreTrips = [];
+  const moreTimes = [];
+  for (const trip of expandable) {
+    const freq = freqOf.get(trip.trip_id);
+    const rows = (template.get(trip.trip_id) ?? []).sort((a, b) => Number(a.stop_sequence) - Number(b.stop_sequence));
+    if (!rows.length) continue;
+    const first = secsOf(rows[0].departure_time || rows[0].arrival_time);
+    const start = secsOf(freq.start_time);
+    const end = secsOf(freq.end_time);
+    const headway = Number(freq.headway_secs);
+    if (!headway) continue;
+    for (let at = start, n = 0; at < end; at += headway, n++) {
+      const shift = at - first;
+      const id = `${trip.trip_id}#${n}`;
+      moreTrips.push({ ...trip, trip_id: id });
+      for (const row of rows) {
+        moreTimes.push({
+          ...row, trip_id: id,
+          arrival_time: row.arrival_time ? clockOf(secsOf(row.arrival_time) + shift) : row.arrival_time,
+          departure_time: row.departure_time ? clockOf(secsOf(row.departure_time) + shift) : row.departure_time,
+        });
+      }
+    }
+  }
+  return {
+    ...text,
+    'trips.txt': csvText([...trips.filter((t) => !expandable.includes(t)), ...moreTrips]),
+    'stop_times.txt': csvText([...readCsv(text['stop_times.txt']).filter((r) => !expandable.some((t) => t.trip_id === r.trip_id)), ...moreTimes]),
+  };
+}
+
 export function parseExtraFeed(text, config, today) {
   const routes = readCsv(text['routes.txt']).filter((r) => selected(r, config));
+  text = expandFrequencies(text, readCsv(text['trips.txt']), new Set(routes.map((r) => r.route_id)));
   text = normalizeDirections(text, new Set(routes.map((r) => r.route_id)));
   if (!routes.length) return null;
   let dates;

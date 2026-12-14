@@ -14,6 +14,7 @@ const text = {
     'su,0,0,0,0,0,0,1,20260101,20271231',
   ].join('\n'),
   'calendar_dates.txt': 'service_id,date,exception_type',
+  'frequencies.txt': 'trip_id,start_time,end_time,headway_secs,exact_times\nt1,09:00:00,09:36:00,720,0',
   'routes.txt': [
     'route_id,agency_id,route_short_name,route_long_name,route_type,route_color',
     '6097,1,HOPCW,HOP Clockwise,3,CE5504',
@@ -29,7 +30,6 @@ const text = {
   'trips.txt': [
     'route_id,service_id,trip_id,shape_id,direction_id,trip_headsign',
     '6097,wd,t1,sh1,0,Downtown',
-    '6097,wd,t2,sh1,0,Downtown',
     '6098,wd,t3,sh2,0,Downtown',
     '6098,wd,t6,sh2,0,Downtown',
     '6097,su,t5,sh1,0,Downtown',
@@ -39,7 +39,6 @@ const text = {
     'trip_id,arrival_time,departure_time,stop_id,stop_sequence',
     't1,09:00:00,09:00:00,s1,1',
     't1,09:12:00,09:12:00,s2,2',
-    't2,09:12:00,09:12:00,s1,1',
     't3,09:00:00,09:00:00,s2,1',
     't3,09:12:00,09:12:00,s1,2',
     't6,09:12:00,09:12:00,s2,1',
