@@ -83,9 +83,12 @@ test('maplibre downloads first; the early work that can wait for it starts after
   assert.match(html, /window\.maplibreLoaded\.then\(\(\) => \{[^}]*fonts-ready/, 'the UI font class is added when maplibre lands');
   assert.match(html, /html\.fonts-ready body \{ font-family: Overpass/, 'the chrome is in Overpass only after the gate');
   assert(
-    (html.match(/fetch\(path, \{ priority: 'low' \}\)/g) || []).length >= 2,
-    'both early fetches (glyphs in head, tiles after the poster) are low priority',
+    (html.match(/fetch\(path, \{ priority: 'low' \}\)/g) || []).length >= 1,
+    'the glyph early fetch in the head is low priority',
   );
+  // Tiles: main's packed early fetch (range reads after the poster) runs inside
+  // the same gate asserted below, so it cannot take link share ahead of maplibre
+  // either; the loose form keeps its own low-priority fetch inside the gate.
   assert.match(html, /maplibreLoaded[^;]*tiles|maplibreLoaded \?\? Promise\.resolve\(\)\)\.then/, 'the tiles fetch waits for the gate');
   assert.match(html, /import\('\/js\/loadlog\.js'\)/, 'loadlog loads dynamically after the gate, not as a head script');
   assert.doesNotMatch(html, /<script type="module" src="\/js\/loadlog\.js">/, 'loadlog is not a parser-time script');
