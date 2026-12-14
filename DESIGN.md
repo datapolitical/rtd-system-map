@@ -3222,7 +3222,9 @@ exact route number comes first; trains come before buses on a tie. A route
 shown by its timetable name is also found by RTD's map code for it ("BOND"
 finds the Bound). When the
 words typed are a station's or Park-n-Ride's whole name, that group leads,
-so "Union Station" is the station, then the lines that go there. Choosing a
+so "Union Station" is the station, then the lines that go there. A station
+typed by part of its name leads the lines and buses matched no better, and a
+route matched better than the station still leads it (#549). Choosing a
 result moves the map there and opens its panel. An empty result says so in
 plain words.
 
