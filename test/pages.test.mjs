@@ -34,6 +34,15 @@ test('each page asks only for files the site has', () => {
   }
 });
 
+test('the opening zoom sits inside its drawing band, never on a boundary (#115)', async () => {
+  const { SHEETS, OPENING, OPENING_ZOOM, DRAWINGS, drawingAt } = await import('../public/js/sheets/style.js');
+  const opening = DRAWINGS.find((d) => d.id === SHEETS[OPENING].id && d.zoom === SHEETS[OPENING].zoom);
+  assert.ok(!DRAWINGS.some((d) => d.zoom === OPENING_ZOOM), 'opening zoom is no drawing\'s boundary zoom');
+  assert.equal(drawingAt(OPENING_ZOOM), opening, 'opening zoom draws with the opening sheet');
+  const next = DRAWINGS[DRAWINGS.indexOf(opening) + 1];
+  assert.ok(OPENING_ZOOM > opening.zoom && OPENING_ZOOM < next.zoom, 'opening zoom is strictly inside the band');
+});
+
 test('the front page asks at once for what its opening view needs, and only that', async () => {
   const { SHEETS, OPENING, sheetStyle } = await import('../public/js/sheets/style.js');
   const preloads = [...read('').matchAll(/<link rel="(?:modulepreload|preload)" href="([^"]+)"/g)].map((m) => decodeURIComponent(m[1]));
