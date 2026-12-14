@@ -9,8 +9,9 @@
 // the ground at its own opacity, as drawn, and the ratio is WCAG's. A station mark has a fill and a halo, a stop dot a fill and a
 // stroke; each passes against a ground if either reaches 3:1 (the outline is part of the mark). A rail line
 // with a darker same-hue casing (decision log 2026-11-01; style.js railInk) passes if the fill or the casing
-// reaches 3:1. A badge (letter disc) is measured on its disc and its halo only: the style draws no casing on
-// it (its halo is the ground), so a pale disc is judged as drawn; its letter's ink is not an outline.
+// reaches 3:1. A badge (letter disc) is measured on its disc and its rim: the line's casing where the light theme
+// gives it one (style.js badgeCasing), else the ground, as a station mark's halo is part of the mark; its letter's
+// ink is not an outline.
 import { composite, contrastRatio } from '../lib/colour.mjs';
 import { steadyFinding } from '../lib/steady-finding.mjs';
 import { STEADY_CONFIG } from '../lib/steady-config.mjs';
