@@ -3135,7 +3135,9 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // (#516, measured downtown at zoom 14: the cut was 3.5 px inside the
   // corner). Wider sheets' strip and station rules are tuned to the smoothed
   // path, and at zoom 16 the near streets already draw the turn, so the hold
-  // is for this band only.
+  // is for this band only, and only where the street is rounded as a whole:
+  // holding the re-rounding at route-set boundaries moved a street name off
+  // its stretch downtown and it gave way (measured: Champa St at zoom 14).
   const holdTurns = sheet.zoom >= 14 && sheet.zoom < 16;
   const step = Math.min(2, cell / 3);
   const grid = new Map();
@@ -3292,7 +3294,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     e.sets.forEach((set, i) => { if (runs.at(-1)?.set === set) runs.at(-1).to = i; else runs.push({ set, from: i, to: i }); });
     if (runs.length === 1) return [{ routes: runs[0].set, path: e.path }];
     // Each piece runs to the first point of the next, so the pieces meet.
-    return runs.map((r, k) => ({ routes: r.set, path: rounded(e.unrounded.slice(r.from, (k + 1 < runs.length ? runs[k + 1].from : r.to) + 1), cell, holdTurns) }))
+    return runs.map((r, k) => ({ routes: r.set, path: rounded(e.unrounded.slice(r.from, (k + 1 < runs.length ? runs[k + 1].from : r.to) + 1), cell) }))
       .filter((x) => x.path.length > 1);
   };
   // A ring too small to read as one is not drawn: it is the point where its streets meet. A street
