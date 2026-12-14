@@ -2355,3 +2355,13 @@ not yet explained and stays open on #417.
   serving a place) are tidied in `simplifyLoops` under the same boarded/
   place protection as ramps and loops; DESIGN.md "Ramps" amended.
 - 2026-12-13: Vehicle pills are one size for every vehicle in Live and Go (#535, Chris): size tiers (Go 13/11/10px by list position, Live rail 13px vs bus 12px) carried no meaning a rider could read. In Go, the vehicles RTD predicts will stop at the stop the rider is at carry a gold ring instead of the usual ring; gold only when one stop is clearly the rider's (riderStop in go.js), never when two stops are nearly as near, and never for estimated or rest vehicles (Principle 1). Live has no gold ring.
+- 2026-12-13 (#548): a browser with no WebGL no longer gets "Reload the page",
+  which cannot give it a graphics context. MapLibre's WebGL creation failure
+  (its `GPUInitializationError`), or a failed webgl2 probe after any other
+  startup failure, now says the map needs WebGL (graphics acceleration), to
+  turn on hardware acceleration, update or change browser, and links to RTD's
+  own schedules on RTD's site (the host the build already reads RTD's feed
+  from). A context lost mid-session keeps the reload advice: MapLibre tries
+  to restore it, and the advice shows in `#map-error` until it does. The
+  choice still follows the failure itself (`public/js/sheets/startup.js`),
+  never the user agent.
