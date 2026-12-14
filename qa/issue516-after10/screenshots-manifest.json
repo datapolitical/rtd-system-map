@@ -1,0 +1,146 @@
+[
+ {
+  "id": "union-z14",
+  "theme": "dark",
+  "file": "qa/.scratch/issue516-925/shotsA/union-z14-dark.png",
+  "cam": {
+   "zoom": 14,
+   "lat": 39.753,
+   "lon": -104.999,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "union-z16",
+  "theme": "dark",
+  "file": "qa/.scratch/issue516-925/shotsA/union-z16-dark.png",
+  "cam": {
+   "zoom": 16,
+   "lat": 39.753,
+   "lon": -104.999,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "downing-z14",
+  "theme": "dark",
+  "file": "qa/.scratch/issue516-925/shotsA/downing-z14-dark.png",
+  "cam": {
+   "zoom": 14,
+   "lat": 39.7587,
+   "lon": -104.9737,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "civic-z14",
+  "theme": "dark",
+  "file": "qa/.scratch/issue516-925/shotsA/civic-z14-dark.png",
+  "cam": {
+   "zoom": 14,
+   "lat": 39.732,
+   "lon": -104.986,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "speer-z14",
+  "theme": "dark",
+  "file": "qa/.scratch/issue516-925/shotsA/speer-z14-dark.png",
+  "cam": {
+   "zoom": 14,
+   "lat": 39.7253,
+   "lon": -104.9848,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "16broadway-z14",
+  "theme": "dark",
+  "file": "qa/.scratch/issue516-925/shotsA/16broadway-z14-dark.png",
+  "cam": {
+   "zoom": 14,
+   "lat": 39.747,
+   "lon": -104.988,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "union-z14",
+  "theme": "light",
+  "file": "qa/.scratch/issue516-925/shotsA/union-z14-light.png",
+  "cam": {
+   "zoom": 14,
+   "lat": 39.753,
+   "lon": -104.999,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "union-z16",
+  "theme": "light",
+  "file": "qa/.scratch/issue516-925/shotsA/union-z16-light.png",
+  "cam": {
+   "zoom": 16,
+   "lat": 39.753,
+   "lon": -104.999,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "downing-z14",
+  "theme": "light",
+  "file": "qa/.scratch/issue516-925/shotsA/downing-z14-light.png",
+  "cam": {
+   "zoom": 14,
+   "lat": 39.7587,
+   "lon": -104.9737,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "civic-z14",
+  "theme": "light",
+  "file": "qa/.scratch/issue516-925/shotsA/civic-z14-light.png",
+  "cam": {
+   "zoom": 14,
+   "lat": 39.732,
+   "lon": -104.986,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "speer-z14",
+  "theme": "light",
+  "file": "qa/.scratch/issue516-925/shotsA/speer-z14-light.png",
+  "cam": {
+   "zoom": 14,
+   "lat": 39.7253,
+   "lon": -104.9848,
+   "timedOut": false
+  },
+  "errors": 0
+ },
+ {
+  "id": "16broadway-z14",
+  "theme": "light",
+  "file": "qa/.scratch/issue516-925/shotsA/16broadway-z14-light.png",
+  "cam": {
+   "zoom": 14,
+   "lat": 39.747,
+   "lon": -104.988,
+   "timedOut": false
+  },
+  "errors": 0
+ }
+]
