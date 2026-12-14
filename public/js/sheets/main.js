@@ -28,6 +28,10 @@ const scheme = matchMedia('(prefers-color-scheme: dark)');
 const root = document.documentElement;
 let manualTheme = root.dataset.themeManual === 'true';
 const theme = () => root.dataset.theme ?? (scheme.matches ? 'dark' : 'light');
+// #519 (Chris's choice): bus lines pass UNDER rail at crossings by default (style.js).
+// ?bridge=off is a QA comparison switch only; over/tick remain available for reference.
+const bridgeParam = new URLSearchParams(location.search).get('bridge');
+const bridge = ['off', 'over', 'tick'].includes(bridgeParam) ? bridgeParam : 'under';
 let liveView = null;
 let locateView = null;
 // The zoom each sheet is drawn for: what an address says, whatever the screen.
@@ -113,7 +117,7 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
 });
 // `only`: the drawings to install before the opening view is shown.
 function mapStyle(t, only = null) {
-  const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only });
+  const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only, bridge });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
   // Names keep out from under the page's controls (#366, keepout.js): the top layer, so it is placed before every name.
@@ -666,7 +670,7 @@ map.on('idle', townsOnScreen);
 const nameBase = new Map();
 function namesOffChrome() {
   const n = activeDrawing().id;
-  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`].filter((id) => map.getLayer(id));
+  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`].filter((id) => map.getLayer(id));
   if (!ids.length) return;
   for (const id of ids) if (!nameBase.has(id)) nameBase.set(id, map.getFilter(id));
   const box = map.getContainer().getBoundingClientRect();
@@ -982,7 +986,7 @@ function slotRect(slot) {
   const bottomAnchor = keyBottomAnchor({
     tipVisible: Boolean(document.querySelector('#locate-tip:not([hidden])')),
     locateTop,
-    statusTop: statusEl?.textContent.trim() ? statusEl.getBoundingClientRect().top : null,
+    statusTop: Math.min(statusEl?.textContent.trim() ? statusEl.getBoundingClientRect().top : Infinity, document.querySelector('#locate-recovery:not([hidden])')?.getBoundingClientRect().top ?? Infinity) === Infinity ? null : Math.min(statusEl?.textContent.trim() ? statusEl.getBoundingClientRect().top : Infinity, document.querySelector('#locate-recovery:not([hidden])')?.getBoundingClientRect().top ?? Infinity),
     tipTop: document.querySelector('#locate-tip:not([hidden])')?.getBoundingClientRect().top ?? null,
     stepsTop: steps.top,
   }) - box.top; // key clears the locate button (and any status pill/tip) above #steps
@@ -1188,7 +1192,7 @@ if (keyBox) {
   // the key so it never sits under any of them (PR #394 review, serious).
   for (const [sel, opts] of [['#locate-status', { childList: true, characterData: true }],
     ['#locate-tip', { attributes: true, attributeFilter: ['hidden'], childList: true }],
-    ['#locate-off', { attributes: true, attributeFilter: ['hidden'] }],
+    ['#locate-off', { attributes: true, attributeFilter: ['hidden'] }], ['#locate-recovery', { attributes: true, attributeFilter: ['hidden'] }],
     // Go's line appears and changes without a map move (#400): re-place the key then,
     // or it stays printed over by the stack it has just grown under.
     ['#go-line', { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, characterData: true }]]) {
@@ -1717,13 +1721,22 @@ function markImage(id) {
 // the map inks it with the line's colour and rings it with ground as it does the circles. Its
 // edge is at 192 of 255, and a pixel on screen is 32 steps of it (MapLibre's SDF_PX).
 function discImage(id) {
-  const m = /^letter-disc-([\d.]+)$/.exec(id);
+  const m = /^letter-(disc|square)-([\d.]+)$/.exec(id);
   if (!m) return null;
-  const r = Number(m[1]) * 2;
+  const square = m[1] === 'square';
+  const r = Number(m[2]) * 2;
   const side = Math.ceil(2 * r + 12);
   const data = new Uint8ClampedArray(side * side * 4);
+  // Rounded-square distance (half-size r, corner radius r*0.38) for commuter rail; circle otherwise.
+  const corner = r * 0.38;
   for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
-    const d = Math.hypot(x + 0.5 - side / 2, y + 0.5 - side / 2);
+    const px = Math.abs(x + 0.5 - side / 2), py = Math.abs(y + 0.5 - side / 2);
+    let d;
+    if (!square) d = Math.hypot(px, py);
+    else {
+      const qx = px - (r - corner), qy = py - (r - corner);
+      d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) + (r - corner);
+    }
     const i = (y * side + x) * 4;
     data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (r - d) * 16))], i);
   }
