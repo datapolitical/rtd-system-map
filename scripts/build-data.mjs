@@ -8,7 +8,8 @@ import path from 'node:path';
 import { discoverLayers, discoverSearchLayers, downloadLayer } from './lib/arcgis.mjs';
 import { landmarkSet } from './lib/landmarks.mjs';
 import { travelDirections } from './lib/travel.mjs';
-import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS } from './lib/gtfs.mjs';
+import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS, ymd } from './lib/gtfs.mjs';
+import { hopSummary } from './lib/hop.mjs';
 import { RT_FEEDS, liveRoutes } from './lib/realtime.mjs';
 import { coreBounds } from './lib/core.mjs';
 import { directory } from './lib/directory.mjs';
@@ -42,6 +43,17 @@ const GTFS_URL = 'https://www.rtd-denver.com/files/gtfs/google_transit.zip';
 const OUT = process.env.RTD_DATA_OUT ? path.resolve(process.env.RTD_DATA_OUT) : path.resolve(import.meta.dirname, '../public/data');
 const OUT_NAME = path.relative(path.resolve(import.meta.dirname, '..'), OUT).replace(/^\.\..*/, OUT);
 const GTFS_CACHE = process.env.RTD_GTFS_ZIP ? path.resolve(process.env.RTD_GTFS_ZIP) : null;
+
+// The City of Boulder's HOP feed (#353, docs/hop-source.md): Via Mobility
+// Services' GTFS, published by Passio and listed as official (Mobility
+// Database source 2395, no authentication), verified 2026-12-14. It is
+// downloaded and recorded in meta.json, but not drawn: whether a non-RTD
+// service belongs on the map is #347, and the feed's terms are unconfirmed.
+// BOULDER_HOP_GTFS_URL / BOULDER_HOP_GTFS_ZIP override the address and name
+// a local copy, mirroring RTD's feed above, for the day the city publishes
+// its own official URL.
+const HOP_GTFS_URL = process.env.BOULDER_HOP_GTFS_URL ?? 'https://passio3.com/viaboulder/passioTransit/gtfs/google_transit.zip';
+const HOP_GTFS_CACHE = process.env.BOULDER_HOP_GTFS_ZIP ? path.resolve(process.env.BOULDER_HOP_GTFS_ZIP) : null;
 
 // Each kind of layer we draw, recognized by its geometry and the fields it
 // carries rather than by name. If RTD changes a schema enough that a role no
@@ -179,6 +191,18 @@ async function main() {
   const timezone = readCsv(gtfs.text['agency.txt'])[0]?.agency_timezone || 'America/Denver';
   const today = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date())}T00:00:00Z`);
   const dates = representativeDates(gtfs.text, today);
+  // The HOP feed (#353): read and recorded below, never drawn here. Like the
+  // landmarks, a feed that cannot be read does not fail the build; it is
+  // said loudly and recorded as nothing. Its window is a rolling month, so
+  // an expired status is reported rather than treated as the service ending.
+  let hop = null;
+  try {
+    const hopFeed = await loadGtfs(HOP_GTFS_URL, HOP_GTFS_CACHE);
+    hop = { url: HOP_GTFS_URL, sha256: hopFeed.sha256, bytes: hopFeed.bytes, drawn: false, ...hopSummary(hopFeed.text, ymd(today)) };
+    console.log(`  City of Boulder HOP feed: ${hop.routes.map((r) => `${r.short} (${r.trips} trips, ${r.stops} stops)`).join(', ') || 'no HOP routes'}; window ${hop.start} to ${hop.end}${hop.status === 'current' ? '' : ` — ${hop.status.toUpperCase()}`}; recorded in meta, not drawn (#347)`);
+  } catch (e) {
+    console.log(`  NO CITY OF BOULDER FEED RECORDED: ${e.message}`);
+  }
   const matches = new Map(); // RTD's map code -> its GTFS routes
   for (const { properties: p } of geo.routes) if (!matches.has(p.route)) matches.set(p.route, matchGtfs(p, gtfsRoutes, drawn));
   // A line RTD draws once whose timetable routes each leave the others' way and run all day is
@@ -809,6 +833,8 @@ async function main() {
         start: feedInfo.feed_start_date ?? null,
         end: feedInfo.feed_end_date ?? null,
       },
+      // The City of Boulder's HOP feed, recorded but not drawn (#353/#347).
+      hop,
     },
     dates: Object.fromEntries(Object.entries(dates).map(([k, d]) => [k, d.date])),
     // The hours frequency is measured over, so the page can say so.
