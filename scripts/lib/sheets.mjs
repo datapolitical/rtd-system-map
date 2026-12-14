@@ -226,6 +226,14 @@ export const SIZES = {
   // (#516): bounded only by the rail clearance in pixels it redrew a street
   // half a block off its course at zoom 14, where the clearance is ~50 m.
   busSweepMetres: 20,
+  // A bus street's merge-distance rounding (`rounded` at the cell distance) may
+  // move a point at most this far from its street on the ground (#82 stage 3,
+  // following the sweep and corner bounds above): at zoom 14 the 7 px merge
+  // distance averaged across a tight turn and cut it ~13 m inside the corner
+  // (Downing/29th drew 37.8 m off its street, #516 after10). Applied only on
+  // the zoom 14-15 drawings, where that cut was measured; the closer drawing
+  // already draws the turn within metres.
+  busRoundMetres: 6,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
@@ -511,8 +519,10 @@ export function offset(path, by) {
   });
 }
 
-/** A path rounded over `radius` pixels: evenly spaced points, each the average of its neighbours. Ends stay put. */
-export function rounded(path, radius) {
+/** A path rounded over `radius` pixels: evenly spaced points, each the average of its neighbours. Ends stay put.
+ * With `maxMove`, no point ends farther than that many pixels from where it started: the
+ * average across a tight turn is pulled back toward the turn instead of cutting inside it. */
+export function rounded(path, radius, maxMove = Infinity) {
   const pts = resample(path, 1);
   const r = Math.max(1, Math.round(radius));
   if (pts.length < 2 * r + 3) return pts;
@@ -532,7 +542,13 @@ export function rounded(path, radius) {
     });
     now = next;
   }
-  return now;
+  if (!Number.isFinite(maxMove)) return now;
+  return now.map((p, i) => {
+    const [ox, oy] = pts[i];
+    const dx = p[0] - ox, dy = p[1] - oy;
+    const d = Math.hypot(dx, dy);
+    return d > maxMove ? [ox + (dx / d) * maxMove, oy + (dy / d) * maxMove] : p;
+  });
 }
 
 /** Douglas-Peucker: drop points that move the path less than `tolerance` pixels. */
@@ -3198,6 +3214,8 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // (then the longer) is kept and carries the other's routes. Streets that meet end to end
   // are never folded into each other, so no street gains a gap.
   const cell = mergeDistance(sheet, lat);
+  // The merge-distance rounding's reach on the ground, on the zoom 14-15 drawings (#82).
+  const roundMax = sheet.zoom >= 14 && sheet.zoom <= 15 ? SIZES.busRoundMetres * perMetre : Infinity;
   const step = Math.min(2, cell / 3);
   const grid = new Map();
   const at = (p, dx = 0, dy = 0) => `${Math.floor(p[0] / cell) + dx},${Math.floor(p[1] / cell) + dy}`;
@@ -3334,7 +3352,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     // holds that corner too (else rounding drops the tip of a street drawn out and back, leaving a gap).
     const hold = sheet.streets === 'near' ? 1.6 : 0.5;
     const fixed = path.map((p, i) => (i > 0 && i < path.length - 1 && endsNear(p, hold) ? i : -1)).filter((i) => i > 0);
-    e.path = [0, ...fixed].flatMap((from, n) => { const part = rounded(path.slice(from, (n < fixed.length ? fixed[n] : path.length - 1) + 1), cell); return n ? part.slice(1) : part; });
+    e.path = [0, ...fixed].flatMap((from, n) => { const part = rounded(path.slice(from, (n < fixed.length ? fixed[n] : path.length - 1) + 1), cell, roundMax); return n ? part.slice(1) : part; });
     e.len = length(e.path);
     // Where the folded routes start and stop along it, by point (the joined-on tails at either end
     // carry the routes of the point they leave from).
@@ -3353,7 +3371,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     e.sets.forEach((set, i) => { if (runs.at(-1)?.set === set) runs.at(-1).to = i; else runs.push({ set, from: i, to: i }); });
     if (runs.length === 1) return [{ routes: runs[0].set, path: e.path }];
     // Each piece runs to the first point of the next, so the pieces meet.
-    return runs.map((r, k) => ({ routes: r.set, path: rounded(e.unrounded.slice(r.from, (k + 1 < runs.length ? runs[k + 1].from : r.to) + 1), cell) }))
+    return runs.map((r, k) => ({ routes: r.set, path: rounded(e.unrounded.slice(r.from, (k + 1 < runs.length ? runs[k + 1].from : r.to) + 1), cell, roundMax) }))
       .filter((x) => x.path.length > 1);
   };
   // A ring too small to read as one is not drawn: it is the point where its streets meet. A street
