@@ -2219,6 +2219,7 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       const meetsEndOnly = (runs) => runs.length && (runs[0][0] > coverReach || total - runs.at(-1)[1] > coverReach);
 
       const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x))])];
+      if (process.env.RTD451DBG) console.log(`CARRYDBG own=${own} dropped=${dropped.map((o) => o.st.routes)} total=${Math.round(total)} coverReach=${coverReach} runs=${JSON.stringify([...cover.entries()].map(([k, v]) => [k, v.map(([a, b]) => [Math.round(a), Math.round(b)])]))}`);
       const partial = [...cover.entries()].filter(([, runs]) => meetsEndOnly(runs));
       if (!partial.length) {
         r.o.st = { ...r.o.st, routes: pooled.join(' '), n: Math.max(r.o.st.n ?? 0, pooled.length), cls };
