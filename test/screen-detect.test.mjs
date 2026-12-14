@@ -91,7 +91,7 @@ test('label-far: far from its own mark, or nearer another station', () => {
   const usual = [24, 25, 24, 26].map((d, i) => lab({ id: 10 + i, key: `u${i}`, box: [300 + i * 60, 300, 40, 9], mark: { id: 10 + i, d, other: null } }));
   const atUsual = lab({ mark: { id: 1, d: 24, other: { id: 2, d: 13 } } });
   assert.equal(labelFar([rec([...usual, atUsual])], cfg).length, 0, 'at the usual gap, a nearer neighbour bar on the trunk is not a far name');
-  const beyondUsual = labFar([rec([...usual, lab({ mark: { id: 1, d: 40, other: { id: 2, d: 13 } } })])], cfg);
+  const beyondUsual = labelFar([rec([...usual, lab({ mark: { id: 1, d: 40, other: { id: 2, d: 13 } } })])], cfg);
   assert.equal(beyondUsual.length, 1, 'past the usual gap and nearer another mark still flags');
   assert.equal(beyondUsual[0].level, 'nearer-other');
 });

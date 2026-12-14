@@ -109,12 +109,15 @@ function labelBox(f, project, scale = 1) {
  * edge, as a town's name is kept whole on that drawing (main.js, townsOnScreen).
  * Station names at their stations are not judged here: they keep their built place
  * at the boundary. A name with no measured box is never dropped by guesswork.
+ * `scale` is the lettering growth since the drawing was built (letteringScale, as
+ * in coveredLabels): at a band's top the unscaled box can fit by a few px while
+ * the grown glyphs run past the edge (#685).
  */
-export function edgeLabels(features, { width, height } = {}, project) {
+export function edgeLabels(features, { width, height } = {}, project, scale = 1) {
   if (!(width > 0) || !(height > 0)) return [];
   const off = [];
   for (const f of features) {
-    const hit = labelBox(f, project);
+    const hit = labelBox(f, project, scale);
     if (hit && (hit.box.left < 0 || hit.box.top < 0 || hit.box.right > width || hit.box.bottom > height)) off.push(hit.nid);
   }
   return off;

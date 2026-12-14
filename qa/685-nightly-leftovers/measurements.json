@@ -1,0 +1,1004 @@
+{
+ "issue": 685,
+ "viewport": "390x844 DPR3 (qa/screen capture/measure with VIEWPORTS phone390, Chromium)",
+ "cameras": {
+  "district-8.9": {
+   "zoom": 8.9,
+   "lat": 39.8,
+   "lon": -104.97,
+   "note": "pin p01-8.9 camera"
+  },
+  "ridgegate-shot3": {
+   "zoom": 9.3583,
+   "lat": 39.79534,
+   "lon": -105.01159,
+   "note": "phone screenshot shot-3 (the RidgeGate camera)"
+  },
+  "heldout-p01-9.7-ne": {
+   "zoom": 9.7,
+   "lat": 39.82,
+   "lon": -104.85,
+   "note": "held-out pin p01-9.7-ne camera"
+  }
+ },
+ "themes": [
+  "dark",
+  "light"
+ ],
+ "relevantFindingsBeforeAfter": {
+  "before": {
+   "label-cut|heldout-p01-9.7-ne|dark": 2,
+   "label-cut|ridgegate-shot3|dark": 2,
+   "label-cut|heldout-p01-9.7-ne|light": 2,
+   "label-cut|ridgegate-shot3|light": 2,
+   "label-far|district-8.9|dark": 4,
+   "label-far|ridgegate-shot3|dark": 1,
+   "label-far|district-8.9|light": 4,
+   "label-far|ridgegate-shot3|light": 1,
+   "names-uneven|district-8.9|dark": 3,
+   "names-uneven|ridgegate-shot3|dark": 1,
+   "names-uneven|district-8.9|light": 3,
+   "names-uneven|ridgegate-shot3|light": 1
+  },
+  "after": {
+   "label-cut|heldout-p01-9.7-ne|dark": 2,
+   "label-cut|ridgegate-shot3|dark": 2,
+   "label-cut|heldout-p01-9.7-ne|light": 2,
+   "label-cut|ridgegate-shot3|light": 2
+  }
+ },
+ "beforeDetail": [
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "name:?@39.54,-104.84",
+   "key": "label-cut|0|name:?@39.54,-104.84",
+   "severity": "note",
+   "text": "\"\" is cut by the bottom edge.",
+   "measure": {
+    "edge": "bottom"
+   },
+   "threshold": {},
+   "view": {
+    "id": "heldout-p01-9.7-ne",
+    "zoom": 9.7,
+    "lat": 39.82,
+    "lon": -104.85
+   },
+   "box": [
+    188.7,
+    835.7,
+    53,
+    8.3
+   ],
+   "set": "685",
+   "crop": "crops/label-cut_0_name_@39.54,-104.84.png",
+   "link": "/?theme=dark#9.70/39.82000/-104.85000",
+   "cls": "name"
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "name:?@39.54,-104.90",
+   "key": "label-cut|0|name:?@39.54,-104.90",
+   "severity": "note",
+   "text": "\"\" is cut by the bottom edge.",
+   "measure": {
+    "edge": "bottom"
+   },
+   "threshold": {},
+   "view": {
+    "id": "heldout-p01-9.7-ne",
+    "zoom": 9.7,
+    "lat": 39.82,
+    "lon": -104.85
+   },
+   "box": [
+    120,
+    839.7,
+    37.3,
+    4.3
+   ],
+   "set": "685",
+   "crop": "crops/label-cut_0_name_@39.54,-104.90.png",
+   "link": "/?theme=dark#9.70/39.82000/-104.85000",
+   "cls": "name"
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "Jefferson CO Govt-Golden#184",
+   "key": "label-cut|0|Jefferson CO Govt-Golden#184",
+   "severity": "note",
+   "text": "\"Jefferson CO Govt-Golden\" is cut by the left edge.",
+   "measure": {
+    "edge": "left"
+   },
+   "threshold": {},
+   "view": {
+    "id": "ridgegate-shot3",
+    "zoom": 9.3583,
+    "lat": 39.79534,
+    "lon": -105.01159
+   },
+   "box": [
+    0,
+    460,
+    50.3,
+    20.3
+   ],
+   "set": "685",
+   "crop": "crops/label-cut_0_Jefferson_CO_Govt-Golden#184.png",
+   "link": "/?theme=dark#9.36/39.79534/-105.01159",
+   "cls": "name"
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "name:?@39.54,-104.82",
+   "key": "label-cut|0|name:?@39.54,-104.82",
+   "severity": "note",
+   "text": "\"\" is cut by the right edge.",
+   "measure": {
+    "edge": "right"
+   },
+   "threshold": {},
+   "view": {
+    "id": "ridgegate-shot3",
+    "zoom": 9.3583,
+    "lat": 39.79534,
+    "lon": -105.01159
+   },
+   "box": [
+    342.3,
+    709,
+    47.7,
+    23.3
+   ],
+   "set": "685",
+   "crop": "crops/label-cut_0_name_@39.54,-104.82.png",
+   "link": "/?theme=dark#9.36/39.79534/-105.01159",
+   "cls": "name"
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "name:?@39.54,-104.84",
+   "key": "label-cut|0|name:?@39.54,-104.84",
+   "severity": "note",
+   "text": "\"\" is cut by the bottom edge.",
+   "measure": {
+    "edge": "bottom"
+   },
+   "threshold": {},
+   "view": {
+    "id": "heldout-p01-9.7-ne",
+    "zoom": 9.7,
+    "lat": 39.82,
+    "lon": -104.85
+   },
+   "box": [
+    188.7,
+    835.7,
+    53,
+    8.3
+   ],
+   "set": "685",
+   "crop": "crops/label-cut_0_name_@39.54,-104.84.png",
+   "link": "/?theme=light#9.70/39.82000/-104.85000",
+   "cls": "name"
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "name:?@39.54,-104.90",
+   "key": "label-cut|0|name:?@39.54,-104.90",
+   "severity": "note",
+   "text": "\"\" is cut by the bottom edge.",
+   "measure": {
+    "edge": "bottom"
+   },
+   "threshold": {},
+   "view": {
+    "id": "heldout-p01-9.7-ne",
+    "zoom": 9.7,
+    "lat": 39.82,
+    "lon": -104.85
+   },
+   "box": [
+    120,
+    839.7,
+    37.3,
+    4.3
+   ],
+   "set": "685",
+   "crop": "crops/label-cut_0_name_@39.54,-104.90.png",
+   "link": "/?theme=light#9.70/39.82000/-104.85000",
+   "cls": "name"
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "Jefferson CO Govt-Golden#184",
+   "key": "label-cut|0|Jefferson CO Govt-Golden#184",
+   "severity": "note",
+   "text": "\"Jefferson CO Govt-Golden\" is cut by the left edge.",
+   "measure": {
+    "edge": "left"
+   },
+   "threshold": {},
+   "view": {
+    "id": "ridgegate-shot3",
+    "zoom": 9.3583,
+    "lat": 39.79534,
+    "lon": -105.01159
+   },
+   "box": [
+    0,
+    460,
+    50.3,
+    20.3
+   ],
+   "set": "685",
+   "crop": "crops/label-cut_0_Jefferson_CO_Govt-Golden#184.png",
+   "link": "/?theme=light#9.36/39.79534/-105.01159",
+   "cls": "name"
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "name:?@39.54,-104.82",
+   "key": "label-cut|0|name:?@39.54,-104.82",
+   "severity": "note",
+   "text": "\"\" is cut by the right edge.",
+   "measure": {
+    "edge": "right"
+   },
+   "threshold": {},
+   "view": {
+    "id": "ridgegate-shot3",
+    "zoom": 9.3583,
+    "lat": 39.79534,
+    "lon": -105.01159
+   },
+   "box": [
+    342.3,
+    709,
+    47.7,
+    23.3
+   ],
+   "set": "685",
+   "crop": "crops/label-cut_0_name_@39.54,-104.82.png",
+   "link": "/?theme=light#9.36/39.79534/-105.01159",
+   "cls": "name"
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "Denver Airport#221",
+   "key": "label-far|0|Denver Airport#221",
+   "severity": "note",
+   "text": "\"Denver Airport\" has its box 98 px from its own mark (the usual gap in this view is 25 px), and 15 px from another station's mark.",
+   "measure": {
+    "own": 97.5,
+    "usual": 24.5,
+    "other": 14.9,
+    "slip": null,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": [
+    224,
+    360,
+    75.3,
+    10.3
+   ],
+   "set": "685",
+   "crop": "crops/label-far_0_Denver_Airport#221.png",
+   "link": "/?theme=dark#8.90/39.80000/-104.97000",
+   "leader": false,
+   "capped": true
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "Jefferson CO Govt-Golden#184",
+   "key": "label-far|0|Jefferson CO Govt-Golden#184",
+   "severity": "note",
+   "text": "\"Jefferson CO Govt-Golden\" has its box 25 px from its own mark (the usual gap in this view is 25 px), and 17 px from another station's mark.",
+   "measure": {
+    "own": 24.5,
+    "usual": 24.5,
+    "other": 16.9,
+    "slip": 0,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": [
+    5,
+    442,
+    65,
+    20.3
+   ],
+   "set": "685",
+   "crop": "crops/label-far_0_Jefferson_CO_Govt-Golden#184.png",
+   "link": "/?theme=dark#8.90/39.80000/-104.97000",
+   "leader": false,
+   "capped": true
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "Union Stn#89",
+   "key": "label-far|0|Union Stn#89",
+   "severity": "note",
+   "text": "\"Union Stn\" has its box 14 px from its own mark (the usual gap in this view is 25 px), and 8 px from another station's mark.",
+   "measure": {
+    "own": 14.2,
+    "usual": 24.5,
+    "other": 8.3,
+    "slip": 0,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 48
+   },
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": [
+    187.7,
+    457.7,
+    49.3,
+    8
+   ],
+   "set": "685",
+   "crop": "crops/label-far_0_Union_Stn#89.png",
+   "link": "/?theme=dark#8.90/39.80000/-104.97000",
+   "leader": false,
+   "capped": true
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "RidgeGate Parkway#250",
+   "key": "label-far|0|RidgeGate Parkway#250",
+   "severity": "note",
+   "text": "\"RidgeGate Parkway\" has its box 24 px from its own mark (the usual gap in this view is 25 px), and 13 px from another station's mark.",
+   "measure": {
+    "own": 24.1,
+    "usual": 24.5,
+    "other": 13.1,
+    "slip": 7.949999999999989,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": [
+    276,
+    623.3,
+    51.7,
+    22.7
+   ],
+   "set": "685",
+   "crop": "crops/label-far_0_RidgeGate_Parkway#250.png",
+   "link": "/?theme=dark#8.90/39.80000/-104.97000",
+   "leader": false,
+   "capped": true
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "Union Stn#89",
+   "key": "label-far|0|Union Stn#89",
+   "severity": "note",
+   "text": "\"Union Stn\" has its box 14 px from its own mark (the usual gap in this view is 26 px), and 13 px from another station's mark.",
+   "measure": {
+    "own": 14.4,
+    "usual": 25.9,
+    "other": 13,
+    "slip": 0,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 48
+   },
+   "view": {
+    "id": "ridgegate-shot3",
+    "zoom": 9.3583,
+    "lat": 39.79534,
+    "lon": -105.01159
+   },
+   "box": [
+    218.7,
+    467,
+    50,
+    8.3
+   ],
+   "set": "685",
+   "crop": "crops/label-far_0_Union_Stn#89.png",
+   "link": "/?theme=dark#9.36/39.79534/-105.01159",
+   "leader": false,
+   "capped": true
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "Denver Airport#221",
+   "key": "label-far|0|Denver Airport#221",
+   "severity": "note",
+   "text": "\"Denver Airport\" has its box 98 px from its own mark (the usual gap in this view is 25 px), and 15 px from another station's mark.",
+   "measure": {
+    "own": 97.5,
+    "usual": 24.5,
+    "other": 14.9,
+    "slip": null,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": [
+    224,
+    360,
+    75.3,
+    10.3
+   ],
+   "set": "685",
+   "crop": "crops/label-far_0_Denver_Airport#221.png",
+   "link": "/?theme=light#8.90/39.80000/-104.97000",
+   "leader": false,
+   "capped": true
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "Jefferson CO Govt-Golden#184",
+   "key": "label-far|0|Jefferson CO Govt-Golden#184",
+   "severity": "note",
+   "text": "\"Jefferson CO Govt-Golden\" has its box 25 px from its own mark (the usual gap in this view is 25 px), and 17 px from another station's mark.",
+   "measure": {
+    "own": 24.5,
+    "usual": 24.5,
+    "other": 16.9,
+    "slip": 0,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": [
+    5,
+    442,
+    65,
+    20.3
+   ],
+   "set": "685",
+   "crop": "crops/label-far_0_Jefferson_CO_Govt-Golden#184.png",
+   "link": "/?theme=light#8.90/39.80000/-104.97000",
+   "leader": false,
+   "capped": true
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "Union Stn#89",
+   "key": "label-far|0|Union Stn#89",
+   "severity": "note",
+   "text": "\"Union Stn\" has its box 14 px from its own mark (the usual gap in this view is 25 px), and 8 px from another station's mark.",
+   "measure": {
+    "own": 14.2,
+    "usual": 24.5,
+    "other": 8.3,
+    "slip": 0,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 48
+   },
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": [
+    187.7,
+    457.7,
+    49.3,
+    8
+   ],
+   "set": "685",
+   "crop": "crops/label-far_0_Union_Stn#89.png",
+   "link": "/?theme=light#8.90/39.80000/-104.97000",
+   "leader": false,
+   "capped": true
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "RidgeGate Parkway#250",
+   "key": "label-far|0|RidgeGate Parkway#250",
+   "severity": "note",
+   "text": "\"RidgeGate Parkway\" has its box 24 px from its own mark (the usual gap in this view is 25 px), and 13 px from another station's mark.",
+   "measure": {
+    "own": 24.1,
+    "usual": 24.5,
+    "other": 13.1,
+    "slip": 7.800000000000011,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": [
+    276,
+    623.3,
+    51.7,
+    22.7
+   ],
+   "set": "685",
+   "crop": "crops/label-far_0_RidgeGate_Parkway#250.png",
+   "link": "/?theme=light#8.90/39.80000/-104.97000",
+   "leader": false,
+   "capped": true
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "Union Stn#89",
+   "key": "label-far|0|Union Stn#89",
+   "severity": "note",
+   "text": "\"Union Stn\" has its box 14 px from its own mark (the usual gap in this view is 26 px), and 13 px from another station's mark.",
+   "measure": {
+    "own": 14.4,
+    "usual": 25.9,
+    "other": 13,
+    "slip": 0,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 48
+   },
+   "view": {
+    "id": "ridgegate-shot3",
+    "zoom": 9.3583,
+    "lat": 39.79534,
+    "lon": -105.01159
+   },
+   "box": [
+    218.7,
+    467,
+    50,
+    8.3
+   ],
+   "set": "685",
+   "crop": "crops/label-far_0_Union_Stn#89.png",
+   "link": "/?theme=light#9.36/39.79534/-105.01159",
+   "leader": false,
+   "capped": true
+  },
+  {
+   "kind": "names-uneven",
+   "rule": "LB-09",
+   "level": null,
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "line:C",
+   "key": "names-uneven|0|line:C",
+   "severity": "note",
+   "text": "On line C, 1 station is named bigger than a neighbour of equal or higher rank: Littleton / Mineral Station (over Alameda Station, none).",
+   "measure": {
+    "outranked": [
+     {
+      "named": "Littleton / Mineral Station",
+      "unnamed": [
+       "Alameda Station"
+      ],
+      "shown": [
+       "none"
+      ]
+     }
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": null,
+   "set": "685",
+   "crop": "crops/names-uneven_0_line_C.png",
+   "link": "/?theme=dark#8.90/39.80000/-104.97000"
+  },
+  {
+   "kind": "names-uneven",
+   "rule": "LB-09",
+   "level": null,
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "line:E",
+   "key": "names-uneven|0|line:E",
+   "severity": "note",
+   "text": "On line E, 2 stations are named bigger than a neighbour of equal or higher rank: Lincoln Station (over Alameda Station, none); RidgeGate Parkway Station (over Alameda Station, none).",
+   "measure": {
+    "outranked": [
+     {
+      "named": "Lincoln Station",
+      "unnamed": [
+       "Alameda Station"
+      ],
+      "shown": [
+       "none"
+      ]
+     },
+     {
+      "named": "RidgeGate Parkway Station",
+      "unnamed": [
+       "Alameda Station"
+      ],
+      "shown": [
+       "none"
+      ]
+     }
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": null,
+   "set": "685",
+   "crop": "crops/names-uneven_0_line_E.png",
+   "link": "/?theme=dark#8.90/39.80000/-104.97000"
+  },
+  {
+   "kind": "names-uneven",
+   "rule": "LB-09",
+   "level": null,
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "line:T",
+   "key": "names-uneven|0|line:T",
+   "severity": "note",
+   "text": "On line T, 1 station is named bigger than a neighbour of equal or higher rank: Lincoln Station (over Alameda Station, none).",
+   "measure": {
+    "outranked": [
+     {
+      "named": "Lincoln Station",
+      "unnamed": [
+       "Alameda Station"
+      ],
+      "shown": [
+       "none"
+      ]
+     }
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": null,
+   "set": "685",
+   "crop": "crops/names-uneven_0_line_T.png",
+   "link": "/?theme=dark#8.90/39.80000/-104.97000"
+  },
+  {
+   "kind": "names-uneven",
+   "rule": "LB-09",
+   "level": null,
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone390",
+   "target": "line:C",
+   "key": "names-uneven|0|line:C",
+   "severity": "note",
+   "text": "On line C, 1 station is named bigger than a neighbour of equal or higher rank: Littleton / Mineral Station (over Alameda Station, none).",
+   "measure": {
+    "outranked": [
+     {
+      "named": "Littleton / Mineral Station",
+      "unnamed": [
+       "Alameda Station"
+      ],
+      "shown": [
+       "none"
+      ]
+     }
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "ridgegate-shot3",
+    "zoom": 9.3583,
+    "lat": 39.79534,
+    "lon": -105.01159
+   },
+   "box": null,
+   "set": "685",
+   "crop": "crops/names-uneven_0_line_C.png",
+   "link": "/?theme=dark#9.36/39.79534/-105.01159"
+  },
+  {
+   "kind": "names-uneven",
+   "rule": "LB-09",
+   "level": null,
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "line:C",
+   "key": "names-uneven|0|line:C",
+   "severity": "note",
+   "text": "On line C, 1 station is named bigger than a neighbour of equal or higher rank: Littleton / Mineral Station (over Alameda Station, none).",
+   "measure": {
+    "outranked": [
+     {
+      "named": "Littleton / Mineral Station",
+      "unnamed": [
+       "Alameda Station"
+      ],
+      "shown": [
+       "none"
+      ]
+     }
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": null,
+   "set": "685",
+   "crop": "crops/names-uneven_0_line_C.png",
+   "link": "/?theme=light#8.90/39.80000/-104.97000"
+  },
+  {
+   "kind": "names-uneven",
+   "rule": "LB-09",
+   "level": null,
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "line:E",
+   "key": "names-uneven|0|line:E",
+   "severity": "note",
+   "text": "On line E, 2 stations are named bigger than a neighbour of equal or higher rank: Lincoln Station (over Alameda Station, none); RidgeGate Parkway Station (over Alameda Station, none).",
+   "measure": {
+    "outranked": [
+     {
+      "named": "Lincoln Station",
+      "unnamed": [
+       "Alameda Station"
+      ],
+      "shown": [
+       "none"
+      ]
+     },
+     {
+      "named": "RidgeGate Parkway Station",
+      "unnamed": [
+       "Alameda Station"
+      ],
+      "shown": [
+       "none"
+      ]
+     }
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": null,
+   "set": "685",
+   "crop": "crops/names-uneven_0_line_E.png",
+   "link": "/?theme=light#8.90/39.80000/-104.97000"
+  },
+  {
+   "kind": "names-uneven",
+   "rule": "LB-09",
+   "level": null,
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "line:T",
+   "key": "names-uneven|0|line:T",
+   "severity": "note",
+   "text": "On line T, 1 station is named bigger than a neighbour of equal or higher rank: Lincoln Station (over Alameda Station, none).",
+   "measure": {
+    "outranked": [
+     {
+      "named": "Lincoln Station",
+      "unnamed": [
+       "Alameda Station"
+      ],
+      "shown": [
+       "none"
+      ]
+     }
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "district-8.9",
+    "zoom": 8.9,
+    "lat": 39.8,
+    "lon": -104.97
+   },
+   "box": null,
+   "set": "685",
+   "crop": "crops/names-uneven_0_line_T.png",
+   "link": "/?theme=light#8.90/39.80000/-104.97000"
+  },
+  {
+   "kind": "names-uneven",
+   "rule": "LB-09",
+   "level": null,
+   "drawing": 0,
+   "theme": "light",
+   "viewport": "phone390",
+   "target": "line:C",
+   "key": "names-uneven|0|line:C",
+   "severity": "note",
+   "text": "On line C, 1 station is named bigger than a neighbour of equal or higher rank: Littleton / Mineral Station (over Alameda Station, none).",
+   "measure": {
+    "outranked": [
+     {
+      "named": "Littleton / Mineral Station",
+      "unnamed": [
+       "Alameda Station"
+      ],
+      "shown": [
+       "none"
+      ]
+     }
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "ridgegate-shot3",
+    "zoom": 9.3583,
+    "lat": 39.79534,
+    "lon": -105.01159
+   },
+   "box": null,
+   "set": "685",
+   "crop": "crops/names-uneven_0_line_C.png",
+   "link": "/?theme=light#9.36/39.79534/-105.01159"
+  }
+ ]
+}
