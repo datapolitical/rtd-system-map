@@ -5277,8 +5277,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       // The chips as drawn (held, below): centred on the station across the end, unless
       // that would lay the row over the name's text, in which case they stay under it (#547).
       const centred = (b) => [attachment.center[0] + b.at[0] - rowCx, attachment.center[1] + b.at[1] - (place.letters.reduce((s, x) => s + x.at[1], 0) / place.letters.length)];
-      const textTall = place.box[3] - place.box[1] - (2 * SIZES.nameLetter[sheet.id] + 5);
-      const textBox = [place.box[0] - 2, place.box[1] - 2, place.box[2] + 2, place.box[1] + textTall + 2];
+      const textBox = (() => { const tb = place.textBox ?? place.box; return [tb[0] - 2, tb[1] - 2, tb[2] + 2, tb[3] + 2]; })();
       const overText = m.end && place.letters.length && place.letters.some((b) => { const c = centred(b), r = SIZES.nameLetter[sheet.id]; return c[0] + r > textBox[0] && c[0] - r < textBox[2] && c[1] + r > textBox[1] && c[1] - r < textBox[3]; });
       const chipAt = (b) => (m.end && place.letters.length && !overText ? centred(b) : b.at);
       const reach = [place.box, ...place.letters.map((b) => { const r = SIZES.nameLetter[sheet.id], c = chipAt(b); return [c[0] - r, c[1] - r, c[0] + r, c[1] + r]; })];
@@ -5313,10 +5312,12 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
           // cannot be the test: it already includes the row's own room, so centring
           // would always count as covering it.
           const tall = place.box[3] - place.box[1] - (2 * r + 5);
-          // 2px of halo: a chip whose edge lands within the halo of the last glyph still
-          // covers it at drawn size (#445: the G chip over the "O" of "Jefferson CO",
-          // whose text rectangle ended 1px short of the glyph).
-          const text = [place.box[0] - 2, place.box[1] - 2, place.box[2] + 2, place.box[1] + tall + 2];
+          // The name's own text (its scored box), with a hair of halo: a chip centred
+          // beside the name can land on the first line's trailing letters from the side
+          // (#445: the G chip over the "O" of "Jefferson CO"). The full box cannot be
+          // the test: it already includes the row's own room below the text.
+          const tb = place.textBox ?? place.box;
+          const text = [tb[0] - 2, tb[1] - 2, tb[2] + 2, tb[3] + 2];
           const over = row.some((x) => {
             const c = [attachment.center[0] + x.at[0] - rc[0], attachment.center[1] + x.at[1] - rc[1]];
             return c[0] + r > text[0] && c[0] - r < text[2] && c[1] + r > text[1] && c[1] - r < text[3];
