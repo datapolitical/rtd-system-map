@@ -82,6 +82,13 @@ export const SHAPE_CONFIG = {
     bendDeg: 20, // the drawn line turns this much more than the real track does over the same stretch
     bends: 2, // this many such bends in a window
   },
+  // Kinds the current checks do not measure, kept here rather than silently dropped (docs/evaluation.md:
+  // an unmeasured criterion stays explicit; #604). Each says what a rider loses by the gap. Move a kind
+  // out when a rule ships with a pin and a plant.
+  acceptedUnmeasured: {
+    'mark-askew': 'A station mark not square to its track, or two marks of one station not parallel, can read as a platform or a line that is not there. shape-side judges which side a mark sits on, not its shape. The sheet station features carry a bearing and a tick bearing, so a rule is possible. Rider consequence: a rider following an askew mark boards at the wrong place or takes the wrong line.',
+    'terminal-outline-self-crossing': 'A terminal hall outline that crosses itself draws a bow-tie a rider reads as two overlapping buildings. No current check reads terminal polygons (3 in the data). The Classic/recall terminal-shape plant was caught 0 of 1 (qa/recall/baseline.json). Rider consequence: a bay or entrance looks to be where it is not, so a rider walks to the wrong door.',
+  },
   kept: {
     frequentMin: 15, // "frequent": a bus at least this often (headway in minutes at most this) ...
     quietMin: 30, // ... against "quiet": no more often than this
