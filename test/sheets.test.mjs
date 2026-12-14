@@ -2403,16 +2403,17 @@ test('unslivered slices every split piece from the original street, so later pie
   // SIDE runs beside the middle piece of Broadway, bowed east in the middle so it
   // leaves a stretch of Broadway uncovered, and comes back: that piece splits three
   // ways - covered, bare, covered. Slicing the later pieces from the first
-  // (shortened) piece would make them zero-length and lose them. snap -2: coverage is
-  // within slim+snap=6 px and runs part at reachPx=6, while the bow's excursion past
-  // slim stays under the 3*slim bulge tolerance.
+  // (shortened) piece would make them zero-length and lose them. With snap -2 the
+  // covered stretch is within slim+snap=6 px of Broadway, so the bow's apex at x=7
+  // is uncovered there, while a ladder ring gets no bulge tolerance and the apex must
+  // stay within slim=8 px of the kept street or `apart` rejects the whole ring.
   const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
   const out = unslivered([
     st('TRUNK', 'c15', [[0, 0], [0, 20]]),
     st('TRUNK', 'c15', [[0, 20], [0, 180]]),
     st('TRUNK', 'c15', [[0, 180], [0, 200]]),
     st('RUNG', 'c15', [[0, 20], [6, 20]]),
-    st('SIDE', 'c60', [[6, 20], [6, 86], [11, 100], [6, 114], [6, 180]]),
+    st('SIDE', 'c60', [[6, 20], [6, 86], [7, 100], [6, 114], [6, 180]]),
     st('RUNG', 'c15', [[6, 180], [0, 180]]),
     st('NEXT', 'c30', [[0, 200], [0, 210]]),
     st('SEXT', 'c30', [[6, 20], [16, 20]]),
