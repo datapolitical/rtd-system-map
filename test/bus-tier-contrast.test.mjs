@@ -25,7 +25,7 @@ test('every bus tier meets 3:1 against ground and road in both themes, steps sti
     const families = {
       bus: busInk(theme, 2, colors),
       express: expressInk(theme, 2),
-      airport: airportInk(theme, 2),
+      airport: airportInk(theme, 2, colors),
     };
     for (const [family, ink] of Object.entries(families)) {
       for (const cls of Object.keys(BUS_STEP)) {

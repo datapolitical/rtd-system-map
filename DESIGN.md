@@ -2849,11 +2849,24 @@ How it is built:
   by the build: `airportRoutes` and `AIRPORT_CATEGORY` in
   `scripts/lib/sheets.mjs`), never a list; today that is the AB and AT.
   Their streets are marked `airport` and drawn as any bus street of their
-  frequency in indigo (OKLCh hue 278°, `AIRPORT` in `style.js`): between the
-  bus blue and the E Line's purple, a little stronger than the blue so the
-  colour shows on a quiet line, and lifted a little lighter so it tells
-  from the E Line in the light theme. Never light blue: that is the A Line,
-  the airport train. Where it runs often it gets the same dashed spine as
+  frequency in indigo (OKLCh hue 278° for the frequent steps, `AIRPORT` in
+  `style.js`): between the bus blue and the E Line's purple, a little
+  stronger than the blue so the colour shows on a quiet line, and lifted a
+  little lighter so it tells from the E Line in the light theme. The quiet
+  step is a thin plain line with no band, spine or dash to strengthen it,
+  so its tone is set apart: its hue is derived from RTD's rail colours at
+  every build — the bus hue warmed 5° toward the violet rail hue bounding
+  the widest gap between rail hues, never within 25° of it — and in the
+  dark it sits a little darker (OKLab L −0.02), where a violet rail ink
+  is lifted toward its lightness. A quiet airport street, a part-time
+  (`tier: peak`) one included, then stands clear of every drawn rail line
+  where they meet (the screen check's E~bus-c60-airport-tier-peak finding,
+  dark at drawings 2 and 2.5, measured 13.6 CIEDE2000 before and 17.5
+  after), brighter than the detector's thresholds in normal and
+  colour-vision-simulated sight, with its 3:1 contrast against ground and
+  road kept. No line or route is named: the hue follows whatever rail
+  colours RTD gives. Never light blue: that is the A Line, the airport
+  train. Where it runs often it gets the same dashed spine as
   the express; along it, a small plane seen from above, nose along the line,
   on a disc of ground. Where an airport bus shares a street with the
   express, they are two lines side by side, as rail lines are (#346): the

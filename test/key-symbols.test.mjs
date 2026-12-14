@@ -150,8 +150,8 @@ test('express, airport, hall, numbers and stop swatches match their layers', () 
   assert.equal(row.swatch.line, ink.c15);
   assert.equal(row.swatch.wash, expressWash(theme).c15);
   const air = byId(at(3, theme), 'airport-plane');
-  assert.equal(air.swatch.line, airportInk(theme, 3).c15);
-  assert.equal(air.swatch.wash, airportWash(theme).c15);
+  assert.equal(air.swatch.line, airportInk(theme, 3, colors).c15);
+  assert.equal(air.swatch.wash, airportWash(theme, colors).c15);
   const hall = byId(at(3, theme), 'hall');
   assert.equal(hall.swatch.fill, PALETTES.light.hall);
   assert.equal(hall.swatch.edge, PALETTES.light.hallEdge);
