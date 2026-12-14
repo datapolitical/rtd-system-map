@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 // The #516 knot bounds, pinned: the pull toward a folded neighbour, the
 // merge-distance rounding, and a street's own-bend smoothing may each move a
@@ -44,7 +44,9 @@ test('filleted bend smoothing moves a point at most the metres cap (#516)', () =
   assert.ok(ample.some((p) => Math.min(...path.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))) > cap));
 });
 
-test('busStreets downtown is on-street at the Chris band after the bounds (#516)', () => {
+const HAS_STREETS = existsSync(new URL('../public/data/streets.geojson', import.meta.url));
+
+test('busStreets downtown is on-street at the Chris band after the bounds (#516)', { skip: !HAS_STREETS }, () => {
   // The regression, measured: drawn vertices against the raw street
   // centrelines downtown. Before the bounds (#516): max 124.5 m, 352 vertices
   // over 40 m off-street, 3 over 80 m at z11.75. The caps keep the pull,
