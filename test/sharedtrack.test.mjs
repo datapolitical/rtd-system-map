@@ -307,6 +307,30 @@ test('lines that share track are drawn on one path, so the gaps in a pack are ev
   assert.ok(worst < 0.2, `Y is on X's path: ${worst.toFixed(2)} m off at worst`);
 });
 
+test('whole-network ordering: a crossing joiner no longer separates partners that run on together (issue #16)', () => {
+  // A and B share track from the south. C crosses in from the west on
+  // shared track and out to the east, while B leaves west at the far
+  // end: per-pair ordering can leave C between A and B, separating the
+  // pair that ran together into the pack. The LOOM pass (lineorder.mjs)
+  // orders the whole network at once and puts C outside them, at no
+  // crossing cost: rail weights keep crossings at 0 / 0.
+  const lines = () => [
+    line('A', [[0, 0], [0, 20]]),
+    line('B', [[0, 0], [0, 16], [-6, 20]]),
+    line('C', [[-6, 4], [-2, 7], [0, 8], [0, 16], [6, 20]]),
+  ];
+  const before = sharedTrack(lines(), [], { orderPass: false });
+  assert.equal(before.orderScore.before.separation, 1, 'step 4 alone separates A and B with C between them');
+  assert.equal(Math.abs(east(atY(before.pieces, 'A', 12)[0]) - east(atY(before.pieces, 'B', 12)[0])), 2, 'without the pass C sits between A and B');
+  const { pieces, orderScore } = sharedTrack(lines());
+  assert.equal(orderScore.before.separation, 1);
+  assert.equal(orderScore.after.separation, 0, 'the pass removes the separation');
+  assert.equal(orderScore.after.same, 0, 'rail crossings stay 0 / 0');
+  assert.equal(orderScore.after.fork, 0);
+  assert.ok(orderScore.moves >= 1, 'the pass moved a line');
+  assert.equal(Math.abs(east(atY(pieces, 'A', 12)[0]) - east(atY(pieces, 'B', 12)[0])), 1, 'A and B are partners again, C outside');
+});
+
 test('where a line of a pack ends, the lines that run on take their places abreast of its end', () => {
   // X and Y share track from the south; Y ends 10 km up and X runs on.
   const { pieces } = sharedTrack([line('X', [[0, 0], [0, 20]]), line('Y', [[0, 0], [0, 10]])]);

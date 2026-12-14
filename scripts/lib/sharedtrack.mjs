@@ -9,6 +9,8 @@
 // rounded, so the map looks drawn on purpose (DESIGN.md, "It looks
 // designed").
 
+import { RAIL_WEIGHTS, improveOrders, scoreOrders } from './lineorder.mjs';
+
 // Lines this close are on the same track (RTD's lines run 0 to 15 m apart).
 const SHARED_METERS = 20;
 // Points are compared this often along each line.
@@ -99,7 +101,7 @@ const STATION_CLEAR_PX = 16;
  * `stations` are [lon, lat] points no line is eased past, and letters keep
  * off.
  */
-export function sharedTrack(features, stations = []) {
+export function sharedTrack(features, stations = [], { orderWeights = RAIL_WEIGHTS, orderPass = true } = {}) {
   const origin = centerOf(features);
   const project = ([lon, lat]) => [(lon - origin[0]) * origin.kx, (lat - origin[1]) * origin.ky];
   const unproject = ([x, y]) => [round(x / origin.kx + origin[0]), round(y / origin.ky + origin[1])];
@@ -243,6 +245,71 @@ export function sharedTrack(features, stations = []) {
     place.order = [...place.routes].sort((a, b) => rank(a) - rank(b) || place.score.get(a) - place.score.get(b) || a.localeCompare(b));
   }
 
+  // Whole-network ordering (issue #16, LOOM's idea): the per-pair ranking
+  // above orders each linked group of places on its own. Now order the
+  // whole network at once -- each place a bundle, each handover between
+  // consecutive places along a line a node -- and hill-climb the orders
+  // against LOOM's penalty before slots are assigned. Rail runs at
+  // 0 / 0 / 1 (lineorder.mjs): separations may fall, crossings may not
+  // rise, and a line ending at a place stays at its edge (no-stubs).
+  // `orderScore` on the return value carries the before/after penalty.
+  const orderBundles = places.map((place, id) => ({
+    id,
+    order: [...place.order],
+    // A line whose run here has nothing before (after) it ends at this
+    // place's start (end); the lines running on past that end are those
+    // whose runs here do have a run before (after) them.
+    terminating: place.routes.flatMap((route) => {
+      const mine = place.runs.filter((r) => r.line.route === route);
+      const ends = [];
+      if (mine.some((r) => !r.before)) {
+        ends.push({
+          line: route,
+          continuing: place.routes.filter((other) => other !== route && place.runs.some((r) => r.line.route === other && r.before)),
+        });
+      }
+      if (mine.some((r) => !r.after)) {
+        ends.push({
+          line: route,
+          continuing: place.routes.filter((other) => other !== route && place.runs.some((r) => r.line.route === other && r.after)),
+        });
+      }
+      return ends;
+    }),
+  }));
+  const placeId = new Map(places.map((place, id) => [place, id]));
+  const handovers = new Map();
+  for (const first of runs.filter((r) => !r.before)) {
+    const chain = [];
+    for (let run = first; run; run = run.after) if (run.place) chain.push(run);
+    for (let i = 1; i < chain.length; i++) {
+      const [a, b] = [chain[i - 1], chain[i]];
+      if (a.place === b.place) continue;
+      const sense = a.flipped === b.flipped ? 1 : -1;
+      const kind = a.after === b ? 'together' : 'apart';
+      const key = `${placeId.get(a.place)}|${placeId.get(b.place)}|${sense}|${kind}`;
+      const handover = handovers.get(key) ?? {
+        a: placeId.get(a.place),
+        b: placeId.get(b.place),
+        sense,
+        kind,
+        lines: new Set(),
+      };
+      handover.lines.add(a.line.route);
+      handovers.set(key, handover);
+    }
+  }
+  const orderHandovers = [...handovers.values()].map((h) => ({ ...h, lines: [...h.lines] }));
+  const orderStarted = performance.now();
+  const orderScore = { before: scoreOrders(orderBundles, orderHandovers, orderWeights), after: null, moves: 0, ms: 0 };
+  if (orderPass && places.length) {
+    const improved = improveOrders(orderBundles, orderHandovers, orderWeights);
+    improved.orders.forEach((order, id) => Object.assign(places[id], { order }));
+    orderScore.after = improved.after;
+    orderScore.moves = improved.moves;
+  } else orderScore.after = orderScore.before;
+  orderScore.ms = Math.round((performance.now() - orderStarted) * 10) / 10;
+
   for (const run of runs) {
     const members = run.place?.order;
     run.slot = members ? members.indexOf(run.line.route) - (members.length - 1) / 2 : 0;
@@ -313,7 +380,7 @@ export function sharedTrack(features, stations = []) {
       },
     };
   });
-  return { pieces, letters };
+  return { pieces, letters, orderScore };
 }
 
 // Lines that end side by side end together (DESIGN.md, "Shared track"). Each

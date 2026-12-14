@@ -74,18 +74,25 @@ test('hill-climb puts a turning line on the outside of the pack (the Federal & C
 });
 
 test('hill-climb never puts a terminating line mid-pack, however much a crossing would fall', () => {
-  // A and B both end at this bundle, at its two edges. A leaves to the
-  // right: fixing its fork crossing by moving it inward (or by pushing B
-  // inward to free the far edge) would stub a terminating line mid-pack.
+  // A and B both end at this bundle (at its edges) and both leave to the
+  // right at the far end, while C and D run on. Only one of A, B can sit
+  // at the right-hand edge, so one of them must cross C and D to leave:
+  // 2 fork crossings, periphery clean. Putting the other mid-pack
+  // ([C, A, D, B]) would halve the crossings, and with periphery cheap
+  // (1) against crossings (10) a weighted-only pass would take it.
+  // No-stubs is a hard rule, so the crossing is left standing.
   const bundles = [
-    { id: 'a', order: ['A', 'C', 'B'], terminating: ['A', 'B'] },
-    { id: 'b', order: ['B', 'C'] },
+    { id: 'a', order: ['A', 'C', 'D', 'B'], terminating: ['A', 'B'] },
+    { id: 'b', order: ['C', 'D'] },
   ];
-  const handovers = [{ a: 'a', b: 'b', lines: ['B', 'C'], exits: [{ line: 'A', side: 1 }] }];
+  const handovers = [{ a: 'a', b: 'b', lines: ['C', 'D'], exits: [{ line: 'A', side: 1 }, { line: 'B', side: 1 }] }];
   const weights = { same: 10, fork: 10, separation: 1, periphery: 1 };
   const { orders, after } = improveOrders(bundles, handovers, weights);
-  assert.deepEqual(orders.get('a'), ['A', 'C', 'B'], 'no-stubs holds: A and B stay at the edges');
-  assert.equal(after.periphery, 0);
+  const order = orders.get('a');
+  assert.ok(order[0] === 'A' || order.at(-1) === 'A', `A stays at an edge: ${order.join(' ')}`);
+  assert.ok(order[0] === 'B' || order.at(-1) === 'B', `B stays at an edge: ${order.join(' ')}`);
+  assert.equal(after.periphery, 0, 'no terminating line is stubbed mid-pack');
+  assert.equal(after.fork, 2, 'the unavoidable crossing is left, not bought off with a stub');
 });
 
 test('rail weights 0/0/1: the pass must not buy a separation with a crossing', () => {
@@ -103,7 +110,10 @@ test('rail weights 0/0/1: the pass must not buy a separation with a crossing', (
   assert.ok(after.same <= before.same, `same-segment crossings ${before.same} -> ${after.same}`);
   assert.ok(after.fork <= before.fork);
   assert.ok(after.weighted <= before.weighted);
-  assert.deepEqual(orders.get('a'), ['A', 'B', 'C']);
+  // The one clean fix aligns the first bundle with the second; every
+  // cheaper-looking shuffle that raises the crossing count is refused.
+  assert.deepEqual(orders.get('a'), ['A', 'C', 'B']);
+  assert.deepEqual(orders.get('b'), ['A', 'C', 'B']);
 });
 
 test('the pass is deterministic: the same graph gives the same orders twice', () => {
