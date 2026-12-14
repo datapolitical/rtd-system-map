@@ -93,7 +93,18 @@ export const placeKind = (p) => (p.class !== 'TS' && p.spaces > 0 ? 'Park-n-Ride
  * is directory.json, `facilities` and `stops` are GeoJSON. Stops that are a station's platforms
  * are left to the station.
  */
-export function buildIndex({ directory = null, facilities = null, stops = null } = {}) {
+export function buildIndex({ directory = null, facilities = null, stops = null, routeFeatures = null } = {}) {
+  // Variant codes from the shipped routes.geojson (`gtfs`: "228A 228F" for the 228) as well as
+  // directory aliases (#696): so search finds a variant code even on a data build made before
+  // directory.json carried `aliases`. Derived here, never hardcoded.
+  const published = new Map();
+  for (const f of routeFeatures ?? []) {
+    const props = f?.properties ?? {};
+    if (!props.route || !props.gtfs) continue;
+    const set = published.get(String(props.route)) ?? new Set();
+    for (const c of String(props.gtfs).split(/\s+/).filter(Boolean)) set.add(c);
+    published.set(String(props.route), set);
+  }
   const modeOf = new Map((directory?.routes ?? []).map((r) => [r.route, r]));
   // A route as a card shows it: its mode, and a rail line's colour, from the directory.
   const asRoutes = (codes) => [...new Set(codes)].sort(natural).map((route) => {
@@ -106,8 +117,9 @@ export function buildIndex({ directory = null, facilities = null, stops = null }
     alias: r.code ? fold(r.code) : null, // RTD's map code for the route ("BOND" for the Bound)
     // The variant codes RTD publishes for this route ("228A" for the 228, from the build's
     // directory aliases, #696): each is this route under the name a timetable prints.
-    variants: (r.aliases ?? []).map((a) => ({ text: String(a), fold: fold(a) })),
-    words: wordsOf(`${r.route} ${(r.aliases ?? []).join(' ')} ${r.mode === 'rail' ? 'line light rail' : ''} ${r.name ?? ''}`),
+    variants: [...new Set([...(r.aliases ?? []), ...[...(published.get(String(r.route)) ?? [])].filter((c) => c !== String(r.route) && c !== r.code)])]
+      .map((a) => ({ text: String(a), fold: fold(a) })),
+    words: wordsOf(`${r.route} ${(r.aliases ?? []).join(' ')} ${[...(published.get(String(r.route)) ?? [])].join(' ')} ${r.mode === 'rail' ? 'line light rail' : ''} ${r.name ?? ''}`),
     goes: wordsOf((r.goes ?? []).map((g) => g.name).join(' ')),
   }));
   const stations = (directory?.stations ?? []).map((s) => ({

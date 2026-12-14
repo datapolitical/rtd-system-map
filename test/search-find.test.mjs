@@ -242,7 +242,7 @@ test('real stations typed by part of their name lead the lines and buses (#549)'
 // (routes.geojson, `gtfs`: "FF1 FF2 ..." for the FF line) finds its grouped route first.
 test('every published variant code on the real build finds its route first (#696)', { skip: realSkip }, () => {
   const directory = readReal('directory.json');
-  const real = buildIndex({ directory, facilities: readReal('facilities.geojson'), stops: readReal('stops.geojson') });
+  const real = buildIndex({ directory, facilities: readReal('facilities.geojson'), stops: readReal('stops.geojson'), routeFeatures: readReal('routes.geojson').features });
   const byRoute = new Map(directory.routes.map((r) => [r.route, r]));
   const published = new Map(); // drawn route -> its GTFS codes, from the built routes
   for (const f of readReal('routes.geojson').features) {
