@@ -1244,7 +1244,7 @@ export function letters(lines, marks, sheet) {
           // needs only its own radius plus a hair from a bar's end, its edge still clear.
           const discClear = SIZES.letterDisc[sheet.id] + 2;
           for (let i = a + 1; i < b; i++) {
-            if (!fits(i, false, discClear)) continue;
+            if (!fits(i, false, discClear) || !bars.every((bar) => nearest(bar, pts[i]).d >= discClear)) continue;
             const r = room(pts[i]);
             if (r > bestRoom) { bestRoom = r; best = i; }
           }
