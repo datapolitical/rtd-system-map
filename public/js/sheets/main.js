@@ -1133,6 +1133,7 @@ function slotFree(slot, stops) {
 // never while the map moves.
 function slotSourceEntries() {
   if (!keySlotCode) return { station: [], place: [], hall: [], landmark: [], routes: [] };
+  const { stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } = keySlotCode;
   const n = activeDrawing().id;
   const sheetSource = `sheet-${n}`;
   const project = (c) => map.project(c);
