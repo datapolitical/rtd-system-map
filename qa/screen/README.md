@@ -227,6 +227,35 @@ remembered. A run that captured nothing is an error and an alert, never an empty
 - `score.mjs` prints recall by kind with denominators, default scan and pointed scan separately,
   and false alarms on controls; `baseline.json` is a ratchet for CI, run on saved records.
 
+### Live and Go: the marks the screen suite never sees (`live.mjs`)
+
+The capture opens the map with Live off, so no detector above ever sees a vehicle or an alert. `live.mjs` opens the
+same page with Live (or Go) on, against REAL data (the local relay, whose feed is RTD's own), and judges by pixels:
+
+- `live-vehicle-off`: a reported vehicle's body ink is not at its reported position (or is missing);
+- `live-vehicle-extra`: live ink that no reported vehicle or alert explains;
+- `live-heading-off`: a drawn pointer's ink points away from the bearing the page drew it with;
+- `live-alert-off`: an alert badge's ink is not at its anchor plus the offset the page chose (judged at z14+, where
+  the badge is at its size cap, so the offset is exact);
+- `live-dominates`: a station or place name's glyphs mostly under alert ink, or too much of the screen inked.
+
+The passes are paint-only, like the rest of the suite: `L` keeps Live's own marks on black (`keep` picks vehicle
+bodies, pointers or alert badges), `C` keeps the labels. Nothing is moved to judge it. Every position is the
+relay's own: the run waits until the page has drawn exactly the relay's last snapshot, then freezes the feed
+(context offline) so nothing changes under a measurement. Plants (a vehicle moved or hidden, an alert moved) prove
+each detector catches one; the clean view must raise none. `--pin` runs a Live-on pin from `pins.json`'s `livePins`
+(the 524 next-stop arrow case, pinned at its camera and theme).
+
+```
+npm run check:screen:live -- --url URL                 # Live at 3 zooms x 2 themes, Go x 2 themes
+npm run check:screen:live -- --url URL --plants        # the clean view, then each planted fault
+npm run check:screen:live -- --url URL --pin 524       # one live pin, at its camera and theme
+```
+
+Output under `qa/.scratch/screen/live`: per view `rider.png`, `L.png`, `P.png`, `Z.png`, `C.png`, `record.json`,
+and the planted runs' pictures; `summary.json` holds the findings and each plant's before/after distance.
+Thresholds live in `LIVE_T` (live.mjs), each with the reason it has its value.
+
 ## Where it runs
 
 - Real-browser captures run on the Mac through the Mac job queue (WebKit and Chromium with a
