@@ -419,7 +419,16 @@ zoomButtons();
 for (const [button, direction] of [[out, -1], [closer, 1]]) {
   let tappedAt = -Infinity;
   const move = () => {
-    const zoom = clampZoom((target ?? map.getZoom()) + direction);
+    let zoom = clampZoom((target ?? map.getZoom()) + direction);
+    // Land mid-band, not on a drawing's edge: labels new to the drawing grow
+    // from its zoom to zoom+0.5 (style.js smoothLayer), so resting exactly on
+    // the edge left every new name and number at grow-start size (#508,
+    // Principle 2). Pinch grow is untouched.
+    const drawing = drawingAt(zoom);
+    // Only at or past the drawing's edge: below the first drawing (clamped at
+    // LOWEST, where drawingAt falls back to it) a zoom-out must stay clamped
+    // out, not bump back in by over a level (clamp test, steps.spec.mjs).
+    if (zoom >= drawing.zoom && zoom - drawing.zoom < 0.5) zoom = clampZoom(drawing.zoom + 0.5);
     map.easeTo({ zoom, around: direction > 0 && openingZoom ? hub : undefined, duration: 380 }, { zoomControl: true });
     target = map.isMoving() ? zoom : null;
   };
@@ -1048,7 +1057,7 @@ function slotRect(slot) {
   const bottomAnchor = keyBottomAnchor({
     tipVisible: Boolean(document.querySelector('#locate-tip:not([hidden])')),
     locateTop,
-    statusTop: statusEl?.textContent.trim() ? statusEl.getBoundingClientRect().top : null,
+    statusTop: Math.min(statusEl?.textContent.trim() ? statusEl.getBoundingClientRect().top : Infinity, document.querySelector('#locate-recovery:not([hidden])')?.getBoundingClientRect().top ?? Infinity) === Infinity ? null : Math.min(statusEl?.textContent.trim() ? statusEl.getBoundingClientRect().top : Infinity, document.querySelector('#locate-recovery:not([hidden])')?.getBoundingClientRect().top ?? Infinity),
     tipTop: document.querySelector('#locate-tip:not([hidden])')?.getBoundingClientRect().top ?? null,
     stepsTop: steps.top,
   }) - box.top; // key clears the locate button (and any status pill/tip) above #steps
@@ -1259,7 +1268,7 @@ if (keyBox) {
   // the key so it never sits under any of them (PR #394 review, serious).
   for (const [sel, opts] of [['#locate-status', { childList: true, characterData: true }],
     ['#locate-tip', { attributes: true, attributeFilter: ['hidden'], childList: true }],
-    ['#locate-off', { attributes: true, attributeFilter: ['hidden'] }],
+    ['#locate-off', { attributes: true, attributeFilter: ['hidden'] }], ['#locate-recovery', { attributes: true, attributeFilter: ['hidden'] }],
     // Go's line appears and changes without a map move (#400): re-place the key then,
     // or it stays printed over by the stack it has just grown under.
     ['#go-line', { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, characterData: true }]]) {

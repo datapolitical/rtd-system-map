@@ -170,7 +170,7 @@ test('every script the pages run parses as a module (#152: a name declared twice
 });
 
 test('continuous drawings have exclusive bands, tiled sources and continuous rail pitch', async () => {
-  const { DRAWINGS, SHEETS, drawingAt, sheetStyle } = await import('../public/js/sheets/style.js');
+  const { DRAWINGS, SHEETS, drawingAt, drawingTileZooms, sheetStyle } = await import('../public/js/sheets/style.js');
   const { SIZES } = await import('../scripts/lib/sheets.mjs');
   const { validateStyleMin, createPropertyExpression, latest } = await import('@maplibre/maplibre-gl-style-spec');
   assert.deepEqual(DRAWINGS.map((d) => d.zoom), [8.75, 10, 11, 12, 13, 14, 15, 16]);
@@ -196,7 +196,9 @@ test('continuous drawings have exclusive bands, tiled sources and continuous rai
         assert.equal(source.type, 'vector');
         assert.ok(source.minzoom <= source.maxzoom);
         if (i) assert.ok(source.minzoom <= Math.floor(at.zoom) - 1, 'tiles can start loading before the boundary');
-        assert.equal(source.maxzoom, next ? Math.ceil(next.zoom) - 1 : Math.floor(at.zoom), 'tiles retain precision through the last served zoom');
+        // 4a1bdc8b (#523, #532): only wide drawings (zoom ≤12) are cut a level finer,
+        // to the last whole zoom they serve; closer drawings cut one under their own.
+        assert.equal(source.maxzoom, drawingTileZooms(at).maxzoom, 'tiles retain precision through the last served zoom');
       }
       const zoom = at.zoom + 0.5;
       const width = read(rail.paint['line-width'], latest.paint_line['line-width'], zoom);
