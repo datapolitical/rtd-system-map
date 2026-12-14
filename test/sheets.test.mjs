@@ -1437,6 +1437,29 @@ test('on sheet 3 a corner is rounded on the ground, not most of a block: the cur
   assert.ok(worst < 1.2, `drawn line strays ${worst.toFixed(2)} px off its streets at the corner (uncapped 6 px radius it is over 2 px)`);
 });
 
+test('on sheet 3 a turnaround sweep stays within metres of its street, not the rail clearance in pixels (#516)', () => {
+  // The sweep that smooths a turnaround bow is the drawing's own: bounded only
+  // by the rail clearance (14.4 px at zoom 14, ~53 m) it redrew FreeRide at
+  // Union half a block off the street it runs on. Bounded on the ground
+  // (busSweepMetres), a bow whose sweep would stray farther keeps its own path.
+  const street = (coords) => line({ mode: 'bus', cls: 'c15', routes: '1', n: 2, hw: 15, zoom: 'near' }, coords);
+  // A bow close to its sweep: the sweep strays ~13 px from it, inside the old
+  // 14.4 px rail-clearance bound but outside 20 m (~5 px) on the ground.
+  const bow = [[0, 0], [-3, -20], [30, -45], [50, -55], [70, -48], [90, -25], [100, 0]];
+  const data = { routes: all([]), stations: all([]), terminals: null, streets: all([
+    street(bow.map(([x, y]) => at3(x, y))), street([[0, 0], [100, 0]].map(([x, y]) => at3(x, y))),
+  ]) };
+  const bus = drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus' && f.geometry.type === 'LineString');
+  assert.ok(bus.length, 'the streets are drawn');
+  const arms = [bow, [[0, 0], [100, 0]]].flatMap((path) => path.slice(1).map((p, i) => [path[i], p]));
+  let worst = 0;
+  for (const f of bus) for (const c of f.geometry.coordinates) {
+    const p = toPx(c, near.zoom).map((v, i) => v - origin3[i]);
+    worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
+  }
+  assert.ok(worst < 6, `drawn line strays ${worst.toFixed(2)} px off its streets (the old rail-clearance bound let its sweep stray ~10 px)`);
+});
+
 test("a turnaround's bow is drawn in one sweep: no bulge or pinch from the route data", () => {
   // A straight way back between two corners, and a bow out that bulges and pinches.
   const bow = [[0, 0], [-10, -20], [5, -45], [-5, -60], [20, -80], [60, -85], [100, 0]];
