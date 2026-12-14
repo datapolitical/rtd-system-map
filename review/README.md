@@ -5,9 +5,11 @@ opens it on his phone over the tailnet (the address is `RTD_REVIEW_ORIGIN` in
 the service's settings, below; `shotctl publish` prints it).
 
 - **To review:** a session posts a review request: what it needs from Chris
-  (`ask`), optional one-tap **choices** shown as big buttons right under the
-  question, then before/after pictures (tap to flip), plain items and links.
-  Every item has its own comment box, and the review as a whole has one.
+  (`ask`), the checks' verdict for the build the pictures show (`evaluate`,
+  from `npm run evaluate`), optional one-tap **choices** shown as big buttons
+  right under the question, then before/after pictures (tap to flip), plain
+  items and links. Every item has its own comment box, and the review as a
+  whole has one.
 - **Issues:** open GitHub issues that name a place on the live map, with a
   picture of each place as its link opens it now. `issues_sync.py` fills the
   tab on a timer (below).
@@ -23,8 +25,8 @@ session at its next tool call through a Claude Code hook (`hook.py`).
 CTL="review/.venv/bin/python review/shotctl.py"   # or the absolute path the hook prints
 $CTL list                                  # what is waiting, open reviews, their choices and picks
 $CTL done NAME_OR_COMMENT_ID --note "..."  # handled; the note is shown to Chris as your reply
-$CTL publish path/to/manifest.json         # post a review request
-$CTL ask --title "..." --ask "..." [--text "..."] a.png b.png   # quick one-item review request
+$CTL publish path/to/manifest.json [--evaluate path/to/evaluate.json]  # post a review request
+$CTL ask --title "..." --ask "..." [--text "..."] [--evaluate path/to/evaluate.json] [--measured "..."] a.png b.png   # quick one-item review request
 $CTL close REVIEW_ID --note "..."          # finished with a review request
 $CTL release ID                            # make the hook announce it again
 ```
@@ -38,6 +40,23 @@ review tab counts only requests still waiting on him; answered ones move to
 "You've answered". Closing one (`close --note`) should say what happened to
 each of his comments and picks.
 
+Every review request also carries the evaluated version's one verdict from
+`npm run evaluate` (#607): the manifest needs `commit` (the 40-hex build
+commit the pictures were captured from) and an embedded `evaluate` block
+(`verdict`, its `commit`, the Accurate/Legible/Smooth `gates`, the
+`failing` rules in plain words, optionally the report `fingerprint` and a
+`url` to the full report). `shotctl publish` refuses a manifest without
+them, or whose verdict commit does not match the pictures' build, and the
+refusal names the missing report and the `npm run evaluate` command.
+`--evaluate evaluate.json` derives the block from the report
+(`qa/.scratch/evaluation/verdict/evaluate.json` by default) instead of
+carrying it by hand; `ask` takes the same flag. The page shows the verdict
+beside the pictures: the overall word, each gate, the failing rules in
+plain words, the build commit and a link to the full report when there is
+one. An item whose ask was measured carries that value as `measured`, shown
+with the ask instead of prose alone. Reviews published before this have no
+verdict and list and show as before.
+
 Manifest format (plain text throughout; links must be https; image paths are
 relative to the manifest; item ids are unique `a-z0-9-`; `choices` are 2 to 8
 different short labels):
@@ -47,6 +66,12 @@ different short labels):
   "title": "Which look for the frequent buses?",
   "ask": "Tap the look you want. Comment under any picture that still looks wrong.",
   "choices": ["Blue", "Ink", "Tint"],
+  "commit": "<40-hex build commit the pictures show>",
+  "evaluate": {"verdict": "fail", "commit": "<same commit>",
+               "gates": {"Accurate": "pass", "Legible": "unmeasured", "Smooth": "fail"},
+               "failing": ["Smooth: a tap took over a second to answer"],
+               "fingerprint": "<evaluate.json fingerprint.report>",
+               "url": "https://.../evaluate.md"},
   "intro": "Tap a picture to flip between before and after.",
   "status": "Prototypes on the sheets branch, not live.",
   "links": [{"label": "Issue #117", "url": "https://github.com/..."}],
@@ -55,8 +80,9 @@ different short labels):
       {"id": "blue-10-light", "title": "Opening view, light", "text": "...",
        "before": "img/now.jpg", "after": "img/blue.jpg",
        "links": [{"label": "Open on the live map", "url": "https://rtd-system-map.pages.dev/#10/39.74/-104.99"}]},
-      {"id": "names", "title": "Lines strike through names", "ask": "Fix this first?",
-       "choices": ["Yes", "Later"], "images": ["img/a.png"]},
+       {"id": "names", "title": "Lines strike through names", "ask": "Fix this first?",
+        "measured": "3 of 40 sampled names still touch a line.",
+        "choices": ["Yes", "Later"], "images": ["img/a.png"]},
       {"id": "plain-item", "title": "Text only, still commentable"}
     ]}
   ]

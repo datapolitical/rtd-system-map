@@ -137,6 +137,16 @@ npm run evaluate -- --url URL --with drawn-checks,accuracy
   pre-drawing data, and a deleted station is a `missing-station` finding. The
   `stray-stop` 12-pixel envelope stays a diagnostic, not a gate, until it is
   triaged.
+- A review request carries that version's one verdict beside its pictures
+  (#607): the manifest embeds the overall word, the three gates, the failing
+  rules in plain words and the build commit, and `shotctl publish` refuses
+  one without them or with a verdict whose commit does not match the build
+  the pictures show — the refusal names the missing report and this command.
+  `shotctl publish --evaluate evaluate.json` (and `shotctl ask --evaluate`)
+  derives the summary from the report instead of carrying it by hand; an
+  item whose ask was measured carries the value as `measured`. The review
+  page shows the gates, the failing rules, the commit and a link to the
+  full report.
 
 ## The screen suite
 
