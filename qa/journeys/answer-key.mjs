@@ -359,18 +359,28 @@ export function windowHeadway(feed, route, { dateYmd, window = [9 * 3600, 15 * 3
       }
     }
   }
-  let best = null;
-  for (const [direction, byStopMap] of byDirection) {
-    for (const [stop, times] of byStopMap) {
+  // Per direction, the busiest stop's median gap is the direction's
+  // headway (a short-turn stop that only some trips call at must not
+  // set it — Run 3: route 10 on Sunday is every 30 min at its busy
+  // stops, 61 min at a sparse one); the route takes the worse direction.
+  const perDirection = [];
+  for (const direction of [...byDirection.keys()].sort()) {
+    const byStopMap = byDirection.get(direction);
+    let dirBest = null;
+    for (const stop of [...byStopMap.keys()].sort()) {
+      const times = byStopMap.get(stop);
       const sorted = [...times].sort((a, b) => a - b);
       const gaps = sorted.slice(1).map((t, i) => t - sorted[i]);
       const headway = gaps.length ? Math.round(median(gaps) / 60) : null;
       const candidate = { direction, stopId: stop, departures: sorted.length, headwayMinutes: headway };
-      if (!best || (candidate.headwayMinutes ?? Infinity) > (best.headwayMinutes ?? Infinity) ||
-          ((candidate.headwayMinutes ?? Infinity) === (best.headwayMinutes ?? Infinity) && candidate.departures > best.departures) ||
-          ((candidate.headwayMinutes ?? Infinity) === (best.headwayMinutes ?? Infinity) && candidate.departures === best.departures &&
-            (`${candidate.direction}|${candidate.stopId}`.localeCompare(`${best.direction}|${best.stopId}`) < 0))) best = candidate;
+      if (!dirBest || candidate.departures > dirBest.departures ||
+          (candidate.departures === dirBest.departures && (candidate.headwayMinutes ?? Infinity) < (dirBest.headwayMinutes ?? Infinity))) dirBest = candidate;
     }
+    if (dirBest) perDirection.push(dirBest);
+  }
+  let best = null;
+  for (const candidate of perDirection) {
+    if (!best || (candidate.headwayMinutes ?? Infinity) > (best.headwayMinutes ?? Infinity)) best = candidate;
   }
   return best ? { routeId, routeName: record?.name ?? route, dateYmd, ...best } : { routeId, routeName: record?.name ?? route, dateYmd, direction: null, stopId: null, departures: 0, headwayMinutes: null };
 }
@@ -935,11 +945,18 @@ const isSubset = (a, b) => [...a].every((t) => b.has(t));
  * as terminal labels and extra/ambiguous as the rider's own strings.
  */
 export function matchTerminalEnds(gotList, terminals) {
-  const prepared = (terminals ?? []).map((t) => ({
-    id: t.id ?? t.stationId ?? t.name,
-    label: t.name ?? t.stationName ?? t.id ?? t.stationId ?? '',
-    tokenSets: (t.names ?? [t.name ?? t.stationName]).map(endTokens).filter((s) => s.size),
-  }));
+  const prepared = (terminals ?? []).map((t) => {
+    // A "via …" headsign alias describes routing, not the terminal's
+    // name: its tokens must not make another terminal's plain name
+    // ("Evans") ambiguous with this one (Run 3 exploration, route 21).
+    const aliases = t.names ?? [t.name ?? t.stationName];
+    const usable = aliases.filter((n) => !/\bvia\b/i.test(String(n)));
+    return {
+      id: t.id ?? t.stationId ?? t.name,
+      label: t.name ?? t.stationName ?? t.id ?? t.stationId ?? '',
+      tokenSets: (usable.length ? usable : aliases).map(endTokens).filter((s) => s.size),
+    };
+  });
   const identified = [];
   const extra = [];
   const ambiguous = [];
