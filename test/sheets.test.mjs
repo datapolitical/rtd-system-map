@@ -607,6 +607,28 @@ test('a street is labelled with its whole list, only where the list fits, and la
   assert.deepEqual(inOrder(['FreeRide', '15L', '120X', '9', '15', 'FF']), ['9', '15', '15L', '120X', 'FF', 'FreeRide']);
 });
 
+test('a homeless list is set grown only where its glyph carries every route it names (#321)', () => {
+  const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
+  const wide = (s, rows = 1) => (rows > 1 ? 46 : String(s.routes).split(' ').join(', ').length * 4.25 + 8);
+  // One street: a placed label at 32, then runs whose places fall within 170 of it
+  // or of the label at 275. The 133 list's own run (112-143) is too short, and the
+  // subset run after it bends, so neither is set spaced; grown from the 133 run its
+  // glyph (112-218) carries AT, clear of the 35 label's glyph (10-54).
+  const chain = [
+    st(0, 64, '35 83D'), st(64, 112, '35 83D 83L'), st(112, 143, '133 135 139 483 AT'),
+    st(143, 180, '133 135 139 483'), { routes: '133 135 139 483', cls: 'c15', n: 1, path: [[180, 0], [218, 12]] },
+    { routes: '135 139 483', cls: 'c15', n: 1, path: [[218, 12], [332, 12]] },
+  ];
+  const runs = labelRuns(chain, 170, wide);
+  const homeless = runs.filter((r) => r.routes === '133 135 139 483 AT');
+  assert.equal(homeless.length, 1, 'the homeless list is set once, grown along its stretch');
+  assert.equal(homeless[0].homeless, true, 'and tagged for the page (#321)');
+  assert.ok(runs.some((r) => r.routes === '35 83D'), 'the spaced neighbour keeps its label');
+  // Grown the other way its glyph would carry no AT: no label may name AT there.
+  const east = labelRuns([...chain.slice(0, 3), st(143, 343, '133 135 139 483')], 170, wide);
+  assert.equal(east.filter((r) => r.routes === '133 135 139 483 AT').length, 0, 'a glyph missing a named route sets nothing');
+});
+
 const st = (path, more = {}) => ({ cls: 'c15', routes: '1', n: 1, hw: 15, path, ...more });
 const tips = (list) => list.flatMap((s) => [s.path[0], s.path.at(-1)]);
 const meets = (list, p) => tips(list).filter((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.1).length;
@@ -790,7 +812,7 @@ test('route numbers are set beside their street, clear of its ink, on every shee
   const { sheetStyle, BUS_WIDTH, NUMBER_SIZE, numberOffset } = await import('../public/js/sheets/style.js');
   for (const theme of ['light', 'dark']) {
     const layers = sheetStyle(theme).layers.filter((l) => l.id.includes('bus-number'));
-    assert.equal(layers.length, 3, 'sheets 2 to 4 number their streets');
+    assert.equal(layers.length, 6, 'sheets 2 to 4 number their streets, plain lists and homeless ones (#321)');
     for (const l of layers) assert.ok(l.layout['text-offset'], 'each sets its numbers off the line');
   }
   for (const n of [2, 3, 4]) for (const [cls, width] of Object.entries(BUS_WIDTH[n])) {
@@ -1584,6 +1606,20 @@ test('a list too long for one row is stacked in two beside a straight street, tu
     assert.equal(layer.layout['symbol-placement'] ?? 'point', 'point');
     assert.deepEqual(layer.layout['text-rotate'], ['get', 'angle']);
     assert.equal(layer.layout['text-rotation-alignment'], 'map');
+  }
+});
+
+test('a homeless list is set on its own page layer, allowed over padding alone (#321)', async () => {
+  const { sheetStyle } = await import('../public/js/sheets/style.js');
+  for (const theme of ['light', 'dark']) {
+    const layers = sheetStyle(theme).layers;
+    const homeless = layers.find((l) => l.id === 'bus-number-homeless-2');
+    assert.ok(homeless, 'the tagged layer exists');
+    assert.equal(homeless.layout['text-allow-overlap'], true);
+    assert.ok(JSON.stringify(homeless.filter).includes('homeless'));
+    const plain = layers.find((l) => l.id === 'bus-number-2');
+    assert.ok(JSON.stringify(plain.filter).includes('homeless'), 'the plain layer leaves tagged lists to their own');
+    assert.notEqual(plain.layout['text-allow-overlap'], true, 'every other list still keeps off');
   }
 });
 

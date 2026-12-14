@@ -756,7 +756,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-offset': liftBeside(0),
         'text-letter-spacing': 0.02, 'symbol-sort-key': ['-', 0, ['get', 'n']] },
       paint: { 'text-color': textInk(c.number, onBus('label')), 'text-halo-color': c.ground, 'text-halo-width': 1.8 } });
-    if (n >= 2) layer('bus-number', 'symbol', busNumber(kind('bus-label', notPicked)));
+    if (n >= 2) layer('bus-number', 'symbol', busNumber(kind('bus-label', notPicked, ['!', ['has', 'homeless']])));
     // A list too long for its stretch in one row is stacked in two (scripts/lib/sheets.mjs, labelRuns): one piece
     // of lettering turned the way its street runs, so both rows show or neither does. Its middle sits half a row
     // farther off the street than a single row's, so the nearer row is where a single row would be.
@@ -765,7 +765,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-rotate': ['get', 'angle'], 'text-rotation-alignment': 'map', 'text-letter-spacing': 0.02, 'symbol-sort-key': ['-', 0, ['get', 'n']],
         'text-offset': liftBeside(ROW_HEIGHT / 2) },
       paint: { 'text-color': textInk(c.number, onBus('label')), 'text-halo-color': c.ground, 'text-halo-width': 1.8 } });
-    if (n >= 2) layer('bus-stack', 'symbol', busStack(kind('bus-stack', notPicked)));
+    if (n >= 2) layer('bus-stack', 'symbol', busStack(kind('bus-stack', notPicked, ['!', ['has', 'homeless']])));
     // Place names: on the first two sheets cities and towns, closer in a city's own neighbourhoods. They are
     // placed by rank (the tiles' importance, cities before towns, a city's statistical neighbourhoods before
     // OSM's smaller ones), after rail, its letters and station names but before route numbers and the marks
@@ -880,6 +880,16 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (sheet.whole) layer('pointer', 'symbol', { filter: kind('pointer', ['all', namePlace, fixedName]),
       layout: { 'icon-image': 'pointer-arrow', 'icon-offset': ['get', 'px'], 'icon-rotate': ['get', 'turn'], 'icon-rotation-alignment': 'viewport', 'icon-allow-overlap': true, 'icon-ignore-placement': true },
       paint: { 'icon-color': textInk(c.name, ['any', atStation, ['!=', BUS, '']]), 'icon-halo-color': c.ground, 'icon-halo-width': 1.5 } });
+    // Homeless lists the build tagged (#321): set only where the glyph carries every
+    // route it names, clear of neighbouring lists and station-name ink. Placed here,
+    // after the names, with overlap allowed, so padding alone against a name or a
+    // rail mark does not drop a list the build verified. All other lists keep off.
+    if (n >= 2) {
+      const homelessNumber = busNumber(kind('bus-label', notPicked, ['has', 'homeless']));
+      layer('bus-number-homeless', 'symbol', { ...homelessNumber, layout: { ...homelessNumber.layout, 'text-allow-overlap': true } });
+      const homelessStack = busStack(kind('bus-stack', notPicked, ['has', 'homeless']));
+      layer('bus-stack-homeless', 'symbol', { ...homelessStack, layout: { ...homelessStack.layout, 'text-allow-overlap': true } });
+    }
     return layers;
   };
   for (const [i, drawing] of drawings.entries()) {

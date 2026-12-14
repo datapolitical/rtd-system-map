@@ -147,6 +147,24 @@ export function alertLayers() {
   ];
 }
 
+/** The alert popup's contents (#546): long RTD text scrolls in the box (index.html), so the box is a
+ * labelled region a keyboard or screen-reader user can tab to and scroll; with no text there is no tab stop. */
+export function alertPopupContent(p) {
+  const el = document.createElement('div'); el.className = 'live-alert-popup';
+  const title = document.createElement('b'); title.textContent = p.header || p.name || 'Service alert';
+  const body = document.createElement('p'); body.textContent = p.description || p.header || '';
+  if (body.textContent) {
+    body.tabIndex = 0;
+    body.setAttribute('role', 'region');
+    body.setAttribute('aria-label', 'Alert details');
+  }
+  el.append(title, body);
+  // RTD's text arrives through the relay: only an https link is offered.
+  const link = safeHttps(p.url);
+  if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'RTD alert'; el.append(a); }
+  return el;
+}
+
 function badge(kind, ground) {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 56;
   const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
@@ -469,13 +487,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     const hit = map.queryRenderedFeatures(box, { layers: marks })[0];
     if (!hit) return false;
     const p = hit.properties;
-    const el = document.createElement('div'); el.className = 'live-alert-popup';
-    const title = document.createElement('b'); title.textContent = p.header || p.name || 'Service alert';
-    const body = document.createElement('p'); body.textContent = p.description || p.header || '';
-    el.append(title, body);
-    // RTD's text arrives through the relay: only an https link is offered.
-    const link = safeHttps(p.url);
-    if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'RTD alert'; el.append(a); }
+    const el = alertPopupContent(p);
     alertPopup?.remove();
     const wide = Math.max(200, Math.min(300, innerWidth - 48));
     alertPopup = new maplibregl.Popup({ className: 'live-alert-box', anchor: e.point.y < innerHeight / 2 ? 'top' : 'bottom', closeOnClick: true, maxWidth: `${wide}px`, offset: 18 }).setLngLat(hit.geometry.coordinates).setDOMContent(el).addTo(map);
