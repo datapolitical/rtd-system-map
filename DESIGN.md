@@ -2936,8 +2936,12 @@ How it is built:
   road kept. No line or route is named: the hue follows whatever rail
   colours RTD gives. Never light blue: that is the A Line, the airport
   train. Where it runs often it gets the same dashed spine as
-  the express; along it, a small plane seen from above, nose along the line,
-  on a disc of ground. Where an airport bus shares a street with the
+  the express; one small plane seen from above, nose along the line, on a
+  disc of ground, marks each continuous stretch the sheet draws. The build
+  puts it on a straight clear of stops and bends, where airport routes meet
+  if they do, else beside the most airport stops (never a route list), so
+  DIA gets one mark and a long corridor does not repeat its plane. Where an
+  airport bus shares a street with the
   express, they are two lines side by side, as rail lines are (#346): the
   express (with its shields and the street's other routes) stays where it
   is, and the airport buses ride beside it, a rail gap of ground away, in

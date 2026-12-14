@@ -2447,6 +2447,17 @@ not yet explained and stays open on #417.
   to the E mark fell from 14.5 to 2.2 CSS px at z16.6 (z16 4.9 to 2.2; z15
   unchanged) in both themes. DESIGN.md "A bus line ends plainly" amended;
   `test/bridge.test.mjs` holds the rule.
+- 2026-12-14 (#596): airport planes are built as point marks, one per
+  continuous airport-route stretch, instead of line-placed symbols spaced
+  every 160-320 px. MapLibre restarted line placement on every segmented
+  feature piece, so DIA and Downtown Boulder showed a plane per piece and
+  crowded stops and bends (11 at DIA z14). The build samples along each
+  path and places the mark on the longest clear straight run (between
+  bends), stop-clear where possible, preferring a hub where two SkyRide
+  routes' stops meet (DIA); a drawn stretch always keeps a mark, falling
+  back to its least-bad point rather than vanishing at low zooms. Nearby
+  stretches can share one mark. The page rotates the point along the line.
+  DESIGN.md "Airport buses" amended.
 - 2026-12-14 (#186): Cloudflare Web Analytics counts visits to the map, as
   Chris decided on 2026-11-25. It was already on for the Pages project:
   Cloudflare injects its beacon into every deployment (`Cloudflare Pages
