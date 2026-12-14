@@ -83,14 +83,31 @@ about 2 GB), writes one `findings.json` (with `family`, severity from each famil
   Safari leaves with its bars showing (`phone-bars`, about 700; fit it from a real phone capture).
 - Zooms: for each drawing band `[lo, hi)` from `window.sheetsZooms`: `lo`, the middle, and
   `hi - 0.05`. Read the bands from the page; never hardcode them.
-- Places: full tiling of the district where a zoom needs at most a few hundred views; above
-  that, every rail station, every transit centre and line end, every pin, the pre-check's
-  candidates, and a seeded sample of the rest whose seed changes weekly so coverage accumulates.
+- Places: the district is tiled into overlapping screen cells (a fifth of the screen) at each
+  band's three zooms. The per-theme budget is shared across drawings by water filling, so a small
+  drawing is covered whole and a large one takes a sample. Within a drawing and zoom, views go by
+  stated priority: every pin (at its own camera), then the pre-check's worst cells, then cells
+  holding a station or a terminal/rail end, then a seeded sample of the rest. Half of what the
+  priorities leave is kept for the seeded sample, so a rotating seed accumulates coverage instead
+  of re-measuring the same stations.
 - App-chosen views are checked separately and held to a stricter standard, because the app
   picked the framing: the opening view, the whole-district fit button, and the view after
   choosing a search result or a route.
 - Sets: `pins` (the pinned views), `smoke` (about a dozen, for a branch preview), `grid` (the
   weekly sweep), `around` (one place, all zooms, for a change in one area).
+
+### Coverage (`coverage.mjs`)
+
+Every run writes `<out>/coverage.json`: one record per drawing and theme (unmeasured drawings
+included) with the seed, the share of that drawing's lattice cells, stations, labels (the
+lettering plan's stops, plus what the views drew) and pins actually measured, the cells measured
+this run, and the cells never yet measured. Earlier records are read from
+`--coverage-history` (default `qa/.scratch/screen/coverage-history`, one JSON per run) and the
+current one is written there too; `mergeCoverage()` adds any number of seeds up (measured cells,
+stations and pins are unions), so cumulative coverage is computable from the records alone. A pin
+at its own camera counts in the pin share, not the cell share. The summary also prints
+measured-vs-drawn denominators per label, mark and line kind (`scopeFromRecords`); those totals are
+what the captured views drew, never the whole network.
 
 ### Capture (`capture.mjs`)
 
@@ -184,17 +201,21 @@ reason for each. Initial thresholds are starting points to be calibrated on pins
 `names-uneven`, `label-cut` and `label-far` report judgment calls; Chris's Fix or Leave on the
 class is remembered.
 
-Pre-check (`plan.mjs`, no browser): from the built sheets, every name's build box against the
-line strokes at the bottom and top zoom of its band, widths taken from the captured style. It
-covers every label in the district, proposes views for the capture, and is itself scored each
-run against what the screen showed (agreement table). It never clears a finding.
+Pre-check (`plan.mjs`, no browser): from the built sheets and the lettering plan, every label
+stop's build box (its room at its angle about its anchor) against that sheet's line strokes at the
+stop's own zoom, bucketed in 128 px squares. It covers every label in the district and proposes
+candidate cells worst first; `grid.mjs` promotes the worst three per drawing and zoom. A street
+name is examined but never proposed (it follows its own street by design). It is not scored
+against the screen yet: it only proposes views, and never clears a finding.
 
 ### Collect
 
 One finding per fault: the same label at several overlapping views or in both themes is one
 finding with the worst instance and a count. Keys are stable (`kind|drawing|target`) so runs
-can be compared: new, still there, gone. Run summary: labels measured, share of each drawing's
-station names measured, unstable labels, errors.
+can be compared: new, still there, gone. The doc also carries `scope`: measured vs drawn per label,
+mark and line kind over this run's records, with `wholeNetwork: false` and a note that it is a
+sample. Run summary: labels measured, share of each drawing's station names measured, unstable
+labels, errors.
 
 ### Look (`look/`)
 
@@ -236,7 +257,7 @@ remembered. A run that captured nothing is an error and an alert, never an empty
 
 ## How to run
 
-Built: `grid.mjs` (sets `pins`, `smoke`, `grid`, `around`, `picks`, `sweep`, and the `plants` views from `plant.mjs`), `capture.mjs`,
+Built: `grid.mjs` (sets `pins`, `smoke`, `grid`, `around`, `picks`, `sweep`, and the `plants` views from `plant.mjs`), `plan.mjs` (the no-browser pre-check), `coverage.mjs` (coverage records and their merge), `capture.mjs`,
 `pixels.mjs`, `measure.mjs`, `detect/*.mjs` with every threshold in `config.mjs`, `collect.mjs`, `plant.mjs`, `score.mjs`,
 `sheet.mjs` (contact sheets for judging false alarms), `sweep-table.mjs`, `fixtures.mjs`, `run.mjs`, `pins.json`.
 Stage 3 added: the rail pass `R`, `lines.mjs` (centreline, width, wobble, gaps, ends, marks' distance to their line, bus-number angle and

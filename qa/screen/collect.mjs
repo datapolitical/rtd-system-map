@@ -3,6 +3,7 @@
 // finding (the rider's screen with the box drawn, beside the map alone). Compares with an earlier findings.json:
 // new, still, gone. Pure parts are exported for tests; the crops need pictures on disk.
 import { citeDecision } from './decision-kinds.mjs';
+import { scopeFromRecords } from './coverage.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
@@ -99,7 +100,7 @@ export async function collect({ raw, records, out, previous = null }) {
     try { await writeCrop(f, rec, `${out}/${f.crop}`); cropped++; } catch (e) { f.cropError = String(e.message); }
   }
   const prev = previous && existsSync(previous) ? JSON.parse(await readFile(previous, 'utf8')).findings : null;
-  const doc = { version: 1, made: new Date().toISOString(), summary: summarise(findings), cutCounts: cutCounts(findings), numberCounts: numberCounts(findings), changes: prev ? compare(findings, prev) : null, cropped, findings };
+  const doc = { version: 1, made: new Date().toISOString(), summary: summarise(findings), scope: scopeFromRecords(records), cutCounts: cutCounts(findings), numberCounts: numberCounts(findings), changes: prev ? compare(findings, prev) : null, cropped, findings };
   await writeFile(`${out}/findings.json`, JSON.stringify(doc, null, 1));
   return doc;
 }
