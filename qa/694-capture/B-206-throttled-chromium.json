@@ -1,0 +1,274 @@
+{
+ "server": "B-206-throttled",
+ "browser": "chromium",
+ "url": "http://127.0.0.1:8794/",
+ "viewport": "390x844",
+ "deviceScaleFactor": 2,
+ "colorScheme": "light",
+ "userAgent": "(Chromium default, isMobile)",
+ "glArgs": [
+  "--use-angle=metal",
+  "--ignore-gpu-blocklist",
+  "--enable-gpu-rasterization"
+ ],
+ "throttle": "fast4gcpu4",
+ "ranAt": "2026-12-14T18:08:39.832Z",
+ "first": {
+  "label": "first",
+  "timedOut": false,
+  "wallMs": 6781,
+  "screenshot": "B-206-throttled-chromium-first.png",
+  "nav": {
+   "responseStart": 8,
+   "domContentLoaded": 1979,
+   "load": 2567,
+   "type": "navigate"
+  },
+  "fcp": 404,
+  "marks": {
+   "main": 3672,
+   "map-made": 4392,
+   "load": 4756,
+   "idle": 4765
+  },
+  "readyInit": 4757,
+  "idleInit": 4765,
+  "controlled": true,
+  "swControllerScript": "http://127.0.0.1:8794/sw.js",
+  "loadingVisible": null,
+  "posterPresent": false,
+  "theme": "light",
+  "screen": "390x844@2",
+  "href": "http://127.0.0.1:8794/",
+  "readyMs": 4756,
+  "pmtilesByStatusPageSide": {
+   "206": 6,
+   "404": 7
+  },
+  "pmtilesResponses": [
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   }
+  ],
+  "consoleErrors": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "failedSample": [],
+  "cachesAfterWait": {
+   "sheets-state": {
+    "n": 1,
+    "hasRoot": false,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-p-mxnl6b7h7uaz": {
+    "n": 33,
+    "hasRoot": true,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   }
+  }
+ },
+ "return": {
+  "label": "return",
+  "timedOut": false,
+  "wallMs": 2611,
+  "screenshot": "B-206-throttled-chromium-return.png",
+  "nav": {
+   "responseStart": 1,
+   "domContentLoaded": 125,
+   "load": 125,
+   "type": "navigate"
+  },
+  "fcp": 116,
+  "marks": {
+   "main": 153,
+   "map-made": 263,
+   "load": 613,
+   "idle": 622
+  },
+  "readyInit": 613,
+  "idleInit": 622,
+  "controlled": true,
+  "swControllerScript": "http://127.0.0.1:8794/sw.js",
+  "loadingVisible": null,
+  "posterPresent": false,
+  "theme": "light",
+  "screen": "390x844@2",
+  "href": "http://127.0.0.1:8794/",
+  "readyMs": 613,
+  "pmtilesByStatusPageSide": {
+   "206": 6,
+   "404": 7
+  },
+  "pmtilesResponses": [
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 404,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   }
+  ],
+  "consoleErrors": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "failedSample": [],
+  "caches": {
+   "sheets-state": {
+    "n": 2,
+    "hasRoot": false,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-p-mxnl6b7h7uaz": {
+    "n": 38,
+    "hasRoot": true,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-pmtiles-ranges-v1": {
+    "n": 6,
+    "hasRoot": false,
+    "pmtilesRanges": 6,
+    "sheetPmtilesSample": []
+   },
+   "sheets-tiles-v3": {
+    "n": 0,
+    "hasRoot": false,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   }
+  }
+ }
+}

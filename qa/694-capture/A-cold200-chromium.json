@@ -1,0 +1,293 @@
+{
+ "server": "A-cold200",
+ "browser": "chromium",
+ "url": "http://127.0.0.1:8794/",
+ "viewport": "390x844",
+ "deviceScaleFactor": 2,
+ "colorScheme": "light",
+ "userAgent": "(Chromium default, isMobile)",
+ "glArgs": [
+  "--use-angle=metal",
+  "--ignore-gpu-blocklist",
+  "--enable-gpu-rasterization"
+ ],
+ "ranAt": "2026-12-14T18:05:50.733Z",
+ "first": {
+  "label": "first",
+  "timedOut": false,
+  "wallMs": 2091,
+  "screenshot": "A-cold200-chromium-first.png",
+  "nav": {
+   "responseStart": 9,
+   "domContentLoaded": 147,
+   "load": 228,
+   "type": "navigate"
+  },
+  "fcp": 160,
+  "marks": {
+   "main": 143,
+   "map-made": 252,
+   "load": 376,
+   "idle": 378
+  },
+  "readyInit": 376,
+  "idleInit": 378,
+  "controlled": true,
+  "swControllerScript": "http://127.0.0.1:8794/sw.js",
+  "loadingVisible": null,
+  "posterPresent": false,
+  "theme": "light",
+  "screen": "390x844@2",
+  "href": "http://127.0.0.1:8794/",
+  "readyMs": 376,
+  "pmtilesByStatusPageSide": {
+   "200": 12,
+   "206": 1
+  },
+  "pmtilesResponses": [
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   }
+  ],
+  "consoleErrors": [
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error"
+  ],
+  "pageErrors": [
+   "TypeError: Failed to fetch",
+   "TypeError: Failed to fetch",
+   "TypeError: Failed to fetch",
+   "TypeError: Failed to fetch",
+   "TypeError: Failed to fetch",
+   "TypeError: Failed to fetch"
+  ],
+  "failedSample": [],
+  "cachesAfterWait": {
+   "sheets-state": {
+    "n": 1,
+    "hasRoot": false,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-p-mxnl2pabpwcm": {
+    "n": 37,
+    "hasRoot": true,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   }
+  }
+ },
+ "return": {
+  "label": "return",
+  "timedOut": false,
+  "wallMs": 1829,
+  "screenshot": "A-cold200-chromium-return.png",
+  "nav": {
+   "responseStart": 2,
+   "domContentLoaded": 31,
+   "load": 32,
+   "type": "navigate"
+  },
+  "fcp": 44,
+  "marks": {
+   "main": 38,
+   "map-made": 93,
+   "load": 231,
+   "idle": 233
+  },
+  "readyInit": 231,
+  "idleInit": 233,
+  "controlled": true,
+  "swControllerScript": "http://127.0.0.1:8794/sw.js",
+  "loadingVisible": null,
+  "posterPresent": false,
+  "theme": "light",
+  "screen": "390x844@2",
+  "href": "http://127.0.0.1:8794/",
+  "readyMs": 231,
+  "pmtilesByStatusPageSide": {
+   "206": 7,
+   "416": 6
+  },
+  "pmtilesResponses": [
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 416,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 416,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 416,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 416,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 416,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 416,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-bd56674efc98.pmtiles"
+   }
+  ],
+  "consoleErrors": [
+   "error: Failed to load resource: the server responded with a status of 416 ()",
+   "error: Failed to load resource: the server responded with a status of 416 ()",
+   "error: Failed to load resource: the server responded with a status of 416 ()",
+   "error: Failed to load resource: the server responded with a status of 416 ()",
+   "error: Failed to load resource: the server responded with a status of 416 ()",
+   "error: Failed to load resource: the server responded with a status of 416 ()",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error",
+   "error: Error"
+  ],
+  "pageErrors": [],
+  "failedSample": [
+   {
+    "url": "http://127.0.0.1:8794/tiles/sheet-1-overview-bd56674efc98.pmtiles",
+    "error": "net::ERR_ABORTED"
+   },
+   {
+    "url": "http://127.0.0.1:8794/tiles/sheet-1-overview-bd56674efc98.pmtiles",
+    "error": "net::ERR_ABORTED"
+   },
+   {
+    "url": "http://127.0.0.1:8794/tiles/sheet-1-overview-bd56674efc98.pmtiles",
+    "error": "net::ERR_ABORTED"
+   },
+   {
+    "url": "http://127.0.0.1:8794/tiles/sheet-1-overview-bd56674efc98.pmtiles",
+    "error": "net::ERR_ABORTED"
+   },
+   {
+    "url": "http://127.0.0.1:8794/tiles/sheet-1-overview-bd56674efc98.pmtiles",
+    "error": "net::ERR_ABORTED"
+   },
+   {
+    "url": "http://127.0.0.1:8794/tiles/sheet-1-overview-bd56674efc98.pmtiles",
+    "error": "net::ERR_ABORTED"
+   }
+  ],
+  "caches": {
+   "sheets-state": {
+    "n": 2,
+    "hasRoot": false,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-p-mxnl2pabpwcm": {
+    "n": 38,
+    "hasRoot": true,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-pmtiles-ranges-v1": {
+    "n": 7,
+    "hasRoot": false,
+    "pmtilesRanges": 7,
+    "sheetPmtilesSample": [
+     "http://127.0.0.1:8794/tiles/sheet-1-overview-bd56674efc98.pmtiles?__range=bytes%3D0-16383"
+    ]
+   },
+   "sheets-tiles-v3": {
+    "n": 0,
+    "hasRoot": false,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   }
+  }
+ }
+}
