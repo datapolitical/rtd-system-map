@@ -1,0 +1,385 @@
+{
+  "what": "One light-theme return-visit Chrome trace, 390x844 dsf2, CDP CPU 4x, SwiftShader; source-mapped FunctionCall and X-event totals. Not a median: one diagnostic run. Raw trace not committed.",
+  "when": "2026-12-14T10:33:56.731Z",
+  "navStart": 0,
+  "marks": {
+    "rtd:main": 521,
+    "rtd:map-made": 683,
+    "rtd:load": 1567,
+    "rtd:idle": 1586
+  },
+  "phases": {
+    "module eval": {
+      "spanMs": 521,
+      "main": [
+        {
+          "k": "/:103 onload",
+          "ms": 5
+        },
+        {
+          "k": "/:49 worker.onmessage",
+          "ms": 0.8
+        },
+        {
+          "k": ":25 next",
+          "ms": 0.6
+        },
+        {
+          "k": ":4 PerformanceObserver.observe.type",
+          "ms": 0.2
+        }
+      ],
+      "worker": [],
+      "events": [
+        {
+          "k": "main | RunTask",
+          "ms": 492.9
+        },
+        {
+          "k": "main | ThreadControllerImpl::RunTask",
+          "ms": 394.2
+        },
+        {
+          "k": "main | SimpleWatcher::OnHandleReady",
+          "ms": 159.2
+        },
+        {
+          "k": "main | BlinkScheduler_PerformMicrotaskCheckpoint",
+          "ms": 88.8
+        },
+        {
+          "k": "main | RunMicrotasks",
+          "ms": 88.2
+        },
+        {
+          "k": "worker | RunTask",
+          "ms": 72.6
+        },
+        {
+          "k": "main | EvaluateScript",
+          "ms": 69.3
+        },
+        {
+          "k": "worker | RunMicrotasks",
+          "ms": 64.9
+        },
+        {
+          "k": "main | ParseHTML",
+          "ms": 62.9
+        },
+        {
+          "k": "main | v8.run",
+          "ms": 43.4
+        },
+        {
+          "k": "main | v8.evaluateModule",
+          "ms": 42.4
+        },
+        {
+          "k": "main | Receive mojo message",
+          "ms": 36.1
+        }
+      ]
+    },
+    "data/camera/map": {
+      "spanMs": 333,
+      "main": [
+        {
+          "k": "../src/ui/handler_manager.ts:404",
+          "ms": 4.4
+        },
+        {
+          "k": "/js/sheets/main.js:1353 (anon)",
+          "ms": 2.8
+        },
+        {
+          "k": "/js/sheets/keepout.js:128 soon",
+          "ms": 0.8
+        },
+        {
+          "k": "../src/ui/map.ts:4238 entries",
+          "ms": 0.1
+        },
+        {
+          "k": ":25 next",
+          "ms": 0.1
+        },
+        {
+          "k": "/js/sheets/main.js:600 keepVisible",
+          "ms": 0.1
+        },
+        {
+          "k": ":4 PerformanceObserver.observe.type",
+          "ms": 0
+        },
+        {
+          "k": "/js/sheets/main.js:516 liftLocate",
+          "ms": 0
+        },
+        {
+          "k": "../src/util/browser.ts:25 paintStartTimestamp",
+          "ms": 0
+        }
+      ],
+      "worker": [
+        {
+          "k": "/vendor/maplibre-gl-worker.mjs?v=6.19.0:5 (anon) [worker]",
+          "ms": 26.1
+        },
+        {
+          "k": "/vendor/maplibre-gl-worker.mjs?v=6.19.0:5 _channel.port2.onmessage [worker]",
+          "ms": 0.3
+        }
+      ],
+      "events": [
+        {
+          "k": "main | RunTask",
+          "ms": 327.1
+        },
+        {
+          "k": "main | RunMicrotasks",
+          "ms": 223
+        },
+        {
+          "k": "main | ThreadControllerImpl::RunTask",
+          "ms": 214.2
+        },
+        {
+          "k": "main | v8.callFunction",
+          "ms": 126.7
+        },
+        {
+          "k": "main | FireAnimationFrame",
+          "ms": 117.7
+        },
+        {
+          "k": "main | BlinkScheduler_PerformMicrotaskCheckpoint",
+          "ms": 106
+        },
+        {
+          "k": "main | v8.produceModuleCache",
+          "ms": 56.8
+        },
+        {
+          "k": "worker | RunTask",
+          "ms": 54.5
+        },
+        {
+          "k": "worker | ThreadControllerImpl::RunTask",
+          "ms": 54.4
+        },
+        {
+          "k": "worker | v8.callFunction",
+          "ms": 26.7
+        },
+        {
+          "k": "worker | FunctionCall",
+          "ms": 26.4
+        },
+        {
+          "k": "worker | TimerFire",
+          "ms": 24.6
+        }
+      ]
+    },
+    "first sheet draw": {
+      "spanMs": 783,
+      "main": [
+        {
+          "k": "../src/util/browser.ts:25 paintStartTimestamp",
+          "ms": 198.6
+        },
+        {
+          "k": "../src/util/actor.ts:85 message",
+          "ms": 27
+        },
+        {
+          "k": "/js/sheets/keepout.js:116 draw",
+          "ms": 9.5
+        },
+        {
+          "k": ":25 next",
+          "ms": 1
+        },
+        {
+          "k": "/js/sheets/main.js:1296 placeKey",
+          "ms": 0.8
+        },
+        {
+          "k": ":0 entries",
+          "ms": 0.4
+        },
+        {
+          "k": ":4 PerformanceObserver.observe.type",
+          "ms": 0.1
+        },
+        {
+          "k": ":0 next",
+          "ms": 0
+        }
+      ],
+      "worker": [
+        {
+          "k": "/vendor/maplibre-gl-worker.mjs?v=6.19.0:5 (anon) [worker]",
+          "ms": 35.9
+        },
+        {
+          "k": "/vendor/maplibre-gl-worker.mjs?v=6.19.0:5 _channel.port2.onmessage [worker]",
+          "ms": 15.4
+        }
+      ],
+      "events": [
+        {
+          "k": "main | RunTask",
+          "ms": 781
+        },
+        {
+          "k": "main | ThreadControllerImpl::RunTask",
+          "ms": 769.7
+        },
+        {
+          "k": "main | Commit",
+          "ms": 442
+        },
+        {
+          "k": "main | v8.callFunction",
+          "ms": 301.7
+        },
+        {
+          "k": "main | FunctionCall",
+          "ms": 237.4
+        },
+        {
+          "k": "main | FireAnimationFrame",
+          "ms": 211.7
+        },
+        {
+          "k": "worker | RunTask",
+          "ms": 79.3
+        },
+        {
+          "k": "main | HandlePostMessage",
+          "ms": 79.1
+        },
+        {
+          "k": "worker | ThreadControllerImpl::RunTask",
+          "ms": 76.6
+        },
+        {
+          "k": "worker | v8.callFunction",
+          "ms": 73.7
+        },
+        {
+          "k": "main | RunMicrotasks",
+          "ms": 58.3
+        },
+        {
+          "k": "worker | FunctionCall",
+          "ms": 51.2
+        }
+      ]
+    },
+    "after ready": {
+      "spanMs": 681,
+      "main": [
+        {
+          "k": "/js/sheets/main.js:236 addOtherSheets",
+          "ms": 388.1
+        },
+        {
+          "k": "../src/util/browser.ts:25 paintStartTimestamp",
+          "ms": 59.3
+        },
+        {
+          "k": "/js/sheets/main.js:1716 (anon)",
+          "ms": 2.8
+        },
+        {
+          "k": "../src/util/actor.ts:85 message",
+          "ms": 1.6
+        },
+        {
+          "k": ":25 next",
+          "ms": 0.5
+        },
+        {
+          "k": "/js/sheets/main.js:1296 placeKey",
+          "ms": 0.3
+        },
+        {
+          "k": "/js/sheets/main.js:1789 (anon)",
+          "ms": 0.1
+        },
+        {
+          "k": "/js/sheets/main.js:1351 (anon)",
+          "ms": 0
+        },
+        {
+          "k": "/js/sheets/main.js:1738 (anon)",
+          "ms": 0
+        }
+      ],
+      "worker": [
+        {
+          "k": "/vendor/maplibre-gl-worker.mjs?v=6.19.0:5 (anon) [worker]",
+          "ms": 3.2
+        },
+        {
+          "k": "/vendor/maplibre-gl-worker.mjs?v=6.19.0:5 _channel.port2.onmessage [worker]",
+          "ms": 0.2
+        }
+      ],
+      "events": [
+        {
+          "k": "main | RunTask",
+          "ms": 676.2
+        },
+        {
+          "k": "main | ThreadControllerImpl::RunTask",
+          "ms": 663.6
+        },
+        {
+          "k": "main | v8.callFunction",
+          "ms": 525
+        },
+        {
+          "k": "main | FireAnimationFrame",
+          "ms": 518.6
+        },
+        {
+          "k": "main | FunctionCall",
+          "ms": 452.9
+        },
+        {
+          "k": "main | Commit",
+          "ms": 124.1
+        },
+        {
+          "k": "main | RunMicrotasks",
+          "ms": 83.6
+        },
+        {
+          "k": "main | MinorGC",
+          "ms": 42.7
+        },
+        {
+          "k": "main | V8.GCScavenger",
+          "ms": 41.1
+        },
+        {
+          "k": "main | V8.GC_SCAVENGER",
+          "ms": 40.9
+        },
+        {
+          "k": "main | V8.GC_SCAVENGER_SCAVENGE",
+          "ms": 40.6
+        },
+        {
+          "k": "main | V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+          "ms": 32.2
+        }
+      ]
+    }
+  },
+  "note": "One light-theme diagnostic trace, not a median. The idle mark was coalesced with load in this trace, so idle time is taken from light.json (17 ms median). Phase spans include tracing overhead; use light.json/dark.json for medians."
+}
