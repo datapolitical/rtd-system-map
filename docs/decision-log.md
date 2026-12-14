@@ -2394,6 +2394,17 @@ not yet explained and stays open on #417.
   therefore leads the lines and buses matched no better, instead of sitting after them;
   a route matched better (route 15 for "15", "Broadway" for "broadway") still leads.
   DESIGN.md "Search" amended.
+- 2026-12-14 (#586): a street led to a station mark from past the bar's end
+  (its nearest point on the bar is the bar's own tip, as the 483's road west
+  of Lincoln's capsule) now ends inside the bar, half a pitch in at the outer
+  line the bar crosses, instead of at the tip (`toStations` in
+  scripts/lib/sheets.mjs). At the tip the drawn line stopped short of the
+  capsule from the closing zooms of a drawing's band on, as the geometry
+  overzooms past where the capsule icon is drawn. Interior hits and one-line
+  marks are unchanged; on RTD's data at zoom 16 three bus streets change
+  (the 483 at Lincoln, the Peoria corridor, route 19 at Pecos Junction), each
+  end moving about 5 m along its bar, and no other drawn end changes.
+  DESIGN.md amended ("led on to the mark").
 - 2026-12-14 (#585): the quiet (hourly and less) bus tier's ink is raised to at
   least 3:1 against both the land and a road in both themes (before: light
   2.41:1 against the land and 2.14:1 against a road, dark 2.81:1 and 2.65:1,

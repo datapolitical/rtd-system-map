@@ -1,0 +1,44 @@
+Route 483 at Lincoln Station (#586): line-end measurements, sheet 4 (zoom 16 drawing)
+
+Before (mini live build geometry; sheet-4.geojson bus features):
+- 483 loose end at Lincoln: [-104.869715, 39.545354], the west tip of
+  Lincoln's station bar (bar ends [-104.869715,39.545354] to ...east).
+  Distance to its terminal stop (Gate B, stop 26294, no-travel stop in
+  stops.geojson): 46.1 m Euclidean. The drawn street passes Gate B on the
+  way (stop-to-path distance 9.5 px at z16, about 9 m).
+- At zoom 16.6 (drawing overzoomed 1.52x; the capsule icon stays at its
+  drawn size) the end sits about 24 screen px west of the station centre,
+  outside the capsule's west tip (about 19 px), leaving the visible gap
+  in before/lincoln-z16.6-*.png.
+
+After (npm run build:sheets with the fix):
+- 483 loose end: [-104.869659, 39.545357], half a pitch (5.25 px at z16,
+  4.8 m on the ground) inside the bar's west end, at the westernmost
+  rail line's slot. Distance to Gate B: 46.1 m (unchanged, by design:
+  the line passes Gate B and ends at the station mark).
+- At zoom 16.6 the end is about 16 screen px west of the centre, inside
+  the capsule icon's span, so the line meets the capsule/discs with no
+  gap (after/lincoln-z16.6-*.png). At zoom 16 it also meets the mark.
+
+All routes, sheet 4 (loose ends: bus-feature endpoints no other bus
+feature meets or passes within 1.5 m; nearest no-travel stop of the
+end's routes):
+- 49 loose ends before and after; identical except three ends, each
+  moved about 5 m along its station bar from the bar tip to inside it:
+  * 483 at Lincoln (above): endpoint-to-Gate-B 46.1 m -> 46.1 m;
+    endpoint inside bar 0 -> 4.8 m.
+  * 37/45/121/153 at Peoria: 129.4 m -> 134.1 m to nearest no-travel
+    stop (Gate G); endpoint moved 4.5 m inside Peoria's bar.
+  * 19 at Pecos Junction: 87.9 m -> 91.8 m to Gate B; endpoint moved
+    about 4 m inside the bar.
+- No other bus feature geometry changed at sheet 4 (3 of 4646 bus
+  features) or sheet 3.5 (3 of 3401: Peoria, Pecos, route 24).
+  Held-out termini Nederland (NB) and Pine Junction (CV) are
+  pixel-identical before/after at zoom 16.
+
+Note on before/after pictures: station-name letter chips at Lincoln
+sit centred on the station in the rebuilt (after) drawings and under
+the name in the before (live-build) drawings. Rebuilding sheet 4
+without this fix gives the same centred chips, so that difference is
+rebuild drift between the live build and this branch's code, not this
+change (verified by rebuilding with the fix reversed).
