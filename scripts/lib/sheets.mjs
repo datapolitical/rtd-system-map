@@ -2236,7 +2236,10 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         continue;
       }
       const allRuns = [...cover.values()].flat();
-      const carried = (mid) => [...cover.entries()].filter(([, runs]) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6)).map(([route]) => route);
+      // Unguided dropped routes keep the pooled carry on every piece: splitting a
+      // guided route must not erase a route that had no guide to measure (#451 review).
+      const unguided = guides ? routesOf(dropped).filter((x) => !guides.has(x)) : [];
+      const carried = (mid) => [...unguided, ...[...cover.entries()].filter(([, runs]) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6)).map(([route]) => route)];
       const cuts = [...new Set([0, ...allRuns.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
       const pieces = [];
       for (let i = 0; i + 1 < cuts.length; i++) {
