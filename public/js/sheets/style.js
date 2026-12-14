@@ -241,6 +241,14 @@ export const expressWash = (theme) => busWash(theme, [], (EXPRESS_HUE * Math.PI)
 const AIRPORT_TINT = (theme) => ({ chroma: AIRPORT.chroma, quiet: AIRPORT.quiet, lift: AIRPORT.lift[theme] });
 export const airportInk = (theme, n) => busInk(theme, n, [], (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme));
 export const airportWash = (theme) => busWash(theme, [], (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme));
+// The express shield and the airport plane, as main.js draws them (markImage)
+// and key.js swatches them: sizes and the plane's path live here, in the
+// already-static style module, so the missing-image resolver never depends on
+// deferred key.js having loaded (a blank plane would cache for the session).
+export const EXPRESS_SHIELD = { w: 18, h: 10 };
+export const AIRPORT_PLANE = 13;
+export const PLANE_PATH = 'M5.2 0 Q5 -0.9 3.6 -0.9 L1 -0.9 L-1.6 -5 L-2.8 -5 L-1.2 -0.9 L-3.6 -0.9 '
+  + 'Q-4.6 -2.4 -5.4 -2.4 L-4.8 0 L-5.4 2.4 Q-4.6 2.4 -3.6 0.9 L-1.2 0.9 L-2.8 5 L-1.6 5 L1 0.9 L3.6 0.9 Q5 0.9 5.2 0 Z';
 const PLAIN = { chroma: 1, quiet: 1, lift: 0 };
 /** Each bus class's ink on one sheet (a frequent step's spine): the opening sheet draws its quiet step as a faint hairline. */
 export const busInk = (theme, n, colors = [], h = busHue(colors), { chroma, quiet, lift } = PLAIN) => {
@@ -787,6 +795,42 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (n >= 3) layer('picked-street', 'symbol', busStreet(kind('bus-street', onBus('lines'))));
     if (n >= 2) layer('picked-number', 'symbol', busNumber(kind('bus-label', onBus('label'))));
     if (n >= 2) layer('picked-stack', 'symbol', busStack(kind('bus-stack', onBus('label'))));
+    // Lettering keeps off the lines: unseen marks along rail and the busiest streets hold their
+    // ground. MapLibre places the last layer first: rail's marks, then the route numbers (which
+    // sit on their own streets but never on rail), then the streets' marks, then everything above.
+    layer('keep-off', 'symbol', sheet.whole ? { filter: kind('rail-room'), metadata: { ...band.metadata, 'rtd:collision-only': true },
+      layout: { 'symbol-placement': 'point', 'text-field': 'O', 'text-font': FONT.medium,
+        // The O's half-width covers the corridor's offset, plus air for the halo.
+        'text-size': ['+', RAIL_KEEPOUT.size, ['*', RAIL_KEEPOUT.offsetScale, ['get', 'room']]],
+        'text-padding': RAIL_KEEPOUT.padding, 'text-allow-overlap': true, 'text-rotation-alignment': 'viewport' },
+      paint: { 'text-opacity': 0 } } : { filter: kind('rail'), ...unseen });
+    // What a hall is, down its length; placed first, so a street's name gives way to it.
+    layer('hall-name', 'symbol', { filter: kind('hall-name'),
+      layout: { 'symbol-placement': 'line-center', 'text-field': ['upcase', ['get', 'text']], 'text-font': FONT.medium, 'text-size': 9.5, 'text-letter-spacing': 0.18, 'text-padding': 6 },
+      paint: { 'text-color': c.place } });
+    // A stop's ring holds its ground too: a route number never sits on a stop. One unseen
+    // mark the size of the ring and a little air, placed before the numbers.
+    if (n >= 4) layers.push({ id: `keep-off-stop-${n}`, type: 'symbol', source: `sheet-${n}`, filter: ['==', ['get', 'kind'], 'stop'], ...band,
+      layout: { 'text-field': 'O', 'text-font': FONT.medium, 'text-size': STOP_ROOM, 'text-allow-overlap': true, 'text-padding': 1.5, 'text-rotation-alignment': 'viewport' },
+      paint: { 'text-opacity': 0 } });
+    // RTD's stop groups: the table itself is a key on the screen (main.js, placeKey), not on the map.
+    // The squares exist only from sheet 3 (scripts/lib/sheets.mjs, groupStreetFrom, where the
+    // stops' own letters take over at stopFrom): no layer before it, so its band is the markers'
+    // threshold the key follows (#521).
+    if (n >= 3) {
+      // A lettered stop's letter on its street, in the table's square: placed first of all, so
+      // nothing is set over it (the build kept route numbers and names off it).
+      layer('group-stop', 'symbol', { filter: kind('group-stop'),
+        layout: { 'icon-image': ['concat', `stopgroup-street-${theme}-i`, groupInk], 'icon-allow-overlap': true, 'text-allow-overlap': true,
+          'text-field': ['get', 'letter'], 'text-font': GROUP_FONT.title, 'text-size': GROUP.letter },
+        // A picked route keeps its own stops' letters whole; the others fade as far as the lines,
+        // so the route reads unbroken where it passes a stop it doesn't use.
+        paint: { 'text-color': c.ground, 'icon-opacity': unless(onBus(), 1, 1 - FADE.line), 'text-opacity': unless(onBus(), 1, 1 - FADE.line) } });
+    }
+    // Station names and line letters last of all (#550): placed and painted above every
+    // line layer of the drawing, so no bus street or rail line paints over their glyphs
+    // (nightly label-covered: B/R/W badges, Union Stn, Denver Airport, RidgeGate,
+    // Eastlake). Only text moves (Principle 4); lines and vehicles never do.
     // Station names: the build has chosen each one's side of its mark (scripts/lib/sheets.mjs, names).
     // A name the picked route runs under keeps a tight halo, so the line reads unbroken up to its
     // letters, and its line letters step aside while that route is picked. Panning keeps
@@ -836,38 +880,6 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (sheet.whole) layer('pointer', 'symbol', { filter: kind('pointer', ['all', namePlace, fixedName]),
       layout: { 'icon-image': 'pointer-arrow', 'icon-offset': ['get', 'px'], 'icon-rotate': ['get', 'turn'], 'icon-rotation-alignment': 'viewport', 'icon-allow-overlap': true, 'icon-ignore-placement': true },
       paint: { 'icon-color': textInk(c.name, ['any', atStation, ['!=', BUS, '']]), 'icon-halo-color': c.ground, 'icon-halo-width': 1.5 } });
-    // Lettering keeps off the lines: unseen marks along rail and the busiest streets hold their
-    // ground. MapLibre places the last layer first: rail's marks, then the route numbers (which
-    // sit on their own streets but never on rail), then the streets' marks, then everything above.
-    layer('keep-off', 'symbol', sheet.whole ? { filter: kind('rail-room'), metadata: { ...band.metadata, 'rtd:collision-only': true },
-      layout: { 'symbol-placement': 'point', 'text-field': 'O', 'text-font': FONT.medium,
-        // The O's half-width covers the corridor's offset, plus air for the halo.
-        'text-size': ['+', RAIL_KEEPOUT.size, ['*', RAIL_KEEPOUT.offsetScale, ['get', 'room']]],
-        'text-padding': RAIL_KEEPOUT.padding, 'text-allow-overlap': true, 'text-rotation-alignment': 'viewport' },
-      paint: { 'text-opacity': 0 } } : { filter: kind('rail'), ...unseen });
-    // What a hall is, down its length; placed first, so a street's name gives way to it.
-    layer('hall-name', 'symbol', { filter: kind('hall-name'),
-      layout: { 'symbol-placement': 'line-center', 'text-field': ['upcase', ['get', 'text']], 'text-font': FONT.medium, 'text-size': 9.5, 'text-letter-spacing': 0.18, 'text-padding': 6 },
-      paint: { 'text-color': c.place } });
-    // A stop's ring holds its ground too: a route number never sits on a stop. One unseen
-    // mark the size of the ring and a little air, placed before the numbers.
-    if (n >= 4) layers.push({ id: `keep-off-stop-${n}`, type: 'symbol', source: `sheet-${n}`, filter: ['==', ['get', 'kind'], 'stop'], ...band,
-      layout: { 'text-field': 'O', 'text-font': FONT.medium, 'text-size': STOP_ROOM, 'text-allow-overlap': true, 'text-padding': 1.5, 'text-rotation-alignment': 'viewport' },
-      paint: { 'text-opacity': 0 } });
-    // RTD's stop groups: the table itself is a key on the screen (main.js, placeKey), not on the map.
-    // The squares exist only from sheet 3 (scripts/lib/sheets.mjs, groupStreetFrom, where the
-    // stops' own letters take over at stopFrom): no layer before it, so its band is the markers'
-    // threshold the key follows (#521).
-    if (n >= 3) {
-      // A lettered stop's letter on its street, in the table's square: placed first of all, so
-      // nothing is set over it (the build kept route numbers and names off it).
-      layer('group-stop', 'symbol', { filter: kind('group-stop'),
-        layout: { 'icon-image': ['concat', `stopgroup-street-${theme}-i`, groupInk], 'icon-allow-overlap': true, 'text-allow-overlap': true,
-          'text-field': ['get', 'letter'], 'text-font': GROUP_FONT.title, 'text-size': GROUP.letter },
-        // A picked route keeps its own stops' letters whole; the others fade as far as the lines,
-        // so the route reads unbroken where it passes a stop it doesn't use.
-        paint: { 'text-color': c.ground, 'icon-opacity': unless(onBus(), 1, 1 - FADE.line), 'text-opacity': unless(onBus(), 1, 1 - FADE.line) } });
-    }
     return layers;
   };
   for (const [i, drawing] of drawings.entries()) {
