@@ -56,3 +56,20 @@ test('delta bytes are a small fraction of the full update', () => {
   const delta = JSON.stringify(deltaMessage(s1, s2)).length;
   assert.ok(delta * 5 < full, `delta ${delta}B vs full ${full}B (want >5x smaller)`);
 });
+
+import { gzipSync } from 'node:zlib';
+import { liveFeed } from '../public/js/live-feed.js';
+
+test('a gzipped binary frame is decompressed and applied like a text snapshot (#544 wire compression)', async () => {
+  class FakeSocket { constructor() { FakeSocket.last = this; } close() {} }
+  const feed = liveFeed('ws://relay.test/stream?gz=1', { Socket: FakeSocket, clock: () => 5000 });
+  feed.start();
+  const snap = JSON.stringify({ v: 2, kind: 'snapshot', seq: 1, at: 5000, vehicles: { at: 5, list: [row('a', -105, 5)] }, alerts: { at: 5, list: [] }, problem: null });
+  FakeSocket.last.onmessage({ data: Uint8Array.from(gzipSync(snap)).buffer });
+  await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  assert.equal(feed.state().latest.vehicles.list.length, 1, 'binary gzip frame decoded to the snapshot');
+  assert.equal(feed.state().incompatible, false);
+  // a following plain-text tick still works on the same socket
+  FakeSocket.last.onmessage({ data: JSON.stringify({ v: 2, kind: 'tick', seq: 1, at: 6000 }) });
+  assert.equal(feed.state().latest.seq, 1);
+});

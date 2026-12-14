@@ -168,6 +168,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   const guidance = zoomGuidance();
   const url = new URL('/live/stream', location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  if ('DecompressionStream' in globalThis) url.searchParams.set('gz', '1'); // relay may gzip large frames (#544)
   // Badge/train treatment (#385); 'none' until Chris picks, so nothing changes by default.
   let treatment = DEFAULT_TREATMENT;
   function styleBadges() {
