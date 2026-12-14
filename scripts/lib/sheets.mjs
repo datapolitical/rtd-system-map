@@ -2169,12 +2169,7 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
     };
     let splitN = 0;
     for (const r of keep.flat()) {
-      // A dropped side hands its routes to a kept street it ran beside for any stretch,
-      // however short against the kept street's length (#451: a route meeting a long
-      // trunk at its end ran beside only that end, and the half-a-street test below
-      // kept it off the trunk altogether). The covered stretch is worked out below
-      // and the routes are carried only over it.
-      const dropped = drop.filter((side) => side.some((x) => resample(x.o.st.path, 1).some((pt) => nearest(r.o.st.path, pt).d <= slim + snap))).flat().map((x) => x.o);
+      const dropped = drop.filter((side) => beside(r.o, side)).flat().map((x) => x.o);
       const routes = routesOf(dropped);
       if (!routes.length) continue;
       const all = [...new Set([...String(r.o.st.routes).split(' '), ...routes])];
