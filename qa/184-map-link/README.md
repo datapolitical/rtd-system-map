@@ -132,6 +132,16 @@ or manual deploy is part of this issue.
 - Confirmed the three patches apply cleanly to the current main of
   `datapolitical/chrisfnicholson`.
 
+
+## Resolution (2026-12-14)
+
+Chris chose **B: "Map" in the top menu** (decisions-1214), not the homepage
+sentence. The change was applied in `datapolitical/chrisfnicholson` as PR #99
+(merged to `main` 2026-12-14): one line in `_config.yml` navigation,
+`- { title: Map, icon: map, url: "https://map.chrisfnicholson.com/" }`,
+matching the existing Recipes/Crosswords/Cocktails entries. Live verification
+pending Cloudflare Pages deploy flip.
+
 ## Still needed from Chris
 
 1. Pick a placement: Homepage line (A), Top menu (B), Both (C), or somewhere
