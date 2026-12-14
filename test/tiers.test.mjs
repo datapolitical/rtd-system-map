@@ -63,3 +63,27 @@ test('a schedule published ahead of time does not become the typical day before 
   const after = representativeDates(text, new Date('2027-01-04T12:00:00Z'));
   assert.deepEqual(Object.values(after).map((d) => d.services), [['NEXT_WK'], ['NEXT_SA'], ['NEXT_SU']]);
 });
+
+test('a build in the last days of a schedule never draws the next one early, for any kind of day (#357)', () => {
+  const calendar = [
+    'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+    'NOW_WK,1,1,1,1,1,0,0,20260927,20270102',
+    'NOW_SA,0,0,0,0,0,1,0,20260927,20270102',
+    'NOW_SU,0,0,0,0,0,0,1,20260927,20270102',
+    'NEXT_WK,1,1,1,1,1,0,0,20270103,20270327',
+    'NEXT_SA,0,0,0,0,0,1,0,20270103,20270327',
+    'NEXT_SU,0,0,0,0,0,0,1,20270103,20270327',
+  ].join('\n');
+  const text = { 'calendar.txt': calendar, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  // Builds after the last Sunday (2026-12-27) and on the last Saturday of the
+  // current schedule: the first date of some kinds falls in the next period,
+  // and that must not make the next schedule the typical day early.
+  for (const buildDay of ['2026-12-28', '2026-12-30', '2027-01-01', '2027-01-02']) {
+    const dates = representativeDates(text, new Date(`${buildDay}T12:00:00Z`));
+    assert.deepEqual(Object.values(dates).map((d) => d.services), [['NOW_WK'], ['NOW_SA'], ['NOW_SU']], `build on ${buildDay}`);
+    for (const d of Object.values(dates)) assert.ok(d.date <= '2027-01-02', `build on ${buildDay}: ${d.date} is in the next period`);
+  }
+  // On the start date itself the new schedule is the typical day, all kinds.
+  const onTheDay = representativeDates(text, new Date('2027-01-03T12:00:00Z'));
+  assert.deepEqual(Object.values(onTheDay).map((d) => d.services), [['NEXT_WK'], ['NEXT_SA'], ['NEXT_SU']]);
+});
