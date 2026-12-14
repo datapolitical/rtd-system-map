@@ -503,7 +503,7 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
       'Produce a shareable link; reopening it reproduces camera, time and theme.',
       { kind: 'url-roundtrip' },
       { view: { centre: [hubStop.lon, hubStop.lat], zoom: 14 } },
-      {}, { gradedBy: 'harness', featureStatus: 'ready' }));
+      {}));
   } else if (want('R3')) skip('R3', 'no rail hub station to anchor the shared view');
 
   if (want('R4')) {

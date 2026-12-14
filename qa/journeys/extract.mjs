@@ -74,6 +74,22 @@ export function stationAnswer(rows, chips) {
   return { lines, ends };
 }
 
+/**
+ * A share-link hash (`#zoom/lat/lon`, optionally `?mode=live|go` after the
+ * view) to the view it names, else null. This is the page's published link
+ * format, parsed here independently of the page's own reader so the
+ * round-trip grades what a recipient's address bar actually says.
+ */
+export function parseShareHash(hash) {
+  const m = /^#(\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)(?:\/[^?]*)?(?:\?mode=(live|go))?$/.exec(String(hash ?? '').trim());
+  if (!m) return null;
+  const zoom = Number(m[1]);
+  const lat = Number(m[2]);
+  const lon = Number(m[3]);
+  if (!(zoom >= 0 && zoom <= 24) || Math.abs(lat) > 85 || Math.abs(lon) > 180) return null;
+  return { zoom, centre: [lon, lat], mode: m[4] ?? 'network' };
+}
+
 /** The rail-path answer from a station card's rows: the line whose departure heads to the destination, else null. */
 export function railPathFromRows(rows, destinationName) {
   const dest = norm(destinationName);

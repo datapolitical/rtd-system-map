@@ -31,6 +31,8 @@ export const TOLERANCES = {
   departureSeconds: 120, // a rider reads a clock time; two minutes of slack
   headwayMinutes: (expected) => Math.max(2, Math.round(expected * 0.1)),
   walkMetres: 400, // ~5 minutes on foot at 80 m/min (task P1's definition in #333)
+  shareCentreMetres: 50, // a reopened share link settles on the same view, give or take sheet snapping
+  shareZoom: 0.05,
 };
 
 /** Rider consequence of a wrong answer, per docs/evaluation.md priority. */
@@ -46,6 +48,7 @@ export const SEVERITY = {
   'yes-no': 'false information',
   facilities: 'false information',
   'rail-path': 'false information',
+  'url-roundtrip': 'false information',
 };
 
 // --- CSV (own parser; GTFS files are comma-separated with quoted fields) ---
@@ -1059,6 +1062,15 @@ export function gradeAnswer(task, answer) {
       const expDirect = Boolean(expected?.direct);
       const ok = expDirect ? gotLine === norm(expected.line) : saysNoDirect;
       return { ...verdict(ok, task, { gotLine: obj.line ?? null, expectedLine: expected?.line ?? null }), expected, got: answer };
+    }
+    case 'url-roundtrip': {
+      const expView = expected?.view ?? expected;
+      const gotCentre = typeof answer === 'object' ? (answer.centre ?? answer.center) : null;
+      const gotZoom = typeof answer === 'object' ? Number(answer.zoom) : NaN;
+      if (!Array.isArray(gotCentre) || !Number.isFinite(gotZoom) || !Array.isArray(expView?.centre)) return unanswered;
+      const metres = Math.round(haversineM(expView.centre[0], expView.centre[1], gotCentre[0], gotCentre[1]));
+      const zoomDiff = Math.abs(gotZoom - expView.zoom);
+      return { ...verdict(metres <= TOLERANCES.shareCentreMetres && zoomDiff <= TOLERANCES.shareZoom, task, { centreMetres: metres, zoomDiff }), expected, got: answer };
     }
     case 'facilities': {
       if (typeof answer !== 'object') return unanswered;
