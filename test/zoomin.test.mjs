@@ -50,23 +50,30 @@ test('landmarks come in best served first: tier 1 from zoom 15, 2 from 16, 3 fro
     .layers.filter((l) => /^landmark-\d+(-\d+)?$/.test(l.id)).every((l) => l.minzoom <= HIGHEST));
 });
 
-test('#581: a landmark copy in every drawing band, after that band\'s lines and before its symbols, so glyphs paint over roads yet placement still gives way', () => {
+test('#581: a landmark copy in every drawing band, after that band\'s lines and before its placed symbols, so glyphs paint over roads yet placement still gives way', () => {
   const style = withLandmarks(sheetStyle('dark', [], [], { continuous: true }), C, 'dark', SHEETS.at(-1).zoom);
   const at = (id) => style.layers.findIndex((l) => l.id === id);
   assert.equal(style.sources.landmarks.type, 'geojson');
-  const copies = style.layers.filter((l) => /^landmark-\d+-\d+$/.test(l.id));
+  const copies = style.layers.filter((l) => /^landmark-\d+-\d+(\.\d+)?$/.test(l.id));
   assert.ok(copies.length >= 3, 'at least the street-level bands carry a copy');
   const overlaps = (a, b) => (a.minzoom ?? 0) < (b.maxzoom ?? 24) && (b.minzoom ?? 0) < (a.maxzoom ?? 24);
+  // Placed symbols collide (MapLibre places last layer first); overlap-forced, placement-ignored
+  // symbols (stop letters, direction arrows) sit early in the deepest drawing by design and
+  // never displace a landmark, so only placed symbols must follow the copy.
+  const placed = (l) => l.layout?.['text-ignore-placement'] !== true && l.layout?.['icon-ignore-placement'] !== true;
   for (const copy of copies) {
     const i = at(copy.id);
     for (const l of style.layers) {
       if (l === copy || !overlaps(copy, l)) continue;
-      if (l.type === 'line' && l.source === 'ground') assert.ok(style.layers.indexOf(l) < i, `${l.id} paints before ${copy.id} (#581 strike)`); // ground roads only: picked-route rims (bus-over-rim) paint over symbols by design
-      if (l.type === 'symbol' && !l.id.startsWith('landmark-')) assert.ok(i < style.layers.indexOf(l), `${copy.id} is placed before ${l.id} in its band, so it gives way`);
+      if (l.type === 'line') assert.ok(style.layers.indexOf(l) < i, `${l.id} paints before ${copy.id} (#581 strike)`);
+      if (l.type === 'symbol' && !l.id.startsWith('landmark-') && placed(l)) assert.ok(i < style.layers.indexOf(l), `${copy.id} is placed before ${l.id} in its band, so it gives way`);
     }
   }
   // the deepest band carries tier 3, gated at the deepest sheet zoom, never past maxZoom
-  assert.ok(copies.some((l) => l.filter[2] === 3 && l.minzoom <= l.maxzoom && l.maxzoom > SHEETS.at(-1).zoom - 1));
+  assert.ok(copies.some((l) => l.filter[2] === 3 && l.minzoom === SHEETS.at(-1).zoom && (l.maxzoom ?? 24) > SHEETS.at(-1).zoom));
+  // a copy's id carries its band's minzoom, so an opening-only style and the full style agree
+  // (drawing-handoff merges the two; a positional suffix would duplicate the layer there)
+  for (const copy of copies) assert.ok(copy.id.endsWith(`-${copy.minzoom}`), `${copy.id} names its band`);
 });
 
 test('landmark names keep off the express, the airport buses and the frequent lines, and only landmarks give way to those marks', () => {
@@ -82,7 +89,7 @@ test('landmark names keep off the express, the airport buses and the frequent li
   const bandOf = (l) => `${l.minzoom ?? 0}|${l.maxzoom ?? 24}`;
   for (const k of keep) {
     const same = style.layers.filter((l) => bandOf(l) === bandOf(k));
-    const lm = same.filter((l) => /^landmark-\d+-\d+$/.test(l.id));
+    const lm = same.filter((l) => /^landmark-\d+-\d+(\.\d+)?$/.test(l.id));
     assert.ok(lm.length && style.layers.indexOf(lm[0]) < style.layers.indexOf(k), `${k.id} sits after its band's landmark copy`);
   }
 });

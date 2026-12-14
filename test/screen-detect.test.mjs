@@ -40,7 +40,7 @@ test('#581 pixel control: a road struck through a landmark name is caught; a cle
   assert.equal(clean.length, 0, 'clean control passes');
   const planted = labelCovered([rec([lab({ cls: 'landmark', text: 'Elitch Gardens', coveredPx: 0.3, covered: 0.8, coveredBy: { road: 0.9, other: 0.1 } })])], cfg);
   assert.equal(planted.length, 1, 'planted strike is caught');
-  assert.equal(planted[0].measure.coveredPx, 0.3);
+  assert.equal(planted[0].cls, 'landmark');
   assert.equal(planted[0].level, 'lost');
 });
 
