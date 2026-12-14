@@ -1966,6 +1966,9 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
   const held = new Set();
   const rank = (o) => CLASS_ORDER.indexOf(o.st.cls);
   const live = (k) => (at.get(k) ?? []).filter((o) => !gone.has(o));
+  // Split-corner IDs must stay unique for the whole call: `at` and `where` persist
+  // across rings, so a per-ring counter would reuse split:0 at a second corner.
+  let splitN = 0;
   const routesOf = (list) => [...new Set(list.flatMap((o) => String(o.st.routes).split(' ')))];
   for (const e of [...edges].sort((x, y) => x.len - y.len)) {
     if (gone.has(e) || e.a === e.b || e.len >= most) continue;
@@ -2181,7 +2184,6 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       const paths = side.map((r) => r.o.st.path);
       return pts.filter((p) => paths.some((path) => nearest(path, p).d <= slim + snap)).length >= pts.length / 2;
     };
-    let splitN = 0;
     for (const r of keep.flat()) {
       const dropped = drop.filter((side) => beside(r.o, side)).flat().map((x) => x.o);
       const routes = routesOf(dropped);
@@ -2224,10 +2226,17 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       ends.push(r.o.b);
       pieces.forEach((piece, i) => {
         const st = { ...orig, routes: [...new Set(piece.routes)].join(' '), n: Math.max(orig.n ?? 0, piece.routes.length), cls: piece.has ? cls : orig.cls, path: partOf(orig.path, piece.from, piece.to) };
-        const edge = i === 0 ? r.o : { st, a: ends[i], b: ends[i + 1], len: length(st.path) };
-        if (i === 0) { r.o.st = st; r.o.len = length(st.path); }
-        else { edges.push(edge); add(edge); }
-        if (i > 0) at.set(ends[i], [...(at.get(ends[i]) ?? []), i === 0 ? r.o : edge]);
+        if (i === 0) {
+          r.o.st = st; r.o.len = length(st.path);
+          // The reused edge now ends at the first split corner, not its old end:
+          // move its adjacency registration to match, or later rings read a
+          // shortcut to the old corner and miss the new junction.
+          if (r.o.b !== ends[1]) {
+            at.set(r.o.b, (at.get(r.o.b) ?? []).filter((o) => o !== r.o));
+            r.o.b = ends[1];
+            at.set(r.o.b, [...(at.get(r.o.b) ?? []), r.o]);
+          }
+        } else { const edge = { st, a: ends[i], b: ends[i + 1], len: length(st.path) }; edges.push(edge); add(edge); }
       });
     }
     for (const r of drop.flat()) gone.add(r.o);
