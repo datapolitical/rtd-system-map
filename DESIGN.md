@@ -2833,7 +2833,12 @@ How it is built:
   `terminals.geojson`) RTD's route lines stop at the door. A hall at least
   five pixels wide on a sheet is drawn as a quiet filled shape, a shade off
   both the ground and the buildings round it in either theme, edged in a
-  line that reads against it, under the streets and stops. The stops the build
+  line that reads against it, under the streets and stops. From the zoom-12
+  drawing (the first that serves 12.5) a hall that is a real room on the
+  ground — at least ten metres across, its area over its longest reach — is
+  drawn however few pixels wide it is there: transit centers from 12.5
+  ("By zoom level"), and a room under five pixels wide at zoom 12 is still
+  the place its streets end at (#568). The stops the build
   counted as the station's are not ringed, nor are stops only trains call at:
   the hall and the bar stand for them. Its shape is a squared room:
   the tightest rectangle round the surveyed outline, along its own lie,
