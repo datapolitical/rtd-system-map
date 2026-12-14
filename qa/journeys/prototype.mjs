@@ -34,6 +34,10 @@ export function assertTransitDrawn(renderedTransitFeatures) {
   return n;
 }
 
+// Run the journey only when invoked directly (`node qa/journeys/prototype.mjs`):
+// importing this module (the harness test) must stay side-effect free.
+const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+if (isMain) {
 const BASE = (process.env.CHECK_URL || 'http://127.0.0.1:8788').replace(/\/$/, '');
 const dir = JSON.parse(readFileSync('public/data/directory.json', 'utf8'));
 const routeA = dir.routes.find((r) => r.route === 'A');
@@ -117,3 +121,5 @@ try {
   console.log(JSON.stringify({ verdict, checks, expected, seconds: report.seconds, pageErrors: errors }));
   await context.close();
 } finally { await browser.close(); }
+
+}
