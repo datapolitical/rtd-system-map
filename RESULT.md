@@ -1,94 +1,119 @@
-# Load speed: defer non-first-frame modules behind dynamic import()
+# Load speed fix: Live's data work no longer holds a return visit's first frame
 
-Principle served: **2 (a pleasure to use — every tap answers at once)**,
-without touching Principle 1: nothing a rider acts on changes; modules move
-only past the first frame, and every control awaits its import when tapped
-immediately after first paint.
+Branch `mac/speed-return-live`, from `d1a869fa`. Part of load speed (Fast and smooth).
 
-## What moved
+## The problem (measured on the live site, 390×844 Chromium, 9 Mbit/s / 150 ms RTT / 4× CPU)
 
-`public/index.html` preloaded 19 modulepreloads at ~300 ms, so maplibre-gl
-(300 KB wire) and main.js shared the 9 Mbps link and 4×-CPU parse with every
-other module before the map could build. The preload list now holds only the
-first frame's set, and `public/js/sheets/main.js` loads the rest dynamically
-after `sheetsready` (the `rtd:load` event) or on first use, following the
-pattern `live.js` and the panel already used:
+On a return visit with Live restored from the address (`#14/…?mode=live`), Live was
+turned on before the map had drawn, and its heavy data work started at once:
+`routes.geojson` (1.25 MB) and all 257 departures files, answered by the service
+worker and parsed on the main thread before `rtd:load`. Blocking-to-idle median
+1752 ms throttled (vs 93 ms cold).
 
-- **Still preloaded / static (first frame):** `maplibre-gl.mjs`, `main.js`,
-  `style.js` (+ `color.js`, `zoomin.js`), `drawing-handoff.js`, `fit.js`,
-  `view.js`, `keepout.js`, `route-stops.js`.
-- **Deferred (dynamic `import()` after sheetsready, or awaited on use):**
-  `pick.js`, `say.js`, `live-phrases.js`, `address.js` (awaits in parallel
-  with meta/sheets so share links open exactly), `locate.js` (button tap
-  forwards until init lands; Go awaits it), `key.js`, `key-slot.js`,
-  `faults.js` (observes only; starts after the first frame), plus their
-  pull-ins `often.js`/`frequency.js`.
-- **`public/_headers`:** no JS `Link` preload; the header states the policy
-  (index.html's list is the only JS preload) and serves `/js/*` with
-  `max-age=0, must-revalidate` so code changes reach riders at once.
+## The change
 
-No control is hidden and nothing changes visually: same buttons, same cards,
-same speech. `say()` falls back to the same words while `say.js` is in
-flight, and card speech is re-said once it lands.
+`public/js/live.js` only (Principle 1: the rider still sees exactly the same
+vehicles and tiers — only the moment of parsing moves):
 
-## Measurement
+- Live still turns on at once on a restored `#live` load, and its feed still starts
+  at once. Only `load()` (routes/stops/platforms/directory) and `loadNow()`
+  (departures) are deferred, via a new `afterFirstRender()` gate in `toggle()`:
+  if the map has not drawn yet (`window.sheetsReady` false), the work waits for
+  `sheetsready`, then `requestIdleCallback` with a 300 ms bound (double-rAF on
+  browsers without it; a 4 s fallback if the map never drew). A tap after the map
+  has drawn starts at once, as before. Turning Live off before the first render
+  abandons the deferred work.
+- `loadNow()` now starts when `load()` resolves, not beside it: started together,
+  the 257 departures parses queue ahead of the single routes parse the vehicles
+  wait on (measured: vehicles visible at 9.8 s that way; sequenced, see below).
+- With Live off nothing changes: the deferred code runs only inside the Live-on
+  branch, and Network mode never loads the Live module.
 
-Method (Chris's): local wrangler server of this branch vs `main` (the same
-tree with only the deferral stashed), 390×844 Chromium, cold context
-(service workers blocked, cache disabled), **9 Mbps / 150 ms RTT / 4× CPU**,
-5 runs each. First frame by pixels: saturated-ink fraction per 25 ms
-screenshot, counted only once the poster's `gone` class is set (the sketch
-itself is saturated ink, so colour alone fired on the sketch — verified by
-reading the crossing screenshots). `rtd:load` is the page's own mark.
-Tiles were re-cut locally (`node scripts/tiles.mjs`) first: the copied
-`public/tiles` lacked zoom-10 sheet tiles, which made even `main` draw
-ground-only here.
-
-| | median first frame (px) | median `rtd:load` |
-|---|---|---|
-| before (main) | **4459 ms** (4459, 3365, 5735, 3905, 5733) | **3496 ms** |
-| after (this branch) | **3261 ms** (5569, 3254, 4351, 3261, 3225) | **3213 ms** |
-
-Median first frame −1198 ms (−27%), `rtd:load` −283 ms. Runs are noisy under
-swiftshader; the medians are the report. Waterfall proof (run ends,
-relative): before, `locate.js@828ms`, `key.js@655ms`, `pick.js@487ms` all
-finished before the map built; after, `faults.js@3518ms`,
-`locate.js@3529ms`, `pick.js@4582ms`, `key.js@4596ms` land after the first
-frame. Crossing-frame screenshots were read: before run 3 and after run 4
-both show the full drawn sheet (rail lines, stations, labels), not the
-sketch or ground-only.
-
-Controls tapped right after first paint (headless Chromium, same harness):
-map tap → card "E and C Lines" with speech; Key button → panel with 13 rows;
-locate tap → answered ("Location permission denied…" with no grant, as headless);
-zoom step 10→11; fault reporter installed. No page errors.
-
-Harness: `qa/perf/load-speed-measure.mjs <url> <reps> <out.json> <shotdir>`.
+Also: `test/live-deferred-load.test.mjs` (new) and `qa/perf/return-live.mjs` (new,
+the measurement below, re-runnable).
 
 ## Tests
 
-New `test/load-speed.test.mjs` (5 tests): preload list excludes every
-deferred module and includes the first-frame set; main.js has no static
-import of a deferred module and reaches each by dynamic `import()`;
-deferred loading starts only at/after `sheetsready`; `_headers` has no JS
-`Link` preload; deferred modules still export what callers await (tap-after-
-first-paint path). Verified failing without the change: tests 1–3 fail on
-the pre-deferral tree (stash of the three production files), pass with it.
+`test/live-deferred-load.test.mjs` drives the real button path with browser
+signals (window `sheetsready`, `requestIdleCallback`) and watches `fetch`:
 
-Updated to the new shape (they asserted the old static list):
-`test/pages.test.mjs` (static imports must be preloaded; dynamic ones are
-load-speed's list) and `test/key-slot.test.mjs` (scoring now loads via
-`import('./key-slot.js')`).
+1. Restored Live (on before first render) fetches no `routes.geojson` or
+   departures file before `sheetsready`, nor after it until idle time runs; then
+   loads both. **Fails on base** (fetched at once), passes with the fix.
+2. Turning Live off before the first render abandons the deferred load.
+   **Fails on base**, passes with the fix.
+3. Live turned on after the first render loads at once (unchanged behaviour).
 
-Full run of the touched suites: 99 tests, 98 pass. The one failure
-(`pages.test.mjs` "continuous drawings…tiles retain precision", 12 !== 13)
-fails identically on the unmodified tree — pre-existing, unrelated.
+Run: `node --test test/live-deferred-load.test.mjs` — 3/3 pass.
 
-## Files
+Related suites (`live-now`, `live`, `live-alerts`, `live-map-alerts`, `live-parity`,
+`live-route-state`, `go`, `go-view`, `go-heading`): all pass. Two pre-existing
+failures on base `d1a869f`, identical with and without this change (verified by
+stashing): `test/live-map-ui.test.mjs` (4 tests, reported heading 0 ≠ 90) and
+`test/live-map.test.mjs` #12 (same accepted reports). Not touched here.
 
-- `public/index.html` — preload list trimmed to the first frame.
-- `public/_headers` — preload policy + `/js/*` cache header.
-- `public/js/sheets/main.js` — dynamic loaders, `sheetsready` kickoff,
-  tap/use awaits and synchronous fallbacks.
-- `test/load-speed.test.mjs`, `test/pages.test.mjs`, `test/key-slot.test.mjs`.
-- `qa/perf/load-speed-measure.mjs` — the measurement harness above.
+## Measurement (local, this branch vs main, same protocol)
+
+`node qa/perf/return-live.mjs <url> 5` — per pair, a fresh Chromium context
+(390×844, DSF 2, GPU flags from `qa/perf/browser-args.mjs`): a seed visit with
+Live on (unthrottled, waits for vehicles, lingers 2.5 s so the service worker
+saves its files), then a return visit to the same `#live` address throttled
+(9 Mbit/s down, 150 ms RTT, 3 Mbit/s up, 4× CPU) in the same context.
+
+Metrics: first frame **by pixels** (CDP screencast frames; map-centre clip;
+fraction of pixels changed from the poster's baseline frame crossing 15% — the
+poster's sketch animation alone moves only a few percent), `rtd:load` mark, map
+idle (`sheetsIdleAt`), blocking-to-idle (long-task time over 50 ms between
+`rtd:load` and idle, excess counted), vehicles first ready internally
+(`sheetsLive.go.vehicles()`) and first **visible** (the `live-vehicles` source
+holds drawn features), and when the routes/departures fetches started.
+
+Server: `npm run dev` equivalent on port 8794 (wrangler pages dev over
+`public/`), Live relay beside it. **Deviation:** assigned `LIVE_PORT=8795` was
+already held on this Mac by the pre-existing status page, so the relay ran on
+8796 (the site finds it through the wrangler registry either way). Absolute
+times are local-dev numbers (wrangler dev inflates idle vs the CDN); the
+before/after comparison is the same protocol on both sides.
+
+Medians of 5 return visits (ms):
+
+| Metric | main (`d1a869fa`) | this branch | Δ |
+|---|---|---|---|
+| First frame by pixels | 2548 | **1007** | **−1541 (−60%)** |
+| `rtd:load` | 2468 | 924 | −1544 |
+| Map idle | 13168 | 1410 | −11758 |
+| Blocking-to-idle | 11758 | 299 | −11459 |
+| Vehicles first drawn (visible) | 2480 | 2533 | **+53** |
+| Vehicles internally ready | 1030 | 2533 | +1503 (see note) |
+| Routes fetch starts | 427 | 1433 | after `rtd:load` (924) now |
+| Departures fetch starts | 428 | 2431 | follows the routes now |
+
+Gates from the brief: **first frame improves** (−1541 ms median) ✓; **vehicles
+do not appear meaningfully later — +53 ms median** (before range 2427–2556 ms,
+after 2473–2959 ms) ✓.
+
+Note on internally-ready: before the fix the vehicles' data was ready at ~1.0 s
+but could not be drawn until the map itself loaded and installed Live's layers
+(~2.5 s — the blocked first frame). Visible time is what the rider sees, and it
+is unchanged. Departures (tiers) start after the routes now; their total parse
+work is unchanged and happens after the first frame and the vehicles instead of
+before them.
+
+## Visual checks (real data, pixels read)
+
+- Measured return visit (after, pair 3): map drawn, Live on ("Live, just now"),
+  vehicle capsules at their reported places (15L, FR, 44, 38, 43, 48…), alert
+  marks restrained, idle lines faded by tier. Vehicles confirmed **by pixels**
+  in the screenshot, not by counting rendered features.
+- Unthrottled probe of the same build: vehicles drawn across downtown.
+- Live off (plain address): Network mode, no Live view object, no
+  routes/departures/live.js requests at all, plain map — unchanged.
+
+(Captures were read during the run from `qa/.scratch/return-live/`, uncommitted.)
+
+## Servers
+
+Started for this job only, recorded by PID in `qa/.scratch/return-live/`
+(site wrapper and Live-relay wrapper), and stopped by those exact PIDs at the
+end. Ports 8794 and 8796 verified free afterwards; 8795 (not started by this
+job) was never touched.
