@@ -131,7 +131,11 @@ export function upcoming(records, index, now, { each = 2, within = 180, first = 
   const list = [...rows.values()].map((row) => {
     const seen = new Set();
     const times = row.times.sort((a, b) => a.at - b.at).filter((t) => { const k = `${Math.floor(t.at)}|${t.live}`; return seen.has(k) ? false : seen.add(k); }).slice(0, each);
-    return { ...row, times: times.map((t) => ({ minutes: t.at, clock: clock(Math.floor(t.at)), in: Math.max(0, Math.round(t.at - here)), live: t.live })) };
+    // The gap between the next two scheduled trips, when both are scheduled: how often this
+    // row runs right now, stated rather than left for the rider to subtract (#333). A live
+    // pair's gap is a prediction's, not the timetable's, so it says nothing.
+    const gap = times.length > 1 && !times[0].live && !times[1].live ? Math.round(times[1].at - times[0].at) : null;
+    return { ...row, every: gap > 0 && gap <= 240 ? gap : null, times: times.map((t) => ({ minutes: t.at, clock: clock(Math.floor(t.at)), in: Math.max(0, Math.round(t.at - here)), live: t.live })) };
   });
   list.sort((a, b) => Number(first(b.route)) - Number(first(a.route)) || a.times[0].minutes - b.times[0].minutes || String(a.name).localeCompare(String(b.name), 'en', { numeric: true }));
   return { rows: list, known: true, ends, live: list.some((row) => row.times.some((t) => t.live)) };
@@ -148,13 +152,23 @@ export const accessible = (record) => (record?.a === 1 ? 'Wheelchair accessible'
  * no rows it says why, in plain words: nothing more in the hours ahead, or a date the timetable
  * doesn't cover.
  */
-export function departuresHtml({ rows, known, ends = false }, { chip = (row) => `<b>${esc(row.name)}</b>`, within = 180, most = 6 } = {}) {
+export function departuresHtml({ rows, known, ends = false }, { chip = (row) => `<b>${esc(row.name)}</b>`, within = 180, most = 6, eachRoute = false } = {}) {
   if (ends && !rows.length) return '<p class="none">Trips end here. Nothing boards at this stop.</p>';
   if (!known) return '<p class="none">RTD’s timetable here doesn’t cover today. See RTD’s site for times.</p>';
   if (!rows.length) return `<p class="none">No departures in the next ${Math.round(within / 60)} hours</p>`;
   // The soonest few; a busy stop's card stays a card, and says how many more there are.
-  const more = rows.length - most;
-  return `<ul class="next">${rows.slice(0, most).map((row) => `<li>${chip(row)}<span class="to"><span class="sr">to </span>${esc(row.headsign)}</span><span class="at">${row.times.map((t) => (t.live ? `<time class="live">${esc(timeText(t))}<span class="sr">, live</span></time>` : `<time>${esc(t.clock)}</time>`)).join('<i aria-hidden="true">,</i> ')}</span></li>`).join('')}</ul>`
+  // With `eachRoute` (the collapsed station card) the soonest row of every route comes
+  // first, in route order, then the rest soonest: a line whose next trip is a few minutes
+  // behind three others is still named, instead of hiding behind "All departures" (#333).
+  const shown = (() => {
+    if (!eachRoute || !Number.isFinite(most)) return rows.slice(0, most);
+    const first = new Map();
+    for (const row of rows) if (!first.has(row.name)) first.set(row.name, row);
+    const heads = [...first.values()].sort((a, b) => String(a.name).localeCompare(String(b.name), 'en', { numeric: true }));
+    return [...heads, ...rows.filter((row) => !heads.includes(row))].slice(0, most);
+  })();
+  const more = rows.length - shown.length;
+  return `<ul class="next">${shown.map((row) => `<li>${chip(row)}<span class="to"><span class="sr">to </span>${esc(row.headsign)}${row.every ? `<span class="every">every ${row.every} min</span>` : ''}</span><span class="at">${row.times.map((t) => (t.live ? `<time class="live">${esc(timeText(t))}<span class="sr">, live</span></time>` : `<time>${esc(t.clock)}</time>`)).join('<i aria-hidden="true">,</i> ')}</span></li>`).join('')}</ul>`
     + (more > 0 ? `<p class="more">and ${more} more ${more === 1 ? 'route' : 'routes'} in the next ${Math.round(within / 60)} hours</p>` : '');
 }
 

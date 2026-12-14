@@ -2562,6 +2562,35 @@
       "pinned_by": "Agent rtd-system-map-389, 2026-12-13",
       "confidence": "clear",
       "unscored": "Not scored by recall (#593): Live vehicle-arrow direction on the current map, outside recall's scope, which is frozen historical Classic fixtures only. qa/screen/live.mjs now checks the arrow by pixels on a recorded relay feed (qa/591-live-pixels/524); recall itself still does not open Live vehicle layers."
+    },
+    {
+      "id": "333-union-station-a-hidden",
+      "issue": 333,
+      "place": "Union Station",
+      "said": "station panel hides the A line to Denver Airport behind 'All departures and lines' and states no frequency",
+      "kind": "label",
+      "caught_by": [],
+      "seen_on": [
+        "24d68bc0"
+      ],
+      "latest": {
+        "build": "unfixed on 24d68bc0",
+        "looked": "2026-12-14",
+        "status": "open: collapsed card showed only W/B/E next departures; the A row and its ~15 min frequency required expanding"
+      },
+      "theme": "light",
+      "zoom": 15,
+      "points": [
+        [
+          -105.0007,
+          39.7533
+        ]
+      ],
+      "radius_px": 40,
+      "found_by": "#333 prototype journey, mac-job 1026 (rider journey DEN->downtown, verdict wrong-or-incomplete)",
+      "pinned_by": "Agent rtd-system-map-505, 2026-12-14",
+      "confidence": "clear",
+      "unscored": "Panel-text fault, not a drawn-geometry fault; scored by the journey harness (qa/journeys) rather than a detector."
     }
   ]
 }
