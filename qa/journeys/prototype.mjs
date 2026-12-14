@@ -36,9 +36,18 @@ try {
     await page.evaluate(([z, lo, la]) => { const m = window.sheetsMap; m.setZoom(z); m.setCenter([lo, la]); }, [zoom, lon, lat]);
     await settled(); await page.waitForTimeout(800);
   };
-  // Step 1: arrive at DEN.
+  // Step 1: arrive at DEN. Tiles can lag the style on a fresh dev server (blank transit
+  // bands, jobs 1029-1039 read as screenshots with streets but no lines): wait until a
+  // station layer actually holds a feature before any step is graded.
   await page.goto(`/?theme=light#14/${DEN.at[1]}/${DEN.at[0]}`, { waitUntil: 'domcontentloaded' });
-  await settled(); await page.waitForTimeout(800);
+  await settled();
+  await page.waitForFunction(() => {
+    const m = window.sheetsMap;
+    if (!m?.isStyleLoaded()) return false;
+    const layers = m.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('station-') || id.startsWith('rail-'));
+    return layers.length > 0 && m.queryRenderedFeatures({ layers }).length > 0;
+  }, null, { timeout: 90_000 }).catch(() => {});
+  await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/step1-den.png` });
   steps.push({ n: 1, action: 'open map at Denver Airport Station, zoom 14', png: 'step1-den.png',
     fourQuestions: 'right-effect: find train downtown | notice: A line + station visible at DEN (see PNG) | associate: line letter/label ties station to route | progress: corridor view next' });
