@@ -241,6 +241,14 @@ export const expressWash = (theme) => busWash(theme, [], (EXPRESS_HUE * Math.PI)
 const AIRPORT_TINT = (theme) => ({ chroma: AIRPORT.chroma, quiet: AIRPORT.quiet, lift: AIRPORT.lift[theme] });
 export const airportInk = (theme, n) => busInk(theme, n, [], (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme));
 export const airportWash = (theme) => busWash(theme, [], (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme));
+// The express shield and the airport plane, as main.js draws them (markImage)
+// and key.js swatches them: sizes and the plane's path live here, in the
+// already-static style module, so the missing-image resolver never depends on
+// deferred key.js having loaded (a blank plane would cache for the session).
+export const EXPRESS_SHIELD = { w: 18, h: 10 };
+export const AIRPORT_PLANE = 13;
+export const PLANE_PATH = 'M5.2 0 Q5 -0.9 3.6 -0.9 L1 -0.9 L-1.6 -5 L-2.8 -5 L-1.2 -0.9 L-3.6 -0.9 '
+  + 'Q-4.6 -2.4 -5.4 -2.4 L-4.8 0 L-5.4 2.4 Q-4.6 2.4 -3.6 0.9 L-1.2 0.9 L-2.8 5 L-1.6 5 L1 0.9 L3.6 0.9 Q5 0.9 5.2 0 Z';
 const PLAIN = { chroma: 1, quiet: 1, lift: 0 };
 /** Each bus class's ink on one sheet (a frequent step's spine): the opening sheet draws its quiet step as a faint hairline. */
 export const busInk = (theme, n, colors = [], h = busHue(colors), { chroma, quiet, lift } = PLAIN) => {

@@ -54,7 +54,9 @@ test('the front page asks at once for what its opening view needs, and only that
   const { tileZooms } = await import('../public/js/sheets/style.js');
   assert.deepEqual(Object.keys(early).sort(), ['ground', `sheet-${SHEETS[OPENING].id}`], 'the opening sheet and the ground');
   assert.equal(early[`sheet-${SHEETS[OPENING].id}`], tileZooms(OPENING).maxzoom, 'the opening sheet\'s tiles');
-  // Every module the page's script imports, so none waits for the one that names it.
+  // Every module the page's script imports statically, so none waits for the one that names it.
+  // Modules main.js loads dynamically after sheetsready (load speed) are deliberately not
+  // preloaded; test/load-speed.test.mjs holds that list.
   const main = fs.readFileSync(path.join(PUBLIC, 'js/sheets/main.js'), 'utf8');
   for (const [, from] of main.matchAll(/^import .* from '([^']+)';$/gm)) {
     assert.ok(preloads.includes(new URL(from, 'http://site/js/sheets/').pathname), `${from} is preloaded`);
