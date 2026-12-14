@@ -215,15 +215,16 @@ export const message = (state, kind) => ({
  * the page merges by vehicle id (applyMessage). A gap in seq makes the page
  * drop this and reconnect for a snapshot, so a missed message self-heals.
  */
+// route/trip/stop ride only when they changed (null = same as the page's last row) (#544)
 const encodeDeltaRow = (row, old, feedAt) => [
-  row[0], row[1], row[2], row[3],
+  row[0], old && row[1] === old[1] ? null : row[1], old && row[2] === old[2] ? null : row[2], row[3],
   Math.round((row[4] - (old?.[4] ?? 0)) * 1e5), Math.round((row[5] - (old?.[5] ?? 0)) * 1e5),
-  row[6], row[7] - feedAt, row[8], row[9], row[10], row[11],
+  row[6], row[7] - feedAt, row[8], old && row[9] === old[9] ? null : row[9], row[10], row[11],
 ];
 const decodeDeltaRow = (enc, old, feedAt) => [
-  enc[0], enc[1], enc[2], enc[3],
+  enc[0], enc[1] ?? old?.[1] ?? null, enc[2] ?? old?.[2] ?? null, enc[3],
   Math.round(((old?.[4] ?? 0) * 1e5 + enc[4])) / 1e5, Math.round(((old?.[5] ?? 0) * 1e5 + enc[5])) / 1e5,
-  enc[6], feedAt + enc[7], enc[8], enc[9], enc[10], enc[11],
+  enc[6], feedAt + enc[7], enc[8], enc[9] ?? old?.[9] ?? '', enc[10], enc[11],
 ];
 
 export function deltaMessage(prev, next) {
