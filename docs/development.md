@@ -87,7 +87,7 @@ outside the deployed `public/` output. Browser checks for archived builds
 live in `qa/classic/checks/` and require an explicit target:
 
 ```sh
-CHECK_URL=http://127.0.0.1:8877 npm run check:classic
+CHECK_URL=http://127.0.0.1:8877 npm run classic:check
 ```
 
 `npm run check:recall` still checks frozen historical builds. Shared geometry,

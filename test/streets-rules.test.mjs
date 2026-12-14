@@ -154,6 +154,25 @@ test('terminal spur: a curl serving a place ends at the place, others keep their
   assert.ok(reaches(withRoutes(lturn, '1'), 500, 100), 'the L-turn is gone');
 });
 
+// Fails if the #516 place-spur rule is taken out: a 30-minute route's spur
+// past a place, curling less than SPUR_CURL times the straight way (Union
+// Station's concourse ramps), ends at its point nearest the place; the
+// same spur with no place on it keeps its end.
+test('place spur: a mild curl past a place ends at the place (#516)', () => {
+  const mild = (wk = 30, place = [600, 110]) => buildStreets(
+    [route('2', [m(0, 0), m(2000, 0)]), route('1', [m(500, 0), m(500, 100), m(600, 100), m(600, 160)], wk)],
+    new Map(),
+    { precision: 6, places: [spot(...place)] },
+  ).streets;
+  const cut = withRoutes(mild(), '1');
+  assert.ok(reaches(cut, 600, 100), 'the spur ends at its point nearest the place');
+  assert.ok(!reaches(cut, 600, 160), 'the ramp past the place is gone');
+  const kept = withRoutes(mild(30, [3000, 3000]), '1');
+  assert.ok(reaches(kept, 600, 160), 'with no place on it, the spur keeps its end');
+  const slow = withRoutes(mild(60), '1');
+  assert.ok(reaches(slow, 600, 160), 'a route less often than every 30 minutes keeps its end');
+});
+
 // Fails if the tag is not written, or a street the same in both graphs is tagged too.
 test('zoom tags: a street the same in both graphs has none, a divided road is all tagged', () => {
   // Route 2 is a street of its own, 500 m north of route 1's divided road.

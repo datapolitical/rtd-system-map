@@ -1,0 +1,117 @@
+{
+ "meta": {
+  "runId": "2026-12-14T17-18-03-286Z",
+  "seed": "333",
+  "theme": "light",
+  "base": "http://127.0.0.1:8790",
+  "atSim": "2026-12-15T17:07:00.000Z",
+  "mapBuilt": "2026-12-12T20:18:04.038Z",
+  "feedVersion": "Sep26-37484-25-26-20261211-135420",
+  "feedSha256": "f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3"
+ },
+ "results": [
+  {
+   "taskId": "C2",
+   "personaLabel": "Daily commuter",
+   "prompt": "Is anything wrong on route 83L right now? Name the alert, or say there is none.",
+   "finishLine": "Name the active alert for the route, or correctly say none is active.",
+   "verdict": "wrong",
+   "reason": null,
+   "answer": [],
+   "expected": {
+    "alerts": [
+     {
+      "header": "Change at Nine Mile Station beginning Mon Nov 30 due to construction. ",
+      "description": "Construction areas will move around the garage. Please observe construction signs for available parking spots, top level parking will be open during this phase of construction. ",
+      "effect": 8
+     }
+    ]
+   },
+   "detail": {
+    "verdict": "wrong",
+    "taskId": "C2",
+    "kind": "alerts",
+    "severity": "false information",
+    "detail": "said no alert; the feed has one active",
+    "expected": {
+     "alerts": [
+      {
+       "header": "Change at Nine Mile Station beginning Mon Nov 30 due to construction. ",
+       "description": "Construction areas will move around the garage. Please observe construction signs for available parking spots, top level parking will be open during this phase of construction. ",
+       "effect": 8
+      }
+     ]
+    },
+    "got": []
+   },
+   "severity": "false information",
+   "notes": [
+    "no alert mark drawn for route 83L",
+    "page errors: Failed to fetch | Failed to fetch | Failed to fetch"
+   ],
+   "trace": [
+    {
+     "n": 1,
+     "action": "open the map",
+     "note": "390x844, light, real clock",
+     "screenshot": "shots/C2-s01-open.png",
+     "url": "http://127.0.0.1:8790/?theme=light",
+     "elapsedMs": 4605,
+     "walkthrough": {
+      "willTry": "start from the whole map",
+      "willNotice": "the map with search on top",
+      "willAssociate": "search is how a rider names a place/route",
+      "willSeeProgress": "the map is drawn",
+      "thinkAloud": "I just opened the map."
+     }
+    },
+    {
+     "n": 2,
+     "action": "turn Live on",
+     "note": "alerts ride on Live marks; a rider checks the line there",
+     "screenshot": "shots/C2-s02-live-on.png",
+     "url": "http://127.0.0.1:8790/?theme=light#10/39.7193/-105.0018?mode=live",
+     "elapsedMs": 6221,
+     "walkthrough": {
+      "willTry": "see whether anything is wrong on my line",
+      "willNotice": "the Live control",
+      "willAssociate": "Live draws alert marks on affected lines",
+      "willSeeProgress": "Live status updates",
+      "thinkAloud": "Is anything wrong on my route right now?"
+     }
+    },
+    {
+     "n": 3,
+     "action": "search “83L”",
+     "note": "chose “Route 83L, Cherry Creek / Parker Rd Limited, Every 30 min”",
+     "screenshot": "shots/C2-s03-search.png",
+     "url": "http://127.0.0.1:8790/?theme=light#10/39.7193/-105.0018?mode=live",
+     "elapsedMs": 9186,
+     "walkthrough": {
+      "willTry": "look for route 83L to check it for alerts",
+      "willNotice": "the search box at the top (“Search routes, stations, stops”)",
+      "willAssociate": "the result whose words match what was typed",
+      "willSeeProgress": "a results list opens under the box",
+      "thinkAloud": "I'll search for route 83L."
+     }
+    },
+    {
+     "n": 4,
+     "action": "look for an alert mark on the line",
+     "note": "no route alert mark for 83L (route marks drawn: 153, 8, 104L, ART, 72, 9, 12, 35, 204, 4)",
+     "screenshot": "shots/C2-s04-no-mark.png",
+     "url": "http://127.0.0.1:8790/?theme=light#10.65/39.6828/-104.9242/bus/83L?mode=live",
+     "elapsedMs": 11741,
+     "walkthrough": {
+      "willTry": "find a warning badge on my line",
+      "willNotice": "the drawn line and its tag area",
+      "willAssociate": "a badge with the route on it would mean an alert",
+      "willSeeProgress": "no badge is on the line",
+      "thinkAloud": "Nothing drawn on my line — so nothing wrong?"
+     }
+    }
+   ],
+   "seconds": 12
+  }
+ ]
+}

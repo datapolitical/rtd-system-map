@@ -31,9 +31,12 @@ export const TAG = { route: 18 };
 export const boxAt = (x, y, [ox, oy], half, tag = 0) => [x + ox - half, y + oy - half, x + ox + half + tag, y + oy + half];
 const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
+/** Air a mark keeps from a name, so it never even touches the glyphs or their halo (#445:
+ * a closed-stop X at Alameda, z11 in Go, drew flush against the label). */
+export const AIR = 6;
 /** First offset whose box misses every name (`hits(box)` is true when it meets one), else null. */
 export function chooseOffset(x, y, kind, hits, taken = []) {
-  const half = HALF[kind] ?? 10;
+  const half = (HALF[kind] ?? 10) + AIR;
   for (const off of candidates(kind)) {
     const box = boxAt(x, y, off, half, TAG[kind] ?? 0);
     if (!hits(box) && !taken.some((t) => meets(box, t))) return off;

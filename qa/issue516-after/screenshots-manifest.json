@@ -1,0 +1,702 @@
+{
+  "base": "http://127.0.0.1:8788",
+  "device": "iPhone 14 profile via @playwright/test devices, browserName chromium (chromium browser), viewport 390x664, DPR 3",
+  "shots": [
+    {
+      "file": "qa/.scratch/issue516-after/union-z12-dark.png",
+      "committedCopy": "qa/issue516-after/union-z12-dark.png",
+      "place": "union",
+      "label": "Union Station",
+      "requested": {
+        "zoom": 12,
+        "lat": 39.753,
+        "lon": -104.999
+      },
+      "actual": {
+        "zoom": 12,
+        "lat": 39.753,
+        "lon": -104.999,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 4.3,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/union-z14-dark.png",
+      "committedCopy": "qa/issue516-after/union-z14-dark.png",
+      "place": "union",
+      "label": "Union Station",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.753,
+        "lon": -104.999
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.753,
+        "lon": -104.999,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 9.9,
+      "pageErrors": [
+        "stationEntries is not defined",
+        "stationEntries is not defined"
+      ],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/union-z16-dark.png",
+      "committedCopy": "qa/issue516-after/union-z16-dark.png",
+      "place": "union",
+      "label": "Union Station",
+      "requested": {
+        "zoom": 16,
+        "lat": 39.753,
+        "lon": -104.999
+      },
+      "actual": {
+        "zoom": 16,
+        "lat": 39.753,
+        "lon": -104.999,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 4.1,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/civic-z12-dark.png",
+      "committedCopy": "qa/issue516-after/civic-z12-dark.png",
+      "place": "civic",
+      "label": "Civic Center",
+      "requested": {
+        "zoom": 12,
+        "lat": 39.732,
+        "lon": -104.986
+      },
+      "actual": {
+        "zoom": 12,
+        "lat": 39.732,
+        "lon": -104.986,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 5.9,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/civic-z14-dark.png",
+      "committedCopy": "qa/issue516-after/civic-z14-dark.png",
+      "place": "civic",
+      "label": "Civic Center",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.732,
+        "lon": -104.986
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.732,
+        "lon": -104.986,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 8.7,
+      "pageErrors": [
+        "stationEntries is not defined",
+        "stationEntries is not defined"
+      ],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/civic-z16-dark.png",
+      "committedCopy": "qa/issue516-after/civic-z16-dark.png",
+      "place": "civic",
+      "label": "Civic Center",
+      "requested": {
+        "zoom": 16,
+        "lat": 39.732,
+        "lon": -104.986
+      },
+      "actual": {
+        "zoom": 16,
+        "lat": 39.732,
+        "lon": -104.986,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 4,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/auraria-z12-dark.png",
+      "committedCopy": "qa/issue516-after/auraria-z12-dark.png",
+      "place": "auraria",
+      "label": "Auraria",
+      "requested": {
+        "zoom": 12,
+        "lat": 39.744,
+        "lon": -105.007
+      },
+      "actual": {
+        "zoom": 12,
+        "lat": 39.744,
+        "lon": -105.007,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 7.3,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/auraria-z14-dark.png",
+      "committedCopy": "qa/issue516-after/auraria-z14-dark.png",
+      "place": "auraria",
+      "label": "Auraria",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.744,
+        "lon": -105.007
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.744,
+        "lon": -105.007,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 5.3,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/auraria-z16-dark.png",
+      "committedCopy": "qa/issue516-after/auraria-z16-dark.png",
+      "place": "auraria",
+      "label": "Auraria",
+      "requested": {
+        "zoom": 16,
+        "lat": 39.744,
+        "lon": -105.007
+      },
+      "actual": {
+        "zoom": 16,
+        "lat": 39.744,
+        "lon": -105.007,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 4.7,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/16broadway-z12-dark.png",
+      "committedCopy": "qa/issue516-after/16broadway-z12-dark.png",
+      "place": "16broadway",
+      "label": "16th & Broadway",
+      "requested": {
+        "zoom": 12,
+        "lat": 39.747,
+        "lon": -104.988
+      },
+      "actual": {
+        "zoom": 12,
+        "lat": 39.747,
+        "lon": -104.988,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 4.5,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/16broadway-z14-dark.png",
+      "committedCopy": "qa/issue516-after/16broadway-z14-dark.png",
+      "place": "16broadway",
+      "label": "16th & Broadway",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.747,
+        "lon": -104.988
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.747,
+        "lon": -104.988,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 8.7,
+      "pageErrors": [
+        "stationEntries is not defined",
+        "stationEntries is not defined"
+      ],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/16broadway-z16-dark.png",
+      "committedCopy": "qa/issue516-after/16broadway-z16-dark.png",
+      "place": "16broadway",
+      "label": "16th & Broadway",
+      "requested": {
+        "zoom": 16,
+        "lat": 39.747,
+        "lon": -104.988
+      },
+      "actual": {
+        "zoom": 16,
+        "lat": 39.747,
+        "lon": -104.988,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": false,
+      "seconds": 3.9,
+      "pageErrors": [
+        "stationEntries is not defined"
+      ],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/loop-1-10-20-23-z16-dark.png",
+      "committedCopy": "qa/issue516-after/loop-1-10-20-23-z16-dark.png",
+      "place": "loop-1-10-20-23",
+      "label": "Routes 1/10/20/23 closed loop SW of Auraria",
+      "requested": {
+        "zoom": 16,
+        "lat": 39.7397,
+        "lon": -105.0129
+      },
+      "actual": {
+        "zoom": 16,
+        "lat": 39.7397,
+        "lon": -105.0129,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": true,
+      "seconds": 3.1,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/loop-8-z16-dark.png",
+      "committedCopy": "qa/issue516-after/loop-8-z16-dark.png",
+      "place": "loop-8",
+      "label": "Route 8 closed loop",
+      "requested": {
+        "zoom": 16,
+        "lat": 39.7698,
+        "lon": -104.9864
+      },
+      "actual": {
+        "zoom": 16,
+        "lat": 39.7698,
+        "lon": -104.9864,
+        "timedOut": false
+      },
+      "theme": "dark",
+      "extra": true,
+      "seconds": 2,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/union-z12-light.png",
+      "committedCopy": "qa/issue516-after/union-z12-light.png",
+      "place": "union",
+      "label": "Union Station",
+      "requested": {
+        "zoom": 12,
+        "lat": 39.753,
+        "lon": -104.999
+      },
+      "actual": {
+        "zoom": 12,
+        "lat": 39.753,
+        "lon": -104.999,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 4.1,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/union-z14-light.png",
+      "committedCopy": "qa/issue516-after/union-z14-light.png",
+      "place": "union",
+      "label": "Union Station",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.753,
+        "lon": -104.999
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.753,
+        "lon": -104.999,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 9.9,
+      "pageErrors": [
+        "stationEntries is not defined"
+      ],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/union-z16-light.png",
+      "committedCopy": "qa/issue516-after/union-z16-light.png",
+      "place": "union",
+      "label": "Union Station",
+      "requested": {
+        "zoom": 16,
+        "lat": 39.753,
+        "lon": -104.999
+      },
+      "actual": {
+        "zoom": 16,
+        "lat": 39.753,
+        "lon": -104.999,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 4.6,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/civic-z12-light.png",
+      "committedCopy": "qa/issue516-after/civic-z12-light.png",
+      "place": "civic",
+      "label": "Civic Center",
+      "requested": {
+        "zoom": 12,
+        "lat": 39.732,
+        "lon": -104.986
+      },
+      "actual": {
+        "zoom": 12,
+        "lat": 39.732,
+        "lon": -104.986,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 6.1,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/civic-z14-light.png",
+      "committedCopy": "qa/issue516-after/civic-z14-light.png",
+      "place": "civic",
+      "label": "Civic Center",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.732,
+        "lon": -104.986
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.732,
+        "lon": -104.986,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 8.5,
+      "pageErrors": [
+        "stationEntries is not defined"
+      ],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/civic-z16-light.png",
+      "committedCopy": "qa/issue516-after/civic-z16-light.png",
+      "place": "civic",
+      "label": "Civic Center",
+      "requested": {
+        "zoom": 16,
+        "lat": 39.732,
+        "lon": -104.986
+      },
+      "actual": {
+        "zoom": 16,
+        "lat": 39.732,
+        "lon": -104.986,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 4.2,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/auraria-z12-light.png",
+      "committedCopy": "qa/issue516-after/auraria-z12-light.png",
+      "place": "auraria",
+      "label": "Auraria",
+      "requested": {
+        "zoom": 12,
+        "lat": 39.744,
+        "lon": -105.007
+      },
+      "actual": {
+        "zoom": 12,
+        "lat": 39.744,
+        "lon": -105.007,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 6,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/auraria-z14-light.png",
+      "committedCopy": "qa/issue516-after/auraria-z14-light.png",
+      "place": "auraria",
+      "label": "Auraria",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.744,
+        "lon": -105.007
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.744,
+        "lon": -105.007,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 6.6,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/auraria-z16-light.png",
+      "committedCopy": "qa/issue516-after/auraria-z16-light.png",
+      "place": "auraria",
+      "label": "Auraria",
+      "requested": {
+        "zoom": 16,
+        "lat": 39.744,
+        "lon": -105.007
+      },
+      "actual": {
+        "zoom": 16,
+        "lat": 39.744,
+        "lon": -105.007,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 4.9,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/16broadway-z12-light.png",
+      "committedCopy": "qa/issue516-after/16broadway-z12-light.png",
+      "place": "16broadway",
+      "label": "16th & Broadway",
+      "requested": {
+        "zoom": 12,
+        "lat": 39.747,
+        "lon": -104.988
+      },
+      "actual": {
+        "zoom": 12,
+        "lat": 39.747,
+        "lon": -104.988,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 5.5,
+      "pageErrors": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/16broadway-z14-light.png",
+      "committedCopy": "qa/issue516-after/16broadway-z14-light.png",
+      "place": "16broadway",
+      "label": "16th & Broadway",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.747,
+        "lon": -104.988
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.747,
+        "lon": -104.988,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 8.5,
+      "pageErrors": [
+        "stationEntries is not defined"
+      ],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/.scratch/issue516-after/16broadway-z16-light.png",
+      "committedCopy": "qa/issue516-after/16broadway-z16-light.png",
+      "place": "16broadway",
+      "label": "16th & Broadway",
+      "requested": {
+        "zoom": 16,
+        "lat": 39.747,
+        "lon": -104.988
+      },
+      "actual": {
+        "zoom": 16,
+        "lat": 39.747,
+        "lon": -104.988,
+        "timedOut": false
+      },
+      "theme": "light",
+      "extra": false,
+      "seconds": 7.8,
+      "pageErrors": [
+        "stationEntries is not defined",
+        "stationEntries is not defined"
+      ],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    }
+  ]
+}

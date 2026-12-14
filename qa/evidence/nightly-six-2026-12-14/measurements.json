@@ -1,0 +1,47 @@
+{
+  "viewport": "phone-390 (390x844, DPR 3)",
+  "themes": ["dark", "light"],
+  "cameras": {
+    "district": { "zoom": 8.9, "lat": 39.8, "lon": -104.97 },
+    "ridgegate": { "zoom": 9.3583, "lat": 39.79534, "lon": -105.01159 },
+    "airport": { "zoom": 8.3738, "lat": 39.7775, "lon": -105.07284 }
+  },
+  "thresholds": { "struck": 0.05, "lost": 0.2, "lostLetters": 0.5 },
+  "current": {
+    "nameMissing": [],
+    "labelCovered": [],
+    "coveredPx": {
+      "Eastlake / 124th Ave": [0.001, 0.006],
+      "RidgeGate Parkway": [0.002, 0.007],
+      "Denver Airport": [0.001, 0.033]
+    },
+    "denverAirportAtAirportCamera": {
+      "coveredPx": 0.033,
+      "coveredLetters": 0.101,
+      "coveredBy": { "bus": 0.516, "rail": 0.484 }
+    }
+  },
+  "drawingZero": {
+    "zoom": 8.75,
+    "stationNames": [
+      "Lincoln",
+      "Jefferson CO / Government-Golden",
+      "Denver Airport",
+      "Wheat Ridge / Ward Road",
+      "RidgeGate Parkway",
+      "Eastlake / 124th Ave",
+      "Littleton / Mineral",
+      "Union Station"
+    ],
+    "firstNamedSheet": {
+      "Alameda": 1,
+      "Peoria": 1,
+      "Westminster": 1
+    }
+  },
+  "historical": {
+    "Eastlake / 124th Ave": { "coveredPx": 0.208, "level": "lost", "source": "qa/screen/config.mjs calibration comment" },
+    "RidgeGate Parkway": { "coveredPx": 0.243, "level": "lost", "source": "qa/screen/config.mjs calibration comment" },
+    "Denver Airport": { "coveredPx": 0.074, "level": "struck", "source": "qa/screen/config.mjs calibration comment" }
+  }
+}

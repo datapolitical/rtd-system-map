@@ -1,0 +1,4 @@
+union-z14-dark.png actual= {"zoom":14,"lat":39.753,"lon":-104.999,"moving":false,"timedOut":false,"hash":"#14/39.753/-104.999"} errors= []
+union-z14-light.png actual= {"zoom":14,"lat":39.753,"lon":-104.999,"moving":false,"timedOut":false,"hash":"#14/39.753/-104.999"} errors= ["stationEntries is not defined"]
+civic-z14-dark.png actual= {"zoom":14,"lat":39.732,"lon":-104.986,"moving":false,"timedOut":false,"hash":"#14/39.732/-104.986"} errors= []
+wrote manifest

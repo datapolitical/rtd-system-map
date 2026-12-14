@@ -1,5 +1,15 @@
 # RTD system map: design specification
 
+> **Who this document is for.** It is the project's specification and decision
+> record. Every change follows the [Principles](docs/principles.md#principles), "Zero
+> maintenance", and the evidence bar in "Validation" and
+> [docs/evaluation.md](docs/evaluation.md). Some sections also describe the
+> maintainer's agent workflow (the status page, review page, agent progress
+> files, and the `needs Chris` and `made by:` labels); an outside contributor
+> can skip those. If you are sending your first change, start with
+> [CONTRIBUTING.md](CONTRIBUTING.md). This file is a reference to search, not
+> something to read from top to bottom.
+
 > Current implementation: `main` is the production continuous map, launched
 > 2026-12-05. The separate smooth-zoom trial is retired. Classic is preserved on
 > `classic-archive`; its older interface details below are historical or planned
@@ -8,9 +18,16 @@
 
 
 This is the source of truth for what this site is, who it is for, and how it
-should look and behave. Read it before changing the map, the interface, or the
-data pipeline. When a decision changes, update this file and add a line to the
-decision log in [docs/decision-log.md](docs/decision-log.md).
+should look and behave. Search it before changing the map, the interface, or
+the data pipeline. When a decision changes, update this file and add a line to
+the decision log in [docs/decisions/](docs/decisions/).
+
+The design record is four documents (#68): [the principles](docs/principles.md)
+(six priorities, in order), this file (the specification), the
+[decision log](docs/decisions/) (what was decided, and why), and
+[measurements](docs/measurements.md) (what was measured, milestone by
+milestone). Update the one a change belongs to; this file stays the
+specification.
 
 The deployed front page zooms continuously from the whole district to street
 detail, using the build's drawings at several scales ("Five sheets"). Old
@@ -18,53 +35,43 @@ detail, using the build's drawings at several scales ("Five sheets"). Old
 Classic and fixed-sheet interface details elsewhere below describe the archive,
 earlier design stages or planned features.
 
+**Contents**
+
+- [Principles](docs/principles.md#principles) — the six priorities, in order (its own document).
+- [Objective](#objective) — what the site is for and what opens.
+- [Who it is for](#who-it-is-for) — riders, people on the move, and the people who talk about the system.
+- [Why: the research behind these choices](#why-the-research-behind-these-choices) — moved to [docs/research.md](docs/research.md).
+- [Zero maintenance: RTD's changes flow through automatically](#zero-maintenance-rtds-changes-flow-through-automatically) — the three build rules.
+- [Non-goals](#non-goals) — what the site deliberately does not do.
+- [What people can do, in priority order](#what-people-can-do-in-priority-order) — the map, Live, tapping, other times, search, rail and transfers.
+- [Data](#data) — where every layer and schedule comes from.
+- [Map design](#map-design) — the drawing rules, from colors to labels.
+- [Five sheets](#five-sheets) — the five scales and how the page moves between them.
+- [Interface](#interface) — layout, opening state, panels, search and links.
+- [Installed on a phone](#installed-on-a-phone) — the Home Screen and browser behavior.
+- [Voice](#voice) — the words the map uses.
+- [Quality floor](#quality-floor) — the minimum for a change to be done.
+- [Design review rubric](#design-review-rubric) — the card a drawing change is checked on.
+- [Validation](#validation) — how the finished map is tried by a rider.
+- [V1 review](#v1-review-red-team-2026-11-01) and [V2 review](#v2-review-red-team-2026-11-07) — moved to [docs/red-team-reviews.md](docs/red-team-reviews.md).
+- [Architecture](#architecture) — how the build, the site and Live fit together.
+- [Unattended work](#unattended-work) — the maintainer's agent loop.
+- [Milestones](#milestones) — the release rules and the Fixes / Next / Later roadmap; the measured record of V1–V3 is in [docs/measurements.md](docs/measurements.md).
+- [Open questions](#open-questions) — decisions not yet made.
+- [Decision log](#decision-log) — moved to [docs/decisions/](docs/decisions/).
+- [Sources](#sources) — moved to [docs/sources.md](docs/sources.md).
+
 ## Principles
 
-Six principles, in priority order. When two of them pull against each other,
-the higher one wins (Chris, 2026-11-10). The sections named after each carry
-the detail.
-
-1. **Nothing a rider acts on is wrong:** which line, which station, how
-   often, where it goes. A drawing may be tidied; a fact may not ("It looks
-   designed" under "Objective", "Zero maintenance", "Data").
-2. **It is a pleasure to use, and everything can be read.** Second only to
-   the facts (Chris, 2026-12-12: "UX is the most important thing other than
-   it being informationally accurate"). Every pan, zoom and tap answers at
-   once and stays smooth on a mid-range phone; whatever a rider pans or zooms
-   to is already drawn; nothing makes them wait, hunt or tap twice. Contrast
-   and size hold in light and in dark, on a phone ("Quality floor", "Smooth
-   in use", "Dark mode", "Phones first").
-3. **How often service comes is obvious at a glance.** It is the map's main
-   job, and the lines carry it ("Objective", "Frequency and schedules",
-   "Hierarchy").
-4. **Every label clearly belongs to one thing.** A label that can't be tied
-   to its line or place at a glance is dropped, not nudged ("Name what can be
-   read as named", "Where the labeling rules come from").
-5. **The map is calm, not crowded.** A mark is there because someone looking
-   at that much of the city needs it ("Every mark earns its place", "By zoom
-   level").
-6. **The map looks designed by a person:** even packs, clean branches, lines
-   that end together ("It looks designed", "Shared track").
-
-Two examples of the order at work. A place's name gives way to a line,
-because the lines carry how often service comes (3) and a name can move
-where a line can't: DENVER and AURORA are not drawn in a phone's "Whole
-network" view, where no clear spot is near enough. And a clean drawing wins
-over the surveyed geometry (6) only until it would put a line on another
-street or past a station (1).
-
-"Looks great" means the whole experience, not a still picture (Chris,
-2026-12-12: "When I say that the design needs to look great, I am also
-talking about the user experience more broadly"). How the map moves,
-responds and loads is part of its design, and a capture can't show it. So
-anything that runs while the map is in use (Live, Go, panning, zooming, a
-mode switch) is measured in motion as well as looked at ("Smooth in use"
-under "Quality floor"; the Smooth gate in "Design review rubric").
-
-The design review rubric scores a change against these (see "Design review
-rubric").
+Moved verbatim to [docs/principles.md](docs/principles.md), with the six
+priorities in order. Read it first: every section below is judged against
+them. Update it there when a priority changes.
 
 ## Objective
+
+**In short:** open to all of Denver's transit, where it goes, how often it
+comes, and where you are. One tap turns it into Live, what is running right
+now.
 
 Open the site and see **all of Denver's transit** at a glance: where service
 goes, **how often** it comes, and where you are in relation to it. That's
@@ -148,6 +155,9 @@ you on the map.
 
 ## Who it is for
 
+**In short:** riders choosing service at a place, riders on the move who need
+what is running, and the people who explain the system to others.
+
 **People finding out what transit they can use** at a specific place:
 everyday riders (at home, at a new job), new residents, apartment hunters,
 occasional riders, visitors. They want the whole network and how often each
@@ -170,6 +180,9 @@ and every view can be shared as a link. They need no extra features.
 Moved verbatim to [docs/research.md](docs/research.md). Links are in [docs/sources.md](docs/sources.md).
 
 ## Zero maintenance: RTD's changes flow through automatically
+
+**In short:** derive the network from RTD's data, rebuild and look before
+publishing, and never let a bad update break the site.
 
 When RTD edits its map or publishes a new schedule, nobody should have to
 touch the code for routine changes: new or retired routes, a new rail line,
@@ -334,6 +347,9 @@ updated Oct 30"), so a stale map is visible to everyone.
 
 ## Non-goals
 
+**In short:** the site is not a trip planner, a fare seller or an account
+service. It links out for those jobs.
+
 - **Trip planning (A to B directions).** Google Maps and Transit do this well.
   Link out to them instead: place, stop, and "From here" panels have a
   Directions link that opens transit directions to that spot in Google Maps,
@@ -343,6 +359,9 @@ updated Oct 30"), so a stale map is visible to everyone.
   and every page says it is not affiliated with RTD.
 
 ## What people can do, in priority order
+
+**In short:** six rider jobs, in order: see the whole network, use Live, tap
+anything, look at other times, search, and understand rail and transfers.
 
 ### 1. See the whole network
 
@@ -620,6 +639,9 @@ drawn side by side, never on top of each other.
 
 ## Data
 
+**In short:** RTD's ArcGIS layers and GTFS supply the network, schedules and
+live vehicles; OpenStreetMap supplies the ground and place search.
+
 All data is public. The network, its schedules and its live trains come from
 RTD. Two things come from OpenStreetMap:
 
@@ -786,7 +808,10 @@ the afternoon. Where only one direction comes twice or more in a window, the
 row gives that direction's frequency and says "one direction"; a window with
 one trip says "1 trip", and with none "No trips". These figures are in
 `directory.json` only (`wk_am`, `wk_pm`, `wk_eve`, `wk_one`, and the hours
-themselves in `windows`), so the drawings do not change.
+themselves in `windows`), so the drawings do not change. Each route entry also carries
+`aliases`: the other codes RTD publishes for that route (its GTFS route names for the family
+the map draws as one line, such as 228A for the 228 or FF1 for FF), so search finds the code
+a rider's timetable prints and leads to the grouped route (#696).
 
 **Bus routes are measured by stretch, not once per route.** A bus route can
 come every 15 minutes in one place and a few times a day in another: the
@@ -1212,6 +1237,10 @@ own address layer covers only RTD facilities.
 
 ## Map design
 
+**In short:** four drawing rules serve the principles: trains in color, buses
+in ink; name what can be read as named; every mark earns its place; no name
+covers a line.
+
 Four rules shape the drawing, and each serves one of the numbered principles
 at the top of this document (see "Principles"): trains in color, buses in ink
 serves 3, so frequency and mode read at a glance; name what can be read as
@@ -1260,6 +1289,11 @@ miss it? If not, it waits for the zoom where they would. Applied
 north end of the N line and almost none downtown, repeated each line's
 letter three or four times, and set town names where they read as stations:
 
+- **A station name's side is chosen once across the drawings (#331).** The
+  build records the sides each drawing can actually set and chooses one side
+  for the name's whole life, then records any forced change with its reason.
+  Where the wider drawing's place is still clear on that side, it is kept, so
+  a name does not cover its own line letters.
 - **Station names go to the ends of the lines.** Until zoom 11 the only
   stations named are where a rail line ends (the build marks them, `end`;
   Union Station among them), the station with the most routes first: at
@@ -1398,7 +1432,7 @@ maps (its published standards cover line diagrams and stop graphics).
 views (390 × 844, dark where the night screenshots came from): the metro at
 10.5 over downtown, the west side at 10.7, the south at 10.2, downtown at
 14.3 (`node views.cjs` in the session scratchpad takes them headless). The
-change gets a decision-log line that says what the views showed.
+change gets a file in docs/decisions/ that says what the views showed.
 
 ### Hierarchy (strongest to quietest)
 
@@ -1782,6 +1816,27 @@ The build works this out from the geometry every time
    what those places say together, so two lines never swap sides between one
    place and the next and never cross where a third joins or leaves (E and R
    stay side by side south of Lincoln, where the T ends).
+4b. Order the whole network at once (issue #16, LOOM's idea from Bast,
+   Brosi & Storandt 2018, reimplemented in `scripts/lib/lineorder.mjs`;
+   the #15 benchmark found LOOM's exact ILP too slow for the build, so
+   this is a deterministic hill-climb, not an ILP and not LOOM's code).
+   Each place is a bundle (an edge), each handover between consecutive
+   places along a line a node. From step 4's orders, moving one line to
+   another position in one bundle is kept only when it lowers LOOM's
+   penalty at that bundle's two ends: same-segment crossings x4, fork
+   crossings x1, separations x3 for buses; rail runs 0 / 0 / 1, so on
+   rail the pass may only remove separations and may never raise a
+   crossing count. A line that ends at a place must sit outside the
+   lines that run on past that end (the periphery, or no-stubs, rule);
+   a move that stubs one between two running-on lines is refused
+   outright. Buses draw one line per street today ("Bus routes"), so
+   they carry no bundle order for this pass to climb and their street
+   lists stay in number order by design; the 4 / 1 / 3 weights are in
+   `lineorder.mjs` for any future bus bundle, and the airport pair
+   (#346) keeps its fixed side. The build logs the penalty before and
+   after (`rail line ordering: ...`); on RTD's network at the time of
+   writing that is same-segment 0 -> 0, fork 0 -> 0, separations
+   0 -> 0, periphery 4 -> 0 in 3 moves and a few milliseconds.
 5. Point every shared piece the same way, and save each line's slot in its
    place. The map turns the slot into an on-screen offset that stays the
    same width at every zoom.
@@ -2474,6 +2529,9 @@ state; its icon and tooltip show the mode a tap will choose.
 
 ## Five sheets
 
+**In short:** five drawings anchor the continuous map, from the whole district
+to street detail. The page cuts between them and interpolates widths and type.
+
 The five sheets are the cartographic anchors for the front page's continuous
 map. The build draws the whole district at 8.75 and the network at every
 whole zoom from 10 through 16. Each drawing serves from its own zoom to the
@@ -2870,8 +2928,12 @@ How it is built:
   road kept. No line or route is named: the hue follows whatever rail
   colours RTD gives. Never light blue: that is the A Line, the airport
   train. Where it runs often it gets the same dashed spine as
-  the express; along it, a small plane seen from above, nose along the line,
-  on a disc of ground. Where an airport bus shares a street with the
+  the express; one small plane seen from above, nose along the line, on a
+  disc of ground, marks each continuous stretch the sheet draws. The build
+  puts it on a straight clear of stops and bends, where airport routes meet
+  if they do, else beside the most airport stops (never a route list), so
+  DIA gets one mark and a long corridor does not repeat its plane. Where an
+  airport bus shares a street with the
   express, they are two lines side by side, as rail lines are (#346): the
   express (with its shields and the street's other routes) stays where it
   is, and the airport buses ride beside it, a rail gap of ground away, in
@@ -3129,6 +3191,9 @@ How it is built:
   two carriageways of one.
 
 ## Interface
+
+**In short:** one calm map, a few 44 px controls, panels that explain what was
+tapped, search, and shareable links.
 
 **Clean, at the quality of the best product design,** in this site's own
 look rather than anyone else's: nothing on screen without a job, a few
@@ -3528,6 +3593,9 @@ build for iOS 15 would still need device verification (#275).
 
 ## Installed on a phone
 
+**In short:** a web page that from the second launch feels like an app, with
+no native build and no app store.
+
 The site is a web page and stays one. On a phone it should be
 indistinguishable from an app from the second launch onward, and everything
 here is reachable from a URL: no app store, no native build, no Mac.
@@ -3643,6 +3711,9 @@ are deferred, not ruled out. See "Open questions".
 
 ## Voice
 
+**In short:** use riders' words, always say when, and never mix live service
+with scheduled service.
+
 - Name things the way riders do: "Every 10 min", "Rush hours only", "No
   Sunday service". Never "headway" or "runboard".
 - Say when. In Live, "Every 10 min now", "Not running now, starts 5:12am",
@@ -3656,6 +3727,9 @@ are deferred, not ruled out. See "Open questions".
   and GTFS feeds."
 
 ## Quality floor
+
+**In short:** the minimum for a change to be done: accurate, readable and
+smooth on a phone, in both themes, and working offline.
 
 - **Stable names:** a sheet keeps the station-name positions chosen by the
   build while it is panned. Screen edges and controls crop the drawing;
@@ -3863,6 +3937,9 @@ are deferred, not ruled out. See "Open questions".
 
 ## Design review rubric
 
+**In short:** one card per drawing change, with the Accurate, Legible and
+Smooth gates and ten rows scored from evidence, never invented.
+
 Every change to what the map draws is checked on this card before it is
 called done, and the card goes with it (Chris, 2026-11-08: "it has to be
 useful and look gorgeous"; "you should have clear design evaluation
@@ -3961,6 +4038,9 @@ QA step (updated 2026-11-21).
 
 ## Validation
 
+**In short:** a model acting as a new rider tries named tasks in a phone-size
+browser, and a confident wrong answer ranks worst.
+
 Before a version is called done, the agent tries the applicable tasks in a
 phone-size browser and measures completion, time and wrong answers. Physical
 device behavior is checked separately where the available tools cannot verify it.
@@ -4012,6 +4092,9 @@ Moved verbatim, together with the V1 review, to [docs/red-team-reviews.md](docs/
 
 ## Architecture
 
+**In short:** RTD data flows through one build into static sheets and tiles,
+while one Live relay polls RTD and pushes changes to open pages.
+
 ```
 hourly check (refresh/watch.mjs) ── RTD changed? ──> phone alert
 
@@ -4054,6 +4137,12 @@ RTD GTFS ──────────────────────┼�
   dev:live` the relay beside it, which the site finds on its own.
 - Updates are built by hand when the hourly check alerts (see "Zero
   maintenance", Rule 2).
+- Cloudflare Web Analytics is on for the Pages project, as Chris decided
+  (#186). Cloudflare injects the beacon into every deployment, previews
+  included, and counts visits without a cookie or a cross-site identifier;
+  the map's pages carry no analytics code. Visits and load times are read in
+  the Cloudflare dashboard under Web Analytics for `rtd-system-map`
+  (`docs/upkeep.md`, "Visits").
 
 The deployed page uses plain ES modules under `public/js/sheets/`:
 
@@ -4082,6 +4171,9 @@ checks exercise sheet-map health; the branch workflow stays disabled until
 explicitly enabled.
 
 ## Unattended work
+
+**In short:** the maintainer's worker and coordinator work through GitHub
+issues and labels. A contributor can skip this section.
 
 The map is worked on continuously in two halves that talk only through
 GitHub issue labels and comments, so either side can stop or restart
@@ -4137,211 +4229,12 @@ work against the real structure before asking for evaluation.
 
 ## Milestones
 
-1. **V1, the layout (done 2026-11-01):** the full data build, with sources
-   discovered from the Experience item, frequency tiers, and checks. RTD's
-   network on a plain Positron basemap, with bus lines drawn by tier, rail in
-   its official colors, stations, Park-n-Rides, stops from zoom 15, FlexRide
-   zones, a legend, and tap-for-routes popups. Runs locally with
-   `npm start`.
-2. **V2, the visual design,** in five steps, using V1 as the canvas. See
-   "V1 review" for what each step fixes.
-   1. **Correctness and speed.** Station service from GTFS (served,
-      returning, none) with a test; unserved stations drawn gray; frequency
-      wording that says "midday" and gives first and last trips; "Rush hours
-      only" versus "A few trips", with part-time rail drawn beneath; the
-      meta-first loading described under "Quality floor"; MapLibre and
-      Overpass self-hosted.
-      *Done when:* the ten downtown stations draw gray today and a test shows
-      a station with trains becomes served; transit appears sooner than V1 on
-      the throttled phone test. Measured: 6.7 s on slow 4G against V1's 8.4
-      s, and about 1 s on desktop. The 2.5 s first planned is out of reach
-      on slow 4G, where the map library alone takes about 2 s to download.
-      Step 3's own basemap style drops the 117 KB sprite, which helps
-      further. Re-measured 2026-11-05 against the floor as it now reads
-      (typical 4G): 1.7 s to rail.
-   2. **Build-step geometry and color.** Contrast-adjusted rail colors and
-      bullet letter colors; computed shared track with per-line offsets
-      (including one-way couplets); bus corridors with combined frequency.
-      Done 2026-11-08: bus streets by combined (rider's) frequency,
-      `scripts/lib/streets.mjs` (see "Bus routes").
-      *Done when:* no line overlaps another on shared track anywhere in the
-      network, and every line and bullet meets its contrast target, all
-      computed with nothing listed by hand.
-   3. **Visual pass.** Our own basemap style, Overpass map glyphs, symbols,
-      FlexRide hatch, feathered district edge, the zoom ladder, slimmer
-      legend, loading state, and attribution. Compare two directions side by
-      side on real screens (whole region, downtown, a suburb; phone and
-      desktop) and pick one.
-      *Done when:* rail, frequent buses and stations read first in a
-      screenshot at every zoom, on phone and desktop.
-   4. **Name what you draw** (done 2026-11-01). The labels in "By zoom
-      level": rail signs at both ends from the opening zoom, one tag per
-      frequent route at the opening zoom, every town and the main anchors,
-      station names from 10.5, and tiers that arrive lighter until their tags
-      do. The key's title says "Weekdays, 9am to 3pm".
-      *Done when:* in the opening screenshot on a phone and on desktop, every
-      line drawn has a name or number on screen, and the airport, downtown,
-      Boulder, and every end of the rail network are labeled.
-      Revisited 2026-11-05: every sign, Union Station and Denver show on
-      phones from 360 px wide and on desktop. Frequent routes that share a
-      street downtown wait for zoom 10 for their numbers, FreeRide for 11.5
-      (see "Bus routes").
-   5. **Interaction** (partly done 2026-11-05). Highlight a route, the bottom
-      sheet and desktop panel, station panels that lead with trains, the
-      Lines list, keyboard access to all of it, and padding so panels never
-      cover what they describe. Done so far: the panel (bottom sheet and
-      desktop card, replacing popups), route highlight, station, stop,
-      Park-n-Ride and FlexRide panels, "Routes here" and shared-street lists.
-      Added 2026-11-06: search, the Lines list, and a keyboard path to
-      every route, station, Park-n-Ride and stop. Not done: shareable links,
-      "From here", and a check with a real screen reader.
-      *Done when:* every route and station can be opened by keyboard, and a
-      tapped route is unmistakable on a phone.
-3. **V3, right now: what the map says matches the moment.** Fix what the
-   V2 review found, then finish Live (other times are secondary under
-   PMTiles #297, decided 2026-12-13 in #233), in this order. Steps
-   1 to 7 are the first screen, each a few hours and independent of the
-   schedule work; 8 to 10 are the build; 11 closes the version.
-   1. **Station marks hold their theme.** Withdrawn 2026-11-07: pixel
-      probes of headless captures at 10.3, 11.2, 12 and 14 in both themes,
-      with and without a mid-session switch, found every station image and
-      every rendered mark in the right theme. What looked wrong is the
-      edge's weight at small sizes, handled in step 2.
-   2. **Shared track from 9 to 11** (done 2026-11-07). On shared track,
-      one mark per station cluster below 11: stations on the same piece
-      closer than a bar's length collapse to the strongest, and a bar is
-      turned only where the lines it spans are parallel for its whole
-      length, otherwise it is a dot. A hub mark for the place where the
-      most lines meet from 9.75. The tick's edge scaled with its size, so
-      from 9 to 11 the fill is most of the mark and a dark-mode tick reads
-      dark.
-      *Done when:* at 10 and 10.5 on a phone, no two station marks overlap
-      downtown, the bar at the B and G split is square to both lines, and
-      Union Station has a mark.
-      Measured on a 390 px phone over the hub in both themes: overlapping
-      marks 1, 1 at 10 and 10.5 before, 0, 0 after; marks nearer each other
-      than the longer one's length 7 and 5 before, 0 and 0 after. The split
-      (Pecos Junction) is a dot; at 41st / Fox, where B and G still run
-      together, the tick is square to both. Ticks in dark mode: median
-      luminance across the mark 88 before, 48 after, at 10. Still open: at
-      11 the Auraria West and Empower Field capsules (300 m apart) touch;
-      the collapse covers ticks only, as this step asked.
-   3. **Names stay with their marks** (done 2026-11-07). Station names sit
-      within a short, fixed distance of their mark at every zoom, the hub's
-      name first.
-      *Done when:* at 10 to 14, every station name on screen is within that
-      distance of its mark, checked headlessly for the downtown stations.
-      Measured from MapLibre's placed text boxes at 10, 10.5, 11, 12, 13 and
-      14 in both themes: every station name within 24.4 px (under two of
-      its ems) of its station, Union Station's at every zoom; before, Union
-      Station's was 53 and 71 px out at 10 and 10.5, absent at 11, and
-      Decatur-Federal's 27 px at 11.
-   4. **Every line named on every screen** (done 2026-11-07: 10 of 20, then
-      15, 16, and 20 of 20 in light and in dark). Letters along rail lines at
-      least once per phone screen, with one where a line enters the view.
-      *Done when:* twenty random phone views at 10 to 12 each show a letter
-      for every rail line that crosses them.
-   5. **Buses look like buses** (done 2026-11-07). A dark-mode bus tint
-      that isn't road white, roads and shields kept under it; bus arrows
-      with a ring that reads on a bus line in both themes, numbers from
-      14.5; a train off its track drawn fainter.
-      *Done when:* at 14 downtown in light, every bus arrow is countable in
-      a screenshot, and the Key's bus swatch is the map's line in both
-      themes.
-      Measured headlessly on a 390 px phone downtown at 14: 20 to 26 bus
-      arrows placed in light, each with a 2.5 px ring outside its edge at
-      13.5:1 against a frequent line (10.3:1 in dark); before, a 0.75 px
-      edge left them as bumps in the line. The Key's bus swatch, the drawn
-      frequent paint and a line pixel agree: #1d3044 in light, #a1bdf9 in
-      dark (was #dce6ef, the road white). The dark frequent tier against
-      land 13.7 before, 9.2 after; against a road 10.0 before, 6.7 after.
-      Shields on a bus line in dark at 11, three views: 3 to 5 before, 0
-      after. Faint trains, 3 of 46 at one time: an E 209 m past RidgeGate,
-      a T at 10th / Osage on another line's track, a B 243 m past
-      Westminster. Still open: tail-track layovers within 200 m (RidgeGate,
-      Lincoln) are not faded; arrows at one stop overlap, ring on each.
-   6. **The Key matches the map.** Key symbols are drawn by the same code
-      as the map's marks, at the zoom the Key is opened at, with a Live row
-      (train arrow, bus arrow) when Live is on.
-      *Done when:* no symbol in the Key is a second drawing of anything.
-      (Done 2026-11-07; "The key".) Measured headlessly on an iPhone 14
-      profile near Union Station at 8.5, 10, 10.6, 12 and 14 in both themes:
-      the station row is "zoom in to see them" at 8.5, `dot-1` and `dot-3`
-      at 0.492 (10) and 0.522 (10.6), `station-1` and `station-3` at 0.606
-      (12) and 0.762 (14); the hub row (`hub-3`) at 10 and 10.6 only; the
-      train arrow from 10 (0.713 to 1.069), the bus arrow at 14 (1.007).
-      Each Key image against the same image drawn by the map with the
-      layer's own icon-size, over the land: mean difference 0.4 to 7.4 of
-      255 per pixel, 91 to 99.5% of pixels within 24, the rest at the
-      edges (resampling). The CSS-drawn `.flex` and `.outside` spans and
-      their colors are gone, and the Key no longer uses `.station-dot` or
-      `.stop-dot` (search results still do). Tier swatches read width,
-      color, dash and cap from the bus layers themselves.
-   7. **Live says what it shows.** (Done 2026-11-07.) Trains from the letter
-      zoom (9.75), which held up on screen; below the bus zoom the map says
-      "Trains are on the map. Zoom in for buses." (a status line, not the
-      pill); the pill shows age ("just now", "2 min ago"), never a clock;
-      the dot's states (fresh, stale, off) are named in the Key's Live row.
-      *Done when:* Live on at any zoom shows something live or says why
-      not, and nothing on the pill can be read as the time of day.
-   8. **Other times: the key's time choices (secondary, under PMTiles #297;
-      decided 2026-12-13, #233).** Not built now: the main map stays at
-      weekday daytime. When PMTiles lands, work out evening, Saturday and
-      Sunday as an opt-in secondary view here (#11 waits on #297): the
-      schedule summary in the build (tiers per route for weekday midday,
-      weekday evening, Saturday, Sunday, and now), and a chooser in the
-      Key's title. The reader picks the time; the Key never switches to
-      the current time on its own.
-      *Done when:* validation task 5 is answerable at the picked time, and
-      the Key never names a time other than the one the lines are drawn for.
-   9. **Live tiers and hairlines.** From the summary and the feeds, the
-      next-90-minute tier per route when Live is on, hairlines for lines not
-      running with when they start, holding a tier a few minutes at the
-      edges of the day (see "Live window").
-      *Done when:* at 9pm on a weekday, Live draws the lines the schedule
-      says that night and every idle line says when it starts.
-   10. **Alerts, predictions, vehicle panels.** Marks for alerts whose
-       effect is no service, detour, reduced service, significant delay or a
-       moved stop, the rest in panels (see "Alert noise"); next departures
-       from TripUpdate in stop and station panels, scheduled when Live is
-       off or its feeds fail; a vehicle panel with where it's going, its
-       next stop and how full it is.
-       *Done when:* validation task 6 is answerable, and stopping the relay
-       leaves a working map that says it's showing the schedule.
-   11. **Close the version.** Shareable links; a real screen reader pass;
-       the headless captures from steps 1 to 7 re-run; then milestone 5's
-       task test on V3. Publishing (milestone 6) continues beside all of
-       this: the failure email, the public repository, offline caching, a
-       domain.
-       *Done when:* the six tasks are measured by the automated task test
-       (see "Validation") and what failed is listed under a V3 review.
-   Started 2026-11-07: the relay (a Durable Object, see "Live data"), the
-   Live button, and vehicles on the map: trains from zoom 9.75 (at first 11) in their line's
-   color with the letter from 12.5, buses from 13 with the number from 16
-   (14.5 since step 5), jumping to each reported position; a tap on a vehicle opens its route; Live is
-   remembered between visits; stale or missing positions are said so. The
-   build learns the realtime route names. Not done: the schedule summary and
-   live tiers, the not-running hairlines, the key's time choices (secondary
-   under PMTiles #297; the map stays weekday daytime, #233), alerts on
-   the map (the relay carries them, the page doesn't draw them yet),
-   predictions and vehicle panels.
-4. **From here, search, near me, shareable links, Directions.**
-5. **Task testing:** the six tasks, run by the automated task test (see
-   "Validation"); fix what fails.
-6. **Publish** to Cloudflare Pages from a public GitHub repo, with the hourly
-   refresh Worker, deploy hook, failure notification, and offline caching set
-   up. After this one-time setup, routine RTD changes need no human.
-   Started 2026-11-06: the Pages project `rtd-system-map`
-   (rtd-system-map.pages.dev) is connected to the GitHub repository and
-   builds `main` with `npm run build` on Node 22, output `public`; a deploy
-   hook named `daily-refresh` exists; the refresh Worker is written in
-   `refresh/` (`check.mjs` with tests, `worker.mjs`, `wrangler.toml`, hourly
-   at :23, no page of its own; retired 2026-11-24 for the hourly alert,
-   Rule 2). Live since 2026-11-06: the first production
-   build succeeded and the site answers at rtd-system-map.pages.dev; the
-   Worker is deployed with its `DEPLOY_HOOK` secret and cron. Not yet done:
-   the deployment-failure email (Cloudflare dashboard, Notifications),
-   offline caching, a domain.
+**In short:** the measured record of V1 to V3 is its own document; the
+release rules and the current roadmap (Fixes, Next, Later) stay here.
+
+The V1, V2 and V3 stages, with each step's "Done when" and what was
+measured, moved verbatim to [docs/measurements.md](docs/measurements.md)
+(issue #68). The roadmap now runs Fixes, Next and Later, below.
 
 ### Launch and versions
 
@@ -4358,9 +4251,9 @@ V3 above are the names of the design stages that led there, not releases.
 continuous map launched 2026-12-05 (#332, `0e8e31d`). Release 2 shipped
 2026-12-06 (#341, `cae8b1d`): a picked line's stops and next-arrivals card
 (#323), return-visit caching, load timing, a Flatiron Flyer drawing fix and
-removal of `/zoom/`. Shipped implementation does not establish every issue's
-acceptance: #323 still needs desktop and explicit readable-stops/highlight
-evidence, and #286 and #288 retain their phone checks.
+removal of `/zoom/`. #323's desktop and explicit readable-stops/highlight
+evidence was collected on 2026-12-14 (`qa/323-route-stops/REPORT.md`), and
+#286 and #288 retain their phone checks.
 
 The roadmap now uses three open milestones (Chris, 2026-12-06):
 
@@ -4387,8 +4280,10 @@ The roadmap now uses three open milestones (Chris, 2026-12-06):
    and basemap names (#331, #235), visual overrides (#64), ground and
    water/area lettering (#241, #242), edge letters, relief, archive packing,
    broader QA tools and research. These remain open with their acceptance
-   criteria; they are deferred, not cancelled. Live tiers and not-running
-   hairlines (#12) stay open with **no milestone**, explicitly off the roadmap.
+    criteria; they are deferred, not cancelled. Live tiers and not-running
+    hairlines (#12) shipped 2026-12-14, completing Live 2a: running means a
+    departure inside the next hour, and a line changes tier only once the new
+    tier has held about ten minutes (see "Live window").
 
 Fixes remains active alongside the feature queue. The former v1.2 milestone
 is now Fixes, and v2.x is Next. The empty v2, v1.3 and Parked milestones are
@@ -4407,6 +4302,10 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
 `v2.0` tag.
 
 ## Open questions
+
+**In short:** the decisions still open (combined-service threshold, alert
+filtering, vehicle zoom, names and director districts) stay here with their
+evidence; resolved ones stay as history.
 
 - **Shared streets by combined frequency (decided 2026-11-08):** each
   street is drawn once at the rider's combined rate (see "Bus routes"). The
@@ -4486,7 +4385,7 @@ Renaming or closing a roadmap milestone does not authorize a tag or release;
 
 ## Decision log
 
-Moved verbatim to [docs/decision-log.md](docs/decision-log.md); add new entries there.
+Moved to [docs/decisions/](docs/decisions/) (one file per change; `npm run decisions` builds the combined log from them); add new entries as a file in docs/decisions/.
 
 ## Sources
 

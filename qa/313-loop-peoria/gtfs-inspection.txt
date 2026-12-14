@@ -1,0 +1,208 @@
+
+=== 20261214: 8835 trips, 128 routes ===
+route 101C (C) Union Station to Mineral Station: 128 trips
+  one trip: Littleton / Mineral Ave Station -> Littleton / Downtown Station -> Oxford - City of Sheridan Station -> Englewood Station -> Evans Station -> I-25 & Broadway Station -> Alameda Station -> 10th & Osage Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 101D (D) 18th&California Station to Mineral Station: 5 trips
+  one trip: Englewood Station -> Oxford - City of Sheridan Station -> Littleton / Downtown Station -> Littleton / Mineral Ave Station
+route 101E (E) Union Station to RidgeGate Parkway Station: 154 trips
+  one trip: Ridgegate Parkway Station -> Lone Tree City Center Station -> Sky Ridge Station -> Lincoln Station -> County Line Station -> Dry Creek Station -> Arapahoe at Village Center Station -> Orchard Station -> Belleview Station -> Southmoor Station -> Yale Station -> Colorado Station -> University of Denver Station -> Louisiana & Pearl Station -> I-25 & Broadway Station -> Alameda Station -> 10th & Osage Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 101T (T) Lincoln Station to Alameda Station: 121 trips
+  one trip: Lincoln Station -> County Line Station -> Dry Creek Station -> Arapahoe at Village Center Station -> Orchard Station -> Belleview Station -> Southmoor Station -> Yale Station -> Colorado Station -> University of Denver Station -> Louisiana & Pearl Station -> I-25 & Broadway Station -> Alameda Station
+route 103W (W) Union Station to Jefferson County Government Center-Golden Station: 140 trips
+  one trip: Jeffco Government Center Station -> Red Rocks Community College Station -> Federal Center Station -> Oak Station -> Garrison Station -> Wadsworth Station -> Lamar Station -> Sheridan Station -> Perry Station -> Knox Station -> Decatur / Federal Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 107R (R) RidgeGate Parkway Station to Peoria Station: 124 trips
+  one trip: Ridgegate Parkway Station -> Lone Tree City Center Station -> Sky Ridge Station -> Lincoln Station -> County Line Station -> Dry Creek Station -> Arapahoe at Village Center Station -> Orchard Station -> Belleview Station -> Dayton Station -> Nine Mile Station -> Iliff Station -> Florida Station -> Aurora Metro Center Station -> 2nd & Abilene Station -> 13th Ave Station -> Colfax Station -> Fitzsimons Station -> Peoria Station
+route 113B (B) Union Station to Westminster Station: 49 trips
+  one trip: Westminster Station S-Bound -> Pecos Junction Station Track 2 -> 41st & Fox Station Track 2 -> Union Station Track 8
+route 113G (G) Union Station to Wheat Ridge Ward Station: 131 trips
+  one trip: Wheat Ridge - Ward Station Track 2 -> Arvada Ridge Station Track 2 -> Olde Town Arvada E-Bound -> 60th & Sheridan - Arvada Gold Strike Station Track 2 -> Clear Creek - Federal Station Track 2 -> Pecos Junction Station Track 2 -> 41st & Fox Station Track 2 -> Union Station Track 7
+route 117N (N) Union Station to Eastlake & 124th Station: 72 trips
+  one trip: Union Station Track 2 -> 48th & Brighton-National Western Station Track 1 -> Commerce City - 72nd Station Track 2 -> Original Thornton - 88th Station Track 2 -> Thornton Crossroads - 104th Station Track 2 -> Northglenn - 112th Station Track 2 -> Eastlake - 124th Station Track 2
+route A (A) Union Station to Denver Airport Station: 142 trips
+  one trip: Union Station Track 1 -> 38th & Blake Station Track 1 -> 40th & Colorado Station Track 1 -> Central Park Station Track 1 -> Peoria Station Track 1 -> 40th Ave & Airport Blvd - Gateway Park Station Track 1 -> 61st & Pena Station Track 1 -> Denver Airport Station
+
+=== 20270102: 6458 trips, 105 routes ===
+route 101C (C) Union Station to Mineral Station: 121 trips
+  one trip: Littleton / Mineral Ave Station -> Littleton / Downtown Station -> Oxford - City of Sheridan Station -> Englewood Station -> Evans Station -> I-25 & Broadway Station -> Alameda Station -> 10th & Osage Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 101D (D) 18th&California Station to Mineral Station: 5 trips
+  one trip: Englewood Station -> Oxford - City of Sheridan Station -> Littleton / Downtown Station -> Littleton / Mineral Ave Station
+route 101E (E) Union Station to RidgeGate Parkway Station: 146 trips
+  one trip: Evans Station -> I-25 & Broadway Station -> Alameda Station -> 10th & Osage Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 101T (T) Lincoln Station to Alameda Station: 116 trips
+  one trip: Lincoln Station -> County Line Station -> Dry Creek Station -> Arapahoe at Village Center Station -> Orchard Station -> Belleview Station -> Southmoor Station -> Yale Station -> Colorado Station -> University of Denver Station -> Louisiana & Pearl Station -> I-25 & Broadway Station -> Alameda Station
+route 103W (W) Union Station to Jefferson County Government Center-Golden Station: 132 trips
+  one trip: Jeffco Government Center Station -> Red Rocks Community College Station -> Federal Center Station -> Oak Station -> Garrison Station -> Wadsworth Station -> Lamar Station -> Sheridan Station -> Perry Station -> Knox Station -> Decatur / Federal Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 107R (R) RidgeGate Parkway Station to Peoria Station: 112 trips
+  one trip: Ridgegate Parkway Station -> Lone Tree City Center Station -> Sky Ridge Station -> Lincoln Station -> County Line Station -> Dry Creek Station -> Arapahoe at Village Center Station -> Orchard Station -> Belleview Station -> Dayton Station -> Nine Mile Station -> Iliff Station -> Florida Station -> Aurora Metro Center Station -> 2nd & Abilene Station -> 13th Ave Station -> Colfax Station -> Fitzsimons Station -> Peoria Station
+route 113B (B) Union Station to Westminster Station: 36 trips
+  one trip: Westminster Station S-Bound -> Pecos Junction Station Track 2 -> 41st & Fox Station Track 2 -> Union Station Track 8
+route 113G (G) Union Station to Wheat Ridge Ward Station: 123 trips
+  one trip: Wheat Ridge - Ward Station Track 2 -> Arvada Ridge Station Track 2 -> Olde Town Arvada E-Bound -> 60th & Sheridan - Arvada Gold Strike Station Track 2 -> Clear Creek - Federal Station Track 2 -> Pecos Junction Station Track 2 -> 41st & Fox Station Track 2 -> Union Station Track 7
+route 117N (N) Union Station to Eastlake & 124th Station: 72 trips
+  one trip: Union Station Track 2 -> 48th & Brighton-National Western Station Track 1 -> Commerce City - 72nd Station Track 2 -> Original Thornton - 88th Station Track 2 -> Thornton Crossroads - 104th Station Track 2 -> Northglenn - 112th Station Track 2 -> Eastlake - 124th Station Track 2
+route A (A) Union Station to Denver Airport Station: 144 trips
+  one trip: Union Station Track 1 -> 38th & Blake Station Track 1 -> 40th & Colorado Station Track 1 -> Central Park Station Track 1 -> Peoria Station Track 1 -> 40th Ave & Airport Blvd - Gateway Park Station Track 1 -> 61st & Pena Station Track 1 -> Denver Airport Station
+
+=== 20270103: 5466 trips, 93 routes ===
+route 101C (C) Union Station to Mineral Station: 122 trips
+  one trip: Littleton / Mineral Ave Station -> Littleton / Downtown Station -> Oxford - City of Sheridan Station -> Englewood Station -> Evans Station -> I-25 & Broadway Station -> Alameda Station -> 10th & Osage Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 101D (D) 18th&California Station to Mineral Station: 0 trips
+route 101E (E) Union Station to RidgeGate Parkway Station: 144 trips
+  one trip: Ridgegate Parkway Station -> Lone Tree City Center Station -> Sky Ridge Station -> Lincoln Station -> County Line Station -> Dry Creek Station -> Arapahoe at Village Center Station -> Orchard Station -> Belleview Station -> Southmoor Station -> Yale Station -> Colorado Station -> University of Denver Station -> Louisiana & Pearl Station -> I-25 & Broadway Station -> Alameda Station -> 10th & Osage Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 101T (T) Lincoln Station to Alameda Station: 0 trips
+route 103W (W) Union Station to Jefferson County Government Center-Golden Station: 124 trips
+  one trip: Jeffco Government Center Station -> Red Rocks Community College Station -> Federal Center Station -> Oak Station -> Garrison Station -> Wadsworth Station -> Lamar Station -> Sheridan Station -> Perry Station -> Knox Station -> Decatur / Federal Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 107R (R) RidgeGate Parkway Station to Peoria Station: 112 trips
+  one trip: Lincoln Station -> County Line Station -> Dry Creek Station -> Arapahoe at Village Center Station -> Orchard Station -> Belleview Station -> Dayton Station -> Nine Mile Station -> Iliff Station -> Florida Station -> Aurora Metro Center Station -> 2nd & Abilene Station -> 13th Ave Station -> Colfax Station -> Fitzsimons Station -> Peoria Station
+route 113B (B) Union Station to Westminster Station: 36 trips
+  one trip: Westminster Station S-Bound -> Pecos Junction Station Track 2 -> 41st & Fox Station Track 2 -> Union Station Track 8
+route 113G (G) Union Station to Wheat Ridge Ward Station: 123 trips
+  one trip: Wheat Ridge - Ward Station Track 2 -> Arvada Ridge Station Track 2 -> Olde Town Arvada E-Bound -> 60th & Sheridan - Arvada Gold Strike Station Track 2 -> Clear Creek - Federal Station Track 2 -> Pecos Junction Station Track 2 -> 41st & Fox Station Track 2 -> Union Station Track 7
+route 117N (N) Union Station to Eastlake & 124th Station: 68 trips
+  one trip: Union Station Track 2 -> 48th & Brighton-National Western Station Track 1 -> Commerce City - 72nd Station Track 2 -> Original Thornton - 88th Station Track 2 -> Thornton Crossroads - 104th Station Track 2 -> Northglenn - 112th Station Track 2 -> Eastlake - 124th Station Track 2
+route A (A) Union Station to Denver Airport Station: 142 trips
+  one trip: Union Station Track 1 -> 38th & Blake Station Track 1 -> 40th & Colorado Station Track 1 -> Central Park Station Track 1 -> Peoria Station Track 1 -> 40th Ave & Airport Blvd - Gateway Park Station Track 1 -> 61st & Pena Station Track 1 -> Denver Airport Station
+
+=== 20270104: 9011 trips, 126 routes ===
+route 101C (C) Union Station to Mineral Station: 133 trips
+  one trip: Littleton / Mineral Ave Station -> Littleton / Downtown Station -> Oxford - City of Sheridan Station -> Englewood Station -> Evans Station -> I-25 & Broadway Station -> Alameda Station -> 10th & Osage Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 101D (D) 18th&California Station to Mineral Station: 0 trips
+route 101E (E) Union Station to RidgeGate Parkway Station: 156 trips
+  one trip: Ridgegate Parkway Station -> Lone Tree City Center Station -> Sky Ridge Station -> Lincoln Station -> County Line Station -> Dry Creek Station -> Arapahoe at Village Center Station -> Orchard Station -> Belleview Station -> Southmoor Station -> Yale Station -> Colorado Station -> University of Denver Station -> Louisiana & Pearl Station -> I-25 & Broadway Station -> Alameda Station -> 10th & Osage Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 101T (T) Lincoln Station to Alameda Station: 0 trips
+route 103W (W) Union Station to Jefferson County Government Center-Golden Station: 139 trips
+  one trip: Jeffco Government Center Station -> Red Rocks Community College Station -> Federal Center Station -> Oak Station -> Garrison Station -> Wadsworth Station -> Lamar Station -> Sheridan Station -> Perry Station -> Knox Station -> Decatur / Federal Station -> Auraria West Station -> Empower Field at Mile High Station -> Ball Arena / Elitch Gardens Station -> Union Station Track 11
+route 107R (R) RidgeGate Parkway Station to Peoria Station: 128 trips
+  one trip: Ridgegate Parkway Station -> Lone Tree City Center Station -> Sky Ridge Station -> Lincoln Station -> County Line Station -> Dry Creek Station -> Arapahoe at Village Center Station -> Orchard Station -> Belleview Station -> Dayton Station -> Nine Mile Station -> Iliff Station -> Florida Station -> Aurora Metro Center Station -> 2nd & Abilene Station -> 13th Ave Station -> Colfax Station -> Fitzsimons Station -> Peoria Station
+route 113B (B) Union Station to Westminster Station: 49 trips
+  one trip: Westminster Station S-Bound -> Pecos Junction Station Track 2 -> 41st & Fox Station Track 2 -> Union Station Track 8
+route 113G (G) Union Station to Wheat Ridge Ward Station: 131 trips
+  one trip: Wheat Ridge - Ward Station Track 2 -> Arvada Ridge Station Track 2 -> Olde Town Arvada E-Bound -> 60th & Sheridan - Arvada Gold Strike Station Track 2 -> Clear Creek - Federal Station Track 2 -> Pecos Junction Station Track 2 -> 41st & Fox Station Track 2 -> Union Station Track 7
+route 117N (N) Union Station to Eastlake & 124th Station: 74 trips
+  one trip: Union Station Track 2 -> 48th & Brighton-National Western Station Track 1 -> Commerce City - 72nd Station Track 2 -> Original Thornton - 88th Station Track 2 -> Thornton Crossroads - 104th Station Track 2 -> Northglenn - 112th Station Track 2 -> Eastlake - 124th Station Track 2
+route A (A) Union Station to Denver Airport Station: 142 trips
+  one trip: Union Station Track 1 -> 38th & Blake Station Track 1 -> 40th & Colorado Station Track 1 -> Central Park Station Track 1 -> Peoria Station Track 1 -> 40th Ave & Airport Blvd - Gateway Park Station Track 1 -> 61st & Pena Station Track 1 -> Denver Airport Station
+
+H route present in routes.txt? false
+T route_id: [ '101T' ]
+20261214 T trips: 121
+20270103 T trips: 0
+20270104 T trips: 0
+
+Peoria stops:
+  10136 11th Ave & Peoria St 
+  10816 Peoria St & 30th Ave 
+  11585 6th Ave & Peoria St 
+  12065 Alameda Ave & S Peoria St 
+  12066 Alameda Ave & S Peoria St 
+  12954 Colfax & Peoria Station 
+  12955 Colfax & Peoria Station 
+  14543 Iliff Ave & S Peoria St 
+  14544 Iliff Ave & S Peoria St 
+  15422 Mississippi Ave & S Peoria St 
+  15423 Mississippi Ave & S Peoria St 
+  15593 Montview Blvd & Peoria St 
+  15774 S Parker Rd & S Peoria St 
+  15780 S Parker Rd & S Peoria St 
+  15885 Peoria St & 11th Ave 
+  15887 Peoria St & 13th Ave 
+  15888 Peoria St & 13th Ave 
+  15891 Peoria St & 17th Ave 
+  15892 Peoria St & 17th Ave 
+  15894 Peoria St & 1st Ave 
+  15896 Peoria St & 23rd Ave 
+  15897 Peoria St & 25th Ave 
+  15898 Peoria St & 25th Ave 
+  15899 Peoria St & 2nd Ave 
+  15901 Peoria St & 30th Ave 
+  15905 Peoria St & 39th Ave 
+  15906 Peoria St & 39th Ave 
+  15909 Peoria St & 46th Ave 
+  15910 Peoria St & 46th Ave 
+  15911 Peoria St & 47th Ave 
+  15912 Peoria St & 6th Ave 
+  15913 S Peoria St & Alameda Ave 
+  15914 S Peoria St & Alameda Ave 
+  15915 S Peoria St & Amherst Way 
+  15916 S Peoria St & Amherst Way 
+  15917 S Peoria St & Archer Pl 
+  15918 S Peoria St & Archer Pl 
+  15921 Peoria St & Colfax Ave 
+  15922 Peoria St & Colfax Ave 
+  15924 S Peoria St & Dakota Ave 
+  15925 S Peoria St & Dartmouth Ave 
+  15926 Peoria St & Del Mar Cir N 
+  15927 Peoria St & Del Mar Cir N 
+  15929 S Peoria St & Exposition Dr 
+  15930 S Peoria St & Ohio Ave 
+  15931 S Peoria St & Florida Dr 
+  15932 S Peoria St & Florida Ave 
+  15933 S Peoria St & Ford Ave 
+  15934 S Peoria St & Ford Ave 
+  15935 S Peoria St & Iliff Ave 
+  15936 S Peoria St & Iliff Ave 
+  15937 S Peoria St & Jewell Ave 
+  15938 S Peoria St & Jewell Ave 
+  15939 S Peoria St & Louisiana Ave 
+  15940 S Peoria St & Louisiana Ave 
+  15941 S Peoria St & Maple Ave 
+  15942 S Peoria St & Maple Ave 
+  15943 S Peoria St & Mexico Ave 
+  15944 S Peoria St & Mexico Ave 
+  15945 S Peoria St & Mississippi Ave 
+  15946 S Peoria St & Mississippi Ave 
+  15947 Peoria St & Montview Blvd 
+  15948 Peoria St & Montview Blvd 
+  15949 S Peoria St & S Parker Rd 
+  15950 S Peoria St & Dakota Ave 
+  15952 S Peoria St & Virginia Ave 
+  15953 S Peoria St & Virginia Dr 
+  15954 S Peoria St & Yale Ave 
+  15955 S Peoria St & Yale Ave 
+  17353 Yale Ave & S Peoria St 
+  19844 S Peoria St & Warren Pl 
+  19845 S Peoria St & Warren Pl 
+  21499 Arapahoe Rd & S Peoria St 
+  21504 Arapahoe Rd & S Peoria St 
+  21738 S Peoria St & Harvard Ave 
+  22299 Peoria St & Del Mar Cir S 
+  22318 S Peoria St & Harvard Ave 
+  22323 S Peoria St & Cornell Ave 
+  22942 Peoria St & Del Mar Cir S 
+  23014 Peoria St & Albrook Dr 
+  24065 S Peoria St & Kansas Pl 
+  24092 Peoria St & 51st Ave 
+  24116 Peoria St & 51st Ave 
+  24117 Peoria St & Andrews Dr 
+  26407 Montview Blvd & Peoria St 
+  33010 Lincoln Ave & S Peoria St 
+  33011 Lincoln Ave & S Peoria St 
+  33228 Peoria St & 11th Ave 
+  33288 Peoria St & Smith Rd 
+  33345 Peoria St & 33rd Ave 
+  33346 33rd Ave & Peoria St 
+  33375 S Peoria St & Pacific Dr 
+  33376 S Peoria St & Pacific Dr 
+  33634 120th Ave & Peoria St 
+  33635 120th Ave & Peoria St 
+  33678 S Peoria St & Exposition Ave 
+  33679 S Peoria St & Ohio Ave 
+  33680 Peoria St & 23rd Ave 
+  34471 Peoria Station Track 1 34502
+  34472 Peoria Station Track 2 34502
+  34495 Peoria Station Gate B 34502
+  34496 Peoria Station Gate C 34502
+  34497 Peoria Station Gate D 34502
+  34499 Peoria Station Gate F 34502
+  34502 Peoria Station 
+  34715 Albrook Dr & Peoria St 
+  34738 Peoria Station Gate G 34502
+  34739 Peoria Station Gate H 34502
+  34744 Peoria Station 34502
+  34745 Peoria Station 34502
+  34746 Peoria Tail Tracks 34502
+  34751 Crtbb Peoria Station Gate A 34502
+  34858 Albrook Dr & Peoria St 
+  34875 33rd Ave & Peoria St 
+  34887 30th Ave & Peoria St 
+  34922 Peoria St & 49th Ave 
