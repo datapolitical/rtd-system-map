@@ -128,6 +128,71 @@ test('the pass is deterministic: the same graph gives the same orders twice', ()
   assert.deepEqual(bundles[0].order, ['A', 'D', 'B', 'C'], 'the input orders are not mutated');
 });
 
+test('score: an exit leaving the second bundle is scored in that bundle (at: b)', () => {
+  // X leaves bundle b to the right, but sits left of B there: one fork
+  // crossing. Leaving left instead crosses A. A and B keep their
+  // relative order, so the pair itself crosses nothing.
+  const bundles = [
+    { id: 'a', order: ['A', 'B'] },
+    { id: 'b', order: ['A', 'X', 'B'] },
+  ];
+  const right = scoreOrders(bundles, [{ a: 'a', b: 'b', lines: ['A', 'B'], exits: [{ line: 'X', side: 1, at: 'b' }] }], BUS_WEIGHTS);
+  assert.equal(right.fork, 1, 'X crosses B to leave b rightward');
+  const left = scoreOrders(bundles, [{ a: 'a', b: 'b', lines: ['A', 'B'], exits: [{ line: 'X', side: -1, at: 'b' }] }], BUS_WEIGHTS);
+  assert.equal(left.fork, 1, 'X crosses A to leave b leftward');
+});
+
+test('score: a fan-out handover (no bundle beyond) scores exits at the end it fans out from', () => {
+  const handovers = [{ a: 'a', b: null, kind: 'apart', lines: ['A', 'B', 'C'], exits: [{ line: 'B', side: -1 }, { line: 'C', side: 1 }] }];
+  const settled = scoreOrders([{ id: 'a', order: ['B', 'A', 'C'] }], handovers, BUS_WEIGHTS);
+  assert.equal(settled.fork, 0, 'B leaves west from the west edge, C east from the east edge');
+  const crossed = scoreOrders([{ id: 'a', order: ['C', 'B', 'A'] }], handovers, BUS_WEIGHTS);
+  assert.equal(crossed.fork, 3, 'B crosses C westward; C crosses B and A eastward');
+});
+
+test('hill-climb never trades a stubbed terminating line for another (per-line no-stubs)', () => {
+  // X and Y both leave right at the far end; only one can sit at the
+  // right-hand edge. Initially X sits at the left edge and Y is stubbed
+  // between X and A/B. A count-only guard accepts the sequence ending
+  // [A, B, X, Y] -- same periphery count (1), far fewer crossings --
+  // which stubs X, a line that was not stubbed at the start. The guard
+  // is per terminating entry: that trade is refused, and the pass
+  // instead un-stubs Y outright (Y to the left edge, X to the right).
+  const bundles = [
+    { id: 'a', order: ['X', 'Y', 'A', 'B'], terminating: ['X', 'Y'] },
+    { id: 'b', order: ['A', 'B'] },
+  ];
+  const handovers = [{ a: 'a', b: 'b', lines: ['A', 'B'], exits: [{ line: 'X', side: 1 }, { line: 'Y', side: 1 }] }];
+  const weights = { same: 10, fork: 10, separation: 1, periphery: 1 };
+  const before = scoreOrders(bundles, handovers, weights);
+  assert.equal(before.periphery, 1, 'Y alone is stubbed at the start');
+  const { orders, after } = improveOrders(bundles, handovers, weights);
+  const order = orders.get('a');
+  assert.deepEqual(order, ['Y', 'A', 'B', 'X'], 'the pass un-stubs Y rather than trading the stub to X');
+  assert.equal(after.periphery, 0, 'nothing is stubbed at the end');
+  assert.ok(order[0] === 'X' || order.at(-1) === 'X', 'X, unstubbed at the start, is never left stubbed mid-pack');
+});
+
+test('a component weighted 0 is a hard floor, separation included', () => {
+  // B ends at bundle a, stubbed between A/C and D. Moving B to an edge
+  // would un-stub it, but either edge separates B from C, partners in
+  // bundle b: separation 0 -> 1. With separation weighted 0 that rise
+  // is not an improvement the pass may buy with heavier periphery.
+  // Moving D to the front un-stubs B at the far edge and raises nothing.
+  const bundles = [
+    { id: 'a', order: ['A', 'C', 'B', 'D'], terminating: ['B'] },
+    { id: 'b', order: ['A', 'C', 'B'] },
+  ];
+  const handovers = [{ a: 'a', b: 'b', kind: 'apart', lines: ['A', 'B', 'C'] }];
+  const weights = { same: 5, fork: 5, separation: 0, periphery: 3 };
+  const before = scoreOrders(bundles, handovers, weights);
+  assert.deepEqual({ separation: before.separation, periphery: before.periphery }, { separation: 0, periphery: 1 });
+  const { orders, after } = improveOrders(bundles, handovers, weights);
+  assert.equal(after.separation, 0, 'separations never rise when weighted 0');
+  assert.equal(after.periphery, 0, 'B is still un-stubbed, at the edge opposite D');
+  assert.deepEqual(orders.get('a'), ['D', 'A', 'C', 'B']);
+});
+
 test('sense -1: comparing against a bundle drawn the other way round does not invent a crossing', () => {
   // The second bundle points back the way the first came, so its order
   // reads reversed along the lines' run. The same sides along the lines
