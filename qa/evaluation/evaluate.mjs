@@ -341,7 +341,25 @@ function markdown(report) {
   return L.join('\n');
 }
 
+const USAGE = `npm run evaluate -- [options]
+
+  --url URL             a served map; without it (or with --cheap) only no-browser checks run
+  --cheap               no browser, even if --url is given
+  --only a,b            run only these checks
+  --skip a,b            leave these checks out
+  --with a,b            add optional checks: ${Object.entries(SOURCES).filter(([, s]) => s.tier === 'optional').map(([id]) => id).join(', ')}
+  --out DIR             where evaluate.json and evaluate.md go (default qa/.scratch/evaluation/verdict)
+  --data DIR            the build's data (default public/data or RTD_DATA_DIR)
+  --families a,b        limit the screen data families
+  --recall-fixtures a,b limit the recall fixtures
+  --card FILE           a review card's row verdicts to fold in
+  --seed N              sample seed for the evidence captures
+  --source-root DIR     the checkout the served build came from
+  --timeout MINUTES     stop a check that runs longer
+`;
+
 async function main() {
+  if (flag('help') || flag('h')) { console.log(USAGE); return; }
   const started = Date.now();
   const url = arg('url') ?? process.env.CHECK_URL ?? null;
   const tier = flag('cheap') || !url ? 'cheap' : 'browser';
