@@ -71,7 +71,7 @@ test('parseExtraFeed draws one HOP line from both directions, selected by the fe
   // Both directions carry direction_id 0 in the feed; normalised, each keeps its own shape and headway.
   assert.equal(parsed.frequency.get('HOP').weekday.headway, 12);
   assert.ok(parsed.frequency.get('HOP')?.sunday);
-  assert.ok(parsed.stopTimes.has('t1'));
+  assert.ok([...parsed.stopTimes.keys()].some((id) => id.startsWith('t1#')));
 });
 
 test('lineNameOf strips direction suffixes and leaves other names alone', () => {
