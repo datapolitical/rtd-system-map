@@ -5,6 +5,8 @@
 // Privacy (#386, PR #403): the rider's position is an argument to these functions and nothing
 // else. It is never returned inside anything that is stored, put in an address or sent.
 
+import { translateString } from './lang.js';
+
 /** Straight-line walking/vehicle distances are rough; these say how far Go looks, in metres. */
 export const VEHICLE_RADIUS_M = 1800;   // a vehicle further than this is not "around you" unless RTD predicts it at a near stop
 export const PREDICTED_RADIUS_M = 8000; // RTD says it reaches a near stop: it counts however far it is now
@@ -231,7 +233,7 @@ export function bubbleWords(b) {
 export function bubbleData(list) {
   return { type: 'FeatureCollection', features: list.map((b, i) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: b.at },
-    properties: { id: b.id, route: b.route, text: String(b.route), label: bubbleWords(b), est: b.est, gold: !!b.gold, first: i === 0 && !b.rest, rest: !!b.rest, size: b.size ?? MARKER_TEXT.mine, tip: tipScale(b.size ?? MARKER_TEXT.mine),
+    properties: { id: b.id, route: b.route, text: String(b.route), label: translateString(bubbleWords(b)), est: b.est, gold: !!b.gold, first: i === 0 && !b.rest, rest: !!b.rest, size: b.size ?? MARKER_TEXT.mine, tip: tipScale(b.size ?? MARKER_TEXT.mine),
       ...(b.bearing == null ? {} : { bearing: b.bearing, ...tipFor(b.route, b.bearing, b.size ?? MARKER_TEXT.mine) }) },
   })) };
 }
