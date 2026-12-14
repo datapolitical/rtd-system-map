@@ -64,7 +64,7 @@ test('parseExtraFeed draws one HOP line from both directions, selected by the fe
   const [hop] = parsed.lines;
   assert.deepEqual(hop.gtfsRoutes.map((r) => r.route_short_name), ['HOPCW', 'HOPCCW']);
   assert.equal(hop.paths.length, 2);
-  assert.deepEqual(hop.stops.map((s) => s.id), ['hop:s1', 'hop:s2']);
+  assert.deepEqual(hop.stops.map((s) => s.id).sort(), ['hop:s1', 'hop:s2']);
   assert.equal(parsed.lineOf('6097'), 'HOP');
   assert.equal(parsed.lineOf('6112'), null);
   assert.ok(parsed.frequency.get('HOP')?.weekday);

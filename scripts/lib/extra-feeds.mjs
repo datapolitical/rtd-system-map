@@ -57,6 +57,18 @@ const selected = (route, config) =>
 function normalizeDirections(text, routeIds) {
   const rows = readCsv(text['trips.txt']);
   if (!rows.length || !('direction_id' in rows[0])) return text;
+  // A trip with a blank direction_id is still its route's trip: give it the
+  // direction most of the route's trips carry, or it forms a phantom
+  // direction with no service that drags the line's measured frequency to
+  // nothing (the HOP feed has a dozen such trips).
+  const majority = new Map();
+  for (const routeId of routeIds) {
+    const counts = new Map();
+    for (const r of rows) if (r.route_id === routeId && r.direction_id) counts.set(r.direction_id, (counts.get(r.direction_id) ?? 0) + 1);
+    const top = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (top) majority.set(routeId, top);
+  }
+  for (const r of rows) if (!r.direction_id && majority.has(r.route_id)) r.direction_id = majority.get(r.route_id);
   const esc = (v) => {
     const value = String(v ?? '');
     return /[",]/.test(value) || value.includes(String.fromCharCode(10)) ? `"${value.replaceAll('"', '""')}"` : value;
