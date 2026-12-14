@@ -2422,3 +2422,18 @@ not yet explained and stays open on #417.
   in both themes. The opening sheets' one-pixel hairline for the quiet step
   stays nearer the land, as before. DESIGN.md "Dark mode" figures amended.
 - 2026-12-14 (#602): the screen sweep's budget (350 views per theme) is allocated by stated priority: every pin at its own camera first, then the pre-check's worst cells (the no-browser `plan.mjs`, restored: each label stop's box against the sheet's line strokes at its zoom), then station and terminal/rail-end cells, then a seeded sample of the rest. The seeded sample keeps half of what the priorities leave, because with every view a station cell a rotating seed would measure the same places forever. Every run writes a coverage record per drawing and theme (seed, cells, stations, labels and pins measured, cells never yet measured), and earlier records merge by union, so cumulative coverage across seeds is computable from the records; the summary prints measured-vs-drawn denominators per kind and makes no whole-network claim from the sample.
+- 2026-12-14 (#586): the pass-under halo is no longer drawn where a
+  bus/rail span runs to the street's own end. Leading the street inside the
+  station bar (above) put the end in the right place, but the #519 `under`
+  halo — a ground-colour line over the bus at each crossing — still erased
+  the last approach, so the drawn line stopped short of the mark. A span
+  that reaches either end of its street is now marked `terminal`
+  (`bridgeCrossings` in scripts/lib/sheets.mjs) and the default
+  `bridge-under` layer skips it; the street still reads under the rail, and
+  the station's mark covers the crossing. The over/tick reference mockups
+  still draw terminal spans, since there the street is over the rail on to
+  the mark. On sheet 4, 19 of 119 spans are terminal (each a line ending at
+  a station on the rail; Peoria's was short too). At Lincoln the drawn gap
+  to the E mark fell from 14.5 to 2.2 CSS px at z16.6 (z16 4.9 to 2.2; z15
+  unchanged) in both themes. DESIGN.md "A bus line ends plainly" amended;
+  `test/bridge.test.mjs` holds the rule.
