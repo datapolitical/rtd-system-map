@@ -282,6 +282,19 @@ test('generator is deterministic for a seed and independent of feed row order', 
   assert.deepEqual(c.tasks.map((t) => [t.id, t.prompt, t.expected]), a.tasks.map((t) => [t.id, t.prompt, t.expected]));
 });
 
+test('generator V4 asks for the nearest Park-n-Ride, not a nearer facility with no parking (Run 3)', () => {
+  // On the real feed the facility nearest Union Station is a transit
+  // center with 0 spaces: the prompt asks for a Park-n-Ride, so the
+  // expected answer must skip zero-space facilities.
+  const facs = normalizeFacilities([
+    { attributes: { NAME: 'Center With No Parking', AUTOS: 0 }, geometry: { x: -104.9905, y: 39.7505 } },
+    { attributes: { NAME: 'Real Lot', AUTOS: 300 }, geometry: { x: -104.988, y: 39.751 } },
+  ]);
+  const v4 = gen({ facilities: facs, tasks: ['V4'] }).tasks.find((t) => t.id === 'V4');
+  assert.equal(v4.expected.name, 'Real Lot');
+  assert.equal(v4.expected.spaces, 300);
+});
+
 test('a different seed draws different tasks', () => {
   const a = gen({ seed: 7 });
   let differs = false;
