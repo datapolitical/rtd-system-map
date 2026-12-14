@@ -2260,7 +2260,11 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       // street all the way, or a bow whose every point lies within the fold reach, keeps
       // the ordinary pooled carry over the whole piece (#451). Pieces outside every
       // covered run keep this street's own routes alone.
-      const meetsEndOnly = (runs) => runs.length && (runs[0][0] > coverReach || total - runs.at(-1)[1] > coverReach);
+      const meetsEndOnly = (runs) => {
+        if (!runs.length) return false;
+        const gaps = [runs[0][0], total - runs.at(-1)[1], ...runs.slice(1).map((r, i) => r[0] - runs[i][1])];
+        return gaps.some((g) => g > coverReach);
+      };
 
       const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x))])];
       const partial = [...cover.entries()].filter(([, runs]) => meetsEndOnly(runs));
