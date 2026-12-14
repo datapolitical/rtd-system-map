@@ -142,17 +142,18 @@ export function find(index, query) {
       const far = own === null ? match(tokens, e.goes) : null;
       score = own ?? (far === null ? null : 4 + far);
     }
-    // Ties go to trains, then to the route that comes most often.
+    // Ties go to trains, then to the route that comes most often. `quality` is the match alone,
+    // before those tiebreaks, so shortList can compare a route with a station alike (#549).
     const tier = Math.max(0, TIERS.indexOf(e.r.tier));
-    if (score !== null) found.routes.push({ kind: 'route', exact: score <= -9, score: score - (e.r.mode === 'rail' ? 0.5 : 0) + tier * 0.01 + (e.r.wk ?? 99) / 1000, e });
+    if (score !== null) found.routes.push({ kind: 'route', exact: score <= -9, quality: score, score: score - (e.r.mode === 'rail' ? 0.5 : 0) + tier * 0.01 + (e.r.wk ?? 99) / 1000, e });
   }
   for (const e of index.stations ?? []) {
     const score = match(tokens, e.words, [wordsOf(e.s.label), wordsOf(e.s.name)]);
-    if (score !== null) found.stations.push({ kind: 'station', exact: whole(tokens, wordsOf(e.s.label)) || whole(tokens, wordsOf(e.s.name)), score: score + (e.s.served ? 0 : 0.5), e });
+    if (score !== null) found.stations.push({ kind: 'station', exact: whole(tokens, wordsOf(e.s.label)) || whole(tokens, wordsOf(e.s.name)), quality: score, score: score + (e.s.served ? 0 : 0.5), e });
   }
   for (const e of index.places ?? []) {
     const score = match(tokens, e.words);
-    if (score !== null) found.places.push({ kind: 'place', exact: whole(tokens, e.words), score, e });
+    if (score !== null) found.places.push({ kind: 'place', exact: whole(tokens, e.words), quality: score, score, e });
   }
   const digits = /^\d+$/.test(compact) && compact.length >= 3;
   for (const e of index.stops ?? []) {
@@ -160,7 +161,7 @@ export function find(index, query) {
     if (digits && e.id === compact) score = -10;
     else if (digits && e.id.startsWith(compact)) score = -5;
     else score = match(tokens, e.words);
-    if (score !== null) found.stops.push({ kind: 'stop', exact: score === -10, score, e });
+    if (score !== null) found.stops.push({ kind: 'stop', exact: score === -10, quality: score, score, e });
   }
   const name = (x) => x.e.r?.route ?? x.e.s?.label ?? x.e.p?.name ?? '';
   const order = (a, b) => a.score - b.score || natural(name(a), name(b)) || natural(a.e.id ?? '', b.e.id ?? '');
@@ -170,9 +171,16 @@ export function find(index, query) {
 
 /**
  * The short list shown: at most eight, in groups. Each group gets its share and the room a
- * group doesn't use goes to the next. A group whose best match is the whole name leads ("Union
- * Station" is the station, then the lines that go there); one whose best match is weak (a route
- * found only by where it ends) goes last. Returns `[[group, [match]]]`.
+ * group doesn't use goes to the next. Groups are ordered by how well each group's best match
+ * fits the typing, best first: a whole name (or an exact route number) leads ("Union Station"
+ * is the station, then the lines that go there; "15" is route 15); a match by word-start --
+ * each typed word is a word of the name, or its start -- comes next; a weak match (words found
+ * inside other words, or a route found only by where it ends) goes last. Within a tier a
+ * station or a route is placed by its match alone (`quality`, before the rail and frequency
+ * tiebreaks in `score`): a station typed by part of its name therefore leads the lines and
+ * buses matched no better (#549), while a route matched better still leads the station. A
+ * Park-n-Ride or a bus stop keeps its place behind the tied stations and routes. Returns
+ * `[[group, [match]]]`.
  */
 export function shortList(found) {
   const take = Object.fromEntries(ORDER.map((g) => [g, Math.min(found[g].length, QUOTA[g])]));
@@ -189,10 +197,18 @@ export function shortList(found) {
     take[g] -= less;
     over -= less;
   }
-  const place = (list) => (list[0].exact ? -1 : list[0].score >= WEAK ? 1 : 0);
+  const quality = (list) => list[0].quality ?? list[0].score;
+  const tier = (list) => (list[0].exact ? 0 : quality(list) >= WEAK ? 2 : 1);
+  // A station or route is placed in its tier by its match alone; the other groups keep their
+  // order behind them. On a tie the station comes first, then the route, as ORDER has the
+  // Park-n-Rides before the bus stops.
+  const RANKS = { stations: 0, routes: 1, places: 2, stops: 3 };
+  const strength = ([g, list]) => (g === 'stations' || g === 'routes' ? quality(list) : Infinity);
   return ORDER.map((g) => [g, found[g].slice(0, take[g])])
     .filter(([, list]) => list.length)
-    .sort((a, b) => place(a[1]) - place(b[1]));
+    .sort((a, b) => tier(a[1]) - tier(b[1])
+      || (strength(a) === strength(b) ? 0 : strength(a) - strength(b))
+      || RANKS[a[0]] - RANKS[b[0]]);
 }
 
 const frequency = (r) => {

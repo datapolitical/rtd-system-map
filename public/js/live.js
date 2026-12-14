@@ -178,6 +178,30 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   let priorPos = new Map(), pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
+  // A restored Live (the address's mode, turned on before the map has drawn) must not parse
+  // its data ahead of the first frame: on a return visit the service worker answers
+  // routes.geojson and every departures file at once, and parsing them on the main thread
+  // held the first render back by well over a second under throttling. Live still turns on
+  // — and its feed still starts — at once; only this data work waits, for the first render
+  // (sheetsready) and then idle time with a short bound, so the same vehicles and tiers
+  // arrive, moments later. The departures follow the routes (toggle): started together,
+  // their 257 parses queue ahead of the one routes parse the vehicles wait on. A tap
+  // after the map has drawn starts at once, as before.
+  function afterFirstRender(start) {
+    if (typeof window === 'undefined' || window.sheetsReady || typeof window.addEventListener !== 'function') return start();
+    let fired = false, fallback = null;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      clearTimeout(fallback);
+      window.removeEventListener?.('sheetsready', fire);
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => { if (on) start(); }, { timeout: 300 });
+      else if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(() => { if (on) start(); }));
+      else if (on) start();
+    };
+    fallback = setTimeout(fire, 4000); // the map never drew (no style, no tiles): Live's data still loads
+    window.addEventListener('sheetsready', fire, { once: true });
+  }
   async function loadNow() {
     nowRequest ??= (async () => {
       const base = new URL('../data/departures/', import.meta.url);
@@ -405,8 +429,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (on) {
       feed.pause(document.hidden);
       feed.start();
-      load();
-      loadNow().then(() => recomputeNow()).catch(() => {});
+      afterFirstRender(() => { load().then(() => loadNow()).then(() => recomputeNow()).catch(() => {}); });
       refresh();
       timer = setInterval(() => { feed.check(); refresh(); }, 5000);
     } else {
