@@ -29,7 +29,7 @@ changed; the browser and phone kinds need the page and were not rerun.
 |------|------|--------|-------|----------|
 | D line in the feed, not drawn | truth-line (fault) | 1 | 0 | 2026-11-01 one-way line that stops only where other lines stop is not drawn |
 | Rail lines under 3:1 (light) | colour-ground, rail line (fault) | 276 | 0 | 2026-11-01 darker same-hue outline; 2026-11-12 pale ones cased in the light |
-| Badges under 3:1 (light) | colour-ground, badge (fault) | 276 | 276 | none settles a badge: the style draws no casing on it |
+| Badges under 3:1 (light) | colour-ground, badge (fault) | 276 | 0 | 2026-12-14 the badge rim is the line's own casing (`badgeCasing`, from `railInk`), as its line's is; `notes/colour-ground-triage.md` |
 | W and B drawn darker than the feed | truth-colour (note) | 16 | 0 | 2026-11-01 + `railInk` / `LIGHT_SHADE_MOST` |
 | Quiet bus classes change colour | steady-style (fault) | 14 | 0 | 2026-11-12 opening sheet hairline; 2026-12-10 overview solid, band from sheet 2 |
 | Bus lines under 3:1 | colour-ground, bus (note) | 1216 | 1216 | stays a note; text now cites the decision |
@@ -41,8 +41,9 @@ changed; the browser and phone kinds need the page and were not rerun.
    fixture's line Y was one-way on another line's stops, so it is now a two-way line (`test/screen-truth.test.mjs`).
 2. **Rail contrast** (`lib/steady-style.mjs`, `detect/colour-ground.mjs`). The style's `rail-casing` layer is read for
    each rail line and a line passes if its fill or its casing reaches 3:1, as a station mark passes on fill or halo.
-   The earlier draft also let a badge pass on its letter's ink. That is reverted: the casing is a line's outline, a
-   badge has none (its halo is the ground), and an ink colour is not an outline. A pale badge disc stays a fault, as drawn.
+   The earlier draft also let a badge pass on its letter's ink. That is still reverted: an ink colour is not an
+   outline. Since 2026-12-14 the badge's own rim is the line's casing (`badgeCasing`, derived from `railInk`), so a
+   pale disc is measured on its disc or its rim and passes; `notes/colour-ground-triage.md` lists the 276 keys.
 3. **W and B** (`detect/truth-colour.mjs`). The drawn colour is compared with `railInk('light', feed colour).line`, the
    colour the map's own rule gives (darken while the shade shift stays within `LIGHT_SHADE_MOST`, else keep RTD's colour
    and case it), imported from the style code. It is a fault only when the drawn colour differs from that, or is nearer
@@ -142,16 +143,14 @@ about panning, so a cut on a view the page chose is left as a fault.
 
 Rules rerun on the build of 2026-12-12 (no-browser families; shape and relations before only, unchanged).
 
-1. **Badges under 3:1 in the light theme** (276 faults, colour-ground): the badge disc of a pale line has no outline.
-   Decision it bears on: 2026-11-01 darker same-hue outline for rail, not applied to the badge.
-2. **Lines too near in colour** (34 faults, colour-close: E~N, C~G, A~W, and E against some bus classes): breaks the
+1. **Lines too near in colour** (34 faults, colour-close: E~N, C~G, A~W, and E against some bus classes): breaks the
    purpose of 2026-11-01, which kept official colours as fills so that two lines are not the same colour.
-3. **Bus lines off their streets' direction** (26 faults, shape-direction, downtown at drawings 1 and 1.5): breaks
+2. **Bus lines off their streets' direction** (26 faults, shape-direction, downtown at drawings 1 and 1.5): breaks
    2026-11-15 and 2026-12-06.
-4. **Bus lines off their guide** (7 faults, shape-off): breaks 2026-11-15 and 2026-12-06.
-5. **A map that differs by how you arrive** (arrival-differs, browser): breaks 2026-11-17.
-6. **Picked routes under the page's own pill** (select-fit, 13 of 29): breaks 2026-11-15.
-7. **Notes that stand**: route numbers flickering at zoom 12-15, controls under 44 pt, the stop-group key ahead of its
+3. **Bus lines off their guide** (7 faults, shape-off): breaks 2026-11-15 and 2026-12-06.
+4. **A map that differs by how you arrive** (arrival-differs, browser): breaks 2026-11-17.
+5. **Picked routes under the page's own pill** (select-fit, 13 of 29): breaks 2026-11-15.
+6. **Notes that stand**: route numbers flickering at zoom 12-15, controls under 44 pt, the stop-group key ahead of its
    letters, station dot 1.16 mm, no line key, two station names reading as one, the clutter jump at drawing 0 to 1,
    RTD's own feed doubts.
 

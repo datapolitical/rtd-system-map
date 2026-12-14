@@ -75,7 +75,7 @@ about 2 GB), writes one `findings.json` (with `family`, severity from each famil
   faults that are gone; `--update-baseline` rewrites it. A key is `family|kind|drawing|theme|target`.
 - CI: `.github/workflows/screen-data.yml` runs it on a pull request that changes `qa/screen/**` or the build, and writes the
   pin score and the new and gone faults to the job summary. The weekly round (`qa/round/round.mjs`) adds the same summary.
-- A kind is a fault only after a sample of its findings was judged 70% or more real (`lib/*-config.mjs`, `triageNote`).
+- A kind is a fault only after its findings were judged one by one and at least 70% were real, with at least 10 judged (or every finding, at least 6, when a run raises fewer): the minimum-evidence rule in `lib/triage.mjs`. Each capped kind's record (`lib/*-config.mjs`, `triage`) states its sample, rate and disposition; the nightly findings list prints the rate beside each kind's count.
 
 ### Views (`grid.mjs`)
 

@@ -64,6 +64,8 @@ key, state (`open`, `closed`, `quiet`), gone count, first and last night seen, t
 - Each run writes `new.md` (up to 5 groups, each complete: what, where, the worst instance against its threshold, how
   many places, the decision it cites or "No decision covers this", the picture's file name), `standing.md` and
   `changes.json`, and prints `N new, N gone, N standing`. `--dry-run` writes them and leaves the list as it was.
+  A kind with a triage record prints its measured rate beside its count ("judged 50% real (6 of 12)", or
+  "unrated: ..." when the sample is under the minimum), in both `new.md` and `standing.md`.
 - `--list` prints every group. `--weekly` reads the weekly model run's file instead (model faults only, no standing
   list; only `model` groups can go gone).
 
