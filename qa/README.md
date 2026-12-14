@@ -4,6 +4,32 @@ The browser checks are Playwright suites (`npm run check`); this folder also
 holds the no-browser, data-level checks. Each script's header says what it
 reads, what it reports, and how it exits.
 
+## Where things are
+
+Start with the check that matches your change. The list below is the map of
+the folder, not a requirement to run everything.
+
+| Folder or file | What it is |
+|---|---|
+| `checks/` | The current sheet map's browser checks (`npm run check`). See its README. |
+| `evaluation/` | Fingerprinted evidence, the rubric verdict and `npm run evaluate`. |
+| `screen/` | The screen suite: browser captures plus no-browser truth, colour, shape, relations and steady checks. |
+| `recall/` | Detector recall against known and planted faults (`npm run check:recall`). |
+| `frequency.mjs`, `accuracy.mjs`, `departures.mjs` | Data checks: drawn weight against GTFS, route geometry, and stop timetables. |
+| `search.mjs`, `panel-route.mjs`, `theme.mjs`, `a11y.mjs`, `labels.mjs`, `wholecheck.mjs`, `sheets.mjs` | Current page checks for search, route panels, themes, accessibility and labels. |
+| `cross-zoom/`, `journeys/` | Current evaluation work: cross-zoom claims and rider journeys. |
+| `perf/` | Page-speed measurements. Not checks; nothing here runs in CI. |
+| `lib/` | Shared helpers for the checks above. |
+| `classic/`, `drawn/` | Historical Classic renderer and frozen-build regression fixtures. |
+| `BRIEF.md`, `FINDINGS.md`, `rules/`, `sweep/` | Classic-era agent brief, findings and historical coverage notes. |
+| `round/`, `devicefarm/`, `fade-review/` | Maintainer and one-off tooling, not part of a normal pre-merge check. |
+| `160-z14-16/`, `579-airport/`, `586-lincoln-end/`, and other issue-named folders | Evidence captured for one issue. They are a record of that work, not live checks. |
+
+The everyday commands, in the order a pull request needs them, are in
+[CONTRIBUTING.md](../CONTRIBUTING.md). `npm run check` is the current map's
+browser check; `classic:*` and `classic:sweep` need the archived
+application and never substitute for it.
+
 ## Frequency: do the drawn weights match GTFS headways? (#590)
 
 ```sh

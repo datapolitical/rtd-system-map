@@ -212,6 +212,11 @@ export const SIZES = {
   busBlipMetres: 120,
   busRun: 45,
   busRing: 32,
+  // A corner's rounding reaches at most this far along each arm, on the ground (#516):
+  // the turn radius in pixels is a junction at zoom 16 but most of a downtown block at
+  // zoom 14, where the curve cut across the corner and the line read as running
+  // diagonally off its street.
+  busCornerMetres: 12,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
@@ -1974,7 +1979,7 @@ function cornered(streets) {
  * its routes, and a street that met the way not drawn is led across to the one that is. A thin
  * loop that hangs from one corner is made one closed street, for `unlooped` to draw.
  */
-function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, protectedSides = []) {
+export function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, protectedSides = []) {
   const edges = cornered(streets);
   const at = new Map();
   const add = (e) => { for (const k of new Set([e.a, e.b])) at.set(k, [...(at.get(k) ?? []), e]); };
@@ -1986,6 +1991,9 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
   const held = new Set();
   const rank = (o) => CLASS_ORDER.indexOf(o.st.cls);
   const live = (k) => (at.get(k) ?? []).filter((o) => !gone.has(o));
+  // Split-corner IDs must stay unique for the whole call: `at` and `where` persist
+  // across rings, so a per-ring counter would reuse split:0 at a second corner.
+  let splitN = 0;
   const routesOf = (list) => [...new Set(list.flatMap((o) => String(o.st.routes).split(' ')))];
   for (const e of [...edges].sort((x, y) => x.len - y.len)) {
     if (gone.has(e) || e.a === e.b || e.len >= most) continue;
@@ -2202,9 +2210,59 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
       return pts.filter((p) => paths.some((path) => nearest(path, p).d <= slim + snap)).length >= pts.length / 2;
     };
     for (const r of keep.flat()) {
-      const routes = routesOf(drop.filter((side) => beside(r.o, side)).flat().map((x) => x.o));
+      const dropped = drop.filter((side) => beside(r.o, side)).flat().map((x) => x.o);
+      const routes = routesOf(dropped);
+      if (!routes.length) continue;
       const all = [...new Set([...String(r.o.st.routes).split(' '), ...routes])];
-      r.o.st = { ...r.o.st, routes: all.join(' '), n: Math.max(r.o.st.n ?? 0, all.length), cls: CLASS_ORDER[Math.max(rank(r.o), top)] };
+      const cls = CLASS_ORDER[Math.max(rank(r.o), top)];
+      // The dropped routes are carried only over the stretch they ran beside this street
+      // (#451: a route meeting a long trunk at its end was drawn along the whole trunk).
+      // Covered points give that stretch; split the kept street there so pieces outside
+      // it keep their own routes alone.
+      const along = [];
+      for (const o of dropped) for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= slim + snap) along.push(hit.along); }
+      along.sort((a, b) => a - b);
+      const total = r.o.len;
+      // Runs of covered points separated by a gap: carry over each run, not between runs.
+      const reachPx = slim + snap;
+      const runs = [];
+      for (const a of along) {
+        const lo = Math.max(0, a - reachPx), hi = Math.min(total, a + reachPx);
+        if (!runs.length || lo - runs.at(-1)[1] > reachPx) runs.push([lo, hi]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], hi);
+      }
+      const cuts = [...new Set([0, ...runs.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
+      const covered = (mid) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6);
+      if (cuts.length <= 2 || runs.some(([lo, hi]) => lo <= 1 && hi >= total - 1)) {
+        r.o.st = { ...r.o.st, routes: all.join(' '), n: Math.max(r.o.st.n ?? 0, all.length), cls };
+        continue;
+      }
+      const pieces = [];
+      for (let i = 0; i + 1 < cuts.length; i++) {
+        if (cuts[i + 1] - cuts[i] < 0.5) continue;
+        const has = covered((cuts[i] + cuts[i + 1]) / 2);
+        pieces.push({ from: cuts[i], to: cuts[i + 1], routes: has ? all : String(r.o.st.routes).split(' '), has });
+      }
+      if (!pieces.length) continue;
+      // Every piece is sliced from the street as it was: the first piece replaces
+      // r.o.st, so slicing later pieces from it would cut beyond its new end (#629 review).
+      const orig = r.o.st;
+      const ends = [r.o.a];
+      for (let i = 1; i < pieces.length; i++) { const k = `split:${splitN++}`; ends.push(k); where.set(k, pointAlong(orig.path, pieces[i].from)); }
+      ends.push(r.o.b);
+      pieces.forEach((piece, i) => {
+        const st = { ...orig, routes: [...new Set(piece.routes)].join(' '), n: Math.max(orig.n ?? 0, piece.routes.length), cls: piece.has ? cls : orig.cls, path: partOf(orig.path, piece.from, piece.to) };
+        if (i === 0) {
+          r.o.st = st; r.o.len = length(st.path);
+          // The reused edge now ends at the first split corner, not its old end:
+          // move its adjacency registration to match, or later rings read a
+          // shortcut to the old corner and miss the new junction.
+          if (r.o.b !== ends[1]) {
+            at.set(r.o.b, (at.get(r.o.b) ?? []).filter((o) => o !== r.o));
+            r.o.b = ends[1];
+            at.set(r.o.b, [...(at.get(r.o.b) ?? []), r.o]);
+          }
+        } else { const edge = { st, a: ends[i], b: ends[i + 1], len: length(st.path) }; edges.push(edge); add(edge); }
+      });
     }
     for (const r of drop.flat()) gone.add(r.o);
   }
@@ -2364,7 +2422,7 @@ export function arced(streets, away = () => Infinity, clear = 0, along = Infinit
       if (!best || m > best.m) best = { c, m };
       if (m >= clear) break;
     }
-    if (!best || best.m <= own + 1 || !within(best.c, path, clear) || !within(path, best.c, clear)) continue;
+    if (!best || best.m <= own + 1 || !within(best.c, path, Math.min(clear, along)) || !within(path, best.c, Math.min(clear, along))) continue;
     out[i] = { ...edges[i].st, path: best.c };
   }
   return out;
@@ -3165,7 +3223,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
-  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]), SIZES.busTurn[sheet.id]), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3), Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre)), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
   // Restore joins only after the loop/strip cleanup: letting a new link close a strip
   // during that cleanup can move its other routes onto the wrong side. Its source ends
   // were neighbors before welding; find their final ends and keep all existing streets.

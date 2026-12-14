@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: the sheet map is the only deployed application; old Classic links redirect to it
+ok 1 - the sheet map is the only deployed application; old Classic links redirect to it
+  ---
+  duration_ms: 1.915319
+  type: 'test'
+  ...
+# Subtest: each page asks only for files the site has
+ok 2 - each page asks only for files the site has
+  ---
+  duration_ms: 1.119009
+  type: 'test'
+  ...
+# Subtest: the front page asks at once for what its opening view needs, and only that
+ok 3 - the front page asks at once for what its opening view needs, and only that
+  ---
+  duration_ms: 22.931619
+  type: 'test'
+  ...
+# Subtest: the sheets' style is a valid MapLibre style in both themes, every sheet's sizes filled in (\#152)
+ok 4 - the sheets' style is a valid MapLibre style in both themes, every sheet's sizes filled in (\#152)
+  ---
+  duration_ms: 164.623234
+  type: 'test'
+  ...
+# Subtest: every sheet and its route lines are tiles cut when the site is published; the route lines show only for a pick
+ok 5 - every sheet and its route lines are tiles cut when the site is published; the route lines show only for a pick
+  ---
+  duration_ms: 13.387573
+  type: 'test'
+  ...
+# Subtest: a list a feature carries is looked up from the build's table, as the tiles name it
+ok 6 - a list a feature carries is looked up from the build's table, as the tiles name it
+  ---
+  duration_ms: 6.477723
+  type: 'test'
+  ...
+# Subtest: the front page shows the rail lines drawing in, drawn in the page itself, while the map loads
+ok 7 - the front page shows the rail lines drawing in, drawn in the page itself, while the map loads
+  ---
+  duration_ms: 45.694802
+  type: 'test'
+  ...
+# Subtest: the front page works at any address the host answers with it
+ok 8 - the front page works at any address the host answers with it
+  ---
+  duration_ms: 0.588157
+  type: 'test'
+  ...
+# Subtest: shared browser modules find their files from their scripts
+ok 9 - shared browser modules find their files from their scripts
+  ---
+  duration_ms: 1.28446
+  type: 'test'
+  ...
+# Subtest: Classic-only checks accept archived maps and reject the current sheet map
+ok 10 - Classic-only checks accept archived maps and reject the current sheet map
+  ---
+  duration_ms: 1.237851
+  type: 'test'
+  ...
+# Subtest: the checks' in-page helpers ask for the site's files from its root, wherever the map's page is
+ok 11 - the checks' in-page helpers ask for the site's files from its root, wherever the map's page is
+  ---
+  duration_ms: 0.273203
+  type: 'test'
+  ...
+# Subtest: every script the pages run parses as a module (\#152: a name declared twice stopped the page)
+ok 12 - every script the pages run parses as a module (\#152: a name declared twice stopped the page)
+  ---
+  duration_ms: 795.663564
+  type: 'test'
+  ...
+# Subtest: continuous drawings have exclusive bands, tiled sources and continuous rail pitch
+ok 13 - continuous drawings have exclusive bands, tiled sources and continuous rail pitch
+  ---
+  duration_ms: 216.968383
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1321.85559

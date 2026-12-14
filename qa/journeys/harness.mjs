@@ -24,10 +24,10 @@
 // expected headers are recomputed from a fresh Alerts.pb fetch just
 // before the drive.
 //
-// Tasks with no driver — A1-A3 and R3 (harness-graded in the plan:
-// screen-reader speech and the share-link round-trip are not what this
-// harness can truthfully grade) and every other task outside the
-// start-small slice — return `not-gradable` with a reason.
+// Tasks with no driver — A1-A3 (screen-reader speech is not what this
+// harness can truthfully grade) and every other task outside the driven
+// set — return `not-gradable` with a reason. R3 (share-link round-trip)
+// is driven: open the link, read the settled camera, reopen and grade.
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -36,23 +36,22 @@ import { checkURL } from '../../scripts/lib/ports.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { alertsForRoute, loadGtfs, loadRtFeed, localParts, nextDateOfKind } from './answer-key.mjs';
 import { generateTasks, gradeJourney, START_SMALL_IDS } from './tasks.mjs';
-import { clockToHHMM, nextDepartureFor, railPathFromRows, routeCardLine, stationAnswer, tierFromPhrase } from './extract.mjs';
+import { clockToHHMM, nextDepartureFor, parseShareHash, railPathFromRows, routeCardLine, stationAnswer, tierFromPhrase } from './extract.mjs';
 
 export const NOT_GRADABLE_REASONS = {
   A1: 'not-gradable: screen-reader journey. Opening the Key by keyboard can be probed, but a harness cannot hear what a screen reader says about thick vs dashed lines; that needs a real-device VoiceOver pass (plan step 6).',
   A2: 'not-gradable: screen-reader journey. Keyboard reachability of a route panel is not the same as a screen-reader rider arriving at it; VoiceOver on a real device is a follow-up (plan step 6).',
   A3: 'not-gradable: screen-reader journey. Accessible name/order can be probed, but what a rider without sight actually hears (station name, next trains) needs a real-device VoiceOver pass (plan step 6).',
-  R3: 'not-gradable: url-roundtrip is harness-graded in the plan and has no driver in this start-small harness; returning not-gradable rather than a self-graded pass.',
 };
 
-const DRIVER_IDS = ['C1', 'C2', 'C4', 'V1', 'V2'];
+const DRIVER_IDS = ['C1', 'C2', 'C4', 'V1', 'V2', 'R3'];
 
 /** Which driver (if any) runs a task, and why not when none does. Pure; tested. */
 export function planTask(task) {
   const id = task?.id;
   if (DRIVER_IDS.includes(id)) return { driver: id, notGradable: false, reason: null };
   const reason = NOT_GRADABLE_REASONS[id] ??
-    `not-gradable: no driver for ${id ?? 'this task'} in the start-small harness slice (C1, C2, C4, V1, V2); scaling to the other tasks is step 7.`;
+    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C4, V1, V2, R3); scaling to the other tasks is step 7.`;
   return { driver: null, notGradable: true, reason };
 }
 
@@ -411,7 +410,48 @@ async function driveC2(page, trace, task) {
   return { answer: popup.title ? [popup.title] : [], notes: [how, `popup body starts: ${popup.body.slice(0, 120)}`] };
 }
 
-const DRIVERS = { C1: driveC1, C2: driveC2, C4: driveC4, V1: driveV1, V2: driveV2 };
+async function driveR3(page, trace, task) {
+  const view = task.expected?.view;
+  const [lon, lat] = view?.centre ?? [];
+  if (!view || lon == null || lat == null) return { answer: null, notes: ['task carries no expected view'] };
+  const base = new URL(page.url()).origin;
+  const link = `${base}/#${view.zoom}/${lat}/${lon}`;
+  const readView = async () => page.evaluate(() => {
+    const m = window.sheetsMap;
+    return {
+      hash: location.hash,
+      camera: m ? { zoom: m.getZoom(), centre: m.getCenter().toArray() } : null,
+    };
+  }).catch(() => ({ hash: page.url().split('#')[1] ? `#${page.url().split('#')[1]}` : '', camera: null }));
+  const open = async (shot, note) => {
+    await page.goto(link, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.sheetsReady, null, { timeout: 90_000 }).catch(() => {});
+    await page.waitForTimeout(1800);
+    const seen = await readView();
+    await trace.step(note, {
+      shot, note: `link ${link} -> hash ${seen.hash || '(none)'}${seen.camera ? `, camera zoom ${seen.camera.zoom.toFixed(2)} centre ${seen.camera.centre.map((n) => n.toFixed(5)).join(',')}` : ''}`,
+      walkthrough: cw('open the shared link and land on the sender’s view', 'the map centred as the link names', 'the hash names zoom/lat/lon', 'the same view is drawn', 'Someone sent me this view — is it the view they meant?'),
+    });
+    return seen;
+  };
+  const first = await open('shared', 'open the shared link');
+  const second = await open('reopened', 'reopen the shared link (round-trip)');
+  const fromHash = parseShareHash(second.hash);
+  const answer = second.camera
+    ? { centre: second.camera.centre, zoom: second.camera.zoom }
+    : fromHash && { centre: fromHash.centre, zoom: fromHash.zoom };
+  return {
+    answer: answer || null,
+    notes: [
+      `first opening hash: ${first.hash || '(none)'}`,
+      `second opening hash: ${second.hash || '(none)'}`,
+      `hashes agree: ${first.hash === second.hash}`,
+      ...(answer ? [] : ['no settled camera or parseable hash to grade']),
+    ],
+  };
+}
+
+const DRIVERS = { C1: driveC1, C2: driveC2, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3 };
 
 // --- run ----------------------------------------------------------------------
 

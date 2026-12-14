@@ -1,0 +1,169 @@
+# Issue #516 AFTER8 measurement (branch jobs/850 from mini/downtown-bus @ dd3cd6b, fresh build)
+generated: 2026-12-14T10:45:33.725083+00:00
+data meta.built: 2026-12-14T10:25:21.582Z webmap: 941d6614b0cf4ece851cad9960e295e7
+bbox: lon -105.02..-104.96 lat 39.7..39.77
+points: every vertex of routes.geojson mode=bus features in bbox, keyed by properties.route
+totalRoutePointsInBbox=4181 routesWithPoints=42
+distance: point-to-segment equirectangular lat0=39.735 R=6371000 m
+
+=== SUMMARY (forward: GTFS point -> nearest carrying drawn segment) ===
+streets              median=0.0 mean=1.1 p90=0.5 max=85.2 >20m=69
+sheet-3 bus+pair     median=4.0 mean=7.3 p90=14.4 max=124.0 >20m=225
+sheet-3 bus only     median=4.0 mean=7.3 p90=14.4 max=124.0 >20m=225
+sheet-4 bus+pair     median=1.5 mean=4.0 p90=8.0 max=121.6 >20m=78
+sheet-4 bus only     median=1.5 mean=4.0 p90=8.0 max=121.6 >20m=78
+
+=== SUMMARY (reverse: drawn vertex -> nearest GTFS segment for its route) ===
+streets              median=0.0 mean=1.5 p90=6.8 max=29.8 >20m=181/43135
+sheet-3 bus+pair     median=4.2 mean=5.2 p90=10.4 max=96.6 >20m=396/21277
+sheet-4 bus+pair     median=2.2 mean=3.3 p90=7.7 max=62.9 >20m=95/58184
+
+=== NAMED CLUSTERS (sheet-3 bus+pair) ===
+3L/83D/83L at Broadway & Speer Blvd: n=9 max=37.7 m route=3L @lon=-104.98484 lat=39.72534
+28/38 at Downing St & 29th Ave: n=43 max=37.8 m route=38 @lon=-104.97371 lat=39.75871
+0/0L/11/14 at I-25 & Broadway Station: n=52 max=38.0 m route=0 @lon=-104.9898 lat=39.70132
+FreeRide NW of Union Station: n=19 max=48.9 m route=FreeRide @lon=-105.00290269978402 lat=39.75505892008639
+
+=== streets (forward >20m clusters, greedy 100m): points >20m = 69 ===
+ cluster max=85.2m npts=57 routes=['1', '10', '20', '23'] lon -105.01353..-105.01262 lat 39.73933..39.74016
+    1            85.2m lon=-105.01262 lat=39.7396
+    10           85.2m lon=-105.01262 lat=39.7396
+    20           85.2m lon=-105.01262 lat=39.7396
+ cluster max=56.3m npts=10 routes=['8'] lon -104.98677..-104.98637 lat 39.76949..39.76983
+    8            56.3m lon=-104.98639 lat=39.76977
+    8            55.9m lon=-104.98643 lat=39.7698
+    8            55.0m lon=-104.98637 lat=39.76973
+ cluster max=22.5m npts=2 routes=['FreeRide'] lon -104.98713..-104.98708 lat 39.74095..39.74098
+    FreeRide     22.5m lon=-104.98713 lat=39.74098
+    FreeRide     22.4m lon=-104.98708 lat=39.74095
+
+=== sheet-3 bus+pair (forward >20m clusters, greedy 100m): points >20m = 225 ===
+ cluster max=124.0m npts=62 routes=['1', '10', '20', '23'] lon -105.01357..-105.01262 lat 39.73933..39.74016
+    1            124.0m lon=-105.01295 lat=39.73934
+    10           124.0m lon=-105.01295 lat=39.73934
+    20           124.0m lon=-105.01295 lat=39.73934
+ cluster max=58.5m npts=10 routes=['8'] lon -104.98677..-104.98637 lat 39.76949..39.76983
+    8            58.5m lon=-104.98639 lat=39.76977
+    8            58.2m lon=-104.98643 lat=39.7698
+    8            57.0m lon=-104.98637 lat=39.76973
+ cluster max=48.9m npts=4 routes=['FreeRide'] lon -105.00358..-105.00290 lat 39.75452..39.75506
+    FreeRide     48.9m lon=-105.00290269978402 lat=39.75505892008639
+    FreeRide     47.9m lon=-105.003 lat=39.75502
+    FreeRide     31.9m lon=-105.00351 lat=39.7546
+ cluster max=39.7m npts=15 routes=['120X', 'FF', 'LD1', 'LX2', 'RX'] lon -104.99299..-104.99200 lat 39.76937..39.76977
+    120X         39.7m lon=-104.992 lat=39.76945
+    FF           39.7m lon=-104.992 lat=39.76945
+    LD1          39.7m lon=-104.992 lat=39.76945
+ cluster max=38.0m npts=22 routes=['0', '0L', '11', '14'] lon -104.98985..-104.98900 lat 39.70130..39.70152
+    0            38.0m lon=-104.9898 lat=39.70132
+    0L           38.0m lon=-104.9898 lat=39.70132
+    0            37.9m lon=-104.98982 lat=39.70133
+ cluster max=37.8m npts=10 routes=['28', '38'] lon -104.97386..-104.97366 lat 39.75869..39.75888
+    38           37.8m lon=-104.97371 lat=39.75871
+    38           36.7m lon=-104.97379 lat=39.75869
+    28           35.6m lon=-104.97382 lat=39.75869
+ cluster max=37.7m npts=3 routes=['3L', '83D', '83L'] lon -104.98484..-104.98484 lat 39.72534..39.72534
+    3L           37.7m lon=-104.98484 lat=39.72534
+    83D          37.7m lon=-104.98484 lat=39.72534
+    83L          37.7m lon=-104.98484 lat=39.72534
+ cluster max=37.4m npts=6 routes=['3L', '83D', '83L'] lon -104.98388..-104.98331 lat 39.72383..39.72432
+    3L           37.4m lon=-104.98331 lat=39.72383
+    83D          37.4m lon=-104.98331 lat=39.72383
+    83L          37.4m lon=-104.98331 lat=39.72383
+ cluster max=37.2m npts=1 routes=['28'] lon -104.97813..-104.97813 lat 39.74948..39.74948
+    28           37.2m lon=-104.97813 lat=39.74948
+ cluster max=34.4m npts=9 routes=['12', '3L', '83D', '83L'] lon -104.97396..-104.97290 lat 39.71818..39.71845
+    3L           34.4m lon=-104.97336 lat=39.71822
+    83D          34.4m lon=-104.97336 lat=39.71822
+    83L          34.4m lon=-104.97336 lat=39.71822
+ cluster max=34.0m npts=19 routes=['3L', '83D', '83L'] lon -104.97754..-104.97591 lat 39.71890..39.71971
+    3L           34.0m lon=-104.97685 lat=39.71909
+    83D          34.0m lon=-104.97685 lat=39.71909
+    83L          34.0m lon=-104.97685 lat=39.71909
+ cluster max=32.8m npts=6 routes=['3L', '83D', '83L'] lon -104.98141..-104.98129 lat 39.72183..39.72252
+    83D          32.8m lon=-104.98141 lat=39.72252
+    83L          32.8m lon=-104.98141 lat=39.72252
+    3L           32.1m lon=-104.98129 lat=39.72244
+ cluster max=30.6m npts=6 routes=['3L', '83D', '83L'] lon -104.98025..-104.97999 lat 39.72112..39.72164
+    3L           30.6m lon=-104.97999 lat=39.72164
+    83D          30.6m lon=-104.97999 lat=39.72164
+    83L          30.6m lon=-104.97999 lat=39.72164
+ cluster max=30.1m npts=4 routes=['20'] lon -105.01862..-105.01847 lat 39.74597..39.74741
+    20           30.1m lon=-105.01862 lat=39.74675
+    20           25.7m lon=-105.01857 lat=39.7463
+    20           25.5m lon=-105.01847 lat=39.74597
+ cluster max=29.9m npts=8 routes=['3L', '83D', '83L'] lon -104.97556..-104.97467 lat 39.71871..39.71924
+    3L           29.9m lon=-104.97556 lat=39.71871
+    83D          29.9m lon=-104.97556 lat=39.71871
+    83L          29.9m lon=-104.97556 lat=39.71871
+ cluster max=29.9m npts=3 routes=['3L', '83D', '83L'] lon -104.98242..-104.98242 lat 39.72317..39.72317
+    3L           29.9m lon=-104.98242 lat=39.72317
+    83D          29.9m lon=-104.98242 lat=39.72317
+    83L          29.9m lon=-104.98242 lat=39.72317
+ cluster max=27.7m npts=3 routes=['FreeRide'] lon -104.98713..-104.98700 lat 39.74095..39.74098
+    FreeRide     27.7m lon=-104.987 lat=39.74095
+    FreeRide     27.7m lon=-104.98708 lat=39.74095
+    FreeRide     25.3m lon=-104.98713 lat=39.74098
+ cluster max=27.3m npts=3 routes=['3L', '83D', '83L'] lon -104.97913..-104.97913 lat 39.72046..39.72046
+    3L           27.3m lon=-104.97913 lat=39.72046
+    83D          27.3m lon=-104.97913 lat=39.72046
+    83L          27.3m lon=-104.97913 lat=39.72046
+ cluster max=26.5m npts=2 routes=['6'] lon -105.00362..-105.00362 lat 39.74541..39.74546
+    6            26.5m lon=-105.00362 lat=39.74541
+    6            21.2m lon=-105.00362 lat=39.74546
+ cluster max=25.7m npts=4 routes=['0', '11', '14', 'PD'] lon -104.98759..-104.98740 lat 39.70024..39.70025
+    PD           25.7m lon=-104.98759 lat=39.70024
+    0            24.4m lon=-104.9874 lat=39.70025
+    11           24.4m lon=-104.9874 lat=39.70025
+ cluster max=25.7m npts=2 routes=['20'] lon -105.01836..-105.01803 lat 39.74515..39.74574
+    20           25.7m lon=-105.01836 lat=39.74574
+    20           22.9m lon=-105.01803 lat=39.74515
+ cluster max=25.3m npts=4 routes=['1', '10', '20', '23'] lon -105.01326..-105.01326 lat 39.74021..39.74021
+    1            25.3m lon=-105.01326 lat=39.74021
+    10           25.3m lon=-105.01326 lat=39.74021
+    20           25.3m lon=-105.01326 lat=39.74021
+ cluster max=24.3m npts=5 routes=['120X', 'FF', 'LD1', 'LX2', 'RX'] lon -104.99324..-104.99324 lat 39.76953..39.76953
+    120X         24.3m lon=-104.99324 lat=39.76953
+    FF           24.3m lon=-104.99324 lat=39.76953
+    LD1          24.3m lon=-104.99324 lat=39.76953
+ cluster max=24.1m npts=3 routes=['3L', '83D', '83L'] lon -104.97754..-104.97754 lat 39.72009..39.72009
+    3L           24.1m lon=-104.97754 lat=39.72009
+    83D          24.1m lon=-104.97754 lat=39.72009
+    83L          24.1m lon=-104.97754 lat=39.72009
+ cluster max=22.5m npts=3 routes=['8'] lon -104.98430..-104.98430 lat 39.76705..39.76705
+    8            22.5m lon=-104.9843 lat=39.76705
+    8            22.5m lon=-104.9843 lat=39.76705
+    8            22.5m lon=-104.9843 lat=39.76705
+ cluster max=22.4m npts=1 routes=['20'] lon -105.01846..-105.01846 lat 39.74782..39.74782
+    20           22.4m lon=-105.01846 lat=39.74782
+ cluster max=21.9m npts=1 routes=['28'] lon -104.97825..-104.97825 lat 39.74752..39.74752
+    28           21.9m lon=-104.97825 lat=39.74752
+ cluster max=21.7m npts=1 routes=['ART'] lon -104.99639..-104.99639 lat 39.72732..39.72732
+    ART          21.7m lon=-104.99639 lat=39.72732
+ cluster max=21.4m npts=1 routes=['20'] lon -105.01810..-105.01810 lat 39.74877..39.74877
+    20           21.4m lon=-105.0181 lat=39.74877
+ cluster max=21.2m npts=1 routes=['RX'] lon -104.99537..-104.99537 lat 39.76513..39.76513
+    RX           21.2m lon=-104.99537 lat=39.76513
+ cluster max=21.0m npts=1 routes=['28'] lon -104.97695..-104.97695 lat 39.74749..39.74749
+    28           21.0m lon=-104.97695 lat=39.74749
+ cluster max=20.6m npts=2 routes=['11'] lon -105.00153..-105.00152 lat 39.70755..39.70756
+    11           20.6m lon=-105.00152 lat=39.70756
+    11           20.3m lon=-105.00153 lat=39.70755
+
+=== sheet-4 bus+pair (forward >20m clusters, greedy 100m): points >20m = 78 ===
+ cluster max=121.6m npts=62 routes=['1', '10', '20', '23'] lon -105.01357..-105.01262 lat 39.73933..39.74016
+    1            121.6m lon=-105.01295 lat=39.73934
+    10           121.6m lon=-105.01295 lat=39.73934
+    20           121.6m lon=-105.01295 lat=39.73934
+ cluster max=54.7m npts=9 routes=['8'] lon -104.98677..-104.98637 lat 39.76954..39.76983
+    8            54.7m lon=-104.98643 lat=39.7698
+    8            54.4m lon=-104.98639 lat=39.76977
+    8            53.1m lon=-104.98652 lat=39.76983
+ cluster max=27.7m npts=3 routes=['FreeRide'] lon -104.98713..-104.98700 lat 39.74095..39.74098
+    FreeRide     27.7m lon=-104.98708 lat=39.74095
+    FreeRide     27.7m lon=-104.987 lat=39.74095
+    FreeRide     25.4m lon=-104.98713 lat=39.74098
+ cluster max=22.6m npts=4 routes=['1', '10', '20', '23'] lon -105.01326..-105.01326 lat 39.74021..39.74021
+    1            22.6m lon=-105.01326 lat=39.74021
+    10           22.6m lon=-105.01326 lat=39.74021
+    20           22.6m lon=-105.01326 lat=39.74021
