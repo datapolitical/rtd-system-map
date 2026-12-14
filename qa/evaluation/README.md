@@ -30,3 +30,12 @@ success is limited to these scenarios, not a real-world detection estimate.
 Its baseline remains a non-regression check. No thresholds were lowered and
 no missed Classic cases were removed. See [the procedure](../../docs/evaluation.md)
 and [dated scorecards](../../scorecards.md).
+
+## The verdict command
+
+`npm run evaluate` (`evaluate.mjs`) runs the checks above that this tier can
+run and turns their results into the DESIGN.md rubric's three gates and ten
+rows. `rubric.mjs` is the one place that names the gates, the rows, the checks
+and the limits; `run.mjs` reads its unmeasured list from there too. A row is
+never scored 0-3 by the command: it is pass, fail or unmeasured, and only a
+check that covers the whole row or a `--card` review can pass it.

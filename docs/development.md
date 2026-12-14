@@ -56,6 +56,11 @@ route selection, theme switching, reload, Escape and old Classic links.
 `npm run check:evidence` collects fingerprinted version-specific views and
 whole-feature diagnostics; [evaluation.md](evaluation.md) defines their scope
 and limitations. It does not award overall acceptance.
+`npm run evaluate -- --url <preview>` runs the existing checks and prints one
+verdict (the Accurate/Legible/Smooth gates and the ten rubric rows, each pass,
+fail or unmeasured). Without `--url`, or with `--cheap`, it runs only the
+no-browser checks and says what it could not see. See
+[evaluation.md](evaluation.md#one-command-one-verdict).
 Set `CHECK_URL` to a particular preview when testing that build. The nightly
 workflow runs only sheet health; the branch-preview workflow remains disabled
 until deliberately enabled. The nightly job covers production page health.

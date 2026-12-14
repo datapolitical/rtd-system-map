@@ -304,6 +304,36 @@
     "target": "drawn on the map but has no trips"
    },
    "note": "A bus route drawn with no trips in the feed must be found, and not on the clean data."
+  },
+  {
+   "id": "d22-planted-bundle-flip",
+   "found": "2026-12-14",
+   "from": "A planted fault (qa/screen/lib/data-families.mjs, plantRun): one rail line's slot moved across a partner's in the middle of a shared bundle on the real sheets",
+   "family": "plants",
+   "plant": "bundle-flip",
+   "match": {
+    "kind": "bundle-flip",
+    "measure": {
+     "path": "pairs",
+     "gt": 0
+    }
+   },
+   "note": "Two lines drawn in swapped order across a bundle must be found, and not on the clean data."
+  },
+  {
+   "id": "d23-planted-bundle-join",
+   "found": "2026-12-14",
+   "from": "A planted fault (qa/screen/lib/data-families.mjs, plantRun): a rail line given the other side of a partner before it leaves the bundle on the real sheets",
+   "family": "plants",
+   "plant": "bundle-join",
+   "match": {
+    "kind": "bundle-join",
+    "measure": {
+     "path": "crosses",
+     "gt": 0
+    }
+   },
+   "note": "A line that leaves a bundle from the wrong side must be found, and not on the clean data."
   }
  ]
 }

@@ -244,10 +244,11 @@ function harness(random) {
     close() { this.closed = true; this.onclose?.(); }
     send(message) { this.onmessage({ data: typeof message === 'string' ? message : JSON.stringify(message) }); }
   }
-  const feed = liveFeed('wss://example.com/live/stream', { Socket, changed: () => changes++, clock: () => now, ...(random ? { random } : {}),
+  const target = new EventTarget();
+  const feed = liveFeed('wss://example.com/live/stream', { Socket, events: target, changed: () => changes++, clock: () => now, ...(random ? { random } : {}),
     later: (fn, wait) => { const j = { fn, wait }; jobs.add(j); return j; }, cancel: (j) => jobs.delete(j),
   });
-  return { feed, sockets, jobs, advance: (ms) => { now += ms; }, changes: () => changes,
+  return { feed, sockets, jobs, target, advance: (ms) => { now += ms; }, changes: () => changes,
     retry: () => { const j = [...jobs][0]; jobs.delete(j); j.fn(); } };
 }
 
@@ -368,4 +369,24 @@ test('Go dims vehicles but never hides them: the dark ground keeps a higher floo
   const { LIGHT_FADE, DARK_FADE } = await import('../public/js/live.js');
   assert.ok(DARK_FADE >= 0.7 && DARK_FADE < 1, 'dark dim stays clearly visible');
   assert.ok(DARK_FADE > LIGHT_FADE);
+});
+
+test('the network returning reconnects within 1 s, not after the old backoff, and the first message shows current', () => {
+  const h = harness(() => 1);
+  h.feed.start();
+  h.sockets[0].send(snapshot());
+  for (let i = 0; i < 6; i++) { h.sockets.at(-1).close(); if (i < 5) h.retry(); }
+  assert.ok([...h.jobs][0].wait >= 16_000, 'a long backoff is pending');
+  h.advance(120_000);
+  h.target.dispatchEvent(new Event('online'));
+  assert.equal(h.jobs.size, 1, 'the old retry is replaced');
+  assert.ok([...h.jobs][0].wait <= 1000);
+  h.retry();
+  const n = h.sockets.length;
+  h.target.dispatchEvent(new Event('online'));
+  assert.equal(h.jobs.size, 0, 'no second connect while a socket is open');
+  const t = h.feed.state().now / 1000;
+  h.sockets.at(-1).send(snapshot(undefined, { at: t * 1000, vehicles: { at: t, list: [row('train', 'X')] } }));
+  assert.equal(liveStatus(h.feed.state()).stale, false);
+  assert.equal(h.sockets.length, n);
 });
