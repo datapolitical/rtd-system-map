@@ -87,7 +87,7 @@ async function zoomSteps(theme, place, lon, lat, from, to, step) {
   await page.waitForFunction(() => window.sheetsReady, null, { timeout: 60000 });
   await page.waitForTimeout(1500);
   for (let z = from; z <= to + 1e-9; z += step) {
-    await page.evaluate((zz) => window.sheetsMap.jumpTo({ zoom: zz }), z);
+    await page.evaluate((zz) => { window.sheetsMap.jumpTo({ zoom: zz }); }, z);
     await page.waitForTimeout(700);
     const file = `seq-${place}-z${z.toFixed(2)}-${theme}.png`;
     await page.screenshot({ path: path.join(out, file) });
