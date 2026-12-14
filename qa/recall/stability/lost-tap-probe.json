@@ -1,0 +1,22 @@
+{
+  "about": "A recorded zoom-button burst: three quick taps on + while the previous step was still animating, recorded 2026-12-14 on Chromium (iPhone 14 profile, software GL, dark) against a local server of commit 6278b13. from is the camera zoom when the tap landed, to the zoom the page then asked for. The page's step rule (public/js/sheets/main.js, the #210/#517 fix) keeps consecutive taps one level apart: 12.5, 13.5, 14.5. The pre-fix page asked for 12.5 on every tap; LOST_TAP.planted replays that. record-lost-tap.mjs records it again.",
+  "commit": "6278b13cf8734a46ad69b9969545d5ab03b60ac0",
+  "recorded": "2026-12-14",
+  "taps": [
+    {
+      "at": 1365,
+      "from": 11.3,
+      "to": 12.5
+    },
+    {
+      "at": 1707,
+      "from": 12.445,
+      "to": 13.5
+    },
+    {
+      "at": 1935,
+      "from": 13.147,
+      "to": 14.5
+    }
+  ]
+}
