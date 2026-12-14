@@ -216,7 +216,7 @@ export const SIZES = {
   // the turn radius in pixels is a junction at zoom 16 but most of a downtown block at
   // zoom 14, where the curve cut across the corner and the line read as running
   // diagonally off its street.
-  busCornerMetres: 25,
+  busCornerMetres: 12,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
