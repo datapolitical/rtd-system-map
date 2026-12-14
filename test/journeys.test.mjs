@@ -192,6 +192,58 @@ test('last departure and headways match the fixture by hand', () => {
   assert.equal(windowHeadway(feed, 'R42', { dateYmd: sunday }).headwayMinutes, 60);
 });
 
+test('windowHeadway measures the busiest stop per direction, not the sparsest stop on the route (Run 3)', () => {
+  // Real-feed catch (route 10, Sunday): the route runs every 30 min at
+  // its busy stops in both directions, but a short-turn stop sees only
+  // some trips. Taking the maximum headway over every stop reported 61
+  // min where the panel (and the timetable) say 30.
+  const csv = (header, rows) => [header, ...rows.map((r) => r.join(','))].join('\n') + '\n';
+  const trips = [];
+  const stopTimes = [];
+  let n = 0;
+  const addTrip = (dir, from, to, sec) => {
+    n += 1;
+    const id = `T${n}`;
+    trips.push([id, 'WD', 'R1', to, String(dir), 'SH']);
+    const fmt = (s) => `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:00`;
+    stopTimes.push([id, fmt(sec), fmt(sec), from, '1', '']);
+    stopTimes.push([id, fmt(sec + 600), fmt(sec + 600), to, '2', '']);
+  };
+  for (let s = 9 * 3600; s < 12 * 3600; s += 1800) addTrip(0, 'A', 'B', s);
+  for (let s = 9 * 3600; s < 12 * 3600; s += 1800) addTrip(1, 'B', 'A', s);
+  addTrip(0, 'C', 'B', 9 * 3600);
+  addTrip(0, 'C', 'B', 11 * 3600 + 60);
+  const f = buildFeed({
+    'agency.txt': csv('agency_id,agency_name,agency_url,agency_timezone', [['A', 'Fixture', 'https://example.invalid', 'America/Denver']]),
+    'feed_info.txt': csv('feed_publisher_name,feed_lang,default_lang,feed_start_date,feed_end_date,feed_version', [['F', 'en', 'en', '20260101', '20261231', 'f1']]),
+    'calendar.txt': csv('service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date', [['WD', '1', '1', '1', '1', '1', '1', '1', '20260101', '20261231']]),
+    'calendar_dates.txt': csv('agency_id,service_id,date,exception_type', []),
+    'routes.txt': csv('route_id,route_short_name,route_long_name,route_type', [['R1', '1', 'One', '3']]),
+    'stops.txt': csv('stop_id,stop_code,stop_name,stop_lon,stop_lat,parent_station', [['A', '', 'A', '-104.99', '39.75', ''], ['B', '', 'B', '-104.98', '39.75', ''], ['C', '', 'C', '-104.985', '39.75', '']]),
+    'trips.txt': csv('trip_id,service_id,route_id,trip_headsign,direction_id,shape_id', trips),
+    'stop_times.txt': csv('trip_id,departure_time,arrival_time,stop_id,stop_sequence,pickup_type', stopTimes),
+    'shapes.txt': csv('shape_id,shape_pt_sequence,shape_pt_lon,shape_pt_lat', [['SH', '1', '-104.99', '39.75']]),
+  });
+  assert.equal(windowHeadway(f, 'R1', { dateYmd: '20260105', window: [9 * 3600, 12 * 3600] }).headwayMinutes, 30,
+    'the sparse short-turn stop must not set the route headway');
+});
+
+test('line-ends: a via-headsign alias does not make a terminal ambiguous (Run 3)', () => {
+  // Route 21 on the real feed: one terminal's headsign reads
+  // "… via Evans", so token-subset matching made the rider's "Evans"
+  // end ambiguous between Evans Station and the via terminal.
+  const task = {
+    id: 'P4', check: { kind: 'line-ends' },
+    expected: {
+      terminals: [
+        { id: 'AUR', name: 'Aurora Metro Center Station', names: ['Aurora Metro Center Station', 'Aurora Metro Cntr via Evans'] },
+        { id: 'EVA', name: 'Evans Station', names: ['Evans Station', 'Evans Station Gate C'] },
+      ],
+    },
+  };
+  assert.equal(gradeAnswer(task, ['Evans', 'Aurora Metro Center']).verdict, 'right');
+});
+
 test('grading a headway tier: wrong tier fails, right tier passes', () => {
   const task = { id: 'X', check: { kind: 'headway-tier' }, expected: { headwayMinutes: 15 } };
   assert.equal(gradeAnswer(task, '15-min-or-better').verdict, 'right');
@@ -260,6 +312,14 @@ test('ArcGIS facilities: normalization and nearest, wrong facility fails', () =>
   assert.equal(gradeAnswer(task, { name: 'Near Lot', spaces: 120 }).verdict, 'right');
   assert.equal(gradeAnswer(task, { name: 'Far Lot', spaces: 900 }).verdict, 'wrong');
   assert.equal(gradeAnswer(task, { name: 'Near Lot', spaces: 999 }).verdict, 'wrong');
+  // Run 3: the map drops generic suffixes on cards ("41st / Fox" for the
+  // facility the feed calls "41st / Fox Station"); distinctive tokens must
+  // match, invented or generic-only names must still fail.
+  const fox = { id: 'V4', check: { kind: 'facilities' }, expected: { name: '41st / Fox Station', spaces: 500 } };
+  assert.equal(gradeAnswer(fox, { name: '41st / Fox', spaces: 500 }).verdict, 'right');
+  assert.equal(gradeAnswer(fox, { name: 'Fox Station', spaces: 500 }).verdict, 'wrong', 'a dropped distinctive token is a different lot');
+  assert.equal(gradeAnswer(fox, { name: 'Station', spaces: 500 }).verdict, 'wrong', 'generic words alone name no facility');
+  assert.equal(gradeAnswer(fox, { name: '41st / Fox', spaces: 450 }).verdict, 'wrong');
 });
 
 // --- generator -----------------------------------------------------------------
@@ -280,6 +340,19 @@ test('generator is deterministic for a seed and independent of feed row order', 
   const shuffled = { ...texts, 'stops.txt': [lines[0], ...lines.slice(1).reverse()].join('\n') + '\n' };
   const c = generateTasks(buildFeed(shuffled, { sha256: 'fixture' }), { seed: 7, at: AT, rtAlerts, facilities });
   assert.deepEqual(c.tasks.map((t) => [t.id, t.prompt, t.expected]), a.tasks.map((t) => [t.id, t.prompt, t.expected]));
+});
+
+test('generator V4 asks for the nearest Park-n-Ride, not a nearer facility with no parking (Run 3)', () => {
+  // On the real feed the facility nearest Union Station is a transit
+  // center with 0 spaces: the prompt asks for a Park-n-Ride, so the
+  // expected answer must skip zero-space facilities.
+  const facs = normalizeFacilities([
+    { attributes: { NAME: 'Center With No Parking', AUTOS: 0 }, geometry: { x: -104.9905, y: 39.7505 } },
+    { attributes: { NAME: 'Real Lot', AUTOS: 300 }, geometry: { x: -104.988, y: 39.751 } },
+  ]);
+  const v4 = gen({ facilities: facs, tasks: ['V4'] }).tasks.find((t) => t.id === 'V4');
+  assert.equal(v4.expected.name, 'Real Lot');
+  assert.equal(v4.expected.spaces, 300);
 });
 
 test('a different seed draws different tasks', () => {

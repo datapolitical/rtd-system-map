@@ -90,6 +90,32 @@ export function parseShareHash(hash) {
   return { zoom, centre: [lon, lat], mode: m[4] ?? 'network' };
 }
 
+/**
+ * The Sunday headway minutes from a route panel's rows ("Sunday, 9am to
+ * 3pm" → "Every 30 min"). Saturday and the weekday headline are never
+ * taken for Sunday. "No service" / "A few trips" carry no minutes a
+ * grader can take as a number, so minutes is null and the raw words are
+ * kept for the trace.
+ */
+export function sundayHeadwayFromRows(rows) {
+  const row = (rows ?? []).find((r) => /^sunday\b/i.test(String(r.label ?? '').trim()));
+  if (!row) return { minutes: null, raw: '' };
+  const raw = String(row.value ?? '').trim();
+  const m = /every\s+(\d+)\s+min/i.exec(raw);
+  return { minutes: m ? Number(m[1]) : null, raw };
+}
+
+/** Bus route names from a station card's chips (mode 'bus' only), deduped in card order. Rail chips never count as buses. */
+export function busRoutesFromCard(chips) {
+  return [...new Set((chips ?? []).filter((c) => c.mode === 'bus').map((c) => String(c.route ?? '').trim()).filter(Boolean))];
+}
+
+/** The parking-spaces figure in a search result's words ("1,234 parking spaces"), else null when the result states none. */
+export function spacesFromSearchText(text) {
+  const m = /([\d,]+)\s+parking spaces/i.exec(String(text ?? ''));
+  return m ? Number(m[1].replaceAll(',', '')) : null;
+}
+
 /** The rail-path answer from a station card's rows: the line whose departure heads to the destination, else null. */
 export function railPathFromRows(rows, destinationName) {
   const dest = norm(destinationName);
