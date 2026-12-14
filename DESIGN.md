@@ -693,6 +693,17 @@ meter. A line with no shapes keeps the map's geometry. Then the build:
 RTD updates it with each runboard and sometimes between runboards. The build
 records the feed's `feed_version` and file hash in `meta.json`.
 
+One non-RTD feed is identified but **not drawn**: the City of Boulder's HOP,
+run by Via Mobility Services, whose GTFS Passio publishes is listed official
+in Mobility Database (source 2395) with no stated licence
+([docs/hop-source.md](docs/hop-source.md), #353). `npm run build:data`
+downloads it and records its agency, rolling one-month window and HOP routes
+in `meta.json` (`sources.hop`, `drawn: false`), so the source is watched and
+its stops and shapes are known; whether a non-RTD service belongs on this
+map, and how it would be marked as the City's rather than RTD's, is #347 and
+waits on Chris and on the feed's terms. Until then the statement above —
+the network comes from RTD — stands, and the HOP is not on the map.
+
 **How frequency is measured.** For each route and direction, take the typical
 (median) gap between departures at one representative place within a time
 window; a rail line's place is its busiest stop, a bus route's is described
