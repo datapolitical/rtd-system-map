@@ -1239,6 +1239,33 @@ export function letters(lines, marks, sheet) {
         if (mine.some((m) => m.i === i)) from = i;
         else if ((i - from) * 2 >= 2 * every && !mine.some((m) => m.i > i && (m.i - i) * 2 < every) && fits(i, false)) { put(i); from = i; }
       }
+      // A stretch longer than the usual spacing still without a letter goes blank when
+      // dense station bars leave nowhere the preferred clearance (#3: the W line's
+      // closely-spaced stations on the opening view). Give each such stretch one letter
+      // at its clearest point, at the minimum clearance, clear of other letters.
+      // Repeat: one letter per stretch is not enough when the whole path was blank, as the
+      // clearest point chosen first may sit at the far end of a long line.
+      for (let round = 0; round < 8; round++) {
+        const bounds = [0, ...mine.map((m) => m.i).sort((x, y) => x - y), pts.length - 1];
+        let placedAny = false;
+        for (let g = 0; g + 1 < bounds.length; g++) {
+          const [a, b] = [bounds[g], bounds[g + 1]];
+          if ((b - a) * 2 <= every) continue;
+          const room = (p) => Math.min(...stops.map((s) => dist(s, p)), ...placed.map((s) => dist(s.at, p)), ...mine.map((s) => dist(s.at, p)), every);
+          let best = -1, bestRoom = -Infinity;
+          // Bars along the track can nearly touch between close stations (the W line on
+          // the opening view), leaving nowhere even the minimum clearance: a letter there
+          // needs only its own radius plus a hair from a bar's end, its edge still clear.
+          const discClear = SIZES.letterDisc[sheet.id] + 2;
+          for (let i = a + 1; i < b; i++) {
+            if (!fits(i, false, discClear) || !bars.every((bar) => nearest(bar, pts[i]).d >= discClear)) continue;
+            const r = room(pts[i]);
+            if (r > bestRoom) { bestRoom = r; best = i; }
+          }
+          if (best >= 0) { put(best); placedAny = true; }
+        }
+        if (!placedAny) break;
+      }
       // A short line wholly inside a shared pack still needs its own letter. The first pass
       // prefers open track; if there is none, use the clearest point on this line among its
       // neighbours rather than leaving it identified only by colour.
@@ -1757,7 +1784,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
             const link = barLink(bar.ends, box);
             keep = link.gap <= SIZES.nameBarNear && !across(link);
           }
-          const candidate = { text, score, railHits, hits, box, anchor, tall, extraScore, arrow, keep, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
+          const candidate = { text, score, railHits, hits, box, textBox: [x0, y0, x0 + w, y0 + tall], anchor, tall, extraScore, arrow, keep, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
           if (!best || railHits < best.railHits || (railHits === best.railHits && (candidate.keep !== best.keep ? candidate.keep : score < best.score))) best = candidate;
         }
       }
@@ -1796,7 +1823,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
       const letters = row.map((l, i) => ({ route: l.route, color: l.color, ink: inkOn(l.color), at: [left + r + i * (2 * r + 2), b.box[1] + b.tall + 3 + r] }));
       // The arrow turns to the end itself, clockwise from east in degrees, as MapLibre turns an icon.
       const arrow = b.arrow && { at: b.arrow, turn: Math.round((Math.atan2(mid[1] - b.arrow[1], mid[0] - b.arrow[0]) * 180) / Math.PI) };
-      const result = { text: b.text, box: b.box, anchor: b.anchor, offset: b.offset, justify, letters, arrow, hits: b.hits };
+      const result = { text: b.text, box: b.box, textBox: b.textBox, anchor: b.anchor, offset: b.offset, justify, letters, arrow, hits: b.hits };
       return result;
     };
     const { hits, ...chosen } = finish(best);
@@ -1811,7 +1838,16 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     // While another bar's line is picked this bar keeps its letters, so no bar is left unlabelled;
     // the name itself is written once. Alone under a bar, the letters move up into the name's row.
     n.railOthers = set.filter((x) => x !== n && x.mark === n.mark).flatMap((x) => x.railAlt);
-    n.bare = n.anchor.startsWith('bottom') ? n.letters : n.letters.map((l) => ({ ...l, at: [l.at[0], n.box[1] + r] }));
+    // The bare row is this placement's letters moved up into the name's row, across the
+    // text itself. Only keep that move where the row clears the text (with its halo):
+    // otherwise the letters stay under the text, where the name was scored with them.
+    // A chip never covers its own name's glyphs (#445: the G chip over "CO").
+    n.bare = n.anchor.startsWith('bottom') ? n.letters : (() => {
+      const moved = n.letters.map((l) => ({ ...l, at: [l.at[0], n.box[1] + r] }));
+      const text = n.textBox ?? n.box;
+      const over = moved.some((l) => l.at[0] + r > text[0] - 2 && l.at[0] - r < text[2] + 2 && l.at[1] + r > text[1] - 2 && l.at[1] - r < text[3] + 2);
+      return over ? n.letters : moved;
+    })();
   }
   // A picked route reads whole on every sheet: a name set on a route's street has a second
   // place, off that route, which the page shows while that route is picked (style.js, name).
@@ -5461,9 +5497,18 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     const under = { ...railTag, ...(n.alts.length ? { under: bars(n.alts.flatMap((a) => a.routes)) } : {}), ...(n.left.length ? { cover: bars(n.left) } : {}) };
     for (const [k, [place, tag]] of [[n, under], ...n.alts.map((a) => [a, { ...railTag, alt: bars(a.routes) }])].entries()) {
       const nid = `${ni}.${k}`;
-      const reach = [place.box, ...place.letters.map((b) => { const r = SIZES.nameLetter[sheet.id]; return [b.at[0] - r, b.at[1] - r, b.at[0] + r, b.at[1] + r]; })];
-      const bx = [Math.min(...reach.map((b) => b[0])) - n.at[0], Math.min(...reach.map((b) => b[1])) - n.at[1], Math.max(...reach.map((b) => b[2])) - n.at[0], Math.max(...reach.map((b) => b[3])) - n.at[1]].map(fixed).join(',');
       const attachment = rail && !place.arrow ? rail.attach(n.at, String(m.lines).split(' ')) : { center: n.at, shift: [0, 0] };
+      // The measured box follows the chips as drawn (held, below): an end station's row is
+      // centred on the station across its end, at the height beside/under the name.
+      const rowCx = place.letters.length ? place.letters.reduce((s, b) => s + b.at[0], 0) / place.letters.length : 0;
+      // The chips as drawn (held, below): centred on the station across the end, unless
+      // that would lay the row over the name's text, in which case they stay under it (#547).
+      const centred = (b) => [attachment.center[0] + b.at[0] - rowCx, attachment.center[1] + b.at[1] - (place.letters.reduce((s, x) => s + x.at[1], 0) / place.letters.length)];
+      const textBox = (() => { const tb = place.textBox ?? place.box; return [tb[0] - 2, tb[1] - 2, tb[2] + 2, tb[3] + 2]; })();
+      const overText = m.end && place.letters.length && place.letters.some((b) => { const c = centred(b), r = SIZES.nameLetter[sheet.id]; return c[0] + r > textBox[0] && c[0] - r < textBox[2] && c[1] + r > textBox[1] && c[1] - r < textBox[3]; });
+      const chipAt = (b) => (m.end && place.letters.length && !overText ? centred(b) : b.at);
+      const reach = [place.box, ...place.letters.map((b) => { const r = SIZES.nameLetter[sheet.id], c = chipAt(b); return [c[0] - r, c[1] - r, c[0] + r, c[1] + r]; })];
+      const bx = [Math.min(...reach.map((b) => b[0])) - n.at[0], Math.min(...reach.map((b) => b[1])) - n.at[1], Math.max(...reach.map((b) => b[2])) - n.at[0], Math.max(...reach.map((b) => b[3])) - n.at[1]].map(fixed).join(',');
       const nameSize = n.minor ? SIZES.nameMinor : SIZES.name[sheet.id];
       const offset = rail ? place.offset.map((v, i) => v + attachment.shift[i] / nameSize) : place.offset;
       features.push(feature({ kind: 'station', shape: 'name', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines, minor: n.minor, text: place.text, anchor: place.anchor, offset, justify: place.justify, nid,
@@ -5480,14 +5525,26 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         // no chip stacks on another (#536).
         const rc = [row.reduce((s, x) => s + x.at[0], 0) / row.length, row.reduce((s, x) => s + x.at[1], 0) / row.length];
         let at = m.end ? [attachment.center[0] + b.at[0] - rc[0], attachment.center[1] + b.at[1] - rc[1]] : b.at;
-        if (m.end && row === place.letters && row.length) {
+        if (m.end && row.length) {
           // Centring the row on the station can put it across the name's own text, which
           // starts just past the bar (#547: the hub read "on Station"). A letter never
           // covers its name: where the centred row would, the row stays where the name
           // was scored with it, under the text. The name does not move.
           const r = SIZES.nameLetter[sheet.id];
+          // The name's own text rectangle (its box less the chip row's height below it and
+          // the end-station centring's slack), with a hair of halo: a chip centred beside
+          // the name can land on the first line's trailing letters from the side (#445:
+          // the G chip, centred on its station, over the "O" of "Jefferson CO"), which
+          // the text rows alone miss when the name's second line is short. The full box
+          // cannot be the test: it already includes the row's own room, so centring
+          // would always count as covering it.
           const tall = place.box[3] - place.box[1] - (2 * r + 5);
-          const text = [place.box[0], place.box[1], place.box[2], place.box[1] + tall];
+          // The name's own text (its scored box), with a hair of halo: a chip centred
+          // beside the name can land on the first line's trailing letters from the side
+          // (#445: the G chip over the "O" of "Jefferson CO"). The full box cannot be
+          // the test: it already includes the row's own room below the text.
+          const tb = place.textBox ?? place.box;
+          const text = [tb[0] - 2, tb[1] - 2, tb[2] + 2, tb[3] + 2];
           const over = row.some((x) => {
             const c = [attachment.center[0] + x.at[0] - rc[0], attachment.center[1] + x.at[1] - rc[1]];
             return c[0] + r > text[0] && c[0] - r < text[2] && c[1] + r > text[1] && c[1] - r < text[3];
