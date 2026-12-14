@@ -2119,7 +2119,7 @@ test('chips of lines ending together at one station are spaced, not stacked on t
   const r = SIZES.nameLetter[whole.id];
   assert.ok(apart >= 2 * r, `chips sit apart (${apart}px), not stacked (${a.properties.px} / ${b.properties.px})`);
   assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1, 'the pair is centred on the station across its end');
-  assert.ok(Math.abs(a.properties.px[1]) > r && Math.abs(b.properties.px[1]) > r, 'the pair keeps the height beside/under the name, not on the station point where it would cover its glyphs (#445)');
+  assert.ok(Math.abs(a.properties.px[1]) > r && Math.abs(b.properties.px[1]) > r, 'no centred chip covers the name box: the row keeps its placed height when centring would lay it over the glyphs (#445)');
   const names = drawn.filter((f) => f.properties.shape === 'name' && f.properties.id === 2);
   const at = toPx(names[0].geometry.coordinates, whole.zoom);
   const [bx0, by0, bx1, by1] = names[0].properties.bx.split(',').map(Number);
