@@ -1,0 +1,14 @@
+Copied 8 files and drew 18 glyph files in public/vendor
+visual fixes: 0 live pins (resolved only, not yet applied to any drawing), 0 skipped
+sheet 0 (zoom 8.75): 291 rail lines, 8 station names (25 placed again for a pick), 36 letters, 890 bus streets
+sheet 1 (zoom 10): 344 rail lines, 26 station names (17 placed again for a pick), 36 letters, 1399 bus streets
+sheet 1.5 (zoom 11): 381 rail lines, 65 station names (50 placed again for a pick), 77 letters, 1776 bus streets
+sheet 2 (zoom 12): 391 rail lines, 67 station names (41 placed again for a pick), 94 letters, 2193 bus streets
+sheet 2.5 (zoom 13): 393 rail lines, 69 station names (29 placed again for a pick), 164 letters, 2547 bus streets
+sheet 3 (zoom 14): 393 rail lines, 69 station names (17 placed again for a pick), 320 letters, 2927 bus streets
+street names into zoom 15: 1067 kept, 157 carried, 27 gave way
+sheet 3.5 (zoom 15): 393 rail lines, 68 station names (14 placed again for a pick), 478 letters, 3401 bus streets
+street names into zoom 16: 1755 kept, 540 carried, 225 gave way
+sheet 4 (zoom 16): 393 rail lines, 68 station names (11 placed again for a pick), 759 letters, 4646 bus streets
+lettering plan: 12737 labels on 24870 drawings (2 hall-label, 1 hall-name, 947 line-letter, 8372 route-list, 73 station-letter, 68 station-name, 3274 street-name), 6458 KB raw and 511 KB gzipped; 0 overlapping label pairs, 0 unrecorded zoom changes, 0 unexplained station-name side changes and 2 street names lost
+Cut 7791 sheet tiles and unpacked 7733 ground tiles into public/tiles; packed 15516 tiles into 24 PMTiles archives
