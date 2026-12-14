@@ -1370,10 +1370,13 @@ test('a selected line gets its own nearby platform label', () => {
   // Either bar's pick keeps the other bar's letters up, so neither bar goes unlabelled.
   assert.deepEqual([...first.railOthers].sort(), ['C']);
   assert.deepEqual([...picked.railOthers].sort(), ['A', 'B']);
-  // Without their name, letters under or beside a bar move up into its row.
+  // Without their name, letters under or beside a bar move up into its row — unless
+  // that move would lay them over the name's own text, in which case they stay under
+  // the text where the name was scored with them (#445).
   for (const n of [first, picked]) {
-    if (n.anchor.startsWith('bottom')) assert.deepEqual(n.bare, n.letters);
-    else assert.ok(n.bare[0].at[1] < n.letters[0].at[1] && n.bare[0].at[1] > n.box[1]);
+    const moved = n.bare[0].at[1] < n.letters[0].at[1];
+    if (moved) assert.ok(n.bare[0].at[1] > n.box[1], 'the moved row sits in the name row, below its top');
+    else assert.deepEqual(n.bare, n.letters, 'a row that would cover the text stays under it');
   }
 
   // Bus streets under it do not shorten a picked platform's name, as they do the ordinary one's.

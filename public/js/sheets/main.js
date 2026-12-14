@@ -820,7 +820,6 @@ function namesOffChrome() {
     const base = strip(current);
     nameBase.set(id, base);
     const filter = clause ? (base ? ['all', base, clause] : clause) : base;
-    const filter = clause ? (base ? ['all', base, clause] : clause) : base;
     if (JSON.stringify(map.getFilter(id)) === JSON.stringify(filter)) continue;
     map.setFilter(id, filter);
   }
