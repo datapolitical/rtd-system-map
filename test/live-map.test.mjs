@@ -141,6 +141,22 @@ test('stop-name wording differences and a stop-less relay still yield a heading 
   assert.deepEqual(byIdMap.get('silent').at, [-105, 40], 'position never moved by the heading derivation');
 });
 
+test('a known heading is kept: movement never overwrites the feed or next-stop bearing (#524)', () => {
+  const routes = new Map([['4', { mode: 'bus' }]]);
+  const stops = { byId: new Map([['next', [-104.99, 40]]]), byName: new Map() };
+  const feedKnown = row('feed-known', '4'); feedKnown[6] = 90; // east, no next stop named
+  const stopKnown = row('stop-known', '4'); stopKnown[6] = 0; stopKnown[9] = 'next'; // north feed, east next stop
+  const prior = new Map([
+    ['feed-known', { at: [-105, 39.99], t: at - 30 }], // moved north: movement alone would say 0
+    ['stop-known', { at: [-105, 39.99], t: at - 30 }],
+  ]);
+  const snap = vehicleSnapshot(snapshot([feedKnown, stopKnown]), routes, {}, trackIndex({ features: [] }), console.warn, stops, prior);
+  const byIdMap = new Map(snap.vehicles.map((v) => [v.id, v]));
+  assert.equal(byIdMap.get('feed-known').bearing, 90, 'the reported heading is kept over movement');
+  assert.equal(byIdMap.get('stop-known').bearing, 90, 'the next-stop heading is kept over movement and the stale feed bearing');
+  assert.deepEqual(snap.features.map((f) => f.properties.headingKnown), [true, true]);
+});
+
 test('capsule and train-dot pointers draw only with a known heading (#524 reopened)', () => {
   for (const id of ['live-bus-tips', 'live-train-tips', 'live-train-dot-tips']) {
     const layer = vehicleLayers().find((l) => l.id === id);
@@ -166,13 +182,14 @@ test('Live and Go consume the same accepted reports, aliases, trips and exact po
   const noHeading = row('no-heading', '4'); noHeading[6] = null;
   const first = vehicleSnapshot(snapshot([row('train', '100X'), noHeading, row('old', 'X', STALE_S + 1), row('bad', '4', 0, NaN)]), routes, { '100X': 'X' }, tracks);
   assert.deepEqual(first.features.map((f) => f.properties.id), ['train', 'no-heading']);
+  // stop/stopSequence added by f1231265 (#539): the relay's next-stop fields travel with each report.
   assert.deepEqual(first.vehicles, [
-    { id: 'train', route: 'X', mode: 'rail', at: [-105, 40], bearing: 90, trip: 'trip', t: at },
-    { id: 'no-heading', route: '4', mode: 'bus', at: [-105, 40], bearing: null, trip: 'trip', t: at },
+    { id: 'train', route: 'X', mode: 'rail', at: [-105, 40], bearing: 90, trip: 'trip', t: at, stop: null, stopSequence: null },
+    { id: 'no-heading', route: '4', mode: 'bus', at: [-105, 40], bearing: null, trip: 'trip', t: at, stop: null, stopSequence: null },
   ]);
   assert.deepEqual(first.features.map((f) => f.geometry.coordinates), first.vehicles.map((v) => v.at));
   const next = vehicleSnapshot(snapshot([row('train', '100X', 0, 40.002)]), routes, { '100X': 'X' }, tracks);
-  assert.deepEqual(next.vehicles, [{ id: 'train', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'trip', t: at }]);
+  assert.deepEqual(next.vehicles, [{ id: 'train', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'trip', t: at, stop: null, stopSequence: null }]);
   assert.deepEqual(vehicleSnapshot(null, routes, {}, tracks), { features: [], vehicles: [] });
 });
 
