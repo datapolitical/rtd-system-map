@@ -90,8 +90,8 @@ export class LiveRoom extends DurableObject {
   async connect(card = false, gz = false) {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [card ? 'card' : 'viewer']);
-    if (!card) server.serializeAttachment({ gz });
     const state = await this.state();
+    if (!card) server.serializeAttachment({ gz, seq: state.seq }); // last seq this socket was given (#555 race guard)
     if (!card) {
       const text = JSON.stringify(message(state, 'snapshot'));
       server.send(gz && text.length > WIRE_GZIP_MIN ? await gzipped(text) : text);
@@ -155,10 +155,18 @@ export class LiveRoom extends DurableObject {
     // every 30 seqs (and on connect) bounds any drift; a seq gap resyncs too.
     const text = JSON.stringify(next.seq === state.seq ? tick(next)
       : next.seq % 30 === 0 ? message(next, 'snapshot') : deltaMessage(state, next));
-    const gzText = viewers.some((s) => s.deserializeAttachment()?.gz) && text.length > WIRE_GZIP_MIN ? await gzipped(text) : null;
-    for (const socket of viewers) {
+    // Re-read viewers after the put: one who connected mid-poll got the previous
+    // snapshot and must apply this delta, not seq-gap into a reconnect flap. The
+    // per-socket seq (set at connect, updated per send) skips anyone who already
+    // has this seq (e.g. a snapshot taken after the put) (#555 review).
+    const current = this.ctx.getWebSockets('viewer');
+    const gzText = current.some((s) => s.deserializeAttachment()?.gz) && text.length > WIRE_GZIP_MIN ? await gzipped(text) : null;
+    for (const socket of current) {
+      const att = socket.deserializeAttachment() ?? {};
+      if (next.seq !== state.seq && (att.seq ?? 0) >= next.seq) continue; // already has it; ticks (seq unchanged) still go to all, as the page's quiet check needs them
       try {
-        socket.send(gzText && socket.deserializeAttachment()?.gz ? gzText.slice() : text); // slice: a sent buffer may detach
+        socket.send(gzText && att.gz ? gzText.slice() : text); // slice: a sent buffer may detach
+        socket.serializeAttachment({ ...att, seq: next.seq });
       } catch {
         try {
           socket.close(1011, 'Delivery failed');
