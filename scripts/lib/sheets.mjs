@@ -2199,10 +2199,14 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       const ptsByRoute = new Map();
       for (const o of dropped) for (const route of String(o.st.routes).split(' ')) {
         // Without a source guide for this route the ordinary pooled carry stands
-        // (the guide branches above likewise fire only with guidance).
+        // (the guide branches above likewise fire only with guidance). With one, the
+        // covered stretch is measured from the route's own source points: where the
+        // route itself runs beside this street, not merely where the dropped side
+        // of it happens to project.
         if (guides && !guides.has(route)) continue;
         const pts = ptsByRoute.get(route) ?? [];
-        for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= coverReach) pts.push(hit.along); }
+        const source = guides?.get(route) ?? [o.st.path];
+        for (const path of source) for (const pt of resample(path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= coverReach) pts.push(hit.along); }
         ptsByRoute.set(route, pts);
       }
       for (const [route, pts] of ptsByRoute) {
