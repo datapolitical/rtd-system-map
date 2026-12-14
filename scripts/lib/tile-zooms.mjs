@@ -1,6 +1,6 @@
 // The tile folders the page reads, checked against the zooms the style asks for
 // (drawingTileZooms). Used by publish-check; tested in test/tile-zooms-check.test.mjs.
-import { readdir } from 'node:fs/promises';
+import { access, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { DRAWINGS, drawingTileZooms } from '../../public/js/sheets/style.js';
 
@@ -35,4 +35,29 @@ export async function tileZoomProblems(tileRoot, drawings = DRAWINGS) {
     }
   }
   return problems;
+}
+
+/**
+ * Whether the tiles on disk are stale against drawingTileZooms AND every drawing's
+ * GeoJSON is present in `dataRoot` to recut from. A style whose source advertises a
+ * zoom the tiles were never cut at (e.g. sheet-2 at maxzoom 12 over tiles cut only
+ * to z11) requests tiles that do not exist; the page then paints no transit at all
+ * for that drawing's whole band instead of a coarse version. `npm run dev` recuts
+ * in that case (scripts/dev.mjs); publish-check refuses a deploy either way. A fresh
+ * checkout with no built data reports stale=false: there is nothing to cut from and
+ * tiles.mjs itself says so.
+ */
+export async function staleTiles(tileRoot, dataRoot, drawings = DRAWINGS) {
+  const problems = await tileZoomProblems(tileRoot, drawings);
+  if (!problems.length) return { stale: false, problems };
+  for (const drawing of drawings) {
+    for (const suffix of ['', '-routes']) {
+      try {
+        await access(path.join(dataRoot, `sheet-${drawing.id}${suffix}.geojson`));
+      } catch {
+        return { stale: false, problems };
+      }
+    }
+  }
+  return { stale: true, problems };
 }

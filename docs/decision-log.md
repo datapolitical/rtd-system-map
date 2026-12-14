@@ -2356,6 +2356,14 @@ not yet explained and stays open on #417.
   serving a place) are tidied in `simplifyLoops` under the same boarded/
   place protection as ramps and loops; DESIGN.md "Ramps" amended.
 - 2026-12-13: Vehicle pills are one size for every vehicle in Live and Go (#535, Chris): size tiers (Go 13/11/10px by list position, Live rail 13px vs bus 12px) carried no meaning a rider could read. In Go, the vehicles RTD predicts will stop at the stop the rider is at carry a gold ring instead of the usual ring; gold only when one stop is clearly the rider's (riderStop in go.js), never when two stops are nearly as near, and never for estimated or rest vehicles (Principle 1). Live has no gold ring.
+- 2026-12-13: `npm run dev` recuts the tiles before serving when the folders on
+  disk no longer match `drawingTileZooms` and the built drawings are present to
+  cut from (`staleTiles` in scripts/lib/tile-zooms.mjs, scripts/dev.mjs). The
+  style advertising a zoom the tiles were cut short of (sheet-2 at maxzoom 12
+  over a z11-only cut) blanked z11.8–12.9 on local servers while the live site,
+  rebuilt at deploy, was fine; the SPA fallback answers missing `.pbf` requests
+  with index HTML at 200, so nothing 404s. Publish-check already refused such a
+  deploy; dev now refuses to serve the blank band silently either.
 - 2026-12-13 (#548): a browser with no WebGL no longer gets "Reload the page",
   which cannot give it a graphics context. MapLibre's WebGL creation failure
   (its `GPUInitializationError`), or a failed webgl2 probe after any other
