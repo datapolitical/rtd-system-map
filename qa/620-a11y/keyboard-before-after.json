@@ -1,0 +1,46 @@
+[
+  {
+    "theme": "light",
+    "when": "before",
+    "first": "key-toggle",
+    "opened": {
+      "card": false,
+      "cardTitle": "",
+      "key": true
+    },
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "when": "after",
+    "first": "inview",
+    "opened": {
+      "card": true,
+      "cardTitle": "In view",
+      "key": false
+    },
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "when": "before",
+    "first": "key-toggle",
+    "opened": {
+      "card": false,
+      "cardTitle": "",
+      "key": true
+    },
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "when": "after",
+    "first": "inview",
+    "opened": {
+      "card": true,
+      "cardTitle": "In view",
+      "key": false
+    },
+    "errors": []
+  }
+]

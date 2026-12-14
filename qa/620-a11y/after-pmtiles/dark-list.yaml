@@ -1,0 +1,31 @@
+- region "In view":
+  - heading "In view" [level=2]
+  - heading "Stops" [level=3]
+  - button "16th Street & Larimer St"
+  - button "16th Street & Lawrence St"
+  - button "17th St & Lawrence St, Eastbound"
+  - button "17th St & Market St, Eastbound"
+  - button "18th St & Blake St, Northwest-bound"
+  - button "18th St & Market St, Northwest-bound"
+  - button "Lawrence St & 16th Street, Northbound"
+  - heading "Bus routes" [level=3]
+  - button "Route 0": "0"
+  - button "Route 1": "1"
+  - button "Route 6": "6"
+  - button "Route 9": "9"
+  - button "Route 10": "10"
+  - button "Route 15": "15"
+  - button "Route 15L": 15L
+  - button "Route 19": "19"
+  - button "Route 20": "20"
+  - button "Route 23": "23"
+  - button "Route 28": "28"
+  - button "Route 32": "32"
+  - button "Route 38": "38"
+  - button "Route 43": "43"
+  - button "Route 44": "44"
+  - button "Route 52": "52"
+  - button "Route 83L": 83L
+  - button "Route FreeRide": FreeRide
+  - button "Route MetroRide": MetroRide
+  - button "Close": ×
