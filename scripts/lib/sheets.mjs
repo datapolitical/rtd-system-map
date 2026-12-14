@@ -2189,15 +2189,21 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       // split the kept street there so pieces outside it keep their own routes alone.
       const reachPx = slim + snap;
       const total = r.o.len;
+      // A dropped side of this strip lies within `fold` of the kept streets (the strip gate
+      // above), so its covered stretch on this street is measured at that reach, not the
+      // slim strip's: a bowed side nine pixels off a street it shares is beside it all the
+      // way (#451 strip test; the fold step's own wording). A route whose side only meets
+      // this street at its end still covers only that end.
+      const coverReach = Math.min(fold, Math.max(reachPx, 3 * slim));
       const cover = new Map();
       for (const o of dropped) for (const route of String(o.st.routes).split(' ')) {
         const pts = [];
-        for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= reachPx) pts.push(hit.along); }
+        for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= coverReach) pts.push(hit.along); }
         pts.sort((a, b) => a - b);
         const runs = cover.get(route) ?? [];
         for (const a of pts) {
-          const lo = Math.max(0, a - reachPx), hi = Math.min(total, a + reachPx);
-          if (!runs.length || lo - runs.at(-1)[1] > reachPx) runs.push([lo, hi]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], hi);
+          const lo = Math.max(0, a - coverReach), hi = Math.min(total, a + coverReach);
+          if (!runs.length || lo - runs.at(-1)[1] > coverReach) runs.push([lo, hi]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], hi);
         }
         cover.set(route, runs);
       }
