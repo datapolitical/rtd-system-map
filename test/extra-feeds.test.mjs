@@ -1,0 +1,97 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { EXTRA_FEEDS, lineNameOf, parseExtraFeed } from '../scripts/lib/extra-feeds.mjs';
+import { departureTables } from '../scripts/lib/departures.mjs';
+
+// A small Passio-shaped feed: two HOP directions and one other route.
+const text = {
+  'feed_info.txt': 'feed_publisher_name,feed_lang,feed_start_date,feed_end_date,feed_version\nPassio,en,20261213,20270113,1',
+  'agency.txt': 'agency_id,agency_name,agency_url,agency_timezone\n1,Via,https://example.org,America/Denver',
+  'calendar.txt': [
+    'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+    'wd,1,1,1,1,1,0,0,20260101,20271231',
+    'sa,0,0,0,0,0,1,0,20260101,20271231',
+    'su,0,0,0,0,0,0,1,20260101,20271231',
+  ].join('\n'),
+  'calendar_dates.txt': 'service_id,date,exception_type',
+  'frequencies.txt': 'trip_id,start_time,end_time,headway_secs,exact_times\nt1,09:00:00,09:36:00,720,0',
+  'routes.txt': [
+    'route_id,agency_id,route_short_name,route_long_name,route_type,route_color',
+    '6097,1,HOPCW,HOP Clockwise,3,CE5504',
+    '6098,1,HOPCCW,HOP Counterclockwise,3,4E0963',
+    '6112,1,ELDO,Eldo Shuttle,3,31A354',
+  ].join('\n'),
+  'stops.txt': [
+    'stop_id,stop_name,stop_lat,stop_lon',
+    's1,Junction Place & Pearl Street SB,40.022495,-105.251818',
+    's2,14th & Pearl,40.017,-105.265',
+    's3,Eldo stop,39.9,-105.5',
+  ].join('\n'),
+  'trips.txt': [
+    'route_id,service_id,trip_id,shape_id,direction_id,trip_headsign',
+    '6097,wd,t1,sh1,0,Downtown',
+    '6098,wd,t3,sh2,0,Downtown',
+    '6098,wd,t6,sh2,0,Downtown',
+    '6097,su,t5,sh1,0,Downtown',
+    '6112,wd,t4,sh3,0,Eldo',
+  ].join('\n'),
+  'stop_times.txt': [
+    'trip_id,arrival_time,departure_time,stop_id,stop_sequence',
+    't1,09:00:00,09:00:00,s1,1',
+    't1,09:12:00,09:12:00,s2,2',
+    't3,09:00:00,09:00:00,s2,1',
+    't3,09:12:00,09:12:00,s1,2',
+    't6,09:12:00,09:12:00,s2,1',
+    't6,09:24:00,09:24:00,s1,2',
+    't4,09:00:00,09:00:00,s3,1',
+    't5,10:00:00,10:00:00,s1,1',
+    't5,10:12:00,10:12:00,s2,2',
+  ].join('\n'),
+  'shapes.txt': [
+    'shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence',
+    'sh1,40.01,-105.26,1',
+    'sh1,40.02,-105.25,2',
+    'sh2,40.02,-105.25,1',
+    'sh2,40.01,-105.26,2',
+    'sh3,39.9,-105.5,1',
+  ].join('\n'),
+};
+
+test('parseExtraFeed draws one HOP line from both directions, selected by the feed config', () => {
+  const parsed = parseExtraFeed(text, EXTRA_FEEDS[0], new Date('2026-12-14T12:00:00Z'));
+  assert.ok(parsed);
+  assert.deepEqual(parsed.lines.map((l) => l.route), ['HOP']);
+  const [hop] = parsed.lines;
+  assert.deepEqual(hop.gtfsRoutes.map((r) => r.route_short_name), ['HOPCW', 'HOPCCW']);
+  assert.equal(hop.paths.length, 2);
+  assert.deepEqual(hop.stops.map((s) => s.id).sort(), ['hop:s1', 'hop:s2']);
+  assert.equal(parsed.lineOf('6097'), 'HOP');
+  assert.equal(parsed.lineOf('6112'), null);
+  assert.ok(parsed.frequency.get('HOP')?.weekday);
+  // Both directions carry direction_id 0 in the feed; normalised, each keeps its own shape and headway.
+  assert.equal(parsed.frequency.get('HOP').weekday.headway, 12);
+  assert.ok(parsed.frequency.get('HOP')?.sunday);
+  assert.ok([...parsed.stopTimes.keys()].some((id) => id.startsWith('t1#')));
+});
+
+test('lineNameOf strips direction suffixes and leaves other names alone', () => {
+  assert.equal(lineNameOf('HOPCW'), 'HOP');
+  assert.equal(lineNameOf('HOPCCW'), 'HOP');
+  assert.equal(lineNameOf('STAMPEDE'), 'STAMPEDE');
+});
+
+test('departureTables merges a second feed with prefixed stops and services', () => {
+  const parsed = parseExtraFeed(text, EXTRA_FEEDS[0], new Date('2026-12-14T12:00:00Z'));
+  const tables = departureTables(text, {
+    feeds: [
+      { text, lineOf: () => 'RTD1', prefix: '' },
+      { text, lineOf: (id) => parsed.lineOf(id), prefix: 'hop:' },
+    ],
+  });
+  const stops = tables.files.flatMap((f) => Object.keys(f));
+  assert.ok(stops.includes('hop:s1'));
+  assert.ok(stops.includes('s1'));
+  assert.ok(tables.index.services['hop:wd']);
+  assert.ok(tables.index.patterns.some((p) => p[0] === 'HOP'));
+  assert.equal(tables.index.tripBase, null);
+});

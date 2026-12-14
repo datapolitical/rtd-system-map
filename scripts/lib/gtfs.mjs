@@ -14,6 +14,7 @@ const FILES = [
   'trips.txt',
   'stop_times.txt',
   'shapes.txt',
+  'frequencies.txt',
 ];
 
 /**

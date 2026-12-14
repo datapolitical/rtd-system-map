@@ -1419,6 +1419,7 @@ function buildKeyPanel() {
   keyBody.innerHTML = keyCode.keySectionsHtml(keyCode.keySections({
     theme: theme(), drawingId: activeDrawing().id, colors, rail: meta.rail ?? [],
     groupLetters: groupList(stopGroups[0]?.rows ?? '').map((r) => r.letter),
+    extras: meta.extras ?? [],
   }));
 }
 function setKeyOpen(on, { focus = true } = {}) {

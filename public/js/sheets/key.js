@@ -29,7 +29,7 @@ const busWidth = (drawingId, cls) => sample(
  * from the data (sheets.json), `rail` the lines (`meta.rail`: route letter and
  * colour), `groupLetters` the first stop group's letters, all from the data.
  */
-export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail = [], groupLetters = [] } = {}) {
+export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail = [], groupLetters = [], extras = [] } = {}) {
   const c = PALETTES[theme];
   const overview = drawingId < 2;
   const ink = busInk(theme, drawingId, colors);
@@ -201,6 +201,17 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
           swatch: { kind: 'dashline', width, color: ink.c15, dasharray: LIMITED_DASH },
         },
       ],
+    });
+  }
+  if (extras.length) {
+    sections.push({
+      id: 'other-agencies', title: 'Other agencies’ buses',
+      sub: 'Drawn like RTD’s buses of the same frequency, but run by another agency — not RTD.',
+      rows: extras.map((e) => ({
+        id: `extra-${e.route}`, label: `${e.route} — ${e.service ?? e.agency}`,
+        sub: `operated by ${e.operator}`,
+        swatch: freqRow(`extra-${e.route}`, ['c15'], e.route, '').swatch,
+      })),
     });
   }
   return sections;

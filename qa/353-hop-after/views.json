@@ -1,0 +1,74 @@
+[
+ {
+  "theme": "light",
+  "view": "downtown-12.5",
+  "zoom": 12.5,
+  "lat": 40.016,
+  "lon": -105.268,
+  "file": "downtown-12.5-light.png",
+  "errors": []
+ },
+ {
+  "theme": "light",
+  "view": "downtown-15",
+  "zoom": 15,
+  "lat": 40.017,
+  "lon": -105.271,
+  "file": "downtown-15-light.png",
+  "errors": []
+ },
+ {
+  "theme": "light",
+  "view": "boulder-junction-15",
+  "zoom": 15,
+  "lat": 40.021,
+  "lon": -105.252,
+  "file": "boulder-junction-15-light.png",
+  "errors": []
+ },
+ {
+  "theme": "light",
+  "view": "cu-14",
+  "zoom": 14,
+  "lat": 40.009,
+  "lon": -105.27,
+  "file": "cu-14-light.png",
+  "errors": []
+ },
+ {
+  "theme": "dark",
+  "view": "downtown-12.5",
+  "zoom": 12.5,
+  "lat": 40.016,
+  "lon": -105.268,
+  "file": "downtown-12.5-dark.png",
+  "errors": []
+ },
+ {
+  "theme": "dark",
+  "view": "downtown-15",
+  "zoom": 15,
+  "lat": 40.017,
+  "lon": -105.271,
+  "file": "downtown-15-dark.png",
+  "errors": []
+ },
+ {
+  "theme": "dark",
+  "view": "boulder-junction-15",
+  "zoom": 15,
+  "lat": 40.021,
+  "lon": -105.252,
+  "file": "boulder-junction-15-dark.png",
+  "errors": []
+ },
+ {
+  "theme": "dark",
+  "view": "cu-14",
+  "zoom": 14,
+  "lat": 40.009,
+  "lon": -105.27,
+  "file": "cu-14-dark.png",
+  "errors": []
+ }
+]
