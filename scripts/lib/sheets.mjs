@@ -4617,8 +4617,10 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
       // erase that last approach (the station's mark covers the crossing).
       // ...and only when no other piece of the street carries on from that end: pieces split
       // at junctions and route-list changes, so a piece's end is not always the street's.
-      const continues = (pt) => busStreets.some((o, oi) => oi !== bi && (o.path ?? []).length > 1
-        && [o.path[0], o.path.at(-1)].some((q) => dist(q, pt) <= 3));
+      // A closed street's own opposite end carries on too (its start is an arbitrary place on the loop).
+      const continues = (pt) => dist(path[0], path.at(-1)) <= 3
+        || busStreets.some((o, oi) => oi !== bi && (o.path ?? []).length > 1
+          && [o.path[0], o.path.at(-1)].some((q) => dist(q, pt) <= 3));
       out.push({ bus: bi, path: span, props: st,
         freeStart: from <= 0 && !continues(path[0]), freeEnd: to >= total && !continues(path.at(-1)) });
     }

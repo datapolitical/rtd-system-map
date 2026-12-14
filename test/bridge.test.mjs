@@ -106,3 +106,10 @@ test('a piece ending on the rail where another piece carries on is not terminal'
   assert.ok(spans.length >= 1);
   for (const s of spans) assert.equal(s.terminal, false, 'a through street split at a junction keeps its halo');
 });
+
+test('a closed street crossing the rail near its closing point is not terminal', () => {
+  const loop = [{ path: [[60, 50], [110, 50], [110, 100], [0, 100], [0, 50], [60, 50]], cls: 'c15' }];
+  const spans = bridgeCrossings(loop, rail([[55, 0], [55, 150]]), sheet);
+  assert.ok(spans.length >= 1);
+  for (const s of spans) assert.equal(s.terminal, false);
+});
