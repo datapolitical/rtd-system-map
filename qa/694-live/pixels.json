@@ -1,0 +1,58 @@
+{
+  "files": {
+    "webkit-first.png": {
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 535038,
+      "md5": "58d5dc1aa0f662f897904c05d7c9f3c9",
+      "nonGroundPct_downsampled": 38.7,
+      "saturatedPct_S>0.4": 4.321,
+      "strongSaturatedPct_S>0.6": 3.104,
+      "uniqueColours_downsampled": 10135
+    },
+    "webkit-return.png": {
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 535038,
+      "md5": "58d5dc1aa0f662f897904c05d7c9f3c9",
+      "nonGroundPct_downsampled": 38.7,
+      "saturatedPct_S>0.4": 4.321,
+      "strongSaturatedPct_S>0.6": 3.104,
+      "uniqueColours_downsampled": 10135
+    },
+    "chromium-first.png": {
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 431795,
+      "md5": "08b232166dfc3a5bcfa2aa812f3ffa64",
+      "nonGroundPct_downsampled": 39.21,
+      "saturatedPct_S>0.4": 4.323,
+      "strongSaturatedPct_S>0.6": 3.102,
+      "uniqueColours_downsampled": 10253
+    },
+    "chromium-return.png": {
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 431795,
+      "md5": "08b232166dfc3a5bcfa2aa812f3ffa64",
+      "nonGroundPct_downsampled": 39.21,
+      "saturatedPct_S>0.4": 4.323,
+      "strongSaturatedPct_S>0.6": 3.102,
+      "uniqueColours_downsampled": 10253
+    }
+  },
+  "meanAbsDiff_0_255_sampled": {
+    "webkit_first_vs_return": 0.0,
+    "chromium_first_vs_return": 0.0,
+    "webkit_first_vs_chromium_first": 0.386
+  },
+  "method": "195x422 downsample; saturated = HSV S>0.4,V>0.25; nonGround = sum abs diff from (245,243,239)>30"
+}
