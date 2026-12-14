@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { buildPMTiles } from '../scripts/lib/pmtiles-writer.mjs';
-import { createLoaderFromManifest, openingRangeRequests } from '../public/js/sheets/pmtiles.js';
+import { createLoaderFromManifest, openingRangeRequests, warmedFetchSource } from '../public/js/sheets/pmtiles.js';
 
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
@@ -130,6 +130,36 @@ test('loader slices a whole-file (200) range answer instead of failing (#694)', 
     );
     const got = await loader.tile('/tiles/ground/10/212/387.pbf');
     assert.equal(Buffer.from(got).toString(), 'tile-10/212/387');
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('head warm-up treats a slice past EOF of a whole-file answer as no range (#694 review)', async () => {
+  // A 206 server answers a range starting past EOF with 416, which rangeFetch maps to
+  // null and every caller guards on. A 200 whole-file answer sliced past EOF must give
+  // the same null, not an empty buffer handed on as the directory/tile bytes.
+  const { window } = runHead({ fetchImpl: async () => new Response(new Uint8Array(100)) });
+  assert.equal(await window.__pmtilesRange('/tiles/g.pmtiles', 'bytes=200-300'), null);
+});
+
+test('head warm-up stops on a truncated directory instead of spinning (#694 review)', async () => {
+  const fake = new Uint8Array(130);
+  const dv = new DataView(fake.buffer);
+  dv.setUint32(8, 127, true); // rootDirectoryOffset, per the header layout the head script reads
+  dv.setUint32(16, 3, true); // rootDirectoryLength
+  fake[127] = 0x80; fake[128] = 0x80; fake[129] = 0x80; // varints that never terminate inside the directory
+  const { window } = runHead({ fetchImpl: async () => new Response(fake.slice(0)) });
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(window.__pmtilesEarly?.['/tiles/ground/10/213/388.pbf'], undefined, 'no tile warmed from a truncated directory');
+});
+
+test('loader treats a whole-file answer that starts past EOF as 416 (#694 review)', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(new Uint8Array(16)); // Range ignored: whole file
+  try {
+    const source = warmedFetchSource('https://example.test/tiles/g.pmtiles', new Map());
+    await assert.rejects(() => source.getBytes(20, 4), /416/);
+    const short = await source.getBytes(14, 10);
+    assert.equal(short.data.byteLength, 2, 'a range running past EOF is truncated, as a 206 clamp would leave it');
   } finally { globalThis.fetch = realFetch; }
 });
 

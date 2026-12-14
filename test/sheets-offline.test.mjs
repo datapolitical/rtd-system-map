@@ -256,6 +256,44 @@ test('a 206 range answer is cached and replayed (#694)', async () => {
   assert.equal((await w.askRange('/tiles/a-123.pmtiles', 'bytes=4-9')).text, '456789');
 });
 
+test('a whole-file range answer truncated at EOF replays with the clamped end (#694 review)', async () => {
+  const w = worker({ '/tiles/a-123.pmtiles': '0123456789abcdef' });
+  const first = await w.askRange('/tiles/a-123.pmtiles', 'bytes=14-100');
+  assert.equal(first.status, 206);
+  assert.equal(first.text, 'ef');
+  assert.equal(first.rangeHeader, 'bytes 14-15/16');
+  const open = await w.askRange('/tiles/a-123.pmtiles', 'bytes=14-');
+  assert.equal(open.text, 'ef');
+  assert.equal(open.rangeHeader, 'bytes 14-15/16');
+  w.state.offline = true; // replays come from the range cache below
+  const replay = await w.askRange('/tiles/a-123.pmtiles', 'bytes=14-100');
+  assert.equal(replay.status, 206);
+  assert.equal(replay.text, 'ef');
+  assert.equal(replay.rangeHeader, 'bytes 14-15/16', 'replay must not claim bytes past EOF');
+  const openReplay = await w.askRange('/tiles/a-123.pmtiles', 'bytes=14-');
+  assert.equal(openReplay.rangeHeader, 'bytes 14-15/16', 'open-ended replay ends at the last cached byte, not at its length');
+});
+
+test('a whole-file range answer past EOF (or reversed) is 416 and not cached (#694 review)', async () => {
+  const w = worker({ '/tiles/a-123.pmtiles': '0123456789abcdef' });
+  const past = await w.askRange('/tiles/a-123.pmtiles', 'bytes=20-25');
+  assert.equal(past.status, 416);
+  assert.equal(past.rangeHeader, 'bytes */16');
+  const reversed = await w.askRange('/tiles/a-123.pmtiles', 'bytes=5-2');
+  assert.equal(reversed.status, 416);
+  assert.equal(reversed.rangeHeader, 'bytes */16');
+  assert.equal(w.stores.get('sheets-pmtiles-ranges-v1')?.size ?? 0, 0, 'nothing cached for an unsatisfiable range');
+});
+
+test('whole-file slices are trimmed from the range cache like 206 slices (#694 review)', async () => {
+  // On a host that answers every range with 200 (Cloudflare Pages itself), every slice
+  // arrives through the whole-file path; it must be bounded like the 206 path (600).
+  const w = worker({ '/tiles/a-123.pmtiles': 'x'.repeat(1000) });
+  for (let i = 0; i < 700; i++) await w.askRange('/tiles/a-123.pmtiles', `bytes=${i}-${i}`);
+  const ranges = w.stores.get('sheets-pmtiles-ranges-v1');
+  assert.ok(ranges && ranges.size <= 600, `range cache bounded at 600, holds ${ranges?.size}`);
+});
+
 test('the PMTiles archive manifest is available offline', async () => {
   const w = worker({ '/tiles/archives.json': 'saved' });
   await seed(w, ['/tiles/archives.json']);

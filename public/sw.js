@@ -171,7 +171,9 @@ async function rangeResponse(request, url) {
     const m = /bytes=(\d+)-(\d*)/.exec(range);
     const total = hit.headers.get('x-archive-size');
     const headers = { 'accept-ranges': 'bytes', 'content-length': String(bytes.byteLength) };
-    if (m && total) headers['content-range'] = `bytes ${m[1]}-${m[2] || bytes.byteLength - 1}/${total}`;
+    // The cached slice may have been clamped at EOF, so its last byte is start+length-1,
+    // not the requested end (and never bytes.length-1 for an open-ended range).
+    if (m && total && bytes.byteLength) headers['content-range'] = `bytes ${m[1]}-${Number(m[1]) + bytes.byteLength - 1}/${total}`;
     return new Response(bytes, { status: range ? 206 : 200, headers });
   }
   const response = await fetch(request);
@@ -200,11 +202,20 @@ async function rangeResponse(request, url) {
     if (m) {
       const body = await response.arrayBuffer();
       const start = Number(m[1]);
-      if (start >= body.byteLength) return new Response(null, { status: 416, headers: { 'accept-ranges': 'bytes', 'content-range': `bytes */${body.byteLength}` } });
       const end = m[2] ? Math.min(Number(m[2]), body.byteLength - 1) : body.byteLength - 1;
+      // Past EOF (or a reversed range): unsatisfiable, as a byte-serving host answers.
+      if (end < start) return new Response(null, { status: 416, headers: { 'accept-ranges': 'bytes', 'content-range': `bytes */${body.byteLength}` } });
       const slice = body.slice(start, end + 1);
-      if (cache) await cache.put(key, new Response(slice, { headers: { 'content-type': 'application/octet-stream', 'x-archive-size': String(body.byteLength) } })).catch(() => {});
-      return new Response(slice, { status: 206, headers: { 'accept-ranges': 'bytes', 'content-length': String(slice.byteLength), 'content-range': `bytes ${start}-${end}/${body.byteLength}` } });
+      if (cache) {
+        await cache.put(key, new Response(slice, { headers: { 'content-type': 'application/octet-stream', 'x-archive-size': String(body.byteLength) } })).catch(() => {});
+        // Same bound as the 206 path above: on a host that always answers 200, every
+        // slice arrives this way and the range cache would otherwise grow without limit.
+        if (++rangePuts % 100 === 0) {
+          const keys = await cache.keys();
+          for (const old of keys.slice(0, Math.max(0, keys.length - 600))) await cache.delete(old).catch(() => {});
+        }
+      }
+      return new Response(slice, { status: 206, headers: { 'accept-ranges': 'bytes', 'content-type': 'application/octet-stream', 'content-length': String(slice.byteLength), 'content-range': `bytes ${start}-${end}/${body.byteLength}` } });
     }
   }
   return response;

@@ -98,6 +98,8 @@ export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed) {
     const res = await fetch(url, { signal, headers: { range } });
     if (res.status !== 200 && res.status !== 206) throw new Error(`Bad response code: ${res.status}`);
     const buf = await res.arrayBuffer();
+    // A whole file sliced from a start past its end is the 416 a byte-serving host sends.
+    if (res.status === 200 && length > 0 && offset >= buf.byteLength) throw new Error('Bad response code: 416');
     const data = res.status === 206 ? buf.slice(0, length) : buf.slice(offset, offset + length);
     const etag = res.headers.get('etag');
     return { data, etag: etag && !etag.startsWith('W/') ? etag : undefined };
