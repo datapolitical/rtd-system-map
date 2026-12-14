@@ -32,6 +32,23 @@ that count as catching it. A kind no detector reports yet (`hook`,
 shows what is not covered instead of leaving it out. `latest` says what the
 fault looks like on the newest frozen build.
 
+**Unscored finds.** A find is scored only on a frozen fixture whose commit
+it was seen on. A find seen on no frozen fixture carries `unscored`: the
+stated reason it cannot be scored, and `test/recall.test.mjs` fails if one
+lacks it or if a scored find carries one (#593). As of 2026-12-14 there are
+32: 15 picked-route faults on the retired Classic sheets (the model opens a
+build with no selection state and no detector emits pick kinds), 3
+route-off-shape faults (#117; no detector emits the kind, and the seen
+builds' preview deployments were never recorded — a branch preview serves
+only its latest, already-fixed build, so the seen build cannot be
+recovered), 5 interaction or motion faults the settled-frame harness cannot
+replay (pan churn, the first-load jump, lost taps caught by
+`qa/checks/steps.spec.mjs`, the #304 pinch flash), 7 cross-zoom candidates
+(confirmed and scored by the `qa/cross-zoom` controls instead; their
+`seen_on` is a drawing fingerprint, not a commit, so no fixture can be
+frozen from it), and 2 current-map Live faults, outside this suite's frozen
+Classic scope.
+
 `pins.mjs` writes `finds.json`. Each pin keeps the capture view and the
 picture pixels it was read from, so anyone can open the same view and check
 it. To add a find:

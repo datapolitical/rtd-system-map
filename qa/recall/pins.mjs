@@ -339,6 +339,43 @@ for (const name of fs.readdirSync(path.join(HERE, '../cross-zoom/fixtures')).fil
   finds.push(fixture.pin);
 }
 
+// #593: a find is scored only on a frozen fixture (recall.mjs matches
+// seen_on against the fixture commit). The builds below were never frozen
+// and cannot be recovered as fixtures (no preview deployment URL is
+// recorded for them; a branch preview serves only the branch's latest
+// build), or their seen_on is a drawing fingerprint rather than a commit.
+// Each carries why here; test/recall.test.mjs fails if a find on no frozen
+// fixture lacks its reason, or a scored find carries one. Finds maintained
+// directly in finds.json carry their reason there.
+const unscoredPick = (build) => `Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build ${build}, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md).`;
+const unscoredOffShape = (build) => `Not scored (#593): seen on build ${build} (2026-11-15), which was never frozen; its preview deployment URL is not recorded and the signoff-fixes branch preview now serves the later fixed build, so the seen build cannot be recovered as a fixture. No recall detector emits route-off-shape; the fault was fixed in the next signoff-fixes build (#117), and drawn-against-source shape on the current sheets is checked by qa/screen's shape family and qa/cross-zoom.`;
+const unscoredCrossZoom = 'Not scored by check:recall (#593): confirmed and scored elsewhere \u2014 the qa/cross-zoom/fixtures controls run in test/cross-zoom-geometry.test.mjs and fail if this pin is missed (qa/cross-zoom/validation.md). seen_on is a drawing fingerprint, not a git commit (the source checkout was not recovered), so no Classic fixture can be frozen from it and check:recall scores frozen Classic builds only. This place scans clean on current drawings (2026-12-04 fresh rescan).';
+const UNSCORED = {
+  '117-at-off-route': unscoredOffShape('40f14d7'),
+  '117-59-loop-off-shape': unscoredOffShape('eac892f'),
+  '117-24-colfax': unscoredOffShape('eac892f'),
+  '117-name-on-pick-28': unscoredPick('c2bf817'),
+  '117-pick-link-no-card': unscoredPick('c2bf817'),
+  '117-pick-28-tangle': unscoredPick('b35d56b'),
+  '117-pick-28-steps': unscoredPick('b35d56b'),
+  '117-pick-28-gaps': unscoredPick('b35d56b'),
+  '117-pick-28-knockout': unscoredPick('b35d56b'),
+  '117-pick-28-v-end': unscoredPick('b35d56b'),
+  '117-pick-card-thin': unscoredPick('b35d56b'),
+  '117-pick-card-big': unscoredPick('b35d56b'),
+  '117-pick-unframed': unscoredPick('b35d56b'),
+  '117-names-clipped': unscoredPick('b35d56b'),
+  '304-boulder-drawing-flash': 'Not scored (#593): a drawing-gap mid-pinch on build 34d9ff1, never frozen. The recall harness scores settled frames from the drawn model, so a motion fault during a pinch cannot be replayed there and no detector emits drawing-gap; the smooth-zoom trial it was seen on is retired and /zoom/ is gone.',
+  'cross-zoom-quebec-terminal': `${unscoredCrossZoom} Moot since bus end marks were removed (#309).`,
+  'cross-zoom-11-monaco-detour': unscoredCrossZoom,
+  'cross-zoom-135-chambers-detour': unscoredCrossZoom,
+  'cross-zoom-483-chambers-detour': unscoredCrossZoom,
+  'cross-zoom-selected-23': unscoredCrossZoom,
+  'cross-zoom-selected-80': unscoredCrossZoom,
+  'cross-zoom-selected-206': unscoredCrossZoom,
+};
+for (const f of finds) if (UNSCORED[f.id]) f.unscored = UNSCORED[f.id];
+
 // Later finds are sometimes maintained directly in finds.json. Preserve them
 // when regenerating the historical pins instead of silently removing them.
 const currentFile = path.join(HERE, 'finds.json');

@@ -207,6 +207,9 @@ async function main() {
   console.log(`\n${markdown}`);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);
 
+  const retired = JSON.parse(fs.readFileSync(path.join(HERE, 'finds.json'), 'utf8')).finds.filter((f) => f.unscored);
+  if (retired.length) console.log(`\n${retired.length} finds in finds.json are not scored and carry why (unscored, #593)`);
+
   // The ratchet: nothing baseline.json had caught may be missed now.
   const now = {};
   for (const r of results) {
