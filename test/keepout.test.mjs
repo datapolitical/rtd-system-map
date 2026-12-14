@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, watchKeepout, coveredLabels, edgeLabels, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
+import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, watchKeepout, coveredLabels, edgeLabels, letteringScale, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
 
 const identity = ([x, y]) => ({ lng: x, lat: y });
 
@@ -116,11 +116,54 @@ test('only the covered names come back when several are on screen', () => {
   assert.deepEqual(coveredLabels([skyRidge, eastlake], [SEARCH], project), ['9.0']);
 });
 
-test('a name clear at its drawing zoom but covered once the ground has spread is dropped (#445)', () => {
+test('a name clear at its drawing size but covered once its lettering has grown is dropped (#445)', () => {
   // Point at (100, 103): unscaled box y 59.4..92.2 clears the search bar (bottom 56).
   assert.deepEqual(coveredLabels([skyRidge], [SEARCH], at(100, 103)), []);
-  // At scale 2 (one zoom past the drawing) the same box reaches y 15.8..81.4, under the bar.
+  // At twice the lettering size the same box reaches y 15.8..81.4, under the bar.
   assert.deepEqual(coveredLabels([skyRidge], [SEARCH], at(100, 103), 2), ['28.0']);
+});
+
+// screen-checks 2026-12-14: a name's measured box (`bx`) is typographic, in the drawing's own
+// pixels at its font size. On screen the box grows only as far as the lettering grows between
+// drawings (style.js interpolates text-size across a band), never by the ground's spread
+// (2^(zoom - drawing.zoom), up to x2 at a band's top). Scaling by the spread dropped names
+// whose glyphs clear every control: I-25 / Broadway at the shot-2 camera (z11.51, drawing 1.5).
+test('letteringScale grows a name only as fast as its size grows between drawings', () => {
+  // Drawing 1.5 (z11, size 11.5) to drawing 2 (z12, size 11.5): never grows.
+  assert.equal(letteringScale(11, 11, 12, 11.5, 11.5), 1);
+  assert.equal(letteringScale(11.5133, 11, 12, 11.5, 11.5), 1);
+  assert.equal(letteringScale(11.99, 11, 12, 11.5, 11.5), 1);
+  // Below the drawing's zoom and on the last drawing: the size the drawing set.
+  assert.equal(letteringScale(10.5, 11, 12, 11.5, 13), 1);
+  assert.equal(letteringScale(17, 16, undefined, 14.5, 14.5), 1);
+  // Halfway to a larger next size: halfway grown, not ground-spread grown.
+  assert.equal(letteringScale(12.5, 12, 13, 11.5, 12.25), (11.5 + 0.375) / 11.5);
+});
+
+test('I-25 / Broadway is kept at the shot-2 camera, where the ground-spread scale dropped it (screen-checks 2026-12-14)', () => {
+  // Point projected to (199.1, 612.5), bx as the build writes it; theme button bottom-right.
+  const i25 = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: '13.0', bx: '24.9,-6.4,112.1,6.4' } };
+  const THEME = { left: 346, top: 582, right: 390, bottom: 626 };
+  const scale = letteringScale(11.5133, 11, 12, 11.5, 11.5);
+  assert.deepEqual(coveredLabels([i25], [THEME], at(199.1, 612.5), scale), []);
+  // The old ground-spread scale (x1.42 at z11.51) pushed its box under the button.
+  assert.deepEqual(coveredLabels([i25], [THEME], at(199.1, 612.5), 2 ** 0.5133), ['13.0']);
+});
+
+// screen-checks 2026-12-14: the box's air is its halo (2 px in style.js). With 3 px of air the
+// 60th / Sheridan-Arvada Gold Strike box grazed the mode switch by under a pixel at the
+// p05-wm camera (z11.1) while its glyphs clear the switch, and the name was dropped whole.
+test('a name whose glyphs clear the mode switch by a hair is kept (screen-checks 2026-12-14)', () => {
+  const sixtieth = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: '49.0', bx: '-197.6,-19.8,-6.9,-6.9' } };
+  const MODE = { left: 12, top: 66, right: 213.5, bottom: 116 };
+  assert.deepEqual(coveredLabels([sixtieth], [MODE], at(16.6, 127.8)), []);
+});
+
+test('a name whose glyphs truly run under the Key button is still dropped (screen-checks 2026-12-14)', () => {
+  // Louisiana / Pearl at the z11.51 phone camera: glyphs reach x~342, the button starts at 314.6.
+  const louisiana = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: '24.0', bx: '13.4,-4.6,104.5,8.2' } };
+  const KEY = { left: 314.6, top: 746, right: 390, bottom: 790 };
+  assert.deepEqual(coveredLabels([louisiana], [KEY], at(251.4, 766.4), letteringScale(11.51, 11, 12, 11.5, 11.5)), ['24.0']);
 });
 
 test('a name with no measured box, and non-point features, are never dropped by guesswork', () => {
@@ -133,6 +176,8 @@ test('a name with no measured box, and non-point features, are never dropped by 
 test('main.js drops covered station names (and their letters) off the map controls', () => {
   const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
   assert.match(main, /coveredLabels\(/);
+  assert.match(main, /letteringScale\(/, 'the box scales by lettering growth, not by the ground spread (screen-checks 2026-12-14)');
+  assert.doesNotMatch(main, /2 \*\* \(map\.getZoom\(\) - activeDrawing\(\)\.zoom\)/, 'no ground-spread scale (screen-checks 2026-12-14)');
   assert.match(main, /#live-button/, 'the Live button is chrome a station name must keep off');
   assert.match(main, /map\.on\('moveend', namesOffChrome\)/);
   assert.match(main, /map\.on\('idle', namesOffChrome\)/);

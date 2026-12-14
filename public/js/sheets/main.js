@@ -6,7 +6,7 @@ import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
-import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels } from './keepout.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels, letteringScale } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 
 // Modules the first frame does not need (load speed, Principle 2): they load
@@ -809,9 +809,14 @@ function namesOffChrome() {
   const names = map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
     : [];
-  // `bx` is in the drawing's own pixels; between drawings the ground has spread since
-  // the drawing was built, so the box on screen scales with the zoom (#445).
-  const scale = 2 ** (map.getZoom() - activeDrawing().zoom);
+  // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
+  // far as the lettering grows across the band (keepout.js, letteringScale), never by the
+  // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
+  // (10 px at every drawing), so this ratio, theirs included, overstates them by at most
+  // the regular size's growth across a band.
+  const drawing = activeDrawing();
+  const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
+  const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
   const pointing = new Set(map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'pointer'] }).map((f) => f.properties.nid).filter((nid) => nid != null)
     : []);
