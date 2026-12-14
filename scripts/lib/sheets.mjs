@@ -2202,13 +2202,13 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         pts.sort((a, b) => a - b);
         const runs = cover.get(route) ?? [];
         for (const a of pts) {
-          // The covered stretch is where this route's own points project onto the street,
-          // merged across a gap of up to the fold reach (a bow's apex may fall outside
-          // the reach while both its feet are within it). No widening past the points:
-          // a route that only meets a long street at its end covers only that end (#451).
           if (!runs.length || a - runs.at(-1)[1] > coverReach) runs.push([a, a]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], a);
         }
-        cover.set(route, runs);
+        // Widen half the fold reach each way for the partial test below: a route whose
+        // points cover a short piece densely then reaches its ends and keeps the pooled
+        // carry, while a lone touch at a long street's end stays a proper part of it.
+        const widened = runs.map(([lo, hi]) => [Math.max(0, lo - coverReach / 2), Math.min(total, hi + coverReach / 2)]);
+        cover.set(route, widened);
       }
       // Split only where a carried route's covered stretch is a proper part of this street
       // (for separate dropped sides, cover over each side's own points *without* the
