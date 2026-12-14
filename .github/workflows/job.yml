@@ -9,6 +9,14 @@
 # pushes only that branch. It never touches main, opens no PR and posts
 # nothing: mini fetches the branch, checks the sha, and deletes it.
 #
+# opencode runs under the stall guard, the same rule as on the Mac (mac-job's
+# stall-watchdog.py, copied to .github/scripts): no output for 4 minutes and
+# no tool running -> opencode is stopped and its session resumed once; silent
+# again -> stopped, the step ends with exit 98 and "stalled: ..." in its log
+# and summary. mac-job reads exit 98 as a stalled job: it reports the route as
+# stalled and, for a job with no --model, queues it once on the next route.
+# Command jobs run no model and are not wrapped.
+#
 # The live build (~160 MB, not in git) is a draft release's asset, uploaded by
 # mini's tick only when the live build changes. A draft release makes no tag
 # and shows nobody anything. It is downloaded once per runner image and kept in
@@ -91,17 +99,19 @@ jobs:
           if [ "$ENGINE" = opencode ]; then M=" $MODEL"; else M=""; fi
           echo "**job $JOB_ID**: $ENGINE$M on ${{ inputs.os }}, build $BUILD" >> "$GITHUB_STEP_SUMMARY"
 
-      # The key guard script, from the revision this workflow runs at. It is
-      # copied out before the job's checkout so the job cannot change it.
+      # The key guard script and the stall guard, from the revision this
+      # workflow runs at. They are copied out before the job's checkout so the
+      # job cannot change them.
       - uses: actions/checkout@v7
         with:
           path: guard
           sparse-checkout: .github/scripts
           persist-credentials: false
 
-      - name: Keep the key guard script apart from the job's files
+      - name: Keep the guard scripts apart from the job's files
         run: |
           cp guard/.github/scripts/scan-outgoing.sh "$RUNNER_TEMP/scan-outgoing.sh"
+          cp guard/.github/scripts/stall-watchdog.py "$RUNNER_TEMP/stall-watchdog.py"
           rm -rf guard
 
       # The credentials are not kept in the checkout, so the agent cannot push
@@ -207,7 +217,11 @@ jobs:
           if [ "$ENGINE" = opencode ]; then
             FLAGS=""
             opencode run --help 2>&1 | grep -q -- '--auto' && FLAGS="--auto"
-            opencode run $FLAGS --format json -m "$MODEL" < "$RUNNER_TEMP/prompt.md" > "$OUT/stream.jsonl" 2> "$OUT/stderr.log" &
+            # The brief goes in on stdin (too big for an argument); a restart resumes the session with a short prompt.
+            # opencode's own stderr joins stream.jsonl (mac-job reads both); stderr.log holds the guard's log.
+            python3 "$RUNNER_TEMP/stall-watchdog.py" --stream "$OUT/stream.jsonl" --restarts-file "$OUT/restarts" \
+              --stall-sec 240 --stdin-file "$RUNNER_TEMP/prompt.md" \
+              -- opencode run $FLAGS --format json -m "$MODEL" "{SESSION_ARGS}" "{PROMPT}" >> "$OUT/stderr.log" 2>&1 &
           else
             bash -eo pipefail "$RUNNER_TEMP/prompt.md" > "$OUT/stream.jsonl" 2>&1 &
           fi
@@ -218,6 +232,10 @@ jobs:
           kill "$WATCH" 2>/dev/null || true
           echo "$RC" > "$OUT/agent-rc"
           echo "agent exit $RC after $(( $(date +%s) - T0 ))s" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ENGINE" = opencode ] && [ "$RC" = 98 ]; then
+            MSG="stalled: opencode went silent for more than 4 min again after one restart, so the job was stopped."
+            echo "$MSG"; echo "**$MSG**" >> "$GITHUB_STEP_SUMMARY"
+          fi
           # The agent's last message is the report.
           python3 - "$OUT" "$ENGINE" <<'PY'
           import json, sys
