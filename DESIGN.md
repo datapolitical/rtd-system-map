@@ -4458,9 +4458,9 @@ V3 above are the names of the design stages that led there, not releases.
 continuous map launched 2026-12-05 (#332, `0e8e31d`). Release 2 shipped
 2026-12-06 (#341, `cae8b1d`): a picked line's stops and next-arrivals card
 (#323), return-visit caching, load timing, a Flatiron Flyer drawing fix and
-removal of `/zoom/`. Shipped implementation does not establish every issue's
-acceptance: #323 still needs desktop and explicit readable-stops/highlight
-evidence, and #286 and #288 retain their phone checks.
+removal of `/zoom/`. #323's desktop and explicit readable-stops/highlight
+evidence was collected on 2026-12-14 (`qa/323-route-stops/REPORT.md`), and
+#286 and #288 retain their phone checks.
 
 The roadmap now uses three open milestones (Chris, 2026-12-06):
 
