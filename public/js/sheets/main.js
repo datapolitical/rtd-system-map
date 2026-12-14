@@ -1,7 +1,8 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
-import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH } from './style.js';
+import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
+import { routeEndFeatures, routeEndRoom } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
@@ -191,6 +192,10 @@ function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only, bridge });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
+  // The picked route's end labels (#251): above every drawing's names, so they claim their
+  // space and a city name beneath gives way, and under the keep-out so no control covers one.
+  style.sources['route-ends'] = { type: 'geojson', data: routeEndFeatures(null) };
+  style.layers.push(...routeEndLayers(PALETTES[t]));
   // Names keep out from under the page's controls (#366, keepout.js): the top layer, so it is placed before every name.
   style.sources[KEEPOUT_SOURCE] = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
   style.layers.push(keepoutLayer(['Overpass Medium']));
@@ -538,6 +543,19 @@ let panelCode = null;
 const loadPanel = () => import('../panel/route.js').then((m) => { panelCode = m; });
 whenSettled(() => loadPanel().catch(() => {}));
 let timeWindows = {}; // the hours the build measured each frequency in (directory.json, windows)
+// The picked route's two ends, named on the map (#251). The names and points are RTD's,
+// from the route's directory entry; a later pick's answer replaces an earlier one.
+let endsRequest = 0;
+function showRouteEnds(p) {
+  const request = ++endsRequest;
+  const empty = routeEndFeatures(null);
+  map.getSource('route-ends')?.setData(empty);
+  if (!p) return;
+  routeEntry(p).then((r) => {
+    if (request !== endsRequest || !r) return;
+    map.getSource('route-ends')?.setData(routeEndFeatures(r));
+  }).catch(() => {});
+}
 function setPick(p) {
   picked = p;
   if (map.getGlobalState().busFallbackSheet !== -1) map.setGlobalStateProperty('busFallbackSheet', -1);
@@ -551,6 +569,7 @@ function setPick(p) {
   window.sheetsPick = p;
   document.documentElement.classList.toggle('picked', !!p);
   showRouteStops(p);
+  showRouteEnds(p);
   remember();
   markKey();
 }
@@ -1623,7 +1642,9 @@ function frame(r) {
   if (![w, s, e, n].every(Number.isFinite)) return;
   const box = map.getContainer().getBoundingClientRect();
   const over = card.hidden ? box.bottom : card.getBoundingClientRect().top;
-  const pad = { top: (searchBar ? searchBar.getBoundingClientRect().bottom - box.top : 0) + 16, left: 16, right: 16, bottom: Math.max(16, box.bottom - over + 12) };
+  // The labels run past the route's own ends; the fit leaves their measured room.
+  const side = routeEndRoom(r);
+  const pad = { top: (searchBar ? searchBar.getBoundingClientRect().bottom - box.top : 0) + 16, left: side, right: side, bottom: Math.max(16, box.bottom - over + 12) };
   const fit = map.cameraForBounds([[w, s], [e, n]], { padding: pad });
   if (!fit) return;
   const zoom = clampZoom(fit.zoom);

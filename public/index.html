@@ -102,6 +102,7 @@
 <!-- Not needed before the map is drawn (the page uses none of its controls), so it never holds up the first paint. -->
 <link rel="stylesheet" href="/vendor/maplibre-gl.css" media="print" onload="this.media='all'">
 <link rel="modulepreload" href="/js/route-stops.js">
+<link rel="modulepreload" href="/js/sheets/route-ends.js">
 <!-- Everything the opening view needs is asked for here, at once, instead of each file waiting
      for the one that names it (DESIGN.md, "Quality floor"). Modules the first frame does not
      need (pick/say/live-phrases/address/key/key-slot/faults/locate/often) are not preloaded:
