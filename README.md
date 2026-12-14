@@ -12,6 +12,10 @@ working offline after one visit.
 
 **Open it: [map.chrisfnicholson.com](https://map.chrisfnicholson.com)**
 
+To tell people about it, use the [sharing kit](docs/sharing.md): a
+one-paragraph description, phone screenshots in light and dark, and a short
+post.
+
 This is unofficial. It is built only from RTD's public data and is not
 affiliated with RTD.
 

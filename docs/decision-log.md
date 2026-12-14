@@ -1934,6 +1934,12 @@
   touch before it (a mouse, a key, a screen reader) steps as before.
   Reason: on Chris's iPhone quick taps were lost; Safari makes no click of
   a tap within about 300 ms of the last one.
+- 2026-11-25 (#187): The sharing post, link-preview card and GitHub page
+  carry no personal name; every version keeps "unofficial, not an RTD
+  product". Chris decided this because, as an RTD Director, a name would
+  affect how "unofficial" reads. The kit (one-paragraph description, four
+  phone screenshots in light and dark, and a short post) is in
+  docs/sharing.md.
 - 2026-11-26: The page head builds the map's drawing programs in a worker
   (OffscreenCanvas, KHR_parallel_shader_compile) while the map downloads,
   from the programs recorded from the map when the pictures are taken
