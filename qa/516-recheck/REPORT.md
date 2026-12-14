@@ -128,11 +128,17 @@ pass, including the Champa St carry pin (ok 654).
 
 ## Unmet / caveats (stated, not hidden)
 
-1. `gh` blocked (401): the issue's Done-when could not be re-read. "Met" is
-   judged against after10's unmet list, the only in-repo statement of what
-   remained: the rounding cut. If the issue's Done-when names that cut,
-   it is closed; the by-design classes above were already excluded by
-   after10/#688 as product tradeoffs (#81/#82), not regressions.
+1. Done-when re-read on landing (gh working again): #516 requires that at
+   z12-z16, light and dark, phone width, *every* downtown bus line is drawn
+   on the streets RTD's shapes put it on, confirmed against GTFS at real
+   places, with before/after pictures. The rounding cut (after10's sole
+   unmet mechanism) is closed — Downing 16.5 m, I-25 17.5 m, 245->182 — but
+   the literal "every line on its street" is not met: 182 points >20 m
+   remain, all in documented by-design classes (terminal loops 79 -> #82,
+   far-centreline divided roads 94 -> #81, station gathering 8, one
+   route-6 spur point). So this lands as Refs #516, not Fixes: #516 stays
+   open until #81/#82 classes are drawn on-street or Chris accepts those
+   classes as meeting the done-when.
 2. Residuals that remain by those documented decisions: Downing hook
    16.5 m (visible, small), FreeRide Union apex 31.0 m at z14 only,
    far-centreline offsets ≤39.7 m at z14–15 (carriageways from z16),
