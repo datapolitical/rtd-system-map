@@ -1,0 +1,25 @@
+# Fails when the deploy would publish more than 18,000 files — Cloudflare
+# Pages refuses past 20,000, and PR #530 reached 36,048 (#551). Cheap: no
+# build:data, no browser, no dependencies (scripts/file-count.mjs reads
+# only committed files). Runs on every pull request and on main pushes;
+# deploy.yml runs the same script before anything is built or uploaded.
+name: File count
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  file-count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Count the files the deploy would publish
+        run: node scripts/file-count.mjs
