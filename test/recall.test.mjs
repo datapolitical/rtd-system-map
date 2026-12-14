@@ -2,6 +2,7 @@
 // matched to a fault, and that each planted fault really changes the
 // geometry it says it does. Plain Node: no fixture, no browser.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { catches, metresPerPx, plantingAvoid } from '../qa/recall/recall.mjs';
 import { KINDS, lengthM, metres, plant } from '../qa/recall/plant.mjs';
@@ -112,4 +113,26 @@ test('the kinds the score lists all say what they plant', () => {
   for (const [k, v] of Object.entries(KINDS)) {
     assert.ok(v.about && v.caught_by.length && v.radius > 0 && v.from >= 9, k);
   }
+});
+
+// #593: a find is scored only on a frozen fixture (recall.mjs matches
+// seen_on against the fixture's commit). Every other find must say why it
+// cannot be scored, in its `unscored` field, instead of sitting in
+// finds.json unscored and unexplained.
+test('every find is scored on a frozen fixture or carries why it is not', () => {
+  const finds = JSON.parse(readFileSync(new URL('../qa/recall/finds.json', import.meta.url), 'utf8')).finds;
+  const commits = Object.values(JSON.parse(readFileSync(new URL('../qa/recall/fixtures.json', import.meta.url), 'utf8')).fixtures)
+    .map((f) => f.commit);
+  const unscored = [];
+  for (const f of finds) {
+    const scored = f.seen_on.some((c) => commits.some((commit) => commit.startsWith(c)));
+    if (scored) {
+      assert.equal(f.unscored, undefined, `${f.id}: scored on a frozen fixture but marked unscored; freeze-or-retire is exclusive`);
+    } else {
+      unscored.push(f.id);
+      assert.ok(typeof f.unscored === 'string' && f.unscored.length >= 40,
+        `${f.id}: seen on no frozen fixture and carries no reason it cannot be scored`);
+    }
+  }
+  assert.ok(unscored.length > 0, 'expected some retired finds');
 });

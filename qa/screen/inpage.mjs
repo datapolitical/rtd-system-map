@@ -42,9 +42,10 @@ export async function repaint() {
 
 /**
  * Paint-property-only passes. mode: 'B' (labels transparent), 'C' (labels alone on black in class
- * colours), 'T' (label text transparent, icons kept), 'K' (labels alone on black in their own colours), 'I' (icons alone on black), 'restore'. Never touches visibility, layout or the style, so placement is not rerun.
+ * colours), 'T' (label text transparent, icons kept), 'K' (labels alone on black in their own colours), 'I' (icons alone on black),
+ * 'L' (Live's own marks alone on black; `keep` picks bodies, pointers or alert marks), 'restore'. Never touches visibility, layout or the style, so placement is not rerun.
  */
-export function setPass({ mode, colours, classOf, routeColours }) {
+export function setPass({ mode, colours, classOf, routeColours, keep }) {
   const map = window.sheetsMap;
   const store = (window.__scrOrig ??= {});
   const set = (id, prop, value) => {
@@ -66,6 +67,22 @@ export function setPass({ mode, colours, classOf, routeColours }) {
         set(l.id, 'line-color', ['match', ['get', 'route'], ...Object.entries(routeColours).flat(), '#000000']);
         set(l.id, 'line-opacity', 1);
       } else if (l.type === 'background') { set(l.id, 'background-color', '#000000'); set(l.id, 'background-opacity', 1); }
+      else if (l.type === 'fill') set(l.id, 'fill-opacity', 0);
+      else if (l.type === 'line') set(l.id, 'line-opacity', 0);
+      else if (l.type === 'circle') { set(l.id, 'circle-opacity', 0); set(l.id, 'circle-stroke-opacity', 0); }
+      else if (l.type === 'symbol') { set(l.id, 'text-opacity', 0); set(l.id, 'icon-opacity', 0); }
+      else if (l.type === 'raster') set(l.id, 'raster-opacity', 0);
+      continue;
+    }
+    if (mode === 'L') {
+      // Live's own marks alone on black, keeping their own images and colours. keep: 'body' (default: vehicle
+      // bodies, no pointers), 'tip' (pointers only) or 'alert' (alert marks only). Every other layer is off.
+      const live = l.id.startsWith('live-');
+      const tip = /-tips?(?:-\d+(?:\.\d+)?)?$/.test(l.id) || l.id === 'live-go-tip';
+      const alert = l.id.startsWith('live-alert');
+      const want = live && (keep === 'tip' ? tip : keep === 'alert' ? alert : !tip && !alert);
+      if (l.type === 'background') { set(l.id, 'background-color', '#000000'); set(l.id, 'background-opacity', 1); }
+      else if (want) continue;
       else if (l.type === 'fill') set(l.id, 'fill-opacity', 0);
       else if (l.type === 'line') set(l.id, 'line-opacity', 0);
       else if (l.type === 'circle') { set(l.id, 'circle-opacity', 0); set(l.id, 'circle-stroke-opacity', 0); }

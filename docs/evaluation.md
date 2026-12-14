@@ -2,6 +2,18 @@
 
 The ordered principles in DESIGN.md determine priority; evidence determines
 which claims are justified. A passing command covers only its stated scope.
+[qa/operate/README.md](../qa/operate/README.md) is the command and tier
+runbook; its generated [coverage matrix](../qa/operate/COVERAGE.md) indexes
+every registered rule and fault class to its check, pin or plant, and names
+what remains unmeasured.
+
+**If you are an outside contributor,** the short version is in
+[CONTRIBUTING.md](../CONTRIBUTING.md): run the checks your change needs, keep
+before/after pictures for a drawing change, and say what you ran in the pull
+request. This page is the fuller standard, used by the maintainer's
+implementation agent. Its tables name the smooth-zoom trial, which is retired;
+they are kept as the evidence record for that version, not as a second map a
+contributor must check.
 
 | Profile | Target | Required scope |
 |---|---|---|
@@ -101,6 +113,53 @@ Commit a dated card in `scorecards.md` and a durable PR/CI evidence artifact.
 Scratch files alone are not a handoff artifact. See the current coverage
 inventory in [qa/evaluation](../qa/evaluation/README.md).
 
+## One command, one verdict
+
+`npm run evaluate -- --url <preview>` runs the checks this repo already has and
+reconciles their results into the rubric in DESIGN.md ("Design review rubric"):
+the Accurate, Legible and Smooth gates and all ten rows, each `pass`, `fail` or
+`unmeasured`, with its worst example and a link to its evidence.
+
+```sh
+npm run evaluate -- --url http://127.0.0.1:8788   # browser tier
+npm run evaluate -- --cheap                      # no browser
+npm run evaluate -- --cheap --only tests,sheet-audit
+npm run evaluate -- --url URL --with drawn-checks,accuracy
+```
+
+- The cheap tier is the no-browser one: unit tests, the sheet audit, the screen
+  data families and their pins, and the recall score. The browser tier adds the
+  evidence collector, the accessibility check and the interaction check.
+  `--only` and `--skip` name checks; `--with` adds optional ones. Every report
+  says which tier ran and lists what it could not see.
+- The unmeasured list comes from one source,
+  `qa/evaluation/rubric.mjs`, which `qa/evaluation/run.mjs` also reads: the two
+  collectors cannot disagree silently.
+- It writes `qa/.scratch/evaluation/verdict/evaluate.json` and `evaluate.md`
+  (or `--out`), with a fingerprint of the build (commit, data hashes and
+  evaluator code). It exits nonzero on a failed gate or a missed or raised data
+  pin.
+- It never invents the rubric's 0-3 row scores. A row stays `unmeasured` unless
+  a check covers the whole row or a review card (`--card FILE`) judged it; a
+  failed check caps it at `fail`. A card is JSON:
+  `{"reviewer": "...", "rows": {"Useful": {"verdict": "pass", "worst": "..."}}}`.
+  An unmeasured applicable gate or row prevents an overall pass.
+- A deliberately corrupted build flips the Accurate gate: the sheet audit
+  (`qa/evaluation/build-audit.mjs`) reads every drawing against the
+  pre-drawing data, and a deleted station is a `missing-station` finding. The
+  `stray-stop` 12-pixel envelope stays a diagnostic, not a gate, until it is
+  triaged.
+- A review request carries that version's one verdict beside its pictures
+  (#607): the manifest embeds the overall word, the three gates, the failing
+  rules in plain words and the build commit, and `shotctl publish` refuses
+  one without them or with a verdict whose commit does not match the build
+  the pictures show — the refusal names the missing report and this command.
+  `shotctl publish --evaluate evaluate.json` (and `shotctl ask --evaluate`)
+  derives the summary from the report instead of carrying it by hand; an
+  item whose ask was measured carries the value as `measured`. The review
+  page shows the gates, the failing rules, the commit and a link to the
+  full report.
+
 ## The screen suite
 
 `qa/screen/` judges the map by what a rider's phone shows, and by the data behind
@@ -129,10 +188,14 @@ browser and run anywhere Node runs.
 | steady | Is the same thing the same at every drawing and in both themes: present, same colour, contrast against the ground, route colour against the feed, and is the feed itself in doubt? |
 
 **Severity.** A finding is a `note` or a `fault`. A kind counts as a fault only
-after a sample of its findings (12, picked by a seed) was looked at one by one
-and 70% or more showed something untrue. Until then it is a note, with the
-reason in the family's config (`qa/screen/lib/*-config.mjs`, `triageNote`).
-Notes are listed and counted; only faults are compared with the baseline.
+after its findings were looked at one by one and at least 70% showed something
+untrue, with a minimum sample: at least 10 judged, or, when a whole run raises
+fewer, every one of them and at least 6. A kind under that bar is a note; its
+record in the family's config (`qa/screen/lib/*-config.mjs`, `triage`) states
+the sample, the rate and the disposition (a fault with its threshold rationale,
+a rule to repair, a kind to retire, or too few to judge and what would give it
+evidence). "Too few to rate" is never left as a verdict. Notes are listed and
+counted; only faults are compared with the baseline.
 
 **Known faults.** `qa/screen/pins.json` holds faults people found on the screen
 (scored by `score.mjs`). `qa/screen/pins-data.json` holds the ones the

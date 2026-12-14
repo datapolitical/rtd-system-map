@@ -15,6 +15,18 @@ export const STEADY_CONFIG = {
     'feed-doubt': 'always a note: the feed is RTD\'s, the finding is about the data',
   },
 
+  // The record behind each capped kind (the minimum-evidence rule is in qa/screen/lib/triage.mjs):
+  // `judged` findings looked at one by one, `real` of them showing something untrue, `all` when every
+  // finding of the run was judged. Disposition: 'fault' (at the bar), 'repair' (a note until the named
+  // repair is made and it is re-judged), 'retire' (drop the kind), 'note' (a note by design: never a
+  // fault) or 'unrated' (too few to judge: a note until `next` gives it evidence).
+  triage: {
+    'colour-ground': { judged: 12, real: 12, disposition: 'fault', evidence: 'notes/steady.md, Triage; notes/colour-ground-triage.md', rationale: 'WCAG 1.4.11 (3:1, and 2.999 does not pass); rail lines, station marks, badges and stop dots are faults, bus lines are notes by the 2026-11-12 bus-step decision' },
+    'steady-presence': { judged: 0, real: 0, disposition: 'unrated', evidence: 'notes/steady.md, Triage', next: 'no findings on the real data; a plant is found 5 of 5, so the next evidence is a real drop or the first finding judged' },
+    'truth-colour': { judged: 2, real: 2, all: true, disposition: 'unrated', evidence: 'notes/steady.md, Triage', next: 'both findings are real differences but 2 is under the minimum; a third finding or a planted near-miss, then judge all' },
+    'feed-doubt': { judged: 0, real: 0, disposition: 'note', evidence: 'notes/steady.md, Triage', next: 'never a fault: it reports doubt about RTD\'s own feed, not the map' },
+  },
+
   presence: {
     source: 'fault 53, gap 5, DTD17',
     // What "the same thing" is, per class of thing (read from the drawing's own features, never named here):

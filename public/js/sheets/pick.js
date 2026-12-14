@@ -3,6 +3,7 @@
 
 import { freq } from '../often.js';
 import { livePhrase as livePhraseOf } from '../live-phrases.js';
+import { routeEnd } from './route-ends.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 
@@ -72,5 +73,4 @@ export function familyCard(name, routes) {
   return { title: esc(`Route ${name}`), note: 'Bus · now separate routes', bus: routes.join(', ') };
 }
 
-/** An end as a card says it: "Olde Town Arvada Station" -> "Olde Town Arvada"; Union Station keeps its name. */
-export const routeEnd = (name) => (/union/i.test(name) ? String(name) : String(name).replace(/\s+Station$/i, ''));
+export { routeEnd };

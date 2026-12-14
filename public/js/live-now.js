@@ -16,6 +16,11 @@ import { servicesOn, addDays, clock } from './panel/departures.js';
 import { TILE_LAYER } from './sheets/style.js';
 
 export const WINDOW_MIN = 90;
+/** Not running when nothing leaves within this many minutes (DESIGN.md, "Live window"),
+ * even though the tier itself is measured over the 90-minute window above. */
+export const NOT_RUNNING_MIN = 60;
+/** At the edges of the day a line changes tier only once the new tier has held this long. */
+export const HOLD_MIN = 10;
 
 /** Routes an alert stops entirely (the alerts worker fills this in; empty when it has not). */
 export const stoppedAll = new Set();
@@ -62,8 +67,8 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.
  * Per-route tiers for the window starting at `now` (`{ date, minutes }` in the timetable's
  * time zone, from clockIn): `{ cls, wait, running, next }` per route in the tables, where
  * `next` is minutes since that day's midnight when the route next runs (today, or the next
- * service day within the feed). A route counts as running with a departure inside the
- * window; its wait is the median gap of its most frequent pattern in the window.
+ * service day within the feed). A route counts as running with a departure inside the next
+ * hour; its wait is the median gap of its most frequent pattern in the 90-minute window.
  */
 export function routeTiers(index, byPattern, now, { windowMin = WINDOW_MIN, stopped = stoppedAll } = {}) {
   const dayServices = [];
@@ -98,7 +103,8 @@ export function routeTiers(index, byPattern, now, { windowMin = WINDOW_MIN, stop
       }
     }
     if (stopped.has(route)) tiers.set(route, { cls: 'none', wait: null, running: false, next, stopped: true });
-    else if (!waits.length) tiers.set(route, { cls: 'none', wait: null, running: false, next });
+    // Nothing leaves within the hour: not running (a hairline), however the window after it runs.
+    else if (!waits.length || next === null || next >= now.minutes + NOT_RUNNING_MIN) tiers.set(route, { cls: 'none', wait: null, running: false, next });
     else {
       const wait = Math.max(1, Math.round(Math.min(...waits)));
       tiers.set(route, { cls: classForWait(wait), wait, running: true, next });
@@ -113,6 +119,48 @@ export function nowPhrase(tier) {
   if (tier.stopped) return 'Not running now';
   if (tier.running) return `Every ${tier.wait} min now`;
   return tier.next === null || tier.next === undefined ? 'No more trips today' : `Not running now, starts ${clock(tier.next)}`;
+}
+
+/**
+ * The ten-minute hold (DESIGN.md, "Live window", #12): at the edges of the day a line can
+ * flip between tiers minute to minute, so a change is drawn only once the new tier has held
+ * about ten minutes. The first tiers seen, a change within the same tier (a fresher wait),
+ * a line an alert stops altogether, and that line resuming when the alert lifts all apply
+ * at once. `apply(tiers, atMin)` takes a
+ * monotonic minute count (the caller joins the timetable's date and minutes) and returns
+ * the tiers to draw and to say.
+ */
+export function createTierHold(holdMin = HOLD_MIN) {
+  let held = new Map(); // route -> the tier drawn
+  let pending = new Map(); // route -> { sig, since } of a change not yet drawn
+  const sig = (t) => `${t.running ? 1 : 0}|${t.cls ?? ''}`;
+  return {
+    apply(tiers, atMin) {
+      const out = new Map();
+      for (const [route, t] of tiers) {
+        const cur = held.get(route);
+        // First sighting, an alert stop, the end of an alert stop, and a same-tier refresh
+        // all apply at once: a held stopped tier must not keep saying "not running" for
+        // ten minutes after service resumes (nothing a rider acts on may be wrong).
+        if (!cur || t.stopped || cur.stopped || sig(t) === sig(cur)) {
+          held.set(route, t);
+          pending.delete(route);
+          out.set(route, t);
+          continue;
+        }
+        const p = pending.get(route);
+        if (!p || p.sig !== sig(t)) pending.set(route, { sig: sig(t), since: atMin });
+        if (atMin - pending.get(route).since >= holdMin) {
+          held.set(route, t);
+          pending.delete(route);
+          out.set(route, t);
+        } else out.set(route, cur);
+      }
+      for (const route of [...held.keys()]) if (!tiers.has(route)) { held.delete(route); pending.delete(route); }
+      return out;
+    },
+    reset() { held = new Map(); pending = new Map(); },
+  };
 }
 
 // --- The restyle ---------------------------------------------------------------------------------

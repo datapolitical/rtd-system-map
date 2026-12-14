@@ -1,0 +1,85 @@
+{
+  "about": "Alameda, the same steps with every rail and bus line hidden at zooms 14.5, 14.6 and 14.7: ground is drawn and transit is not for three steps, a stall.",
+  "frames": [
+    {
+      "leg": "in",
+      "zoom": 14,
+      "ground": 15,
+      "rail": 119,
+      "bus": 77
+    },
+    {
+      "leg": "in",
+      "zoom": 14.1,
+      "ground": 15,
+      "rail": 110,
+      "bus": 77
+    },
+    {
+      "leg": "in",
+      "zoom": 14.2,
+      "ground": 15,
+      "rail": 98,
+      "bus": 74
+    },
+    {
+      "leg": "in",
+      "zoom": 14.3,
+      "ground": 14,
+      "rail": 91,
+      "bus": 74
+    },
+    {
+      "leg": "in",
+      "zoom": 14.4,
+      "ground": 14,
+      "rail": 77,
+      "bus": 60
+    },
+    {
+      "leg": "in",
+      "zoom": 14.5,
+      "ground": 14,
+      "rail": 0,
+      "bus": 0
+    },
+    {
+      "leg": "in",
+      "zoom": 14.6,
+      "ground": 14,
+      "rail": 0,
+      "bus": 0
+    },
+    {
+      "leg": "in",
+      "zoom": 14.7,
+      "ground": 13,
+      "rail": 0,
+      "bus": 0
+    },
+    {
+      "leg": "in",
+      "zoom": 14.8,
+      "ground": 12,
+      "rail": 76,
+      "bus": 17
+    },
+    {
+      "leg": "in",
+      "zoom": 14.9,
+      "ground": 10,
+      "rail": 76,
+      "bus": 17
+    },
+    {
+      "leg": "in",
+      "zoom": 15,
+      "ground": 10,
+      "rail": 76,
+      "bus": 17
+    }
+  ],
+  "commit": "5dc7981ac2f52fce53e349b2db6a6473a4403f13",
+  "data_built": null,
+  "recorded": "2026-12-14"
+}

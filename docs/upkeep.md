@@ -62,6 +62,19 @@ is the contents of `~/.config/cloudflare/mini-sites.token` in the account that
 runs the build on mini, and `CLOUDFLARE_ACCOUNT_ID` is the Cloudflare account's
 ID. Neither is kept in the repository.
 
+### Visits
+
+Cloudflare Web Analytics is on for the Pages project, so the map's pages carry
+no analytics code. Cloudflare injects its beacon into every deployment,
+previews included, and counts visits without a cookie or a cross-site
+identifier. Read visits, page views and load times in the Cloudflare dashboard
+under Web Analytics for `rtd-system-map` (host `map.chrisfnicholson.com`).
+`qa/lib/analytics.mjs` answers the beacon with nothing in checks, so check runs
+are not counted. A live page carries Cloudflare's injected
+`<!-- Cloudflare Pages Analytics -->` tag and its
+`POST https://cloudflareinsights.com/cdn-cgi/rum` answers 204; a deployment
+without either has lost the count.
+
 ### Deploy from GitHub
 
 A GitHub Actions runner can deploy the live site, so a deploy need not wait

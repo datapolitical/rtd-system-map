@@ -1,0 +1,107 @@
+{
+ "version": 1,
+ "made": "2026-12-14T08:29:31.144Z",
+ "url": "http://127.0.0.1:8788",
+ "out": "/Users/runner/work/rtd-system-map/rtd-system-map/qa/.scratch/issue622/plants",
+ "views": [
+  {
+   "view": "dark/live-14-39.754--105.001",
+   "theme": "dark",
+   "mode": "live",
+   "camera": {
+    "requested": {
+     "zoom": 14,
+     "lat": 39.7536,
+     "lon": -105.0007
+    },
+    "actual": {
+     "zoom": 14,
+     "lat": 39.74691,
+     "lon": -104.99203
+    }
+   },
+   "errors": [],
+   "runs": [
+    {
+     "name": "clean",
+     "findings": 0,
+     "byKind": {},
+     "vehicles": 1,
+     "alerts": 4,
+     "blobs": 1,
+     "pointers": 0,
+     "inked": 0.0015,
+     "namesCovered": 0,
+     "detail": []
+    },
+    {
+     "name": "vehicle-moved",
+     "planted": {
+      "planted": "move",
+      "id": {
+       "source": "live-vehicles",
+       "vehicle": "9379"
+      },
+      "px": 30
+     },
+     "expect": "live-vehicle-off",
+     "caught": 1,
+     "measure": {
+      "expected": [
+       201,
+       327
+      ],
+      "beforeClean": 1.4,
+      "afterPlant": 28.8
+     }
+    },
+    {
+     "name": "vehicle-missing",
+     "planted": {
+      "planted": "missing",
+      "id": {
+       "source": "live-vehicles",
+       "vehicle": "9379"
+      },
+      "px": 0
+     },
+     "expect": "live-vehicle-off",
+     "caught": 1,
+     "measure": {
+      "expected": [
+       201,
+       327
+      ],
+      "beforeClean": 1.4,
+      "afterPlant": 183.6
+     }
+    },
+    {
+     "name": "alert-moved",
+     "planted": {
+      "planted": "move",
+      "id": {
+       "source": "live-alerts",
+       "kind": "route",
+       "route": "8",
+       "stop": "",
+       "key": "route:8"
+      },
+      "px": 30
+     },
+     "expect": "live-alert-off",
+     "caught": 1,
+     "measure": {
+      "expected": [
+       119.18,
+       338.92
+      ],
+      "beforeClean": 0.2,
+      "afterPlant": 29.8
+     }
+    }
+   ],
+   "centredOn": "9379"
+  }
+ ]
+}

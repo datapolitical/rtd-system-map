@@ -1,0 +1,395 @@
+# Issue #516 AFTER measurement (branch mini/downtown-bus @ jobs/668 checkout)
+generated: 2026-12-14T03:41:31.747Z
+data meta.built: 2026-12-14T03:23:52.127Z  webmap: 941d6614b0cf4ece851cad9960e295e7
+counts meta: routes=118 (see meta.json)
+bbox: lon -105.02..-104.96 lat 39.7..39.77
+points: every vertex of routes.geojson mode=bus features in bbox, keyed by properties.route
+totalRoutePointsInBbox=4181 routesWithPoints=42 [0 0L 1 10 11 116X 12 120X 14 15 15L 16 19 20 23 24 28 3 32 38 3L 4 43 44 48 52 6 7 8 83D 83L 9 ART CV EV FF FreeRide LD1 LX2 MetroRide PD RX]
+distance: point-to-segment equirectangular lat0=39.735 R=6371000 m
+headline refs: streets (routes contains route); sheet-3/sheet-4 kind bus+bus-pair (routes contains route)
+bus-only check lines below are the exact before-headline definition (kind=bus).
+reverse pass (extra, for the wrong-street question): every drawn bus/bus-pair vertex in bbox,
+  distance to nearest GTFS shape segment (consecutive vertices, per route part) carrying that route.
+
+=== SUMMARY (forward: GTFS point -> nearest carrying drawn segment) ===
+ref                median  mean   p90    max    >20m   (before: median / p90 / >20m)
+streets               0.0    1.1    0.5    85.2     69   (before 0 / 0.5 / 69)
+sheet-3 bus+pair      4.0    7.3   14.6   124.0    245   (before 4 / 14.6 / 245)
+sheet-3 bus only      4.0    7.3   14.6   124.0    245
+sheet-4 bus+pair      1.5    4.0    8.0   121.6     78   (before 1.5 / 8 / 78)
+sheet-4 bus only      1.5    4.0    8.0   121.6     78
+
+=== SUMMARY (reverse: drawn vertex -> nearest GTFS segment for its route) ===
+streets   median=0.0 mean=1.2 p90=2.6 max=29.8 >20m=84/6532
+sheet-3   median=2.5 mean=4.2 p90=10.4 max=44.6 >20m=115/4372
+sheet-4   median=1.1 mean=2.2 p90=6.3 max=27.0 >20m=10/7126
+
+=== streets.geojson ===
+ modes=["bus"]
+featuresUsed=4567 totalRoutePointsInBbox=4181 routesWithPoints=42 noSegRoutes=0
+ overall median=0.0 mean=1.1 p90=0.5 max=85.2 >20m=69
+ buckets: <=5m:4104 5-15m:3 15-30m:11 30-60m:27 60-120m:36 >120m:0
+ per-route (sorted by max desc, top 25):
+ route        n   mean   median  p90    max  >20m  segs
+ 1             130    7.4    0.0   34.4   85.2    14 295
+ 10            194    5.0    0.0    0.8   85.2    14 456
+ 20            176    5.6    0.0    0.9   85.2    15 441
+ 23            111    8.6    0.0   46.8   85.2    14 260
+ 8             105    4.3    0.0    0.9   56.3    10 413
+ FreeRide       43    1.5    0.0    0.5   22.5     2 48
+ 32             78    0.2    0.0    0.7    1.3     0 193
+ 44             72    0.1    0.0    0.7    1.3     0 231
+ 11             41    0.1    0.0    0.0    1.2     0 506
+ 14             17    0.1    0.0    0.0    1.2     0 171
+ 116X           73    0.1    0.0    0.7    1.1     0 1059
+ 19            117    0.1    0.0    0.6    1.1     0 403
+ 0             145    0.1    0.0    0.5    1.0     0 280
+ 0L             78    0.1    0.0    0.4    1.0     0 83
+ 120X          136    0.1    0.0    0.4    1.0     0 687
+ FF            250    0.1    0.0    0.2    1.0     0 2340
+ LD1           134    0.1    0.0    0.3    1.0     0 1250
+ LX2           143    0.1    0.0    0.4    1.0     0 997
+ 6             248    0.1    0.0    0.5    1.0     0 666
+ RX            179    0.1    0.0    0.2    1.0     0 1064
+ 28             95    0.1    0.0    0.6    0.9     0 386
+ 38            123    0.1    0.0    0.5    0.9     0 361
+ 43             87    0.1    0.0    0.6    0.9     0 252
+ 15            110    0.1    0.0    0.5    0.9     0 333
+ 9             103    0.1    0.0    0.4    0.9     0 251
+ worst 15 points:
+  1            85.2 m  lon=-105.012620 lat=39.739600
+  10           85.2 m  lon=-105.012620 lat=39.739600
+  20           85.2 m  lon=-105.012620 lat=39.739600
+  23           85.2 m  lon=-105.012620 lat=39.739600
+  1            84.7 m  lon=-105.012690 lat=39.739480
+  10           84.7 m  lon=-105.012690 lat=39.739480
+  20           84.7 m  lon=-105.012690 lat=39.739480
+  23           84.7 m  lon=-105.012690 lat=39.739480
+  1            82.0 m  lon=-105.012800 lat=39.739390
+  10           82.0 m  lon=-105.012800 lat=39.739390
+  20           82.0 m  lon=-105.012800 lat=39.739390
+  23           82.0 m  lon=-105.012800 lat=39.739390
+  1            81.9 m  lon=-105.012620 lat=39.739730
+  10           81.9 m  lon=-105.012620 lat=39.739730
+  20           81.9 m  lon=-105.012620 lat=39.739730
+ worst by mean (n>=10, top 10): 23(n=111,mean=8.6,p90=46.8,max=85.2)  1(n=130,mean=7.4,p90=34.4,max=85.2)  20(n=176,mean=5.6,p90=0.9,max=85.2)  10(n=194,mean=5.0,p90=0.8,max=85.2)  8(n=105,mean=4.3,p90=0.9,max=56.3)  FreeRide(n=43,mean=1.5,p90=0.5,max=22.5)  32(n=78,mean=0.2,p90=0.7,max=1.3)  44(n=72,mean=0.1,p90=0.7,max=1.3)  116X(n=73,mean=0.1,p90=0.7,max=1.1)  6(n=248,mean=0.1,p90=0.5,max=1.0)
+ worst by p90 (n>=10, top 10): 23(n=111,mean=8.6,p90=46.8,max=85.2)  1(n=130,mean=7.4,p90=34.4,max=85.2)  20(n=176,mean=5.6,p90=0.9,max=85.2)  8(n=105,mean=4.3,p90=0.9,max=56.3)  10(n=194,mean=5.0,p90=0.8,max=85.2)  116X(n=73,mean=0.1,p90=0.7,max=1.1)  32(n=78,mean=0.2,p90=0.7,max=1.3)  44(n=72,mean=0.1,p90=0.7,max=1.3)  19(n=117,mean=0.1,p90=0.6,max=1.1)  43(n=87,mean=0.1,p90=0.6,max=0.9)
+
+=== sheet-3.geojson kind=bus+bus-pair ===
+featuresUsed=2937 totalRoutePointsInBbox=4181 routesWithPoints=42 noSegRoutes=0
+ overall median=4.0 mean=7.3 p90=14.6 max=124.0 >20m=245
+ buckets: <=5m:2344 5-15m:1432 15-30m:260 30-60m:88 60-120m:41 >120m:16
+ per-route (sorted by max desc, top 25):
+ route        n   mean   median  p90    max  >20m  segs
+ 1             130   16.8    6.1   61.5  124.0    16 187
+ 10            194   12.8    5.8   16.8  124.0    16 233
+ 20            176   15.0    5.2   28.1  124.0    26 197
+ 23            111   19.2    7.7   74.5  124.0    16 113
+ 8             105    8.8    4.0   23.7   58.5    13 214
+ FreeRide       43   12.0    6.6   27.7   57.8     7 18
+ 38            123    6.0    2.8   15.0   38.9     5 221
+ 120X          136    7.3    5.5   14.0   38.6     4 225
+ FF            250    6.3    5.1   13.7   38.6     4 770
+ LD1           134    7.7    5.6   15.2   38.6     4 405
+ LX2           143    7.4    5.4   14.9   38.6     4 302
+ RX            179    6.0    4.2   15.3   38.6     5 435
+ 0             145    5.1    2.6   11.5   37.9     6 135
+ 0L             78    6.9    4.2   14.7   37.9     7 55
+ 11             41   13.9   13.6   26.3   37.9    15 318
+ 14             17   15.9   12.7   30.2   37.9     5 70
+ 3L             71   13.1    6.7   32.2   37.7    21 151
+ 83D            76   12.3    6.0   31.7   37.7    21 214
+ 83L           132    8.1    3.6   28.3   37.7    21 207
+ 28             95    6.7    1.7   20.2   37.5    10 274
+ 12             68    4.7    2.2   11.3   31.9     3 121
+ 6             248    3.3    1.9    8.1   27.1     3 261
+ PD             56    4.5    4.6    8.0   26.7     1 425
+ ART           113    4.5    2.7   10.5   22.0     3 166
+ 52            146    5.3    3.7   12.2   21.1     3 271
+ worst 15 points:
+  1            124.0 m  lon=-105.012950 lat=39.739340
+  10           124.0 m  lon=-105.012950 lat=39.739340
+  20           124.0 m  lon=-105.012950 lat=39.739340
+  23           124.0 m  lon=-105.012950 lat=39.739340
+  1            123.9 m  lon=-105.012800 lat=39.739390
+  10           123.9 m  lon=-105.012800 lat=39.739390
+  20           123.9 m  lon=-105.012800 lat=39.739390
+  23           123.9 m  lon=-105.012800 lat=39.739390
+  1            122.9 m  lon=-105.013030 lat=39.739330
+  10           122.9 m  lon=-105.013030 lat=39.739330
+  20           122.9 m  lon=-105.013030 lat=39.739330
+  23           122.9 m  lon=-105.013030 lat=39.739330
+  1            121.1 m  lon=-105.013110 lat=39.739330
+  10           121.1 m  lon=-105.013110 lat=39.739330
+  20           121.1 m  lon=-105.013110 lat=39.739330
+ worst by mean (n>=10, top 10): 23(n=111,mean=19.2,p90=74.5,max=124.0)  1(n=130,mean=16.8,p90=61.5,max=124.0)  14(n=17,mean=15.9,p90=30.2,max=37.9)  20(n=176,mean=15.0,p90=28.1,max=124.0)  11(n=41,mean=13.9,p90=26.3,max=37.9)  3L(n=71,mean=13.1,p90=32.2,max=37.7)  10(n=194,mean=12.8,p90=16.8,max=124.0)  83D(n=76,mean=12.3,p90=31.7,max=37.7)  FreeRide(n=43,mean=12.0,p90=27.7,max=57.8)  8(n=105,mean=8.8,p90=23.7,max=58.5)
+ worst by p90 (n>=10, top 10): 23(n=111,mean=19.2,p90=74.5,max=124.0)  1(n=130,mean=16.8,p90=61.5,max=124.0)  3L(n=71,mean=13.1,p90=32.2,max=37.7)  83D(n=76,mean=12.3,p90=31.7,max=37.7)  14(n=17,mean=15.9,p90=30.2,max=37.9)  83L(n=132,mean=8.1,p90=28.3,max=37.7)  20(n=176,mean=15.0,p90=28.1,max=124.0)  FreeRide(n=43,mean=12.0,p90=27.7,max=57.8)  11(n=41,mean=13.9,p90=26.3,max=37.9)  8(n=105,mean=8.8,p90=23.7,max=58.5)
+
+=== sheet-4.geojson kind=bus+bus-pair ===
+featuresUsed=4666 totalRoutePointsInBbox=4181 routesWithPoints=42 noSegRoutes=0
+ overall median=1.5 mean=4.0 p90=8.0 max=121.6 >20m=78
+ buckets: <=5m:3377 5-15m:724 15-30m:11 30-60m:17 60-120m:40 >120m:12
+ per-route (sorted by max desc, top 25):
+ route        n   mean   median  p90    max  >20m  segs
+ 1             130   14.5    2.3   58.7  121.6    16 380
+ 10            194   10.4    2.0   12.5  121.6    16 589
+ 20            176   11.2    1.8   18.1  121.6    18 479
+ 23            111   16.8    4.7   70.2  121.6    16 305
+ 8             105    6.1    1.4   14.5   54.7     9 389
+ FreeRide       43    5.0    2.6   10.7   27.7     3 45
+ 6             248    1.4    0.8    3.4   15.6     0 638
+ 38            123    3.3    1.6    9.0   13.7     0 448
+ 11             41    3.8    1.0   12.2   13.0     0 670
+ 28             95    3.1    1.5   11.7   12.9     0 579
+ 12             68    2.2    1.3    5.2   12.8     0 242
+ 120X          136    3.3    2.0    8.3   12.6     0 819
+ FF            250    2.6    1.7    6.5   12.6     0 2238
+ LD1           134    3.2    1.9    8.3   12.6     0 1318
+ LX2           143    3.3    2.0    8.2   12.6     0 987
+ 52            146    2.7    1.6    6.4   12.4     0 604
+ ART           113    2.3    1.6    5.3   12.4     0 336
+ RX            179    2.4    1.6    5.3   12.4     0 943
+ 116X           73    4.0    2.6    8.5   12.4     0 1214
+ CV             73    3.7    1.9    8.5   12.4     0 1850
+ EV             78    4.0    3.0    8.6   12.4     0 1118
+ 43             87    1.5    1.1    3.9   12.3     0 301
+ 0             145    1.5    0.8    3.7   12.3     0 286
+ 0L             78    2.1    1.3    5.1   12.3     0 104
+ 9             103    1.3    0.8    2.7   12.2     0 298
+ worst 15 points:
+  1            121.6 m  lon=-105.012950 lat=39.739340
+  10           121.6 m  lon=-105.012950 lat=39.739340
+  20           121.6 m  lon=-105.012950 lat=39.739340
+  23           121.6 m  lon=-105.012950 lat=39.739340
+  1            121.4 m  lon=-105.012800 lat=39.739390
+  10           121.4 m  lon=-105.012800 lat=39.739390
+  20           121.4 m  lon=-105.012800 lat=39.739390
+  23           121.4 m  lon=-105.012800 lat=39.739390
+  1            120.3 m  lon=-105.013030 lat=39.739330
+  10           120.3 m  lon=-105.013030 lat=39.739330
+  20           120.3 m  lon=-105.013030 lat=39.739330
+  23           120.3 m  lon=-105.013030 lat=39.739330
+  1            118.2 m  lon=-105.013110 lat=39.739330
+  10           118.2 m  lon=-105.013110 lat=39.739330
+  20           118.2 m  lon=-105.013110 lat=39.739330
+ worst by mean (n>=10, top 10): 23(n=111,mean=16.8,p90=70.2,max=121.6)  1(n=130,mean=14.5,p90=58.7,max=121.6)  20(n=176,mean=11.2,p90=18.1,max=121.6)  10(n=194,mean=10.4,p90=12.5,max=121.6)  8(n=105,mean=6.1,p90=14.5,max=54.7)  FreeRide(n=43,mean=5.0,p90=10.7,max=27.7)  16(n=85,mean=5.0,p90=9.0,max=10.8)  EV(n=78,mean=4.0,p90=8.6,max=12.4)  116X(n=73,mean=4.0,p90=8.5,max=12.4)  11(n=41,mean=3.8,p90=12.2,max=13.0)
+ worst by p90 (n>=10, top 10): 23(n=111,mean=16.8,p90=70.2,max=121.6)  1(n=130,mean=14.5,p90=58.7,max=121.6)  20(n=176,mean=11.2,p90=18.1,max=121.6)  8(n=105,mean=6.1,p90=14.5,max=54.7)  10(n=194,mean=10.4,p90=12.5,max=121.6)  11(n=41,mean=3.8,p90=12.2,max=13.0)  28(n=95,mean=3.1,p90=11.7,max=12.9)  FreeRide(n=43,mean=5.0,p90=10.7,max=27.7)  16(n=85,mean=5.0,p90=9.0,max=10.8)  38(n=123,mean=3.3,p90=9.0,max=13.7)
+
+=== sheet-3.geojson kind=bus (check) ===
+featuresUsed=2924 totalRoutePointsInBbox=4181 routesWithPoints=42 noSegRoutes=0
+ overall median=4.0 mean=7.3 p90=14.6 max=124.0 >20m=245
+ buckets: <=5m:2344 5-15m:1432 15-30m:260 30-60m:88 60-120m:41 >120m:16
+ per-route (sorted by max desc, top 25):
+ route        n   mean   median  p90    max  >20m  segs
+ 1             130   16.8    6.1   61.5  124.0    16 187
+ 10            194   12.8    5.8   16.8  124.0    16 233
+ 20            176   15.0    5.2   28.1  124.0    26 197
+ 23            111   19.2    7.7   74.5  124.0    16 113
+ 8             105    8.8    4.0   23.7   58.5    13 214
+ FreeRide       43   12.0    6.6   27.7   57.8     7 18
+ 38            123    6.0    2.8   15.0   38.9     5 221
+ 120X          136    7.3    5.5   14.0   38.6     4 225
+ FF            250    6.3    5.1   13.7   38.6     4 770
+ LD1           134    7.7    5.6   15.2   38.6     4 405
+ LX2           143    7.4    5.4   14.9   38.6     4 302
+ RX            179    6.0    4.2   15.3   38.6     5 435
+ 0             145    5.1    2.6   11.5   37.9     6 135
+ 0L             78    6.9    4.2   14.7   37.9     7 55
+ 11             41   13.9   13.6   26.3   37.9    15 318
+ 14             17   15.9   12.7   30.2   37.9     5 70
+ 3L             71   13.1    6.7   32.2   37.7    21 151
+ 83D            76   12.3    6.0   31.7   37.7    21 214
+ 83L           132    8.1    3.6   28.3   37.7    21 207
+ 28             95    6.7    1.7   20.2   37.5    10 274
+ 12             68    4.7    2.2   11.3   31.9     3 121
+ 6             248    3.3    1.9    8.1   27.1     3 261
+ PD             56    4.5    4.6    8.0   26.7     1 425
+ ART           113    4.5    2.7   10.5   22.0     3 166
+ 52            146    5.3    3.7   12.2   21.1     3 271
+ worst 15 points:
+  1            124.0 m  lon=-105.012950 lat=39.739340
+  10           124.0 m  lon=-105.012950 lat=39.739340
+  20           124.0 m  lon=-105.012950 lat=39.739340
+  23           124.0 m  lon=-105.012950 lat=39.739340
+  1            123.9 m  lon=-105.012800 lat=39.739390
+  10           123.9 m  lon=-105.012800 lat=39.739390
+  20           123.9 m  lon=-105.012800 lat=39.739390
+  23           123.9 m  lon=-105.012800 lat=39.739390
+  1            122.9 m  lon=-105.013030 lat=39.739330
+  10           122.9 m  lon=-105.013030 lat=39.739330
+  20           122.9 m  lon=-105.013030 lat=39.739330
+  23           122.9 m  lon=-105.013030 lat=39.739330
+  1            121.1 m  lon=-105.013110 lat=39.739330
+  10           121.1 m  lon=-105.013110 lat=39.739330
+  20           121.1 m  lon=-105.013110 lat=39.739330
+ worst by mean (n>=10, top 10): 23(n=111,mean=19.2,p90=74.5,max=124.0)  1(n=130,mean=16.8,p90=61.5,max=124.0)  14(n=17,mean=15.9,p90=30.2,max=37.9)  20(n=176,mean=15.0,p90=28.1,max=124.0)  11(n=41,mean=13.9,p90=26.3,max=37.9)  3L(n=71,mean=13.1,p90=32.2,max=37.7)  10(n=194,mean=12.8,p90=16.8,max=124.0)  83D(n=76,mean=12.3,p90=31.7,max=37.7)  FreeRide(n=43,mean=12.0,p90=27.7,max=57.8)  8(n=105,mean=8.8,p90=23.7,max=58.5)
+ worst by p90 (n>=10, top 10): 23(n=111,mean=19.2,p90=74.5,max=124.0)  1(n=130,mean=16.8,p90=61.5,max=124.0)  3L(n=71,mean=13.1,p90=32.2,max=37.7)  83D(n=76,mean=12.3,p90=31.7,max=37.7)  14(n=17,mean=15.9,p90=30.2,max=37.9)  83L(n=132,mean=8.1,p90=28.3,max=37.7)  20(n=176,mean=15.0,p90=28.1,max=124.0)  FreeRide(n=43,mean=12.0,p90=27.7,max=57.8)  11(n=41,mean=13.9,p90=26.3,max=37.9)  8(n=105,mean=8.8,p90=23.7,max=58.5)
+
+=== sheet-4.geojson kind=bus (check) ===
+featuresUsed=4646 totalRoutePointsInBbox=4181 routesWithPoints=42 noSegRoutes=0
+ overall median=1.5 mean=4.0 p90=8.0 max=121.6 >20m=78
+ buckets: <=5m:3377 5-15m:724 15-30m:11 30-60m:17 60-120m:40 >120m:12
+ per-route (sorted by max desc, top 25):
+ route        n   mean   median  p90    max  >20m  segs
+ 1             130   14.5    2.3   58.7  121.6    16 380
+ 10            194   10.4    2.0   12.5  121.6    16 589
+ 20            176   11.2    1.8   18.1  121.6    18 479
+ 23            111   16.8    4.7   70.2  121.6    16 305
+ 8             105    6.1    1.4   14.5   54.7     9 389
+ FreeRide       43    5.0    2.6   10.7   27.7     3 45
+ 6             248    1.4    0.8    3.4   15.6     0 638
+ 38            123    3.3    1.6    9.0   13.7     0 448
+ 11             41    3.8    1.0   12.2   13.0     0 670
+ 28             95    3.1    1.5   11.7   12.9     0 579
+ 12             68    2.2    1.3    5.2   12.8     0 242
+ 120X          136    3.3    2.0    8.3   12.6     0 819
+ FF            250    2.6    1.7    6.5   12.6     0 2238
+ LD1           134    3.2    1.9    8.3   12.6     0 1318
+ LX2           143    3.3    2.0    8.2   12.6     0 987
+ 52            146    2.7    1.6    6.4   12.4     0 604
+ ART           113    2.3    1.6    5.3   12.4     0 336
+ RX            179    2.4    1.6    5.3   12.4     0 943
+ 116X           73    4.0    2.6    8.5   12.4     0 1214
+ CV             73    3.7    1.9    8.5   12.4     0 1850
+ EV             78    4.0    3.0    8.6   12.4     0 1118
+ 43             87    1.5    1.1    3.9   12.3     0 301
+ 0             145    1.5    0.8    3.7   12.3     0 286
+ 0L             78    2.1    1.3    5.1   12.3     0 104
+ 9             103    1.3    0.8    2.7   12.2     0 298
+ worst 15 points:
+  1            121.6 m  lon=-105.012950 lat=39.739340
+  10           121.6 m  lon=-105.012950 lat=39.739340
+  20           121.6 m  lon=-105.012950 lat=39.739340
+  23           121.6 m  lon=-105.012950 lat=39.739340
+  1            121.4 m  lon=-105.012800 lat=39.739390
+  10           121.4 m  lon=-105.012800 lat=39.739390
+  20           121.4 m  lon=-105.012800 lat=39.739390
+  23           121.4 m  lon=-105.012800 lat=39.739390
+  1            120.3 m  lon=-105.013030 lat=39.739330
+  10           120.3 m  lon=-105.013030 lat=39.739330
+  20           120.3 m  lon=-105.013030 lat=39.739330
+  23           120.3 m  lon=-105.013030 lat=39.739330
+  1            118.2 m  lon=-105.013110 lat=39.739330
+  10           118.2 m  lon=-105.013110 lat=39.739330
+  20           118.2 m  lon=-105.013110 lat=39.739330
+ worst by mean (n>=10, top 10): 23(n=111,mean=16.8,p90=70.2,max=121.6)  1(n=130,mean=14.5,p90=58.7,max=121.6)  20(n=176,mean=11.2,p90=18.1,max=121.6)  10(n=194,mean=10.4,p90=12.5,max=121.6)  8(n=105,mean=6.1,p90=14.5,max=54.7)  FreeRide(n=43,mean=5.0,p90=10.7,max=27.7)  16(n=85,mean=5.0,p90=9.0,max=10.8)  EV(n=78,mean=4.0,p90=8.6,max=12.4)  116X(n=73,mean=4.0,p90=8.5,max=12.4)  11(n=41,mean=3.8,p90=12.2,max=13.0)
+ worst by p90 (n>=10, top 10): 23(n=111,mean=16.8,p90=70.2,max=121.6)  1(n=130,mean=14.5,p90=58.7,max=121.6)  20(n=176,mean=11.2,p90=18.1,max=121.6)  8(n=105,mean=6.1,p90=14.5,max=54.7)  10(n=194,mean=10.4,p90=12.5,max=121.6)  11(n=41,mean=3.8,p90=12.2,max=13.0)  28(n=95,mean=3.1,p90=11.7,max=12.9)  FreeRide(n=43,mean=5.0,p90=10.7,max=27.7)  16(n=85,mean=5.0,p90=9.0,max=10.8)  38(n=123,mean=3.3,p90=9.0,max=13.7)
+
+=== REVERSE streets.geojson (drawn vertex -> nearest GTFS shape segment carrying route) ===
+drawnVerticesInBbox(carrying-counted)=6532 median=0.0 mean=1.2 p90=2.6 max=29.8 >20m=84 noGtfsRoutes=[]
+ buckets: <=5m:5981 5-15m:438 15-30m:113 30-60m:0 60-120m:0 >120m:0
+ worst 20 drawn points:
+  3L           29.8 m  lon=-104.977080 lat=39.719510 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97728, 39.71929], [-104.97685, 39.71909])
+  83D          29.8 m  lon=-104.977080 lat=39.719510 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97728, 39.71929], [-104.97685, 39.71909])
+  83L          29.8 m  lon=-104.977080 lat=39.719510 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97728, 39.71929], [-104.97685, 39.71909])
+  3L           29.6 m  lon=-104.976670 lat=39.719320 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97685, 39.71909], [-104.9763, 39.7189])
+  83D          29.6 m  lon=-104.976670 lat=39.719320 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97685, 39.71909], [-104.9763, 39.7189])
+  83L          29.6 m  lon=-104.976670 lat=39.719320 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97685, 39.71909], [-104.9763, 39.7189])
+  83D          29.4 m  lon=-104.981190 lat=39.722040 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+  83L          29.4 m  lon=-104.981190 lat=39.722040 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+  3L           29.4 m  lon=-104.981190 lat=39.722040 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97999, 39.72164], [-104.98129, 39.72244])
+  3L           29.1 m  lon=-104.976160 lat=39.719140 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.9763, 39.7189], [-104.97556, 39.71871])
+  83D          29.1 m  lon=-104.976160 lat=39.719140 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.9763, 39.7189], [-104.97556, 39.71871])
+  83L          29.1 m  lon=-104.976160 lat=39.719140 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.9763, 39.7189], [-104.97556, 39.71871])
+  3L           28.1 m  lon=-104.975650 lat=39.719000 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.9763, 39.7189], [-104.97556, 39.71871])
+  83D          28.0 m  lon=-104.975650 lat=39.719000 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97467, 39.71901], [-104.97555, 39.71924])
+  83L          28.0 m  lon=-104.975650 lat=39.719000 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97467, 39.71901], [-104.97555, 39.71924])
+  3L           27.7 m  lon=-104.977750 lat=39.719900 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97754, 39.72009], [-104.97999, 39.72164])
+  83D          27.7 m  lon=-104.977750 lat=39.719900 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97754, 39.72009], [-104.97999, 39.72164])
+  83L          27.7 m  lon=-104.977750 lat=39.719900 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97754, 39.72009], [-104.97999, 39.72164])
+  3L           27.2 m  lon=-104.978930 lat=39.720650 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97913, 39.72046], [-104.97754, 39.71944])
+  83D          27.2 m  lon=-104.978930 lat=39.720650 props={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97913, 39.72046], [-104.97754, 39.71944])
+
+=== REVERSE sheet-3.geojson bus+bus-pair (drawn vertex -> GTFS) ===
+drawnVerticesInBbox(carrying-counted)=4372 median=2.5 mean=4.2 p90=10.4 max=44.6 >20m=115 noGtfsRoutes=[]
+ buckets: <=5m:3078 5-15m:1097 15-30m:185 30-60m:12 60-120m:0 >120m:0
+ worst 20 drawn points:
+  1            44.6 m  lon=-105.000039 lat=39.749357 props={"kind":"bus","cls":"c15","routes":"1, 6, 10, 23, 43","n":5,"hw":11} nearestGtfsSeg=([-105.00038, 39.74967], [-105.00054, 39.74952])
+  23           44.6 m  lon=-105.000039 lat=39.749357 props={"kind":"bus","cls":"c15","routes":"1, 6, 10, 23, 43","n":5,"hw":11} nearestGtfsSeg=([-105.00038, 39.74967], [-105.00054, 39.74952])
+  14           34.8 m  lon=-104.989872 lat=39.701783 props={"kind":"bus","cls":"c10","routes":"0, 0L, 11, 14","n":4,"hw":7} nearestGtfsSeg=([-104.989, 39.70152], [-104.98985, 39.70147])
+  16           31.6 m  lon=-104.986480 lat=39.740810 props={"kind":"bus","cls":"c15","routes":"0L, 1, 3L, 16, 83D, 116X, CV, EV, PD, RX","n":10,"hw":15} nearestGtfsSeg=([-104.98612, 39.74014], [-104.9861, 39.74146])
+  0L           31.6 m  lon=-104.986480 lat=39.740810 props={"kind":"bus","cls":"c15","routes":"0L, 1, 3L, 16, 83D, 116X, CV, EV, PD, RX","n":10,"hw":15} nearestGtfsSeg=([-104.98612, 39.74001], [-104.9861, 39.74168])
+  3L           31.6 m  lon=-104.986480 lat=39.740810 props={"kind":"bus","cls":"c15","routes":"0L, 1, 3L, 16, 83D, 116X, CV, EV, PD, RX","n":10,"hw":15} nearestGtfsSeg=([-104.98612, 39.74001], [-104.9861, 39.74168])
+  CV           31.6 m  lon=-104.986480 lat=39.740810 props={"kind":"bus","cls":"c15","routes":"0L, 1, 3L, 16, 83D, 116X, CV, EV, PD, RX","n":10,"hw":15} nearestGtfsSeg=([-104.98612, 39.74001], [-104.9861, 39.74168])
+  PD           31.6 m  lon=-104.986480 lat=39.740810 props={"kind":"bus","cls":"c15","routes":"0L, 1, 3L, 16, 83D, 116X, CV, EV, PD, RX","n":10,"hw":15} nearestGtfsSeg=([-104.98612, 39.74001], [-104.9861, 39.74168])
+  1            31.6 m  lon=-105.000205 lat=39.749386 props={"kind":"bus","cls":"c15","routes":"1, 6, 10, 23, 43","n":5,"hw":11} nearestGtfsSeg=([-105.00038, 39.74967], [-105.00054, 39.74952])
+  23           31.6 m  lon=-105.000205 lat=39.749386 props={"kind":"bus","cls":"c15","routes":"1, 6, 10, 23, 43","n":5,"hw":11} nearestGtfsSeg=([-105.00038, 39.74967], [-105.00054, 39.74952])
+  83D          31.5 m  lon=-104.986480 lat=39.740810 props={"kind":"bus","cls":"c15","routes":"0L, 1, 3L, 16, 83D, 116X, CV, EV, PD, RX","n":10,"hw":15} nearestGtfsSeg=([-104.98612, 39.74014], [-104.9861, 39.74168])
+  52           30.0 m  lon=-104.996874 lat=39.756757 props={"kind":"bus","cls":"c15","routes":"52, 120X, FF, LD1, LX2, RX","n":6,"hw":30,"express":true,"shield":"FF"} nearestGtfsSeg=([-104.99685, 39.75633], [-104.99766, 39.75703])
+  83D          28.8 m  lon=-104.976151 lat=39.719155 props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97555, 39.71924], [-104.97647, 39.71954])
+  83L          28.8 m  lon=-104.976151 lat=39.719155 props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97555, 39.71924], [-104.97647, 39.71954])
+  3L           28.2 m  lon=-104.976151 lat=39.719155 props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97591, 39.71935], [-104.97647, 39.71954])
+  3L           27.6 m  lon=-104.977024 lat=39.719506 props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97647, 39.71954], [-104.97684, 39.71971])
+  83D          27.6 m  lon=-104.977024 lat=39.719506 props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97647, 39.71954], [-104.97684, 39.71971])
+  83L          27.6 m  lon=-104.977024 lat=39.719506 props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97647, 39.71954], [-104.97684, 39.71971])
+  3L           27.4 m  lon=-104.982650 lat=39.722949 props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+  83D          27.4 m  lon=-104.982650 lat=39.722949 props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+
+=== REVERSE sheet-4.geojson bus+bus-pair (drawn vertex -> GTFS) ===
+drawnVerticesInBbox(carrying-counted)=7126 median=1.1 mean=2.2 p90=6.3 max=27.0 >20m=10 noGtfsRoutes=[]
+ buckets: <=5m:6040 5-15m:1059 15-30m:27 30-60m:0 60-120m:0 >120m:0
+ worst 20 drawn points:
+  FreeRide     27.0 m  lon=-105.002689 lat=39.754880 props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3} nearestGtfsSeg=([-105.00290269978402, 39.75505892008639], [-105.003, 39.75502])
+  1            22.3 m  lon=-105.013362 lat=39.740500 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  10           22.3 m  lon=-105.013362 lat=39.740500 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  23           22.3 m  lon=-105.013362 lat=39.740500 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  FreeRide     21.7 m  lon=-105.002741 lat=39.754909 props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3} nearestGtfsSeg=([-105.00290269978402, 39.75505892008639], [-105.003, 39.75502])
+  1            20.9 m  lon=-105.013377 lat=39.740487 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  10           20.9 m  lon=-105.013377 lat=39.740487 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  23           20.9 m  lon=-105.013377 lat=39.740487 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  0            20.3 m  lon=-104.989633 lat=39.701720 props={"kind":"bus","cls":"c15","routes":"0","n":1,"hw":13} nearestGtfsSeg=([-104.98928, 39.70195], [-104.98991, 39.70187])
+  0            20.3 m  lon=-104.989633 lat=39.701720 props={"kind":"bus","cls":"c15","routes":"0","n":1,"hw":13} nearestGtfsSeg=([-104.98928, 39.70195], [-104.98991, 39.70187])
+  FreeRide     16.8 m  lon=-105.002797 lat=39.754932 props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3} nearestGtfsSeg=([-105.00290269978402, 39.75505892008639], [-105.003, 39.75502])
+  1            16.4 m  lon=-105.013426 lat=39.740455 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  10           16.4 m  lon=-105.013426 lat=39.740455 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  23           16.4 m  lon=-105.013426 lat=39.740455 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  1            16.4 m  lon=-105.013426 lat=39.740455 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  10           16.4 m  lon=-105.013426 lat=39.740455 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  23           16.4 m  lon=-105.013426 lat=39.740455 props={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  1            16.4 m  lon=-105.013426 lat=39.740455 props={"kind":"bus","cls":"c30","routes":"1, 10, 23","n":3,"hw":20} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  10           16.4 m  lon=-105.013426 lat=39.740455 props={"kind":"bus","cls":"c30","routes":"1, 10, 23","n":3,"hw":20} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+  23           16.4 m  lon=-105.013426 lat=39.740455 props={"kind":"bus","cls":"c30","routes":"1, 10, 23","n":3,"hw":20} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+
+=== routes with points in bbox ===
+ 0	n=145
+ 0L	n=78
+ 1	n=130
+ 10	n=194
+ 11	n=41
+ 116X	n=73
+ 12	n=68
+ 120X	n=136
+ 14	n=17
+ 15	n=110
+ 15L	n=74
+ 16	n=85
+ 19	n=117
+ 20	n=176
+ 23	n=111
+ 24	n=7
+ 28	n=95
+ 3	n=59
+ 32	n=78
+ 38	n=123
+ 3L	n=71
+ 4	n=36
+ 43	n=87
+ 44	n=72
+ 48	n=82
+ 52	n=146
+ 6	n=248
+ 7	n=4
+ 8	n=105
+ 83D	n=76
+ 83L	n=132
+ 9	n=103
+ ART	n=113
+ CV	n=73
+ EV	n=78
+ FF	n=250
+ FreeRide	n=43
+ LD1	n=134
+ LX2	n=143
+ MetroRide	n=33
+ PD	n=56
+ RX	n=179

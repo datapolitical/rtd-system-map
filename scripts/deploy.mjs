@@ -123,6 +123,18 @@ export async function ignoredUnderPublic(root = ROOT) {
   return out;
 }
 
+// Does HEAD match what GitHub has? Locally it must be exactly origin/<branch>.
+// In GitHub Actions the build takes 8-15 minutes and main moves meanwhile, so
+// a HEAD that is an ancestor of origin/<branch> is accepted: the run deploys
+// the commit it was dispatched for, and a later step checks the live site
+// serves that commit. `isAncestor(sha, remote)` is injected for testing.
+export function judgeHeadAgainstRemote({ sha, remote, branch, inActions = false, isAncestor = () => false }) {
+  if (remote === sha) return { ok: true };
+  if (!remote) return { ok: false, why: `origin has no branch ${branch}; push it first` };
+  if (inActions && isAncestor(sha, remote)) return { ok: true };
+  return { ok: false, why: `HEAD ${sha.slice(0, 10)} is not origin/${branch} ${remote.slice(0, 10)}; push first, or pull if behind` };
+}
+
 async function main() {
   const args = new Set(process.argv.slice(2));
   const allowDirty = args.has('--allow-dirty');
@@ -148,12 +160,23 @@ async function main() {
   } catch {
     // no such branch on GitHub
   }
-  if (remote !== sha) {
-    const why = remote
-      ? `HEAD ${sha.slice(0, 10)} is not origin/${branch} ${remote.slice(0, 10)}; push first, or pull if behind`
-      : `origin has no branch ${branch}; push it first`;
-    if (dryRun) console.warn(`Would not deploy: ${why} (dry run, carrying on)`);
-    else fail(why);
+  const verdict = judgeHeadAgainstRemote({
+    sha,
+    remote,
+    branch,
+    inActions: process.env.GITHUB_ACTIONS === 'true',
+    isAncestor: (a, b) => {
+      try {
+        execFileSync('git', ['merge-base', '--is-ancestor', a, b], { cwd: ROOT, stdio: 'ignore' });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  });
+  if (!verdict.ok) {
+    if (dryRun) console.warn(`Would not deploy: ${verdict.why} (dry run, carrying on)`);
+    else fail(verdict.why);
   }
 
   // 3. Nothing stray goes to the live site.

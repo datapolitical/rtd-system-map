@@ -113,9 +113,9 @@ test('a feed that fails keeps its last good data and is named in the problem', a
 
 test('messages carry the schema version and the whole state; a tick carries none of it', () => {
   const state = { ...emptyState(), seq: 4, at: 1, vehicles: { at: T, list: [] }, alerts: { at: T, list: [] } };
-  const m = message(state, 'update');
-  assert.equal(m.v, 1);
-  assert.equal(m.kind, 'update');
+  const m = message(state, 'snapshot');
+  assert.equal(m.v, 2);
+  assert.equal(m.kind, 'snapshot');
   assert.equal(m.seq, 4);
   assert.deepEqual(m.vehicles, { at: T, list: [] });
   assert.deepEqual(Object.keys(tick(state)), ['v', 'kind', 'seq', 'at']);
@@ -241,12 +241,12 @@ test('predictions are filed by stop, soonest first; a skipped call or a cancelle
 test('a watching page is sent its own stops and nothing else', () => {
   const index = predictionsByStop(feed([update('t1', '15', [call('A', T + 120), call('B', T + 300)]), update('t2', '0', [call('Z', T + 60)])]));
   const m = stopsMessage(index, ['A', 'nowhere'], 5000);
-  assert.deepEqual(m, { v: 1, kind: 'stops', at: 5000, feed: T, stops: { A: { times: [['t1', T + 120, '15']] } } });
+  assert.deepEqual(m, { v: 2, kind: 'stops', at: 5000, feed: T, stops: { A: { times: [['t1', T + 120, '15']] } } });
   assert.ok(!JSON.stringify(m).includes('t2'), "another page's stop is not sent");
 });
 
 test('a feed that cannot be read is said, not sent as empty predictions', () => {
-  assert.deepEqual(stopsMessage(null, ['A'], 5000), { v: 1, kind: 'stops', at: 5000, problem: true });
+  assert.deepEqual(stopsMessage(null, ['A'], 5000), { v: 2, kind: 'stops', at: 5000, problem: true });
 });
 
 test('alertsFrom keeps which routes an alert names by themselves (not by trip, stop or direction)', () => {

@@ -1,0 +1,120 @@
+// A line letter's disc ("badge") takes the line's casing as its rim where the light theme cases the
+// line, so a disc kept in RTD's pale colour still stands off the pale ground (DESIGN.md, "Quality
+// floor"; CLAUDE.md, zero maintenance: the rim is derived from railInk, never a named colour).
+// No RTD route, colour or letter is named here: the reference colours below are the map's
+// documented range, and the rule is read from the style.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { evaluate } from '../public/js/evaluate.js';
+import { contrast } from '../public/js/color.js';
+import { BADGE_CASING_RIM, BADGE_RIM, FADE, PALETTES, mix, railInk, sheetStyle } from '../public/js/sheets/style.js';
+
+// One colour the light theme must case (a pale hue) and one it need not (a dark hue).
+const PALE = '#C4D600';
+const DARK = '#552683';
+const NONE = { bus: '', rail: '', busFallbackSheet: -1 };
+
+/** The icon-halo-color (the disc's rim) each line's letter disc is painted with, per layer. */
+function badgeRims(theme, color, route, state = NONE) {
+  const style = sheetStyle(theme, [], [color], { continuous: true });
+  const out = {};
+  for (const [name, re] of [['letter', /^letter-\d/], ['letter-chip', /^letter-chip-/]]) {
+    const layer = style.layers.find((l) => l.type === 'symbol' && re.test(l.id));
+    assert.ok(layer, `${theme}: the ${name} layer is there`);
+    out[name] = evaluate(layer.paint['icon-halo-color'], { zoom: 14, props: { kind: 'letter', route, color }, state });
+  }
+  return out;
+}
+
+test('a cased line\'s letter discs take the line casing as their rim; a line with no casing keeps the ground rim', () => {
+  const c = PALETTES.light;
+  const paleInk = railInk('light', PALE);
+  const darkInk = railInk('light', DARK);
+  assert.ok(paleInk.casing, `${PALE} is a colour the light theme cases`);
+  assert.equal(darkInk.casing, null, `${DARK} needs no casing in the light`);
+  assert.notEqual(paleInk.casing, c.ground, 'the casing is not the ground');
+
+  const pale = badgeRims('light', PALE, 'X');
+  const dark = badgeRims('light', DARK, 'Y');
+  for (const name of ['letter', 'letter-chip']) {
+    assert.equal(pale[name], paleInk.casing, `${name}: the pale disc is rimmed with the line casing`);
+    assert.equal(dark[name], c.ground, `${name}: the dark disc keeps the ground as its rim`);
+  }
+});
+
+test('in the dark theme every letter disc keeps the ground rim (nothing is cased there)', () => {
+  const c = PALETTES.dark;
+  assert.equal(railInk('dark', PALE).casing, null, 'the light theme\'s casing is gone in the dark');
+  for (const name of ['letter', 'letter-chip']) {
+    assert.equal(badgeRims('dark', PALE, 'X')[name], c.ground, `${name}: the pale disc keeps the ground rim in dark`);
+    assert.equal(badgeRims('dark', DARK, 'Y')[name], c.ground, `${name}: the dark disc keeps the ground rim in dark`);
+  }
+});
+
+test('the rim fades with its line off a pick, so a faded disc is not ringed at full strength', () => {
+  const c = PALETTES.light;
+  const casing = railInk('light', PALE).casing;
+  const faded = mix(casing, c.ground, FADE.line);
+  const onRail = badgeRims('light', PALE, 'Q', { ...NONE, rail: 'Q' });
+  const offRail = badgeRims('light', PALE, 'Z', { ...NONE, rail: 'Q' });
+  const offBus = badgeRims('light', PALE, 'Z', { ...NONE, bus: '15' });
+  for (const name of ['letter', 'letter-chip']) {
+    assert.equal(onRail[name], casing, `${name}: the picked line keeps the full casing`);
+    assert.equal(offRail[name], faded, `${name}: another picked rail line fades the rim with its line`);
+    assert.equal(offBus[name], faded, `${name}: a picked bus fades the rim with the rail lines`);
+  }
+});
+
+/** The icon-halo-width (or circle-stroke-width) each disc layer is painted with. */
+function badgeRimWidths(theme, color, route) {
+  const cont = sheetStyle(theme, [], [color], { continuous: true });
+  const out = {};
+  for (const [name, re, prop] of [['letter', /^letter-\d/, 'icon-halo-width'], ['letter-chip', /^letter-chip-/, 'icon-halo-width']]) {
+    const layer = cont.layers.find((l) => l.type === 'symbol' && re.test(l.id));
+    assert.ok(layer, `${theme}: the ${name} layer is there`);
+    out[name] = evaluate(layer.paint[prop], { zoom: 14, props: { kind: 'letter', route, color }, state: NONE });
+  }
+  const flat = sheetStyle(theme, [], [color], { continuous: false });
+  for (const [name, id, prop] of [['letter-square', 'letter-square-2', 'icon-halo-width'], ['letter-disc', 'letter-disc-2', 'circle-stroke-width']]) {
+    const layer = flat.layers.find((l) => l.id === id);
+    assert.ok(layer, `${theme}: the ${name} layer is there`);
+    out[name] = evaluate(layer.paint[prop], { zoom: 14, props: { kind: 'letter', route, color }, state: NONE });
+  }
+  return out;
+}
+
+test('a cased disc rim is wide enough to stay solid: the casing band survives antialiasing', () => {
+  // The SDF feather eats about a pixel at each edge of the halo, so a 1.5 px halo left
+  // a one-device-pixel blended edge on the small chips (under 3:1 against every light
+  // ground, caught on rendered pixels at Union Station). The casing rim must therefore
+  // be wider than the ground rim, by enough that a solid band of the casing colour --
+  // itself 3:1 or better against every light ground -- remains.
+  assert.ok(BADGE_CASING_RIM >= BADGE_RIM + 1, `casing rim ${BADGE_CASING_RIM} leaves a solid band past the ${BADGE_RIM} px ground rim`);
+  const c = PALETTES.light;
+  const grounds = [c.ground, c.water, c.park, c.landmark, c.freeway, c.road, c.street, c.building, c.hall];
+  const casing = railInk('light', PALE).casing;
+  for (const g of grounds) assert.ok(contrast(casing, g) >= 3, `the casing ${casing} stands 3:1 against ${g}`);
+  const pale = badgeRimWidths('light', PALE, 'X');
+  const dark = badgeRimWidths('light', DARK, 'Y');
+  for (const name of ['letter', 'letter-chip', 'letter-square', 'letter-disc']) {
+    assert.equal(pale[name], BADGE_CASING_RIM, `${name}: a cased disc takes the wide casing rim`);
+    assert.equal(dark[name], BADGE_RIM, `${name}: an uncased disc keeps the ground rim`);
+  }
+});
+
+test('in the dark theme no disc takes the wide rim (nothing is cased there)', () => {
+  for (const name of ['letter', 'letter-chip', 'letter-square', 'letter-disc']) {
+    assert.equal(badgeRimWidths('dark', PALE, 'X')[name], BADGE_RIM, `${name}: dark keeps the ground rim`);
+  }
+});
+
+test('the disc distance field has room for the widest halo, so the rim is not clipped', () => {
+  // discImage (main.js) rasterises the SDF at twice screen size with padding around
+  // the edge; a canvas that ends inside the halo clips the rim to a blended edge.
+  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  const m = /const side = Math\.ceil\(2 \* r \+ (\d+)\)/.exec(main);
+  assert.ok(m, 'the disc canvas padding is in main.js');
+  const padCss = Number(m[1]) / 2 / 2; // image px at 2x, half each side, in CSS px
+  assert.ok(padCss >= BADGE_CASING_RIM, `the canvas leaves ${padCss} CSS px of field past the edge, enough for the ${BADGE_CASING_RIM} px rim`);
+});

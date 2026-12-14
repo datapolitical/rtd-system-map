@@ -1,0 +1,228 @@
+{
+ "server": "A-cold200",
+ "browser": "webkit",
+ "url": "http://127.0.0.1:8790/",
+ "viewport": "390x844",
+ "deviceScaleFactor": 2,
+ "colorScheme": "light",
+ "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+ "glArgs": [],
+ "throttle": "off (local unthrottled)",
+ "ranAt": "2026-12-14T19:04:45.455Z",
+ "first": {
+  "label": "first",
+  "timedOut": false,
+  "wallMs": 2309,
+  "screenshot": "A-cold200-webkit-first.png",
+  "nav": {
+   "responseStart": 9,
+   "domContentLoaded": 87,
+   "load": 157,
+   "type": "navigate"
+  },
+  "fcp": 78,
+  "marks": {
+   "main": 142,
+   "map-made": 240,
+   "load": 540,
+   "idle": 567
+  },
+  "readyInit": 540,
+  "idleInit": 567,
+  "controlled": true,
+  "swControllerScript": "http://127.0.0.1:8790/sw.js",
+  "loadingVisible": null,
+  "posterPresent": false,
+  "theme": "light",
+  "screen": "390x844@2",
+  "href": "http://127.0.0.1:8790/",
+  "readyMs": 540,
+  "pmtilesByStatusPageSide": {
+   "200": 13
+  },
+  "pmtilesResponses": [
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 200,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedSample": [],
+  "cachesAfterWait": {
+   "sheets-state": {
+    "n": 1,
+    "hasRoot": false,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-p-mxnn6g4ggxtw": {
+    "n": 37,
+    "hasRoot": true,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   }
+  }
+ },
+ "return": {
+  "label": "return",
+  "timedOut": false,
+  "wallMs": 2296,
+  "screenshot": "A-cold200-webkit-return.png",
+  "nav": {
+   "responseStart": 1,
+   "domContentLoaded": 39,
+   "load": 39,
+   "type": "navigate"
+  },
+  "fcp": 385,
+  "marks": {
+   "main": 71,
+   "map-made": 167,
+   "load": 648,
+   "idle": 676
+  },
+  "readyInit": 649,
+  "idleInit": 676,
+  "controlled": true,
+  "swControllerScript": "http://127.0.0.1:8790/sw.js",
+  "loadingVisible": null,
+  "posterPresent": false,
+  "theme": "light",
+  "screen": "390x844@2",
+  "href": "http://127.0.0.1:8790/",
+  "readyMs": 648,
+  "pmtilesByStatusPageSide": {
+   "206": 13
+  },
+  "pmtilesResponses": [
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedSample": [],
+  "caches": {
+   "sheets-state": {
+    "n": 2,
+    "hasRoot": false,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-p-mxnn6g4ggxtw": {
+    "n": 38,
+    "hasRoot": true,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-pmtiles-ranges-v1": {
+    "n": 13,
+    "hasRoot": false,
+    "pmtilesRanges": 13,
+    "sheetPmtilesSample": [
+     "http://127.0.0.1:8790/tiles/sheet-1-overview-217174177b71.pmtiles?__range=bytes%3D0-16383",
+     "http://127.0.0.1:8790/tiles/sheet-1-overview-217174177b71.pmtiles?__range=bytes%3D185975-225500",
+     "http://127.0.0.1:8790/tiles/sheet-1-overview-217174177b71.pmtiles?__range=bytes%3D251264-267660"
+    ]
+   }
+  }
+ }
+}

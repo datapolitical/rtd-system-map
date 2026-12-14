@@ -25,6 +25,7 @@ import { openModel, pageSources } from '../drawn/model.mjs';
 import { runChecks } from '../checks/run.mjs';
 import { KINDS, metres, plant } from './plant.mjs';
 import { coverageSummary, coverageMarkdown } from './summary.mjs';
+import { runStability, stabilitySummary, stabilityMarkdown } from './stability.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -201,11 +202,19 @@ async function main() {
   fs.writeFileSync(path.join(outDir, 'recall.json'), JSON.stringify({ generated: new Date().toISOString(), seed: Number(seed), per: Number(per), results }, null, 2));
   fs.writeFileSync(path.join(outDir, 'recall.txt'), `${lines.join('\n')}\n`);
   const coverage = coverageSummary(results);
-  const markdown = coverageMarkdown(coverage);
-  fs.writeFileSync(path.join(outDir, 'coverage.json'), `${JSON.stringify(coverage, null, 2)}\n`);
+  // The stability tier: induced and clean records for the kinds the
+  // settled-frame checks cannot see (qa/recall/stability.mjs). It never
+  // changes the ratchet below; it reports its own denominators.
+  const stability = stabilitySummary(runStability());
+  const markdown = `${coverageMarkdown(coverage)}\n${stabilityMarkdown(stability)}`;
+  fs.writeFileSync(path.join(outDir, 'coverage.json'), `${JSON.stringify({ ...coverage, stability }, null, 2)}\n`);
+  fs.writeFileSync(path.join(outDir, 'stability.json'), `${JSON.stringify(stability, null, 2)}\n`);
   fs.writeFileSync(path.join(outDir, 'coverage.md'), markdown);
   console.log(`\n${markdown}`);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);
+
+  const retired = JSON.parse(fs.readFileSync(path.join(HERE, 'finds.json'), 'utf8')).finds.filter((f) => f.unscored);
+  if (retired.length) console.log(`\n${retired.length} finds in finds.json are not scored and carry why (unscored, #593)`);
 
   // The ratchet: nothing baseline.json had caught may be missed now.
   const now = {};

@@ -9,6 +9,8 @@
 // rounded, so the map looks drawn on purpose (DESIGN.md, "It looks
 // designed").
 
+import { RAIL_WEIGHTS, improveOrders, scoreOrders } from './lineorder.mjs';
+
 // Lines this close are on the same track (RTD's lines run 0 to 15 m apart).
 const SHARED_METERS = 20;
 // Points are compared this often along each line.
@@ -99,7 +101,7 @@ const STATION_CLEAR_PX = 16;
  * `stations` are [lon, lat] points no line is eased past, and letters keep
  * off.
  */
-export function sharedTrack(features, stations = []) {
+export function sharedTrack(features, stations = [], { orderWeights = RAIL_WEIGHTS, orderPass = true } = {}) {
   const origin = centerOf(features);
   const project = ([lon, lat]) => [(lon - origin[0]) * origin.kx, (lat - origin[1]) * origin.ky];
   const unproject = ([x, y]) => [round(x / origin.kx + origin[0]), round(y / origin.ky + origin[1])];
@@ -203,6 +205,7 @@ export function sharedTrack(features, stations = []) {
       }
       run.place = place;
     }
+    place.corridor = corridor;
     place.score = new Map(place.routes.map((route) => [route, sideScore(lines.find((l) => l.route === route), corridor)]));
     place.left = new Map();
   }
@@ -242,6 +245,143 @@ export function sharedTrack(features, stations = []) {
     const rank = (x) => place.routes.filter((y) => y !== x && leftOf(y, x)).length;
     place.order = [...place.routes].sort((a, b) => rank(a) - rank(b) || place.score.get(a) - place.score.get(b) || a.localeCompare(b));
   }
+
+  // Whole-network ordering (issue #16, LOOM's idea): the per-pair ranking
+  // above orders each linked group of places on its own. Now order the
+  // whole network at once -- each place a bundle, each handover between
+  // consecutive places along a line a node -- and hill-climb the orders
+  // against LOOM's penalty before slots are assigned. Rail runs at
+  // 0 / 0 / 1 (lineorder.mjs): separations may fall, crossings may not
+  // rise, and a line ending at a place stays at its edge (no-stubs).
+  // `orderScore` on the return value carries the before/after penalty.
+  //
+  // All of this is read in each place's frame, not a line's part direction:
+  // a place's runs all point along its corridor, so the neighbour past its
+  // start (end) is a run's `before` (`after`) when the run runs unflipped
+  // along its part and its `after` (`before`) when it was turned round to
+  // point along the corridor. `past(run, end)` is that neighbour. Reading
+  // before/after directly would mix a place's two ends for a line drawn
+  // the other way round, and lines drawn opposite ways along the same
+  // track would never meet at a handover.
+  const past = (run, end) => ((end === 'start' ? run.flipped : !run.flipped) ? run.after : run.before);
+  const orderBundles = places.map((place, id) => ({
+    id,
+    order: [...place.order],
+    // A line with no run past a place's start (end) ends there; the lines
+    // running on past that end are those with a run past it.
+    terminating: place.routes.flatMap((route) => {
+      const mine = place.runs.filter((r) => r.line.route === route);
+      return ['start', 'end'].flatMap((end) =>
+        mine.some((r) => !past(r, end))
+          ? [
+              {
+                line: route,
+                continuing: place.routes.filter((other) => other !== route && place.runs.some((r) => r.line.route === other && past(r, end))),
+              },
+            ]
+          : [],
+      );
+    }),
+  }));
+  const placeId = new Map(places.map((place, id) => [place, id]));
+  // The next place past an end of a place along a line, walking away from
+  // the place through any runs in between, and which end of that place
+  // faces back. `direct` when nothing runs in between.
+  const nextPlace = (run, end) => {
+    let prev = run;
+    let current = past(run, end);
+    let direct = true;
+    while (current && !current.place) {
+      direct = false;
+      const next = current.after === prev ? current.before : current.after;
+      prev = current;
+      current = next;
+    }
+    if (!current || current.place === run.place) return null;
+    return { place: current.place, end: past(current, 'start') === prev ? 'start' : 'end', direct };
+  };
+  // A junction is an unordered pair of place ends facing each other along
+  // at least one line. The same junction is found from each side, by
+  // lines drawn either way round, and merges into one handover whose
+  // lines are every line running on across it.
+  const junctions = new Map();
+  for (const [pid, place] of places.entries()) {
+    for (const end of ['start', 'end']) {
+      for (const route of place.routes) {
+        for (const run of place.runs.filter((r) => r.line.route === route)) {
+          const next = nextPlace(run, end);
+          if (!next) continue;
+          const sides = [
+            [pid, end],
+            [placeId.get(next.place), next.end],
+          ].sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1));
+          const key = sides.map(([id, e]) => `${id}:${e}`).join('|');
+          const junction = junctions.get(key) ?? { sides, lines: new Set(), direct: true };
+          junction.lines.add(route);
+          junction.direct = junction.direct && next.direct;
+          junctions.set(key, junction);
+        }
+      }
+    }
+  }
+  const lineOf = (route) => lines.find((l) => l.route === route);
+  // Which side of a place's corridor a line's track goes past one end of
+  // it: +1 right, -1 left, 0 straight on (or nowhere past that end). A
+  // score within 0.2 of straight on is straight on: a corridor's end can
+  // sit a few metres up one line's branch, which tips every other line's
+  // score a little, and a line going straight should not read as leaving
+  // to that side.
+  const sidePast = (place, end, route) => {
+    const score = sideScoreAt(lineOf(route), place.corridor, end === 'end', { minMeters: 200, dirMeters: 1000 });
+    return Math.abs(score) > 0.2 ? Math.sign(score) : 0;
+  };
+  const orderHandovers = [];
+  for (const { sides, lines: continuing, direct } of junctions.values()) {
+    const [[pid, pend], [qid, qend]] = sides;
+    // Going from the first place to the second: the second's order reads
+    // reversed in the first's frame when exactly one of them points along
+    // the way (its facing end is its corridor end for the first, its
+    // corridor start for the second). The same either way round.
+    const sense = (pend === 'end') === (qend === 'start') ? 1 : -1;
+    // A line of either place that runs past the facing end without
+    // running on across the junction leaves toward that side there: a
+    // fork crossing at this node (lineorder's exit scoring).
+    const exits = [];
+    for (const [place, end, at] of [
+      [places[pid], pend, 'a'],
+      [places[qid], qend, 'b'],
+    ]) {
+      for (const route of place.routes) {
+        if (continuing.has(route)) continue;
+        if (!place.runs.some((r) => r.line.route === route && past(r, end))) continue;
+        const side = sidePast(place, end, route);
+        if (side) exits.push(at === 'b' ? { line: route, side, at } : { line: route, side });
+      }
+    }
+    orderHandovers.push({ a: pid, b: qid, sense, kind: direct ? 'together' : 'apart', lines: [...continuing], exits });
+  }
+  // A place end no line runs on to another place past: the pack fans out
+  // there. Lines running on past it are exits in their own right, scored
+  // against each other at a fan-out handover with no bundle beyond.
+  const fanned = new Set([...junctions.values()].flatMap(({ sides }) => sides.map(([id, end]) => `${id}:${end}`)));
+  for (const [pid, place] of places.entries()) {
+    for (const end of ['start', 'end']) {
+      if (fanned.has(`${pid}:${end}`)) continue;
+      const pastRoutes = place.routes.filter((route) => place.runs.some((r) => r.line.route === route && past(r, end)));
+      if (pastRoutes.length < 2) continue;
+      const exits = pastRoutes.map((route) => ({ line: route, side: sidePast(place, end, route) })).filter((e) => e.side);
+      if (exits.length) orderHandovers.push({ a: pid, b: null, sense: 1, kind: 'apart', lines: pastRoutes, exits });
+    }
+  }
+  const orderStarted = performance.now();
+  const orderScore = { before: scoreOrders(orderBundles, orderHandovers, orderWeights), after: null, moves: 0, ms: 0 };
+  if (orderPass && places.length) {
+    const improved = improveOrders(orderBundles, orderHandovers, orderWeights);
+    improved.orders.forEach((order, id) => Object.assign(places[id], { order }));
+    orderScore.after = improved.after;
+    orderScore.moves = improved.moves;
+  } else orderScore.after = orderScore.before;
+  orderScore.ms = Math.round((performance.now() - orderStarted) * 10) / 10;
 
   for (const run of runs) {
     const members = run.place?.order;
@@ -313,7 +453,7 @@ export function sharedTrack(features, stations = []) {
       },
     };
   });
-  return { pieces, letters };
+  return { pieces, letters, orderScore };
 }
 
 // Lines that end side by side end together (DESIGN.md, "Shared track"). Each
@@ -739,28 +879,35 @@ function inPieces(points, slots) {
 // positive is right of the corridor's direction, negative left. A line that
 // runs both ways past an end (a spur, say) scores near zero there.
 function sideScore(line, corridor) {
-  let score = 0;
-  const ends = [
-    { at: corridor.at(-1), dir: direction(corridor, true), out: 1 },
-    { at: corridor[0], dir: direction(corridor, false), out: -1 },
-  ];
-  for (const { at, dir, out } of ends) {
-    let sum = 0;
-    let n = 0;
-    for (const part of line.parts) {
-      for (const p of part) {
-        const v = [p[0] - at[0], p[1] - at[1]];
-        const d = Math.hypot(...v);
-        // Past this end, off the shared track.
-        if (d < SHARED_METERS * 2 || d > LOOK_METERS || (v[0] * dir[0] + v[1] * dir[1]) * out <= 0) continue;
-        // Cross product: positive when the point is to the left.
-        sum += (dir[0] * v[1] - dir[1] * v[0]) / d;
-        n++;
-      }
+  return sideScoreAt(line, corridor, true) + sideScoreAt(line, corridor, false);
+}
+
+// The same, past one end only (`atEnd` for the corridor's end, otherwise
+// its start): 0 when nothing of the line's track runs past that end. The
+// two ends are kept apart because a line may leave to the left past one
+// end and to the right past the other, which a sum over both would cancel.
+// `minMeters`/`dirMeters` look further past the end and measure the
+// corridor's direction over a longer stretch: a corridor's end can sit a
+// few metres up one line's branch, and points just past it would read
+// every other line as leaving the other way.
+function sideScoreAt(line, corridor, atEnd, { minMeters = SHARED_METERS * 2, dirMeters = 200 } = {}) {
+  const at = atEnd ? corridor.at(-1) : corridor[0];
+  const dir = directionOver(corridor, atEnd, dirMeters);
+  const out = atEnd ? 1 : -1;
+  let sum = 0;
+  let n = 0;
+  for (const part of line.parts) {
+    for (const p of part) {
+      const v = [p[0] - at[0], p[1] - at[1]];
+      const d = Math.hypot(...v);
+      // Past this end, off the shared track.
+      if (d < minMeters || d > LOOK_METERS || (v[0] * dir[0] + v[1] * dir[1]) * out <= 0) continue;
+      // Cross product: positive when the point is to the left.
+      sum += (dir[0] * v[1] - dir[1] * v[0]) / d;
+      n++;
     }
-    if (n) score -= sum / n;
   }
-  return score;
+  return n ? -sum / n : 0;
 }
 
 // Whether two runs come within shared-track distance of each other. Every
@@ -1051,9 +1198,14 @@ function metersAlong(path) {
 
 // The unit direction at the end (or start) of a piece, over its last 200 m.
 function direction(points, atEnd) {
+  return directionOver(points, atEnd, 200);
+}
+
+// The same, over `meters` instead of the last 200 m.
+function directionOver(points, atEnd, meters) {
   const pts = atEnd ? points : [...points].reverse();
   const end = pts.at(-1);
-  const back = pointAlong([...pts].reverse(), 200);
+  const back = pointAlong([...pts].reverse(), meters);
   const v = atEnd ? [end[0] - back[0], end[1] - back[1]] : [back[0] - end[0], back[1] - end[1]];
   const len = Math.hypot(...v) || 1;
   return [v[0] / len, v[1] / len];

@@ -21,13 +21,21 @@ export function labelFar(records, config) {
         const cx = mk.box[0] + mk.box[2] / 2, cy = mk.box[1] + mk.box[3] / 2, b = lab.box;
         slip = Math.min(Math.max(0, b[0] - cx, cx - (b[0] + b[2])), Math.max(0, b[1] - cy, cy - (b[1] + b[3])));
       }
-      const nearer = other < dist * c.nearestOther, far = dist > max && (usual == null || dist > usual * c.relative) && (slip == null || slip >= c.slipPx);
+      // #685: nearer-other alone faults a name at the view's usual gap beside a thick trunk
+      // (neighbouring bars a few px apart at the district zoom; the name's own gap is the
+      // drawing's width, notes/detect-run.md). Nearer counts only past the usual gap too;
+      // with too few names to judge the usual gap it counts as before.
+      const nearer = other < dist * c.nearestOther && (usual == null || dist > usual * c.relative), far = dist > max && (usual == null || dist > usual * c.relative) && (slip == null || slip >= c.slipPx);
       if (!nearer && !far) continue;
       const pad = c.leaderPx, b = lab.box;
       const leader = pointers.some((p) => p.box[0] < b[0] + b[2] + pad && p.box[0] + p.box[2] > b[0] - pad && p.box[1] < b[1] + b[3] + pad && p.box[1] + p.box[3] > b[1] - pad);
+      // A pointing far-end name (#579) stands where its line leaves the frame, far from its
+      // mark by design, with its arrow beside it as the leader line that ties it to its line:
+      // judged by pixels it reads as its line's (#685), so a leader settles the distance.
+      if (leader) continue;
       out.push(make(rec, config, {
         kind: 'label-far', rule: 'LB-03', severity: nearer ? 'fault' : 'note', level: nearer ? 'nearer-other' : 'far', target: targetOf(rec, lab),
-        text: `"${squash(lab.text)}" has its box ${dist.toFixed(0)} px from its own mark${usual != null ? ` (the usual gap in this view is ${usual.toFixed(0)} px)` : ''}${nearer ? `, and ${other.toFixed(0)} px from another station's mark` : ''}${leader ? ', with a pointer beside it' : ''}.`,
+        text: `"${squash(lab.text)}" has its box ${dist.toFixed(0)} px from its own mark${usual != null ? ` (the usual gap in this view is ${usual.toFixed(0)} px)` : ''}${nearer ? `, and ${other.toFixed(0)} px from another station's mark` : ''}.`,
         measure: { own: dist, usual, other: Number.isFinite(other) ? other : null, slip, leader }, threshold: { maxPx: max }, box: lab.box, extra: { leader },
       }));
     }

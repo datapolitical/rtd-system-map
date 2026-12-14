@@ -1,7 +1,7 @@
 // #366: Live's alert marks never sit on a name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { candidates, chooseOffset, boxAt, HALF, HOME, TAG, nameLayerIds, placeAlerts, settleMarks, VEHICLE_LAYERS } from '../public/js/live-places.js';
+import { candidates, chooseOffset, boxAt, HALF, AIR, HOME, TAG, nameLayerIds, placeAlerts, settleMarks, VEHICLE_LAYERS } from '../public/js/live-places.js';
 
 const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
@@ -23,8 +23,18 @@ test('a mark is kept as near its corner as it can be', () => {
   const off = chooseOffset(100, 100, 'closed', (b) => meets(b, name));
   const dist = (o) => Math.hypot(o[0] - HOME.closed[0], o[1] - HOME.closed[1]);
   const tried = candidates('closed');
-  for (const o of tried.slice(0, tried.findIndex((t) => t[0] === off[0] && t[1] === off[1]))) assert.ok(meets(boxAt(100, 100, o, HALF.closed), name), `${o} was clear but passed over`);
+  for (const o of tried.slice(0, tried.findIndex((t) => t[0] === off[0] && t[1] === off[1]))) assert.ok(meets(boxAt(100, 100, o, HALF.closed + AIR), name), `${o} was clear but passed over`);
   assert.ok(dist(off) <= 40);
+});
+
+test('a mark never even touches a name it could sit flush against (#445)', () => {
+  // The closed mark's home box ends at x=119; a name starting there is touched, not met.
+  const name = [119, 70, 200, 110];
+  assert.equal(meets(boxAt(100, 100, HOME.closed, HALF.closed), name), false, 'flush at home, by the old test');
+  const off = chooseOffset(100, 100, 'closed', (b) => meets(b, name));
+  assert.ok(off);
+  assert.notDeepEqual(off, HOME.closed);
+  assert.equal(meets(boxAt(100, 100, off, HALF.closed + AIR), name), false);
 });
 
 test('a mark with no clear spot within reach is left out, not drawn over a name', () => {

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { unzipSync } from 'fflate';
+import { dirname } from 'node:path';
 import { getBytes } from './http.mjs';
 
 const FILES = [
@@ -13,6 +14,7 @@ const FILES = [
   'trips.txt',
   'stop_times.txt',
   'shapes.txt',
+  'frequencies.txt',
 ];
 
 /**
@@ -23,7 +25,7 @@ export async function loadGtfs(url, cache = null) {
   let bytes = cache && (await readFile(cache).then((b) => new Uint8Array(b), () => null));
   if (!bytes) {
     bytes = await getBytes(url);
-    if (cache) await writeFile(cache, bytes);
+    if (cache) { await mkdir(dirname(cache), { recursive: true }); await writeFile(cache, bytes); }
   }
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   const zipped = unzipSync(bytes, { filter: (f) => FILES.includes(basename(f.name)) });
@@ -104,6 +106,15 @@ export const iso = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
  * A feed can carry the next schedule weeks before it starts, so each kind of
  * day stops looking at the first date that shares no service with the first
  * one found: the schedule in effect, however few of its days are left.
+ * The search is also bounded, per kind of day, by the end of the period in
+ * effect on the build day (and by that kind's own services): a
+ * build in the last days of a period, after that period's last Sunday say,
+ * must not take its first Sunday from the next period (issue #357), while a
+ * same-kind service that ends early must not cut the kind short (the
+ * most-common-pattern rule then picks the period's typical service set).
+ * A kind with no service in effect has no forward search at all: it is
+ * taken from the nearest earlier day with service, still in the period
+ * whose pattern that nearest day carries.
  */
 export function representativeDates(text, today) {
   const calendar = readCsv(text['calendar.txt']);
@@ -112,19 +123,61 @@ export function representativeDates(text, today) {
 
   const feedStart = calendar.map((c) => c.start_date).sort()[0];
   const feedEnd = calendar.map((c) => c.end_date).sort().at(-1);
-  let day = parseYmd(ymd(today) > feedStart ? ymd(today) : feedStart);
+  const anchor = ymd(today) > feedStart ? ymd(today) : feedStart;
+  let day = parseYmd(anchor);
+  // The period in effect on the build day ends when its first service ends.
+  const inEffect = calendar.filter((c) => c.start_date <= anchor && anchor <= c.end_date);
+  // Bounds are per kind of day, from the services that run on that kind and
+  // are in effect on the build day, capped at the end of the period in
+  // effect. That period ends at the end date most in-effect services
+  // share; with no shared date, at the median in-effect end date (the
+  // middle service's end, neither the earliest extra's nor a spanning
+  // service's): a carry-over or late-starting spanning service must not
+  // extend the bound into the next period, a sole late-starting extra
+  // must not shrink it, and a same-kind extra ending early must not cut
+  // its own kind short either (the most-common-pattern rule then picks
+  // the period's typical service set).
+  // A kind with no service in effect gets no forward days (end at the build
+  // day); the backward search below supplies it, never the next period.
+  // With nothing in effect at all, the whole feed is the fallback.
+  const periodEnd = (() => {
+    if (!inEffect.length) return feedEnd;
+    const counts = new Map();
+    for (const c of inEffect) counts.set(c.end_date, (counts.get(c.end_date) ?? 0) + 1);
+    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    if (ranked.length === 1 || ranked[0][1] > ranked[1][1]) return ranked[0][0];
+    const ends = inEffect.map((c) => c.end_date).sort();
+    return ends[Math.floor((ends.length - 1) / 2)];
+  })();
+  const kindBounds = (kind) => {
+    const runs = inEffect.filter((c) => KINDS[kind].some((d) => c[WEEKDAY_FIELDS[d]] === '1'));
+    const latestEnd = runs.map((c) => c.end_date).sort().at(-1);
+    return { end: runs.length ? [latestEnd, periodEnd].sort()[0] : inEffect.length ? anchor : feedEnd };
+  };
+  const bounds = Object.fromEntries(Object.keys(KINDS).map((k) => [k, kindBounds(k)]));
 
-  const patterns = Object.fromEntries(Object.keys(KINDS).map((k) => [k, new Map()]));
-  const current = {};
-  const replaced = new Set();
-  for (let i = 0; i < 56 && ymd(day) <= feedEnd; i++, day = new Date(day.getTime() + 864e5)) {
-    const date = ymd(day);
-    if (exceptions.has(date)) continue;
-    const services = calendar
-      .filter((c) => c.start_date <= date && date <= c.end_date && c[WEEKDAY_FIELDS[day.getUTCDay()]] === '1')
+  const servicesOn = (date, dow) =>
+    calendar
+      .filter((c) => c.start_date <= date && date <= c.end_date && c[WEEKDAY_FIELDS[dow]] === '1')
       .map((c) => c.service_id)
       .sort();
-    const kind = Object.keys(KINDS).find((k) => KINDS[k].includes(day.getUTCDay()));
+  const kindOf = (dow) => Object.keys(KINDS).find((k) => KINDS[k].includes(dow));
+  const patterns = Object.fromEntries(Object.keys(KINDS).map((k) => [k, new Map()]));
+  const note = (kind, date, services) => {
+    const key = services.join(' ');
+    const seen = patterns[kind].get(key) ?? { date, services, days: 0 };
+    seen.days++;
+    patterns[kind].set(key, seen);
+  };
+
+  const current = {};
+  const replaced = new Set();
+  for (let i = 0; i < 56; i++, day = new Date(day.getTime() + 864e5)) {
+    const date = ymd(day);
+    const kind = kindOf(day.getUTCDay());
+    if (date > bounds[kind].end) continue;
+    if (exceptions.has(date)) continue;
+    const services = servicesOn(date, day.getUTCDay());
     if (replaced.has(kind)) continue;
     if (services.length) {
       current[kind] ??= new Set(services);
@@ -132,16 +185,38 @@ export function representativeDates(text, today) {
         replaced.add(kind);
         continue;
       }
+      note(kind, date, services);
     }
-    const key = services.join(' ');
-    const seen = patterns[kind].get(key) ?? { date, services, days: 0 };
-    seen.days++;
-    patterns[kind].set(key, seen);
+  }
+
+  // A kind with no day left in the period (the build is after its last
+  // Sunday, say), or none in effect at all: take the nearest earlier day
+  // that has service for that kind. Nearest, not most common over eight
+  // weeks: a majority vote reaching back can cross into the previous
+  // period, where the carry-over pattern outnumbers the current one.
+  // Only when a period is in effect, so a build after the feed ends still
+  // fails below rather than quietly reusing the last period.
+  const missing = new Set(Object.keys(KINDS).filter((k) => !patterns[k].size));
+  if (inEffect.length && missing.size) {
+    let back = new Date(parseYmd(anchor).getTime() - 864e5);
+    for (; missing.size && ymd(back) >= feedStart; back = new Date(back.getTime() - 864e5)) {
+      const date = ymd(back);
+      if (exceptions.has(date)) continue;
+      const kind = kindOf(back.getUTCDay());
+      if (!missing.has(kind)) continue;
+      const services = servicesOn(date, back.getUTCDay());
+      if (services.length) {
+        note(kind, date, services);
+        missing.delete(kind);
+      }
+    }
   }
 
   return Object.fromEntries(
     Object.entries(patterns).map(([kind, seen]) => {
-      const best = [...seen.values()].sort((a, b) => b.days - a.days)[0];
+      // Most days wins; a tie goes to the smaller service set, the base
+      // service a temporary same-kind extra overlays for part of the period.
+      const best = [...seen.values()].sort((a, b) => b.days - a.days || a.services.length - b.services.length)[0];
       if (!best) throw new Error(`No typical ${kind} found in the GTFS calendar`);
       return [kind, { date: iso(best.date), services: best.services }];
     }),

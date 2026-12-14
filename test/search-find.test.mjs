@@ -17,6 +17,9 @@ const directory = {
     { route: '1', name: 'West 1st Avenue', mode: 'bus', tier: 'every30', wk: 30, goes: [] },
     { route: 'AB', name: 'Boulder / Denver Airport', mode: 'bus', tier: 'hourly', wk: 60, goes: [{ name: 'Downtown Boulder Station' }, { name: 'Denver Airport' }] },
     { route: 'RX', name: 'Brighton Express', mode: 'bus', tier: 'peak', wk: null, goes: [] },
+    // A family RTD draws as one line: the timetable codes riders meet (228A, FF1) are its aliases.
+    { route: '228', name: 'Lafayette / Louisville / Broomfield', mode: 'bus', tier: 'every30', wk: 30, aliases: ['228A', '228F'], goes: [] },
+    { route: 'FF', name: 'Flatiron Flyer', mode: 'bus', tier: 'frequent', wk: 15, aliases: ['FF1', 'FF2'], goes: [] },
   ],
   stations: [
     { id: 89, name: 'Union Station', label: 'Union Station', at: [-105.0007, 39.7536], served: true, lines: 'A E', buses: '15 15L', parking: 0 },
@@ -60,6 +63,32 @@ test('trains come before buses on a tie', () => {
 test('a route is found by name, and by RTD\'s map code for it', () => {
   assert.deepEqual(top('colfax')[0][1].map((x) => x.e.r.route), ['15', '15L']); // the shorter name first
   assert.equal(top('bond')[0][1][0].e.r.route, 'Bound');
+});
+
+// #696: a rider holding a timetable printed with a variant code (228A, FF1) must find the
+// grouped route RTD draws it as, first -- not "Nothing matches".
+test('a published variant code finds its grouped route first (#696)', () => {
+  for (const [q, route] of [['228A', '228'], ['228f', '228'], ['FF1', 'FF'], ['ff2', 'FF'], ['228A Lafayette', '228']]) {
+    const groups = top(q);
+    assert.equal(groups[0][0], 'routes', `${q}: routes lead`);
+    assert.equal(groups[0][1][0].e.r.route, route, `${q}: the ${route} route leads`);
+    assert.equal(find(index, q).routes[0].exact, true, `${q}: an exact code, not a fuzzy match`);
+  }
+  // A code RTD does not publish finds no route.
+  assert.equal(find(index, 'FF9').routes.length, 0);
+});
+
+test('a row found by its variant code says so, and hands that code to the map (#696)', () => {
+  assert.deepEqual(describe(find(index, '228A').routes[0]), {
+    main: 'Lafayette / Louisville / Broomfield',
+    sub: '228A · Every 30 min',
+    label: 'Route 228, Lafayette / Louisville / Broomfield, 228A, Every 30 min',
+    mark: { kind: 'bus', text: '228', color: null },
+  });
+  // The grouped code itself says nothing extra.
+  assert.equal(describe(find(index, '228').routes[0]).sub, 'Every 30 min');
+  const hit = result(find(index, 'FF1').routes[0], index);
+  assert.deepEqual([hit.kind, hit.route, hit.via], ['route', 'FF', 'FF1']);
 });
 
 test('a station\'s whole name leads: the station, then the lines that go there', () => {
@@ -175,7 +204,7 @@ test('a station typed by part of its name leads the routes that match it worse (
   assert.equal(top('nion')[0][1][0].e.s.label, 'Union Station');
 });
 
-const HAVE_REAL = ['directory.json', 'facilities.geojson', 'stops.geojson']
+const HAVE_REAL = ['directory.json', 'facilities.geojson', 'stops.geojson', 'routes.geojson']
   .every((f) => existsSync(new URL(`../public/data/${f}`, import.meta.url)));
 const realSkip = HAVE_REAL ? false : 'public/data is not built here';
 const readReal = (name) => JSON.parse(readFileSync(new URL(`../public/data/${name}`, import.meta.url), 'utf8'));
@@ -206,6 +235,29 @@ test('real stations typed by part of their name lead the lines and buses (#549)'
     const groups = shortList(find(real, q));
     assert.equal(groups[0][0], 'stations', `${q}: stations lead for ${label}`);
     assert.equal(groups[0][1][0].e.s.label, label);
+  }
+});
+
+// #696 on the real build: every variant code the built routes publish
+// (routes.geojson, `gtfs`: "FF1 FF2 ..." for the FF line) finds its grouped route first.
+test('every published variant code on the real build finds its route first (#696)', { skip: realSkip }, () => {
+  const directory = readReal('directory.json');
+  const real = buildIndex({ directory, facilities: readReal('facilities.geojson'), stops: readReal('stops.geojson'), routeFeatures: readReal('routes.geojson').features });
+  const byRoute = new Map(directory.routes.map((r) => [r.route, r]));
+  const published = new Map(); // drawn route -> its GTFS codes, from the built routes
+  for (const f of readReal('routes.geojson').features) {
+    const { route, gtfs } = f.properties;
+    if (!route || !gtfs || !byRoute.has(route)) continue;
+    published.set(route, new Set([...(published.get(route) ?? []), ...String(gtfs).split(/\s+/).filter(Boolean)]));
+  }
+  const variants = [...published].flatMap(([route, codes]) => [...codes]
+    .filter((c) => c !== route && c !== byRoute.get(route).code)
+    .map((code) => [code, route]));
+  assert.ok(variants.length > 0, 'the real build publishes variant codes');
+  for (const [code, route] of variants) {
+    const groups = shortList(find(real, code));
+    assert.equal(groups[0]?.[0], 'routes', `${code}: routes lead`);
+    assert.equal(groups[0][1][0].e.r.route, route, `${code}: the ${route} route leads`);
   }
 });
 

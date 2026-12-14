@@ -5,7 +5,7 @@
 // pixels may differ: two runs a minute apart differed by 0.00%, and with
 // every rail line painted out the view at 11.5 differs by only 2.9%, so a
 // looser 3% would have passed a map with no trains on it. A failure is not
-// a defect by itself: open the report (npm run check:report), look at the
+// a defect by itself: open the report (npm run classic:report), look at the
 // diff, and if the change was meant, refresh the baselines with
 // `npm run check:baselines`. It rewrites every baseline
 // (--update-snapshots=all): Playwright's default rewrites only those

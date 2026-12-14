@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
       # actions/checkout leaves a detached HEAD, and scripts/deploy.mjs
       # refuses to deploy from one; put the same commit on a local main.
       - name: Check out main on a branch
@@ -46,6 +46,8 @@ jobs:
       - name: Count the files the deploy would publish
         run: node scripts/file-count.mjs
       - run: npm ci
+      - name: Build the decision log (not in git)
+        run: npm run decisions
       - name: Build the data (not in git)
         run: npm run build:data
       - name: Deploy to Cloudflare Pages

@@ -35,6 +35,15 @@ test('label-covered: clean name raises nothing; struck and lost levels; short na
   assert.match(f.key, /^label-covered\|1\|/);
 });
 
+test('#581 pixel control: a road struck through a landmark name is caught; a clean landmark passes', () => {
+  const clean = labelCovered([rec([lab({ cls: 'landmark', text: 'Elitch Gardens', coveredPx: 0, covered: 0, coveredBy: {} })])], cfg);
+  assert.equal(clean.length, 0, 'clean control passes');
+  const planted = labelCovered([rec([lab({ cls: 'landmark', text: 'Elitch Gardens', coveredPx: 0.3, covered: 0.8, coveredBy: { road: 0.9, other: 0.1 } })])], cfg);
+  assert.equal(planted.length, 1, 'planted strike is caught');
+  assert.equal(planted[0].cls, 'landmark');
+  assert.equal(planted[0].level, 'lost');
+});
+
 test('config.severity caps a kind to a note (measured rate under 70%) and never raises one', () => {
   const r = rec([lab({ faint: 0.4 })]);
   assert.equal(labelFaint([r], cfg)[0].severity, 'fault', 'the detector alone says fault');
@@ -72,8 +81,19 @@ test('label-far: far from its own mark, or nearer another station', () => {
   assert.equal(n.level, 'nearer-other');
   assert.equal(n.leader, false);
   const withPointer = rec([lab({ mark: { id: 1, d: 30, other: null } })], { marks: [{ cls: 'pointer', box: [90, 200, 8, 8] }] });
-  assert.equal(labelFar([withPointer], cfg)[0].leader, true);
+  assert.equal(labelFar([withPointer], cfg).length, 0, 'a pointer beside the name is its leader line: the far end name stands where its line leaves the frame, arrow along it (#579, #685)');
+  assert.equal(labelFar([rec([lab({ mark: { id: 1, d: 98, other: { id: 2, d: 15 } } })], { marks: [{ cls: 'pointer', box: [90, 200, 8, 8] }] })], cfg).length, 0, 'nearer another mark does not fault a pointing name whose arrow ties it to its own line');
   assert.equal(labelFar([rec([lab({ hub: true, mark: { id: 1, d: 30, other: null } })])], cfg).length, 0, 'a hub name may sit further off');
+  // #685: a name at the view's usual gap, nearer a neighbouring mark on the same trunk
+  // (stations a bar's width apart at the district zoom), is not far: names beside a thick
+  // trunk sit at the drawing's width by design (notes/detect-run.md). Nearer-other counts
+  // only when the name is also further off than usual for the view.
+  const usual = [24, 25, 24, 26].map((d, i) => lab({ id: 10 + i, key: `u${i}`, box: [300 + i * 60, 300, 40, 9], mark: { id: 10 + i, d, other: null } }));
+  const atUsual = lab({ mark: { id: 1, d: 24, other: { id: 2, d: 13 } } });
+  assert.equal(labelFar([rec([...usual, atUsual])], cfg).length, 0, 'at the usual gap, a nearer neighbour bar on the trunk is not a far name');
+  const beyondUsual = labelFar([rec([...usual, lab({ mark: { id: 1, d: 40, other: { id: 2, d: 13 } } })])], cfg);
+  assert.equal(beyondUsual.length, 1, 'past the usual gap and nearer another mark still flags');
+  assert.equal(beyondUsual[0].level, 'nearer-other');
 });
 
 test('label-overlap: one finding per pair, merged names too', () => {
@@ -101,8 +121,16 @@ test('names-uneven: a big name beside an equal-rank neighbour drawn small or not
   const f = namesUneven([rec([big, small], { marks: [m(7, 10), m(9, 60), m(8, 110)] })], cfg);
   assert.equal(f.length, 1);
   assert.equal(f[0].severity, 'note');
-  assert.equal(f[0].measure.outranked[0].unnamed.length, 2);
+  // #685: station 8 has no name here and the lettering plan does not name it in this
+  // drawing (cfg.plan[1] = {7}): a settled no-name (the whole-district drawing names far
+  // ends only, #152/#158/#550), not an outranked neighbour. Station 9 drawn small still flags.
+  assert.deepEqual(f[0].measure.outranked[0].unnamed, ['Nine']);
   assert.equal(namesUneven([rec([big, lab({ id: 9, box: [0, 0, 40, 9] })], { marks: [m(7, 10), m(9, 60)] })], cfg).length, 0);
+  // A neighbour the plan does name in this drawing but the page draws with no name still flags.
+  const planned = { ...cfg, plan: { 1: new Set([7, 8]) } };
+  const g = namesUneven([rec([big], { marks: [m(7, 10), m(8, 60)] })], planned);
+  assert.equal(g.length, 1);
+  assert.deepEqual(g[0].measure.outranked[0].unnamed, ['Eight']);
 });
 
 test('chrome: faint control text, controls over the middle', () => {

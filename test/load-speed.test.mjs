@@ -43,6 +43,7 @@ const FIRST_FRAME = [
   '/js/sheets/zoomin.js',
   '/js/color.js',
   '/js/route-stops.js',
+  '/js/sheets/route-ends.js',
 ];
 
 test('the preload list holds only what the first frame draws', () => {

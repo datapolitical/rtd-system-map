@@ -1,0 +1,136 @@
+{
+ "meta": {
+  "seed": "3333",
+  "theme": "light",
+  "base": "http://127.0.0.1:8790",
+  "atSim": "2026-12-15T17:07:00.000Z",
+  "feedVersion": "Sep26-37484-25-26-20261211-135420",
+  "feedSha256": "f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3",
+  "counts": {
+   "stops": 8,
+   "stations": 4,
+   "routes": 4
+  }
+ },
+ "results": [
+  {
+   "id": "stop-22432",
+   "kind": "stop",
+   "verdict": "unanswered",
+   "detail": "stop 22432 (Tenino Ave & 55th St): GTFS next is route 225T 15:59 to Dtwn Boulder; card rows: (none)",
+   "shot": "shots/stop-22432.png"
+  },
+  {
+   "id": "stop-14945",
+   "kind": "stop",
+   "verdict": "right",
+   "detail": "stop 14945 (Larimer St & 32nd St): GTFS next is route ART 10:11 to Alameda Station; card rows: ART to Alameda Station 10:11am,10:42am",
+   "shot": "shots/stop-14945.png"
+  },
+  {
+   "id": "stop-23822",
+   "kind": "stop",
+   "verdict": "right",
+   "detail": "stop 23822 (Amherst Ave & Bates Ave): GTFS next is route 133 10:08 to Aurora Metro Cntr via Tower; card rows: 133 to Aurora Metro Cntr via Tower 10:08am,10:38am",
+   "shot": "shots/stop-23822.png"
+  },
+  {
+   "id": "stop-21165",
+   "kind": "stop",
+   "verdict": "right",
+   "detail": "stop 21165 (Champa St & 21st St): GTFS next is route ART 10:19 to Alameda Station; card rows: ART to Alameda Station 10:19am,10:50am; 48 to Civic Center via E 48th 10:28am,10:58am",
+   "shot": "shots/stop-21165.png"
+  },
+  {
+   "id": "stop-13805",
+   "kind": "stop",
+   "verdict": "right",
+   "detail": "stop 13805 (S Federal Blvd & W Dartmouth Ave): GTFS next is route 36 10:10 to Littleton; card rows: 36 to Littleton 10:10am,11:10am; 30 to Littleton Stn 10:19am,10:34am",
+   "shot": "shots/stop-13805.png"
+  },
+  {
+   "id": "stop-21419",
+   "kind": "stop",
+   "verdict": "right",
+   "detail": "stop 21419 (Leetsdale Dr & S Holly St): GTFS next is route 83L 10:07 to Nine Mile; card rows: 83L to Nine Mile 10:07am,10:37am; 83D to Nine Mile 83D S Quebec Way 10:22am,10:52am",
+   "shot": "shots/stop-21419.png"
+  },
+  {
+   "id": "stop-15832",
+   "kind": "stop",
+   "verdict": "right",
+   "detail": "stop 15832 (Pecos St & W 56th Ave): GTFS next is route 19 10:23 to Civic Center Station; card rows: 19 to Civic Center Station 10:23am,10:53am",
+   "shot": "shots/stop-15832.png"
+  },
+  {
+   "id": "stop-16125",
+   "kind": "stop",
+   "verdict": "right",
+   "detail": "stop 16125 (Quebec St & 29th Ave): GTFS next is route 73 10:09 to Belleview Stn via Quebec; card rows: 73 to Belleview Stn via Quebec 10:09am,10:24am",
+   "shot": "shots/stop-16125.png"
+  },
+  {
+   "id": "station-33710",
+   "kind": "station",
+   "verdict": "right",
+   "detail": "Dayton Station: GTFS rail lines R; card rail chips R",
+   "shot": "shots/station-33710.png"
+  },
+  {
+   "id": "station-33686",
+   "kind": "station",
+   "verdict": "right",
+   "detail": "I-25 / Broadway Station: GTFS rail lines C, E, T; card rail chips C, E, T",
+   "shot": "shots/station-33686.png"
+  },
+  {
+   "id": "station-33741",
+   "kind": "station",
+   "verdict": "right",
+   "detail": "Federal Center Station: GTFS rail lines W; card rail chips W",
+   "shot": "shots/station-33741.png"
+  },
+  {
+   "id": "station-33715",
+   "kind": "station",
+   "verdict": "wrong",
+   "detail": "Littleton / Downtown Station: GTFS rail lines C, D; card rail chips C",
+   "shot": "shots/station-33715.png"
+  },
+  {
+   "id": "route-21",
+   "kind": "route",
+   "verdict": "wrong",
+   "detail": "route 21: card ends Evans – Aurora Metro Center vs GTFS terminals Aurora Metro Center Station, Evans Station (match: missing Evans Station extra Evans); Sunday: GTFS 30 min; card row “Every 30 min”",
+   "shot": "shots/route-21.png"
+  },
+  {
+   "id": "route-121",
+   "kind": "route",
+   "verdict": "wrong",
+   "detail": "route 121: card ends Nine Mile – 40th / Airport – Gateway Park vs GTFS terminals 40th  / Airport - Gateway Park Station, Nine Mile Station (match: missing  extra ); Sunday: GTFS 30 min; card row “Every 30 min”",
+   "shot": "shots/route-121.png"
+  },
+  {
+   "id": "route-228A",
+   "kind": "route",
+   "verdict": "unanswered",
+   "detail": "search for route 228A found no result",
+   "shot": "shots/route-228A.png"
+  },
+  {
+   "id": "route-10",
+   "kind": "route",
+   "verdict": "wrong",
+   "detail": "route 10: card ends Decatur-Federal – 9th Clermont vs GTFS terminals 9th Ave & Clermont St, Decatur-Federal Station (match: ok); Sunday: GTFS 61 min; card row “Every 30 min”",
+   "shot": "shots/route-10.png"
+  }
+ ],
+ "pageErrors": [
+  "Failed to fetch",
+  "Failed to fetch",
+  "Failed to fetch",
+  "Failed to fetch",
+  "Failed to fetch"
+ ]
+}
