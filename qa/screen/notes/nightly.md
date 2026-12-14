@@ -72,7 +72,7 @@ key, state (`open`, `closed`, `quiet`), gone count, first and last night seen, t
 ## To quiet a group
 
 `node qa/screen/findings-list.mjs --store FILE --quiet ID --reason TEXT` (the id or the full key; both are in `new.md`
-and `standing.md`). Then add a row to `docs/decision-log.md` saying why, so the check can be changed to model it
+and `standing.md`). Then add a file in `docs/decisions/` saying why, so the check can be changed to model it
 (`decision-kinds.mjs`, outcome `modelled`, with a test). Until then the group stays quiet but the check still finds it.
 
 ## Rerun by hand

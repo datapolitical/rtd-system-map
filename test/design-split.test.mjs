@@ -11,7 +11,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('the four documents exist', () => {
-  for (const p of ['DESIGN.md', 'docs/principles.md', 'docs/decision-log.md', 'docs/measurements.md']) {
+  for (const p of ['DESIGN.md', 'docs/principles.md', 'docs/decisions/0000-to-2026-12-14.md', 'docs/measurements.md']) {
     assert.ok(existsSync(new URL(`../${p}`, import.meta.url)), `${p} is missing`);
   }
 });
@@ -66,10 +66,10 @@ test('DESIGN.md keeps a Milestones pointer, and Launch and versions stays in the
   assert.doesNotMatch(doc, /6\.7 s on slow 4G against V1/);
 });
 
-test('the decision log is its own document, pointed to from DESIGN.md', () => {
+test('the decision log is built from docs/decisions/, pointed to from DESIGN.md', () => {
   const doc = read('DESIGN.md');
   assert.match(doc, /docs\/decision-log\.md/);
-  assert.match(read('docs/decision-log.md'), /^## Decision log$/m);
+  assert.match(read('docs/decisions/0000-to-2026-12-14.md'), /^## Decision log$/m);
 });
 
 test('no top-level DESIGN.md section was lost in the split', () => {

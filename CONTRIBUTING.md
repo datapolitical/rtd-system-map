@@ -84,7 +84,7 @@ Work on a branch from `main`. Open the pull request against `main`.
 by milestone, in [docs/measurements.md](docs/measurements.md). The
 specification is long. Don't read it first; search it for the part you're
 changing. If your change alters a decision, update the document it belongs
-to and add a line to [docs/decision-log.md](docs/decision-log.md) in the same
+to and add a file in [docs/decisions/](docs/decisions/) in the same
 pull request.
 
 ## Conduct, security and licence

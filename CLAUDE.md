@@ -17,7 +17,9 @@ visual design, and milestones. The design record is four documents (#68):
 [the principles](docs/principles.md) (in docs/principles.md), the specification
 (DESIGN.md itself), the decision log (docs/decision-log.md), and measurements
 (docs/measurements.md). If a decision changes, update the document it belongs
-to and add a line to docs/decision-log.md in the same change.
+to and add a file in docs/decisions/ (one per change, named YYYY-MM-DD-<issue or branch>.md) in the
+same change. docs/decision-log.md is built from that folder by `npm run decisions` and is
+git-ignored; never edit it.
 
 Never write a real server or tailnet address into a committed file; the repo
 is public. Read it from `RTD_REVIEW_ORIGIN` or `RTD_SITE_URL`, or write a path
