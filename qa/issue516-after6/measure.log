@@ -1,0 +1,14 @@
+points=4181 routes=42
+streets: median=0.0 mean=1.1 p90=0.5 max=85.2 >20m=69 noSeg=0
+sheet-3 bus+pair: median=4.0 mean=7.3 p90=14.4 max=124.0 >20m=225 noSeg=0
+sheet-3 bus only: median=4.0 mean=7.3 p90=14.4 max=124.0 >20m=225 noSeg=0
+sheet-4 bus+pair: median=1.5 mean=4.0 p90=8.0 max=121.6 >20m=78 noSeg=0
+sheet-4 bus only: median=1.5 mean=4.0 p90=8.0 max=121.6 >20m=78 noSeg=0
+REV streets: median=0.0 p90=2.6 max=29.8 >20m=84/6532
+REV sheet-3 bus+pair: median=2.2 p90=10.2 max=44.2 >20m=114/4217
+REV sheet-4 bus+pair: median=1.1 p90=6.3 max=27.0 >20m=10/7126
+REV sheet-3+4 bus+pair combined: median=1.5 p90=7.6 max=44.2 >20m=124/11343
+3L/83D/83L at Broadway & Speer Blvd: 9 pts, max=37.7 m@lon=-104.98484 lat=39.72534 route=3L
+28/38 at Downing St & 29th Ave: 43 pts, max=37.8 m@lon=-104.97371 lat=39.75871 route=38
+0/0L/11/14 at I-25 & Broadway Station: 52 pts, max=38.0 m@lon=-104.9898 lat=39.70132 route=0
+FreeRide NW of Union Station: 19 pts, max=48.9 m@lon=-105.00290269978402 lat=39.75505892008639 route=FreeRide
