@@ -4054,6 +4054,12 @@ RTD GTFS ──────────────────────┼�
   dev:live` the relay beside it, which the site finds on its own.
 - Updates are built by hand when the hourly check alerts (see "Zero
   maintenance", Rule 2).
+- Cloudflare Web Analytics is on for the Pages project, as Chris decided
+  (#186). Cloudflare injects the beacon into every deployment, previews
+  included, and counts visits without a cookie or a cross-site identifier;
+  the map's pages carry no analytics code. Visits and load times are read in
+  the Cloudflare dashboard under Web Analytics for `rtd-system-map`
+  (`docs/upkeep.md`, "Visits").
 
 The deployed page uses plain ES modules under `public/js/sheets/`:
 
