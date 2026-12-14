@@ -4277,8 +4277,10 @@ The roadmap now uses three open milestones (Chris, 2026-12-06):
    and basemap names (#331, #235), visual overrides (#64), ground and
    water/area lettering (#241, #242), edge letters, relief, archive packing,
    broader QA tools and research. These remain open with their acceptance
-   criteria; they are deferred, not cancelled. Live tiers and not-running
-   hairlines (#12) stay open with **no milestone**, explicitly off the roadmap.
+    criteria; they are deferred, not cancelled. Live tiers and not-running
+    hairlines (#12) shipped 2026-12-14, completing Live 2a: running means a
+    departure inside the next hour, and a line changes tier only once the new
+    tier has held about ten minutes (see "Live window").
 
 Fixes remains active alongside the feature queue. The former v1.2 milestone
 is now Fixes, and v2.x is Next. The empty v2, v1.3 and Parked milestones are

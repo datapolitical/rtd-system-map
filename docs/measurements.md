@@ -165,8 +165,10 @@ follows the maintainer's sign-off.
       next-90-minute tier per route when Live is on, hairlines for lines not
       running with when they start, holding a tier a few minutes at the
       edges of the day (see "Live window").
-      *Done when:* at 9pm on a weekday, Live draws the lines the schedule
-      says that night and every idle line says when it starts.
+       *Done when:* at 9pm on a weekday, Live draws the lines the schedule
+       says that night and every idle line says when it starts. Done
+       2026-12-14 (#12): the hour rule and the ten-minute hold implemented;
+       captures in `qa/12-live-tiers/`.
    10. **Alerts, predictions, vehicle panels.** Marks for alerts whose
        effect is no service, detour, reduced service, significant delay or a
        moved stop, the rest in panels (see "Alert noise"); next departures
