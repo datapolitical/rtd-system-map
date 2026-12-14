@@ -65,7 +65,8 @@ export function routePanel(r, windows = {}) {
     headline: { figure, when },
     rows: [...(r.wk_trips ? weekday : []), ...weekend],
     trips: r.wk_trips && r.wk_first && r.wk_last ? `First trip ${time(r.wk_first)}, last ${time(r.wk_last)} on weekdays` : '',
-    link: /^https?:\/\//.test(r.url ?? '') ? { href: r.url, text: 'Timetable on RTD’s site' } : null,
+    operator: r.operator ? `${r.agency ?? 'Another agency'} service, operated by ${r.operator} — not RTD` : '',
+    link: /^https?:\/\//.test(r.url ?? '') ? { href: r.url, text: r.urlText || 'Timetable on RTD’s site' } : null,
   };
 }
 
@@ -74,6 +75,7 @@ export function routePanelHtml(p) {
   const rows = p.rows.map((row) => `<dt>${esc(row.label)}</dt><dd>${esc(row.value)}</dd>`).join('');
   return `<p class="headline"><strong>${esc(p.headline.figure)}</strong>${p.headline.when ? ` <span>${esc(p.headline.when)}</span>` : ''}</p>`
     + `<dl class="week">${rows}</dl>`
+    + (p.operator ? `<p class="operator">${esc(p.operator)}</p>` : '')
     + (p.trips ? `<p class="trips">${esc(p.trips)}</p>` : '')
     + (p.link ? `<a class="link" href="${esc(p.link.href)}" target="_blank" rel="noopener">${esc(p.link.text)}<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11"/></svg><span class="sr"> (opens in a new tab)</span></a>` : '');
 }

@@ -3,7 +3,9 @@
 // out "next" itself (public/js/panel/departures.js), for today's real calendar: the feed's
 // services and its exceptions go with the times, so a holiday shows its own timetable.
 //
-// Nothing about the network is written here: routes, stops, services and the hours are RTD's.
+// Nothing about the network is written here: routes, stops, services and the hours are RTD's,
+// plus any extra feed's (scripts/lib/extra-feeds.mjs), whose stops and services are prefixed
+// with the feed's key so the two feeds' ids cannot collide in one set of files.
 
 import { csvRows, readCsv } from './gtfs.mjs';
 import { chunkOf } from '../../public/js/panel/departures.js';
@@ -30,9 +32,12 @@ const minutes = (t) => {
 };
 
 /**
- * `text` is the feed's files. `lineOf(route_id)` names the map's route a GTFS route belongs to
- * (FF1 to FF5 are the map's FF), or null for one the map doesn't draw; `stations` is
- * `[{ id, stops: [stop_id] }]`, each rail station's platform stops.
+ * `text` is the feed's files, or `feeds`: `[{ text, lineOf, prefix }]` for
+ * several feeds in one set of files (extra feeds prefix their stop and
+ * service ids with `prefix`, e.g. `hop:`). `lineOf(route_id)` names the map's
+ * route a GTFS route belongs to (FF1 to FF5 are the map's FF), or null for
+ * one the map doesn't draw; `stations` is `[{ id, stops: [stop_id] }]`, each
+ * rail station's platform stops.
  *
  * Returns `{ index, files }`. `index` is `{ tz, from, to, services, exceptions, patterns, files,
  * stations }` (see public/js/panel/departures.js); `files[k]` is `{ stop_id: { a, d } }` for the
@@ -44,53 +49,76 @@ const minutes = (t) => {
  * predictions to the timetable. A trip's last stop is not a departure, nor is a stop where it
  * only sets down.
  */
-export function departureTables(text, { lineOf = (id) => id, stations = [] } = {}) {
-  const routes = new Map(readCsv(text['routes.txt']).map((r) => [r.route_id, r]));
-  const trips = new Map(readCsv(text['trips.txt']).map((t) => [t.trip_id, t]));
+export function departureTables(text, { lineOf = (id) => id, stations = [], feeds = null } = {}) {
+  const feedList = feeds ?? [{ text, lineOf, prefix: '' }];
   const patterns = new Map(); // JSON of [route, name, headsign, service] -> index
-  const patternOf = (trip) => {
-    const r = routes.get(trip.route_id);
+  const patternOf = (feed, trip) => {
+    const r = feed.routes.get(trip.route_id);
     const name = r?.route_short_name || trip.route_id;
-    const line = lineOf(trip.route_id) ?? name;
-    const key = JSON.stringify([line, name, sign(trip.trip_headsign, line), trip.service_id]);
+    const line = feed.lineOf(trip.route_id) ?? name;
+    const key = JSON.stringify([line, name, sign(trip.trip_headsign, line), `${feed.prefix}${trip.service_id}`]);
     if (!patterns.has(key)) patterns.set(key, patterns.size);
     return patterns.get(key);
   };
 
-  // Each trip's calls in order, so its last can be left out.
-  const calls = new Map(); // trip_id -> [[sequence, stop, minutes | null]]
-  const rows = csvRows(text['stop_times.txt']);
-  const header = rows.next().value;
-  const [tripCol, depCol, stopCol, seqCol, pickupCol] = ['trip_id', 'departure_time', 'stop_id', 'stop_sequence', 'pickup_type'].map((n) => header.indexOf(n));
-  for (const row of rows) {
-    if (!trips.has(row[tripCol])) continue;
-    let list = calls.get(row[tripCol]);
-    if (!list) calls.set(row[tripCol], (list = []));
-    list.push([Number(row[seqCol]), row[stopCol], row[depCol] && row[pickupCol] !== '1' ? minutes(row[depCol]) : null]);
-  }
   const byStop = new Map(); // stop -> Map(pattern -> [[minutes, trip_id]])
   const called = new Set(); // every stop a trip calls at, boarding or not
-  for (const [id, list] of calls) {
-    list.sort((a, b) => a[0] - b[0]);
-    const pattern = patternOf(trips.get(id));
-    for (const [, stop] of list) called.add(stop);
-    for (const [, stop, at] of list.slice(0, -1)) {
-      if (at === null) continue;
-      let of = byStop.get(stop);
-      if (!of) byStop.set(stop, (of = new Map()));
-      let times = of.get(pattern);
-      if (!times) of.set(pattern, (times = []));
-      times.push([at, id]);
+  const boarding = new Map();
+  const rawTripIds = [];
+  const services = {};
+  const exceptions = [];
+  let tz = 'America/Denver';
+  let from = null;
+  let to = null;
+
+  for (const feed of feedList) {
+    const prefix = feed.prefix ?? '';
+    const routes = new Map(readCsv(feed.text['routes.txt']).map((r) => [r.route_id, r]));
+    const trips = new Map(readCsv(feed.text['trips.txt']).map((t) => [`${prefix}${t.trip_id}`, t]));
+    const view = { ...feed, prefix, routes };
+    // Each trip's calls in order, so its last can be left out.
+    const calls = new Map(); // prefixed trip_id -> [[sequence, stop, minutes | null], rawId]
+    const rows = csvRows(feed.text['stop_times.txt']);
+    const header = rows.next().value;
+    const [tripCol, depCol, stopCol, seqCol, pickupCol] = ['trip_id', 'departure_time', 'stop_id', 'stop_sequence', 'pickup_type'].map((n) => header.indexOf(n));
+    for (const row of rows) {
+      const key = `${prefix}${row[tripCol]}`;
+      if (!trips.has(key)) continue;
+      let entry = calls.get(key);
+      if (!entry) calls.set(key, (entry = [[], row[tripCol]]));
+      entry[0].push([Number(row[seqCol]), `${prefix}${row[stopCol]}`, row[depCol] && row[pickupCol] !== '1' ? minutes(row[depCol]) : null]);
     }
+    for (const [key, [list]] of calls) {
+      list.sort((a, b) => a[0] - b[0]);
+      const pattern = patternOf(view, trips.get(key));
+      for (const [, stop] of list) called.add(stop);
+      for (const [, stop, at] of list.slice(0, -1)) {
+        if (at === null) continue;
+        let of = byStop.get(stop);
+        if (!of) byStop.set(stop, (of = new Map()));
+        let times = of.get(pattern);
+        if (!times) of.set(pattern, (times = []));
+        times.push([at, calls.get(key)[1]]);
+      }
+    }
+    rawTripIds.push(...[...calls.values()].map(([, raw]) => raw));
+    for (const s of readCsv(feed.text['stops.txt'])) boarding.set(`${prefix}${s.stop_id}`, Number(s.wheelchair_boarding) || 0);
+    const calendar = readCsv(feed.text['calendar.txt']);
+    tz = readCsv(feed.text['agency.txt'])[0]?.agency_timezone || tz;
+    for (const c of calendar) {
+      services[`${prefix}${c.service_id}`] = { days: WEEK.map((d) => (c[d] === '1' ? '1' : '0')).join(''), from: c.start_date, to: c.end_date };
+      if (!from || c.start_date < from) from = c.start_date;
+      if (!to || c.end_date > to) to = c.end_date;
+    }
+    for (const e of readCsv(feed.text['calendar_dates.txt'])) exceptions.push([e.date, `${prefix}${e.service_id}`, Number(e.exception_type)]);
   }
 
-  const boarding = new Map(readCsv(text['stops.txt']).map((s) => [s.stop_id, Number(s.wheelchair_boarding) || 0]));
   // Trip ids are kept beside the times, in files of their own: only a page showing live times
   // needs to know which trip each departure is. RTD's ids are long numbers close together, so
   // each is stored as its distance from the smallest; ids that aren't numbers are kept whole.
-  const allIds = [...calls.keys()];
-  const numeric = allIds.every((id) => /^\d{1,15}$/.test(id));
-  const base = numeric ? Math.min(...allIds.map(Number)) : null;
+  // With several feeds there is one base for all, so ids are kept whole unless they share it.
+  const numeric = feedList.length === 1 && rawTripIds.length > 0 && rawTripIds.every((id) => /^\d{1,15}$/.test(id));
+  const base = numeric ? Math.min(...rawTripIds.map(Number)) : null;
   const records = new Map();
   const tripRecords = new Map();
   let chars = 0;
@@ -117,13 +145,12 @@ export function departureTables(text, { lineOf = (id) => id, stations = [] } = {
   const tripFiles = Array.from({ length: count }, () => ({}));
   for (const [stop, record] of [...tripRecords].sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }))) tripFiles[chunkOf(stop, count)][stop] = record;
 
-  const calendar = readCsv(text['calendar.txt']);
   const index = {
-    tz: readCsv(text['agency.txt'])[0]?.agency_timezone || 'America/Denver',
-    from: calendar.map((c) => c.start_date).sort()[0] ?? null,
-    to: calendar.map((c) => c.end_date).sort().at(-1) ?? null,
-    services: Object.fromEntries(calendar.map((c) => [c.service_id, { days: WEEK.map((d) => (c[d] === '1' ? '1' : '0')).join(''), from: c.start_date, to: c.end_date }])),
-    exceptions: readCsv(text['calendar_dates.txt']).map((e) => [e.date, e.service_id, Number(e.exception_type)]),
+    tz,
+    from,
+    to,
+    services,
+    exceptions,
     patterns: [...patterns.keys()].map((key) => JSON.parse(key)),
     files: count,
     // How a trip's id is read from the trips files: the number there plus this, or the id itself when null.

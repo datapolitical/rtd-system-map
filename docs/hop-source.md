@@ -1,10 +1,11 @@
-# City of Boulder HOP: source found, not yet drawn (#353)
+# City of Boulder HOP: drawn from Via's feed (#353, #347)
 
 The HOP is not in RTD's GTFS (#347). The City of Boulder runs it, funded
 with RTD and CU Boulder, operated by Via Mobility Services. This note
 records the public source that carries its routes and stops — verified
-again on 2026-12-14 — what the build now does with it, and what is still
-Chris's to decide in #347. Nothing here is drawn on the map yet.
+again on 2026-12-14 — what the build now does with it, and the licence
+question that stays open. Chris decided on 2026-12-14 to draw the HOP
+now, marked as the City of Boulder's service operated by Via.
 
 ## The current source: Via's Passio GTFS
 
@@ -79,22 +80,25 @@ loop and part ways downtown and in the south).
 
 `npm run build:data` downloads the Passio feed alongside RTD's GTFS
 (`BOULDER_HOP_GTFS_URL` / `BOULDER_HOP_GTFS_ZIP` override the address
-and cache, mirroring `RTD_GTFS_ZIP`), summarises it from the feed
-itself (`scripts/lib/hop.mjs`: agency, publisher, window and whether
-that window covers today, and the routes whose short name starts with
-HOP, with each route's trips, stops, shape points and feed colour),
-and records it in `public/data/meta.json` as `sources.hop` with
-`drawn: false`. The feed itself is never committed (DESIGN.md,
-"Zero maintenance"); the summary is rebuilt from the feed every run,
-so Via's changes flow through with no code change. A feed that cannot
-be read is reported loudly and recorded as nothing — it never fails
-the RTD build. HOP routes are selected by the feed's own names, not a
-hand-copied route list (`test/hop.test.mjs`).
+and cache, mirroring `RTD_GTFS_ZIP`), records it in `public/data/meta.json`
+as `sources.hop`, and draws the HOP (both directions as one line) through
+the same pipeline as RTD's routes: per-feed representative days,
+frequency tiers, street drawing (the two lane-offset shapes merge onto
+the street centreline as one loop), stops, directory/cards/search and
+departure tables, via the general parser in
+`scripts/lib/extra-feeds.mjs` (decision:
+`docs/decisions/2026-12-14-extra-feeds.md`). The HOP is credited to the
+City of Boulder, operated by Via Mobility Services, in its card, the Key
+and the footer. The feed itself is never committed (DESIGN.md, "Zero
+maintenance"); a feed that cannot be read is reported loudly and the
+RTD build still completes without it. The feed's terms of use remain
+unconfirmed — see "Who to ask"; Chris decided to show the HOP now, so
+the open licence question does not block the drawing.
 
 ## Who to ask
 
-Before anything is drawn or shipped, reuse terms and the official URL
-should be confirmed with:
+Reuse terms and the official URL
+should still be confirmed with:
 
 - **City of Boulder** — the HOP page's contact is Via Mobility
   Services (`hdispatch@viacolorado.org`, 303-447-8282;
@@ -106,18 +110,10 @@ Ask: (1) is the Passio URL the official feed, and may a public map
 redraw its shapes and stops with attribution? (2) under what licence?
 (3) whom should the map credit — the City, Via, or both?
 
-## Still to decide (#347, Chris)
+## Decided (#347, Chris, 2026-12-14)
 
-1. Is a non-RTD service in scope at all? DESIGN.md's "Data" says the
-   network comes from RTD (plus OpenStreetMap); drawing the HOP
-   changes that sentence.
-2. If drawn, it must read as a City of Boulder service, not RTD's —
-   a visibly different kind from RTD's lines, using the same street
-   graph, with nothing about the route hardcoded.
-3. The name shown: the feed's agency is Via Mobility Services; the
-   stale feed named the City of Boulder; riders know it as "the HOP".
-4. Scope: only the HOP, or the other Via routes in the same feed too?
+Show the HOP only, built through a general extra-feed parser so other
+routes (e.g. CU Boulder's) can be switched on later with no new code.
+It reads as a City of Boulder service operated by Via, not RTD's.
+The remaining open item is the feed's licence (above).
 
-Until those are answered, the map shows RTD's Boulder routes only
-(`qa/353-hop/site-boulder-light.png` / `-dark.png`, 390×844 at zoom 12:
-204, 205, 208, AB, BOUND, FF, JUMP, SKIP — no HOP loop).

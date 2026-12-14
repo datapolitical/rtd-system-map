@@ -10,6 +10,7 @@ import { landmarkSet } from './lib/landmarks.mjs';
 import { travelDirections } from './lib/travel.mjs';
 import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS, ymd } from './lib/gtfs.mjs';
 import { hopSummary } from './lib/hop.mjs';
+import { EXTRA_FEEDS, extraMeta, parseExtraFeed } from './lib/extra-feeds.mjs';
 import { RT_FEEDS, liveRoutes } from './lib/realtime.mjs';
 import { coreBounds } from './lib/core.mjs';
 import { directory } from './lib/directory.mjs';
@@ -52,8 +53,9 @@ const GTFS_CACHE = process.env.RTD_GTFS_ZIP ? path.resolve(process.env.RTD_GTFS_
 // BOULDER_HOP_GTFS_URL / BOULDER_HOP_GTFS_ZIP override the address and name
 // a local copy, mirroring RTD's feed above, for the day the city publishes
 // its own official URL.
-const HOP_GTFS_URL = process.env.BOULDER_HOP_GTFS_URL ?? 'https://passio3.com/viaboulder/passioTransit/gtfs/google_transit.zip';
-const HOP_GTFS_CACHE = process.env.BOULDER_HOP_GTFS_ZIP ? path.resolve(process.env.BOULDER_HOP_GTFS_ZIP) : null;
+const HOP_FEED = EXTRA_FEEDS[0];
+const HOP_GTFS_URL = process.env[HOP_FEED.urlEnv] ?? HOP_FEED.url;
+const HOP_GTFS_CACHE = process.env[HOP_FEED.zipEnv] ? path.resolve(process.env[HOP_FEED.zipEnv]) : null;
 
 // Each kind of layer we draw, recognized by its geometry and the fields it
 // carries rather than by name. If RTD changes a schema enough that a role no
@@ -196,13 +198,18 @@ async function main() {
   // said loudly and recorded as nothing. Its window is a rolling month, so
   // an expired status is reported rather than treated as the service ending.
   let hop = null;
+  let extraParsed = null;
+  let extraText = null;
   try {
     const hopFeed = await loadGtfs(HOP_GTFS_URL, HOP_GTFS_CACHE);
-    hop = { url: HOP_GTFS_URL, sha256: hopFeed.sha256, bytes: hopFeed.bytes, drawn: false, ...hopSummary(hopFeed.text, ymd(today)) };
-    console.log(`  City of Boulder HOP feed: ${hop.routes.map((r) => `${r.short} (${r.trips} trips, ${r.stops} stops)`).join(', ') || 'no HOP routes'}; window ${hop.start} to ${hop.end}${hop.status === 'current' ? '' : ` — ${hop.status.toUpperCase()}`}; recorded in meta, not drawn (#347)`);
+    extraText = hopFeed.text;
+    extraParsed = parseExtraFeed(hopFeed.text, HOP_FEED, today);
+    hop = extraMeta(HOP_FEED, extraParsed, { sha256: hopFeed.sha256, bytes: hopFeed.bytes, ...hopSummary(hopFeed.text, ymd(today)) });
+    console.log(`  City of Boulder HOP feed: ${hop.routes.map((r) => `${r.short} (${r.trips} trips, ${r.stops} stops)`).join(', ') || 'no HOP routes'}; window ${hop.start} to ${hop.end}${hop.status === 'current' ? '' : ` — ${hop.status.toUpperCase()}`}; drawn: ${extraParsed ? extraParsed.lines.map((l) => l.route).join(', ') : 'none'} (#347)`);
   } catch (e) {
     console.log(`  NO CITY OF BOULDER FEED RECORDED: ${e.message}`);
   }
+  const extraRoutes = new Set(extraParsed?.lines.map((l) => l.route) ?? []);
   const matches = new Map(); // RTD's map code -> its GTFS routes
   for (const { properties: p } of geo.routes) if (!matches.has(p.route)) matches.set(p.route, matchGtfs(p, gtfsRoutes, drawn));
   // A line RTD draws once whose timetable routes each leave the others' way and run all day is
@@ -276,6 +283,43 @@ async function main() {
     console.log(`  stops with a direction from GTFS: ${geo.stops.filter((f) => f.properties.travel !== undefined).length} of ${geo.stops.length}`);
   }
 
+  // Extra feeds' stops (#347): the feed's own stops for its drawn lines, as stop features
+  // of the same shape as RTD's, their ids prefixed with the feed's key.
+  if (extraParsed) {
+    const dirOf = (name) => ({ SB: 'S', NB: 'N', EB: 'E', WB: 'W' })[/\b(SB|NB|EB|WB)\s*$/.exec(name)?.[1]] ?? '';
+    for (const line of extraParsed.lines) {
+      for (const stop of line.stops) {
+        geo.stops.push({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: stop.at },
+          properties: { id: stop.id, name: stop.name, routes: line.route, dir: dirOf(stop.name) },
+        });
+      }
+    }
+  }
+  // Extra feeds' lines (#347): registered as routes of the same kinds as RTD's, measured by
+  // their own feed (frequency, tiers, stops), so everything below — stretches, streets,
+  // directory, search, cards — treats them alike. Their features start as the feed's shapes
+  // (both directions); busStretches and the street graph draw the one loop line.
+  const extraFeatures = [];
+  if (extraParsed) {
+    for (const [line, days] of extraParsed.frequency) frequency.set(line, days);
+    for (const line of extraParsed.lines) {
+      members.set(line.route, line.gtfsRoutes);
+      for (const r of line.gtfsRoutes) groupOf.set(r.route_id, line.route);
+      const f = {
+        type: 'Feature',
+        geometry: { type: 'MultiLineString', coordinates: line.paths.map(simplifyPath) },
+        properties: {
+          route: line.route, name: line.name, category: HOP_FEED.service, mode: 'bus',
+          agency: HOP_FEED.agency, operator: HOP_FEED.operator, urlText: HOP_FEED.urlText,
+        },
+      };
+      geo.routes.push(f);
+      extraFeatures.push(f);
+    }
+    console.log(`  extra feed lines drawn: ${extraParsed.lines.map((l) => `${l.route} (${l.stops.length} stops)`).join(', ')}`);
+  }
   // The route panel's rush-hour and evening rows (#22), kept beside the drawn routes, not on
   // them: they are the panel's, and the drawings stay as they were.
   const otherTimes = new Map();
@@ -366,7 +410,15 @@ async function main() {
   const buses = geo.routes.filter((f) => f.properties.mode === 'bus');
   const levels = new Map(geo.routes.map((f) => [f.properties.route, { ...f.properties }]));
   const routeCount = geo.routes.length;
-  const split = busStretches(buses, gtfs.text, dates, (id) => groupOf.get(id) ?? id, { stopTimes });
+  const split = busStretches(buses.filter((f) => !extraRoutes.has(f.properties.route)), gtfs.text, dates, (id) => groupOf.get(id) ?? id, { stopTimes });
+  const extraSplit = extraParsed && extraFeatures.length
+    ? busStretches(extraFeatures, extraText, extraParsed.dates, (id) => groupOf.get(id) ?? id, { stopTimes: extraParsed.stopTimes })
+    : null;
+  if (extraSplit) {
+    split.features.push(...extraSplit.features);
+    split.report.push(...extraSplit.report);
+    for (const [route, loads] of extraSplit.loads) split.loads.set(route, [...(split.loads.get(route) ?? []), ...loads]);
+  }
   // Rail is drawn whole; its route values are its own.
   const rails = geo.routes.filter((f) => f.properties.mode !== 'bus');
   for (const { properties: p } of rails) Object.assign(p, { route_tier: p.tier, route_wk: p.wk });
@@ -694,7 +746,7 @@ async function main() {
     stops: geo.stops,
     facilities: geo.facilities,
     service,
-    busEnds: lineEnds(gtfs.text, (id) => (busLines.has(groupOf.get(id)) ? groupOf.get(id) : null), dates.weekday?.services),
+    busEnds: new Map([...lineEnds(gtfs.text, (id) => (busLines.has(groupOf.get(id)) ? groupOf.get(id) : null), dates.weekday?.services), ...(extraParsed ? extraParsed.ends : [])]),
     lineOf: (code) => (busLines.has(code) ? code : byCode.get(code) ?? null),
     levels,
     otherTimes,
@@ -836,6 +888,7 @@ async function main() {
       // The City of Boulder's HOP feed, recorded but not drawn (#353/#347).
       hop,
     },
+    extras: extraParsed ? extraParsed.lines.map((l) => ({ route: l.route, agency: HOP_FEED.agency, operator: HOP_FEED.operator, service: HOP_FEED.service })) : [],
     dates: Object.fromEntries(Object.entries(dates).map(([k, d]) => [k, d.date])),
     // The hours frequency is measured over, so the page can say so.
     window: { from: clock(MIDDAY[0]), to: clock(MIDDAY[1]) },
@@ -910,6 +963,10 @@ async function main() {
   await writeFile(path.join(next, 'directory.json'), JSON.stringify(index));
   // Every stop's departures, in small files a stop's or a station's card reads (#13).
   const tables = departureTables(gtfs.text, {
+    feeds: extraText && extraParsed ? [
+      { text: gtfs.text, lineOf: (id) => groupOf.get(id) ?? null, prefix: '' },
+      { text: extraText, lineOf: (id) => groupOf.get(id) ?? null, prefix: `${HOP_FEED.key}:` },
+    ] : null,
     lineOf: (id) => groupOf.get(id) ?? null,
     stations: geo.stations.map((f, i) => ({ id: f.properties.id, stops: (service.stations[i]?.platforms ?? []).map((p) => p.id) })),
   });

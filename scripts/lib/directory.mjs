@@ -116,6 +116,8 @@ export function directory({ routes, stations, stops, facilities, service, busEnd
       wk_last: p.wk_last,
       ...otherRows(otherTimes.get(route)),
       url: urls.get(route) ?? null,
+      ...(p.operator ? { operator: p.operator, agency: p.agency ?? null } : {}),
+      ...(p.urlText ? { urlText: p.urlText } : {}),
       bbox: bbox(features),
       goes,
       ...(order ? { stations: order } : {}),
