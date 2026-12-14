@@ -1341,6 +1341,13 @@ what it leaves to us:
   occasionally," and "too much repetition can be overwhelming." So: a
   letter at least once a screen, evenly, on shared track at the same rate
   per line as alone.
+- **A list with no spaced place** (#321): where spacing leaves a run
+  homeless, its list may still be set grown along its stretch, only where
+  the figures' stretch carries every route it names, clear of neighbouring
+  lists' figures and of station-name ink (Principles 1 and 4 over 5). The
+  page lets those tagged lists stand over padding alone; every other list
+  keeps off. Measured on RTD's data (2026-12-14): 15 lists gained at
+  zoom 12 and none lost, the Nine Mile list among them.
 - **Transit maps name their termini** ("Route termini should be clearly
   marked, especially if trains or buses refer to those endpoints on their
   signboards," Railway Technology on transit map design; Nöllenburg & Wolff
@@ -2833,7 +2840,12 @@ How it is built:
   `terminals.geojson`) RTD's route lines stop at the door. A hall at least
   five pixels wide on a sheet is drawn as a quiet filled shape, a shade off
   both the ground and the buildings round it in either theme, edged in a
-  line that reads against it, under the streets and stops. The stops the build
+  line that reads against it, under the streets and stops. From the zoom-12
+  drawing (the first that serves 12.5) a hall that is a real room on the
+  ground — at least ten metres across, its area over its longest reach — is
+  drawn however few pixels wide it is there: transit centers from 12.5
+  ("By zoom level"), and a room under five pixels wide at zoom 12 is still
+  the place its streets end at (#568). The stops the build
   counted as the station's are not ringed, nor are stops only trains call at:
   the hall and the bar stand for them. Its shape is a squared room:
   the tightest rectangle round the surveyed outline, along its own lie,
@@ -3444,10 +3456,17 @@ on iOS first supported in 16.4.
 If the map's startup module fails, the loading sketch stops and the status
 line says so. A parse error means the browser is too old to run the map, so
 the line asks the rider to update their device or open the map on a newer
-one; any other failure asks the rider to reload. The choice follows the
-failure itself, never the user-agent version, so it covers any browser too
-old to parse the bundle, not only older iOS. A different vendor build for
-iOS 15 would still need device verification (#275).
+one. A browser with no WebGL (or one whose WebGL context creation fails,
+MapLibre's `GPUInitializationError`) gets a different message (#548): the map
+needs WebGL (graphics acceleration), and a reload will not give it one, so
+the line says to turn on hardware acceleration, update the browser or open
+the map in another browser, and links to RTD's own schedules on RTD's site,
+which still work there. Any other failure asks the rider to reload, as does
+a WebGL context lost mid-session: the browser had WebGL, MapLibre tries to
+restore the context, and the reload advice shows until it does. The choice
+follows the failure itself, never the user-agent version, so it covers any
+browser too old to parse the bundle, not only older iOS. A different vendor
+build for iOS 15 would still need device verification (#275).
 
 ## Installed on a phone
 

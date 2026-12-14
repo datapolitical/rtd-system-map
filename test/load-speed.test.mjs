@@ -100,6 +100,24 @@ test('review fixes: first locate tap replays, key-slot loads before its gate, pl
   assert.doesNotMatch(main, /keyCode\?\.(?:EXPRESS_SHIELD|AIRPORT_PLANE|PLANE_PATH)/, 'markImage does not read the marks from deferred keyCode');
 });
 
+test('slotSourceEntries binds the key-slot entry builders it calls (#573)', () => {
+  // slotSourceEntries() scores where the stop-group key may stand on every
+  // settle (placeKey -> slotScores). key-slot.js is deferred behind
+  // keySlotCode, so each entry builder it calls must be bound from there —
+  // a bare call throws "stationEntries is not defined" and the key never
+  // appears at a lettered stop.
+  const fnAt = main.indexOf('function slotSourceEntries()');
+  assert.ok(fnAt >= 0, 'slotSourceEntries exists');
+  const nextAt = main.indexOf('function slotScores()', fnAt);
+  const body = main.slice(fnAt, nextAt > fnAt ? nextAt : undefined);
+  for (const name of ['stationEntries', 'placeEntries', 'hallEntries', 'landmarkEntries', 'routeEntries']) {
+    const bound = new RegExp(`const \\{[^}]*\\b${name}\\b[^}]*\\} = keySlotCode`).test(body);
+    const prefixed = body.includes(`keySlotCode.${name}(`);
+    assert.ok(bound || prefixed, `${name} is bound from keySlotCode in slotSourceEntries (${name}() is called there)`);
+    assert.ok(body.includes(`${name}(`) || body.includes(`keySlotCode.${name}(`), `${name} is still called from slotSourceEntries`);
+  }
+});
+
 test('no Link header preloads a deferred module past index.html', () => {
   assert.doesNotMatch(headers, /Link:\s*<[^>]*\.(?:js|mjs)>/, 'no JS Link preload in _headers');
   assert.match(headers, /modulepreload/, '_headers names the preload policy');
