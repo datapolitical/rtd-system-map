@@ -226,6 +226,19 @@ export const RULES = [
     note: 'Between the accept and refuse thresholds of qa/screen/lib/relation-config.mjs.',
   },
   {
+    id: 'bundle-gap:fault', kind: 'bundle-gap', area: 'relations', level: 'hard',
+    words: 'Lines sharing track keep the designed clear gap: their centres stay a full pitch apart, so the ink never touches over a long shared stretch.',
+    check: BUNDLE, pins: [], plants: [], principle: 2,
+    consequence: 'A rider cannot count how many lines run together where their ink merges.',
+  },
+  {
+    id: 'bundle-gap:note', kind: 'bundle-gap', area: 'relations', level: 'soft',
+    words: 'A pair run closer than one pitch is counted, at a number that must not grow.',
+    check: BUNDLE, pins: [], plants: [], principle: 2,
+    consequence: 'Two lines in a bundle read as one where they run closest.',
+    note: 'Between the accept and refuse thresholds of qa/screen/lib/relation-config.mjs.',
+  },
+  {
     id: 'transfer-false', kind: 'transfer-false', area: 'relations', level: 'soft',
     words: 'The drawing does not read as an interchange where there is none: no line passes a station it does not serve, and no through service is drawn broken.',
     check: TRANSFER, pins: [], plants: [], principle: 1,

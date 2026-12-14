@@ -4,9 +4,9 @@
 //
 // shape-* asks that a drawing not show what is untrue about where lines run; this asks it about how
 // things relate: which station lies which way from which, what crosses what, which line is which
-// inside a bundle, where you would have to change, how stations are spaced. Seven kinds:
-// shape-loop, relation-position, relation-crossing, bundle-flip, bundle-join, transfer-false,
-// spacing-off (qa/screen/notes/relations.md has the rules, the numbers and what the judging found).
+// inside a bundle, where you would have to change, how stations are spaced. Eight kinds:
+// shape-loop, relation-position, relation-crossing, bundle-flip, bundle-join, bundle-gap,
+// transfer-false, spacing-off (qa/screen/notes/relations.md has the rules, the numbers and what the judging found).
 // Reads public/data (RTD_DATA_DIR overrides) and the feed shapes (RTD_GTFS_ZIP) like shape.mjs.
 // Writes findings.json, summary.json (things judged, findings by kind and severity) to
 // qa/.scratch/screen/relations/. Pair pictures: qa/screen/relations-triage.mjs. No browser; one core.
@@ -29,7 +29,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const DATA = process.env.RTD_DATA_DIR ?? path.join(ROOT, 'public/data');
 const read = async (n) => JSON.parse(await readFile(path.join(DATA, `${n}.geojson`), 'utf8')).features;
 
-export const RELATION_KINDS = ['shape-loop', 'relation-position', 'relation-crossing', 'bundle-flip', 'bundle-join', 'transfer-false', 'spacing-off'];
+export const RELATION_KINDS = ['shape-loop', 'relation-position', 'relation-crossing', 'bundle-flip', 'bundle-join', 'bundle-gap', 'transfer-false', 'spacing-off'];
 export const relationCfg = (cfg = SHAPE_CONFIG) => ({ ...cfg, relation: RELATION_CONFIG });
 
 /** All relation checks on one drawing's context. Returns { findings, judged: {kind: n} }. */
@@ -41,10 +41,10 @@ export function checkDrawing(ctx, truth, junctions, only = RELATION_KINDS) {
   if (on('shape-loop')) take(['shape-loop'], detectLoop(ctx, truth));
   if (on('relation-position')) take(['relation-position'], detectPosition(ctx, truth));
   if (on('relation-crossing')) take(['relation-crossing'], detectCrossing(ctx, truth, junctions));
-  if (on('bundle-flip') || on('bundle-join')) {
+  if (on('bundle-flip') || on('bundle-join') || on('bundle-gap')) {
     const r = detectBundle(ctx, truth);
     for (const f of r.findings) if (on(f.kind)) findings.push(f);
-    judged['bundle-flip'] = judged['bundle-join'] = r.judged;
+    judged['bundle-flip'] = judged['bundle-join'] = judged['bundle-gap'] = r.judged;
   }
   if (on('transfer-false')) take(['transfer-false'], detectTransfer(ctx, truth));
   if (on('spacing-off')) take(['spacing-off'], detectSpacing(ctx, truth));

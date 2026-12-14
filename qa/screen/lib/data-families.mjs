@@ -307,7 +307,7 @@ export async function plantRun() {
     const key = (p) => `${Math.round(p[0] * 1e5)},${Math.round(p[1] * 1e5)}`;
     const family = (f) => ({ ...f, family: 'plants' });
     const found = {};
-    const wanted = () => ['bundle-flip', 'bundle-join'].filter((k) => !found[k]);
+    const wanted = () => ['bundle-flip', 'bundle-join', 'bundle-gap'].filter((k) => !found[k]);
     for (const b of [...bands()].reverse()) { // finest first: the bundle's order is clearest there
       if (!wanted().length) break;
       const features = JSON.parse(await readFile(path.join(DATA, `sheet-${b.id}.geojson`), 'utf8')).features;
@@ -358,6 +358,16 @@ export async function plantRun() {
         const planted = features.map((f) => (f === a ? { ...f, properties: { ...f.properties, slot: c.properties.slot + (c.properties.slot - a.properties.slot) } } : f));
         const got = run(planted).filter((f) => f.kind === 'bundle-join');
         if (got.length) found['bundle-join'] = { planted: got.map(family), clean: clean.filter((f) => f.kind === 'bundle-join').map(family) };
+      }
+      // Gap (#159): one route's whole shared feature moved half a pitch toward its partner, so the
+      // two run half a pitch apart (ink overlapping) instead of one pitch (the designed gap).
+      for (const { a, c } of pairs.slice(0, 6)) {
+        if (found['bundle-gap']) break;
+        for (const sgn of [1, -1]) {
+          const planted = features.map((f) => (f === a ? { ...f, properties: { ...f.properties, slot: c.properties.slot + sgn * 0.5 } } : f));
+          const got = run(planted).filter((f) => f.kind === 'bundle-gap');
+          if (got.length) { found['bundle-gap'] = { planted: got.map(family), clean: clean.filter((f) => f.kind === 'bundle-gap').map(family) }; break; }
+        }
       }
     }
     Object.assign(out, found);
