@@ -715,6 +715,19 @@ meter. A line with no shapes keeps the map's geometry. Then the build:
 RTD updates it with each runboard and sometimes between runboards. The build
 records the feed's `feed_version` and file hash in `meta.json`.
 
+One non-RTD feed is drawn beside RTD's: the City of Boulder's HOP, run by
+Via Mobility Services, whose GTFS Passio publishes is listed official in
+Mobility Database (source 2395) with no stated licence
+([docs/hop-source.md](docs/hop-source.md), #353; decision
+`docs/decisions/2026-12-14-extra-feeds.md`, #347). `npm run build:data`
+downloads it and records it in `meta.json` (`sources.hop`), and draws the
+HOP — both directions as one line — through the same pipeline as RTD's
+routes, credited to the City of Boulder, operated by Via, in its card, the
+Key and the footer: never as RTD's. A general parser
+(`scripts/lib/extra-feeds.mjs`) takes one config entry per added feed, so
+another agency's routes can be drawn the same way later. The feed's
+unstated licence stays an open item with the City/Via.
+
 **How frequency is measured.** For each route and direction, take the typical
 (median) gap between departures at one representative place within a time
 window; a rail line's place is its busiest stop, a bus route's is described
