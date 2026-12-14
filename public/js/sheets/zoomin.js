@@ -78,7 +78,7 @@ export function withLandmarks(style, c, theme, deepestZoom) {
       for (const copy of base) {
         const lo = Math.max(copy.minzoom, min);
         if (lo >= max) continue;
-        out.push({ ...copy, id: `${copy.id}-${group}`, minzoom: lo, maxzoom: max > 0 ? max : undefined, __landmarkGroup: group });
+        out.push({ ...copy, id: `${copy.id}-${min}`, minzoom: lo, maxzoom: max > 0 ? max : undefined, __landmarkGroup: group });
       }
     }
     out.push(layer);

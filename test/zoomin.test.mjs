@@ -61,7 +61,7 @@ test('#581: a landmark copy in every drawing band, after that band\'s lines and 
     const i = at(copy.id);
     for (const l of style.layers) {
       if (l === copy || !overlaps(copy, l)) continue;
-      if (l.type === 'line') assert.ok(style.layers.indexOf(l) < i, `${l.id} paints before ${copy.id} (#581 strike)`);
+      if (l.type === 'line' && l.source === 'ground') assert.ok(style.layers.indexOf(l) < i, `${l.id} paints before ${copy.id} (#581 strike)`); // ground roads only: picked-route rims (bus-over-rim) paint over symbols by design
       if (l.type === 'symbol' && !l.id.startsWith('landmark-')) assert.ok(i < style.layers.indexOf(l), `${copy.id} is placed before ${l.id} in its band, so it gives way`);
     }
   }
