@@ -2202,13 +2202,10 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         pts.sort((a, b) => a - b);
         const runs = cover.get(route) ?? [];
         for (const a of pts) {
-          if (!runs.length || a - runs.at(-1)[1] > coverReach) runs.push([a, a]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], a);
+          const lo = Math.max(0, a - coverReach), hi = Math.min(total, a + coverReach);
+          if (!runs.length || lo - runs.at(-1)[1] > coverReach) runs.push([lo, hi]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], hi);
         }
-        // Widen half the fold reach each way for the partial test below: a route whose
-        // points cover a short piece densely then reaches its ends and keeps the pooled
-        // carry, while a lone touch at a long street's end stays a proper part of it.
-        const widened = runs.map(([lo, hi]) => [Math.max(0, lo - coverReach / 2), Math.min(total, hi + coverReach / 2)]);
-        cover.set(route, widened);
+        cover.set(route, runs);
       }
       // Split only where a carried route's covered stretch is a proper part of this street
       // (for separate dropped sides, cover over each side's own points *without* the
@@ -2216,7 +2213,11 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       // street all the way, or a bow whose every point lies within the fold reach, keeps
       // the ordinary pooled carry over the whole piece (#451). Pieces outside every
       // covered run keep this street's own routes alone.
-      const meetsEndOnly = (runs) => runs.length && runs.every(([lo, hi]) => hi - lo < total - 1);
+      const meetsEndOnly = (runs) => {
+        if (!runs.length) return false;
+        const gaps = [runs[0][0], total - runs.at(-1)[1], ...runs.slice(1).map((r, i) => r[0] - runs[i][1])];
+        return gaps.some((g) => g > 2 * coverReach);
+      };
 
       const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x))])];
       const partial = [...cover.entries()].filter(([, runs]) => meetsEndOnly(runs));
