@@ -877,6 +877,71 @@ function verdict(ok, task, detail) {
   return { verdict: ok ? 'right' : 'wrong', taskId: task.id, kind: task.check?.kind ?? null, severity: ok ? null : SEVERITY[task.check?.kind] ?? 'false information', ...detail };
 }
 
+// --- terminal-station identity for `line-ends` (Run 1 finding, #333) --------
+// A card names a terminal in the form riders read ("Jeffco", "Mineral",
+// "124th – Eastlake"); GTFS names the same station in full
+// ("Jeffco Government Center Station", "Littleton / Mineral Ave Station").
+// Grading by raw headsign string therefore fails a substantively right
+// card. When the key carries terminal identities, grade by identity:
+// a rider string names a terminal when its distinctive tokens are
+// contained in (or contain) one of that terminal's GTFS names, and every
+// terminal must be named exactly once. A string matching zero or two
+// terminals, a dropped terminal, or a duplicated one all fail.
+
+/** Distinctive tokens of a place name: dash variants unified, line prefixes ("W-Line to …"), track numbers, direction suffixes and the generic "station" dropped. */
+export function endTokens(text) {
+  let toks = String(text ?? '').toLowerCase()
+    .replace(/[–—−]/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .split(/\s+/).filter(Boolean);
+  if (toks.length > 2 && toks[1] === 'line') toks = toks.slice(toks[2] === 'to' ? 3 : 2);
+  toks = toks.filter((t, i, arr) => t !== 'track' && !(i > 0 && arr[i - 1] === 'track'));
+  if (toks.at(-1) === 'bound') {
+    toks = toks.slice(0, -1);
+    if (toks.at(-1)?.length === 1) toks = toks.slice(0, -1);
+  }
+  return new Set(toks.filter((t) => t !== 'station'));
+}
+
+const isSubset = (a, b) => [...a].every((t) => b.has(t));
+
+/**
+ * Match rider `gotList` (name strings) against expected terminal
+ * identities `terminals` ([{ id, name, names }]). Returns
+ * { ok, missing, extra, ambiguous, identified } with missing/identified
+ * as terminal labels and extra/ambiguous as the rider's own strings.
+ */
+export function matchTerminalEnds(gotList, terminals) {
+  const prepared = (terminals ?? []).map((t) => ({
+    id: t.id ?? t.stationId ?? t.name,
+    label: t.name ?? t.stationName ?? t.id ?? t.stationId ?? '',
+    tokenSets: (t.names ?? [t.name ?? t.stationName]).map(endTokens).filter((s) => s.size),
+  }));
+  const identified = [];
+  const extra = [];
+  const ambiguous = [];
+  for (const raw of gotList) {
+    const toks = endTokens(raw);
+    const hits = toks.size
+      ? prepared.filter((p) => p.tokenSets.some((a) => isSubset(toks, a) || isSubset(a, toks)))
+      : [];
+    if (hits.length === 1) identified.push(hits[0].id);
+    else {
+      extra.push(raw);
+      if (hits.length > 1) ambiguous.push(raw);
+    }
+  }
+  const seen = new Set();
+  const duplicated = identified.filter((id) => (seen.has(id) ? true : (seen.add(id), false)));
+  const missing = prepared.filter((p) => !seen.has(p.id)).map((p) => p.label);
+  return {
+    ok: !extra.length && !missing.length && !duplicated.length,
+    missing, extra, ambiguous,
+    identified: [...seen],
+    duplicated: duplicated.map((id) => prepared.find((p) => p.id === id)?.label).filter(Boolean),
+  };
+}
+
 /**
  * Grade one rider answer against the answer key's expected value.
  * `task` is a generated task spec ({ id, check: { kind, ... } }, see tasks.mjs);
@@ -898,8 +963,13 @@ export function gradeAnswer(task, answer) {
       const parts = task.check.parts ?? [];
       if (!parts.length) return { verdict: 'not-gradable', taskId: task.id, kind, severity: null, expected, got: answer, detail: 'composite task has no parts' };
       const results = parts.map((part) => {
+        // `line-ends` parts grade by terminal identity when the key carries
+        // it alongside the raw headsign list (expected.terminals).
+        const subExpected = part.kind === 'line-ends' && expected?.terminals
+          ? { terminals: expected.terminals, ends: expected?.[part.from] }
+          : expected?.[part.from];
         const sub = gradeAnswer(
-          { id: task.id, check: { kind: part.kind }, expected: expected?.[part.from] },
+          { id: task.id, check: { kind: part.kind }, expected: subExpected },
           typeof answer === 'object' ? answer[part.from] : undefined,
         );
         return { from: part.from, kind: part.kind, verdict: sub.verdict, detail: sub.detail ?? null };
@@ -945,7 +1015,14 @@ export function gradeAnswer(task, answer) {
       return { ...verdict(!missing.length && !extra.length, task, { missing, extra }), expected, got: answer };
     }
     case 'line-ends': {
-      const got = asSet(Array.isArray(answer) ? answer : typeof answer === 'string' ? [answer] : answer.ends ?? answer.terminals ?? answer.headsigns ?? answer.end);
+      const gotList = Array.isArray(answer) ? answer : typeof answer === 'string' ? [answer] : answer.ends ?? answer.terminals ?? answer.headsigns ?? answer.end;
+      if (!Array.isArray(gotList) || !gotList.filter(Boolean).length) return unanswered;
+      const terminals = expected?.terminals ?? expected?.terminalStations;
+      if (Array.isArray(terminals) && terminals.length) {
+        const m = matchTerminalEnds(gotList.filter(Boolean), terminals);
+        return { ...verdict(m.ok, task, { missing: m.missing, extra: m.extra, ambiguous: m.ambiguous, duplicated: m.duplicated, identified: m.identified }), expected, got: answer };
+      }
+      const got = asSet(gotList);
       if (!got.size) return unanswered;
       const exp = asSet(expected?.ends ?? expected?.terminals ?? expected);
       const missing = [...exp].filter((r) => !got.has(r));
