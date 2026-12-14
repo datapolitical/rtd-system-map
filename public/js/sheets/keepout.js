@@ -49,8 +49,24 @@ const shows = (el) => {
   return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0.05;
 };
 
-/** Air around a station name's measured box, for its halo. */
-const NAME_PAD = 3;
+/** Air around a station name's measured box, for its halo: the halo's own width in style.js
+ * (2 px, 1.2 tight), so a name whose glyphs clear a control is kept even if its halo brushes it. */
+const NAME_PAD = 2;
+
+/**
+ * How far a name's measured box has grown since its drawing was built, at `zoom`: the size the
+ * page sets its lettering at this zoom over the size its drawing set it at. The style
+ * interpolates text-size linearly across a band (style.js, smoothLayer), from `sizeAt` at
+ * `drawingZoom` to `sizeNext` at `nextZoom`; before the band and with no next drawing the
+ * size is the drawing's own. The box never grows by the ground's spread (2^(zoom -
+ * drawingZoom)): `bx` offsets are typographic px at the drawing's font size, and the glyphs
+ * on screen are that size grown only this far (screen-checks 2026-12-14).
+ */
+export function letteringScale(zoom, drawingZoom, nextZoom, sizeAt, sizeNext) {
+  if (!nextZoom || nextZoom <= drawingZoom || !sizeAt) return 1;
+  const t = Math.min(1, Math.max(0, (zoom - drawingZoom) / (nextZoom - drawingZoom)));
+  return (sizeAt + (sizeNext - sizeAt) * t) / sizeAt;
+}
 
 /**
  * The `nid`s of the given station-name features whose measured box runs under one of `rects`
@@ -60,10 +76,10 @@ const NAME_PAD = 3;
  * layer lets its names overlap every other symbol, so the keepout marks above cannot hold
  * them back (#435).
  *
- * `scale` is how far the ground has spread since the drawing was built (2^(zoom -
- * drawing.zoom)): `bx` offsets are in the drawing's own pixels, so between drawings
- * the box on screen is wider than `bx` alone and a name could run under a control at
- * z10.84 while its unscaled box missed it (#445). Offsets scale about the name's point.
+ * `scale` is how far the lettering has grown since the drawing was built (letteringScale):
+ * `bx` offsets are in the drawing's own pixels at its font size, so on screen the box is
+ * `bx` grown by that much about the name's point, and no more (#445, corrected
+ * screen-checks 2026-12-14).
  */
 export function coveredLabels(features, rects, project, scale = 1) {
   const covered = [];
