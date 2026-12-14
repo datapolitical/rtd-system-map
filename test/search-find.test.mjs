@@ -2,8 +2,8 @@
 // made-up network shaped like RTD's built data. And that search stays apart from the sheets.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { buildIndex, find, shortList, describe, result, metres, placeKind, SHOWN } from '../public/js/search/find.js';
+import { readFileSync, existsSync } from 'node:fs';
+import { buildIndex, find, shortList, describe, result, metres, placeKind, wordsOf, SHOWN } from '../public/js/search/find.js';
 
 const point = (coordinates, properties) => ({ type: 'Feature', geometry: { type: 'Point', coordinates }, properties });
 const directory = {
@@ -148,6 +148,78 @@ test('the index works while its files are still loading', () => {
 
 test('metres between two points', () => {
   assert.ok(Math.abs(metres([-105, 39.75], [-105, 39.759]) - 1000) < 5);
+});
+
+// #445: misspellings and phone shorthand still find their place, ranked below the exact spelling.
+test('misspellings and shorthand find their place (#445)', () => {
+  assert.equal(top('Unon Station')[0][0], 'stations');
+  assert.equal(top('union stn')[0][1][0].e.s.label, 'Union Station');
+  assert.deepEqual(top('colfx')[0][1].map((x) => x.e.r.route), ['15', '15L']);
+  assert.ok(top('lightrail')[0][1].every((x) => x.e.r.mode === 'rail'));
+  // A word far from every name still finds nothing.
+  assert.deepEqual(shortList(find(index, 'zzzzqq')), []);
+});
+
+// #549: a station typed by part of its name must not sit after the lines and buses that match
+// the typing worse. Prefix (word-start) matches lead, then substring ones; a route matched by
+// its number still leads everything.
+test('a station typed by part of its name leads the routes that match it worse (#549)', () => {
+  for (const q of ['union', 'unio']) {
+    const groups = top(q);
+    assert.equal(groups[0][0], 'stations', `${q}: stations lead`);
+    assert.equal(groups[0][1][0].e.s.label, 'Union Station');
+  }
+  // Inside a word ("nion" in "Union") is the tier below a word-start match, but a station
+  // matched that way still beats a route matched no better.
+  assert.equal(top('nion')[0][0], 'stations');
+  assert.equal(top('nion')[0][1][0].e.s.label, 'Union Station');
+});
+
+const HAVE_REAL = ['directory.json', 'facilities.geojson', 'stops.geojson']
+  .every((f) => existsSync(new URL(`../public/data/${f}`, import.meta.url)));
+const realSkip = HAVE_REAL ? false : 'public/data is not built here';
+const readReal = (name) => JSON.parse(readFileSync(new URL(`../public/data/${name}`, import.meta.url), 'utf8'));
+
+test('real stations typed by part of their name lead the lines and buses (#549)', { skip: realSkip }, () => {
+  const directory = readReal('directory.json');
+  const real = buildIndex({ directory, facilities: readReal('facilities.geojson'), stops: readReal('stops.geojson') });
+  const quality = (x) => x.quality ?? x.score;
+  // Derive the examples from the built data: a station whose label word, cut short, still
+  // finds that station first among stations, while a route also matches the typing -- but
+  // no better (its match is no stronger, and not a weak ends-only match).
+  const examples = [];
+  for (const s of directory.stations) {
+    for (const w of wordsOf(s.label)) {
+      if (!/^[a-z]+$/.test(w) || w.length < 5) continue;
+      const q = w.slice(0, Math.max(4, w.length - 2));
+      const found = find(real, q);
+      if (!found.stations.length || found.stations[0].e.s !== s) continue;
+      if (!found.routes.length || found.routes[0].exact) continue;
+      if (quality(found.stations[0]) > quality(found.routes[0]) || quality(found.routes[0]) >= 3) continue;
+      examples.push([q, s.label]);
+      break;
+    }
+    if (examples.length === 3) break;
+  }
+  assert.equal(examples.length, 3, 'three real stations typed by part of their name');
+  for (const [q, label] of examples) {
+    const groups = shortList(find(real, q));
+    assert.equal(groups[0][0], 'stations', `${q}: stations lead for ${label}`);
+    assert.equal(groups[0][1][0].e.s.label, label);
+  }
+});
+
+test('a real route number still finds its route first (#549)', { skip: realSkip }, () => {
+  const directory = readReal('directory.json');
+  const real = buildIndex({ directory, facilities: readReal('facilities.geojson'), stops: readReal('stops.geojson') });
+  // A number of two or more digits that longer route numbers start with, the first such
+  // number in the directory -- derived from the built data, not named here.
+  const route = directory.routes.find((r) => /^\d{2,}$/.test(r.route)
+    && directory.routes.some((o) => o.route.startsWith(r.route) && o.route.length > r.route.length));
+  assert.ok(route, 'a route number with longer numbers after it');
+  const groups = shortList(find(real, route.route));
+  assert.equal(groups[0][0], 'routes');
+  assert.equal(groups[0][1][0].e.r.route, route.route);
 });
 
 // Chris, 2026-11-27: search is its own module that never reads sheet state, so the zoomable map

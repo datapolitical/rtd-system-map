@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, watchKeepout, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
+import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, watchKeepout, coveredLabels, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
 
 const identity = ([x, y]) => ({ lng: x, lat: y });
 
@@ -82,6 +82,55 @@ test('a control that resizes or shows while the map is still moves its marks (ob
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(sets.length, 2);
   } finally { delete globalThis.ResizeObserver; delete globalThis.MutationObserver; }
+});
+
+// #435: station names (the `name` layer) allow overlap in the style, so the keepout marks
+// cannot stop them: a name whose measured box (`bx`, px from its point, as the build writes
+// it) runs under a control is dropped by filter instead. Shapes below mirror the build's
+// real features (Sky Ridge: point projected to (100, 100), bx '10.8,-43.6,70.9,-10.8').
+const at = (x, y) => () => ({ x, y });
+const skyRidge = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: '28.0', bx: '10.8,-43.6,70.9,-10.8' } };
+const SEARCH = { left: 12, top: 12, right: 378, bottom: 56 };
+
+test('a station name whose box runs under the search bar is covered', () => {
+  // Point at (100, 100): box y 56.4..89.2 before the halo pad, so its top is under the bar.
+  assert.deepEqual(coveredLabels([skyRidge], [SEARCH], at(100, 100)), ['28.0']);
+});
+
+test('a station name clear of every control is kept', () => {
+  // Point lower on the screen: box y 156.4..189.2, well below the bar.
+  assert.deepEqual(coveredLabels([skyRidge], [SEARCH], at(100, 200)), []);
+});
+
+test('a name under the theme button (bottom right) is covered, one under open map kept', () => {
+  const ridgeGate = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: '4.0', bx: '-77.2,-14.6,-14.9,32.8' } };
+  const THEME = { left: 334, top: 756, right: 378, bottom: 800 };
+  // Point at (360, 760): box x 282.8..345.1 crosses the button's left edge.
+  assert.deepEqual(coveredLabels([ridgeGate], [THEME], at(360, 760)), ['4.0']);
+  assert.deepEqual(coveredLabels([ridgeGate], [THEME], at(100, 760)), []);
+});
+
+test('only the covered names come back when several are on screen', () => {
+  const eastlake = { type: 'Feature', geometry: { type: 'Point', coordinates: [1, 1] }, properties: { nid: '9.0', bx: '-30.6,-36.9,30.6,-7.8' } };
+  const project = ([x]) => (x === 0 ? { x: 100, y: 200 } : { x: 195, y: 80 });
+  assert.deepEqual(coveredLabels([skyRidge, eastlake], [SEARCH], project), ['9.0']);
+});
+
+test('a name with no measured box, and non-point features, are never dropped by guesswork', () => {
+  const noBox = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: 'x' } };
+  const badBox = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: 'y', bx: 'a,b' } };
+  const line = { type: 'Feature', geometry: { type: 'LineString', coordinates: [[0, 0], [1, 1]] }, properties: { nid: 'z', bx: '0,0,9,9' } };
+  assert.deepEqual(coveredLabels([noBox, badBox, line], [SEARCH], at(100, 30)), []);
+});
+
+test('main.js drops covered station names (and their letters) off the map controls', () => {
+  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  assert.match(main, /coveredLabels\(/);
+  assert.match(main, /#live-button/, 'the Live button is chrome a station name must keep off');
+  assert.match(main, /map\.on\('moveend', namesOffChrome\)/);
+  assert.match(main, /map\.on\('idle', namesOffChrome\)/);
+  assert.ok(main.includes('`name-${n}`'), 'the station-name layer is filtered');
+  assert.ok(main.includes(`['get', 'nid']`), 'the clause matches the build nid');
 });
 
 test('main.js also keeps names off the key, the credit and the status pills', () => {

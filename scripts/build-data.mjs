@@ -229,7 +229,15 @@ async function main() {
   {
     const called = new Set([...stopTimes.values()].flatMap((t) => t.stops));
     const known = new Set(readCsv(gtfs.text['stops.txt']).map((s) => s.stop_id));
-    const unserved = unservedStops(geo.stops, known, called);
+    // A stop the feed doesn't know at all but whose routes it carries has no
+    // trips anywhere in the timetable (#452): dropped by unservedStops.
+    const byCodeEarly = new Map(gtfsRoutes.flatMap((r) => [r.route_id, r.route_short_name].filter(Boolean).map((c) => [c, groupOf.get(r.route_id)])));
+    for (const [code, name] of renamed) byCodeEarly.set(code, name);
+    const feedRoutes = new Set([...members].filter(([, found]) => found.length).map(([route]) => route));
+    const unserved = unservedStops(geo.stops, known, called, {
+      feedRoutes,
+      lineOf: (code) => (feedRoutes.has(code) ? code : byCodeEarly.get(code) ?? code),
+    });
     if (unserved === null) console.log('  STOPS NOT CHECKED FOR SERVICE: the stops layer and GTFS no longer share stop ids');
     else {
       geo.stops = geo.stops.filter((f) => !unserved.has(String(f.properties.id)));
@@ -252,11 +260,17 @@ async function main() {
     const f = frequency.get(p.route) ?? {};
     if (f.weekday?.windows) otherTimes.set(p.route, f.weekday.windows);
     const rail = found.length > 0 && found.every((r) => isRail(r.route_type));
+    // Commuter vs light rail from GTFS route_type (#507, from #316): 2 is commuter rail, 0/1 light/subway.
+    // A route whose GTFS rows mix the two kinds must fail loudly, never be guessed at.
+    const kinds = new Set(found.map((r) => String(r.route_type) === '2' ? 'commuter' : 'light'));
+    if (rail && kinds.size > 1) throw new Error(`route ${p.route} mixes commuter and light rail route_types: ${found.map((r) => r.route_type).join(',')}`);
+    const railKind = rail ? [...kinds][0] : undefined;
     const color = rail && found.map((r) => r.route_color).find(Boolean);
     const textColor = rail && found.map((r) => r.route_text_color).find(Boolean);
     Object.assign(p, {
       gtfs: found.map((r) => r.route_short_name || r.route_id).join(' '),
       mode: rail ? 'rail' : 'bus',
+      ...(railKind ? { railKind } : {}),
       color: color ? `#${color}` : null,
       text_color: textColor ? `#${textColor}` : null,
       tier: found.length ? tierOf(f.weekday) : 'unknown',

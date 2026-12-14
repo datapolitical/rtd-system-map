@@ -206,7 +206,7 @@ async function openTheme(browser, theme, directory, meta) {
   const downtown = PLACES.downtown ?? Object.values(PLACES)[0];
   await page.goto(`${BASE}/?qa=1&theme=${theme}#10/${downtown.lat}/${downtown.lon}`, { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => { try { localStorage.setItem('live', 'on'); } catch {} });
-  await page.waitForFunction(() => window.sheetsMap, null, { timeout: 90_000 });
+  await page.waitForFunction(() => Boolean(window.sheetsMap), null, { timeout: 90_000 });
   // sheets/main.js starts Live from the button (startLive); a stored 'on' is
   // honoured on load, and the click path is the fallback if not already on.
   const pressed = await page.evaluate(() => document.querySelector('#live-button')?.getAttribute('aria-pressed'));
@@ -283,7 +283,7 @@ try {
   if (doPerf) {
     const { context, page } = await openTheme(browser, 'light', directory, meta);
     for (const zoom of [9, 10, 11]) {
-      await page.evaluate((d) => window.sheetsMap.getSource('live-vehicles').setData(d), dataA);
+      await page.evaluate((d) => { window.sheetsMap.getSource('live-vehicles').setData(d); }, dataA);
       const deltas = await measurePan(page, PLACES.downtown, zoom);
       perf.zooms[`z${zoom}`] = stats(deltas, 5000);
       console.log(`perf z${zoom}:`, perf.zooms[`z${zoom}`]);
@@ -329,7 +329,7 @@ try {
             // Warm the tiles for this view first (the settle can take ~10s at
             // a new zoom); injecting before it lets a feed poll overwrite the
             // fixture during the wait. Inject after, shoot within ~2s.
-            await page.evaluate(({ lat, lon, zoom }) => window.sheetsMap.jumpTo({ center: [lon, lat], zoom }), { ...place, zoom });
+            await page.evaluate(({ lat, lon, zoom }) => { window.sheetsMap.jumpTo({ center: [lon, lat], zoom }); }, { ...place, zoom });
             await page.keyboard.press('Escape'); // clear any picked stop/route card
             await settle(page);
             for (let attempt = 0; attempt < 6 && !taken; attempt++) {

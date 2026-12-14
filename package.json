@@ -27,6 +27,7 @@
     "check:classic:baselines": "playwright test -c qa/classic/playwright.config.mjs visual --update-snapshots=all",
     "check:report": "playwright show-report qa/report",
     "check:classic:map": "node qa/checks/report.mjs",
+    "check:interaction": "node qa/perf/interaction.mjs",
     "check:recall": "scripts/qa-heavy.sh node qa/recall/recall.mjs",
     "check:cross-zoom": "node qa/cross-zoom/corridors.mjs",
     "check:accuracy": "scripts/qa-heavy.sh node qa/accuracy.mjs",
@@ -50,7 +51,7 @@
     "fflate": "0.8.3",
     "pbf": "5.1.2",
     "pmtiles": "4.5.0",
-    "wrangler": "4.80.0"
+    "wrangler": "^4.173.1"
   },
   "dependencies": {
     "@fontsource-variable/overpass": "5.3.0",

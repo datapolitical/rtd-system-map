@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, sheetAt } from '../scripts/lib/sheets.mjs';
+import { LOWEST } from '../public/js/sheets/style.js';
+import { railKeepout } from '../scripts/lib/sheets.mjs';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
@@ -137,6 +139,184 @@ test('a name sits clear of the lines and of other names', () => {
   for (const n of set) assert.ok(n.box[3] < origin[1] - 2 || n.box[1] > origin[1] + 2, `${n.text} is off the line`);
   const [a, b] = set.map((n) => n.box);
   assert.ok(a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1], 'the two names do not touch');
+});
+
+test('a name keeps the side the wider drawing gave it while it fits, and crosses once when it does not (#156)', () => {
+  const rail = line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(0, 0), at(300, 0)]);
+  const lines = railLines(all([rail]), sheet);
+  const marks = stationMarks(all([point({ id: 1, name: 'Mill', served: true, lines: 'A', end: true }, at(150, 0))]), lines, sheet);
+  const fresh = names(marks, lines, [], sheet)[0];
+  const other = ['left', 'right', 'bottom-left', 'top-left', 'bottom-right', 'top-right', 'top', 'bottom'].filter((a) => a !== fresh.anchor);
+  // Every side that is clear of the line, by what a fresh placement would have chosen on its own.
+  const clearSides = other.filter((a) => names(marks, lines, [], sheet, [], () => a)[0].anchor === a);
+  assert.ok(clearSides.length > 0, 'some other side fits on open ground');
+  for (const side of clearSides) {
+    assert.equal(names(marks, lines, [], sheet, [], () => side)[0].anchor, side, `the wider drawing's ${side} is kept`);
+  }
+  // A side that sits on the rail does not fit: the name chooses afresh, once.
+  const onRail = other.find((a) => !clearSides.includes(a));
+  if (onRail) assert.equal(names(marks, lines, [], sheet, [], () => onRail)[0].anchor, fresh.anchor, `${onRail} sits on the line and is not kept`);
+});
+
+// Station marks by hand, `x`, `y` from `origin`: bars lying along x, 12 px long.
+const barAt = (x, y, ending = []) => ({ ends: [[origin[0] + x - 6, origin[1] + y], [origin[0] + x + 6, origin[1] + y]], ending });
+const handMark = (id, name, spots, more = {}) => {
+  const bars = spots.map(([x, y]) => barAt(x, y));
+  return { id, name, lines: 'A', count: 1, hub: false, end: false, ends: bars[0].ends, more: bars.slice(1).map((b) => b.ends), bars, ...more };
+};
+const sideNames = ['left', 'right', 'bottom-left', 'top-left', 'bottom-right', 'top-right', 'top', 'bottom'];
+const crosses = (box, y) => box[1] < origin[1] + y && box[3] > origin[1] + y;
+const streetAlong = (y, x0, x1, routes = '5') => ({ cls: 'c15', routes, path: [[origin[0] + x0, origin[1] + y], [origin[0] + x1, origin[1] + y]] });
+const nameKeys = (set) => set.map((n) => `${n.mark.id}.${n.barIndex}`).sort();
+const pickMoves = (set) => set.flatMap((n) => n.alts.flatMap((a) => a.routes.map((r) => `${n.mark.id}.${n.barIndex}:${r}`)));
+
+test('a side is not kept on a drawn bus street, so no pick moves a name that stood still (#156)', () => {
+  const marks = [handMark(1, 'Mill', [[0, 0]], { end: true })];
+  const [fresh] = names(marks, [], [], sheet);
+  // A side that stands wholly above the station, and a street through it that the fresh place is clear of.
+  const [side] = ['bottom', 'bottom-left', 'bottom-right'].filter((a) => a !== fresh.anchor);
+  const [clear] = names(marks, [], [], sheet, [], () => side);
+  assert.equal(clear.anchor, side, 'on open ground the side is kept');
+  const y = (clear.box[1] + clear.box[3]) / 2 - origin[1];
+  // One street through it: the name keeps the side only by standing clear of the street.
+  const [past] = names(marks, [], [], sheet, [streetAlong(y, -150, 150)], () => side);
+  assert.ok(!crosses(past.box, y), 'the name is off the street');
+  // Streets at every distance on that side: none of its places is clear, so the side is given up.
+  const streets = Array.from({ length: 16 }, (_, i) => streetAlong(-8 - 6 * i, -150, 150));
+  const [plain] = names(marks, [], [], sheet, streets);
+  const [kept] = names(marks, [], [], sheet, streets, () => side);
+  assert.deepEqual([kept.anchor, kept.box], [plain.anchor, plain.box], 'it stands where it would with no side to keep');
+  assert.deepEqual(pickMoves([kept]), pickMoves([plain]));
+});
+
+test('a side is not kept where a bus street comes under it before the next drawing (#156)', () => {
+  const marks = [handMark(1, 'Yale', [[0, 0]], { end: true })];
+  const [fresh] = names(marks, [], [], sheet);
+  const [side] = ['left', 'right'].filter((a) => a !== fresh.anchor);
+  const [open] = names(marks, [], [], sheet, [], () => side);
+  assert.equal(open.anchor, side, 'on open ground the side is kept');
+  // A street between the station and the name, clear of it at the drawing's own zoom. Zooming in,
+  // the street spreads from the station and the name does not, so the street runs into the name.
+  const near = (side === 'left' ? open.box[0] : open.box[2]) - origin[0];
+  const x = near - Math.sign(near) * 4;
+  assert.ok(Math.abs(x) < Math.abs(near) && Math.abs(2 * x) > Math.abs(near), 'the street starts short of the name and reaches it');
+  const streets = [{ cls: 'c15', routes: '46', path: [[origin[0] + x, origin[1] - 400], [origin[0] + x, origin[1] + 400]] }];
+  const run = (name, spread) => name.box[0] - origin[0] < x * spread && name.box[2] - origin[0] > x * spread;
+  const zooms = [1, 1.25, 1.5, 1.75, 2];
+  assert.ok(!run(open, 1) && zooms.some((z) => run(open, z)), 'the open-ground place is clear at first and not later');
+  const [plain] = names(marks, [], [], sheet, streets);
+  const [got] = names(marks, [], [], sheet, streets, () => side);
+  for (const z of zooms) assert.ok(!run(got, z) || run(plain, z), `at ${z} times the name has no street the plain place is clear of`);
+});
+
+test('a kept side never costs a name, a bus street or a pick move the plain drawing is clear of (#156)', () => {
+  // Stations crowded among bus streets, every station asked to keep every side in turn.
+  const marks = [
+    handMark(1, 'Mill Street', [[0, 0]], { end: true }), handMark(2, 'Orchard Avenue', [[70, 22]]), handMark(3, 'Garden Center', [[-60, 26]]),
+    handMark(4, 'Foundry', [[12, 48]]), handMark(5, 'Depot Junction', [[-25, -34]]),
+  ];
+  const streets = [streetAlong(-58, -200, 200, '5 9'), streetAlong(72, -200, 200, '11'), { cls: 'c30', routes: '24', path: [[origin[0] + 108, origin[1] - 200], [origin[0] + 108, origin[1] + 200]] }];
+  const plain = names(marks, [], [], sheet, streets);
+  const onStreet = (n) => streets.filter((st) => st.path[0][1] === st.path[1][1]
+    ? crosses(n.box, st.path[0][1] - origin[1]) : n.box[0] < st.path[0][0] && n.box[2] > st.path[0][0]).map((st) => st.routes);
+  let kept = 0;
+  for (const first of sideNames) for (const rest of sideNames) {
+    const got = names(marks, [], [], sheet, streets, (m) => (m.id === 1 ? first : rest));
+    for (const key of nameKeys(plain)) assert.ok(nameKeys(got).includes(key), `${first}/${rest}: name ${key} is still drawn`);
+    for (const n of got) {
+      const was = plain.find((o) => o.mark === n.mark);
+      if (was) for (const routes of onStreet(n)) assert.ok(onStreet(was).includes(routes), `${first}/${rest}: ${n.mark.name} is not put on route ${routes}`);
+    }
+    for (const move of pickMoves(got)) assert.ok(pickMoves(plain).includes(move), `${first}/${rest}: ${move} is a new pick move`);
+    kept += got.filter((n) => n.kept && n.anchor !== plain.find((o) => o.mark === n.mark)?.anchor).length;
+  }
+  assert.ok(kept > 20, `sides are still kept where that costs nothing (${kept})`);
+});
+
+test('a kept side never takes the room another station\'s name needs (#156)', () => {
+  const marks = [handMark(1, 'Mill Street', [[0, 0]], { end: true }), handMark(2, 'Orchard Avenue', [[-32, -9]]), handMark(3, 'Garden Center', [[-9, -2]])];
+  const plain = names(marks, [], [], sheet);
+  assert.equal(plain.length, 3);
+  const asked = { 1: 'bottom-left', 2: 'left', 3: 'bottom-left' };
+  const got = names(marks, [], [], sheet, [], (m) => asked[m.id]);
+  assert.deepEqual(nameKeys(got), nameKeys(plain), 'every name the plain drawing has is drawn');
+});
+
+test('at a station of two bars a kept side never takes the name from beside the other bar (#156)', () => {
+  const gap = (box, [x, y]) => Math.hypot(Math.max(box[0] - origin[0] - x, 0, origin[0] + x - box[2]), Math.max(box[1] - origin[1] - y, 0, origin[1] + y - box[3]));
+  let held = 0;
+  for (const second of [[-50, -12], [50, -12], [-50, 14], [50, 14], [0, -40], [0, 40]]) {
+    const marks = [handMark(1, 'Union Station', [[0, 0], second], { end: true })];
+    const [plain] = names(marks, [], [], sheet);
+    if (gap(plain.box, second) > SIZES.nameBarNear) continue;
+    for (const side of sideNames) {
+      const [got] = names(marks, [], [], sheet, [], () => side);
+      assert.ok(gap(got.box, second) <= gap(plain.box, second) + SIZES.nameBarSlack, `${second} asked ${side}: the name stays by the other bar`);
+      if (got.anchor !== side) held++;
+    }
+  }
+  assert.ok(held > 0, 'some side was given up for the other bar');
+});
+
+// A one-bar station asked to keep the side opposite the fresh place, in two kinds of street
+// trouble (#511): a short street through that place and ending before a place 2.8 times as
+// far out would stand, so the near places on the kept side are on the street and only the
+// far one is clear of it; or one long street between the bar and the kept place itself.
+const farKeptSide = (mode) => {
+  const marks = [handMark(1, 'Mill', [[0, 0]], { end: true })];
+  const [fresh] = names(marks, [], [], sheet);
+  const [side] = ['left', 'right'].filter((a) => a !== fresh.anchor);
+  const dir = side === 'left' ? 1 : -1;
+  const [open] = names(marks, [], [], sheet, [], () => side);
+  assert.equal(open.anchor, side, 'on open ground the side is kept');
+  const edge = (side === 'left' ? open.box[0] : open.box[2]) - origin[0];
+  assert.ok(Math.abs(edge) > 12, `the open place stands beside the bar, at ${edge.toFixed(1)} px`);
+  const y = (open.box[1] + open.box[3]) / 2;
+  // A short street just inside the open place: the near places on the kept side sit on it (or
+  // have it come under them as the drawing spreads), and only a place 2.8 times as far out
+  // stays clear of it for as long as the drawing is on screen.
+  const through = [edge + dir, edge + dir * 2.5].map((x) => origin[0] + x);
+  const near = { cls: 'c15', routes: '5', path: [[Math.min(...through), y], [Math.max(...through), y]] };
+  // Or, with no street through the kept place, one long street between the bar and that place.
+  const acrossStreet = { cls: 'c60', routes: '9', path: [[origin[0] + dir * 10, origin[1] - 400], [origin[0] + dir * 10, origin[1] + 400]] };
+  return { marks, side, streets: mode === 'across' ? [acrossStreet] : [near] };
+};
+
+test('at a station of one bar a kept side is given up rather than float far from the bar (#511)', () => {
+  const { marks, side, streets } = farKeptSide('far');
+  const [plain] = names(marks, [], [], sheet, streets);
+  const [got] = names(marks, [], [], sheet, streets, () => side);
+  assert.deepEqual([got.anchor, got.box], [plain.anchor, plain.box], 'the far place on the kept side is not taken');
+});
+
+test('a kept side is given up where a drawn street lies between the name and its bar (#511)', () => {
+  const { marks, side, streets } = farKeptSide('across');
+  const [plain] = names(marks, [], [], sheet, streets);
+  const [got] = names(marks, [], [], sheet, streets, () => side);
+  assert.deepEqual([got.anchor, got.box], [plain.anchor, plain.box], 'the name is not kept across the street from its bar');
+});
+
+test('namePriors reads the wider drawing: a station name\'s side, nearest its own bar, never a picked route\'s second place', () => {
+  const wider = { zoom: 11, features: [
+    { type: 'Feature', properties: { kind: 'station', shape: 'name', id: 7, anchor: 'right' }, geometry: { type: 'Point', coordinates: toLonLat([100, 100], 11) } },
+    { type: 'Feature', properties: { kind: 'station', shape: 'name', id: 7, anchor: 'left', alt: '|5|' }, geometry: { type: 'Point', coordinates: toLonLat([100, 100], 11) } },
+    { type: 'Feature', properties: { kind: 'station', shape: 'name', id: 8, anchor: 'top' }, geometry: { type: 'Point', coordinates: toLonLat([100, 100], 11) } },
+  ] };
+  const prior = namePriors(wider, 12);
+  const mid = toPx(toLonLat([100, 100], 11), 12);
+  assert.equal(prior({ id: 7 }, mid), 'right');
+  assert.equal(prior({ id: 9 }, mid), null, 'a station the wider drawing did not name');
+  assert.equal(prior({ id: 7 }, [mid[0] + 500, mid[1]]), null, 'a bar far from the old name is another bar');
+});
+
+test('namePriors keeps a rail pick\'s platform name and the ordinary name apart (#156)', () => {
+  const name = (anchor, tag = {}) => ({ type: 'Feature', properties: { kind: 'station', shape: 'name', id: 7, anchor, ...tag }, geometry: { type: 'Point', coordinates: toLonLat([100, 100], 11) } });
+  const mid = toPx(toLonLat([100, 100], 11), 12);
+  const both = namePriors({ zoom: 11, features: [name('right', { railUnder: '|A|' }), name('left', { railAlt: '|A|' })] }, 12);
+  assert.equal(both({ id: 7 }, mid), 'right');
+  assert.equal(both({ id: 7 }, mid, true), 'left');
+  assert.equal(namePriors({ zoom: 11, features: [name('right')] }, 12)({ id: 7 }, mid, true), null, 'no platform name on the wider drawing to take a side from');
+  assert.equal(namePriors({ zoom: 11, features: [name('left', { railAlt: '|A|' })] }, 12)({ id: 7 }, mid), null);
 });
 
 test('every bus street is drawn; one with no sheet mark is on every sheet; a blip takes the class of the stretches beside it', () => {
@@ -333,6 +513,25 @@ test("a bus station's hall is drawn where it is wide enough to see, and a street
   assert.equal(sheet3.features.filter((f) => f.properties.kind === 'hall').length, 1);
 });
 
+test('a hall that is a real room on the ground is marked from the zoom-12 drawing, though it is under hallWide px wide there (#568)', () => {
+  // On the zoom-12 sheet (`sheet`): one room 8x2 px (under 2 px by area over its reach,
+  // about 28 m across on the ground) and one lane 30x0.5 px (about 7 m across).
+  const room = hall(1, [at(0, -1), at(8, -1), at(8, 1), at(0, 1)]);
+  const lane = hall(2, [at(100, -0.25), at(130, -0.25), at(130, 0.25), at(100, 0.25)]);
+  const terminals = all([room, lane]);
+  // Transit centers from 12.5 (DESIGN.md, "By zoom level"): the zoom-12 drawing serves
+  // 12.5, so the room is in it and in a drawing at 12.5 itself, lane or no lane.
+  assert.deepEqual(halls(terminals, sheet).map((w) => w.id), [1], 'the room is drawn at zoom 12, the lane is not');
+  assert.deepEqual(halls(terminals, sheetAt(12.5)).map((w) => w.id), [1]);
+  assert.deepEqual(halls(terminals, sheetAt(13.5)).map((w) => w.id), [1]);
+  const drawn = drawSheet({ routes: all([]), stations: all([]), streets: all([]), terminals }, sheet);
+  assert.deepEqual(drawn.features.filter((f) => f.properties.kind === 'hall').map((f) => f.properties.id), [1], 'and drawn on the sheet');
+  // Before the zoom-12 drawing the room stays unmarked, however wide it is in metres.
+  assert.deepEqual(halls(terminals, sheetAt(11)).map((w) => w.id), [], 'nothing at zoom 11');
+  // The lane is still only drawn where it is hallWide px wide, on the closest sheet.
+  assert.deepEqual(halls(terminals, SHEETS.find((s) => s.id === 4)).map((w) => w.id), [1, 2]);
+});
+
 test('a turnaround whose data stops short of the street it leaves from is drawn closed', () => {
   const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 1, hw: 15, zoom: 'near' }, coords);
   const drawn = busStreets(all([
@@ -425,6 +624,28 @@ test('a street is labelled with its whole list, only where the list fits, and la
   const [lo, hi] = ends([slid])[0];
   assert.ok(lo >= stopAt + 8 || hi <= stopAt - 8, `slid off the stop (${lo}-${hi})`);
   assert.deepEqual(inOrder(['FreeRide', '15L', '120X', '9', '15', 'FF']), ['9', '15', '15L', '120X', 'FF', 'FreeRide']);
+});
+
+test('a homeless list is set grown only where its glyph carries every route it names (#321)', () => {
+  const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
+  const wide = (s, rows = 1) => (rows > 1 ? 46 : String(s.routes).split(' ').join(', ').length * 4.25 + 8);
+  // One street: a placed label at 32, then runs whose places fall within 170 of it
+  // or of the label at 275. The 133 list's own run (112-143) is too short, and the
+  // subset run after it bends, so neither is set spaced; grown from the 133 run its
+  // glyph (112-218) carries AT, clear of the 35 label's glyph (10-54).
+  const chain = [
+    st(0, 64, '35 83D'), st(64, 112, '35 83D 83L'), st(112, 143, '133 135 139 483 AT'),
+    st(143, 180, '133 135 139 483'), { routes: '133 135 139 483', cls: 'c15', n: 1, path: [[180, 0], [218, 12]] },
+    { routes: '135 139 483', cls: 'c15', n: 1, path: [[218, 12], [332, 12]] },
+  ];
+  const runs = labelRuns(chain, 170, wide);
+  const homeless = runs.filter((r) => r.routes === '133 135 139 483 AT');
+  assert.equal(homeless.length, 1, 'the homeless list is set once, grown along its stretch');
+  assert.equal(homeless[0].homeless, true, 'and tagged for the page (#321)');
+  assert.ok(runs.some((r) => r.routes === '35 83D'), 'the spaced neighbour keeps its label');
+  // Grown the other way its glyph would carry no AT: no label may name AT there.
+  const east = labelRuns([...chain.slice(0, 3), st(143, 343, '133 135 139 483')], 170, wide);
+  assert.equal(east.filter((r) => r.routes === '133 135 139 483 AT').length, 0, 'a glyph missing a named route sets nothing');
 });
 
 const st = (path, more = {}) => ({ cls: 'c15', routes: '1', n: 1, hw: 15, path, ...more });
@@ -610,7 +831,7 @@ test('route numbers are set beside their street, clear of its ink, on every shee
   const { sheetStyle, BUS_WIDTH, NUMBER_SIZE, numberOffset } = await import('../public/js/sheets/style.js');
   for (const theme of ['light', 'dark']) {
     const layers = sheetStyle(theme).layers.filter((l) => l.id.includes('bus-number'));
-    assert.equal(layers.length, 3, 'sheets 2 to 4 number their streets');
+    assert.equal(layers.length, 6, 'sheets 2 to 4 number their streets, plain lists and homeless ones (#321)');
     for (const l of layers) assert.ok(l.layout['text-offset'], 'each sets its numbers off the line');
   }
   for (const n of [2, 3, 4]) for (const [cls, width] of Object.entries(BUS_WIDTH[n])) {
@@ -1407,6 +1628,20 @@ test('a list too long for one row is stacked in two beside a straight street, tu
   }
 });
 
+test('a homeless list is set on its own page layer, allowed over padding alone (#321)', async () => {
+  const { sheetStyle } = await import('../public/js/sheets/style.js');
+  for (const theme of ['light', 'dark']) {
+    const layers = sheetStyle(theme).layers;
+    const homeless = layers.find((l) => l.id === 'bus-number-homeless-2');
+    assert.ok(homeless, 'the tagged layer exists');
+    assert.equal(homeless.layout['text-allow-overlap'], true);
+    assert.ok(JSON.stringify(homeless.filter).includes('homeless'));
+    const plain = layers.find((l) => l.id === 'bus-number-2');
+    assert.ok(JSON.stringify(plain.filter).includes('homeless'), 'the plain layer leaves tagged lists to their own');
+    assert.notEqual(plain.layout['text-allow-overlap'], true, 'every other list still keeps off');
+  }
+});
+
 test('a line does not end at a station while another of its stations lies beyond, however near the end of the track', () => {
   // The widest sheet: the last two stations are 12 px apart, nearer than three pitches.
   const s1 = SHEETS.find((s) => s.opens);
@@ -1518,6 +1753,24 @@ test('a name set on a route\'s street has a second place off that route, for whe
   assert.ok(!on(alt.box, 0), 'off the 28');
   assert.equal(alt.text, n.text);
   assert.deepEqual(n.left, []);
+});
+
+test('a district picked name clears real stop symbols even off its simplified route line', () => {
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const lines = railLines(all([line({ mode: 'rail', route: 'E', color: '#552683', slot: 0 }, [ll(0, -300), ll(0, 300)])]), whole);
+  const marks = stationMarks(all([point({ id: 1, name: 'Central', served: true, hub: true, lines: 'E' }, ll(0, 0))]), lines, whole);
+  const [before] = names(marks, lines, [], whole);
+  const position = [(before.box[0] + before.box[2]) / 2, (before.box[1] + before.box[3]) / 2];
+  const stop = { at: [...position], routes: ['28'] };
+  const [after] = names(marks, lines, [], whole, [], null, undefined, [stop]);
+  assert.deepEqual(after.box, before.box, 'ordinary Network name stays in place');
+  const alt = after.alts.find((a) => a.routes.includes('28'));
+  assert.ok(alt, 'text finds another free place for the selected route');
+  const [x, y] = stop.at;
+  assert.ok(x < alt.box[0] - 4 || x > alt.box[2] + 4 || y < alt.box[1] - 4 || y > alt.box[3] + 4, 'the stop and name remain separate');
+  assert.deepEqual(stop.at, position, 'the real stop never moves');
 });
 
 test('where a line at the side of a pack ends, the lines beside it carry straight on; where one in the middle ends, the others close up', () => {
@@ -1831,6 +2084,108 @@ test('on the whole district a name\'s letters are held to it in pixels, at its s
   }
   const closer = drawSheet({ routes, stations, streets: all([]) }, SHEETS.find((s) => s.opens)).features;
   assert.ok(!closer.some((f) => f.properties.held), 'the other sheets rest at the zoom they are drawn at: their letters stay on the ground');
+});
+
+test('chips of lines ending together at one station are spaced, not stacked on the station (#536)', () => {
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const routes = all([
+    line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [ll(0, 0), ll(300, 0)]),
+    line({ mode: 'rail', route: 'B', color: '#C4D600', slot: 0 }, [ll(0, 0), ll(300, 0)]),
+  ]);
+  const stations = all([
+    point({ id: 1, name: 'Union Station', served: true, hub: true, lines: 'A B' }, ll(0, 0)),
+    point({ id: 2, name: 'Shared End', served: true, lines: 'A B', end: true }, ll(300, 0)),
+  ]);
+  const drawn = drawSheet({ routes, stations, streets: all([]) }, whole).features;
+  const endNid = drawn.find((f) => f.properties.shape === 'name' && f.properties.id === 2)?.properties.nid;
+  const held = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.held && f.properties.nid === endNid);
+  assert.deepEqual(held.map((f) => f.properties.route).sort(), ['A', 'B'], 'both lines ending together carry a chip');
+  const [a, b] = held;
+  const apart = Math.hypot(a.properties.px[0] - b.properties.px[0], a.properties.px[1] - b.properties.px[1]);
+  const r = SIZES.nameLetter[whole.id];
+  assert.ok(apart >= 2 * r, `chips sit apart (${apart}px), not stacked (${a.properties.px} / ${b.properties.px})`);
+  assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1 && Math.abs((a.properties.px[1] + b.properties.px[1]) / 2) < 1, 'the pair is centred on the station');
+});
+
+test('a station\'s own letters never cover its name: the row moves, the name stays (#547)', () => {
+  // Seven lines ending together at a terminus, arriving diagonally: the name is set
+  // beside the bar and the row of letters is centred on the station, which put the
+  // row across the name's first letters ("…on Station" at the opening view).
+  const opens = SHEETS.find((s) => s.opens);
+  const o = toPx([-105, 39.75], opens.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], opens.zoom);
+  const routesAll = ['A', 'B', 'G', 'N', 'C', 'E', 'W'].map((route, i) =>
+    line({ mode: 'rail', route, color: '#57C1E9', slot: i - 3 }, [ll(-260, 260), ll(0, 0)]));
+  const drawn = drawSheet({
+    routes: all(routesAll),
+    stations: all([
+      point({ id: 1, name: 'Terminal Station', served: true, lines: 'A B G N C E W', end: true }, ll(0, 0)),
+      point({ id: 2, name: 'Southwest End', served: true, lines: 'A B G N C E W' }, ll(-260, 260)),
+    ]),
+    streets: all([]), terminals: null, stops: all([]),
+  }, opens, { continuous: true }).features;
+  const name = drawn.find((f) => f.properties.shape === 'name' && f.properties.id === 1 && !f.properties.alt && !f.properties.railAlt);
+  assert.ok(name, 'the terminus is named');
+  const chips = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.small && f.properties.nid === name.properties.nid && !f.properties.railAlt);
+  assert.deepEqual(chips.map((f) => f.properties.route).sort(), ['A', 'B', 'C', 'E', 'G', 'N', 'W'], 'every ending line keeps its letter');
+  // The name's own text: its measured box's top slice (the row of letters hangs below it),
+  // as wide as the longest of its rows.
+  const size = name.properties.minor ? SIZES.nameMinor : SIZES.name[opens.id];
+  const r = SIZES.nameLetter[opens.id];
+  const [bx0, by0] = String(name.properties.bx).split(',').map(Number);
+  const wide = Math.max(...String(name.properties.text).split('\n').map((t) => t.length)) * size * 0.58;
+  const tall = String(name.properties.text).split('\n').length * size * 1.12;
+  const text = [bx0, by0, bx0 + wide + 4, by0 + tall];
+  const base = toPx(name.geometry.coordinates, opens.zoom);
+  for (const f of chips) {
+    const at = toPx(f.geometry.coordinates, opens.zoom);
+    const centre = f.properties.px ? [at[0] + f.properties.px[0] - base[0], at[1] + f.properties.px[1] - base[1]] : [at[0] - base[0], at[1] - base[1]];
+    const over = centre[0] + r > text[0] && centre[0] - r < text[2] && centre[1] + r > text[1] && centre[1] - r < text[3];
+    assert.ok(!over, `letter ${f.properties.route} at ${centre.map((v) => v.toFixed(1))} covers the name's text ${text.map((v) => v.toFixed(1))}`);
+  }
+});
+
+test('a district name wraps without losing words when its halo would sweep over unrelated rail', () => {
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const lines = railLines(all([
+    line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [ll(0, 0), ll(600, 0)]),
+    line({ mode: 'rail', route: 'B', color: '#C4D600', slot: 0 }, [ll(160, -150), ll(160, 150)]),
+  ]), whole);
+  const marks = stationMarks(all([
+    point({ id: 1, name: 'Central', served: true, hub: true, lines: 'A' }, ll(0, 0)),
+    point({ id: 2, name: 'Harbor Airport', served: true, lines: 'A', end: true }, ll(600, 0)),
+  ]), lines, whole);
+  const streets = [{ cls: 'c15', path: [ll(-100, 100), ll(250, 100)].map((p) => toPx(p, whole.zoom)) }];
+  const first = names(marks, lines, [], whole, streets);
+  const placed = first.find((n) => n.mark.id === 2);
+  assert.ok(placed?.arrow, 'the far name retains its directional arrow');
+  assert.ok(placed.text.includes('\n'), 'a short name can wrap to clear the unrelated rail');
+  assert.equal(placed.text.replace(/\s+/g, ' '), 'Harbor Airport', 'every word is preserved');
+  const scale = 2 ** (LOWEST - whole.zoom);
+  const left = placed.at[0] + (placed.box[0] - placed.at[0]) / scale;
+  assert.ok(left > o[0] + 160 + (SIZES.rail[whole.id] / 2 + 2) / scale, 'the name and halo stay east of the unrelated rail at minimum zoom');
+  assert.deepEqual(names(marks, lines, [], whole, streets), first, 'the same inputs give the same placements');
+});
+
+test('district rail exclusions cover the corridor without changing its real geometry', () => {
+  const whole = SHEETS.find((s) => s.whole), next = SHEETS.find((s) => s.opens);
+  const origin = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([origin[0] + x, origin[1] + y], whole.zoom);
+  const rail = line({ kind: 'rail', slot: -2 }, [ll(0, 0), ll(30, 0)]);
+  const input = [rail, { ...rail, properties: { kind: 'rail', slot: 1 } }];
+  const original = structuredClone(input);
+  const rooms = railKeepout(input, whole);
+  assert.ok(rooms.length > 0, 'city labels have built point exclusions');
+  assert.ok(rooms.every((f) => f.geometry.type === 'MultiPoint' && f.properties.room === 2 * (SIZES.rail[next.id] + SIZES.gap[next.id])), 'overlapping spines share their widest corridor');
+  const points = rooms.flatMap((f) => f.geometry.coordinates.map((c) => toPx(c, whole.zoom)));
+  const scale = 2 ** (next.zoom - whole.zoom);
+  for (let x = 0; x <= 30; x += 0.5) assert.ok(Math.min(...points.map((p) => dist(p, [origin[0] + x, origin[1]]))) * scale < 4, 'continuous coverage up to the next drawing');
+  assert.deepEqual(input, original, 'rail features are untouched');
+  assert.deepEqual(railKeepout(input, next), [], 'higher drawings are unchanged');
 });
 
 test('the whole district is framed on the frequent network, and a line running on past it is named where it leaves (#152)', () => {

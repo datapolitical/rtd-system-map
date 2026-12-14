@@ -4,7 +4,7 @@ import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { pillText } from '../public/js/age.js';
 import { STALE_S } from '../public/js/realtime.js';
 import { trackIndex } from '../public/js/track.js';
-import { liveStatus, positionAge, vehicleFeatures, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, REST_MS, NOTE_MS, WAIT_MS, QUIET_MS } from '../public/js/live-state.js';
+import { liveStatus, positionAge, vehicleFeatures, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, REST_MS, NOTE_MS, WAIT_MS, QUIET_MS } from '../public/js/live-state.js';
 import { liveFeed } from '../public/js/live-feed.js';
 import { vehicleLayers } from '../public/js/live.js';
 
@@ -97,6 +97,100 @@ test('a missing reported heading keeps the vehicle and is distinguished from a r
   assert.deepEqual(features.map((f) => f.properties.id), ['unknown-heading', 'north']);
   assert.deepEqual(features.map((f) => f.properties.headingKnown), [false, true]);
   assert.deepEqual(features.map((f) => f.geometry.coordinates), [[-105, 40], [-105, 40]]);
+});
+
+test('a vehicle with no feed bearing points at its next stop; unknown trip/stop keeps no direction (#524)', () => {
+  const routes = new Map([['4', { mode: 'bus' }]]);
+  const stops = { byId: new Map([['next', [-104.99, 40]]]), byName: new Map([['Next Stop', [[-104.99, 40]]]]) };
+  const noBearing = row('no-bearing', '4'); noBearing[6] = null; noBearing[9] = 'next';
+  const byName = row('by-name', '4'); byName[6] = null; byName[9] = 'Next Stop';
+  const curve = row('curve', '4'); curve[6] = 0; curve[9] = 'next';
+  const unknown = row('unknown', '4'); unknown[6] = null; unknown[9] = 'nope';
+  const farStop = row('far', '4'); farStop[6] = null; farStop[9] = 'gone';
+  const snap = vehicleSnapshot(snapshot([noBearing, byName, curve, unknown, farStop]), routes, {}, trackIndex({ features: [] }), console.warn, stops);
+  const byIdMap = new Map(snap.vehicles.map((v) => [v.id, v]));
+  assert.equal(byIdMap.get('no-bearing').bearing, 90, 'east to the next stop, at the reported position');
+  assert.deepEqual(byIdMap.get('no-bearing').at, [-105, 40]);
+  assert.equal(byIdMap.get('by-name').bearing, 90, 'GraphQL stop name resolves to the same next stop');
+  assert.equal(byIdMap.get('curve').bearing, 90, 'next-stop direction wins over a stale north feed bearing');
+  assert.equal(byIdMap.get('unknown').bearing, null, 'unknown next stop: no invented direction (Principle 1)');
+  assert.equal(byIdMap.get('far').bearing, null);
+  assert.deepEqual(snap.features.map((f) => f.properties.headingKnown), [true, true, true, false, false]);
+});
+
+test('stop-name wording differences and a stop-less relay still yield a heading (#524 reopened)', () => {
+  // On build 883285444 the deployed relay sent no stop name at all and the page matched
+  // GraphQL names against the built stops file exactly, so most downtown pills had no arrow.
+  const routes = new Map([['4', { mode: 'bus' }]]);
+  const stops = { byId: new Map(), byName: new Map([['16th St & California Ave', [[-104.99, 40]]]]) };
+  const worded = row('worded', '4'); worded[6] = null; worded[9] = '16TH Street and California Avenue';
+  const silent = row('silent', '4'); silent[6] = null; silent[9] = ''; // relay sent no stop: movement must serve
+  const still = row('still', '4'); still[6] = null; still[9] = '';
+  const fresh = row('fresh', '4'); fresh[6] = null; fresh[9] = '';
+  const prior = new Map([
+    ['silent', { at: [-105.01, 40], t: at - 30 }],
+    ['still', { at: [-105.0001, 40], t: at - 30 }],
+  ]);
+  const snap = vehicleSnapshot(snapshot([worded, silent, still, fresh]), routes, {}, trackIndex({ features: [] }), console.warn, stops, prior);
+  const byIdMap = new Map(snap.vehicles.map((v) => [v.id, v]));
+  assert.equal(byIdMap.get('worded').bearing, 90, 'Street/Avenue/case wording still resolves to the built stop');
+  assert.equal(byIdMap.get('silent').bearing, 90, 'eastward movement between reported positions points at the next stop');
+  assert.equal(byIdMap.get('still').bearing, null, 'under 25 m of movement is noise: no invented direction');
+  assert.equal(byIdMap.get('fresh').bearing, null, 'no stop, no prior report, no bearing: honestly no arrow');
+  assert.deepEqual(snap.features.map((f) => f.properties.headingKnown), [true, true, false, false]);
+  assert.deepEqual(byIdMap.get('silent').at, [-105, 40], 'position never moved by the heading derivation');
+});
+
+test('a known heading is kept: movement never overwrites the feed or next-stop bearing (#524)', () => {
+  const routes = new Map([['4', { mode: 'bus' }]]);
+  const stops = { byId: new Map([['next', [-104.99, 40]]]), byName: new Map() };
+  const feedKnown = row('feed-known', '4'); feedKnown[6] = 90; // east, no next stop named
+  const stopKnown = row('stop-known', '4'); stopKnown[6] = 0; stopKnown[9] = 'next'; // north feed, east next stop
+  const prior = new Map([
+    ['feed-known', { at: [-105, 39.99], t: at - 30 }], // moved north: movement alone would say 0
+    ['stop-known', { at: [-105, 39.99], t: at - 30 }],
+  ]);
+  const snap = vehicleSnapshot(snapshot([feedKnown, stopKnown]), routes, {}, trackIndex({ features: [] }), console.warn, stops, prior);
+  const byIdMap = new Map(snap.vehicles.map((v) => [v.id, v]));
+  assert.equal(byIdMap.get('feed-known').bearing, 90, 'the reported heading is kept over movement');
+  assert.equal(byIdMap.get('stop-known').bearing, 90, 'the next-stop heading is kept over movement and the stale feed bearing');
+  assert.deepEqual(snap.features.map((f) => f.properties.headingKnown), [true, true]);
+});
+
+test('capsule and train-dot pointers draw only with a known heading (#524 reopened)', () => {
+  for (const id of ['live-bus-tips', 'live-train-tips', 'live-train-dot-tips']) {
+    const layer = vehicleLayers().find((l) => l.id === id);
+    assert.ok(JSON.stringify(layer.filter).includes('headingKnown'), `${id} must not draw an invented north pointer`);
+  }
+});
+
+test('a feed update jumps a vehicle to its new reported position in one step (2026-12-12 rule)', () => {
+  // vehicleFeatures is what redraw() hands to the source's setData: the drawn
+  // position must be exactly the new report, with no intermediate position.
+  const routes = new Map([['4', { mode: 'bus' }]]);
+  const tracks = trackIndex({ features: [] });
+  const before = vehicleFeatures(snapshot([row('bus1', '4', 0, 40)]), routes, {}, tracks);
+  const after = vehicleFeatures(snapshot([row('bus1', '4', 0, 40.002)]), routes, {}, tracks);
+  assert.equal(before.length, 1);
+  assert.deepEqual(before[0].geometry.coordinates, [-105, 40]);
+  assert.equal(after.length, 1);
+  assert.deepEqual(after[0].geometry.coordinates, [-105, 40.002], 'drawn at the new report at once, never between the two reports');
+});
+
+test('Live and Go consume the same accepted reports, aliases, trips and exact positions in one snapshot', () => {
+  const routes = new Map([['X', { mode: 'rail' }], ['4', { mode: 'bus' }]]), tracks = trackIndex({ features: [] });
+  const noHeading = row('no-heading', '4'); noHeading[6] = null;
+  const first = vehicleSnapshot(snapshot([row('train', '100X'), noHeading, row('old', 'X', STALE_S + 1), row('bad', '4', 0, NaN)]), routes, { '100X': 'X' }, tracks);
+  assert.deepEqual(first.features.map((f) => f.properties.id), ['train', 'no-heading']);
+  // stop/stopSequence added by f1231265 (#539): the relay's next-stop fields travel with each report.
+  assert.deepEqual(first.vehicles, [
+    { id: 'train', route: 'X', mode: 'rail', at: [-105, 40], bearing: 90, trip: 'trip', t: at, stop: null, stopSequence: null },
+    { id: 'no-heading', route: '4', mode: 'bus', at: [-105, 40], bearing: null, trip: 'trip', t: at, stop: null, stopSequence: null },
+  ]);
+  assert.deepEqual(first.features.map((f) => f.geometry.coordinates), first.vehicles.map((v) => v.at));
+  const next = vehicleSnapshot(snapshot([row('train', '100X', 0, 40.002)]), routes, { '100X': 'X' }, tracks);
+  assert.deepEqual(next.vehicles, [{ id: 'train', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'trip', t: at, stop: null, stopSequence: null }]);
+  assert.deepEqual(vehicleSnapshot(null, routes, {}, tracks), { features: [], vehicles: [] });
 });
 
 test('vehicle layers validate in both themes and carry every drawing threshold', () => {

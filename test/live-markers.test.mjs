@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contrast, readableFill, inkOn, shortRoute, decorateVehicles, WHITE_TEXT, LIVE_TEXT } from '../public/js/live-markers.js';
+import { MARKER_TEXT } from '../public/js/go.js';
 import { tipFor, pillEdge, tierOrder } from '../public/js/go.js';
 
 test('a fill that white text cannot read on is darkened to 4.5:1; a readable one is left alone', () => {
@@ -40,6 +41,7 @@ test('a capsule point keeps its coordinates and bearing; only drawing properties
   assert.equal(none.dot, undefined);
   // The pointer sits just past the capsule\'s measured edge on the reported bearing (here a 40 x 20 capsule heading east: 20 px).
   assert.ok(Math.abs(-bus.tipOff[1] * bus.tip - (pillEdge('15L', 90, LIVE_TEXT.bus, [20, 10]) + 3 * bus.tip)) < 1e-9);
+  assert.deepEqual([bus.tipOffX, bus.tipOffY], bus.tipOff, 'the numeric offset properties the tip layers read (#475) match tipOff');
   assert.ok(-bus.tipOff[1] * bus.tip > 20 && -bus.tipOff[1] * bus.tip < 24);
   assert.ok(bus.z > rail.z, 'the bus is further south (39.75 < 39.753): it draws over');
 });
@@ -59,4 +61,10 @@ test('only a known reported heading gets a directional dot; an unknown heading k
   assert.equal(JSON.stringify(data.features.map((f) => [f.geometry, f.properties.bearing])), before);
   assert.deepEqual(data.features.map((f) => f.properties.dot), ['plain', 'plain', 'plain']);
   assert.deepEqual(data.features.map((f) => f.properties.dotHeading), ['heading', undefined, undefined]);
+});
+
+test('Live and Go pills are one size for every vehicle (#535)', () => {
+  assert.equal(LIVE_TEXT.bus, LIVE_TEXT.rail, 'a Live pill does not grow for rail');
+  assert.equal(MARKER_TEXT.mine, MARKER_TEXT.rest); assert.equal(MARKER_TEXT.rest, MARKER_TEXT.other);
+  assert.equal(MARKER_TEXT.mine, LIVE_TEXT.bus, 'Go and Live draw the same pill size');
 });

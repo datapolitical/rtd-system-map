@@ -23,7 +23,7 @@ export const STALE_S = 120;
 
 // One vehicle is an array in this order (compact: a few hundred of them go
 // out every poll). Times are seconds since 1970, as in RTD's feed.
-export const VEHICLE_COLUMNS = ['id', 'route', 'trip', 'direction', 'lon', 'lat', 'bearing', 'at', 'occupancy', 'stop', 'status'];
+export const VEHICLE_COLUMNS = ['id', 'route', 'trip', 'direction', 'lon', 'lat', 'bearing', 'at', 'occupancy', 'stop', 'status', 'stop_sequence'];
 
 export const emptyState = () => ({ seq: 0, at: 0, vehicles: null, alerts: null, alertsAt: 0, problem: null });
 
@@ -53,13 +53,20 @@ export function vehiclesFrom(feed) {
       v.occupancy ?? null,
       v.stop ?? '',
       v.status ?? null,
+      v.stop_sequence ?? null,
     ]);
   }
   return { at, list };
 }
 
 /** A vehicle row back into an object, for the page. */
-export const vehicle = (row) => Object.fromEntries(VEHICLE_COLUMNS.map((k, i) => [k, row[i]]));
+export const vehicle = (row) => {
+  // Avoid eleven temporary tuples per report (~6,400 per feed update in #485's
+  // fixture). The protocol's column table remains the single source of truth.
+  const decoded = {};
+  for (let i = 0; i < VEHICLE_COLUMNS.length; i++) decoded[VEHICLE_COLUMNS[i]] = row[i];
+  return decoded;
+};
 
 /**
  * The alerts in effect at `nowS` (seconds), from a decoded Alerts feed, with

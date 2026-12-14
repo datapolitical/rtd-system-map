@@ -17,7 +17,7 @@ test('vehicles on a trip with a position are kept, in the column order, rounded'
   assert.equal(list.length, 1);
   const v = vehicle(list[0]);
   assert.deepEqual(Object.keys(v), VEHICLE_COLUMNS);
-  assert.deepEqual(v, { id: '1515', route: '103W', trip: 'trip-1515', direction: 0, lon: -104.673, lat: 39.84803, bearing: 90, at: T - 5, occupancy: 1, stop: '34652', status: 1 });
+  assert.deepEqual(v, { id: '1515', route: '103W', trip: 'trip-1515', direction: 0, lon: -104.673, lat: 39.84803, bearing: 90, at: T - 5, occupancy: 1, stop: '34652', status: 1, stop_sequence: null });
 });
 
 test('a vehicle between runs, or with no fix, is not a vehicle to draw', () => {
