@@ -540,7 +540,7 @@ async function runView(browser, { url, theme, mode, camera, out, plants = false,
         const plantedJudge = judge(drawn, pimgs, knownIds);
         const needle = c.expect === 'live-alert-off' ? String(c.plant.id.route || c.plant.id.stop || '') : String(c.plant.id.vehicle);
         const reported = plantedJudge.findings.filter((f) => f.kind === c.expect && String(f.target ?? '').includes(needle));
-        const caught = expected && before <= LIVE_T.position && (c.plant.kind === 'missing' ? afterD > LIVE_T.match : afterD > 20) && reported.length > 0;
+        const caught = expected && before <= LIVE_T.position && afterD > LIVE_T.match && reported.length > 0;
         result.runs.push({ name: c.name, planted, expect: c.expect, caught: caught ? 1 : 0, measure: { expected, beforeClean: r1(before), afterPlant: r1(afterD), reported: reported.map((f) => ({ target: f.target, text: f.text, measure: f.measure })) } });
         await writeFile(`${dir}/${c.name}.json`, JSON.stringify({ planted, expect: c.expect, caught: caught ? 1 : 0, measure: { expected, beforeClean: r1(before), afterPlant: r1(afterD) }, reported, findings: plantedJudge.findings }, null, 1));
         await page.evaluate(restoreSources);
