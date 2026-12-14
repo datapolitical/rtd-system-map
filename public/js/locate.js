@@ -153,7 +153,7 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
       const make = createRecovery ?? (() => {
         if (!supportsGeolocationElement()) return null;
         const d = doc ?? globalThis.document; if (!d?.createElement) return null;
-        const el = d.createElement('geolocation');
+        const el = d.createElement('geolocation'); el.id = 'locate-recovery';
         el.setAttribute?.('watch', ''); el.setAttribute?.('accuracymode', 'precise');
         el.textContent = 'Turn location back on';
         return el;

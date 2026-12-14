@@ -581,3 +581,8 @@ test('#533: permission query denied on load shows recovery', async () => {
   await view.ready;
   assert.equal(rec.hidden,false);
 });
+
+test('#533: default factory tags the element locate-recovery (CSS/observer hook)', () => {
+  const src=readFileSync(new URL('../public/js/locate.js',import.meta.url),'utf8');
+  assert.match(src,/el\.id = 'locate-recovery'/);
+});
