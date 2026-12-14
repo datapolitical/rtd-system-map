@@ -368,7 +368,13 @@ zoomButtons();
 for (const [button, direction] of [[out, -1], [closer, 1]]) {
   let tappedAt = -Infinity;
   const move = () => {
-    const zoom = clampZoom((target ?? map.getZoom()) + direction);
+    let zoom = clampZoom((target ?? map.getZoom()) + direction);
+    // Land mid-band, not on a drawing's edge: labels new to the drawing grow
+    // from its zoom to zoom+0.5 (style.js smoothLayer), so resting exactly on
+    // the edge left every new name and number at grow-start size (#508,
+    // Principle 2). Pinch grow is untouched.
+    const drawing = drawingAt(zoom);
+    if (zoom - drawing.zoom < 0.5) zoom = clampZoom(drawing.zoom + 0.5);
     map.easeTo({ zoom, around: direction > 0 && openingZoom ? hub : undefined, duration: 380 }, { zoomControl: true });
     target = map.isMoving() ? zoom : null;
   };
