@@ -3,14 +3,15 @@
 // model (config.mjs look.model), batched. A model fault counts only when a second call agrees;
 // `trace-wrong` only when the second call gives the same wrong answer. Everything else is rules
 // (check:screen, zero model calls); this file runs only under --weekly.
-//   node qa/screen/look/weekly.mjs RUN_DIR [--max-questions N] [--max-calls N] [--model M] [--questions-only|--critique-only]
+//   node qa/screen/look/weekly.mjs RUN_DIR [--max-questions N] [--max-calls N] [--model M] [--questions-only|--critique-only] [--scratch DIR]
+// --scratch DIR keeps the model cache under DIR, so a second measurement on the same captures is a real second reading, not cache hits.
 // The model sees the rider's screen alone, never the record. Pictures are the map's own captures.
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadRecords } from '../inputs.mjs';
 import { cropFile } from './crop.mjs';
-import { makeModel } from './model.mjs';
+import { makeModel, BadAnswerError } from './model.mjs';
 import { askAll, askBatch } from './batch.mjs';
 import { CONFIG } from '../config.mjs';
 
@@ -118,11 +119,23 @@ export const critiquePrompt = (views) => `These ${views.length} pictures are the
 export const ANSWER_SCHEMA = { type: 'object', required: ['answer'], additionalProperties: false, properties: { answer: { type: 'string' } } };
 export const VERIFY_SCHEMA = { type: 'object', required: ['confirms'], additionalProperties: false, properties: { confirms: { type: 'boolean' } } };
 
+/** Ask a batch; when the answer cannot be read as the JSON asked for (the model layer has already tried twice), ask the same batch once
+ * more with a short reminder to answer only in that JSON. Returns the answers, or null when that retry fails too. A parse failure is
+ * never an answer, so it is never agreement. `count` collects { asked, retried, unparsed }. */
+export async function askOrNull(m, args, count) {
+  count.asked++;
+  try { return await askAll(m, args); } catch (e) { if (!(e instanceof BadAnswerError)) throw e; }
+  count.retried++; m.stats.retries++;
+  try { return await askAll(m, { ...args, intro: `${args.intro} Your last reply was not the JSON asked for. Reply with that JSON only, no other words.` }); } catch (e) { if (!(e instanceof BadAnswerError)) throw e; }
+  count.unparsed++;
+  return null;
+}
+
 export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuestions = 24, stations = [], critiqueOnly = false, questionsOnly = false, logPrefix = 'qa/.scratch/screen' } = {}) {
   const records = await loadRecords(runDir);
   const m = makeModel({ logFile: `${runDir}/model-calls.jsonl`, cacheDir: `${logPrefix}/model-cache`, maxCalls });
   const started = Date.now();
-  const report = { model, callsNote: 'see stats', critique: null, trace: [], traceWrong: [], stats: null, seconds: 0 };
+  const report = { model, callsNote: 'see stats', critique: null, trace: [], traceWrong: [], secondLook: { asked: 0, retried: 0, unparsed: 0, wrong: 0, parsed: 0 }, stats: null, seconds: 0 };
 
   if (!questionsOnly) {
     const views = critiqueViews(records);
@@ -164,13 +177,15 @@ export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuest
           await cropFile(`${rec.dir}/rider.png`, q.box, { margin: 60, dpr: rec.size.dpr, out: f, outline: true });
           crops.push(f);
         }
-        const again = await askAll(m, { model, items: part.map((q, i) => ({ images: [crops[i], `${recByKey.get(`${q.theme}|${q.view}`).dir}/rider.png`], text: `${q.question} A previous rider answered: "${q.answer}". Answer the question yourself from the pictures.` })), itemSchema: ANSWER_SCHEMA, intro: 'Each item is one journey question asked again with a close crop first.', tag: 'trace-again' });
+        const again = await askOrNull(m, { model, items: part.map((q, i) => ({ images: [crops[i], `${recByKey.get(`${q.theme}|${q.view}`).dir}/rider.png`], text: `${q.question} A previous rider answered: "${q.answer}". Answer the question yourself from the pictures.` })), itemSchema: ANSWER_SCHEMA, intro: 'Each item is one journey question asked again with a close crop first.', tag: 'trace-again' }, report.secondLook);
+        report.secondLook.wrong = part.length; report.secondLook.parsed = again ? part.length : 0;
+        if (!again) { part.forEach((q) => { q.secondAnswer = null; q.secondParsed = false; }); continue; }
         part.forEach((q, i) => { q.secondAnswer = again[i].answer; if (!isRight(q, again[i].answer, known) && sameAnswer(again[i].answer, q.answer)) report.traceWrong.push({ kind: 'trace-wrong', source: 'model', view: q.view, theme: q.theme, question: q.question, answer: q.answer, secondAnswer: q.secondAnswer, truth: q.truth }); });
       }
       report.trace = rows.map(({ box, ...r }) => r);
     }
   }
-  report.stats = m.stats;
+  report.stats = m.stats; report.parseFailures = m.stats.parseFailures; report.retries = m.stats.retries;
   report.seconds = Math.round((Date.now() - started) / 1000);
   await writeFile(`${runDir}/model-report.json`, JSON.stringify(report, null, 1));
   return report;
@@ -179,7 +194,7 @@ export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuest
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [run, ...rest] = process.argv.slice(2);
   const get = (k, d) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
-  const stations = JSON.parse(await readFile(new URL('../../public/data/stations.geojson', import.meta.url), 'utf8')).features.map((f) => f.properties);
-  const rep = await runWeekly(run, { model: get('--model', MODEL), maxCalls: +get('--max-calls', 60), maxQuestions: +get('--max-questions', 24), stations, critiqueOnly: rest.includes('--critique-only'), questionsOnly: rest.includes('--questions-only') });
+  const stations = JSON.parse(await readFile(new URL('../../../public/data/stations.geojson', import.meta.url), 'utf8')).features.map((f) => f.properties);
+  const rep = await runWeekly(run, { model: get('--model', MODEL), maxCalls: +get('--max-calls', 60), maxQuestions: +get('--max-questions', 24), stations, ...(get('--scratch') ? { logPrefix: get('--scratch') } : {}), critiqueOnly: rest.includes('--critique-only'), questionsOnly: rest.includes('--questions-only') });
   console.log(JSON.stringify({ stats: rep.stats, seconds: rep.seconds, traceWrong: rep.traceWrong.length, trace: rep.trace.length, right: rep.trace.filter((r) => r.right).length }, null, 1));
 }
