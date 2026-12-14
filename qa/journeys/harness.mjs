@@ -25,9 +25,9 @@
 // before the drive.
 //
 // Tasks with no driver — A1-A3 (screen-reader speech is not what this
-// harness can truthfully grade) and every other task outside the driven
-// set — return `not-gradable` with a reason. R3 (share-link round-trip)
-// is driven: open the link, read the settled camera, reopen and grade.
+// harness can truthfully grade), C3/P1/P3/R1/R2 (no rider surface states
+// the answer; reasons in NOT_GRADABLE_REASONS) — return `not-gradable`
+// with a reason. Driven: C1 C2 C4 V1 V2 R3 P2 P4 R4 V3 V4.
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';

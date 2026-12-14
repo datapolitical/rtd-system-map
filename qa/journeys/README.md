@@ -1,14 +1,16 @@
-# Rider journeys: answer key + seeded task generator + browser harness (#333, steps 1–4, Run-2 follow-ups)
+# Rider journeys: answer key + seeded task generator + browser harness (#333, steps 1–5 and most of 7)
 
 The automated rider-journey evaluation in #333:
 **step 1, the answer key**, **step 2, the task spec**, **step 3, the
 Playwright harness**, **step 4, the first end-to-end run**
-([RUN-1.md](RUN-1.md)), and the Run-1 follow-ups closed in
+([RUN-1.md](RUN-1.md)), the Run-1 follow-ups closed in
 **Run 2** ([RUN-2.md](RUN-2.md)): V2 ends graded by terminal-station
 identity, a dark-theme run, the planted-fault build check, and the
-first step-7 driver (R3). Steps 5–7 otherwise remain (random-exploration
-pass, real-rider calibration, drivers for the remaining tasks) — see
-"What comes next" and the "Runbook".
+first step-7 driver (R3); and **Run 3** ([RUN-3.md](RUN-3.md)): C2
+rerun where the relay binds, step-7 drivers P2/P4/R4/V3/V4, and the
+step-5 seeded exploration pass (`explore.mjs`). Remaining: step 6
+(real-rider/VoiceOver calibration) and drivers for C3/P1/P3/R1/R2 —
+see "What comes next" and the "Runbook".
 
 Every answer a simulated rider gives is graded here against RTD's own
 published data, never against the agent's claim and never against the map's
@@ -21,9 +23,11 @@ own build output.
 | `answer-key.mjs` | Independent reader of RTD's GTFS zip, GTFS-realtime protobufs (`Alerts.pb`, `TripUpdate.pb`, `VehiclePosition.pb`) and ArcGIS facilities layer, plus the per-kind grader. |
 | `tasks.mjs` | Seeded generator: turns a feed into the 20 plan tasks (5 personas), each with a prompt, finish line and expected answer. |
 | `extract.mjs` | Pure transcription of what a rider reads off a card (clocks, frequency phrases, headsigns) into grader answers. |
-| `harness.mjs` | Playwright driver: search, tap, read the card, per-step trace + screenshots, grade. Drivers for C1 C2 C4 V1 V2 R3; everything else `not-gradable` with a reason. |
+| `harness.mjs` | Playwright driver: search, tap, read the card, per-step trace + screenshots, grade. Drivers for C1 C2 C4 V1 V2 R3 P2 P4 R4 V3 V4; everything else `not-gradable` with a task-specific reason. |
+| `explore.mjs` | Step-5 seeded exploration pass: samples stops/stations/routes beyond the 20 tasks, grades card invariants against GTFS. |
 | `RUN-1.md`, `run-1/` | First end-to-end run (step 4): verdicts, pictures read, findings. |
 | `RUN-2.md`, `run-2-light/`, `run-2-dark/`, `run-2-planted/`, `run-2-r3/` | Run 2: V2 by terminal identity, dark theme, planted-fault build check, R3 driver. |
+| `RUN-3.md`, `run-3-light/`, `run-3-dark/`, `run-3-c2-83l/`, `run-3-explore-light/`, `run-3-explore-1-light/` | Run 3: C2 where the relay binds, five more drivers, exploration pass; first draw preserved as adjudication evidence. |
 | `../../test/journeys.test.mjs` | Unit tests on a synthetic mini-GTFS and hand-encoded GTFS-RT. Wrong answers must fail. |
 | `../../test/journeys-harness.test.mjs` | Extractor + harness-plan tests (planted wrong clocks/tiers, not-gradable dispatch). |
 
@@ -157,11 +161,11 @@ because address search is not built; its expected answer (routes within a
 
 ## Tests: what they prove
 
-`test/journeys.test.mjs` (20 tests) drives a synthetic mini-GTFS (invented
+`test/journeys.test.mjs` (23 tests) drives a synthetic mini-GTFS (invented
 stations/routes, built segment by segment in the test) and GTFS-RT bytes
 encoded by a hand-written protobuf encoder in the test — so the decoder is
 checked against an independent writer, not against the build's own decoder.
-`test/journeys-harness.test.mjs` (15 tests) covers the harness's pure side:
+`test/journeys-harness.test.mjs` (22 tests) covers the harness's pure side:
 card-clock transcription (12-hour edges, live-relative refusal), tier
 boundaries (16 min is not 15-or-better), picking the named route's row over
 the first row, the simulated-time zone conversion, share-hash parsing,
@@ -214,6 +218,11 @@ full feed (headways are recomputed per route; memoised within a run).
 | V1 | search the airport station | the departure row headed to the prompt's destination |
 | V2 | search the hub station, expand “All departures and lines” | rail chips (lines) + departure headsigns (ends, graded by terminal identity) |
 | R3 | open the shared link for the expected view, read the settled camera, reopen the link | settled camera centre/zoom on the second opening |
+| P2 | search the origin station, expand its card | the departure row headed to the airport |
+| P4 | search the route; read card ends, open “Times through the week” | card ends (terminal identity) + the Sunday row's minutes |
+| R4 | search the station; open its card | departures shown or absent (`served` true/false) |
+| V3 | search the hub station, expand its card | the card's bus chips (key counts stops within 250 m; see RUN-3 for the FF-grouping discrepancy) |
+| V4 | search the nearest Park-n-Ride's name, open the matching result | the opened card's name + "N parking spaces" (distinctive-token name match) |
 
 C2 is a now-answer: its route is picked by the seeded generation, but
 its expected alerts are recomputed from a fresh `Alerts.pb` at the
@@ -261,6 +270,7 @@ PORT=8788 npm run dev &  LIVE_PORT=8789 npm run dev:live &
 npm run journeys:run -- --seed 333 --theme light --out qa/journeys/run-<n>-light
 npm run journeys:run -- --seed 333 --theme dark  --out qa/journeys/run-<n>-dark
 npm run journeys:run -- --ids R3 --seed 333 --out qa/.scratch/journeys/r3-check
+node qa/journeys/explore.mjs --seed 3333 --theme light --out qa/journeys/run-<n>-explore-light
 ```
 
 - Stop only the server PIDs you started (record them at launch); never
@@ -280,17 +290,32 @@ npm run journeys:run -- --ids R3 --seed 333 --out qa/.scratch/journeys/r3-check
   (hash-check), rerun clean as the control. `RUN-2.md` records the
   worked example.
 
+## Run 3 ([RUN-3.md](RUN-3.md)): C2 where the relay binds, five drivers, exploration
+
+Light **and** dark on the current build: C1 C2 C4 V1 V2 R3 P2 P4 R4 V4
+`right`; V3 `wrong` on branch-group naming (card chip FF vs GTFS
+FF1/FF2 — recorded discrepancy, not loosened). New step-7 drivers
+P2/P4/R4/V3/V4; V4's key now asks for the nearest facility *with
+parking* and grades facility names by distinctive tokens. Step 5's
+exploration pass (`explore.mjs`) sampled 16 stops/stations/routes
+beyond the 20 tasks: final draw 16/16 right; its first draw caught
+two answer-key bugs (sparsest-stop headways; via-headsign ambiguity),
+both fixed with regression tests — the map was right in each case.
+Two real map gaps are filed from this run (texts in RUN-3.md):
+search finds nothing for variant codes 228A/FF1, and the GTFS D line
+is absent from the directory, search and station cards.
+
 ## What comes next (#333 plan)
 
-5. **Random-exploration pass** against invariants (seeded sampling of
-   stops/stations/routes beyond the 20 tasks).
 6. **Real-rider calibration** (needs people; A1–A3 need a real-device
    VoiceOver pass — prepared question for Chris in RUN-2's scope note).
-7. Drivers for the remaining tasks (C3, V3, V4, P1–P4, R1, R2, R4);
-   R3 is done. Findings from any run go to issues, confident-wrong
+7. Drivers for the remaining tasks (C3, P1, P3, R1, R2) — each keeps a
+   task-specific `not-gradable` reason in the harness until a rider
+   surface exists. P5 remains skipped (needs an independent street
+   source). Findings from any run go to issues, confident-wrong
    first, with the run folder as evidence.
 
 Estimate spent so far: step 1 (answer key) + step 2 (task spec) ≈ the
 plan's 180 + 60 min; step 3 (harness) + step 4 (first run) ≈ the
-plan's 240 + 180 min; Run 2 (V2 identity + dark + planted fault + R3)
-on top of that. Steps 5–7 otherwise remain.
+plan's 240 + 180 min; Runs 2–3 on top of that. Step 6 and the five
+remaining drivers remain.
