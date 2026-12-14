@@ -31,6 +31,32 @@ def make_home(tmp: str) -> Path:
     return home
 
 
+COMMIT = "a" * 40
+
+
+def evaluate_block(**over) -> dict:
+    """The embedded `npm run evaluate` summary (#607) a compliant manifest carries."""
+    block = {"verdict": "fail", "commit": COMMIT, "fingerprint": "b" * 64,
+             "gates": {"Accurate": "pass", "Legible": "unmeasured", "Smooth": "fail"},
+             "failing": ["Smooth gate: a tap took over a second to answer"],
+             "url": "https://example.com/evaluate.md"}
+    block.update(over)
+    return block
+
+
+def evaluate_report(**over) -> dict:
+    """An evaluate.json-shaped report, as `npm run evaluate` writes it (#600)."""
+    report = {"overall": "fail",
+              "gates": {"Accurate": {"verdict": "pass", "worst": None},
+                        "Legible": {"verdict": "unmeasured", "worst": "accessibility check was not run"},
+                        "Smooth": {"verdict": "fail", "worst": "interaction over budget"}},
+              "rows": {"Phone": {"verdict": "fail", "worst": "a control sits under the card"},
+                       "Useful": {"verdict": "unmeasured", "worst": "no check covers the whole row"}},
+              "fingerprint": {"source": {"commit": COMMIT, "dirty": True}, "report": "b" * 64}}
+    report.update(over)
+    return report
+
+
 def make_manifest(base: Path, **extra) -> Path:
     (base / "img").mkdir(exist_ok=True)
     (base / "img" / "a-before.jpg").write_bytes(JPG)
@@ -38,6 +64,7 @@ def make_manifest(base: Path, **extra) -> Path:
     (base / "img" / "c.png").write_bytes(PNG)
     spec = {
         "title": "Review of today", "ask": "Tell me which station marks look wrong.", "intro": "Tap to flip.", "status": "Merged as PR #91.",
+        "commit": COMMIT, "evaluate": evaluate_block(),
         "links": [{"label": "PR", "url": "https://github.com/x/y/pull/91"},
                   {"label": "bad", "url": "javascript:alert(1)"}],
         "sections": [
@@ -220,6 +247,157 @@ class ChoiceTests(unittest.TestCase):
         third = shots.add_comment(self.home, target, "", LOGIN, choice="Tint")
         self.assertEqual(third["previous_choice"], "Blue")
         self.assertTrue((self.home / "comments" / "done" / (second["id"] + ".json")).is_file())
+
+
+class EvaluateVerdictTests(unittest.TestCase):
+    """#607: a review request carries the evaluated version's one verdict."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = make_home(self.tmp.name + "/home")
+        self.src = Path(self.tmp.name) / "src"
+        self.src.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def spec_of(self, m: Path) -> dict:
+        return json.loads(m.read_text())
+
+    def test_verdict_and_measured_values_are_carried(self):
+        m = make_manifest(self.src)
+        spec = self.spec_of(m)
+        spec["sections"][0]["items"][0]["measured"] = "3 of 40 sampled names still touch a line."
+        m.write_text(json.dumps(spec))
+        rid = shots.create_review(self.home, m)
+        r = shots.list_reviews(self.home)[0]
+        self.assertEqual(r["id"], rid)
+        self.assertEqual(r["commit"], COMMIT)
+        self.assertEqual(r["evaluate"]["verdict"], "fail")
+        self.assertEqual(r["evaluate"]["commit"], COMMIT)
+        self.assertEqual(r["evaluate"]["fingerprint"], "b" * 64)
+        self.assertEqual(r["evaluate"]["gates"],
+                         {"Accurate": "pass", "Legible": "unmeasured", "Smooth": "fail"})
+        self.assertEqual(r["evaluate"]["failing"], ["Smooth gate: a tap took over a second to answer"])
+        self.assertEqual(r["evaluate"]["url"], "https://example.com/evaluate.md")
+        item = r["sections"][0]["items"][0]
+        self.assertEqual(item["measured"], "3 of 40 sampled names still touch a line.")
+        self.assertEqual(item.get("measured"), item["measured"])
+        # Additive in the stored meta too: existing consumers just see two more fields.
+        meta = json.loads((self.home / "reviews" / rid / "meta.json").read_text())
+        self.assertEqual((meta["commit"], meta["evaluate"]["verdict"]), (COMMIT, "fail"))
+
+    def test_publish_refuses_a_manifest_with_no_evaluate_report(self):
+        m = make_manifest(self.src)
+        spec = self.spec_of(m)
+        del spec["evaluate"]
+        m.write_text(json.dumps(spec))
+        with self.assertRaises(shots.ShotsError) as cm:
+            shots.create_review(self.home, m)
+        self.assertIn("npm run evaluate", str(cm.exception))
+        self.assertIn("evaluate", str(cm.exception).lower())
+        del spec["commit"]
+        spec["evaluate"] = evaluate_block()
+        m.write_text(json.dumps(spec))
+        with self.assertRaises(shots.ShotsError) as cm:
+            shots.create_review(self.home, m)
+        self.assertIn("commit", str(cm.exception).lower())
+        self.assertIn("npm run evaluate", str(cm.exception))
+        self.assertEqual(list((self.home / "reviews").iterdir()), [])
+
+    def test_publish_refuses_a_verdict_from_another_build(self):
+        m = make_manifest(self.src, evaluate=evaluate_block(commit="c" * 40))
+        with self.assertRaises(shots.ShotsError) as cm:
+            shots.create_review(self.home, m)
+        self.assertIn("mismatch", str(cm.exception).lower())
+        self.assertEqual(list((self.home / "reviews").iterdir()), [])
+
+    def test_publish_refuses_a_verdict_that_disagrees_with_itself(self):
+        for bad in (evaluate_block(verdict="pass"),                      # a gate failed
+                    evaluate_block(verdict="fail", failing=[]),          # failing rules unnamed
+                    evaluate_block(gates={"Accurate": "great", "Legible": "pass", "Smooth": "pass"}),
+                    evaluate_block(fingerprint="short"),
+                    evaluate_block(verdict="shiny")):
+            m = make_manifest(self.src, evaluate=bad)
+            with self.assertRaises(shots.ShotsError, msg=str(bad)):
+                shots.create_review(self.home, m)
+        self.assertEqual(list((self.home / "reviews").iterdir()), [])
+
+    def test_summary_is_derived_from_an_evaluate_report(self):
+        summary = shots.evaluate_summary(evaluate_report())
+        self.assertEqual(summary["verdict"], "fail")
+        self.assertEqual(summary["gates"], {"Accurate": "pass", "Legible": "unmeasured", "Smooth": "fail"})
+        self.assertEqual(summary["commit"], COMMIT)
+        self.assertEqual(summary["fingerprint"], "b" * 64)
+        self.assertIn("Smooth: interaction over budget", summary["failing"])
+        self.assertIn("Phone: a control sits under the card", summary["failing"])
+        with self.assertRaises(shots.ShotsError) as cm:
+            shots.evaluate_summary({})
+        self.assertIn("npm run evaluate", str(cm.exception))
+
+    def test_publish_accepts_a_report_file_instead_of_an_inline_block(self):
+        m = make_manifest(self.src)
+        spec = self.spec_of(m)
+        del spec["evaluate"]
+        m.write_text(json.dumps(spec))
+        rid = shots.create_review(self.home, m, "", evaluate_report=evaluate_report())
+        r = shots.list_reviews(self.home)[0]
+        self.assertEqual((r["id"], r["evaluate"]["verdict"]), (rid, "fail"))
+        # A report for another build is refused even when the manifest stays silent.
+        m2 = make_manifest(self.src)
+        spec = self.spec_of(m2)
+        del spec["evaluate"]
+        m2.write_text(json.dumps(spec))
+        other = evaluate_report()
+        other["fingerprint"] = {"source": {"commit": "c" * 40, "dirty": False}, "report": "d" * 64}
+        with self.assertRaises(shots.ShotsError):
+            shots.create_review(self.home, m2, "", evaluate_report=other)
+
+    def test_quick_ask_carries_the_verdict(self):
+        img = self.src / "img" / "c.png"
+        (img.parent).mkdir(exist_ok=True)
+        img.write_bytes(PNG)
+        with self.assertRaises(shots.ShotsError) as cm:
+            shots.quick_review(self.home, "T", "", [img], "", ask="Which look?")
+        self.assertIn("npm run evaluate", str(cm.exception))
+        rid = shots.quick_review(self.home, "T", "", [img], "", ask="Which look?",
+                                 evaluate=evaluate_block(), commit=COMMIT,
+                                 measured="The blue look keeps 3 px clear of the name.")
+        r = shots.list_reviews(self.home)[0]
+        self.assertEqual((r["id"], r["commit"]), (rid, COMMIT))
+        self.assertEqual(r["evaluate"]["verdict"], "fail")
+        self.assertEqual(r["sections"][0]["items"][0]["measured"],
+                         "The blue look keeps 3 px clear of the name.")
+
+    def test_shotctl_publish_refuses_without_and_embeds_with_a_report(self):
+        env = dict(os.environ, RTD_REVIEW_HOME=str(self.home), RTD_REVIEW_ORIGIN=ORIGIN)
+        m = make_manifest(self.src)
+        spec = self.spec_of(m)
+        del spec["evaluate"]
+        m.write_text(json.dumps(spec))
+        p = subprocess.run([sys.executable, "-I", str(HERE / "shotctl.py"), "publish", str(m)],
+                           capture_output=True, text=True, env=env, timeout=20)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("npm run evaluate", p.stderr + p.stdout)
+        report_file = self.src / "evaluate.json"
+        report_file.write_text(json.dumps(evaluate_report()))
+        p = subprocess.run([sys.executable, "-I", str(HERE / "shotctl.py"), "publish", str(m),
+                            "--evaluate", str(report_file)],
+                           capture_output=True, text=True, env=env, timeout=20)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(shots.list_reviews(self.home)[0]["evaluate"]["verdict"], "fail")
+
+    def test_an_old_review_without_a_verdict_still_lists(self):
+        rid = shots.create_review(self.home, make_manifest(self.src))
+        meta_path = self.home / "reviews" / rid / "meta.json"
+        meta = json.loads(meta_path.read_text())
+        meta.pop("evaluate", None)
+        meta.pop("commit", None)
+        meta_path.write_text(json.dumps(meta))
+        r = shots.list_reviews(self.home)[0]
+        self.assertEqual(r["id"], rid)
+        self.assertIsNone(r["evaluate"])
+        self.assertEqual(r["commit"], "")
 
 
 def fake_issue(n=97, state="OPEN", closed=None, labels=("bus",), body=None, title="Bus lines under rail", comments=True):
