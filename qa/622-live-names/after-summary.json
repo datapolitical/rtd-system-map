@@ -1,0 +1,200 @@
+{
+ "version": 1,
+ "made": "2026-12-14T08:29:12.716Z",
+ "url": "http://127.0.0.1:8788",
+ "out": "/Users/runner/work/rtd-system-map/rtd-system-map/qa/.scratch/issue622/after",
+ "views": [
+  {
+   "view": "light/live-12-39.754--105.001",
+   "theme": "light",
+   "mode": "live",
+   "camera": {
+    "requested": {
+     "zoom": 12,
+     "lat": 39.7536,
+     "lon": -105.0007
+    },
+    "actual": {
+     "zoom": 12,
+     "lat": 39.7536,
+     "lon": -105.0007
+    }
+   },
+   "errors": [],
+   "runs": [
+    {
+     "name": "clean",
+     "findings": 0,
+     "byKind": {},
+     "vehicles": 2,
+     "alerts": 0,
+     "blobs": 3,
+     "pointers": 0,
+     "inked": 0.0027,
+     "namesCovered": 0,
+     "detail": []
+    }
+   ]
+  },
+  {
+   "view": "light/live-13-39.754--105.001",
+   "theme": "light",
+   "mode": "live",
+   "camera": {
+    "requested": {
+     "zoom": 13,
+     "lat": 39.7536,
+     "lon": -105.0007
+    },
+    "actual": {
+     "zoom": 13,
+     "lat": 39.7536,
+     "lon": -105.0007
+    }
+   },
+   "errors": [],
+   "runs": [
+    {
+     "name": "clean",
+     "findings": 0,
+     "byKind": {},
+     "vehicles": 1,
+     "alerts": 0,
+     "blobs": 1,
+     "pointers": 0,
+     "inked": 0.0011,
+     "namesCovered": 0,
+     "detail": []
+    }
+   ]
+  },
+  {
+   "view": "light/go-14_5-39.754--105.001",
+   "theme": "light",
+   "mode": "go",
+   "camera": {
+    "requested": {
+     "zoom": 14.5,
+     "lat": 39.7536,
+     "lon": -105.0007
+    },
+    "actual": {
+     "zoom": 14.5,
+     "lat": 39.75360000000006,
+     "lon": -105.0007000000005
+    }
+   },
+   "errors": [],
+   "runs": [
+    {
+     "name": "clean",
+     "findings": 0,
+     "byKind": {},
+     "vehicles": 0,
+     "alerts": 2,
+     "blobs": 0,
+     "pointers": 0,
+     "inked": 0,
+     "namesCovered": 0,
+     "detail": []
+    }
+   ]
+  },
+  {
+   "view": "dark/live-12-39.754--105.001",
+   "theme": "dark",
+   "mode": "live",
+   "camera": {
+    "requested": {
+     "zoom": 12,
+     "lat": 39.7536,
+     "lon": -105.0007
+    },
+    "actual": {
+     "zoom": 12,
+     "lat": 39.7536,
+     "lon": -105.0007
+    }
+   },
+   "errors": [],
+   "runs": [
+    {
+     "name": "clean",
+     "findings": 0,
+     "byKind": {},
+     "vehicles": 2,
+     "alerts": 0,
+     "blobs": 2,
+     "pointers": 0,
+     "inked": 0.0022,
+     "namesCovered": 0,
+     "detail": []
+    }
+   ]
+  },
+  {
+   "view": "dark/live-13-39.754--105.001",
+   "theme": "dark",
+   "mode": "live",
+   "camera": {
+    "requested": {
+     "zoom": 13,
+     "lat": 39.7536,
+     "lon": -105.0007
+    },
+    "actual": {
+     "zoom": 13,
+     "lat": 39.7536,
+     "lon": -105.0007
+    }
+   },
+   "errors": [],
+   "runs": [
+    {
+     "name": "clean",
+     "findings": 0,
+     "byKind": {},
+     "vehicles": 1,
+     "alerts": 0,
+     "blobs": 1,
+     "pointers": 0,
+     "inked": 0.0012,
+     "namesCovered": 0,
+     "detail": []
+    }
+   ]
+  },
+  {
+   "view": "dark/go-14_5-39.754--105.001",
+   "theme": "dark",
+   "mode": "go",
+   "camera": {
+    "requested": {
+     "zoom": 14.5,
+     "lat": 39.7536,
+     "lon": -105.0007
+    },
+    "actual": {
+     "zoom": 14.5,
+     "lat": 39.75360000000006,
+     "lon": -105.0007000000005
+    }
+   },
+   "errors": [],
+   "runs": [
+    {
+     "name": "clean",
+     "findings": 0,
+     "byKind": {},
+     "vehicles": 0,
+     "alerts": 2,
+     "blobs": 0,
+     "pointers": 0,
+     "inked": 0,
+     "namesCovered": 0,
+     "detail": []
+    }
+   ]
+  }
+ ]
+}
