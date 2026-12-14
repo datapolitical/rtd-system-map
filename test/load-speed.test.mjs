@@ -70,6 +70,15 @@ test('deferred loading starts only after the first frame (sheetsready)', () => {
   assert.match(main, /once\('load',[\s\S]*?loadPick\(\)[\s\S]*?loadSay\(\)/, 'the load handler kicks off the deferred loads after rtd:load');
 });
 
+test('a failed deferred import clears its cached promise so the next use retries', () => {
+  // One transient failure must not poison pick/say/key/etc. for the page's
+  // life: every loader routes through retryable(), which nulls the cached
+  // promise in a catch before rethrowing.
+  assert.match(main, /const retryable = /, 'loaders share the retryable wrapper');
+  assert.match(main, /\.catch\(\(e\) => \{ set\(null\); throw e; \}\)/, 'rejection clears the cached promise and rethrows');
+  assert.match(main, /faultsPromise = null; throw e/, 'faults import also clears on rejection');
+});
+
 test('no Link header preloads a deferred module past index.html', () => {
   assert.doesNotMatch(headers, /Link:\s*<[^>]*\.(?:js|mjs)>/, 'no JS Link preload in _headers');
   assert.match(headers, /modulepreload/, '_headers names the preload policy');

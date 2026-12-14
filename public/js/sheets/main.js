@@ -19,12 +19,15 @@ import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels
 //   defer: dynamic import() after sheetsready, following live.js/panel.
 let pickCode = null, sayCode = null, addressCode = null, locateCode = null, keyCode = null, keySlotCode = null, faultsCode = null;
 let pickPromise = null, sayPromise = null, addressPromise = null, locatePromise = null, keyPromise = null, keySlotPromise = null, faultsPromise = null;
-const loadPick = () => (pickPromise ??= import('./pick.js').then((m) => { pickCode = m; return m; }));
-const loadSay = () => (sayPromise ??= import('./say.js').then((m) => { sayCode = m; return m; }));
-const loadAddress = () => (addressPromise ??= import('./address.js').then((m) => { addressCode = m; return m; }));
-const loadLocate = () => (locatePromise ??= import('../locate.js').then((m) => { locateCode = m; return m; }));
-const loadKey = () => (keyPromise ??= import('./key.js').then((m) => { keyCode = m; return m; }));
-const loadKeySlot = () => (keySlotPromise ??= import('./key-slot.js').then((m) => { keySlotCode = m; return m; }));
+// A failed import must not poison the module for the page's life: clear the
+// cached promise on rejection (and rethrow) so the next tap/use retries it.
+const retryable = (get, set, load) => () => (get() ?? set(load().catch((e) => { set(null); throw e; })));
+const loadPick = retryable(() => pickPromise, (p) => (pickPromise = p), () => import('./pick.js').then((m) => { pickCode = m; return m; }));
+const loadSay = retryable(() => sayPromise, (p) => (sayPromise = p), () => import('./say.js').then((m) => { sayCode = m; return m; }));
+const loadAddress = retryable(() => addressPromise, (p) => (addressPromise = p), () => import('./address.js').then((m) => { addressCode = m; return m; }));
+const loadLocate = retryable(() => locatePromise, (p) => (locatePromise = p), () => import('../locate.js').then((m) => { locateCode = m; return m; }));
+const loadKey = retryable(() => keyPromise, (p) => (keyPromise = p), () => import('./key.js').then((m) => { keyCode = m; return m; }));
+const loadKeySlot = retryable(() => keySlotPromise, (p) => (keySlotPromise = p), () => import('./key-slot.js').then((m) => { keySlotCode = m; return m; }));
 // Small synchronous fallbacks so a tap or a settling in the milliseconds
 // before the deferred files land behaves exactly as before.
 const routeName = (r) => (sayCode ? sayCode.routeName(r) : (r.mode === 'rail' ? `${r.route} Line` : `Route ${r.route}`));
@@ -253,7 +256,7 @@ performance.mark('rtd:map-made');
 {
   const startFaults = async () => {
     try {
-      faultsCode = await (faultsPromise ??= import('./faults.js').then((m) => { faultsCode = m; return m; }));
+      faultsCode = await (faultsPromise ??= import('./faults.js').then((m) => { faultsCode = m; return m; }).catch((e) => { faultsPromise = null; throw e; }));
     } catch { return; }
     const { createReporter, faultsOff, tileCountsOf, watchErrors, watchMap, watchTiles } = faultsCode;
     if (faultsOff()) return;
