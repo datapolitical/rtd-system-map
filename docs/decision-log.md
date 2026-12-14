@@ -2437,3 +2437,13 @@ not yet explained and stays open on #417.
   to the E mark fell from 14.5 to 2.2 CSS px at z16.6 (z16 4.9 to 2.2; z15
   unchanged) in both themes. DESIGN.md "A bus line ends plainly" amended;
   `test/bridge.test.mjs` holds the rule.
+- 2026-12-14 (#186): Cloudflare Web Analytics counts visits to the map, as
+  Chris decided on 2026-11-25. It was already on for the Pages project:
+  Cloudflare injects its beacon into every deployment (`Cloudflare Pages
+  Analytics`, previews included), so the map's pages carry no analytics code
+  and no page changed. On the live site the beacon asked for
+  `beacon.min.js` (200) and its report to
+  `cloudflareinsights.com/cdn-cgi/rum` answered 204, with no console errors;
+  the counts and load times are read in the Cloudflare dashboard's Web
+  Analytics for `rtd-system-map`. `qa/lib/analytics.mjs` keeps check runs out
+  of the count (DESIGN.md "Architecture"; docs/upkeep.md, "Visits").
