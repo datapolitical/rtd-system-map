@@ -2179,40 +2179,42 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
     let splitN = 0;
     for (const r of keep.flat()) {
       const dropped = drop.filter((side) => beside(r.o, side)).flat().map((x) => x.o);
-      const routes = routesOf(dropped);
-      if (!routes.length) continue;
-      const all = [...new Set([...String(r.o.st.routes).split(' '), ...routes])];
+      if (!dropped.length) continue;
+      const own = String(r.o.st.routes).split(' ');
       const cls = CLASS_ORDER[Math.max(rank(r.o), top)];
-      // The dropped routes are carried only over the stretch they ran beside this street
-      // (#451: a route meeting a long trunk at its end was drawn along the whole trunk).
-      // Covered points give that stretch; split the kept street there so pieces outside
-      // it keep their own routes alone.
-      const along = [];
-      for (const o of dropped) for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= slim + snap) along.push(hit.along); }
-      along.sort((a, b) => a - b);
-      const total = r.o.len;
-      // Runs of covered points separated by a gap: carry over each run, not between runs.
+      // Each dropped route is carried only over the stretch its own side ran beside this
+      // street (#451: a route meeting a long trunk at its end was drawn along the whole
+      // trunk; and a carried set pooled over every dropped side spreads a route that ran
+      // beside one side onto another side's stretch). Covered points give that stretch;
+      // split the kept street there so pieces outside it keep their own routes alone.
       const reachPx = slim + snap;
-      const runs = [];
-      for (const a of along) {
-        const lo = Math.max(0, a - reachPx), hi = Math.min(total, a + reachPx);
-        if (!runs.length || lo - runs.at(-1)[1] > reachPx) runs.push([lo, hi]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], hi);
+      const total = r.o.len;
+      const cover = new Map();
+      for (const o of dropped) for (const route of String(o.st.routes).split(' ')) {
+        const pts = [];
+        for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= reachPx) pts.push(hit.along); }
+        pts.sort((a, b) => a - b);
+        const runs = cover.get(route) ?? [];
+        for (const a of pts) {
+          const lo = Math.max(0, a - reachPx), hi = Math.min(total, a + reachPx);
+          if (!runs.length || lo - runs.at(-1)[1] > reachPx) runs.push([lo, hi]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], hi);
+        }
+        cover.set(route, runs);
       }
-      const cuts = [...new Set([0, ...runs.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
-      const covered = (mid) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6);
-      const drops = dropped.map((o) => o.st.routes).join('|');
-      if (process.env.RTD451 && drops.split(/[ ,|]+/).includes('FF')) console.log(`CARRY451 kept=${r.o.st.routes} dropped=${drops} total=${Math.round(total)} runs=${JSON.stringify(runs.map(([a,b])=>[Math.round(a),Math.round(b)]))} cuts=${cuts.map((c)=>Math.round(c)).join(',')} path0=${JSON.stringify(r.o.st.path[0])} pathN=${JSON.stringify(r.o.st.path.at(-1))}`);
-      if (cuts.length <= 2 || runs.some(([lo, hi]) => lo <= 1 && hi >= total - 1)) {
-        r.o.st = { ...r.o.st, routes: all.join(' '), n: Math.max(r.o.st.n ?? 0, all.length), cls };
-        continue;
-      }
+      const allRuns = [...cover.values()].flat();
+      const carried = (mid) => [...cover.entries()].filter(([, runs]) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6)).map(([route]) => route);
+      const cuts = [...new Set([0, ...allRuns.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
       const pieces = [];
       for (let i = 0; i + 1 < cuts.length; i++) {
         if (cuts[i + 1] - cuts[i] < 0.5) continue;
-        const has = covered((cuts[i] + cuts[i + 1]) / 2);
-        pieces.push({ from: cuts[i], to: cuts[i + 1], routes: has ? all : String(r.o.st.routes).split(' '), has });
+        const here = carried((cuts[i] + cuts[i + 1]) / 2);
+        pieces.push({ from: cuts[i], to: cuts[i + 1], routes: [...new Set([...own, ...here])], has: here.length > 0 });
       }
-      if (!pieces.length) continue;
+      if (!pieces.length || pieces.every((p) => p.routes.length === own.length)) continue;
+      if (pieces.length === 1) {
+        r.o.st = { ...r.o.st, routes: pieces[0].routes.join(' '), n: Math.max(r.o.st.n ?? 0, pieces[0].routes.length), cls: pieces[0].has ? cls : r.o.st.cls };
+        continue;
+      }
       const ends = [r.o.a];
       for (let i = 1; i < pieces.length; i++) { const k = `split:${splitN++}`; ends.push(k); where.set(k, pointAlong(r.o.st.path, pieces[i].from)); }
       ends.push(r.o.b);
