@@ -345,3 +345,67 @@ Checks correction for job 609's finding: treat a blank band on a **local** serve
 as a tiles-vs-style mismatch until publish-check's tile-zoom list is clean —
 check the response *body* (SPA fallback returns 200 HTML), not just status, and
 not the renderer. Headless vs GPU made no difference here (SwiftShader ≡ M2 Pro).
+
+---
+
+# Issue #569 — "Selected A Line can sit off-screen at 13.0/13.5": does NOT reproduce with real taps
+
+Verdict in one line — **with real touchscreen taps on the Mac's real GPU, the
+selected A Line is visible above its card in every tested starting view, light
+and dark; no code change is made.** Job 609's report came from a hash selection
+that never registered as a tap; the hash path itself also shows the line (below).
+
+## Method (truth first, by pixels)
+
+- Playwright Chromium, **headed**, `browserName: chromium`, WebGL probe
+  `ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro)` — the real GPU (the first
+  headless run reported SwiftShader and was discarded).
+- `/` page, 390x844, touch enabled, light + dark. Selection was **only** by
+  `page.touchscreen.tap(x, y)` at the projected screen point of a point on the
+  A Line centreline (`public/data/routes.geojson`, slot 0). The URL hash carried
+  centre/zoom only — never a pick.
+- Starting views: just out of Union Station at z13, Denver Airport at z13,
+  mid-corridor at z13.5, and a zoom trip (real `#out`/`#in` taps: z13 -> 11.5 ->
+  13.5) then tap. Two extra edge taps: the line placed low (y=700, under where
+  the card lands) and high (y=120, under the mode pill).
+- Script: `qa/issue569/repro.mjs`.
+
+## Pixels (read by me; `qa/issue569/`)
+
+All 12 taps registered `sheetsPick = {mode:"rail", route:"A"}` and the card
+"A Line / Union Station – Denver Airport · Every 15 min". In every after-tap
+PNG the bright selected A Line (other lines faded) is on screen above the card:
+
+- `after-union-z13-{light,dark}.png` — line crosses the frame through 38th/Blake.
+- `after-den-z13-{light,dark}.png` — line runs into Denver Airport station.
+- `after-mid-z13.5-{light,dark}.png` — line bends through 40th/Airport area.
+- `after-zoomtrip-{light,dark}.png` — same line, after the z11.5 trip.
+- `after-lowtap-z13-light.png` (before: `before-lowtap-z13-light.png`) — tap at
+  y=700 moved to y~626, just above the card top (645): `keepVisible`
+  (`public/js/sheets/main.js:562`, `clearPoint` in `public/js/sheets/view.js`)
+  pans the tapped place clear of the card, as designed.
+- High tap (y=120): line visible across the top; nearest clear point is a 12px
+  sideways shift — the badge sits partly under the mode pill, but the line
+  itself is on screen. Not "off-screen with only its card visible".
+
+Diagnostics agree with the pixels: after each tap the tapped point projects
+above the card top (max y 626 vs card top 645) at unchanged zoom.
+
+## The hash path (609's method), for completeness
+
+`qa/issue569/hashprobe.mjs` opened `#13.5/39.7536/-105.0007/rail/A`,
+`#13/39.7536/-105.0007/rail/A`, `#13/39.74/-104.99/rail/A` and
+`#13.5/39.7565/-104.7945/rail/A`, light + dark (8 shots; one committed:
+`hash-unionpoint-z13.5-light.png`). Every one registered the pick, showed the
+"A Line" card, and drew the selected blue line on screen above the card. So
+609's "off-screen at 13.0/13.5" reproduces on neither the tap path nor these
+hash views on this build (`e5df443c`); its "hash selection never registered"
+note is consistent with a selection that never happened on their run.
+
+## Servers
+
+Site: `npm run dev` on PORT=8794 (wrapper PID recorded in the job scratch).
+Live: `LIVE_PORT=8795` was already held by the pre-existing status page on this
+Mac (never touched), so `npm run dev:live` ran on 8796 — irrelevant here, as
+every capture is Network mode. Both wrappers, and only their exact descendant
+PIDs, were stopped at the end of the job; nothing was killed by name or pattern.
