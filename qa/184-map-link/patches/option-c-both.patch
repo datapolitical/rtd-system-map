@@ -1,0 +1,25 @@
+diff --git a/_config.yml b/_config.yml
+index 019db28..22b6549 100644
+--- a/_config.yml
++++ b/_config.yml
+@@ -41,6 +41,7 @@ navigation:
+   - { title: Recipes, icon: utensils, url: "/recipes" }
+   - { title: Crosswords, icon: crossword, url: "/crosswords" }
+   - { title: Cocktails, icon: glass-martini-alt, url: "/drinks" }
++  - { title: Map, icon: map, url: "https://map.chrisfnicholson.com/" }
+ #  - {title: Grady, icon: dragon, url: "grady.html"}
+ 
+ plugins:
+diff --git a/index.md b/index.md
+index 4b9d697..02f88ec 100644
+--- a/index.md
++++ b/index.md
+@@ -6,7 +6,7 @@ press_count: 5
+ 
+ ### Hi, I'm Christopher Nicholson.
+ 
+-While you're here, check out [my favorite recipes]({{ site.baseurl }}/recipes) and find a good [cocktail]({{ site.baseurl }}/drinks).
++While you're here, check out [my favorite recipes]({{ site.baseurl }}/recipes) and find a good [cocktail]({{ site.baseurl }}/drinks). I also made [an unofficial map of RTD buses and trains](https://map.chrisfnicholson.com/).
+ 
+ Or read my old [blog posts]({{ site.baseurl }}/posts.html).
+ 
