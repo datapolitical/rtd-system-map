@@ -6,7 +6,7 @@ import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
-import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 
 // Modules the first frame does not need (load speed, Principle 2): they load
@@ -793,19 +793,30 @@ map.on('idle', townsOnScreen);
 // box (`bx` in the tiles, px from its point) is checked against the controls' rectangles as
 // the town names above are checked against the screen's edges; a covered name, and its
 // letters, are left off rather than half-hidden. Panning brings the name back where it fits.
+// A pointing name (a far end where its line leaves the whole-district frame, kind `pointer`
+// in the tiles) is judged against the screen's edges itself (#579): it names no station at
+// its pin, so zooming in never half-shows it — whole on the screen, or not at all, its
+// arrow and letters with it. Station names keep their built place at the boundary.
 const nameBase = new Map();
 function namesOffChrome() {
   const n = activeDrawing().id;
-  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`].filter((id) => map.getLayer(id));
+  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`, `pointer-${n}`].filter((id) => map.getLayer(id));
   if (!ids.length) return;
   for (const id of ids) if (!nameBase.has(id)) nameBase.set(id, map.getFilter(id));
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
   const source = `sheet-${n}`;
-  const names = rects.length && map.getSource(source)
+  const names = map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
     : [];
-  const dropped = [...new Set(coveredLabels(names, rects, (c) => map.project(c)))].sort();
+  const pointing = new Set(map.getSource(source)
+    ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'pointer'] }).map((f) => f.properties.nid).filter((nid) => nid != null)
+    : []);
+  const at = (c) => map.project(c);
+  const dropped = [...new Set([
+    ...coveredLabels(names, rects, at),
+    ...edgeLabels(names.filter((f) => f.properties.nid != null && pointing.has(f.properties.nid)), { width: box.width, height: box.height }, at),
+  ])].sort();
   const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
   for (const id of ids) {
     const base = nameBase.get(id);

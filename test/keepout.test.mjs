@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, watchKeepout, coveredLabels, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
+import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, watchKeepout, coveredLabels, edgeLabels, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
 
 const identity = ([x, y]) => ({ lng: x, lat: y });
 
@@ -136,4 +136,36 @@ test('main.js drops covered station names (and their letters) off the map contro
 test('main.js also keeps names off the key, the credit and the status pills', () => {
   const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
   for (const sel of ["'#key'", "'#credit'", "'#locate-status'", "'#live-status'"]) assert.ok(main.includes(`document.querySelector(${sel})`), sel);
+});
+
+// #579: a far end named where its line leaves the whole-district frame (a `pointer`
+// name, not a station name at its station) is whole or nothing at the screen edge,
+// like a town's name on that drawing (townsOnScreen): at the next zooms its fixed
+// place runs off a phone's screen and half a word showed ("Denv…"). Shapes mirror
+// the build's real pointer name: point projected, `bx` px from its point.
+const PHONE = { width: 390, height: 844 };
+const pointerName = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: '5.0', bx: '-104.4,-6.2,-6.5,21.5' } };
+
+test('a pointing name whose box runs past the screen edge is dropped whole', () => {
+  // Point at (429, 280), as at zoom 9.5 from the opening centre: box right 422.5 + pad, past 390.
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(429, 280)), ['5.0']);
+  // Past the left, top and bottom edges the same.
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(80, 280)), ['5.0']);
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 4)), ['5.0']);
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 838)), ['5.0']);
+});
+
+test('a pointing name whole on the screen is kept', () => {
+  // Point at (329, 300): box x 224.6..322.5, y 293.8..321.5, inside a 390x844 phone.
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(329, 300)), []);
+  // No measured box: never dropped by guesswork.
+  const noBox = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: 'x' } };
+  assert.deepEqual(edgeLabels([noBox], PHONE, at(0, 0)), []);
+});
+
+test('main.js drops a pointing name whole at the screen edge, arrow and letters with it', () => {
+  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  assert.match(main, /edgeLabels\(/, 'the edge drop is wired into namesOffChrome');
+  assert.match(main, /\['==', \['get', 'kind'\], 'pointer'\]/, 'only pointer (far-end) names are edge-dropped, by their build kind');
+  assert.ok(main.includes('`pointer-${n}`'), 'the arrow layer is filtered by the same nid clause');
 });

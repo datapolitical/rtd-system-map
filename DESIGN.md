@@ -2542,7 +2542,12 @@ specific centre and zoom in the whole-district drawing.
   the hub is nearer some other station than the hub at this scale, so a
   name's cost there grows with how much nearer (`nameStray` a pixel), and
   the hub's name stands where it reads as the hub's. A name set where its
-  line leaves the frame pays no such cost: it names no station there.
+  line leaves the frame pays no such cost: it names no station there. It
+  stands level with that line, its arrow along it toward the end (#579),
+  and the page holds it whole or not at all at the screen's edge: zooming
+  in on a phone drops it — name, arrow and letters — rather than showing
+  half a word past the line's drawn end. A station's own name keeps its
+  built place at the boundary, as before.
 - It names only the towns inside RTD's district, so Greeley and Loveland
   are not lettered over a map that doesn't reach them. The district is RTD's
   boundary layer turned from its mask into the cut-outs, with the places
