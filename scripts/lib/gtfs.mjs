@@ -105,8 +105,8 @@ export const iso = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
  * A feed can carry the next schedule weeks before it starts, so each kind of
  * day stops looking at the first date that shares no service with the first
  * one found: the schedule in effect, however few of its days are left.
- * The search is also bounded, per kind of day, by the latest end date among
- * the services running that kind that are in effect on the build day: a
+ * The search is also bounded, per kind of day, by the end of the period in
+ * effect on the build day (and by that kind's own services): a
  * build in the last days of a period, after that period's last Sunday say,
  * must not take its first Sunday from the next period (issue #357), while a
  * same-kind service that ends early must not cut the kind short (the
@@ -127,15 +127,28 @@ export function representativeDates(text, today) {
   // The period in effect on the build day ends when its first service ends.
   const inEffect = calendar.filter((c) => c.start_date <= anchor && anchor <= c.end_date);
   // Bounds are per kind of day, from the services that run on that kind and
-  // are in effect on the build day. The end is the latest of theirs: a
-  // weekday-only extra ending early must not cut Saturdays short, and a
-  // same-kind extra ending early must not cut its own kind short either.
+  // are in effect on the build day, capped at the end of the period in
+  // effect. That period is the set of services that started together most
+  // recently (the latest start date among those in effect, and the end
+  // date most of them share): a carry-over service spanning both periods
+  // must not extend the bound into the next one, and a same-kind extra
+  // ending early must not cut its own kind short either (the
+  // most-common-pattern rule then picks the period's typical service set).
   // A kind with no service in effect gets no forward days (end at the build
   // day); the backward search below supplies it, never the next period.
   // With nothing in effect at all, the whole feed is the fallback.
+  const periodEnd = (() => {
+    if (!inEffect.length) return feedEnd;
+    const latestStart = inEffect.map((c) => c.start_date).sort().at(-1);
+    const ends = inEffect.filter((c) => c.start_date === latestStart).map((c) => c.end_date);
+    const counts = new Map();
+    for (const e of ends) counts.set(e, (counts.get(e) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1))[0][0];
+  })();
   const kindBounds = (kind) => {
     const runs = inEffect.filter((c) => KINDS[kind].some((d) => c[WEEKDAY_FIELDS[d]] === '1'));
-    return { end: runs.length ? runs.map((c) => c.end_date).sort().at(-1) : inEffect.length ? anchor : feedEnd };
+    const latestEnd = runs.map((c) => c.end_date).sort().at(-1);
+    return { end: runs.length ? [latestEnd, periodEnd].sort()[0] : inEffect.length ? anchor : feedEnd };
   };
   const bounds = Object.fromEntries(Object.keys(KINDS).map((k) => [k, kindBounds(k)]));
 
