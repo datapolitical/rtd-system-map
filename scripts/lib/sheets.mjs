@@ -2194,7 +2194,7 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       // slim strip's: a bowed side nine pixels off a street it shares is beside it all the
       // way (#451 strip test; the fold step's own wording). A route whose side only meets
       // this street at its end still covers only that end.
-      const coverReach = Math.min(fold, Math.max(reachPx, 3 * slim));
+      const coverReach = Number.isFinite(fold) ? fold : reachPx;
       const cover = new Map();
       for (const o of dropped) for (const route of String(o.st.routes).split(' ')) {
         const pts = [];
