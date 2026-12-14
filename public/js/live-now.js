@@ -125,7 +125,8 @@ export function nowPhrase(tier) {
  * The ten-minute hold (DESIGN.md, "Live window", #12): at the edges of the day a line can
  * flip between tiers minute to minute, so a change is drawn only once the new tier has held
  * about ten minutes. The first tiers seen, a change within the same tier (a fresher wait),
- * and a line an alert stops altogether all apply at once. `apply(tiers, atMin)` takes a
+ * a line an alert stops altogether, and that line resuming when the alert lifts all apply
+ * at once. `apply(tiers, atMin)` takes a
  * monotonic minute count (the caller joins the timetable's date and minutes) and returns
  * the tiers to draw and to say.
  */
@@ -138,7 +139,10 @@ export function createTierHold(holdMin = HOLD_MIN) {
       const out = new Map();
       for (const [route, t] of tiers) {
         const cur = held.get(route);
-        if (!cur || t.stopped || sig(t) === sig(cur)) {
+        // First sighting, an alert stop, the end of an alert stop, and a same-tier refresh
+        // all apply at once: a held stopped tier must not keep saying "not running" for
+        // ten minutes after service resumes (nothing a rider acts on may be wrong).
+        if (!cur || t.stopped || cur.stopped || sig(t) === sig(cur)) {
           held.set(route, t);
           pending.delete(route);
           out.set(route, t);

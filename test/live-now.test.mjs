@@ -47,15 +47,17 @@ test('not running means nothing leaves within the hour, even inside the 90-minut
   // One route whose next departure is 70 minutes out (inside the 90-minute tier window,
   // outside the hour), hourly after that; one whose next bus is 59 minutes out.
   const idx = index();
-  idx.patterns.push(['70', '70', 'Late', 'WK'], ['59', '59', 'Soonish', 'WK']);
+  idx.patterns.push(['70', '70', 'Late', 'WK'], ['59', '59', 'Soonish', 'WK'], ['60', '60', 'AnHour', 'WK']);
   const pats = new Map(byPattern);
   pats.set(5, [now.minutes + 70, now.minutes + 190, now.minutes + 310]);
   pats.set(6, [now.minutes + 59, now.minutes + 119]);
+  pats.set(7, [now.minutes + 60, now.minutes + 120]);
   const tiers = routeTiers(idx, pats, now, { stopped: new Set() });
   assert.equal(tiers.get('70').running, false, 'a departure 70 minutes out is not running now, so it draws as a hairline');
   assert.equal(tiers.get('70').cls, 'none');
   assert.equal(tiers.get('70').next, now.minutes + 70);
   assert.match(nowPhrase(tiers.get('70')), /^Not running now, starts /);
+  assert.equal(tiers.get('60').running, false, 'exactly an hour away is not running now either');
   assert.equal(tiers.get('59').running, true);
   assert.equal(nowPhrase(tiers.get('59')), 'Every 60 min now');
 });
@@ -78,11 +80,13 @@ test('a tier is held about ten minutes at the edges of the day before a line cha
   assert.equal(h2.apply(idle, 2014).get('15').running, true, 'the flip back restarted the ten minutes');
   assert.equal(h2.apply(idle, 2023).get('15').running, true);
   assert.equal(h2.apply(idle, 2024).get('15').running, false);
-  // Same tier, fresher wait: passes through at once. A stopped line never waits.
+  // Same tier, fresher wait: passes through at once. A stopped line never waits, and
+  // neither does a line whose alert-stop has lifted: no ten minutes of wrong "not running".
   const h3 = createTierHold();
   h3.apply(run(15, 'c15'), 3000);
   assert.equal(h3.apply(run(14, 'c15'), 3001).get('15').wait, 14);
   assert.equal(h3.apply(new Map([['15', { running: false, cls: 'none', wait: null, next: 3200, stopped: true }]]), 3002).get('15').running, false);
+  assert.equal(h3.apply(run(15, 'c15'), 3003).get('15').running, true, 'resuming after an alert-stop applies at once');
   h3.reset();
   assert.equal(h3.apply(run(30, 'c30'), 4000).get('15').cls, 'c30', 'reset forgets the held tiers');
 });

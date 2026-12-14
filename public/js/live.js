@@ -238,9 +238,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (!on || !nowData || !map.getSource('live-vehicles')) return;
     const now = clockIn(new Date(), nowData.index.tz);
     nowMinute = now.minutes;
-    // A monotonic minute for the tier hold: the timetable date joined to its minutes.
-    const [yr, mo, dy] = [now.date.slice(0, 4), now.date.slice(4, 6), now.date.slice(6, 8)];
-    const atMin = now.minutes + Math.floor(Date.UTC(+yr, +mo - 1, +dy) / 60000);
+    // A monotonic minute for the tier hold: epoch minutes. Joining the timetable's date to
+    // its minutes-of-day would run backwards across the fall-back repeated hour (and jump
+    // at spring-forward), freezing or defeating the hold at exactly the day edges it guards.
+    const atMin = Math.floor(Date.now() / 60000);
     nowTiers = holdTiers.apply(routeTiers(nowData.index, nowData.byPattern, now), atMin);
     const modes = routes ? new Map([...routes].map(([id, r]) => [id, r.mode])) : new Map();
     // Restyling every drawing's layers costs seconds on a phone (measured 8.5 s at 4x CPU, a stall once a minute): it is done only when what it
