@@ -1619,7 +1619,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     // its line where it goes off a phone's screen, `namePointer.reach` past that side, with an
     // arrow pointing at the end itself: on a phone the end is off the screen (Chris, 2026-11-18:
     // "so that you can see that it's Denver airport off to the side"; "it literally says Denver
-    // airport with an arrow").
+    // airport with an arrow"). It stands level with that line (#579): set diagonally off it, at
+    // the next zooms in it floated past the line's drawn end, an arrow across empty ground.
     let pointer = 0;
     if (keepIn && farOnly && (c[0] > keepIn[2] || c[0] < keepIn[0])) {
       const side = c[0] > keepIn[2] ? 1 : -1;
@@ -1631,6 +1632,28 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     // The arrow's room beside the name, toward the side it points off.
     const arrowRoom = pointer ? SIZES.namePointer.arrow + SIZES.namePointer.gap : 0;
     const half = pointer ? [0, 0] : [(bar.ends[1][0] - bar.ends[0][0]) / 2, (bar.ends[1][1] - bar.ends[0][1]) / 2];
+    // A pointing name stands on its own line on purpose (#579), so that line's ink under its
+    // box is no fault: what its swept box must still clear is every other line and mark.
+    // Its cells are the ink grid's rail cells for the lines it leaves the frame on.
+    const ownCells = new Set();
+    if (pointer) {
+      const ownPaths = lines.filter((l) => farLines(m).has(l.route)).flatMap((l) => l.paths);
+      for (const p of ownPaths.flatMap((path) => resample(path, 2))) {
+        for (let x = Math.floor((p[0] - (rail / 2 + 1.5)) / cell); x <= Math.floor((p[0] + (rail / 2 + 1.5)) / cell); x++) {
+          for (let y = Math.floor((p[1] - (rail / 2 + 1.5)) / cell); y <= Math.floor((p[1] + (rail / 2 + 1.5)) / cell); y++) ownCells.add(`${x},${y}`);
+        }
+      }
+    }
+    const inkedClear = (box, minimum = 0) => {
+      let n = 0;
+      for (let x = Math.floor(box[0] / cell); x <= Math.floor(box[2] / cell); x++) {
+        for (let y = Math.floor(box[1] / cell); y <= Math.floor(box[3] / cell); y++) {
+          const k = `${x},${y}`, cost = ink.get(k) ?? 0;
+          if (cost >= minimum && !ownCells.has(k)) n += cost;
+        }
+      }
+      return n;
+    };
     // Where every line at the bar ends and the station before stands closer than the name is
     // tall, a name beside the bar would stand beside that station too: it goes beyond the end
     // of the line instead, the way the line was heading.
@@ -1666,8 +1689,9 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
       let best = null;
       for (const reach of [1, 1.4, 1.8, 2.8]) {
         for (const [dx, dy, anchor, cost] of sides) {
-          // A pointing name stands on the frame's side of its line, its arrow at the end toward the edge.
-          if (pointer && dx * pointer >= 0) continue;
+          // A pointing name stands level with its line, on the frame's side of it, its arrow
+          // along the line toward the edge (#579): set diagonally it floated off the line.
+          if (pointer && (dx * pointer >= 0 || dy !== 0)) continue;
           const n = Math.hypot(dx, dy);
           // Leave a pixel of breathing room for the fixed-size halo beside a
           // district station mark; its line can otherwise graze the halo's corner.
@@ -1705,7 +1729,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
           // the map zooms out. Reserve that swept box, including its halo. Rail,
           // station marks and existing letters (cost 4) take priority over the
           // softer street/placement costs for an off-map destination, whose arrow
-          // preserves its association. Names beside a station retain their existing
+          // preserves its association (its own line excepted: it stands on it, #579).
+          // Names beside a station retain their existing
           // association costs: forcing rail clearance must not send a hub's name
           // away from its mark (#466).
           const words = [x0 + (pointer < 0 ? arrowRoom : 0), y0, x0 + w - (pointer > 0 ? arrowRoom : 0), y0 + tall];
@@ -1713,8 +1738,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
           const air = 2 / lowestScale;
           const swept = [Math.min(words[0], atLowest[0]) - air, Math.min(words[1], atLowest[1]) - air,
             Math.max(words[2], atLowest[2]) + air, Math.max(words[3], atLowest[3]) + air];
-          const railHits = sheet.whole && pointer ? inked(swept, 4) : 0;
-          const score = hits * 1000 + inked(box) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
+          const railHits = sheet.whole && pointer ? inkedClear(swept, 4) : 0;
+          const score = hits * 1000 + (pointer ? inkedClear(box) : inked(box)) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
           // The text stands clear of the arrow, which sits level with its first row.
           const tx = at[0] - pointer * arrowRoom;
           const arrow = pointer ? [at[0] - pointer * (SIZES.namePointer.arrow / 2), y0 + (size * 1.12) / 2] : null;
