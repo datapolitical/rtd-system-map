@@ -1880,13 +1880,16 @@ function markImage(id) {
 }
 // A line letter's disc on the whole district (style.js, letter-chip): a signed distance field, so
 // the map inks it with the line's colour and rings it with ground as it does the circles. Its
-// edge is at 192 of 255, and a pixel on screen is 32 steps of it (MapLibre's SDF_PX).
+// edge is at 192 of 255, and a pixel on screen is 32 steps of it (MapLibre's SDF_PX). The
+// canvas carries a full halo's width of distance-field room around the edge (6 px of image
+// at twice screen size, over 2.75 px on screen): a smaller canvas clips the halo to a
+// blended one-pixel edge, so a cased chip's rim never reaches its casing colour.
 function discImage(id) {
   const m = /^letter-(disc|square)-([\d.]+)$/.exec(id);
   if (!m) return null;
   const square = m[1] === 'square';
   const r = Number(m[2]) * 2;
-  const side = Math.ceil(2 * r + 12);
+  const side = Math.ceil(2 * r + 24);
   const data = new Uint8ClampedArray(side * side * 4);
   // Rounded-square distance (half-size r, corner radius r*0.38) for commuter rail; circle otherwise.
   const corner = r * 0.38;
