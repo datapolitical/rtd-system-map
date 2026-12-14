@@ -1,0 +1,8 @@
+{
+ "calibrated": false,
+ "rows": {},
+ "trusted": [],
+ "note": "uncalibrated: no held-out human labels; the rubric judge may score no row (qa/606-rubric/REPORT.md)",
+ "set": "qa/606-rubric/set.json",
+ "updated": "2026-12-14T00:00:00.000Z"
+}

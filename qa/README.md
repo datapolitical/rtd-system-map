@@ -1,0 +1,78 @@
+# QA checks
+
+Start with [operate/README.md](operate/README.md): the runbook names each
+command's tier, prerequisites, cost, gate and limits. Its generated
+[coverage matrix](operate/COVERAGE.md) maps every registered rule and the A-K
+fault classes to the check and pin/plant that exercise them, and lists the
+classes no current evidence measures. The #314 research catalogue of 39
+rider-visible fault classes, with recall evidence and ranked gaps, is
+[314-coverage/REPORT.md](314-coverage/REPORT.md).
+
+The browser checks are Playwright suites (`npm run check`); this folder also
+holds the no-browser, data-level checks. Each script's header says what it
+reads, what it reports, and how it exits.
+
+## Where things are
+
+Start with the check that matches your change. The list below is the map of
+the folder, not a requirement to run everything.
+
+| Folder or file | What it is |
+|---|---|
+| `checks/` | The current sheet map's browser checks (`npm run check`). See its README. |
+| `evaluation/` | Fingerprinted evidence, the rubric verdict and `npm run evaluate`. |
+| `screen/` | The screen suite: browser captures plus no-browser truth, colour, shape, relations and steady checks. |
+| `recall/` | Detector recall against known and planted faults (`npm run check:recall`). |
+| `frequency.mjs`, `accuracy.mjs`, `departures.mjs` | Data checks: drawn weight against GTFS, route geometry, and stop timetables. |
+| `search.mjs`, `panel-route.mjs`, `theme.mjs`, `a11y.mjs`, `labels.mjs`, `wholecheck.mjs`, `sheets.mjs` | Current page checks for search, route panels, themes, accessibility and labels. |
+| `cross-zoom/`, `journeys/` | Current evaluation work: cross-zoom claims and rider journeys. |
+| `perf/` | Page-speed measurements. Not checks; nothing here runs in CI. |
+| `lib/` | Shared helpers for the checks above. |
+| `classic/`, `drawn/` | Historical Classic renderer and frozen-build regression fixtures. |
+| `BRIEF.md`, `FINDINGS.md`, `rules/`, `sweep/` | Classic-era agent brief, findings and historical coverage notes. |
+| `round/`, `devicefarm/`, `fade-review/` | Maintainer and one-off tooling, not part of a normal pre-merge check. |
+| `160-z14-16/`, `579-airport/`, `586-lincoln-end/`, and other issue-named folders | Evidence captured for one issue. They are a record of that work, not live checks. |
+
+The everyday commands, in the order a pull request needs them, are in
+[CONTRIBUTING.md](../CONTRIBUTING.md). `npm run check` is the current map's
+browser check; `classic:*` and `classic:sweep` need the archived
+application and never substitute for it.
+
+## Frequency: do the drawn weights match GTFS headways? (#590)
+
+```sh
+npm run check:frequency                 # the check
+npm run check:frequency -- --plant      # recall proof (below)
+node qa/frequency.mjs --data DIR --gtfs ZIP
+```
+
+`qa/frequency.mjs` re-measures the GTFS feed with the build's own passes
+(`routeFrequency`/`tierOf`, `busStretches`, `buildStreets`, `classOf` — the
+rules are imported, never copied) at the build's representative dates
+(`meta.json`), and compares the result with what the built data carries, in
+four levels: whole-route `route_tier`/`route_wk` (exact), each bus stretch's
+`tier`, each street's class/`n`/`tier`, and each sheet bus line's class/tier
+(including `bus-pair` side lines). It exits 1 on any mismatch, and 2 when the
+feed on disk is not the feed the build used (rebuild first).
+
+Tolerances, stated in the script header: a class one step out is not a fault
+(measured departures merged at a street's middle, and `bph` written rounded,
+both move a borderline street one class); two or more classes out is. The
+drawing's own licences are not judged: streets and sheet pieces too short
+for re-measured run boundaries to land on them (counted as skipped), pieces
+shorter than the drawing's blip taking a neighbour's class, and sheet pieces
+whose class/tier any overlapping street at the same place explains (folded,
+cut or gathered pieces).
+
+Recall (`--plant`, needs the live build in `public/data`): the clean build
+must pass, then three faults are planted in copies of it — a frequent route's
+stretch drawn hourly, an hourly street drawn frequent on a sheet, a
+part-time street drawn all-day on a sheet (targets picked on the finest
+sheet by length and class, never by route number) — and each must be caught.
+Unit tests on a synthetic feed are in `test/frequency-check.test.mjs`.
+
+Other no-browser checks here: `qa/accuracy.mjs` (`check:accuracy`, geometry
+against RTD's lines and GTFS shapes), `qa/departures.mjs data` (departure
+tables recounted from raw `stop_times`), `qa/screen/data-checks.mjs`
+(`check:screen:data`, the five data families), and `qa/recall/` (detector
+recall against known and planted faults, see its README).

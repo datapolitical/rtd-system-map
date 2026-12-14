@@ -1,0 +1,578 @@
+{
+ "theme": "dark",
+ "rep": 1,
+ "cpu": 4,
+ "marks": {
+  "main": 587,
+  "map-made": 719,
+  "load": 1641,
+  "idle": 1656
+ },
+ "phases": {
+  "module eval": {
+   "start": 0,
+   "end": 587,
+   "ms": 587
+  },
+  "data/camera/map": {
+   "start": 587,
+   "end": 719,
+   "ms": 132
+  },
+  "style build": {
+   "start": 745,
+   "end": 862,
+   "ms": 117
+  },
+  "first sheet draw": {
+   "start": 862,
+   "end": 1641,
+   "ms": 779
+  },
+  "idle/settle": {
+   "start": 1641,
+   "end": 1656,
+   "ms": 15
+  }
+ },
+ "style": {
+  "s": 745,
+  "e": 862,
+  "d": 117
+ },
+ "layers": {
+  "s": 754,
+  "e": 835,
+  "d": 81
+ },
+ "gl": {
+  "compile": 0,
+  "link": 7,
+  "programs": 2,
+  "firstDraw": 956,
+  "eachMs": [
+   2,
+   6
+  ]
+ },
+ "renderCount": 8,
+ "renderTotal": 219,
+ "firstRenderAfterStyle": 41,
+ "placementTotal": 84,
+ "tbtWindow": 0,
+ "tbtTotal": 483,
+ "warm": "0 programs, 114–225",
+ "profile": {
+  "window": {
+   "byUrl": [
+    {
+     "k": "((program))",
+     "ms": 1204
+    },
+    {
+     "k": "maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/parsing_context.mjs",
+     "ms": 113
+    },
+    {
+     "k": "/js/sheets/style.js",
+     "ms": 95
+    },
+    {
+     "k": "/",
+     "ms": 78
+    },
+    {
+     "k": "((garbage collector))",
+     "ms": 69
+    },
+    {
+     "k": "maplibre/src/util/web_worker_transfer.ts",
+     "ms": 63
+    },
+    {
+     "k": "maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/compound_expression.mjs",
+     "ms": 49
+    },
+    {
+     "k": "maplibre/src/util/actor.ts",
+     "ms": 43
+    },
+    {
+     "k": "maplibre/src/symbol/placement.ts",
+     "ms": 42
+    },
+    {
+     "k": "/js/sheets/main.js",
+     "ms": 40
+    },
+    {
+     "k": "maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/index.mjs",
+     "ms": 33
+    },
+    {
+     "k": "maplibre/src/ui/map.ts",
+     "ms": 33
+    },
+    {
+     "k": "maplibre/src/util/util.ts",
+     "ms": 32
+    },
+    {
+     "k": "((idle))",
+     "ms": 31
+    },
+    {
+     "k": "maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/definitions/match.mjs",
+     "ms": 31
+    },
+    {
+     "k": "maplibre/src/style/style.ts",
+     "ms": 27
+    },
+    {
+     "k": "maplibre/src/style/properties.ts",
+     "ms": 25
+    },
+    {
+     "k": "maplibre/src/tile/tile_manager.ts",
+     "ms": 22
+    },
+    {
+     "k": "maplibre/src/style/style_layer.ts",
+     "ms": 18
+    },
+    {
+     "k": "(inlined)",
+     "ms": 17
+    }
+   ],
+   "byFn": [
+    {
+     "k": "(program) ((program)):0",
+     "ms": 1204
+    },
+    {
+     "k": "(garbage collector) ((garbage collector)):0",
+     "ms": 69
+    },
+    {
+     "k": "e maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/parsing_context.mjs:14",
+     "ms": 45
+    },
+    {
+     "k": "infl /:603",
+     "ms": 43
+    },
+    {
+     "k": "serialize maplibre/src/util/web_worker_transfer.ts:142",
+     "ms": 31
+    },
+    {
+     "k": "(idle) ((idle)):0",
+     "ms": 31
+    },
+    {
+     "k": "_parse maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/parsing_context.mjs:34",
+     "ms": 30
+    },
+    {
+     "k": "parse maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/definitions/match.mjs:13",
+     "ms": 28
+    },
+    {
+     "k": "(anon) maplibre/src/util/actor.ts:105",
+     "ms": 28
+    },
+    {
+     "k": "clone maplibre/src/util/util.ts:593",
+     "ms": 24
+    },
+    {
+     "k": "parse maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/compound_expression.mjs:33",
+     "ms": 24
+    },
+    {
+     "k": "part maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/parsing_context.mjs:17",
+     "ms": 18
+    },
+    {
+     "k": "(anon) /:553",
+     "ms": 18
+    },
+    {
+     "k": "layersFor /js/sheets/style.js:499",
+     "ms": 18
+    },
+    {
+     "k": "withLists /js/sheets/style.js:1012",
+     "ms": 16
+    },
+    {
+     "k": "fetch (fetch):0",
+     "ms": 15
+    },
+    {
+     "k": "(anon) (inlined):2",
+     "ms": 14
+    },
+    {
+     "k": "parse maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/parsing_context.mjs:30",
+     "ms": 11
+    },
+    {
+     "k": "(anon) /js/sheets/main.js:1",
+     "ms": 11
+    },
+    {
+     "k": "fire maplibre/src/util/evented.ts:163",
+     "ms": 11
+    },
+    {
+     "k": "markUsedOrientation maplibre/src/symbol/placement.ts:962",
+     "ms": 10
+    },
+    {
+     "k": "isSerializeHandledByBuiltin maplibre/src/util/web_worker_transfer.ts:109",
+     "ms": 10
+    },
+    {
+     "k": "sheetStyle /js/sheets/style.js:453",
+     "ms": 10
+    },
+    {
+     "k": "_setupPainter maplibre/src/ui/map.ts:4337",
+     "ms": 9
+    },
+    {
+     "k": "isArrayBuffer maplibre/src/util/web_worker_transfer.ts:91",
+     "ms": 9
+    },
+    {
+     "k": "_render maplibre/src/ui/map.ts:4540",
+     "ms": 9
+    },
+    {
+     "k": "(anon) /:90",
+     "ms": 8
+    },
+    {
+     "k": "updateBucketOpacities maplibre/src/symbol/placement.ts:1098",
+     "ms": 8
+    },
+    {
+     "k": "mapStyle /js/sheets/main.js:190",
+     "ms": 8
+    },
+    {
+     "k": "typeOf maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/values.mjs:41",
+     "ms": 8
+    }
+   ],
+   "totalMs": 2494
+  },
+  "phases": {
+   "module eval": [
+    {
+     "k": "(program) ((program)):0",
+     "ms": 427
+    },
+    {
+     "k": "infl /:603",
+     "ms": 43
+    },
+    {
+     "k": "(idle) ((idle)):0",
+     "ms": 19
+    },
+    {
+     "k": "(anon) /:553",
+     "ms": 18
+    },
+    {
+     "k": "(anon) (inlined):2",
+     "ms": 14
+    },
+    {
+     "k": "fetch (fetch):0",
+     "ms": 9
+    },
+    {
+     "k": "(anon) /:90",
+     "ms": 8
+    },
+    {
+     "k": "(anon) /vendor/maplibre-gl.mjs:1",
+     "ms": 7
+    },
+    {
+     "k": "addEventListener (addEventListener):0",
+     "ms": 6
+    },
+    {
+     "k": "register maplibre/src/util/web_worker_transfer.ts:52",
+     "ms": 6
+    },
+    {
+     "k": "(anon) /:530",
+     "ms": 5
+    },
+    {
+     "k": "(garbage collector) ((garbage collector)):0",
+     "ms": 3
+    },
+    {
+     "k": "prepare maplibre/src/shaders/shaders.ts:163",
+     "ms": 2
+    },
+    {
+     "k": "(anon) (inlined):1",
+     "ms": 1
+    },
+    {
+     "k": "(anon) /js/sheets/main.js:28",
+     "ms": 1
+    }
+   ],
+   "data/camera/map": [
+    {
+     "k": "(program) ((program)):0",
+     "ms": 14
+    },
+    {
+     "k": "_setupPainter maplibre/src/ui/map.ts:4337",
+     "ms": 9
+    },
+    {
+     "k": "(idle) ((idle)):0",
+     "ms": 8
+    },
+    {
+     "k": "sheetStyle /js/sheets/style.js:453",
+     "ms": 7
+    },
+    {
+     "k": "(anon) /js/sheets/main.js:1",
+     "ms": 6
+    },
+    {
+     "k": "mapStyle /js/sheets/main.js:190",
+     "ms": 6
+    },
+    {
+     "k": "fM maplibre/src/webgl/context.ts:79",
+     "ms": 6
+    },
+    {
+     "k": "(anon) /vendor/fflate.mjs:1",
+     "ms": 4
+    },
+    {
+     "k": "layersFor /js/sheets/style.js:499",
+     "ms": 4
+    },
+    {
+     "k": "freb /vendor/fflate.mjs:39",
+     "ms": 3
+    },
+    {
+     "k": "maxChroma /js/color.js:102",
+     "ms": 3
+    },
+    {
+     "k": "(garbage collector) ((garbage collector)):0",
+     "ms": 3
+    },
+    {
+     "k": "roomy /js/sheets/main.js:94",
+     "ms": 3
+    },
+    {
+     "k": "withLists /js/sheets/style.js:1012",
+     "ms": 2
+    },
+    {
+     "k": "PR maplibre/src/ui/map.ts:773",
+     "ms": 2
+    }
+   ],
+   "style build": [
+    {
+     "k": "(garbage collector) ((garbage collector)):0",
+     "ms": 14
+    },
+    {
+     "k": "_parse maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/parsing_context.mjs:34",
+     "ms": 10
+    },
+    {
+     "k": "parse maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/parsing_context.mjs:30",
+     "ms": 3
+    },
+    {
+     "k": "concat maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/parsing_context.mjs:100",
+     "ms": 3
+    },
+    {
+     "k": "typeOf maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/values.mjs:41",
+     "ms": 3
+    },
+    {
+     "k": "parse maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/types/color.mjs:86",
+     "ms": 3
+    },
+    {
+     "k": "clone maplibre/src/util/util.ts:593",
+     "ms": 3
+    },
+    {
+     "k": "isExpressionConstant maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/compound_expression.mjs:532",
+     "ms": 3
+    },
+    {
+     "k": "parse maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/compound_expression.mjs:33",
+     "ms": 3
+    },
+    {
+     "k": "parseCssColor maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/types/parse_css_color.mjs:41",
+     "ms": 2
+    },
+    {
+     "k": "_load maplibre/src/style/style.ts:504",
+     "ms": 2
+    },
+    {
+     "k": "parseHex maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/types/parse_css_color.mjs:188",
+     "ms": 2
+    },
+    {
+     "k": "parse maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/definitions/interpolate.mjs:36",
+     "ms": 2
+    },
+    {
+     "k": "parse maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/expression/definitions/match.mjs:13",
+     "ms": 2
+    },
+    {
+     "k": "get projectedCamera maplibre/src/ui/camera.ts:334",
+     "ms": 2
+    }
+   ],
+   "first sheet draw": [
+    {
+     "k": "(program) ((program)):0",
+     "ms": 482
+    },
+    {
+     "k": "(garbage collector) ((garbage collector)):0",
+     "ms": 12
+    },
+    {
+     "k": "markUsedOrientation maplibre/src/symbol/placement.ts:962",
+     "ms": 9
+    },
+    {
+     "k": "updateBucketOpacities maplibre/src/symbol/placement.ts:1098",
+     "ms": 8
+    },
+    {
+     "k": "fire maplibre/src/util/evented.ts:163",
+     "ms": 8
+    },
+    {
+     "k": "proto.<computed> (proto.<computed>):37",
+     "ms": 8
+    },
+    {
+     "k": "serialize maplibre/src/util/web_worker_transfer.ts:142",
+     "ms": 7
+    },
+    {
+     "k": "(anon) /vendor/pmtiles.mjs:1",
+     "ms": 7
+    },
+    {
+     "k": "update maplibre/src/tile/tile_manager.ts:550",
+     "ms": 6
+    },
+    {
+     "k": "coveringTiles maplibre/src/geo/projection/covering_tiles.ts:284",
+     "ms": 6
+    },
+    {
+     "k": "_render maplibre/src/ui/map.ts:4540",
+     "ms": 6
+    },
+    {
+     "k": "(anon) maplibre/src/util/actor.ts:105",
+     "ms": 5
+    },
+    {
+     "k": "render maplibre/src/render/painter.ts:239",
+     "ms": 5
+    },
+    {
+     "k": "deserialize maplibre/src/util/web_worker_transfer.ts:218",
+     "ms": 5
+    },
+    {
+     "k": "completeTask maplibre/src/util/actor.ts:253",
+     "ms": 5
+    }
+   ],
+   "idle/settle": [
+    {
+     "k": "namesOffChrome /js/sheets/main.js:801",
+     "ms": 3
+    },
+    {
+     "k": "(program) ((program)):0",
+     "ms": 2
+    },
+    {
+     "k": "clone maplibre/src/util/util.ts:593",
+     "ms": 2
+    },
+    {
+     "k": "fire maplibre/src/util/evented.ts:163",
+     "ms": 2
+    },
+    {
+     "k": "keyShown /js/sheets/main.js:1263",
+     "ms": 1
+    },
+    {
+     "k": "hasTransitions maplibre/src/style/style.ts:699",
+     "ms": 1
+    },
+    {
+     "k": "getLayer maplibre/src/style/style.ts:1322",
+     "ms": 1
+    },
+    {
+     "k": "querySourceFeatures maplibre/src/ui/map.ts:2734",
+     "ms": 1
+    },
+    {
+     "k": "validateFilter maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/validate/validate_filter.mjs:26",
+     "ms": 1
+    },
+    {
+     "k": "dispatchEvent (dispatchEvent):0",
+     "ms": 1
+    },
+    {
+     "k": "(anon) /js/sheets/main.js:29",
+     "ms": 1
+    },
+    {
+     "k": "deepUnbundle maplibre/node_modules/@maplibre/maplibre-gl-style-spec/dist/util/unbundle_jsonlint.mjs:6",
+     "ms": 0
+    },
+    {
+     "k": "serialize maplibre/src/source/geojson_source.ts:716",
+     "ms": 0
+    }
+   ]
+  }
+ }
+}

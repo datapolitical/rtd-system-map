@@ -10,8 +10,8 @@ import { tierOrder, tipFor } from './go.js';
 import { decorateVehicles, capsuleImage, dotImage, tipImage, readableFill, inkOn, shortRoute, FONT_CHECK, TIP_IMAGE, LIVE_TEXT, DOT, DOT_TIP, dotTipOffset } from './live-markers.js';
 import { vehicle } from './realtime.js';
 import { statusLine } from './live-status.js';
-import { alertFeatures, belowLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
-import { applyLiveNow, captureLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
+import { alertFeatures, belowLabels, belowSheetLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
+import { applyLiveNow, captureLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll, createTierHold } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
 import { raiseDot } from './locate.js';
@@ -49,8 +49,9 @@ const PILL_SLOTS = ['#1f6fd1', '#0b7a73', '#6a4fc2', '#a0527a', '#566474'];
  * Every vehicle is one language (live-markers.js): a capsule that never rotates, the route's text level inside it, and a
  * separate pointer that sits past the capsule's edge on the vehicle's bearing. Below `NUMBERS_FROM` a bus is a small round
  * body in its service colour (no text) with an attached heading nose from z10; trains take their capsule from `TRAINS_FROM`. Every vehicle at every zoom, at its true place.
- * The layers sit ABOVE the map's names. A body (capsule or dot) takes part in label placement (icon-ignore-placement false)
- * and always draws (allow-overlap): a name or badge that would sit under a vehicle yields (drops); the vehicle never moves or hides. */
+ * Bodies are copied per drawing above its lines and under all its labels (#622): a name or badge paints over a vehicle.
+ * A body also takes part in label placement (icon-ignore-placement false) and always draws (allow-overlap), so neither the
+ * vehicle nor a reported position ever moves or hides. */
 export function vehicleLayers() {
   const draws = { 'icon-allow-overlap': true };
   const base = (id, extra) => ({ id, type: 'symbol', source: 'live-vehicles', ...extra });
@@ -186,6 +187,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   const guidance = zoomGuidance();
   const url = new URL('/live/stream', location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  if ('DecompressionStream' in globalThis) url.searchParams.set('gz', '1'); // relay may gzip large frames (#544)
   // Badge/train treatment (#385); 'none' until Chris picks, so nothing changes by default.
   let treatment = DEFAULT_TREATMENT;
   function styleBadges() {
@@ -196,6 +198,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   let priorPos = new Map(), pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
+  const holdTiers = createTierHold(); // #12: a line changes tier only once the new tier has held ~10 minutes
   // A restored Live (the address's mode, turned on before the map has drawn) must not parse
   // its data ahead of the first frame: on a return visit the service worker answers
   // routes.geojson and every departures file at once, and parsing them on the main thread
@@ -235,7 +238,11 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (!on || !nowData || !map.getSource('live-vehicles')) return;
     const now = clockIn(new Date(), nowData.index.tz);
     nowMinute = now.minutes;
-    nowTiers = routeTiers(nowData.index, nowData.byPattern, now);
+    // A monotonic minute for the tier hold: epoch minutes. Joining the timetable's date to
+    // its minutes-of-day would run backwards across the fall-back repeated hour (and jump
+    // at spring-forward), freezing or defeating the hold at exactly the day edges it guards.
+    const atMin = Math.floor(Date.now() / 60000);
+    nowTiers = holdTiers.apply(routeTiers(nowData.index, nowData.byPattern, now), atMin);
     const modes = routes ? new Map([...routes].map(([id, r]) => [id, r.mode])) : new Map();
     // Restyling every drawing's layers costs seconds on a phone (measured 8.5 s at 4x CPU, a stall once a minute): it is done only when what it
     // is made from changed (a route started or stopped running, or changed class), or the layers are new (install() forgets it).
@@ -295,14 +302,17 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (have && (have.minzoom !== copy.minzoom || have.maxzoom !== copy.maxzoom)) map.removeLayer(copy.id);
       if (!map.getLayer(copy.id)) map.addLayer(copy, before && map.getLayer(before) ? before : undefined);
     };
-    for (const layer of vehicleLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer); // above the names: they yield to a vehicle
+    // Same placement rule as the style the page builds (belowLabels, shared with main.js's mapStyle).
+    const base = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
+    // Each drawing gets vehicle bodies above its lines and under all its labels (#622): a
+    // capsule never covers a station name, line letter or place name. The copies are gated to
+    // the drawing's zooms, like a route alert's, so the drawing handoff needs no rewriting.
+    for (const layer of vehicleLayers()) for (const { before, layer: copy } of belowSheetLabels(base, layer, drawingBands)) putCopy(copy, before);
     if (on) styleBadges();
     if (goFaded) fadeMarks();
     if (goQuiet) quietMap();
     image('live-alert', badge('route', p.ground)); image('live-alert-closed', badge('closed', p.ground)); image('live-alert-elevator', badge('elevator', p.ground));
     if (!map.getSource('live-alerts')) map.addSource('live-alerts', { type: 'geojson', data: alertData });
-    // Same placement rule as the style the page builds (belowLabels, shared with main.js's mapStyle).
-    const base = typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [];
     alertNames = nameLayerIds({ layers: base });
     for (const layer of alertLayers()) {
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
@@ -318,7 +328,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // before the sheets were in): they stay in the stack and steal text placement from the wide
     // copies (#424 gate Q4 rerun, Mac job 302: failures always retained `-0` copies, passes none).
     // Only live.js adds `live-*` layers, so nothing else can be removed here.
-    const keepLayers = new Set([...vehicleLayers(), ...alertLayers(), ...goLayers()].map((l) => l.id));
+    const keepLayers = new Set([...alertLayers(), ...goLayers()].map((l) => l.id));
     for (const l of (typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [])) {
       if (l.id.startsWith('live-') && !keepLayers.has(l.id) && !keepCopies.has(l.id)) map.removeLayer(l.id);
     }
@@ -459,7 +469,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       setStoppedAll([]);
       clearLiveNow(map);
       clearBadges(map);
-      nowTiers = null; nowMinute = -1; nowDrawn = null;
+      nowTiers = null; nowMinute = -1; nowDrawn = null; holdTiers.reset();
       setLivePhrases(null);
       draw(empty());
       goVehicles = [];
@@ -604,21 +614,32 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   // Go hands the vehicles over to its own markers (#469): from GO_FROM in, Live's small marks are off (a layer zoom range or visibility,
   // set once here and by install() for a new style, never a filter on a list of ids), and the vehicles' own marks below it are
   // faded. Leaving Go puts each layer's range, visibility and opacity back.
-  const goShape = (l) => {
-    const lo = l.minzoom ?? 0, hi = l.maxzoom ?? 24;
+  // A vehicle layer's own band is narrowed by its per-drawing copy's band (e.g. live-buses-2.5).
+  const bandOf = (l, id = l.id) => {
+    const own = [l.minzoom ?? 0, l.maxzoom ?? 24];
+    if (id === l.id) return own;
+    const n = Number(id.slice(l.id.length + 1));
+    const band = drawingBands.get(n);
+    return band ? [Math.max(own[0], band[0]), Math.min(own[1], band[1])] : own;
+  };
+  const goShape = (l, id = l.id) => {
+    const [lo, hi] = bandOf(l, id);
     return goFaded ? { lo, hi: Math.min(hi, GO_FROM), hidden: lo >= GO_FROM } : { lo, hi, hidden: false };
   };
   function fadeMarks() {
     if (typeof map.getLayer !== 'function') return;
-    for (const l of vehicleLayers()) {
-      if (!map.getLayer(l.id)) continue;
-      const { lo, hi, hidden } = goShape(l);
-      map.setLayoutProperty(l.id, 'visibility', hidden ? 'none' : 'visible');
+    const defs = new Map(vehicleLayers().map((l) => [l.id, l]));
+    const ids = typeof map.getLayersOrder === 'function' ? map.getLayersOrder() : [...defs.keys()];
+    for (const id of ids) {
+      const l = defs.get(id) ?? defs.get(id.replace(/-\d+(\.\d+)?$/, ''));
+      if (!l || !map.getLayer(id)) continue;
+      const { lo, hi, hidden } = goShape(l, id);
+      map.setLayoutProperty(id, 'visibility', hidden ? 'none' : 'visible');
       // Includes the small Live marks used below GO_FROM. Restore each definition's
       // exact original when Go ends; this never runs on a position update or pan.
-      map.setLayoutProperty(l.id, 'icon-ignore-placement', goFaded ? true : l.layout['icon-ignore-placement']);
-      if (!hidden) map.setLayerZoomRange(l.id, lo, hi);
-      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? fadedOpacity() : offOpacity);
+      map.setLayoutProperty(id, 'icon-ignore-placement', goFaded ? true : l.layout['icon-ignore-placement']);
+      if (!hidden) map.setLayerZoomRange(id, lo, hi);
+      for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(id, prop, goFaded ? fadedOpacity() : offOpacity);
     }
     for (const l of goLayers()) if (map.getLayer(l.id)) {
       map.setLayoutProperty(l.id, 'icon-ignore-placement', goFaded || l.layout['icon-ignore-placement']);
@@ -689,8 +710,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       // once the style is loaded, so nothing is lost by waiting.
       if (!routes || !map.getSource('live-vehicles') || !map.getSource('live-alerts') || !map.getSource(GO_SOURCE)) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
-        under: alertLayers().filter(underLabels).flatMap((l) => belowLabels(base, l)),
-        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers().map(goStyled), ...goLayers(goFaded)] };
+        under: [...alertLayers().filter(underLabels).flatMap((l) => belowLabels(base, l)),
+          ...vehicleLayers().map(goStyled).flatMap((l) => belowSheetLabels(base, l, drawingBands))],
+        over: [...alertLayers().filter((l) => !underLabels(l)), ...goLayers(goFaded)] };
     },
   };
 }

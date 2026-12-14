@@ -1,0 +1,44 @@
+[
+ {
+  "view": "opening",
+  "theme": "light",
+  "file": "docs/sharing/opening-light.png",
+  "camera": {
+   "zoom": 10,
+   "lat": 39.719289,
+   "lon": -105.001789
+  }
+ },
+ {
+  "view": "downtown",
+  "theme": "light",
+  "file": "docs/sharing/downtown-light.png",
+  "camera": {
+   "zoom": 12,
+   "lat": 39.7526,
+   "lon": -105.00867
+  },
+  "timedOut": false
+ },
+ {
+  "view": "opening",
+  "theme": "dark",
+  "file": "docs/sharing/opening-dark.png",
+  "camera": {
+   "zoom": 10,
+   "lat": 39.719289,
+   "lon": -105.001789
+  }
+ },
+ {
+  "view": "downtown",
+  "theme": "dark",
+  "file": "docs/sharing/downtown-dark.png",
+  "camera": {
+   "zoom": 12,
+   "lat": 39.7526,
+   "lon": -105.00867
+  },
+  "timedOut": false
+ }
+]

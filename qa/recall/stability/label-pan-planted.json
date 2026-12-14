@@ -1,0 +1,349 @@
+{
+  "about": "Alameda at zoom 15, dark: Alameda (nid 2.0) is drawn before the 100 px pan and hidden after it, so it vanishes inside the shared area.",
+  "before": {
+    "size": {
+      "w": 402,
+      "h": 654
+    },
+    "labels": [
+      {
+        "key": "landmark-1|Broadway Marketplace",
+        "cls": "landmark-1",
+        "text": "Broadway Marketplace",
+        "box": [
+          311.4132863116678,
+          304.3369182193923,
+          120,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "landmark-1-15"
+      },
+      {
+        "key": "bus-number|52, ART",
+        "cls": "bus-number",
+        "text": "52, ART",
+        "box": [
+          245.85078631166778,
+          275.3994182184202,
+          42,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3.5"
+      },
+      {
+        "key": "bus-number|3, 4, 52, ART",
+        "cls": "bus-number",
+        "text": "3, 4, 52, ART",
+        "box": [
+          198.22578631166775,
+          326.1494182184202,
+          78,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3.5"
+      },
+      {
+        "key": "bus-number|3, 4",
+        "cls": "bus-number",
+        "text": "3, 4",
+        "box": [
+          271.3507863116678,
+          166.27441821842018,
+          24,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3.5"
+      },
+      {
+        "key": "place|Baker",
+        "cls": "place",
+        "text": "Baker",
+        "box": [
+          222.47578631166775,
+          165.27441821842018,
+          30,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "place-3.5"
+      },
+      {
+        "key": "name|Alameda",
+        "cls": "name",
+        "text": "Alameda",
+        "box": [
+          180.47578631166775,
+          316.7744182184202,
+          42,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "name-3.5"
+      },
+      {
+        "key": "letter|E",
+        "cls": "letter",
+        "text": "E",
+        "box": [
+          170.35078631166775,
+          274.77441821744804,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-3.5"
+      },
+      {
+        "key": "letter|C",
+        "cls": "letter",
+        "text": "C",
+        "box": [
+          98.35078631166775,
+          126.14941821744804,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-3.5"
+      },
+      {
+        "key": "letter-chip|C",
+        "cls": "letter-chip",
+        "text": "C",
+        "box": [
+          195.47578631166775,
+          316.7744182184202,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3.5"
+      },
+      {
+        "key": "letter-chip|E",
+        "cls": "letter-chip",
+        "text": "E",
+        "box": [
+          195.47578631166775,
+          316.7744182184202,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3.5"
+      },
+      {
+        "key": "letter-chip|T",
+        "cls": "letter-chip",
+        "text": "T",
+        "box": [
+          195.47578631166775,
+          316.7744182184202,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3.5"
+      }
+    ]
+  },
+  "after": {
+    "size": {
+      "w": 402,
+      "h": 654
+    },
+    "labels": [
+      {
+        "key": "landmark-1|Broadway Marketplace",
+        "cls": "landmark-1",
+        "text": "Broadway Marketplace",
+        "box": [
+          211.41328630972345,
+          304.3369182193923,
+          120,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "landmark-1-15"
+      },
+      {
+        "key": "bus-street|S Broadway",
+        "cls": "bus-street",
+        "text": "S Broadway",
+        "box": [
+          329.22578630972345,
+          348.5244182193923,
+          60,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3.5"
+      },
+      {
+        "key": "bus-number|3",
+        "cls": "bus-number",
+        "text": "3",
+        "box": [
+          370.47578630972345,
+          167.77441821842018,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3.5"
+      },
+      {
+        "key": "bus-number|52, ART",
+        "cls": "bus-number",
+        "text": "52, ART",
+        "box": [
+          145.85078630972345,
+          275.3994182184202,
+          42,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3.5"
+      },
+      {
+        "key": "bus-number|3, 4, 52, ART",
+        "cls": "bus-number",
+        "text": "3, 4, 52, ART",
+        "box": [
+          98.22578630972345,
+          326.1494182184202,
+          78,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3.5"
+      },
+      {
+        "key": "bus-number|3, 4",
+        "cls": "bus-number",
+        "text": "3, 4",
+        "box": [
+          171.35078630972345,
+          166.27441821842018,
+          24,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3.5"
+      },
+      {
+        "key": "place|Baker",
+        "cls": "place",
+        "text": "Baker",
+        "box": [
+          122.47578630972345,
+          165.27441821842018,
+          30,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "place-3.5"
+      },
+      {
+        "key": "letter|E",
+        "cls": "letter",
+        "text": "E",
+        "box": [
+          70.35078630972346,
+          274.77441821744804,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-3.5"
+      },
+      {
+        "key": "letter|C",
+        "cls": "letter",
+        "text": "C",
+        "box": [
+          -1.6492136902765395,
+          126.14941821744804,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-3.5"
+      },
+      {
+        "key": "letter-chip|C",
+        "cls": "letter-chip",
+        "text": "C",
+        "box": [
+          95.47578630972346,
+          316.7744182184202,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3.5"
+      },
+      {
+        "key": "letter-chip|E",
+        "cls": "letter-chip",
+        "text": "E",
+        "box": [
+          95.47578630972346,
+          316.7744182184202,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3.5"
+      },
+      {
+        "key": "letter-chip|T",
+        "cls": "letter-chip",
+        "text": "T",
+        "box": [
+          95.47578630972346,
+          316.7744182184202,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3.5"
+      }
+    ]
+  },
+  "dx": 100,
+  "hidden": {
+    "text": "Alameda",
+    "nid": "2.0"
+  },
+  "commit": "5dc7981ac2f52fce53e349b2db6a6473a4403f13",
+  "data_built": null,
+  "recorded": "2026-12-14"
+}

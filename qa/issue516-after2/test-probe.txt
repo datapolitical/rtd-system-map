@@ -1,0 +1,74 @@
+{
+  "nearSheet": {
+    "id": 3,
+    "zoom": 14,
+    "streets": "near"
+  },
+  "pxPerMetre": 0.13612854036580804,
+  "busTurnPx": 6,
+  "capPx": 3.403213509145201,
+  "committedFixture_zoom_far": {
+    "features": 0,
+    "worst": 0
+  },
+  "matchingFixture_zoom_near_capped25m": {
+    "features": 3,
+    "worst": 100.01241992114973
+  },
+  "matchingFixture_zoom_near_uncapped": {
+    "features": 3,
+    "worst": 100.01241992114973
+  }
+}
+{
+  "capped": {
+    "features": 3,
+    "perFeature": [
+      {
+        "routes": "2",
+        "n": 2,
+        "wArms": 100.01241992114973,
+        "w3": 0.664467360254663
+      },
+      {
+        "routes": "1",
+        "n": 3,
+        "wArms": 0.664467360254663,
+        "w3": 0.664467360254663
+      },
+      {
+        "routes": "1",
+        "n": 3,
+        "wArms": 0.664467360254663,
+        "w3": 0.664467360254663
+      }
+    ],
+    "worstArmsAll": 100.01241992114973,
+    "worstAll3": 0.664467360254663
+  },
+  "uncapped": {
+    "features": 3,
+    "perFeature": [
+      {
+        "routes": "2",
+        "n": 2,
+        "wArms": 100.01241992114973,
+        "w3": 0.664467360254663
+      },
+      {
+        "routes": "1",
+        "n": 3,
+        "wArms": 0.664467360254663,
+        "w3": 0.664467360254663
+      },
+      {
+        "routes": "1",
+        "n": 3,
+        "wArms": 0.664467360254663,
+        "w3": 0.664467360254663
+      }
+    ],
+    "worstArmsAll": 100.01241992114973,
+    "worstAll3": 0.664467360254663
+  }
+}

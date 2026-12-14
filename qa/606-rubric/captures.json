@@ -1,0 +1,682 @@
+{
+ "v01-dark-hub": {
+  "file": "views/v01-dark-hub.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 8.75,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "actual": {
+   "zoom": 8.75,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "drawing": 0,
+  "timedOut": false
+ },
+ "v03-dark-hub": {
+  "file": "views/v03-dark-hub.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 10,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "actual": {
+   "zoom": 10,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "drawing": 1,
+  "timedOut": false
+ },
+ "v05-dark-hub": {
+  "file": "views/v05-dark-hub.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 12,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "actual": {
+   "zoom": 12,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "drawing": 2,
+  "timedOut": false
+ },
+ "v07-dark-hub": {
+  "file": "views/v07-dark-hub.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v09-dark-hub": {
+  "file": "views/v09-dark-hub.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 16,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "actual": {
+   "zoom": 16,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "drawing": 4,
+  "timedOut": false
+ },
+ "v11-dark-shared": {
+  "file": "views/v11-dark-shared.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.708681,
+   "lon": -104.993167
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.708681,
+   "lon": -104.993167,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v13-dark-terminal": {
+  "file": "views/v13-dark-terminal.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.923304,
+   "lon": -104.962311
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.923304,
+   "lon": -104.962311,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v15-dark-sample": {
+  "file": "views/v15-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v17-dark-sample": {
+  "file": "views/v17-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.668664,
+   "lon": -104.927074
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.668664,
+   "lon": -104.927074,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v19-dark-sample": {
+  "file": "views/v19-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.657589,
+   "lon": -104.845125
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.657589,
+   "lon": -104.845125,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v21-dark-sample": {
+  "file": "views/v21-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.685239,
+   "lon": -104.964701
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.685239,
+   "lon": -104.964701,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v23-dark-sample": {
+  "file": "views/v23-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.798988,
+   "lon": -105.080247
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.798988,
+   "lon": -105.080247,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v25-dark-sample": {
+  "file": "views/v25-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.62771,
+   "lon": -104.904511
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.62771,
+   "lon": -104.904511,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v27-dark-sample": {
+  "file": "views/v27-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.673385,
+   "lon": -104.826907
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.673385,
+   "lon": -104.826907,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v29-dark-sample": {
+  "file": "views/v29-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.719931,
+   "lon": -105.12896
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.719931,
+   "lon": -105.12896,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v31-dark-sample": {
+  "file": "views/v31-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.73472,
+   "lon": -105.039901
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.73472,
+   "lon": -105.039901,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v33-dark-sample": {
+  "file": "views/v33-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.736539,
+   "lon": -105.09948
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.736539,
+   "lon": -105.09948,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v35-dark-sample": {
+  "file": "views/v35-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.726729,
+   "lon": -105.201847
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.726729,
+   "lon": -105.201847,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v37-dark-sample": {
+  "file": "views/v37-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v39-dark-sample": {
+  "file": "views/v39-dark-sample.png",
+  "theme": "dark",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.806814,
+   "lon": -104.784012
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.806814,
+   "lon": -104.784012,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v02-light-hub": {
+  "file": "views/v02-light-hub.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 8.75,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "actual": {
+   "zoom": 8.75,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "drawing": 0,
+  "timedOut": false
+ },
+ "v04-light-hub": {
+  "file": "views/v04-light-hub.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 10,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "actual": {
+   "zoom": 10,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "drawing": 1,
+  "timedOut": false
+ },
+ "v06-light-hub": {
+  "file": "views/v06-light-hub.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 12,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "actual": {
+   "zoom": 12,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "drawing": 2,
+  "timedOut": false
+ },
+ "v08-light-hub": {
+  "file": "views/v08-light-hub.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v10-light-hub": {
+  "file": "views/v10-light-hub.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 16,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "actual": {
+   "zoom": 16,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "drawing": 4,
+  "timedOut": false
+ },
+ "v12-light-shared": {
+  "file": "views/v12-light-shared.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.708681,
+   "lon": -104.993167
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.708681,
+   "lon": -104.993167,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v14-light-terminal": {
+  "file": "views/v14-light-terminal.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.923304,
+   "lon": -104.962311
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.923304,
+   "lon": -104.962311,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v16-light-sample": {
+  "file": "views/v16-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v18-light-sample": {
+  "file": "views/v18-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.668664,
+   "lon": -104.927074
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.668664,
+   "lon": -104.927074,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v20-light-sample": {
+  "file": "views/v20-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.657589,
+   "lon": -104.845125
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.657589,
+   "lon": -104.845125,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v22-light-sample": {
+  "file": "views/v22-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.685239,
+   "lon": -104.964701
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.685239,
+   "lon": -104.964701,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v24-light-sample": {
+  "file": "views/v24-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.798988,
+   "lon": -105.080247
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.798988,
+   "lon": -105.080247,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v26-light-sample": {
+  "file": "views/v26-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.62771,
+   "lon": -104.904511
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.62771,
+   "lon": -104.904511,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v28-light-sample": {
+  "file": "views/v28-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.673385,
+   "lon": -104.826907
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.673385,
+   "lon": -104.826907,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v30-light-sample": {
+  "file": "views/v30-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.719931,
+   "lon": -105.12896
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.719931,
+   "lon": -105.12896,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v32-light-sample": {
+  "file": "views/v32-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.73472,
+   "lon": -105.039901
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.73472,
+   "lon": -105.039901,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v34-light-sample": {
+  "file": "views/v34-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.736539,
+   "lon": -105.09948
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.736539,
+   "lon": -105.09948,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v36-light-sample": {
+  "file": "views/v36-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.726729,
+   "lon": -105.201847
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.726729,
+   "lon": -105.201847,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v38-light-sample": {
+  "file": "views/v38-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ },
+ "v40-light-sample": {
+  "file": "views/v40-light-sample.png",
+  "theme": "light",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.806814,
+   "lon": -104.784012
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.806814,
+   "lon": -104.784012,
+   "timedOut": false
+  },
+  "drawing": 3,
+  "timedOut": false
+ }
+}

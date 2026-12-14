@@ -1,0 +1,21 @@
+real services from built departures index (days Mon-Sun per departures.mjs WEEK; no holiday exceptions in this reconstruction):
+  FR,0,0,0,0,1,0,0,20260927,20270102
+  FR_3883,0,0,0,0,1,0,0,20270103,20270327
+  MT,1,1,1,1,0,0,0,20260927,20270102
+  MT_3883,1,1,1,1,0,0,0,20270103,20270327
+  SA,0,0,0,0,0,1,0,20260927,20270102
+  SA_3883,0,0,0,0,0,1,0,20270103,20270327
+  SU,0,0,0,0,0,0,1,20260927,20270102
+  SU_3883,0,0,0,0,0,0,1,20270103,20270327
+  WK,1,1,1,1,1,0,0,20260927,20270102
+  WK_3883,1,1,1,1,1,0,0,20270103,20270327
+build 2026-12-08 {"weekday":"2026-12-08 MT+WK","saturday":"2026-12-12 SA","sunday":"2026-12-13 SU"}
+build 2026-12-14 {"weekday":"2026-12-14 MT+WK","saturday":"2026-12-19 SA","sunday":"2026-12-20 SU"}
+build 2026-12-27 {"weekday":"2026-12-28 MT+WK","saturday":"2027-01-02 SA","sunday":"2026-12-27 SU"}
+build 2026-12-28 {"weekday":"2026-12-28 MT+WK","saturday":"2027-01-02 SA","sunday":"2026-12-27 SU"}
+build 2026-12-30 {"weekday":"2026-12-30 MT+WK","saturday":"2027-01-02 SA","sunday":"2026-12-27 SU"}
+build 2027-01-01 {"weekday":"2027-01-01 FR+WK","saturday":"2027-01-02 SA","sunday":"2026-12-27 SU"}
+build 2027-01-02 {"weekday":"2026-12-31 MT+WK","saturday":"2027-01-02 SA","sunday":"2026-12-27 SU"}
+build 2027-01-03 {"weekday":"2027-01-04 MT_3883+WK_3883","saturday":"2027-01-09 SA_3883","sunday":"2027-01-03 SU_3883"}
+build 2027-01-04 {"weekday":"2027-01-04 MT_3883+WK_3883","saturday":"2027-01-09 SA_3883","sunday":"2027-01-10 SU_3883"}
+build 2027-01-10 {"weekday":"2027-01-11 MT_3883+WK_3883","saturday":"2027-01-16 SA_3883","sunday":"2027-01-10 SU_3883"}

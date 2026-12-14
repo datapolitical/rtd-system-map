@@ -1,13 +1,17 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
-import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH } from './style.js';
+import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
+import { routeEndFeatures, routeEndRoom } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
-import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels, letteringScale } from './keepout.js';
 import { watchWebglContext } from './startup.js';
+import { installLanguage, mapLocale } from '../lang.js';
+
+installLanguage();
 
 // Modules the first frame does not need (load speed, Principle 2): they load
 // after sheetsready, or on first use, and every control awaits them. Only
@@ -71,9 +75,18 @@ let locateView = null;
 const zooms = SHEETS.map((s) => s.zoom);
 
 // Both at once: neither needs the other (index.html has already asked for them).
-const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}] = await Promise.all([
+const search = new URLSearchParams(location.search);
+const usePmtiles = search.get('tiles') !== 'loose';
+const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}, pmtilesLoader] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
+  usePmtiles ? import('./pmtiles.js').then((m) => {
+    // The build-time archive list stamped into #poster (data-archives) means no
+    // archives.json round-trip before the first tile range (#297); fall back to fetching it.
+    let stamped = [];
+    try { stamped = JSON.parse(document.getElementById('poster')?.dataset.archives || '[]'); } catch { stamped = []; }
+    return stamped.length ? m.createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href) : m.createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href);
+  }).catch(() => null) : null,
 ]);
 window.sheetsDrawing = drawing;
 const [[west, south], [east, north]] = meta.bounds.core;
@@ -131,6 +144,34 @@ let stopStatus = '';
 maplibregl.addProtocol('early', async ({ url }, abort) => {
   const plain = url.slice('early://'.length);
   const path = new URL(plain).pathname;
+  // The opening view's archives were warmed by the head script (index.html): its range
+  // reads are already in flight (and, on a repeat visit, answered by the worker's range
+  // cache). Hand those bytes to the map first, as loose opening tiles are handed over,
+  // instead of waiting for a fresh archive read to resolve the same tile (#297).
+  const warmed = typeof window !== 'undefined' ? window.__pmtilesEarly?.[path] : null;
+  if (warmed && isTile(path)) {
+    const data = await warmed.catch(() => null);
+    if (data?.byteLength) {
+      const buf = data instanceof ArrayBuffer ? data : data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+      return { data: buf.slice(0) };
+    }
+    // Empty or failed warm-up: fall through to the loader and its tile-cache fallback below.
+  }
+  if (typeof pmtilesLoader !== 'undefined' && pmtilesLoader && isTile(path)) {
+    let data;
+    try {
+      data = await pmtilesLoader.tile(path, abort.signal);
+    } catch (error) {
+      if (abort.signal.aborted) throw error;
+      const saved = await caches.open('sheets-tiles-v3').then((cache) => cache.match(plain)).catch(() => null);
+      if (saved) return { data: await saved.arrayBuffer() };
+      throw error;
+    }
+    // No per-tile copy into sheets-tiles-v3: the service worker's range cache already
+    // holds these bytes for repeat visits, and writing/scanning a second whole-tile
+    // cache on the pan/zoom path cost time on every tile (review of PR #577).
+    return { data };
+  }
   const early = window.early?.[path];
   if (early) {
     const data = await early;
@@ -154,11 +195,16 @@ function mapStyle(t, only = null) {
   const style = sheetStyle(t, stations, colors, { district, routeLines, lists, drawingLists, continuous: true, only, bridge });
   style.sources['route-stops'] = { type: 'geojson', data: routeStopData };
   style.layers.push(...routeStopLayers(PALETTES[t]));
+  // The picked route's end labels (#251): above every drawing's names, so they claim their
+  // space and a city name beneath gives way, and under the keep-out so no control covers one.
+  style.sources['route-ends'] = { type: 'geojson', data: routeEndFeatures(null) };
+  style.layers.push(...routeEndLayers(PALETTES[t]));
   // Names keep out from under the page's controls (#366, keepout.js): the top layer, so it is placed before every name.
   style.sources[KEEPOUT_SOURCE] = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
   style.layers.push(keepoutLayer(['Overpass Medium']));
   // Landmark names come before every other symbol layer, so they are placed last and give way (zoomin.js).
-  withLandmarks(style, PALETTES[t], t);
+  // The last tier opens at the deepest sheet's own zoom (16), never past the map's maxZoom (16.6).
+  withLandmarks(style, PALETTES[t], t, SHEETS.at(-1).zoom);
   const live = liveView?.styleParts(t, style.layers);
   if (live) {
     Object.assign(style.sources, live.sources);
@@ -243,7 +289,7 @@ const map = new maplibregl.Map({
   fadeDuration: 0,
   // What a screen reader calls the map (#14). Its canvas takes focus, and Tab moves on from it.
   // A screen reader can't tap a chosen spot on it, so the label names the list that can (#135).
-  locale: { 'Map.Title': 'Map of RTD bus and rail service. Tap a line, a station or a stop to hear what it is, or use the next button, List what\'s in view' },
+  locale: mapLocale(),
   // Keep neighbouring drawings and recently viewed tiles in the same bounded cache.
   maxTileCacheZoomLevels: 12,
   // The site's vector tiles already have the per-source zooms the drawing needs.
@@ -500,6 +546,19 @@ let panelCode = null;
 const loadPanel = () => import('../panel/route.js').then((m) => { panelCode = m; });
 whenSettled(() => loadPanel().catch(() => {}));
 let timeWindows = {}; // the hours the build measured each frequency in (directory.json, windows)
+// The picked route's two ends, named on the map (#251). The names and points are RTD's,
+// from the route's directory entry; a later pick's answer replaces an earlier one.
+let endsRequest = 0;
+function showRouteEnds(p) {
+  const request = ++endsRequest;
+  const empty = routeEndFeatures(null);
+  map.getSource('route-ends')?.setData(empty);
+  if (!p) return;
+  routeEntry(p).then((r) => {
+    if (request !== endsRequest || !r) return;
+    map.getSource('route-ends')?.setData(routeEndFeatures(r));
+  }).catch(() => {});
+}
 function setPick(p) {
   picked = p;
   if (map.getGlobalState().busFallbackSheet !== -1) map.setGlobalStateProperty('busFallbackSheet', -1);
@@ -513,6 +572,7 @@ function setPick(p) {
   window.sheetsPick = p;
   document.documentElement.classList.toggle('picked', !!p);
   showRouteStops(p);
+  showRouteEnds(p);
   remember();
   markKey();
 }
@@ -755,22 +815,48 @@ map.on('idle', townsOnScreen);
 // box (`bx` in the tiles, px from its point) is checked against the controls' rectangles as
 // the town names above are checked against the screen's edges; a covered name, and its
 // letters, are left off rather than half-hidden. Panning brings the name back where it fits.
+// A pointing name (a far end where its line leaves the whole-district frame, kind `pointer`
+// in the tiles) is judged against the screen's edges itself (#579): it names no station at
+// its pin, so zooming in never half-shows it — whole on the screen, or not at all, its
+// arrow and letters with it. Station names keep their built place at the boundary.
 const nameBase = new Map();
 function namesOffChrome() {
   const n = activeDrawing().id;
-  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`].filter((id) => map.getLayer(id));
+  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`, `pointer-${n}`].filter((id) => map.getLayer(id));
   if (!ids.length) return;
-  for (const id of ids) if (!nameBase.has(id)) nameBase.set(id, map.getFilter(id));
+  for (const id of ids) nameBase.set(id, map.getFilter(id) ?? null);
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
   const source = `sheet-${n}`;
-  const names = rects.length && map.getSource(source)
+  const names = map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
     : [];
-  const dropped = [...new Set(coveredLabels(names, rects, (c) => map.project(c)))].sort();
+  // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
+  // far as the lettering grows across the band (keepout.js, letteringScale), never by the
+  // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
+  // (10 px at every drawing), so this ratio, theirs included, overstates them by at most
+  // the regular size's growth across a band.
+  const drawing = activeDrawing();
+  const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
+  const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
+  const pointing = new Set(map.getSource(source)
+    ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'pointer'] }).map((f) => f.properties.nid).filter((nid) => nid != null)
+    : []);
+  const at = (c) => map.project(c);
+  const dropped = [...new Set([
+    ...coveredLabels(names, rects, at, scale),
+    ...edgeLabels(names.filter((f) => f.properties.nid != null && pointing.has(f.properties.nid)), { width: box.width, height: box.height }, at, scale),
+  ])].sort();
   const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
   for (const id of ids) {
-    const base = nameBase.get(id);
+    const current = map.getFilter(id);
+    // Our own clause from the last pass is not part of the base: strip it before
+    // remembering, or a pick's filter change is lost when the clause drops away and
+    // a name the clause held off a control comes back under it (#445).
+    const strip = (f) => (Array.isArray(f) && f[0] === 'all' && f.some((x) => Array.isArray(x) && x[0] === '!' && JSON.stringify(x).includes('"nid"'))
+      ? ['all', ...f.slice(1).filter((x) => !(Array.isArray(x) && x[0] === '!' && JSON.stringify(x).includes('"nid"')))] : f);
+    const base = strip(current);
+    nameBase.set(id, base);
     const filter = clause ? (base ? ['all', base, clause] : clause) : base;
     if (JSON.stringify(map.getFilter(id)) === JSON.stringify(filter)) continue;
     map.setFilter(id, filter);
@@ -1333,6 +1419,7 @@ function buildKeyPanel() {
   keyBody.innerHTML = keyCode.keySectionsHtml(keyCode.keySections({
     theme: theme(), drawingId: activeDrawing().id, colors, rail: meta.rail ?? [],
     groupLetters: groupList(stopGroups[0]?.rows ?? '').map((r) => r.letter),
+    extras: meta.extras ?? [],
   }));
 }
 function setKeyOpen(on, { focus = true } = {}) {
@@ -1559,7 +1646,9 @@ function frame(r) {
   if (![w, s, e, n].every(Number.isFinite)) return;
   const box = map.getContainer().getBoundingClientRect();
   const over = card.hidden ? box.bottom : card.getBoundingClientRect().top;
-  const pad = { top: (searchBar ? searchBar.getBoundingClientRect().bottom - box.top : 0) + 16, left: 16, right: 16, bottom: Math.max(16, box.bottom - over + 12) };
+  // The labels run past the route's own ends; the fit leaves their measured room.
+  const side = routeEndRoom(r);
+  const pad = { top: (searchBar ? searchBar.getBoundingClientRect().bottom - box.top : 0) + 16, left: side, right: side, bottom: Math.max(16, box.bottom - over + 12) };
   const fit = map.cameraForBounds([[w, s], [e, n]], { padding: pad });
   if (!fit) return;
   const zoom = clampZoom(fit.zoom);
@@ -1825,19 +1914,22 @@ function markImage(id) {
     lozenge(1.4); ctx.fillStyle = expressInk(theme, 2).c10; ctx.fill();
   } else {
     ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2, 0, 2 * Math.PI); ctx.fillStyle = c.ground; ctx.fill();
-    ctx.translate(w / 2, h / 2); ctx.fillStyle = airportInk(theme, 2).c10; ctx.fill(new Path2D(PLANE_PATH));
+    ctx.translate(w / 2, h / 2); ctx.fillStyle = airportInk(theme, 2, colors).c10; ctx.fill(new Path2D(PLANE_PATH));
   }
   return { width: canvas.width, height: canvas.height, data: ctx.getImageData(0, 0, canvas.width, canvas.height).data };
 }
 // A line letter's disc on the whole district (style.js, letter-chip): a signed distance field, so
 // the map inks it with the line's colour and rings it with ground as it does the circles. Its
-// edge is at 192 of 255, and a pixel on screen is 32 steps of it (MapLibre's SDF_PX).
+// edge is at 192 of 255, and a pixel on screen is 32 steps of it (MapLibre's SDF_PX). The
+// canvas carries a full halo's width of distance-field room around the edge (6 px of image
+// at twice screen size, over 2.75 px on screen): a smaller canvas clips the halo to a
+// blended one-pixel edge, so a cased chip's rim never reaches its casing colour.
 function discImage(id) {
   const m = /^letter-(disc|square)-([\d.]+)$/.exec(id);
   if (!m) return null;
   const square = m[1] === 'square';
   const r = Number(m[2]) * 2;
-  const side = Math.ceil(2 * r + 12);
+  const side = Math.ceil(2 * r + 24);
   const data = new Uint8ClampedArray(side * side * 4);
   // Rounded-square distance (half-size r, corner radius r*0.38) for commuter rail; circle otherwise.
   const corner = r * 0.38;

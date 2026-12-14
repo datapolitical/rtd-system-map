@@ -10,6 +10,17 @@ export const SHAPE_CONFIG = {
   // evidence is the downtown picture and the control drawings; shape-side found nothing to judge.
   severity: { 'shape-join': 'note', 'shape-rail': 'note', 'shape-jump': 'note' }, // shape-off went back to a fault after its repair (qa/screen/notes/relations.md, "Repair": 6 of its 7 findings judged real); shape-join stays a note (at most 3 of 12 after the repair, re-judged)
 
+  // The record behind each kind (the minimum-evidence rule is in qa/screen/lib/triage.mjs): `judged`
+  // findings looked at one by one, `real` of them showing something untrue, `all` when every finding of
+  // the run was judged. Disposition: 'fault' (at the bar), 'repair' (a note until the named repair is
+  // made and it is re-judged), 'retire' (drop the kind) or 'unrated' (too few to judge).
+  triage: {
+    'shape-off': { judged: 7, real: 6, all: true, disposition: 'fault', evidence: 'notes/relations.md, Repair', rationale: 'off.allowPx 36 sits between the widest stray judged fine (34 px) and the narrowest judged wrong (39.6 px)' },
+    'shape-join': { judged: 12, real: 3, disposition: 'repair', evidence: 'notes/shape.md, Triage; notes/relations.md, Repair', next: 'treat parallel real streets within a drawn line width as one street, then re-judge' },
+    'shape-rail': { judged: 12, real: 2, disposition: 'repair', evidence: 'notes/shape.md, Triage', next: 'allow the build smoothing: a drawn line that simplifies a real bend' },
+    'shape-jump': { judged: 12, real: 4, disposition: 'repair', evidence: 'notes/shape.md, Triage', next: 'the 5 to 7 px shifts are hard to see: require a visible move or allow the drawings\' own noise' },
+  },
+
   windowPx: 201, // half of a 402 css px phone screen; windows step by half of this
   samplePx: 3, // drawn lines are sampled about this often ...
   sampleMinM: 3, // ... but never closer than this on the ground (the finest drawings would be millions of samples)
@@ -70,6 +81,13 @@ export const SHAPE_CONFIG = {
     runPx: 16,
     bendDeg: 20, // the drawn line turns this much more than the real track does over the same stretch
     bends: 2, // this many such bends in a window
+  },
+  // Kinds the current checks do not measure, kept here rather than silently dropped (docs/evaluation.md:
+  // an unmeasured criterion stays explicit; #604). Each says what a rider loses by the gap. Move a kind
+  // out when a rule ships with a pin and a plant.
+  acceptedUnmeasured: {
+    'mark-askew': 'A station mark not square to its track, or two marks of one station not parallel, can read as a platform or a line that is not there. shape-side judges which side a mark sits on, not its shape. The sheet station features carry a bearing and a tick bearing, so a rule is possible. Rider consequence: a rider following an askew mark boards at the wrong place or takes the wrong line.',
+    'terminal-outline-self-crossing': 'A terminal hall outline that crosses itself draws a bow-tie a rider reads as two overlapping buildings. No current check reads terminal polygons (3 in the data). The Classic/recall terminal-shape plant was caught 0 of 1 (qa/recall/baseline.json). Rider consequence: a bay or entrance looks to be where it is not, so a rider walks to the wrong door.',
   },
   kept: {
     frequentMin: 15, // "frequent": a bus at least this often (headway in minutes at most this) ...

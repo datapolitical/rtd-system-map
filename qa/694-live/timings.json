@@ -1,0 +1,261 @@
+{
+  "live": "https://map.chrisfnicholson.com/",
+  "manifest": {
+    "commit": "1886216c34c7d0eb277c91a074ad809d641743ac",
+    "branch": "main",
+    "dirty": true,
+    "built": "2026-12-14T18:14:21.551Z",
+    "deployed": "2026-12-14T18:40:45.933Z"
+  },
+  "checkedAt": "2026-12-14T18:44:35.787Z",
+  "results": [
+    {
+      "engine": "webkit",
+      "visit": "first",
+      "url": "https://map.chrisfnicholson.com/",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 2
+      },
+      "startedAt": "2026-12-14T18:44:08.978Z",
+      "t_domcontentloaded_ms": 561,
+      "t_sheetsReady_ms": 1972,
+      "t_posterGone_ms": 2193,
+      "t_tilesLoaded_ms": 6803,
+      "t_sheetsIdle_ms": 6806,
+      "diagnostics": {
+        "href": "https://map.chrisfnicholson.com/",
+        "sheetsReady": true,
+        "sheetsAll": true,
+        "posterPresent": false,
+        "posterClasses": null,
+        "loadingPresent": false,
+        "loadingText": null,
+        "canvasCount": 1,
+        "map": {
+          "zoom": 10,
+          "center": {
+            "lat": 39.719298,
+            "lon": -105.001777
+          },
+          "styleLoaded": true,
+          "tilesLoaded": true,
+          "moving": false
+        },
+        "sw": {
+          "supported": true,
+          "controller": "https://map.chrisfnicholson.com/sw.js",
+          "registration": {
+            "scope": "https://map.chrisfnicholson.com/",
+            "active": "activated",
+            "waiting": null,
+            "installing": null
+          }
+        },
+        "navTiming": {
+          "domContentLoaded": 543,
+          "loadEvent": 705,
+          "responseEnd": 379
+        },
+        "theme": "light"
+      },
+      "t_screenshot_ms": 8102,
+      "screenshot": "webkit-first.png",
+      "ok": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "requestFailures": [],
+      "swAfterFirst": {
+        "controller": "https://map.chrisfnicholson.com/sw.js",
+        "active": "activated"
+      },
+      "swWaitMs": 10,
+      "browserVersion": "26.0"
+    },
+    {
+      "engine": "webkit",
+      "visit": "return",
+      "url": "https://map.chrisfnicholson.com/",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 2
+      },
+      "startedAt": "2026-12-14T18:44:19.275Z",
+      "t_domcontentloaded_ms": 401,
+      "t_sheetsReady_ms": 957,
+      "t_posterGone_ms": 1292,
+      "t_tilesLoaded_ms": 3790,
+      "t_sheetsIdle_ms": 3792,
+      "diagnostics": {
+        "href": "https://map.chrisfnicholson.com/",
+        "sheetsReady": true,
+        "sheetsAll": true,
+        "posterPresent": false,
+        "posterClasses": null,
+        "loadingPresent": false,
+        "loadingText": null,
+        "canvasCount": 1,
+        "map": {
+          "zoom": 10,
+          "center": {
+            "lat": 39.719298,
+            "lon": -105.001777
+          },
+          "styleLoaded": true,
+          "tilesLoaded": true,
+          "moving": false
+        },
+        "sw": {
+          "supported": true,
+          "controller": "https://map.chrisfnicholson.com/sw.js",
+          "registration": {
+            "scope": "https://map.chrisfnicholson.com/",
+            "active": "activated",
+            "waiting": null,
+            "installing": null
+          }
+        },
+        "navTiming": {
+          "domContentLoaded": 396,
+          "loadEvent": 396,
+          "responseEnd": 19
+        },
+        "theme": "light"
+      },
+      "t_screenshot_ms": 5063,
+      "screenshot": "webkit-return.png",
+      "ok": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "requestFailures": [],
+      "swWaitMs": null,
+      "browserVersion": "26.0"
+    },
+    {
+      "engine": "chromium",
+      "visit": "first",
+      "url": "https://map.chrisfnicholson.com/",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 2
+      },
+      "startedAt": "2026-12-14T18:44:24.850Z",
+      "t_domcontentloaded_ms": 411,
+      "t_sheetsReady_ms": 3251,
+      "t_posterGone_ms": 3456,
+      "t_tilesLoaded_ms": 3458,
+      "t_sheetsIdle_ms": 3459,
+      "diagnostics": {
+        "href": "https://map.chrisfnicholson.com/",
+        "sheetsReady": true,
+        "sheetsAll": true,
+        "posterPresent": false,
+        "posterClasses": null,
+        "loadingPresent": false,
+        "loadingText": null,
+        "canvasCount": 1,
+        "map": {
+          "zoom": 10,
+          "center": {
+            "lat": 39.719298,
+            "lon": -105.001777
+          },
+          "styleLoaded": false,
+          "tilesLoaded": false,
+          "moving": false
+        },
+        "sw": {
+          "supported": true,
+          "controller": "https://map.chrisfnicholson.com/sw.js",
+          "registration": {
+            "scope": "https://map.chrisfnicholson.com/",
+            "active": "activated",
+            "waiting": null,
+            "installing": null
+          }
+        },
+        "navTiming": {
+          "domContentLoaded": 410,
+          "loadEvent": 414,
+          "responseEnd": 243
+        },
+        "theme": "light"
+      },
+      "t_screenshot_ms": 5409,
+      "screenshot": "chromium-first.png",
+      "ok": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "requestFailures": [],
+      "swAfterFirst": {
+        "controller": "https://map.chrisfnicholson.com/sw.js",
+        "active": "activated"
+      },
+      "swWaitMs": 2,
+      "browserVersion": "140.0.7339.186"
+    },
+    {
+      "engine": "chromium",
+      "visit": "return",
+      "url": "https://map.chrisfnicholson.com/",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 2
+      },
+      "startedAt": "2026-12-14T18:44:32.399Z",
+      "t_domcontentloaded_ms": 18,
+      "t_sheetsReady_ms": 1282,
+      "t_posterGone_ms": 1618,
+      "t_tilesLoaded_ms": 1619,
+      "t_sheetsIdle_ms": 1620,
+      "diagnostics": {
+        "href": "https://map.chrisfnicholson.com/",
+        "sheetsReady": true,
+        "sheetsAll": true,
+        "posterPresent": false,
+        "posterClasses": null,
+        "loadingPresent": false,
+        "loadingText": null,
+        "canvasCount": 1,
+        "map": {
+          "zoom": 10,
+          "center": {
+            "lat": 39.719298,
+            "lon": -105.001777
+          },
+          "styleLoaded": false,
+          "tilesLoaded": false,
+          "moving": false
+        },
+        "sw": {
+          "supported": true,
+          "controller": "https://map.chrisfnicholson.com/sw.js",
+          "registration": {
+            "scope": "https://map.chrisfnicholson.com/",
+            "active": "activated",
+            "waiting": null,
+            "installing": null
+          }
+        },
+        "navTiming": {
+          "domContentLoaded": 17,
+          "loadEvent": 23,
+          "responseEnd": 4
+        },
+        "theme": "light"
+      },
+      "t_screenshot_ms": 3283,
+      "screenshot": "chromium-return.png",
+      "ok": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "requestFailures": [],
+      "swWaitMs": null,
+      "browserVersion": "140.0.7339.186"
+    }
+  ]
+}

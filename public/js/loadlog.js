@@ -7,7 +7,10 @@
 // writes it. Unlike ?timing (timing.js) it wraps nothing in the map's code. No personal data: no
 // address, no location, no query strings, no cookies; just times, sizes, the screen's size, the
 // theme and the build.
+import { translateString } from './lang.js';
+
 export const KEY = 'rtd-load-runs';
+
 export const KEEP = 5;
 export const MAX_FILES = 24; // the slowest requests of a run; the rest only count in the totals
 export const MAX_BYTES = 6000; // one run's stored size, as JSON
@@ -123,8 +126,10 @@ export function formatRun(run, label = '') {
 }
 
 export function formatAll(runs) {
-  if (!runs.length) return 'No loads recorded on this device yet.';
-  return ['RTD system map: load details', ...runs.map((r, i) => `\n${formatRun(r, i === 0 ? 'Last load' : `Load ${i + 1} back`)}`)].join('\n');
+  const text = !runs.length
+    ? 'No loads recorded on this device yet.'
+    : ['RTD system map: load details', ...runs.map((r, i) => `\n${formatRun(r, i === 0 ? 'Last load' : `Load ${i + 1} back`)}`)].join('\n');
+  return translateString(text);
 }
 
 export const asJson = (runs) => JSON.stringify(runs, null, 1);
@@ -214,7 +219,7 @@ function sheet() {
     }
     if (what === 'share') {
       if (!navigator.share) { said.textContent = 'Sharing isn’t available here. Use Copy.'; return; }
-      try { await navigator.share({ title: 'RTD system map: load details', text: text() }); said.textContent = ''; } catch (err) { said.textContent = err?.name === 'AbortError' ? '' : 'Couldn’t share. Use Copy.'; }
+      try { await navigator.share({ title: translateString('RTD system map: load details'), text: text() }); said.textContent = ''; } catch (err) { said.textContent = err?.name === 'AbortError' ? '' : 'Couldn’t share. Use Copy.'; }
     }
   });
   return dlg;

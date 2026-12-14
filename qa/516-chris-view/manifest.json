@@ -1,0 +1,93 @@
+{
+  "base": "https://map.chrisfnicholson.com",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "shots": [
+    {
+      "name": "live-z12-light",
+      "theme": "light",
+      "hash": "#12/39.7528/-105.0003",
+      "file": "live-z12-light.png",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -105.0003,
+          39.7528
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "live-z14-light",
+      "theme": "light",
+      "hash": "#14/39.7528/-105.0003",
+      "file": "live-z14-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0003,
+          39.7528
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "live-calib-z12-dark",
+      "theme": "dark",
+      "hash": "#12/39.7528/-105.0003",
+      "file": "live-calib-z12-dark.png",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -105.0003,
+          39.7528
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "live-calib-z12.5-dark",
+      "theme": "dark",
+      "hash": "#12.5/39.7528/-105.0003",
+      "file": "live-calib-z12.5-dark.png",
+      "actual": {
+        "zoom": 12.5,
+        "center": [
+          -105.0003,
+          39.7528
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "live-calib-z13-dark",
+      "theme": "dark",
+      "hash": "#13/39.7528/-105.0003",
+      "file": "live-calib-z13-dark.png",
+      "actual": {
+        "zoom": 13,
+        "center": [
+          -105.0003,
+          39.7528
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "live-z14-dark",
+      "theme": "dark",
+      "hash": "#14/39.7528/-105.0003",
+      "file": "live-z14-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0003,
+          39.7528
+        ]
+      },
+      "errors": []
+    }
+  ]
+}

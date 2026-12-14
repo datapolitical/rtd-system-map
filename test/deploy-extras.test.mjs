@@ -119,3 +119,26 @@ test('refreshCanonical replaces the built folders and leaves the rest', async ()
     await rmf(dir, { recursive: true, force: true });
   }
 });
+
+import { judgeHeadAgainstRemote } from '../scripts/deploy.mjs';
+
+test('local deploy: HEAD must equal origin/main, even when it is an ancestor', () => {
+  const r = judgeHeadAgainstRemote({ sha: 'a'.repeat(40), remote: 'b'.repeat(40), branch: 'main', inActions: false, isAncestor: () => true });
+  assert.equal(r.ok, false);
+  assert.match(r.why, /is not origin\/main/);
+});
+
+test('GitHub Actions: HEAD behind origin/main is accepted when it is an ancestor', () => {
+  const r = judgeHeadAgainstRemote({ sha: 'a'.repeat(40), remote: 'b'.repeat(40), branch: 'main', inActions: true, isAncestor: () => true });
+  assert.equal(r.ok, true);
+});
+
+test('GitHub Actions: a HEAD that is not an ancestor of origin/main is refused', () => {
+  const r = judgeHeadAgainstRemote({ sha: 'a'.repeat(40), remote: 'b'.repeat(40), branch: 'main', inActions: true, isAncestor: () => false });
+  assert.equal(r.ok, false);
+});
+
+test('equal HEAD and origin pass; a missing remote branch is refused', () => {
+  assert.equal(judgeHeadAgainstRemote({ sha: 'a', remote: 'a', branch: 'main' }).ok, true);
+  assert.equal(judgeHeadAgainstRemote({ sha: 'a', remote: null, branch: 'x', inActions: true, isAncestor: () => true }).ok, false);
+});

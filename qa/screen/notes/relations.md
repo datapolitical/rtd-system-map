@@ -6,11 +6,11 @@ Branch `mini/screen-relations`. Relation checks for the no-browser screen suite,
 
 | Kind | Rule in one line | Judged real | Severity now |
 | --- | --- | --- | --- |
-| shape-loop | a small closed shape drawn that the real streets do not have | 0 of 12 | note (capped) |
+| shape-loop | a small closed shape drawn that the real streets do not have | 0 of 12 | note (retired as a fault kind) |
 | relation-position | a station out of order or at the wrong bearing against its neighbours | 1 of 2 (only 2 findings) | note (capped) |
 | relation-crossing | rail crossings drawn that are not real, or real ones drawn as none | not rated: 12 picks cover about 2 places | note (capped) |
-| bundle-flip | two lines of a bundle drawn in swapped order after a corner | nothing found on real data; planted test only | fault (untested on real data) |
-| bundle-join | a bundle drawn crossing itself / lines crossed | nothing found on real data; planted test only | fault (untested on real data) |
+| bundle-flip | two lines of a bundle drawn in swapped order after a corner | planted on the real sheets; must-find data pin d10 | fault (planted on real data) |
+| bundle-join | a bundle drawn crossing itself / lines crossed | planted on the real sheets; must-find data pin d11 | fault (planted on real data) |
 | transfer-false | a line through a station it does not serve, or a through line drawn broken | about 2 of 12 | note (capped) |
 | spacing-off | stations bunched or spread against real spacing | nothing found on real data; planted test only | fault (untested on real data) |
 
@@ -92,3 +92,21 @@ Wherever a drawn line is compared with an RTD line, a 12 m noise floor applies (
 ## Tests
 
 `npm test`: 1226 pass, 0 fail. New in `test/screen-relations.test.mjs`: per kind a planted fault found and a clean twin raising nothing, plus the grade function and the finding shape. The planted tests use a config with the triage caps cleared.
+
+## 2026-12-14 (#604): bundle, mark shape, terminal outline, shape-loop
+
+- **bundle-flip and bundle-join** now have must-find pins on shipped data. `plantRun` in
+  `qa/screen/lib/data-families.mjs` finds a real rail bundle on the finest drawing that raises
+  neither kind clean, splits one line in the middle of a shared stretch and moves its second half
+  across a partner (bundle-flip), or gives a leaving line the other side of a partner (bundle-join).
+  Pins d10 and d11 in `qa/screen/pins-data.json` require each kind in the planted run and none in
+  the clean one; `node qa/screen/data-checks.mjs --only relations` reports both found.
+- **Mark shape and terminal outline** are recorded as accepted-unmeasured in `SHAPE_CONFIG`
+  (`acceptedUnmeasured`): `mark-askew` and `terminal-outline-self-crossing`, each with the rider
+  consequence. The sheet station features carry a bearing and a tick bearing, so a mark rule can
+  follow; there are 3 terminal polygons, none read today.
+- **shape-loop** was re-run after making the real-face area match 6x tolerant (the drawn strokes are
+  wider than the real ones, so the drawn face is eroded on every side). Drawing 4, the finest
+  control, still raised 176 findings (was 184), and the earlier seeded sample judged 0 of 12 real.
+  It is retired as a fault kind: it keeps running as a note with the reason in `triageNote`, and
+  neither the detector nor its unit test was deleted.

@@ -1,0 +1,1166 @@
+{
+ "version": 1,
+ "recorded": true,
+ "label": "Recorded real RTD positions and alerts, captured from the Live relay. Not invented or moved.",
+ "source": "RTD's GTFS-realtime feeds via the local Live relay (live/src/worker.mjs)",
+ "capturedAt": "2026-12-14T09:58:59.952Z",
+ "snapshot": {
+  "v": 2,
+  "kind": "snapshot",
+  "seq": 5,
+  "at": 1797242339697,
+  "vehicles": {
+   "at": 1797242328,
+   "list": [
+    [
+     "20261214_A_A_1",
+     "A",
+     "116064960",
+     0,
+     -104.99964,
+     39.75419,
+     0,
+     1797242292,
+     7,
+     "34667",
+     1,
+     null
+    ],
+    [
+     "3624",
+     "ATA",
+     "116050274",
+     0,
+     -104.78645,
+     39.76986,
+     0,
+     1797242323,
+     1,
+     "26164",
+     1,
+     null
+    ],
+    [
+     "6073",
+     "45",
+     "116045973",
+     0,
+     -104.82784,
+     39.78838,
+     118,
+     1797242324,
+     1,
+     "34868",
+     2,
+     null
+    ],
+    [
+     "6097",
+     "105",
+     "116035269",
+     0,
+     -104.88699,
+     39.74992,
+     315,
+     1797242325,
+     1,
+     "26255",
+     2,
+     null
+    ],
+    [
+     "6307",
+     "153",
+     "116039591",
+     0,
+     -104.80988,
+     39.73604,
+     2,
+     1797242324,
+     1,
+     "19017",
+     2,
+     null
+    ],
+    [
+     "6329",
+     "121",
+     "116037952",
+     0,
+     -104.84718,
+     39.66605,
+     358,
+     1797242323,
+     1,
+     "15916",
+     2,
+     null
+    ],
+    [
+     "6547",
+     "45",
+     "116046011",
+     1,
+     -104.75555,
+     39.79555,
+     263,
+     1797242326,
+     1,
+     "33482",
+     2,
+     null
+    ],
+    [
+     "3602",
+     "AB1",
+     "116056098",
+     0,
+     -105.27767,
+     40.01626,
+     0,
+     1797242324,
+     1,
+     "12609",
+     2,
+     null
+    ]
+   ]
+  },
+  "alerts": {
+   "at": 1797242206,
+   "list": [
+    {
+     "id": "63945",
+     "routes": [
+      "15"
+     ],
+     "stops": [
+      "12875"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed through Thu Dec 30 2027 due to construction: Colfax Ave & Elm St (#12875) (westbound).",
+     "description": "Affected routes:\r\n15\r\n\nAvailable alternate stops:\r\nColfax Ave & Glencoe St (#12882) (westbound)\r\nColfax Ave & Cherry St (#12858) (westbound)",
+     "url": "",
+     "from": 1752274680,
+     "to": 1830247140
+    },
+    {
+     "id": "63946",
+     "routes": [
+      "15L"
+     ],
+     "stops": [
+      "12875"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed through Thu Dec 30 2027 due to construction: Colfax Ave & Elm St (#12875) (westbound).",
+     "description": "Affected routes:\r\n15L\r\n\nAvailable alternate stops:\r\nColfax Ave & Glencoe St (#12882)\r\nColfax Ave & Colorado Blvd (#12865) Board at E. Colfax Ave & Colorado Blvd Temp Stop on the west side of Colorado Blvd.",
+     "url": "",
+     "from": 1752274500,
+     "to": 1830247140
+    },
+    {
+     "id": "64674",
+     "routes": [
+      "17"
+     ],
+     "stops": [
+      "15701"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed through Fri Jul 30 due to construction: South Golden Rd & W 12th Ave (#15701) (westbound).",
+     "description": "Affected routes:\r\n17\r\n\nAvailable alternate stops:\r\nSouth Golden Rd & Quaker St (#15722)\r\nSouth Golden Rd & Ulysses St (#15727)",
+     "url": "",
+     "from": 1753807500,
+     "to": 1817024340
+    },
+    {
+     "id": "72836",
+     "routes": [
+      "BOLT"
+     ],
+     "stops": [
+      "24826"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed due to construction: CO 119 & Monarch Rd (#24826) (southbound).",
+     "description": "Affected routes:\r\nBOLT\r\n\nAvailable alternate stops:\r\nTemporary stop north of Monarch Rd\r\nCO 119 & Niwot Rd PnR (#18095)\r\nCO 119 & 63rd St (#18010)",
+     "url": "",
+     "from": 1768496880,
+     "to": null
+    },
+    {
+     "id": "73522",
+     "routes": [
+      "ART"
+     ],
+     "stops": [
+      "34428"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed beginning Mon Feb 2 - Aug 2028 due to construction: Walnut St & 40th Ave (#34428) (southbound).",
+     "description": "Affected routes:\r\nART\r\n\nAvailable alternate stops:\r\nYork St & 40th Ave (#11103)\r\nWalnut St & 38th St (#17119)",
+     "url": "",
+     "from": 1770026400,
+     "to": null
+    },
+    {
+     "id": "75310",
+     "routes": [
+      "AB1",
+      "AB2",
+      "AB3",
+      "FF1",
+      "FF2",
+      "FF4",
+      "FF5"
+     ],
+     "stops": [
+      "34195",
+      "16342"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 1,
+     "effect": 8,
+     "header": "Change at Table Mesa Station beginning Mon Mar 23.",
+     "description": "RTD will begin work March 23 to perform structural repairs at the Table Mesa Park-n-Ride. To ensure customer safety, the 18-month project will require temporary closure of the station plaza area and relocation of some bus gates.\r\n\nWork to be completed includes improvements to the front stair tower on the north side of the parking structure, steel repairs to the awning that covers the plaza, and replacement of roofing, along with some structural concrete repairs in isolated locations within the parking garage. For the duration of the project, bus gates B and C in front of the parking garage will be temporarily closed.\r\n\n    Customers arriving via the Flatiron Flyer (FF) or Airport (AB) routes will deboard at the bus stop located along Table Mesa Drive across from the Park-n-Ride.\r\n\n    Eastbound customers departing on FF or AB routes will board at the south ramp boarding plaza on the south side of U.S. 36. Customers can take an elevator to Level 4 of the Park-n-Ride garage to access the pedestrian bridge over US 36 to the south ramp boarding plaza. Westbound customers will board at Gate E along Table Mesa Drive  \r\n\nThe project is estimated to be completed in September 2027. Details and project updates are available on RTD’s\r\nwebsite. ",
+     "url": "https://www.rtd-denver.com/community/news/rtd-to-begin-improvements-project-march-23-at-table-mesa-park-n-ride",
+     "from": 1774260000,
+     "to": null
+    },
+    {
+     "id": "75727",
+     "routes": [
+      "101E",
+      "101T",
+      "107R"
+     ],
+     "stops": [
+      "34009",
+      "25983"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 8,
+     "header": "Change at Orchard Station beginning Thu Mar 26 due to construction.",
+     "description": "RTD is coordinating with local partners Goldsmith Metropolitan District and the City of Greenwood Village to ensure customer access to light rail during a six-month project to redevelop the green space at Orchard Station Park beginning March 26. Light rail service will not be affected by the project.\r\n\nDuring the initial phase of work, which includes construction of a sound wall along I-25, crews will work to minimize disruptions and maintain access whenever possible. The park will be closed during the second phase, which includes improvements to landscaping and walkways and creation of a new pond and seating area.\r\n\nWhile the project is underway, light rail customers can follow posted detours around the perimeter of the construction site to travel to and from the Orchard Station pedestrian bridge.",
+     "url": "https://www.rtd-denver.com/community/news/access-to-rtd-s-orchard-station-pedestrian-bridge-limited-during-local-improvements-to-orchard-station-park",
+     "from": 1774515600,
+     "to": null
+    },
+    {
+     "id": "79492",
+     "routes": [
+      "153"
+     ],
+     "stops": [
+      "33464",
+      "20463"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 4,
+     "header": "Route 153 detoured through Thu Apr 29 due to construction at the intersection of Arapahoe  Rd & S Revere Pkwy",
+     "description": "Affected stops:\r\nS Revere Pkwy & Arapahoe Rd (#33464) (northbound)\r\nArapahoe Rd & S Revere Pkwy (#20463) (southbound)\r\n\nFor northbound Route 153 get on/off buses at:\r\nArapahoe Rd & S Peoria St (#21499)\r\nBriarwood Ave & S Revere Pkwy (#22047)\r\n\nFor southbound Route 153 get on/off buses at:\r\nBriarwood Ave & S Revere Pkwy (#22048)\r\nArapahoe Rd & S Peoria St (#21504)",
+     "url": "",
+     "from": 1781621220,
+     "to": 1809075540
+    },
+    {
+     "id": "79659",
+     "routes": [
+      "8"
+     ],
+     "stops": [
+      "23224",
+      "35571",
+      "35572"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 1,
+     "effect": 4,
+     "header": "Route 8 detoured both directions due to safety concerns on Chestnut Pl at 28th St. ",
+     "description": "Affected stops:\r\nPark Ave West & Blake St (#23224) (northbound)\r\nChestnut Pl & 28th St (#35571) (northbound)\r\nChestnut Pl & 28th St (#35572) (southbound)\r\n\nFor northbound Route 8 get on/off buses at:\r\nPark Ave West & Lawrence St (#23223)\r\nPlatte Maintenance Lot (#25838)\r\n\nFor southbound Route 8 get on/off buses at:\r\nPlatte Employee Lot (Ar) (#16327)\r\n22nd St & Larimer St (#23221)",
+     "url": "",
+     "from": 1781873160,
+     "to": null
+    },
+    {
+     "id": "80217",
+     "routes": [
+      "21"
+     ],
+     "stops": [
+      "26300"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 1,
+     "effect": 8,
+     "header": "Route 21 service change: In an effort to better accommodate passenger loads and traffic in the station, Gate A will now be the new assigned location for boarding and alighting passengers.",
+     "description": "Affected direction: Eastbound\r\n\nAffected stops:\r\nEvans Station Gate C (#26300)",
+     "url": "",
+     "from": 1782950940,
+     "to": null
+    },
+    {
+     "id": "80220",
+     "routes": [
+      "22"
+     ],
+     "stops": [
+      "24987"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 1,
+     "effect": 8,
+     "header": "Route 22 service change: In an effort to better accommodate passenger loads and traffic in the station, Gate C will now be the new assigned location for boarding and alighting passengers.",
+     "description": "Affected direction: Eastbound\r\n\nAffected stops:\r\nEvans Station Gate A (#24987)",
+     "url": "",
+     "from": 1782951240,
+     "to": null
+    },
+    {
+     "id": "80715",
+     "routes": [
+      "104L"
+     ],
+     "stops": [
+      "33175"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 2,
+     "effect": 4,
+     "header": "104th & Highway 2 railroad crossing detour, when needed. ",
+     "description": "Affected direction: Westbound\r\nEastbound stops are not affected.\r\n\nAffected stops:\r\n104th Ave & Revere St (#33175)\r\n\nAvailable alternate stops:\r\n104th Ave & Blackhawk St (#26208)\r\n104th Ave & Joliet St (#35510)",
+     "url": "",
+     "from": 1784070840,
+     "to": 1830247140
+    },
+    {
+     "id": "80737",
+     "routes": [
+      "169"
+     ],
+     "stops": [
+      "20463"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed through Thu Apr 29 due to construction: Arapahoe Rd & S Revere Pkwy (#20463) (southbound).",
+     "description": "Affected routes:\r\n169\r\n\nAvailable alternate stops:\r\nS Lewiston Way & Mccallin Gate (#33940) (southbound)\r\nArapahoe Rd & S Peoria St (#21504) (southbound)",
+     "url": "",
+     "from": 1784119860,
+     "to": 1809075540
+    },
+    {
+     "id": "80839",
+     "routes": [
+      "15",
+      "15L"
+     ],
+     "stops": [
+      "12955"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed due to construction: Colfax Ave & Peoria St (#12955) (westbound).",
+     "description": "Affected routes:\r\n15\r\n15L\r\n\nBoard at temporary stop located near Oswego St",
+     "url": "",
+     "from": 1784292180,
+     "to": null
+    },
+    {
+     "id": "80840",
+     "routes": [
+      "15",
+      "15L"
+     ],
+     "stops": [
+      "12894",
+      "12895"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stops are closed due to construction: Colfax & Havana Station (#12894) (eastbound) and Colfax & Havana Station (#12895) (westbound).",
+     "description": "Affected routes:\r\n15\r\n15L\r\nAlternate boarding:\r\nEastbound: Temporary stop near Ironton St\r\nWestbound: Temporary stop near Hanover St",
+     "url": "",
+     "from": 1784292420,
+     "to": null
+    },
+    {
+     "id": "81246",
+     "routes": [
+      "52"
+     ],
+     "stops": [
+      "12325"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed beginning Fri Jul 31 to Dec 2027 due to construction: Bannock St & W 5th Ave (#12325) (westbound).",
+     "description": "Affected routes:\r\n52\r\n\nAvailable alternate stops:\r\nBannock St & W 3rd Ave (#12323)\r\nBannock St. & 7th Ave (#12331)",
+     "url": "",
+     "from": 1785488400,
+     "to": null
+    },
+    {
+     "id": "82293",
+     "routes": [
+      "117N"
+     ],
+     "stops": [],
+     "trips": [],
+     "routeOnly": [
+      "117N"
+     ],
+     "cause": 1,
+     "effect": 7,
+     "header": "Real-time information for N Line is incomplete",
+     "description": "",
+     "url": "",
+     "from": 1787335440,
+     "to": null
+    },
+    {
+     "id": "82508",
+     "routes": [
+      "72"
+     ],
+     "stops": [
+      "34517",
+      "34518"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 1,
+     "effect": 8,
+     "header": "Change at Wheat Ridge-Ward Station Gate G (#34517) (eastbound) and Wheat Ridge-Ward Station Gate H (#34518) (westbound) Board and alight at Gate D for both eastbound and westbound trips.  ",
+     "description": "\nAffected routes:\r\n72",
+     "url": "",
+     "from": 1787770380,
+     "to": null
+    },
+    {
+     "id": "82604",
+     "routes": [
+      "ART"
+     ],
+     "stops": [
+      "17759"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 4,
+     "header": "ART detoured from Tue Sep 1 through Tue Mar 30 due to construction.",
+     "description": "Affected direction: Northbound\r\n\nAffected stops:\r\nStout St & 14th St (#17759)\r\n\nAvailable alternate stops:\r\nStout St & W Colfax Ave (#14724)\r\nStout St & 16th Street (#17760)",
+     "url": "",
+     "from": 1788253200,
+     "to": 1806483540
+    },
+    {
+     "id": "82834",
+     "routes": [
+      "15",
+      "15L"
+     ],
+     "stops": [
+      "12922"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 8,
+     "header": "Change at Colfax Ave & Krameria St (#12922) (westbound).",
+     "description": "Bus Stop sign located on temporary ramp near Jasmine St. Please board at this location for stop 12922. \r\n\nAffected routes:\r\n15\r\n15L",
+     "url": "",
+     "from": 1788460560,
+     "to": null
+    },
+    {
+     "id": "83569",
+     "routes": [
+      "24",
+      "3"
+     ],
+     "stops": [
+      "16814"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stops are closed due to construction: University Blvd & Cherry Creek North Dr (#16814) (eastbound) and University Blvd & Cherry Creek North Dr (#16814) (northbound).",
+     "description": "Affected routes:\r\n3\r\n24\r\n\nAvailable alternate stops:\r\nTemporary stop south of Cherry Creek North Dr.\r\nS University Blvd & Alameda Ave (#16801) (northbound)\r\nJosephine St & 1st Ave (#16790) (northbound)\r\nS University Blvd & Alameda Ave (#16801) (eastbound)\r\n1st Ave & University Blvd (#10480) (eastbound)",
+     "url": "",
+     "from": 1790015640,
+     "to": null
+    },
+    {
+     "id": "84596",
+     "routes": [
+      "22"
+     ],
+     "stops": [
+      "14661"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed from Wed Oct 14 through Thu Dec 17 due to construction: W Jewell Ave & S Cody St (#14661) (westbound).",
+     "description": "Affected routes:\r\n22\r\n\nAvailable alternate stops:\r\nW Jewell Ave & S Ammons St (#14658)\r\nW Jewell Ave & S Estes St (#14665)",
+     "url": "",
+     "from": 1791968400,
+     "to": 1797587940
+    },
+    {
+     "id": "84962",
+     "routes": [
+      "72"
+     ],
+     "stops": [
+      "34943",
+      "34945",
+      "34947",
+      "34949",
+      "34954",
+      "34955",
+      "34950",
+      "34952",
+      "34948",
+      "34946"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 2,
+     "effect": 4,
+     "header": "Route 72 detoured from Wed Nov 11 through Tue Dec 22 due to road closure.",
+     "description": "Affected stops:\r\nCarr St & W 53rd Ave (#34954) (eastbound)\r\nW 52nd Ave & Carr St (#34943) (eastbound)\r\nAllison St & W 52nd Ave (#34945) (eastbound)\r\nAllison St & 5300 Block (#34947) (eastbound)\r\nW 55th Ave & Zephyr Ct (#34949) (eastbound)\r\nW 55th Ave & Olde Wadsworth Blvd (#34952) (westbound)\r\nW 55th Ave & Zephyr Ct (#34950) (westbound)\r\nAllison St & 5300 Block (#34948) (westbound)\r\nW 52nd Ave & Allison St (#34946) (westbound)\r\nCarr St & Brentwood St (#34955) (westbound)\r\n\nFor eastbound Route 72 get on/off buses at:\r\nW 57th Ave & Cody St (#34959)\r\nOlde Town Arvada Stn Gate B (#34535)\r\n\nFor westbound Route 72 get on/off buses at:\r\nOlde Town Arvada Stn Gate F (#34539)\r\nW 57th Ave & Glen Ellen Dr (#34960)",
+     "url": "",
+     "from": 1794391200,
+     "to": 1798019940
+    },
+    {
+     "id": "85047",
+     "routes": [
+      "9"
+     ],
+     "stops": [
+      "23795"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 2,
+     "effect": 4,
+     "header": "Route 9 detoured from Mon Oct 26 through Tue Jan 26 due to road closure.",
+     "description": "Affected direction: Westbound\r\n\nAffected stops:\r\nW 13th Ave & Speer Blvd (#23795)\r\n\nAvailable alternate stops:\r\nW 13th Ave & Elati St (#10209)\r\nKalamath St & W 13th Ave (#14720)",
+     "url": "",
+     "from": 1793005200,
+     "to": 1801043940
+    },
+    {
+     "id": "85048",
+     "routes": [
+      "9",
+      "ART"
+     ],
+     "stops": [
+      "16420",
+      "23795"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stops are closed from Mon Oct 26 through Tue Jan 26 due to construction: Santa Fe Dr & W 13th Ave (#16420) (eastbound) and W 13th Ave & Speer Blvd (#23795) (westbound).",
+     "description": "Affected routes:\r\nART\r\n9\r\n\nAvailable alternate stops\r\nSanta Fe Dr & W 11th Ave (#16418) (eastbound)\r\nW 14th Ave & Galapago St (#10228) (eastbound)\r\nW 13th Ave & Elati St (#10209) (westbound)\r\nKalamath St & W 13th Ave (#14720) (westbound)\r\nSanta Fe Dr & W 11th Ave (#16418) (northbound)\r\nKalamath St & W 14th Ave (#14721) (northbound)",
+     "url": "",
+     "from": 1793005200,
+     "to": 1801043940
+    },
+    {
+     "id": "85216",
+     "routes": [
+      "113B",
+      "113G",
+      "19"
+     ],
+     "stops": [
+      "34543",
+      "34544",
+      "34546"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 9,
+     "effect": 7,
+     "header": "Pecos Junction Station Elevator unavailable due to mechanical issue.",
+     "description": "Bus shuttles are available to take customers to next accessible station. If exiting train at this station please notify operator if you require use of the elevator.",
+     "url": "",
+     "from": 1793114940,
+     "to": null
+    },
+    {
+     "id": "85236",
+     "routes": [
+      "43",
+      "6"
+     ],
+     "stops": [
+      "34970",
+      "35474"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 2,
+     "effect": 1,
+     "header": "The following stops are closed through Sat Jan 9 due to special event: 3 Bus stops.",
+     "description": "Affected routes:\r\n6\r\n43\r\n\nAffected stops:\r\n11th St & Auraria Pkwy (#34970) (eastbound)\r\n11th St & Auraria Pkwy (#34970) (westbound)\r\nLarimer St & 12th St (#35474) (westbound)\r\n\nAvailable alternate stops:\r\nMarket St & 14th St (#21374) \r\n15th St & Larimer St (#17707) ",
+     "url": "",
+     "from": 1793613600,
+     "to": 1799575140
+    },
+    {
+     "id": "85317",
+     "routes": [
+      "12"
+     ],
+     "stops": [
+      "20173",
+      "25212",
+      "25562"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 4,
+     "header": "Route 12 detoured until Thu Dec 31 due to construction.",
+     "description": "Affected stops:\r\nHampden Ave & S Sherman St (#20173) (northbound)\r\nHampden Ave & S Sherman St (#25212) (southbound)\r\nS Lincoln St & Girard Ave (#25562) (southbound)\r\n\nFor northbound Route 12 get on/off buses at:\r\nGirard Ave & S Lincoln St (#20728)\r\nHampden Ave & S. Pearl St (#14168)\r\n\nFor southbound Route 12 get on/off buses at:\r\nHampden Ave & S Pennsylvania St (#14169)\r\nEnglewood Pkwy & S Acoma St (#20093)",
+     "url": "",
+     "from": 1793317980,
+     "to": 1798711200
+    },
+    {
+     "id": "85336",
+     "routes": [
+      "35"
+     ],
+     "stops": [
+      "20173",
+      "25562",
+      "25212"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 4,
+     "header": "Route 35 detoured through Thu Dec 31 due to construction.",
+     "description": "Affected stops:\r\nHampden Ave & S Sherman St (#20173) (eastbound)\r\nHampden Ave & S Sherman St (#25212) (westbound)\r\nS Lincoln St & Girard Ave (#25562) (westbound)\r\n\nFor eastbound Route 35 get on/off buses at:\r\nGirard Ave & S Lincoln St (#20728)\r\nHampden Ave & S. Pearl St (#14168)\r\n\nFor westbound Route 35 get on/off buses at:\r\nHampden Ave & S Pennsylvania St (#14169)\r\nEnglewood Pkwy & S Acoma St (#20093)",
+     "url": "",
+     "from": 1793383980,
+     "to": 1798797540
+    },
+    {
+     "id": "85346",
+     "routes": [
+      "BOLT"
+     ],
+     "stops": [
+      "19898"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed until Fri Jan 1 at 3:00 AM due to construction: CO 119 & Village at The Peaks Mall (#19898) (southbound).",
+     "description": "Affected routes:\r\nBOLT",
+     "url": "",
+     "from": 1793390760,
+     "to": 1798797600
+    },
+    {
+     "id": "85438",
+     "routes": [
+      "15",
+      "169",
+      "169L"
+     ],
+     "stops": [
+      "12965"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stops are closed from Mon Nov 9 through Fri Dec 18 due to construction: Colfax Ave & Roosevelt Way (#12965) (southbound) and Colfax Ave & Roosevelt Way (#12965) (westbound).",
+     "description": "Affected routes:\r\n15\r\n169\r\n169L\r\n\nAvailable alternate stops:\r\nColfax Ave & Salida St (#12971) (westbound)\r\nColfax Ave & Airport Blvd (#12852) (westbound)\r\nColfax Ave & Salida St (#12971) (southbound)\r\nAirport Blvd & Colfax Ave (#24521) (southbound)",
+     "url": "",
+     "from": 1794218400,
+     "to": 1797674340
+    },
+    {
+     "id": "85491",
+     "routes": [
+      "14"
+     ],
+     "stops": [
+      "15436"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed due to construction: W Mississippi Ave & S Raritan St (#15436) (westbound).",
+     "description": "Affected routes:\r\n14\r\n\nAvailable alternate stop:\r\nW Mississippi Ave & S Vallejo St (#15462)",
+     "url": "",
+     "from": 1793729760,
+     "to": null
+    },
+    {
+     "id": "85649",
+     "routes": [
+      "12"
+     ],
+     "stops": [
+      "34509"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed through Tue Dec 15 due to construction: Downing St & 29th Ave (#34509) (northbound).",
+     "description": "Affected routes:\r\n12\r\n\nAvailable alternate stops:\r\nDowning St & 26th Ave (#13375)\r\nDowning St & 31st Ave (#13379)",
+     "url": "",
+     "from": 1793972520,
+     "to": 1797415140
+    },
+    {
+     "id": "85651",
+     "routes": [
+      "80"
+     ],
+     "stops": [
+      "11771"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 6,
+     "effect": 1,
+     "header": "The following stops are closed due to non-RTD accident: W 80th Ave & Wadsworth Blvd (#11771) (eastbound) and W 80th Ave & Wadsworth Blvd (#11771) (westbound).",
+     "description": "Affected routes:\r\n80",
+     "url": "",
+     "from": 1793978580,
+     "to": null
+    },
+    {
+     "id": "85687",
+     "routes": [
+      "153",
+      "169",
+      "66",
+      "AT"
+     ],
+     "stops": [
+      "19074",
+      "26189",
+      "26292",
+      "26187"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 1,
+     "effect": 8,
+     "header": "Change at Arapahoe at Village Center Station beginning Mon Nov 9. ",
+     "description": "The surface parking lot at Arapahoe at Village Center Station will close Nov. 9 as the city of Greenwood Village begins transforming the city-owned lot into a new park featuring pickleball courts.\r\n\nRTD access will remain fully available. Customers can continue to use all RTD facilities, including the Park-n-Ride garage, bus terminals, pedestrian walkway and bridge, and light rail services. Access from the parking garage to the pedestrian pathway over I-25 and to the light rail platform will not be affected during construction.",
+     "url": "https://www.rtd-denver.com/community/news/2026/surface-parking-lot-at-rtd-arapahoe-at-village-center-station-to-close-nov-9-as-greenwood-village-begins-park-conversion",
+     "from": 1794218400,
+     "to": null
+    },
+    {
+     "id": "85910",
+     "routes": [
+      "31"
+     ],
+     "stops": [
+      "13745",
+      "13747",
+      "13749"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stops are closed due to construction: 3 Bus stops. ",
+     "description": "Affected routes:\r\n31\r\n\nAffected stops:\r\nFederal Blvd & W 64th Ave (#13745) (northbound)\r\nFederal Blvd & W 65th Pl (#13747) (northbound)\r\nFederal Blvd & W 67th Ave (#13749) (northbound)\r\n\nAvailable alternate stops:\r\nFederal Blvd & W 62nd Ave (#13743)\r\nFederal Blvd & W 70th Ave (#13751)",
+     "url": "",
+     "from": 1794515820,
+     "to": null
+    },
+    {
+     "id": "85958",
+     "routes": [
+      "31"
+     ],
+     "stops": [
+      "13718"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed 8:30 AM - 3:30 PM Mon Nov 16 to Thu Jan 28 during construction: Federal Blvd & W 38th Ave (#13718) (northbound).",
+     "description": "Affected routes:\r\n31\r\n\nAvailable alternate stops:\r\nFederal Blvd & W 35th Ave (#13716)\r\nFederal Blvd & W 41st Ave (#13721)",
+     "url": "",
+     "from": 1794843000,
+     "to": 1801175400
+    },
+    {
+     "id": "85959",
+     "routes": [
+      "38"
+     ],
+     "stops": [
+      "10987",
+      "10988"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stops are closed daily from 8:30 AM - 3:30 PM Mon Nov 16 to Thu Jan 28 during construction: W 38th Ave & Federal Blvd (#10987) (eastbound) and W 38th Ave & Federal Blvd (#10988) (westbound).",
+     "description": "Affected routes:\r\n38\r\n\nFor eastbound Route 38 get on/off buses at:\r\nW 38th Ave & Irving St (#11000)\r\nW 38th Ave & Alcott St (#10967)\r\n\nFor westbound Route 38 get on/off buses at:\r\nW 38th Ave & Clay St (#10978)\r\nW 38th Ave & Irving St (#11001)",
+     "url": "",
+     "from": 1794843000,
+     "to": 1801175400
+    },
+    {
+     "id": "86061",
+     "routes": [
+      "7"
+     ],
+     "stops": [
+      "17169",
+      "17175",
+      "17176"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stops are closed due to construction: 3 Bus stops. ",
+     "description": "Affected routes:\r\n7\r\n\nAffected stops:\r\nWashington St & 51st Ave (#17175) (northbound)\r\nWashington St & 47th Ave (#17169) (northbound)\r\nWashington St & 51st Ave (#17176) (southbound)\r\n\nFor northbound Route 7 get on/off buses at:\r\nWashington St & 45th Ave (#17167)\r\n5300 Block Washington St (#17177)\r\n\nFor southbound Route 7 get on/off buses at:\r\n5300 Block Washington St (#17178)\r\nWashington St & 47th Ave (#17170)",
+     "url": "",
+     "from": 1794847680,
+     "to": null
+    },
+    {
+     "id": "86138",
+     "routes": [
+      "121",
+      "130",
+      "133",
+      "135",
+      "139",
+      "35",
+      "483",
+      "83D",
+      "83L",
+      "AT",
+      "ATA"
+     ],
+     "stops": [
+      "18672",
+      "26193",
+      "26194",
+      "26195",
+      "26196",
+      "26198",
+      "26199",
+      "26197"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 8,
+     "header": "Change at Nine Mile Station beginning Mon Nov 30 due to construction. ",
+     "description": "Construction areas will move around the garage. Please observe construction signs for available parking spots, top level parking will be open during this phase of construction. ",
+     "url": "",
+     "from": 1796032800,
+     "to": null
+    },
+    {
+     "id": "86227",
+     "routes": [
+      "326",
+      "LD1"
+     ],
+     "stops": [
+      "23261"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stops are closed from Wed Dec 2 through Fri Mar 12 due to construction: Hover St & 20th St (#23261) (southbound) and Hover St & 20th St (#23261) (northbound).",
+     "description": "Affected routes:\r\n326\r\nLD1\r\n\nAvailable alternate stops:\r\nHover St & 18th Ave (#34170) (northbound)\r\n21st Ave & Hover St (#22520) (northbound)\r\nHover St & 18th Ave (#34170) (southbound)\r\n21st Ave & Hover St (#22520) (southbound)",
+     "url": "",
+     "from": 1796205600,
+     "to": 1804931940
+    },
+    {
+     "id": "86240",
+     "routes": [
+      "RX"
+     ],
+     "stops": [
+      "35400"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed from Wed Dec 2 through Thu Dec 24 due to construction: Stout St & 18th St (#35400) (northbound).",
+     "description": "Affected routes:\r\nRX\r\n\nAvailable alternate stops:\r\nStout St & 19th St (#17762)\r\nCivic Center Station Gate 4 (#35034)\r\n20th St & Larimer St (#10550)",
+     "url": "",
+     "from": 1796205600,
+     "to": 1798192740
+    },
+    {
+     "id": "86311",
+     "routes": [
+      "BOLT"
+     ],
+     "stops": [
+      "18010"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed due to construction: CO 119 & 63rd St (#18010) (southbound).",
+     "description": "Affected routes:\r\nBOLT\r\n\nAvailable alternate stop:\r\nCO 119 & Monarch Rd (#24826)",
+     "url": "",
+     "from": 1795245420,
+     "to": null
+    },
+    {
+     "id": "86363",
+     "routes": [
+      "12"
+     ],
+     "stops": [
+      "13417"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed due to construction: Downing St & 36th St (#13417) (southbound).",
+     "description": "Affected routes:\r\n12",
+     "url": "",
+     "from": 1795452840,
+     "to": null
+    },
+    {
+     "id": "86638",
+     "routes": [
+      "0B"
+     ],
+     "stops": [
+      "12573"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed from 8:24 AM today through Wed Dec 23 due to construction: S Broadway & W Oxford Ave (#12573) (southbound).",
+     "description": "Affected routes:\r\n0B\r\n\nAvailable alternate stops:\r\nS Broadway & W Mansfield Ave (#12558)\r\nS Broadway & W Quincy Ave (#12584)",
+     "url": "",
+     "from": 1796225040,
+     "to": 1798106340
+    },
+    {
+     "id": "86965",
+     "routes": [
+      "JUMP"
+     ],
+     "stops": [
+      "17921"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed due to construction: Arapahoe Rd & Park Lake Dr (#17921) (westbound).",
+     "description": "Affected routes:\r\nJUMP\r\n\nAvailable alternate stops:\r\nArapahoe Rd & Wicklow St (#17920)\r\nArapahoe Rd & Marshallville Ditch Rd (#22441)",
+     "url": "",
+     "from": 1796862660,
+     "to": null
+    },
+    {
+     "id": "86966",
+     "routes": [
+      "JUMP"
+     ],
+     "stops": [
+      "20359"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 10,
+     "effect": 1,
+     "header": "The following stop is closed due to construction: Arapahoe Rd & Willow Creek Dr (#20359) (westbound).",
+     "description": "Affected routes:\r\nJUMP\r\n\nAvailable alternate stops:\r\nArapahoe Rd & East Boulder Trail (#33749)\r\nArapahoe Rd & 75th St (#17922)",
+     "url": "",
+     "from": 1796863980,
+     "to": null
+    },
+    {
+     "id": "87140",
+     "routes": [
+      "76"
+     ],
+     "stops": [
+      "16964"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 6,
+     "effect": 4,
+     "header": "Route 76 detoured due to non-RTD accident.",
+     "description": "Affected direction: Northbound\r\n\nAffected stops:\r\nWadsworth Blvd & W 38th Ave (#16964)\r\n\nAvailable alternate stops:\r\nWadsworth Blvd & W 35th Ave (#16962)\r\nWadsworth Blvd & W 45th Pl (#16970)",
+     "url": "",
+     "from": null,
+     "to": null
+    },
+    {
+     "id": "87152",
+     "routes": [
+      "101E",
+      "101T",
+      "107R",
+      "153",
+      "169",
+      "66",
+      "AT"
+     ],
+     "stops": [
+      "34008",
+      "25990",
+      "26187",
+      "26189",
+      "26292",
+      "19074"
+     ],
+     "trips": [],
+     "routeOnly": [],
+     "cause": 9,
+     "effect": 7,
+     "header": "Arapahoe at Village Center Station East Elevators unavailable due to mechanical issue. ",
+     "description": "Bus shuttles are available to replace bridge access to the station.",
+     "url": "",
+     "from": null,
+     "to": null
+    }
+   ]
+  },
+  "problem": null
+ },
+ "nextStops": {
+  "3602": {
+   "stop": "12609",
+   "at": [
+    -105.27658,
+    40.00984
+   ],
+   "name": "Broadway & University Ave"
+  },
+  "3624": {
+   "stop": "26164",
+   "at": [
+    -104.78641,
+    39.76981
+   ],
+   "name": "40th Ave & Airport Blvd-Gateway Park Stn Gate K"
+  },
+  "6073": {
+   "stop": "34868",
+   "at": [
+    -104.82686,
+    39.7879
+   ],
+   "name": "51st Ave & Chandler Way"
+  },
+  "6097": {
+   "stop": "26255",
+   "at": [
+    -104.88687,
+    39.74989
+   ],
+   "name": "Central Park Blvd & 23rd Ave"
+  },
+  "6307": {
+   "stop": "19017",
+   "at": [
+    -104.80987,
+    39.73604
+   ],
+   "name": "Chambers Rd & 12th Ave"
+  },
+  "6329": {
+   "stop": "15916",
+   "at": [
+    -104.84706,
+    39.66522
+   ],
+   "name": "S Peoria St & Amherst Way"
+  },
+  "6547": {
+   "stop": "33482",
+   "at": [
+    -104.76259,
+    39.79706
+   ],
+   "name": "Dunkirk St & Robins Dr"
+  },
+  "20261214_A_A_1": {
+   "stop": "34667",
+   "at": [
+    -105.0002,
+    39.7537
+   ],
+   "name": "Union Station Track 1"
+  }
+ }
+}

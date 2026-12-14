@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { compareToSource } from './compare.mjs';
 import { auditSheet, sampleStations } from './checks.mjs';
+import { limitsFor } from './rubric.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 
 const arg = (name, fallback) => {
@@ -35,8 +36,8 @@ const report = {
   count, sampleZooms, viewport: { width: 390, height: 844 }, renderer: 'Chromium software GL; deviceScaleFactor 1',
   files: {}, audits: [], captures: [], errors: [],
   acceptance: 'INCOMPLETE: automated checks and captures are evidence, not a complete rubric pass.',
-  unmeasured: ['independent GTFS truth', 'blind rider task success and completion time', 'physical-phone performance and assistive technology',
-    'complete rendered contrast and label association', 'visual judgment of all rubric rows', 'all locations and motion frames'],
+  // The same limits qa/evaluation/evaluate.mjs reports: one source, no drift.
+  unmeasured: limitsFor(),
 };
 await fs.mkdir(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

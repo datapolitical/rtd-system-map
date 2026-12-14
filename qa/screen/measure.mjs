@@ -337,7 +337,11 @@ export async function measureView(dir, { keep = false } = {}) {
     for (let y = item.box[1]; y <= item.box[3]; y++) for (let x = item.box[0]; x <= item.box[2]; x++) { const i = y * w + x; if (litMark[i]) { px++; if (!D[i]) cov++; } }
     if (px < 6) continue;
     const pad = cap.plant?.shift ? cap.plant.reach : 6; // a planted mark moved off its anchor is still its own
-    const near = cap.marks.filter((m) => inside(m.anchor, box, pad)).sort((a, b) => boxDistance(a.anchor, box) - boxDistance(b.anchor, box))[0] ?? cap.labels.find((m) => m.cls === 'letter-chip' && candidates(m).some((q) => inside(q, box, 6)));
+    // A held mark (a pointing name's arrow, #579) is drawn at its anchor plus its `px` offset,
+    // not at its anchor: candidates() already carries that point for labels; use it here too,
+    // or no pointer mark is ever recognised and label-far's leader check can never fire (#685).
+    const nearD = (m) => Math.min(...candidates(m).map((p) => boxDistance(p, box)));
+    const near = cap.marks.filter((m) => candidates(m).some((p) => inside(p, box, pad))).sort((a, b) => nearD(a) - nearD(b))[0] ?? cap.labels.find((m) => m.cls === 'letter-chip' && candidates(m).some((q) => inside(q, box, 6)));
     marks.push({ key: `${near?.layer ?? 'icon'}|${Math.round(box[0])},${Math.round(box[1])}`, cls: near?.cls ?? null, id: near?.props?.id ?? null, lines: near?.props?.lines ?? null, box, ink: r3(1 - cov / px) });
   }
   // Rail lines (the R pass), their ends, and the marks' distance to their lines.

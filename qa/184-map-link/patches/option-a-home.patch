@@ -1,0 +1,13 @@
+diff --git a/index.md b/index.md
+index 4b9d697..02f88ec 100644
+--- a/index.md
++++ b/index.md
+@@ -6,7 +6,7 @@ press_count: 5
+ 
+ ### Hi, I'm Christopher Nicholson.
+ 
+-While you're here, check out [my favorite recipes]({{ site.baseurl }}/recipes) and find a good [cocktail]({{ site.baseurl }}/drinks).
++While you're here, check out [my favorite recipes]({{ site.baseurl }}/recipes) and find a good [cocktail]({{ site.baseurl }}/drinks). I also made [an unofficial map of RTD buses and trains](https://map.chrisfnicholson.com/).
+ 
+ Or read my old [blog posts]({{ site.baseurl }}/posts.html).
+ 

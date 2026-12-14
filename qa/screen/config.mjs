@@ -92,19 +92,21 @@ export const CONFIG = {
     drift: { minRight: 34, minCaught: 17 }, // of 40 items, and of its 20 real faults (look/models.md, judging with an answer key: Ember 37 and 19)
   },
   // Severity of each kind, from the audit's measured rate (look/audit.mjs, look/audit-table.mjs; notes/look-b.md, second audit, new sentences): a kind
-  // counts as a fault only when at least 70% of a sample of at least 10 is real, that is the sentence is true of the crop pair and a rider would see
-  // a fault. 'note' caps what the detector sets per finding (it never raises one). Kinds not listed keep the detector's own severity.
+  // counts as a fault only under the minimum-evidence rule (qa/screen/lib/triage.mjs): at least 10 findings judged (or every one, at least 6, when a
+  // run raises fewer) and at least 70% real, that is the sentence is true of the crop pair and a rider would see a fault. 'note' caps what the
+  // detector sets per finding (it never raises one). Kinds not listed keep the detector's own severity. Each capped kind's sample, rate,
+  // disposition and next step are in `triage` below.
   // Rates: real findings of the audited ones (the first 12 of a seeded 25 per kind; every finding where there are fewer; the stage 4a rate in brackets).
   severity: {
     'end-detached': 'note',        // 33% real (4 of 12) [12%]: the end badge sits beside the station name by design at every drawing but the regional one
     // label-covered: not capped. The detector sets struck as a note and lost as a fault. The second audit rated it 25% real (3 of 12) [32%], but the owner's phone screenshots are the ground truth for whether a covered name can be read, and the model agreed with a person on only 12 of 20 sentences, so a model rate on 12 findings does not overrule them.
     'label-faint': 'note',         // 50% real (6 of 12) [56%]
     'label-far': 'note',           // 17% real (2 of 12) [4%]: nine of 12 cannot be judged from a crop (distances)
-    'label-overlap': 'note',       // 1 finding, its sentence was false before the rewording and is judged false again: too few to rate
+    'label-overlap': 'note',       // 1 finding judged false; unrated under the minimum sample (see triage)
     'line-gap': 'note',            // 0 of 4 [0 of 3]: the stroke is unbroken on the crop
-    'line-wobble': 'note',         // 3 of 3 real, but three findings are too few to call a fault (needs 10)
+    'line-wobble': 'note',         // 3 of 3 real, unrated: 3 is under the minimum sample (see triage)
     'mark-covered': 'note',        // 8% real (1 of 12) [44%]: marks never drawn at drawing 0 (lines-run.md) and badges under a control, measured on the map alone
-    'mark-off-line': 'note',       // 1 of 2: too few
+    'mark-off-line': 'note',       // 1 of 2 real; unrated under the minimum sample (see triage)
     'chrome-faint': 'note',        // 1 of 5 confirmable: the figures cannot be seen on a crop
     'chrome-covers': 'note',       // 0 of 8: the share of the screen cannot be seen on a crop
     'names-uneven': 'note',        // 0 of 12 real, 10 of 12 cannot tell: neighbours are off the crop
@@ -113,7 +115,30 @@ export const CONFIG = {
     'arrival-differs': 'note',     // 42% real (5 of 12): true of 5 of 12 of the first sample, 7 of 12 sentences misdescribe (a mark drawn both ways with another look)
     // label-under-control: 75% real (9 of 12) [40%]: the one kind at the rule's 70%; its station-name findings are faults, decorations are notes (control.faultClasses)
     // label-cut: 67% real (8 of 12) [96%]: just under the rule; left as the detector sets it (a fault only on the page's own framing, a note on views we chose)
-    // name-missing: 2 of 3 real: too few to rate; left as the detector sets it
+    // name-missing: 2 of 3 real; unrated under the minimum sample; left as the detector sets it
+  },
+  // The record behind every note-capped kind (qa/screen/lib/triage.mjs states the minimum-evidence rule).
+  // `judged` findings were looked at one by one, `real` showed something untrue and `cannotTell` could
+  // not be decided from the picture; `all` says every
+  // finding of the run was judged (the run raised fewer than the sample). Disposition: 'fault' (at the
+  // bar and staying a fault), 'repair' (under the bar: a note until the named repair is made and it is
+  // re-judged), 'retire' (drop the kind) or 'unrated' (too few to judge: a note until `next` gives it
+  // evidence). Every rate is from the audit that set the severity, cited in `evidence`.
+  triage: {
+    'end-detached': { judged: 12, real: 4, cannotTell: 3, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: 'judge only the regional drawing: at the others the end badge sits beside the station name by design' },
+    'label-faint': { judged: 12, real: 6, cannotTell: 5, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: 'judge the faint measure against the halo the style actually draws; the sentence was true of 6 of 12' },
+    'label-far': { judged: 12, real: 2, cannotTell: 9, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: 'judge from the record geometry (name to mark), not a crop: 9 of 12 could not be judged from the picture. #685 made that repair for the district leftovers (nearer-other only past the view\'s usual gap; a pointer leader settles a pointing name); re-judge a fresh sample before uncapping' },
+    'label-overlap': { judged: 1, real: 0, all: true, disposition: 'unrated', evidence: 'notes/look-b.md, second audit', next: 'a run with at least 6 overlap findings, then judge every one' },
+    'line-gap': { judged: 4, real: 0, all: true, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: 'the stroke was unbroken on all 4 crops: measure the gap at the hand-over zoom where the ink is split' },
+    'line-wobble': { judged: 3, real: 3, all: true, disposition: 'unrated', evidence: 'notes/look-b.md, second audit', next: '3 of 3 real but 3 is under the minimum: judge the seeded 12 once a run raises 10' },
+    'mark-covered': { judged: 12, real: 1, cannotTell: 6, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: 'judge marks at the zoom they first draw; 6 of 12 could not be judged' },
+    'mark-off-line': { judged: 2, real: 1, cannotTell: 1, all: true, disposition: 'unrated', evidence: 'notes/look-b.md, second audit', next: 'a run with at least 6 findings, then judge every one' },
+    'chrome-faint': { judged: 5, real: 1, cannotTell: 4, all: true, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: 'measure the control background from the page, not the crop: 4 of 5 could not be seen' },
+    'chrome-covers': { judged: 8, real: 0, cannotTell: 2, all: true, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: 'the share of the screen cannot be seen on a crop: judge from the control boxes and the line geometry' },
+    'names-uneven': { judged: 12, real: 0, cannotTell: 10, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: 'judge from the record\'s named/unnamed sequence per line, not a crop: 10 of 12 could not tell. #685 judges a no-name neighbour against the lettering plan for the drawing (a settled far-end-only no-name is not uneven); re-judge a fresh sample before uncapping' },
+    'number-rotated': { judged: 12, real: 2, cannotTell: 1, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: 'the sentence is true of 11 of 12 but a rider sees a fault in 2: measure legibility, not rotation' },
+    'number-sparse': { judged: 12, real: 0, cannotTell: 4, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: 'count over a screen\'s length from the records, not a crop' },
+    'arrival-differs': { judged: 12, real: 5, disposition: 'repair', evidence: 'notes/look-b.md, second audit', next: '7 of 12 sentences misdescribe: reword to the mark drawn both ways, then re-judge' },
   },
   // Phone checks (qa/screen/phone/, notes/phone-run.md): what needs the page itself. Every kind but target-small below 24 px starts as a note.
   phone: {

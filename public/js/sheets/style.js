@@ -152,35 +152,62 @@ export const STATION_HUB_OVER = 2.2;
 export const STATION_FAT = 1.6;
 export const STATION_FAT_OVER = 1;
 // Airport buses (the streets the build marks `airport`: the routes RTD files as SkyRide) are drawn the
-// same way again, in an indigo: between the bus blue and the E Line's purple, a little stronger than
-// the blue so the colour shows even on a quiet street, and a little lighter than the E Line in the
-// light theme so the two don't meet as near twins. Its tones: chroma × `chroma` (× `quiet` more on the
-// quiet step, a thin line), and each tone lifted by `lift` in OKLab L.
-export const AIRPORT = { hue: 278, chroma: 1.5, quiet: 1.8, lift: { light: 0.02, dark: 0.04 } };
+// same way again, in an indigo: between the bus blue and the violet rail purple, a little stronger than
+// the blue so the colour shows even on a quiet street, and a little lighter than that purple in the
+// light theme. Its tones: chroma × `chroma` (× `quiet` more on the quiet step, a thin line), and each
+// tone lifted by `lift` in OKLab L. The quiet step is a thin plain line — no band, spine or dash to
+// strengthen it — so in the dark, where a violet rail ink is lifted toward its lightness, its tone
+// takes a hue derived from RTD's rail colours (`airportQuietHue`: the bus hue warmed toward the
+// violet hue bounding the widest rail gap, never within `railHueOff` of it) and sits `quietLift`
+// darker, so a quiet airport street (a part-time one included) stands clear of every drawn rail
+// line where they meet. The frequent steps keep `hue`; their band, spine, dash and plane carry them.
+export const AIRPORT = { hue: 278, chroma: 1.5, quiet: 1.8, lift: { light: 0.02, dark: 0.04 }, quietLift: { light: 0, dark: -0.02 }, quietHueShift: 5, railHueOff: 25 };
 const steps = (quiet, mid, top) => Object.fromEntries(Object.entries(BUS_STEP).map(([k, s]) => [k, [quiet, mid, top][s]]));
 
 // The bus blue's hue: the middle of the widest gap RTD's rail colours leave round the colour
 // wheel, so no bus street reads as a rail line (DESIGN.md, "Five sheets"). Greys don't count.
 // With no line colours to go by (a test), a blue.
 export const BUS_HUE_FALLBACK = (267 * Math.PI) / 180;
-export function busHue(colors = []) {
+/** The widest gap between RTD's rail hues: `{ start, gap }` in radians, or null with no hues to go by. */
+function widestRailGap(colors = []) {
   const turn = 2 * Math.PI;
   const hues = colors.map(toOklch).filter(([, C]) => C >= 0.04).map(([, , h]) => h).sort((a, b) => a - b);
   let best = null;
   hues.forEach((h, i) => {
     const gap = (i + 1 < hues.length ? hues[i + 1] : hues[0] + turn) - h;
-    if (!best || gap > best.gap) best = { gap, h: (h + gap / 2) % turn };
+    if (!best || gap > best.gap) best = { gap, start: h };
   });
-  return best ? best.h : BUS_HUE_FALLBACK;
+  return best;
+}
+export function busHue(colors = []) {
+  const best = widestRailGap(colors);
+  return best ? (best.start + best.gap / 2) % (2 * Math.PI) : BUS_HUE_FALLBACK;
+}
+/**
+ * The quiet airport step's hue, derived from the rail colours: the bus hue (the widest gap's
+ * middle) warmed `quietHueShift` degrees toward the hue bounding that gap at its far end,
+ * never within `railHueOff` of it — so the thin quiet line keeps clear of that rail line's
+ * drawn ink, whatever colour RTD gives it. With no colours to go by, the fallback bus hue
+ * warmed the same way.
+ */
+export function airportQuietHue(colors = []) {
+  const deg = Math.PI / 180;
+  const best = widestRailGap(colors);
+  if (!best) return BUS_HUE_FALLBACK + AIRPORT.quietHueShift * deg;
+  const shift = Math.min(AIRPORT.quietHueShift * deg, Math.max(0, best.gap / 2 - AIRPORT.railHueOff * deg));
+  return (best.start + best.gap / 2 + shift) % (2 * Math.PI);
 }
 
 export const PALETTES = {
   dark: {
     ground: '#0e141d', water: '#15202f', park: '#101a1c', landmark: '#1d1724', freeway: '#1b2535', road: '#131a25', street: '#151d2a', building: '#121924',
     // Bus streets, quietest to busiest, as OKLCh [lightness, chroma] in the bus hue (busHue): a quiet
-    // blue, lighter and a little stronger each step. The quiet step on the opening sheet (hairline)
-    // sits nearer the ground: there it is the whole outer street grid, which should sit back.
-    busTone: { hairline: [0.4, 0.045], quiet: [0.48, 0.05], mid: [0.66, 0.07], top: [0.74, 0.085] },
+    // blue, lighter and a little stronger each step. Every step stands at least 3:1 against the ground
+    // and against a road (#585; test/bus-tier-contrast.test.mjs), the quiet step included, so a quiet
+    // street reads as a route on the road it runs on, not as the road. The quiet step on the opening
+    // sheet (hairline) sits nearer the ground: there it is the whole outer street grid, which should
+    // sit back.
+    busTone: { hairline: [0.4, 0.045], quiet: [0.53, 0.05], mid: [0.66, 0.07], top: [0.74, 0.085] },
     // The #519 bridge mockups' deck casing and end ticks: a dark slate in both themes, darker
     // than the rail colours it cuts in the light, a muted steel over them in the dark.
     bridge: '#39465e',
@@ -197,7 +224,7 @@ export const PALETTES = {
   },
   light: {
     ground: '#f5f3ef', water: '#d3e1ec', park: '#e7ecdf', landmark: '#ece4d2', freeway: '#e0dcd4', road: '#e9e6e0', street: '#ebe8e3', building: '#ebe8e2',
-    busTone: { hairline: [0.79, 0.045], quiet: [0.7, 0.055], mid: [0.56, 0.08], top: [0.47, 0.095] },
+    busTone: { hairline: [0.79, 0.045], quiet: [0.59, 0.055], mid: [0.53, 0.08], top: [0.47, 0.095] },
     bridge: '#1b2230',
     busWash: { mid: [0.78, 0.07], top: [0.72, 0.09], strength: 0.9 },
     railFloor: '#70757c',
@@ -234,13 +261,18 @@ export const RAIL_OVER_BUS = 1.15;
 export const LIGHT_SHADE_MOST = 0.12;
 // A cased line's casing, each side, per sheet: it sits in the gap between lines that share track.
 export const CASING = { 0: 0.5, 1: 0.6, 2: 0.7, 3: 0.8, 4: 1 };
+// A letter disc's halo widths (px): the ground rim that keeps every disc off its line,
+// and the wider casing rim a cased disc needs for a solid band to survive antialiasing
+// at chip size (sheetStyle). Exported so the Key (#492) swatches the rim the layer draws.
+export const BADGE_RIM = 1.5;
+export const BADGE_CASING_RIM = 2.75;
 
 /** The same, in the express's rose, and in the airport buses' indigo. */
 export const expressInk = (theme, n) => busInk(theme, n, [], (EXPRESS_HUE * Math.PI) / 180);
 export const expressWash = (theme) => busWash(theme, [], (EXPRESS_HUE * Math.PI) / 180);
-const AIRPORT_TINT = (theme) => ({ chroma: AIRPORT.chroma, quiet: AIRPORT.quiet, lift: AIRPORT.lift[theme] });
-export const airportInk = (theme, n) => busInk(theme, n, [], (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme));
-export const airportWash = (theme) => busWash(theme, [], (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme));
+const AIRPORT_TINT = (theme, colors = []) => ({ chroma: AIRPORT.chroma, quiet: AIRPORT.quiet, lift: AIRPORT.lift[theme], quietLift: AIRPORT.quietLift[theme], quietHue: airportQuietHue(colors) });
+export const airportInk = (theme, n, colors = []) => busInk(theme, n, colors, (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme, colors));
+export const airportWash = (theme, colors = []) => busWash(theme, colors, (AIRPORT.hue * Math.PI) / 180, AIRPORT_TINT(theme, colors));
 // The express shield and the airport plane, as main.js draws them (markImage)
 // and key.js swatches them: sizes and the plane's path live here, in the
 // already-static style module, so the missing-image resolver never depends on
@@ -249,11 +281,11 @@ export const EXPRESS_SHIELD = { w: 18, h: 10 };
 export const AIRPORT_PLANE = 13;
 export const PLANE_PATH = 'M5.2 0 Q5 -0.9 3.6 -0.9 L1 -0.9 L-1.6 -5 L-2.8 -5 L-1.2 -0.9 L-3.6 -0.9 '
   + 'Q-4.6 -2.4 -5.4 -2.4 L-4.8 0 L-5.4 2.4 Q-4.6 2.4 -3.6 0.9 L-1.2 0.9 L-2.8 5 L-1.6 5 L1 0.9 L3.6 0.9 Q5 0.9 5.2 0 Z';
-const PLAIN = { chroma: 1, quiet: 1, lift: 0 };
-/** Each bus class's ink on one sheet (a frequent step's spine): the opening sheet draws its quiet step as a faint hairline. */
-export const busInk = (theme, n, colors = [], h = busHue(colors), { chroma, quiet, lift } = PLAIN) => {
+const PLAIN = { chroma: 1, quiet: 1, lift: 0, quietLift: 0, quietHue: null };
+/** Each bus class's ink on one sheet (a frequent step's spine): the opening sheet draws its quiet step as a faint hairline. A tint may set the quiet step apart (`quietLift` in L, `quietHue` in place of `h`); the airport buses do, above. */
+export const busInk = (theme, n, colors = [], h = busHue(colors), { chroma, quiet, lift, quietLift = 0, quietHue = null } = PLAIN) => {
   const t = PALETTES[theme].busTone;
-  return steps(...[n <= 1 ? t.hairline : t.quiet, t.mid, t.top].map(([L, C], j) => fromOklch(L + lift, C * chroma * (j === 0 ? quiet : 1), h)));
+  return steps(...[n <= 1 ? t.hairline : t.quiet, t.mid, t.top].map(([L, C], j) => fromOklch(L + lift + (j === 0 ? quietLift : 0), C * chroma * (j === 0 ? quiet : 1), j === 0 && quietHue != null ? quietHue : h)));
 };
 /** The frequent steps' band, laid over the ground: `{ c15, c10, c5, c3 }`. */
 export const busWash = (theme, colors = [], h = busHue(colors), { chroma } = PLAIN) => {
@@ -392,6 +424,26 @@ const ROUND = { 'line-cap': 'round', 'line-join': 'round' };
 // Rail ends square, so a line stops at its last station's mark and doesn't poke past it.
 const FLAT = { 'line-cap': 'butt', 'line-join': 'round' };
 
+// The picked route's two ends, named on the map (DESIGN.md, "Highlight, don't list").
+// The page fills the source from the route's directory entry; nothing about RTD is named
+// here. The layer sits above the drawings' names and below the page controls' keep-out
+// (main.js, mapStyle), and `text-overlap` is cooperative: placed first, it claims its space,
+// so a city or station name beneath gives way instead of showing through the end label.
+// It may still overlap another label that allows it, such as a route's other end.
+export const ROUTE_END = { size: 12, padding: 3, halo: 2.2, offset: 0.9 };
+export function routeEndLayers(c) {
+  return [{ id: 'route-ends', type: 'symbol', source: 'route-ends', filter: ['==', ['get', 'kind'], 'end'],
+    layout: {
+      'text-field': ['get', 'name'], 'text-font': FONT.semibold, 'text-size': ROUTE_END.size,
+      'text-max-width': 9, 'text-line-height': 1.12, 'text-justify': 'auto',
+      // Around the end, never over the line's own tip: the label says where the route stops.
+      'text-variable-anchor': ['top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'],
+      'text-radial-offset': ROUTE_END.offset, 'text-padding': ROUTE_END.padding,
+      'text-overlap': 'cooperative', 'symbol-sort-key': -2000,
+    },
+    paint: { 'text-color': c.name, 'text-halo-color': c.ground, 'text-halo-width': ROUTE_END.halo } }];
+}
+
 /**
  * Where a tile set's tiles are: each sheet (`sheet-N`), its route lines (`routes-N`) and the ground,
  * cut when the site is published (scripts/tiles.mjs), so the phone only reads them (DESIGN.md,
@@ -437,6 +489,22 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
   const stationInk = (color) => ['case', ['any', ['!', PICKED], atStation], color, ['!=', BUS, ''], fadeTo(color, FADE.stationNearBus), fadeTo(color, FADE.station)];
   const letterInk = byColor('ink', ['get', 'ink']);
   const cased = inks.filter((x) => x.casing);
+  // A pale line the light theme cases keeps RTD's colour; its letter disc takes the same
+  // casing as a rim, so the disc stands off the ground beside it (the line's own outline,
+  // railInk), fading with the line off a pick. A line with no casing keeps the ground as its
+  // rim, as every disc did before. The rim the eye actually sees is the pure-casing band
+  // left after the SDF's antialiased edges eat into the halo (about a pixel at each edge),
+  // so a cased disc's halo is wider: the 1.5 px halo left a one-device-pixel blended
+  // edge on the small station chips, under 3:1 against every light ground, even though
+  // the casing colour itself is 3.8:1 or better. Fading (a pick) keeps the width rule
+  // but blends the colour, so a faded rim is a deliberate wash, not a hard ring.
+  const badgeRim = (t) => (inks.length
+    ? ['match', ['get', 'color'], ...inks.flatMap((x) => [x.color, x.casing ? (t ? fadeTo(x.casing, t) : x.casing) : c.ground]), c.ground]
+    : c.ground);
+  const badgeCasing = unless(onRail, badgeRim(0), badgeRim(FADE.line));
+  const badgeRimWidth = inks.length && cased.length
+    ? ['match', ['get', 'color'], ...cased.flatMap((x) => [x.color, BADGE_CASING_RIM]), BADGE_RIM]
+    : BADGE_RIM;
   const layers = [
     { id: 'ground', type: 'background', paint: { 'background-color': c.ground } },
     { id: 'park', type: 'fill', source: 'ground', 'source-layer': 'park', paint: { 'fill-color': c.park } },
@@ -483,7 +551,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const frequent = ['in', rc, ['literal', ['c15', 'c10', 'c5', 'c3']]];
     const ink = busInk(theme, n, colors);
     const rose = expressInk(theme, n);
-    const air = airportInk(theme, n);
+    const air = airportInk(theme, n, colors);
     // A quiet street is a line in its ink; a frequent one is its band (busWash), with its spine on top.
     // An express street is the same in rose, an airport bus's in indigo (the express wins where both run).
     // At the overview (drawings before sheet 2: 0, 1 and the zoom-11 one) the pale wash band reads as a
@@ -500,7 +568,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const solid = (tone) => (overview ? { ...tone, ...Object.fromEntries(quietKeys.map((k) => [k, tone.c15])) } : tone);
     const body = overview ? ink : { ...ink, ...busWash(theme, colors) };
     const roseBody = overview ? solid(rose) : { ...rose, ...expressWash(theme) };
-    const airBody = overview ? solid(air) : { ...air, ...airportWash(theme) };
+    const airBody = overview ? solid(air) : { ...air, ...airportWash(theme, colors) };
     // A street only part-time routes run on (`tier`, from the build: rush hours dashed, a few
     // trips dotted) is not drawn as a solid quiet street: at every zoom it takes its own dashed
     // or dotted line in the mid bus ink, wide enough to read as a route (#349). Its `n` is 0.
@@ -593,8 +661,10 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (n >= 2 && bridge === 'under') expressOverRail();
     // The #519 mockups' `under`: at each bus/rail crossing (the build's `bridge` spans) a
     // ground-colour halo over the bus street, under the rail drawn whole over it, so the bus
-    // reads as passing under with a clean gap either side of the tracks. Off: no such layer.
-    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge'), layout: ROUND,
+    // reads as passing under with a clean gap either side of the tracks. A span that runs to
+    // the street's own end is not a pass-under: the line arrives at its station there, and the
+    // station's mark covers the rail, so the halo would leave a gap before the mark (#586).
+    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge', ['!=', ['get', 'terminal'], true]), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 5] } });
     // Rail: every line whole, with a rim of ground so lines side by side stay apart.
     layer('rail-rim', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': c.ground, 'line-width': w + 2 * gap } });
@@ -697,19 +767,18 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const along = { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 150, 1: 160, 2: 200, 3: 260, 4: 320 }, sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
     const planeAt = byKey(rc, Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
       [x, byKey(ac, Object.fromEntries(Object.entries(widths).map(([y, wy]) => [y, ['literal', [0, wx / 2 + gap + wy / 2]]])))])));
-    // Below the shields, so the express's shields are placed first and the planes fit between them.
-    // The plane rides on the airport buses' own line beside the express; never flipped, so its
-    // offset stays on the same side as the line's.
-    layer('pair-plane', 'symbol', { filter: kind('bus-pair'),
-      layout: { ...along, 'icon-image': `airport-plane-${theme}`, 'icon-rotation-alignment': 'map', 'icon-keep-upright': false,
-        'icon-offset': planeAt },
+    const planePoint = { 'symbol-sort-key': -1000, 'icon-padding': 6, 'icon-allow-overlap': true, 'icon-rotation-alignment': 'map', 'icon-rotate': ['get', 'angle'], 'icon-keep-upright': false };
+    // One plane for each stretch the build placed (scripts/lib/sheets.mjs): it can sit beside an
+    // express's line, where the airport bus's own line runs, by the classes the build gave it.
+    layer('pair-plane', 'symbol', { filter: kind('airport-plane', ['has', 'acls']),
+      layout: { ...planePoint, 'icon-image': `airport-plane-${theme}`, 'icon-offset': planeAt },
       paint: { 'icon-opacity': markOpacity } });
     layer('express-shield', 'symbol', { filter: kind('bus', onExpress),
       layout: { ...along, 'icon-image': `express-shield-${theme}`, 'icon-rotation-alignment': 'viewport',
         'text-field': ['get', 'shield'], 'text-font': FONT.bold, 'text-size': 7, 'text-letter-spacing': -0.02, 'text-rotation-alignment': 'viewport', 'text-padding': 6 },
       paint: { 'text-color': theme === 'dark' ? c.ground : '#ffffff', 'icon-opacity': markOpacity, 'text-opacity': markOpacity } });
-    layer('airport-plane', 'symbol', { filter: kind('bus', onAirport),
-      layout: { ...along, 'icon-image': `airport-plane-${theme}`, 'icon-rotation-alignment': 'map' },
+    layer('airport-plane', 'symbol', { filter: kind('airport-plane', ['!', ['has', 'acls']]),
+      layout: { ...planePoint, 'icon-image': `airport-plane-${theme}` },
       paint: { 'icon-opacity': markOpacity } });
     // Bus streets' names from sheet 3, beside the street like its route numbers and placed after them
     // (scripts/lib/sheets.mjs names them from their stops), quieter than the numbers.
@@ -723,16 +792,6 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       paint: { 'text-color': loud ? loud.paint['text-color'] : c.busStreetName, 'text-halo-color': c.ground, 'text-halo-width': 1.6 } });
     // A name on the picked route's own street is set by picked-street below, as its numbers are.
     if (n >= 3) layer('bus-street', 'symbol', busStreet(kind('bus-street', ['!', onBus('lines')])));
-    // A bus station's name beside its hall, on whichever side has room (#174), the size of a
-    // lesser station's name; placed after the route numbers, which a rider at the hall needs
-    // more, and before the street names, which give way to it.
-    if (n >= 3) {
-      const size = sample(NAME_SIZE, sizing) - 2;
-      layer('hall-label', 'symbol', { filter: kind('hall-label'),
-        layout: { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
-          'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 },
-        paint: { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 } });
-    }
     // A list naming the picked route is set by picked-number and picked-stack below, placed before the
     // marks that keep lettering off the picked route; here it gives way while that route is picked.
     const notPicked = ['!', onBus('label')];
@@ -749,7 +808,16 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       // Set just beside the street, not on it: on it, the line shows between the figures and a
       // comma reads as a dash. The offset is the street's half width and a little air, in ems.
       // Where the build found room, the street's name leads its list, in the names' quieter grey and weight.
-      layout: { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 0, 1: 0, 2: 200, 3: 260, 4: 320 }, sizing),
+      // Sheet 4 (#582/#583): its tiles are cut one zoom under the drawing (drawingTileZooms), so
+      // spacing and collision boxes baked at the tile zoom scale up on screen (×2 at z16, ×3 at
+      // 16.6): instances landed twice as far apart as designed and lists lost placement wholesale
+      // to the unseen keep-off marks around crowded hubs. Halve the spacing so instances land at
+      // the design spacing at z16, and let the build's lists overlap like the homeless ones
+      // below: the build placed every one clear, so a collision must never silently drop it.
+      // A list still steps aside when its place falls outside the frame (at 16.6 the frame is
+      // 1.52× narrower than at 16.0); pan or zoom out and it returns. That is geography, stated.
+      layout: { 'symbol-placement': 'line', 'symbol-spacing': n === 4 ? 160 : sample({ 0: 0, 1: 0, 2: 200, 3: 260, 4: 320 }, sizing),
+        ...(n === 4 ? { 'text-allow-overlap': true } : {}),
         'text-field': ['case', ['has', 'street'], ['format', ['get', 'street'], { 'text-color': c.busStreetName, 'text-font': ['literal', FONT.regular] }, '\u2003', {}, ['get', 'label'], {}], ['get', 'label']],
         'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-angle': 25, 'text-padding': 4,
         // The build says which side has room (`side` -1: below the figures, where a street runs close above).
@@ -762,6 +830,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // farther off the street than a single row's, so the nearer row is where a single row would be.
     const busStack = (filter) => ({ filter,
       layout: { 'text-field': ['get', 'label'], 'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-width': 100, 'text-line-height': ROW_HEIGHT, 'text-justify': 'center', 'text-padding': 2,
+        ...(n === 4 ? { 'text-allow-overlap': true } : {}),
         'text-rotate': ['get', 'angle'], 'text-rotation-alignment': 'map', 'text-letter-spacing': 0.02, 'symbol-sort-key': ['-', 0, ['get', 'n']],
         'text-offset': liftBeside(ROW_HEIGHT / 2) },
       paint: { 'text-color': textInk(c.number, onBus('label')), 'text-halo-color': c.ground, 'text-halo-width': 1.8 } });
@@ -788,6 +857,20 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // A picked bus route holds its ground like rail: placed before the place names, so a town's
     // name and its halo move off the route instead of cutting it.
     layer('keep-off-pick', 'symbol', { source: routes, filter: pickBus, ...unseen });
+    // A bus station's name beside its hall, on whichever side has room (#174), the size of a
+    // lesser station's name, and before the street names, which give way to it. It stands after
+    // keep-off-pick too: a picked route that loops its hall (AB at Downtown Boulder, z15) would
+    // otherwise keep the name off every side, and the station would lose its name while its own
+    // bus is picked. The picked route's numbers below still come first, so its lists keep their
+    // room before the name; a plain route list at the hall mouth may give way to the name instead,
+    // which happens only at the three halls and leaves the list set along the rest of its street.
+    if (n >= 3) {
+      const size = sample(NAME_SIZE, sizing) - 2;
+      layer('hall-label', 'symbol', { filter: kind('hall-label'),
+        layout: { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
+          'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 },
+        paint: { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 } });
+    }
     // The picked route's own numbers, and the street's name leading them, placed before the marks
     // above: otherwise those marks, which keep other lettering off the route, keep its own off too.
     // The picked route's street names too (#174: on sheet 4 its lists show only its number, the
@@ -856,24 +939,24 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const isSquare = ['to-boolean', ['get', 'square']];
     if (!continuous) layer('letter-square', 'symbol', { filter: ['all', letterFilter, isSquare],
       layout: { 'icon-image': `letter-square-${discRadius}`, 'icon-size': disc / discRadius, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
-      paint: { 'icon-color': railLine, 'icon-halo-color': c.ground, 'icon-halo-width': 1.5 } });
+      paint: { 'icon-color': railLine, 'icon-halo-color': badgeCasing, 'icon-halo-width': badgeRimWidth } });
     if (!continuous) layer('letter-disc', 'circle', { filter: ['all', letterFilter, ['!', isSquare]],
-      paint: { 'circle-radius': ['case', ['to-boolean', ['get', 'small']], small, disc], 'circle-color': railLine, 'circle-stroke-color': c.ground, 'circle-stroke-width': 1.5 } });
+      paint: { 'circle-radius': ['case', ['to-boolean', ['get', 'small']], small, disc], 'circle-color': railLine, 'circle-stroke-color': badgeCasing, 'circle-stroke-width': badgeRimWidth } });
     layer('letter', 'symbol', { filter: letterFilter,
       layout: { 'text-field': ['get', 'route'], 'text-font': FONT.bold, 'text-size': ['case', ['to-boolean', ['get', 'small']], small * LETTER_TEXT, disc * LETTER_TEXT],
         'text-allow-overlap': true, 'text-offset': continuous ? ['get', 'em'] : [0, LETTER_LIFT],
         ...(continuous ? { 'icon-image': ['case', ['to-boolean', ['get', 'square']], `letter-square-${discRadius}`, `letter-disc-${discRadius}`], 'icon-offset': ['get', 'px'], 'icon-size': disc / discRadius, 'icon-allow-overlap': true } : {}) },
-      paint: { ...letterPaint, ...(continuous ? { 'icon-color': railLine, 'icon-halo-color': c.ground, 'icon-halo-width': 1.5 } : {}) } });
+      paint: { ...letterPaint, ...(continuous ? { 'icon-color': railLine, 'icon-halo-color': badgeCasing, 'icon-halo-width': badgeRimWidth } : {}) } });
     // On the whole district a name's letters are held to the name in pixels (`px`, `em`: the
     // build), so they stay under it at whatever zoom the sheet rests at on this screen (#152,
     // main.js). The disc is an image the page draws (main.js, letter-disc-R), inked like the
-    // circle above, its edge of ground as the circle's stroke.
+    // circle above, its edge the line's casing (or the ground where the line has none).
     if (sheet.whole || continuous) layer('letter-chip', 'symbol', { filter: kind('letter', ['all', held, namePlace, fixedName, ['!', nameCovers]]),
       layout: { 'icon-image': ['case', ['to-boolean', ['get', 'square']], `letter-square-${chipRadius}`, `letter-disc-${chipRadius}`], 'icon-size': small / chipRadius, 'icon-offset': ['get', 'px'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
         'text-field': ['get', 'route'], 'text-font': FONT.bold, 'text-size': small * LETTER_TEXT, 'text-offset': ['get', 'em'], 'text-allow-overlap': true, 'text-ignore-placement': true },
       // A held chip belongs to the station name, as the name layer above reads: full while a bus
       // is picked (Go) or its own line is, faded only under another picked rail line (#495).
-      paint: { 'icon-color': unless(['any', onRail, ['!=', BUS, '']], lineInk, byColor('line', ['get', 'color'], FADE.line)), 'icon-halo-color': c.ground, 'icon-halo-width': 1.5, 'text-color': unless(['any', onRail, ['!=', BUS, '']], letterInk, byColor('ink', ['get', 'ink'], FADE.line)) } });
+      paint: { 'icon-color': unless(['any', onRail, ['!=', BUS, '']], lineInk, byColor('line', ['get', 'color'], FADE.line)), 'icon-halo-color': badgeCasing, 'icon-halo-width': badgeRimWidth, 'text-color': unless(['any', onRail, ['!=', BUS, '']], letterInk, byColor('ink', ['get', 'ink'], FADE.line)) } });
     // A far end named where its line goes off a phone's screen carries an arrow at the end itself
     // (`pointer`: the build), held to the name in pixels and turned toward it; the font has no
     // arrows, so the page draws it (main.js, pointer-arrow), inked as the name is.

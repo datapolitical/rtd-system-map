@@ -28,6 +28,7 @@ if (mode === 'data') {
     check(find(index, e.r.route).routes[0]?.e === e, `route ${e.r.route} is not first for its own number`);
     if (e.r.name) check(find(index, e.r.name).routes.some((x) => x.e === e), `route ${e.r.route} is not found by its name "${e.r.name}"`);
     if (e.r.code) check(find(index, e.r.code).routes[0]?.e === e, `route ${e.r.route} is not first for RTD's code ${e.r.code}`);
+    for (const alias of e.r.aliases ?? []) check(find(index, alias).routes[0]?.e === e, `route ${e.r.route} is not first for its published variant code ${alias}`);
   }
   for (const e of index.stations) {
     count.stations++;

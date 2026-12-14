@@ -1,0 +1,422 @@
+[
+ {
+  "view": "view-01",
+  "file": "view-01.png",
+  "id": "v01-dark-hub",
+  "theme": "dark",
+  "kind": "hub",
+  "why": "hub at scale 8.75",
+  "camera": {
+   "zoom": 8.75,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "drawing": 0,
+  "actual": {
+   "zoom": 8.75,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-02",
+  "file": "view-02.png",
+  "id": "v03-dark-hub",
+  "theme": "dark",
+  "kind": "hub",
+  "why": "hub at scale 10",
+  "camera": {
+   "zoom": 10,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "drawing": 1,
+  "actual": {
+   "zoom": 10,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-03",
+  "file": "view-03.png",
+  "id": "v04-light-hub",
+  "theme": "light",
+  "kind": "hub",
+  "why": "hub at scale 10",
+  "camera": {
+   "zoom": 10,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "drawing": 1,
+  "actual": {
+   "zoom": 10,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-04",
+  "file": "view-04.png",
+  "id": "v05-dark-hub",
+  "theme": "dark",
+  "kind": "hub",
+  "why": "hub at scale 12",
+  "camera": {
+   "zoom": 12,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "drawing": 2,
+  "actual": {
+   "zoom": 12,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-05",
+  "file": "view-05.png",
+  "id": "v10-light-hub",
+  "theme": "light",
+  "kind": "hub",
+  "why": "hub at scale 16",
+  "camera": {
+   "zoom": 16,
+   "lat": 39.754289,
+   "lon": -105.001789
+  },
+  "drawing": 4,
+  "actual": {
+   "zoom": 16,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-06",
+  "file": "view-06.png",
+  "id": "v11-dark-shared",
+  "theme": "dark",
+  "kind": "shared",
+  "why": "busiest non-hub served station",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.708681,
+   "lon": -104.993167
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.708681,
+   "lon": -104.993167,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-07",
+  "file": "view-07.png",
+  "id": "v14-light-terminal",
+  "theme": "light",
+  "kind": "terminal",
+  "why": "a line end",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.923304,
+   "lon": -104.962311
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.923304,
+   "lon": -104.962311,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-08",
+  "file": "view-08.png",
+  "id": "v15-dark-sample",
+  "theme": "dark",
+  "kind": "sample",
+  "why": "seeded served station 59",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-09",
+  "file": "view-09.png",
+  "id": "v16-light-sample",
+  "theme": "light",
+  "kind": "sample",
+  "why": "seeded served station 59",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-10",
+  "file": "view-10.png",
+  "id": "v19-dark-sample",
+  "theme": "dark",
+  "kind": "sample",
+  "why": "seeded served station 32",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.657589,
+   "lon": -104.845125
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.657589,
+   "lon": -104.845125,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-11",
+  "file": "view-11.png",
+  "id": "v20-light-sample",
+  "theme": "light",
+  "kind": "sample",
+  "why": "seeded served station 32",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.657589,
+   "lon": -104.845125
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.657589,
+   "lon": -104.845125,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-12",
+  "file": "view-12.png",
+  "id": "v21-dark-sample",
+  "theme": "dark",
+  "kind": "sample",
+  "why": "seeded served station 129",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.685239,
+   "lon": -104.964701
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.685239,
+   "lon": -104.964701,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-13",
+  "file": "view-13.png",
+  "id": "v22-light-sample",
+  "theme": "light",
+  "kind": "sample",
+  "why": "seeded served station 129",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.685239,
+   "lon": -104.964701
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.685239,
+   "lon": -104.964701,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-14",
+  "file": "view-14.png",
+  "id": "v23-dark-sample",
+  "theme": "dark",
+  "kind": "sample",
+  "why": "seeded served station 34",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.798988,
+   "lon": -105.080247
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.798988,
+   "lon": -105.080247,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-15",
+  "file": "view-15.png",
+  "id": "v24-light-sample",
+  "theme": "light",
+  "kind": "sample",
+  "why": "seeded served station 34",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.798988,
+   "lon": -105.080247
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.798988,
+   "lon": -105.080247,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-16",
+  "file": "view-16.png",
+  "id": "v31-dark-sample",
+  "theme": "dark",
+  "kind": "sample",
+  "why": "seeded served station 177",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.73472,
+   "lon": -105.039901
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.73472,
+   "lon": -105.039901,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-17",
+  "file": "view-17.png",
+  "id": "v33-dark-sample",
+  "theme": "dark",
+  "kind": "sample",
+  "why": "seeded served station 180",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.736539,
+   "lon": -105.09948
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.736539,
+   "lon": -105.09948,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-18",
+  "file": "view-18.png",
+  "id": "v37-dark-sample",
+  "theme": "dark",
+  "kind": "sample",
+  "why": "seeded served station 121",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-19",
+  "file": "view-19.png",
+  "id": "v38-light-sample",
+  "theme": "light",
+  "kind": "sample",
+  "why": "seeded served station 121",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547,
+   "timedOut": false
+  },
+  "timedOut": false
+ },
+ {
+  "view": "view-20",
+  "file": "view-20.png",
+  "id": "v40-light-sample",
+  "theme": "light",
+  "kind": "sample",
+  "why": "seeded served station 237",
+  "camera": {
+   "zoom": 14,
+   "lat": 39.806814,
+   "lon": -104.784012
+  },
+  "drawing": 3,
+  "actual": {
+   "zoom": 14,
+   "lat": 39.806814,
+   "lon": -104.784012,
+   "timedOut": false
+  },
+  "timedOut": false
+ }
+]

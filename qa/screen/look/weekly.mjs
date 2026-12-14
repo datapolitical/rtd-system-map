@@ -13,6 +13,7 @@ import { loadRecords } from '../inputs.mjs';
 import { cropFile } from './crop.mjs';
 import { makeModel, BadAnswerError } from './model.mjs';
 import { askAll, askBatch } from './batch.mjs';
+import { rubricStatus } from './rubric.mjs';
 import { CONFIG } from '../config.mjs';
 
 export const MODEL = CONFIG.look.model;
@@ -135,7 +136,9 @@ export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuest
   const records = await loadRecords(runDir);
   const m = makeModel({ logFile: `${runDir}/model-calls.jsonl`, cacheDir: `${logPrefix}/model-cache`, maxCalls });
   const started = Date.now();
-  const report = { model, callsNote: 'see stats', critique: null, trace: [], traceWrong: [], secondLook: { asked: 0, retried: 0, unparsed: 0, wrong: 0, parsed: 0 }, stats: null, seconds: 0 };
+  // Which whole-view rubric rows, if any, the model may score. Calibration is a separate, frozen,
+  // held-out measurement (#606); until a row clears its floors this says none, and the report says so.
+  const report = { model, callsNote: 'see stats', rubric: rubricStatus(), critique: null, trace: [], traceWrong: [], secondLook: { asked: 0, retried: 0, unparsed: 0, wrong: 0, parsed: 0 }, stats: null, seconds: 0 };
 
   if (!questionsOnly) {
     const views = critiqueViews(records);

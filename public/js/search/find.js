@@ -1,4 +1,5 @@
-// What search finds, and in what order (DESIGN.md, "Search"): routes by number, letter or name,
+// What search finds, and in what order (DESIGN.md, "Search"): routes by number, letter, variant
+// code or name,
 // rail stations, Park-n-Rides and transit centers, and bus stops by name or stop number. Pure:
 // it takes RTD's built data (directory.json, facilities.geojson, stops.geojson) and a typed
 // query, and returns results that say what each is and where it is. It knows nothing of the map
@@ -92,7 +93,18 @@ export const placeKind = (p) => (p.class !== 'TS' && p.spaces > 0 ? 'Park-n-Ride
  * is directory.json, `facilities` and `stops` are GeoJSON. Stops that are a station's platforms
  * are left to the station.
  */
-export function buildIndex({ directory = null, facilities = null, stops = null } = {}) {
+export function buildIndex({ directory = null, facilities = null, stops = null, routeFeatures = null } = {}) {
+  // Variant codes from the shipped routes.geojson (`gtfs`: "228A 228F" for the 228) as well as
+  // directory aliases (#696): so search finds a variant code even on a data build made before
+  // directory.json carried `aliases`. Derived here, never hardcoded.
+  const published = new Map();
+  for (const f of routeFeatures ?? []) {
+    const props = f?.properties ?? {};
+    if (!props.route || !props.gtfs) continue;
+    const set = published.get(String(props.route)) ?? new Set();
+    for (const c of String(props.gtfs).split(/\s+/).filter(Boolean)) set.add(c);
+    published.set(String(props.route), set);
+  }
   const modeOf = new Map((directory?.routes ?? []).map((r) => [r.route, r]));
   // A route as a card shows it: its mode, and a rail line's colour, from the directory.
   const asRoutes = (codes) => [...new Set(codes)].sort(natural).map((route) => {
@@ -103,7 +115,11 @@ export function buildIndex({ directory = null, facilities = null, stops = null }
     r,
     code: fold(r.route),
     alias: r.code ? fold(r.code) : null, // RTD's map code for the route ("BOND" for the Bound)
-    words: wordsOf(`${r.route} ${r.mode === 'rail' ? 'line light rail' : ''} ${r.name ?? ''}`),
+    // The variant codes RTD publishes for this route ("228A" for the 228, from the build's
+    // directory aliases, #696): each is this route under the name a timetable prints.
+    variants: [...new Set([...(r.aliases ?? []), ...[...(published.get(String(r.route)) ?? [])].filter((c) => c !== String(r.route) && c !== r.code)])]
+      .map((a) => ({ text: String(a), fold: fold(a) })),
+    words: wordsOf(`${r.route} ${(r.aliases ?? []).join(' ')} ${[...(published.get(String(r.route)) ?? [])].join(' ')} ${r.mode === 'rail' ? 'line light rail' : ''} ${r.name ?? ''}`),
     goes: wordsOf((r.goes ?? []).map((g) => g.name).join(' ')),
   }));
   const stations = (directory?.stations ?? []).map((s) => ({
@@ -133,9 +149,13 @@ export function find(index, query) {
   if (!tokens.length) return found;
 
   for (const e of index.routes ?? []) {
+    // A published variant code ("228A", #696), typed alone or with the route's name: `via`
+    // is that code as RTD prints it, so the row can say which code was matched.
+    const via = e.variants.find((v) => v.fold === compact) ?? e.variants.find((v) => tokens.includes(v.fold)) ?? null;
     let score = null;
-    if (e.code === compact || e.alias === compact) score = -10;
+    if (e.code === compact || e.alias === compact || (via && via.fold === compact)) score = -10;
     else if (e.r.mode === 'rail' && tokens.length === 2 && tokens[1] === 'line' && e.code === tokens[0]) score = -9;
+    else if (via && tokens.length > 1) score = match(tokens, e.words) === null ? null : -9;
     else if (tokens.length === 1 && e.code.startsWith(compact)) score = -5 + e.code.length * 0.01;
     else {
       const own = match(tokens, e.words);
@@ -145,7 +165,7 @@ export function find(index, query) {
     // Ties go to trains, then to the route that comes most often. `quality` is the match alone,
     // before those tiebreaks, so shortList can compare a route with a station alike (#549).
     const tier = Math.max(0, TIERS.indexOf(e.r.tier));
-    if (score !== null) found.routes.push({ kind: 'route', exact: score <= -9, quality: score, score: score - (e.r.mode === 'rail' ? 0.5 : 0) + tier * 0.01 + (e.r.wk ?? 99) / 1000, e });
+    if (score !== null) found.routes.push({ kind: 'route', exact: score <= -9, quality: score, score: score - (e.r.mode === 'rail' ? 0.5 : 0) + tier * 0.01 + (e.r.wk ?? 99) / 1000, e, ...(via ? { via: via.text } : {}) });
   }
   for (const e of index.stations ?? []) {
     const score = match(tokens, e.words, [wordsOf(e.s.label), wordsOf(e.s.name)]);
@@ -230,7 +250,8 @@ export function describe(item) {
     const r = item.e.r;
     const rail = r.mode === 'rail';
     const main = rail ? `${r.route} Line` : r.name || `Route ${r.route}`;
-    const sub = dot([rail ? ends(r) : '', frequency(r)]);
+    // Found by a variant code ("228A", #696): say which code, then the grouped route's facts.
+    const sub = dot([item.via, rail ? ends(r) : '', frequency(r)]);
     return { main, sub, label: `${rail ? '' : `Route ${r.route}, `}${main}, ${sub.replace(/ · /g, ', ')}`, mark: { kind: rail ? 'rail' : 'bus', text: r.route, color: rail ? r.color : null } };
   }
   if (item.kind === 'station') {
@@ -259,7 +280,7 @@ export function describe(item) {
 export function result(item, index) {
   if (item.kind === 'route') {
     const r = item.e.r;
-    return { kind: 'route', mode: r.mode === 'rail' ? 'rail' : 'bus', route: r.route, name: r.name, bbox: r.bbox ?? null, entry: r };
+    return { kind: 'route', mode: r.mode === 'rail' ? 'rail' : 'bus', route: r.route, name: r.name, bbox: r.bbox ?? null, entry: r, via: item.via ?? null };
   }
   if (item.kind === 'station') {
     const s = item.e.s;

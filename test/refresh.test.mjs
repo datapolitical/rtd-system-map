@@ -85,6 +85,19 @@ test('a schedule already in the feed is due only once its start date arrives', (
   assert.equal(due, scheduleDue(meta, twoPeriodIndex, new Date('2027-01-10T12:00:00Z')));
 });
 
+test('a rebuild in the last days of the old schedule is due on the new start date (#357)', () => {
+  // A build on 2026-12-30 samples the old period for every kind of day
+  // (Sunday 2026-12-27, weekday 2026-12-31, Saturday 2027-01-02), so the
+  // 2027-01-03 period is the next start after the build: not due on Jan 2 in
+  // Denver, due at Denver midnight on Jan 3.
+  const meta = {
+    built: '2026-12-30T18:00:00Z',
+    dates: { weekday: '2026-12-31', saturday: '2027-01-02', sunday: '2026-12-27' },
+  };
+  assert.equal(scheduleDue(meta, twoPeriodIndex, new Date('2027-01-03T06:00:00Z')), null, 'still Jan 2 in Denver');
+  assert.match(scheduleDue(meta, twoPeriodIndex, new Date('2027-01-03T07:00:00Z')), /starting 2027-01-03/, 'Denver midnight on Jan 3');
+});
+
 test('after a rebuild on the new schedule nothing is due again', () => {
   const meta = {
     built: '2027-01-04T18:00:00Z',

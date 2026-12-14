@@ -1,0 +1,30 @@
+#544 follow-up byte measurement vs REAL RTD public feeds (post eff201d5)
+base: https://open-data.rtd-denver.com/files/gtfs-rt/rtd/
+started: 2026-12-14T00:54:04.152Z
+polls=7 interval=10000ms MB=1e6 bytes
+seq rule (refresh): increments when vehicles.at, alert CONTENT (list JSON), or problem changes
+OLD per poll: full snapshot bytes (message(state,'snapshot')); OLD observed sends it only on seq change, else tick
+NEW per poll: tick() when unchanged; deltaMessage(prev,next) when changed + full/30 snapshot amortized per changed poll; poll 1 = initial snapshot
+
+poll 1: seq=1 changed=true vehiclesAt=1797209642 vehicles=279 alerts=53 alertsAt=1797209642 alertsSent=first-snapshot changedVehicles=null seen=null gone=null | OLDfull=50905B tick=48B delta=nullB alertsBytes=27995 (55.0%) | OLDobserved=50905B NEW=50905.0B | verify=PASS strict=PASS
+poll 2: seq=1 changed=false vehiclesAt=1797209642 vehicles=279 alerts=53 alertsAt=1797209642 alertsSent=false changedVehicles=0 seen=0 gone=0 | OLDfull=50905B tick=48B delta=87B alertsBytes=27995 (55.0%) | OLDobserved=48B NEW=48.0B | verify=PASS strict=FAIL | strict-only: at applied=1797209644507 true=1797209654415 (tick keeps snapshot at by design)
+poll 3: seq=1 changed=false vehiclesAt=1797209642 vehicles=279 alerts=53 alertsAt=1797209642 alertsSent=false changedVehicles=0 seen=0 gone=0 | OLDfull=50905B tick=48B delta=87B alertsBytes=27995 (55.0%) | OLDobserved=48B NEW=48.0B | verify=PASS strict=FAIL | strict-only: at applied=1797209644507 true=1797209664719 (tick keeps snapshot at by design)
+poll 4: seq=2 changed=true vehiclesAt=1797209672 vehicles=278 alerts=53 alertsAt=1797209672 alertsSent=false changedVehicles=234 seen=26 gone=2 | OLDfull=50846B tick=48B delta=14851B alertsBytes=27995 (55.1%) | OLDobserved=50846B NEW=16545.9B | verify=PASS strict=FAIL | strict-only: alerts.at applied=1797209642 true=1797209672 (content-versioned by design); vehicle list order differs (applied keeps insertion order)
+poll 5: seq=2 changed=false vehiclesAt=1797209672 vehicles=278 alerts=53 alertsAt=1797209672 alertsSent=false changedVehicles=0 seen=0 gone=0 | OLDfull=50846B tick=48B delta=87B alertsBytes=27995 (55.1%) | OLDobserved=48B NEW=48.0B | verify=PASS strict=FAIL | strict-only: at applied=1797209674389 true=1797209684457 (tick keeps snapshot at by design); alerts.at applied=1797209642 true=1797209672 (content-versioned by design); vehicle list order differs (applied keeps insertion order)
+poll 6: seq=2 changed=false vehiclesAt=1797209672 vehicles=278 alerts=53 alertsAt=1797209672 alertsSent=false changedVehicles=0 seen=0 gone=0 | OLDfull=50846B tick=48B delta=87B alertsBytes=27995 (55.1%) | OLDobserved=48B NEW=48.0B | verify=PASS strict=FAIL | strict-only: at applied=1797209674389 true=1797209694430 (tick keeps snapshot at by design); alerts.at applied=1797209642 true=1797209672 (content-versioned by design); vehicle list order differs (applied keeps insertion order)
+poll 7: seq=3 changed=true vehiclesAt=1797209702 vehicles=278 alerts=53 alertsAt=1797209703 alertsSent=true changedVehicles=231 seen=26 gone=0 | OLDfull=50829B tick=48B delta=42661B alertsBytes=27995 (55.1%) | OLDobserved=50829B NEW=44355.3B | verify=PASS strict=FAIL | strict-only: vehicle list order differs (applied keeps insertion order)
+
+--- summary ---
+polls succeeded: 7/7 (failures=0)
+seq-changed transitions (excl. first poll): 2
+full snapshot bytes per poll: 50905, 50905, 50905, 50846, 50846, 50846, 50829 (mean=50868.9)
+delta bytes per changed transition: 14851, 42661 (mean=28756.0)
+alerts fraction of full message: mean 55.0% (per-poll: 55.0%, 55.0%, 55.0%, 55.1%, 55.1%, 55.1%, 55.1%)
+(a) observed-window totals: OLD(old-worker rule: full on change, tick otherwise)=152772B NEW=111998.2B ratio OLD/NEW=1.36x saved=26.7%
+    for comparability with 72b8cdef txt: OLD(full every poll)=356082B ratio vs NEW=3.18x
+(b) worst-case hourly (360 polls/hr, every poll changed): OLD meanFull*360=18312789B = 18.313 MB/hr
+    NEW (meanDelta+meanFullChanged/30)*360=10962210B = 10.962 MB/hr
+    ratio OLD/NEW worst-case=1.67x saved=40.1%
+(c) verify per poll: poll1=PASS poll2=PASS poll3=PASS poll4=PASS poll5=PASS poll6=PASS poll7=PASS
+    strict deep-equal (incl. at/alerts.at/order): poll1=PASS poll2=FAIL poll3=FAIL poll4=FAIL poll5=FAIL poll6=FAIL poll7=FAIL
+finished: 2026-12-14T00:55:04.499Z

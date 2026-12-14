@@ -1,0 +1,103 @@
+{
+ "meta": {
+  "runId": "2026-12-14T11-30-44-538Z",
+  "seed": "333",
+  "theme": "light",
+  "base": "http://127.0.0.1:8794",
+  "atSim": "2026-12-14T17:07:00.000Z",
+  "mapBuilt": "2026-12-12T20:18:04.038Z",
+  "feedVersion": "Sep26-37484-25-26-20261211-135420",
+  "feedSha256": "f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3"
+ },
+ "results": [
+  {
+   "taskId": "C1",
+   "personaLabel": "Daily commuter",
+   "prompt": "At Sheridan Blvd & W 35th Ave (stop 16468), read the next departure — which route, and at what time?",
+   "finishLine": "Name the next departure's time for its route and direction.",
+   "verdict": "wrong",
+   "reason": null,
+   "answer": "10:32",
+   "expected": {
+    "tripId": "116066243",
+    "routeId": "51",
+    "routeName": "51",
+    "direction": "0",
+    "headsign": "US36 & Sheridan",
+    "seconds": 37557,
+    "clock": "10:25",
+    "serviceDate": "20261214"
+   },
+   "detail": {
+    "verdict": "wrong",
+    "taskId": "C1",
+    "kind": "next-departure",
+    "severity": "false information",
+    "diffSeconds": 363,
+    "expected": {
+     "tripId": "116066243",
+     "routeId": "51",
+     "routeName": "51",
+     "direction": "0",
+     "headsign": "US36 & Sheridan",
+     "seconds": 37557,
+     "clock": "10:25",
+     "serviceDate": "20261214"
+    },
+    "got": "10:32"
+   },
+   "severity": "false information",
+   "notes": [
+    "page errors: Failed to fetch | Failed to fetch | Failed to fetch"
+   ],
+   "trace": [
+    {
+     "n": 1,
+     "action": "open the map",
+     "note": "390x844, light, clock held at 2026-12-14T17:07:00.000Z",
+     "screenshot": "shots/C1-s01-open.png",
+     "url": "http://127.0.0.1:8794/?theme=light",
+     "elapsedMs": 4368,
+     "walkthrough": {
+      "willTry": "start from the whole map",
+      "willNotice": "the map with search on top",
+      "willAssociate": "search is how a rider names a place/route",
+      "willSeeProgress": "the map is drawn",
+      "thinkAloud": "I just opened the map."
+     }
+    },
+    {
+     "n": 2,
+     "action": "search “16468”",
+     "note": "chose “Sheridan Blvd & W 35th Ave, Stop 16468, Northbound”",
+     "screenshot": "shots/C1-s02-search.png",
+     "url": "http://127.0.0.1:8794/?theme=light",
+     "elapsedMs": 5367,
+     "walkthrough": {
+      "willTry": "look for stop 16468 to read its next departure",
+      "willNotice": "the search box at the top (“Search routes, stations, stops”)",
+      "willAssociate": "the result whose words match what was typed",
+      "willSeeProgress": "a results list opens under the box",
+      "thinkAloud": "I'll search for stop 16468."
+     }
+    },
+    {
+     "n": 3,
+     "action": "read the stop card",
+     "note": "card rows: 51 to US36 & Sheridan 10:32am, 11:02am",
+     "screenshot": "shots/C1-s03-card.png",
+     "url": "http://127.0.0.1:8794/?theme=light#16.5/39.766260/-105.053140",
+     "elapsedMs": 7535,
+     "walkthrough": {
+      "willTry": "read the soonest row for my route",
+      "willNotice": "the “Next departures” rows on the card",
+      "willAssociate": "the row whose chip is my route",
+      "willSeeProgress": "departure clocks are listed",
+      "thinkAloud": "At Sheridan Blvd & W 35th Ave, which bus/train is next?"
+     }
+    }
+   ],
+   "seconds": 8
+  }
+ ]
+}
