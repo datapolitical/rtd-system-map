@@ -2192,8 +2192,13 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         const point = where.get(to);
         for (const o of live(k0).filter((x) => !inRing.has(x))) {
           let path = o.st.path;
-          if (o.a === k0) { path = ledTo(path, 0, point); o.a = to; }
-          if (o.b === k0) { path = ledTo(path, 1, point); o.b = to; }
+          // Move only an edge whose path really ends at this corner: a split's
+          // retained fragment stays registered at its old far corner although
+          // its path ends at the cut, and leading that end on would stretch it
+          // across the rest of its street (#451 review).
+          const here = where.get(k0);
+          if (o.a === k0 && (!here || dist(path[0], here) <= 1.5)) { path = ledTo(path, 0, point); o.a = to; }
+          if (o.b === k0 && (!here || dist(path.at(-1), here) <= 1.5)) { path = ledTo(path, 1, point); o.b = to; }
           o.st = { ...o.st, path };
           o.len = length(path);
           at.set(to, [...(at.get(to) ?? []), o]);
@@ -2211,57 +2216,102 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
     };
     for (const r of keep.flat()) {
       const dropped = drop.filter((side) => beside(r.o, side)).flat().map((x) => x.o);
-      const routes = routesOf(dropped);
-      if (!routes.length) continue;
-      const all = [...new Set([...String(r.o.st.routes).split(' '), ...routes])];
+      if (!dropped.length) continue;
+      const own = String(r.o.st.routes).split(' ');
       const cls = CLASS_ORDER[Math.max(rank(r.o), top)];
-      // The dropped routes are carried only over the stretch they ran beside this street
-      // (#451: a route meeting a long trunk at its end was drawn along the whole trunk).
-      // Covered points give that stretch; split the kept street there so pieces outside
-      // it keep their own routes alone.
-      const along = [];
-      for (const o of dropped) for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= slim + snap) along.push(hit.along); }
-      along.sort((a, b) => a - b);
-      const total = r.o.len;
-      // Runs of covered points separated by a gap: carry over each run, not between runs.
+      // Each dropped route is carried only over the stretch its own side ran beside this
+      // street (#451: a route meeting a long trunk at its end was drawn along the whole
+      // trunk; and a carried set pooled over every dropped side spreads a route that ran
+      // beside one side onto another side's stretch). Covered points give that stretch;
+      // split the kept street there so pieces outside it keep their own routes alone.
       const reachPx = slim + snap;
-      const runs = [];
-      for (const a of along) {
-        const lo = Math.max(0, a - reachPx), hi = Math.min(total, a + reachPx);
-        if (!runs.length || lo - runs.at(-1)[1] > reachPx) runs.push([lo, hi]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], hi);
+      const total = r.o.len;
+      // A dropped side of this strip lies within `fold` of the kept streets (the strip gate
+      // above), so its covered stretch on this street is measured at that reach, not the
+      // slim strip's: a bowed side nine pixels off a street it shares is beside it all the
+      // way (#451 strip test; the fold step's own wording). A route whose side only meets
+      // this street at its end still covers only that end.
+      const coverReach = Number.isFinite(fold) ? fold : reachPx;
+      const cover = new Map();
+      const ptsByRoute = new Map();
+      for (const o of dropped) for (const route of String(o.st.routes).split(' ')) {
+        // Without a source guide for this route the ordinary pooled carry stands
+        // (the guide branches above likewise fire only with guidance). With one, the
+        // covered stretch is measured from the route's own source points: where the
+        // route itself runs beside this street, not merely where the dropped side
+        // of it happens to project.
+        if (guides && !guides.has(route)) continue;
+        const pts = ptsByRoute.get(route) ?? [];
+        const source = guides?.get(route) ?? [o.st.path];
+        for (const path of source) for (const pt of resample(path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= coverReach) pts.push(hit.along); }
+        ptsByRoute.set(route, pts);
       }
-      const cuts = [...new Set([0, ...runs.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
-      const covered = (mid) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6);
-      if (cuts.length <= 2 || runs.some(([lo, hi]) => lo <= 1 && hi >= total - 1)) {
-        r.o.st = { ...r.o.st, routes: all.join(' '), n: Math.max(r.o.st.n ?? 0, all.length), cls };
+      for (const [route, pts] of ptsByRoute) {
+        pts.sort((a, b) => a - b);
+        const runs = [];
+        for (const a of pts) {
+          // The covered stretch is where this route's own points project onto the street,
+          // merged across a gap of up to the fold reach (a bow's apex may fall outside
+          // the reach while both its feet are within it). No widening past the points:
+          // a route that only meets a long street at its end covers only that end (#451).
+          if (!runs.length || a - runs.at(-1)[1] > coverReach) runs.push([a, a]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], a);
+        }
+        cover.set(route, runs);
+      }
+      // Split only where a carried route's covered stretch is a proper part of this street
+      // (for separate dropped sides, cover over each side's own points *without* the
+      // widening, so holes between separate touches stay uncarried); a route beside the
+      // street all the way, or a bow whose every point lies within the fold reach, keeps
+      // the ordinary pooled carry over the whole piece (#451). Pieces outside every
+      // covered run keep this street's own routes alone.
+      const meetsEndOnly = (runs) => {
+        if (!runs.length) return false;
+        const gaps = [runs[0][0], total - runs.at(-1)[1], ...runs.slice(1).map((r, i) => r[0] - runs[i][1])];
+        return gaps.some((g) => g > coverReach);
+      };
+
+      const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x))])];
+      const partial = [...cover.entries()].filter(([, runs]) => meetsEndOnly(runs));
+      if (!partial.length) {
+        r.o.st = { ...r.o.st, routes: pooled.join(' '), n: Math.max(r.o.st.n ?? 0, pooled.length), cls };
         continue;
       }
+      const allRuns = [...cover.values()].flat();
+      // Unguided dropped routes keep the pooled carry on every piece: splitting a
+      // guided route must not erase a route that had no guide to measure (#451 review).
+      const unguided = guides ? routesOf(dropped).filter((x) => !guides.has(x)) : [];
+      const carried = (mid) => [...unguided, ...[...cover.entries()].filter(([, runs]) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6)).map(([route]) => route)];
+      const cuts = [...new Set([0, ...allRuns.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
       const pieces = [];
       for (let i = 0; i + 1 < cuts.length; i++) {
         if (cuts[i + 1] - cuts[i] < 0.5) continue;
-        const has = covered((cuts[i] + cuts[i + 1]) / 2);
-        pieces.push({ from: cuts[i], to: cuts[i + 1], routes: has ? all : String(r.o.st.routes).split(' '), has });
+        const here = carried((cuts[i] + cuts[i + 1]) / 2);
+        pieces.push({ from: cuts[i], to: cuts[i + 1], routes: [...new Set([...own, ...here])], has: here.length > 0 });
       }
-      if (!pieces.length) continue;
-      // Every piece is sliced from the street as it was: the first piece replaces
-      // r.o.st, so slicing later pieces from it would cut beyond its new end (#629 review).
-      const orig = r.o.st;
+      if (!pieces.length || pieces.every((p) => p.routes.length === own.length)) continue;
+      if (pieces.length === 1) {
+        r.o.st = { ...r.o.st, routes: pieces[0].routes.join(' '), n: Math.max(r.o.st.n ?? 0, pieces[0].routes.length), cls: pieces[0].has ? cls : r.o.st.cls };
+        continue;
+      }
       const ends = [r.o.a];
-      for (let i = 1; i < pieces.length; i++) { const k = `split:${splitN++}`; ends.push(k); where.set(k, pointAlong(orig.path, pieces[i].from)); }
+      for (let i = 1; i < pieces.length; i++) { const k = `split:${splitN++}`; ends.push(k); where.set(k, pointAlong(r.o.st.path, pieces[i].from)); }
       ends.push(r.o.b);
+      const wholePath = r.o.st.path;
+      const orig = r.o.st;
       pieces.forEach((piece, i) => {
-        const st = { ...orig, routes: [...new Set(piece.routes)].join(' '), n: Math.max(orig.n ?? 0, piece.routes.length), cls: piece.has ? cls : orig.cls, path: partOf(orig.path, piece.from, piece.to) };
+        const st = { ...orig, routes: [...new Set(piece.routes)].join(' '), n: Math.max(orig.n ?? 0, piece.routes.length), cls: piece.has ? cls : orig.cls, path: partOf(wholePath, piece.from, piece.to) };
+        const edge = i === 0 ? r.o : { st, a: ends[i], b: ends[i + 1], len: length(st.path) };
+        held.add(edge);
         if (i === 0) {
+          // Register the retained edge at the first cut as well, so junctions there
+          // see it. Its own far end stays the street's old end: repointing it at
+          // the cut changes how later rings traverse this street and lets a strip
+          // at the far junction take a street arm away entirely (measured: route
+          // 206's Boulder arm, #451 review). Later fragments register once, via
+          // add() above, with no duplicate entry at their start corner.
+          at.set(ends[1], [...(at.get(ends[1]) ?? []), r.o]);
           r.o.st = st; r.o.len = length(st.path);
-          // The reused edge now ends at the first split corner, not its old end:
-          // move its adjacency registration to match, or later rings read a
-          // shortcut to the old corner and miss the new junction.
-          if (r.o.b !== ends[1]) {
-            at.set(r.o.b, (at.get(r.o.b) ?? []).filter((o) => o !== r.o));
-            r.o.b = ends[1];
-            at.set(r.o.b, [...(at.get(r.o.b) ?? []), r.o]);
-          }
-        } else { const edge = { st, a: ends[i], b: ends[i + 1], len: length(st.path) }; edges.push(edge); add(edge); }
+        } else { edges.push(edge); add(edge); }
       });
     }
     for (const r of drop.flat()) gone.add(r.o);
