@@ -1689,7 +1689,9 @@ knows nothing about a station, a platform or a line
 
 Union Station and Peoria have more than one group in RTD's feed today. The build
 reports every station it marks at more than one group, so a change in RTD's
-data shows in the build's output instead of going unnoticed.
+data shows in the build's output instead of going unnoticed. At zoom 15–16.6
+Union Station's line letters stay in one row per group rather than one
+combined row (Chris, 2026-12-14, #584; `docs/decisions/2026-12-14-584.md`).
 
 **The station's real shape.** A station is a place with a building, platforms
 and a roof, and at the zooms where it is bigger than a mark the map draws
