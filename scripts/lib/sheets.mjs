@@ -1233,7 +1233,7 @@ export function letters(lines, marks, sheet) {
         const bounds = [0, ...mine.map((m) => m.i).sort((x, y) => x - y), pts.length - 1];
         for (let g = 0; g + 1 < bounds.length; g++) {
           const [a, b] = [bounds[g], bounds[g + 1]];
-          if ((b - a) * 2 <= every * 1.5) continue;
+          if ((b - a) * 2 <= every) continue;
           const room = (p) => Math.min(...stops.map((s) => dist(s, p)), ...placed.map((s) => dist(s.at, p)), every);
           let best = -1, bestRoom = -Infinity;
           for (let i = a + 1; i < b; i++) {
