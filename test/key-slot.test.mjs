@@ -112,7 +112,7 @@ test('a settled corner covering a name or a mark is not kept', () => {
 
 test('main.js scores corners with names and alert marks, as actually drawn', () => {
   const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
-  assert.match(main, /from '\.\/key-slot\.js'/, 'the corner scoring lives in key-slot.js');
+  assert.match(main, /import\('\.\/key-slot\.js'\)/, 'the corner scoring lives in key-slot.js (loaded dynamically after sheetsready)');
   assert.match(main, /keyNameLayerIds\(/, 'place and station names join the count');
   assert.match(main, /keyAlertLayerIds\(/, 'Live alert marks join the count');
   assert.match(main, /coversProtected\(scores/, 'a corner the map has slid a name or mark under is given up on settling');

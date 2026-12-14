@@ -18,3 +18,11 @@
 /tiles/*.pmtiles
   Content-Type: application/octet-stream
   Cache-Control: public, max-age=31536000, immutable
+
+# JS modules: the first-frame set is preloaded from index.html; deferred modules
+# (live.js, panel/, search/, pick/say/key/locate/faults) load after sheetsready
+# or on use, so they must not ride the same Link/preload as maplibre-gl. No
+# Link header here preloads JS: index.html's modulepreload list is the only
+# preload, and it holds only what the opening frame draws.
+/js/*
+  Cache-Control: public, max-age=0, must-revalidate

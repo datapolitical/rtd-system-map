@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, sizeMarkers, pillEdge, pillHalf, markerOrder, soonestEach, compass, arrival, goList, MARKER_TEXT, restVehicles, stopGrid, nearestStopsIn, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
+import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, sizeMarkers, pillEdge, pillHalf, markerOrder, soonestEach, compass, arrival, goList, MARKER_TEXT, riderStop, restVehicles, stopGrid, nearestStopsIn, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
 import { readView, writeView, withMode } from '../public/js/sheets/address.js';
 
 const here = [-104.9903, 39.7392];
@@ -113,13 +113,13 @@ test('bus tiers take their colour slot from the data: busiest first, ties by nam
 
 const mark = (id, route, bearing) => ({ ...veh(id, route, [0, 0], bearing), at: [Number(id.slice(1)) || 0, 0] });
 
-test('markers: the first of the list is the large one, the rest small', () => {
+test('markers: every vehicle is one size (#535)', () => {
   const drawn = sizeMarkers([mark('a', '16', 0), mark('b', '15L', 0), mark('c', '15L', 0)]);
-  assert.deepEqual(drawn.map((b) => [b.route, b.size]), [['16', MARKER_TEXT.mine], ['15L', MARKER_TEXT.rest], ['15L', MARKER_TEXT.rest]]);
-  assert.ok(MARKER_TEXT.mine > MARKER_TEXT.rest);
+  assert.deepEqual(drawn.map((b) => [b.route, b.size]), [['16', 12], ['15L', 12], ['15L', 12]]);
+  assert.equal(MARKER_TEXT.mine, MARKER_TEXT.rest); assert.equal(MARKER_TEXT.rest, MARKER_TEXT.other);
   const data = bubbleData(drawn).features.map((f) => f.properties);
-  assert.deepEqual(data.map((p) => p.size), [13, 11, 11], 'the number\'s size goes to the map with each marker');
-  assert.ok(data[1].tip < data[0].tip, 'a small marker has a small pointer');
+  assert.deepEqual(data.map((p) => p.size), [12, 12, 12], 'the number\'s size goes to the map with each marker');
+  assert.ok(data.every((p) => p.tip === data[0].tip), 'every marker has the same pointer size');
   // The layer multiplies the offset by the pointer's size: on screen it must sit just beyond that marker's own edge.
   for (const p of data) assert.ok(Math.abs(-p.tipOff[1] * p.tip - (pillEdge(p.text, 0, p.size) + 3 * p.tip)) < 1e-9);
 });
@@ -147,17 +147,17 @@ test('a marker is drawn with its route number inside and its pointer beyond its 
   assert.ok(f.properties.tipOff[1] < -pillHalf('15L')[1], 'the pointer sits beyond the marker\'s edge on its heading side');
 });
 
-test('every other vehicle of the feed gets a smaller marker (full colour) keeping its heading pointer, off screen too: there is no view test and no cap (#524)', () => {
+test('every other vehicle of the feed gets a same-size marker (full colour) keeping its heading pointer, off screen too: there is no view test and no cap (#524, #535)', () => {
   const vs = [veh('a', '10', north(300), 180), veh('b', '20', north(900), 0), veh('c', '30', north(200), 90), veh('d', '40', north(5000), 0)];
   const out = restVehicles({ vehicles: vs, taken: new Set(['a']) });
   assert.deepEqual(out.map((b) => b.id), ['b', 'c', 'd'], 'every vehicle that has no main marker, the far one too');
   assert.ok(out.every((b) => b.rest && b.bearing != null), 'secondary markers keep their known heading (#524)');
   const [m] = sizeMarkers(out);
   assert.equal(m.size, MARKER_TEXT.other);
-  assert.ok(MARKER_TEXT.other < MARKER_TEXT.rest);
+  assert.equal(MARKER_TEXT.other, MARKER_TEXT.mine, 'a rest marker is the same size as the first (#535)');
   const f = bubbleData([m]).features[0].properties;
   assert.equal(f.rest, true);
-  assert.equal(f.bearing, 0, 'the smaller marker still points the way the vehicle is going');
+  assert.equal(f.bearing, 0, 'the same-size marker still points the way the vehicle is going');
   assert.ok(!/undefined|NaN/.test(f.label), 'a secondary marker\'s label has no time to print');
 });
 
@@ -169,4 +169,22 @@ test('the stop grid finds the same nearest stops as scanning every stop (#469)',
     assert.deepEqual(nearestStopsIn(grid, at).map((x) => x.id), nearestStops(stops, at).map((x) => x.id));
   }
   assert.deepEqual(nearestStopsIn(grid, [-100, 30]), [], 'nothing near, nothing found');
+});
+
+test('gold ring: only a vehicle predicted at the rider\'s one clear stop (#535)', () => {
+  assert.equal(riderStop([{ id: 7, dist: 40 }, { id: 8, dist: 900 }]), '7', 'one stop clearly nearest');
+  assert.equal(riderStop([{ id: 7, dist: 40 }]), '7');
+  assert.equal(riderStop([{ id: 7, dist: 40 }, { id: 8, dist: 90 }]), null, 'ambiguous between two stops: no gold');
+  assert.equal(riderStop([{ id: 7, dist: 500 }]), null, 'no stop close by: no gold');
+  assert.equal(riderStop([]), null);
+  const list = [
+    { id: 'a', route: '52', at: [0, 0], bearing: 0, minutes: 2, est: false, stop: '7' },
+    { id: 'b', route: '15', at: [0, 0], bearing: 0, minutes: 3, est: false, stop: '8' },
+    { id: 'c', route: '0', at: [0, 0], bearing: 0, minutes: 4, est: true, stop: null },
+    { id: 'd', route: '20', at: [0, 0], bearing: null, rest: true, stop: '7' },
+  ];
+  const drawn = sizeMarkers(list, '7');
+  assert.deepEqual(drawn.map((b) => b.gold), [true, false, false, false], 'predicted at the rider stop only; estimate and rest never gold');
+  assert.deepEqual(bubbleData(drawn).features.map((f) => f.properties.gold), [true, false, false, false]);
+  assert.ok(sizeMarkers(list).every((b) => !b.gold), 'no clear stop (null): no gold anywhere');
 });

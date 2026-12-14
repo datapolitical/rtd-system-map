@@ -178,6 +178,30 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   let priorPos = new Map(), pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
+  // A restored Live (the address's mode, turned on before the map has drawn) must not parse
+  // its data ahead of the first frame: on a return visit the service worker answers
+  // routes.geojson and every departures file at once, and parsing them on the main thread
+  // held the first render back by well over a second under throttling. Live still turns on
+  // — and its feed still starts — at once; only this data work waits, for the first render
+  // (sheetsready) and then idle time with a short bound, so the same vehicles and tiers
+  // arrive, moments later. The departures follow the routes (toggle): started together,
+  // their 257 parses queue ahead of the one routes parse the vehicles wait on. A tap
+  // after the map has drawn starts at once, as before.
+  function afterFirstRender(start) {
+    if (typeof window === 'undefined' || window.sheetsReady || typeof window.addEventListener !== 'function') return start();
+    let fired = false, fallback = null;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      clearTimeout(fallback);
+      window.removeEventListener?.('sheetsready', fire);
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => { if (on) start(); }, { timeout: 300 });
+      else if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(() => { if (on) start(); }));
+      else if (on) start();
+    };
+    fallback = setTimeout(fire, 4000); // the map never drew (no style, no tiles): Live's data still loads
+    window.addEventListener('sheetsready', fire, { once: true });
+  }
   async function loadNow() {
     nowRequest ??= (async () => {
       const base = new URL('../data/departures/', import.meta.url);
@@ -405,8 +429,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (on) {
       feed.pause(document.hidden);
       feed.start();
-      load();
-      loadNow().then(() => recomputeNow()).catch(() => {});
+      afterFirstRender(() => { load().then(() => loadNow()).then(() => recomputeNow()).catch(() => {}); });
       refresh();
       timer = setInterval(() => { feed.check(); refresh(); }, 5000);
     } else {
@@ -489,19 +512,19 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   // A route's capsule at a text size: the image is made when first needed (and again after a new style), its text drawn into it.
   let fontLoad = null;
-  function pillOf(route, text = shortRoute(route), size = LIVE_TEXT.bus) {
-    const key = `${route}|${size}`, known = pillFor.get(key);
+  function pillOf(route, text = shortRoute(route), size = LIVE_TEXT.bus, gold = false) {
+    const key = `${route}|${size}|${gold ? 'gold' : ''}`, known = pillFor.get(key);
     if (known && map.hasImage(known.name)) return known;
     if (typeof document !== 'undefined' && document.fonts && !document.fonts.check(FONT_CHECK)) {
       // The page's face is not in yet: draw nothing this round rather than a capsule in another face.
       fontLoad ??= document.fonts.load(FONT_CHECK).catch(() => {}).then(() => { fontLoad = null; pillFor = new Map(); goVersion++; if (on) refresh(); });
       return null;
     }
-    const fill = fillOf(route), ink = inkOn(fill), name = `cap-${theme()}-${size}-${fill.slice(1)}-${text}`;
+    const fill = fillOf(route), ink = inkOn(fill), name = `cap-${theme()}-${size}-${fill.slice(1)}-${text}${gold ? '-gold' : ''}`;
     try {
       const ratio = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 2)));
       const isRail = routes?.get(route)?.mode === 'rail';
-      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c,
+      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size, ...(gold ? { ring: '#caa116' } : {}) }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c,
         dot: `dot-${isRail ? 'r' : 'b'}-${theme()}-${fill.slice(1)}`, ...(isRail ? {} : { dotHeading: `dot-heading-${theme()}-${fill.slice(1)}` }) }; })();
       if (!map.hasImage(name)) map.addImage(name, made.c.data, { pixelRatio: made.c.pixelRatio });
       const r = isRail ? DOT.rail : DOT.bus, dotTheme = isRail ? 'light' : theme();
@@ -610,7 +633,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       // bubbleData hands over fresh records. Decorate those in place, as Live does,
       // instead of copying every feature and property object a second time.
       for (const f of data.features) {
-        const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size);
+        const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size, !!f.properties.gold);
         if (!made) continue;
         const bearing = f.properties.bearing;
         Object.assign(f.properties, { pill: made.name, text }, bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh]));

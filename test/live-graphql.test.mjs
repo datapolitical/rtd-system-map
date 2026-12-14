@@ -13,8 +13,8 @@ test('GraphQL vehicles become the relay vehicle shape: ms timestamps, short rout
   const { at, list } = vehiclesFromTiles([[gv('1515', 'BOUND'), gv('7', '15')]], NOW);
   assert.equal(at, NOW / 1000 - 5);
   const v = vehicle(list[0]);
-  assert.deepEqual(v, { id: '1515', route: 'BOUND', trip: 'trip-1515', direction: null, lon: -104.98, lat: 39.74, bearing: 90, at: NOW / 1000 - 5, occupancy: 2, stop: 's', status: null });
-  assert.equal(list[0].length, 11, 'same columns as the public feed');
+  assert.deepEqual(v, { id: '1515', route: 'BOUND', trip: 'trip-1515', direction: null, lon: -104.98, lat: 39.74, bearing: 90, at: NOW / 1000 - 5, occupancy: 2, stop: 's', status: null, stop_sequence: null });
+  assert.equal(list[0].length, 12, 'same columns as the public feed');
 });
 
 test('a 2070 timestamp keeps the vehicle at its position and names it uncertain', () => {
