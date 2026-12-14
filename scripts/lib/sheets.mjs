@@ -3157,11 +3157,33 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // from where they run: half round it is its reach at most.
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
   const separated = [];
-  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
+  const stage = (name, list) => {
+    if (globalThis.__sheetStages) globalThis.__sheetStages[name] = list.map((st) => ({ ...st, path: st.path.map((q) => [...q]) }));
+    return list;
+  };
+  stage('drawn', drawn);
+  const tidied = (list) => {
+    const n = stage('noded', noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join), guides: guidePaths }));
+    const u = stage('unringed', unringed(n, ring));
+    const s = stage('unslivered', unslivered(u, 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides));
+    const l = stage('unlooped', unlooped(s, SIZES.busSlim, SIZES.busSpeck));
+    return stage('unjogged', unjogged(l, 3 * SIZES.busSlim));
+  };
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
-  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]), Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre)), marks, SIZES.busBridgeMetres * perMetre, walls), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  const t1 = stage('tidied1', tidied(drawn));
+  const t2 = stage('tidied2', tidied(t1));
+  const w1 = stage('walled', walled(t2, walls));
+  const pr1 = stage('pruned', pruned(w1, stub, walls));
+  const st1 = stage('straightened', straightened(pr1, SIZES.busStraight));
+  const ev1 = stage('evened', evened(st1, SIZES.busRing));
+  const ar1 = stage('arced', arced(ev1, railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]));
+  const fi1 = stage('filleted', filleted(ar1, Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre)));
+  const to1 = stage('toStations', toStations(fi1, marks, SIZES.busBridgeMetres * perMetre, walls));
+  const on1 = stage('onWalls', onWalls(to1, walls, SIZES.hallReach));
+  const un1 = stage('unstubbed', unstubbed(on1, sheet, SIZES.busTick));
+  const result = stage('gathered', gathered(un1, sheet, SIZES.busTick));
   // Restore joins only after the loop/strip cleanup: letting a new link close a strip
   // during that cleanup can move its other routes onto the wrong side. Its source ends
   // were neighbors before welding; find their final ends and keep all existing streets.
@@ -4802,8 +4824,11 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   const railIds = new Set((stations?.features ?? []).map((f) => String(f.properties.id)));
   const lat0 = streets.features.find((f) => f.geometry.type === 'LineString')?.geometry.coordinates[0][1] ?? 0;
   const endStops = (stops?.features ?? []).map((f) => ({ at: toPx(f.geometry.coordinates, sheet.zoom), routes: String(f.properties.lines ?? f.properties.routes ?? '').split(/[ ,]+/).filter(Boolean) }));
-  const { streets: tidy } = termini(busStreets(streets, sheet, walls, marks, lines, routes), endStops, 1 / metresPerPixel(lat0, sheet.zoom),
+  const busBeforeTermini = busStreets(streets, sheet, walls, marks, lines, routes);
+  if (globalThis.__sheetStages) globalThis.__sheetStages.beforeTermini = busBeforeTermini.map((st) => ({ ...st, path: st.path.map((q) => [...q]) }));
+  const { streets: tidy } = termini(busBeforeTermini, endStops, 1 / metresPerPixel(lat0, sheet.zoom),
     marks.flatMap((m) => [m.ends, ...(m.more ?? [])]), walls);
+  if (globalThis.__sheetStages) globalThis.__sheetStages.afterTermini = tidy.map((st) => ({ ...st, path: st.path.map((q) => [...q]) }));
   const turnsIn = stationWays(tidy, streets, stations, marks, endStops, sheet, walls);
   const bus = [...tidy, ...turnsIn.map(({ station, ...street }) => street)];
   // On the whole district a line's letter is under its far end's name, not on the line (names).

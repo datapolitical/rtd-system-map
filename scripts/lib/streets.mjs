@@ -823,7 +823,7 @@ const evenly = (wk) => (wk ? Array.from({ length: Math.floor((HOURS * 60) / wk) 
  * the way its buses go. `loads` is busStretches' cells per route. Returns
  * { streets, report }: report counts the graph and its loose ends.
  */
-export function buildStreets(features, loads = new Map(), { precision = 5, simplify: tolerance = 1, classOf = classOfBph, nodeMeters = NODE_METERS, places = [], stops = [], apart = new Set() } = {}) {
+export function buildStreets(features, loads = new Map(), { precision = 5, simplify: tolerance = 1, classOf = classOfBph, nodeMeters = NODE_METERS, places = [], stops = [], apart = new Set(), loops = true, merge = true } = {}) {
   const first = features.find((f) => partsOf(f.geometry).some((p) => p.length));
   if (!first) return { streets: [], report: {} };
   const { project, unproject } = projection(partsOf(first.geometry).find((p) => p.length)[0], precision);
@@ -838,7 +838,7 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
     cellsOf.set(String(route), grid);
   }
 
-  const graph = streetGraph(features, project, { tolerance: nodeMeters, cells: cellsOf, places: places.map(project), stops: stops.map(project) });
+  const graph = streetGraph(features, project, { tolerance: nodeMeters, cells: cellsOf, places: places.map(project), stops: stops.map(project), loops, merge });
   // The streets of a graph, each with `moved`: whether it has a node that
   // moved to a divided road's middle line.
   const draw = (graph, isMoved) => {
