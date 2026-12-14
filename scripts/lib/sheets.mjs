@@ -1837,6 +1837,24 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
           const swept = [Math.min(words[0], atLowest[0]) - air, Math.min(words[1], atLowest[1]) - air,
             Math.max(words[2], atLowest[2]) + air, Math.max(words[3], atLowest[3]) + air];
           const railHits = sheet.whole && pointer ? inkedClear(swept, 4) : 0;
+          // Another far end's held chip at swept scale (#682): in sheet pixels at the lowest
+          // zoom the disc's centre stands (at-base)/lowestScale from its station — its held
+          // offset does not shrink with the ground — and its radius is r/lowestScale. The
+          // candidate's own swept text box (about its pin, as a picked stop's room is) must
+          // stay clear of it; the depth of a meeting grades how badly it is covered.
+          let chipHits = 0, chipCover = 0;
+          if (chipDiscs.length) {
+            const pinLow = words.map((v, i) => pin[i % 2] + (v - pin[i % 2]) / lowestScale);
+            const chipSwept = [Math.min(words[0], pinLow[0]) - air, Math.min(words[1], pinLow[1]) - air,
+              Math.max(words[2], pinLow[2]) + air, Math.max(words[3], pinLow[3]) + air];
+            const rad = r / lowestScale;
+            for (const d of chipDiscs) {
+              if (d.mark === m) continue;
+              const centre = d.at.map((v, i) => d.base[i % 2] + (v - d.base[i % 2]) / lowestScale);
+              const gap = Math.hypot(Math.max(chipSwept[0] - centre[0], 0, centre[0] - chipSwept[2]), Math.max(chipSwept[1] - centre[1], 0, centre[1] - chipSwept[3]));
+              if (gap < rad) { chipHits++; chipCover += rad - gap; }
+            }
+          }
           const rawScore = hits * 1000 + chipHits * 1000 + chipCover * 10 + (pointer ? inkedClear(box) : inked(box)) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
           const score = rawScore + (pref && anchor !== pref ? SIDE_COST : 0);
           // The text stands clear of the arrow, which sits level with its first row.
