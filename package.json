@@ -48,7 +48,8 @@
     "check:nightly:list": "node qa/screen/findings-list.mjs",
     "check:operate": "node qa/operate/report.mjs --check",
     "report:screen": "node qa/screen/report.mjs",
-    "decisions": "node scripts/decisions.mjs"
+    "decisions": "node scripts/decisions.mjs",
+    "job:prepare": "bash scripts/job-prepare.sh"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.11.0",
