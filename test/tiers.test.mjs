@@ -219,6 +219,27 @@ test('a sole late extra tied with a diminished cohort does not shrink the weekda
   assert.deepEqual(dates.weekday.services, ['WK_CARRY']);
 });
 
+test('staggered period ends with a spanning Sunday abort nothing and draw nothing early (#357 re-review 6)', () => {
+  const calendar = [
+    'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+    'WK,1,1,1,1,1,0,0,20261213,20261218',
+    'SA,0,0,0,0,0,1,0,20261213,20261219',
+    'SU,0,0,0,0,0,0,1,20261213,20270102',
+    'SU_LONG,0,0,0,0,0,0,1,20261220,20270327',
+    'NEXT_WK,1,1,1,1,1,0,0,20270103,20270327',
+    'NEXT_SA,0,0,0,0,0,1,0,20270103,20270327',
+    'NEXT_SU,0,0,0,0,0,0,1,20270103,20270327',
+  ].join('\n');
+  const text = { 'calendar.txt': calendar, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  const early = representativeDates(text, new Date('2026-12-14T12:00:00Z'));
+  assert.deepEqual(early.saturday.services, ['SA']);
+  for (const buildDay of ['2026-12-20', '2026-12-21', '2026-12-28']) {
+    const dates = representativeDates(text, new Date(`${buildDay}T12:00:00Z`));
+    assert.ok(!dates.sunday.services.includes('NEXT_SU'), `build on ${buildDay}`);
+    assert.ok(dates.sunday.date <= '2027-01-02', `build on ${buildDay}: ${dates.sunday.date}`);
+  }
+});
+
 test('the backward pick stays in the current period when a carry-over service spans both (#357 re-review)', () => {
   const calendar = [
     'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',

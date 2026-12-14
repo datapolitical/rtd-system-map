@@ -129,12 +129,13 @@ export function representativeDates(text, today) {
   // Bounds are per kind of day, from the services that run on that kind and
   // are in effect on the build day, capped at the end of the period in
   // effect. That period ends at the end date most in-effect services
-  // share (a tie goes to the earliest such date, the safe side): a
-  // carry-over or late-starting spanning service must not extend the
-  // bound into the next period, a sole late-starting extra must not
-  // shrink it, and a same-kind extra ending early must not cut its own
-  // kind short either (the most-common-pattern rule then picks the
-  // period's typical service set).
+  // share; with no shared date, at the median in-effect end date (the
+  // middle service's end, neither the earliest extra's nor a spanning
+  // service's): a carry-over or late-starting spanning service must not
+  // extend the bound into the next period, a sole late-starting extra
+  // must not shrink it, and a same-kind extra ending early must not cut
+  // its own kind short either (the most-common-pattern rule then picks
+  // the period's typical service set).
   // A kind with no service in effect gets no forward days (end at the build
   // day); the backward search below supplies it, never the next period.
   // With nothing in effect at all, the whole feed is the fallback.
@@ -142,7 +143,10 @@ export function representativeDates(text, today) {
     if (!inEffect.length) return feedEnd;
     const counts = new Map();
     for (const c of inEffect) counts.set(c.end_date, (counts.get(c.end_date) ?? 0) + 1);
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0];
+    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    if (ranked.length === 1 || ranked[0][1] > ranked[1][1]) return ranked[0][0];
+    const ends = inEffect.map((c) => c.end_date).sort();
+    return ends[Math.floor((ends.length - 1) / 2)];
   })();
   const kindBounds = (kind) => {
     const runs = inEffect.filter((c) => KINDS[kind].some((d) => c[WEEKDAY_FIELDS[d]] === '1'));
