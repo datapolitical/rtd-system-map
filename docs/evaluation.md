@@ -101,6 +101,43 @@ Commit a dated card in `scorecards.md` and a durable PR/CI evidence artifact.
 Scratch files alone are not a handoff artifact. See the current coverage
 inventory in [qa/evaluation](../qa/evaluation/README.md).
 
+## One command, one verdict
+
+`npm run evaluate -- --url <preview>` runs the checks this repo already has and
+reconciles their results into the rubric in DESIGN.md ("Design review rubric"):
+the Accurate, Legible and Smooth gates and all ten rows, each `pass`, `fail` or
+`unmeasured`, with its worst example and a link to its evidence.
+
+```sh
+npm run evaluate -- --url http://127.0.0.1:8788   # browser tier
+npm run evaluate -- --cheap                      # no browser
+npm run evaluate -- --cheap --only tests,sheet-audit
+npm run evaluate -- --url URL --with drawn-checks,accuracy
+```
+
+- The cheap tier is the no-browser one: unit tests, the sheet audit, the screen
+  data families and their pins, and the recall score. The browser tier adds the
+  evidence collector, the accessibility check and the interaction check.
+  `--only` and `--skip` name checks; `--with` adds optional ones. Every report
+  says which tier ran and lists what it could not see.
+- The unmeasured list comes from one source,
+  `qa/evaluation/rubric.mjs`, which `qa/evaluation/run.mjs` also reads: the two
+  collectors cannot disagree silently.
+- It writes `qa/.scratch/evaluation/verdict/evaluate.json` and `evaluate.md`
+  (or `--out`), with a fingerprint of the build (commit, data hashes and
+  evaluator code). It exits nonzero on a failed gate or a missed or raised data
+  pin.
+- It never invents the rubric's 0-3 row scores. A row stays `unmeasured` unless
+  a check covers the whole row or a review card (`--card FILE`) judged it; a
+  failed check caps it at `fail`. A card is JSON:
+  `{"reviewer": "...", "rows": {"Useful": {"verdict": "pass", "worst": "..."}}}`.
+  An unmeasured applicable gate or row prevents an overall pass.
+- A deliberately corrupted build flips the Accurate gate: the sheet audit
+  (`qa/evaluation/build-audit.mjs`) reads every drawing against the
+  pre-drawing data, and a deleted station is a `missing-station` finding. The
+  `stray-stop` 12-pixel envelope stays a diagnostic, not a gate, until it is
+  triaged.
+
 ## The screen suite
 
 `qa/screen/` judges the map by what a rider's phone shows, and by the data behind
