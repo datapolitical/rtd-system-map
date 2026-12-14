@@ -48,7 +48,17 @@ try {
   steps.push({ n: 2, action: 'zoom to 10.5: A line runs west to Union Station (see PNG)', png: 'step2-corridor.png' });
   // Step 3: tap Union Station.
   await go(15, UNION.at);
-  const pt = await page.evaluate(([lon, lat]) => { const p = window.sheetsMap.project([lon, lat]); return { x: p.x, y: p.y }; }, UNION.at);
+  const pt = await page.evaluate(([lon, lat]) => {
+    const m = window.sheetsMap;
+    // Tap the Union Station feature as drawn, not RTD's survey point for it: the sheet's
+    // mark sits beside that point, and a tap beside the mark opens nothing (job 1030).
+    const box = m.project([lon - 0.005, lat + 0.003]);
+    const feats = m.queryRenderedFeatures([box, m.project([lon + 0.005, lat - 0.003])], { layers: m.getStyle().layers.map((l) => l.id).filter((id) => id.startsWith('station-')) });
+    const f = feats.find((x) => /union/i.test(x.properties?.name ?? '')) ?? feats[0];
+    const p = f ? f.geometry.coordinates : [lon, lat];
+    const q = m.project(p);
+    return { x: q.x, y: q.y };
+  }, UNION.at);
   // A tap can land before that zoom's station layer has drawn; retry until the card answers,
   // so a harness race is never read as a map verdict (#333 rerun, mac-job 1029).
   for (let tap = 0; tap < 6; tap++) {
