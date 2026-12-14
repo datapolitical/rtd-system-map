@@ -43,7 +43,7 @@ export function liveFeed(url, { changed = () => {}, Socket = globalThis.WebSocke
         const badRows = (xs) => !Array.isArray(xs) || !xs.every(Array.isArray);
         if (m?.v !== SCHEMA || !Number.isFinite(m.at) || (!state && m.kind !== 'tick') ||
             (state && m.kind === 'snapshot' && m.vehicles != null && (!(m.vehicles.at > 0) || badRows(m.vehicles.list))) ||
-            (m.kind === 'update' && (badRows(m.changed ?? []) || (m.gone != null && !Array.isArray(m.gone))))) {
+            (m.kind === 'update' && (badRows(m.changed ?? []) || badRows(m.seen ?? []) || (m.gone != null && !Array.isArray(m.gone))))) {
           incompatible = true;
           changed();
           return;

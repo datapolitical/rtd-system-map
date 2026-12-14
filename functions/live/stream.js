@@ -15,6 +15,10 @@ export function onRequest({ request, env }) {
   const room = env.LIVE_ROOM.get(env.LIVE_ROOM.idFromName('rtd'));
   // A page with only a stop's or a station's card open asks for that (`?for=card`): it is sent
   // its stops' predictions, not the vehicles.
-  const card = new URL(request.url).searchParams.get('for') === 'card';
-  return room.fetch(new Request(`https://live-room.internal/stream${card ? '?for=card' : ''}`, request));
+  const q = new URL(request.url).searchParams;
+  const card = q.get('for') === 'card';
+  const gz = q.get('gz') === '1'; // page advertises it can gunzip binary frames (#544)
+  const params = new URLSearchParams(card ? { for: 'card' } : {});
+  if (gz) params.set('gz', '1');
+  return room.fetch(new Request(`https://live-room.internal/stream${params.size ? `?${params}` : ''}`, request));
 }
