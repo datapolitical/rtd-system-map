@@ -5135,7 +5135,21 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         // ending together keep their row's spacing, centred on the station, so
         // no chip stacks on another (#536).
         const rc = [row.reduce((s, x) => s + x.at[0], 0) / row.length, row.reduce((s, x) => s + x.at[1], 0) / row.length];
-        const at = m.end ? [attachment.center[0] + b.at[0] - rc[0], attachment.center[1] + b.at[1] - rc[1]] : b.at;
+        let at = m.end ? [attachment.center[0] + b.at[0] - rc[0], attachment.center[1] + b.at[1] - rc[1]] : b.at;
+        if (m.end && row === place.letters && row.length) {
+          // Centring the row on the station can put it across the name's own text, which
+          // starts just past the bar (#547: the hub read "on Station"). A letter never
+          // covers its name: where the centred row would, the row stays where the name
+          // was scored with it, under the text. The name does not move.
+          const r = SIZES.nameLetter[sheet.id];
+          const tall = place.box[3] - place.box[1] - (2 * r + 5);
+          const text = [place.box[0], place.box[1], place.box[2], place.box[1] + tall];
+          const over = row.some((x) => {
+            const c = [attachment.center[0] + x.at[0] - rc[0], attachment.center[1] + x.at[1] - rc[1]];
+            return c[0] + r > text[0] && c[0] - r < text[2] && c[1] + r > text[1] && c[1] - r < text[3];
+          });
+          if (over) at = b.at;
+        }
         const d = at.map((v, i) => v - attachment.center[i]);
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };

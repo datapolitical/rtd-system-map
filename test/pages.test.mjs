@@ -51,9 +51,10 @@ test('the front page asks at once for what its opening view needs, and only that
   // zooms the map drew it from (data-early, scripts/poster.mjs), and no sheet's whole drawing.
   assert.ok(!preloads.some((p) => /^\/data\/sheet-/.test(p)), 'no sheet is fetched whole');
   const early = JSON.parse((read('').match(/<div id="poster"[^>]*\sdata-early="([^"]*)"/)?.[1] ?? '{}').replaceAll('&quot;', '"'));
-  const { tileZooms } = await import('../public/js/sheets/style.js');
+  const { DRAWINGS, drawingTileZooms } = await import('../public/js/sheets/style.js');
   assert.deepEqual(Object.keys(early).sort(), ['ground', `sheet-${SHEETS[OPENING].id}`], 'the opening sheet and the ground');
-  assert.equal(early[`sheet-${SHEETS[OPENING].id}`], tileZooms(OPENING).maxzoom, 'the opening sheet\'s tiles');
+  const opening = DRAWINGS.find((d) => d.id === SHEETS[OPENING].id && d.zoom === SHEETS[OPENING].zoom);
+  assert.equal(early[`sheet-${SHEETS[OPENING].id}`], drawingTileZooms(opening).maxzoom, 'the opening sheet\'s tiles');
   // Every module the page's script imports, so none waits for the one that names it.
   const main = fs.readFileSync(path.join(PUBLIC, 'js/sheets/main.js'), 'utf8');
   for (const [, from] of main.matchAll(/^import .* from '([^']+)';$/gm)) {

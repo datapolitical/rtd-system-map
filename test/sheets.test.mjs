@@ -2054,6 +2054,44 @@ test('chips of lines ending together at one station are spaced, not stacked on t
   assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1 && Math.abs((a.properties.px[1] + b.properties.px[1]) / 2) < 1, 'the pair is centred on the station');
 });
 
+test('a station\'s own letters never cover its name: the row moves, the name stays (#547)', () => {
+  // Seven lines ending together at a terminus, arriving diagonally: the name is set
+  // beside the bar and the row of letters is centred on the station, which put the
+  // row across the name's first letters ("…on Station" at the opening view).
+  const opens = SHEETS.find((s) => s.opens);
+  const o = toPx([-105, 39.75], opens.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], opens.zoom);
+  const routesAll = ['A', 'B', 'G', 'N', 'C', 'E', 'W'].map((route, i) =>
+    line({ mode: 'rail', route, color: '#57C1E9', slot: i - 3 }, [ll(-260, 260), ll(0, 0)]));
+  const drawn = drawSheet({
+    routes: all(routesAll),
+    stations: all([
+      point({ id: 1, name: 'Terminal Station', served: true, lines: 'A B G N C E W', end: true }, ll(0, 0)),
+      point({ id: 2, name: 'Southwest End', served: true, lines: 'A B G N C E W' }, ll(-260, 260)),
+    ]),
+    streets: all([]), terminals: null, stops: all([]),
+  }, opens, { continuous: true }).features;
+  const name = drawn.find((f) => f.properties.shape === 'name' && f.properties.id === 1 && !f.properties.alt && !f.properties.railAlt);
+  assert.ok(name, 'the terminus is named');
+  const chips = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.small && f.properties.nid === name.properties.nid && !f.properties.railAlt);
+  assert.deepEqual(chips.map((f) => f.properties.route).sort(), ['A', 'B', 'C', 'E', 'G', 'N', 'W'], 'every ending line keeps its letter');
+  // The name's own text: its measured box's top slice (the row of letters hangs below it),
+  // as wide as the longest of its rows.
+  const size = name.properties.minor ? SIZES.nameMinor : SIZES.name[opens.id];
+  const r = SIZES.nameLetter[opens.id];
+  const [bx0, by0] = String(name.properties.bx).split(',').map(Number);
+  const wide = Math.max(...String(name.properties.text).split('\n').map((t) => t.length)) * size * 0.58;
+  const tall = String(name.properties.text).split('\n').length * size * 1.12;
+  const text = [bx0, by0, bx0 + wide + 4, by0 + tall];
+  const base = toPx(name.geometry.coordinates, opens.zoom);
+  for (const f of chips) {
+    const at = toPx(f.geometry.coordinates, opens.zoom);
+    const centre = f.properties.px ? [at[0] + f.properties.px[0] - base[0], at[1] + f.properties.px[1] - base[1]] : [at[0] - base[0], at[1] - base[1]];
+    const over = centre[0] + r > text[0] && centre[0] - r < text[2] && centre[1] + r > text[1] && centre[1] - r < text[3];
+    assert.ok(!over, `letter ${f.properties.route} at ${centre.map((v) => v.toFixed(1))} covers the name's text ${text.map((v) => v.toFixed(1))}`);
+  }
+});
+
 test('a district name wraps without losing words when its halo would sweep over unrelated rail', () => {
   const whole = SHEETS.find((s) => s.whole);
   const o = toPx([-105, 39.75], whole.zoom);
