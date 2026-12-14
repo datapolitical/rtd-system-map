@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { DRAWINGS, drawingTileZooms } from '../public/js/sheets/style.js';
-import { tileZoomProblems } from '../scripts/lib/tile-zooms.mjs';
+import { staleTiles, tileZoomProblems } from '../scripts/lib/tile-zooms.mjs';
 
 const zoomsOf = (drawing) => {
   const { minzoom, maxzoom } = drawingTileZooms(drawing);
@@ -52,6 +52,49 @@ test('wide drawings are cut a level finer so no wide band overzooms two levels (
     assert.equal(maxzoom, expected, `drawing ${drawing.id} (z${drawing.zoom})`);
   }
   assert.equal(drawingTileZooms(DRAWINGS[0]).maxzoom, 9);
+});
+
+async function dataFolder(t, { omit = null } = {}) {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'data-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const drawing of DRAWINGS) {
+    for (const suffix of ['', '-routes']) {
+      const name = `sheet-${drawing.id}${suffix}.geojson`;
+      if (name !== omit) await writeFile(path.join(root, name), '{}');
+    }
+  }
+  return root;
+}
+
+test('dev recuts only when tiles are stale against drawingTileZooms and data is on hand to cut from', async (t) => {
+  const root = await build();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const data = await dataFolder(t);
+  assert.deepEqual(await staleTiles(root, data), { stale: false, problems: [] });
+  // The z12 blank: sheet-2 cut only to z11 (the pre-#530 cut) while the style
+  // advertises maxzoom 12. Serving that silently blanks zooms 12.0-12.9.
+  const at12 = DRAWINGS.find((d) => d.zoom === 12);
+  await rm(path.join(root, `sheet-${at12.id}`, '12'), { recursive: true });
+  const stale = await staleTiles(root, data);
+  assert.equal(stale.stale, true);
+  assert.ok(stale.problems.some((p) => p.includes(`public/tiles/sheet-${at12.id} `)), stale.problems.join(' | '));
+});
+
+test('dev does not recut a fresh checkout that has no built drawings to cut from', async (t) => {
+  const root = await build();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const data = await dataFolder(t, { omit: 'sheet-2.geojson' });
+  await rm(path.join(root, 'sheet-2'), { recursive: true });
+  const { stale } = await staleTiles(root, data);
+  assert.equal(stale, false);
+});
+
+test('npm run dev checks the tiles before serving, so a stale cut cannot blank a zoom band silently', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../scripts/dev.mjs', import.meta.url), 'utf8');
+  assert.match(source, /staleTiles\(/);
+  assert.match(source, /tiles\.mjs/);
+  assert.ok(source.indexOf('staleTiles(') < source.indexOf('[wrangler, ...args,'), 'the check runs before wrangler starts');
 });
 
 test('publish-check runs the tile zoom assertion', async () => {
