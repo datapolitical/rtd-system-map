@@ -2400,17 +2400,16 @@ test('unslivered carries a dropped side route only over the stretch it ran besid
 });
 
 test('unslivered slices every split piece from the original street, so later pieces survive (#629 review)', () => {
-  // SIDE runs beside the middle piece of Broadway in two separated stretches, so that
-  // piece splits three ways: covered, bare, covered. Slicing the later pieces from the
-  // first (shortened) piece would make them zero-length and lose them.
+  // SIDE runs beside the middle piece of Broadway, leaves it (east at x=12) and
+  // comes back, so that piece splits three ways: covered, bare, covered. Slicing the
+  // later pieces from the first (shortened) piece would make them zero-length.
   const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
   const out = unslivered([
     st('TRUNK', 'c15', [[0, 0], [0, 20]]),
     st('TRUNK', 'c15', [[0, 20], [0, 180]]),
     st('TRUNK', 'c15', [[0, 180], [0, 200]]),
     st('RUNG', 'c15', [[0, 20], [6, 20]]),
-    st('SIDE', 'c60', [[6, 20], [6, 80]]),
-    st('SIDE', 'c60', [[6, 120], [6, 180]]),
+    st('SIDE', 'c60', [[6, 20], [6, 80], [12, 80], [12, 120], [6, 120], [6, 180]]),
     st('RUNG', 'c15', [[6, 180], [0, 180]]),
     st('NEXT', 'c30', [[0, 200], [0, 210]]),
     st('SEXT', 'c30', [[6, 20], [16, 20]]),
