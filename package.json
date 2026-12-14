@@ -43,7 +43,8 @@
     "check:plan": "node scripts/check-plan.mjs",
     "sweep:classic": "node qa/sweep/sweep.mjs",
     "watch:rtd": "node refresh/watch.mjs",
-    "report:screen": "node qa/screen/report.mjs"
+    "report:screen": "node qa/screen/report.mjs",
+    "check:screen:live": "node qa/screen/live.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.11.0",
