@@ -19,6 +19,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NIGHTLY } from './nightly-config.mjs';
+import { rateText } from './lib/triage.mjs';
 
 /** Plain words for a kind. Anything not here is its own name with the dashes taken out. */
 export const WORDS = {
@@ -63,7 +64,7 @@ export function textOf(g, nightly) {
     '',
     `- Worst place: ${at}${link ? ` (${link})` : ''}`,
     `- Measure: ${kv(w.measure) || 'none'}${kv(w.threshold) ? ` against ${kv(w.threshold)}` : ''}`,
-    `- It shows in ${g.places} place${g.places === 1 ? '' : 's'}${g.drawings?.length ? `, drawings ${g.drawings.join(', ')}` : ''}${g.themes?.length ? `, ${g.themes.join(' and ')} theme${g.themes.length > 1 ? 's' : ''}` : ''}; ${g.count} instance${g.count === 1 ? '' : 's'}.`,
+    `- It shows in ${g.places} place${g.places === 1 ? '' : 's'}${g.drawings?.length ? `, drawings ${g.drawings.join(', ')}` : ''}${g.themes?.length ? `, ${g.themes.join(' and ')} theme${g.themes.length > 1 ? 's' : ''}` : ''}; ${g.count} instance${g.count === 1 ? '' : 's'}${rateText(g.kind) ? `; this kind: ${rateText(g.kind)}` : ''}.`,
     `- ${g.decision?.cite && (w.text ?? '').includes(g.decision.cite) ? 'Decision: see the sentence above.' : decisionLine(g)}`,
     `- Picture: ${w.crop ? `\`${w.crop}\`` : 'none (no picture for this kind)'}`,
     `- Key: ${g.id} (${g.key})`,
@@ -133,7 +134,7 @@ export function standingMarkdown(standing, changes) {
   const out = [`# Standing faults, ${changes.night}`, '', `${sorted.length} open groups with no news tonight. To say one is not a fault: \`--quiet ID --reason TEXT\`.`, ''];
   let last = null;
   for (const e of sorted) {
-    if (e.kind !== last) { out.push(`### ${words(e.kind)} (${sorted.filter((x) => x.kind === e.kind).length})`); last = e.kind; }
+    if (e.kind !== last) { out.push(`### ${words(e.kind)} (${sorted.filter((x) => x.kind === e.kind).length})${rateText(e.kind) ? ` · ${rateText(e.kind)}` : ''}`); last = e.kind; }
     out.push(`- ${e.title} (${e.count} instance${e.count === 1 ? '' : 's'}; since ${e.firstSeen}; id ${e.id})`);
   }
   return out.join('\n') + '\n';

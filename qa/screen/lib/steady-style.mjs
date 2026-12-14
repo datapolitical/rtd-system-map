@@ -122,8 +122,9 @@ export async function steadyStyle({ root = ROOT, theme, only = null } = {}) {
       if (!l || l.paint?.[m.prop] === undefined) continue;
       const colour = compile(l.paint[m.prop], m.prop, spec.latest[m.key][m.prop], state);
       const op = l.paint['icon-opacity'] !== undefined && m.kind !== 'stop' && m.kind !== 'badge-text' ? compile(l.paint['icon-opacity'], 'icon-opacity', spec.latest.paint_symbol['icon-opacity'], state) : null;
-      // the outline: a station mark's halo, a stop dot's stroke (the dot's fill is the ground's own colour)
-      const outline = m.kind === 'station' ? ['icon-halo-color', 'paint_symbol'] : m.kind === 'stop' ? ['circle-stroke-color', 'paint_circle'] : null;
+      // the outline: a station mark's halo, a stop dot's stroke, a letter disc's casing rim
+      // (badgeCasing in style.js: the line's casing where it has one, else the ground)
+      const outline = m.kind === 'station' ? ['icon-halo-color', 'paint_symbol'] : m.kind === 'badge' ? ['icon-halo-color', 'paint_symbol'] : m.kind === 'stop' ? ['circle-stroke-color', 'paint_circle'] : null;
       const haloExpr = outline && l.paint[outline[0]] !== undefined ? compile(l.paint[outline[0]], outline[0], spec.latest[outline[1]][outline[0]], state) : null;
       const filter = filterOf(l);
       let n = 0;

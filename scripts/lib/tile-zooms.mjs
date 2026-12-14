@@ -1,8 +1,10 @@
 // The tile folders the page reads, checked against the zooms the style asks for
 // (drawingTileZooms). Used by publish-check; tested in test/tile-zooms-check.test.mjs.
-import { access, readdir } from 'node:fs/promises';
+import { access, readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { DRAWINGS, drawingTileZooms } from '../../public/js/sheets/style.js';
+
+const MAX_ARCHIVE_BYTES = 25 * 1024 * 1024; // Cloudflare Pages per-file limit
 
 const entries = (dir) => readdir(dir, { withFileTypes: true, recursive: true }).catch((err) => {
   if (err.code === 'ENOENT') return [];
@@ -60,4 +62,32 @@ export async function staleTiles(tileRoot, dataRoot, drawings = DRAWINGS) {
     }
   }
   return { stale: true, problems };
+}
+
+/** Problems with `<tileRoot>/archives.json` and the `.pmtiles` archives it names. */
+export async function pmtilesProblems(tileRoot) {
+  const problems = [];
+  const rebuild = 'run `node scripts/tiles.mjs`, then `npm run deploy`';
+  let manifest;
+  try {
+    manifest = JSON.parse(await readFile(path.join(tileRoot, 'archives.json'), 'utf8'));
+  } catch (err) {
+    problems.push(`public/tiles/archives.json is missing or unreadable (${err.code ?? err.message}): ${rebuild}`);
+    return problems;
+  }
+  if (!Array.isArray(manifest?.archives) || !manifest.archives.length) {
+    problems.push(`public/tiles/archives.json has no archives: ${rebuild}`);
+    return problems;
+  }
+  for (const a of manifest.archives) {
+    const file = path.join(tileRoot, a.file ?? '');
+    try {
+      const { size } = await stat(file);
+      if (size === 0) problems.push(`public/tiles/${a.file} is empty: ${rebuild}`);
+      else if (size > MAX_ARCHIVE_BYTES) problems.push(`public/tiles/${a.file} is ${(size / (1024 * 1024)).toFixed(1)} MiB, over Cloudflare Pages' 25 MiB limit`);
+    } catch (err) {
+      problems.push(`public/tiles/${a.file} is missing (${err.code ?? err.message}): ${rebuild}`);
+    }
+  }
+  return problems;
 }

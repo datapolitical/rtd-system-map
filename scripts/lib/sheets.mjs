@@ -2578,8 +2578,13 @@ export function straightened(streets, tol) {
  * as one street out to its far end, and the bays it serves are a short walk from the station's
  * mark: the street stops in the open. A loose end (nothing meets it) within `reach` of a
  * station's mark, with the mark ahead of it rather than behind, is led straight on to the mark.
+ * Where the street reaches the mark past its end — its nearest point on the bar is the bar's
+ * own tip, as a road beside the tracks does — the end is led inside the bar, half a pitch
+ * (`pitch`, the rail pitch on this sheet) in, to the outer line the bar crosses: stopping at
+ * the tip left the line short of the capsule from the closing zooms of a drawing's band on,
+ * as the geometry overzooms past where the capsule icon is drawn (#586, the 483 at Lincoln).
  */
-export function toStations(streets, marks, reach, walls = []) {
+export function toStations(streets, marks, reach, walls = [], pitch = 0) {
   if (!marks.length) return streets;
   const edges = cornered(streets);
   const count = new Map();
@@ -2595,13 +2600,24 @@ export function toStations(streets, marks, reach, walls = []) {
       if (streets.some((o) => o !== e.st && nearest(o.path, tip).d < 1.5)) continue;
       // An end at a bus station's hall is where its buses go: it is not led on to a rail station.
       if (walls.some((w) => nearest(w.ring, tip).d <= SIZES.hallReach)) continue;
-      const hit = bars.map((b) => nearest(b, tip)).sort((x, y) => x.d - y.d)[0];
+      const hit = bars.map((b) => ({ bar: b, ...nearest(b, tip) })).sort((x, y) => x.d - y.d)[0];
       if (!hit || hit.d > reach || hit.d < 0.5) continue;
       const back = pointAlong([...v].reverse(), Math.min(12, length(v)));
       const d = dist(back, tip) || 1;
       const ahead = ((tip[0] - back[0]) * (hit.at[0] - tip[0]) + (tip[1] - back[1]) * (hit.at[1] - tip[1])) / d / hit.d;
       if (ahead < 0.5) continue;
-      path = end ? [...path, hit.at] : [hit.at, ...path];
+      // Past the bar's end, inside it by half a pitch, to the outer line it crosses.
+      let at = hit.at;
+      const barLen = dist(hit.bar[0], hit.bar.at(-1));
+      if (pitch > 0 && barLen > pitch) {
+        const nearEnd = dist(at, hit.bar[0]) <= dist(at, hit.bar.at(-1)) ? hit.bar[0] : hit.bar.at(-1);
+        if (dist(at, nearEnd) < 0.5) {
+          const farEnd = nearEnd === hit.bar[0] ? hit.bar.at(-1) : hit.bar[0];
+          const step = Math.min(pitch / 2, barLen / 2);
+          at = [at[0] + ((farEnd[0] - nearEnd[0]) / barLen) * step, at[1] + ((farEnd[1] - nearEnd[1]) / barLen) * step];
+        }
+      }
+      path = end ? [...path, at] : [at, ...path];
     }
     return path === e.st.path ? e.st : { ...e.st, path };
   });
@@ -3202,17 +3218,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
-  let post = tidied(tidied(drawn)); dump451('post-tidied2', post);
-  post = walled(post, walls); dump451('post-walled', post);
-  post = pruned(post, stub, walls); dump451('post-pruned', post);
-  post = straightened(post, SIZES.busStraight); dump451('post-straightened', post);
-  post = evened(post, SIZES.busRing); dump451('post-evened', post);
-  post = arced(post, railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.busTurn[sheet.id]); dump451('post-arced', post);
-  post = filleted(post, SIZES.busRing); dump451('post-filleted', post);
-  post = toStations(post, marks, SIZES.busBridgeMetres * perMetre, walls); dump451('post-toStations', post);
-  post = onWalls(post, walls); dump451('post-onWalls', post);
-  post = unstubbed(post, SIZES.hallReach); dump451('post-unstubbed', post);
-  const result = gathered(post, sheet, SIZES.busTick);
+  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]), SIZES.busTurn[sheet.id]), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
   // Restore joins only after the loop/strip cleanup: letting a new link close a strip
   // during that cleanup can move its other routes onto the wrong side. Its source ends
   // were neighbors before welding; find their final ends and keep all existing streets.

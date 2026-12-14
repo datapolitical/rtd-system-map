@@ -1,0 +1,151 @@
+// Rider-journey harness extractor tests (#333 step 3). Pure functions only:
+// the card-row fixtures are transcribed from the real map's cards at
+// 390x844 (qa/departures.mjs reads the same rows). Wrong transcriptions
+// must fail: a clock an hour out, a tier boundary crossed, the wrong
+// route's row picked.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows } from '../qa/journeys/extract.mjs';
+import { gradeJourney } from '../qa/journeys/tasks.mjs';
+import { buildFeed, localParts } from '../qa/journeys/answer-key.mjs';
+import { planTask, NOT_GRADABLE_REASONS, simulatedAt, zonedInstant } from '../qa/journeys/harness.mjs';
+
+test('clockToHHMM reads the card clock (am/pm, 12-hour edges)', () => {
+  assert.equal(clockToHHMM('10:25am'), '10:25');
+  assert.equal(clockToHHMM('9:41pm'), '21:41');
+  assert.equal(clockToHHMM('12:15am'), '00:15');
+  assert.equal(clockToHHMM('12:15pm'), '12:15');
+  assert.equal(clockToHHMM('12:00am'), '00:00');
+  assert.equal(clockToHHMM('1:05pm'), '13:05');
+});
+
+test('clockToHHMM refuses live-relative times (not a clock a grader can take)', () => {
+  assert.equal(clockToHHMM('Now'), null);
+  assert.equal(clockToHHMM('4 min'), null);
+  assert.equal(clockToHHMM(''), null);
+  assert.equal(clockToHHMM(null), null);
+});
+
+test('nextDepartureFor takes the named route row, not just the first row', () => {
+  const rows = [
+    { chip: 'W', headsign: 'Jeffco', times: ['10:07am', '10:22am'] },
+    { chip: '51', headsign: 'US36 & Sheridan', times: ['10:25am', '10:55am'] },
+  ];
+  assert.equal(nextDepartureFor(rows, '51'), '10:25');
+  assert.equal(nextDepartureFor(rows, 'W'), '10:07');
+  assert.equal(nextDepartureFor(rows, '99'), null, 'a route the card does not show has no departure to read');
+});
+
+test('C1-style answer grades right at the card clock and wrong an hour out', () => {
+  // Expected 10:25 (37500 s), as the answer key computes it from GTFS.
+  const task = { id: 'C1', check: { kind: 'next-departure' }, expected: { seconds: 10 * 3600 + 25 * 60 } };
+  const rows = [{ chip: '51', headsign: 'US36 & Sheridan', times: ['10:25am'] }];
+  assert.equal(gradeJourney(task, nextDepartureFor(rows, '51')).verdict, 'right');
+  const wrongRows = [{ chip: '51', headsign: 'US36 & Sheridan', times: ['11:25am'] }];
+  assert.equal(gradeJourney(task, nextDepartureFor(wrongRows, '51')).verdict, 'wrong');
+});
+
+test('tierFromPhrase: minutes map at the 15/30/60 boundaries, live wording included', () => {
+  assert.equal(tierFromPhrase('Every 15 min').tier, '15-min-or-better');
+  assert.equal(tierFromPhrase('Every 15 min now').tier, '15-min-or-better');
+  assert.equal(tierFromPhrase('Every 16 min').tier, '30-min-or-better', '16 minutes is not 15-or-better');
+  assert.equal(tierFromPhrase('Every 30 min').tier, '30-min-or-better');
+  assert.equal(tierFromPhrase('Every 45 min').tier, 'hourly');
+  assert.equal(tierFromPhrase('Every 90 min').tier, 'infrequent');
+  assert.equal(tierFromPhrase('Not running now').tier, 'none');
+  assert.equal(tierFromPhrase('Not running now, starts 5:12am').tier, 'none');
+  assert.equal(tierFromPhrase('No more trips today').tier, 'none');
+  assert.equal(tierFromPhrase('No weekday service').tier, 'none');
+});
+
+test('tierFromPhrase leaves unmappable wording raw for the grader, never invents a tier', () => {
+  assert.equal(tierFromPhrase('Rush hours only').tier, null);
+  assert.equal(tierFromPhrase('A few trips a day').minutes, null);
+  assert.equal(tierFromPhrase('').tier, null);
+});
+
+test('C4-style composite: map tiers grade right, swapped tiers grade wrong', () => {
+  const task = {
+    id: 'C4',
+    check: { kind: 'composite', parts: [{ kind: 'headway-tier', from: 'tier' }, { kind: 'headway-tier', from: 'middayTier' }] },
+    expected: { tier: '15-min-or-better', middayTier: '15-min-or-better' },
+  };
+  const right = { tier: tierFromPhrase('Every 15 min now').tier, middayTier: tierFromPhrase('Every 15 min').tier };
+  assert.equal(gradeJourney(task, right).verdict, 'right');
+  const swapped = { tier: tierFromPhrase('Every 45 min now').tier, middayTier: right.middayTier };
+  assert.equal(gradeJourney(task, swapped).verdict, 'wrong');
+});
+
+test('routeCardLine splits ends from the frequency words', () => {
+  assert.deepEqual(routeCardLine('Civic Center – I-25 / Broadway·Every 15 min'), {
+    ends: ['Civic Center', 'I-25 / Broadway'], freq: 'Every 15 min', raw: 'Civic Center – I-25 / Broadway·Every 15 min',
+  });
+  assert.equal(routeCardLine('Union Station – Denver Airport·Every 15 min now').freq, 'Every 15 min now');
+  assert.equal(routeCardLine('No separator here').freq, null);
+});
+
+test('stationAnswer takes rail lines from chips and ends from departure headsigns', () => {
+  const rows = [
+    { chip: 'W', headsign: 'Jeffco', times: ['10:07am'] },
+    { chip: 'A', headsign: 'Denver Airport', times: ['10:15am'] },
+  ];
+  const chips = [
+    { route: 'A', mode: 'rail' }, { route: 'W', mode: 'rail' }, { route: '15', mode: 'bus' },
+  ];
+  assert.deepEqual(stationAnswer(rows, chips), { lines: ['A', 'W'], ends: ['Jeffco', 'Denver Airport'] });
+});
+
+test('railPathFromRows finds the line to the named destination, not the first train', () => {
+  const rows = [
+    { chip: 'B', headsign: 'Westminster Station', times: ['10:09am'] },
+    { chip: 'A', headsign: 'Union Station', times: ['10:15am'] },
+  ];
+  assert.deepEqual(railPathFromRows(rows, 'Union Station'), { line: 'A' });
+  assert.equal(railPathFromRows(rows, 'Nowhere'), null);
+});
+
+test('V1-style rail path grades right for the airport line and wrong for another', () => {
+  const task = { id: 'V1', check: { kind: 'rail-path' }, expected: { direct: true, line: 'A' } };
+  const rows = [{ chip: 'A', headsign: 'Union Station', times: ['10:12am'] }];
+  assert.equal(gradeJourney(task, railPathFromRows(rows, 'Union Station')).verdict, 'right');
+  assert.equal(gradeJourney(task, { line: 'B' }).verdict, 'wrong');
+});
+
+test('simulated rider time is 10:07 in the feed zone, on a weekday service date in the feed', () => {
+  const csv = (header, rows) => [header, ...rows.map((r) => r.join(','))].join('\n') + '\n';
+  const feed = buildFeed({
+    'agency.txt': csv('agency_id,agency_name,agency_url,agency_timezone', [['A', 'Fixture', 'https://example.invalid', 'America/Denver']]),
+    'feed_info.txt': csv('feed_publisher_name,feed_lang,default_lang,feed_start_date,feed_end_date,feed_version', [['F', 'en', 'en', '20260101', '20261231', 'f1']]),
+    'calendar.txt': csv('service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date', [['WD', '1', '1', '1', '1', '1', '0', '0', '20260101', '20261231']]),
+    'calendar_dates.txt': csv('agency_id,service_id,date,exception_type', []),
+    'routes.txt': csv('route_id,route_short_name,route_long_name,route_type', [['R1', '1', 'One', '3']]),
+    'stops.txt': csv('stop_id,stop_code,stop_name,stop_lon,stop_lat,parent_station', [['S1', '', 'Stop One', '-104.99', '39.75', '']]),
+    'trips.txt': csv('trip_id,service_id,route_id,trip_headsign,direction_id,shape_id', [['T1', 'WD', 'R1', 'Stop One', '0', 'SH']]),
+    'stop_times.txt': csv('trip_id,departure_time,arrival_time,stop_id,stop_sequence,pickup_type', [['T1', '10:15:00', '10:15:00', 'S1', '1', '']]),
+    'shapes.txt': csv('shape_id,shape_pt_sequence,shape_pt_lon,shape_pt_lat', [['SH', '1', '-104.99', '39.75']]),
+  });
+  // Monday 2026-01-05 10:07 Denver (MST, UTC-7) is 17:07Z — the zone
+  // conversion must not return 10:07Z (03:07 Denver).
+  const at = zonedInstant(feed, '20260105', 607);
+  assert.equal(at.toISOString(), '2026-01-05T17:07:00.000Z');
+  assert.equal(localParts(feed, at).seconds, 607 * 60);
+  // From Sunday night Denver, the simulated time is the next weekday morning.
+  const sim = simulatedAt(feed, new Date('2026-01-05T06:52:00Z')); // Sun 23:52 Denver
+  assert.deepEqual([localParts(feed, sim).ymd, localParts(feed, sim).seconds], ['20260105', 607 * 60]);
+});
+
+test('harness plan: start-small tasks get drivers, A1-A3/R3 are not-gradable with reasons', () => {
+  for (const id of ['C1', 'C2', 'C4', 'V1', 'V2']) {
+    assert.ok(planTask({ id }).driver, `${id} needs a driver`);
+  }
+  for (const id of ['A1', 'A2', 'A3', 'R3']) {
+    const plan = planTask({ id, gradedBy: 'harness', check: { kind: id === 'R3' ? 'url-roundtrip' : 'harness-a11y' } });
+    assert.equal(plan.driver, null, `${id} must not be fake-driven`);
+    assert.equal(plan.notGradable, NOT_GRADABLE_REASONS[id] ? true : false, `${id} needs its reason`);
+    assert.match(plan.reason, /not-gradable|not driven|VoiceOver|round-trip|device/i);
+  }
+  // A task kind with no driver yet is not-gradable too, never a silent pass.
+  const c3 = planTask({ id: 'C3', check: { kind: 'last-departure' } });
+  assert.equal(c3.driver, null);
+  assert.ok(c3.reason.length > 10);
+});
