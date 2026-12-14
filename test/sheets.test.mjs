@@ -2120,6 +2120,17 @@ test('chips of lines ending together at one station are spaced, not stacked on t
   assert.ok(apart >= 2 * r, `chips sit apart (${apart}px), not stacked (${a.properties.px} / ${b.properties.px})`);
   assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1, 'the pair is centred on the station across its end');
   assert.ok(Math.abs(a.properties.px[1]) > r && Math.abs(b.properties.px[1]) > r, 'no centred chip covers the name box: the row keeps its placed height when centring would lay it over the glyphs (#445)');
+  // The settled chips, wherever they are, must not overlap the name's text rectangle.
+  const nameFeat = drawn.find((f) => f.properties.shape === 'name' && f.properties.id === 2);
+  const nat = toPx(nameFeat.geometry.coordinates, whole.zoom);
+  const [nbx0, nby0, nbx1, nby1] = nameFeat.properties.bx.split(',').map(Number);
+  const nbox = [nat[0] + nbx0, nat[1] + nby0, nat[0] + nbx1, nat[1] + nby1];
+  const nTall = nbox[3] - nbox[1] - (2 * r + 5);
+  const nText = [nbox[0], nbox[1], nbox[2], nbox[1] + nTall];
+  for (const c of [a, b]) {
+    const cx = nat[0] + c.properties.px[0], cy = nat[1] + c.properties.px[1];
+    assert.equal(cx + r > nText[0] && cx - r < nText[2] && cy + r > nText[1] && cy - r < nText[3], false, 'a settled chip never overlaps its name text');
+  }
   const names = drawn.filter((f) => f.properties.shape === 'name' && f.properties.id === 2);
   const at = toPx(names[0].geometry.coordinates, whole.zoom);
   const [bx0, by0, bx1, by1] = names[0].properties.bx.split(',').map(Number);

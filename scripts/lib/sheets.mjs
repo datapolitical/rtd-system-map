@@ -5202,7 +5202,8 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       // The chips as drawn (held, below): centred on the station across the end, unless
       // that would lay the row over the name's text, in which case they stay under it (#547).
       const centred = (b) => [attachment.center[0] + b.at[0] - rowCx, attachment.center[1] + b.at[1] - (place.letters.reduce((s, x) => s + x.at[1], 0) / place.letters.length)];
-      const textBox = place.box;
+      const textTall = place.box[3] - place.box[1] - (2 * SIZES.nameLetter[sheet.id] + 5);
+      const textBox = [place.box[0], place.box[1], place.box[2], place.box[1] + textTall];
       const overText = m.end && place.letters.length && place.letters.some((b) => { const c = centred(b), r = SIZES.nameLetter[sheet.id]; return c[0] + r > textBox[0] && c[0] - r < textBox[2] && c[1] + r > textBox[1] && c[1] - r < textBox[3]; });
       const chipAt = (b) => (m.end && place.letters.length && !overText ? centred(b) : b.at);
       const reach = [place.box, ...place.letters.map((b) => { const r = SIZES.nameLetter[sheet.id], c = chipAt(b); return [c[0] - r, c[1] - r, c[0] + r, c[1] + r]; })];
@@ -5229,11 +5230,15 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
           // covers its name: where the centred row would, the row stays where the name
           // was scored with it, under the text. The name does not move.
           const r = SIZES.nameLetter[sheet.id];
-          // The whole name box, not only its text rows: a chip centred beside the name
-          // can land on the first line's trailing letters from the side (#445: the G chip
-          // over the "O" of "Jefferson CO"), which the text rows alone miss when the
-          // name's second line is short and the box extends past it.
-          const text = place.box;
+          // The name's own text rectangle (its box less the chip row's height below it and
+          // the end-station centring's slack), with a hair of halo: a chip centred beside
+          // the name can land on the first line's trailing letters from the side (#445:
+          // the G chip, centred on its station, over the "O" of "Jefferson CO"), which
+          // the text rows alone miss when the name's second line is short. The full box
+          // cannot be the test: it already includes the row's own room, so centring
+          // would always count as covering it.
+          const tall = place.box[3] - place.box[1] - (2 * r + 5);
+          const text = [place.box[0], place.box[1], place.box[2], place.box[1] + tall];
           const over = row.some((x) => {
             const c = [attachment.center[0] + x.at[0] - rc[0], attachment.center[1] + x.at[1] - rc[1]];
             return c[0] + r > text[0] && c[0] - r < text[2] && c[1] + r > text[1] && c[1] - r < text[3];
