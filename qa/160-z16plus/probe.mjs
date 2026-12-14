@@ -26,7 +26,7 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(() => localStorage.setItem('live', 'off'));
     await page.goto(`${BASE}/?theme=light#${v.z}/${v.lat}/${v.lon}`, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => window.sheetsMap, null, { timeout: 90000 });
+    await page.waitForFunction(() => { return !!window.sheetsMap; }, null, { timeout: 90000 });
     await page.waitForFunction(() => window.sheetsReady && !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded(), null, { timeout: 90000 }).catch(() => {});
     await page.waitForTimeout(1500);
     const info = await page.evaluate(() => {

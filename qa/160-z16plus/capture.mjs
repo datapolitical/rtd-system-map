@@ -72,7 +72,7 @@ try {
     await page.addInitScript(() => localStorage.setItem('live', 'off'));
     const hash = `#${s.z}/${s.c[0]}/${s.c[1]}${s.pick ?? ''}`;
     await page.goto(`${BASE}/?theme=${s.theme}${hash}`, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => window.sheetsMap, null, { timeout: 90000 });
+    await page.waitForFunction(() => { return !!window.sheetsMap; }, null, { timeout: 90000 });
     await page.waitForFunction(() => window.sheetsReady && !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded(), null, { timeout: 90000 }).catch(() => {});
     await page.waitForTimeout(1200);
     await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
