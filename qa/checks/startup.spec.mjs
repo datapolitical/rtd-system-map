@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
-import { TOO_OLD, RELOAD } from '../../public/js/sheets/startup.js';
+import { TOO_OLD, RELOAD, NO_WEBGL, RTD_SITE_URL } from '../../public/js/sheets/startup.js';
 
 const [html, loadlog, startup] = await Promise.all([
   readFile(new URL('../../public/index.html', import.meta.url), 'utf8'),
@@ -39,6 +39,41 @@ test('a dependency parse error replaces the sketch with the too-old message', as
 test('a startup error the browser parsed asks the rider to reload', async ({ page }) => {
   await serve(page, 'throw new Error("Could not start");');
   await expect(page.locator('#loading')).toHaveText(RELOAD);
+});
+
+// #548: a browser with no WebGL (MapLibre's GPUInitializationError from its
+// _setupPainter) must not be told to reload — that cannot give it a graphics
+// context. The message says the map needs WebGL/graphics acceleration and
+// links to RTD's own schedules, which still work in such a browser.
+test('a WebGL creation failure says the map needs WebGL and links to RTD’s schedules', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await serve(page, "const e = new Error('WebGL2 is required to display this map.'); e.name = 'GPUInitializationError'; throw e;");
+  const status = page.locator('#loading[role="status"]');
+  await expect(status).toContainText(NO_WEBGL);
+  await expect(status).not.toContainText('Reload the page');
+  await expect(status.locator('a')).toHaveAttribute('href', RTD_SITE_URL);
+  await expect(status.locator('a')).toHaveText('rtd-denver.com');
+  await expect(status).toHaveCSS('white-space', 'normal');
+  const box = await status.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(12);
+  expect(box.x + box.width).toBeLessThanOrEqual(378);
+  await expect(page.locator('#sketch')).toBeHidden();
+});
+
+// The same ending reached through the probe: the startup failure itself does
+// not name WebGL, but a fresh canvas gets no webgl2 context either, so a
+// reload still cannot help and the message is the no-WebGL one.
+test('a startup failure with no webgl2 context available says the map needs WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+      return kind === 'webgl2' ? null : getContext.call(this, kind, ...rest);
+    };
+  });
+  await serve(page, 'throw new Error("Could not start");');
+  const status = page.locator('#loading[role="status"]');
+  await expect(status).toContainText(NO_WEBGL);
+  await expect(status.locator('a')).toHaveAttribute('href', RTD_SITE_URL);
 });
 
 test('a successful import leaves the loading status to the map', async ({ page }) => {
