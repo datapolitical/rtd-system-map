@@ -15,15 +15,9 @@ import {
   MARKED_DASH, PART_TIME_DASH, LIMITED_DASH, WIDTH_FLOOR, HALL_EDGE,
   LETTER_DISC, LETTER_CHIP, LETTER_TEXT,
   STATION_DOT_OVER, STATION_TICK, STATION_FAT, STATION_FAT_OVER,
+  EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH,
 } from './style.js';
 import { STREET_CLASSES } from '../frequency.js';
-
-// The express shield and the airport plane, as main.js draws them (markImage):
-// sizes here, the plane's path one constant both drawings share.
-export const EXPRESS_SHIELD = { w: 18, h: 10 };
-export const AIRPORT_PLANE = 13;
-export const PLANE_PATH = 'M5.2 0 Q5 -0.9 3.6 -0.9 L1 -0.9 L-1.6 -5 L-2.8 -5 L-1.2 -0.9 L-3.6 -0.9 '
-  + 'Q-4.6 -2.4 -5.4 -2.4 L-4.8 0 L-5.4 2.4 Q-4.6 2.4 -3.6 0.9 L-1.2 0.9 L-2.8 5 L-1.6 5 L1 0.9 L3.6 0.9 Q5 0.9 5.2 0 Z';
 
 const classLabel = (id) => STREET_CLASSES.find((c) => c.id === id)?.label ?? id;
 // One sheet's bus width for a class, interpolated between sheets as the map does.
