@@ -128,21 +128,23 @@ export function representativeDates(text, today) {
   const inEffect = calendar.filter((c) => c.start_date <= anchor && anchor <= c.end_date);
   // Bounds are per kind of day, from the services that run on that kind and
   // are in effect on the build day, capped at the end of the period in
-  // effect. That period is the set of services that started together most
-  // recently (the latest start date among those in effect, and the end
-  // date most of them share): a carry-over service spanning both periods
-  // must not extend the bound into the next one, and a same-kind extra
-  // ending early must not cut its own kind short either (the
-  // most-common-pattern rule then picks the period's typical service set).
+  // effect. That period is the largest group of in-effect services that
+  // started together (latest start date among groups that size, and the
+  // end date most of them share): a carry-over or late-starting spanning
+  // service must not extend the bound into the next period, a sole
+  // late-starting extra must not shrink it, and a same-kind extra ending
+  // early must not cut its own kind short either (the most-common-pattern
+  // rule then picks the period's typical service set).
   // A kind with no service in effect gets no forward days (end at the build
   // day); the backward search below supplies it, never the next period.
   // With nothing in effect at all, the whole feed is the fallback.
   const periodEnd = (() => {
     if (!inEffect.length) return feedEnd;
-    const latestStart = inEffect.map((c) => c.start_date).sort().at(-1);
-    const ends = inEffect.filter((c) => c.start_date === latestStart).map((c) => c.end_date);
+    const byStart = new Map();
+    for (const c of inEffect) byStart.set(c.start_date, [...(byStart.get(c.start_date) ?? []), c]);
+    const cohort = [...byStart.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? 1 : -1))[0][1];
     const counts = new Map();
-    for (const e of ends) counts.set(e, (counts.get(e) ?? 0) + 1);
+    for (const c of cohort) counts.set(c.end_date, (counts.get(c.end_date) ?? 0) + 1);
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1))[0][0];
   })();
   const kindBounds = (kind) => {
@@ -181,8 +183,8 @@ export function representativeDates(text, today) {
         replaced.add(kind);
         continue;
       }
+      note(kind, date, services);
     }
-    note(kind, date, services);
   }
 
   // A kind with no day left in the period (the build is after its last
@@ -195,7 +197,7 @@ export function representativeDates(text, today) {
   const missing = new Set(Object.keys(KINDS).filter((k) => !patterns[k].size));
   if (inEffect.length && missing.size) {
     let back = new Date(parseYmd(anchor).getTime() - 864e5);
-    for (let i = 0; i < 56 && missing.size; i++, back = new Date(back.getTime() - 864e5)) {
+    for (; missing.size && ymd(back) >= feedStart; back = new Date(back.getTime() - 864e5)) {
       const date = ymd(back);
       if (exceptions.has(date)) continue;
       const kind = kindOf(back.getUTCDay());
@@ -210,7 +212,9 @@ export function representativeDates(text, today) {
 
   return Object.fromEntries(
     Object.entries(patterns).map(([kind, seen]) => {
-      const best = [...seen.values()].sort((a, b) => b.days - a.days)[0];
+      // Most days wins; a tie goes to the smaller service set, the base
+      // service a temporary same-kind extra overlays for part of the period.
+      const best = [...seen.values()].sort((a, b) => b.days - a.days || a.services.length - b.services.length)[0];
       if (!best) throw new Error(`No typical ${kind} found in the GTFS calendar`);
       return [kind, { date: iso(best.date), services: best.services }];
     }),

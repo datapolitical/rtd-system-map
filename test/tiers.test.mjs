@@ -142,6 +142,47 @@ test('a kind whose service has ended is taken from just before the build, never 
   const dates = representativeDates(text, new Date('2026-12-28T12:00:00Z'));
   assert.deepEqual(dates.sunday.services, ['NOW_SU']);
   assert.equal(dates.sunday.date, '2026-12-20');
+  // Building on the missing kind's own weekday must not return an empty set.
+  const onSunday = representativeDates(text, new Date('2026-12-27T12:00:00Z'));
+  assert.deepEqual(onSunday.sunday.services, ['NOW_SU']);
+  assert.equal(onSunday.sunday.date, '2026-12-20');
+});
+
+test('a kind whose service ended more than eight weeks ago is still found in its period (#357 confirmatory)', () => {
+  const calendar = [
+    'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+    'NOW_WK,1,1,1,1,1,0,0,20260927,20270102',
+    'NOW_SA,0,0,0,0,0,1,0,20260927,20270102',
+    'NOW_SU,0,0,0,0,0,0,1,20260927,20261018',
+    'NEXT_WK,1,1,1,1,1,0,0,20270103,20270327',
+    'NEXT_SA,0,0,0,0,0,1,0,20270103,20270327',
+    'NEXT_SU,0,0,0,0,0,0,1,20270103,20270327',
+  ].join('\n');
+  const text = { 'calendar.txt': calendar, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  const dates = representativeDates(text, new Date('2026-12-14T12:00:00Z'));
+  assert.deepEqual(dates.sunday.services, ['NOW_SU']);
+  assert.equal(dates.sunday.date, '2026-10-18');
+});
+
+test('a sole late-starting extra neither shrinks nor stretches the period (#357 confirmatory)', () => {
+  const head = 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date';
+  const base = [
+    'WK,1,1,1,1,1,0,0,20261213,20270102',
+    'SA,0,0,0,0,0,1,0,20261213,20270102',
+    'SU,0,0,0,0,0,0,1,20261213,20270102',
+    'NEXT_WK,1,1,1,1,1,0,0,20270103,20270327',
+    'NEXT_SA,0,0,0,0,0,1,0,20270103,20270327',
+    'NEXT_SU,0,0,0,0,0,0,1,20270103,20270327',
+  ];
+  const shortExtra = [head, ...base, 'EXTRA_WK,1,1,1,1,1,0,0,20261220,20261227'].join('\n');
+  const shortText = { 'calendar.txt': shortExtra, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  assert.deepEqual(representativeDates(shortText, new Date('2026-12-21T12:00:00Z')).weekday.services, ['WK']);
+
+  const longSpan = [head, ...base, 'SU_LONG,0,0,0,0,0,0,1,20261220,20270327'].join('\n');
+  const longText = { 'calendar.txt': longSpan, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  const dates = representativeDates(longText, new Date('2026-12-21T12:00:00Z'));
+  assert.deepEqual(dates.sunday.services, ['SU', 'SU_LONG']);
+  assert.ok(dates.sunday.date <= '2027-01-02');
 });
 
 test('the backward pick stays in the current period when a carry-over service spans both (#357 re-review)', () => {
