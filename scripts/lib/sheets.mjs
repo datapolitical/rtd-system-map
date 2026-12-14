@@ -2192,8 +2192,13 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         const point = where.get(to);
         for (const o of live(k0).filter((x) => !inRing.has(x))) {
           let path = o.st.path;
-          if (o.a === k0) { path = ledTo(path, 0, point); o.a = to; }
-          if (o.b === k0) { path = ledTo(path, 1, point); o.b = to; }
+          // Move only an edge whose path really ends at this corner: a split's
+          // retained fragment stays registered at its old far corner although
+          // its path ends at the cut, and leading that end on would stretch it
+          // across the rest of its street (#451 review).
+          const here = where.get(k0);
+          if (o.a === k0 && (!here || dist(path[0], here) <= 1.5)) { path = ledTo(path, 0, point); o.a = to; }
+          if (o.b === k0 && (!here || dist(path.at(-1), here) <= 1.5)) { path = ledTo(path, 1, point); o.b = to; }
           o.st = { ...o.st, path };
           o.len = length(path);
           at.set(to, [...(at.get(to) ?? []), o]);
@@ -2292,8 +2297,9 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       for (let i = 1; i < pieces.length; i++) { const k = `split:${splitN++}`; ends.push(k); where.set(k, pointAlong(r.o.st.path, pieces[i].from)); }
       ends.push(r.o.b);
       const wholePath = r.o.st.path;
+      const orig = r.o.st;
       pieces.forEach((piece, i) => {
-        const st = { ...r.o.st, routes: [...new Set(piece.routes)].join(' '), n: Math.max(r.o.st.n ?? 0, piece.routes.length), cls: piece.has ? cls : r.o.st.cls, path: partOf(wholePath, piece.from, piece.to) };
+        const st = { ...orig, routes: [...new Set(piece.routes)].join(' '), n: Math.max(orig.n ?? 0, piece.routes.length), cls: piece.has ? cls : orig.cls, path: partOf(wholePath, piece.from, piece.to) };
         const edge = i === 0 ? r.o : { st, a: ends[i], b: ends[i + 1], len: length(st.path) };
         held.add(edge);
         if (i === 0) {
