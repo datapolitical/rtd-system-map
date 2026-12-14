@@ -2692,7 +2692,10 @@ How it is built:
   a shorter bulge is drawn through.
   A street whose loose end stops a short walk (110 m) from a rail
   station's mark, heading for it, is led on to the mark: a route that turns
-  round at a station ends at the station, not in the open beside it.
+  round at a station ends at the station, not in the open beside it. Where
+  the street reaches the mark past its end, it is led inside the bar to the
+  outer line the bar crosses, half a pitch in, so the line still meets the
+  capsule at the closing zooms of a drawing's band (#586).
   Routes that turn into a station are drawn reaching it on every drawing
   (#308). The rules above judge a turn into a station's bays by its length
   on the sheet, so on a wider sheet it passed for a barb or too small a
