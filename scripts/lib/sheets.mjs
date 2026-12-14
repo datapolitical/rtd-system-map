@@ -4615,7 +4615,12 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
       // A span that runs to the street's own end is the street arriving at the station it
       // ends at, not passing under the rail on its way somewhere: the ground halo must not
       // erase that last approach (the station's mark covers the crossing).
-      out.push({ bus: bi, path: span, props: st, freeStart: from <= 0, freeEnd: to >= total });
+      // ...and only when no other piece of the street carries on from that end: pieces split
+      // at junctions and route-list changes, so a piece's end is not always the street's.
+      const continues = (pt) => busStreets.some((o, oi) => oi !== bi && (o.path ?? []).length > 1
+        && [o.path[0], o.path.at(-1)].some((q) => dist(q, pt) <= 3));
+      out.push({ bus: bi, path: span, props: st,
+        freeStart: from <= 0 && !continues(path[0]), freeEnd: to >= total && !continues(path.at(-1)) });
     }
   });
   // A street through a junction on the tracks is several pieces in the data, each owing a

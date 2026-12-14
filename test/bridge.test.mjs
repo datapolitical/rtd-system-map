@@ -99,3 +99,10 @@ test('off draws exactly no bridge layers; under (the default), over and tick add
   assert.ok(tick.includes('bridge-tick-3'));
   assert.ok(tick.indexOf('bridge-tick-3') > tick.indexOf('bridge-over-3'));
 });
+
+test('a piece ending on the rail where another piece carries on is not terminal', () => {
+  const pieces = [{ path: [[0, 50], [60, 50]], cls: 'c15' }, { path: [[60, 50], [110, 50]], cls: 'c15' }];
+  const spans = bridgeCrossings(pieces, rail([[55, 0], [55, 100]]), sheet);
+  assert.ok(spans.length >= 1);
+  for (const s of spans) assert.equal(s.terminal, false, 'a through street split at a junction keeps its halo');
+});
