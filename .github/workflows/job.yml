@@ -198,6 +198,7 @@ jobs:
       - name: Run the job
         id: run
         env:
+          GH_TOKEN: ${{ github.token }}
           # Only opencode jobs get the key; command jobs run without it.
           OPENCODE_GO_API_KEY: ${{ inputs.engine == 'opencode' && secrets.OPENCODE_GO_API_KEY || '' }}
           OPENROUTER_API_KEY: ${{ inputs.engine == 'opencode' && secrets.OPENROUTER_API_KEY || '' }}

@@ -29,6 +29,7 @@
 // the answer; reasons in NOT_GRADABLE_REASONS) — return `not-gradable`
 // with a reason. Driven: C1 C2 C4 V1 V2 R3 P2 P4 R4 V3 V4.
 import { chromium } from '@playwright/test';
+import { transitLayerIds, assertTransitDrawn } from './prototype.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -704,6 +705,16 @@ async function main(argv = process.argv.slice(2)) {
       const trace = tracer(page, shotsDir, id, startedAt);
       let outcome;
       try {
+        // Step-1 guard (prototype.mjs): fail loudly, never grade, when no
+        // transit layer drew — blank bands mean build:data is missing.
+        const transitRendered = await page.evaluate(() => {
+          const map = window.sheetsMap;
+          if (!map) return 0;
+          const ids = map.getStyle().layers.map((l) => l.id)
+            .filter((id) => /^(route-|rail-|bus-|transit-|sheet-|line-|stop-)/.test(id) && map.getLayer(id));
+          return ids.length ? map.queryRenderedFeatures({ layers: ids }).length : 0;
+        }).catch(() => 0);
+        assertTransitDrawn(transitRendered);
         await trace.step('open the map', {
           shot: 'open', note: `390x844, ${opts.theme}${id === 'C2' || opts.now ? ', real clock' : `, clock held at ${atSim.toISOString()}`}`,
           walkthrough: cw('start from the whole map', 'the map with search on top', 'search is how a rider names a place/route', 'the map is drawn', 'I just opened the map.'),
