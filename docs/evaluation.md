@@ -2,6 +2,18 @@
 
 The ordered principles in DESIGN.md determine priority; evidence determines
 which claims are justified. A passing command covers only its stated scope.
+[qa/operate/README.md](../qa/operate/README.md) is the command and tier
+runbook; its generated [coverage matrix](../qa/operate/COVERAGE.md) indexes
+every registered rule and fault class to its check, pin or plant, and names
+what remains unmeasured.
+
+**If you are an outside contributor,** the short version is in
+[CONTRIBUTING.md](../CONTRIBUTING.md): run the checks your change needs, keep
+before/after pictures for a drawing change, and say what you ran in the pull
+request. This page is the fuller standard, used by the maintainer's
+implementation agent. Its tables name the smooth-zoom trial, which is retired;
+they are kept as the evidence record for that version, not as a second map a
+contributor must check.
 
 | Profile | Target | Required scope |
 |---|---|---|

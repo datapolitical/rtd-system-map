@@ -1,5 +1,16 @@
 ## Decision log
 
+- 2026-12-14: DESIGN.md split completed (#68, docs only): the Principles section moved verbatim to docs/principles.md and the Milestones measured record (V1–V3, with each step's "Done when" and what was measured) moved verbatim to docs/measurements.md, with pointer stubs left in DESIGN.md so existing references keep resolving. DESIGN.md itself remains the specification, now with the "Launch and versions" release rules and the Fixes / Next / Later roadmap staying in it. The four documents are the principles, the specification, this decision log and the measurements; no production code changed.
+- 2026-12-14: Contributor-facing docs now say who they are for (#229 phases 3–5): CLAUDE.md, DESIGN.md and the README name the rules every change follows and mark the status page, review page, agent files and `needs Chris` / `made by:` labels as the maintainer's automation; `docs/refining.md`, `docs/verification.md` and `docs/evaluation.md` lead with the contributor's path and keep the agent requirements below it. DESIGN.md gains a contents list and a one-paragraph summary at the top of each section (the split into `docs/decision-log.md`, `docs/red-team-reviews.md`, `docs/research.md` and `docs/sources.md` stays as it was). A new `docs/architecture.md` shows the build stages and where to change what, `qa/README.md` maps the QA folders, and the Classic and historical npm scripts take a `classic:` prefix so the everyday commands stand out.
+
+
+- 2026-12-14: #323's remaining acceptance is met: on the continuous map a
+  picked line's stops and its stop cards were captured at 390x844 phone and
+  1440x900 desktop, light and dark, with real built RTD data. The line stays
+  picked and its rings remain readable in every view (stop-ring contrast
+  13.1:1 to 18.5:1; the picked line 5.4:1 to 16.3:1 from the PNG pixels), and a
+  drawn line tapped first picks its route and shows its stops. No production
+  code changed. Evidence: qa/323-route-stops/REPORT.md and its PNGs.
 - 2026-12-14: A quiet airport bus line stands clear of the violet rail line it meets (screen finding cda8d21053ea, E~bus-c60-airport-tier-peak, dark drawings 2 and 2.5): the quiet airport tone was 13.6 CIEDE2000 from the drawn violet rail ink where the two meet, under the colour-close detector's 16, while the plain quiet bus blue was 19.7 clear. The quiet step — a thin plain line, part-time streets included — now takes a hue derived from RTD's rail colours (the bus hue warmed 5° toward the violet hue bounding the widest rail gap, never within 25° of it) and, in the dark, sits 0.02 darker in OKLab L; measured 17.5 after, with every colour-vision view above 6 and the 3:1 ground/road contrast kept. Frequent airport steps keep their indigo hue, band, spine, dash and plane. No line or route is named in the rule; RTD's rail colours move it.
 - 2026-12-14: Live vehicle bodies sit above their drawing's lines and under its labels (#622): the v5 capsules had made names yield to vehicles, so at Live z12 a route 15 capsule covered "Auraria West Campus" (real-feed dark capture). Names, route numbers, line letters and badges now paint over a body again, as #418/#422 required, while the body keeps its reported position and heading (Principle 1) and Go keeps its #496 experiment (markers over names). Each drawing gets a vehicle copy limited to its zooms, like a route alert's copy, so the drawing handoff needs no rewriting. The pixel check now compares the screen with labels on and off (A vs B) to tell a name painted over a body from a body painted over a name; the old L-pass test could not tell them apart.
 - 2026-12-14: Route numbers are on the map (#7): DESIGN.md's "Numbers" (and the passages that repeated it) now record the current sheets map — each bus street's routes beside it from zoom 12, the street's name leading its list from zoom 14 — instead of saying the map carries no bus numbers; docs only, no drawing change.
@@ -2437,3 +2448,24 @@ not yet explained and stays open on #417.
   to the E mark fell from 14.5 to 2.2 CSS px at z16.6 (z16 4.9 to 2.2; z15
   unchanged) in both themes. DESIGN.md "A bus line ends plainly" amended;
   `test/bridge.test.mjs` holds the rule.
+- 2026-12-14 (#596): airport planes are built as point marks, one per
+  continuous airport-route stretch, instead of line-placed symbols spaced
+  every 160-320 px. MapLibre restarted line placement on every segmented
+  feature piece, so DIA and Downtown Boulder showed a plane per piece and
+  crowded stops and bends (11 at DIA z14). The build samples along each
+  path and places the mark on the longest clear straight run (between
+  bends), stop-clear where possible, preferring a hub where two SkyRide
+  routes' stops meet (DIA); a drawn stretch always keeps a mark, falling
+  back to its least-bad point rather than vanishing at low zooms. Nearby
+  stretches can share one mark. The page rotates the point along the line.
+  DESIGN.md "Airport buses" amended.
+- 2026-12-14 (#186): Cloudflare Web Analytics counts visits to the map, as
+  Chris decided on 2026-11-25. It was already on for the Pages project:
+  Cloudflare injects its beacon into every deployment (`Cloudflare Pages
+  Analytics`, previews included), so the map's pages carry no analytics code
+  and no page changed. On the live site the beacon asked for
+  `beacon.min.js` (200) and its report to
+  `cloudflareinsights.com/cdn-cgi/rum` answered 204, with no console errors;
+  the counts and load times are read in the Cloudflare dashboard's Web
+  Analytics for `rtd-system-map`. `qa/lib/analytics.mjs` keeps check runs out
+  of the count (DESIGN.md "Architecture"; docs/upkeep.md, "Visits").
