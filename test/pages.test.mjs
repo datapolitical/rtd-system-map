@@ -51,12 +51,18 @@ test('the front page asks at once for what its opening view needs, and only that
   // zooms the map drew it from (data-early, scripts/poster.mjs), and no sheet's whole drawing.
   assert.ok(!preloads.some((p) => /^\/data\/sheet-/.test(p)), 'no sheet is fetched whole');
   const early = JSON.parse((read('').match(/<div id="poster"[^>]*\sdata-early="([^"]*)"/)?.[1] ?? '{}').replaceAll('&quot;', '"'));
-  const { DRAWINGS, drawingTileZooms, tileZooms } = await import('../public/js/sheets/style.js');
+  const { DRAWINGS, drawingTileZooms } = await import('../public/js/sheets/style.js');
   assert.deepEqual(Object.keys(early).sort(), ['ground', `sheet-${SHEETS[OPENING].id}`], 'the opening sheet and the ground');
   const opening = DRAWINGS.find((d) => d.id === SHEETS[OPENING].id && d.zoom === SHEETS[OPENING].zoom);
-  // The poster records the tile zoom the opening view actually loaded, which is the
-  // opening drawing's own zoom band or its sheet band's, by where the capture sat.
-  assert.ok([tileZooms(OPENING).maxzoom, drawingTileZooms(opening).maxzoom].includes(early[`sheet-${SHEETS[OPENING].id}`]), 'the opening drawing\'s tiles');
+  // The poster records the tile zoom the opening view actually loaded (#588): the handoff
+  // loads the opening drawing's tiles at its own zoom (drawing-handoff.js updates the
+  // manager at floor(drawing.zoom)), clamped to the source's cut. Fetching any other
+  // zoom wastes the head start on tiles the map never asks for (sheet-1 was recorded
+  // at 9 while the map loads 10, so the opening tiles waited ~250 ms into the window).
+  const band = drawingTileZooms(opening);
+  const loadedAt = Math.max(band.minzoom, Math.min(band.maxzoom, Math.floor(opening.zoom)));
+  assert.equal(early[`sheet-${SHEETS[OPENING].id}`], loadedAt, 'the opening drawing\'s tiles, at the zoom the map loads them');
+  assert.equal(early.ground, Math.floor(SHEETS[OPENING].zoom), 'the ground\'s tiles at the opening zoom');
   // Every module the page's script imports statically, so none waits for the one that names it.
   // Modules main.js loads dynamically after sheetsready (load speed) are deliberately not
   // preloaded; test/load-speed.test.mjs holds that list.
