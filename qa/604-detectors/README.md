@@ -34,8 +34,11 @@ and its unit tests are not deleted.
 consequence. The sheet station features carry a bearing and a tick bearing, so
 a mark rule can follow; the 3 terminal polygons are read by no check today.
 
-## Recall
+## Recall and tests
 
 `npm run check:recall` (frozen Classic fixtures) ends with "nothing worse than
 baseline.json". The terminal-shape plant is a known miss there (0 of 1), which
 is why a current-map equivalent was wanted.
+
+`npm test`: 1576 pass, 0 fail (including the bundle-flip and bundle-join plants
+and the shape-loop controls in `test/screen-relations.test.mjs`).
