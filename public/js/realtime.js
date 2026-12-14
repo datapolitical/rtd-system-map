@@ -215,6 +215,17 @@ export const message = (state, kind) => ({
  * the page merges by vehicle id (applyMessage). A gap in seq makes the page
  * drop this and reconnect for a snapshot, so a missed message self-heals.
  */
+const encodeDeltaRow = (row, old, feedAt) => [
+  row[0], row[1], row[2], row[3],
+  Math.round((row[4] - (old?.[4] ?? 0)) * 1e5), Math.round((row[5] - (old?.[5] ?? 0)) * 1e5),
+  row[6], row[7] - feedAt, row[8], row[9], row[10], row[11],
+];
+const decodeDeltaRow = (enc, old, feedAt) => [
+  enc[0], enc[1], enc[2], enc[3],
+  Math.round(((old?.[4] ?? 0) * 1e5 + enc[4])) / 1e5, Math.round(((old?.[5] ?? 0) * 1e5 + enc[5])) / 1e5,
+  enc[6], feedAt + enc[7], enc[8], enc[9], enc[10], enc[11],
+];
+
 export function deltaMessage(prev, next) {
   const prevById = new Map((prev.vehicles?.list ?? []).map((r) => [r[0], r]));
   const changed = [];
@@ -226,7 +237,10 @@ export function deltaMessage(prev, next) {
     if (!old || JSON.stringify(old) !== JSON.stringify(row)) {
       const timeOnly = old && old.length === row.length && old.every((v, i) => i === 7 || v === row[i]);
       if (timeOnly) seenOnly.push([row[0], row[7]]);
-      else changed.push(row);
+      // Compact delta row (#544): position as micro-degree offsets from this
+      // vehicle's last row (absolute when new), report time as an offset from
+      // the feed time. applyMessage decodes back to the exact snapshot row.
+      else changed.push(encodeDeltaRow(row, old, next.vehicles?.at ?? row[7]));
     }
   }
   const gone = [...prevById.keys()].filter((id) => !seen.has(id));
@@ -251,7 +265,7 @@ export function applyMessage(current, m) {
   if (!current || m.seq !== current.seq + 1) return null;
   const byId = new Map((current.vehicles?.list ?? []).map((r) => [r[0], r]));
   for (const id of m.gone ?? []) byId.delete(id);
-  for (const row of m.changed ?? []) byId.set(row[0], row);
+  for (const enc of m.changed ?? []) byId.set(enc[0], decodeDeltaRow(enc, byId.get(enc[0]), m.vehiclesAt));
   for (const [id, at] of m.seen ?? []) { const r = byId.get(id); if (r) byId.set(id, r.map((v, i) => (i === 7 ? at : v))); }
   return {
     seq: m.seq, at: m.at,
