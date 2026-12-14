@@ -4825,6 +4825,7 @@ function airportPlaneMarks(lines, airport, stops, sheet) {
     group.forEach((s) => grouped.add(s));
   }
   const ends = lines.flatMap((l) => [l.path[0], l.path.at(-1)]);
+  const stopPts = stops.map((s) => s.at);
   const marks = [];
   for (const route of airport) {
     const mine = lines.filter((l) => l.routes.includes(route));
@@ -4832,26 +4833,63 @@ function airportPlaneMarks(lines, airport, stops, sheet) {
     const parent = mine.map((_, i) => i);
     const find = (i) => { while (parent[i] !== i) i = parent[i]; return i; };
     const join = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[a] = b; };
-    const touches = (a, b) => [a[0], a.at(-1)].some((p) => b.some((q) => dist(p, q) <= 2));
+    // Pieces trimmed at a junction or terminal can end a few pixels short of
+    // the next piece (#663 review F3): join within a line-width-ish gap, not
+    // only on exact shared endpoints, or one corridor fragments per drawing.
+    const touches = (a, b) => [a[0], a.at(-1)].some((p) => b.some((q) => dist(p, q) <= 8));
     for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
       if (touches(mine[i].path, mine[j].path) || touches(mine[j].path, mine[i].path)) join(i, j);
     }
     const groups = new Map();
     mine.forEach((l, i) => { const root = find(i); (groups.get(root) ?? groups.set(root, []).get(root)).push(l); });
+    const minDist = (pts, at) => { let m = Infinity; for (const p of pts) { const d = dist(p, at); if (d < m) m = d; } return m; };
     for (const group of groups.values()) {
       let best = null;
-      for (const l of group) for (let i = 1; i < l.path.length; i++) {
-        const [a, b] = [l.path[i - 1], l.path[i]];
-        const span = dist(a, b);
-        if (span < shortest) continue;
-        const at = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-        const near = airportStops.filter((s) => dist(s.at, at) < reach);
-        if (!near.length) continue;
-        if (Math.min(...stops.map((s) => dist(s.at, at))) < clear) continue;
-        if (ends.some((e) => dist(e, at) < 18)) continue;
-        const hub = hubs.some((h) => h.routes.includes(route) && dist(h.at, at) < hubReach * 1.6);
-        const score = (hub ? 1e9 : 0) + Math.min(span, 500) * 1000 + near.length * 10;
-        if (!best || score > best.score) best = { score, at, angle: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, routes: [route], acls: l.acls, xcls: l.xcls };
+      for (const l of group) {
+        // Candidate points are sampled along the whole path (#663 review
+        // F1/F2): scoring a single vertex-to-vertex segment rejected every
+        // finely segmented straight (sheet 0 got no plane at all). What
+        // counts is the clear straight run containing the point: the
+        // distance along the path between the nearest bends (direction
+        // change over ~25 degrees) or path ends either side of it.
+        const cum = [0];
+        for (let i = 1; i < l.path.length; i++) cum.push(cum[i - 1] + dist(l.path[i - 1], l.path[i]));
+        const bends = [0];
+        for (let i = 1; i < l.path.length - 1; i++) {
+          const [p, q, r] = [l.path[i - 1], l.path[i], l.path[i + 1]];
+          const [ux, uy] = [q[0] - p[0], q[1] - p[1]];
+          const [vx, vy] = [r[0] - q[0], r[1] - q[1]];
+          const lu = Math.hypot(ux, uy); const lv = Math.hypot(vx, vy);
+          if (lu && lv && (ux * vx + uy * vy) / (lu * lv) < 0.906) bends.push(cum[i]);
+        }
+        bends.push(cum.at(-1));
+        for (let i = 1; i < l.path.length; i++) {
+          const [a, b] = [l.path[i - 1], l.path[i]];
+          const segLen = cum[i] - cum[i - 1];
+          if (!segLen) continue;
+          const steps = Math.max(1, Math.ceil(segLen / 15));
+          for (let k = 0; k < steps; k++) {
+            const t = (k + 0.5) / steps;
+            const at = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+            const s = cum[i - 1] + segLen * t;
+            let lo = 0; let hi = cum.at(-1);
+            for (const bend of bends) { if (bend <= s) lo = bend; if (bend >= s) { hi = bend; break; } }
+            const span = hi - lo;
+            let near = 0;
+            for (const stop of airportStops) if (dist(stop.at, at) < reach) near++;
+            const stopClear = minDist(stopPts, at);
+            const endClear = minDist(ends, at);
+            const hub = hubs.some((h) => h.routes.includes(route) && dist(h.at, at) < hubReach * 1.6);
+            // Hard passes outrank every soft score; among misses the least
+            // bad point still wins, so a drawn stretch never silently loses
+            // its plane (F1). Soft terms reward a long run, airport-stop
+            // company and clearance, and penalise crowding a stop or an end.
+            const hard = span >= shortest && near > 0 && stopClear >= clear && endClear >= 18;
+            const score = (hard ? 1e12 : 0) + (hub ? 1e9 : 0) + Math.min(span, 500) * 1000 + near * 10
+              + Math.min(stopClear, 100) * 10 + Math.min(endClear, 60) * 5;
+            if (!best || score > best.score) best = { score, at, angle: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, routes: [route], acls: l.acls, xcls: l.xcls };
+          }
+        }
       }
       if (best) marks.push(best);
     }

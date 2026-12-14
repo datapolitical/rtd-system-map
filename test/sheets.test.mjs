@@ -1091,6 +1091,32 @@ test('an airport route gets one plane on a stretch, on a straight clear of stops
   assert.ok(Math.abs(x - (o4[0] + 350)) > 20, 'clear of a stop');
 });
 
+test('an airport plane is found on a finely segmented straight, a short stretch, an approximate join, and each disconnected stretch (#596, #663 review)', () => {
+  const s4 = SHEETS.find((s) => s.id === 4);
+  const o4 = toPx([-105, 39.75], s4.zoom);
+  const at4 = (x, y) => toLonLat([o4[0] + x, o4[1] + y], s4.zoom);
+  const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 1, hw: 15 }, coords);
+  const planeCount = (streets, stops) => {
+    const routes = all([line({ mode: 'bus', route: 'AB', category: 'SKYRIDE' }, [at4(0, 0), at4(500, 80)])]);
+    return drawSheet({ routes, stations: all([]), streets, terminals: null, stops }, s4).features
+      .filter((f) => f.properties.kind === 'airport-plane').length;
+  };
+  const stop = (name, x, y) => point({ name, lines: 'AB' }, at4(x, y));
+  // A 400px straight built from 10px pieces: no single segment is long, but
+  // the run is. The old vertex-to-vertex rule found no candidate at all.
+  const fine = Array.from({ length: 41 }, (_, i) => at4(i * 10, 0));
+  assert.equal(planeCount(all([street('AB', fine)]), all([stop('F1', 20, 0), stop('F2', 380, 0)])), 1, 'finely segmented straight gets its plane');
+  // A short stretch (60px total, stops close by): nothing passes every hard
+  // threshold, yet the drawn stretch must still be marked, not vanish.
+  assert.equal(planeCount(all([street('AB', [at4(0, 400), at4(60, 400)])]), all([stop('S1', 5, 400), stop('S2', 55, 400)])), 1, 'short stretch still gets a plane (fallback)');
+  // Pieces meeting with a 5px gap (trimmed at a junction) are one stretch.
+  assert.equal(planeCount(all([street('AB', [at4(0, 800), at4(200, 800)]), street('AB', [at4(205, 800), at4(500, 800)])]),
+    all([stop('J1', 20, 800), stop('J2', 480, 800)])), 1, 'approximate join is one stretch');
+  // Two stretches far apart are two stretches: two planes.
+  assert.equal(planeCount(all([street('AB', [at4(0, 1200), at4(300, 1200)]), street('AB', [at4(0, 2000), at4(300, 2000)])]),
+    all([stop('D1', 20, 1200), stop('D2', 280, 1200), stop('D3', 20, 2000), stop('D4', 280, 2000)])), 2, 'disconnected stretches get a plane each');
+});
+
 test('the airport buses are drawn as any bus street of their frequency, in indigo, with a plane; clear of the rail lines and the bus blue', async () => {
   const { sheetStyle, busInk, airportInk, airportWash, AIRPORT, airportQuietHue } = await import('../public/js/sheets/style.js');
   const { toOklch } = await import('../public/js/color.js');
@@ -1117,6 +1143,16 @@ test('the airport buses are drawn as any bus street of their frequency, in indig
     assert.deepEqual(plane.layout['icon-rotate'], ['get', 'angle']);
     assert.equal(plane.layout['icon-rotation-alignment'], 'map');
     assert.equal(plane.layout['symbol-placement'], undefined, 'one point per stretch, not repeated along a line');
+    const pair = layers.find((l) => l.id.startsWith('pair-plane'));
+    assert.ok(pair, `${theme}: paired airport stretches get their offset plane`);
+    assert.equal(pair.layout['icon-image'], `airport-plane-${theme}`);
+    assert.deepEqual(pair.layout['icon-rotate'], ['get', 'angle']);
+    assert.equal(pair.layout['icon-allow-overlap'], true);
+    assert.ok(pair.layout['icon-offset'], `${theme}: the paired plane sits beside the express, on its own line`);
+    assert.ok(evaluate(pair.filter, { props: { kind: 'airport-plane', acls: 'c15' }, state: { bus: '', rail: '' } }), `${theme}: pair-plane takes placed paired marks`);
+    assert.ok(!evaluate(pair.filter, { props: { kind: 'airport-plane' }, state: { bus: '', rail: '' } }), `${theme}: pair-plane does not take plain marks`);
+    assert.ok(evaluate(plane.filter, { props: { kind: 'airport-plane' }, state: { bus: '', rail: '' } }), `${theme}: airport-plane takes plain marks`);
+    assert.ok(!evaluate(plane.filter, { props: { kind: 'bus', acls: 'c15' }, state: { bus: '', rail: '' } }), `${theme}: no plane is repeated along a bus line`);
     const dash = layers.find((l) => l.id === 'marked-dash-2');
     const on = (props) => evaluate(dash.filter, { props: { kind: 'bus', ...props }, state: { bus: '', rail: '' } });
     assert.ok(on({ cls: 'c15', airport: true }) && on({ cls: 'c10', express: true }), `${theme}: frequent airport and express streets get the dash`);
