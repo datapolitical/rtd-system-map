@@ -136,10 +136,29 @@ function expandFrequencies(text, trips, routeIds) {
   };
 }
 
+// A loop trip starts and ends at the same stop, one headway multiple later
+// (the HOP's terminus: 36 minutes at a 12-minute headway), so the end of one
+// trip and the start of the trip three later coincide — counted as two
+// departures, that stop looks twice as frequent as anywhere else and its
+// doubled times halve the measured headway. Riders alight at a trip's last
+// stop; blank its departure so each trip counts once there, at its start.
+function blankFinalDepartures(text, tripIds) {
+  const rows = readCsv(text['stop_times.txt']);
+  const lastIndex = new Map();
+  rows.forEach((row, i) => {
+    if (!tripIds.has(row.trip_id)) return;
+    const prev = lastIndex.get(row.trip_id);
+    if (prev === undefined || Number(row.stop_sequence) >= Number(rows[prev].stop_sequence)) lastIndex.set(row.trip_id, i);
+  });
+  for (const i of lastIndex.values()) rows[i].departure_time = '';
+  return { ...text, 'stop_times.txt': csvText(rows) };
+}
+
 export function parseExtraFeed(text, config, today) {
   const routes = readCsv(text['routes.txt']).filter((r) => selected(r, config));
   text = expandFrequencies(text, readCsv(text['trips.txt']), new Set(routes.map((r) => r.route_id)));
   text = normalizeDirections(text, new Set(routes.map((r) => r.route_id)));
+  text = blankFinalDepartures(text, new Set(readCsv(text['trips.txt']).filter((t) => routes.some((r) => r.route_id === t.route_id)).map((t) => t.trip_id)));
   if (!routes.length) return null;
   let dates;
   try {
