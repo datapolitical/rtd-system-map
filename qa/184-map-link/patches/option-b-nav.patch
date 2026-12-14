@@ -1,0 +1,12 @@
+diff --git a/_config.yml b/_config.yml
+index 019db28..22b6549 100644
+--- a/_config.yml
++++ b/_config.yml
+@@ -41,6 +41,7 @@ navigation:
+   - { title: Recipes, icon: utensils, url: "/recipes" }
+   - { title: Crosswords, icon: crossword, url: "/crosswords" }
+   - { title: Cocktails, icon: glass-martini-alt, url: "/drinks" }
++  - { title: Map, icon: map, url: "https://map.chrisfnicholson.com/" }
+ #  - {title: Grady, icon: dragon, url: "grady.html"}
+ 
+ plugins:

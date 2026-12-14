@@ -170,6 +170,95 @@ test('a pointer layer copied onto a numbered drawing is still judged', () => {
   assert.deepEqual(wrong.findings.map((f) => f.kind), ['live-heading-off'], 'a west pointer is found on the copied layer');
 });
 
+test('an alert the page withheld for want of a clear spot is not judged (#591 real feed)', () => {
+  // Route 8 on the real feed at z14 downtown: live-places.js sets hide:true when no offset clears
+  // every name, and live.js shown() filters it out. The detector judged the empty spot a fault.
+  const d = drawn();
+  d.source.alerts = [{ props: { kind: 'route', route: '8', off: [0, 0], hide: true }, at: [50, 50] }];
+  const j = judgeLive({ feed: { vehicles: { list: [row('A1')] } }, drawn: d, atOf: new Map([['A1', [100, 100]]]),
+    L: mark([[97, 97, 6, 6]]), P: mark([[110, 99, 4, 3]]), Z: mark([]), C: mark([]), classes: {},
+    zoom: 14, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(j.findings, [], 'a hidden alert has no mark to place');
+});
+
+test('two vehicles merged into one ink blob are not judged by its centroid (#591 real feed)', () => {
+  // Downtown at z12 on the real feed: capsules touch and merge; the merged centroid sits ~10 px
+  // from each centre, which the detector read as both vehicles drawn in the wrong place.
+  const feed = [row('A1'), row('A2')];
+  const d = { source: { vehicles: [{ props: { id: 'A1' }, at: [100, 100] }, { props: { id: 'A2' }, at: [120, 100] }], alerts: [], go: [] }, layers: {} };
+  const j = judgeLive({ feed: { vehicles: { list: feed } }, drawn: d, atOf: new Map([['A1', [100, 100]], ['A2', [120, 100]]]),
+    L: mark([[97, 97, 26, 6]]), P: mark([]), Z: mark([]), C: mark([]), classes: {},
+    zoom: 12, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(j.findings, [], 'one touching blob covering both centres says neither is displaced');
+});
+
+test('a pointer blob equidistant from two vehicles is not attributed to either (#591 real feed)', () => {
+  // Two eastbound tips merged into one blob between the vehicles: the western vehicle reads the
+  // blob as its east pointer, the eastern as a west pointer 180 degrees off its bearing.
+  const feed = [row('A1', 90), row('A2', 90)];
+  const d = { source: { vehicles: [{ props: { id: 'A1' }, at: [100, 100] }, { props: { id: 'A2' }, at: [120, 100] }], alerts: [], go: [] },
+    layers: { 'live-bus-tips': [{ props: { id: 'A1', bearing: 90, headingKnown: true }, at: [100, 100] }, { props: { id: 'A2', bearing: 90, headingKnown: true }, at: [120, 100] }] } };
+  const j = judgeLive({ feed: { vehicles: { list: feed } }, drawn: d, atOf: new Map([['A1', [100, 100]], ['A2', [120, 100]]]),
+    L: mark([[97, 97, 6, 6], [117, 97, 6, 6]]), P: mark([[107, 99, 6, 3]]), Z: mark([]), C: mark([]), classes: {},
+    zoom: 12, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(j.findings, [], 'a merged tip between two vehicles belongs to neither on pixels alone');
+});
+
+test('a neighbour tip landing on a vehicle does not condemn its heading when its own tip is on bearing (#591 residual)', () => {
+  // Union Station pile, real feed (probe 2026-12-14): vehicles sit 8-20 px apart and a tip sits
+  // ~13 px from its owner, so a south-east neighbour heading north-west puts its tip right on this
+  // vehicle's centre — nearer the centre than this vehicle's own tip. The old rule judged the
+  // nearest blob to the centre and read a 160-degree heading fault; the vehicle's own tip is
+  // drawn on its bearing, one blob over.
+  const feed = [row('A1', 316), row('A2', 316)];
+  const d = { source: { vehicles: [{ props: { id: 'A1' }, at: [100, 100] }, { props: { id: 'A2' }, at: [110, 110] }], alerts: [], go: [] },
+    layers: { 'live-bus-tips': [{ props: { id: 'A1', bearing: 316, headingKnown: true }, at: [100, 100] }, { props: { id: 'A2', bearing: 316, headingKnown: true }, at: [110, 110] }] } };
+  // A1's own tip north-west of it; A2's tip north-west of A2, on A1's centre.
+  const P = mark([[89, 89, 4, 3], [99, 99, 4, 3]]);
+  const j = judgeLive({ feed: { vehicles: { list: feed } }, drawn: d, atOf: new Map([['A1', [100, 100]], ['A2', [110, 110]]]),
+    L: mark([[97, 97, 3, 3], [107, 107, 3, 3]]), P, Z: mark([]), C: mark([]), classes: {},
+    zoom: 14, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(j.findings, [], 'each tip sits on its own bearing; the blob on a centre is the neighbour\'s');
+});
+
+test('a merged tip blob covering the expected tip place stands down (#591 residual)', () => {
+  // z10 Union Station stack, real feed: three tips merge into one blob whose box covers all three
+  // expected tip places; its centroid sits 50+ degrees off each bearing. Pixels cannot attribute
+  // the merged ink, so neither vehicle is judged — but a flipped tip on an empty expected place
+  // (next test) still is.
+  const feed = [row('A1', 276), row('A2', 341)];
+  const d = { source: { vehicles: [{ props: { id: 'A1' }, at: [100, 100] }, { props: { id: 'A2' }, at: [104, 104] }], alerts: [], go: [] },
+    layers: { 'live-train-tips': [{ props: { id: 'A1', bearing: 276, headingKnown: true }, at: [100, 100] }, { props: { id: 'A2', bearing: 341, headingKnown: true }, at: [104, 104] }] } };
+  const j = judgeLive({ feed: { vehicles: { list: feed } }, drawn: d, atOf: new Map([['A1', [100, 100]], ['A2', [104, 104]]]),
+    L: mark([[98, 98, 8, 8]]), P: mark([[85, 85, 24, 20]]), Z: mark([]), C: mark([]), classes: {},
+    zoom: 10, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(j.findings, [], 'the merged blob covers both expected tip places: not attributable');
+});
+
+test('a flipped tip is still a fault when a neighbour tip sits on the centre (#591 residual)', () => {
+  // The guard above must not blind the check: A1's tip is drawn west while its bearing is east,
+  // and no tip ink covers its expected place east. A2's tip north of A2 lands on A1's centre.
+  // The fault is A1's west blob (268 deg), not the neighbour blob the old nearest rule blamed.
+  const feed = [row('A1', 90), row('A2', 0)];
+  const d = { source: { vehicles: [{ props: { id: 'A1' }, at: [100, 100] }, { props: { id: 'A2' }, at: [100, 112] }], alerts: [], go: [] },
+    layers: { 'live-bus-tips': [{ props: { id: 'A1', bearing: 90, headingKnown: true }, at: [100, 100] }, { props: { id: 'A2', bearing: 0, headingKnown: true }, at: [100, 112] }] } };
+  const j = judgeLive({ feed: { vehicles: { list: feed } }, drawn: d, atOf: new Map([['A1', [100, 100]], ['A2', [100, 112]]]),
+    L: mark([[97, 97, 3, 3], [97, 109, 3, 3]]), P: mark([[86, 99, 4, 3], [98, 98, 4, 3]]), Z: mark([]), C: mark([]), classes: {},
+    zoom: 14, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(j.findings.map((f) => f.kind), ['live-heading-off']);
+  assert.match(j.findings[0].target, /A1/);
+  assert.ok(j.findings[0].measure.diff > 150, `the west blob, ${j.findings[0].text}`);
+});
+
+test('a vehicle missing from the drawing is a fault when its id is known from the clean reference (#591 plants)', () => {
+  // The plants run judges planted ink against the clean drawn reference: a hidden vehicle is
+  // absent from the planted source but still a known id, so the absence is reported.
+  const d = { source: { vehicles: [], alerts: [], go: [] }, layers: {} };
+  const j = judgeLive({ feed: { vehicles: { list: [row('A1')] } }, drawn: d, atOf: new Map([['A1', [100, 100]]]), knownIds: new Set(['A1']),
+    L: mark([]), P: mark([]), Z: mark([]), C: mark([]), classes: {}, zoom: 14, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(j.findings.map((f) => f.kind), ['live-vehicle-off']);
+});
+
 test('a label dropped by another label or badge is not blamed on Live ink', () => {
   const C = mark([[200, 200, 30, 14, [255, 0, 0]]]);
   const flat = mark([[200, 200, 30, 14, [255, 0, 0]]]);

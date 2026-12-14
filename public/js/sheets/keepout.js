@@ -49,8 +49,24 @@ const shows = (el) => {
   return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0.05;
 };
 
-/** Air around a station name's measured box, for its halo. */
-const NAME_PAD = 3;
+/** Air around a station name's measured box, for its halo: the halo's own width in style.js
+ * (2 px, 1.2 tight), so a name whose glyphs clear a control is kept even if its halo brushes it. */
+const NAME_PAD = 2;
+
+/**
+ * How far a name's measured box has grown since its drawing was built, at `zoom`: the size the
+ * page sets its lettering at this zoom over the size its drawing set it at. The style
+ * interpolates text-size linearly across a band (style.js, smoothLayer), from `sizeAt` at
+ * `drawingZoom` to `sizeNext` at `nextZoom`; before the band and with no next drawing the
+ * size is the drawing's own. The box never grows by the ground's spread (2^(zoom -
+ * drawingZoom)): `bx` offsets are typographic px at the drawing's font size, and the glyphs
+ * on screen are that size grown only this far (screen-checks 2026-12-14).
+ */
+export function letteringScale(zoom, drawingZoom, nextZoom, sizeAt, sizeNext) {
+  if (!nextZoom || nextZoom <= drawingZoom || !sizeAt) return 1;
+  const t = Math.min(1, Math.max(0, (zoom - drawingZoom) / (nextZoom - drawingZoom)));
+  return (sizeAt + (sizeNext - sizeAt) * t) / sizeAt;
+}
 
 /**
  * The `nid`s of the given station-name features whose measured box runs under one of `rects`
@@ -59,24 +75,29 @@ const NAME_PAD = 3;
  * point on screen. A covered name is dropped by filter (main.js), not half-hidden: the name
  * layer lets its names overlap every other symbol, so the keepout marks above cannot hold
  * them back (#435).
+ *
+ * `scale` is how far the lettering has grown since the drawing was built (letteringScale):
+ * `bx` offsets are in the drawing's own pixels at its font size, so on screen the box is
+ * `bx` grown by that much about the name's point, and no more (#445, corrected
+ * screen-checks 2026-12-14).
  */
-export function coveredLabels(features, rects, project) {
+export function coveredLabels(features, rects, project, scale = 1) {
   const covered = [];
   for (const f of features) {
-    const hit = labelBox(f, project);
+    const hit = labelBox(f, project, scale);
     if (hit && rects.some((r) => hit.box.left < r.right && hit.box.right > r.left && hit.box.top < r.bottom && hit.box.bottom > r.top)) covered.push(hit.nid);
   }
   return covered;
 }
 
 /** A feature's measured box on screen (its `bx` from its point, with halo air), or null. */
-function labelBox(f, project) {
+function labelBox(f, project, scale = 1) {
   const nid = f.properties?.nid;
   if (nid == null || f.geometry?.type !== 'Point') return null;
   const bx = String(f.properties.bx ?? '').split(',').map(Number);
   if (bx.length !== 4 || bx.some((v) => !Number.isFinite(v))) return null;
   const p = project(f.geometry.coordinates);
-  return { nid, box: { left: p.x + bx[0] - NAME_PAD, top: p.y + bx[1] - NAME_PAD, right: p.x + bx[2] + NAME_PAD, bottom: p.y + bx[3] + NAME_PAD } };
+  return { nid, box: { left: p.x + bx[0] * scale - NAME_PAD, top: p.y + bx[1] * scale - NAME_PAD, right: p.x + bx[2] * scale + NAME_PAD, bottom: p.y + bx[3] * scale + NAME_PAD } };
 }
 
 /**
@@ -88,12 +109,15 @@ function labelBox(f, project) {
  * edge, as a town's name is kept whole on that drawing (main.js, townsOnScreen).
  * Station names at their stations are not judged here: they keep their built place
  * at the boundary. A name with no measured box is never dropped by guesswork.
+ * `scale` is the lettering growth since the drawing was built (letteringScale, as
+ * in coveredLabels): at a band's top the unscaled box can fit by a few px while
+ * the grown glyphs run past the edge (#685).
  */
-export function edgeLabels(features, { width, height } = {}, project) {
+export function edgeLabels(features, { width, height } = {}, project, scale = 1) {
   if (!(width > 0) || !(height > 0)) return [];
   const off = [];
   for (const f of features) {
-    const hit = labelBox(f, project);
+    const hit = labelBox(f, project, scale);
     if (hit && (hit.box.left < 0 || hit.box.top < 0 || hit.box.right > width || hit.box.bottom > height)) off.push(hit.nid);
   }
   return off;

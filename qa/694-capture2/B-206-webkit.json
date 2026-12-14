@@ -1,0 +1,236 @@
+{
+ "server": "B-206",
+ "browser": "webkit",
+ "url": "http://127.0.0.1:8791/",
+ "viewport": "390x844",
+ "deviceScaleFactor": 2,
+ "colorScheme": "light",
+ "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+ "glArgs": [],
+ "throttle": "off (local unthrottled)",
+ "ranAt": "2026-12-14T19:05:08.142Z",
+ "first": {
+  "label": "first",
+  "timedOut": false,
+  "wallMs": 2191,
+  "screenshot": "B-206-webkit-first.png",
+  "nav": {
+   "responseStart": 5,
+   "domContentLoaded": 73,
+   "load": 73,
+   "type": "navigate"
+  },
+  "fcp": 68,
+  "marks": {
+   "main": 117,
+   "map-made": 184,
+   "load": 450,
+   "idle": 477
+  },
+  "readyInit": 450,
+  "idleInit": 477,
+  "controlled": true,
+  "swControllerScript": "http://127.0.0.1:8791/sw.js",
+  "loadingVisible": null,
+  "posterPresent": false,
+  "theme": "light",
+  "screen": "390x844@2",
+  "href": "http://127.0.0.1:8791/",
+  "readyMs": 450,
+  "pmtilesByStatusPageSide": {
+   "206": 13
+  },
+  "pmtilesResponses": [
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   }
+  ],
+  "consoleErrors": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "failedSample": [],
+  "cachesAfterWait": {
+   "sheets-state": {
+    "n": 1,
+    "hasRoot": false,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-p-mxnn6xirz5jg": {
+    "n": 37,
+    "hasRoot": true,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   }
+  }
+ },
+ "return": {
+  "label": "return",
+  "timedOut": false,
+  "wallMs": 2425,
+  "screenshot": "B-206-webkit-return.png",
+  "nav": {
+   "responseStart": 1,
+   "domContentLoaded": 35,
+   "load": 40,
+   "type": "navigate"
+  },
+  "fcp": 401,
+  "marks": {
+   "main": 70,
+   "map-made": 156,
+   "load": 664,
+   "idle": 691
+  },
+  "readyInit": 664,
+  "idleInit": 691,
+  "controlled": true,
+  "swControllerScript": "http://127.0.0.1:8791/sw.js",
+  "loadingVisible": null,
+  "posterPresent": false,
+  "theme": "light",
+  "screen": "390x844@2",
+  "href": "http://127.0.0.1:8791/",
+  "readyMs": 664,
+  "pmtilesByStatusPageSide": {
+   "206": 13
+  },
+  "pmtilesResponses": [
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "ground-overview-5bf22d7553b4.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   },
+   {
+    "status": 206,
+    "url": "sheet-1-overview-217174177b71.pmtiles"
+   }
+  ],
+  "consoleErrors": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "failedSample": [],
+  "caches": {
+   "sheets-state": {
+    "n": 2,
+    "hasRoot": false,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-p-mxnn6xirz5jg": {
+    "n": 38,
+    "hasRoot": true,
+    "pmtilesRanges": 0,
+    "sheetPmtilesSample": []
+   },
+   "sheets-pmtiles-ranges-v1": {
+    "n": 13,
+    "hasRoot": false,
+    "pmtilesRanges": 13,
+    "sheetPmtilesSample": [
+     "http://127.0.0.1:8791/tiles/sheet-1-overview-217174177b71.pmtiles?__range=bytes%3D0-16383",
+     "http://127.0.0.1:8791/tiles/sheet-1-overview-217174177b71.pmtiles?__range=bytes%3D185975-225500",
+     "http://127.0.0.1:8791/tiles/sheet-1-overview-217174177b71.pmtiles?__range=bytes%3D159136-185974"
+    ]
+   }
+  }
+ }
+}

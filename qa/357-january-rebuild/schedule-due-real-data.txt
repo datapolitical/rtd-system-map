@@ -1,0 +1,9 @@
+meta.built 2026-12-12T20:18:04.038Z dates { weekday: '2026-12-14', saturday: '2026-12-12', sunday: '2026-12-13' } tz America/Denver
+services FR 20260927..20270102; FR_3883 20270103..20270327; MT 20260927..20270102; MT_3883 20270103..20270327; SA 20260927..20270102; SA_3883 20270103..20270327; SU 20260927..20270102; SU_3883 20270103..20270327; WK 20260927..20270102; WK_3883 20270103..20270327
+Dec 14 noon Denver (today) => null
+Jan 2 midday Denver => null
+Jan 2 23:59 Denver => null
+Jan 3 00:00 Denver => a service period starting 2027-01-03 is now in effect (map built 2026-12-12)
+Jan 3 midday Denver => a service period starting 2027-01-03 is now in effect (map built 2026-12-12)
+Jan 10 midday Denver => a service period starting 2027-01-03 is now in effect (map built 2026-12-12)
+after Jan 3 rebuild, Jan 10 => null

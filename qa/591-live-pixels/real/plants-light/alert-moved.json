@@ -1,0 +1,91 @@
+{
+ "planted": {
+  "planted": "move",
+  "id": {
+   "source": "live-alerts",
+   "kind": "route",
+   "route": "ART",
+   "stop": "",
+   "key": "route:ART"
+  },
+  "px": 30
+ },
+ "expect": "live-alert-off",
+ "caught": 1,
+ "measure": {
+  "expected": [
+   212.76000000000002,
+   813.1600000000001
+  ],
+  "beforeClean": 0.2,
+  "afterPlant": 55.5
+ },
+ "reported": [
+  {
+   "kind": "live-alert-off",
+   "severity": "fault",
+   "view": "light/live-14-39.754--105.001",
+   "theme": "light",
+   "mode": "live",
+   "target": "alert route ART",
+   "text": "the route alert mark for ART is not drawn at its place",
+   "measure": {
+    "expected": [
+     212.76000000000002,
+     813.1600000000001
+    ]
+   },
+   "box": null
+  }
+ ],
+ "findings": [
+  {
+   "kind": "live-heading-off",
+   "severity": "fault",
+   "view": "light/live-14-39.754--105.001",
+   "theme": "light",
+   "mode": "live",
+   "target": "pointer 9378",
+   "text": "vehicle 9378's pointer is at 221° but its bearing is 195°",
+   "measure": {
+    "angle": 221,
+    "bearing": 195,
+    "diff": 26,
+    "basis": "drawn bearing"
+   },
+   "box": null
+  },
+  {
+   "kind": "live-heading-off",
+   "severity": "fault",
+   "view": "light/live-14-39.754--105.001",
+   "theme": "light",
+   "mode": "live",
+   "target": "pointer 20261214_103W_78",
+   "text": "vehicle 20261214_103W_78's pointer is at 215° but its bearing is 0°",
+   "measure": {
+    "angle": 215,
+    "bearing": 0,
+    "diff": 145,
+    "basis": "drawn bearing"
+   },
+   "box": null
+  },
+  {
+   "kind": "live-alert-off",
+   "severity": "fault",
+   "view": "light/live-14-39.754--105.001",
+   "theme": "light",
+   "mode": "live",
+   "target": "alert route ART",
+   "text": "the route alert mark for ART is not drawn at its place",
+   "measure": {
+    "expected": [
+     212.76000000000002,
+     813.1600000000001
+    ]
+   },
+   "box": null
+  }
+ ]
+}

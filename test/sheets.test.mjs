@@ -4,9 +4,12 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, sheetAt } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
-import { railKeepout } from '../scripts/lib/sheets.mjs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { writeSheets } from '../scripts/sheets.mjs';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
@@ -319,6 +322,41 @@ test('namePriors keeps a rail pick\'s platform name and the ordinary name apart 
   assert.equal(namePriors({ zoom: 11, features: [name('left', { railAlt: '|A|' })] }, 12)({ id: 7 }, mid), null);
 });
 
+test('the side chosen across zooms is a strong bias, not an absolute (#331)', () => {
+  const marks = [handMark(1, 'Mill Station', [[0, 0]], { end: true })];
+  const preferred = (side) => () => side;
+  const raw = (n, anchor) => n.options.find((o) => o.anchor === anchor)?.score;
+  // One street through the chosen ('left') place: the raw gap is under the side cost
+  // (SIDE_COST, 60), so the chosen side stays.
+  const [mild] = names(marks, [], [], sheet, [streetAlong(0, 5, 250)], null, undefined, [], preferred('left'));
+  assert.ok(raw(mild, 'left') - raw(mild, 'right') < 60, `mild obstruction gap ${raw(mild, 'left') - raw(mild, 'right')} is under the side cost`);
+  assert.equal(mild.anchor, 'left', 'a lightly obstructed chosen side is kept');
+  assert.equal(mild.sideWhy, undefined);
+  // Streets through every place on the chosen side: the gap beats the cost, so the
+  // clear opposite side wins and records why.
+  const streets = Array.from({ length: 13 }, (_, i) => streetAlong(-18 + i * 3, 5, 250));
+  const [heavy] = names(marks, [], [], sheet, streets, null, undefined, [], preferred('left'));
+  assert.ok(raw(heavy, 'left') - raw(heavy, 'right') > 60, `heavy obstruction gap ${raw(heavy, 'left') - raw(heavy, 'right')} beats the side cost`);
+  assert.notEqual(heavy.anchor, 'left', 'a clear opposite side wins where the chosen one is heavily obstructed');
+  assert.match(heavy.sideWhy, /the side chosen across zooms \(left\) is not clear here; placed \S+/, 'leaving the chosen side records its reason');
+});
+
+test('a picked route\'s second place can leave the chosen side, and records why (#331, #117)', () => {
+  const s1 = SHEETS.find((s) => s.opens);
+  const o1 = toPx([-105, 39.75], s1.zoom);
+  const at1 = (x, y) => toLonLat([o1[0] + x, o1[1] + y], s1.zoom);
+  const lines = railLines(all([line({ mode: 'rail', route: 'E', color: '#552683', slot: 0 }, [at1(0, -300), at1(0, 300)])]), s1);
+  const marks = stationMarks(all([point({ id: 1, name: 'City', served: true, lines: 'E' }, at1(0, 0))]), lines, s1);
+  const streets = [-24, -12, 0, 12, 24].map((y) => ({ cls: 'c30', routes: y ? '1' : '28', n: 1, hw: 30, path: [[o1[0] - 200, o1[1] + y], [o1[0] + 200, o1[1] + y]] }));
+  const [plain] = names(marks, lines, [], s1, streets);
+  const [n] = names(marks, lines, [], s1, streets, null, undefined, [], () => plain.anchor);
+  assert.equal(n.anchor, plain.anchor, 'the ordinary name keeps the chosen side');
+  const alt = n.alts.find((a) => a.routes.includes('28'));
+  assert.ok(alt, 'it has a second place for the picked 28');
+  assert.notEqual(alt.anchor, plain.anchor, 'the second place leaves the chosen side to clear the picked route');
+  assert.match(alt.sideWhy, new RegExp(`the side chosen across zooms \\(${plain.anchor}\\)`), 'the second place records why it left the chosen side');
+});
+
 test('every bus street is drawn; one with no sheet mark is on every sheet; a blip takes the class of the stretches beside it', () => {
   const street = (cls, zoom, coords) => line({ mode: 'bus', cls, routes: '1', n: 1, hw: 15, zoom }, coords);
   const streets = all([
@@ -377,6 +415,18 @@ test('a shared line stays lettered between dense station bars without touching t
   const set = letters(lines, marks, sheet);
   assert.deepEqual([...new Set(set.map((p) => p.route))].sort(), ['A', 'B']);
   for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= SIZES.letterClear[sheet.id], 'the disc keeps the minimum air around the entire station bar');
+});
+
+test('a stretch of line between dense station bars still carries its letter (#445)', () => {
+  const lines = [{ route: 'W', color: '#009daa', paths: [[[0, 0], [900, 0]]] }];
+  // Bars along the track, as light-rail stations are drawn: each 28px long, centres 54px
+  // apart, so the gap between bars is 26px — nowhere even the minimum preferred clearance.
+  const marks = Array.from({ length: 17 }, (_, i) => ({ ends: [[i * 54 - 14, 0], [i * 54 + 14, 0]], more: [] }));
+  const set = letters(lines, marks, sheet).filter((p) => p.route === 'W');
+  assert.ok(set.length >= 3, 'letters along the dense stretch, not only at its clearest end');
+  assert.ok(set.some((p) => p.at[0] < 200), 'and one near its start (#445)');
+  const discClear = SIZES.letterDisc[sheet.id] + 1;
+  for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= discClear, 'the disc edge still clears every bar end');
 });
 
 test('a station bar is square across its line, and a line that ends at a station ends on its bar', () => {
@@ -1061,6 +1111,62 @@ test('the build finds the airport buses by RTD\'s route category, not a route li
   assert.deepEqual([...airportRoutes(routes)].sort(), ['AB', 'AT']);
 });
 
+test('an airport route gets one plane on a stretch, on a straight clear of stops and bends', () => {
+  const s4 = SHEETS.find((s) => s.id === 4);
+  const o4 = toPx([-105, 39.75], s4.zoom);
+  const at4 = (x, y) => toLonLat([o4[0] + x, o4[1] + y], s4.zoom);
+  const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 1, hw: 15 }, coords);
+  const routes = all([
+    line({ mode: 'bus', route: 'AB', category: 'SKYRIDE' }, [at4(0, 0), at4(500, 80)]),
+    line({ mode: 'bus', route: '15', category: 'METRO LOCAL' }, [at4(0, 200), at4(600, 200)]),
+  ]);
+  const stops = all([
+    point({ name: 'A & 1', lines: 'AB' }, at4(20, 0)),
+    point({ name: 'A & 2', lines: 'AB' }, at4(120, 0)),
+    point({ name: 'A & 3', lines: 'AB' }, at4(350, 80)),
+    point({ name: 'B & 1', lines: '15' }, at4(20, 200)),
+  ]);
+  const streets = all([
+    street('AB', [at4(0, 0), at4(100, 0)]),
+    street('AB', [at4(100, 0), at4(100, 80)]),
+    street('AB', [at4(100, 80), at4(500, 80)]),
+    street('15', [at4(0, 200), at4(600, 200)]),
+  ]);
+  const drawn = drawSheet({ routes, stations: all([]), streets, terminals: null, stops }, s4).features;
+  const planes = drawn.filter((f) => f.properties.kind === 'airport-plane');
+  assert.equal(planes.length, 1, 'one plane for the route, not one for each street piece');
+  const [x, y] = toPx(planes[0].geometry.coordinates, s4.zoom);
+  assert.ok(Math.abs(y - (o4[1] + 80)) < 1, 'on the long straight, not the bend');
+  assert.ok(x - o4[0] > 110 && x - o4[0] < 490, 'between the bend and the far end');
+  assert.ok(Math.abs(x - (o4[0] + 350)) > 20, 'clear of a stop');
+});
+
+test('an airport plane is found on a finely segmented straight, a short stretch, an approximate join, and each disconnected stretch (#596, #663 review)', () => {
+  const s4 = SHEETS.find((s) => s.id === 4);
+  const o4 = toPx([-105, 39.75], s4.zoom);
+  const at4 = (x, y) => toLonLat([o4[0] + x, o4[1] + y], s4.zoom);
+  const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 1, hw: 15 }, coords);
+  const planeCount = (streets, stops) => {
+    const routes = all([line({ mode: 'bus', route: 'AB', category: 'SKYRIDE' }, [at4(0, 0), at4(500, 80)])]);
+    return drawSheet({ routes, stations: all([]), streets, terminals: null, stops }, s4).features
+      .filter((f) => f.properties.kind === 'airport-plane').length;
+  };
+  const stop = (name, x, y) => point({ name, lines: 'AB' }, at4(x, y));
+  // A 400px straight built from 10px pieces: no single segment is long, but
+  // the run is. The old vertex-to-vertex rule found no candidate at all.
+  const fine = Array.from({ length: 41 }, (_, i) => at4(i * 10, 0));
+  assert.equal(planeCount(all([street('AB', fine)]), all([stop('F1', 20, 0), stop('F2', 380, 0)])), 1, 'finely segmented straight gets its plane');
+  // A short stretch (60px total, stops close by): nothing passes every hard
+  // threshold, yet the drawn stretch must still be marked, not vanish.
+  assert.equal(planeCount(all([street('AB', [at4(0, 400), at4(60, 400)])]), all([stop('S1', 5, 400), stop('S2', 55, 400)])), 1, 'short stretch still gets a plane (fallback)');
+  // Pieces meeting with a 5px gap (trimmed at a junction) are one stretch.
+  assert.equal(planeCount(all([street('AB', [at4(0, 800), at4(200, 800)]), street('AB', [at4(205, 800), at4(500, 800)])]),
+    all([stop('J1', 20, 800), stop('J2', 480, 800)])), 1, 'approximate join is one stretch');
+  // Two stretches far apart are two stretches: two planes.
+  assert.equal(planeCount(all([street('AB', [at4(0, 1200), at4(300, 1200)]), street('AB', [at4(0, 2000), at4(300, 2000)])]),
+    all([stop('D1', 20, 1200), stop('D2', 280, 1200), stop('D3', 20, 2000), stop('D4', 280, 2000)])), 2, 'disconnected stretches get a plane each');
+});
+
 test('the airport buses are drawn as any bus street of their frequency, in indigo, with a plane; clear of the rail lines and the bus blue', async () => {
   const { sheetStyle, busInk, airportInk, airportWash, AIRPORT, airportQuietHue } = await import('../public/js/sheets/style.js');
   const { toOklch } = await import('../public/js/color.js');
@@ -1084,6 +1190,19 @@ test('the airport buses are drawn as any bus street of their frequency, in indig
     assert.equal(paint('bus-spine-2', 'c10', { airport: true }), air.c10, `${theme}: its spine in indigo`);
     const plane = layers.find((l) => l.id === 'airport-plane-2');
     assert.equal(plane.layout['icon-image'], `airport-plane-${theme}`);
+    assert.deepEqual(plane.layout['icon-rotate'], ['get', 'angle']);
+    assert.equal(plane.layout['icon-rotation-alignment'], 'map');
+    assert.equal(plane.layout['symbol-placement'], undefined, 'one point per stretch, not repeated along a line');
+    const pair = layers.find((l) => l.id.startsWith('pair-plane'));
+    assert.ok(pair, `${theme}: paired airport stretches get their offset plane`);
+    assert.equal(pair.layout['icon-image'], `airport-plane-${theme}`);
+    assert.deepEqual(pair.layout['icon-rotate'], ['get', 'angle']);
+    assert.equal(pair.layout['icon-allow-overlap'], true);
+    assert.ok(pair.layout['icon-offset'], `${theme}: the paired plane sits beside the express, on its own line`);
+    assert.ok(evaluate(pair.filter, { props: { kind: 'airport-plane', acls: 'c15' }, state: { bus: '', rail: '' } }), `${theme}: pair-plane takes placed paired marks`);
+    assert.ok(!evaluate(pair.filter, { props: { kind: 'airport-plane' }, state: { bus: '', rail: '' } }), `${theme}: pair-plane does not take plain marks`);
+    assert.ok(evaluate(plane.filter, { props: { kind: 'airport-plane' }, state: { bus: '', rail: '' } }), `${theme}: airport-plane takes plain marks`);
+    assert.ok(!evaluate(plane.filter, { props: { kind: 'bus', acls: 'c15' }, state: { bus: '', rail: '' } }), `${theme}: no plane is repeated along a bus line`);
     const dash = layers.find((l) => l.id === 'marked-dash-2');
     const on = (props) => evaluate(dash.filter, { props: { kind: 'bus', ...props }, state: { bus: '', rail: '' } });
     assert.ok(on({ cls: 'c15', airport: true }) && on({ cls: 'c10', express: true }), `${theme}: frequent airport and express streets get the dash`);
@@ -1298,6 +1417,81 @@ test('a street that turns at a corner turns as a pen would: the bend is rounded,
   assert.equal(c.path.length, 2);
 });
 
+test('on sheet 3 a corner is rounded on the ground, not most of a block: the curve stays off the corner by metres, not pixels (#516)', () => {
+  // The filleted fixture above, drawn on the zoom-14 sheet: 6 px of turn radius is
+  // ~22 m of street there, and most of a short downtown arm, so the curve left the
+  // corner far behind and the line cut diagonally across the junction. Capped at
+  // busCornerMetres (12 m, ~3 px here) the cut stays at the junction.
+  const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 2, hw: 15, zoom: 'near' }, coords);
+  const data = { routes: all([]), stations: all([]), terminals: null, streets: all([
+    street('1', [at3(0, 0), at3(100, 0)]), street('1', [at3(100, 0), at3(140, -20)]), street('2', [at3(100, 0), at3(100, 100)]),
+  ]) };
+  const bus = drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus' && f.geometry.type === 'LineString');
+  assert.ok(bus.length, 'the streets are drawn');
+  const arms = [[[0, 0], [100, 0]], [[100, 0], [140, -20]], [[100, 0], [100, 100]]];
+  let worst = 0;
+  for (const f of bus) for (const c of f.geometry.coordinates) {
+    const p = toPx(c, near.zoom).map((v, i) => v - origin3[i]);
+    worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
+  }
+  assert.ok(worst < 1.2, `drawn line strays ${worst.toFixed(2)} px off its streets at the corner (uncapped 6 px radius it is over 2 px)`);
+});
+
+test('on sheet 3 a turnaround sweep stays within metres of its street, not the rail clearance in pixels (#516)', () => {
+  // The sweep that smooths a turnaround bow is the drawing's own: bounded only
+  // by the rail clearance (14.4 px at zoom 14, ~53 m) it redrew FreeRide at
+  // Union half a block off the street it runs on. Bounded on the ground
+  // (busSweepMetres), a bow whose sweep would stray farther keeps its own path.
+  const street = (coords) => line({ mode: 'bus', cls: 'c15', routes: '1', n: 2, hw: 15, zoom: 'near' }, coords);
+  // A bow close to its sweep: the sweep strays ~13 px from it, inside the old
+  // 14.4 px rail-clearance bound but outside 20 m (~5 px) on the ground.
+  const bow = [[0, 0], [-3, -20], [30, -45], [50, -55], [70, -48], [90, -25], [100, 0]];
+  const data = { routes: all([]), stations: all([]), terminals: null, streets: all([
+    street(bow.map(([x, y]) => at3(x, y))), street([[0, 0], [100, 0]].map(([x, y]) => at3(x, y))),
+  ]) };
+  const bus = drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus' && f.geometry.type === 'LineString');
+  assert.ok(bus.length, 'the streets are drawn');
+  const arms = [bow, [[0, 0], [100, 0]]].flatMap((path) => path.slice(1).map((p, i) => [path[i], p]));
+  let worst = 0;
+  for (const f of bus) for (const c of f.geometry.coordinates) {
+    const p = toPx(c, near.zoom).map((v, i) => v - origin3[i]);
+    worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
+  }
+  assert.ok(worst < 6, `drawn line strays ${worst.toFixed(2)} px off its streets (the old rail-clearance bound let its sweep stray ~10 px)`);
+});
+
+test('rounding a tight turn moves no point farther than its bound from the street (#82)', () => {
+  // The merge-distance rounding at sheet 3 averages over ±7 px twice: at a
+  // tight interior turn that cuts the corner ~3.5 px inside it (~13 m at
+  // zoom 14; Downing/29th measured 37.8 m off its street, #516 after10).
+  // Bounded in the caller's pixels, the cut stays within the bound.
+  const path = [[0, 0], [60, 0], [60, 60]];
+  const plain = rounded(path, 7);
+  const capped = rounded(path, 7, 1.5);
+  const cut = (out) => Math.min(...resample(path, 1).map((p, i) => Math.hypot(out[i][0] - p[0], out[i][1] - p[1])));
+  const worstPlain = Math.max(...resample(path, 1).map((p, i) => Math.hypot(plain[i][0] - p[0], plain[i][1] - p[1])));
+  const worstCapped = Math.max(...resample(path, 1).map((p, i) => Math.hypot(capped[i][0] - p[0], capped[i][1] - p[1])));
+  assert.ok(worstPlain > 3, `unbounded rounding cuts ${worstPlain.toFixed(2)} px off the corner`);
+  assert.ok(worstCapped <= 1.501, `bounded rounding moves a point ${worstCapped.toFixed(2)} px off its street`);
+  assert.ok(cut(capped) >= 0, 'bounded rounding keeps every point');
+});
+
+test('on sheet 3 a tight interior turn is drawn on its street, not cut inside it (#82)', () => {
+  const street = (coords) => line({ mode: 'bus', cls: 'c15', routes: '1', n: 2, hw: 15, zoom: 'near' }, coords);
+  const arms = [[[0, 0], [100, 0]], [[100, 0], [100, 100]]];
+  const data = { routes: all([]), stations: all([]), terminals: null, streets: all([
+    street([[0, 0], [100, 0], [100, 100]].map(([x, y]) => at3(x, y))),
+  ]) };
+  const bus = drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus' && f.geometry.type === 'LineString');
+  assert.ok(bus.length, 'the street is drawn');
+  let worst = 0;
+  for (const f of bus) for (const c of f.geometry.coordinates) {
+    const p = toPx(c, near.zoom).map((v, i) => v - origin3[i]);
+    worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
+  }
+  assert.ok(worst < 2.5, `drawn line strays ${worst.toFixed(2)} px off its street at the tight turn (the unbounded merge rounding cuts ~3.5 px here, and 37.8 m at Downing on the real map)`);
+});
+
 test("a turnaround's bow is drawn in one sweep: no bulge or pinch from the route data", () => {
   // A straight way back between two corners, and a bow out that bulges and pinches.
   const bow = [[0, 0], [-10, -20], [5, -45], [-5, -60], [20, -80], [60, -85], [100, 0]];
@@ -1359,10 +1553,13 @@ test('a selected line gets its own nearby platform label', () => {
   // Either bar's pick keeps the other bar's letters up, so neither bar goes unlabelled.
   assert.deepEqual([...first.railOthers].sort(), ['C']);
   assert.deepEqual([...picked.railOthers].sort(), ['A', 'B']);
-  // Without their name, letters under or beside a bar move up into its row.
+  // Without their name, letters under or beside a bar move up into its row — unless
+  // that move would lay them over the name's own text, in which case they stay under
+  // the text where the name was scored with them (#445).
   for (const n of [first, picked]) {
-    if (n.anchor.startsWith('bottom')) assert.deepEqual(n.bare, n.letters);
-    else assert.ok(n.bare[0].at[1] < n.letters[0].at[1] && n.bare[0].at[1] > n.box[1]);
+    const moved = n.bare[0].at[1] < n.letters[0].at[1];
+    if (moved) assert.ok(n.bare[0].at[1] > n.box[1], 'the moved row sits in the name row, below its top');
+    else assert.deepEqual(n.bare, n.letters, 'a row that would cover the text stays under it');
   }
 
   // Bus streets under it do not shorten a picked platform's name, as they do the ordinary one's.
@@ -1507,15 +1704,20 @@ test('a loop round blocks keeps its own path: a sweep is drawn only where it sta
   assert.notDeepEqual(smooth.path, bow, 'a wandering bow is still drawn in one sweep');
 });
 
-test('a turnaround whose own path runs against rail is drawn as a sweep beside it, and keeps its path where rail is far', () => {
+test('a turnaround whose own path runs against rail is drawn as a sweep beside it within the bound, and keeps its path where rail is far', () => {
   // A loop out west of the corners (0,0) and (0,100), its far side 8 px from rail down x = -108:
   // too far from a sweep to be smoothed (along 3), but the rail drawn wider than its track covers it.
+  // The beside-rail sweep may stray at most `along` from where the street runs: with along 3 no
+  // sweep within 3 px stands clear, so the loop keeps its own path (#516); with along 20 the sweep
+  // beside rail is drawn, within 20 px of where it runs.
   const bow = [[0, 0], [-60, -5], [-95, 20], [-100, 50], [-95, 80], [-60, 105], [0, 100]];
   const pair = () => [st(bow), st([[0, 0], [0, 100]])];
   const rail = (p) => Math.abs(p[0] + 108);
   const [free] = arced(pair(), () => Infinity, 20, 3);
   assert.deepEqual(free.path, bow, 'with no rail near, the loop keeps its own path');
-  const [held] = arced(pair(), rail, 20, 3);
+  const [kept] = arced(pair(), rail, 20, 3);
+  assert.deepEqual(kept.path, bow, 'within 3 px of where it runs nothing stands clear: the loop keeps its path');
+  const [held] = arced(pair(), rail, 20, 20);
   const clearOf = Math.min(...held.path.map(rail));
   const off = Math.max(...held.path.map((p) => nearest(bow, p).d));
   assert.ok(clearOf >= 20, `stands ${clearOf.toFixed(1)} px from rail`);
@@ -2140,7 +2342,18 @@ test('chips of lines ending together at one station are spaced, not stacked on t
   const apart = Math.hypot(a.properties.px[0] - b.properties.px[0], a.properties.px[1] - b.properties.px[1]);
   const r = SIZES.nameLetter[whole.id];
   assert.ok(apart >= 2 * r, `chips sit apart (${apart}px), not stacked (${a.properties.px} / ${b.properties.px})`);
-  assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1 && Math.abs((a.properties.px[1] + b.properties.px[1]) / 2) < 1, 'the pair is centred on the station');
+  assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1, 'the pair is centred on the station across its end');
+  // A centred chip may sit at the station's height only where that clears its name's
+  // text (#547/#445); where it would cover a glyph the row stays at its placed height.
+  // The measured box below is the check that the chips as drawn are the chips measured.
+  const names = drawn.filter((f) => f.properties.shape === 'name' && f.properties.id === 2);
+  const at = toPx(names[0].geometry.coordinates, whole.zoom);
+  const [bx0, by0, bx1, by1] = names[0].properties.bx.split(',').map(Number);
+  const box = [at[0] + bx0, at[1] + by0, at[0] + bx1, at[1] + by1];
+  for (const c of [a, b]) {
+    const cx = at[0] + c.properties.px[0], cy = at[1] + c.properties.px[1];
+    assert.ok(cx >= box[0] - 1 && cx <= box[2] + 1 && cy >= box[1] - 1 && cy <= box[3] + 1, 'the measured name box follows the chips as drawn, not the row as first placed');
+  }
 });
 
 test('a station\'s own letters never cover its name: the row moves, the name stays (#547)', () => {
@@ -2203,6 +2416,49 @@ test('a district name wraps without losing words when its halo would sweep over 
   const left = placed.at[0] + (placed.box[0] - placed.at[0]) / scale;
   assert.ok(left > o[0] + 160 + (SIZES.rail[whole.id] / 2 + 2) / scale, 'the name and halo stay east of the unrelated rail at minimum zoom');
   assert.deepEqual(names(marks, lines, [], whole, streets), first, 'the same inputs give the same placements');
+});
+
+test('on the whole district a name moves or drops where a neighbouring end chip sweeps onto it (#682)', () => {
+  // The rested whole-district camera is closer-out than the sheet is drawn at: the ground
+  // shrinks toward each station while the name and a neighbouring end station's held chip
+  // stay fixed-size, so a name clear of that chip at build zoom can have its glyphs covered
+  // there. The chip and its station never move; the name gives way.
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const routes = all([
+    line({ mode: 'rail', route: 'W', color: '#009DAA', slot: 0 }, [ll(300, 150), ll(0, 0)]),
+    line({ mode: 'rail', route: 'G', color: '#F6B221', slot: 0 }, [ll(300, 150), ll(42, -49)]),
+  ]);
+  const lines = railLines(routes, whole);
+  const marks = stationMarks(all([
+    point({ id: 1, name: 'Hub Station', served: true, hub: true, lines: 'W G' }, ll(300, 150)),
+    point({ id: 2, name: 'Elmwood CO Government-North', served: true, lines: 'W', end: true }, ll(0, 0)),
+    point({ id: 3, name: 'Orchard Ridge / Ward Road', served: true, lines: 'G', end: true }, ll(42, -49)),
+  ]), lines, whole);
+  const P = (pts) => pts.map(([x, y]) => [o[0] + x, o[1] + y]);
+  // Bus streets west and south of the first station leave it only the north side, toward the
+  // neighbouring end station — the way the real name is forced by its lines and streets.
+  const streets = [
+    { cls: 'c15', routes: '5', path: P([[-70, -130], [-70, 90]]) },
+    { cls: 'c15', routes: '5', path: P([[-170, 42], [150, 42]]) },
+  ];
+  const set = names(marks, lines, [], whole, streets);
+  const other = set.find((n) => n.mark.id === 3);
+  assert.ok(other?.letters.some((l) => l.route === 'G'), 'the neighbouring end station keeps its chip');
+  assert.deepEqual(other.at.map((v, i) => Math.round(v - o[i % 2])), [42, -49], 'the neighbouring station does not move');
+  const victim = set.find((n) => n.mark.id === 2);
+  if (!victim) return;
+  const r = SIZES.nameLetter[whole.id];
+  const centre = other.at;
+  const gapTo = (box) => Math.hypot(Math.max(box[0] - centre[0], 0, centre[0] - box[2]), Math.max(box[1] - centre[1], 0, centre[1] - box[3]));
+  assert.ok(gapTo(victim.textBox) > r, 'control: clear of the chip at the sheet zoom it is drawn at');
+  const scale = 2 ** (LOWEST - whole.zoom);
+  const low = victim.textBox.map((v, i) => victim.at[i % 2] + (v - victim.at[i % 2]) / scale);
+  const air = 2 / scale;
+  const swept = [Math.min(victim.textBox[0], low[0]) - air, Math.min(victim.textBox[1], low[1]) - air,
+    Math.max(victim.textBox[2], low[2]) + air, Math.max(victim.textBox[3], low[3]) + air];
+  assert.ok(gapTo(swept) > r / scale, 'the name moves or drops: its swept text box stays clear of the neighbouring chip disc at swept scale');
 });
 
 test('district rail exclusions cover the corridor without changing its real geometry', () => {
@@ -2392,5 +2648,77 @@ test('#349 scope: from sheet 2 (zoom 12) up part-time streets are styled exactly
       assert.deepEqual(bus.filter, ['all', ['==', ['get', 'kind'], 'bus']], `${theme}: bus-${n} draws every bus street, as main does`);
     }
     for (const n of [1, 1.5]) assert.ok(layers.some((l) => l.id === `bus-part-time-${n}`), `${theme}: the overview keeps its part-time layer`);
+  }
+});
+
+test('unslivered carries a dropped side route only over the stretch it ran beside the kept street (#451)', () => {
+  // A slim strip 6 px wide along Broadway: the east side (route SIDE, y 20..180) is
+  // the side not drawn, beside the middle of Broadway (route TRUNK, y 0..200, in
+  // three pieces at the rung junctions). SIDE ran beside TRUNK only over that
+  // middle stretch, so it must be carried there and nowhere else on Broadway.
+  const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
+  const out = unslivered([
+    st('TRUNK', 'c15', [[0, 0], [0, 20]]),
+    st('TRUNK', 'c15', [[0, 20], [0, 180]]),
+    st('TRUNK', 'c15', [[0, 180], [0, 200]]),
+    st('RUNG', 'c15', [[0, 20], [6, 20]]),
+    st('SIDE', 'c60', [[6, 20], [6, 180]]),
+    st('RUNG', 'c15', [[6, 180], [0, 180]]),
+    st('NEXT', 'c30', [[0, 200], [0, 210]]),
+    st('SEXT', 'c30', [[6, 20], [16, 20]]),
+    st('NEXT', 'c30', [[6, 180], [16, 180]]),
+  ], 1000, 8, 2);
+  const onBroadway = out.filter((o) => o.path.every((pt) => pt[0] === 0));
+  assert.ok(onBroadway.length, 'Broadway is still drawn');
+  const withSide = onBroadway.filter((o) => o.routes.split(' ').includes('SIDE'));
+  assert.ok(withSide.length, 'SIDE still carried where it ran beside Broadway');
+  assert.ok(withSide.every((o) => o.path.every((pt) => pt[1] >= 10 && pt[1] <= 190)), `SIDE drawn on Broadway beyond where it ran: ${withSide.map((o) => o.routes + '@' + o.path.map((p) => p[1]).join('-')).join(',')}`);
+  assert.ok(onBroadway.some((o) => !o.routes.split(' ').includes('SIDE')), 'Broadway ends keep their own routes alone');
+});
+
+test('unslivered slices every split piece from the original street, so later pieces survive (#629 review)', () => {
+  // SIDE runs beside the middle piece of Broadway, bowed east in the middle so it
+  // leaves a stretch of Broadway uncovered, and comes back: that piece splits three
+  // ways - covered, bare, covered. Slicing the later pieces from the first
+  // (shortened) piece would make them zero-length and lose them. With snap -2 the
+  // covered stretch is within slim+snap=6 px of Broadway, so the bow's apex at x=7
+  // is uncovered there, while a ladder ring gets no bulge tolerance and the apex must
+  // stay within slim=8 px of the kept street or `apart` rejects the whole ring.
+  const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
+  const out = unslivered([
+    st('TRUNK', 'c15', [[0, 0], [0, 20]]),
+    st('TRUNK', 'c15', [[0, 20], [0, 180]]),
+    st('TRUNK', 'c15', [[0, 180], [0, 200]]),
+    st('RUNG', 'c15', [[0, 20], [6, 20]]),
+    st('SIDE', 'c60', [[6, 20], [6, 86], [7, 100], [6, 114], [6, 180]]),
+    st('RUNG', 'c15', [[6, 180], [0, 180]]),
+    st('NEXT', 'c30', [[0, 200], [0, 210]]),
+    st('SEXT', 'c30', [[6, 20], [16, 20]]),
+    st('NEXT', 'c30', [[6, 180], [16, 180]]),
+  ], 1000, 8, -2);
+  const mid = out.filter((o) => o.path.every((pt) => pt[0] === 0) && o.path.some((pt) => pt[1] > 20) && o.path.some((pt) => pt[1] < 180));
+  assert.ok(mid.some((o) => o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] < 90)), `first covered stretch carried: ${mid.map((o) => o.routes + '@' + o.path.map((p) => p[1]).join('-')).join(',')}`);
+  assert.ok(mid.some((o) => o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] > 110)), 'second covered stretch (after the bare middle) is still drawn');
+  assert.ok(mid.some((o) => !o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] > 90) && o.path.some((pt) => pt[1] < 130)), 'the bare middle piece between them is still drawn');
+});
+
+test('written sheets carry no internal nameOptions', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'sheets-options-'));
+  try {
+    const fc = (features) => ({ type: 'FeatureCollection', features });
+    const put = (name, features) => writeFileSync(path.join(dir, name), JSON.stringify(fc(features)));
+    put('routes.geojson', [line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(-200, 0), at(200, 0)])]);
+    put('stations.geojson', [point({ id: 1, name: 'Mill', served: true, lines: 'A' }, at(0, 0))]);
+    put('streets.geojson', []);
+    put('stops.geojson', []);
+    await writeSheets(dir);
+    const written = readdirSync(dir).filter((f) => /^sheet-\d/.test(f) && !f.includes('routes'));
+    assert.ok(written.length >= 5, `${written.length} sheets written`);
+    for (const f of written) {
+      const drawn = JSON.parse(readFileSync(path.join(dir, f), 'utf8'));
+      assert.equal('nameOptions' in drawn, false, `${f} must not ship the internal nameOptions`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

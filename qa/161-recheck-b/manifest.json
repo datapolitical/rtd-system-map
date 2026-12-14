@@ -1,0 +1,524 @@
+{
+  "commit": "2fc427ca94182360a3f2bbec9d073da96b2c7cee",
+  "base": "http://127.0.0.1:8788",
+  "shots": [
+    {
+      "file": "open-390x844-light.png",
+      "url": "http://127.0.0.1:8788/",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.00179,
+          39.71929
+        ],
+        "hash": ""
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "open-390x844-dark.png",
+      "url": "http://127.0.0.1:8788/",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.00179,
+          39.71929
+        ],
+        "hash": ""
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "open-402x655-light.png",
+      "url": "http://127.0.0.1:8788/",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.00179,
+          39.71929
+        ],
+        "hash": ""
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "open-402x655-dark.png",
+      "url": "http://127.0.0.1:8788/",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.00179,
+          39.71929
+        ],
+        "hash": ""
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z9-light.png",
+      "url": "http://127.0.0.1:8788/#9/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 9,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#9/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z9-dark.png",
+      "url": "http://127.0.0.1:8788/#9/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 9,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#9/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z9_25-light.png",
+      "url": "http://127.0.0.1:8788/#9.25/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 9.25,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#9.25/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z9_25-dark.png",
+      "url": "http://127.0.0.1:8788/#9.25/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 9.25,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#9.25/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z9_5-light.png",
+      "url": "http://127.0.0.1:8788/#9.5/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 9.5,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#9.5/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z9_5-dark.png",
+      "url": "http://127.0.0.1:8788/#9.5/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 9.5,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#9.5/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z9_75-light.png",
+      "url": "http://127.0.0.1:8788/#9.75/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 9.75,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#9.75/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z9_75-dark.png",
+      "url": "http://127.0.0.1:8788/#9.75/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 9.75,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#9.75/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z10-light.png",
+      "url": "http://127.0.0.1:8788/#10/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#10/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z10-dark.png",
+      "url": "http://127.0.0.1:8788/#10/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#10/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z10_25-light.png",
+      "url": "http://127.0.0.1:8788/#10.25/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 10.25,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#10.25/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z10_25-dark.png",
+      "url": "http://127.0.0.1:8788/#10.25/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 10.25,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#10.25/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z10_5-light.png",
+      "url": "http://127.0.0.1:8788/#10.5/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 10.5,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#10.5/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z10_5-dark.png",
+      "url": "http://127.0.0.1:8788/#10.5/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 10.5,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#10.5/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z13-light.png",
+      "url": "http://127.0.0.1:8788/#13/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 13,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#13/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z13-dark.png",
+      "url": "http://127.0.0.1:8788/#13/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 13,
+        "centre": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#13/39.7536/-105.00067"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "boulder-z10-light.png",
+      "url": "http://127.0.0.1:8788/#10/40.01/-105.23",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.23,
+          40.01
+        ],
+        "hash": "#10/40.01/-105.23"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "boulder-z10-dark.png",
+      "url": "http://127.0.0.1:8788/#10/40.01/-105.23",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.23,
+          40.01
+        ],
+        "hash": "#10/40.01/-105.23"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "downtown-z13-light.png",
+      "url": "http://127.0.0.1:8788/#13/39.75/-104.99",
+      "status": 200,
+      "measured": {
+        "zoom": 13,
+        "centre": [
+          -104.99,
+          39.75
+        ],
+        "hash": "#13/39.75/-104.99"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "downtown-z13-dark.png",
+      "url": "http://127.0.0.1:8788/#13/39.75/-104.99",
+      "status": 200,
+      "measured": {
+        "zoom": 13,
+        "centre": [
+          -104.99,
+          39.75
+        ],
+        "hash": "#13/39.75/-104.99"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "federal-colfax-z13-light.png",
+      "url": "http://127.0.0.1:8788/#13/39.74144/-105.02397",
+      "status": 200,
+      "measured": {
+        "zoom": 13,
+        "centre": [
+          -105.02397,
+          39.74144
+        ],
+        "hash": "#13/39.74144/-105.02397"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "federal-colfax-z13-dark.png",
+      "url": "http://127.0.0.1:8788/#13/39.74144/-105.02397",
+      "status": 200,
+      "measured": {
+        "zoom": 13,
+        "centre": [
+          -105.02397,
+          39.74144
+        ],
+        "hash": "#13/39.74144/-105.02397"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "civiccenter-z14-light.png",
+      "url": "http://127.0.0.1:8788/#14/39.74106/-104.9868",
+      "status": 200,
+      "measured": {
+        "zoom": 14,
+        "centre": [
+          -104.9868,
+          39.74106
+        ],
+        "hash": "#14/39.74106/-104.9868"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "civiccenter-z14-dark.png",
+      "url": "http://127.0.0.1:8788/#14/39.74106/-104.9868",
+      "status": 200,
+      "measured": {
+        "zoom": 14,
+        "centre": [
+          -104.9868,
+          39.74106
+        ],
+        "hash": "#14/39.74106/-104.9868"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "fox38-z14-light.png",
+      "url": "http://127.0.0.1:8788/#14/39.776/-105.004",
+      "status": 200,
+      "measured": {
+        "zoom": 14,
+        "centre": [
+          -105.004,
+          39.776
+        ],
+        "hash": "#14/39.776/-105.004"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "fox38-z14-dark.png",
+      "url": "http://127.0.0.1:8788/#14/39.776/-105.004",
+      "status": 200,
+      "measured": {
+        "zoom": 14,
+        "centre": [
+          -105.004,
+          39.776
+        ],
+        "hash": "#14/39.776/-105.004"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "couplet-z14-light.png",
+      "url": "http://127.0.0.1:8788/#14/39.735/-104.986",
+      "status": 200,
+      "measured": {
+        "zoom": 14,
+        "centre": [
+          -104.986,
+          39.735
+        ],
+        "hash": "#14/39.735/-104.986"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "couplet-z14-dark.png",
+      "url": "http://127.0.0.1:8788/#14/39.735/-104.986",
+      "status": 200,
+      "measured": {
+        "zoom": 14,
+        "centre": [
+          -104.986,
+          39.735
+        ],
+        "hash": "#14/39.735/-104.986"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "jog8-z12-light.png",
+      "url": "http://127.0.0.1:8788/#12/39.78741/-104.98642",
+      "status": 200,
+      "measured": {
+        "zoom": 12,
+        "centre": [
+          -104.98642,
+          39.78741
+        ],
+        "hash": "#12/39.78741/-104.98642"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "jog8-z12-dark.png",
+      "url": "http://127.0.0.1:8788/#12/39.78741/-104.98642",
+      "status": 200,
+      "measured": {
+        "zoom": 12,
+        "centre": [
+          -104.98642,
+          39.78741
+        ],
+        "hash": "#12/39.78741/-104.98642"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "jogABFF-z14-light.png",
+      "url": "http://127.0.0.1:8788/#14/40.01217/-105.25859",
+      "status": 200,
+      "measured": {
+        "zoom": 14,
+        "centre": [
+          -105.25859,
+          40.01217
+        ],
+        "hash": "#14/40.01217/-105.25859"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "jogABFF-z14-dark.png",
+      "url": "http://127.0.0.1:8788/#14/40.01217/-105.25859",
+      "status": 200,
+      "measured": {
+        "zoom": 14,
+        "centre": [
+          -105.25859,
+          40.01217
+        ],
+        "hash": "#14/40.01217/-105.25859"
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "zoom-probe-dark.png",
+      "url": "http://127.0.0.1:8788/zoom/",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.00179,
+          39.71929
+        ],
+        "hash": ""
+      },
+      "pageErrors": []
+    }
+  ]
+}

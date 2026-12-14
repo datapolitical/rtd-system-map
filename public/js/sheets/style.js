@@ -424,6 +424,26 @@ const ROUND = { 'line-cap': 'round', 'line-join': 'round' };
 // Rail ends square, so a line stops at its last station's mark and doesn't poke past it.
 const FLAT = { 'line-cap': 'butt', 'line-join': 'round' };
 
+// The picked route's two ends, named on the map (DESIGN.md, "Highlight, don't list").
+// The page fills the source from the route's directory entry; nothing about RTD is named
+// here. The layer sits above the drawings' names and below the page controls' keep-out
+// (main.js, mapStyle), and `text-overlap` is cooperative: placed first, it claims its space,
+// so a city or station name beneath gives way instead of showing through the end label.
+// It may still overlap another label that allows it, such as a route's other end.
+export const ROUTE_END = { size: 12, padding: 3, halo: 2.2, offset: 0.9 };
+export function routeEndLayers(c) {
+  return [{ id: 'route-ends', type: 'symbol', source: 'route-ends', filter: ['==', ['get', 'kind'], 'end'],
+    layout: {
+      'text-field': ['get', 'name'], 'text-font': FONT.semibold, 'text-size': ROUTE_END.size,
+      'text-max-width': 9, 'text-line-height': 1.12, 'text-justify': 'auto',
+      // Around the end, never over the line's own tip: the label says where the route stops.
+      'text-variable-anchor': ['top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'],
+      'text-radial-offset': ROUTE_END.offset, 'text-padding': ROUTE_END.padding,
+      'text-overlap': 'cooperative', 'symbol-sort-key': -2000,
+    },
+    paint: { 'text-color': c.name, 'text-halo-color': c.ground, 'text-halo-width': ROUTE_END.halo } }];
+}
+
 /**
  * Where a tile set's tiles are: each sheet (`sheet-N`), its route lines (`routes-N`) and the ground,
  * cut when the site is published (scripts/tiles.mjs), so the phone only reads them (DESIGN.md,
@@ -747,19 +767,18 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const along = { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 150, 1: 160, 2: 200, 3: 260, 4: 320 }, sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
     const planeAt = byKey(rc, Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
       [x, byKey(ac, Object.fromEntries(Object.entries(widths).map(([y, wy]) => [y, ['literal', [0, wx / 2 + gap + wy / 2]]])))])));
-    // Below the shields, so the express's shields are placed first and the planes fit between them.
-    // The plane rides on the airport buses' own line beside the express; never flipped, so its
-    // offset stays on the same side as the line's.
-    layer('pair-plane', 'symbol', { filter: kind('bus-pair'),
-      layout: { ...along, 'icon-image': `airport-plane-${theme}`, 'icon-rotation-alignment': 'map', 'icon-keep-upright': false,
-        'icon-offset': planeAt },
+    const planePoint = { 'symbol-sort-key': -1000, 'icon-padding': 6, 'icon-allow-overlap': true, 'icon-rotation-alignment': 'map', 'icon-rotate': ['get', 'angle'], 'icon-keep-upright': false };
+    // One plane for each stretch the build placed (scripts/lib/sheets.mjs): it can sit beside an
+    // express's line, where the airport bus's own line runs, by the classes the build gave it.
+    layer('pair-plane', 'symbol', { filter: kind('airport-plane', ['has', 'acls']),
+      layout: { ...planePoint, 'icon-image': `airport-plane-${theme}`, 'icon-offset': planeAt },
       paint: { 'icon-opacity': markOpacity } });
     layer('express-shield', 'symbol', { filter: kind('bus', onExpress),
       layout: { ...along, 'icon-image': `express-shield-${theme}`, 'icon-rotation-alignment': 'viewport',
         'text-field': ['get', 'shield'], 'text-font': FONT.bold, 'text-size': 7, 'text-letter-spacing': -0.02, 'text-rotation-alignment': 'viewport', 'text-padding': 6 },
       paint: { 'text-color': theme === 'dark' ? c.ground : '#ffffff', 'icon-opacity': markOpacity, 'text-opacity': markOpacity } });
-    layer('airport-plane', 'symbol', { filter: kind('bus', onAirport),
-      layout: { ...along, 'icon-image': `airport-plane-${theme}`, 'icon-rotation-alignment': 'map' },
+    layer('airport-plane', 'symbol', { filter: kind('airport-plane', ['!', ['has', 'acls']]),
+      layout: { ...planePoint, 'icon-image': `airport-plane-${theme}` },
       paint: { 'icon-opacity': markOpacity } });
     // Bus streets' names from sheet 3, beside the street like its route numbers and placed after them
     // (scripts/lib/sheets.mjs names them from their stops), quieter than the numbers.
