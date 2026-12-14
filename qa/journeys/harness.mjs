@@ -630,6 +630,15 @@ function buildReport(meta, results) {
 }
 
 async function main(argv = process.argv.slice(2)) {
+  // Fresh worktree guard: built data is gitignored, so build it first or
+  // step 1 draws blank bands (prototype.mjs guard then fails loudly).
+  {
+    const { existsSync } = await import('node:fs');
+    const { execFileSync } = await import('node:child_process');
+    if (!existsSync(new URL('../../public/data/directory.json', import.meta.url))) {
+      execFileSync('bash', [new URL('../../scripts/job-prepare.sh', import.meta.url).pathname], { stdio: 'inherit' });
+    }
+  }
   const opts = { ids: START_SMALL_IDS, seed: 333, theme: 'light', base: checkURL(), at: null, now: false, out: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
