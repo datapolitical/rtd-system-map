@@ -161,7 +161,9 @@ const RANGES = 'sheets-pmtiles-ranges-v1';
 let rangePuts = 0;
 async function rangeResponse(request, url) {
   const range = request.headers.get('range') ?? '';
-  const key = `${url.href}#${range}`;
+  // A query parameter, not a fragment: Cache Storage ignores fragments, so ranges keyed
+  // by fragment would all collide on one entry per archive.
+  const key = `${url.href}?__range=${encodeURIComponent(range)}`;
   const cache = await caches.open(RANGES).catch(() => null);
   const hit = cache ? await cache.match(key).catch(() => null) : null;
   if (hit) {
