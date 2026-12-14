@@ -1,0 +1,2 @@
+far: segs=156 n=33 max=21.6m mean=14.8m over20=6
+near: segs=193 n=33 max=0.6m mean=0.0m over20=0

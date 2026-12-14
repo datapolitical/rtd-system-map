@@ -1,0 +1,64 @@
+control-copied-dec12: n=4181 routes=42
+control-copied-dec12 streets: median=0.0 mean=1.1 p90=0.5 max=85.2 >20m=69
+  cluster max=85.2m n=32 routes=1,10,20,23 at -105.01275,39.73969
+  cluster max=72.3m n=25 routes=1,10,20,23 at -105.01324,39.73953
+  cluster max=56.3m n=10 routes=8 at -104.98653,39.76971
+  cluster max=22.5m n=2 routes=FreeRide at -104.98710,39.74097
+  Downing/29th (28/38): max 0.9m over 39 pts
+  FreeRide Union: max 0.0m over 7 pts
+  FreeRide Civic: max 22.5m over 7 pts
+  0/11 I-25: max 1.2m over 54 pts
+  Speer/Broadway (3L/83D/83L): max 0.8m over 33 pts
+control-copied-dec12 sheet-3: median=4.0 mean=7.4 p90=14.7 max=124.0 >20m=245
+  cluster max=124.0m n=32 routes=1,10,20,23 at -105.01275,39.73969
+  cluster max=122.9m n=34 routes=1,10,20,23 at -105.01329,39.73965
+  cluster max=58.5m n=10 routes=8 at -104.98653,39.76971
+  cluster max=57.8m n=2 routes=FreeRide at -105.00295,39.75504
+  cluster max=53.2m n=2 routes=FreeRide at -105.00355,39.75456
+  cluster max=38.9m n=10 routes=28,38 at -104.97374,39.75874
+  cluster max=38.6m n=15 routes=120X,FF,LD1,LX2,RX at -104.99235,39.76953
+  cluster max=37.9m n=15 routes=0,0L,11,14 at -104.98980,39.70136
+  cluster max=37.7m n=3 routes=3L,83D,83L at -104.98484,39.72534
+  cluster max=37.5m n=1 routes=28 at -104.97813,39.74948
+  cluster max=37.4m n=6 routes=3L,83D,83L at -104.98359,39.72408
+  cluster max=34.4m n=6 routes=12,3L,83D,83L at -104.97359,39.71828
+  cluster max=34.1m n=12 routes=3L,83D,83L at -104.97646,39.71940
+  cluster max=32.8m n=6 routes=3L,83D,83L at -104.98139,39.72216
+  cluster max=32.3m n=7 routes=0,0L,11,14 at -104.98900,39.70149
+  Downing/29th (28/38): max 38.9m over 39 pts
+  FreeRide Union: max 57.8m over 7 pts
+  FreeRide Civic: max 27.7m over 7 pts
+  0/11 I-25: max 37.9m over 54 pts
+  Speer/Broadway (3L/83D/83L): max 37.7m over 33 pts
+control-copied-dec12 sheet-3.5: median=2.6 mean=5.9 p90=11.7 max=123.6 >20m=177
+  cluster max=123.6m n=32 routes=1,10,20,23 at -105.01275,39.73969
+  cluster max=122.4m n=34 routes=1,10,20,23 at -105.01329,39.73965
+  cluster max=57.7m n=10 routes=8 at -104.98653,39.76971
+  cluster max=39.5m n=15 routes=120X,FF,LD1,LX2,RX at -104.99235,39.76953
+  cluster max=37.0m n=6 routes=3L,83D,83L at -104.98359,39.72407
+  cluster max=36.7m n=3 routes=3L,83D,83L at -104.98484,39.72534
+  cluster max=33.1m n=12 routes=3L,83D,83L at -104.97646,39.71940
+  cluster max=32.8m n=6 routes=3L,83D,83L at -104.98139,39.72216
+  cluster max=32.2m n=9 routes=3L,83D,83L at -104.97745,39.71961
+  cluster max=31.2m n=3 routes=3L,83D,83L at -104.97336,39.71822
+  cluster max=30.8m n=6 routes=3L,83D,83L at -104.98012,39.72138
+  cluster max=30.7m n=6 routes=3L,83D,83L at -104.97593,39.71880
+  cluster max=30.3m n=3 routes=3L,83D,83L at -104.98242,39.72317
+  cluster max=28.0m n=3 routes=3L,83D,83L at -104.97290,39.71818
+  cluster max=27.7m n=2 routes=FreeRide at -104.98710,39.74097
+  Downing/29th (28/38): max 15.5m over 39 pts
+  FreeRide Union: max 13.9m over 7 pts
+  FreeRide Civic: max 27.7m over 7 pts
+  0/11 I-25: max 10.0m over 54 pts
+  Speer/Broadway (3L/83D/83L): max 37.0m over 33 pts
+control-copied-dec12 sheet-4: median=1.5 mean=4.0 p90=8.0 max=121.6 >20m=78
+  cluster max=121.6m n=32 routes=1,10,20,23 at -105.01275,39.73969
+  cluster max=120.3m n=34 routes=1,10,20,23 at -105.01329,39.73965
+  cluster max=54.7m n=9 routes=8 at -104.98652,39.76974
+  cluster max=27.7m n=2 routes=FreeRide at -104.98710,39.74097
+  cluster max=27.7m n=1 routes=FreeRide at -104.98700,39.74095
+  Downing/29th (28/38): max 11.2m over 39 pts
+  FreeRide Union: max 11.4m over 7 pts
+  FreeRide Civic: max 27.7m over 7 pts
+  0/11 I-25: max 9.2m over 54 pts
+  Speer/Broadway (3L/83D/83L): max 2.4m over 33 pts
