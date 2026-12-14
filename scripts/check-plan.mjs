@@ -30,14 +30,16 @@ console.log(`Street names lost between drawings (the drawing gave them up; rider
 for (const l of report.losses) console.log(`  ${l.text} at ${l.at.map((v) => v.toFixed(5)).join(',')}, zoom ${l.from} -> ${l.zoom}: ${l.reason}`);
 list('Overlapping label pairs (must be none)', report.overlap.byPair);
 list('Zoom changes without a recorded reason (must be none)', report.carry.byKind);
+console.log(`Station-name side changes without their own reason (must be none): ${report.sides.count}`);
+for (const [what, n] of report.sides.bySide) console.log(`  ${n.toString().padStart(6)}  ${what}`);
 const faults = planFaults(plan);
 if (faults.length) {
   console.error(`The plan is broken: ${faults.length} structural faults`);
   for (const f of faults.slice(0, 20)) console.error(`  ${JSON.stringify(f)}`);
   process.exit(1);
 }
-if (report.overlap.count || report.carry.count) {
-  console.error(`The carried plan is inconsistent: ${report.overlap.count} overlaps and ${report.carry.count} unrecorded changes`);
+if (report.overlap.count || report.carry.count || report.sides.count) {
+  console.error(`The carried plan is inconsistent: ${report.overlap.count} overlaps, ${report.carry.count} unrecorded changes and ${report.sides.count} unexplained station-name side changes`);
   process.exit(1);
 }
-console.log('The plan is whole and consistent: unique ids, ink on every stop, no overlaps, and every zoom change explained (lost street names are listed above).');
+console.log('The plan is whole and consistent: unique ids, ink on every stop, no overlaps, every zoom change explained, and every station-name side change has its own reason (lost street names are listed above).');

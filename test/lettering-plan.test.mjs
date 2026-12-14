@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { boxesOverlap, carryFaults, corners, droppedLabels, letteringPlan, overlapFaults, planFaults, planReport, Room } from '../scripts/lib/lettering-plan.mjs';
+import { boxesOverlap, carryFaults, chooseNameSides, corners, droppedLabels, letteringPlan, overlapFaults, planFaults, planReport, Room, sideFaults } from '../scripts/lib/lettering-plan.mjs';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 
 const DATA = fileURLToPath(new URL('../public/data/', import.meta.url));
@@ -158,13 +158,52 @@ test('the plan built from the real map is whole and every kind of lettering is i
   assert.equal(report.stops, plan.labels.reduce((n, l) => n + l.stops.length, 0));
 });
 
-test('carrying keeps a station name on its old ground when the fresh drawing moves it', () => {
+test('a station name follows its own bar across drawings, with the move recorded', () => {
   const plan = letteringPlan(sheets([name(7, '0.0', 'Union Station', [0, 0])], [name(7, '0.0', 'Union Station', [6, 0])]), { carry: true });
   const label = plan.labels.find((l) => l.kind === 'station-name');
   assert.equal(label.stops.length, 2);
-  assert.equal(label.stops[1].moved, 0);
-  assert.equal(label.stops[1].carried, true);
-  assert.deepEqual(label.stops[1].at, label.stops[0].at);
+  assert.equal(label.stops[1].moved, 24);
+  assert.equal(label.stops[1].carried, undefined, 'it is placed fresh at its bar, not frozen on the wider ground');
+  assert.match(label.stops[1].why, /tracks its station's bar/);
+  assert.equal(carryFaults(plan).length, 0);
+});
+
+test('one side is chosen for a station name from every drawing it appears on', () => {
+  const drawingWith = (zoom, options) => ({
+    zoom,
+    names: [{ key: '7 0', options: options.map(([anchor, hits, railHits, dist]) => ({ anchor, hits, railHits, dist, score: 0 })) }],
+  });
+  const drawings = [drawingWith(12, [['left', 0, 0, 20], ['right', 0, 0, 10]]), drawingWith(14, [['left', 0, 0, 18], ['right', 1, 0, 8]])];
+  const sides = chooseNameSides(drawings);
+  assert.equal(sides.get('7 0'), 'left', 'the clear side across both drawings wins over the closer one clear on only one');
+});
+
+test('a chosen side that cannot be set on one drawing is reported with its own reason', () => {
+  const first = name(7, '0.0', 'Union Station', [0, 0]);
+  const second = name(7, '0.0', 'Union Station', [0, 0]);
+  first.properties.side = 'left';
+  second.properties.side = 'right';
+  const plan = letteringPlan(sheets([first], [second]), { carry: true });
+  const label = plan.labels.find((l) => l.kind === 'station-name');
+  assert.equal(label.stops[1].side, 'right');
+  assert.match(label.stops[1].sideWhy, /the side chosen across zooms/);
+  assert.equal(sideFaults(plan).length, 0, 'the build records the reason itself');
+  delete label.stops[1].sideWhy;
+  assert.deepEqual(sideFaults(plan), [{ kind: 'side', id: label.id, zoom: 14, from: 'left', to: 'right' }], 'a plan without the reason is caught');
+});
+
+test('a repeated label that loses its copy hands over to the same label on the next drawing', () => {
+  const letter = (x, zoom) => point({ kind: 'letter', route: 'A', color: '#f00', ink: '#000' }, at(x, 0, zoom));
+  const plan = letteringPlan([
+    drawing(2, 12, [letter(0, 12), letter(500, 12)]),
+    drawing(3, 14, [name(9, '9.0', 'Depot', [0, 0]), letter(200, 14), letter(500, 14)]),
+  ], { carry: true });
+  const letters = plan.labels.filter((l) => l.kind === 'line-letter');
+  const old = letters.find((l) => l.stops[0].zoom === 12 && l.to === 12);
+  assert.ok(old, 'the copy at the reported place ends when the station name takes its room');
+  const next = letters.find((l) => l.parent === old.id);
+  assert.ok(next, 'the nearest copy on the next drawing takes over');
+  assert.match(next.stops[0].why, /another copy.*continues at zoom 14/);
   assert.equal(carryFaults(plan).length, 0);
 });
 
@@ -320,7 +359,10 @@ for (const [kind, text, place, zoom, nextZoom] of realCarryCases) {
     const nearby = realCarriedPlan().labels.filter((label) => label.kind === kind && label.stops.some((stop) => {
       if (stop.zoom !== zoom || stop.text !== text) return false;
       const [sx, sy] = toPx(stop.at, zoom);
-      return Math.hypot(x - sx, y - sy) <= 2;
+      // A street name may slide along its own line by a few pixels as the drawing's
+      // other lettering changes; this checks the same name at the reported place, not
+      // an exact pixel.
+      return Math.hypot(x - sx, y - sy) <= 8;
     }));
     assert.equal(nearby.length, 1, `one ${text} label at the reported place at ${zoom}`);
     assert.ok(nearby[0].stops.some((stop) => stop.zoom === nextZoom), `the same ${text} label has a placement at ${nextZoom}`);

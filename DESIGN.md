@@ -1286,6 +1286,11 @@ miss it? If not, it waits for the zoom where they would. Applied
 north end of the N line and almost none downtown, repeated each line's
 letter three or four times, and set town names where they read as stations:
 
+- **A station name's side is chosen once across the drawings (#331).** The
+  build records the sides each drawing can actually set and chooses one side
+  for the name's whole life, then records any forced change with its reason.
+  Where the wider drawing's place is still clear on that side, it is kept, so
+  a name does not cover its own line letters.
 - **Station names go to the ends of the lines.** Until zoom 11 the only
   stations named are where a rail line ends (the build marks them, `end`;
   Union Station among them), the station with the most routes first: at

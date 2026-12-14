@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { drawSheet, districtShape, sheetExtent, sheetAt, withServedStops } from './lib/sheets.mjs';
 import { sheetsCode } from './lib/fingerprint.mjs';
-import { letteringPlan, planReport } from './lib/lettering-plan.mjs';
+import { chooseNameSides, letteringPlan, planReport } from './lib/lettering-plan.mjs';
 import { DRAWINGS, listKey } from '../public/js/sheets/style.js';
 import { resolveVisualFixes, visualFixReport } from './lib/visual-fixes.mjs';
 import visualFixes from './visual-fixes.json' with { type: 'json' };
@@ -60,12 +60,27 @@ export async function writeSheets(dir) {
   const planKinds = new Set(['station', 'letter', 'bus-label', 'bus-stack', 'bus-street', 'hall-label', 'hall-name']);
   const planDrawings = [];
   const introducedAt = new Map();
+  // First choose each station name's side once across every drawing (#331): the widest-first
+  // pass records the side each drawing could set, then the joint choice is made before any
+  // drawing is written. The redraw below carries that side as a preference, so the produced
+  // sheets and the plan both use the same decision.
+  const optionDrawings = [];
+  {
+    let prior = null;
+    for (const { zoom } of DRAWINGS) {
+      const sheet = sheetAt(zoom);
+      const drawn = drawSheet(data, sheet, { continuous: true, wider: prior });
+      optionDrawings.push({ id: sheet.id, zoom: sheet.zoom, names: drawn.nameOptions ?? [] });
+      prior = { zoom: sheet.zoom, features: drawn.features };
+    }
+  }
+  const nameSides = chooseNameSides(optionDrawings);
   // Widest first: each drawing is handed the one before it, whose street names it keeps (#159).
   let wider = null;
   const streetNames = [];
   for (const { zoom } of DRAWINGS) {
     const sheet = sheetAt(zoom);
-    const drawn = drawSheet(data, sheet, { continuous: true, wider });
+    const drawn = drawSheet(data, sheet, { continuous: true, wider, nameSides });
     wider = { zoom: sheet.zoom, features: drawn.features };
     const { nameHandover = [] } = drawn;
     delete drawn.nameHandover;
@@ -122,7 +137,7 @@ export async function writeSheets(dir) {
   await writeFile(path.join(dir, 'lettering-plan.json'), raw);
   console.log(`lettering plan: ${report.labels} labels on ${report.stops} drawings (${Object.entries(report.byKind).map(([k, n]) => `${n} ${k}`).join(', ')}), ${
     (Buffer.byteLength(raw) / 1e3).toFixed(0)} KB raw and ${(gzipSync(raw).length / 1e3).toFixed(0)} KB gzipped; ${
-    report.overlap.count} overlapping label pairs, ${report.carry.count} unrecorded zoom changes and ${report.losses.length} street names lost`);
+    report.overlap.count} overlapping label pairs, ${report.carry.count} unrecorded zoom changes, ${report.sides.count} unexplained station-name side changes and ${report.losses.length} street names lost`);
   // RTD's district, for the towns the whole-district sheet names (#152). A build without it names every town.
   const district = districtShape(await read('boundary').catch(() => null));
   await writeFile(path.join(dir, 'sheets.json'), JSON.stringify({ drawing: await drawingFingerprint(opening), code: await sheetsCode(), hub, stations: [...named], colors: [...colors], district, frame, groups: groups.filter(Boolean), visualFixes: fixReport,
