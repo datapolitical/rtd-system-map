@@ -495,6 +495,9 @@
 <p id="map-error" role="alert" hidden></p>
 <!-- What a tap names. Next after the map, so a screen reader reaches it from there (#14). -->
 <div id="card" role="region" aria-labelledby="card-title" hidden></div>
+<!-- Lists what is on screen, for a keyboard or a screen reader (#135). Next after the map so Tab reaches it
+     from there (before the Key, #492), as the canvas's label says; shown only with the keyboard's focus. -->
+<button id="inview" type="button">List what's in view</button>
 <button id="key" type="button" class="off" aria-hidden="true" tabindex="-1"></button>
 <!-- The Key (#492): what the marks mean. Always on screen above the theme button; the panel opens on a tap
      and closes on its ×, on Escape, or when a card opens over it (main.js). Hidden in Go, like #key. -->
@@ -507,8 +510,6 @@
   <p class="key-lede">What the marks on the map mean, at the zoom you are looking at. Tap a line, a station or a stop for its routes and times.</p>
   <div id="key-body"></div>
 </aside>
-<!-- Lists what is on screen, for a keyboard or a screen reader (#135). Shown only with the keyboard's focus. -->
-<button id="inview" type="button">List what's in view</button>
 <div id="live-controls">
   <div id="mode-control" role="group" aria-label="Map mode">
     <button id="network-button" type="button" aria-pressed="true" title="Network: the usual map and its usual service">Network</button>

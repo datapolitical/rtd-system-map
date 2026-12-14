@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EFFECT, alertKind, alertFeatures, alertBefore, belowLabels, isElevatorOutage, routeMidpoint, safeHttps, stoppedRoutes } from '../public/js/live-alerts.js';
+import { EFFECT, alertKind, alertFeatures, alertBefore, belowLabels, belowSheetLabels, isElevatorOutage, routeMidpoint, safeHttps, stoppedRoutes } from '../public/js/live-alerts.js';
 
 const routes = new Map([['E', { mode: 'rail', name: 'E Line' }], ['0', { mode: 'bus', name: 'Broadway' }]]);
 const routeFeatures = [
@@ -255,13 +255,26 @@ test('passed-in drawing bands win over a runtime style that has lost them, so co
     [['live-alert-routes-1', 9.75, 11], ['live-alert-routes-2', 11, 24]]);
 });
 
+test('a vehicle copy goes under every label of its drawing, including a station name before a late letter disc (#622)', () => {
+  const d = (n, extra) => ({ metadata: { 'rtd:drawing': n }, ...extra });
+  const base = [
+    d(2, { id: 'roads-2', type: 'line', minzoom: 12, maxzoom: 13 }),
+    d(2, { id: 'name-2', type: 'symbol', minzoom: 12, maxzoom: 13 }),
+    d(2, { id: 'letter-disc-2', type: 'circle', minzoom: 12, maxzoom: 13 }), // a label, but a round shape after the name
+    d(2, { id: 'letter-2', type: 'symbol', minzoom: 12, maxzoom: 13 }),
+  ];
+  const out = belowSheetLabels(base, { id: 'live-buses', minzoom: 12 }, new Map([[2, [12, 13]]]));
+  assert.deepEqual(out.map((x) => [x.before, x.layer.id, x.layer.minzoom, x.layer.maxzoom]),
+    [['name-2', 'live-buses-2', 12, 13]], 'the body is above the lines and below the name, not pushed past it by the disc');
+});
+
 test('a layer with its own maxzoom keeps it in every copy behind the labels (train dots stop at 9.75)', async () => {
   const base = [{ id: 'l1', type: 'line', metadata: { 'rtd:drawing': 1 }, minzoom: 8, maxzoom: 24 }, { id: 'n1', type: 'symbol', metadata: { 'rtd:drawing': 1 } }];
   const out = belowLabels(base, { id: 'live-train-dots', minzoom: 0, maxzoom: 9.75 });
   assert.deepEqual(out.map((x) => [x.layer.minzoom, x.layer.maxzoom]), [[8, 9.75]]);
   const { vehicleLayers, goLayers, underLabels } = await import('../public/js/live.js');
   assert.deepEqual(vehicleLayers().map((l) => l.id), ['live-bus-dots', 'live-bus-dot-headings', 'live-bus-tips', 'live-buses', 'live-train-dot-tips', 'live-train-dots', 'live-train-tips', 'live-trains'], 'bus dots carry their heading in one image; capsule pointers under bodies, trains over buses');
-  assert.equal([...vehicleLayers(), ...goLayers()].filter(underLabels).length, 0, 'no vehicle layer goes behind the names: they yield to a vehicle');
+  assert.equal([...vehicleLayers(), ...goLayers()].filter(underLabels).length, 0, 'underLabels places alert marks only; vehicle copies get their own below-labels placement (#622)');
 });
 
 test('vehicle tip layers build their icon-offset from numeric properties (#475)', async () => {

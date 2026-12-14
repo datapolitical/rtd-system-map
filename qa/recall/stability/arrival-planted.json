@@ -1,0 +1,680 @@
+{
+  "about": "Alameda at zoom 14, dark: the move run is the clean one; the link run has Alameda (nid 1.0) hidden, so a label is drawn one way and not the other.",
+  "move": {
+    "size": {
+      "w": 402,
+      "h": 654
+    },
+    "labels": [
+      {
+        "key": "street-name|South Bannock Street",
+        "cls": "street-name",
+        "text": "South Bannock Street",
+        "box": [
+          215.6128931558339,
+          77.38720910969617,
+          120,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "street-name-3"
+      },
+      {
+        "key": "street-name|South Platte River Drive",
+        "cls": "street-name",
+        "text": "South Platte River Drive",
+        "box": [
+          43.48789315583387,
+          430.1372091092101,
+          144,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "street-name-3"
+      },
+      {
+        "key": "bus-street|W Alameda Ave",
+        "cls": "bus-street",
+        "text": "W Alameda Ave",
+        "box": [
+          17.237893155833873,
+          241.0122091092101,
+          78,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3"
+      },
+      {
+        "key": "bus-street|S Broadway",
+        "cls": "bus-street",
+        "text": "S Broadway",
+        "box": [
+          302.3628931558339,
+          361.8872091092101,
+          60,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3"
+      },
+      {
+        "key": "bus-street|S Cherokee St",
+        "cls": "bus-street",
+        "text": "S Cherokee St",
+        "box": [
+          180.8628931558339,
+          208.1372091092101,
+          78,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3"
+      },
+      {
+        "key": "bus-street|S Lincoln St",
+        "cls": "bus-street",
+        "text": "S Lincoln St",
+        "box": [
+          324.4878931558339,
+          225.1372091092101,
+          72,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3"
+      },
+      {
+        "key": "bus-street|W Exposition Ave",
+        "cls": "bus-street",
+        "text": "W Exposition Ave",
+        "box": [
+          11.862893155833873,
+          366.2622091092101,
+          96,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3"
+      },
+      {
+        "key": "bus-number|3",
+        "cls": "bus-number",
+        "text": "3",
+        "box": [
+          333.1128931558339,
+          186.8872091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3"
+      },
+      {
+        "key": "bus-number|52, ART",
+        "cls": "bus-number",
+        "text": "52, ART",
+        "box": [
+          201.3628931558339,
+          295.887209108724,
+          42,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3"
+      },
+      {
+        "key": "bus-number|11",
+        "cls": "bus-number",
+        "text": "11",
+        "box": [
+          1.4878931558338753,
+          374.5122091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3"
+      },
+      {
+        "key": "place|Baker",
+        "cls": "place",
+        "text": "Baker",
+        "box": [
+          204.2378931558339,
+          241.1372091092101,
+          30,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "place-3"
+      },
+      {
+        "key": "name|Alameda",
+        "cls": "name",
+        "text": "Alameda",
+        "box": [
+          179.9878931558339,
+          316.6372091092101,
+          42,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "name-3"
+      },
+      {
+        "key": "name|I-25 / Broadway",
+        "cls": "name",
+        "text": "I-25 / Broadway",
+        "box": [
+          226.2378931558339,
+          520.2622091092101,
+          90,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "name-3"
+      },
+      {
+        "key": "letter|E",
+        "cls": "letter",
+        "text": "E",
+        "box": [
+          128.8628931558339,
+          178.01220910872402,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-3"
+      },
+      {
+        "key": "letter|C",
+        "cls": "letter",
+        "text": "C",
+        "box": [
+          272.1128931558339,
+          586.6372091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-3"
+      },
+      {
+        "key": "letter|T",
+        "cls": "letter",
+        "text": "T",
+        "box": [
+          267.2378931558339,
+          547.6372091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-3"
+      },
+      {
+        "key": "letter-chip|C",
+        "cls": "letter-chip",
+        "text": "C",
+        "box": [
+          194.9878931558339,
+          316.6372091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      },
+      {
+        "key": "letter-chip|E",
+        "cls": "letter-chip",
+        "text": "E",
+        "box": [
+          194.9878931558339,
+          316.6372091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      },
+      {
+        "key": "letter-chip|T",
+        "cls": "letter-chip",
+        "text": "T",
+        "box": [
+          194.9878931558339,
+          316.6372091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      },
+      {
+        "key": "letter-chip|C",
+        "cls": "letter-chip",
+        "text": "C",
+        "box": [
+          265.2378931558339,
+          520.2622091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      },
+      {
+        "key": "letter-chip|E",
+        "cls": "letter-chip",
+        "text": "E",
+        "box": [
+          265.2378931558339,
+          520.2622091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      },
+      {
+        "key": "letter-chip|T",
+        "cls": "letter-chip",
+        "text": "T",
+        "box": [
+          265.2378931558339,
+          520.2622091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      }
+    ],
+    "marks": [
+      {
+        "key": "station|1",
+        "cls": "station",
+        "id": 1,
+        "box": [
+          196.9878931558339,
+          322.6372091092101,
+          8,
+          8
+        ],
+        "ink": 1
+      },
+      {
+        "key": "station|62",
+        "cls": "station",
+        "id": 62,
+        "box": [
+          267.2378931558339,
+          526.2622091092101,
+          8,
+          8
+        ],
+        "ink": 1
+      }
+    ]
+  },
+  "link": {
+    "size": {
+      "w": 402,
+      "h": 654
+    },
+    "labels": [
+      {
+        "key": "street-name|South Bannock Street",
+        "cls": "street-name",
+        "text": "South Bannock Street",
+        "box": [
+          215.6128931558339,
+          77.38720910969617,
+          120,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "street-name-3"
+      },
+      {
+        "key": "street-name|South Platte River Drive",
+        "cls": "street-name",
+        "text": "South Platte River Drive",
+        "box": [
+          43.48789315583387,
+          430.1372091092101,
+          144,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "street-name-3"
+      },
+      {
+        "key": "bus-street|W Alameda Ave",
+        "cls": "bus-street",
+        "text": "W Alameda Ave",
+        "box": [
+          17.237893155833873,
+          241.0122091092101,
+          78,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3"
+      },
+      {
+        "key": "bus-street|S Broadway",
+        "cls": "bus-street",
+        "text": "S Broadway",
+        "box": [
+          302.3628931558339,
+          361.8872091092101,
+          60,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3"
+      },
+      {
+        "key": "bus-street|S Cherokee St",
+        "cls": "bus-street",
+        "text": "S Cherokee St",
+        "box": [
+          180.8628931558339,
+          208.1372091092101,
+          78,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3"
+      },
+      {
+        "key": "bus-street|S Lincoln St",
+        "cls": "bus-street",
+        "text": "S Lincoln St",
+        "box": [
+          324.4878931558339,
+          225.1372091092101,
+          72,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3"
+      },
+      {
+        "key": "bus-street|W Exposition Ave",
+        "cls": "bus-street",
+        "text": "W Exposition Ave",
+        "box": [
+          11.862893155833873,
+          366.2622091092101,
+          96,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-street-3"
+      },
+      {
+        "key": "bus-number|3",
+        "cls": "bus-number",
+        "text": "3",
+        "box": [
+          333.1128931558339,
+          186.8872091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3"
+      },
+      {
+        "key": "bus-number|52, ART",
+        "cls": "bus-number",
+        "text": "52, ART",
+        "box": [
+          201.3628931558339,
+          295.887209108724,
+          42,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3"
+      },
+      {
+        "key": "bus-number|11",
+        "cls": "bus-number",
+        "text": "11",
+        "box": [
+          1.4878931558338753,
+          374.5122091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "bus-number-3"
+      },
+      {
+        "key": "place|Baker",
+        "cls": "place",
+        "text": "Baker",
+        "box": [
+          204.2378931558339,
+          241.1372091092101,
+          30,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "place-3"
+      },
+      {
+        "key": "name|I-25 / Broadway",
+        "cls": "name",
+        "text": "I-25 / Broadway",
+        "box": [
+          226.2378931558339,
+          520.2622091092101,
+          90,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "name-3"
+      },
+      {
+        "key": "letter|E",
+        "cls": "letter",
+        "text": "E",
+        "box": [
+          128.8628931558339,
+          178.01220910872402,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-3"
+      },
+      {
+        "key": "letter|C",
+        "cls": "letter",
+        "text": "C",
+        "box": [
+          272.1128931558339,
+          586.6372091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-3"
+      },
+      {
+        "key": "letter|T",
+        "cls": "letter",
+        "text": "T",
+        "box": [
+          267.2378931558339,
+          547.6372091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-3"
+      },
+      {
+        "key": "letter-chip|C",
+        "cls": "letter-chip",
+        "text": "C",
+        "box": [
+          194.9878931558339,
+          316.6372091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      },
+      {
+        "key": "letter-chip|E",
+        "cls": "letter-chip",
+        "text": "E",
+        "box": [
+          194.9878931558339,
+          316.6372091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      },
+      {
+        "key": "letter-chip|T",
+        "cls": "letter-chip",
+        "text": "T",
+        "box": [
+          194.9878931558339,
+          316.6372091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      },
+      {
+        "key": "letter-chip|C",
+        "cls": "letter-chip",
+        "text": "C",
+        "box": [
+          265.2378931558339,
+          520.2622091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      },
+      {
+        "key": "letter-chip|E",
+        "cls": "letter-chip",
+        "text": "E",
+        "box": [
+          265.2378931558339,
+          520.2622091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      },
+      {
+        "key": "letter-chip|T",
+        "cls": "letter-chip",
+        "text": "T",
+        "box": [
+          265.2378931558339,
+          520.2622091092101,
+          12,
+          10
+        ],
+        "px": 100,
+        "stable": true,
+        "layer": "letter-chip-3"
+      }
+    ],
+    "marks": [
+      {
+        "key": "station|1",
+        "cls": "station",
+        "id": 1,
+        "box": [
+          196.9878931558339,
+          322.6372091092101,
+          8,
+          8
+        ],
+        "ink": 1
+      },
+      {
+        "key": "station|62",
+        "cls": "station",
+        "id": 62,
+        "box": [
+          267.2378931558339,
+          526.2622091092101,
+          8,
+          8
+        ],
+        "ink": 1
+      }
+    ]
+  },
+  "hidden": {
+    "text": "Alameda",
+    "nid": "1.0"
+  },
+  "commit": "5dc7981ac2f52fce53e349b2db6a6473a4403f13",
+  "data_built": null,
+  "recorded": "2026-12-14"
+}

@@ -4983,6 +4983,31 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     const pts = beside(path, rows);
     return squares.some((q) => pts.some((p) => Math.abs(p[0] - q.at[0]) < squareRoom && Math.abs(p[1] - q.at[1]) < squareRoom));
   };
+  // A route number reads along its street, so it goes only where the stretch it is set on is
+  // straight enough to turn its figures by one angle: no segment may swing past the page's
+  // own line limit (`text-max-angle`, 25°) from the stretch's chord (#597). Below the figures
+  // a bend is a hairline; above them the words would fan round it.
+  const TURN_LIMIT = 25;
+  const straightEnough = (path) => {
+    const [a, b] = [path[0], path.at(-1)];
+    const chord = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    for (let i = 1; i < path.length; i++) {
+      const [dx, dy] = [path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]];
+      if (dx * dx + dy * dy < 1e-9) continue;
+      let turn = Math.atan2(dy, dx) - chord;
+      while (turn > Math.PI / 2) turn -= Math.PI;
+      while (turn < -Math.PI / 2) turn += Math.PI;
+      if (Math.abs((turn * 180) / Math.PI) > TURN_LIMIT) return false;
+    }
+    return true;
+  };
+  // Nor on a hall's floor: the number belongs to the street beside it, and there it would read
+  // as the room's own label (#597, Civic Center z15).
+  const onHall = (path, rows = 1) => {
+    if (!walls.length) return false;
+    const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
+    return walls.some((w) => pts.some((p) => within(p, w.ring)));
+  };
   // Bus stops with the street each is on, in the sheet's pixels, asked for once.
   let stopsPx = null;
   const onStreets = () => (stopsPx ??= busStops(stops, routes).map((f) => ({ at: toPx(f.geometry.coordinates, sheet.zoom),
@@ -5031,7 +5056,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
     return stationNames.every((n) => !pts.some((p) => p[0] > n.box[0] && p[0] < n.box[2] && p[1] > n.box[1] && p[1] < n.box[3]));
   };
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows), { shorter: common.shorter, clear: homelessClear })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     if (run.rows === 1) {

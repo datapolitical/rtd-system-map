@@ -13,7 +13,7 @@ import {
   expressInk, expressWash, airportInk, airportWash, railInk,
   PALETTES, GROUP, GROUP_INK, STOP_RING, NUMBER_SIZE, DASH,
   MARKED_DASH, PART_TIME_DASH, LIMITED_DASH, WIDTH_FLOOR, HALL_EDGE,
-  LETTER_DISC, LETTER_CHIP, LETTER_TEXT,
+  LETTER_DISC, LETTER_CHIP, LETTER_TEXT, BADGE_RIM, BADGE_CASING_RIM,
   STATION_DOT_OVER, STATION_TICK, STATION_FAT, STATION_FAT_OVER,
   EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH,
 } from './style.js';
@@ -71,14 +71,20 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
     // rounded square, light rail's in a circle. Falls back to the first line when the data
     // carries no kind (older builds).
     const letterRows = () => {
-      const mk = (r, shape, label, sub) => ({
-        id: `rail-letter-${shape}`, label, sub,
-        swatch: {
-          kind: 'letterdisc', shape, radius: disc, chipRadius: sample(LETTER_CHIP, drawingId),
-          color: (r.color ? railInk(theme, r.color) : railLine).line, ink: (r.color ? railInk(theme, r.color) : railLine).ink, letter: r.route,
-          textSize: disc * LETTER_TEXT, ground: c.ground,
-        },
-      });
+      const mk = (r, shape, label, sub) => {
+        const inked = r.color ? railInk(theme, r.color) : railLine;
+        return {
+          id: `rail-letter-${shape}`, label, sub,
+          swatch: {
+            kind: 'letterdisc', shape, radius: disc, chipRadius: sample(LETTER_CHIP, drawingId),
+            color: inked.line, ink: inked.ink, letter: r.route,
+            textSize: disc * LETTER_TEXT, ground: c.ground,
+            // The rim the map draws: the line casing where the light theme cases it
+            // (style.js badgeCasing/badgeRimWidth), the ground otherwise.
+            rim: inked.casing ?? c.ground, rimWidth: inked.casing ? BADGE_CASING_RIM : BADGE_RIM,
+          },
+        };
+      };
       const commuter = rail.find((r) => r.railKind === 'commuter' && r.route);
       const light = rail.find((r) => r.railKind !== 'commuter' && r.route);
       if (commuter && light) return [
@@ -229,7 +235,7 @@ function swatchHtml(s) {
     case 'rail':
       return lineBox(`<span style="position:relative;display:flex;align-items:center;justify-content:center;width:66px;height:${px(s.width + 2 * s.rim)};border-radius:${px((s.width + 2 * s.rim) / 2)}">${hLine(66, s.width, s.color)}</span>`);
     case 'letterdisc': {
-      const disc = (r, size) => `<span style="flex:none;display:grid;place-items:center;width:${px(2 * r)};height:${px(2 * r)};border-radius:${s.shape === 'square' ? '30%' : '50%'};background:${s.color};border:1.5px solid ${s.ground};box-sizing:border-box;color:${s.ink};font-size:${px(size)};font-weight:800;line-height:1">${esc(s.letter)}</span>`;
+      const disc = (r, size) => `<span style="flex:none;display:grid;place-items:center;width:${px(2 * r + 2 * s.rimWidth)};height:${px(2 * r + 2 * s.rimWidth)};border-radius:${s.shape === 'square' ? '30%' : '50%'};background:${s.rim};box-sizing:border-box"><span style="display:grid;place-items:center;width:${px(2 * r)};height:${px(2 * r)};border-radius:${s.shape === 'square' ? '30%' : '50%'};background:${s.color};color:${s.ink};font-size:${px(size)};font-weight:800;line-height:1">${esc(s.letter)}</span></span>`;
       return `<span style="display:flex;align-items:center;gap:8px;width:72px;justify-content:center">${disc(s.radius, s.textSize)}${disc(s.chipRadius, s.chipRadius * LETTER_TEXT)}</span>`;
     }
     case 'station': {

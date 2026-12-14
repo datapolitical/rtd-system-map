@@ -1,12 +1,13 @@
 // Stability and interaction faults: the kinds the settled-frame checks cannot
 // see, scored the recall way (qa/recall/README.md, "The stability tier").
 //
-// Each kind gets a clean control and a deliberately induced fault written in
-// the shape a real run records: a flicker series, a moved-vs-linked pair of
-// screen records, a label run either side of a pan, a zoom-handoff frame log,
-// and a burst of zoom-button taps. The detector must find the induced fault
-// and raise nothing on the clean control. A kind whose evidence needs a real
-// GPU is listed unmeasured with its reason instead of being faked.
+// Each kind gets a clean control and a deliberately induced fault recorded
+// from a real page at a phone viewport (stability/record-probes.mjs): a
+// flicker series, a moved-vs-linked pair of screen records, a label run either
+// side of a pan, and a zoom-handoff frame log. The detector must find the
+// induced fault and raise nothing on the clean control. A kind whose evidence
+// needs a real GPU is listed unmeasured with its rider consequence instead of
+// being faked.
 //
 // The detectors are the page's own pure functions where they already exist
 // (flicker, arrival); the rest are small pure functions here, and each says
@@ -20,34 +21,17 @@ import { differences } from '../screen/arrival.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SIZE = { w: 402, h: 654 };
 
-// ---- 1. flicker (qa/screen/phone/flicker.mjs; recorded by qa/screen/phone/drive.mjs)
+// ---- 1. flicker (qa/screen/phone/flicker.mjs; recorded by stability/record-probes.mjs)
 // A name shown at one step, gone at the next although its place is on screen,
-// and shown again within one zoom.
-const step = (zoom, drawing, keys) => ({
-  zoom, drawing, lat: 39.7, lon: -105,
-  items: keys.map((k) => ({ key: k, cls: 'name', text: k, lon: -105, lat: 39.7 })),
-});
-export const FLICKER = {
-  clean: [step(12.0, 3, ['X', 'Y']), step(12.1, 3, ['X', 'Y']), step(12.2, 3, ['X', 'Y']), step(12.3, 3, ['X', 'Y'])],
-  planted: [step(12.0, 3, ['X', 'Y']), step(12.1, 3, ['X']), step(12.2, 3, ['X', 'Y']), step(12.3, 3, ['X', 'Y'])],
-};
+// and shown again within one zoom. Alameda at zoom 14.0-14.9; the induced run
+// hides its name at 14.4.
+const probe = (name) => JSON.parse(fs.readFileSync(path.join(HERE, 'stability', `${name}.json`), 'utf8'));
+export const FLICKER = { clean: probe('flicker-clean'), planted: probe('flicker-planted') };
 
-// ---- 2. arrival-differs (qa/screen/arrival.mjs; recorded by the same script)
-// The same view reached by moving the camera and by loading its address: what
-// is drawn one way and not the other.
-const screen = ({ labels = [], marks = [] } = {}) => ({ labels, marks });
-const label = (text, box, extra = {}) => ({ cls: 'name', text, box, px: 400, stable: true, ...extra });
-const mark = (id, box, extra = {}) => ({ cls: 'station', id, box, ink: 1, ...extra });
-export const ARRIVAL = {
-  clean: {
-    move: screen({ labels: [label('Alameda', [40, 100, 60, 10])], marks: [mark(1, [20, 100, 8, 8])] }),
-    link: screen({ labels: [label('Alameda', [40, 100, 60, 10])], marks: [mark(1, [20, 100, 8, 8])] }),
-  },
-  planted: {
-    move: screen({ labels: [label('Alameda', [40, 100, 60, 10]), label('Evans', [120, 200, 40, 10])], marks: [mark(1, [20, 100, 8, 8])] }),
-    link: screen({ labels: [label('Alameda', [40, 100, 60, 10])], marks: [mark(1, [20, 100, 8, 8]), mark(2, [300, 300, 8, 8])] }),
-  },
-};
+// ---- 2. arrival-differs (qa/screen/arrival.mjs; recorded by stability/record-probes.mjs)
+// The same view (Alameda, zoom 14) reached by moving the camera and by loading
+// its address; the induced run hides a label in the link run.
+export const ARRIVAL = { clean: probe('arrival-clean'), planted: probe('arrival-planted') };
 
 // ---- 3. label-pan (qa/labels.mjs compares the pixels; this compares the records)
 // After a horizontal pan of `dx` px the same labels must sit `dx` px to the
@@ -81,22 +65,11 @@ export function labelPan(before, after, { dx = 100, reach = 2, minPx = 12 } = {}
   return out;
 }
 
-export const LABEL_PAN = {
-  clean: {
-    before: screen({ labels: [label('Alameda', [200, 100, 60, 10]), label('Evans', [150, 200, 40, 10])] }),
-    after: screen({ labels: [label('Alameda', [100, 100, 60, 10]), label('Evans', [50, 200, 40, 10])] }),
-  },
-  planted: {
-    before: screen({ labels: [label('Alameda', [200, 100, 60, 10]), label('Evans', [150, 200, 40, 10])] }),
-    after: screen({ labels: [label('Alameda', [100, 160, 60, 10]), label('Evans', [50, 200, 40, 10])] }),
-  },
-};
+export const LABEL_PAN = { clean: probe('label-pan-clean'), planted: probe('label-pan-planted') };
 
 // ---- 4. drawing-gap / stall (qa/checks/zoom-handoff.spec.mjs records frames.json)
 // While the camera crosses drawings, a frame with ground drawn and no transit
 // at all is the whole drawing missing (#304). A run of such frames is a stall.
-const frame = (zoom, ground, rail, bus, extra = {}) => ({ leg: 'in', zoom, ground, rail, bus, streets: rail + bus, labels: rail + bus, ...extra });
-
 export function drawingGaps(frames) {
   const out = [];
   let run = null;
@@ -118,10 +91,7 @@ const gapFinding = (run, frames) => ({
   measure: { frames: run.frames.length, zooms: [frames[run.from].zoom, frames[run.frames.at(-1)].zoom], stall: run.frames.length >= 3 },
 });
 
-export const DRAWING_GAP = {
-  clean: [frame(8.8, 5, 3, 2), frame(9.2, 5, 3, 2), frame(9.6, 5, 4, 1), frame(10.0, 5, 4, 1)],
-  planted: [frame(8.8, 5, 3, 2), frame(9.2, 5, 0, 0), frame(9.6, 5, 0, 0), frame(10.0, 5, 0, 0), frame(10.4, 5, 4, 1)],
-};
+export const DRAWING_GAP = { clean: probe('drawing-gap-clean'), planted: probe('drawing-gap-planted') };
 
 // ---- 5. lost-tap (qa/checks/steps.spec.mjs drives the real buttons)
 // A probe records each tap of a burst: the camera zoom when it landed and the
@@ -155,10 +125,10 @@ export const LOST_TAP = {
 // records. `pins` names the real finds (qa/recall/finds.json) whose kind this
 // proof covers.
 export const STABILITY_KINDS = [
-  { id: 'flicker', about: 'a name shown, gone and shown again within a zoom while its place is on screen', detector: 'flickers', clean: () => flickers(FLICKER.clean, SIZE).length, planted: () => flickers(FLICKER.planted, SIZE).length, pins: [] },
+  { id: 'flicker', about: 'a name shown, gone and shown again within a zoom while its place is on screen', detector: 'flickers', clean: () => flickers(FLICKER.clean.steps, FLICKER.clean.size).length, planted: () => flickers(FLICKER.planted.steps, FLICKER.planted.size).length, pins: [] },
   { id: 'arrival-differs', about: 'what is drawn when the camera moves to a view and not when its address is loaded', detector: 'differences', clean: () => differences(ARRIVAL.clean.move, ARRIVAL.clean.link).length, planted: () => differences(ARRIVAL.planted.move, ARRIVAL.planted.link).length, pins: [] },
-  { id: 'label-pan', about: 'a label that flips, changes words or vanishes after a horizontal pan', detector: 'labelPan', clean: () => labelPan(LABEL_PAN.clean.before, LABEL_PAN.clean.after).length, planted: () => labelPan(LABEL_PAN.planted.before, LABEL_PAN.planted.after).length, pins: ['150-pan-flips-station-name'] },
-  { id: 'drawing-gap', about: 'ground drawn with no transit while the camera crosses drawings', detector: 'drawingGaps', clean: () => drawingGaps(DRAWING_GAP.clean).length, planted: () => drawingGaps(DRAWING_GAP.planted).length, pins: ['304-boulder-drawing-flash'] },
+  { id: 'label-pan', about: 'a label that flips, changes words or vanishes after a horizontal pan', detector: 'labelPan', clean: () => labelPan(LABEL_PAN.clean.before, LABEL_PAN.clean.after, { dx: LABEL_PAN.clean.dx }).length, planted: () => labelPan(LABEL_PAN.planted.before, LABEL_PAN.planted.after, { dx: LABEL_PAN.planted.dx }).length, pins: ['150-pan-flips-station-name'] },
+  { id: 'drawing-gap', about: 'ground drawn with no transit while the camera crosses drawings', detector: 'drawingGaps', clean: () => drawingGaps(DRAWING_GAP.clean.frames).length, planted: () => drawingGaps(DRAWING_GAP.planted.frames).length, pins: ['304-boulder-drawing-flash'] },
   { id: 'lost-tap', about: 'a tap during a zoom that asks for the same step as the tap before it', detector: 'lostTaps', clean: () => lostTaps(LOST_TAP.clean).length, planted: () => lostTaps(LOST_TAP.planted).length, pins: ['210-taps-lost-during-wait', '210-safari-quick-taps'] },
 ];
 
@@ -167,10 +137,12 @@ export const UNMEASURED = [
   {
     id: 'interaction-budget',
     reason: 'qa/perf/interaction.mjs (the #471 check) needs a Mac GPU. This run had Chromium on software GL (SwiftShader), where frame timings are meaningless (qa/perf/README.md), so its budgets are listed unmeasured, not rebuilt or lowered.',
+    rider: 'a pan that drops frames or a refresh that lags leaves a rider unsure whether the map moved at all, and the budgets are the only measure of that on a real GPU.',
   },
   {
     id: 'label-pan-pixels',
-    reason: 'qa/labels.mjs compares the pixels of two live captures and needs a browser and the site; the record-level label-pan proof above covers the same fault without the browser.',
+    reason: 'qa/labels.mjs compares the pixels of two live captures; the recorded label-pan proof above covers a label vanishing or moving wrongly, not what it looks like on the glass.',
+    rider: 'a label can still be drawn over the wrong side of a line or too faint to read while the records agree, and the rider then reads a station on the wrong side.',
   },
 ];
 
@@ -220,9 +192,9 @@ export function stabilityMarkdown(summary = stabilitySummary()) {
     '| Kind | Induced fault caught | Clean control raised | Pin |',
     '|---|---:|---:|---|',
     ...summary.rows.map((r) => `| ${r.id} | ${r.error ? `error: ${r.error}` : yes(r.planted > 0)} | ${r.error ? '-' : r.clean} | ${(r.pins ?? []).join(', ') || '-'} |`),
-    ...summary.unmeasured.map((u) => `| ${u.id} | unmeasured | - | ${u.reason} |`),
+    ...summary.unmeasured.map((u) => `| ${u.id} | unmeasured | - | ${u.reason} Rider consequence: ${u.rider} |`),
     '',
-    'Pins are the stability finds in `finds.json`; each kind\'s induced record is its scored proof (the find\'s own build was never frozen, #593). The interaction budgets are listed unmeasured: they need a real GPU.',
+    'Pins are the stability finds in `finds.json`; each kind\'s induced record is its scored proof, recorded from a real page (the find\'s own build was never frozen, #593). The interaction budgets are listed unmeasured: they need a real GPU.',
     '',
   ].join('\n');
 }
