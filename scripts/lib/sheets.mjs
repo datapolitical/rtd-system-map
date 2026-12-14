@@ -2230,7 +2230,6 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       const meetsEndOnly = (runs) => runs.length && (runs[0][0] > coverReach || total - runs.at(-1)[1] > coverReach);
 
       const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x))])];
-      if (process.env.RTD451DBG) console.log(`CARRYDBG own=${own} dropped=${dropped.map((o) => o.st.routes)} total=${Math.round(total)} coverReach=${coverReach} runs=${JSON.stringify([...cover.entries()].map(([k, v]) => [k, v.map(([a, b]) => [Math.round(a), Math.round(b)])]))}`);
       const partial = [...cover.entries()].filter(([, runs]) => meetsEndOnly(runs));
       if (!partial.length) {
         r.o.st = { ...r.o.st, routes: pooled.join(' '), n: Math.max(r.o.st.n ?? 0, pooled.length), cls };
@@ -3218,19 +3217,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // from where they run: half round it is its reach at most.
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
   const separated = [];
-  let tidiedN = 0;
-  const tidied = (list) => { const n = ++tidiedN; let o = noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join), guides: guidePaths }); dump451(`t${n}-noded`, o); o = unringed(o, ring); dump451(`t${n}-unringed`, o); o = unslivered(o, 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides); dump451(`t${n}-unslivered`, o); o = unlooped(o, SIZES.busSlim, SIZES.busSpeck); dump451(`t${n}-unlooped`, o); o = unjogged(o, 3 * SIZES.busSlim); dump451(`t${n}-unjogged`, o); return o; };
-  // TEMP #451 stage dump (remove before merge): which stage first puts a route on a fault piece.
-  // Reach is 1500 m: on the widest sheets 300 m is under a pixel and the dump would miss the piece.
-  const dump451 = (stage, list) => {
-    if (!process.env.RTD451) return;
-    for (const s of JSON.parse(process.env.RTD451)) {
-      const at = toPx(s.at, sheet.zoom), reach = 1500 * perMetre;
-      for (const st of list) if (String(st.routes).split(/[ ,]+/).includes(s.route) && st.path.some((p) => dist(p, at) <= reach))
-        console.log(`DUMP451 sheet=${sheet.id} stage=${stage} route=${s.route} routes=${st.routes} len=${Math.round(length(st.path) / perMetre)}m near=${s.name}`);
-    }
-  };
-  dump451('drawn', drawn);
+  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
@@ -3259,7 +3246,6 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // already stands more than 1.5 px away. Keep the endpoints fixed and decline
   // the adjustment if it would move a sampled line point away from its guide
   // or uncover a sampled guide point previously within two pixels.
-  dump451('result', result);
   return result.map((street) => {
     const paths = guidePaths.get(street.routes);
     const sides = protectedSides.filter((side) => side.route === street.routes);
