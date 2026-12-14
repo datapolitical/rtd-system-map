@@ -68,7 +68,7 @@ test('DESIGN.md keeps a Milestones pointer, and Launch and versions stays in the
 
 test('the decision log is built from docs/decisions/, pointed to from DESIGN.md', () => {
   const doc = read('DESIGN.md');
-  assert.match(doc, /docs\/decision-log\.md/);
+  assert.match(doc, /docs\/decisions\//);
   assert.match(read('docs/decisions/0000-to-2026-12-14.md'), /^## Decision log$/m);
 });
 
