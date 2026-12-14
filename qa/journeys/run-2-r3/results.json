@@ -1,0 +1,117 @@
+{
+ "meta": {
+  "runId": "2026-12-14T11-32-53-560Z",
+  "seed": "333",
+  "theme": "light",
+  "base": "http://127.0.0.1:8794",
+  "atSim": "2026-12-14T17:07:00.000Z",
+  "mapBuilt": "2026-12-12T20:18:04.038Z",
+  "feedVersion": "Sep26-37484-25-26-20261211-135420",
+  "feedSha256": "f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3"
+ },
+ "results": [
+  {
+   "taskId": "R3",
+   "personaLabel": "Service researcher / advocate",
+   "prompt": "Share this view (centred on Union Station) so someone else sees the same map. Produce a link.",
+   "finishLine": "Produce a shareable link; reopening it reproduces camera, time and theme.",
+   "verdict": "right",
+   "reason": null,
+   "answer": {
+    "centre": [
+     -105.002733,
+     39.755067
+    ],
+    "zoom": 14
+   },
+   "expected": {
+    "view": {
+     "centre": [
+      -105.002733,
+      39.755067
+     ],
+     "zoom": 14
+    }
+   },
+   "detail": {
+    "verdict": "right",
+    "taskId": "R3",
+    "kind": "url-roundtrip",
+    "severity": null,
+    "centreMetres": 0,
+    "zoomDiff": 0,
+    "expected": {
+     "view": {
+      "centre": [
+       -105.002733,
+       39.755067
+      ],
+      "zoom": 14
+     }
+    },
+    "got": {
+     "centre": [
+      -105.002733,
+      39.755067
+     ],
+     "zoom": 14
+    }
+   },
+   "severity": null,
+   "notes": [
+    "first opening hash: #14/39.755067/-105.002733",
+    "second opening hash: #14/39.755067/-105.002733",
+    "hashes agree: true",
+    "page errors: Failed to fetch | Failed to fetch | Failed to fetch"
+   ],
+   "trace": [
+    {
+     "n": 1,
+     "action": "open the map",
+     "note": "390x844, light, clock held at 2026-12-14T17:07:00.000Z",
+     "screenshot": "shots/R3-s01-open.png",
+     "url": "http://127.0.0.1:8794/?theme=light",
+     "elapsedMs": 3968,
+     "walkthrough": {
+      "willTry": "start from the whole map",
+      "willNotice": "the map with search on top",
+      "willAssociate": "search is how a rider names a place/route",
+      "willSeeProgress": "the map is drawn",
+      "thinkAloud": "I just opened the map."
+     }
+    },
+    {
+     "n": 2,
+     "action": "open the shared link",
+     "note": "link http://127.0.0.1:8794/#14/39.755067/-105.002733 -> hash #14/39.755067/-105.002733, camera zoom 14.00 centre -105.00273,39.75507",
+     "screenshot": "shots/R3-s02-shared.png",
+     "url": "http://127.0.0.1:8794/#14/39.755067/-105.002733",
+     "elapsedMs": 6753,
+     "walkthrough": {
+      "willTry": "open the shared link and land on the sender’s view",
+      "willNotice": "the map centred as the link names",
+      "willAssociate": "the hash names zoom/lat/lon",
+      "willSeeProgress": "the same view is drawn",
+      "thinkAloud": "Someone sent me this view — is it the view they meant?"
+     }
+    },
+    {
+     "n": 3,
+     "action": "reopen the shared link (round-trip)",
+     "note": "link http://127.0.0.1:8794/#14/39.755067/-105.002733 -> hash #14/39.755067/-105.002733, camera zoom 14.00 centre -105.00273,39.75507",
+     "screenshot": "shots/R3-s03-reopened.png",
+     "url": "http://127.0.0.1:8794/#14/39.755067/-105.002733",
+     "elapsedMs": 8705,
+     "walkthrough": {
+      "willTry": "open the shared link and land on the sender’s view",
+      "willNotice": "the map centred as the link names",
+      "willAssociate": "the hash names zoom/lat/lon",
+      "willSeeProgress": "the same view is drawn",
+      "thinkAloud": "Someone sent me this view — is it the view they meant?"
+     }
+    }
+   ],
+   "seconds": 9
+  }
+ ]
+}
