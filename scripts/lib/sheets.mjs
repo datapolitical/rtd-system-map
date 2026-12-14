@@ -2201,7 +2201,7 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       const cuts = [...new Set([0, ...runs.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
       const covered = (mid) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6);
       const drops = dropped.map((o) => o.st.routes).join('|');
-      if (process.env.RTD451 && drops.split(/[ ,|]+/).includes('FF')) console.log(`CARRY451 sheet=${sheet.id} kept=${r.o.st.routes} dropped=${drops} total=${Math.round(total)} runs=${JSON.stringify(runs.map(([a,b])=>[Math.round(a),Math.round(b)]))} cuts=${cuts.map((c)=>Math.round(c)).join(',')} path0=${JSON.stringify(r.o.st.path[0])} pathN=${JSON.stringify(r.o.st.path.at(-1))}`);
+      if (process.env.RTD451 && drops.split(/[ ,|]+/).includes('FF')) console.log(`CARRY451 kept=${r.o.st.routes} dropped=${drops} total=${Math.round(total)} runs=${JSON.stringify(runs.map(([a,b])=>[Math.round(a),Math.round(b)]))} cuts=${cuts.map((c)=>Math.round(c)).join(',')} path0=${JSON.stringify(r.o.st.path[0])} pathN=${JSON.stringify(r.o.st.path.at(-1))}`);
       if (cuts.length <= 2 || runs.some(([lo, hi]) => lo <= 1 && hi >= total - 1)) {
         r.o.st = { ...r.o.st, routes: all.join(' '), n: Math.max(r.o.st.n ?? 0, all.length), cls };
         continue;
