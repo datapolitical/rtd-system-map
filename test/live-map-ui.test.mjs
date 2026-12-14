@@ -81,7 +81,8 @@ async function lifecycle(t, indexState = 'available') {
   assert.equal(source().data.features[0].properties.bearing, 90, 'the reported heading is kept');
   assert.equal(map.paintWrites - paintWrites, 0, 'unchanged status makes no paint writes');
   assert.equal(map.styleReads - styleReads, 0, 'a position update reads no full style');
-  assert.deepEqual(live.go.vehicles(), [{ id: 'v', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'next-trip' }], 'Go sees the exact same new report and trip');
+  // Full accepted-report shape: `t` from 18003a29 (#524), stop/stopSequence from f1231265 (#539).
+  assert.deepEqual(live.go.vehicles(), [{ id: 'v', route: 'X', mode: 'rail', at: [-105, 40.002], bearing: 90, trip: 'next-trip', t: at + 1, stop: null, stopSequence: null }], 'Go sees the exact same new report and trip');
   // #424 gate Q4: a copy made before the sheets installed carries a narrow per-drawing band and
   // loses tag placement; re-install (as addOtherSheets triggers) must replace it with the wide copy.
   const alertCopy = map.getLayer('live-alert-routes');
