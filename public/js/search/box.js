@@ -34,7 +34,7 @@ export function initSearch({ root, open }) {
   const empty = root.querySelector('.empty');
   const live = root.querySelector('[role="status"]');
 
-  const data = { directory: null, facilities: null, stops: null };
+  const data = { directory: null, facilities: null, stops: null, routeFeatures: null };
   let index = buildIndex(data);
   let started = false;
   let pending = 0; // files still loading
@@ -47,9 +47,9 @@ export function initSearch({ root, open }) {
   function start() {
     if (started) return;
     started = true;
-    for (const [key, file] of [['directory', 'directory.json'], ['facilities', 'facilities.geojson'], ['stops', 'stops.geojson']]) {
+    for (const [key, file] of [['directory', 'directory.json'], ['facilities', 'facilities.geojson'], ['stops', 'stops.geojson'], ['routeFeatures', 'routes.geojson']]) {
       pending++;
-      load(file).then((json) => { data[key] = json; index = buildIndex(data); }, () => { failed = true; })
+      load(file).then((json) => { data[key] = key === 'routeFeatures' ? (json.features ?? []) : json; index = buildIndex(data); }, () => { failed = true; })
         .then(() => { pending--; refresh(); });
     }
   }

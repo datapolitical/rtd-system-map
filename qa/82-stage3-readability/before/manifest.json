@@ -1,0 +1,217 @@
+{
+  "base": "http://127.0.0.1:8788",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "shots": [
+    {
+      "name": "downing-z14-39.7588_-104.9737",
+      "hash": "#14/39.7588/-104.9737",
+      "theme": "light",
+      "file": "downing-z14-39.7588_-104.9737-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9737,
+          39.7588
+        ]
+      }
+    },
+    {
+      "name": "champa-z14-39.7445_-104.9968",
+      "hash": "#14/39.7445/-104.9968",
+      "theme": "light",
+      "file": "champa-z14-39.7445_-104.9968-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9968,
+          39.7445
+        ]
+      }
+    },
+    {
+      "name": "federal-colfax-z14-39.7405_-105.0252",
+      "hash": "#14/39.7405/-105.0252",
+      "theme": "light",
+      "file": "federal-colfax-z14-39.7405_-105.0252-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0252,
+          39.7405
+        ]
+      }
+    },
+    {
+      "name": "federal-colfax-z16-39.7405_-105.0252",
+      "hash": "#16/39.7405/-105.0252",
+      "theme": "light",
+      "file": "federal-colfax-z16-39.7405_-105.0252-light.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.0252,
+          39.7405
+        ]
+      }
+    },
+    {
+      "name": "colfax-i25-z16-39.7403_-104.9900",
+      "hash": "#16/39.7403/-104.9900",
+      "theme": "light",
+      "file": "colfax-i25-z16-39.7403_-104.9900-light.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -104.99,
+          39.7403
+        ]
+      }
+    },
+    {
+      "name": "union-z14-39.7542_-105.0017",
+      "hash": "#14/39.7542/-105.0017",
+      "theme": "light",
+      "file": "union-z14-39.7542_-105.0017-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0017,
+          39.7542
+        ]
+      }
+    },
+    {
+      "name": "civic-center-z16-39.7406_-104.9868",
+      "hash": "#16/39.7406/-104.9868",
+      "theme": "light",
+      "file": "civic-center-z16-39.7406_-104.9868-light.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -104.9868,
+          39.7406
+        ]
+      }
+    },
+    {
+      "name": "eastlake-z14-39.9186_-104.9781",
+      "hash": "#14/39.9186/-104.9781",
+      "theme": "light",
+      "file": "eastlake-z14-39.9186_-104.9781-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9781,
+          39.9186
+        ]
+      }
+    },
+    {
+      "name": "downing-z14-39.7588_-104.9737",
+      "hash": "#14/39.7588/-104.9737",
+      "theme": "dark",
+      "file": "downing-z14-39.7588_-104.9737-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9737,
+          39.7588
+        ]
+      }
+    },
+    {
+      "name": "champa-z14-39.7445_-104.9968",
+      "hash": "#14/39.7445/-104.9968",
+      "theme": "dark",
+      "file": "champa-z14-39.7445_-104.9968-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9968,
+          39.7445
+        ]
+      }
+    },
+    {
+      "name": "federal-colfax-z14-39.7405_-105.0252",
+      "hash": "#14/39.7405/-105.0252",
+      "theme": "dark",
+      "file": "federal-colfax-z14-39.7405_-105.0252-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0252,
+          39.7405
+        ]
+      }
+    },
+    {
+      "name": "federal-colfax-z16-39.7405_-105.0252",
+      "hash": "#16/39.7405/-105.0252",
+      "theme": "dark",
+      "file": "federal-colfax-z16-39.7405_-105.0252-dark.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.0252,
+          39.7405
+        ]
+      }
+    },
+    {
+      "name": "colfax-i25-z16-39.7403_-104.9900",
+      "hash": "#16/39.7403/-104.9900",
+      "theme": "dark",
+      "file": "colfax-i25-z16-39.7403_-104.9900-dark.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -104.99,
+          39.7403
+        ]
+      }
+    },
+    {
+      "name": "union-z14-39.7542_-105.0017",
+      "hash": "#14/39.7542/-105.0017",
+      "theme": "dark",
+      "file": "union-z14-39.7542_-105.0017-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0017,
+          39.7542
+        ]
+      }
+    },
+    {
+      "name": "civic-center-z16-39.7406_-104.9868",
+      "hash": "#16/39.7406/-104.9868",
+      "theme": "dark",
+      "file": "civic-center-z16-39.7406_-104.9868-dark.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -104.9868,
+          39.7406
+        ]
+      }
+    },
+    {
+      "name": "eastlake-z14-39.9186_-104.9781",
+      "hash": "#14/39.9186/-104.9781",
+      "theme": "dark",
+      "file": "eastlake-z14-39.9186_-104.9781-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9781,
+          39.9186
+        ]
+      }
+    }
+  ]
+}

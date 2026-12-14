@@ -30,8 +30,29 @@ const server = createServer(async (req, res) => {
     if (path.endsWith('/')) path += 'index.html';
     const file = join(ROOT, path);
     if (!(await stat(file)).isFile()) throw new Error('not a file');
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-    res.end(await readFile(file));
+    const bytes = await readFile(file);
+    // Range, as a browser's PMTiles reader asks: without a 206 and a
+    // Content-Length the reader refuses the archive and the recording
+    // comes back with no tiles (the page then asks for none at once).
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+    if (range) {
+      const from = Number(range[1]);
+      const to = Math.min(bytes.length - 1, range[2] ? Number(range[2]) : bytes.length - 1);
+      if (from > to) {
+        res.writeHead(416, { 'content-range': `bytes */${bytes.length}` }).end();
+        return;
+      }
+      res.writeHead(206, {
+        'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+        'content-length': to - from + 1,
+        'content-range': `bytes ${from}-${to}/${bytes.length}`,
+        'accept-ranges': 'bytes',
+      });
+      res.end(bytes.subarray(from, to + 1));
+      return;
+    }
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-length': bytes.length });
+    res.end(bytes);
   } catch {
     res.writeHead(404).end();
   }

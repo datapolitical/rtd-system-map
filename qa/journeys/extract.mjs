@@ -74,6 +74,48 @@ export function stationAnswer(rows, chips) {
   return { lines, ends };
 }
 
+/**
+ * A share-link hash (`#zoom/lat/lon`, optionally `?mode=live|go` after the
+ * view) to the view it names, else null. This is the page's published link
+ * format, parsed here independently of the page's own reader so the
+ * round-trip grades what a recipient's address bar actually says.
+ */
+export function parseShareHash(hash) {
+  const m = /^#(\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)(?:\/[^?]*)?(?:\?mode=(live|go))?$/.exec(String(hash ?? '').trim());
+  if (!m) return null;
+  const zoom = Number(m[1]);
+  const lat = Number(m[2]);
+  const lon = Number(m[3]);
+  if (!(zoom >= 0 && zoom <= 24) || Math.abs(lat) > 85 || Math.abs(lon) > 180) return null;
+  return { zoom, centre: [lon, lat], mode: m[4] ?? 'network' };
+}
+
+/**
+ * The Sunday headway minutes from a route panel's rows ("Sunday, 9am to
+ * 3pm" → "Every 30 min"). Saturday and the weekday headline are never
+ * taken for Sunday. "No service" / "A few trips" carry no minutes a
+ * grader can take as a number, so minutes is null and the raw words are
+ * kept for the trace.
+ */
+export function sundayHeadwayFromRows(rows) {
+  const row = (rows ?? []).find((r) => /^sunday\b/i.test(String(r.label ?? '').trim()));
+  if (!row) return { minutes: null, raw: '' };
+  const raw = String(row.value ?? '').trim();
+  const m = /every\s+(\d+)\s+min/i.exec(raw);
+  return { minutes: m ? Number(m[1]) : null, raw };
+}
+
+/** Bus route names from a station card's chips (mode 'bus' only), deduped in card order. Rail chips never count as buses. */
+export function busRoutesFromCard(chips) {
+  return [...new Set((chips ?? []).filter((c) => c.mode === 'bus').map((c) => String(c.route ?? '').trim()).filter(Boolean))];
+}
+
+/** The parking-spaces figure in a search result's words ("1,234 parking spaces"), else null when the result states none. */
+export function spacesFromSearchText(text) {
+  const m = /([\d,]+)\s+parking spaces/i.exec(String(text ?? ''));
+  return m ? Number(m[1].replaceAll(',', '')) : null;
+}
+
 /** The rail-path answer from a station card's rows: the line whose departure heads to the destination, else null. */
 export function railPathFromRows(rows, destinationName) {
   const dest = norm(destinationName);

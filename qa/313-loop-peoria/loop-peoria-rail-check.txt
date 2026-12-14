@@ -1,0 +1,42 @@
+GTFS feed Sep26-37484-25-26-20261211-135420
+Loop station parent ids: 17722 18th St & Stout St | 18825 18th St & California St | 34115 16th Street / Stout Station | 34114 16th Street / California Station | 34116 18th St / California Station | 34117 18th St / Stout Station | 34304 18th St & California St
+Peoria Station ids: 34502, 34744, 34745
+
+== 20261214: 8835 trips ==
+1 (1, type 3): Peoria=false loop-street=true loop-station=false [18th St & Stout St]
+121 (121, type 3): Peoria=true loop-street=false loop-station=false
+153 (153, type 3): Peoria=true loop-street=false loop-station=false
+20 (20, type 3): Peoria=false loop-street=true loop-station=false [18th St & Stout St]
+37 (37, type 3): Peoria=true loop-street=false loop-station=false
+45 (45, type 3): Peoria=true loop-street=false loop-station=false
+A (A, type 2): Peoria=true loop-street=false loop-station=false
+FF4 (FF4, type 3): Peoria=false loop-street=true loop-station=false [18th St & Stout St]
+FreeRide (FREE, type 3): Peoria=false loop-street=true loop-station=true [16th Street / Stout Station; 16th Street / California Station]
+MetroRide (FMR, type 3): Peoria=false loop-street=true loop-station=false [18th St & California St]
+R (107R, type 0): Peoria=true loop-street=false loop-station=false
+SUMMARY 20261214: light-rail routes at loop station platforms = none; light-rail routes at Peoria Station = R (107R, type 0)
+
+== 20270103: 5466 trips ==
+1 (1, type 3): Peoria=false loop-street=true loop-station=false [18th St & Stout St]
+121 (121, type 3): Peoria=true loop-street=false loop-station=false
+153 (153, type 3): Peoria=true loop-street=false loop-station=false
+20 (20, type 3): Peoria=false loop-street=true loop-station=false [18th St & Stout St]
+45 (45, type 3): Peoria=true loop-street=false loop-station=false
+A (A, type 2): Peoria=true loop-street=false loop-station=false
+FreeRide (FREE, type 3): Peoria=false loop-street=true loop-station=true [16th Street / Stout Station; 16th Street / California Station]
+R (107R, type 0): Peoria=true loop-street=false loop-station=false
+SUMMARY 20270103: light-rail routes at loop station platforms = none; light-rail routes at Peoria Station = R (107R, type 0)
+
+== 20270104: 9011 trips ==
+1 (1, type 3): Peoria=false loop-street=true loop-station=false [18th St & Stout St]
+121 (121, type 3): Peoria=true loop-street=false loop-station=false
+153 (153, type 3): Peoria=true loop-street=false loop-station=false
+20 (20, type 3): Peoria=false loop-street=true loop-station=false [18th St & Stout St]
+37 (37, type 3): Peoria=true loop-street=false loop-station=false
+45 (45, type 3): Peoria=true loop-street=false loop-station=false
+A (A, type 2): Peoria=true loop-street=false loop-station=false
+FF4 (FF4, type 3): Peoria=false loop-street=true loop-station=false [18th St & Stout St]
+FreeRide (FREE, type 3): Peoria=false loop-street=true loop-station=true [16th Street / Stout Station; 16th Street / California Station]
+MetroRide (FMR, type 3): Peoria=false loop-street=true loop-station=false [18th St & California St]
+R (107R, type 0): Peoria=true loop-street=false loop-station=false
+SUMMARY 20270104: light-rail routes at loop station platforms = none; light-rail routes at Peoria Station = R (107R, type 0)

@@ -15,7 +15,7 @@ import {
   alertsForRoute, facilitiesNear, gradeAnswer, haversineM,
   lastDeparture, localParts, nextDateOfKind, nextDepartures, railLinesAtStation,
   railPathBetween, routeEnds, routesAtStop, routesWithinWalk, servicesOn,
-  stationServed, stationStops, stopsWithin, tierOfHeadway, windowHeadway,
+  stationOfStop, stationServed, stationStops, stopsWithin, tierOfHeadway, windowHeadway,
 } from './answer-key.mjs';
 
 export { gradeAnswer };
@@ -47,6 +47,77 @@ export function seededRng(seed = 1) {
 
 const byId = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
 const pickSeeded = (rng, pool) => pool.length ? pool[Math.floor(rng() * pool.length)] : null;
+
+/**
+ * Outbound terminal station of each rail line-direction calling at a
+ * station: the final-call station most of that line-direction's trips
+ * through the hub end at. Trips are grouped by line and direction, so a
+ * line passing through the hub contributes both ends, and a hub terminus
+ * contributes its one outbound end; short-turn patterns ending short of
+ * the line's end do not become separate "ends" (Run 2 on the real feed:
+ * counting every pattern's last stop added a short-turn terminus no
+ * rider is shown as a line's end). Ties break by station id, sorted.
+ * Aliases are the terminal station's GTFS names plus the headsigns of
+ * trips ending there, so the grader can match the names a card actually
+ * shows (see answer-key.mjs `matchTerminalEnds`, Run 1 finding).
+ */
+function outboundRailTerminals(feed, hubStationId, dateYmd) {
+  const services = servicesOn(feed, dateYmd);
+  const hubStops = new Set(stationStops(feed, hubStationId).map((s) => s.stopId));
+  const groups = new Map(); // line|direction -> { votes: Map(station -> n), aliases: Map(station -> Set) }
+  for (const trip of feed.trips.values()) {
+    if (!trip.isRail || !services.has(trip.serviceId)) continue;
+    const calls = feed.byTrip.get(trip.tripId) ?? [];
+    const idx = calls.findIndex((e) => hubStops.has(e.stopId));
+    if (idx < 0 || idx === calls.length - 1) continue;
+    const last = calls.at(-1);
+    const terminalStation = stationOfStop(feed, last.stopId);
+    const key = `${trip.routeName}|${trip.direction}`;
+    const g = groups.get(key) ?? groups.set(key, { votes: new Map(), aliases: new Map() }).get(key);
+    g.votes.set(terminalStation, (g.votes.get(terminalStation) ?? 0) + 1);
+    const names = g.aliases.get(terminalStation) ?? g.aliases.set(terminalStation, new Set()).get(terminalStation);
+    const stationName = feed.stops.get(terminalStation)?.name;
+    const lastName = feed.stops.get(last.stopId)?.name;
+    if (stationName) names.add(stationName);
+    if (lastName) names.add(lastName);
+    if (trip.headsign) names.add(trip.headsign);
+  }
+  const byTerminal = new Map();
+  for (const g of groups.values()) {
+    const winner = [...g.votes.entries()].sort((a, b) => b[1] - a[1] || byId(a[0], b[0]))[0]?.[0];
+    if (!winner) continue;
+    const entry = byTerminal.get(winner) ?? byTerminal.set(winner, {
+      id: winner,
+      name: feed.stops.get(winner)?.name ?? winner,
+      names: new Set(),
+    }).get(winner);
+    for (const n of g.aliases.get(winner) ?? []) entry.names.add(n);
+    entry.names.add(entry.name);
+  }
+  return [...byTerminal.values()]
+    .sort((a, b) => byId(a.id, b.id))
+    .map((t) => ({ id: t.id, name: t.name, names: [...t.names].sort(byId) }));
+}
+
+/** A route's terminal stations grouped by station, with GTFS name aliases. */
+function routeTerminals(feed, routeId, dateYmd) {
+  const byTerminal = new Map();
+  for (const d of routeEnds(feed, routeId, { dateYmd })) {
+    const id = d.terminalStation ?? d.terminalStopId;
+    if (!id) continue;
+    const entry = byTerminal.get(id) ?? byTerminal.set(id, {
+      id,
+      name: feed.stops.get(id)?.name ?? d.terminalName ?? id,
+      names: new Set(),
+    }).get(id);
+    if (d.terminalName) entry.names.add(d.terminalName);
+    entry.names.add(entry.name);
+    for (const h of d.headsigns ?? []) entry.names.add(h);
+  }
+  return [...byTerminal.values()]
+    .sort((a, b) => byId(a.id, b.id))
+    .map((t) => ({ id: t.id, name: t.name, names: [...t.names].sort(byId) }));
+}
 
 /**
  * Headways for every route on one date inside a window, computed in one pass
@@ -251,6 +322,9 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
       'List every rail line serving the station, with each line\'s ends.',
       { kind: 'composite', parts: [{ kind: 'route-list', from: 'lines' }, { kind: 'line-ends', from: 'ends' }] },
       { lines: lines.map((l) => l.routeName), ends: [...new Set(ends)].sort(byId),
+        // Graded by terminal-station identity (Run 1): `ends` above is kept
+        // as the raw GTFS headsign audit trail; `terminals` is the answer.
+        terminals: outboundRailTerminals(feed, hubStationId.id, weekdayYmd),
         perLine: lines.map((l) => ({ line: l.routeName, ends: [...new Set(l.directions.flatMap((d) => [d.terminalName, ...d.headsigns]).filter(Boolean))] })) },
       { stationId: hubStationId.id, stationStopIds: stationStops(feed, hubStationId.id).map((s) => s.stopId) }));
   } else if (want('V2')) skip('V2', 'no rail station is served by any rail line in this feed');
@@ -275,7 +349,11 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
     if (!facilities?.length || !hubStationId) skip('V4', 'needs ArcGIS facilities (pass facilities from fetchFacilities) anchored at a rail station');
     else {
       const station = stationStops(feed, hubStationId.id).find((s) => s.lon != null) ?? stationStops(feed, hubStationId.id)[0];
-      const nearest = facilitiesNear(facilities, station.lon, station.lat)[0];
+      // The prompt asks for a Park-n-Ride: the nearest facility overall
+      // can be a transit center with no parking (Run 3: the hub's own
+      // transit center, 0 spaces, tens of metres away), not the answer.
+      const parkNRides = facilities.filter((f) => (f.spaces ?? 0) > 0);
+      const nearest = facilitiesNear(parkNRides.length ? parkNRides : facilities, station.lon, station.lat)[0];
       const stationName = feed.stops.get(hubStationId.id)?.name ?? hubStationId.id;
       add(mk('V4', 'visitor',
         `What is the nearest Park-n-Ride to ${stationName}, and how many spaces does it have?`,
@@ -348,6 +426,7 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
         'Name the route\'s ends and its Sunday midday headway in minutes.',
         { kind: 'composite', parts: [{ kind: 'line-ends', from: 'ends' }, { kind: 'headway-minutes', from: 'sundayHeadwayMinutes' }] },
         { ends: [...new Set(ends.flatMap((e) => [e.terminalName, ...e.headsigns]).filter(Boolean))].sort(byId),
+          terminals: routeTerminals(feed, route.routeId, weekdayYmd),
           sundayHeadwayMinutes: sunday.headwayMinutes, sundayDate: sundayYmd },
         { routeId: route.routeId }));
     }
@@ -428,7 +507,7 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
       'Produce a shareable link; reopening it reproduces camera, time and theme.',
       { kind: 'url-roundtrip' },
       { view: { centre: [hubStop.lon, hubStop.lat], zoom: 14 } },
-      {}, { gradedBy: 'harness', featureStatus: 'ready' }));
+      {}));
   } else if (want('R3')) skip('R3', 'no rail hub station to anchor the shared view');
 
   if (want('R4')) {

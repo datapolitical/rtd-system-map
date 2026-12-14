@@ -473,9 +473,12 @@ async function main() {
     // (scripts/lib/structures.mjs, extendLineToPlatforms).
     f.geometry = { type: 'MultiLineString', coordinates: extendLineToPlatforms(trimmed, ends, atStop, shapesAt.byStation) };
   }
-  const { pieces, letters } = sharedTrack(
+  const { pieces, letters, orderScore } = sharedTrack(
     rail,
     geo.stations.map((f) => f.geometry.coordinates),
+  );
+  console.log(
+    `  rail line ordering: same-segment ${orderScore.before.same} -> ${orderScore.after.same}, fork ${orderScore.before.fork} -> ${orderScore.after.fork}, separations ${orderScore.before.separation} -> ${orderScore.after.separation}, periphery ${orderScore.before.periphery} -> ${orderScore.after.periphery} (${orderScore.moves} moves, ${orderScore.ms} ms)`,
   );
   geo.routes = [...geo.routes.filter((f) => f.properties.mode !== 'rail'), ...pieces];
   for (const f of geo.stations) {

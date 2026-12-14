@@ -6,7 +6,7 @@ import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
-import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels } from './keepout.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels, letteringScale } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 
 // Modules the first frame does not need (load speed, Principle 2): they load
@@ -802,24 +802,39 @@ function namesOffChrome() {
   const n = activeDrawing().id;
   const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`, `pointer-${n}`].filter((id) => map.getLayer(id));
   if (!ids.length) return;
-  for (const id of ids) if (!nameBase.has(id)) nameBase.set(id, map.getFilter(id));
+  for (const id of ids) nameBase.set(id, map.getFilter(id) ?? null);
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
   const source = `sheet-${n}`;
   const names = map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
     : [];
+  // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
+  // far as the lettering grows across the band (keepout.js, letteringScale), never by the
+  // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
+  // (10 px at every drawing), so this ratio, theirs included, overstates them by at most
+  // the regular size's growth across a band.
+  const drawing = activeDrawing();
+  const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
+  const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
   const pointing = new Set(map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'pointer'] }).map((f) => f.properties.nid).filter((nid) => nid != null)
     : []);
   const at = (c) => map.project(c);
   const dropped = [...new Set([
-    ...coveredLabels(names, rects, at),
-    ...edgeLabels(names.filter((f) => f.properties.nid != null && pointing.has(f.properties.nid)), { width: box.width, height: box.height }, at),
+    ...coveredLabels(names, rects, at, scale),
+    ...edgeLabels(names.filter((f) => f.properties.nid != null && pointing.has(f.properties.nid)), { width: box.width, height: box.height }, at, scale),
   ])].sort();
   const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
   for (const id of ids) {
-    const base = nameBase.get(id);
+    const current = map.getFilter(id);
+    // Our own clause from the last pass is not part of the base: strip it before
+    // remembering, or a pick's filter change is lost when the clause drops away and
+    // a name the clause held off a control comes back under it (#445).
+    const strip = (f) => (Array.isArray(f) && f[0] === 'all' && f.some((x) => Array.isArray(x) && x[0] === '!' && JSON.stringify(x).includes('"nid"'))
+      ? ['all', ...f.slice(1).filter((x) => !(Array.isArray(x) && x[0] === '!' && JSON.stringify(x).includes('"nid"')))] : f);
+    const base = strip(current);
+    nameBase.set(id, base);
     const filter = clause ? (base ? ['all', base, clause] : clause) : base;
     if (JSON.stringify(map.getFilter(id)) === JSON.stringify(filter)) continue;
     map.setFilter(id, filter);

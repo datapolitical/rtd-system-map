@@ -1,0 +1,417 @@
+{
+ "busRoute": "3",
+ "railRoute": "E",
+ "generated": "2026-12-14T11:28:34.628Z",
+ "rows": [
+  {
+   "mode": "bus",
+   "route": "3",
+   "viewport": "phone",
+   "theme": "light",
+   "lineAt": {
+    "x": 121.0389999996806,
+    "y": 422.646942128879
+   },
+   "stopAt": {
+    "x": 194.9764999996806,
+    "y": 422.021942128879,
+    "key": "bus:11982"
+   },
+   "pick": {
+    "mode": "bus",
+    "route": "3"
+   },
+   "card": "Alameda Ave & S Downing St Bus stop·Westbound NEXT DEPARTURES · 3, SCHEDULED Route 3 to Federal Center 6:44am Stop 11982·Wheelchair accessible ×",
+   "cardRect": {
+    "x": 12,
+    "y": 629.453125,
+    "width": 366,
+    "height": 130.546875
+   },
+   "stops": 8,
+   "stopRing": {
+    "max": 1,
+    "min": 0.03,
+    "contrast": 13.08
+   },
+   "lineInk": {
+    "max": 0.897,
+    "min": 0.018,
+    "contrast": 14.01
+   },
+   "pageErrors": [],
+   "files": {
+    "line": "bus-phone-light-line.png",
+    "stop": "bus-phone-light-stop.png"
+   }
+  },
+  {
+   "mode": "bus",
+   "route": "3",
+   "viewport": "desktop",
+   "theme": "light",
+   "lineAt": {
+    "x": 205.41399999971742,
+    "y": 446.3969421287819
+   },
+   "stopAt": {
+    "x": 719.9764999997175,
+    "y": 450.0219421287819,
+    "key": "bus:11982"
+   },
+   "pick": {
+    "mode": "bus",
+    "route": "3"
+   },
+   "card": "Alameda Ave & S Downing St Bus stop·Westbound NEXT DEPARTURES · 3, SCHEDULED Route 3 to Federal Center 6:44am Stop 11982·Wheelchair accessible ×",
+   "cardRect": {
+    "x": 12,
+    "y": 685.453125,
+    "width": 402,
+    "height": 130.546875
+   },
+   "stops": 36,
+   "stopRing": {
+    "max": 1,
+    "min": 0.03,
+    "contrast": 13.08
+   },
+   "lineInk": {
+    "max": 0.897,
+    "min": 0.018,
+    "contrast": 14.01
+   },
+   "pageErrors": [],
+   "files": {
+    "line": "bus-desktop-light-line.png",
+    "stop": "bus-desktop-light-stop.png"
+   }
+  },
+  {
+   "mode": "bus",
+   "route": "3",
+   "viewport": "phone",
+   "theme": "dark",
+   "lineAt": {
+    "x": 121.0389999996806,
+    "y": 422.646942128879
+   },
+   "stopAt": {
+    "x": 194.9764999996806,
+    "y": 422.021942128879,
+    "key": "bus:11982"
+   },
+   "pick": {
+    "mode": "bus",
+    "route": "3"
+   },
+   "card": "Alameda Ave & S Downing St Bus stop·Westbound NEXT DEPARTURES · 3, SCHEDULED Route 3 to Federal Center 6:44am Stop 11982·Wheelchair accessible ×",
+   "cardRect": {
+    "x": 12,
+    "y": 629.453125,
+    "width": 366,
+    "height": 130.546875
+   },
+   "stops": 8,
+   "stopRing": {
+    "max": 0.737,
+    "min": 0.007,
+    "contrast": 13.86
+   },
+   "lineInk": {
+    "max": 0.877,
+    "min": 0.007,
+    "contrast": 16.32
+   },
+   "pageErrors": [],
+   "files": {
+    "line": "bus-phone-dark-line.png",
+    "stop": "bus-phone-dark-stop.png"
+   }
+  },
+  {
+   "mode": "bus",
+   "route": "3",
+   "viewport": "desktop",
+   "theme": "dark",
+   "lineAt": {
+    "x": 205.41399999971742,
+    "y": 446.3969421287819
+   },
+   "stopAt": {
+    "x": 719.9764999997175,
+    "y": 450.0219421287819,
+    "key": "bus:11982"
+   },
+   "pick": {
+    "mode": "bus",
+    "route": "3"
+   },
+   "card": "Alameda Ave & S Downing St Bus stop·Westbound NEXT DEPARTURES · 3, SCHEDULED Route 3 to Federal Center 6:44am Stop 11982·Wheelchair accessible ×",
+   "cardRect": {
+    "x": 12,
+    "y": 685.453125,
+    "width": 402,
+    "height": 130.546875
+   },
+   "stops": 36,
+   "stopRing": {
+    "max": 0.737,
+    "min": 0.007,
+    "contrast": 13.86
+   },
+   "lineInk": {
+    "max": 0.877,
+    "min": 0.007,
+    "contrast": 16.32
+   },
+   "pageErrors": [],
+   "files": {
+    "line": "bus-desktop-dark-line.png",
+    "stop": "bus-desktop-dark-stop.png"
+   }
+  },
+  {
+   "mode": "rail",
+   "route": "E",
+   "viewport": "phone",
+   "theme": "light",
+   "lineAt": {
+    "x": 116.55758026651861,
+    "y": 164.6191681546246
+   },
+   "stopAt": {
+    "x": 194.9950802665186,
+    "y": 421.9941680951141,
+    "key": "rail:66"
+   },
+   "pick": {
+    "mode": "rail",
+    "route": "E"
+   },
+   "card": "10th / Osage Station Rail station NEXT DEPARTURES · E, SCHEDULED E Line to Union Station 4:31am, 4:41am E Line to RidgeGate 5:06am, 5:36am Lines here ×",
+   "cardRect": {
+    "x": 12,
+    "y": 575.328125,
+    "width": 366,
+    "height": 184.671875
+   },
+   "stops": 3,
+   "stopRing": {
+    "max": 1,
+    "min": 0.018,
+    "contrast": 15.53
+   },
+   "lineInk": {
+    "max": 0.897,
+    "min": 0.05,
+    "contrast": 9.52
+   },
+   "pageErrors": [],
+   "files": {
+    "line": "rail-phone-light-line.png",
+    "stop": "rail-phone-light-stop.png"
+   }
+  },
+  {
+   "mode": "rail",
+   "route": "E",
+   "viewport": "desktop",
+   "theme": "light",
+   "lineAt": {
+    "x": 641.5575802665287,
+    "y": 192.6191681543986
+   },
+   "stopAt": {
+    "x": 719.9950802665287,
+    "y": 449.99416809505885,
+    "key": "rail:66"
+   },
+   "pick": {
+    "mode": "rail",
+    "route": "E"
+   },
+   "card": "10th / Osage Station Rail station NEXT DEPARTURES · E, SCHEDULED E Line to Union Station 4:31am, 4:41am E Line to RidgeGate 5:06am, 5:36am Lines here ×",
+   "cardRect": {
+    "x": 12,
+    "y": 631.328125,
+    "width": 402,
+    "height": 184.671875
+   },
+   "stops": 3,
+   "stopRing": {
+    "max": 1,
+    "min": 0.018,
+    "contrast": 15.53
+   },
+   "lineInk": {
+    "max": 0.897,
+    "min": 0.05,
+    "contrast": 9.52
+   },
+   "pageErrors": [],
+   "files": {
+    "line": "rail-desktop-light-line.png",
+    "stop": "rail-desktop-light-stop.png"
+   }
+  },
+  {
+   "mode": "rail",
+   "route": "E",
+   "viewport": "phone",
+   "theme": "dark",
+   "lineAt": {
+    "x": 116.55758026651861,
+    "y": 164.6191681546246
+   },
+   "stopAt": {
+    "x": 194.9950802665186,
+    "y": 421.9941680951141,
+    "key": "rail:66"
+   },
+   "pick": {
+    "mode": "rail",
+    "route": "E"
+   },
+   "card": "10th / Osage Station Rail station NEXT DEPARTURES · E, SCHEDULED E Line to Union Station 4:31am, 4:41am E Line to RidgeGate 5:06am, 5:36am Lines here ×",
+   "cardRect": {
+    "x": 12,
+    "y": 575.328125,
+    "width": 366,
+    "height": 184.671875
+   },
+   "stops": 3,
+   "stopRing": {
+    "max": 1,
+    "min": 0.007,
+    "contrast": 18.48
+   },
+   "lineInk": {
+    "max": 0.259,
+    "min": 0.007,
+    "contrast": 5.44
+   },
+   "pageErrors": [],
+   "files": {
+    "line": "rail-phone-dark-line.png",
+    "stop": "rail-phone-dark-stop.png"
+   }
+  },
+  {
+   "mode": "rail",
+   "route": "E",
+   "viewport": "desktop",
+   "theme": "dark",
+   "lineAt": {
+    "x": 641.5575802665287,
+    "y": 192.6191681543986
+   },
+   "stopAt": {
+    "x": 719.9950802665287,
+    "y": 449.99416809505885,
+    "key": "rail:66"
+   },
+   "pick": {
+    "mode": "rail",
+    "route": "E"
+   },
+   "card": "10th / Osage Station Rail station NEXT DEPARTURES · E, SCHEDULED E Line to Union Station 4:31am, 4:41am E Line to RidgeGate 5:06am, 5:36am Lines here ×",
+   "cardRect": {
+    "x": 12,
+    "y": 631.328125,
+    "width": 402,
+    "height": 184.671875
+   },
+   "stops": 3,
+   "stopRing": {
+    "max": 1,
+    "min": 0.007,
+    "contrast": 18.48
+   },
+   "lineInk": {
+    "max": 0.259,
+    "min": 0.007,
+    "contrast": 5.44
+   },
+   "pageErrors": [],
+   "files": {
+    "line": "rail-desktop-dark-line.png",
+    "stop": "rail-desktop-dark-stop.png"
+   }
+  },
+  {
+   "flow": "tap-line-first",
+   "mode": "bus",
+   "route": "3",
+   "viewport": "desktop",
+   "theme": "light",
+   "lineTapAt": {
+    "x": 325.0814975258156,
+    "y": 414.32405075779667
+   },
+   "stopAt": {
+    "x": 719.9710681060509,
+    "y": 450.02701392986154,
+    "key": "bus:11982"
+   },
+   "pick": {
+    "mode": "bus",
+    "route": "3"
+   },
+   "card": "Alameda Ave & S Downing St Bus stop·Westbound NEXT DEPARTURES · 3, SCHEDULED Route 3 to Federal Center 6:44am Stop 11982·Wheelchair accessible ×",
+   "cardRect": {
+    "x": 12,
+    "y": 685.453125,
+    "width": 402,
+    "height": 130.546875
+   },
+   "stops": 32,
+   "stopRing": {
+    "max": 1,
+    "min": 0.03,
+    "contrast": 13.08
+   },
+   "pageErrors": [],
+   "files": {
+    "stop": "line-tap-desktop-light-stop.png"
+   }
+  },
+  {
+   "flow": "tap-line-first",
+   "mode": "bus",
+   "route": "3",
+   "viewport": "desktop",
+   "theme": "dark",
+   "lineTapAt": {
+    "x": 325.0814975258156,
+    "y": 414.32405075779667
+   },
+   "stopAt": {
+    "x": 719.9710681060509,
+    "y": 450.02701392986154,
+    "key": "bus:11982"
+   },
+   "pick": {
+    "mode": "bus",
+    "route": "3"
+   },
+   "card": "Alameda Ave & S Downing St Bus stop·Westbound NEXT DEPARTURES · 3, SCHEDULED Route 3 to Federal Center 6:44am Stop 11982·Wheelchair accessible ×",
+   "cardRect": {
+    "x": 12,
+    "y": 685.453125,
+    "width": 402,
+    "height": 130.546875
+   },
+   "stops": 32,
+   "stopRing": {
+    "max": 0.737,
+    "min": 0.007,
+    "contrast": 13.86
+   },
+   "pageErrors": [],
+   "files": {
+    "stop": "line-tap-desktop-dark-stop.png"
+   }
+  }
+ ]
+}

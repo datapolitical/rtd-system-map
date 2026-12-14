@@ -1,13 +1,20 @@
 # Verification ownership
 
-Updated 2026-11-21. The implementation agent owns routine quality evaluation,
-including visual judgment. The map's correctness, readability, appearance and
-performance requirements remain in force. A passing script alone is not
-visual acceptance. Follow [evaluation.md](evaluation.md) for version-specific
-coverage, rider priorities, detector calibration and evidence for each fix.
-Unmeasured applicable criteria prevent an overall pass.
+How a change is checked before it is called done. The map's correctness,
+readability, appearance and performance requirements apply to every change. A
+passing script alone is not visual acceptance. Follow
+[evaluation.md](evaluation.md) for version-specific coverage, rider
+priorities, detector calibration and evidence for each fix. Unmeasured
+applicable criteria prevent an overall pass.
 
-## The agent's work
+**If you are an outside contributor,** run the checks in
+[CONTRIBUTING.md](../CONTRIBUTING.md), keep before/after evidence for a
+drawing change, and describe what you ran in the pull request. The sections
+below describe the maintainer's implementation agent, which owns routine
+quality evaluation, including visual judgment. They are the fuller standard,
+and a contributor's evidence should meet the same bar where it applies.
+
+## The maintainer's implementation agent
 
 1. Reproduce each reported or observed defect on a named build. Preserve the
    exact camera, zoom, theme and capture before changing it.
@@ -38,14 +45,7 @@ disabled unless explicitly authorized to enable it. Run relevant checks during
 implementation; a future automation project is not a prerequisite for fixing
 defects now.
 
-The next prototype pass addresses the existing register's station-label anchor,
-route-chip ordering, rail-letter visibility and control-occlusion findings.
-Confirm each finding on the current trial before calling it a current defect.
-Then validate the zoom-12-to-14 candidates and recommend the rail-spacing
-approach. Broader isolated engineering can proceed once its evidence and
-current-sheet parity checks pass; it does not wait for a blanket manual launch review.
-
-## When the user is needed
+## When the maintainer is needed
 
 - A real product tradeoff that the existing principles and evidence do not resolve.
 - A physical-device behavior unavailable to the tools, such as iPhone Safari
@@ -53,7 +53,7 @@ current-sheet parity checks pass; it does not wait for a blanket manual launch r
   responsiveness. Complete the automated and visual work first and ask only
   for the specific remaining observation.
 - A concise approval of a verified release candidate before a version tag or
-  formal release. The user is not asked to repeat the agent's test matrix.
+  formal release. The maintainer is not asked to repeat the agent's test matrix.
 
 Every request includes one exact action or choice, a working candidate, the
 relevant before/after evidence and the reason the agent cannot answer it.

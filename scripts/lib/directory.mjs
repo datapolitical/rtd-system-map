@@ -97,10 +97,19 @@ export function directory({ routes, stations, stops, facilities, service, busEnd
       goes.reverse();
       order?.reverse();
     }
+    // The other codes RTD publishes for this route: the GTFS names of the routes the build
+    // matched to it (228A and 228F for the drawn 228, FF1 to FF5 for FF), carried on its
+    // features as `gtfs`. Search reads them as aliases of the grouped route (#696): a rider
+    // holding a timetable printed 228A finds the 228. The route's own name and its map code
+    // are not repeated; a route with no variants carries no `aliases`.
+    const published = [...new Set([p.gtfs, ...features.map((f) => f.properties.gtfs)]
+      .flatMap((g) => String(g ?? '').split(/\s+/)).filter(Boolean))];
+    const aliases = published.filter((c) => c !== route && c !== p.code);
     return {
       route,
       // RTD's map code for a route shown by its timetable name, for search.
       ...(p.code ? { code: p.code } : {}),
+      ...(aliases.length ? { aliases } : {}),
       name: p.name,
       mode: p.mode,
       ...(p.railKind ? { railKind: p.railKind } : {}),

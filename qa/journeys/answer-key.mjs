@@ -31,6 +31,8 @@ export const TOLERANCES = {
   departureSeconds: 120, // a rider reads a clock time; two minutes of slack
   headwayMinutes: (expected) => Math.max(2, Math.round(expected * 0.1)),
   walkMetres: 400, // ~5 minutes on foot at 80 m/min (task P1's definition in #333)
+  shareCentreMetres: 50, // a reopened share link settles on the same view, give or take sheet snapping
+  shareZoom: 0.05,
 };
 
 /** Rider consequence of a wrong answer, per docs/evaluation.md priority. */
@@ -46,6 +48,7 @@ export const SEVERITY = {
   'yes-no': 'false information',
   facilities: 'false information',
   'rail-path': 'false information',
+  'url-roundtrip': 'false information',
 };
 
 // --- CSV (own parser; GTFS files are comma-separated with quoted fields) ---
@@ -356,18 +359,28 @@ export function windowHeadway(feed, route, { dateYmd, window = [9 * 3600, 15 * 3
       }
     }
   }
-  let best = null;
-  for (const [direction, byStopMap] of byDirection) {
-    for (const [stop, times] of byStopMap) {
+  // Per direction, the busiest stop's median gap is the direction's
+  // headway (a short-turn stop that only some trips call at must not
+  // set it — Run 3: route 10 on Sunday is every 30 min at its busy
+  // stops, 61 min at a sparse one); the route takes the worse direction.
+  const perDirection = [];
+  for (const direction of [...byDirection.keys()].sort()) {
+    const byStopMap = byDirection.get(direction);
+    let dirBest = null;
+    for (const stop of [...byStopMap.keys()].sort()) {
+      const times = byStopMap.get(stop);
       const sorted = [...times].sort((a, b) => a - b);
       const gaps = sorted.slice(1).map((t, i) => t - sorted[i]);
       const headway = gaps.length ? Math.round(median(gaps) / 60) : null;
       const candidate = { direction, stopId: stop, departures: sorted.length, headwayMinutes: headway };
-      if (!best || (candidate.headwayMinutes ?? Infinity) > (best.headwayMinutes ?? Infinity) ||
-          ((candidate.headwayMinutes ?? Infinity) === (best.headwayMinutes ?? Infinity) && candidate.departures > best.departures) ||
-          ((candidate.headwayMinutes ?? Infinity) === (best.headwayMinutes ?? Infinity) && candidate.departures === best.departures &&
-            (`${candidate.direction}|${candidate.stopId}`.localeCompare(`${best.direction}|${best.stopId}`) < 0))) best = candidate;
+      if (!dirBest || candidate.departures > dirBest.departures ||
+          (candidate.departures === dirBest.departures && (candidate.headwayMinutes ?? Infinity) < (dirBest.headwayMinutes ?? Infinity))) dirBest = candidate;
     }
+    if (dirBest) perDirection.push(dirBest);
+  }
+  let best = null;
+  for (const candidate of perDirection) {
+    if (!best || (candidate.headwayMinutes ?? Infinity) > (best.headwayMinutes ?? Infinity)) best = candidate;
   }
   return best ? { routeId, routeName: record?.name ?? route, dateYmd, ...best } : { routeId, routeName: record?.name ?? route, dateYmd, direction: null, stopId: null, departures: 0, headwayMinutes: null };
 }
@@ -871,10 +884,102 @@ export function facilitiesNear(facilities, lon, lat, { radiusM = Infinity } = {}
 // --- Grading ------------------------------------------------------------------
 
 const norm = (v) => String(v ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * Facility-name identity by distinctive tokens (Run 3, the facilities
+ * analogue of `matchTerminalEnds`): cards drop generic suffixes riders
+ * never read as part of the name ("41st / Fox" for the feed's
+ * "41st / Fox Station"), so generic words (station, transit center,
+ * park-n-ride, lot) are removed and the remaining token sets must be
+ * equal and non-empty. A dropped distinctive token, an invented lot, or
+ * generic words alone do not match.
+ */
+const FACILITY_GENERIC = new Set(['station', 'transit', 'center', 'park', 'n', 'ride', 'lot']);
+function facilityNameTokens(name) {
+  return new Set(norm(name).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter((w) => w && !FACILITY_GENERIC.has(w)));
+}
+export function matchFacilityName(got, expectedName) {
+  const a = facilityNameTokens(got);
+  const b = facilityNameTokens(expectedName);
+  if (!a.size || !b.size) return false;
+  return a.size === b.size && [...a].every((w) => b.has(w));
+}
 const asSet = (xs) => new Set((Array.isArray(xs) ? xs : xs == null ? [] : [xs]).map(norm).filter(Boolean));
 
 function verdict(ok, task, detail) {
   return { verdict: ok ? 'right' : 'wrong', taskId: task.id, kind: task.check?.kind ?? null, severity: ok ? null : SEVERITY[task.check?.kind] ?? 'false information', ...detail };
+}
+
+// --- terminal-station identity for `line-ends` (Run 1 finding, #333) --------
+// A card names a terminal in the form riders read ("Jeffco", "Mineral",
+// "124th – Eastlake"); GTFS names the same station in full
+// ("Jeffco Government Center Station", "Littleton / Mineral Ave Station").
+// Grading by raw headsign string therefore fails a substantively right
+// card. When the key carries terminal identities, grade by identity:
+// a rider string names a terminal when its distinctive tokens are
+// contained in (or contain) one of that terminal's GTFS names, and every
+// terminal must be named exactly once. A string matching zero or two
+// terminals, a dropped terminal, or a duplicated one all fail.
+
+/** Distinctive tokens of a place name: dash variants unified, line prefixes ("W-Line to …"), track numbers, direction suffixes and the generic "station" dropped. */
+export function endTokens(text) {
+  let toks = String(text ?? '').toLowerCase()
+    .replace(/[–—−]/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .split(/\s+/).filter(Boolean);
+  if (toks.length > 2 && toks[1] === 'line') toks = toks.slice(toks[2] === 'to' ? 3 : 2);
+  toks = toks.filter((t, i, arr) => t !== 'track' && !(i > 0 && arr[i - 1] === 'track'));
+  if (toks.at(-1) === 'bound') {
+    toks = toks.slice(0, -1);
+    if (toks.at(-1)?.length === 1) toks = toks.slice(0, -1);
+  }
+  return new Set(toks.filter((t) => t !== 'station'));
+}
+
+const isSubset = (a, b) => [...a].every((t) => b.has(t));
+
+/**
+ * Match rider `gotList` (name strings) against expected terminal
+ * identities `terminals` ([{ id, name, names }]). Returns
+ * { ok, missing, extra, ambiguous, identified } with missing/identified
+ * as terminal labels and extra/ambiguous as the rider's own strings.
+ */
+export function matchTerminalEnds(gotList, terminals) {
+  const prepared = (terminals ?? []).map((t) => {
+    // A "via …" headsign alias describes routing, not the terminal's
+    // name: its tokens must not make another terminal's plain name
+    // ("Evans") ambiguous with this one (Run 3 exploration, route 21).
+    const aliases = t.names ?? [t.name ?? t.stationName];
+    const usable = aliases.filter((n) => !/\bvia\b/i.test(String(n)));
+    return {
+      id: t.id ?? t.stationId ?? t.name,
+      label: t.name ?? t.stationName ?? t.id ?? t.stationId ?? '',
+      tokenSets: (usable.length ? usable : aliases).map(endTokens).filter((s) => s.size),
+    };
+  });
+  const identified = [];
+  const extra = [];
+  const ambiguous = [];
+  for (const raw of gotList) {
+    const toks = endTokens(raw);
+    const hits = toks.size
+      ? prepared.filter((p) => p.tokenSets.some((a) => isSubset(toks, a) || isSubset(a, toks)))
+      : [];
+    if (hits.length === 1) identified.push(hits[0].id);
+    else {
+      extra.push(raw);
+      if (hits.length > 1) ambiguous.push(raw);
+    }
+  }
+  const seen = new Set();
+  const duplicated = identified.filter((id) => (seen.has(id) ? true : (seen.add(id), false)));
+  const missing = prepared.filter((p) => !seen.has(p.id)).map((p) => p.label);
+  return {
+    ok: !extra.length && !missing.length && !duplicated.length,
+    missing, extra, ambiguous,
+    identified: [...seen],
+    duplicated: duplicated.map((id) => prepared.find((p) => p.id === id)?.label).filter(Boolean),
+  };
 }
 
 /**
@@ -898,8 +1003,13 @@ export function gradeAnswer(task, answer) {
       const parts = task.check.parts ?? [];
       if (!parts.length) return { verdict: 'not-gradable', taskId: task.id, kind, severity: null, expected, got: answer, detail: 'composite task has no parts' };
       const results = parts.map((part) => {
+        // `line-ends` parts grade by terminal identity when the key carries
+        // it alongside the raw headsign list (expected.terminals).
+        const subExpected = part.kind === 'line-ends' && expected?.terminals
+          ? { terminals: expected.terminals, ends: expected?.[part.from] }
+          : expected?.[part.from];
         const sub = gradeAnswer(
-          { id: task.id, check: { kind: part.kind }, expected: expected?.[part.from] },
+          { id: task.id, check: { kind: part.kind }, expected: subExpected },
           typeof answer === 'object' ? answer[part.from] : undefined,
         );
         return { from: part.from, kind: part.kind, verdict: sub.verdict, detail: sub.detail ?? null };
@@ -945,7 +1055,14 @@ export function gradeAnswer(task, answer) {
       return { ...verdict(!missing.length && !extra.length, task, { missing, extra }), expected, got: answer };
     }
     case 'line-ends': {
-      const got = asSet(Array.isArray(answer) ? answer : typeof answer === 'string' ? [answer] : answer.ends ?? answer.terminals ?? answer.headsigns ?? answer.end);
+      const gotList = Array.isArray(answer) ? answer : typeof answer === 'string' ? [answer] : answer.ends ?? answer.terminals ?? answer.headsigns ?? answer.end;
+      if (!Array.isArray(gotList) || !gotList.filter(Boolean).length) return unanswered;
+      const terminals = expected?.terminals ?? expected?.terminalStations;
+      if (Array.isArray(terminals) && terminals.length) {
+        const m = matchTerminalEnds(gotList.filter(Boolean), terminals);
+        return { ...verdict(m.ok, task, { missing: m.missing, extra: m.extra, ambiguous: m.ambiguous, duplicated: m.duplicated, identified: m.identified }), expected, got: answer };
+      }
+      const got = asSet(gotList);
       if (!got.size) return unanswered;
       const exp = asSet(expected?.ends ?? expected?.terminals ?? expected);
       const missing = [...exp].filter((r) => !got.has(r));
@@ -983,11 +1100,20 @@ export function gradeAnswer(task, answer) {
       const ok = expDirect ? gotLine === norm(expected.line) : saysNoDirect;
       return { ...verdict(ok, task, { gotLine: obj.line ?? null, expectedLine: expected?.line ?? null }), expected, got: answer };
     }
+    case 'url-roundtrip': {
+      const expView = expected?.view ?? expected;
+      const gotCentre = typeof answer === 'object' ? (answer.centre ?? answer.center) : null;
+      const gotZoom = typeof answer === 'object' ? Number(answer.zoom) : NaN;
+      if (!Array.isArray(gotCentre) || !Number.isFinite(gotZoom) || !Array.isArray(expView?.centre)) return unanswered;
+      const metres = Math.round(haversineM(expView.centre[0], expView.centre[1], gotCentre[0], gotCentre[1]));
+      const zoomDiff = Math.abs(gotZoom - expView.zoom);
+      return { ...verdict(metres <= TOLERANCES.shareCentreMetres && zoomDiff <= TOLERANCES.shareZoom, task, { centreMetres: metres, zoomDiff }), expected, got: answer };
+    }
     case 'facilities': {
       if (typeof answer !== 'object') return unanswered;
       const gotName = norm(answer.name);
       if (!gotName) return unanswered;
-      const nameOk = gotName === norm(expected?.name);
+      const nameOk = matchFacilityName(answer.name, expected?.name ?? '');
       const spacesOk = expected?.spaces == null || answer.spaces == null || Number(answer.spaces) === Number(expected.spaces);
       return { ...verdict(nameOk && spacesOk, task, { gotName: answer.name, expectedName: expected?.name ?? null }), expected, got: answer };
     }

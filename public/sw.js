@@ -171,7 +171,9 @@ async function rangeResponse(request, url) {
     const m = /bytes=(\d+)-(\d*)/.exec(range);
     const total = hit.headers.get('x-archive-size');
     const headers = { 'accept-ranges': 'bytes', 'content-length': String(bytes.byteLength) };
-    if (m && total) headers['content-range'] = `bytes ${m[1]}-${m[2] || bytes.byteLength - 1}/${total}`;
+    // The cached slice may have been clamped at EOF, so its last byte is start+length-1,
+    // not the requested end (and never bytes.length-1 for an open-ended range).
+    if (m && total && bytes.byteLength) headers['content-range'] = `bytes ${m[1]}-${Number(m[1]) + bytes.byteLength - 1}/${total}`;
     return new Response(bytes, { status: range ? 206 : 200, headers });
   }
   const response = await fetch(request);
@@ -184,6 +186,36 @@ async function rangeResponse(request, url) {
     if (++rangePuts % 100 === 0) {
       const keys = await cache.keys();
       for (const old of keys.slice(0, Math.max(0, keys.length - 600))) await cache.delete(old).catch(() => {});
+    }
+    return response;
+  }
+  if (response.status === 200) {
+    // The host answered the range request with the whole file. Cloudflare Pages does this
+    // by design ("Pages currently returns 200 responses for HTTP range requests", its
+    // serving docs), and a cold edge on the custom domain does the same until the file is
+    // cached there — so the first visit after a deploy, whose archives are new hashed
+    // files no edge has seen, got whole archives here. Handing the whole file on as the
+    // requested slice fed PMTiles garbage (directory read at the wrong offset) and its
+    // tiles never decoded: Loading… until a reload found the edge warm (#694). Slice the
+    // range out, cache the slice under its range key, and answer a proper 206.
+    const m = /bytes=(\d+)-(\d*)/.exec(range);
+    if (m) {
+      const body = await response.arrayBuffer();
+      const start = Number(m[1]);
+      const end = m[2] ? Math.min(Number(m[2]), body.byteLength - 1) : body.byteLength - 1;
+      // Past EOF (or a reversed range): unsatisfiable, as a byte-serving host answers.
+      if (end < start) return new Response(null, { status: 416, headers: { 'accept-ranges': 'bytes', 'content-range': `bytes */${body.byteLength}` } });
+      const slice = body.slice(start, end + 1);
+      if (cache) {
+        await cache.put(key, new Response(slice, { headers: { 'content-type': 'application/octet-stream', 'x-archive-size': String(body.byteLength) } })).catch(() => {});
+        // Same bound as the 206 path above: on a host that always answers 200, every
+        // slice arrives this way and the range cache would otherwise grow without limit.
+        if (++rangePuts % 100 === 0) {
+          const keys = await cache.keys();
+          for (const old of keys.slice(0, Math.max(0, keys.length - 600))) await cache.delete(old).catch(() => {});
+        }
+      }
+      return new Response(slice, { status: 206, headers: { 'accept-ranges': 'bytes', 'content-type': 'application/octet-stream', 'content-length': String(slice.byteLength), 'content-range': `bytes ${start}-${end}/${body.byteLength}` } });
     }
   }
   return response;

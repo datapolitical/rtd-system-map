@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, forgetLiveNow, idleWidth, onStoppedAll, setStoppedAll, expand } from '../public/js/live-now.js';
+import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, forgetLiveNow, idleWidth, onStoppedAll, setStoppedAll, expand, createTierHold } from '../public/js/live-now.js';
 import { sheetStyle, STATE } from '../public/js/sheets/style.js';
 import { evaluate } from '../public/js/evaluate.js';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
@@ -41,6 +41,54 @@ test('tiers at 9pm: running waits, and an idle route says when it starts', () =>
   assert.equal(tiers.get('A').running, true);
   assert.equal(tiers.get('99').running, false);
   assert.equal(nowPhrase(tiers.get('99')), 'Not running now, starts 5:00am');
+});
+
+test('not running means nothing leaves within the hour, even inside the 90-minute window (#12)', () => {
+  // One route whose next departure is 70 minutes out (inside the 90-minute tier window,
+  // outside the hour), hourly after that; one whose next bus is 59 minutes out.
+  const idx = index();
+  idx.patterns.push(['70', '70', 'Late', 'WK'], ['59', '59', 'Soonish', 'WK'], ['60', '60', 'AnHour', 'WK']);
+  const pats = new Map(byPattern);
+  pats.set(5, [now.minutes + 70, now.minutes + 190, now.minutes + 310]);
+  pats.set(6, [now.minutes + 59, now.minutes + 119]);
+  pats.set(7, [now.minutes + 60, now.minutes + 120]);
+  const tiers = routeTiers(idx, pats, now, { stopped: new Set() });
+  assert.equal(tiers.get('70').running, false, 'a departure 70 minutes out is not running now, so it draws as a hairline');
+  assert.equal(tiers.get('70').cls, 'none');
+  assert.equal(tiers.get('70').next, now.minutes + 70);
+  assert.match(nowPhrase(tiers.get('70')), /^Not running now, starts /);
+  assert.equal(tiers.get('60').running, false, 'exactly an hour away is not running now either');
+  assert.equal(tiers.get('59').running, true);
+  assert.equal(nowPhrase(tiers.get('59')), 'Every 60 min now');
+});
+
+test('a tier is held about ten minutes at the edges of the day before a line changes (#12)', () => {
+  const hold = createTierHold();
+  const run = (wait, cls) => new Map([['15', { running: true, cls, wait, next: 1300 }]]);
+  const idle = new Map([['15', { running: false, cls: 'none', wait: null, next: 1600 }]]);
+  assert.equal(hold.apply(run(15, 'c15'), 1000).get('15').cls, 'c15', 'the first tiers are adopted at once');
+  // Service ends: the drawn tier holds instead of flapping to a hairline at once.
+  assert.equal(hold.apply(idle, 1001).get('15').running, true);
+  assert.equal(hold.apply(idle, 1009).get('15').running, true);
+  assert.equal(hold.apply(idle, 1010).get('15').running, true, 'nine minutes held is not yet ten');
+  assert.equal(hold.apply(idle, 1011).get('15').running, false, 'the new tier has held ten minutes: the line changes');
+  // A flip back and forth inside the hold never changes the drawing, and restarts the clock.
+  const h2 = createTierHold();
+  h2.apply(run(15, 'c15'), 2000);
+  h2.apply(idle, 2005);
+  h2.apply(run(15, 'c15'), 2008);
+  assert.equal(h2.apply(idle, 2014).get('15').running, true, 'the flip back restarted the ten minutes');
+  assert.equal(h2.apply(idle, 2023).get('15').running, true);
+  assert.equal(h2.apply(idle, 2024).get('15').running, false);
+  // Same tier, fresher wait: passes through at once. A stopped line never waits, and
+  // neither does a line whose alert-stop has lifted: no ten minutes of wrong "not running".
+  const h3 = createTierHold();
+  h3.apply(run(15, 'c15'), 3000);
+  assert.equal(h3.apply(run(14, 'c15'), 3001).get('15').wait, 14);
+  assert.equal(h3.apply(new Map([['15', { running: false, cls: 'none', wait: null, next: 3200, stopped: true }]]), 3002).get('15').running, false);
+  assert.equal(h3.apply(run(15, 'c15'), 3003).get('15').running, true, 'resuming after an alert-stop applies at once');
+  h3.reset();
+  assert.equal(h3.apply(run(30, 'c30'), 4000).get('15').cls, 'c30', 'reset forgets the held tiers');
 });
 
 test('the feed calendar rules: a holiday exception swaps in Sunday service', () => {

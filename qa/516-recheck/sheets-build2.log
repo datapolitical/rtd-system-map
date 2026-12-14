@@ -1,0 +1,12 @@
+visual fixes: 0 live pins (resolved only, not yet applied to any drawing), 0 skipped
+sheet 0 (zoom 8.75): 291 rail lines, 8 station names (25 placed again for a pick), 36 letters, 890 bus streets
+sheet 1 (zoom 10): 344 rail lines, 25 station names (16 placed again for a pick), 36 letters, 1399 bus streets
+sheet 1.5 (zoom 11): 381 rail lines, 65 station names (51 placed again for a pick), 77 letters, 1776 bus streets
+sheet 2 (zoom 12): 391 rail lines, 67 station names (40 placed again for a pick), 94 letters, 2193 bus streets
+sheet 2.5 (zoom 13): 393 rail lines, 69 station names (27 placed again for a pick), 164 letters, 2547 bus streets
+sheet 3 (zoom 14): 393 rail lines, 69 station names (17 placed again for a pick), 323 letters, 2925 bus streets
+street names into zoom 15: 1068 kept, 152 carried, 28 gave way
+sheet 3.5 (zoom 15): 393 rail lines, 68 station names (13 placed again for a pick), 478 letters, 3406 bus streets
+street names into zoom 16: 1745 kept, 541 carried, 224 gave way
+sheet 4 (zoom 16): 393 rail lines, 68 station names (11 placed again for a pick), 759 letters, 4646 bus streets
+lettering plan: 12760 labels on 24919 drawings (2 hall-label, 1 hall-name, 947 line-letter, 8387 route-list, 73 station-letter, 68 station-name, 3282 street-name), 6468 KB raw and 512 KB gzipped; 0 overlapping label pairs, 0 unrecorded zoom changes, 0 unexplained station-name side changes and 2 street names lost
