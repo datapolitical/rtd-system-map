@@ -9,6 +9,13 @@ import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAn
 import { gradeJourney } from '../qa/journeys/tasks.mjs';
 import { buildFeed, localParts } from '../qa/journeys/answer-key.mjs';
 import { planTask, NOT_GRADABLE_REASONS, simulatedAt, zonedInstant } from '../qa/journeys/harness.mjs';
+import { transitLayerIds, assertTransitDrawn } from '../qa/journeys/prototype.mjs';
+
+test('prototype guard fails loudly when no transit layer drew (blank bands)', () => {
+  assert.throws(() => assertTransitDrawn(0), /no transit layer drawn in step 1.*build:data/);
+  assert.equal(assertTransitDrawn(3), 3);
+  assert.deepEqual(transitLayerIds(['ground-0','route-1','roads-1','stop-2']), ['route-1','stop-2']);
+});
 
 test('clockToHHMM reads the card clock (am/pm, 12-hour edges)', () => {
   assert.equal(clockToHHMM('10:25am'), '10:25');
