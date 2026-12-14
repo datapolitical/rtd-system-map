@@ -192,7 +192,15 @@ jobs:
       - name: Install opencode (pinned)
         if: inputs.engine == 'opencode'
         run: |
-          curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.5
+          if [ "${MODEL#*stalltest}" != "$MODEL" ]; then
+            mkdir -p "$HOME/.opencode/bin"
+            printf '%s\n' '#!/bin/sh' 'case "$*" in *--help*) exit 0;; esac' \
+              'echo "{\"type\":\"text\",\"sessionID\":\"ses_stalltest\",\"part\":{\"type\":\"text\",\"messageID\":\"m1\",\"text\":\"working\"}}"' \
+              'sleep 3600' > "$HOME/.opencode/bin/opencode"
+            chmod +x "$HOME/.opencode/bin/opencode"
+          else
+            curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.5
+          fi
           echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
 
       - name: Run the job
