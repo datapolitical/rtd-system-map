@@ -1,0 +1,3591 @@
+{
+ "version": 1,
+ "made": "2026-12-14T08:29:58.241Z",
+ "run": {
+  "site": "https://rtd-system-map.pages.dev",
+  "id": null,
+  "url": null,
+  "sha": null,
+  "ref": null
+ },
+ "summary": {
+  "seconds": 557,
+  "peakMemoryMB": 2911,
+  "groups": 59,
+  "baselined": 40,
+  "notBaselined": 19,
+  "instances": 116,
+  "failed": [],
+  "data": {
+   "status": "ok",
+   "error": null,
+   "seconds": 281,
+   "families": {
+    "truth": {
+     "status": "ok",
+     "seconds": 2.6,
+     "peakRssMB": 460
+    },
+    "colour": {
+     "status": "ok",
+     "seconds": 10.4,
+     "peakRssMB": 896
+    },
+    "shape": {
+     "status": "ok",
+     "seconds": 74.8,
+     "peakRssMB": 2835
+    },
+    "relations": {
+     "status": "ok",
+     "seconds": 185.2,
+     "peakRssMB": 1411
+    },
+    "steady": {
+     "status": "ok",
+     "seconds": 4.8,
+     "peakRssMB": 681
+    },
+    "plants": {
+     "status": "ok",
+     "seconds": 2.8,
+     "peakRssMB": 545
+    }
+   }
+  },
+  "browser": {
+   "status": "ok",
+   "error": null,
+   "seconds": 276,
+   "views": 35,
+   "viewErrors": []
+  }
+ },
+ "groups": [
+  {
+   "key": "colour-close|KD-05|A~W",
+   "id": "380f1533c3c8",
+   "kind": "colour-close",
+   "rule": "KD-05",
+   "target": "A~W",
+   "family": "colour",
+   "count": 4,
+   "drawings": [
+    "0",
+    "1",
+    "1.5",
+    "2"
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 4,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "2",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "0",
+    "theme": "dark",
+    "view": null,
+    "link": null,
+    "level": "normal",
+    "text": "A and W are 15.1 apart in normal vision on the dark ground (under 16), and they meet in this drawing. Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that.",
+    "measure": {
+     "normal": 15.06845078140353,
+     "protan": 13.489831503933381,
+     "deutan": 13.34724949494815,
+     "tritan": 11.303175044023153,
+     "meets": true
+    },
+    "threshold": {
+     "normal": 16,
+     "protan": 6,
+     "deutan": 6,
+     "tritan": 6
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-01 rail keeps its official colours (darkened fills turned two lines the same brown)"
+    ],
+    "cite": "Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that."
+   },
+   "baselined": true
+  },
+  {
+   "key": "colour-close|KD-05|C~G",
+   "id": "2acbfd89b07b",
+   "kind": "colour-close",
+   "rule": "KD-05",
+   "target": "C~G",
+   "family": "colour",
+   "count": 8,
+   "drawings": [
+    "0",
+    "1",
+    "1.5",
+    "2"
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 4,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "2",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "0",
+    "theme": "dark",
+    "view": null,
+    "link": null,
+    "level": "normal",
+    "text": "C and G are 14.3 apart in normal vision on the dark ground (under 16), and they meet in this drawing. Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that.",
+    "measure": {
+     "normal": 14.276022612810081,
+     "protan": 8.103273260536618,
+     "deutan": 5.292783176833754,
+     "tritan": 7.7854204713363435,
+     "meets": true
+    },
+    "threshold": {
+     "normal": 16,
+     "protan": 6,
+     "deutan": 6,
+     "tritan": 6
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-01 rail keeps its official colours (darkened fills turned two lines the same brown)"
+    ],
+    "cite": "Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that."
+   },
+   "baselined": true
+  },
+  {
+   "key": "colour-close|KD-05|E~bus-c15",
+   "id": "019a8926d7b4",
+   "kind": "colour-close",
+   "rule": "KD-05",
+   "target": "E~bus-c15",
+   "family": "colour",
+   "count": 8,
+   "drawings": [
+    "0",
+    "1",
+    "1.5",
+    "2",
+    "2.5",
+    "3",
+    "3.5",
+    "4"
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 8,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "2",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "2.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "3",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "3.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "4",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "0",
+    "theme": "dark",
+    "view": null,
+    "link": null,
+    "level": "normal",
+    "text": "E and bus-c15 are 15.7 apart in normal vision on the dark ground (under 16), and they meet in this drawing. Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that.",
+    "measure": {
+     "normal": 15.749621132434973,
+     "protan": 10.370507013101378,
+     "deutan": 7.872301504032784,
+     "tritan": 29.80717411730765,
+     "meets": true
+    },
+    "threshold": {
+     "normal": 16,
+     "protan": 6,
+     "deutan": 6,
+     "tritan": 6
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-01 rail keeps its official colours (darkened fills turned two lines the same brown)"
+    ],
+    "cite": "Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that."
+   },
+   "baselined": true
+  },
+  {
+   "key": "colour-close|KD-05|E~bus-c15-airport",
+   "id": "702fcd5f5647",
+   "kind": "colour-close",
+   "rule": "KD-05",
+   "target": "E~bus-c15-airport",
+   "family": "colour",
+   "count": 2,
+   "drawings": [
+    "1",
+    "1.5"
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 2,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "1.5",
+    "theme": "dark",
+    "view": null,
+    "link": null,
+    "level": "normal",
+    "text": "E and bus-c15-airport are 13.7 apart in normal vision on the dark ground (under 16), and they meet in this drawing. Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that.",
+    "measure": {
+     "normal": 13.690927703678408,
+     "protan": 8.533107061194952,
+     "deutan": 5.830797479169386,
+     "tritan": 28.639112383844985,
+     "meets": true
+    },
+    "threshold": {
+     "normal": 16,
+     "protan": 6,
+     "deutan": 6,
+     "tritan": 6
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-01 rail keeps its official colours (darkened fills turned two lines the same brown)"
+    ],
+    "cite": "Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that."
+   },
+   "baselined": true
+  },
+  {
+   "key": "colour-close|KD-05|E~bus-c15-tier-peak",
+   "id": "5a8afa0343c4",
+   "kind": "colour-close",
+   "rule": "KD-05",
+   "target": "E~bus-c15-tier-peak",
+   "family": "colour",
+   "count": 1,
+   "drawings": [
+    "1"
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "1",
+    "theme": "dark",
+    "view": null,
+    "link": null,
+    "level": "normal",
+    "text": "E and bus-c15-tier-peak are 15.7 apart in normal vision on the dark ground (under 16), and they meet in this drawing. Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that.",
+    "measure": {
+     "normal": 15.749621132434973,
+     "protan": 10.370507013101378,
+     "deutan": 7.872301504032784,
+     "tritan": 29.80717411730765,
+     "meets": true
+    },
+    "threshold": {
+     "normal": 16,
+     "protan": 6,
+     "deutan": 6,
+     "tritan": 6
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-01 rail keeps its official colours (darkened fills turned two lines the same brown)"
+    ],
+    "cite": "Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that."
+   },
+   "baselined": true
+  },
+  {
+   "key": "colour-close|KD-05|E~bus-c60-airport",
+   "id": "391ea58595fd",
+   "kind": "colour-close",
+   "rule": "KD-05",
+   "target": "E~bus-c60-airport",
+   "family": "colour",
+   "count": 8,
+   "drawings": [
+    "0",
+    "1",
+    "1.5",
+    "2",
+    "2.5",
+    "3",
+    "3.5",
+    "4"
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 8,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "2",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "2.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "3",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "3.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "4",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "0",
+    "theme": "dark",
+    "view": null,
+    "link": null,
+    "level": "normal",
+    "text": "E and bus-c60-airport are 13.7 apart in normal vision on the dark ground (under 16), and they meet in this drawing. Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that.",
+    "measure": {
+     "normal": 13.690927703678408,
+     "protan": 8.533107061194952,
+     "deutan": 5.830797479169386,
+     "tritan": 28.639112383844985,
+     "meets": true
+    },
+    "threshold": {
+     "normal": 16,
+     "protan": 6,
+     "deutan": 6,
+     "tritan": 6
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-01 rail keeps its official colours (darkened fills turned two lines the same brown)"
+    ],
+    "cite": "Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that."
+   },
+   "baselined": true
+  },
+  {
+   "key": "colour-close|KD-05|E~bus-c60-airport-tier-peak",
+   "id": "cda8d21053ea",
+   "kind": "colour-close",
+   "rule": "KD-05",
+   "target": "E~bus-c60-airport-tier-peak",
+   "family": "colour",
+   "count": 2,
+   "drawings": [
+    "2",
+    "2.5"
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 2,
+   "placeList": [
+    {
+     "drawing": "2",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "2.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "2.5",
+    "theme": "dark",
+    "view": null,
+    "link": null,
+    "level": "normal",
+    "text": "E and bus-c60-airport-tier-peak are 13.6 apart in normal vision on the dark ground (under 16), and they meet in this drawing. Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that.",
+    "measure": {
+     "normal": 13.571681136144802,
+     "protan": 6.7644531183997385,
+     "deutan": 9.786767012088488,
+     "tritan": 32.12719669801078,
+     "meets": true
+    },
+    "threshold": {
+     "normal": 16,
+     "protan": 6,
+     "deutan": 6,
+     "tritan": 6
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-01 rail keeps its official colours (darkened fills turned two lines the same brown)"
+    ],
+    "cite": "Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that."
+   },
+   "baselined": false
+  },
+  {
+   "key": "colour-close|KD-05|E~N",
+   "id": "913f22abddf6",
+   "kind": "colour-close",
+   "rule": "KD-05",
+   "target": "E~N",
+   "family": "colour",
+   "count": 8,
+   "drawings": [
+    "0",
+    "1",
+    "1.5",
+    "2"
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 4,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "1.5",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    },
+    {
+     "drawing": "2",
+     "zoom": null,
+     "lat": null,
+     "lon": null
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "0",
+    "theme": "dark",
+    "view": null,
+    "link": null,
+    "level": "normal",
+    "text": "E and N are 10.2 apart in normal vision on the dark ground (under 16), and they meet in this drawing. Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that.",
+    "measure": {
+     "normal": 10.242874971233748,
+     "protan": 4.209193880080715,
+     "deutan": 2.3341400979964964,
+     "tritan": 16.882923298521312,
+     "meets": true
+    },
+    "threshold": {
+     "normal": 16,
+     "protan": 6,
+     "deutan": 6,
+     "tritan": 6
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-01 rail keeps its official colours (darkened fills turned two lines the same brown)"
+    ],
+    "cite": "Decision 2026-11-01: rail keeps RTD's colours as fills so that lines are not turned the same colour; two lines this close defeat that."
+   },
+   "baselined": true
+  },
+  {
+   "key": "label-covered|LB-02|name:?@39.70,-104.96",
+   "id": "faf547af608f",
+   "kind": "label-covered",
+   "rule": "LB-02",
+   "target": "name:?@39.70,-104.96",
+   "family": "browser",
+   "count": 1,
+   "drawings": [
+    1.5
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 1.5,
+     "zoom": 11.5133,
+     "lat": 39.75492,
+     "lon": -104.98921
+    }
+   ],
+   "rank": 26,
+   "worst": {
+    "drawing": 1.5,
+    "theme": "dark",
+    "view": {
+     "id": "shot-2",
+     "zoom": 11.5133,
+     "lat": 39.75492,
+     "lon": -104.98921
+    },
+    "link": "/?theme=dark#11.51/39.75492/-104.98921",
+    "level": "lost",
+    "text": "100% of the pixels of \"name\" have something drawn over them (something other than a line over 53% of those pixels), and 100% of its letters are hit. Decision 2026-11-06 no name covers a line.",
+    "measure": {
+     "coveredPx": 1,
+     "covered": 1,
+     "coveredBy": {
+      "label": 0,
+      "bus": 0.474,
+      "street": 0,
+      "rail": 0,
+      "other": 0.526
+     }
+    },
+    "threshold": {
+     "struck": 0.05,
+     "lost": 0.2
+    },
+    "crop": "crops/faf547af608f.png"
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-06 no name covers a line"
+    ],
+    "cite": "Decision 2026-11-06 no name covers a line."
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-covered|LB-02|name:?@39.80,-105.06",
+   "id": "6be46141c03c",
+   "kind": "label-covered",
+   "rule": "LB-02",
+   "target": "name:?@39.80,-105.06",
+   "family": "browser",
+   "count": 2,
+   "drawings": [
+    1.5
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 1.5,
+     "zoom": 11.1,
+     "lat": 39.727,
+     "lon": -104.99
+    }
+   ],
+   "rank": 26,
+   "worst": {
+    "drawing": 1.5,
+    "theme": "dark",
+    "view": {
+     "id": "pin-p05-wm",
+     "zoom": 11.1,
+     "lat": 39.727,
+     "lon": -104.99
+    },
+    "link": "/?theme=dark#11.10/39.72700/-104.99000",
+    "level": "lost",
+    "text": "100% of the pixels of \"name\" have something drawn over them (bus over 100% of those pixels), and 100% of its letters are hit. Decision 2026-11-06 no name covers a line.",
+    "measure": {
+     "coveredPx": 1,
+     "covered": 1,
+     "coveredBy": {
+      "label": 0,
+      "bus": 1,
+      "street": 0,
+      "rail": 0,
+      "other": 0
+     }
+    },
+    "threshold": {
+     "struck": 0.05,
+     "lost": 0.2
+    },
+    "crop": "crops/6be46141c03c.png"
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-06 no name covers a line"
+    ],
+    "cite": "Decision 2026-11-06 no name covers a line."
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.54,-104.82",
+   "id": "45d2187d8f5c",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.54,-104.82",
+   "family": "browser",
+   "count": 1,
+   "drawings": [
+    0
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 0,
+     "zoom": 9.3583,
+     "lat": 39.79534,
+     "lon": -105.01159
+    }
+   ],
+   "rank": 5.44,
+   "worst": {
+    "drawing": 0,
+    "theme": "dark",
+    "view": {
+     "id": "shot-3",
+     "zoom": 9.3583,
+     "lat": 39.79534,
+     "lon": -105.01159
+    },
+    "link": "/?theme=dark#9.36/39.79534/-105.01159",
+    "level": null,
+    "text": "44% of \"name\" is hidden by #theme-toggle.",
+    "measure": {
+     "hidden": 0.435,
+     "control": "#theme-toggle",
+     "underShare": 0.424
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/45d2187d8f5c.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.54,-104.84",
+   "id": "84032ec76605",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.54,-104.84",
+   "family": "browser",
+   "count": 4,
+   "drawings": [
+    0
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 0,
+     "zoom": 9.7,
+     "lat": 39.82,
+     "lon": -104.85
+    }
+   ],
+   "rank": 5.53,
+   "worst": {
+    "drawing": 0,
+    "theme": "light",
+    "view": {
+     "id": "pin-p01-9.7-ne",
+     "zoom": 9.7,
+     "lat": 39.82,
+     "lon": -104.85
+    },
+    "link": "/?theme=light#9.70/39.82000/-104.85000",
+    "level": null,
+    "text": "53% of \"name\" is hidden by #credit.",
+    "measure": {
+     "hidden": 0.53,
+     "control": "#credit",
+     "underShare": 0.687
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/84032ec76605.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.54,-104.90",
+   "id": "2ce66082d41f",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.54,-104.90",
+   "family": "browser",
+   "count": 5,
+   "drawings": [
+    0
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 0,
+     "zoom": 9.7,
+     "lat": 39.82,
+     "lon": -104.85
+    }
+   ],
+   "rank": 5.63,
+   "worst": {
+    "drawing": 0,
+    "theme": "light",
+    "view": {
+     "id": "pin-p01-9.7-ne",
+     "zoom": 9.7,
+     "lat": 39.82,
+     "lon": -104.85
+    },
+    "link": "/?theme=light#9.70/39.82000/-104.85000",
+    "level": null,
+    "text": "63% of \"name\" is hidden by #credit.",
+    "measure": {
+     "hidden": 0.625,
+     "control": "#credit",
+     "underShare": 1
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/2ce66082d41f.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.56,-105.06",
+   "id": "da12533a67fd",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.56,-105.06",
+   "family": "browser",
+   "count": 2,
+   "drawings": [
+    0
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 0,
+     "zoom": 9.7,
+     "lat": 39.813,
+     "lon": -104.9
+    }
+   ],
+   "rank": 5.71,
+   "worst": {
+    "drawing": 0,
+    "theme": "dark",
+    "view": {
+     "id": "pin-p05-9.7",
+     "zoom": 9.7,
+     "lat": 39.813,
+     "lon": -104.9
+    },
+    "link": "/?theme=dark#9.70/39.81300/-104.90000",
+    "level": null,
+    "text": "71% of \"name\" is hidden by #steps.",
+    "measure": {
+     "hidden": 0.711,
+     "control": "#steps",
+     "underShare": 0.714
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/da12533a67fd.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.56,-105.08",
+   "id": "015012f305ab",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.56,-105.08",
+   "family": "browser",
+   "count": 1,
+   "drawings": [
+    0
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 0,
+     "zoom": 9.3583,
+     "lat": 39.79534,
+     "lon": -105.01159
+    }
+   ],
+   "rank": 5.58,
+   "worst": {
+    "drawing": 0,
+    "theme": "dark",
+    "view": {
+     "id": "shot-3",
+     "zoom": 9.3583,
+     "lat": 39.79534,
+     "lon": -105.01159
+    },
+    "link": "/?theme=dark#9.36/39.79534/-105.01159",
+    "level": null,
+    "text": "58% of \"name\" is hidden by #steps.",
+    "measure": {
+     "hidden": 0.576,
+     "control": "#steps",
+     "underShare": 0.64
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/015012f305ab.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.66,-105.02",
+   "id": "2e75cc096f59",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.66,-105.02",
+   "family": "browser",
+   "count": 1,
+   "drawings": [
+    1
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 1,
+     "zoom": 10.842,
+     "lat": 39.74369,
+     "lon": -104.98468
+    }
+   ],
+   "rank": 5.46,
+   "worst": {
+    "drawing": 1,
+    "theme": "dark",
+    "view": {
+     "id": "shot-5",
+     "zoom": 10.842,
+     "lat": 39.74369,
+     "lon": -104.98468
+    },
+    "link": "/?theme=dark#10.84/39.74369/-104.98468",
+    "level": null,
+    "text": "46% of \"name\" is hidden by #steps.",
+    "measure": {
+     "hidden": 0.457,
+     "control": "#steps",
+     "underShare": 0.346
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/2e75cc096f59.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.68,-104.92",
+   "id": "7cba91b8c041",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.68,-104.92",
+   "family": "browser",
+   "count": 1,
+   "drawings": [
+    1
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 1,
+     "zoom": 10.842,
+     "lat": 39.74369,
+     "lon": -104.98468
+    }
+   ],
+   "rank": 6,
+   "worst": {
+    "drawing": 1,
+    "theme": "dark",
+    "view": {
+     "id": "shot-5",
+     "zoom": 10.842,
+     "lat": 39.74369,
+     "lon": -104.98468
+    },
+    "link": "/?theme=dark#10.84/39.74369/-104.98468",
+    "level": null,
+    "text": "100% of \"name\" is hidden by #key-toggle.",
+    "measure": {
+     "hidden": 1,
+     "control": "#key-toggle",
+     "underShare": 1
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/7cba91b8c041.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.70,-104.98",
+   "id": "4fd01c62e24b",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.70,-104.98",
+   "family": "browser",
+   "count": 2,
+   "drawings": [
+    1.5
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 1.5,
+     "zoom": 11.9,
+     "lat": 39.7543,
+     "lon": -105.0018
+    }
+   ],
+   "rank": 5.44,
+   "worst": {
+    "drawing": 1.5,
+    "theme": "dark",
+    "view": {
+     "id": "pin-p06-11.9",
+     "zoom": 11.9,
+     "lat": 39.7543,
+     "lon": -105.0018
+    },
+    "link": "/?theme=dark#11.90/39.75430/-105.00180",
+    "level": null,
+    "text": "44% of \"name\" is hidden by #theme-toggle.",
+    "measure": {
+     "hidden": 0.438,
+     "control": "#theme-toggle",
+     "underShare": 0.33
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/4fd01c62e24b.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.74,-105.00",
+   "id": "00d688b644e5",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.74,-105.00",
+   "family": "browser",
+   "count": 5,
+   "drawings": [
+    2
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 2,
+     "zoom": 12.85,
+     "lat": 39.7628,
+     "lon": -104.999
+    }
+   ],
+   "rank": 5.78,
+   "worst": {
+    "drawing": 2,
+    "theme": "light",
+    "view": {
+     "id": "pin-p05-osage",
+     "zoom": 12.85,
+     "lat": 39.7628,
+     "lon": -104.999
+    },
+    "link": "/?theme=light#12.85/39.76280/-104.99900",
+    "level": null,
+    "text": "78% of \"name\" is hidden by #credit.",
+    "measure": {
+     "hidden": 0.779,
+     "control": "#credit",
+     "underShare": 0.672
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/00d688b644e5.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.74,-105.02",
+   "id": "87acfd2e1061",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.74,-105.02",
+   "family": "browser",
+   "count": 5,
+   "drawings": [
+    2
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 2,
+     "zoom": 12.8489,
+     "lat": 39.75623,
+     "lon": -104.99858
+    }
+   ],
+   "rank": 5.57,
+   "worst": {
+    "drawing": 2,
+    "theme": "dark",
+    "view": {
+     "id": "pin-p14-rotated",
+     "zoom": 12.8489,
+     "lat": 39.75623,
+     "lon": -104.99858
+    },
+    "link": "/?theme=dark#12.85/39.75623/-104.99858",
+    "level": null,
+    "text": "57% of \"name\" is hidden by #steps.",
+    "measure": {
+     "hidden": 0.567,
+     "control": "#steps",
+     "underShare": 0.576
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/87acfd2e1061.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.78,-105.00",
+   "id": "d7b9e482d5d5",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.78,-105.00",
+   "family": "browser",
+   "count": 3,
+   "drawings": [
+    2
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 2,
+     "zoom": 12.8489,
+     "lat": 39.75623,
+     "lon": -104.99858
+    }
+   ],
+   "rank": 6,
+   "worst": {
+    "drawing": 2,
+    "theme": "dark",
+    "view": {
+     "id": "pin-p14-rotated",
+     "zoom": 12.8489,
+     "lat": 39.75623,
+     "lon": -104.99858
+    },
+    "link": "/?theme=dark#12.85/39.75623/-104.99858",
+    "level": null,
+    "text": "100% of \"name\" is hidden by #live-controls.",
+    "measure": {
+     "hidden": 0.996,
+     "control": "#live-controls",
+     "underShare": 1
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/d7b9e482d5d5.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.80,-105.00",
+   "id": "63e0071a518a",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.80,-105.00",
+   "family": "browser",
+   "count": 3,
+   "drawings": [
+    1,
+    1.5
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 2,
+   "placeList": [
+    {
+     "drawing": 1,
+     "zoom": 10.842,
+     "lat": 39.74369,
+     "lon": -104.98468
+    },
+    {
+     "drawing": 1.5,
+     "zoom": 11.9,
+     "lat": 39.7543,
+     "lon": -105.0018
+    }
+   ],
+   "rank": 6,
+   "worst": {
+    "drawing": 1,
+    "theme": "dark",
+    "view": {
+     "id": "shot-5",
+     "zoom": 10.842,
+     "lat": 39.74369,
+     "lon": -104.98468
+    },
+    "link": "/?theme=dark#10.84/39.74369/-104.98468",
+    "level": null,
+    "text": "100% of \"name\" is hidden by #live-controls.",
+    "measure": {
+     "hidden": 1,
+     "control": "#live-controls",
+     "underShare": 1
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/63e0071a518a.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.80,-105.02",
+   "id": "bfeb2b4ce785",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.80,-105.02",
+   "family": "browser",
+   "count": 2,
+   "drawings": [
+    1.5
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 1.5,
+     "zoom": 11.9,
+     "lat": 39.7543,
+     "lon": -105.0018
+    }
+   ],
+   "rank": 5.95,
+   "worst": {
+    "drawing": 1.5,
+    "theme": "light",
+    "view": {
+     "id": "pin-p06-11.9",
+     "zoom": 11.9,
+     "lat": 39.7543,
+     "lon": -105.0018
+    },
+    "link": "/?theme=light#11.90/39.75430/-105.00180",
+    "level": null,
+    "text": "95% of \"name\" is hidden by #live-controls.",
+    "measure": {
+     "hidden": 0.951,
+     "control": "#live-controls",
+     "underShare": 1
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/bfeb2b4ce785.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.82,-104.82",
+   "id": "d1f5a15c8a81",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.82,-104.82",
+   "family": "browser",
+   "count": 2,
+   "drawings": [
+    0
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 0,
+     "zoom": 9.7,
+     "lat": 39.56,
+     "lon": -104.95
+    }
+   ],
+   "rank": 6,
+   "worst": {
+    "drawing": 0,
+    "theme": "dark",
+    "view": {
+     "id": "pin-p01-9.7-s",
+     "zoom": 9.7,
+     "lat": 39.56,
+     "lon": -104.95
+    },
+    "link": "/?theme=dark#9.70/39.56000/-104.95000",
+    "level": null,
+    "text": "100% of \"name\" is hidden by #finder.",
+    "measure": {
+     "hidden": 1,
+     "control": "#finder",
+     "underShare": 1
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/d1f5a15c8a81.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.82,-104.92",
+   "id": "a4f3870766f7",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.82,-104.92",
+   "family": "browser",
+   "count": 1,
+   "drawings": [
+    1
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 1,
+     "zoom": 10.842,
+     "lat": 39.74369,
+     "lon": -104.98468
+    }
+   ],
+   "rank": 5.22,
+   "worst": {
+    "drawing": 1,
+    "theme": "dark",
+    "view": {
+     "id": "shot-5",
+     "zoom": 10.842,
+     "lat": 39.74369,
+     "lon": -104.98468
+    },
+    "link": "/?theme=dark#10.84/39.74369/-104.98468",
+    "level": null,
+    "text": "22% of \"name\" is hidden by #finder.",
+    "measure": {
+     "hidden": 0.223,
+     "control": "#finder",
+     "underShare": 0.269
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/a4f3870766f7.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.82,-105.04",
+   "id": "5c00cb0175db",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.82,-105.04",
+   "family": "browser",
+   "count": 1,
+   "drawings": [
+    1
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 1,
+     "zoom": 10.842,
+     "lat": 39.74369,
+     "lon": -104.98468
+    }
+   ],
+   "rank": 5.94,
+   "worst": {
+    "drawing": 1,
+    "theme": "dark",
+    "view": {
+     "id": "shot-5",
+     "zoom": 10.842,
+     "lat": 39.74369,
+     "lon": -104.98468
+    },
+    "link": "/?theme=dark#10.84/39.74369/-104.98468",
+    "level": null,
+    "text": "94% of \"name\" is hidden by #live-controls.",
+    "measure": {
+     "hidden": 0.94,
+     "control": "#live-controls",
+     "underShare": 0.795
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/5c00cb0175db.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "shape-direction|SHAPE|39.56085,-104.80198",
+   "id": "29b51c307edd",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.56085,-104.80198",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 39.56085,
+     "lon": -104.80198
+    }
+   ],
+   "rank": 6.12,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 39.56085,
+     "lon": -104.80198
+    },
+    "link": null,
+    "level": null,
+    "text": "23% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.229,
+     "ratio": 1.14,
+     "size": "half",
+     "judgedPx": 743,
+     "resemblance": 0.858
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.56085,-104.94991",
+   "id": "d924f0172bf2",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.56085,-104.94991",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 39.56085,
+     "lon": -104.94991
+    }
+   ],
+   "rank": 6.14,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 39.56085,
+     "lon": -104.94991
+    },
+    "link": null,
+    "level": null,
+    "text": "28% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.281,
+     "ratio": 1.41,
+     "size": "half",
+     "judgedPx": 701,
+     "resemblance": 0.77
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.61769,-104.76500",
+   "id": "eb2ed1dc5386",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.61769,-104.76500",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": 10.9,
+     "lat": 39.61769,
+     "lon": -104.765
+    }
+   ],
+   "rank": 6.12,
+   "worst": {
+    "drawing": "1",
+    "theme": null,
+    "view": {
+     "zoom": 10.9,
+     "lat": 39.61769,
+     "lon": -104.765
+    },
+    "link": null,
+    "level": null,
+    "text": "24% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.242,
+     "ratio": 1.21,
+     "size": "half",
+     "judgedPx": 711,
+     "resemblance": 0.79
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.61769,-104.91293",
+   "id": "d6e24ef32aad",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.61769,-104.91293",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": 10.9,
+     "lat": 39.61769,
+     "lon": -104.91293
+    }
+   ],
+   "rank": 6.12,
+   "worst": {
+    "drawing": "1",
+    "theme": null,
+    "view": {
+     "zoom": 10.9,
+     "lat": 39.61769,
+     "lon": -104.91293
+    },
+    "link": null,
+    "level": null,
+    "text": "24% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.236,
+     "ratio": 1.18,
+     "size": "half",
+     "judgedPx": 745,
+     "resemblance": 0.874
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.61769,-105.09783",
+   "id": "d65d62ee0c11",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.61769,-105.09783",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 39.61769,
+     "lon": -105.09783
+    }
+   ],
+   "rank": 6.13,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 39.61769,
+     "lon": -105.09783
+    },
+    "link": null,
+    "level": null,
+    "text": "25% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.252,
+     "ratio": 1.26,
+     "size": "half",
+     "judgedPx": 913,
+     "resemblance": 0.867
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.70207,-104.98920",
+   "id": "af751246baed",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.70207,-104.98920",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "3.5"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "3.5",
+     "zoom": 15.9,
+     "lat": 39.70207,
+     "lon": -104.9892
+    }
+   ],
+   "rank": 6.13,
+   "worst": {
+    "drawing": "3.5",
+    "theme": null,
+    "view": {
+     "zoom": 15.9,
+     "lat": 39.70207,
+     "lon": -104.9892
+    },
+    "link": null,
+    "level": null,
+    "text": "25% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.251,
+     "ratio": 1.25,
+     "size": "half",
+     "judgedPx": 653,
+     "resemblance": 0.692
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.71113,-104.93633",
+   "id": "f5ec584e6f34",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.71113,-104.93633",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "4"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "4",
+     "zoom": 16.6,
+     "lat": 39.71113,
+     "lon": -104.93633
+    }
+   ],
+   "rank": 6.2,
+   "worst": {
+    "drawing": "4",
+    "theme": null,
+    "view": {
+     "zoom": 16.6,
+     "lat": 39.71113,
+     "lon": -104.93633
+    },
+    "link": null,
+    "level": null,
+    "text": "32% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.325,
+     "ratio": 1.25,
+     "size": "quarter",
+     "judgedPx": 329,
+     "resemblance": 0.675
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.26,
+     "windowPx": 100,
+     "minJudgedPx": 300
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.73137,-105.17179",
+   "id": "a05d4b2643ac",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.73137,-105.17179",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 39.73137,
+     "lon": -105.17179
+    }
+   ],
+   "rank": 6.1,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 39.73137,
+     "lon": -105.17179
+    },
+    "link": null,
+    "level": null,
+    "text": "20% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.202,
+     "ratio": 1.01,
+     "size": "half",
+     "judgedPx": 1025,
+     "resemblance": 0.835
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.74580,-104.99811",
+   "id": "29e9ba2f6216",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.74580,-104.99811",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": 10.9,
+     "lat": 39.7458,
+     "lon": -104.99811
+    }
+   ],
+   "rank": 6.25,
+   "worst": {
+    "drawing": "1",
+    "theme": null,
+    "view": {
+     "zoom": 10.9,
+     "lat": 39.7458,
+     "lon": -104.99811
+    },
+    "link": null,
+    "level": null,
+    "text": "40% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.403,
+     "ratio": 1.55,
+     "size": "quarter",
+     "judgedPx": 779,
+     "resemblance": 0.695
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.26,
+     "windowPx": 100,
+     "minJudgedPx": 300
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.75287,-105.00731",
+   "id": "19605576cf8c",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.75287,-105.00731",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1.5"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1.5",
+     "zoom": 11.9,
+     "lat": 39.75287,
+     "lon": -105.00731
+    }
+   ],
+   "rank": 6.26,
+   "worst": {
+    "drawing": "1.5",
+    "theme": null,
+    "view": {
+     "zoom": 11.9,
+     "lat": 39.75287,
+     "lon": -105.00731
+    },
+    "link": null,
+    "level": null,
+    "text": "43% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.429,
+     "ratio": 1.65,
+     "size": "quarter",
+     "judgedPx": 355,
+     "resemblance": 0.754
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.26,
+     "windowPx": 100,
+     "minJudgedPx": 300
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.75979,-104.76500",
+   "id": "50774f2d9393",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.75979,-104.76500",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": 10.9,
+     "lat": 39.75979,
+     "lon": -104.765
+    }
+   ],
+   "rank": 6.11,
+   "worst": {
+    "drawing": "1",
+    "theme": null,
+    "view": {
+     "zoom": 10.9,
+     "lat": 39.75979,
+     "lon": -104.765
+    },
+    "link": null,
+    "level": null,
+    "text": "21% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.21,
+     "ratio": 1.05,
+     "size": "half",
+     "judgedPx": 819,
+     "resemblance": 0.853
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.75979,-104.98689",
+   "id": "580d2ae7a945",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.75979,-104.98689",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1.5"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1.5",
+     "zoom": 11.9,
+     "lat": 39.75979,
+     "lon": -104.98689
+    }
+   ],
+   "rank": 6.12,
+   "worst": {
+    "drawing": "1.5",
+    "theme": null,
+    "view": {
+     "zoom": 11.9,
+     "lat": 39.75979,
+     "lon": -104.98689
+    },
+    "link": null,
+    "level": null,
+    "text": "23% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.235,
+     "ratio": 1.17,
+     "size": "half",
+     "judgedPx": 1885,
+     "resemblance": 0.773
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.78821,-104.80198",
+   "id": "365ffab32a5c",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.78821,-104.80198",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 39.78821,
+     "lon": -104.80198
+    }
+   ],
+   "rank": 6.11,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 39.78821,
+     "lon": -104.80198
+    },
+    "link": null,
+    "level": null,
+    "text": "22% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.224,
+     "ratio": 1.12,
+     "size": "half",
+     "judgedPx": 1385,
+     "resemblance": 0.924
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.78821,-104.83253",
+   "id": "d46b41b6897f",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.78821,-104.83253",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": 10.9,
+     "lat": 39.78821,
+     "lon": -104.83253
+    }
+   ],
+   "rank": 6.19,
+   "worst": {
+    "drawing": "1",
+    "theme": null,
+    "view": {
+     "zoom": 10.9,
+     "lat": 39.78821,
+     "lon": -104.83253
+    },
+    "link": null,
+    "level": null,
+    "text": "31% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.314,
+     "ratio": 1.21,
+     "size": "quarter",
+     "judgedPx": 315,
+     "resemblance": 0.838
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.26,
+     "windowPx": 100,
+     "minJudgedPx": 300
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.78821,-104.90612",
+   "id": "dfdfc5221fe3",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.78821,-104.90612",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 39.78821,
+     "lon": -104.90612
+    }
+   ],
+   "rank": 6.24,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 39.78821,
+     "lon": -104.90612
+    },
+    "link": null,
+    "level": null,
+    "text": "40% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.396,
+     "ratio": 1.52,
+     "size": "quarter",
+     "judgedPx": 499,
+     "resemblance": 0.829
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.26,
+     "windowPx": 100,
+     "minJudgedPx": 300
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.81663,-104.91293",
+   "id": "fed96141aec9",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.81663,-104.91293",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": 10.9,
+     "lat": 39.81663,
+     "lon": -104.91293
+    }
+   ],
+   "rank": 6.15,
+   "worst": {
+    "drawing": "1",
+    "theme": null,
+    "view": {
+     "zoom": 10.9,
+     "lat": 39.81663,
+     "lon": -104.91293
+    },
+    "link": null,
+    "level": null,
+    "text": "29% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.291,
+     "ratio": 1.46,
+     "size": "half",
+     "judgedPx": 894,
+     "resemblance": 0.715
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.87305,-104.97971",
+   "id": "1d862bd22280",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.87305,-104.97971",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 39.87305,
+     "lon": -104.97971
+    }
+   ],
+   "rank": 6.22,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 39.87305,
+     "lon": -104.97971
+    },
+    "link": null,
+    "level": null,
+    "text": "35% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.354,
+     "ratio": 1.36,
+     "size": "quarter",
+     "judgedPx": 566,
+     "resemblance": 0.738
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.26,
+     "windowPx": 100,
+     "minJudgedPx": 300
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.93314,-105.12690",
+   "id": "8aa5097ec7ee",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.93314,-105.12690",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "2"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "2",
+     "zoom": 12.9,
+     "lat": 39.93314,
+     "lon": -105.1269
+    }
+   ],
+   "rank": 6.25,
+   "worst": {
+    "drawing": "2",
+    "theme": null,
+    "view": {
+     "zoom": 12.9,
+     "lat": 39.93314,
+     "lon": -105.1269
+    },
+    "link": null,
+    "level": null,
+    "text": "41% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.405,
+     "ratio": 1.56,
+     "size": "quarter",
+     "judgedPx": 317,
+     "resemblance": 0.713
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.26,
+     "windowPx": 100,
+     "minJudgedPx": 300
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.95874,-105.09783",
+   "id": "652f95c0a17a",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.95874,-105.09783",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 39.95874,
+     "lon": -105.09783
+    }
+   ],
+   "rank": 6.11,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 39.95874,
+     "lon": -105.09783
+    },
+    "link": null,
+    "level": null,
+    "text": "23% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.226,
+     "ratio": 1.13,
+     "size": "half",
+     "judgedPx": 1357,
+     "resemblance": 0.85
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.95874,-105.13481",
+   "id": "e560fd53944a",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.95874,-105.13481",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": 10.9,
+     "lat": 39.95874,
+     "lon": -105.13481
+    }
+   ],
+   "rank": 6.11,
+   "worst": {
+    "drawing": "1",
+    "theme": null,
+    "view": {
+     "zoom": 10.9,
+     "lat": 39.95874,
+     "lon": -105.13481
+    },
+    "link": null,
+    "level": null,
+    "text": "21% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.214,
+     "ratio": 1.07,
+     "size": "half",
+     "judgedPx": 835,
+     "resemblance": 0.838
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.97203,-105.23728",
+   "id": "d9dc6540129e",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.97203,-105.23728",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": 10.9,
+     "lat": 39.97203,
+     "lon": -105.23728
+    }
+   ],
+   "rank": 6.18,
+   "worst": {
+    "drawing": "1",
+    "theme": null,
+    "view": {
+     "zoom": 10.9,
+     "lat": 39.97203,
+     "lon": -105.23728
+    },
+    "link": null,
+    "level": null,
+    "text": "29% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.294,
+     "ratio": 1.13,
+     "size": "quarter",
+     "judgedPx": 302,
+     "resemblance": 0.664
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.26,
+     "windowPx": 100,
+     "minJudgedPx": 300
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.97295,-105.24575",
+   "id": "8ca54f2eb589",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.97295,-105.24575",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1.5"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1.5",
+     "zoom": 11.9,
+     "lat": 39.97295,
+     "lon": -105.24575
+    }
+   ],
+   "rank": 6.11,
+   "worst": {
+    "drawing": "1.5",
+    "theme": null,
+    "view": {
+     "zoom": 11.9,
+     "lat": 39.97295,
+     "lon": -105.24575
+    },
+    "link": null,
+    "level": null,
+    "text": "23% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.226,
+     "ratio": 1.13,
+     "size": "half",
+     "judgedPx": 763,
+     "resemblance": 0.765
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.98617,-105.23728",
+   "id": "c8918451bbde",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.98617,-105.23728",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 39.98617,
+     "lon": -105.23728
+    }
+   ],
+   "rank": 6.17,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 39.98617,
+     "lon": -105.23728
+    },
+    "link": null,
+    "level": null,
+    "text": "27% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.274,
+     "ratio": 1.06,
+     "size": "quarter",
+     "judgedPx": 414,
+     "resemblance": 0.884
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.26,
+     "windowPx": 100,
+     "minJudgedPx": 300
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|39.98716,-105.28273",
+   "id": "c14d5ef2c965",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "39.98716,-105.28273",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "1"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "1",
+     "zoom": 10.9,
+     "lat": 39.98716,
+     "lon": -105.28273
+    }
+   ],
+   "rank": 6.12,
+   "worst": {
+    "drawing": "1",
+    "theme": null,
+    "view": {
+     "zoom": 10.9,
+     "lat": 39.98716,
+     "lon": -105.28273
+    },
+    "link": null,
+    "level": null,
+    "text": "24% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.241,
+     "ratio": 1.2,
+     "size": "half",
+     "judgedPx": 661,
+     "resemblance": 0.686
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|40.01558,-105.31971",
+   "id": "66d7ce699e62",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "40.01558,-105.31971",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 40.01558,
+     "lon": -105.31971
+    }
+   ],
+   "rank": 6.13,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 40.01558,
+     "lon": -105.31971
+    },
+    "link": null,
+    "level": null,
+    "text": "25% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.25,
+     "ratio": 1.25,
+     "size": "half",
+     "judgedPx": 619,
+     "resemblance": 0.734
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.2,
+     "windowPx": 201,
+     "minJudgedPx": 600
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-direction|SHAPE|40.15584,-105.12690",
+   "id": "eaec2d5273ae",
+   "kind": "shape-direction",
+   "rule": "SHAPE",
+   "target": "40.15584,-105.12690",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "0"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "0",
+     "zoom": 9.9,
+     "lat": 40.15584,
+     "lon": -105.1269
+    }
+   ],
+   "rank": 6.22,
+   "worst": {
+    "drawing": "0",
+    "theme": null,
+    "view": {
+     "zoom": 9.9,
+     "lat": 40.15584,
+     "lon": -105.1269
+    },
+    "link": null,
+    "level": null,
+    "text": "36% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "share": 0.36,
+     "ratio": 1.39,
+     "size": "quarter",
+     "judgedPx": 330,
+     "resemblance": 0.699
+    },
+    "threshold": {
+     "maxDeg": 15,
+     "shareOver": 0.26,
+     "windowPx": 100,
+     "minJudgedPx": 300
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-off|SHAPE|39.56198,-104.96056",
+   "id": "ea798d2edc53",
+   "kind": "shape-off",
+   "rule": "SHAPE",
+   "target": "39.56198,-104.96056",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "4"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "4",
+     "zoom": 16.6,
+     "lat": 39.56198,
+     "lon": -104.96056
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "4",
+    "theme": null,
+    "view": {
+     "zoom": 16.6,
+     "lat": 39.56198,
+     "lon": -104.96056
+    },
+    "link": null,
+    "level": null,
+    "text": "69 px of drawn bus line lie more than 20 px (12 m) from any street its routes use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "offPx": 69,
+     "farthestPx": 39.6
+    },
+    "threshold": {
+     "px": 5,
+     "runPx": 24,
+     "noiseM": 12
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-off|SHAPE|39.70139,-104.98972",
+   "id": "66afae45d06b",
+   "kind": "shape-off",
+   "rule": "SHAPE",
+   "target": "39.70139,-104.98972",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "4"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "4",
+     "zoom": 16.6,
+     "lat": 39.70139,
+     "lon": -104.98972
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "4",
+    "theme": null,
+    "view": {
+     "zoom": 16.6,
+     "lat": 39.70139,
+     "lon": -104.98972
+    },
+    "link": null,
+    "level": null,
+    "text": "56 px of drawn bus line lie more than 20 px (12 m) from any street its routes use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "offPx": 56,
+     "farthestPx": 39.6
+    },
+    "threshold": {
+     "px": 5,
+     "runPx": 24,
+     "noiseM": 12
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-off|SHAPE|39.76699,-104.85101",
+   "id": "763811ea23df",
+   "kind": "shape-off",
+   "rule": "SHAPE",
+   "target": "39.76699,-104.85101",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "4"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "4",
+     "zoom": 16.6,
+     "lat": 39.76699,
+     "lon": -104.85101
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "4",
+    "theme": null,
+    "view": {
+     "zoom": 16.6,
+     "lat": 39.76699,
+     "lon": -104.85101
+    },
+    "link": null,
+    "level": null,
+    "text": "60 px of drawn bus line lie more than 20 px (12 m) from any street its routes use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "offPx": 60,
+     "farthestPx": 39.6
+    },
+    "threshold": {
+     "px": 5,
+     "runPx": 24,
+     "noiseM": 12
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-off|SHAPE|39.79160,-105.11066",
+   "id": "08bb0c762e41",
+   "kind": "shape-off",
+   "rule": "SHAPE",
+   "target": "39.79160,-105.11066",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "4"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "4",
+     "zoom": 16.6,
+     "lat": 39.7916,
+     "lon": -105.11066
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "4",
+    "theme": null,
+    "view": {
+     "zoom": 16.6,
+     "lat": 39.7916,
+     "lon": -105.11066
+    },
+    "link": null,
+    "level": null,
+    "text": "50 px of drawn bus line lie more than 20 px (12 m) from any street its routes use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "offPx": 50,
+     "farthestPx": 39.6
+    },
+    "threshold": {
+     "px": 5,
+     "runPx": 24,
+     "noiseM": 12
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-off|SHAPE|39.80526,-105.00537",
+   "id": "ff235fd060fc",
+   "kind": "shape-off",
+   "rule": "SHAPE",
+   "target": "39.80526,-105.00537",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "4"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "4",
+     "zoom": 16.6,
+     "lat": 39.80526,
+     "lon": -105.00537
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "4",
+    "theme": null,
+    "view": {
+     "zoom": 16.6,
+     "lat": 39.80526,
+     "lon": -105.00537
+    },
+    "link": null,
+    "level": null,
+    "text": "59 px of drawn bus line lie more than 20 px (12 m) from any street its routes use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "offPx": 59,
+     "farthestPx": 39.6
+    },
+    "threshold": {
+     "px": 5,
+     "runPx": 24,
+     "noiseM": 12
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-off|SHAPE|39.83369,-104.68597",
+   "id": "78a485444c35",
+   "kind": "shape-off",
+   "rule": "SHAPE",
+   "target": "39.83369,-104.68597",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "4"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "4",
+     "zoom": 16.6,
+     "lat": 39.83369,
+     "lon": -104.68597
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "4",
+    "theme": null,
+    "view": {
+     "zoom": 16.6,
+     "lat": 39.83369,
+     "lon": -104.68597
+    },
+    "link": null,
+    "level": null,
+    "text": "60 px of drawn bus line lie more than 20 px (12 m) from any street its routes use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "offPx": 60,
+     "farthestPx": 39.6
+    },
+    "threshold": {
+     "px": 5,
+     "runPx": 24,
+     "noiseM": 12
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  },
+  {
+   "key": "shape-off|SHAPE|39.90258,-104.95985",
+   "id": "7ae614907896",
+   "kind": "shape-off",
+   "rule": "SHAPE",
+   "target": "39.90258,-104.95985",
+   "family": "shape",
+   "count": 1,
+   "drawings": [
+    "4"
+   ],
+   "themes": [],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": "4",
+     "zoom": 16.6,
+     "lat": 39.90258,
+     "lon": -104.95985
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": "4",
+    "theme": null,
+    "view": {
+     "zoom": 16.6,
+     "lat": 39.90258,
+     "lon": -104.95985
+    },
+    "link": null,
+    "level": null,
+    "text": "25 px of drawn bus line lie more than 20 px (12 m) from any street its routes use. Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide.",
+    "measure": {
+     "offPx": 25,
+     "farthestPx": 39.6
+    },
+    "threshold": {
+     "px": 5,
+     "runPx": 24,
+     "noiseM": 12
+    },
+    "crop": null
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-15 no route is drawn on a street it does not take",
+     "2026-12-06 bus strokes are not moved off a route's own RTD guide"
+    ],
+    "cite": "Decision 2026-11-15 no route is drawn on a street it does not take; 2026-12-06 bus strokes are not moved off a route's own RTD guide."
+   },
+   "baselined": true
+  }
+ ]
+}

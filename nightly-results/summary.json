@@ -1,0 +1,61 @@
+{
+ "made": "2026-12-14T08:29:58.241Z",
+ "run": {
+  "site": "https://rtd-system-map.pages.dev",
+  "id": null,
+  "url": null,
+  "sha": null,
+  "ref": null
+ },
+ "seconds": 557,
+ "peakMemoryMB": 2911,
+ "groups": 59,
+ "baselined": 40,
+ "notBaselined": 19,
+ "instances": 116,
+ "failed": [],
+ "data": {
+  "status": "ok",
+  "error": null,
+  "seconds": 281,
+  "families": {
+   "truth": {
+    "status": "ok",
+    "seconds": 2.6,
+    "peakRssMB": 460
+   },
+   "colour": {
+    "status": "ok",
+    "seconds": 10.4,
+    "peakRssMB": 896
+   },
+   "shape": {
+    "status": "ok",
+    "seconds": 74.8,
+    "peakRssMB": 2835
+   },
+   "relations": {
+    "status": "ok",
+    "seconds": 185.2,
+    "peakRssMB": 1411
+   },
+   "steady": {
+    "status": "ok",
+    "seconds": 4.8,
+    "peakRssMB": 681
+   },
+   "plants": {
+    "status": "ok",
+    "seconds": 2.8,
+    "peakRssMB": 545
+   }
+  }
+ },
+ "browser": {
+  "status": "ok",
+  "error": null,
+  "seconds": 276,
+  "views": 35,
+  "viewErrors": []
+ }
+}
