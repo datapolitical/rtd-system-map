@@ -2261,12 +2261,11 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         const edge = i === 0 ? r.o : { st, a: ends[i], b: ends[i + 1], len: length(st.path) };
         held.add(edge);
         if (i === 0) {
-          // The retained edge takes the first cut as its far end: re-register it there
-          // and take it off its old end, so a later ladder moving that end cannot
-          // stretch this fragment across the rest of the street (#451 review).
-          const oldB = r.o.b;
+          // The retained edge takes the first cut as its far end and is registered
+          // there. Its registration at the old end stays: later junction degrees
+          // were formed against it, and dropping it from there lets a strip at
+          // that junction take a street arm away entirely (#451 review, route 206).
           r.o.b = ends[1];
-          if (oldB !== ends[1]) at.set(oldB, (at.get(oldB) ?? []).filter((x) => x !== r.o));
           at.set(ends[1], [...(at.get(ends[1]) ?? []), r.o]);
           r.o.st = st; r.o.len = length(st.path);
         } else { edges.push(edge); add(edge); }
