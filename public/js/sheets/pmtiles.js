@@ -79,7 +79,9 @@ export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed) {
   const inner = source.getBytes.bind(source);
   source.getBytes = async (offset, length, signal, etag) => {
     const range = `bytes=${offset}-${offset + length - 1}`;
-    const hit = warmed.get(`${url}|${range}`);
+    // The head script warms with page-relative URLs; the loader asks with absolute ones.
+    let hit = warmed.get(`${url}|${range}`);
+    if (!hit) { try { hit = warmed.get(`${new URL(url).pathname}|${range}`); } catch { /* keep miss */ } }
     if (hit) {
       const bytes = await hit;
       if (bytes && bytes.byteLength) return { data: bytes };
@@ -116,11 +118,14 @@ export function createLoaderFromManifest(manifest, baseUrl, open = null, warmed 
         // One in-flight read per tile (the two ground sources ask for the same tile):
         // concurrent requests share it instead of each starting its own range reads.
         pending = (async () => {
-          const result = await readerFor(archive.file).getZxy(parsed.z, parsed.x, parsed.y, signal);
+          // Detach the first caller's abort signal: other consumers of this shared read
+          // must not be cancelled when one view's request is aborted.
+          const result = await readerFor(archive.file).getZxy(parsed.z, parsed.x, parsed.y);
           return result?.data ? toArrayBuffer(result.data) : new ArrayBuffer(0);
         })();
         inflight.set(key, pending);
-        pending.catch(() => inflight.delete(key));
+        const settle = () => { if (inflight.get(key) === pending) inflight.delete(key); };
+        pending.then(settle, settle);
       }
       const data = await pending;
       return data.slice(0);

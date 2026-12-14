@@ -134,6 +134,7 @@ const readEarly = async (plain, signal) => {
   return isTile(path) && notTile(data) ? new ArrayBuffer(0) : data;
 };
 let routeStopData = { type: 'FeatureCollection', features: [] };
+let pruneCounter = 0;
 const readRouteStops = routeStopSource(new URL('../../data/route-stops.geojson', import.meta.url));
 let stopRequest = 0;
 let stopStatus = '';
@@ -146,11 +147,12 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
   // instead of waiting for a fresh archive read to resolve the same tile (#297).
   const warmed = typeof window !== 'undefined' ? window.__pmtilesEarly?.[path] : null;
   if (warmed && isTile(path)) {
-    const data = await warmed;
-    if (data) {
+    const data = await warmed.catch(() => null);
+    if (data?.byteLength) {
       const buf = data instanceof ArrayBuffer ? data : data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
       return { data: buf.slice(0) };
     }
+    // Empty or failed warm-up: fall through to the loader and its tile-cache fallback below.
   }
   if (typeof pmtilesLoader !== 'undefined' && pmtilesLoader && isTile(path)) {
     let data;
@@ -166,8 +168,11 @@ maplibregl.addProtocol('early', async ({ url }, abort) => {
       try {
         const cache = await caches.open('sheets-tiles-v3');
         await cache.put(plain, new Response(data));
-        const keys = await cache.keys();
-        for (const old of keys.slice(0, Math.max(0, keys.length - 3000))) await cache.delete(old);
+        pruneCounter += 1;
+        if (pruneCounter % 50 === 0) {
+          const keys = await cache.keys();
+          for (const old of keys.slice(0, Math.max(0, keys.length - 3000))) await cache.delete(old);
+        }
       } catch { /* Cache Storage can be unavailable or full; the downloaded tile still works. */ }
     }
     return { data };
