@@ -1808,7 +1808,17 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     // While another bar's line is picked this bar keeps its letters, so no bar is left unlabelled;
     // the name itself is written once. Alone under a bar, the letters move up into the name's row.
     n.railOthers = set.filter((x) => x !== n && x.mark === n.mark).flatMap((x) => x.railAlt);
-    n.bare = n.anchor.startsWith('bottom') ? n.letters : n.letters.map((l) => ({ ...l, at: [l.at[0], n.box[1] + r] }));
+    // The bare row is this placement's letters moved up into the name's row, across the
+    // text itself. Only keep that move where the row clears the text (with its halo):
+    // otherwise the letters stay under the text, where the name was scored with them.
+    // A chip never covers its own name's glyphs (#445: the G chip over "CO").
+    n.bare = n.anchor.startsWith('bottom') ? n.letters : (() => {
+      const moved = n.letters.map((l) => ({ ...l, at: [l.at[0], n.box[1] + r] }));
+      const tall = n.box[3] - n.box[1] - (2 * r + 5);
+      const text = [n.box[0] - 2, n.box[1] - 2, n.box[2] + 2, n.box[1] + tall + 2];
+      const over = moved.some((l) => l.at[0] + r > text[0] && l.at[0] - r < text[2] && l.at[1] + r > text[1] && l.at[1] - r < text[3]);
+      return over ? n.letters : moved;
+    })();
   }
   // A picked route reads whole on every sheet: a name set on a route's street has a second
   // place, off that route, which the page shows while that route is picked (style.js, name).
