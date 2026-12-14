@@ -3162,7 +3162,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
   const separated = [];
   let tidiedN = 0;
-  const tidied = (list) => { const out = unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim); dump451(`tidied${++tidiedN}`, out); return out; };
+  const tidied = (list) => { const n = ++tidiedN; let o = noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join), guides: guidePaths }); dump451(`t${n}-noded`, o); o = unringed(o, ring); dump451(`t${n}-unringed`, o); o = unslivered(o, 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides); dump451(`t${n}-unslivered`, o); o = unlooped(o, SIZES.busSlim, SIZES.busSpeck); dump451(`t${n}-unlooped`, o); o = unjogged(o, 3 * SIZES.busSlim); dump451(`t${n}-unjogged`, o); return o; };
   // TEMP #451 stage dump (remove before merge): which stage first puts a route on a fault piece.
   const dump451 = (stage, list) => {
     if (!process.env.RTD451) return;
