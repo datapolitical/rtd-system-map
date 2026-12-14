@@ -1521,6 +1521,19 @@ test('a turnaround whose own path runs against rail is drawn as a sweep beside i
   assert.deepEqual([held.path[0], held.path.at(-1)], [bow[0], bow.at(-1)], 'its corners stay put');
 });
 
+test('a turnaround beside rail keeps its own path when the only clear sweep would stray beyond the bound (#516)', () => {
+  // Same bow and rail as the test above, but the clearance the caller asks for is
+  // what the first passage allows only within `clear` of itself; demanding stand-off
+  // beyond that must not move the line onto ground it never runs on (FreeRide at
+  // Union, displaced 57 m by the unbounded fallback).
+  const bow = [[0, 0], [-60, -5], [-95, 20], [-100, 50], [-95, 80], [-60, 105], [0, 100]];
+  const pair = () => [st(bow), st([[0, 0], [0, 100]])];
+  const rail = (p) => Math.abs(p[0] + 108);
+  const [kept] = arced(pair(), rail, 20, 3);
+  const off = Math.max(...kept.path.map((p) => nearest(bow, p).d));
+  assert.ok(off <= 3, `drawn within ${off.toFixed(1)} px of where it runs, not swept ${off.toFixed(1)} px away`);
+});
+
 test("a turnaround's bow is drawn tighter where it would run against rail, and a line's lead-in starts from its station, not its tail track's end", () => {
   // A bow from (0,0) round to (0,100) that reaches 120 out; rail runs down x = 125.
   const loop = [st([[0, 0], [60, -10], [120, 50], [60, 110], [0, 100]]), st([[0, 0], [0, 100]])];
