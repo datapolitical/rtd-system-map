@@ -131,7 +131,7 @@ export async function refresh(state, { fetchBytes, decode, now = Date.now(), fet
   next.problem = failed.length ? { feeds: failed, since: state.problem?.since ?? now } : null;
   const changed =
     next.vehicles?.at !== state.vehicles?.at ||
-    next.alerts?.at !== state.alerts?.at ||
+    JSON.stringify(next.alerts?.list ?? null) !== JSON.stringify(state.alerts?.list ?? null) ||
     JSON.stringify(next.problem?.feeds ?? null) !== JSON.stringify(state.problem?.feeds ?? null);
   if (changed) next.seq = (state.seq ?? 0) + 1;
   return next;
@@ -218,19 +218,24 @@ export const message = (state, kind) => ({
 export function deltaMessage(prev, next) {
   const prevById = new Map((prev.vehicles?.list ?? []).map((r) => [r[0], r]));
   const changed = [];
+  const seenOnly = []; // [id, at]: only the report time moved — the rider sees the same vehicle (#544)
   const seen = new Set();
   for (const row of next.vehicles?.list ?? []) {
     seen.add(row[0]);
     const old = prevById.get(row[0]);
-    if (!old || JSON.stringify(old) !== JSON.stringify(row)) changed.push(row);
+    if (!old || JSON.stringify(old) !== JSON.stringify(row)) {
+      const timeOnly = old && old.length === row.length && old.every((v, i) => i === 7 || v === row[i]);
+      if (timeOnly) seenOnly.push([row[0], row[7]]);
+      else changed.push(row);
+    }
   }
   const gone = [...prevById.keys()].filter((id) => !seen.has(id));
   const m = {
     v: SCHEMA, kind: 'update', seq: next.seq, at: next.at,
-    vehiclesAt: next.vehicles?.at ?? 0, changed,
+    vehiclesAt: next.vehicles?.at ?? 0, changed, ...(seenOnly.length ? { seen: seenOnly } : {}),
     ...(gone.length ? { gone } : {}),
   };
-  if (next.alerts?.at !== prev.alerts?.at) m.alerts = next.alerts;
+  if (JSON.stringify(next.alerts?.list ?? null) !== JSON.stringify(prev.alerts?.list ?? null)) m.alerts = next.alerts;
   if (JSON.stringify(next.problem ?? null) !== JSON.stringify(prev.problem ?? null)) m.problem = next.problem;
   return m;
 }
@@ -247,6 +252,7 @@ export function applyMessage(current, m) {
   const byId = new Map((current.vehicles?.list ?? []).map((r) => [r[0], r]));
   for (const id of m.gone ?? []) byId.delete(id);
   for (const row of m.changed ?? []) byId.set(row[0], row);
+  for (const [id, at] of m.seen ?? []) { const r = byId.get(id); if (r) byId.set(id, r.map((v, i) => (i === 7 ? at : v))); }
   return {
     seq: m.seq, at: m.at,
     vehicles: { at: m.vehiclesAt, list: [...byId.values()] },

@@ -26,6 +26,18 @@ test('snapshot then deltas equals the full state, incl. removals and alerts-vers
   assert.equal(cur.seq, 3);
 });
 
+test('timestamp-only churn is a seen ping, and alert content (not its timestamp) versions alerts', () => {
+  const s1 = state(1, 100, [row('a', -105, 100), row('b', -104, 100)]);
+  const s2 = state(2, 110, [row('a', -105, 110), row('b', -104.005, 110)], alerts(999)); // a: time only; alerts same list, newer stamp
+  const d = deltaMessage(s1, s2);
+  assert.deepEqual(d.changed.map((r) => r[0]), ['b']);
+  assert.deepEqual(d.seen, [['a', 110]]);
+  assert.ok(!('alerts' in d), 'same alert content is not resent for a new feed timestamp');
+  const cur = applyMessage(applyMessage(null, message(s1, 'snapshot')), d);
+  assert.deepEqual(Object.fromEntries(cur.vehicles.list.map((r) => [r[0], r]))['a'], row('a', -105, 110), 'seen refreshes the report time only');
+  assert.equal(cur.alerts.at, 100, 'page keeps the alerts it has');
+});
+
 test('a seq gap (missed message) cannot be applied: null forces snapshot resync', () => {
   const s1 = state(1, 100, [row('a', -105, 100)]);
   const s3 = state(3, 120, [row('a', -105.02, 120)]);
