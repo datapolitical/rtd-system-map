@@ -1623,6 +1623,37 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
   // A far end too near the hub to be named on its own is left to the hub's name, so the hub's row
   // carries that line's letter (the B, whose far end at Westminster is a few px out, #168).
   const farLines = (m) => new Set([...farOf].filter(([, x]) => (x.m === m && x.named) || (m.hub && !x.named)).map(([route]) => route));
+  // A neighbouring far end's chip is held to its station in fixed pixels, centred on the
+  // station (drawSheet's `held`), so on the whole district it sweeps as the ground shrinks
+  // toward the rested zoom, exactly as a name's text does (#682: the G chip, centred on its
+  // station, over the final O of a neighbouring name). Neither side tested the other: name
+  // scoring judged hits at this sheet's zoom, and the chip is not in any name's box. Predict
+  // those discs here — one per letter of each far end's row, centred on its station as
+  // drawn, or on its pointing place where the name points — and cost a candidate whose swept
+  // text box meets one. The chip and its station never move; the name moves or drops.
+  const chipDiscs = [];
+  if (sheet.whole) for (const om of marks) {
+    if (!farLines(om).size) continue;
+    const omBars = om.bars ?? [{ ends: om.ends, ending: [] }];
+    const omAgain = (b) => dist(lerp(b.ends[0], b.ends[1], 0.5), lerp(om.ends[0], om.ends[1], 0.5)) >= SIZES.nameAgain;
+    for (const [bi, bar] of omBars.entries()) {
+      if (bi && !omAgain(bar)) continue;
+      const ending = (bi ? bar.ending : omBars.filter((b, i) => !i || !omAgain(b)).flatMap((b) => b.ending))
+        .filter((l) => farLines(om).has(l.route));
+      if (!ending.length) continue;
+      let centre = lerp(bar.ends[0], bar.ends[1], 0.5);
+      let pointed = false;
+      if (keepIn && farOnly && (centre[0] > keepIn[2] || centre[0] < keepIn[0])) {
+        const side = centre[0] > keepIn[2] ? 1 : -1;
+        const paths = lines.filter((l) => farLines(om).has(l.route)).flatMap((l) => l.paths);
+        const edgeX = side > 0 ? keepIn[2] : keepIn[0];
+        const at = crossingX(paths, edgeX + side * SIZES.namePointer.reach, centre) ?? crossingX(paths, edgeX, centre);
+        if (at) { centre = at; pointed = true; }
+      }
+      const base = pointed ? centre : pinOf(centre, String(om.lines ?? '').split(' '));
+      ending.forEach((l, i) => chipDiscs.push({ mark: om, base, at: [base[0] + (i - (ending.length - 1) / 2) * (2 * r + 2), base[1]] }));
+    }
+  }
   // Place ordinary names first; conditional names must not reserve their room.
   for (const conditional of [false, true]) for (const m of [...marks].sort((a, b) => rank(a) - rank(b) || a.id - b.id)) for (const [bi, bar] of (m.bars ?? [{ ends: m.ends, ending: [] }]).entries()) {
     const mid = lerp(bar.ends[0], bar.ends[1], 0.5);
@@ -1728,7 +1759,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     // drawing's own cost, before the preference below, so the chooser compares like with like.
     const options = new Map();
     const betterOption = (a, b) => !b || a.railHits < b.railHits
-      || (a.railHits === b.railHits && (a.hits < b.hits || (a.hits === b.hits && a.score < b.score)));
+      || (a.railHits === b.railHits && (a.hits < b.hits || (a.hits === b.hits && ((a.chipHits ?? 0) < (b.chipHits ?? 0) || ((a.chipHits ?? 0) === (b.chipHits ?? 0) && a.score < b.score)))));
     // Hard constraints first: no rail ink, then no name collision. The side chosen across
     // zooms is then a strong bias carried in the score (SIDE_COST on any other side), not
     // an absolute: a clear opposite side wins where the chosen one is heavily obstructed
@@ -1738,6 +1769,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     const betterPlacement = (a, b) => {
       if (a.railHits !== b.railHits) return a.railHits < b.railHits;
       if (a.hits !== b.hits) return a.hits < b.hits;
+      if ((a.chipHits ?? 0) !== (b.chipHits ?? 0)) return (a.chipHits ?? 0) < (b.chipHits ?? 0);
       if (a.pref !== b.pref) {
         if (a.score !== b.score) return a.score < b.score;
         return a.pref;
@@ -1805,7 +1837,25 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
           const swept = [Math.min(words[0], atLowest[0]) - air, Math.min(words[1], atLowest[1]) - air,
             Math.max(words[2], atLowest[2]) + air, Math.max(words[3], atLowest[3]) + air];
           const railHits = sheet.whole && pointer ? inkedClear(swept, 4) : 0;
-          const rawScore = hits * 1000 + (pointer ? inkedClear(box) : inked(box)) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
+          // Another far end's held chip at swept scale (#682): in sheet pixels at the lowest
+          // zoom the disc's centre stands (at-base)/lowestScale from its station — its held
+          // offset does not shrink with the ground — and its radius is r/lowestScale. The
+          // candidate's own swept text box (about its pin, as a picked stop's room is) must
+          // stay clear of it; the depth of a meeting grades how badly it is covered.
+          let chipHits = 0, chipCover = 0;
+          if (chipDiscs.length) {
+            const pinLow = words.map((v, i) => pin[i % 2] + (v - pin[i % 2]) / lowestScale);
+            const chipSwept = [Math.min(words[0], pinLow[0]) - air, Math.min(words[1], pinLow[1]) - air,
+              Math.max(words[2], pinLow[2]) + air, Math.max(words[3], pinLow[3]) + air];
+            const rad = r / lowestScale;
+            for (const d of chipDiscs) {
+              if (d.mark === m) continue;
+              const centre = d.at.map((v, i) => d.base[i % 2] + (v - d.base[i % 2]) / lowestScale);
+              const gap = Math.hypot(Math.max(chipSwept[0] - centre[0], 0, centre[0] - chipSwept[2]), Math.max(chipSwept[1] - centre[1], 0, centre[1] - chipSwept[3]));
+              if (gap < rad) { chipHits++; chipCover += rad - gap; }
+            }
+          }
+          const rawScore = hits * 1000 + chipHits * 1000 + chipCover * 10 + (pointer ? inkedClear(box) : inked(box)) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
           const score = rawScore + (pref && anchor !== pref ? SIDE_COST : 0);
           // The text stands clear of the arrow, which sits level with its first row.
           const tx = at[0] - pointer * arrowRoom;
@@ -1813,15 +1863,15 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
           // Where the wider drawing named it, and it still fits there: clear of everything above,
           // of every drawn bus street for as long as the drawing is on screen, within
           // `nameBarNear` px of its bar, and across no drawn line or bus street from it (#511).
-          let keep = Boolean(was) && anchor === was && !extra && hits === 0 && railHits === 0 && !strays && hardInk(box) === 0 && spill(box) === 0
+          let keep = Boolean(was) && anchor === was && !extra && hits === 0 && chipHits === 0 && railHits === 0 && !strays && hardInk(box) === 0 && spill(box) === 0
             && under(box, pin, minor).every((x) => !x.n);
           if (keep) {
             const link = barLink(bar.ends, box);
             keep = link.gap <= SIZES.nameBarNear && !across(link);
           }
-          const candidate = { text, score, rawScore, railHits, hits, box, textBox: [x0, y0, x0 + w, y0 + tall], anchor, tall, extraScore, arrow, keep, pref: Boolean(pref && anchor === pref), reach, dist: Math.hypot(at[0] - c[0], at[1] - c[1]), offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
+          const candidate = { text, score, rawScore, railHits, hits, chipHits, box, textBox: [x0, y0, x0 + w, y0 + tall], anchor, tall, extraScore, arrow, keep, pref: Boolean(pref && anchor === pref), reach, dist: Math.hypot(at[0] - c[0], at[1] - c[1]), offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
           if (!extra && !self) {
-            const option = { anchor, railHits, hits, score: rawScore, reach, dist: candidate.dist };
+            const option = { anchor, railHits, hits, chipHits, score: rawScore, reach, dist: candidate.dist };
             if (betterOption(option, options.get(anchor))) options.set(anchor, option);
           }
           if (!best || betterPlacement(candidate, best)) best = candidate;
@@ -1851,8 +1901,9 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     };
     const best = choose();
     // Where every station is named, a name gives way only to another name; where they are
-    // not, it also gives way to lines.
-    if (!must && (best.hits || (minor && best.score >= SIZES.nameCrowd))) continue;
+    // not, it also gives way to lines. A name whose glyphs a neighbouring chip would cover
+    // at the rested zoom gives way either way (#682).
+    if (!must && (best.hits || best.chipHits || (minor && best.score >= SIZES.nameCrowd))) continue;
     const finish = (b) => {
       const justify = b.anchor.includes('left') ? 'left' : b.anchor.includes('right') ? 'right' : 'center';
       // The letters stand under the text, not the arrow.
@@ -1862,7 +1913,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
       const letters = row.map((l, i) => ({ route: l.route, color: l.color, ink: inkOn(l.color), at: [left + r + i * (2 * r + 2), b.box[1] + b.tall + 3 + r] }));
       // The arrow turns to the end itself, clockwise from east in degrees, as MapLibre turns an icon.
       const arrow = b.arrow && { at: b.arrow, turn: Math.round((Math.atan2(mid[1] - b.arrow[1], mid[0] - b.arrow[0]) * 180) / Math.PI) };
-      const result = { text: b.text, box: b.box, textBox: b.textBox, anchor: b.anchor, offset: b.offset, justify, letters, arrow, hits: b.hits,
+      const result = { text: b.text, box: b.box, textBox: b.textBox, anchor: b.anchor, offset: b.offset, justify, letters, arrow, hits: b.hits, chipHits: b.chipHits,
         ...(pref && b.anchor !== pref ? { sideWhy: `the side chosen across zooms (${pref}) is not clear here; placed ${b.anchor}` } : {}) };
       return result;
     };
@@ -1924,7 +1975,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
       const clash = (box) => moved.filter((b) => touch(box, b)).length;
       const alt = n.retry((box) => 60 * covers(box, pts) + 1000 * (clash(box) + stopHits(box, stopPoints)));
       const after = covers(alt.box, pts) + stopHits(alt.box, stopPoints);
-      if (alt.hits || clash(alt.box) || stopHits(alt.box, stopPoints) || after >= before / 2 || (alt.anchor === n.anchor && alt.text === n.text && alt.offset.every((v, i) => v === n.offset[i]))) { n.left.push(route); continue; }
+      if (alt.hits || alt.chipHits || clash(alt.box) || stopHits(alt.box, stopPoints) || after >= before / 2 || (alt.anchor === n.anchor && alt.text === n.text && alt.offset.every((v, i) => v === n.offset[i]))) { n.left.push(route); continue; }
       const same = n.alts.find((a) => a.anchor === alt.anchor && a.text === alt.text && a.offset.every((v, i) => v === alt.offset[i]));
       if (same) same.routes.push(route);
       else { const { hits, ...kept } = alt; n.alts.push({ routes: [route], ...kept }); }

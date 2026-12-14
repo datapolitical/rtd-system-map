@@ -2386,6 +2386,49 @@ test('a district name wraps without losing words when its halo would sweep over 
   assert.deepEqual(names(marks, lines, [], whole, streets), first, 'the same inputs give the same placements');
 });
 
+test('on the whole district a name moves or drops where a neighbouring end chip sweeps onto it (#682)', () => {
+  // The rested whole-district camera is closer-out than the sheet is drawn at: the ground
+  // shrinks toward each station while the name and a neighbouring end station's held chip
+  // stay fixed-size, so a name clear of that chip at build zoom can have its glyphs covered
+  // there. The chip and its station never move; the name gives way.
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const routes = all([
+    line({ mode: 'rail', route: 'W', color: '#009DAA', slot: 0 }, [ll(300, 150), ll(0, 0)]),
+    line({ mode: 'rail', route: 'G', color: '#F6B221', slot: 0 }, [ll(300, 150), ll(42, -49)]),
+  ]);
+  const lines = railLines(routes, whole);
+  const marks = stationMarks(all([
+    point({ id: 1, name: 'Hub Station', served: true, hub: true, lines: 'W G' }, ll(300, 150)),
+    point({ id: 2, name: 'Elmwood CO Government-North', served: true, lines: 'W', end: true }, ll(0, 0)),
+    point({ id: 3, name: 'Orchard Ridge / Ward Road', served: true, lines: 'G', end: true }, ll(42, -49)),
+  ]), lines, whole);
+  const P = (pts) => pts.map(([x, y]) => [o[0] + x, o[1] + y]);
+  // Bus streets west and south of the first station leave it only the north side, toward the
+  // neighbouring end station — the way the real name is forced by its lines and streets.
+  const streets = [
+    { cls: 'c15', routes: '5', path: P([[-70, -130], [-70, 90]]) },
+    { cls: 'c15', routes: '5', path: P([[-170, 42], [150, 42]]) },
+  ];
+  const set = names(marks, lines, [], whole, streets);
+  const other = set.find((n) => n.mark.id === 3);
+  assert.ok(other?.letters.some((l) => l.route === 'G'), 'the neighbouring end station keeps its chip');
+  assert.deepEqual(other.at.map((v, i) => Math.round(v - o[i % 2])), [42, -49], 'the neighbouring station does not move');
+  const victim = set.find((n) => n.mark.id === 2);
+  if (!victim) return;
+  const r = SIZES.nameLetter[whole.id];
+  const centre = other.at;
+  const gapTo = (box) => Math.hypot(Math.max(box[0] - centre[0], 0, centre[0] - box[2]), Math.max(box[1] - centre[1], 0, centre[1] - box[3]));
+  assert.ok(gapTo(victim.textBox) > r, 'control: clear of the chip at the sheet zoom it is drawn at');
+  const scale = 2 ** (LOWEST - whole.zoom);
+  const low = victim.textBox.map((v, i) => victim.at[i % 2] + (v - victim.at[i % 2]) / scale);
+  const air = 2 / scale;
+  const swept = [Math.min(victim.textBox[0], low[0]) - air, Math.min(victim.textBox[1], low[1]) - air,
+    Math.max(victim.textBox[2], low[2]) + air, Math.max(victim.textBox[3], low[3]) + air];
+  assert.ok(gapTo(swept) > r / scale, 'the name moves or drops: its swept text box stays clear of the neighbouring chip disc at swept scale');
+});
+
 test('district rail exclusions cover the corridor without changing its real geometry', () => {
   const whole = SHEETS.find((s) => s.whole), next = SHEETS.find((s) => s.opens);
   const origin = toPx([-105, 39.75], whole.zoom);
