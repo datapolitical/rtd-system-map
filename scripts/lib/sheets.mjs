@@ -2198,6 +2198,9 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       const cover = new Map();
       const ptsByRoute = new Map();
       for (const o of dropped) for (const route of String(o.st.routes).split(' ')) {
+        // Without a source guide for this route the ordinary pooled carry stands
+        // (the guide branches above likewise fire only with guidance).
+        if (guides && !guides.has(route)) continue;
         const pts = ptsByRoute.get(route) ?? [];
         for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= coverReach) pts.push(hit.along); }
         ptsByRoute.set(route, pts);
