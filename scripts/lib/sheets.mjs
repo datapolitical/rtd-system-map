@@ -3166,10 +3166,11 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   let tidiedN = 0;
   const tidied = (list) => { const n = ++tidiedN; let o = noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join), guides: guidePaths }); dump451(`t${n}-noded`, o); o = unringed(o, ring); dump451(`t${n}-unringed`, o); o = unslivered(o, 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides); dump451(`t${n}-unslivered`, o); o = unlooped(o, SIZES.busSlim, SIZES.busSpeck); dump451(`t${n}-unlooped`, o); o = unjogged(o, 3 * SIZES.busSlim); dump451(`t${n}-unjogged`, o); return o; };
   // TEMP #451 stage dump (remove before merge): which stage first puts a route on a fault piece.
+  // Reach is 1500 m: on the widest sheets 300 m is under a pixel and the dump would miss the piece.
   const dump451 = (stage, list) => {
     if (!process.env.RTD451) return;
     for (const s of JSON.parse(process.env.RTD451)) {
-      const at = toPx(s.at, sheet.zoom), reach = 300 * perMetre;
+      const at = toPx(s.at, sheet.zoom), reach = 1500 * perMetre;
       for (const st of list) if (String(st.routes).split(/[ ,]+/).includes(s.route) && st.path.some((p) => dist(p, at) <= reach))
         console.log(`DUMP451 sheet=${sheet.id} stage=${stage} route=${s.route} routes=${st.routes} len=${Math.round(length(st.path) / perMetre)}m near=${s.name}`);
     }
