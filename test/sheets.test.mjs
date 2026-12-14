@@ -1608,6 +1608,20 @@ test('a weight gathered at a corner is not handed on down a route, and not taken
   assert.equal(split.find((s) => s.routes === '1 2 3').cls, 'c30');
 });
 
+test('a route number is not set on a tight bend, and one on a hall is not the hall\'s label (#597)', () => {
+  const empty = { routes: all([]), stations: all([]), stops: null };
+  const labels = (data) => drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus-label');
+  // A street that turns a right angle at the middle, where its one number would be set: no label.
+  const corner = line({ mode: 'bus', cls: 'c15', routes: '72', n: 1, hw: 15, zoom: 'near' }, [at3(0, 0), at3(0, 80), at3(80, 80)]);
+  assert.equal(labels({ ...empty, streets: all([corner]), terminals: null }).length, 0, 'the only number on the street is not wrapped round its corner');
+  // A straight street beside a hall, with the room's floor above it where its number would sit.
+  const room = hall(1, [at3(50, -36), at3(150, -36), at3(150, -4), at3(50, -4)]);
+  const beside = line({ mode: 'bus', cls: 'c15', routes: '1', n: 1, hw: 15, zoom: 'near' }, [at3(0, 0), at3(200, 0)]);
+  assert.equal(labels({ ...empty, streets: all([beside]), terminals: all([room]) }).length, 0, 'the number stays off the hall');
+  // On open ground the same street still names its route.
+  assert.equal(labels({ ...empty, streets: all([beside]), terminals: null }).length, 1);
+});
+
 test('a list too long for one row is stacked in two beside a straight street, turned the way the street runs', async () => {
   const { stacked } = await import('../scripts/lib/sheets.mjs');
   const { sheetStyle } = await import('../public/js/sheets/style.js');
