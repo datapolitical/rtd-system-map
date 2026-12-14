@@ -66,7 +66,8 @@ export function modelSection(mr) {
   return `<h2>Model step (weekly)</h2><p class=dim>Found by a model, counted only when a second call agreed.</p>`
     + `<table class=tbl><tr><th>Critique: fixes a second call confirmed</th><td>${fixes.length ? fixes.map((f) => `${esc(f.claim)} <span class=dim>(${esc(f.view)})</span>`).join('<br>') : 'none'}</td></tr>`
     + `<tr><th>Journey questions answered right</th><td>${Object.keys(by).length ? Object.entries(by).map(([t, b]) => `${esc(t)}: ${b.right} of ${b.n}`).join('; ') : 'none asked'}</td></tr>`
-    + `<tr><th>trace-wrong (same wrong answer twice)</th><td>${(mr.traceWrong ?? []).length ? mr.traceWrong.map((w) => `${esc(w.question)} answered "${esc(w.answer)}", the data says "${esc(w.truth)}" <span class=dim>(${esc(w.theme)} ${esc(w.view)})</span>`).join('<br>') : 'none'}</td></tr></table>`;
+    + `<tr><th>trace-wrong (same wrong answer twice)</th><td>${(mr.traceWrong ?? []).length ? mr.traceWrong.map((w) => `${esc(w.question)} answered "${esc(w.answer)}", the data says "${esc(w.truth)}" <span class=dim>(${esc(w.theme)} ${esc(w.view)})</span>`).join('<br>') : 'none'}</td></tr>`
+    + `<tr><th>Rubric rows this judge may score</th><td>${mr.rubric?.trusted?.length ? mr.rubric.trusted.map(esc).join(', ') : `none: ${esc(mr.rubric?.note ?? 'uncalibrated')}`}</td></tr></table>`;
 }
 
 export async function buildReport(run, { rates = {}, calls = null, origin = process.env.RTD_SITE_URL ?? '', perKind = 5, now = new Date() } = {}) {
