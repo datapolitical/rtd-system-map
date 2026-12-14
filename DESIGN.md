@@ -3451,10 +3451,17 @@ on iOS first supported in 16.4.
 If the map's startup module fails, the loading sketch stops and the status
 line says so. A parse error means the browser is too old to run the map, so
 the line asks the rider to update their device or open the map on a newer
-one; any other failure asks the rider to reload. The choice follows the
-failure itself, never the user-agent version, so it covers any browser too
-old to parse the bundle, not only older iOS. A different vendor build for
-iOS 15 would still need device verification (#275).
+one. A browser with no WebGL (or one whose WebGL context creation fails,
+MapLibre's `GPUInitializationError`) gets a different message (#548): the map
+needs WebGL (graphics acceleration), and a reload will not give it one, so
+the line says to turn on hardware acceleration, update the browser or open
+the map in another browser, and links to RTD's own schedules on RTD's site,
+which still work there. Any other failure asks the rider to reload, as does
+a WebGL context lost mid-session: the browser had WebGL, MapLibre tries to
+restore the context, and the reload advice shows until it does. The choice
+follows the failure itself, never the user-agent version, so it covers any
+browser too old to parse the bundle, not only older iOS. A different vendor
+build for iOS 15 would still need device verification (#275).
 
 ## Installed on a phone
 

@@ -7,11 +7,12 @@ import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-hando
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
+import { watchWebglContext } from './startup.js';
 
 // Modules the first frame does not need (load speed, Principle 2): they load
 // after sheetsready, or on first use, and every control awaits them. Only
 // what the opening view draws — maplibre, style.js (and its zoomin/color),
-// fit, drawing-handoff, route-stops, keepout, view — stays static and
+// fit, drawing-handoff, route-stops, keepout, view, startup — stays static and
 // preloaded. pick/say/live-phrases are tap-time words; address is read at
 // once below but its file is tiny and share links must open exactly; faults
 // observes only, so it starts after the first frame; locate's button waits
@@ -249,6 +250,10 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
+// A WebGL context lost mid-session is not the no-WebGL startup failure (#548): the
+// browser had WebGL, MapLibre tries to restore the context, and while it is gone
+// the reload advice shows in #map-error (startup.js). Restored, it hides again.
+watchWebglContext(map, document.querySelector('#map-error'));
 // Self-reported faults (#305): observe only, never touch the drawing. Off
 // with ?faults=off; otherwise at most one report per kind per page load.
 // Load speed: faults.js loads after sheetsready (it observes only, so a
