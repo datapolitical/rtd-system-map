@@ -158,7 +158,8 @@ function mapStyle(t, only = null) {
   style.sources[KEEPOUT_SOURCE] = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
   style.layers.push(keepoutLayer(['Overpass Medium']));
   // Landmark names come before every other symbol layer, so they are placed last and give way (zoomin.js).
-  withLandmarks(style, PALETTES[t], t);
+  // The last tier opens at the deepest sheet's own zoom (16), never past the map's maxZoom (16.6).
+  withLandmarks(style, PALETTES[t], t, SHEETS.at(-1).zoom);
   const live = liveView?.styleParts(t, style.layers);
   if (live) {
     Object.assign(style.sources, live.sources);

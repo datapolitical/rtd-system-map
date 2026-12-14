@@ -1,0 +1,274 @@
+[
+  {
+    "place": "Denver International Airport",
+    "tier": 1,
+    "zoom": 16,
+    "theme": "light",
+    "file": "png/airport-light-z16.png",
+    "center": [
+      -104.67487,
+      39.84952
+    ],
+    "ms": 4698,
+    "errors": [],
+    "hash": "#16/39.84952/-104.67487",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "landmarkHits": [
+      {
+        "layer": "landmark-1-16",
+        "name": "Denver International Airport",
+        "tier": 1
+      }
+    ],
+    "targetHits": [
+      {
+        "layer": "landmark-1-16",
+        "name": "Denver International Airport",
+        "tier": 1
+      }
+    ],
+    "live": "off",
+    "reading": "Clean. Tan italic over pale terminal roads; halo keeps glyphs intact, no road/line crosses a letter. Smaller and warmer than the Denver Airport station name and route ink below; does not dominate.",
+    "verdict": "pass: no strike-through, does not dominate"
+  },
+  {
+    "place": "Denver International Airport",
+    "tier": 1,
+    "zoom": 16,
+    "theme": "dark",
+    "file": "png/airport-dark-z16.png",
+    "center": [
+      -104.67487,
+      39.84952
+    ],
+    "ms": 2978,
+    "errors": [],
+    "hash": "#16/39.84952/-104.67487",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "landmarkHits": [
+      {
+        "layer": "landmark-1-16",
+        "name": "Denver International Airport",
+        "tier": 1
+      }
+    ],
+    "targetHits": [
+      {
+        "layer": "landmark-1-16",
+        "name": "Denver International Airport",
+        "tier": 1
+      }
+    ],
+    "live": "off",
+    "reading": "Clean. Pale-gold italic on dark ground reads at once; the dark road behind passes under the halo, no strike through glyphs. Station name/line A stay dominant.",
+    "verdict": "pass: no strike-through, does not dominate"
+  },
+  {
+    "place": "Elitch Gardens",
+    "tier": 3,
+    "zoom": 16.6,
+    "theme": "light",
+    "file": "png/elitch-light-z16.6.png",
+    "center": [
+      -105.01023,
+      39.75171
+    ],
+    "ms": 4057,
+    "errors": [],
+    "hash": "#16.6/39.75171/-105.01023",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "landmarkHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "Elitch Gardens",
+        "tier": 3
+      }
+    ],
+    "targetHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "Elitch Gardens",
+        "tier": 3
+      }
+    ],
+    "live": "off",
+    "reading": "Clean. Name sits over the park water/paths; no casing crosses a glyph (pre-fix shot struck Gar-den-s here). Quiet against Elitch Cir street name; does not dominate.",
+    "verdict": "pass: no strike-through, does not dominate"
+  },
+  {
+    "place": "Elitch Gardens",
+    "tier": 3,
+    "zoom": 16.6,
+    "theme": "dark",
+    "file": "png/elitch-dark-z16.6.png",
+    "center": [
+      -105.01023,
+      39.75171
+    ],
+    "ms": 2481,
+    "errors": [],
+    "hash": "#16.6/39.75171/-105.01023",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "landmarkHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "Elitch Gardens",
+        "tier": 3
+      }
+    ],
+    "targetHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "Elitch Gardens",
+        "tier": 3
+      }
+    ],
+    "live": "off",
+    "reading": "Clean. Gold italic legible on near-black; paths pass behind the halo only. No strike, subordinate to street lettering.",
+    "verdict": "pass: no strike-through, does not dominate"
+  },
+  {
+    "place": "West High School",
+    "tier": 3,
+    "zoom": 16.6,
+    "theme": "light",
+    "file": "png/westhigh-light-z16.6.png",
+    "center": [
+      -104.99527,
+      39.73174
+    ],
+    "ms": 2228,
+    "errors": [],
+    "hash": "#16.6/39.73174/-104.99527",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "landmarkHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "West High School",
+        "tier": 3
+      }
+    ],
+    "targetHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "West High School",
+        "tier": 3
+      }
+    ],
+    "live": "off",
+    "reading": "Clean. Two-line wrap over blank school block; side streets end clear of the glyphs, no strike. Reads as a minor place name beside Galapago/Elati/W 9th street names.",
+    "verdict": "pass: no strike-through, does not dominate"
+  },
+  {
+    "place": "West High School",
+    "tier": 3,
+    "zoom": 16.6,
+    "theme": "dark",
+    "file": "png/westhigh-dark-z16.6.png",
+    "center": [
+      -104.99527,
+      39.73174
+    ],
+    "ms": 2525,
+    "errors": [],
+    "hash": "#16.6/39.73174/-104.99527",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "landmarkHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "West High School",
+        "tier": 3
+      }
+    ],
+    "targetHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "West High School",
+        "tier": 3
+      }
+    ],
+    "live": "off",
+    "reading": "Clean. Same placement, dark ground; letters unbroken, halo visible. Does not dominate.",
+    "verdict": "pass: no strike-through, does not dominate"
+  },
+  {
+    "place": "Sports Authority Field",
+    "tier": 3,
+    "zoom": 16.6,
+    "theme": "light",
+    "file": "png/sportsauthority-light-z16.6.png",
+    "center": [
+      -105.01725,
+      39.74353
+    ],
+    "ms": 2087,
+    "errors": [],
+    "hash": "#16.6/39.74353/-105.01725",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "landmarkHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "Sports Authority Field",
+        "tier": 3
+      }
+    ],
+    "targetHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "Sports Authority Field",
+        "tier": 3
+      }
+    ],
+    "live": "off",
+    "reading": "Held-out tier 3, clean. Three-line wrap beside Mile High Stadium Cir; the rail line passes above/right without touching a glyph. No strike in either theme; subordinate to street/rail ink.",
+    "verdict": "pass: no strike-through, does not dominate"
+  },
+  {
+    "place": "Sports Authority Field",
+    "tier": 3,
+    "zoom": 16.6,
+    "theme": "dark",
+    "file": "png/sportsauthority-dark-z16.6.png",
+    "center": [
+      -105.01725,
+      39.74353
+    ],
+    "ms": 2596,
+    "errors": [],
+    "hash": "#16.6/39.74353/-105.01725",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "landmarkHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "Sports Authority Field",
+        "tier": 3
+      }
+    ],
+    "targetHits": [
+      {
+        "layer": "landmark-3-16",
+        "name": "Sports Authority Field",
+        "tier": 3
+      }
+    ],
+    "live": "off",
+    "reading": "Held-out tier 3, clean. Gold italic legible, rail line clear of the text block. No strike; does not dominate.",
+    "verdict": "pass: no strike-through, does not dominate"
+  }
+]
