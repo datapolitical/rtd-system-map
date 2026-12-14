@@ -1,20 +1,24 @@
 // Live and Go on the screen: the screen suite opens the map with Live off, so nothing in it ever sees a
-// vehicle or an alert. This opens the same page with Live (or Go) on, against REAL data (the local relay,
-// whose feed is RTD's own), and judges by PIXELS:
+// vehicle or an alert. This opens the same page with Network, Live or Go, against REAL data (the local
+// relay or a recorded relay snapshot), and judges by PIXELS:
 //
 //   live-vehicle-off     a vehicle's body ink is not where the feed says the vehicle is (or there is none)
 //   live-vehicle-extra   live ink on the screen that no reported vehicle or alert explains
-//   live-heading-off     a vehicle's pointer ink points away from the bearing the page drew it with
+//   live-heading-off     a vehicle's pointer ink points away from the next stop (or the bearing it drew)
 //   live-alert-off       an alert mark's ink is not where its alert places it (line/stop + the page's offset)
 //   live-dominates       a name's glyphs mostly under alert ink, or too much of the screen inked
 //
-// Nothing is faked: the vehicles and alerts are the relay's. A run can plant faults in the PAGE (a vehicle
-// hidden or moved, an alert moved) to prove each detector catches one; the clean view must raise none.
+// Nothing is faked: the vehicles and alerts are the relay's or a recording of them. A run can plant faults in
+// the PAGE (a vehicle hidden or moved, an alert moved, the old feed-bearing rule for #524) to prove each
+// detector catches one; the clean view must raise none.
 //
 //   npm run dev & npm run dev:live   (needs PORT and LIVE_PORT)
-//   node qa/screen/live.mjs --url http://127.0.0.1:$PORT            real feed: Live at 3 zooms x 2 themes, Go x 2 themes
-//   node qa/screen/live.mjs --url http://127.0.0.1:$PORT --plants   the clean view, then each planted fault
-//   node qa/screen/live.mjs --url http://127.0.0.1:$PORT --pin 524  one named pin's camera and theme
+//   node qa/screen/live.mjs --url http://127.0.0.1:$PORT             real feed: Network, Live and Go, 3 zooms x 2 themes
+//   node qa/screen/live.mjs --url http://127.0.0.1:$PORT --feed      the committed recorded feed, same set (repeatable)
+//   node qa/screen/live.mjs --url http://127.0.0.1:$PORT --feed --plants  the clean view, then each planted fault
+//   node qa/screen/live.mjs --url http://127.0.0.1:$PORT --feed --pin 524 one named pin's camera and theme
+//
+// Record a new fixture from the live relay with `node qa/screen/record-feed.mjs --url http://127.0.0.1:$PORT`.
 //
 // Output under --out (default qa/.scratch/screen/live): per view rider.png, map.png (A, the screen),
 // B.png (labels transparent), L.png (Live's marks on black), P.png (pointers), Z.png (alert marks),
@@ -28,9 +32,20 @@ import { CLASS_COLOURS } from './capture.mjs';
 import { labelLayers, setPass, repaint, findControls } from './inpage.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const VIEWPORT = { w: 402, h: 654, dpr: 3 };
+export const VIEWPORT = { w: 390, h: 844, dpr: 3 };
+const RECORDED_FEED = new URL('./fixtures/live-feed.json', import.meta.url);
 const hex = (c) => `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 const GPU_ARGS = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
+
+/** A recorded relay snapshot (qa/screen/record-feed.mjs), labelled as recorded and kept as sent. */
+export async function loadRecordedFeed(file = RECORDED_FEED) {
+  const doc = JSON.parse(await readFile(file, 'utf8'));
+  const snap = doc?.snapshot;
+  if (doc?.recorded !== true || snap?.v !== 2 || snap.kind !== 'snapshot' || !Array.isArray(snap.vehicles?.list) || !Array.isArray(snap.alerts?.list)) {
+    throw new Error(`${file} is not a recorded Live relay snapshot`);
+  }
+  return { ...doc, file: String(file) };
+}
 
 // Thresholds, each with why it is what it is.
 export const LIVE_T = {
@@ -155,6 +170,28 @@ async function centreOnVehicle() {
   return near.properties.id;
 }
 
+/** Plant the #524 page rule this build replaced: every arrow follows the feed bearing instead of the next stop. */
+function plantLegacyBearing(rows) {
+  const m = window.sheetsMap;
+  const source = m.getSource('live-vehicles');
+  const d = source?.serialize?.().data;
+  if (!d || typeof d !== 'object') return null;
+  const feed = new Map(rows.map(([id, bearing]) => [String(id), bearing]));
+  let hit = 0, changed = 0;
+  const features = d.features.map((f) => {
+    const bearing = feed.get(String(f.properties.id));
+    if (bearing === undefined) return f;
+    hit++;
+    const next = Number.isFinite(bearing) ? bearing : null;
+    if (next === f.properties.bearing) return f;
+    changed++;
+    return { ...f, properties: { ...f.properties, bearing: next ?? 0, headingKnown: next != null } };
+  });
+  if (!changed) return { planted: 'legacy-bearing', vehicles: hit, changed };
+  source.setData({ ...d, features });
+  return { planted: 'legacy-bearing', vehicles: hit, changed };
+}
+
 function keepSources() {
   const m = window.sheetsMap;
   window.__liveOrig = {};
@@ -205,7 +242,7 @@ function near(mask, w, h, dpr, x, y, r) {
  * (alert marks) passes, and the names' C pass. Pure: images and plain data in, findings out.
  * `atOf` maps a vehicle id to its screen point (projected by the page's own camera).
  */
-export function judgeLive({ feed, drawn, atOf, L, P, Z, C, A = null, B = null, classes, zoom, theme, mode, view, knownIds = null }) {
+export function judgeLive({ feed, drawn, atOf, nextOf = null, L, P, Z, C, A = null, B = null, classes, zoom, theme, mode, view, knownIds = null }) {
   const findings = [];
   const { w, h } = L, dpr = VIEWPORT.dpr, W = w / dpr, H = h / dpr;
   const inkL = inkOf(L), inkP = inkOf(P), inkZ = inkOf(Z);
@@ -219,7 +256,7 @@ export function judgeLive({ feed, drawn, atOf, L, P, Z, C, A = null, B = null, c
   const drawnIds = knownIds ?? new Set(drawn.source.vehicles.map((f) => String(f.props.id)));
   // Judged only where the screen can show the whole mark: a mark at the edge is clipped and its ink says nothing.
   const onScreen = (p) => p[0] > 20 && p[0] < W - 20 && p[1] > 20 && p[1] < H - 20;
-  const expected = feed.vehicles.list.map((r) => ({ id: String(r[0]), route: r[1], bearing: r[6], at: atOf.get(String(r[0])) })).filter((v) => v.at && onScreen(v.at) && drawnIds.has(v.id));
+  const expected = feed.vehicles.list.map((r) => ({ id: String(r[0]), route: r[1], bearing: r[6], stop: r[9], at: atOf.get(String(r[0])) })).filter((v) => v.at && onScreen(v.at) && drawnIds.has(v.id));
 
   // Vehicle bodies: every reported vehicle has ink at its point, and every ink blob is a vehicle or an alert.
   for (const v of expected) {
@@ -240,22 +277,28 @@ export function judgeLive({ feed, drawn, atOf, L, P, Z, C, A = null, B = null, c
     }
   }
 
-  // Heading: a drawn vehicle with a known bearing has its pointer on that side.
+  // Heading: a drawn vehicle with a known bearing has its pointer on that side. Where the feed
+  // names a next stop (the recorded fixture's RTD stop point), that direction is what #524 asks
+  // the arrow to show; the page's drawn bearing is judged only when no stop point is available.
   const pointer = blobs(inkP, w, h, dpr);
   for (const [layer, list] of Object.entries(drawn.layers)) {
-    if (!/-tips?$/.test(layer) && layer !== 'live-go-tip') continue;
+    if (!/-tips?(?:-\d+(?:\.\d+)?)?$/.test(layer) && layer !== 'live-go-tip') continue;
     for (const f of list) {
       // A pointer reaches about 15 px past its capsule: nearer the edge than that it can be clipped.
       if (!f.at || f.at[0] < 30 || f.at[0] > W - 30 || f.at[1] < 30 || f.at[1] > H - 30) continue;
       // No pointer is drawn for an unknown heading (headingKnown false, bearing then 0): that is the design.
       if (f.props.headingKnown === false) continue;
-      const bearing = Number(f.props.bearing);
+      const id = String(f.props.id ?? f.props.route);
+      const stopAt = nextOf?.get(String(f.props.id));
+      const bearing = stopAt
+        ? (Math.atan2(stopAt[0] - f.at[0], -(stopAt[1] - f.at[1])) * 180 / Math.PI + 360) % 360
+        : Number(f.props.bearing);
       if (!Number.isFinite(bearing)) continue;
       const nearest = pointer.map((b) => ({ b, d: Math.hypot(b.cx - f.at[0], b.cy - f.at[1]) })).filter((x) => x.d < 30).sort((a, b) => a.d - b.d)[0];
-      if (!nearest) { make('live-heading-off', { target: `pointer ${f.props.id ?? f.props.route}`, text: `vehicle ${f.props.id ?? f.props.route} has a bearing but no pointer ink beside it`, measure: { bearing } }); continue; }
+      if (!nearest) { make('live-heading-off', { target: `pointer ${id}`, text: `vehicle ${id} has a bearing but no pointer ink beside it`, measure: { bearing: Math.round(bearing), basis: stopAt ? 'next stop' : 'drawn bearing' } }); continue; }
       const angle = (Math.atan2(nearest.b.cx - f.at[0], -(nearest.b.cy - f.at[1])) * 180 / Math.PI + 360) % 360; // clockwise from north
       const diff = Math.abs(((angle - bearing + 540) % 360) - 180);
-      if (diff > LIVE_T.headingDeg) make('live-heading-off', { target: `pointer ${f.props.id ?? f.props.route}`, text: `vehicle ${f.props.id ?? f.props.route}'s pointer is at ${Math.round(angle)}° but its bearing is ${Math.round(bearing)}°`, measure: { angle: Math.round(angle), bearing: Math.round(bearing), diff: Math.round(diff) } });
+      if (diff > LIVE_T.headingDeg) make('live-heading-off', { target: `pointer ${id}`, text: `vehicle ${id}'s pointer is at ${Math.round(angle)}° but its ${stopAt ? 'next stop' : 'bearing'} is ${Math.round(bearing)}°`, measure: { angle: Math.round(angle), bearing: Math.round(bearing), diff: Math.round(diff), basis: stopAt ? 'next stop' : 'drawn bearing' } });
     }
   }
 
@@ -277,8 +320,12 @@ export function judgeLive({ feed, drawn, atOf, L, P, Z, C, A = null, B = null, c
       const under = (m, x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const q = (y + dy) * w + (x + dx); if (q >= 0 && q < m.length && m[q]) return true; } return false; };
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         if (!mask[y * w + x]) continue;
-        if (landed ? !landed[y * w + x] : under(inkL, x, y)) covered++;
-        if (under(inkZ, x, y)) byAlert++;
+        // A label missing from A vs B was covered or dropped. It is only Live's fault when Live ink is
+        // actually under it; a label dropped by another name or a badge is not Live covering it (#622).
+        if ((!landed || !landed[y * w + x]) && under(inkL, x, y)) covered++;
+        // Same for alerts: a station or place name is drawn above them, so ink underneath a letter
+        // that landed in A vs B is not covering it.
+        if ((!landed || !landed[y * w + x]) && under(inkZ, x, y)) byAlert++;
       }
       const share = covered / it.count, alertShare = byAlert / it.count;
       const box = [x0 / dpr, y0 / dpr, (x1 - x0 + 1) / dpr, (y1 - y0 + 1) / dpr].map(r1);
@@ -294,19 +341,23 @@ export function judgeLive({ feed, drawn, atOf, L, P, Z, C, A = null, B = null, c
 
 // ---------------------------------------------------------------------------------------------
 
-async function open(browser, { url, theme, mode, camera }) {
+async function open(browser, { url, theme, mode, camera, replay = null }) {
   const context = await browser.newContext({ viewport: { width: VIEWPORT.w, height: VIEWPORT.h }, deviceScaleFactor: VIEWPORT.dpr, colorScheme: theme, serviceWorkers: 'block' });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.__scr-hide{visibility:hidden!important}'; document.head.append(st); }); });
+  if (replay && mode !== 'network') {
+    await page.routeWebSocket('**/live/stream*', (ws) => { ws.send(JSON.stringify(replay.snapshot)); });
+    await page.addInitScript((snapshot) => { window.__feedProbe = { latest: snapshot, seen: 1, recorded: true }; }, replay.snapshot);
+  }
   const hash = `#${camera.zoom}/${camera.lat}/${camera.lon}${mode === 'network' ? '' : `?mode=${mode}`}`;
   await page.goto(`${url.replace(/\/$/, '')}/?theme=${theme}&qa=1${hash}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady && window.sheetsMap, null, { timeout: 120_000 });
   await page.waitForFunction(() => !document.querySelector('#poster'), null, { timeout: 120_000 });
   if (mode !== 'network') {
     await page.waitForFunction(() => window.sheetsLive && window.sheetsLive.on, null, { timeout: 60_000 });
-    await page.evaluate(openFeedProbe, new URL('/live/stream', url).href.replace(/^http/, 'ws'));
+    if (!replay) await page.evaluate(openFeedProbe, new URL('/live/stream', url).href.replace(/^http/, 'ws'));
   }
   await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 120_000 });
   return { context, page, errors };
@@ -373,8 +424,8 @@ const projectRows = (page, rows) => page.evaluate((rows) => {
   return rows.map(([id, lon, lat]) => { const p = m.project([lon, lat]); return [id, Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]; });
 }, rows);
 
-async function runView(browser, { url, theme, mode, camera, out, plants = false }) {
-  const { context, page, errors } = await open(browser, { url, theme, mode, camera });
+async function runView(browser, { url, theme, mode, camera, out, plants = false, replay = null }) {
+  const { context, page, errors } = await open(browser, { url, theme, mode, camera, replay });
   const dir = `${out}/${theme}/${mode}-${String(camera.zoom).replace('.', '_')}-${camera.lat.toFixed(3)}-${camera.lon.toFixed(3)}`;
   const result = { view: dir.slice(out.length + 1), theme, mode, camera, errors, runs: [] };
   // (the plants run may move the camera to include a vehicle: its `camera` records where the checks ran)
@@ -389,19 +440,35 @@ async function runView(browser, { url, theme, mode, camera, out, plants = false 
     const colours = Object.fromEntries(Object.entries(classColours).map(([k, v]) => [k, hex(v)]));
     const classOf = Object.fromEntries(layers.map((l) => [l.id, l.id.replace(/-\d+(\.\d+)?$/, '')]));
     await capturePasses(page, dir, { colours, classOf });
+    if (mode === 'network') {
+      const actual = await page.evaluate(() => { const m = window.sheetsMap, c = m.getCenter(); return { zoom: m.getZoom(), lat: c.lat, lon: c.lng }; });
+      result.camera = { requested: camera, actual };
+      result.runs.push({ name: 'network', findings: 0, note: 'Network capture with Live off: the screen suite judges this map; no live feed is involved.' });
+      await writeFile(`${dir}/record.json`, JSON.stringify({ version: 1, view: result.view, theme, mode, camera: result.camera,
+        feed: null, drawn: null, clean: null, note: 'Network (Live off): captured alongside the Live and Go set.' }, null, 1));
+      return result;
+    }
     const feed = await readFeed(page);
     const drawn = await page.evaluate(liveDrawn);
     const atOf = new Map((await projectRows(page, feed.vehicles.list.map((r) => [String(r[0]), r[4], r[5]]))).map(([id, x, y]) => [String(id), [x, y]]));
+    const nextOf = new Map();
+    const stopRows = feed.vehicles.list
+      .map((r) => [String(r[0]), replay?.nextStops?.[String(r[0])]?.at])
+      .filter(([, at]) => Array.isArray(at))
+      .map(([id, at]) => [id, at[0], at[1]]);
+    if (stopRows.length) for (const [id, x, y] of await projectRows(page, stopRows)) nextOf.set(id, [x, y]);
     const imgs = {};
     for (const n of ['A', 'B', 'L', 'P', 'Z', 'C']) imgs[n] = await readFile(`${dir}/${n === 'A' ? 'map' : n}.png`).then(decodePng);
     const classes = Object.fromEntries(Object.entries(classColours).map(([k, v]) => [k, { colour: v }]));
-    const judge = (d, passes) => judgeLive({ feed, drawn: d, atOf, L: passes.L, P: passes.P, Z: passes.Z, C: passes.C, A: passes.A, B: passes.B, classes, zoom: camera.zoom, theme, mode, view: result.view });
+    const judge = (d, passes) => judgeLive({ feed, drawn: d, atOf, nextOf, L: passes.L, P: passes.P, Z: passes.Z, C: passes.C, A: passes.A, B: passes.B, classes, zoom: camera.zoom, theme, mode, view: result.view });
     const clean = judge(drawn, imgs);
     const knownIds = new Set(drawn.source.vehicles.map((f) => String(f.props.id)));
     result.camera = { requested: camera, actual: { zoom: drawn.zoom, lat: drawn.centre[1], lon: drawn.centre[0] } };
     result.runs.push({ name: 'clean', ...summarise(clean) });
     await writeFile(`${dir}/record.json`, JSON.stringify({ version: 1, view: result.view, theme, mode, camera: result.camera,
-      feed: { at: feed.at, vehicles: feed.vehicles.list.length, alerts: feed.alerts.list.length, note: 'REAL data: the local relay, whose feed is RTD’s own' },
+      feed: { at: feed.at, vehicles: feed.vehicles.list.length, alerts: feed.alerts.list.length,
+        note: replay ? `RECORDED real data: ${replay.label}` : 'REAL data: the local relay, whose feed is RTD’s own',
+        ...(replay ? { recorded: true, capturedAt: replay.capturedAt, nextStops: nextOf.size } : {}) },
       drawn: { vehicles: drawn.source.vehicles.length, alerts: drawn.source.alerts.length, layers: Object.fromEntries(Object.entries(drawn.layers).map(([k, v]) => [k, v.length])) }, clean }, null, 1));
     if (plants) {
       await page.evaluate(keepSources);
@@ -445,6 +512,28 @@ async function runView(browser, { url, theme, mode, camera, out, plants = false 
         await page.evaluate(restoreSources);
         await page.evaluate(repaint);
       }
+      // The #524 control: draw every arrow on the feed bearing, the rule the old build used, and prove
+      // the next-stop check finds it. Nothing is moved; only which direction the page calls a heading.
+      const legacy = await page.evaluate(plantLegacyBearing, feed.vehicles.list.map((r) => [String(r[0]), r[6]]));
+      if (legacy?.changed) {
+        await page.evaluate(findControls, { hide: true });
+        await page.evaluate(repaint);
+        await page.screenshot({ path: `${dir}/legacy-bearing-rider.png` });
+        const pointerFile = `${dir}/legacy-bearing-pointer.png`;
+        await page.evaluate(setPass, { mode: 'L', keep: 'tip' });
+        await page.evaluate(repaint);
+        await page.screenshot({ path: pointerFile });
+        await page.evaluate(setPass, { mode: 'restore' });
+        const P = await readFile(pointerFile).then(decodePng);
+        const legacyDrawn = await page.evaluate(liveDrawn);
+        const legacyJudge = judgeLive({ feed, drawn: legacyDrawn, atOf, nextOf, L: imgs.L, P, Z: imgs.Z, C: imgs.C, A: imgs.A, B: imgs.B, classes, zoom: camera.zoom, theme, mode, view: result.view });
+        const heading = legacyJudge.findings.filter((f) => f.kind === 'live-heading-off');
+        result.runs.push({ name: 'legacy-bearing', planted: legacy, expect: 'live-heading-off', caught: heading.length ? 1 : 0,
+          measure: { findings: heading.map((f) => ({ target: f.target, text: f.text, ...f.measure })) } });
+        await writeFile(`${dir}/legacy-bearing.json`, JSON.stringify({ planted: legacy, findings: legacyJudge.findings, names: legacyJudge.names }, null, 1));
+        await page.evaluate(restoreSources);
+        await page.evaluate(repaint);
+      }
     }
   } finally {
     await context.setOffline(false).catch(() => {});
@@ -468,12 +557,16 @@ async function loadPins() {
 }
 
 const arg = (a, n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
+const option = (a, n) => { const i = a.indexOf(n); if (i < 0) return null; const v = a[i + 1]; return v && !v.startsWith('--') ? v : undefined; };
 
 async function main(argv) {
   const url = arg(argv, '--url');
   if (!url) { console.error('--url is required (npm run dev on PORT)'); return 2; }
   const out = path.resolve(arg(argv, '--out') ?? path.join(ROOT, 'qa/.scratch/screen/live'));
   const themes = (arg(argv, '--theme') ?? 'both') === 'both' ? ['light', 'dark'] : [arg(argv, '--theme')];
+  const feedArg = option(argv, '--feed');
+  const replay = feedArg === null ? null : await loadRecordedFeed(feedArg ?? RECORDED_FEED);
+  if (replay) console.log(`replaying recorded feed ${path.relative(ROOT, replay.file)}: ${replay.snapshot.vehicles.list.length} vehicles, ${replay.snapshot.alerts.list.length} alerts, captured ${replay.capturedAt}`);
   await mkdir(out, { recursive: true });
   const browser = await chromium.launch({ args: GPU_ARGS });
   const results = [];
@@ -482,19 +575,22 @@ async function main(argv) {
       const id = arg(argv, '--pin');
       const pin = (await loadPins()).find((p) => p.id === id || p.id.includes(id));
       if (!pin) throw new Error(`no live pin ${id}`);
-      for (const theme of themes) results.push(await runView(browser, { url, theme, mode: pin.mode ?? 'live', camera: pin.view, out }));
+      for (const theme of themes) results.push(await runView(browser, { url, theme, mode: pin.mode ?? 'live', camera: pin.view, out, plants: argv.includes('--plants'), replay }));
     } else if (argv.includes('--plants')) {
-      for (const theme of themes) results.push(await runView(browser, { url, theme, mode: 'live', camera: { zoom: 14, lat: 39.7536, lon: -105.0007 }, out, plants: true }));
+      for (const theme of themes) results.push(await runView(browser, { url, theme, mode: 'live', camera: { zoom: 14, lat: 39.7536, lon: -105.0007 }, out, plants: true, replay }));
     } else {
-      // The real-feed smoke: Live at three zooms, then Go (its own camera), each theme.
+      // Network, Live at three zooms, then Go at three zooms, each theme.
       const zooms = (arg(argv, '--zooms') ?? '10,12,14').split(',').map(Number);
+      const goZooms = (arg(argv, '--go-zooms') ?? '12.5,14,15.5').split(',').map(Number);
+      const networkZooms = (arg(argv, '--network-zooms') ?? '10,12,14').split(',').map(Number);
       for (const theme of themes) {
-        for (const zoom of zooms) results.push(await runView(browser, { url, theme, mode: 'live', camera: { zoom, lat: 39.7536, lon: -105.0007 }, out }));
-        results.push(await runView(browser, { url, theme, mode: 'go', camera: { zoom: 14.5, lat: 39.7536, lon: -105.0007 }, out }));
+        for (const zoom of networkZooms) results.push(await runView(browser, { url, theme, mode: 'network', camera: { zoom, lat: 39.7536, lon: -105.0007 }, out }));
+        for (const zoom of zooms) results.push(await runView(browser, { url, theme, mode: 'live', camera: { zoom, lat: 39.7536, lon: -105.0007 }, out, replay }));
+        for (const zoom of goZooms) results.push(await runView(browser, { url, theme, mode: 'go', camera: { zoom, lat: 39.7536, lon: -105.0007 }, out, replay }));
       }
     }
   } finally { await browser.close(); }
-  await writeFile(`${out}/summary.json`, JSON.stringify({ version: 1, made: new Date().toISOString(), url, out, views: results }, null, 1));
+  await writeFile(`${out}/summary.json`, JSON.stringify({ version: 1, made: new Date().toISOString(), url, out, replay: replay ? { recorded: true, file: path.relative(ROOT, replay.file), capturedAt: replay.capturedAt, vehicles: replay.snapshot.vehicles.list.length, alerts: replay.snapshot.alerts.list.length } : null, views: results }, null, 1));
   for (const r of results) for (const run of r.runs) console.log(run.caught != null
     ? `${r.view} ${run.name}: planted ${run.expect}, ${run.caught ? 'caught' : 'NOT caught'} (nearest clean ${run.measure.beforeClean} px, after the plant ${run.measure.afterPlant} px)`
     : `${r.view} ${run.name}: ${run.findings} findings ${JSON.stringify(run.byKind ?? {})}`);

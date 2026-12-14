@@ -1,9 +1,23 @@
 # RTD system map
 
+> **Who this file is for.** Most of it describes the maintainer's agent setup
+> and is not needed to send a change. If you are an outside contributor, start
+> with [CONTRIBUTING.md](CONTRIBUTING.md). The rules every change follows are
+> the two "Never" paragraphs below (no real server or tailnet addresses, no
+> hardcoded RTD network facts), the evidence bar in
+> [docs/evaluation.md](docs/evaluation.md), and the branch boundaries in
+> [docs/development.md](docs/development.md). The status page, review page,
+> agent progress files, `.github/daily/`, `.claude/agents/`, `opencode.json`,
+> and the `needs Chris` and `made by:` labels belong to the maintainer's
+> automation and can be ignored.
+
 Read [DESIGN.md](DESIGN.md) before changing the map, interface, or data
 pipeline. It is the source of truth for the objective, audience, data sources,
-visual design, and milestones. If a decision changes, update DESIGN.md and add
-a line to docs/decision-log.md in the same change.
+visual design, and milestones. The design record is four documents (#68):
+[the principles](docs/principles.md) (in docs/principles.md), the specification
+(DESIGN.md itself), the decision log (docs/decision-log.md), and measurements
+(docs/measurements.md). If a decision changes, update the document it belongs
+to and add a line to docs/decision-log.md in the same change.
 
 Never write a real server or tailnet address into a committed file; the repo
 is public. Read it from `RTD_REVIEW_ORIGIN` or `RTD_SITE_URL`, or write a path
@@ -70,7 +84,7 @@ we are" section from them (closed issues show as done).
   `main` owns the one continuous map; `classic-archive` preserves the earlier
   application. Do not merge the archive back into main or restore Classic
   under `public/`. The smooth-zoom trial is retired; `/zoom/` is gone, with no redirect.
-- `npm run check` checks the current sheet map. `check:classic*` requires an
+- `npm run check` checks the current sheet map. `classic:*` requires an
   explicitly selected archive server and never substitutes for a current-map check.
 
 - The bar is a map that is accurate first, then a pleasure to use, and

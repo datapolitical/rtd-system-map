@@ -11,7 +11,7 @@ import { railDrawing } from './zoom-rail.mjs';
 import { sideLines } from './pairs.mjs';
 import { commonNames } from './common-names.mjs';
 import { textWidth } from '../glyphs.mjs';
-import { DRAWINGS, LOWEST, HIGHEST, RAIL_KEEPOUT } from '../../public/js/sheets/style.js';
+import { DRAWINGS, LOWEST, HIGHEST, RAIL_KEEPOUT, AIRPORT_PLANE } from '../../public/js/sheets/style.js';
 import { routeLine } from './routeline.mjs';
 import { stopBearing } from './stops.mjs';
 import { routeStopRadius, ROUTE_STOP_STROKE } from '../../public/js/route-stops.js';
@@ -212,6 +212,11 @@ export const SIZES = {
   busBlipMetres: 120,
   busRun: 45,
   busRing: 32,
+  // A corner's rounding reaches at most this far along each arm, on the ground (#516):
+  // the turn radius in pixels is a junction at zoom 16 but most of a downtown block at
+  // zoom 14, where the curve cut across the corner and the line read as running
+  // diagonally off its street.
+  busCornerMetres: 12,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
@@ -2010,7 +2015,7 @@ function cornered(streets) {
  * its routes, and a street that met the way not drawn is led across to the one that is. A thin
  * loop that hangs from one corner is made one closed street, for `unlooped` to draw.
  */
-function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, protectedSides = []) {
+export function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, protectedSides = []) {
   const edges = cornered(streets);
   const at = new Map();
   const add = (e) => { for (const k of new Set([e.a, e.b])) at.set(k, [...(at.get(k) ?? []), e]); };
@@ -2022,6 +2027,9 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
   const held = new Set();
   const rank = (o) => CLASS_ORDER.indexOf(o.st.cls);
   const live = (k) => (at.get(k) ?? []).filter((o) => !gone.has(o));
+  // Split-corner IDs must stay unique for the whole call: `at` and `where` persist
+  // across rings, so a per-ring counter would reuse split:0 at a second corner.
+  let splitN = 0;
   const routesOf = (list) => [...new Set(list.flatMap((o) => String(o.st.routes).split(' ')))];
   for (const e of [...edges].sort((x, y) => x.len - y.len)) {
     if (gone.has(e) || e.a === e.b || e.len >= most) continue;
@@ -2220,8 +2228,13 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
         const point = where.get(to);
         for (const o of live(k0).filter((x) => !inRing.has(x))) {
           let path = o.st.path;
-          if (o.a === k0) { path = ledTo(path, 0, point); o.a = to; }
-          if (o.b === k0) { path = ledTo(path, 1, point); o.b = to; }
+          // Move only an edge whose path really ends at this corner: a split's
+          // retained fragment stays registered at its old far corner although
+          // its path ends at the cut, and leading that end on would stretch it
+          // across the rest of its street (#451 review).
+          const here = where.get(k0);
+          if (o.a === k0 && (!here || dist(path[0], here) <= 1.5)) { path = ledTo(path, 0, point); o.a = to; }
+          if (o.b === k0 && (!here || dist(path.at(-1), here) <= 1.5)) { path = ledTo(path, 1, point); o.b = to; }
           o.st = { ...o.st, path };
           o.len = length(path);
           at.set(to, [...(at.get(to) ?? []), o]);
@@ -2238,9 +2251,104 @@ function unslivered(streets, most, slim, snap, fold = Infinity, guides = null, p
       return pts.filter((p) => paths.some((path) => nearest(path, p).d <= slim + snap)).length >= pts.length / 2;
     };
     for (const r of keep.flat()) {
-      const routes = routesOf(drop.filter((side) => beside(r.o, side)).flat().map((x) => x.o));
-      const all = [...new Set([...String(r.o.st.routes).split(' '), ...routes])];
-      r.o.st = { ...r.o.st, routes: all.join(' '), n: Math.max(r.o.st.n ?? 0, all.length), cls: CLASS_ORDER[Math.max(rank(r.o), top)] };
+      const dropped = drop.filter((side) => beside(r.o, side)).flat().map((x) => x.o);
+      if (!dropped.length) continue;
+      const own = String(r.o.st.routes).split(' ');
+      const cls = CLASS_ORDER[Math.max(rank(r.o), top)];
+      // Each dropped route is carried only over the stretch its own side ran beside this
+      // street (#451: a route meeting a long trunk at its end was drawn along the whole
+      // trunk; and a carried set pooled over every dropped side spreads a route that ran
+      // beside one side onto another side's stretch). Covered points give that stretch;
+      // split the kept street there so pieces outside it keep their own routes alone.
+      const reachPx = slim + snap;
+      const total = r.o.len;
+      // A dropped side of this strip lies within `fold` of the kept streets (the strip gate
+      // above), so its covered stretch on this street is measured at that reach, not the
+      // slim strip's: a bowed side nine pixels off a street it shares is beside it all the
+      // way (#451 strip test; the fold step's own wording). A route whose side only meets
+      // this street at its end still covers only that end.
+      const coverReach = Number.isFinite(fold) ? fold : reachPx;
+      const cover = new Map();
+      const ptsByRoute = new Map();
+      for (const o of dropped) for (const route of String(o.st.routes).split(' ')) {
+        // Without a source guide for this route the ordinary pooled carry stands
+        // (the guide branches above likewise fire only with guidance). With one, the
+        // covered stretch is measured from the route's own source points: where the
+        // route itself runs beside this street, not merely where the dropped side
+        // of it happens to project.
+        if (guides && !guides.has(route)) continue;
+        const pts = ptsByRoute.get(route) ?? [];
+        const source = guides?.get(route) ?? [o.st.path];
+        for (const path of source) for (const pt of resample(path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= coverReach) pts.push(hit.along); }
+        ptsByRoute.set(route, pts);
+      }
+      for (const [route, pts] of ptsByRoute) {
+        pts.sort((a, b) => a - b);
+        const runs = [];
+        for (const a of pts) {
+          // The covered stretch is where this route's own points project onto the street,
+          // merged across a gap of up to the fold reach (a bow's apex may fall outside
+          // the reach while both its feet are within it). No widening past the points:
+          // a route that only meets a long street at its end covers only that end (#451).
+          if (!runs.length || a - runs.at(-1)[1] > coverReach) runs.push([a, a]); else runs.at(-1)[1] = Math.max(runs.at(-1)[1], a);
+        }
+        cover.set(route, runs);
+      }
+      // Split only where a carried route's covered stretch is a proper part of this street
+      // (for separate dropped sides, cover over each side's own points *without* the
+      // widening, so holes between separate touches stay uncarried); a route beside the
+      // street all the way, or a bow whose every point lies within the fold reach, keeps
+      // the ordinary pooled carry over the whole piece (#451). Pieces outside every
+      // covered run keep this street's own routes alone.
+      const meetsEndOnly = (runs) => {
+        if (!runs.length) return false;
+        const gaps = [runs[0][0], total - runs.at(-1)[1], ...runs.slice(1).map((r, i) => r[0] - runs[i][1])];
+        return gaps.some((g) => g > coverReach);
+      };
+
+      const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x))])];
+      const partial = [...cover.entries()].filter(([, runs]) => meetsEndOnly(runs));
+      if (!partial.length) {
+        r.o.st = { ...r.o.st, routes: pooled.join(' '), n: Math.max(r.o.st.n ?? 0, pooled.length), cls };
+        continue;
+      }
+      const allRuns = [...cover.values()].flat();
+      // Unguided dropped routes keep the pooled carry on every piece: splitting a
+      // guided route must not erase a route that had no guide to measure (#451 review).
+      const unguided = guides ? routesOf(dropped).filter((x) => !guides.has(x)) : [];
+      const carried = (mid) => [...unguided, ...[...cover.entries()].filter(([, runs]) => runs.some(([lo, hi]) => mid >= lo - 1e-6 && mid <= hi + 1e-6)).map(([route]) => route)];
+      const cuts = [...new Set([0, ...allRuns.flat(), total].filter((x) => x >= 0 && x <= total))].sort((a, b) => a - b);
+      const pieces = [];
+      for (let i = 0; i + 1 < cuts.length; i++) {
+        if (cuts[i + 1] - cuts[i] < 0.5) continue;
+        const here = carried((cuts[i] + cuts[i + 1]) / 2);
+        pieces.push({ from: cuts[i], to: cuts[i + 1], routes: [...new Set([...own, ...here])], has: here.length > 0 });
+      }
+      if (!pieces.length || pieces.every((p) => p.routes.length === own.length)) continue;
+      if (pieces.length === 1) {
+        r.o.st = { ...r.o.st, routes: pieces[0].routes.join(' '), n: Math.max(r.o.st.n ?? 0, pieces[0].routes.length), cls: pieces[0].has ? cls : r.o.st.cls };
+        continue;
+      }
+      const ends = [r.o.a];
+      for (let i = 1; i < pieces.length; i++) { const k = `split:${splitN++}`; ends.push(k); where.set(k, pointAlong(r.o.st.path, pieces[i].from)); }
+      ends.push(r.o.b);
+      const wholePath = r.o.st.path;
+      const orig = r.o.st;
+      pieces.forEach((piece, i) => {
+        const st = { ...orig, routes: [...new Set(piece.routes)].join(' '), n: Math.max(orig.n ?? 0, piece.routes.length), cls: piece.has ? cls : orig.cls, path: partOf(wholePath, piece.from, piece.to) };
+        const edge = i === 0 ? r.o : { st, a: ends[i], b: ends[i + 1], len: length(st.path) };
+        held.add(edge);
+        if (i === 0) {
+          // Register the retained edge at the first cut as well, so junctions there
+          // see it. Its own far end stays the street's old end: repointing it at
+          // the cut changes how later rings traverse this street and lets a strip
+          // at the far junction take a street arm away entirely (measured: route
+          // 206's Boulder arm, #451 review). Later fragments register once, via
+          // add() above, with no duplicate entry at their start corner.
+          at.set(ends[1], [...(at.get(ends[1]) ?? []), r.o]);
+          r.o.st = st; r.o.len = length(st.path);
+        } else { edges.push(edge); add(edge); }
+      });
     }
     for (const r of drop.flat()) gone.add(r.o);
   }
@@ -2400,7 +2508,7 @@ export function arced(streets, away = () => Infinity, clear = 0, along = Infinit
       if (!best || m > best.m) best = { c, m };
       if (m >= clear) break;
     }
-    if (!best || best.m <= own + 1 || !within(best.c, path, clear) || !within(path, best.c, clear)) continue;
+    if (!best || best.m <= own + 1 || !within(best.c, path, Math.min(clear, along)) || !within(path, best.c, Math.min(clear, along))) continue;
     out[i] = { ...edges[i].st, path: best.c };
   }
   return out;
@@ -3201,7 +3309,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
-  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]), SIZES.busTurn[sheet.id]), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3), Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre)), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
   // Restore joins only after the loop/strip cleanup: letting a new link close a strip
   // during that cleanup can move its other routes onto the wrong side. Its source ends
   // were neighbors before welding; find their final ends and keep all existing streets.
@@ -4648,7 +4756,17 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
       if (to - from < 2) continue;
       const span = partOf(path, from, to);
       if (span.length < 2) continue;
-      out.push({ bus: bi, path: span, props: st });
+      // A span that runs to the street's own end is the street arriving at the station it
+      // ends at, not passing under the rail on its way somewhere: the ground halo must not
+      // erase that last approach (the station's mark covers the crossing).
+      // ...and only when no other piece of the street carries on from that end: pieces split
+      // at junctions and route-list changes, so a piece's end is not always the street's.
+      // A closed street's own opposite end carries on too (its start is an arbitrary place on the loop).
+      const continues = (pt) => dist(path[0], path.at(-1)) <= 3
+        || busStreets.some((o, oi) => oi !== bi && (o.path ?? []).length > 1
+          && [o.path[0], o.path.at(-1)].some((q) => dist(q, pt) <= 3));
+      out.push({ bus: bi, path: span, props: st,
+        freeStart: from <= 0 && !continues(path[0]), freeEnd: to >= total && !continues(path.at(-1)) });
     }
   });
   // A street through a junction on the tracks is several pieces in the data, each owing a
@@ -4676,7 +4794,8 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
         const first = aStart ? [...a.path].reverse() : a.path;
         const second = bStart ? b.path : [...b.path].reverse();
         const dom = wideOf(a) === wideOf(b) ? (length(a.path) >= length(b.path) ? a : b) : (wideOf(a) > wideOf(b) ? a : b);
-        kept[i] = { bus: dom.bus, props: dom.props, path: [...first, ...second.slice(1)] };
+        kept[i] = { bus: dom.bus, props: dom.props, path: [...first, ...second.slice(1)],
+          freeStart: aStart ? a.freeEnd : a.freeStart, freeEnd: bStart ? b.freeEnd : b.freeStart };
         kept.splice(j, 1);
         merged = true;
         break join;
@@ -4691,7 +4810,7 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
       const perp = [-dir[1], dir[0]];
       return [[p[0] - perp[0] * tickHalf, p[1] - perp[1] * tickHalf], [p[0] + perp[0] * tickHalf, p[1] + perp[1] * tickHalf]];
     });
-    return { bus: s.bus, path: s.path, ticks, at: pointAlong(s.path, length(s.path) / 2) };
+    return { bus: s.bus, path: s.path, ticks, at: pointAlong(s.path, length(s.path) / 2), terminal: s.freeStart || s.freeEnd };
   });
 }
 
@@ -4831,6 +4950,105 @@ export function placeStreetLetters(stretch, stops, solid, across = []) {
   return out;
 }
 
+function airportPlaneMarks(lines, airport, stops, sheet) {
+  if (!airport.size || !lines.length || !stops.length) return [];
+  const clear = AIRPORT_PLANE / 2 + 14;
+  const reach = 90;
+  const hubReach = 110;
+  const shortest = 36;
+  const airportStops = stops.filter((s) => s.routes.some((r) => airport.has(r)));
+  if (!airportStops.length) return [];
+  const hubs = [];
+  const grouped = new Set();
+  for (const stop of airportStops) {
+    if (grouped.has(stop)) continue;
+    const group = airportStops.filter((s) => dist(s.at, stop.at) < hubReach);
+    const routes = [...new Set(group.flatMap((s) => s.routes.filter((r) => airport.has(r))))];
+    if (routes.length < 2) continue;
+    hubs.push({ at: [group.reduce((n, s) => n + s.at[0], 0) / group.length, group.reduce((n, s) => n + s.at[1], 0) / group.length], routes });
+    group.forEach((s) => grouped.add(s));
+  }
+  const ends = lines.flatMap((l) => [l.path[0], l.path.at(-1)]);
+  const stopPts = stops.map((s) => s.at);
+  const marks = [];
+  for (const route of airport) {
+    const mine = lines.filter((l) => l.routes.includes(route));
+    if (!mine.length) continue;
+    const parent = mine.map((_, i) => i);
+    const find = (i) => { while (parent[i] !== i) i = parent[i]; return i; };
+    const join = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[a] = b; };
+    // Pieces trimmed at a junction or terminal can end a few pixels short of
+    // the next piece (#663 review F3): join within a line-width-ish gap, not
+    // only on exact shared endpoints, or one corridor fragments per drawing.
+    const touches = (a, b) => [a[0], a.at(-1)].some((p) => b.some((q) => dist(p, q) <= 8));
+    for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
+      if (touches(mine[i].path, mine[j].path) || touches(mine[j].path, mine[i].path)) join(i, j);
+    }
+    const groups = new Map();
+    mine.forEach((l, i) => { const root = find(i); (groups.get(root) ?? groups.set(root, []).get(root)).push(l); });
+    const minDist = (pts, at) => { let m = Infinity; for (const p of pts) { const d = dist(p, at); if (d < m) m = d; } return m; };
+    for (const group of groups.values()) {
+      let best = null;
+      for (const l of group) {
+        // Candidate points are sampled along the whole path (#663 review
+        // F1/F2): scoring a single vertex-to-vertex segment rejected every
+        // finely segmented straight (sheet 0 got no plane at all). What
+        // counts is the clear straight run containing the point: the
+        // distance along the path between the nearest bends (direction
+        // change over ~25 degrees) or path ends either side of it.
+        const cum = [0];
+        for (let i = 1; i < l.path.length; i++) cum.push(cum[i - 1] + dist(l.path[i - 1], l.path[i]));
+        const bends = [0];
+        for (let i = 1; i < l.path.length - 1; i++) {
+          const [p, q, r] = [l.path[i - 1], l.path[i], l.path[i + 1]];
+          const [ux, uy] = [q[0] - p[0], q[1] - p[1]];
+          const [vx, vy] = [r[0] - q[0], r[1] - q[1]];
+          const lu = Math.hypot(ux, uy); const lv = Math.hypot(vx, vy);
+          if (lu && lv && (ux * vx + uy * vy) / (lu * lv) < 0.906) bends.push(cum[i]);
+        }
+        bends.push(cum.at(-1));
+        for (let i = 1; i < l.path.length; i++) {
+          const [a, b] = [l.path[i - 1], l.path[i]];
+          const segLen = cum[i] - cum[i - 1];
+          if (!segLen) continue;
+          const steps = Math.max(1, Math.ceil(segLen / 15));
+          for (let k = 0; k < steps; k++) {
+            const t = (k + 0.5) / steps;
+            const at = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+            const s = cum[i - 1] + segLen * t;
+            let lo = 0; let hi = cum.at(-1);
+            for (const bend of bends) { if (bend <= s) lo = bend; if (bend >= s) { hi = bend; break; } }
+            const span = hi - lo;
+            let near = 0;
+            for (const stop of airportStops) if (dist(stop.at, at) < reach) near++;
+            const stopClear = minDist(stopPts, at);
+            const endClear = minDist(ends, at);
+            const hub = hubs.some((h) => h.routes.includes(route) && dist(h.at, at) < hubReach * 1.6);
+            // Hard passes outrank every soft score; among misses the least
+            // bad point still wins, so a drawn stretch never silently loses
+            // its plane (F1). Soft terms reward a long run, airport-stop
+            // company and clearance, and penalise crowding a stop or an end.
+            const hard = span >= shortest && near > 0 && stopClear >= clear && endClear >= 18;
+            const score = (hard ? 1e12 : 0) + (hub ? 1e9 : 0) + Math.min(span, 500) * 1000 + near * 10
+              + Math.min(stopClear, 100) * 10 + Math.min(endClear, 60) * 5;
+            if (!best || score > best.score) best = { score, at, angle: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, routes: [route], acls: l.acls, xcls: l.xcls };
+          }
+        }
+      }
+      if (best) marks.push(best);
+    }
+  }
+  marks.sort((a, b) => b.score - a.score);
+  const gap = sheet.id >= 4 ? 320 : 200;
+  const kept = [];
+  for (const mark of marks) {
+    const same = kept.find((k) => dist(k.at, mark.at) < gap);
+    if (!same) { kept.push(mark); continue; }
+    for (const route of mark.routes) if (!same.routes.includes(route)) same.routes.push(route);
+  }
+  return kept;
+}
+
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
@@ -4922,10 +5140,14 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   // labelled on this sheet; a tap gives the list anywhere.
   const size = SIZES.busLabelSize[sheet.id];
   const listed = (routes) => inOrder(String(routes).split(' ')).join(', ');
+  const planeLines = [];
   for (const s of bus) {
     const on = groupOf.get(s);
     const more = on ? { street: shortened(on.street), groups: groupRows(blockRows(s, on)), others: listed(String(s.routes).split(' ').filter((r) => !on.g.all.has(r)).join(' ')) } : {};
-    features.push(feature({ kind: 'bus', cls: s.cls, routes: listed(s.routes), n: s.n, hw: s.hw, ...(s.tier ? { tier: s.tier } : {}), ...(s.pt ? { pt: s.pt } : {}), ...(isExpress(s.routes, airport) ? { airport: true } : {}), ...(isExpress(s.routes, express) ? { express: true, shield: inOrder(String(s.routes).split(/[ ,]+/).filter((r) => express.has(r))).join(' ') } : {}), ...pairOf(s), ...more }, { type: 'LineString', coordinates: s.path.map(back) }));
+    const pair = pairOf(s);
+    features.push(feature({ kind: 'bus', cls: s.cls, routes: listed(s.routes), n: s.n, hw: s.hw, ...(s.tier ? { tier: s.tier } : {}), ...(s.pt ? { pt: s.pt } : {}), ...(isExpress(s.routes, airport) ? { airport: true } : {}), ...(isExpress(s.routes, express) ? { express: true, shield: inOrder(String(s.routes).split(/[ ,]+/).filter((r) => express.has(r))).join(' ') } : {}), ...pair, ...more }, { type: 'LineString', coordinates: s.path.map(back) }));
+    const mine = String(s.routes).split(/[ ,]+/).filter((r) => airport.has(r));
+    if (mine.length && !pair.pair) planeLines.push({ path: s.path, routes: mine });
   }
   // The airport buses' own line beside the express, composed into long runs (pairs.mjs).
   {
@@ -4939,7 +5161,12 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     }
     for (const run of sideLines(shared, alone)) {
       features.push(feature({ kind: 'bus-pair', routes: listed(run.routes.join(' ')), acls: run.acls, xcls: run.xcls }, { type: 'LineString', coordinates: run.path.map(back) }));
+      const mine = run.routes.filter((r) => airport.has(r));
+      if (mine.length) planeLines.push({ path: run.path, routes: mine, acls: run.acls, xcls: run.xcls });
     }
+  }
+  for (const mark of airportPlaneMarks(planeLines, airport, endStops, sheet)) {
+    features.push(feature({ kind: 'airport-plane', routes: listed(mark.routes.join(' ')), angle: Math.round(mark.angle * 10) / 10, ...(mark.acls ? { acls: mark.acls, xcls: mark.xcls } : {}) }, { type: 'Point', coordinates: back(mark.at) }));
   }
   // Each route's picked line: its streets on this sheet composed into one clean path (routeLine).
   const byRoute = new Map();
@@ -5224,7 +5451,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       const s = bus[crossing.bus];
       const mine = streetsForBridge[crossing.bus];
       const { path: _path, ...props } = mine;
-      features.push(feature({ kind: 'bridge', cls: s.cls, routes: listed(s.routes), n: s.n, ...props },
+      features.push(feature({ kind: 'bridge', cls: s.cls, routes: listed(s.routes), n: s.n, ...props, ...(crossing.terminal ? { terminal: true } : {}) },
         { type: 'LineString', coordinates: crossing.path.map(back) }));
       for (const tick of crossing.ticks) features.push(feature({ kind: 'bridge-tick' }, { type: 'LineString', coordinates: tick.map(back) }));
     }

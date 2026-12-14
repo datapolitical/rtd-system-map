@@ -1,0 +1,111 @@
+{
+  "label": "after",
+  "results": [
+    {
+      "name": "airport-z14-light.png",
+      "zoom": 14,
+      "planes": [
+        "AB, AT"
+      ]
+    },
+    {
+      "name": "airport-z15-light.png",
+      "zoom": 15,
+      "planes": [
+        "AB, AT"
+      ]
+    },
+    {
+      "name": "airport-z16-light.png",
+      "zoom": 16,
+      "planes": [
+        "AB, AT"
+      ]
+    },
+    {
+      "name": "boulder-z14-light.png",
+      "zoom": 14,
+      "planes": []
+    },
+    {
+      "name": "boulder-z15-light.png",
+      "zoom": 15,
+      "planes": []
+    },
+    {
+      "name": "boulder-z16-light.png",
+      "zoom": 16,
+      "planes": []
+    },
+    {
+      "name": "arapahoe-z14-light.png",
+      "zoom": 14,
+      "planes": []
+    },
+    {
+      "name": "arapahoe-z15-light.png",
+      "zoom": 15,
+      "planes": []
+    },
+    {
+      "name": "arapahoe-z16-light.png",
+      "zoom": 16,
+      "planes": [
+        "AT"
+      ]
+    },
+    {
+      "name": "airport-z14-dark.png",
+      "zoom": 14,
+      "planes": [
+        "AB, AT"
+      ]
+    },
+    {
+      "name": "airport-z15-dark.png",
+      "zoom": 15,
+      "planes": [
+        "AB, AT"
+      ]
+    },
+    {
+      "name": "airport-z16-dark.png",
+      "zoom": 16,
+      "planes": [
+        "AB, AT"
+      ]
+    },
+    {
+      "name": "boulder-z14-dark.png",
+      "zoom": 14,
+      "planes": []
+    },
+    {
+      "name": "boulder-z15-dark.png",
+      "zoom": 15,
+      "planes": []
+    },
+    {
+      "name": "boulder-z16-dark.png",
+      "zoom": 16,
+      "planes": []
+    },
+    {
+      "name": "arapahoe-z14-dark.png",
+      "zoom": 14,
+      "planes": []
+    },
+    {
+      "name": "arapahoe-z15-dark.png",
+      "zoom": 15,
+      "planes": []
+    },
+    {
+      "name": "arapahoe-z16-dark.png",
+      "zoom": 16,
+      "planes": [
+        "AT"
+      ]
+    }
+  ]
+}

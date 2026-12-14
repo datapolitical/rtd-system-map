@@ -1,0 +1,36 @@
+TAP version 13
+# Subtest: a turnaround whose own path runs against rail is drawn as a sweep beside it, and keeps its path where rail is far
+not ok 1 - a turnaround whose own path runs against rail is drawn as a sweep beside it, and keeps its path where rail is far
+  ---
+  duration_ms: 7.615196
+  type: 'test'
+  location: '/home/runner/work/rtd-system-map/rtd-system-map/test/sheets.test.mjs:1508:1'
+  failureType: 'testCodeFailure'
+  error: 'stands 8.0 px from rail'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/rtd-system-map/rtd-system-map/test/sheets.test.mjs:1519:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: a turnaround beside rail keeps its own path when the only clear sweep would stray beyond the bound (\#516)
+ok 2 - a turnaround beside rail keeps its own path when the only clear sweep would stray beyond the bound (\#516)
+  ---
+  duration_ms: 2.394834
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 160.790995

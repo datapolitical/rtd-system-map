@@ -51,6 +51,31 @@ test('pieces of one street meeting on the tracks join into the one span across',
   const crossings = bridgeCrossings(pieces, rail([[60, 0], [60, 100]]), sheet);
   assert.equal(crossings.length, 1);
   assert.ok(crossings[0].path[0][0] < 60 && crossings[0].path.at(-1)[0] > 60);
+  // The junction on the tracks is not the street's end: a through crossing stays a pass-under.
+  assert.equal(crossings[0].terminal, false);
+});
+
+// A bus street that ends on the rail it meets arrives at its station there; the #519 `under`
+// halo would erase that last approach and leave the line short of the station's mark (#586).
+// Mark a span that runs to a street's own end so the page can tell the two apart.
+test('a span running to the street\'s end is marked terminal; a through crossing is not', () => {
+  const [through] = bridgeCrossings(bus([[0, 50], [100, 50]]), rail([[50, 0], [50, 100]]), sheet);
+  assert.equal(through.terminal, false);
+  for (const path of [[[0, 50], [50, 50]], [[50, 50], [100, 50]]]) {
+    const [ending] = bridgeCrossings(bus(path), rail([[50, 0], [50, 100]]), sheet);
+    assert.ok(ending, 'the street still gets its span across the rail');
+    assert.equal(ending.terminal, true, 'a span reaching either end of the street is terminal');
+  }
+});
+
+test('the default under halo skips terminal spans but the over/tick mockups still draw them', () => {
+  const filter = (bridge) => sheetStyle('light', [], [], { continuous: true, only: [3], bridge }).layers.find((l) => l.id === 'bridge-under-3')?.filter;
+  assert.ok(JSON.stringify(filter('under')).includes('terminal'), 'the under halo leaves terminal approaches alone');
+  // Over and tick are reference mockups: there the street is drawn over the rail, on to its
+  // station's mark, so a terminal span is exactly what they need.
+  const ids = (bridge) => sheetStyle('light', [], [], { continuous: true, only: [3], bridge }).layers.map((l) => l.id);
+  assert.ok(ids('over').includes('bridge-over-3'));
+  assert.ok(ids('tick').includes('bridge-over-3'));
 });
 
 test('off draws exactly no bridge layers; under (the default), over and tick add theirs in order', () => {
@@ -73,4 +98,18 @@ test('off draws exactly no bridge layers; under (the default), over and tick add
   const tick = ids('tick');
   assert.ok(tick.includes('bridge-tick-3'));
   assert.ok(tick.indexOf('bridge-tick-3') > tick.indexOf('bridge-over-3'));
+});
+
+test('a piece ending on the rail where another piece carries on is not terminal', () => {
+  const pieces = [{ path: [[0, 50], [60, 50]], cls: 'c15' }, { path: [[60, 50], [110, 50]], cls: 'c15' }];
+  const spans = bridgeCrossings(pieces, rail([[55, 0], [55, 100]]), sheet);
+  assert.ok(spans.length >= 1);
+  for (const s of spans) assert.equal(s.terminal, false, 'a through street split at a junction keeps its halo');
+});
+
+test('a closed street crossing the rail near its closing point is not terminal', () => {
+  const loop = [{ path: [[60, 50], [110, 50], [110, 100], [0, 100], [0, 50], [60, 50]], cls: 'c15' }];
+  const spans = bridgeCrossings(loop, rail([[55, 0], [55, 150]]), sheet);
+  assert.ok(spans.length >= 1);
+  for (const s of spans) assert.equal(s.terminal, false);
 });

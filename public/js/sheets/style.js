@@ -641,8 +641,10 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (n >= 2 && bridge === 'under') expressOverRail();
     // The #519 mockups' `under`: at each bus/rail crossing (the build's `bridge` spans) a
     // ground-colour halo over the bus street, under the rail drawn whole over it, so the bus
-    // reads as passing under with a clean gap either side of the tracks. Off: no such layer.
-    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge'), layout: ROUND,
+    // reads as passing under with a clean gap either side of the tracks. A span that runs to
+    // the street's own end is not a pass-under: the line arrives at its station there, and the
+    // station's mark covers the rail, so the halo would leave a gap before the mark (#586).
+    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge', ['!=', ['get', 'terminal'], true]), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 5] } });
     // Rail: every line whole, with a rim of ground so lines side by side stay apart.
     layer('rail-rim', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': c.ground, 'line-width': w + 2 * gap } });
@@ -745,19 +747,18 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const along = { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 150, 1: 160, 2: 200, 3: 260, 4: 320 }, sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
     const planeAt = byKey(rc, Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
       [x, byKey(ac, Object.fromEntries(Object.entries(widths).map(([y, wy]) => [y, ['literal', [0, wx / 2 + gap + wy / 2]]])))])));
-    // Below the shields, so the express's shields are placed first and the planes fit between them.
-    // The plane rides on the airport buses' own line beside the express; never flipped, so its
-    // offset stays on the same side as the line's.
-    layer('pair-plane', 'symbol', { filter: kind('bus-pair'),
-      layout: { ...along, 'icon-image': `airport-plane-${theme}`, 'icon-rotation-alignment': 'map', 'icon-keep-upright': false,
-        'icon-offset': planeAt },
+    const planePoint = { 'symbol-sort-key': -1000, 'icon-padding': 6, 'icon-allow-overlap': true, 'icon-rotation-alignment': 'map', 'icon-rotate': ['get', 'angle'], 'icon-keep-upright': false };
+    // One plane for each stretch the build placed (scripts/lib/sheets.mjs): it can sit beside an
+    // express's line, where the airport bus's own line runs, by the classes the build gave it.
+    layer('pair-plane', 'symbol', { filter: kind('airport-plane', ['has', 'acls']),
+      layout: { ...planePoint, 'icon-image': `airport-plane-${theme}`, 'icon-offset': planeAt },
       paint: { 'icon-opacity': markOpacity } });
     layer('express-shield', 'symbol', { filter: kind('bus', onExpress),
       layout: { ...along, 'icon-image': `express-shield-${theme}`, 'icon-rotation-alignment': 'viewport',
         'text-field': ['get', 'shield'], 'text-font': FONT.bold, 'text-size': 7, 'text-letter-spacing': -0.02, 'text-rotation-alignment': 'viewport', 'text-padding': 6 },
       paint: { 'text-color': theme === 'dark' ? c.ground : '#ffffff', 'icon-opacity': markOpacity, 'text-opacity': markOpacity } });
-    layer('airport-plane', 'symbol', { filter: kind('bus', onAirport),
-      layout: { ...along, 'icon-image': `airport-plane-${theme}`, 'icon-rotation-alignment': 'map' },
+    layer('airport-plane', 'symbol', { filter: kind('airport-plane', ['!', ['has', 'acls']]),
+      layout: { ...planePoint, 'icon-image': `airport-plane-${theme}` },
       paint: { 'icon-opacity': markOpacity } });
     // Bus streets' names from sheet 3, beside the street like its route numbers and placed after them
     // (scripts/lib/sheets.mjs names them from their stops), quieter than the numbers.

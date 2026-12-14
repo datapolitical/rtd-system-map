@@ -1,5 +1,17 @@
 ## Decision log
 
+- 2026-12-14: DESIGN.md split completed (#68, docs only): the Principles section moved verbatim to docs/principles.md and the Milestones measured record (V1–V3, with each step's "Done when" and what was measured) moved verbatim to docs/measurements.md, with pointer stubs left in DESIGN.md so existing references keep resolving. DESIGN.md itself remains the specification, now with the "Launch and versions" release rules and the Fixes / Next / Later roadmap staying in it. The four documents are the principles, the specification, this decision log and the measurements; no production code changed.
+- 2026-12-14: Contributor-facing docs now say who they are for (#229 phases 3–5): CLAUDE.md, DESIGN.md and the README name the rules every change follows and mark the status page, review page, agent files and `needs Chris` / `made by:` labels as the maintainer's automation; `docs/refining.md`, `docs/verification.md` and `docs/evaluation.md` lead with the contributor's path and keep the agent requirements below it. DESIGN.md gains a contents list and a one-paragraph summary at the top of each section (the split into `docs/decision-log.md`, `docs/red-team-reviews.md`, `docs/research.md` and `docs/sources.md` stays as it was). A new `docs/architecture.md` shows the build stages and where to change what, `qa/README.md` maps the QA folders, and the Classic and historical npm scripts take a `classic:` prefix so the everyday commands stand out.
+
+
+- 2026-12-14: #323's remaining acceptance is met: on the continuous map a
+  picked line's stops and its stop cards were captured at 390x844 phone and
+  1440x900 desktop, light and dark, with real built RTD data. The line stays
+  picked and its rings remain readable in every view (stop-ring contrast
+  13.1:1 to 18.5:1; the picked line 5.4:1 to 16.3:1 from the PNG pixels), and a
+  drawn line tapped first picks its route and shows its stops. No production
+  code changed. Evidence: qa/323-route-stops/REPORT.md and its PNGs.
+- 2026-12-14: A build in a schedule period's last days takes every kind of day from that period (#357), including a kind with no day left in it, which comes from the eight weeks before the build inside the same period by the same most-common-pattern rule. Before, each kind stopped at the first date sharing no service with its first found, so a build after the period's last Sunday drew the next Sunday's service early: on RTD's real periods in the 2026-12-12 build (services ending 2027-01-02, next starting 2027-01-03), a 2026-12-30 build drew the 2027-01-03 Sunday service and a 2027-01-02 build the whole new weekday. A build on or after a period's start date still takes the new schedule for every kind, and the hourly check alerts on the start date for a build from the old period (verified against the 2026-12-12 build's own meta.json and departures index: due at Denver midnight on 2027-01-03, quiet again after a rebuild on the new schedule). Evidence in qa/357-january-rebuild/.
 - 2026-12-14: A quiet airport bus line stands clear of the violet rail line it meets (screen finding cda8d21053ea, E~bus-c60-airport-tier-peak, dark drawings 2 and 2.5): the quiet airport tone was 13.6 CIEDE2000 from the drawn violet rail ink where the two meet, under the colour-close detector's 16, while the plain quiet bus blue was 19.7 clear. The quiet step — a thin plain line, part-time streets included — now takes a hue derived from RTD's rail colours (the bus hue warmed 5° toward the violet hue bounding the widest rail gap, never within 25° of it) and, in the dark, sits 0.02 darker in OKLab L; measured 17.5 after, with every colour-vision view above 6 and the 3:1 ground/road contrast kept. Frequent airport steps keep their indigo hue, band, spine, dash and plane. No line or route is named in the rule; RTD's rail colours move it.
 - 2026-12-14: Live vehicle bodies sit above their drawing's lines and under its labels (#622): the v5 capsules had made names yield to vehicles, so at Live z12 a route 15 capsule covered "Auraria West Campus" (real-feed dark capture). Names, route numbers, line letters and badges now paint over a body again, as #418/#422 required, while the body keeps its reported position and heading (Principle 1) and Go keeps its #496 experiment (markers over names). Each drawing gets a vehicle copy limited to its zooms, like a route alert's copy, so the drawing handoff needs no rewriting. The pixel check now compares the screen with labels on and off (A vs B) to tell a name painted over a body from a body painted over a name; the old L-pass test could not tell them apart.
 - 2026-12-14: Route numbers are on the map (#7): DESIGN.md's "Numbers" (and the passages that repeated it) now record the current sheets map — each bus street's routes beside it from zoom 12, the street's name leading its list from zoom 14 — instead of saying the map carries no bus numbers; docs only, no drawing change.
@@ -2422,3 +2434,39 @@ not yet explained and stays open on #417.
   in both themes. The opening sheets' one-pixel hairline for the quiet step
   stays nearer the land, as before. DESIGN.md "Dark mode" figures amended.
 - 2026-12-14 (#602): the screen sweep's budget (350 views per theme) is allocated by stated priority: every pin at its own camera first, then the pre-check's worst cells (the no-browser `plan.mjs`, restored: each label stop's box against the sheet's line strokes at its zoom), then station and terminal/rail-end cells, then a seeded sample of the rest. The seeded sample keeps half of what the priorities leave, because with every view a station cell a rotating seed would measure the same places forever. Every run writes a coverage record per drawing and theme (seed, cells, stations, labels and pins measured, cells never yet measured), and earlier records merge by union, so cumulative coverage across seeds is computable from the records; the summary prints measured-vs-drawn denominators per kind and makes no whole-network claim from the sample.
+- 2026-12-14 (#586): the pass-under halo is no longer drawn where a
+  bus/rail span runs to the street's own end. Leading the street inside the
+  station bar (above) put the end in the right place, but the #519 `under`
+  halo — a ground-colour line over the bus at each crossing — still erased
+  the last approach, so the drawn line stopped short of the mark. A span
+  that reaches either end of its street is now marked `terminal`
+  (`bridgeCrossings` in scripts/lib/sheets.mjs) and the default
+  `bridge-under` layer skips it; the street still reads under the rail, and
+  the station's mark covers the crossing. The over/tick reference mockups
+  still draw terminal spans, since there the street is over the rail on to
+  the mark. On sheet 4, 19 of 119 spans are terminal (each a line ending at
+  a station on the rail; Peoria's was short too). At Lincoln the drawn gap
+  to the E mark fell from 14.5 to 2.2 CSS px at z16.6 (z16 4.9 to 2.2; z15
+  unchanged) in both themes. DESIGN.md "A bus line ends plainly" amended;
+  `test/bridge.test.mjs` holds the rule.
+- 2026-12-14 (#596): airport planes are built as point marks, one per
+  continuous airport-route stretch, instead of line-placed symbols spaced
+  every 160-320 px. MapLibre restarted line placement on every segmented
+  feature piece, so DIA and Downtown Boulder showed a plane per piece and
+  crowded stops and bends (11 at DIA z14). The build samples along each
+  path and places the mark on the longest clear straight run (between
+  bends), stop-clear where possible, preferring a hub where two SkyRide
+  routes' stops meet (DIA); a drawn stretch always keeps a mark, falling
+  back to its least-bad point rather than vanishing at low zooms. Nearby
+  stretches can share one mark. The page rotates the point along the line.
+  DESIGN.md "Airport buses" amended.
+- 2026-12-14 (#186): Cloudflare Web Analytics counts visits to the map, as
+  Chris decided on 2026-11-25. It was already on for the Pages project:
+  Cloudflare injects its beacon into every deployment (`Cloudflare Pages
+  Analytics`, previews included), so the map's pages carry no analytics code
+  and no page changed. On the live site the beacon asked for
+  `beacon.min.js` (200) and its report to
+  `cloudflareinsights.com/cdn-cgi/rum` answered 204, with no console errors;
+  the counts and load times are read in the Cloudflare dashboard's Web
+  Analytics for `rtd-system-map`. `qa/lib/analytics.mjs` keeps check runs out
+  of the count (DESIGN.md "Architecture"; docs/upkeep.md, "Visits").

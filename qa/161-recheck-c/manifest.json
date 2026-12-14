@@ -1,0 +1,853 @@
+{
+  "base": "http://127.0.0.1:8790",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "deviceScaleFactor": 2,
+  "commit": "b916cefc4d654c59341724dd4b64cbed64000ee2",
+  "head": "b916cefc4d654c59341724dd4b64cbed64000ee2",
+  "envCommit": "e5ffb6bb410011cebb10d6b8d8bab42165ed90f3",
+  "dataBuilt": "2026-12-12T20:18:04.038Z",
+  "captured": "2026-12-14T11:47:16.833Z",
+  "shots": [
+    {
+      "name": "a-opening",
+      "page": "/",
+      "hash": "",
+      "theme": "light",
+      "file": "a-opening-light.png",
+      "requested": "opening",
+      "actual": {
+        "zoom": 10,
+        "center": [
+          -105.001789,
+          39.719289
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-federal-colfax-z14-39.7405_-105.0252",
+      "hash": "#14/39.7405/-105.0252",
+      "theme": "light",
+      "file": "r82-federal-colfax-z14-39.7405_-105.0252-light.png",
+      "requested": "#14/39.7405/-105.0252",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0252,
+          39.7405
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-federal-colfax-z16-39.7405_-105.0252",
+      "hash": "#16/39.7405/-105.0252",
+      "theme": "light",
+      "file": "r82-federal-colfax-z16-39.7405_-105.0252-light.png",
+      "requested": "#16/39.7405/-105.0252",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.0252,
+          39.7405
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-colfax-i25-z14-39.7403_-104.9900",
+      "hash": "#14/39.7403/-104.9900",
+      "theme": "light",
+      "file": "r82-colfax-i25-z14-39.7403_-104.9900-light.png",
+      "requested": "#14/39.7403/-104.9900",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.99,
+          39.7403
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-colfax-i25-z16-39.7403_-104.9900",
+      "hash": "#16/39.7403/-104.9900",
+      "theme": "light",
+      "file": "r82-colfax-i25-z16-39.7403_-104.9900-light.png",
+      "requested": "#16/39.7403/-104.9900",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -104.99,
+          39.7403
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-federal-i70-z14-39.7848_-105.0252",
+      "hash": "#14/39.7848/-105.0252",
+      "theme": "light",
+      "file": "r82-federal-i70-z14-39.7848_-105.0252-light.png",
+      "requested": "#14/39.7848/-105.0252",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0252,
+          39.7848
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-federal-i70-z16-39.7848_-105.0252",
+      "hash": "#16/39.7848/-105.0252",
+      "theme": "light",
+      "file": "r82-federal-i70-z16-39.7848_-105.0252-light.png",
+      "requested": "#16/39.7848/-105.0252",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.0252,
+          39.7848
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-civic-center-z14-39.7406_-104.9868",
+      "hash": "#14/39.7406/-104.9868",
+      "theme": "light",
+      "file": "r82-civic-center-z14-39.7406_-104.9868-light.png",
+      "requested": "#14/39.7406/-104.9868",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9868,
+          39.7406
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-civic-center-z16-39.7406_-104.9868",
+      "hash": "#16/39.7406/-104.9868",
+      "theme": "light",
+      "file": "r82-civic-center-z16-39.7406_-104.9868-light.png",
+      "requested": "#16/39.7406/-104.9868",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -104.9868,
+          39.7406
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-civic-freeride-z15-39.7404_-104.9875",
+      "hash": "#15/39.7404/-104.9875",
+      "theme": "light",
+      "file": "r82-civic-freeride-z15-39.7404_-104.9875-light.png",
+      "requested": "#15/39.7404/-104.9875",
+      "actual": {
+        "zoom": 15,
+        "center": [
+          -104.9875,
+          39.7404
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-union-z14-39.7542_-105.0017",
+      "hash": "#14/39.7542/-105.0017",
+      "theme": "light",
+      "file": "r82-union-z14-39.7542_-105.0017-light.png",
+      "requested": "#14/39.7542/-105.0017",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0017,
+          39.7542
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-union-z16-39.7542_-105.0017",
+      "hash": "#16/39.7542/-105.0017",
+      "theme": "light",
+      "file": "r82-union-z16-39.7542_-105.0017-light.png",
+      "requested": "#16/39.7542/-105.0017",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.0017,
+          39.7542
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-union-z17-39.7542_-105.0017",
+      "hash": "#17/39.7542/-105.0017",
+      "theme": "light",
+      "file": "r82-union-z17-39.7542_-105.0017-light.png",
+      "requested": "#17/39.7542/-105.0017",
+      "actual": {
+        "zoom": 16.6,
+        "center": [
+          -105.0017,
+          39.7542
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-boulder-downtown-z14-40.0170_-105.2762",
+      "hash": "#14/40.0170/-105.2762",
+      "theme": "light",
+      "file": "r82-boulder-downtown-z14-40.0170_-105.2762-light.png",
+      "requested": "#14/40.0170/-105.2762",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.2762,
+          40.017
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-boulder-downtown-z16-40.0170_-105.2762",
+      "hash": "#16/40.0170/-105.2762",
+      "theme": "light",
+      "file": "r82-boulder-downtown-z16-40.0170_-105.2762-light.png",
+      "requested": "#16/40.0170/-105.2762",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.2762,
+          40.017
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-arvada-ridge-z12-39.79172_-105.11036",
+      "hash": "#12/39.79172/-105.11036",
+      "theme": "light",
+      "file": "r82-arvada-ridge-z12-39.79172_-105.11036-light.png",
+      "requested": "#12/39.79172/-105.11036",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -105.11036,
+          39.79172
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-route24-end-z12-39.56206_-104.96159",
+      "hash": "#12/39.56206/-104.96159",
+      "theme": "light",
+      "file": "r82-route24-end-z12-39.56206_-104.96159-light.png",
+      "requested": "#12/39.56206/-104.96159",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -104.96159,
+          39.56206
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-union-120x-z12-39.75532_-105.00257",
+      "hash": "#12/39.75532/-105.00257",
+      "theme": "light",
+      "file": "r82-union-120x-z12-39.75532_-105.00257-light.png",
+      "requested": "#12/39.75532/-105.00257",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -105.00257,
+          39.75532
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-jump-loop-z16-40.01431_-105.19872",
+      "hash": "#16/40.01431/-105.19872",
+      "theme": "light",
+      "file": "r82-jump-loop-z16-40.01431_-105.19872-light.png",
+      "requested": "#16/40.01431/-105.19872",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.19872,
+          40.01431
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-step8-z12-39.78741_-104.98580",
+      "hash": "#12/39.78741/-104.98580",
+      "theme": "light",
+      "file": "r82-step8-z12-39.78741_-104.98580-light.png",
+      "requested": "#12/39.78741/-104.98580",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -104.9858,
+          39.78741
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-step-nb-z12-39.96256_-105.51221",
+      "hash": "#12/39.96256/-105.51221",
+      "theme": "light",
+      "file": "r82-step-nb-z12-39.96256_-105.51221-light.png",
+      "requested": "#12/39.96256/-105.51221",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -105.51221,
+          39.96256
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-eastlake-z14-39.9186_-104.9781",
+      "hash": "#14/39.9186/-104.9781",
+      "theme": "light",
+      "file": "r82-eastlake-z14-39.9186_-104.9781-light.png",
+      "requested": "#14/39.9186/-104.9781",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9781,
+          39.9186
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "a-opening",
+      "page": "/",
+      "hash": "",
+      "theme": "dark",
+      "file": "a-opening-dark.png",
+      "requested": "opening",
+      "actual": {
+        "zoom": 10,
+        "center": [
+          -105.001789,
+          39.719289
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-federal-colfax-z14-39.7405_-105.0252",
+      "hash": "#14/39.7405/-105.0252",
+      "theme": "dark",
+      "file": "r82-federal-colfax-z14-39.7405_-105.0252-dark.png",
+      "requested": "#14/39.7405/-105.0252",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0252,
+          39.7405
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-federal-colfax-z16-39.7405_-105.0252",
+      "hash": "#16/39.7405/-105.0252",
+      "theme": "dark",
+      "file": "r82-federal-colfax-z16-39.7405_-105.0252-dark.png",
+      "requested": "#16/39.7405/-105.0252",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.0252,
+          39.7405
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-colfax-i25-z14-39.7403_-104.9900",
+      "hash": "#14/39.7403/-104.9900",
+      "theme": "dark",
+      "file": "r82-colfax-i25-z14-39.7403_-104.9900-dark.png",
+      "requested": "#14/39.7403/-104.9900",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.99,
+          39.7403
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-colfax-i25-z16-39.7403_-104.9900",
+      "hash": "#16/39.7403/-104.9900",
+      "theme": "dark",
+      "file": "r82-colfax-i25-z16-39.7403_-104.9900-dark.png",
+      "requested": "#16/39.7403/-104.9900",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -104.99,
+          39.7403
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-federal-i70-z14-39.7848_-105.0252",
+      "hash": "#14/39.7848/-105.0252",
+      "theme": "dark",
+      "file": "r82-federal-i70-z14-39.7848_-105.0252-dark.png",
+      "requested": "#14/39.7848/-105.0252",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0252,
+          39.7848
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-federal-i70-z16-39.7848_-105.0252",
+      "hash": "#16/39.7848/-105.0252",
+      "theme": "dark",
+      "file": "r82-federal-i70-z16-39.7848_-105.0252-dark.png",
+      "requested": "#16/39.7848/-105.0252",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.0252,
+          39.7848
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-civic-center-z14-39.7406_-104.9868",
+      "hash": "#14/39.7406/-104.9868",
+      "theme": "dark",
+      "file": "r82-civic-center-z14-39.7406_-104.9868-dark.png",
+      "requested": "#14/39.7406/-104.9868",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9868,
+          39.7406
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-civic-center-z16-39.7406_-104.9868",
+      "hash": "#16/39.7406/-104.9868",
+      "theme": "dark",
+      "file": "r82-civic-center-z16-39.7406_-104.9868-dark.png",
+      "requested": "#16/39.7406/-104.9868",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -104.9868,
+          39.7406
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-civic-freeride-z15-39.7404_-104.9875",
+      "hash": "#15/39.7404/-104.9875",
+      "theme": "dark",
+      "file": "r82-civic-freeride-z15-39.7404_-104.9875-dark.png",
+      "requested": "#15/39.7404/-104.9875",
+      "actual": {
+        "zoom": 15,
+        "center": [
+          -104.9875,
+          39.7404
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-union-z14-39.7542_-105.0017",
+      "hash": "#14/39.7542/-105.0017",
+      "theme": "dark",
+      "file": "r82-union-z14-39.7542_-105.0017-dark.png",
+      "requested": "#14/39.7542/-105.0017",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0017,
+          39.7542
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-union-z16-39.7542_-105.0017",
+      "hash": "#16/39.7542/-105.0017",
+      "theme": "dark",
+      "file": "r82-union-z16-39.7542_-105.0017-dark.png",
+      "requested": "#16/39.7542/-105.0017",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.0017,
+          39.7542
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-union-z17-39.7542_-105.0017",
+      "hash": "#17/39.7542/-105.0017",
+      "theme": "dark",
+      "file": "r82-union-z17-39.7542_-105.0017-dark.png",
+      "requested": "#17/39.7542/-105.0017",
+      "actual": {
+        "zoom": 16.6,
+        "center": [
+          -105.0017,
+          39.7542
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-boulder-downtown-z14-40.0170_-105.2762",
+      "hash": "#14/40.0170/-105.2762",
+      "theme": "dark",
+      "file": "r82-boulder-downtown-z14-40.0170_-105.2762-dark.png",
+      "requested": "#14/40.0170/-105.2762",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.2762,
+          40.017
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-boulder-downtown-z16-40.0170_-105.2762",
+      "hash": "#16/40.0170/-105.2762",
+      "theme": "dark",
+      "file": "r82-boulder-downtown-z16-40.0170_-105.2762-dark.png",
+      "requested": "#16/40.0170/-105.2762",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.2762,
+          40.017
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-arvada-ridge-z12-39.79172_-105.11036",
+      "hash": "#12/39.79172/-105.11036",
+      "theme": "dark",
+      "file": "r82-arvada-ridge-z12-39.79172_-105.11036-dark.png",
+      "requested": "#12/39.79172/-105.11036",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -105.11036,
+          39.79172
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-route24-end-z12-39.56206_-104.96159",
+      "hash": "#12/39.56206/-104.96159",
+      "theme": "dark",
+      "file": "r82-route24-end-z12-39.56206_-104.96159-dark.png",
+      "requested": "#12/39.56206/-104.96159",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -104.96159,
+          39.56206
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-union-120x-z12-39.75532_-105.00257",
+      "hash": "#12/39.75532/-105.00257",
+      "theme": "dark",
+      "file": "r82-union-120x-z12-39.75532_-105.00257-dark.png",
+      "requested": "#12/39.75532/-105.00257",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -105.00257,
+          39.75532
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-jump-loop-z16-40.01431_-105.19872",
+      "hash": "#16/40.01431/-105.19872",
+      "theme": "dark",
+      "file": "r82-jump-loop-z16-40.01431_-105.19872-dark.png",
+      "requested": "#16/40.01431/-105.19872",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.19872,
+          40.01431
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-step8-z12-39.78741_-104.98580",
+      "hash": "#12/39.78741/-104.98580",
+      "theme": "dark",
+      "file": "r82-step8-z12-39.78741_-104.98580-dark.png",
+      "requested": "#12/39.78741/-104.98580",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -104.9858,
+          39.78741
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-step-nb-z12-39.96256_-105.51221",
+      "hash": "#12/39.96256/-105.51221",
+      "theme": "dark",
+      "file": "r82-step-nb-z12-39.96256_-105.51221-dark.png",
+      "requested": "#12/39.96256/-105.51221",
+      "actual": {
+        "zoom": 12,
+        "center": [
+          -105.51221,
+          39.96256
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "r82-eastlake-z14-39.9186_-104.9781",
+      "hash": "#14/39.9186/-104.9781",
+      "theme": "dark",
+      "file": "r82-eastlake-z14-39.9186_-104.9781-dark.png",
+      "requested": "#14/39.9186/-104.9781",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9781,
+          39.9186
+        ],
+        "size": [
+          390,
+          844
+        ],
+        "errors": []
+      }
+    }
+  ]
+}
