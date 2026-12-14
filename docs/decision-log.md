@@ -2356,3 +2356,10 @@ not yet explained and stays open on #417.
   serving a place) are tidied in `simplifyLoops` under the same boarded/
   place protection as ramps and loops; DESIGN.md "Ramps" amended.
 - 2026-12-13: Vehicle pills are one size for every vehicle in Live and Go (#535, Chris): size tiers (Go 13/11/10px by list position, Live rail 13px vs bus 12px) carried no meaning a rider could read. In Go, the vehicles RTD predicts will stop at the stop the rider is at carry a gold ring instead of the usual ring; gold only when one stop is clearly the rider's (riderStop in go.js), never when two stops are nearly as near, and never for estimated or rest vehicles (Principle 1). Live has no gold ring.
+- 2026-12-13 (#549): in search's short list, groups are ordered by how well the typing
+  fits -- whole name or exact route number first, then a match by word-start, then a weak
+  match -- and within a tier a station or route is placed by its match alone, before the
+  rail and frequency tiebreaks. A station typed by part of its name ("unio", "peor")
+  therefore leads the lines and buses matched no better, instead of sitting after them;
+  a route matched better (route 15 for "15", "Broadway" for "broadway") still leads.
+  DESIGN.md "Search" amended.
