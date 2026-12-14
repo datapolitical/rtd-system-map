@@ -1,0 +1,16 @@
+- region "Union Station":
+  - heading "Union Station" [level=2]
+  - text: Rail station
+  - heading "Next departures, scheduled" [level=3]
+  - list:
+    - listitem:
+      - button "A Line"
+      - text: to Denver Airport
+      - time: 3:00am
+      - time: 3:30am
+    - listitem:
+      - button "G Line"
+      - text: to Wheat Ridge Ward Station
+      - time: 4:31am
+  - button "Lines here"
+  - button "Close": ×

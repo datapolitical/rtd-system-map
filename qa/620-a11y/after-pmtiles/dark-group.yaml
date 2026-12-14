@@ -1,0 +1,23 @@
+- region "17th St":
+  - heading "17th St" [level=2]
+  - text: Routes by the letter of their stop Stop X
+  - button "Route 1": "1"
+  - button "Route 15": "15"
+  - button "Route 15L": 15L
+  - button "Route 20": "20"
+  - text: Stop Y
+  - button "Route 10": "10"
+  - button "Route 28": "28"
+  - button "Route 32": "32"
+  - button "Route 38": "38"
+  - button "Route 43": "43"
+  - button "Route 44": "44"
+  - text: Stop Z
+  - button "Route 0": "0"
+  - button "Route 6": "6"
+  - button "Route 9": "9"
+  - button "Route 19": "19"
+  - button "Route 52": "52"
+  - button "Route 83L": 83L
+  - text: A bus about every 4 minutes on this street, weekday midday Tap a route to highlight it
+  - button "Close": ×

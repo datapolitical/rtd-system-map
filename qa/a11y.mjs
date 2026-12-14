@@ -52,9 +52,13 @@ for (const theme of ['light', 'dark']) {
   check(theme, 'zoom controls named', ['Zoom in', 'Zoom out', 'Show whole district'].every((name) => tree.includes(`button "${name}"`)));
   await axe('at rest');
 
+  const zoomWord = (zoom) => `Zoom ${Number(zoom.toFixed(2))}`;
+  const zoomNow = () => page.evaluate(() => window.sheetsMap.getZoom());
+  const wasZoom = await zoomNow();
   await page.locator('#in').click();
   await settled();
-  check(theme, 'a zoom is said', (await said()) === 'Zoom 11', await page.locator('#say').textContent());
+  const nowZoom = await zoomNow();
+  check(theme, 'a zoom is said', nowZoom > wasZoom && (await said()) === zoomWord(nowZoom), `${await page.locator('#say').textContent()} at ${nowZoom}`);
 
   // A card: tap the first bus line found near the middle.
   const at = await page.evaluate(() => {
@@ -75,6 +79,8 @@ for (const theme of ['light', 'dark']) {
     await page.locator('#card:not([hidden])').waitFor();
     const open = await said();
     check(theme, 'the card is said when it opens', /\. (\d+ routes|(Route \S+|\S+ Line)(, |$))/.test(open), open);
+    // A station's routes arrive with its scheduled departures; the card names them as buttons when they do.
+    await page.locator('#card button[data-route]').first().waitFor({ timeout: 20_000 });
     const cardTree = await page.locator('#card').ariaSnapshot();
     await writeFile(path.join(OUT, `${theme}-card.yaml`), cardTree);
     check(theme, 'card is a named region with a heading', /region/.test(await page.locator('body').ariaSnapshot()) && /heading .*\[level=2\]/.test(cardTree));
@@ -113,9 +119,11 @@ for (const theme of ['light', 'dark']) {
   // lettered, its first point in the middle of the screen.
   await visit();
   await page.locator('canvas').focus();
+  const keyboardWas = await zoomNow();
   await page.keyboard.press('Equal');
   await settled();
-  check(theme, 'a keyboard zoom on the map is said', (await said()) === 'Zoom 11');
+  const keyboardNow = await zoomNow();
+  check(theme, 'a keyboard zoom on the map is said', keyboardNow > keyboardWas && (await said()) === zoomWord(keyboardNow), `${await page.locator('#say').textContent()} at ${keyboardNow}`);
   await page.evaluate(() => {
     window.zoomMessages = [];
     const voice = document.querySelector('#say');
@@ -128,17 +136,32 @@ for (const theme of ['light', 'dark']) {
   await page.locator('#whole').click();
   await settled();
   check(theme, 'the district reset is said', (await said()) === 'Whole district');
-  await page.evaluate(async () => {
+  const deepZoom = await page.evaluate(() => window.sheetsMap.getMaxZoom() - 0.05);
+  await page.evaluate(async (zoom) => {
     const { hub } = await (await fetch('/data/sheets.json')).json();
-    window.sheetsMap.jumpTo({ center: hub, zoom: 16.55 });
-  });
-  await page.waitForTimeout(3000);
-  const group = await page.evaluate(async () => {
+    window.sheetsMap.jumpTo({ center: hub, zoom });
+  }, deepZoom);
+  // The tile with a lettered stop group arrives with the sheet; wait for it rather than a fixed pause.
+  const groupAt = () => {
     const map = window.sheetsMap;
-    const f = map.querySourceFeatures('sheet-4', { sourceLayer: '_geojsonTileLayer', filter: ['has', 'groups'] })[0];
+    const f = map.getSource('sheet-4') && map.querySourceFeatures('sheet-4', { sourceLayer: '_geojsonTileLayer', filter: ['has', 'groups'] })[0];
     if (!f) return null;
     const g = f.geometry;
-    map.jumpTo({ center: g.type === 'MultiLineString' ? g.coordinates[0][0] : g.coordinates[0] });
+    return g.type === 'MultiLineString' ? g.coordinates[0][0] : g.coordinates[0];
+  };
+  await page.waitForFunction(groupAt, null, { timeout: 30_000 }).catch(() => {});
+  const group = await page.evaluate(async () => {
+    const map = window.sheetsMap;
+    let center = null;
+    for (let i = 0; i < 40 && !center; i++) {
+      const f = map.getSource('sheet-4') && map.querySourceFeatures('sheet-4', { sourceLayer: '_geojsonTileLayer', filter: ['has', 'groups'] })[0];
+      if (f) {
+        const g = f.geometry;
+        center = g.type === 'MultiLineString' ? g.coordinates[0][0] : g.coordinates[0];
+      } else await new Promise((r) => setTimeout(r, 250));
+    }
+    if (!center) return null;
+    map.jumpTo({ center });
     await new Promise((r) => setTimeout(r, 2500));
     const { clientWidth: w, clientHeight: h } = map.getContainer();
     return [w / 2, h / 2];
