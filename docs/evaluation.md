@@ -129,10 +129,14 @@ browser and run anywhere Node runs.
 | steady | Is the same thing the same at every drawing and in both themes: present, same colour, contrast against the ground, route colour against the feed, and is the feed itself in doubt? |
 
 **Severity.** A finding is a `note` or a `fault`. A kind counts as a fault only
-after a sample of its findings (12, picked by a seed) was looked at one by one
-and 70% or more showed something untrue. Until then it is a note, with the
-reason in the family's config (`qa/screen/lib/*-config.mjs`, `triageNote`).
-Notes are listed and counted; only faults are compared with the baseline.
+after its findings were looked at one by one and at least 70% showed something
+untrue, with a minimum sample: at least 10 judged, or, when a whole run raises
+fewer, every one of them and at least 6. A kind under that bar is a note; its
+record in the family's config (`qa/screen/lib/*-config.mjs`, `triage`) states
+the sample, the rate and the disposition (a fault with its threshold rationale,
+a rule to repair, a kind to retire, or too few to judge and what would give it
+evidence). "Too few to rate" is never left as a verdict. Notes are listed and
+counted; only faults are compared with the baseline.
 
 **Known faults.** `qa/screen/pins.json` holds faults people found on the screen
 (scored by `score.mjs`). `qa/screen/pins-data.json` holds the ones the

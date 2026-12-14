@@ -266,6 +266,15 @@ export const SIZES = {
   busRowHeight: 1.15,
   // A bus station's hall is drawn where it is at least this wide; a street that ends this near its wall ends on it.
   hallWide: 5,
+  // From this zoom a hall that is a real room on the ground is drawn however narrow it is
+  // in this drawing's pixels: transit centers from 12.5 (DESIGN.md, "By zoom level"), and
+  // the zoom-12 drawing is the first that serves 12.5, so a hall under hallWide px wide at
+  // zoom 12 (Downtown Boulder, Civic Center: 2.3 and 1.3 px, but 34 m and 19 m across)
+  // waited for zoom 14 though it is the place those streets end at (#568). How wide a hall
+  // is in metres is its area over its longest reach (halls): under hallMinMetres it is a
+  // lane a bus drives through, not a room it boards in, and still waits for hallWide px.
+  hallFrom: 12,
+  hallMinMetres: 10,
   hallReach: 10,
   // The size of the lettering that says what a hall is.
   hallLetter: 9.5,
@@ -3860,9 +3869,13 @@ export function halls(terminals, sheet) {
       if (dist(ring[0], ring.at(-1)) > 1e-6) ring.push(ring[0]);
       let area = 0;
       for (let i = 1; i < ring.length; i++) area += ring[i - 1][0] * ring[i][1] - ring[i][0] * ring[i - 1][1];
-      // How wide it is: its area over its longest reach.
+      // How wide it is: its area over its longest reach, in this drawing's pixels and in
+      // metres on the ground (the same width at any zoom, so a real room is drawn from
+      // hallFrom however few pixels wide it is there: #568).
       const far = Math.max(...ring.map((p) => Math.max(...ring.map((q) => dist(p, q)))));
-      if (Math.abs(area) / 2 / (far || 1) >= SIZES.hallWide) out.push({ id: f.properties.id, name: f.properties.name, underground: !!f.properties.underground, ring: squared(ring) });
+      const wide = Math.abs(area) / 2 / (far || 1);
+      const wideMetres = wide * metresPerPixel(toLonLat(ring[0], sheet.zoom)[1], sheet.zoom);
+      if (wide >= SIZES.hallWide || (sheet.zoom >= SIZES.hallFrom && wideMetres >= SIZES.hallMinMetres)) out.push({ id: f.properties.id, name: f.properties.name, underground: !!f.properties.underground, ring: squared(ring) });
     }
   }
   return out;
@@ -5219,7 +5232,21 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         // ending together keep their row's spacing, centred on the station, so
         // no chip stacks on another (#536).
         const rc = [row.reduce((s, x) => s + x.at[0], 0) / row.length, row.reduce((s, x) => s + x.at[1], 0) / row.length];
-        const at = m.end ? [attachment.center[0] + b.at[0] - rc[0], attachment.center[1] + b.at[1] - rc[1]] : b.at;
+        let at = m.end ? [attachment.center[0] + b.at[0] - rc[0], attachment.center[1] + b.at[1] - rc[1]] : b.at;
+        if (m.end && row === place.letters && row.length) {
+          // Centring the row on the station can put it across the name's own text, which
+          // starts just past the bar (#547: the hub read "on Station"). A letter never
+          // covers its name: where the centred row would, the row stays where the name
+          // was scored with it, under the text. The name does not move.
+          const r = SIZES.nameLetter[sheet.id];
+          const tall = place.box[3] - place.box[1] - (2 * r + 5);
+          const text = [place.box[0], place.box[1], place.box[2], place.box[1] + tall];
+          const over = row.some((x) => {
+            const c = [attachment.center[0] + x.at[0] - rc[0], attachment.center[1] + x.at[1] - rc[1]];
+            return c[0] + r > text[0] && c[0] - r < text[2] && c[1] + r > text[1] && c[1] - r < text[3];
+          });
+          if (over) at = b.at;
+        }
         const d = at.map((v, i) => v - attachment.center[i]);
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };

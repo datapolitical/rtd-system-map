@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
@@ -512,6 +512,25 @@ test("a bus station's hall is drawn where it is wide enough to see, and a street
   assert.equal(sheet3.features.filter((f) => f.properties.kind === 'hall').length, 1);
 });
 
+test('a hall that is a real room on the ground is marked from the zoom-12 drawing, though it is under hallWide px wide there (#568)', () => {
+  // On the zoom-12 sheet (`sheet`): one room 8x2 px (under 2 px by area over its reach,
+  // about 28 m across on the ground) and one lane 30x0.5 px (about 7 m across).
+  const room = hall(1, [at(0, -1), at(8, -1), at(8, 1), at(0, 1)]);
+  const lane = hall(2, [at(100, -0.25), at(130, -0.25), at(130, 0.25), at(100, 0.25)]);
+  const terminals = all([room, lane]);
+  // Transit centers from 12.5 (DESIGN.md, "By zoom level"): the zoom-12 drawing serves
+  // 12.5, so the room is in it and in a drawing at 12.5 itself, lane or no lane.
+  assert.deepEqual(halls(terminals, sheet).map((w) => w.id), [1], 'the room is drawn at zoom 12, the lane is not');
+  assert.deepEqual(halls(terminals, sheetAt(12.5)).map((w) => w.id), [1]);
+  assert.deepEqual(halls(terminals, sheetAt(13.5)).map((w) => w.id), [1]);
+  const drawn = drawSheet({ routes: all([]), stations: all([]), streets: all([]), terminals }, sheet);
+  assert.deepEqual(drawn.features.filter((f) => f.properties.kind === 'hall').map((f) => f.properties.id), [1], 'and drawn on the sheet');
+  // Before the zoom-12 drawing the room stays unmarked, however wide it is in metres.
+  assert.deepEqual(halls(terminals, sheetAt(11)).map((w) => w.id), [], 'nothing at zoom 11');
+  // The lane is still only drawn where it is hallWide px wide, on the closest sheet.
+  assert.deepEqual(halls(terminals, SHEETS.find((s) => s.id === 4)).map((w) => w.id), [1, 2]);
+});
+
 test('a turnaround whose data stops short of the street it leaves from is drawn closed', () => {
   const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 1, hw: 15, zoom: 'near' }, coords);
   const drawn = busStreets(all([
@@ -948,8 +967,9 @@ test('a route number never sits on a stop: each stop holds its ground, placed be
 test('bus streets are three steps of one blue in the hue the rail colours leave free; each frequent street a band under every rail line with a spine down it', async () => {
   const { PALETTES, BUS_STEP, BUS_SPINE, railInk, busInk, busWash, busHue } = await import('../public/js/sheets/style.js');
   const { contrast, toOklch } = await import('../public/js/color.js');
-  // A thin line of light on dark ground reads fainter than the same contrast in ink on paper.
-  const least = { light: 1.8, dark: 2.2 };
+  // Every tier stands at least 3:1 against the ground (#585); against a road
+  // too is bus-tier-contrast.test.mjs's assertion, road being the binding case.
+  const least = { light: 3, dark: 3 };
   // Line colours as RTD gives them; the rule must hold for any of them.
   const colors = ['#57C1E9', '#4E9D2D', '#F79239', '#552683', '#F6B221', '#9F26B5', '#C4D600', '#B71318', '#009DAA'];
   const deg = (a, b) => { const d = Math.abs(a - b) * 180 / Math.PI % 360; return Math.min(d, 360 - d); };
@@ -1647,6 +1667,24 @@ test('a homeless list is set on its own page layer, allowed over padding alone (
   }
 });
 
+test('sheet-4 lists always draw: overlap allowed, design spacing at the tile cut (#582/#583)', async () => {
+  const { sheetStyle } = await import('../public/js/sheets/style.js');
+  for (const theme of ['light', 'dark']) {
+    const layers = sheetStyle(theme).layers;
+    for (const id of ['bus-number-4', 'bus-stack-4', 'picked-number-4', 'picked-stack-4']) {
+      const layer = layers.find((l) => l.id === id);
+      assert.ok(layer, `${id} exists`);
+      assert.equal(layer.layout['text-allow-overlap'], true, `${id}: a build-placed list is never silently dropped by placement`);
+    }
+    // Tiles are cut one zoom under the drawing, so spacing baked at the tile
+    // zoom doubles on screen at z16: 160 tile px lands the design 320 px.
+    assert.equal(layers.find((l) => l.id === 'bus-number-4').layout['symbol-spacing'], 160);
+    // The rule is scoped to the deepest drawing: shallower lists keep off.
+    assert.notEqual(layers.find((l) => l.id === 'bus-number-3').layout['text-allow-overlap'], true);
+    assert.equal(layers.find((l) => l.id === 'bus-number-3').layout['symbol-spacing'], 260);
+  }
+});
+
 test('a line does not end at a station while another of its stations lies beyond, however near the end of the track', () => {
   // The widest sheet: the last two stations are 12 px apart, nearer than three pitches.
   const s1 = SHEETS.find((s) => s.opens);
@@ -2112,6 +2150,44 @@ test('chips of lines ending together at one station are spaced, not stacked on t
   const r = SIZES.nameLetter[whole.id];
   assert.ok(apart >= 2 * r, `chips sit apart (${apart}px), not stacked (${a.properties.px} / ${b.properties.px})`);
   assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1 && Math.abs((a.properties.px[1] + b.properties.px[1]) / 2) < 1, 'the pair is centred on the station');
+});
+
+test('a station\'s own letters never cover its name: the row moves, the name stays (#547)', () => {
+  // Seven lines ending together at a terminus, arriving diagonally: the name is set
+  // beside the bar and the row of letters is centred on the station, which put the
+  // row across the name's first letters ("…on Station" at the opening view).
+  const opens = SHEETS.find((s) => s.opens);
+  const o = toPx([-105, 39.75], opens.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], opens.zoom);
+  const routesAll = ['A', 'B', 'G', 'N', 'C', 'E', 'W'].map((route, i) =>
+    line({ mode: 'rail', route, color: '#57C1E9', slot: i - 3 }, [ll(-260, 260), ll(0, 0)]));
+  const drawn = drawSheet({
+    routes: all(routesAll),
+    stations: all([
+      point({ id: 1, name: 'Terminal Station', served: true, lines: 'A B G N C E W', end: true }, ll(0, 0)),
+      point({ id: 2, name: 'Southwest End', served: true, lines: 'A B G N C E W' }, ll(-260, 260)),
+    ]),
+    streets: all([]), terminals: null, stops: all([]),
+  }, opens, { continuous: true }).features;
+  const name = drawn.find((f) => f.properties.shape === 'name' && f.properties.id === 1 && !f.properties.alt && !f.properties.railAlt);
+  assert.ok(name, 'the terminus is named');
+  const chips = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.small && f.properties.nid === name.properties.nid && !f.properties.railAlt);
+  assert.deepEqual(chips.map((f) => f.properties.route).sort(), ['A', 'B', 'C', 'E', 'G', 'N', 'W'], 'every ending line keeps its letter');
+  // The name's own text: its measured box's top slice (the row of letters hangs below it),
+  // as wide as the longest of its rows.
+  const size = name.properties.minor ? SIZES.nameMinor : SIZES.name[opens.id];
+  const r = SIZES.nameLetter[opens.id];
+  const [bx0, by0] = String(name.properties.bx).split(',').map(Number);
+  const wide = Math.max(...String(name.properties.text).split('\n').map((t) => t.length)) * size * 0.58;
+  const tall = String(name.properties.text).split('\n').length * size * 1.12;
+  const text = [bx0, by0, bx0 + wide + 4, by0 + tall];
+  const base = toPx(name.geometry.coordinates, opens.zoom);
+  for (const f of chips) {
+    const at = toPx(f.geometry.coordinates, opens.zoom);
+    const centre = f.properties.px ? [at[0] + f.properties.px[0] - base[0], at[1] + f.properties.px[1] - base[1]] : [at[0] - base[0], at[1] - base[1]];
+    const over = centre[0] + r > text[0] && centre[0] - r < text[2] && centre[1] + r > text[1] && centre[1] - r < text[3];
+    assert.ok(!over, `letter ${f.properties.route} at ${centre.map((v) => v.toFixed(1))} covers the name's text ${text.map((v) => v.toFixed(1))}`);
+  }
 });
 
 test('a district name wraps without losing words when its halo would sweep over unrelated rail', () => {

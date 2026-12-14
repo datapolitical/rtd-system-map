@@ -178,9 +178,12 @@ export const PALETTES = {
   dark: {
     ground: '#0e141d', water: '#15202f', park: '#101a1c', landmark: '#1d1724', freeway: '#1b2535', road: '#131a25', street: '#151d2a', building: '#121924',
     // Bus streets, quietest to busiest, as OKLCh [lightness, chroma] in the bus hue (busHue): a quiet
-    // blue, lighter and a little stronger each step. The quiet step on the opening sheet (hairline)
-    // sits nearer the ground: there it is the whole outer street grid, which should sit back.
-    busTone: { hairline: [0.4, 0.045], quiet: [0.48, 0.05], mid: [0.66, 0.07], top: [0.74, 0.085] },
+    // blue, lighter and a little stronger each step. Every step stands at least 3:1 against the ground
+    // and against a road (#585; test/bus-tier-contrast.test.mjs), the quiet step included, so a quiet
+    // street reads as a route on the road it runs on, not as the road. The quiet step on the opening
+    // sheet (hairline) sits nearer the ground: there it is the whole outer street grid, which should
+    // sit back.
+    busTone: { hairline: [0.4, 0.045], quiet: [0.53, 0.05], mid: [0.66, 0.07], top: [0.74, 0.085] },
     // The #519 bridge mockups' deck casing and end ticks: a dark slate in both themes, darker
     // than the rail colours it cuts in the light, a muted steel over them in the dark.
     bridge: '#39465e',
@@ -197,7 +200,7 @@ export const PALETTES = {
   },
   light: {
     ground: '#f5f3ef', water: '#d3e1ec', park: '#e7ecdf', landmark: '#ece4d2', freeway: '#e0dcd4', road: '#e9e6e0', street: '#ebe8e3', building: '#ebe8e2',
-    busTone: { hairline: [0.79, 0.045], quiet: [0.7, 0.055], mid: [0.56, 0.08], top: [0.47, 0.095] },
+    busTone: { hairline: [0.79, 0.045], quiet: [0.59, 0.055], mid: [0.53, 0.08], top: [0.47, 0.095] },
     bridge: '#1b2230',
     busWash: { mid: [0.78, 0.07], top: [0.72, 0.09], strength: 0.9 },
     railFloor: '#70757c',
@@ -437,6 +440,14 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
   const stationInk = (color) => ['case', ['any', ['!', PICKED], atStation], color, ['!=', BUS, ''], fadeTo(color, FADE.stationNearBus), fadeTo(color, FADE.station)];
   const letterInk = byColor('ink', ['get', 'ink']);
   const cased = inks.filter((x) => x.casing);
+  // A pale line the light theme cases keeps RTD's colour; its letter disc takes the same
+  // casing as a rim, so the disc stands off the ground beside it (the line's own outline,
+  // railInk), fading with the line off a pick. A line with no casing keeps the ground as its
+  // rim, as every disc did before.
+  const badgeRim = (t) => (inks.length
+    ? ['match', ['get', 'color'], ...inks.flatMap((x) => [x.color, x.casing ? (t ? fadeTo(x.casing, t) : x.casing) : c.ground]), c.ground]
+    : c.ground);
+  const badgeCasing = unless(onRail, badgeRim(0), badgeRim(FADE.line));
   const layers = [
     { id: 'ground', type: 'background', paint: { 'background-color': c.ground } },
     { id: 'park', type: 'fill', source: 'ground', 'source-layer': 'park', paint: { 'fill-color': c.park } },
@@ -723,16 +734,6 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       paint: { 'text-color': loud ? loud.paint['text-color'] : c.busStreetName, 'text-halo-color': c.ground, 'text-halo-width': 1.6 } });
     // A name on the picked route's own street is set by picked-street below, as its numbers are.
     if (n >= 3) layer('bus-street', 'symbol', busStreet(kind('bus-street', ['!', onBus('lines')])));
-    // A bus station's name beside its hall, on whichever side has room (#174), the size of a
-    // lesser station's name; placed after the route numbers, which a rider at the hall needs
-    // more, and before the street names, which give way to it.
-    if (n >= 3) {
-      const size = sample(NAME_SIZE, sizing) - 2;
-      layer('hall-label', 'symbol', { filter: kind('hall-label'),
-        layout: { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
-          'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 },
-        paint: { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 } });
-    }
     // A list naming the picked route is set by picked-number and picked-stack below, placed before the
     // marks that keep lettering off the picked route; here it gives way while that route is picked.
     const notPicked = ['!', onBus('label')];
@@ -749,7 +750,16 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       // Set just beside the street, not on it: on it, the line shows between the figures and a
       // comma reads as a dash. The offset is the street's half width and a little air, in ems.
       // Where the build found room, the street's name leads its list, in the names' quieter grey and weight.
-      layout: { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 0, 1: 0, 2: 200, 3: 260, 4: 320 }, sizing),
+      // Sheet 4 (#582/#583): its tiles are cut one zoom under the drawing (drawingTileZooms), so
+      // spacing and collision boxes baked at the tile zoom scale up on screen (×2 at z16, ×3 at
+      // 16.6): instances landed twice as far apart as designed and lists lost placement wholesale
+      // to the unseen keep-off marks around crowded hubs. Halve the spacing so instances land at
+      // the design spacing at z16, and let the build's lists overlap like the homeless ones
+      // below: the build placed every one clear, so a collision must never silently drop it.
+      // A list still steps aside when its place falls outside the frame (at 16.6 the frame is
+      // 1.52× narrower than at 16.0); pan or zoom out and it returns. That is geography, stated.
+      layout: { 'symbol-placement': 'line', 'symbol-spacing': n === 4 ? 160 : sample({ 0: 0, 1: 0, 2: 200, 3: 260, 4: 320 }, sizing),
+        ...(n === 4 ? { 'text-allow-overlap': true } : {}),
         'text-field': ['case', ['has', 'street'], ['format', ['get', 'street'], { 'text-color': c.busStreetName, 'text-font': ['literal', FONT.regular] }, '\u2003', {}, ['get', 'label'], {}], ['get', 'label']],
         'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-angle': 25, 'text-padding': 4,
         // The build says which side has room (`side` -1: below the figures, where a street runs close above).
@@ -762,6 +772,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // farther off the street than a single row's, so the nearer row is where a single row would be.
     const busStack = (filter) => ({ filter,
       layout: { 'text-field': ['get', 'label'], 'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-width': 100, 'text-line-height': ROW_HEIGHT, 'text-justify': 'center', 'text-padding': 2,
+        ...(n === 4 ? { 'text-allow-overlap': true } : {}),
         'text-rotate': ['get', 'angle'], 'text-rotation-alignment': 'map', 'text-letter-spacing': 0.02, 'symbol-sort-key': ['-', 0, ['get', 'n']],
         'text-offset': liftBeside(ROW_HEIGHT / 2) },
       paint: { 'text-color': textInk(c.number, onBus('label')), 'text-halo-color': c.ground, 'text-halo-width': 1.8 } });
@@ -788,6 +799,20 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // A picked bus route holds its ground like rail: placed before the place names, so a town's
     // name and its halo move off the route instead of cutting it.
     layer('keep-off-pick', 'symbol', { source: routes, filter: pickBus, ...unseen });
+    // A bus station's name beside its hall, on whichever side has room (#174), the size of a
+    // lesser station's name, and before the street names, which give way to it. It stands after
+    // keep-off-pick too: a picked route that loops its hall (AB at Downtown Boulder, z15) would
+    // otherwise keep the name off every side, and the station would lose its name while its own
+    // bus is picked. The picked route's numbers below still come first, so its lists keep their
+    // room before the name; a plain route list at the hall mouth may give way to the name instead,
+    // which happens only at the three halls and leaves the list set along the rest of its street.
+    if (n >= 3) {
+      const size = sample(NAME_SIZE, sizing) - 2;
+      layer('hall-label', 'symbol', { filter: kind('hall-label'),
+        layout: { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
+          'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 },
+        paint: { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 } });
+    }
     // The picked route's own numbers, and the street's name leading them, placed before the marks
     // above: otherwise those marks, which keep other lettering off the route, keep its own off too.
     // The picked route's street names too (#174: on sheet 4 its lists show only its number, the
@@ -856,24 +881,24 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const isSquare = ['to-boolean', ['get', 'square']];
     if (!continuous) layer('letter-square', 'symbol', { filter: ['all', letterFilter, isSquare],
       layout: { 'icon-image': `letter-square-${discRadius}`, 'icon-size': disc / discRadius, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
-      paint: { 'icon-color': railLine, 'icon-halo-color': c.ground, 'icon-halo-width': 1.5 } });
+      paint: { 'icon-color': railLine, 'icon-halo-color': badgeCasing, 'icon-halo-width': 1.5 } });
     if (!continuous) layer('letter-disc', 'circle', { filter: ['all', letterFilter, ['!', isSquare]],
-      paint: { 'circle-radius': ['case', ['to-boolean', ['get', 'small']], small, disc], 'circle-color': railLine, 'circle-stroke-color': c.ground, 'circle-stroke-width': 1.5 } });
+      paint: { 'circle-radius': ['case', ['to-boolean', ['get', 'small']], small, disc], 'circle-color': railLine, 'circle-stroke-color': badgeCasing, 'circle-stroke-width': 1.5 } });
     layer('letter', 'symbol', { filter: letterFilter,
       layout: { 'text-field': ['get', 'route'], 'text-font': FONT.bold, 'text-size': ['case', ['to-boolean', ['get', 'small']], small * LETTER_TEXT, disc * LETTER_TEXT],
         'text-allow-overlap': true, 'text-offset': continuous ? ['get', 'em'] : [0, LETTER_LIFT],
         ...(continuous ? { 'icon-image': ['case', ['to-boolean', ['get', 'square']], `letter-square-${discRadius}`, `letter-disc-${discRadius}`], 'icon-offset': ['get', 'px'], 'icon-size': disc / discRadius, 'icon-allow-overlap': true } : {}) },
-      paint: { ...letterPaint, ...(continuous ? { 'icon-color': railLine, 'icon-halo-color': c.ground, 'icon-halo-width': 1.5 } : {}) } });
+      paint: { ...letterPaint, ...(continuous ? { 'icon-color': railLine, 'icon-halo-color': badgeCasing, 'icon-halo-width': 1.5 } : {}) } });
     // On the whole district a name's letters are held to the name in pixels (`px`, `em`: the
     // build), so they stay under it at whatever zoom the sheet rests at on this screen (#152,
     // main.js). The disc is an image the page draws (main.js, letter-disc-R), inked like the
-    // circle above, its edge of ground as the circle's stroke.
+    // circle above, its edge the line's casing (or the ground where the line has none).
     if (sheet.whole || continuous) layer('letter-chip', 'symbol', { filter: kind('letter', ['all', held, namePlace, fixedName, ['!', nameCovers]]),
       layout: { 'icon-image': ['case', ['to-boolean', ['get', 'square']], `letter-square-${chipRadius}`, `letter-disc-${chipRadius}`], 'icon-size': small / chipRadius, 'icon-offset': ['get', 'px'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
         'text-field': ['get', 'route'], 'text-font': FONT.bold, 'text-size': small * LETTER_TEXT, 'text-offset': ['get', 'em'], 'text-allow-overlap': true, 'text-ignore-placement': true },
       // A held chip belongs to the station name, as the name layer above reads: full while a bus
       // is picked (Go) or its own line is, faded only under another picked rail line (#495).
-      paint: { 'icon-color': unless(['any', onRail, ['!=', BUS, '']], lineInk, byColor('line', ['get', 'color'], FADE.line)), 'icon-halo-color': c.ground, 'icon-halo-width': 1.5, 'text-color': unless(['any', onRail, ['!=', BUS, '']], letterInk, byColor('ink', ['get', 'ink'], FADE.line)) } });
+      paint: { 'icon-color': unless(['any', onRail, ['!=', BUS, '']], lineInk, byColor('line', ['get', 'color'], FADE.line)), 'icon-halo-color': badgeCasing, 'icon-halo-width': 1.5, 'text-color': unless(['any', onRail, ['!=', BUS, '']], letterInk, byColor('ink', ['get', 'ink'], FADE.line)) } });
     // A far end named where its line goes off a phone's screen carries an arrow at the end itself
     // (`pointer`: the build), held to the name in pixels and turned toward it; the font has no
     // arrows, so the page draws it (main.js, pointer-arrow), inked as the name is.

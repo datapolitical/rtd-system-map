@@ -1,0 +1,373 @@
+{
+  "label": "before",
+  "results": [
+    {
+      "name": "union-z13.9-light.png",
+      "zoom": 13.9,
+      "pick": null,
+      "sources": [
+        "sheet-2.5"
+      ]
+    },
+    {
+      "name": "union-z14-light.png",
+      "zoom": 14,
+      "pick": null,
+      "sources": [
+        "sheet-3"
+      ]
+    },
+    {
+      "name": "union-z14.5-light.png",
+      "zoom": 14.5,
+      "pick": null,
+      "sources": [
+        "sheet-3"
+      ]
+    },
+    {
+      "name": "union-z14.9-light.png",
+      "zoom": 14.9,
+      "pick": null,
+      "sources": [
+        "sheet-3"
+      ]
+    },
+    {
+      "name": "union-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z15.5-light.png",
+      "zoom": 15.5,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z15.9-light.png",
+      "zoom": 15.9,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "civic-z14-light.png",
+      "zoom": 14,
+      "pick": null,
+      "sources": [
+        "sheet-3"
+      ]
+    },
+    {
+      "name": "boulder-z14-light.png",
+      "zoom": 14,
+      "pick": null,
+      "sources": [
+        "sheet-3"
+      ]
+    },
+    {
+      "name": "aurora-z14-light.png",
+      "zoom": 14,
+      "pick": null,
+      "sources": [
+        "sheet-3"
+      ]
+    },
+    {
+      "name": "civic-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "boulder-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "aurora-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "civic-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "boulder-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "aurora-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "airport-z14-light.png",
+      "zoom": 14,
+      "pick": null,
+      "sources": [
+        "sheet-3"
+      ]
+    },
+    {
+      "name": "airport-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "airport-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "westminster-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "ridgegate-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "jeffco-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "westminster-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "ridgegate-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "jeffco-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "union-z14.5-railA-light.png",
+      "zoom": 14.5,
+      "pick": "A",
+      "sources": [
+        "sheet-3"
+      ]
+    },
+    {
+      "name": "union-z15.5-railA-light.png",
+      "zoom": 15.5,
+      "pick": "A",
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z16-railA-light.png",
+      "zoom": 16,
+      "pick": "A",
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "union-z15-bus15L-light.png",
+      "zoom": 15,
+      "pick": "15L",
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z16-bus15L-light.png",
+      "zoom": 16,
+      "pick": "15L",
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "boulder-z15-busAB-light.png",
+      "zoom": 15,
+      "pick": "AB",
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z14-dark.png",
+      "zoom": 14,
+      "pick": null,
+      "sources": [
+        "sheet-3"
+      ]
+    },
+    {
+      "name": "union-z14.9-dark.png",
+      "zoom": 14.9,
+      "pick": null,
+      "sources": [
+        "sheet-3"
+      ]
+    },
+    {
+      "name": "union-z15-dark.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z15.9-dark.png",
+      "zoom": 15.9,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z16-dark.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "civic-z15-dark.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "boulder-z15-dark.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "aurora-z15-dark.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "civic-z16-dark.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "boulder-z16-dark.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "aurora-z16-dark.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "airport-z16-dark.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "union-z15-railA-dark.png",
+      "zoom": 15,
+      "pick": "A",
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z15-bus15L-dark.png",
+      "zoom": 15,
+      "pick": "15L",
+      "sources": [
+        "sheet-3.5"
+      ]
+    }
+  ]
+}

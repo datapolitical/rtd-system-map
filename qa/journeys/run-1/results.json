@@ -1,0 +1,763 @@
+{
+ "meta": {
+  "runId": "2026-12-14T07-03-54-705Z",
+  "seed": 333,
+  "theme": "light",
+  "base": "http://127.0.0.1:8788",
+  "atSim": "2026-12-14T17:07:00.000Z",
+  "mapBuilt": "2026-12-12T20:18:04.038Z",
+  "feedVersion": "Sep26-37484-25-26-20261211-135420",
+  "feedSha256": "f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3"
+ },
+ "results": [
+  {
+   "taskId": "C1",
+   "personaLabel": "Daily commuter",
+   "prompt": "At Sheridan Blvd & W 35th Ave (stop 16468), read the next departure — which route, and at what time?",
+   "finishLine": "Name the next departure's time for its route and direction.",
+   "verdict": "right",
+   "reason": null,
+   "answer": "10:25",
+   "expected": {
+    "tripId": "116066243",
+    "routeId": "51",
+    "routeName": "51",
+    "direction": "0",
+    "headsign": "US36 & Sheridan",
+    "seconds": 37557,
+    "clock": "10:25",
+    "serviceDate": "20261214"
+   },
+   "detail": {
+    "verdict": "right",
+    "taskId": "C1",
+    "kind": "next-departure",
+    "severity": null,
+    "diffSeconds": 57,
+    "expected": {
+     "tripId": "116066243",
+     "routeId": "51",
+     "routeName": "51",
+     "direction": "0",
+     "headsign": "US36 & Sheridan",
+     "seconds": 37557,
+     "clock": "10:25",
+     "serviceDate": "20261214"
+    },
+    "got": "10:25"
+   },
+   "severity": null,
+   "notes": [],
+   "trace": [
+    {
+     "n": 1,
+     "action": "open the map",
+     "note": "390x844, light, clock held at 2026-12-14T17:07:00.000Z",
+     "screenshot": "shots/C1-s01-open.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 6074,
+     "walkthrough": {
+      "willTry": "start from the whole map",
+      "willNotice": "the map with search on top",
+      "willAssociate": "search is how a rider names a place/route",
+      "willSeeProgress": "the map is drawn",
+      "thinkAloud": "I just opened the map."
+     }
+    },
+    {
+     "n": 2,
+     "action": "search “16468”",
+     "note": "chose “Sheridan Blvd & W 35th Ave, Stop 16468, Northbound”",
+     "screenshot": "shots/C1-s02-search.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 7183,
+     "walkthrough": {
+      "willTry": "look for stop 16468 to read its next departure",
+      "willNotice": "the search box at the top (“Search routes, stations, stops”)",
+      "willAssociate": "the result whose words match what was typed",
+      "willSeeProgress": "a results list opens under the box",
+      "thinkAloud": "I'll search for stop 16468."
+     }
+    },
+    {
+     "n": 3,
+     "action": "read the stop card",
+     "note": "card rows: 51 to US36 & Sheridan 10:25am, 10:55am",
+     "screenshot": "shots/C1-s03-card.png",
+     "url": "http://127.0.0.1:8788/?theme=light#16.5/39.766260/-105.053140",
+     "elapsedMs": 13540,
+     "walkthrough": {
+      "willTry": "read the soonest row for my route",
+      "willNotice": "the “Next departures” rows on the card",
+      "willAssociate": "the row whose chip is my route",
+      "willSeeProgress": "departure clocks are listed",
+      "thinkAloud": "At Sheridan Blvd & W 35th Ave, which bus/train is next?"
+     }
+    }
+   ],
+   "seconds": 14
+  },
+  {
+   "taskId": "C2",
+   "personaLabel": "Daily commuter",
+   "prompt": "Is anything wrong on route 37 right now? Name the alert, or say there is none.",
+   "finishLine": "Name the active alert for the route, or correctly say none is active.",
+   "verdict": "right",
+   "reason": null,
+   "answer": [],
+   "expected": {
+    "alerts": []
+   },
+   "detail": {
+    "verdict": "right",
+    "taskId": "C2",
+    "kind": "alerts",
+    "severity": null,
+    "claimed": 0,
+    "expected": {
+     "alerts": []
+    },
+    "got": []
+   },
+   "severity": null,
+   "notes": [
+    "no alert mark drawn for route 37"
+   ],
+   "trace": [
+    {
+     "n": 1,
+     "action": "open the map",
+     "note": "390x844, light, real clock",
+     "screenshot": "shots/C2-s01-open.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 6100,
+     "walkthrough": {
+      "willTry": "start from the whole map",
+      "willNotice": "the map with search on top",
+      "willAssociate": "search is how a rider names a place/route",
+      "willSeeProgress": "the map is drawn",
+      "thinkAloud": "I just opened the map."
+     }
+    },
+    {
+     "n": 2,
+     "action": "turn Live on",
+     "note": "alerts ride on Live marks; a rider checks the line there",
+     "screenshot": "shots/C2-s02-live-on.png",
+     "url": "http://127.0.0.1:8788/?theme=light#10/39.7193/-105.0018?mode=live",
+     "elapsedMs": 6615,
+     "walkthrough": {
+      "willTry": "see whether anything is wrong on my line",
+      "willNotice": "the Live control",
+      "willAssociate": "Live draws alert marks on affected lines",
+      "willSeeProgress": "Live status updates",
+      "thinkAloud": "Is anything wrong on my route right now?"
+     }
+    },
+    {
+     "n": 3,
+     "action": "search “37”",
+     "note": "chose “Route 37, Smith Road Industrial, Every 60 min”",
+     "screenshot": "shots/C2-s03-search.png",
+     "url": "http://127.0.0.1:8788/?theme=light#10/39.7193/-105.0018?mode=live",
+     "elapsedMs": 17524,
+     "walkthrough": {
+      "willTry": "look for route 37 to check it for alerts",
+      "willNotice": "the search box at the top (“Search routes, stations, stops”)",
+      "willAssociate": "the result whose words match what was typed",
+      "willSeeProgress": "a results list opens under the box",
+      "thinkAloud": "I'll search for route 37."
+     }
+    },
+    {
+     "n": 4,
+     "action": "look for an alert mark on the line",
+     "note": "no route alert mark for 37 (route marks drawn: 153, 8, 104L, ART, 72, 9, 12, 35, 76, 15, AB)",
+     "screenshot": "shots/C2-s04-no-mark.png",
+     "url": "http://127.0.0.1:8788/?theme=light#10.62/39.7482/-104.8636/bus/37?mode=live",
+     "elapsedMs": 21823,
+     "walkthrough": {
+      "willTry": "find a warning badge on my line",
+      "willNotice": "the drawn line and its tag area",
+      "willAssociate": "a badge with the route on it would mean an alert",
+      "willSeeProgress": "no badge is on the line",
+      "thinkAloud": "Nothing drawn on my line — so nothing wrong?"
+     }
+    }
+   ],
+   "seconds": 22
+  },
+  {
+   "taskId": "C4",
+   "personaLabel": "Daily commuter",
+   "prompt": "On route 0L: is it running more or less often in the next 90 minutes than at midday? Say the current frequency tier (none / 15-min-or-better / 30-min-or-better / hourly / infrequent) and the midday one.",
+   "finishLine": "Say the line's current (next-90-minutes) tier versus its midday tier.",
+   "verdict": "right",
+   "reason": null,
+   "answer": {
+    "tier": "15-min-or-better",
+    "middayTier": "15-min-or-better"
+   },
+   "expected": {
+    "tier": "15-min-or-better",
+    "headwayMinutes": 15,
+    "middayTier": "15-min-or-better",
+    "middayHeadwayMinutes": 15
+   },
+   "detail": {
+    "verdict": "right",
+    "taskId": "C4",
+    "kind": "composite",
+    "severity": null,
+    "parts": [
+     {
+      "from": "tier",
+      "kind": "headway-tier",
+      "verdict": "right",
+      "detail": null
+     },
+     {
+      "from": "middayTier",
+      "kind": "headway-tier",
+      "verdict": "right",
+      "detail": null
+     }
+    ],
+    "expected": {
+     "tier": "15-min-or-better",
+     "headwayMinutes": 15,
+     "middayTier": "15-min-or-better",
+     "middayHeadwayMinutes": 15
+    },
+    "got": {
+     "tier": "15-min-or-better",
+     "middayTier": "15-min-or-better"
+    }
+   },
+   "severity": null,
+   "notes": [
+    "card said now: “Every 15 min now”, midday: “Every 15 min”"
+   ],
+   "trace": [
+    {
+     "n": 1,
+     "action": "open the map",
+     "note": "390x844, light, clock held at 2026-12-14T17:07:00.000Z",
+     "screenshot": "shots/C4-s01-open.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 5384,
+     "walkthrough": {
+      "willTry": "start from the whole map",
+      "willNotice": "the map with search on top",
+      "willAssociate": "search is how a rider names a place/route",
+      "willSeeProgress": "the map is drawn",
+      "thinkAloud": "I just opened the map."
+     }
+    },
+    {
+     "n": 2,
+     "action": "search “0L”",
+     "note": "chose “Route 0L, South Broadway Limited, Every 15 min”",
+     "screenshot": "shots/C4-s02-search.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 6318,
+     "walkthrough": {
+      "willTry": "look for route 0L to compare how often it runs now with midday",
+      "willNotice": "the search box at the top (“Search routes, stations, stops”)",
+      "willAssociate": "the result whose words match what was typed",
+      "willSeeProgress": "a results list opens under the box",
+      "thinkAloud": "I'll search for route 0L."
+     }
+    },
+    {
+     "n": 3,
+     "action": "read the route card (Network)",
+     "note": "line: Civic Center – I-25 / Broadway·Every 15 min",
+     "screenshot": "shots/C4-s03-network.png",
+     "url": "http://127.0.0.1:8788/?theme=light#12.88/39.71651/-104.98803/bus/0L",
+     "elapsedMs": 9311,
+     "walkthrough": {
+      "willTry": "read how often the route usually runs",
+      "willNotice": "the card’s second line (“Every … min”)",
+      "willAssociate": "the words after the route’s ends",
+      "willSeeProgress": "a frequency is stated",
+      "thinkAloud": "Route 0L — how often, usually?"
+     }
+    },
+    {
+     "n": 4,
+     "action": "open “Times through the week”",
+     "note": "headline: Every 15 min weekdays, 9am to 3pm",
+     "screenshot": "shots/C4-s04-panel.png",
+     "url": "http://127.0.0.1:8788/?theme=light#12.88/39.71651/-104.98803/bus/0L",
+     "elapsedMs": 15880,
+     "walkthrough": {
+      "willTry": "confirm the usual (midday) rate",
+      "willNotice": "the folded panel under the card",
+      "willAssociate": "“Times through the week” unfolds the week’s rates",
+      "willSeeProgress": "the midday headline shows",
+      "thinkAloud": "Is the card line the midday rate?"
+     }
+    },
+    {
+     "n": 5,
+     "action": "turn Live on",
+     "note": null,
+     "screenshot": null,
+     "url": "http://127.0.0.1:8788/?theme=light#12.88/39.71651/-104.98803/bus/0L",
+     "elapsedMs": 15919,
+     "walkthrough": {
+      "willTry": "see how the route runs now",
+      "willNotice": "the Live/Go/Network control",
+      "willAssociate": "Live restates the card’s frequency for now",
+      "willSeeProgress": "the card waits for Live’s words",
+      "thinkAloud": "Now — is it running more or less often?"
+     }
+    },
+    {
+     "n": 6,
+     "action": "read the route card (Live)",
+     "note": "line: Civic Center – I-25 / Broadway·Every 15 min now",
+     "screenshot": "shots/C4-s06-live.png",
+     "url": "http://127.0.0.1:8788/?theme=light#12.88/39.71651/-104.98803/bus/0L?mode=live",
+     "elapsedMs": 21206,
+     "walkthrough": {
+      "willTry": "read the current rate",
+      "willNotice": "the same second line, now saying “now”",
+      "willAssociate": "“Every … min now” beside the ends",
+      "willSeeProgress": "a current frequency is stated",
+      "thinkAloud": "So, right now versus midday?"
+     }
+    }
+   ],
+   "seconds": 21
+  },
+  {
+   "taskId": "V1",
+   "personaLabel": "Visitor arriving at a hub or the airport",
+   "prompt": "You just landed at the airport. Can you get to Union Station by train, on which line, and where do you board?",
+   "finishLine": "Name the airport line and its boarding station.",
+   "verdict": "right",
+   "reason": null,
+   "answer": {
+    "line": "A"
+   },
+   "expected": {
+    "direct": true,
+    "line": "A",
+    "boardingStation": "34503",
+    "boardingStationName": "Denver Airport Station",
+    "destinationStation": "33727"
+   },
+   "detail": {
+    "verdict": "right",
+    "taskId": "V1",
+    "kind": "rail-path",
+    "severity": null,
+    "gotLine": "A",
+    "expectedLine": "A",
+    "expected": {
+     "direct": true,
+     "line": "A",
+     "boardingStation": "34503",
+     "boardingStationName": "Denver Airport Station",
+     "destinationStation": "33727"
+    },
+    "got": {
+     "line": "A"
+    }
+   },
+   "severity": null,
+   "notes": [],
+   "trace": [
+    {
+     "n": 1,
+     "action": "open the map",
+     "note": "390x844, light, clock held at 2026-12-14T17:07:00.000Z",
+     "screenshot": "shots/V1-s01-open.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 5781,
+     "walkthrough": {
+      "willTry": "start from the whole map",
+      "willNotice": "the map with search on top",
+      "willAssociate": "search is how a rider names a place/route",
+      "willSeeProgress": "the map is drawn",
+      "thinkAloud": "I just opened the map."
+     }
+    },
+    {
+     "n": 2,
+     "action": "search “Denver Airport”",
+     "note": "chose “Denver Airport, Rail station, A”",
+     "screenshot": "shots/V1-s02-search.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 7126,
+     "walkthrough": {
+      "willTry": "look for the airport station to get Union Station by train",
+      "willNotice": "the search box at the top (“Search routes, stations, stops”)",
+      "willAssociate": "the result whose words match what was typed",
+      "willSeeProgress": "a results list opens under the box",
+      "thinkAloud": "I'll search for the airport station."
+     }
+    },
+    {
+     "n": 3,
+     "action": "read the airport station card",
+     "note": "lines to Union Station: A to Union Station",
+     "screenshot": "shots/V1-s03-card.png",
+     "url": "http://127.0.0.1:8788/?theme=light#13/39.84718/-104.67386",
+     "elapsedMs": 12044,
+     "walkthrough": {
+      "willTry": "see which train goes to my destination",
+      "willNotice": "departure rows naming their destination",
+      "willAssociate": "the row headed to my destination",
+      "willSeeProgress": "a line and time are listed",
+      "thinkAloud": "I landed; I need a train to Union Station. Where do I board?"
+     }
+    }
+   ],
+   "seconds": 12
+  },
+  {
+   "taskId": "V2",
+   "personaLabel": "Visitor arriving at a hub or the airport",
+   "prompt": "Which rail lines leave Union Station, and where does each go? List every line and its ends.",
+   "finishLine": "List every rail line serving the station, with each line's ends.",
+   "verdict": "wrong",
+   "reason": null,
+   "answer": {
+    "lines": [
+     "W",
+     "B",
+     "E",
+     "A",
+     "G",
+     "C",
+     "N"
+    ],
+    "ends": [
+     "Jeffco",
+     "Westminster Station",
+     "RidgeGate",
+     "Denver Airport",
+     "Wheat Ridge Ward Station",
+     "Mineral",
+     "124th – Eastlake"
+    ]
+   },
+   "expected": {
+    "lines": [
+     "A",
+     "B",
+     "C",
+     "E",
+     "G",
+     "N",
+     "W"
+    ],
+    "ends": [
+     "124th - Eastlake",
+     "C-Line to Mineral",
+     "C-Line Union Station",
+     "Denver Airport",
+     "Denver Airport Station",
+     "E-Line RidgeGate",
+     "E-Line Union Station",
+     "Eastlake - 124th Station Track 2",
+     "Jeffco Government Center Station",
+     "Littleton / Mineral Ave Station",
+     "Ridgegate Parkway Station",
+     "Union Station",
+     "Union Station Track 1",
+     "Union Station Track 2",
+     "Union Station Track 7",
+     "Union Station Track 8",
+     "Union Station Track 11",
+     "W-Line Federal Ctr",
+     "W-Line Jeffco",
+     "W-Line Union Station",
+     "Westminster Station",
+     "Westminster Station N-Bound",
+     "Wheat Ridge - Ward Station Track 1",
+     "Wheat Ridge Ward Station"
+    ],
+    "perLine": [
+     {
+      "line": "A",
+      "ends": [
+       "Denver Airport Station",
+       "Denver Airport",
+       "Union Station Track 1",
+       "Union Station"
+      ]
+     },
+     {
+      "line": "B",
+      "ends": [
+       "Union Station Track 8",
+       "Union Station",
+       "Westminster Station N-Bound",
+       "Westminster Station"
+      ]
+     },
+     {
+      "line": "C",
+      "ends": [
+       "Union Station Track 11",
+       "C-Line Union Station",
+       "Littleton / Mineral Ave Station",
+       "C-Line to Mineral"
+      ]
+     },
+     {
+      "line": "E",
+      "ends": [
+       "Union Station Track 11",
+       "E-Line Union Station",
+       "Ridgegate Parkway Station",
+       "E-Line RidgeGate"
+      ]
+     },
+     {
+      "line": "G",
+      "ends": [
+       "Union Station Track 7",
+       "Union Station",
+       "Wheat Ridge - Ward Station Track 1",
+       "Wheat Ridge Ward Station"
+      ]
+     },
+     {
+      "line": "N",
+      "ends": [
+       "Eastlake - 124th Station Track 2",
+       "124th - Eastlake",
+       "Union Station Track 2",
+       "Union Station"
+      ]
+     },
+     {
+      "line": "W",
+      "ends": [
+       "Union Station Track 11",
+       "W-Line Union Station",
+       "Jeffco Government Center Station",
+       "W-Line Jeffco",
+       "W-Line Federal Ctr"
+      ]
+     }
+    ]
+   },
+   "detail": {
+    "verdict": "wrong",
+    "taskId": "V2",
+    "kind": "composite",
+    "severity": "false information",
+    "parts": [
+     {
+      "from": "lines",
+      "kind": "route-list",
+      "verdict": "right",
+      "detail": null
+     },
+     {
+      "from": "ends",
+      "kind": "line-ends",
+      "verdict": "wrong",
+      "detail": null
+     }
+    ],
+    "expected": {
+     "lines": [
+      "A",
+      "B",
+      "C",
+      "E",
+      "G",
+      "N",
+      "W"
+     ],
+     "ends": [
+      "124th - Eastlake",
+      "C-Line to Mineral",
+      "C-Line Union Station",
+      "Denver Airport",
+      "Denver Airport Station",
+      "E-Line RidgeGate",
+      "E-Line Union Station",
+      "Eastlake - 124th Station Track 2",
+      "Jeffco Government Center Station",
+      "Littleton / Mineral Ave Station",
+      "Ridgegate Parkway Station",
+      "Union Station",
+      "Union Station Track 1",
+      "Union Station Track 2",
+      "Union Station Track 7",
+      "Union Station Track 8",
+      "Union Station Track 11",
+      "W-Line Federal Ctr",
+      "W-Line Jeffco",
+      "W-Line Union Station",
+      "Westminster Station",
+      "Westminster Station N-Bound",
+      "Wheat Ridge - Ward Station Track 1",
+      "Wheat Ridge Ward Station"
+     ],
+     "perLine": [
+      {
+       "line": "A",
+       "ends": [
+        "Denver Airport Station",
+        "Denver Airport",
+        "Union Station Track 1",
+        "Union Station"
+       ]
+      },
+      {
+       "line": "B",
+       "ends": [
+        "Union Station Track 8",
+        "Union Station",
+        "Westminster Station N-Bound",
+        "Westminster Station"
+       ]
+      },
+      {
+       "line": "C",
+       "ends": [
+        "Union Station Track 11",
+        "C-Line Union Station",
+        "Littleton / Mineral Ave Station",
+        "C-Line to Mineral"
+       ]
+      },
+      {
+       "line": "E",
+       "ends": [
+        "Union Station Track 11",
+        "E-Line Union Station",
+        "Ridgegate Parkway Station",
+        "E-Line RidgeGate"
+       ]
+      },
+      {
+       "line": "G",
+       "ends": [
+        "Union Station Track 7",
+        "Union Station",
+        "Wheat Ridge - Ward Station Track 1",
+        "Wheat Ridge Ward Station"
+       ]
+      },
+      {
+       "line": "N",
+       "ends": [
+        "Eastlake - 124th Station Track 2",
+        "124th - Eastlake",
+        "Union Station Track 2",
+        "Union Station"
+       ]
+      },
+      {
+       "line": "W",
+       "ends": [
+        "Union Station Track 11",
+        "W-Line Union Station",
+        "Jeffco Government Center Station",
+        "W-Line Jeffco",
+        "W-Line Federal Ctr"
+       ]
+      }
+     ]
+    },
+    "got": {
+     "lines": [
+      "W",
+      "B",
+      "E",
+      "A",
+      "G",
+      "C",
+      "N"
+     ],
+     "ends": [
+      "Jeffco",
+      "Westminster Station",
+      "RidgeGate",
+      "Denver Airport",
+      "Wheat Ridge Ward Station",
+      "Mineral",
+      "124th – Eastlake"
+     ]
+    }
+   },
+   "severity": "false information",
+   "notes": [
+    "ends are the outbound headsigns as the station card shows them"
+   ],
+   "trace": [
+    {
+     "n": 1,
+     "action": "open the map",
+     "note": "390x844, light, clock held at 2026-12-14T17:07:00.000Z",
+     "screenshot": "shots/V2-s01-open.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 5126,
+     "walkthrough": {
+      "willTry": "start from the whole map",
+      "willNotice": "the map with search on top",
+      "willAssociate": "search is how a rider names a place/route",
+      "willSeeProgress": "the map is drawn",
+      "thinkAloud": "I just opened the map."
+     }
+    },
+    {
+     "n": 2,
+     "action": "search “Union Station”",
+     "note": "chose “Union Station, Rail station, A, B, C, E, G, N, W”",
+     "screenshot": "shots/V2-s02-search.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 6468,
+     "walkthrough": {
+      "willTry": "look for Union Station to see every line that leaves here and where it goes",
+      "willNotice": "the search box at the top (“Search routes, stations, stops”)",
+      "willAssociate": "the result whose words match what was typed",
+      "willSeeProgress": "a results list opens under the box",
+      "thinkAloud": "I'll search for Union Station."
+     }
+    },
+    {
+     "n": 3,
+     "action": "read the station card collapsed",
+     "note": "rows shown: W to Jeffco; B to Westminster Station; E to RidgeGate",
+     "screenshot": "shots/V2-s03-card.png",
+     "url": "http://127.0.0.1:8788/?theme=light#13/39.75360/-105.00067",
+     "elapsedMs": 12237,
+     "walkthrough": {
+      "willTry": "see all lines from this station",
+      "willNotice": "the departure rows and the “All departures and lines” link",
+      "willAssociate": "the link expands the full serving list",
+      "willSeeProgress": "every row/clip is listed",
+      "thinkAloud": "Which trains leave here, and where to?"
+     }
+    },
+    {
+     "n": 4,
+     "action": "expand “All departures and lines”",
+     "note": "rows: W to Jeffco; B to Westminster Station; E to RidgeGate; A to Denver Airport; G to Wheat Ridge Ward Station; C to Mineral; N to 124th – Eastlake",
+     "screenshot": "shots/V2-s04-expanded.png",
+     "url": "http://127.0.0.1:8788/?theme=light#13/39.74389/-105.00067",
+     "elapsedMs": 14449,
+     "walkthrough": {
+      "willTry": "unfold the rest of the lines",
+      "willNotice": "the link at the card’s foot",
+      "willAssociate": "its label says it shows all lines",
+      "willSeeProgress": "the full list appears",
+      "thinkAloud": "Three rows cannot be all of them."
+     }
+    }
+   ],
+   "seconds": 14
+  }
+ ]
+}

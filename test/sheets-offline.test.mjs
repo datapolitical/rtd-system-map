@@ -214,3 +214,10 @@ test('the live relay, the classic map and other pages are left alone', () => {
   assert.equal(w.handled('/data/departures/A.json'), true);
   assert.equal(w.handled('/data/live-groups.json'), true, 'Live ids belong to the same cached generation as their tiles');
 });
+
+test('the PMTiles archive manifest is available offline', async () => {
+  const w = worker({ '/tiles/archives.json': 'saved' });
+  await seed(w, ['/tiles/archives.json']);
+  w.state.offline = true;
+  assert.equal(await w.ask('/tiles/archives.json'), 'saved');
+});

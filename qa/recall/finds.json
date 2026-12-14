@@ -1338,7 +1338,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from the build's data (ground points on the street wrongly given the AT), 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): seen on build 40f14d7 (2026-11-15), which was never frozen; its preview deployment URL is not recorded and the signoff-fixes branch preview now serves the later fixed build, so the seen build cannot be recovered as a fixture. No recall detector emits route-off-shape; the fault was fixed in the next signoff-fixes build (#117), and drawn-against-source shape on the current sheets is checked by qa/screen's shape family and qa/cross-zoom."
     },
     {
       "id": "117-59-loop-off-shape",
@@ -1389,7 +1390,8 @@
       },
       "found_by": "Claude, checking every sheet street piece against its routes' GTFS shapes, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from the build's data (ground points on the curve drawn where the 59 never runs), 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): seen on build eac892f (2026-11-15), which was never frozen; its preview deployment URL is not recorded and the signoff-fixes branch preview now serves the later fixed build, so the seen build cannot be recovered as a fixture. No recall detector emits route-off-shape; the fault was fixed in the next signoff-fixes build (#117), and drawn-against-source shape on the current sheets is checked by qa/screen's shape family and qa/cross-zoom."
     },
     {
       "id": "117-24-colfax",
@@ -1440,7 +1442,8 @@
       },
       "found_by": "Claude, checking every sheet street piece against its routes' GTFS shapes, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from the build's data (ground points on Colfax wrongly given the 24), 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): seen on build eac892f (2026-11-15), which was never frozen; its preview deployment URL is not recorded and the signoff-fixes branch preview now serves the later fixed build, so the seen build cannot be recovered as a fixture. No recall detector emits route-off-shape; the fault was fixed in the next signoff-fixes build (#117), and drawn-against-source shape on the current sheets is checked by qa/screen's shape family and qa/cross-zoom."
     },
     {
       "id": "117-name-on-pick-28",
@@ -1491,7 +1494,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from his screenshot and a capture of the same link (ground points along the name), 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build c2bf817, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "117-pick-link-no-card",
@@ -1534,7 +1538,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, at the picked route in the same link's view (the card is the page's, not a place on the map), 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build c2bf817, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "117-pick-28-tangle",
@@ -1578,7 +1583,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from Chris's screenshot in the pick28 view, 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build b35d56b, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "117-pick-28-steps",
@@ -1629,7 +1635,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from Chris's screenshot in the pick28 view, 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build b35d56b, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "117-pick-28-gaps",
@@ -1681,7 +1688,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from Chris's screenshot in the pick28 view, 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build b35d56b, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "117-pick-28-knockout",
@@ -1725,7 +1733,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from Chris's screenshot in the pick28 view, 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build b35d56b, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "117-pick-28-v-end",
@@ -1768,7 +1777,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from Chris's screenshot in the pick28 view, 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build b35d56b, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "117-pick-card-thin",
@@ -1811,7 +1821,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from Chris's screenshot in the pick28 view, 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build b35d56b, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "117-pick-card-big",
@@ -1854,7 +1865,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from Chris's screenshot in the pick28 view, 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build b35d56b, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "117-pick-unframed",
@@ -1897,7 +1909,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from Chris's screenshot in the pick28 view, 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build b35d56b, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "117-names-clipped",
@@ -1980,7 +1993,8 @@
       },
       "found_by": "Chris, on a phone, dark mode, the signoff-fixes preview opened from a review link with the 28 picked, 2026-11-15 (issue #117)",
       "pinned_by": "Claude, from Chris's screenshot in the pick28 view, 2026-11-15",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build b35d56b, which was never frozen and whose preview deployment URL is not recorded. The recall model opens a build with no selection state and no detector emits pick kinds, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "150-pan-flips-station-name",
@@ -2012,7 +2026,8 @@
       },
       "found_by": "Chris, on the launch-cleanup preview, 2026-11-17",
       "pinned_by": "Codex, from before/after pan captures of a1bd3fd, 2026-11-17",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): label churn while panning on Classic build a1bd3fd, never frozen. The recall harness scores settled frames, not pan sequences, and no detector emits label-pan; interaction behaviour is covered by the Playwright specs in qa/checks, and the Classic sheets are retired (classic-archive only)."
     },
     {
       "id": "150-loading-picture-jump",
@@ -2044,7 +2059,8 @@
       },
       "found_by": "Chris, on the launch-cleanup preview, 2026-11-17",
       "pinned_by": "Codex, comparing the loading picture with the live map at a1bd3fd, 2026-11-17",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a first-load jump between the loading picture and the live map on Classic build a1bd3fd, never frozen. The recall harness opens settled frozen deployments, not a first-load sequence, and no detector emits poster-mismatch; load behaviour is covered by qa/checks/startup.spec.mjs and sketch.spec.mjs, and the Classic sheets are retired."
     },
     {
       "id": "118-picked-route-unlabelled",
@@ -2076,7 +2092,8 @@
       ],
       "found_by": "Claude, the v1.0 final check of the live map (light and dark, 402x655), 2026-11-24",
       "pinned_by": "Claude, from captures of the live build 817128a (qa/.scratch/v1-final), 2026-11-24",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build 817128a, never frozen (its preview deployment URL is not recorded). The recall model opens a build with no selection state and no detector emits pick-unlabelled, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "126-picked-badge-off-letter",
@@ -2108,7 +2125,8 @@
       ],
       "found_by": "Claude, the v1.0 final check of the live map (light and dark, 402x655), 2026-11-24",
       "pinned_by": "Claude, from captures of the live build 817128a (qa/.scratch/v1-final), 2026-11-24",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build 817128a, never frozen (its preview deployment URL is not recorded). The recall model opens a build with no selection state and no detector emits badge-off-letter, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "126-picked-stop-letter-lost",
@@ -2140,7 +2158,8 @@
       ],
       "found_by": "Claude, the v1.0 final check of the live map (light and dark, 402x655), 2026-11-24",
       "pinned_by": "Claude, from captures of the live build 817128a (qa/.scratch/v1-final), 2026-11-24",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build 817128a, never frozen (its preview deployment URL is not recorded). The recall model opens a build with no selection state and no detector emits pick-letter-lost, so check:recall cannot replay a picked route; Classic survives only on classic-archive, and selection on the current map is checked with the sheets profile (docs/evaluation.md)."
     },
     {
       "id": "210-taps-lost-during-wait",
@@ -2172,7 +2191,8 @@
       ],
       "found_by": "Claude, the v1.1 final check of the live map, 2026-11-25 (issue #210)",
       "pinned_by": "Claude; an interaction fault, not a drawing one: qa/checks/steps.spec.mjs catches it (fails on the 3c3b242 preview, passes on the fix), 2026-11-25",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): taps lost while a Classic sheet step waits, on build 3c3b242, never frozen. An interaction-timing fault the static recall harness cannot replay and no detector emits lost-tap for; qa/checks/steps.spec.mjs catches it (fails on that preview, passes on the fix, per this pin), and the sheet-stepping UI is retired with Classic."
     },
     {
       "id": "210-safari-quick-taps",
@@ -2204,7 +2224,8 @@
       ],
       "found_by": "Chris, on his iPhone, on the #215 preview (hold-taps), 2026-11-25",
       "pinned_by": "Claude; an interaction fault: Safari makes no click of a tap within about 300 ms of the last, and the buttons stepped only on clicks. qa/checks/steps.spec.mjs ('two quick taps on +, as Safari delivers them') drops those clicks as Safari does; it fails on b074d26 and passes on the fix, 2026-11-25",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): taps lost to Safari click suppression on Classic build b074d26, never frozen. An interaction-timing fault the static recall harness cannot replay and no detector emits lost-tap for; qa/checks/steps.spec.mjs ('two quick taps on +, as Safari delivers them') catches it (fails on that build, passes on the fix, per this pin), and the sheet-stepping UI is retired with Classic."
     },
     {
       "id": "288-alameda-pick-no-line",
@@ -2212,16 +2233,32 @@
       "place": "Alameda Avenue with route 3 selected, sheet 2",
       "said": "The route chip and map numbers turn white while Alameda Avenue stays dim.",
       "kind": "pick-line-missing",
-      "caught_by": ["pick-line-missing"],
+      "caught_by": [
+        "pick-line-missing"
+      ],
       "theme": "dark",
       "zoom": 12,
-      "points": [[-104.98207, 39.71228]],
+      "points": [
+        [
+          -104.98207,
+          39.71228
+        ]
+      ],
       "radius_px": 20,
-      "capture": { "view": "12/39.73090/-104.98619", "size": [402, 654] },
-      "seen_on": ["8b0bb6c"],
+      "capture": {
+        "view": "12/39.73090/-104.98619",
+        "size": [
+          402,
+          654
+        ]
+      },
+      "seen_on": [
+        "8b0bb6c"
+      ],
       "found_by": "Chris, on iPhone Safari, 2026-11-28",
       "pinned_by": "Codex, from the Safari screenshot. qa/checks/sheets.spec.mjs exercises the same visible failure by returning HTTP 503 for the route tile.",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a picked-route fault on the retired Classic sheets, seen on build 8b0bb6c, never frozen (its preview deployment URL is not recorded). The recall model opens a build with no selection state and no detector emits pick-line-missing; qa/checks/sheets.spec.mjs exercises the same visible failure (route tile returning HTTP 503, per this pin), and Classic survives only on classic-archive."
     },
     {
       "id": "cross-zoom-quebec-terminal",
@@ -2251,7 +2288,8 @@
       "radius_px": 8,
       "found_by": "Chris, phone screenshot of the zoom preview, 2026-11-28",
       "pinned_by": "Matched the screenshot circle to the nearby built mark and its named routes",
-      "confidence": "approximate screenshot-to-ground match; the screenshot camera position and exact zoom are not recorded"
+      "confidence": "approximate screenshot-to-ground match; the screenshot camera position and exact zoom are not recorded",
+      "unscored": "Not scored by check:recall (#593): confirmed and scored elsewhere — the qa/cross-zoom/fixtures controls run in test/cross-zoom-geometry.test.mjs and fail if this pin is missed (qa/cross-zoom/validation.md). seen_on is a drawing fingerprint, not a git commit (the source checkout was not recovered), so no Classic fixture can be frozen from it and check:recall scores frozen Classic builds only. This place scans clean on current drawings (2026-12-04 fresh rescan). Moot since bus end marks were removed (#309)."
     },
     {
       "id": "cross-zoom-11-monaco-detour",
@@ -2281,7 +2319,8 @@
       "radius_px": 8,
       "found_by": "Chris, phone screenshot of the zoom preview, 2026-11-28",
       "pinned_by": "Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed",
-      "confidence": "approximate screenshot-to-ground match; the screenshot camera position and exact zoom are not recorded"
+      "confidence": "approximate screenshot-to-ground match; the screenshot camera position and exact zoom are not recorded",
+      "unscored": "Not scored by check:recall (#593): confirmed and scored elsewhere — the qa/cross-zoom/fixtures controls run in test/cross-zoom-geometry.test.mjs and fail if this pin is missed (qa/cross-zoom/validation.md). seen_on is a drawing fingerprint, not a git commit (the source checkout was not recovered), so no Classic fixture can be frozen from it and check:recall scores frozen Classic builds only. This place scans clean on current drawings (2026-12-04 fresh rescan)."
     },
     {
       "id": "cross-zoom-135-chambers-detour",
@@ -2311,7 +2350,8 @@
       "radius_px": 8,
       "found_by": "Chris, phone screenshots of the zoom preview, 2026-11-28",
       "pinned_by": "Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed",
-      "confidence": "approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded"
+      "confidence": "approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded",
+      "unscored": "Not scored by check:recall (#593): confirmed and scored elsewhere — the qa/cross-zoom/fixtures controls run in test/cross-zoom-geometry.test.mjs and fail if this pin is missed (qa/cross-zoom/validation.md). seen_on is a drawing fingerprint, not a git commit (the source checkout was not recovered), so no Classic fixture can be frozen from it and check:recall scores frozen Classic builds only. This place scans clean on current drawings (2026-12-04 fresh rescan)."
     },
     {
       "id": "304-boulder-drawing-flash",
@@ -2354,7 +2394,8 @@
       },
       "found_by": "Chris, pinching into Boulder on an iPhone in dark mode, 2026-11-28 (issue #304)",
       "pinned_by": "Codex, from the manual Playwright cold-pinch capture, 2026-11-28",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): a drawing-gap mid-pinch on build 34d9ff1, never frozen. The recall harness scores settled frames from the drawn model, so a motion fault during a pinch cannot be replayed there and no detector emits drawing-gap; the smooth-zoom trial it was seen on is retired and /zoom/ is gone."
     },
     {
       "id": "cross-zoom-483-chambers-detour",
@@ -2384,7 +2425,8 @@
       "radius_px": 8,
       "found_by": "Chris, phone screenshots of the zoom preview, 2026-11-28",
       "pinned_by": "Matched the screenshot routes to the recovered coarse and closer bus drawings and the recorded GTFS feed",
-      "confidence": "approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded"
+      "confidence": "approximate screenshot-to-ground match; the screenshot camera positions and exact zooms are not recorded",
+      "unscored": "Not scored by check:recall (#593): confirmed and scored elsewhere — the qa/cross-zoom/fixtures controls run in test/cross-zoom-geometry.test.mjs and fail if this pin is missed (qa/cross-zoom/validation.md). seen_on is a drawing fingerprint, not a git commit (the source checkout was not recovered), so no Classic fixture can be frozen from it and check:recall scores frozen Classic builds only. This place scans clean on current drawings (2026-12-04 fresh rescan)."
     },
     {
       "id": "cross-zoom-selected-23",
@@ -2406,7 +2448,8 @@
       ],
       "radius_px": 8,
       "found_by": "Issue #310, verified against the captured drawings and matching GTFS feed",
-      "confidence": "data verification; no recorded screenshot camera"
+      "confidence": "data verification; no recorded screenshot camera",
+      "unscored": "Not scored by check:recall (#593): confirmed and scored elsewhere — the qa/cross-zoom/fixtures controls run in test/cross-zoom-geometry.test.mjs and fail if this pin is missed (qa/cross-zoom/validation.md). seen_on is a drawing fingerprint, not a git commit (the source checkout was not recovered), so no Classic fixture can be frozen from it and check:recall scores frozen Classic builds only. This place scans clean on current drawings (2026-12-04 fresh rescan)."
     },
     {
       "id": "cross-zoom-selected-80",
@@ -2428,7 +2471,8 @@
       ],
       "radius_px": 8,
       "found_by": "Issue #310, verified against the captured drawings and matching GTFS feed",
-      "confidence": "data verification; no recorded screenshot camera"
+      "confidence": "data verification; no recorded screenshot camera",
+      "unscored": "Not scored by check:recall (#593): confirmed and scored elsewhere — the qa/cross-zoom/fixtures controls run in test/cross-zoom-geometry.test.mjs and fail if this pin is missed (qa/cross-zoom/validation.md). seen_on is a drawing fingerprint, not a git commit (the source checkout was not recovered), so no Classic fixture can be frozen from it and check:recall scores frozen Classic builds only. This place scans clean on current drawings (2026-12-04 fresh rescan)."
     },
     {
       "id": "cross-zoom-selected-206",
@@ -2450,7 +2494,8 @@
       ],
       "radius_px": 8,
       "found_by": "Issue #310, verified against the captured drawings and matching GTFS feed",
-      "confidence": "data verification; no recorded screenshot camera"
+      "confidence": "data verification; no recorded screenshot camera",
+      "unscored": "Not scored by check:recall (#593): confirmed and scored elsewhere — the qa/cross-zoom/fixtures controls run in test/cross-zoom-geometry.test.mjs and fail if this pin is missed (qa/cross-zoom/validation.md). seen_on is a drawing fingerprint, not a git commit (the source checkout was not recovered), so no Classic fixture can be frozen from it and check:recall scores frozen Classic builds only. This place scans clean on current drawings (2026-12-04 fresh rescan)."
     },
     {
       "id": "535-marker-sizes",
@@ -2458,16 +2503,34 @@
       "place": "Downtown, 16th/17th St and Champa, about z16",
       "said": "bus markers are drawn at different sizes (52 large; 0 and 15 small; 83L/38/20/FR/15L medium) with no visible reason",
       "kind": "marker-size",
-      "caught_by": ["marker-size"],
-      "seen_on": ["88328544"],
-      "latest": { "build": "88328544", "looked": "2026-12-13", "status": "still there on 88328544; fixed by mini/marker-size unifying pill sizes" },
+      "caught_by": [
+        "marker-size"
+      ],
+      "seen_on": [
+        "88328544"
+      ],
+      "latest": {
+        "build": "88328544",
+        "looked": "2026-12-13",
+        "status": "still there on 88328544; fixed by mini/marker-size unifying pill sizes"
+      },
       "theme": "dark",
       "zoom": 16,
-      "points": [[-104.9995, 39.7505], [-104.9985, 39.7495]],
+      "points": [
+        [
+          -104.9995,
+          39.7505
+        ],
+        [
+          -104.9985,
+          39.7495
+        ]
+      ],
       "radius_px": 40,
       "found_by": "Chris, live site, iPhone, dark, downtown, 2026-12-13 12:46 MST (issue #535)",
       "pinned_by": "Worker rtd-system-map-390, from Chris's capture on deploy 88328544",
-      "confidence": "clear: Go MARKER_TEXT tiers 13/11/10 (go.js:156,201-203); Live bus 12px vs rail 13px (live-markers.js:88)"
+      "confidence": "clear: Go MARKER_TEXT tiers 13/11/10 (go.js:156,201-203); Live bus 12px vs rail 13px (live-markers.js:88)",
+      "unscored": "Not scored (#593): Live/Go marker sizing on the current map (build 88328544), outside recall's scope, which is frozen historical Classic fixtures only (qa/recall/README.md). The drawn model does not open the current map's Live/Go layers and no detector emits marker-size; this pin records the fault as fixed by mini/marker-size (#535)."
     },
     {
       "id": "524-live-next-stop-arrows",
@@ -2475,8 +2538,12 @@
       "place": "16th Street downtown Denver",
       "said": "vehicles show no direction in Live; the few arrows do not point to the next stop",
       "kind": "hook",
-      "caught_by": ["hook"],
-      "seen_on": ["883285444"],
+      "caught_by": [
+        "hook"
+      ],
+      "seen_on": [
+        "883285444"
+      ],
       "latest": {
         "build": "883285444",
         "looked": "2026-12-13",
@@ -2493,7 +2560,8 @@
       "radius_px": 25,
       "found_by": "Chris, live site on iPhone dark theme LIVE mode downtown, 2026-12-13 12:32 MST (issue #524)",
       "pinned_by": "Agent rtd-system-map-389, 2026-12-13",
-      "confidence": "clear"
+      "confidence": "clear",
+      "unscored": "Not scored (#593): Live vehicle-arrow direction on the current map (build 883285444), outside recall's scope, which is frozen historical Classic fixtures only. No detector emits a vehicle-heading kind (hook in qa/drawn is about route-line ends) and the drawn model does not open Live vehicle layers."
     }
   ]
 }
