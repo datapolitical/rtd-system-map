@@ -779,11 +779,12 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // name and its halo move off the route instead of cutting it.
     layer('keep-off-pick', 'symbol', { source: routes, filter: pickBus, ...unseen });
     // A bus station's name beside its hall, on whichever side has room (#174), the size of a
-    // lesser station's name; placed after the route numbers, which a rider at the hall needs
-    // more, and before the street names, which give way to it. It stands after keep-off-pick too:
-    // a picked route that loops its hall (AB at Downtown Boulder, z15) would otherwise keep the
-    // name off every side, and the station would lose its name while its own bus is picked. The
-    // picked route's numbers below still come first, so its lists keep their room before the name.
+    // lesser station's name, and before the street names, which give way to it. It stands after
+    // keep-off-pick too: a picked route that loops its hall (AB at Downtown Boulder, z15) would
+    // otherwise keep the name off every side, and the station would lose its name while its own
+    // bus is picked. The picked route's numbers below still come first, so its lists keep their
+    // room before the name; a plain route list at the hall mouth may give way to the name instead,
+    // which happens only at the three halls and leaves the list set along the rest of its street.
     if (n >= 3) {
       const size = sample(NAME_SIZE, sizing) - 2;
       layer('hall-label', 'symbol', { filter: kind('hall-label'),

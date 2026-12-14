@@ -10,7 +10,7 @@ const settled = () => page.waitForFunction(() => { const m = window.sheetsMap; r
 await page.goto(`${base}/?theme=light#16/39.70886/-104.8188`, { waitUntil: 'domcontentloaded' });
 await settled();
 for (const zoom of [15, 15.5, 16]) {
-  await page.evaluate((z) => window.sheetsMap.jumpTo({ center: [-104.8188, 39.70886], zoom: z }), zoom);
+  await page.evaluate((z) => { const m = window.sheetsMap; m.jumpTo({ center: [-104.8188, 39.70886], zoom: z }); }, zoom);
   await settled(); await page.waitForTimeout(800);
   const out = await page.evaluate(() => {
     const m = window.sheetsMap;
