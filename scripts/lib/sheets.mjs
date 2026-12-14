@@ -2238,8 +2238,9 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       const ends = [r.o.a];
       for (let i = 1; i < pieces.length; i++) { const k = `split:${splitN++}`; ends.push(k); where.set(k, pointAlong(r.o.st.path, pieces[i].from)); }
       ends.push(r.o.b);
+      const wholePath = r.o.st.path;
       pieces.forEach((piece, i) => {
-        const st = { ...r.o.st, routes: [...new Set(piece.routes)].join(' '), n: Math.max(r.o.st.n ?? 0, piece.routes.length), cls: piece.has ? cls : r.o.st.cls, path: partOf(r.o.st.path, piece.from, piece.to) };
+        const st = { ...r.o.st, routes: [...new Set(piece.routes)].join(' '), n: Math.max(r.o.st.n ?? 0, piece.routes.length), cls: piece.has ? cls : r.o.st.cls, path: partOf(wholePath, piece.from, piece.to) };
         const edge = i === 0 ? r.o : { st, a: ends[i], b: ends[i + 1], len: length(st.path) };
         held.add(edge);
         if (i === 0) { r.o.st = st; r.o.len = length(st.path); }
