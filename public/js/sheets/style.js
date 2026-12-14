@@ -178,9 +178,12 @@ export const PALETTES = {
   dark: {
     ground: '#0e141d', water: '#15202f', park: '#101a1c', landmark: '#1d1724', freeway: '#1b2535', road: '#131a25', street: '#151d2a', building: '#121924',
     // Bus streets, quietest to busiest, as OKLCh [lightness, chroma] in the bus hue (busHue): a quiet
-    // blue, lighter and a little stronger each step. The quiet step on the opening sheet (hairline)
-    // sits nearer the ground: there it is the whole outer street grid, which should sit back.
-    busTone: { hairline: [0.4, 0.045], quiet: [0.48, 0.05], mid: [0.66, 0.07], top: [0.74, 0.085] },
+    // blue, lighter and a little stronger each step. Every step stands at least 3:1 against the ground
+    // and against a road (#585; test/bus-tier-contrast.test.mjs), the quiet step included, so a quiet
+    // street reads as a route on the road it runs on, not as the road. The quiet step on the opening
+    // sheet (hairline) sits nearer the ground: there it is the whole outer street grid, which should
+    // sit back.
+    busTone: { hairline: [0.4, 0.045], quiet: [0.53, 0.05], mid: [0.66, 0.07], top: [0.74, 0.085] },
     // The #519 bridge mockups' deck casing and end ticks: a dark slate in both themes, darker
     // than the rail colours it cuts in the light, a muted steel over them in the dark.
     bridge: '#39465e',
@@ -197,7 +200,7 @@ export const PALETTES = {
   },
   light: {
     ground: '#f5f3ef', water: '#d3e1ec', park: '#e7ecdf', landmark: '#ece4d2', freeway: '#e0dcd4', road: '#e9e6e0', street: '#ebe8e3', building: '#ebe8e2',
-    busTone: { hairline: [0.79, 0.045], quiet: [0.7, 0.055], mid: [0.56, 0.08], top: [0.47, 0.095] },
+    busTone: { hairline: [0.79, 0.045], quiet: [0.59, 0.055], mid: [0.53, 0.08], top: [0.47, 0.095] },
     bridge: '#1b2230',
     busWash: { mid: [0.78, 0.07], top: [0.72, 0.09], strength: 0.9 },
     railFloor: '#70757c',
