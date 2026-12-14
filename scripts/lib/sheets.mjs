@@ -261,6 +261,15 @@ export const SIZES = {
   busRowHeight: 1.15,
   // A bus station's hall is drawn where it is at least this wide; a street that ends this near its wall ends on it.
   hallWide: 5,
+  // From this zoom a hall that is a real room on the ground is drawn however narrow it is
+  // in this drawing's pixels: transit centers from 12.5 (DESIGN.md, "By zoom level"), and
+  // the zoom-12 drawing is the first that serves 12.5, so a hall under hallWide px wide at
+  // zoom 12 (Downtown Boulder, Civic Center: 2.3 and 1.3 px, but 34 m and 19 m across)
+  // waited for zoom 14 though it is the place those streets end at (#568). How wide a hall
+  // is in metres is its area over its longest reach (halls): under hallMinMetres it is a
+  // lane a bus drives through, not a room it boards in, and still waits for hallWide px.
+  hallFrom: 12,
+  hallMinMetres: 10,
   hallReach: 10,
   // The size of the lettering that says what a hall is.
   hallLetter: 9.5,
@@ -3814,9 +3823,13 @@ export function halls(terminals, sheet) {
       if (dist(ring[0], ring.at(-1)) > 1e-6) ring.push(ring[0]);
       let area = 0;
       for (let i = 1; i < ring.length; i++) area += ring[i - 1][0] * ring[i][1] - ring[i][0] * ring[i - 1][1];
-      // How wide it is: its area over its longest reach.
+      // How wide it is: its area over its longest reach, in this drawing's pixels and in
+      // metres on the ground (the same width at any zoom, so a real room is drawn from
+      // hallFrom however few pixels wide it is there: #568).
       const far = Math.max(...ring.map((p) => Math.max(...ring.map((q) => dist(p, q)))));
-      if (Math.abs(area) / 2 / (far || 1) >= SIZES.hallWide) out.push({ id: f.properties.id, name: f.properties.name, underground: !!f.properties.underground, ring: squared(ring) });
+      const wide = Math.abs(area) / 2 / (far || 1);
+      const wideMetres = wide * metresPerPixel(toLonLat(ring[0], sheet.zoom)[1], sheet.zoom);
+      if (wide >= SIZES.hallWide || (sheet.zoom >= SIZES.hallFrom && wideMetres >= SIZES.hallMinMetres)) out.push({ id: f.properties.id, name: f.properties.name, underground: !!f.properties.underground, ring: squared(ring) });
     }
   }
   return out;
