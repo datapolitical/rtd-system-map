@@ -178,9 +178,12 @@ export const PALETTES = {
   dark: {
     ground: '#0e141d', water: '#15202f', park: '#101a1c', landmark: '#1d1724', freeway: '#1b2535', road: '#131a25', street: '#151d2a', building: '#121924',
     // Bus streets, quietest to busiest, as OKLCh [lightness, chroma] in the bus hue (busHue): a quiet
-    // blue, lighter and a little stronger each step. The quiet step on the opening sheet (hairline)
-    // sits nearer the ground: there it is the whole outer street grid, which should sit back.
-    busTone: { hairline: [0.4, 0.045], quiet: [0.48, 0.05], mid: [0.66, 0.07], top: [0.74, 0.085] },
+    // blue, lighter and a little stronger each step. Every step stands at least 3:1 against the ground
+    // and against a road (#585; test/bus-tier-contrast.test.mjs), the quiet step included, so a quiet
+    // street reads as a route on the road it runs on, not as the road. The quiet step on the opening
+    // sheet (hairline) sits nearer the ground: there it is the whole outer street grid, which should
+    // sit back.
+    busTone: { hairline: [0.4, 0.045], quiet: [0.53, 0.05], mid: [0.66, 0.07], top: [0.74, 0.085] },
     // The #519 bridge mockups' deck casing and end ticks: a dark slate in both themes, darker
     // than the rail colours it cuts in the light, a muted steel over them in the dark.
     bridge: '#39465e',
@@ -197,7 +200,7 @@ export const PALETTES = {
   },
   light: {
     ground: '#f5f3ef', water: '#d3e1ec', park: '#e7ecdf', landmark: '#ece4d2', freeway: '#e0dcd4', road: '#e9e6e0', street: '#ebe8e3', building: '#ebe8e2',
-    busTone: { hairline: [0.79, 0.045], quiet: [0.7, 0.055], mid: [0.56, 0.08], top: [0.47, 0.095] },
+    busTone: { hairline: [0.79, 0.045], quiet: [0.59, 0.055], mid: [0.53, 0.08], top: [0.47, 0.095] },
     bridge: '#1b2230',
     busWash: { mid: [0.78, 0.07], top: [0.72, 0.09], strength: 0.9 },
     railFloor: '#70757c',
@@ -731,16 +734,6 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       paint: { 'text-color': loud ? loud.paint['text-color'] : c.busStreetName, 'text-halo-color': c.ground, 'text-halo-width': 1.6 } });
     // A name on the picked route's own street is set by picked-street below, as its numbers are.
     if (n >= 3) layer('bus-street', 'symbol', busStreet(kind('bus-street', ['!', onBus('lines')])));
-    // A bus station's name beside its hall, on whichever side has room (#174), the size of a
-    // lesser station's name; placed after the route numbers, which a rider at the hall needs
-    // more, and before the street names, which give way to it.
-    if (n >= 3) {
-      const size = sample(NAME_SIZE, sizing) - 2;
-      layer('hall-label', 'symbol', { filter: kind('hall-label'),
-        layout: { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
-          'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 },
-        paint: { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 } });
-    }
     // A list naming the picked route is set by picked-number and picked-stack below, placed before the
     // marks that keep lettering off the picked route; here it gives way while that route is picked.
     const notPicked = ['!', onBus('label')];
@@ -796,6 +789,20 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // A picked bus route holds its ground like rail: placed before the place names, so a town's
     // name and its halo move off the route instead of cutting it.
     layer('keep-off-pick', 'symbol', { source: routes, filter: pickBus, ...unseen });
+    // A bus station's name beside its hall, on whichever side has room (#174), the size of a
+    // lesser station's name, and before the street names, which give way to it. It stands after
+    // keep-off-pick too: a picked route that loops its hall (AB at Downtown Boulder, z15) would
+    // otherwise keep the name off every side, and the station would lose its name while its own
+    // bus is picked. The picked route's numbers below still come first, so its lists keep their
+    // room before the name; a plain route list at the hall mouth may give way to the name instead,
+    // which happens only at the three halls and leaves the list set along the rest of its street.
+    if (n >= 3) {
+      const size = sample(NAME_SIZE, sizing) - 2;
+      layer('hall-label', 'symbol', { filter: kind('hall-label'),
+        layout: { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
+          'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 },
+        paint: { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 } });
+    }
     // The picked route's own numbers, and the street's name leading them, placed before the marks
     // above: otherwise those marks, which keep other lettering off the route, keep its own off too.
     // The picked route's street names too (#174: on sheet 4 its lists show only its number, the

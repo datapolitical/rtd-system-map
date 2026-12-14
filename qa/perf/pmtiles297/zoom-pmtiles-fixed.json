@@ -1,0 +1,150 @@
+{
+ "base": "http://127.0.0.1:8792/",
+ "label": "pmtiles-fixed",
+ "visits": [
+  {
+   "kind": "first-opening",
+   "url": "/",
+   "marks": {
+    "main": 741,
+    "map-made": 1462,
+    "load": 2212,
+    "idle": 2233
+   },
+   "resources": 51,
+   "tileReq": 14,
+   "pmReq": 12,
+   "rangeCacheN": 0,
+   "tileCacheN": 0,
+   "netTotal": 53,
+   "pmNet": 12,
+   "looseNet": 0
+  },
+  {
+   "kind": "return-opening",
+   "url": "/",
+   "marks": {
+    "main": 145,
+    "map-made": 277,
+    "load": 604,
+    "idle": 627
+   },
+   "resources": 51,
+   "tileReq": 14,
+   "pmReq": 12,
+   "rangeCacheN": 12,
+   "tileCacheN": 0,
+   "netTotal": 53,
+   "pmNet": 12,
+   "looseNet": 0
+  },
+  {
+   "kind": "return-z12",
+   "url": "/#12/39.747/-104.98",
+   "marks": {
+    "main": 112,
+    "map-made": 186,
+    "load": 522,
+    "idle": 541
+   },
+   "resources": 42,
+   "tileReq": 5,
+   "pmReq": 4,
+   "rangeCacheN": 16,
+   "tileCacheN": 3,
+   "netTotal": 44,
+   "pmNet": 4,
+   "looseNet": 0
+  },
+  {
+   "kind": "return2-z12",
+   "url": "/#12/39.747/-104.98",
+   "marks": {
+    "main": 138,
+    "map-made": 244,
+    "load": 615,
+    "idle": 640
+   },
+   "resources": 42,
+   "tileReq": 5,
+   "pmReq": 4,
+   "rangeCacheN": 16,
+   "tileCacheN": 3,
+   "netTotal": 44,
+   "pmNet": 4,
+   "looseNet": 0
+  },
+  {
+   "kind": "return-z14",
+   "url": "/#14/39.747/-104.98",
+   "marks": {
+    "main": 100,
+    "map-made": 171,
+    "load": 884,
+    "idle": 1016
+   },
+   "resources": 55,
+   "tileReq": 14,
+   "pmReq": 13,
+   "rangeCacheN": 29,
+   "tileCacheN": 13,
+   "netTotal": 57,
+   "pmNet": 13,
+   "looseNet": 0
+  },
+  {
+   "kind": "return2-z14",
+   "url": "/#14/39.747/-104.98",
+   "marks": {
+    "main": 101,
+    "map-made": 171,
+    "load": 782,
+    "idle": 877
+   },
+   "resources": 55,
+   "tileReq": 14,
+   "pmReq": 13,
+   "rangeCacheN": 29,
+   "tileCacheN": 13,
+   "netTotal": 57,
+   "pmNet": 13,
+   "looseNet": 0
+  },
+  {
+   "kind": "return-z16",
+   "url": "/#16/39.747/-104.98",
+   "marks": {
+    "main": 107,
+    "map-made": 177,
+    "load": 626,
+    "idle": 683
+   },
+   "resources": 46,
+   "tileReq": 6,
+   "pmReq": 5,
+   "rangeCacheN": 32,
+   "tileCacheN": 15,
+   "netTotal": 48,
+   "pmNet": 5,
+   "looseNet": 0
+  },
+  {
+   "kind": "return2-z16",
+   "url": "/#16/39.747/-104.98",
+   "marks": {
+    "main": 108,
+    "map-made": 181,
+    "load": 619,
+    "idle": 679
+   },
+   "resources": 46,
+   "tileReq": 6,
+   "pmReq": 5,
+   "rangeCacheN": 32,
+   "tileCacheN": 15,
+   "netTotal": 48,
+   "pmNet": 5,
+   "looseNet": 0
+  }
+ ]
+}

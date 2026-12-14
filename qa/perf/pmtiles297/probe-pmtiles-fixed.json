@@ -1,0 +1,1611 @@
+{
+ "url": "http://127.0.0.1:8792/",
+ "label": "pmtiles-fixed",
+ "first": {
+  "kind": "first",
+  "resCount": 51,
+  "res": [
+   {
+    "n": "/js/route-stops.js",
+    "s": 215,
+    "q": 218,
+    "e": 382,
+    "w": 0,
+    "kb": 2,
+    "dur": 166,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/main.js",
+    "s": 217,
+    "q": 219,
+    "e": 471,
+    "w": 0,
+    "kb": 37,
+    "dur": 254,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/startup.js",
+    "s": 218,
+    "q": 219,
+    "e": 385,
+    "w": 0,
+    "kb": 2,
+    "dur": 167,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/drawing-handoff.js",
+    "s": 218,
+    "q": 219,
+    "e": 384,
+    "w": 0,
+    "kb": 3,
+    "dur": 167,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/style.js",
+    "s": 218,
+    "q": 219,
+    "e": 446,
+    "w": 0,
+    "kb": 24,
+    "dur": 229,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/fit.js",
+    "s": 218,
+    "q": 382,
+    "e": 533,
+    "w": 0,
+    "kb": 1,
+    "dur": 315,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/view.js",
+    "s": 218,
+    "q": 384,
+    "e": 538,
+    "w": 0,
+    "kb": 1,
+    "dur": 320,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/vendor/maplibre-gl.mjs",
+    "s": 218,
+    "q": 219,
+    "e": 768,
+    "w": 0,
+    "kb": 294,
+    "dur": 550,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/keepout.js",
+    "s": 218,
+    "q": 385,
+    "e": 542,
+    "w": 0,
+    "kb": 3,
+    "dur": 324,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/zoomin.js",
+    "s": 218,
+    "q": 446,
+    "e": 601,
+    "w": 0,
+    "kb": 2,
+    "dur": 383,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/color.js",
+    "s": 218,
+    "q": 471,
+    "e": 625,
+    "w": 0,
+    "kb": 2,
+    "dur": 407,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/data/meta.json",
+    "s": 218,
+    "q": 533,
+    "e": 688,
+    "w": 0,
+    "kb": 3,
+    "dur": 470,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/data/sheets.json",
+    "s": 219,
+    "q": 538,
+    "e": 734,
+    "w": 0,
+    "kb": 16,
+    "dur": 515,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/vendor/overpass-latin.woff2",
+    "s": 219,
+    "q": 542,
+    "e": 779,
+    "w": 0,
+    "kb": 39,
+    "dur": 560,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/loadlog.js",
+    "s": 219,
+    "q": 601,
+    "e": 771,
+    "w": 0,
+    "kb": 7,
+    "dur": 552,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+    "s": 266,
+    "q": 625,
+    "e": 800,
+    "w": 0,
+    "kb": 25,
+    "dur": 534,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+    "s": 267,
+    "q": 688,
+    "e": 863,
+    "w": 0,
+    "kb": 25,
+    "dur": 596,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+    "s": 267,
+    "q": 734,
+    "e": 913,
+    "w": 0,
+    "kb": 26,
+    "dur": 646,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/vendor/maplibre-gl.css",
+    "s": 282,
+    "q": 779,
+    "e": 940,
+    "w": 0,
+    "kb": 10,
+    "dur": 658,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/archives.json",
+    "s": 475,
+    "q": 771,
+    "e": 923,
+    "w": 0,
+    "kb": 1,
+    "dur": 448,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/address.js",
+    "s": 819,
+    "q": 819,
+    "e": 974,
+    "w": 0,
+    "kb": 2,
+    "dur": 155,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/pmtiles.js",
+    "s": 826,
+    "q": 863,
+    "e": 1025,
+    "w": 0,
+    "kb": 3,
+    "dur": 200,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "s": 925,
+    "q": 926,
+    "e": 1120,
+    "w": 0,
+    "kb": 16,
+    "dur": 195,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 925,
+    "q": 926,
+    "e": 1121,
+    "w": 0,
+    "kb": 16,
+    "dur": 196,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+    "s": 928,
+    "q": 928,
+    "e": 924,
+    "w": 0,
+    "kb": 155,
+    "dur": -3,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/vendor/maplibre-gl.css",
+    "s": 945,
+    "q": 946,
+    "e": 1122,
+    "w": 0,
+    "kb": 10,
+    "dur": 177,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/vendor/pmtiles.mjs",
+    "s": 1027,
+    "q": 1027,
+    "e": 1186,
+    "w": 0,
+    "kb": 6,
+    "dur": 159,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "s": 1121,
+    "q": 1121,
+    "e": 1274,
+    "w": 0,
+    "kb": 0,
+    "dur": 153,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 1122,
+    "q": 1122,
+    "e": 1276,
+    "w": 0,
+    "kb": 1,
+    "dur": 154,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/vendor/fflate.mjs",
+    "s": 1187,
+    "q": 1187,
+    "e": 1368,
+    "w": 0,
+    "kb": 22,
+    "dur": 181,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "s": 1291,
+    "q": 1291,
+    "e": 1491,
+    "w": 0,
+    "kb": 35,
+    "dur": 200,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "s": 1291,
+    "q": 1449,
+    "e": 1651,
+    "w": 0,
+    "kb": 39,
+    "dur": 360,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 1294,
+    "q": 1294,
+    "e": 1469,
+    "w": 0,
+    "kb": 11,
+    "dur": 175,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 1294,
+    "q": 1450,
+    "e": 1626,
+    "w": 0,
+    "kb": 13,
+    "dur": 332,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 1295,
+    "q": 1605,
+    "e": 1762,
+    "w": 0,
+    "kb": 6,
+    "dur": 468,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 1295,
+    "q": 1757,
+    "e": 1927,
+    "w": 0,
+    "kb": 14,
+    "dur": 633,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 1295,
+    "q": 1916,
+    "e": 2089,
+    "w": 0,
+    "kb": 16,
+    "dur": 794,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 1295,
+    "q": 2074,
+    "e": 2242,
+    "w": 0,
+    "kb": 10,
+    "dur": 948,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/tiles/archives.json",
+    "s": 1379,
+    "q": 1379,
+    "e": 1533,
+    "w": 0,
+    "kb": 1,
+    "dur": 154,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/live-phrases.js",
+    "s": 1603,
+    "q": 1603,
+    "e": 1756,
+    "w": 0,
+    "kb": 1,
+    "dur": 153,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/faults.js",
+    "s": 2288,
+    "q": 2288,
+    "e": 2446,
+    "w": 0,
+    "kb": 3,
+    "dur": 158,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/locate.js",
+    "s": 2288,
+    "q": 2289,
+    "e": 2451,
+    "w": 0,
+    "kb": 6,
+    "dur": 163,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/deploy-manifest.json",
+    "s": 2604,
+    "q": 2604,
+    "e": 2759,
+    "w": 0,
+    "kb": 0,
+    "dur": 155,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/pick.js",
+    "s": 2623,
+    "q": 2623,
+    "e": 2775,
+    "w": 0,
+    "kb": 2,
+    "dur": 152,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/say.js",
+    "s": 2624,
+    "q": 2624,
+    "e": 2777,
+    "w": 0,
+    "kb": 1,
+    "dur": 153,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/key.js",
+    "s": 2624,
+    "q": 2624,
+    "e": 2787,
+    "w": 0,
+    "kb": 5,
+    "dur": 163,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/key-slot.js",
+    "s": 2624,
+    "q": 2624,
+    "e": 2790,
+    "w": 0,
+    "kb": 8,
+    "dur": 166,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/deploy-manifest.json",
+    "s": 2645,
+    "q": 2645,
+    "e": 2796,
+    "w": 0,
+    "kb": 0,
+    "dur": 151,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/faults",
+    "s": 2764,
+    "q": 2765,
+    "e": 2922,
+    "w": 2764,
+    "kb": 0,
+    "dur": 158,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/often.js",
+    "s": 2776,
+    "q": 2777,
+    "e": 2778,
+    "w": 2777,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/frequency.js",
+    "s": 2788,
+    "q": 2788,
+    "e": 2789,
+    "w": 2788,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   }
+  ],
+  "rangeKeys": [],
+  "rangeSizes": [],
+  "tileCache": [],
+  "marks": {
+   "main": 819,
+   "map-made": 1600,
+   "load": 2281,
+   "idle": 2303
+  },
+  "controlled": true,
+  "netReqs": [
+   {
+    "url": "http://127.0.0.1:8792/",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/route-stops.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/main.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/startup.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/maplibre-gl.mjs",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/style.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/drawing-handoff.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/fit.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/view.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/keepout.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/zoomin.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/color.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/data/meta.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/data/sheets.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/overpass-latin.woff2",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/loadlog.js",
+    "range": null
+   },
+   {
+    "url": "blob:http://127.0.0.1:8792/8d50027c-e1f9-41dd-af45-82ef00b96a7f",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/maplibre-gl.css",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/archives.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/address.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/pmtiles.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=0-16383"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "range": "bytes=0-16383"
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/maplibre-gl.css",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/pmtiles.mjs",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "range": "bytes=127-188"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=127-972"
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/fflate.mjs",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "range": "bytes=131429-166872"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "range": "bytes=14007-53961"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1299017-1309926"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1213304-1226004"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1252812-1258717"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1285058-1299016"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1226005-1242559"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1242560-1252811"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/archives.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/live-phrases.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/faults.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/locate.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/deploy-manifest.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/pick.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/say.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/key.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/key-slot.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/deploy-manifest.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/faults",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/often.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/frequency.js",
+    "range": null
+   }
+  ]
+ },
+ "ret": {
+  "kind": "return",
+  "resCount": 51,
+  "res": [
+   {
+    "n": "/js/route-stops.js",
+    "s": 12,
+    "q": 12,
+    "e": 12,
+    "w": 12,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/main.js",
+    "s": 12,
+    "q": 12,
+    "e": 12,
+    "w": 12,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/startup.js",
+    "s": 12,
+    "q": 12,
+    "e": 13,
+    "w": 12,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/vendor/maplibre-gl.mjs",
+    "s": 12,
+    "q": 13,
+    "e": 14,
+    "w": 13,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/drawing-handoff.js",
+    "s": 13,
+    "q": 13,
+    "e": 14,
+    "w": 13,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/style.js",
+    "s": 13,
+    "q": 13,
+    "e": 14,
+    "w": 13,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/fit.js",
+    "s": 13,
+    "q": 13,
+    "e": 14,
+    "w": 13,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/view.js",
+    "s": 13,
+    "q": 13,
+    "e": 14,
+    "w": 13,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/keepout.js",
+    "s": 14,
+    "q": 14,
+    "e": 15,
+    "w": 14,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/zoomin.js",
+    "s": 14,
+    "q": 14,
+    "e": 15,
+    "w": 14,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/color.js",
+    "s": 14,
+    "q": 15,
+    "e": 15,
+    "w": 15,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/data/meta.json",
+    "s": 14,
+    "q": 15,
+    "e": 15,
+    "w": 15,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/vendor/overpass-latin.woff2",
+    "s": 15,
+    "q": 15,
+    "e": 15,
+    "w": 15,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/data/sheets.json",
+    "s": 15,
+    "q": 15,
+    "e": 15,
+    "w": 15,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/loadlog.js",
+    "s": 15,
+    "q": 15,
+    "e": 15,
+    "w": 15,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+    "s": 22,
+    "q": 22,
+    "e": 23,
+    "w": 22,
+    "kb": 0,
+    "dur": 0,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+    "s": 23,
+    "q": 23,
+    "e": 23,
+    "w": 23,
+    "kb": 0,
+    "dur": 0,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+    "s": 23,
+    "q": 23,
+    "e": 23,
+    "w": 23,
+    "kb": 0,
+    "dur": 0,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/vendor/maplibre-gl.css",
+    "s": 26,
+    "q": 30,
+    "e": 31,
+    "w": 30,
+    "kb": 0,
+    "dur": 5,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/archives.json",
+    "s": 73,
+    "q": 73,
+    "e": 74,
+    "w": 73,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/vendor/maplibre-gl.css",
+    "s": 75,
+    "q": 75,
+    "e": 75,
+    "w": 75,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 101,
+    "q": 101,
+    "e": 108,
+    "w": 101,
+    "kb": 0,
+    "dur": 7,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "s": 102,
+    "q": 102,
+    "e": 108,
+    "w": 102,
+    "kb": 0,
+    "dur": 6,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/address.js",
+    "s": 122,
+    "q": 122,
+    "e": 122,
+    "w": 122,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/pmtiles.js",
+    "s": 124,
+    "q": 124,
+    "e": 124,
+    "w": 124,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/vendor/pmtiles.mjs",
+    "s": 149,
+    "q": 149,
+    "e": 150,
+    "w": 149,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+    "s": 149,
+    "q": 123,
+    "e": 124,
+    "w": 123,
+    "kb": 0,
+    "dur": -25,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 150,
+    "q": 150,
+    "e": 152,
+    "w": 150,
+    "kb": 0,
+    "dur": 2,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "s": 150,
+    "q": 151,
+    "e": 153,
+    "w": 151,
+    "kb": 0,
+    "dur": 2,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/vendor/fflate.mjs",
+    "s": 153,
+    "q": 153,
+    "e": 154,
+    "w": 153,
+    "kb": 0,
+    "dur": 0,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 159,
+    "q": 159,
+    "e": 162,
+    "w": 159,
+    "kb": 0,
+    "dur": 3,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 159,
+    "q": 160,
+    "e": 163,
+    "w": 160,
+    "kb": 0,
+    "dur": 4,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 160,
+    "q": 160,
+    "e": 164,
+    "w": 160,
+    "kb": 0,
+    "dur": 5,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 160,
+    "q": 160,
+    "e": 165,
+    "w": 160,
+    "kb": 0,
+    "dur": 5,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 160,
+    "q": 160,
+    "e": 166,
+    "w": 160,
+    "kb": 0,
+    "dur": 6,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "s": 160,
+    "q": 160,
+    "e": 166,
+    "w": 160,
+    "kb": 0,
+    "dur": 6,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "s": 162,
+    "q": 162,
+    "e": 164,
+    "w": 162,
+    "kb": 0,
+    "dur": 3,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "s": 162,
+    "q": 162,
+    "e": 165,
+    "w": 162,
+    "kb": 0,
+    "dur": 3,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/tiles/archives.json",
+    "s": 168,
+    "q": 168,
+    "e": 168,
+    "w": 168,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/live-phrases.js",
+    "s": 250,
+    "q": 250,
+    "e": 250,
+    "w": 250,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/faults.js",
+    "s": 547,
+    "q": 547,
+    "e": 547,
+    "w": 547,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/locate.js",
+    "s": 547,
+    "q": 547,
+    "e": 548,
+    "w": 547,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/deploy-manifest.json",
+    "s": 569,
+    "q": 569,
+    "e": 729,
+    "w": 569,
+    "kb": 0,
+    "dur": 160,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/faults",
+    "s": 782,
+    "q": 782,
+    "e": 937,
+    "w": 782,
+    "kb": 0,
+    "dur": 155,
+    "proto": "http/1.1",
+    "fromCache": false
+   },
+   {
+    "n": "/js/sheets/pick.js",
+    "s": 886,
+    "q": 887,
+    "e": 889,
+    "w": 887,
+    "kb": 0,
+    "dur": 2,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/say.js",
+    "s": 887,
+    "q": 887,
+    "e": 889,
+    "w": 887,
+    "kb": 0,
+    "dur": 2,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/key.js",
+    "s": 887,
+    "q": 887,
+    "e": 889,
+    "w": 887,
+    "kb": 0,
+    "dur": 3,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/sheets/key-slot.js",
+    "s": 887,
+    "q": 887,
+    "e": 890,
+    "w": 887,
+    "kb": 0,
+    "dur": 4,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/often.js",
+    "s": 890,
+    "q": 890,
+    "e": 891,
+    "w": 890,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/js/frequency.js",
+    "s": 891,
+    "q": 891,
+    "e": 892,
+    "w": 891,
+    "kb": 0,
+    "dur": 1,
+    "proto": "http/1.1",
+    "fromCache": true
+   },
+   {
+    "n": "/deploy-manifest.json",
+    "s": 895,
+    "q": 896,
+    "e": 1056,
+    "w": 896,
+    "kb": 0,
+    "dur": 160,
+    "proto": "http/1.1",
+    "fromCache": false
+   }
+  ],
+  "rangeKeys": [
+   "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles?__range=bytes%3D0-16383",
+   "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles?__range=bytes%3D0-16383",
+   "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles?__range=bytes%3D127-972",
+   "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles?__range=bytes%3D127-188",
+   "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles?__range=bytes%3D1299017-1309926",
+   "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles?__range=bytes%3D1213304-1226004",
+   "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles?__range=bytes%3D131429-166872",
+   "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles?__range=bytes%3D1252812-1258717",
+   "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles?__range=bytes%3D14007-53961",
+   "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles?__range=bytes%3D1285058-1299016",
+   "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles?__range=bytes%3D1226005-1242559",
+   "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles?__range=bytes%3D1242560-1252811"
+  ],
+  "rangeSizes": [
+   "1717918",
+   "168025",
+   "1717918"
+  ],
+  "tileCache": [],
+  "marks": {
+   "main": 122,
+   "map-made": 247,
+   "load": 541,
+   "idle": 553
+  },
+  "controlled": true,
+  "netReqs": [
+   {
+    "url": "http://127.0.0.1:8792/",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/route-stops.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/main.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/startup.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/maplibre-gl.mjs",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/style.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/drawing-handoff.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/fit.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/view.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/keepout.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/zoomin.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/color.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/data/meta.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/data/sheets.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/overpass-latin.woff2",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/loadlog.js",
+    "range": null
+   },
+   {
+    "url": "blob:http://127.0.0.1:8792/df6211f4-888e-4867-a3b9-709f237c0ceb",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/maplibre-gl.css",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/archives.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/maplibre-gl.css",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=0-16383"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "range": "bytes=0-16383"
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/address.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/pmtiles.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/pmtiles.mjs",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=127-972"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "range": "bytes=127-188"
+   },
+   {
+    "url": "http://127.0.0.1:8792/vendor/fflate.mjs",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1299017-1309926"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1213304-1226004"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1252812-1258717"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1285058-1299016"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1226005-1242559"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/ground-overview-5bf22d7553b4.pmtiles",
+    "range": "bytes=1242560-1252811"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "range": "bytes=131429-166872"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/sheet-1-overview-16fc2bde7914.pmtiles",
+    "range": "bytes=14007-53961"
+   },
+   {
+    "url": "http://127.0.0.1:8792/tiles/archives.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/live-phrases.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/faults.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/locate.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/deploy-manifest.json",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/faults",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/pick.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/say.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/key.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/sheets/key-slot.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/often.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/js/frequency.js",
+    "range": null
+   },
+   {
+    "url": "http://127.0.0.1:8792/deploy-manifest.json",
+    "range": null
+   }
+  ]
+ },
+ "offline": {
+  "ok": true,
+  "marks": {
+   "main": 35,
+   "map-made": 77,
+   "load": 225
+  }
+ }
+}
