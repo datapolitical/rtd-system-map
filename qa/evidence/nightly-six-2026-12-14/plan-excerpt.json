@@ -1,0 +1,19 @@
+{
+  "source": "public/data/lettering-plan.json",
+  "drawing0Zoom": 8.75,
+  "drawing0StationNames": [
+    { "text": "Lincoln", "stationId": 121 },
+    { "text": "Jefferson CO / Government-Golden", "stationId": 184 },
+    { "text": "Denver Airport", "stationId": 221 },
+    { "text": "Wheat Ridge / Ward Road", "stationId": 222 },
+    { "text": "RidgeGate Parkway", "stationId": 250 },
+    { "text": "Eastlake / 124th Ave", "stationId": 256 },
+    { "text": "Littleton / Mineral", "stationId": 64 },
+    { "text": "Union Station", "stationId": 89 }
+  ],
+  "firstNamedSheets": {
+    "Alameda": [1, 1.5, 2, 2.5, 3, 3.5, 4],
+    "Peoria": [1, 1.5, 2, 2.5, 3, 3.5, 4],
+    "Westminster": [1, 1.5, 2, 2.5, 3, 3.5, 4]
+  }
+}
