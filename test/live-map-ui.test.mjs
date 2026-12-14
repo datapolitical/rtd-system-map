@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { initLive, GO_FROM, vehicleLayers } from '../public/js/live.js';
+import { initLive, GO_FROM, vehicleLayers, drawingBands } from '../public/js/live.js';
 
 // Exercise the controller through its actual button/socket, including map lifecycle events.
 // DOM stubs do not stand in for visual or browser accessibility acceptance (Mac captures do).
@@ -43,7 +43,14 @@ async function lifecycle(t, indexState = 'available') {
     updateImage(id, pixels) { assert.ok(this.images.has(id)); this.updated++; this.images.set(id, pixels); }
     getSource(id) { return this.sources.get(id); }
     addSource(id, source) { this.sources.set(id, { ...source, setData(data) { this.data = data; } }); }
-    getLayer(id) { return this.layers.get(id); } addLayer(layer) { this.layers.set(layer.id, layer); } removeLayer(id) { this.layers.delete(id); }
+    getLayer(id) { return this.layers.get(id); }
+    addLayer(layer, before) {
+      if (!before || !this.layers.has(before)) { this.layers.set(layer.id, layer); return; }
+      const rows = [...this.layers];
+      this.layers.clear();
+      for (const [id, l] of rows) { if (id === before) this.layers.set(layer.id, layer); this.layers.set(id, l); }
+    }
+    removeLayer(id) { this.layers.delete(id); }
     getStyle() { this.styleReads++; return { layers: [...this.layers.values()] }; }
     setFilter(id, filter) { const l = this.layers.get(id); if (l) l.filter = filter; }
     getLayersOrder() { return [...this.layers.keys()]; }
@@ -132,6 +139,27 @@ async function lifecycle(t, indexState = 'available') {
     assert.equal(l.layout['icon-ignore-placement'], vehicleLayers().find((v) => v.id === l.id).layout['icon-ignore-placement'], `${l.id} retains Live placement in a new style`);
   }
   for (const l of vehicleLayers()) assert.deepEqual([map.getLayer(l.id).minzoom ?? 0, map.getLayer(l.id).maxzoom ?? 24], [l.minzoom ?? 0, l.maxzoom ?? 24], `leaving Go puts ${l.id} back`);
+  // #622: each drawing gets a vehicle body copy above its lines and under its labels. The
+  // drawing handoff only rewrites sheet layers, so the copies carry their band themselves.
+  for (const [n, [lo, hi]] of drawingBands) {
+    map.layers.set(`sheet-line-${n}`, { id: `sheet-line-${n}`, type: 'line', metadata: { 'rtd:drawing': n }, minzoom: lo, maxzoom: hi });
+    map.layers.set(`name-${n}`, { id: `name-${n}`, type: 'symbol', metadata: { 'rtd:drawing': n }, minzoom: lo, maxzoom: hi, layout: { 'text-field': ['get', 'text'] } });
+  }
+  live.styleChanged();
+  const order = map.getLayersOrder();
+  for (const l of vehicleLayers()) {
+    const copies = order.filter((id) => id.startsWith(`${l.id}-`));
+    assert.ok(copies.length > 0, `${l.id} has per-drawing body copies, not one layer above every name`);
+    for (const id of copies) {
+      const suffix = id.slice(l.id.length + 1);
+      assert.ok(order.indexOf(id) < order.indexOf(`name-${suffix}`), `${id} paints before name-${suffix}: the station name wins`);
+    }
+  }
+  assert.equal(map.getLayer('live-trains'), undefined, 'the old single layer above the names is gone');
+  live.go.fade(true);
+  assert.equal(map.getLayer('live-trains-2').maxzoom, GO_FROM, 'a copy that spans Go\'s start ends where Go begins');
+  live.go.fade(false);
+  assert.deepEqual([map.getLayer('live-trains-2').minzoom, map.getLayer('live-trains-2').maxzoom], [12, 13], 'leaving Go restores the copy\'s own band');
   // Go's quiet map (#400): the network's lines step back while Go is on, and come back exactly as they were.
   const faded = ['case', ['boolean', ['feature-state', 'dim'], false], 0.3, 1];
   map.layers.set('sheet-line', { id: 'sheet-line', type: 'line', source: 'sheet-14', paint: { 'line-opacity': faded } });

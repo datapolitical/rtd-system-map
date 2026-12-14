@@ -1,0 +1,281 @@
+# Issue #516 AFTER clusters >20m (forward GTFS->drawn, then reverse drawn->GTFS extra)
+# grouping: greedy seed=worst remaining point, members = remaining >20m points within 100 m of seed (projected).
+# top-3 example points per cluster shown. Before-file grouping algorithm was not recorded; counts unaffected.
+
+=== streets: points >20m = 69 ===
+ cluster max=85.2m npts=57 routes=["1","10","20","23"] lon -105.01353..-105.01262 lat 39.73933..39.74016
+    1 85.2m lon=-105.012620 lat=39.739600 nearestSeg=([-105.01348, 39.74023], [-105.01357, 39.73983]) props={"mode":"bus","routes":"1 10 20 23","n":4,"bph":3.2,"hw":19,"cls":"c30","len":152,"zoom":"far"}
+    10 85.2m lon=-105.012620 lat=39.739600 nearestSeg=([-105.01348, 39.74023], [-105.01357, 39.73983]) props={"mode":"bus","routes":"1 10 20 23","n":4,"bph":3.2,"hw":19,"cls":"c30","len":152,"zoom":"far"}
+    20 85.2m lon=-105.012620 lat=39.739600 nearestSeg=([-105.01348, 39.74023], [-105.01357, 39.73983]) props={"mode":"bus","routes":"1 10 20 23","n":4,"bph":3.2,"hw":19,"cls":"c30","len":152,"zoom":"far"}
+ cluster max=56.3m npts=10 routes=["8"] lon -104.98677..-104.98637 lat 39.76949..39.76983
+    8 56.3m lon=-104.986390 lat=39.769770 nearestSeg=([-104.98715, 39.76924], [-104.9869, 39.76945]) props={"mode":"bus","routes":"8","n":1,"bph":1,"hw":61,"cls":"c60","len":276}
+    8 55.9m lon=-104.986430 lat=39.769800 nearestSeg=([-104.98715, 39.76924], [-104.9869, 39.76945]) props={"mode":"bus","routes":"8","n":1,"bph":1,"hw":61,"cls":"c60","len":276}
+    8 55.0m lon=-104.986370 lat=39.769730 nearestSeg=([-104.98715, 39.76924], [-104.9869, 39.76945]) props={"mode":"bus","routes":"8","n":1,"bph":1,"hw":61,"cls":"c60","len":276}
+ cluster max=22.5m npts=2 routes=["FreeRide"] lon -104.98713..-104.98708 lat 39.74095..39.74098
+    FreeRide 22.5m lon=-104.987130 lat=39.740980 nearestSeg=([-104.98739, 39.74148], [-104.98694, 39.74112]) props={"mode":"bus","routes":"FreeRide","n":1,"bph":19.7,"hw":3,"cls":"c3","len":1905,"zoom":"far"}
+    FreeRide 22.4m lon=-104.987080 lat=39.740950 nearestSeg=([-104.98739, 39.74148], [-104.98694, 39.74112]) props={"mode":"bus","routes":"FreeRide","n":1,"bph":19.7,"hw":3,"cls":"c3","len":1905,"zoom":"far"}
+
+=== sheet3 (bus+bus-pair): points >20m = 245 ===
+ cluster max=124.0m npts=62 routes=["1","10","20","23"] lon -105.01357..-105.01262 lat 39.73933..39.74016
+    1 124.0m lon=-105.012950 lat=39.739340 nearestSeg=([-105.014689, 39.740415], [-105.013445, 39.740388]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+    10 124.0m lon=-105.012950 lat=39.739340 nearestSeg=([-105.014689, 39.740415], [-105.013445, 39.740388]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+    20 124.0m lon=-105.012950 lat=39.739340 nearestSeg=([-105.014689, 39.740415], [-105.013445, 39.740388]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+ cluster max=58.5m npts=10 routes=["8"] lon -104.98677..-104.98637 lat 39.76949..39.76983
+    8 58.5m lon=-104.986390 lat=39.769770 nearestSeg=([-104.986938, 39.769323], [-104.986907, 39.769425]) props={"kind":"bus","cls":"c60","routes":"8","n":1,"hw":61}
+    8 58.3m lon=-104.986430 lat=39.769800 nearestSeg=([-104.986938, 39.769323], [-104.986907, 39.769425]) props={"kind":"bus","cls":"c60","routes":"8","n":1,"hw":61}
+    8 57.1m lon=-104.986370 lat=39.769730 nearestSeg=([-104.986938, 39.769323], [-104.986907, 39.769425]) props={"kind":"bus","cls":"c60","routes":"8","n":1,"hw":61}
+ cluster max=57.8m npts=4 routes=["FreeRide"] lon -105.00358..-105.00290 lat 39.75452..39.75506
+    FreeRide 57.8m lon=-105.003000 lat=39.755020 nearestSeg=([-105.00244, 39.754702], [-105.002703, 39.754534]) props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3}
+    FreeRide 55.8m lon=-105.002903 lat=39.755059 nearestSeg=([-105.00244, 39.754702], [-105.002703, 39.754534]) props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3}
+    FreeRide 53.2m lon=-105.003510 lat=39.754600 nearestSeg=([-105.002703, 39.754534], [-105.003166, 39.75419]) props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3}
+ cluster max=38.9m npts=10 routes=["28","38"] lon -104.97386..-104.97366 lat 39.75869..39.75888
+    38 38.9m lon=-104.973710 lat=39.758710 nearestSeg=([-104.973995, 39.758991], [-104.973929, 39.759017]) props={"kind":"bus","cls":"c30","routes":"28, 38","n":2,"hw":22}
+    38 37.8m lon=-104.973790 lat=39.758690 nearestSeg=([-104.973995, 39.758991], [-104.973929, 39.759017]) props={"kind":"bus","cls":"c30","routes":"28, 38","n":2,"hw":22}
+    28 36.7m lon=-104.973820 lat=39.758690 nearestSeg=([-104.974113, 39.758982], [-104.973995, 39.758991]) props={"kind":"bus","cls":"c30","routes":"28, 38","n":2,"hw":22}
+ cluster max=38.6m npts=15 routes=["120X","FF","LD1","LX2","RX"] lon -104.99299..-104.99200 lat 39.76937..39.76977
+    120X 38.6m lon=-104.992000 lat=39.769450 nearestSeg=([-104.992235, 39.769822], [-104.992432, 39.769571]) props={"kind":"bus","cls":"c15","routes":"120X, FF, LD1, LX2, RX","n":5,"hw":15,"express":true,"shield":"FF"}
+    FF 38.6m lon=-104.992000 lat=39.769450 nearestSeg=([-104.992235, 39.769822], [-104.992432, 39.769571]) props={"kind":"bus","cls":"c15","routes":"120X, FF, LD1, LX2, RX","n":5,"hw":15,"express":true,"shield":"FF"}
+    LD1 38.6m lon=-104.992000 lat=39.769450 nearestSeg=([-104.992235, 39.769822], [-104.992432, 39.769571]) props={"kind":"bus","cls":"c15","routes":"120X, FF, LD1, LX2, RX","n":5,"hw":15,"express":true,"shield":"FF"}
+ cluster max=37.9m npts=22 routes=["0","0L","11","14"] lon -104.98985..-104.98900 lat 39.70130..39.70152
+    0 37.9m lon=-104.989800 lat=39.701320 nearestSeg=([-104.989707, 39.70168], [-104.989324, 39.70149]) props={"kind":"bus","cls":"c10","routes":"0, 0L, 11, 14","n":4,"hw":7}
+    0L 37.9m lon=-104.989800 lat=39.701320 nearestSeg=([-104.989707, 39.70168], [-104.989324, 39.70149]) props={"kind":"bus","cls":"c10","routes":"0, 0L, 11, 14","n":4,"hw":7}
+    0 37.9m lon=-104.989820 lat=39.701330 nearestSeg=([-104.989707, 39.70168], [-104.989324, 39.70149]) props={"kind":"bus","cls":"c10","routes":"0, 0L, 11, 14","n":4,"hw":7}
+ cluster max=37.7m npts=3 routes=["3L","83D","83L"] lon -104.98484..-104.98484 lat 39.72534..39.72534
+    3L 37.7m lon=-104.984840 lat=39.725340 nearestSeg=([-104.985344, 39.725297], [-104.984222, 39.724111]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83D 37.7m lon=-104.984840 lat=39.725340 nearestSeg=([-104.985344, 39.725297], [-104.984222, 39.724111]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83L 37.7m lon=-104.984840 lat=39.725340 nearestSeg=([-104.985344, 39.725297], [-104.984222, 39.724111]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+ cluster max=37.5m npts=1 routes=["28"] lon -104.97813..-104.97813 lat 39.74948..39.74948
+    28 37.5m lon=-104.978130 lat=39.749480 nearestSeg=([-104.977952, 39.749142], [-104.9778, 39.749257]) props={"kind":"bus","cls":"c60","routes":"28","n":1,"hw":62}
+ cluster max=37.4m npts=6 routes=["3L","83D","83L"] lon -104.98388..-104.98331 lat 39.72383..39.72432
+    3L 37.4m lon=-104.983310 lat=39.723830 nearestSeg=([-104.983196, 39.72346], [-104.9837, 39.72356]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83D 37.4m lon=-104.983310 lat=39.723830 nearestSeg=([-104.983196, 39.72346], [-104.9837, 39.72356]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83L 37.4m lon=-104.983310 lat=39.723830 nearestSeg=([-104.983196, 39.72346], [-104.9837, 39.72356]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+ cluster max=34.4m npts=9 routes=["12","3L","83D","83L"] lon -104.97396..-104.97290 lat 39.71818..39.71845
+    3L 34.4m lon=-104.973360 lat=39.718220 nearestSeg=([-104.973305, 39.718528], [-104.97205, 39.71831]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83D 34.4m lon=-104.973360 lat=39.718220 nearestSeg=([-104.973305, 39.718528], [-104.97205, 39.71831]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83L 34.4m lon=-104.973360 lat=39.718220 nearestSeg=([-104.973305, 39.718528], [-104.97205, 39.71831]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+ cluster max=34.1m npts=19 routes=["3L","83D","83L"] lon -104.97754..-104.97591 lat 39.71890..39.71971
+    3L 34.1m lon=-104.976850 lat=39.719090 nearestSeg=([-104.977024, 39.719506], [-104.976151, 39.719155]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83D 34.1m lon=-104.976850 lat=39.719090 nearestSeg=([-104.977024, 39.719506], [-104.976151, 39.719155]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83L 34.1m lon=-104.976850 lat=39.719090 nearestSeg=([-104.977024, 39.719506], [-104.976151, 39.719155]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+ cluster max=32.8m npts=6 routes=["3L","83D","83L"] lon -104.98141..-104.98129 lat 39.72183..39.72252
+    83D 32.8m lon=-104.981410 lat=39.722520 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83L 32.8m lon=-104.981410 lat=39.722520 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    3L 32.2m lon=-104.981290 lat=39.722440 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+ cluster max=30.8m npts=6 routes=["3L","83D","83L"] lon -104.98025..-104.97999 lat 39.72112..39.72164
+    3L 30.8m lon=-104.979990 lat=39.721640 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83D 30.8m lon=-104.979990 lat=39.721640 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83L 30.8m lon=-104.979990 lat=39.721640 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+ cluster max=30.1m npts=4 routes=["20"] lon -105.01862..-105.01847 lat 39.74597..39.74741
+    20 30.1m lon=-105.018620 lat=39.746750 nearestSeg=([-105.018275, 39.746468], [-105.01825, 39.747524]) props={"kind":"bus","cls":"c30","routes":"20","n":1,"hw":30}
+    20 26.2m lon=-105.018570 lat=39.746300 nearestSeg=([-105.018259, 39.746239], [-105.018275, 39.746468]) props={"kind":"bus","cls":"c30","routes":"20","n":1,"hw":30}
+    20 25.8m lon=-105.018470 lat=39.745970 nearestSeg=([-105.018162, 39.745988], [-105.018259, 39.746239]) props={"kind":"bus","cls":"c30","routes":"20","n":1,"hw":30}
+ cluster max=30.0m npts=8 routes=["3L","83D","83L"] lon -104.97556..-104.97467 lat 39.71871..39.71924
+    3L 30.0m lon=-104.975560 lat=39.718710 nearestSeg=([-104.976151, 39.719155], [-104.97476, 39.71878]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83D 30.0m lon=-104.975560 lat=39.718710 nearestSeg=([-104.976151, 39.719155], [-104.97476, 39.71878]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83L 30.0m lon=-104.975560 lat=39.718710 nearestSeg=([-104.976151, 39.719155], [-104.97476, 39.71878]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+ cluster max=29.3m npts=3 routes=["3L","83D","83L"] lon -104.98242..-104.98242 lat 39.72317..39.72317
+    3L 29.3m lon=-104.982420 lat=39.723170 nearestSeg=([-104.98265, 39.722949], [-104.982905, 39.723292]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83D 29.3m lon=-104.982420 lat=39.723170 nearestSeg=([-104.98265, 39.722949], [-104.982905, 39.723292]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83L 29.3m lon=-104.982420 lat=39.723170 nearestSeg=([-104.98265, 39.722949], [-104.982905, 39.723292]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+ cluster max=27.7m npts=3 routes=["FreeRide"] lon -104.98713..-104.98700 lat 39.74095..39.74098
+    FreeRide 27.7m lon=-104.987080 lat=39.740950 nearestSeg=([-104.987427, 39.741468], [-104.98704, 39.741197]) props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3}
+    FreeRide 27.7m lon=-104.987000 lat=39.740950 nearestSeg=([-104.987427, 39.741468], [-104.98704, 39.741197]) props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3}
+    FreeRide 25.3m lon=-104.987130 lat=39.740980 nearestSeg=([-104.987427, 39.741468], [-104.98704, 39.741197]) props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3}
+ cluster max=27.1m npts=2 routes=["6"] lon -105.00362..-105.00362 lat 39.74541..39.74546
+    6 27.1m lon=-105.003620 lat=39.745410 nearestSeg=([-105.003511, 39.745639], [-105.003628, 39.745668]) props={"kind":"bus","cls":"c15","routes":"6, 43","n":2,"hw":15}
+    6 21.8m lon=-105.003620 lat=39.745460 nearestSeg=([-105.003511, 39.745639], [-105.003628, 39.745668]) props={"kind":"bus","cls":"c15","routes":"6, 43","n":2,"hw":15}
+ cluster max=27.0m npts=3 routes=["3L","83D","83L"] lon -104.97913..-104.97913 lat 39.72046..39.72046
+    3L 27.0m lon=-104.979130 lat=39.720460 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83D 27.0m lon=-104.979130 lat=39.720460 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83L 27.0m lon=-104.979130 lat=39.720460 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+ cluster max=26.7m npts=4 routes=["0","11","14","PD"] lon -104.98759..-104.98740 lat 39.70024..39.70025
+    PD 26.7m lon=-104.987590 lat=39.700240 nearestSeg=([-104.987363, 39.700406], [-104.987313, 39.700361]) props={"kind":"bus","cls":"c60","routes":"PD","n":1,"hw":null,"tier":"peak","pt":1}
+    0 25.3m lon=-104.987400 lat=39.700250 nearestSeg=([-104.987569, 39.700039], [-104.987612, 39.700091]) props={"kind":"bus","cls":"c15","routes":"0, 11, 14","n":3,"hw":11}
+    11 25.3m lon=-104.987400 lat=39.700250 nearestSeg=([-104.987569, 39.700039], [-104.987612, 39.700091]) props={"kind":"bus","cls":"c15","routes":"0, 11, 14","n":3,"hw":11}
+ cluster max=25.6m npts=2 routes=["20"] lon -105.01836..-105.01803 lat 39.74515..39.74574
+    20 25.6m lon=-105.018360 lat=39.745740 nearestSeg=([-105.017723, 39.745092], [-105.018162, 39.745988]) props={"kind":"bus","cls":"c30","routes":"20","n":1,"hw":30}
+    20 22.3m lon=-105.018030 lat=39.745150 nearestSeg=([-105.017723, 39.745092], [-105.018162, 39.745988]) props={"kind":"bus","cls":"c30","routes":"20","n":1,"hw":30}
+ cluster max=25.3m npts=4 routes=["1","10","20","23"] lon -105.01326..-105.01326 lat 39.74021..39.74021
+    1 25.3m lon=-105.013260 lat=39.740210 nearestSeg=([-105.014689, 39.740415], [-105.013445, 39.740388]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+    10 25.3m lon=-105.013260 lat=39.740210 nearestSeg=([-105.014689, 39.740415], [-105.013445, 39.740388]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+    20 25.3m lon=-105.013260 lat=39.740210 nearestSeg=([-105.014689, 39.740415], [-105.013445, 39.740388]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+ cluster max=25.2m npts=5 routes=["120X","FF","LD1","LX2","RX"] lon -104.99324..-104.99324 lat 39.76953..39.76953
+    120X 25.2m lon=-104.993240 lat=39.769530 nearestSeg=([-104.992963, 39.76942], [-104.993209, 39.769238]) props={"kind":"bus","cls":"c15","routes":"120X, FF, LD1, LX2, RX","n":5,"hw":15,"express":true,"shield":"FF"}
+    FF 25.2m lon=-104.993240 lat=39.769530 nearestSeg=([-104.992963, 39.76942], [-104.993209, 39.769238]) props={"kind":"bus","cls":"c15","routes":"120X, FF, LD1, LX2, RX","n":5,"hw":15,"express":true,"shield":"FF"}
+    LD1 25.2m lon=-104.993240 lat=39.769530 nearestSeg=([-104.992963, 39.76942], [-104.993209, 39.769238]) props={"kind":"bus","cls":"c15","routes":"120X, FF, LD1, LX2, RX","n":5,"hw":15,"express":true,"shield":"FF"}
+ cluster max=24.6m npts=3 routes=["3L","83D","83L"] lon -104.97754..-104.97754 lat 39.72009..39.72009
+    3L 24.6m lon=-104.977540 lat=39.720090 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83D 24.6m lon=-104.977540 lat=39.720090 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+    83L 24.6m lon=-104.977540 lat=39.720090 nearestSeg=([-104.981654, 39.722292], [-104.977232, 39.719623]) props={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15}
+ cluster max=23.7m npts=3 routes=["8"] lon -104.98430..-104.98430 lat 39.76705..39.76705
+    8 23.7m lon=-104.984300 lat=39.767050 nearestSeg=([-104.984604, 39.767032], [-104.984573, 39.767085]) props={"kind":"bus","cls":"c60","routes":"8","n":1,"hw":31}
+    8 23.7m lon=-104.984300 lat=39.767050 nearestSeg=([-104.984604, 39.767032], [-104.984573, 39.767085]) props={"kind":"bus","cls":"c60","routes":"8","n":1,"hw":31}
+    8 23.7m lon=-104.984300 lat=39.767050 nearestSeg=([-104.984604, 39.767032], [-104.984573, 39.767085]) props={"kind":"bus","cls":"c60","routes":"8","n":1,"hw":31}
+ cluster max=22.3m npts=1 routes=["20"] lon -105.01846..-105.01846 lat 39.74782..39.74782
+    20 22.3m lon=-105.018460 lat=39.747820 nearestSeg=([-105.018232, 39.747687], [-105.018185, 39.747847]) props={"kind":"bus","cls":"c30","routes":"20","n":1,"hw":30}
+ cluster max=22.0m npts=1 routes=["ART"] lon -104.99639..-104.99639 lat 39.72732..39.72732
+    ART 22.0m lon=-104.996390 lat=39.727320 nearestSeg=([-104.996469, 39.727068], [-104.996563, 39.727173]) props={"kind":"bus","cls":"c30","routes":"ART","n":1,"hw":30}
+ cluster max=22.0m npts=1 routes=["28"] lon -104.97825..-104.97825 lat 39.74752..39.74752
+    28 22.0m lon=-104.978250 lat=39.747520 nearestSeg=([-104.977893, 39.747398], [-104.978037, 39.747637]) props={"kind":"bus","cls":"c60","routes":"28","n":1,"hw":62}
+ cluster max=21.6m npts=6 routes=["11"] lon -105.00153..-105.00152 lat 39.70755..39.70756
+    11 21.6m lon=-105.001520 lat=39.707560 nearestSeg=([-105.001328, 39.707434], [-105.001406, 39.707365]) props={"kind":"bus","cls":"c30","routes":"11","n":1,"hw":30}
+    11 21.5m lon=-105.001530 lat=39.707550 nearestSeg=([-105.001328, 39.707434], [-105.001406, 39.707365]) props={"kind":"bus","cls":"c30","routes":"11","n":1,"hw":30}
+    11 20.9m lon=-105.001520 lat=39.707550 nearestSeg=([-105.001328, 39.707434], [-105.001406, 39.707365]) props={"kind":"bus","cls":"c30","routes":"11","n":1,"hw":30}
+ cluster max=21.4m npts=1 routes=["28"] lon -104.97695..-104.97695 lat 39.74749..39.74749
+    28 21.4m lon=-104.976950 lat=39.747490 nearestSeg=([-104.977076, 39.747667], [-104.97734, 39.747454]) props={"kind":"bus","cls":"c60","routes":"28","n":1,"hw":60}
+ cluster max=21.3m npts=1 routes=["RX"] lon -104.99537..-104.99537 lat 39.76513..39.76513
+    RX 21.3m lon=-104.995370 lat=39.765130 nearestSeg=([-104.995203, 39.765272], [-104.995032, 39.765144]) props={"kind":"bus","cls":"c15","routes":"FF, LD1, LX2, RX","n":4,"hw":15,"express":true,"shield":"FF"}
+ cluster max=21.2m npts=1 routes=["ART"] lon -104.99637..-104.99637 lat 39.71660..39.71660
+    ART 21.2m lon=-104.996370 lat=39.716600 nearestSeg=([-104.996107, 39.716683], [-104.996234, 39.71676]) props={"kind":"bus","cls":"c30","routes":"ART","n":1,"hw":30}
+ cluster max=21.1m npts=1 routes=["20"] lon -105.01810..-105.01810 lat 39.74877..39.74877
+    20 21.1m lon=-105.018100 lat=39.748770 nearestSeg=([-105.018185, 39.747847], [-105.01754, 39.74959]) props={"kind":"bus","cls":"c30","routes":"20","n":1,"hw":30}
+ cluster max=21.1m npts=1 routes=["52"] lon -104.99121..-104.99121 lat 39.72974..39.72974
+    52 21.1m lon=-104.991210 lat=39.729740 nearestSeg=([-104.990956, 39.729735], [-104.990987, 39.72965]) props={"kind":"bus","cls":"c30","routes":"52","n":1,"hw":30}
+ cluster max=20.6m npts=2 routes=["0","0L"] lon -104.98932..-104.98932 lat 39.70395..39.70395
+    0 20.6m lon=-104.989320 lat=39.703950 nearestSeg=([-104.989165, 39.703808], [-104.989109, 39.70385]) props={"kind":"bus","cls":"c10","routes":"0, 0L","n":2,"hw":10}
+    0L 20.6m lon=-104.989320 lat=39.703950 nearestSeg=([-104.989165, 39.703808], [-104.989109, 39.70385]) props={"kind":"bus","cls":"c10","routes":"0, 0L","n":2,"hw":10}
+ cluster max=20.4m npts=1 routes=["28"] lon -104.96597..-104.96597 lat 39.75698..39.75698
+    28 20.4m lon=-104.965970 lat=39.756980 nearestSeg=([-104.96578, 39.757093], [-104.965836, 39.757138]) props={"kind":"bus","cls":"c60","routes":"28","n":1,"hw":60}
+ cluster max=20.4m npts=1 routes=["28"] lon -104.96595..-104.96595 lat 39.75823..39.75823
+    28 20.4m lon=-104.965950 lat=39.758230 nearestSeg=([-104.966086, 39.758077], [-104.966176, 39.758141]) props={"kind":"bus","cls":"c60","routes":"28","n":1,"hw":60}
+ cluster max=20.3m npts=1 routes=["9"] lon -105.00284..-105.00284 lat 39.73053..39.73053
+    9 20.3m lon=-105.002840 lat=39.730530 nearestSeg=([-105.002703, 39.730375], [-105.002648, 39.73042]) props={"kind":"bus","cls":"c60","routes":"9","n":1,"hw":65}
+ cluster max=20.3m npts=4 routes=["3","4","52","ART"] lon -104.98999..-104.98999 lat 39.70755..39.70755
+    3 20.3m lon=-104.989990 lat=39.707550 nearestSeg=([-104.990167, 39.707671], [-104.99009, 39.707737]) props={"kind":"bus","cls":"c15","routes":"3, 4, 52, ART","n":4,"hw":15}
+    4 20.3m lon=-104.989990 lat=39.707550 nearestSeg=([-104.990167, 39.707671], [-104.99009, 39.707737]) props={"kind":"bus","cls":"c15","routes":"3, 4, 52, ART","n":4,"hw":15}
+    52 20.3m lon=-104.989990 lat=39.707550 nearestSeg=([-104.990167, 39.707671], [-104.99009, 39.707737]) props={"kind":"bus","cls":"c15","routes":"3, 4, 52, ART","n":4,"hw":15}
+ cluster max=20.2m npts=1 routes=["52"] lon -104.99085..-104.99085 lat 39.71838..39.71838
+    52 20.2m lon=-104.990850 lat=39.718380 nearestSeg=([-104.99109, 39.718461], [-104.991028, 39.7185]) props={"kind":"bus","cls":"c30","routes":"52","n":1,"hw":30}
+ cluster max=20.2m npts=2 routes=["43","6"] lon -105.00145..-105.00145 lat 39.74642..39.74642
+    43 20.2m lon=-105.001450 lat=39.746420 nearestSeg=([-105.001674, 39.746501], [-105.001685, 39.746441]) props={"kind":"bus","cls":"c15","routes":"6, 43","n":2,"hw":15}
+    6 20.2m lon=-105.001450 lat=39.746420 nearestSeg=([-105.001674, 39.746501], [-105.001685, 39.746441]) props={"kind":"bus","cls":"c15","routes":"6, 43","n":2,"hw":15}
+ cluster max=20.1m npts=2 routes=["32","44"] lon -105.00930..-105.00930 lat 39.75830..39.75830
+    32 20.1m lon=-105.009300 lat=39.758300 nearestSeg=([-105.00953, 39.758337], [-105.009548, 39.75825]) props={"kind":"bus","cls":"c60","routes":"32, 44","n":2,"hw":45}
+    44 20.1m lon=-105.009300 lat=39.758300 nearestSeg=([-105.00953, 39.758337], [-105.009548, 39.75825]) props={"kind":"bus","cls":"c60","routes":"32, 44","n":2,"hw":45}
+
+=== sheet4 (bus+bus-pair): points >20m = 78 ===
+ cluster max=121.6m npts=62 routes=["1","10","20","23"] lon -105.01357..-105.01262 lat 39.73933..39.74016
+    1 121.6m lon=-105.012950 lat=39.739340 nearestSeg=([-105.013495, 39.740351], [-105.013418, 39.740373]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+    10 121.6m lon=-105.012950 lat=39.739340 nearestSeg=([-105.013495, 39.740351], [-105.013418, 39.740373]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+    20 121.6m lon=-105.012950 lat=39.739340 nearestSeg=([-105.013495, 39.740351], [-105.013418, 39.740373]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+ cluster max=54.7m npts=9 routes=["8"] lon -104.98677..-104.98637 lat 39.76954..39.76983
+    8 54.7m lon=-104.986430 lat=39.769800 nearestSeg=([-104.9869, 39.76945], [-104.98682, 39.76941]) props={"kind":"bus","cls":"c60","routes":"8","n":1,"hw":61}
+    8 54.4m lon=-104.986390 lat=39.769770 nearestSeg=([-104.9869, 39.76945], [-104.98682, 39.76941]) props={"kind":"bus","cls":"c60","routes":"8","n":1,"hw":61}
+    8 53.1m lon=-104.986520 lat=39.769830 nearestSeg=([-104.9869, 39.76945], [-104.98682, 39.76941]) props={"kind":"bus","cls":"c60","routes":"8","n":1,"hw":61}
+ cluster max=27.7m npts=3 routes=["FreeRide"] lon -104.98713..-104.98700 lat 39.74095..39.74098
+    FreeRide 27.7m lon=-104.987080 lat=39.740950 nearestSeg=([-104.987039, 39.741197], [-104.987389, 39.74147]) props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3}
+    FreeRide 27.7m lon=-104.987000 lat=39.740950 nearestSeg=([-104.987039, 39.741197], [-104.987389, 39.74147]) props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3}
+    FreeRide 25.4m lon=-104.987130 lat=39.740980 nearestSeg=([-104.987039, 39.741197], [-104.987389, 39.74147]) props={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3}
+ cluster max=22.6m npts=4 routes=["1","10","20","23"] lon -105.01326..-105.01326 lat 39.74021..39.74021
+    1 22.6m lon=-105.013260 lat=39.740210 nearestSeg=([-105.013495, 39.740351], [-105.013418, 39.740373]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+    10 22.6m lon=-105.013260 lat=39.740210 nearestSeg=([-105.013495, 39.740351], [-105.013418, 39.740373]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+    20 22.6m lon=-105.013260 lat=39.740210 nearestSeg=([-105.013495, 39.740351], [-105.013418, 39.740373]) props={"kind":"bus","cls":"c10","routes":"1, 10, 16, 20, 23","n":5,"hw":10}
+
+=== REVERSE streets drawn vertex -> GTFS: points >20m = 84 ===
+ cluster max=29.8m npts=12 routes=["3L","83D","83L"] lon -104.97775..-104.97616 lat 39.71914..39.71990
+    3L 29.8m lon=-104.977080 lat=39.719510 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97728, 39.71929], [-104.97685, 39.71909])
+    83D 29.8m lon=-104.977080 lat=39.719510 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97728, 39.71929], [-104.97685, 39.71909])
+    83L 29.8m lon=-104.977080 lat=39.719510 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97728, 39.71929], [-104.97685, 39.71909])
+ cluster max=29.4m npts=12 routes=["3L","83D","83L"] lon -104.98165..-104.98119 lat 39.72204..39.72229
+    83D 29.4m lon=-104.981190 lat=39.722040 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+    83L 29.4m lon=-104.981190 lat=39.722040 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+    3L 29.4m lon=-104.981190 lat=39.722040 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97999, 39.72164], [-104.98129, 39.72244])
+ cluster max=28.1m npts=12 routes=["3L","83D","83L"] lon -104.97565..-104.97476 lat 39.71878..39.71900
+    3L 28.1m lon=-104.975650 lat=39.719000 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.9763, 39.7189], [-104.97556, 39.71871])
+    83D 28.0m lon=-104.975650 lat=39.719000 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97467, 39.71901], [-104.97555, 39.71924])
+    83L 28.0m lon=-104.975650 lat=39.719000 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97467, 39.71901], [-104.97555, 39.71924])
+ cluster max=27.2m npts=3 routes=["3L","83D","83L"] lon -104.97893..-104.97893 lat 39.72065..39.72065
+    3L 27.2m lon=-104.978930 lat=39.720650 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97913, 39.72046], [-104.97754, 39.71944])
+    83D 27.2m lon=-104.978930 lat=39.720650 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97913, 39.72046], [-104.97754, 39.71944])
+    83L 27.2m lon=-104.978930 lat=39.720650 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":714,"zoom":"far"} nearestGtfsSeg=([-104.97913, 39.72046], [-104.97754, 39.71944])
+ cluster max=26.6m npts=15 routes=["3L","83D","83L"] lon -104.97402..-104.97328 lat 39.71846..39.71862
+    3L 26.6m lon=-104.974020 lat=39.718620 drawnProps={"mode":"bus","routes":"3L 12 83D 83L","n":3,"pt":1,"bph":4,"hw":15,"cls":"c15","len":15,"zoom":"far"} nearestGtfsSeg=([-104.97205, 39.71844], [-104.97467, 39.71901])
+    83D 26.6m lon=-104.974020 lat=39.718620 drawnProps={"mode":"bus","routes":"3L 12 83D 83L","n":3,"pt":1,"bph":4,"hw":15,"cls":"c15","len":15,"zoom":"far"} nearestGtfsSeg=([-104.97205, 39.71844], [-104.97467, 39.71901])
+    83L 26.6m lon=-104.974020 lat=39.718620 drawnProps={"mode":"bus","routes":"3L 12 83D 83L","n":3,"pt":1,"bph":4,"hw":15,"cls":"c15","len":15,"zoom":"far"} nearestGtfsSeg=([-104.97205, 39.71844], [-104.97467, 39.71901])
+ cluster max=24.3m npts=3 routes=["3L","83D","83L"] lon -104.98560..-104.98560 lat 39.72557..39.72557
+    3L 24.3m lon=-104.985600 lat=39.725570 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":685,"oneway":1,"zoom":"far"} nearestGtfsSeg=([-104.98589, 39.7255], [-104.98381, 39.72345])
+    83D 24.3m lon=-104.985600 lat=39.725570 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":685,"oneway":1,"zoom":"far"} nearestGtfsSeg=([-104.98589, 39.7255], [-104.98381, 39.72345])
+    83L 24.3m lon=-104.985600 lat=39.725570 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":685,"oneway":1,"zoom":"far"} nearestGtfsSeg=([-104.98589, 39.7255], [-104.98381, 39.72345])
+ cluster max=23.3m npts=3 routes=["3L","83D","83L"] lon -104.97283..-104.97283 lat 39.71839..39.71839
+    3L 23.3m lon=-104.972830 lat=39.718390 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":159,"zoom":"far"} nearestGtfsSeg=([-104.9729, 39.71818], [-104.97058, 39.71819])
+    83D 23.3m lon=-104.972830 lat=39.718390 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":159,"zoom":"far"} nearestGtfsSeg=([-104.9729, 39.71818], [-104.97058, 39.71819])
+    83L 23.3m lon=-104.972830 lat=39.718390 drawnProps={"mode":"bus","routes":"3L 83D 83L","n":2,"pt":1,"bph":4,"hw":15,"cls":"c15","len":159,"zoom":"far"} nearestGtfsSeg=([-104.9729, 39.71818], [-104.97058, 39.71819])
+ cluster max=22.8m npts=15 routes=["120X","FF","LD1","LX2","RX"] lon -104.99298..-104.99298 lat 39.76944..39.76944
+    120X 22.8m lon=-104.992980 lat=39.769440 drawnProps={"mode":"bus","routes":"120X FF LD1 LX2 RX","n":2,"pt":3,"bph":4,"hw":15,"cls":"c15","len":48,"zoom":"far"} nearestGtfsSeg=([-104.99277, 39.76931], [-104.99306, 39.76911])
+    FF 22.8m lon=-104.992980 lat=39.769440 drawnProps={"mode":"bus","routes":"120X FF LD1 LX2 RX","n":2,"pt":3,"bph":4,"hw":15,"cls":"c15","len":48,"zoom":"far"} nearestGtfsSeg=([-104.99306, 39.76911], [-104.99277, 39.76931])
+    LD1 22.8m lon=-104.992980 lat=39.769440 drawnProps={"mode":"bus","routes":"120X FF LD1 LX2 RX","n":2,"pt":3,"bph":4,"hw":15,"cls":"c15","len":48,"zoom":"far"} nearestGtfsSeg=([-104.99306, 39.76911], [-104.99277, 39.76931])
+ cluster max=21.6m npts=4 routes=["20"] lon -105.01837..-105.01823 lat 39.74600..39.74691
+    20 21.6m lon=-105.018320 lat=39.746330 drawnProps={"mode":"bus","routes":"20","n":1,"bph":2,"hw":30,"cls":"c30","len":759,"zoom":"far"} nearestGtfsSeg=([-105.01857, 39.7463], [-105.01847, 39.74597])
+    20 21.2m lon=-105.018370 lat=39.746760 drawnProps={"mode":"bus","routes":"20","n":1,"bph":2,"hw":30,"cls":"c30","len":759,"zoom":"far"} nearestGtfsSeg=([-105.01855, 39.74741], [-105.01862, 39.74675])
+    20 20.6m lon=-105.018360 lat=39.746910 drawnProps={"mode":"bus","routes":"20","n":1,"bph":2,"hw":30,"cls":"c30","len":759,"zoom":"far"} nearestGtfsSeg=([-105.01812, 39.74689], [-105.01809, 39.74736])
+ cluster max=21.5m npts=4 routes=["FF","LD1","LX2","RX"] lon -104.99511..-104.99511 lat 39.76514..39.76514
+    FF 21.5m lon=-104.995110 lat=39.765140 drawnProps={"mode":"bus","routes":"FF LD1 LX2 RX","n":1,"pt":3,"bph":4,"hw":15,"cls":"c15","len":388,"zoom":"far"} nearestGtfsSeg=([-104.99478, 39.76385], [-104.99487, 39.76533])
+    LD1 21.5m lon=-104.995110 lat=39.765140 drawnProps={"mode":"bus","routes":"FF LD1 LX2 RX","n":1,"pt":3,"bph":4,"hw":15,"cls":"c15","len":388,"zoom":"far"} nearestGtfsSeg=([-104.99478, 39.76385], [-104.99487, 39.76533])
+    LX2 21.5m lon=-104.995110 lat=39.765140 drawnProps={"mode":"bus","routes":"FF LD1 LX2 RX","n":1,"pt":3,"bph":4,"hw":15,"cls":"c15","len":388,"zoom":"far"} nearestGtfsSeg=([-104.99478, 39.76385], [-104.99487, 39.76533])
+ cluster max=20.2m npts=1 routes=["20"] lon -105.01744..-105.01744 lat 39.74980..39.74980
+    20 20.2m lon=-105.017440 lat=39.749800 drawnProps={"mode":"bus","routes":"20","n":1,"bph":2,"hw":30,"cls":"c30","len":396,"oneway":1,"zoom":"far"} nearestGtfsSeg=([-105.01734, 39.74954], [-105.01696, 39.75015])
+
+=== REVERSE sheet3 drawn vertex -> GTFS: points >20m = 115 ===
+ cluster max=44.6m npts=6 routes=["1","23"] lon -105.00033..-105.00004 lat 39.74936..39.74940
+    1 44.6m lon=-105.000039 lat=39.749357 drawnProps={"kind":"bus","cls":"c15","routes":"1, 6, 10, 23, 43","n":5,"hw":11} nearestGtfsSeg=([-105.00038, 39.74967], [-105.00054, 39.74952])
+    23 44.6m lon=-105.000039 lat=39.749357 drawnProps={"kind":"bus","cls":"c15","routes":"1, 6, 10, 23, 43","n":5,"hw":11} nearestGtfsSeg=([-105.00038, 39.74967], [-105.00054, 39.74952])
+    1 31.6m lon=-105.000205 lat=39.749386 drawnProps={"kind":"bus","cls":"c15","routes":"1, 6, 10, 23, 43","n":5,"hw":11} nearestGtfsSeg=([-105.00038, 39.74967], [-105.00054, 39.74952])
+ cluster max=34.8m npts=2 routes=["14"] lon -104.98987..-104.98971 lat 39.70168..39.70178
+    14 34.8m lon=-104.989872 lat=39.701783 drawnProps={"kind":"bus","cls":"c10","routes":"0, 0L, 11, 14","n":4,"hw":7} nearestGtfsSeg=([-104.989, 39.70152], [-104.98985, 39.70147])
+    14 22.4m lon=-104.989707 lat=39.701680 drawnProps={"kind":"bus","cls":"c10","routes":"0, 0L, 11, 14","n":4,"hw":7} nearestGtfsSeg=([-104.989, 39.70152], [-104.98985, 39.70147])
+ cluster max=31.6m npts=18 routes=["0L","1","116X","16","3L","83D","CV","PD","RX"] lon -104.98648..-104.98637 lat 39.74081..39.74098
+    16 31.6m lon=-104.986480 lat=39.740810 drawnProps={"kind":"bus","cls":"c15","routes":"0L, 1, 3L, 16, 83D, 116X, CV, EV, PD, RX","n":10,"hw":15} nearestGtfsSeg=([-104.98612, 39.74014], [-104.9861, 39.74146])
+    0L 31.6m lon=-104.986480 lat=39.740810 drawnProps={"kind":"bus","cls":"c15","routes":"0L, 1, 3L, 16, 83D, 116X, CV, EV, PD, RX","n":10,"hw":15} nearestGtfsSeg=([-104.98612, 39.74001], [-104.9861, 39.74168])
+    3L 31.6m lon=-104.986480 lat=39.740810 drawnProps={"kind":"bus","cls":"c15","routes":"0L, 1, 3L, 16, 83D, 116X, CV, EV, PD, RX","n":10,"hw":15} nearestGtfsSeg=([-104.98612, 39.74001], [-104.9861, 39.74168])
+ cluster max=30.0m npts=1 routes=["52"] lon -104.99687..-104.99687 lat 39.75676..39.75676
+    52 30.0m lon=-104.996874 lat=39.756757 drawnProps={"kind":"bus","cls":"c15","routes":"52, 120X, FF, LD1, LX2, RX","n":6,"hw":30,"express":true,"shield":"FF"} nearestGtfsSeg=([-104.99685, 39.75633], [-104.99766, 39.75703])
+ cluster max=28.8m npts=6 routes=["3L","83D","83L"] lon -104.97702..-104.97615 lat 39.71916..39.71951
+    83D 28.8m lon=-104.976151 lat=39.719155 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97555, 39.71924], [-104.97647, 39.71954])
+    83L 28.8m lon=-104.976151 lat=39.719155 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97555, 39.71924], [-104.97647, 39.71954])
+    3L 28.2m lon=-104.976151 lat=39.719155 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97591, 39.71935], [-104.97647, 39.71954])
+ cluster max=27.4m npts=15 routes=["3L","83D","83L"] lon -104.98320..-104.98242 lat 39.72277..39.72346
+    3L 27.4m lon=-104.982650 lat=39.722949 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+    83D 27.4m lon=-104.982650 lat=39.722949 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+    83L 27.4m lon=-104.982650 lat=39.722949 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+ cluster max=27.2m npts=3 routes=["3L","83D","83L"] lon -104.97723..-104.97723 lat 39.71962..39.71962
+    3L 27.2m lon=-104.977232 lat=39.719623 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97684, 39.71971], [-104.97754, 39.72009])
+    83D 27.2m lon=-104.977232 lat=39.719623 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97684, 39.71971], [-104.97754, 39.72009])
+    83L 27.2m lon=-104.977232 lat=39.719623 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97684, 39.71971], [-104.97754, 39.72009])
+ cluster max=27.0m npts=12 routes=["1","10","23"] lon -105.01337..-105.01332 lat 39.74050..39.74059
+    1 27.0m lon=-105.013319 lat=39.740592 drawnProps={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+    10 27.0m lon=-105.013319 lat=39.740592 drawnProps={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+    23 27.0m lon=-105.013319 lat=39.740592 drawnProps={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+ cluster max=26.5m npts=18 routes=["3L","83D","83L"] lon -104.97476..-104.97386 lat 39.71862..39.71878
+    3L 26.5m lon=-104.974760 lat=39.718780 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97556, 39.71871], [-104.97336, 39.71822])
+    83D 26.5m lon=-104.974760 lat=39.718780 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97556, 39.71871], [-104.97336, 39.71822])
+    83L 26.5m lon=-104.974760 lat=39.718780 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.97556, 39.71871], [-104.97336, 39.71822])
+ cluster max=25.6m npts=6 routes=["3L","83D","83L"] lon -104.98165..-104.98165 lat 39.72229..39.72229
+    3L 25.6m lon=-104.981654 lat=39.722292 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+    83D 25.6m lon=-104.981654 lat=39.722292 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+    83L 25.6m lon=-104.981654 lat=39.722292 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98334, 39.72307], [-104.9814, 39.72183])
+ cluster max=25.1m npts=1 routes=["28"] lon -104.97780..-104.97780 lat 39.74926..39.74926
+    28 25.1m lon=-104.977800 lat=39.749257 drawnProps={"kind":"bus","cls":"c60","routes":"28","n":1,"hw":62} nearestGtfsSeg=([-104.97813, 39.74948], [-104.97694, 39.74949])
+ cluster max=24.5m npts=15 routes=["3L","83D","83L"] lon -104.98556..-104.98534 lat 39.72530..39.72561
+    3L 24.5m lon=-104.985474 lat=39.725612 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98484, 39.72534], [-104.98545, 39.72595])
+    83D 24.5m lon=-104.985474 lat=39.725612 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98484, 39.72534], [-104.98545, 39.72595])
+    83L 24.5m lon=-104.985474 lat=39.725612 drawnProps={"kind":"bus","cls":"c15","routes":"3L, 83D, 83L","n":3,"hw":15} nearestGtfsSeg=([-104.98484, 39.72534], [-104.98545, 39.72595])
+ cluster max=21.4m npts=2 routes=["28","38"] lon -104.97393..-104.97393 lat 39.75902..39.75902
+    28 21.4m lon=-104.973929 lat=39.759017 drawnProps={"kind":"bus","cls":"c30","routes":"28, 38","n":2,"hw":22} nearestGtfsSeg=([-104.97431, 39.75903], [-104.97386, 39.7587])
+    38 21.4m lon=-104.973929 lat=39.759017 drawnProps={"kind":"bus","cls":"c30","routes":"28, 38","n":2,"hw":22} nearestGtfsSeg=([-104.97431, 39.75903], [-104.97386, 39.7587])
+ cluster max=20.1m npts=10 routes=["120X","FF","LD1","LX2","RX"] lon -104.99296..-104.99296 lat 39.76942..39.76942
+    120X 20.1m lon=-104.992963 lat=39.769420 drawnProps={"kind":"bus","cls":"c15","routes":"120X, FF, LD1, LX2, RX","n":5,"hw":15,"express":true,"shield":"FF"} nearestGtfsSeg=([-104.99277, 39.76931], [-104.99306, 39.76911])
+    FF 20.1m lon=-104.992963 lat=39.769420 drawnProps={"kind":"bus","cls":"c15","routes":"120X, FF, LD1, LX2, RX","n":5,"hw":15,"express":true,"shield":"FF"} nearestGtfsSeg=([-104.99306, 39.76911], [-104.99277, 39.76931])
+    LD1 20.1m lon=-104.992963 lat=39.769420 drawnProps={"kind":"bus","cls":"c15","routes":"120X, FF, LD1, LX2, RX","n":5,"hw":15,"express":true,"shield":"FF"} nearestGtfsSeg=([-104.99306, 39.76911], [-104.99277, 39.76931])
+
+=== REVERSE sheet4 drawn vertex -> GTFS: points >20m = 10 ===
+ cluster max=27.0m npts=2 routes=["FreeRide"] lon -105.00274..-105.00269 lat 39.75488..39.75491
+    FreeRide 27.0m lon=-105.002689 lat=39.754880 drawnProps={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3} nearestGtfsSeg=([-105.00290269978402, 39.75505892008639], [-105.003, 39.75502])
+    FreeRide 21.7m lon=-105.002741 lat=39.754909 drawnProps={"kind":"bus","cls":"c3","routes":"FreeRide","n":1,"hw":3} nearestGtfsSeg=([-105.00290269978402, 39.75505892008639], [-105.003, 39.75502])
+ cluster max=22.3m npts=6 routes=["1","10","23"] lon -105.01338..-105.01336 lat 39.74049..39.74050
+    1 22.3m lon=-105.013362 lat=39.740500 drawnProps={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+    10 22.3m lon=-105.013362 lat=39.740500 drawnProps={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+    23 22.3m lon=-105.013362 lat=39.740500 drawnProps={"kind":"bus","cls":"c30","routes":"1, 10, 20, 23","n":4,"hw":30} nearestGtfsSeg=([-105.01359, 39.74024], [-105.01364, 39.74062])
+ cluster max=20.3m npts=2 routes=["0"] lon -104.98963..-104.98963 lat 39.70172..39.70172
+    0 20.3m lon=-104.989633 lat=39.701720 drawnProps={"kind":"bus","cls":"c15","routes":"0","n":1,"hw":13} nearestGtfsSeg=([-104.98928, 39.70195], [-104.98991, 39.70187])
+    0 20.3m lon=-104.989633 lat=39.701720 drawnProps={"kind":"bus","cls":"c15","routes":"0","n":1,"hw":13} nearestGtfsSeg=([-104.98928, 39.70195], [-104.98991, 39.70187])

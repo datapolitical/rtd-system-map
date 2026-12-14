@@ -13,7 +13,7 @@ export const RELATION_CONFIG = {
   // A kind named here is capped at a note, with the reason: its hand-judged sample of 12 found fewer than
   // 70% showing something untrue (qa/screen/notes/relations.md, "Triage"). Filled in from that judging.
   triageNote: {
-    'shape-loop': 'judged 0 of 12 real in triage: the closed shapes it flags are also closed in the real streets, the match misses them (corner rounding, divided roads)',
+    'shape-loop': 'retired 2026-12-14 (#604) as a fault kind: judged 0 of 12 real in triage. The real-face match was made tolerant of faces up to 6x smaller (the drawn strokes are wider than the real ones), yet the finest drawing, the control, still raised 176 findings, so the rule cannot tell a drawn cell inside a real block from a fabricated loop. Kept running as a note for the record; the detector and its tests are not deleted.',
     'relation-position': 'judged 1 of 2 real (only 2 findings exist), under 70%',
     'transfer-false': 'judged about 2 of 12 real in triage: most hits are line ends at the picture edge or real termini',
     'relation-crossing': 'findings cluster at one place (Union Station area, drawing 2), 12 picks cover about 2 places, so no honest rate; capped to note until deduplicated',
@@ -41,13 +41,15 @@ export const RELATION_CONFIG = {
   },
 
   loop: {
+    // 2026-12-14 (#604): sizeRatio was 3; the 6x match above was tried and re-run, drawing 4 still
+    // raised 176 findings, and the kind is retired as a fault kind (triageNote['shape-loop']).
     padPx: 40, // each window is read with this much border so a shape cut by the window is not taken for a closed one
     minWidthPx: 6, // a closed shape narrower than this in either direction is a sliver between lines drawn beside each other (a divided road, a bundle), not a loop
     maxAspect: 4, // longer than 4 to 1 is a strip between near-parallel lines, not a loop
     minAreaPx2: 20, // a face smaller than this is the gap between two lines that touch
     maxAreaPx2: 5000, // "small": a face larger than this (about 80 px across, a fifth of a phone's width) is a block, not a loop
     realBrushPx: 2, // the real streets are drawn this thick in the comparison raster
-    sizeRatio: 3, // a real face of the same routes, within this factor of the drawn one's area, supports it
+    sizeRatio: 6, // a real face of the same routes, within this factor of the drawn one's area, supports it; the drawn strokes are wider than the real ones (up to 8 px against 2), so the drawn face is eroded on every side and can be several times smaller
     minBrushPx: 2, // drawn lines are stamped at least this thick so lines that touch visually close a face
   },
   position: {

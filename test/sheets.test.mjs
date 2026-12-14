@@ -1061,7 +1061,7 @@ test('the build finds the airport buses by RTD\'s route category, not a route li
 });
 
 test('the airport buses are drawn as any bus street of their frequency, in indigo, with a plane; clear of the rail lines and the bus blue', async () => {
-  const { sheetStyle, busInk, airportInk, airportWash, AIRPORT } = await import('../public/js/sheets/style.js');
+  const { sheetStyle, busInk, airportInk, airportWash, AIRPORT, airportQuietHue } = await import('../public/js/sheets/style.js');
   const { toOklch } = await import('../public/js/color.js');
   const { evaluate } = await import('../public/js/evaluate.js');
   const colors = ['#57C1E9', '#4E9D2D', '#F79239', '#552683', '#F6B221', '#9F26B5', '#C4D600', '#B71318', '#009DAA'];
@@ -1069,12 +1069,13 @@ test('the airport buses are drawn as any bus street of their frequency, in indig
   const lab = (c) => { const [L, C, h] = toOklch(c); return [L, C * Math.cos(h), C * Math.sin(h)]; };
   const dE = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
   for (const color of colors) assert.ok(deg((AIRPORT.hue * Math.PI) / 180, toOklch(color)[2]) >= 20, `indigo keeps 20 degrees off ${color}`);
+  for (const color of colors) assert.ok(deg(airportQuietHue(colors), toOklch(color)[2]) >= 25, `the quiet airport hue, derived from the rail colours, keeps 25 degrees off ${color}`);
   for (const theme of ['light', 'dark']) {
     const layers = sheetStyle(theme, [], colors).layers;
     const paint = (id, cls, props) => evaluate(layers.find((l) => l.id === id).paint['line-color'], { props: { cls, ...props }, state: { bus: '', rail: '' } });
-    const [blue, air] = [busInk(theme, 2, colors), airportInk(theme, 2)];
+    const [blue, air] = [busInk(theme, 2, colors), airportInk(theme, 2, colors)];
     for (const cls of ['c60', 'c15', 'c10']) {
-      assert.equal(paint('bus-2', cls, { airport: true }), { ...air, ...airportWash(theme) }[cls], `${theme} ${cls}: an airport street in indigo`);
+      assert.equal(paint('bus-2', cls, { airport: true }), { ...air, ...airportWash(theme, colors) }[cls], `${theme} ${cls}: an airport street in indigo`);
       assert.equal(paint('bus-2', cls, { airport: true, express: true }), paint('bus-2', cls, { express: true }), `${theme} ${cls}: the express wins where both run`);
       assert.ok(dE(air[cls], blue[cls]) >= 0.045, `${theme} ${cls}: indigo tells from the bus blue`);
       assert.ok(dE(air[cls], '#552683') >= 0.09, `${theme} ${cls}: indigo tells from the E Line`);
@@ -1296,6 +1297,26 @@ test('a street that turns at a corner turns as a pen would: the bend is rounded,
   assert.equal(c.path.length, 2);
 });
 
+test('on sheet 3 a corner is rounded on the ground, not most of a block: the curve stays off the corner by metres, not pixels (#516)', () => {
+  // The filleted fixture above, drawn on the zoom-14 sheet: 6 px of turn radius is
+  // ~22 m of street there, and most of a short downtown arm, so the curve left the
+  // corner far behind and the line cut diagonally across the junction. Capped at
+  // busCornerMetres (12 m, ~3 px here) the cut stays at the junction.
+  const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 2, hw: 15, zoom: 'near' }, coords);
+  const data = { routes: all([]), stations: all([]), terminals: null, streets: all([
+    street('1', [at3(0, 0), at3(100, 0)]), street('1', [at3(100, 0), at3(140, -20)]), street('2', [at3(100, 0), at3(100, 100)]),
+  ]) };
+  const bus = drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus' && f.geometry.type === 'LineString');
+  assert.ok(bus.length, 'the streets are drawn');
+  const arms = [[[0, 0], [100, 0]], [[100, 0], [140, -20]], [[100, 0], [100, 100]]];
+  let worst = 0;
+  for (const f of bus) for (const c of f.geometry.coordinates) {
+    const p = toPx(c, near.zoom).map((v, i) => v - origin3[i]);
+    worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
+  }
+  assert.ok(worst < 1.2, `drawn line strays ${worst.toFixed(2)} px off its streets at the corner (uncapped 6 px radius it is over 2 px)`);
+});
+
 test("a turnaround's bow is drawn in one sweep: no bulge or pinch from the route data", () => {
   // A straight way back between two corners, and a bow out that bulges and pinches.
   const bow = [[0, 0], [-10, -20], [5, -45], [-5, -60], [20, -80], [60, -85], [100, 0]];
@@ -1505,15 +1526,20 @@ test('a loop round blocks keeps its own path: a sweep is drawn only where it sta
   assert.notDeepEqual(smooth.path, bow, 'a wandering bow is still drawn in one sweep');
 });
 
-test('a turnaround whose own path runs against rail is drawn as a sweep beside it, and keeps its path where rail is far', () => {
+test('a turnaround whose own path runs against rail is drawn as a sweep beside it within the bound, and keeps its path where rail is far', () => {
   // A loop out west of the corners (0,0) and (0,100), its far side 8 px from rail down x = -108:
   // too far from a sweep to be smoothed (along 3), but the rail drawn wider than its track covers it.
+  // The beside-rail sweep may stray at most `along` from where the street runs: with along 3 no
+  // sweep within 3 px stands clear, so the loop keeps its own path (#516); with along 20 the sweep
+  // beside rail is drawn, within 20 px of where it runs.
   const bow = [[0, 0], [-60, -5], [-95, 20], [-100, 50], [-95, 80], [-60, 105], [0, 100]];
   const pair = () => [st(bow), st([[0, 0], [0, 100]])];
   const rail = (p) => Math.abs(p[0] + 108);
   const [free] = arced(pair(), () => Infinity, 20, 3);
   assert.deepEqual(free.path, bow, 'with no rail near, the loop keeps its own path');
-  const [held] = arced(pair(), rail, 20, 3);
+  const [kept] = arced(pair(), rail, 20, 3);
+  assert.deepEqual(kept.path, bow, 'within 3 px of where it runs nothing stands clear: the loop keeps its path');
+  const [held] = arced(pair(), rail, 20, 20);
   const clearOf = Math.min(...held.path.map(rail));
   const off = Math.max(...held.path.map((p) => nearest(bow, p).d));
   assert.ok(clearOf >= 20, `stands ${clearOf.toFixed(1)} px from rail`);
@@ -1605,6 +1631,20 @@ test('a weight gathered at a corner is not handed on down a route, and not taken
   // Routes 1 and 2 meet a street with both and one more, but route 2 can also turn off: the wider street keeps its weight.
   const split = gathered([st([[0, 100], [100, 100]], { routes: '1 2', cls: 'c10' }), st([[100, 100], [200, 100]], { routes: '1 2 3', cls: 'c30' }), st([[100, 100], [100, 200]], { routes: '2 9', cls: 'c60' })]);
   assert.equal(split.find((s) => s.routes === '1 2 3').cls, 'c30');
+});
+
+test('a route number is not set on a tight bend, and one on a hall is not the hall\'s label (#597)', () => {
+  const empty = { routes: all([]), stations: all([]), stops: null };
+  const labels = (data) => drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus-label');
+  // A street that turns a right angle at the middle, where its one number would be set: no label.
+  const corner = line({ mode: 'bus', cls: 'c15', routes: '72', n: 1, hw: 15, zoom: 'near' }, [at3(0, 0), at3(0, 80), at3(80, 80)]);
+  assert.equal(labels({ ...empty, streets: all([corner]), terminals: null }).length, 0, 'the only number on the street is not wrapped round its corner');
+  // A straight street beside a hall, with the room's floor above it where its number would sit.
+  const room = hall(1, [at3(50, -36), at3(150, -36), at3(150, -4), at3(50, -4)]);
+  const beside = line({ mode: 'bus', cls: 'c15', routes: '1', n: 1, hw: 15, zoom: 'near' }, [at3(0, 0), at3(200, 0)]);
+  assert.equal(labels({ ...empty, streets: all([beside]), terminals: all([room]) }).length, 0, 'the number stays off the hall');
+  // On open ground the same street still names its route.
+  assert.equal(labels({ ...empty, streets: all([beside]), terminals: null }).length, 1);
 });
 
 test('a list too long for one row is stacked in two beside a straight street, turned the way the street runs', async () => {
@@ -2253,6 +2293,36 @@ test('the whole district is framed on the frequent network, and a line running o
   assert.ok(!drawSheet({ routes, stations, streets, terminals: null }, SHEETS.find((s) => s.opens)).features.some((f) => f.properties.kind === 'pointer'), 'only the whole district points');
 });
 
+test('a far end past the frame stands level with its line, its arrow on the line (#579)', () => {
+  // At zoom 9 from a phone's opening centre the airport's pointing name floated in
+  // empty ground off its line, its arrow pointing right across empty map: the
+  // name must sit level with the line it leaves, arrow along it, so it reads as
+  // "this line, on to there", whole or (in the page, past the screen edge) not at all.
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const routes = all([
+    line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [ll(0, 0), ll(600, 0)]),
+    line({ mode: 'rail', route: 'B', color: '#C4D600', slot: 0 }, [ll(0, 0), ll(0, 300)]),
+  ]);
+  const stations = all([
+    point({ id: 1, name: 'Union Station', served: true, hub: true, lines: 'A B' }, ll(0, 0)),
+    point({ id: 2, name: 'East End', served: true, lines: 'A', end: true }, ll(600, 0)),
+    point({ id: 3, name: 'South End', served: true, lines: 'B', end: true }, ll(0, 300)),
+  ]);
+  const streets = all([line({ mode: 'bus', cls: 'c15', routes: '1', n: 1, hw: 15, zoom: 'far' }, [ll(-100, 100), ll(250, 100)])]);
+  const drawn = drawSheet({ routes, stations, streets, terminals: null }, whole);
+  const east = drawn.features.find((f) => f.properties.shape === 'name' && f.properties.name === 'East End' && !f.properties.alt);
+  const arrow = drawn.features.find((f) => f.properties.kind === 'pointer' && f.properties.nid === east?.properties.nid);
+  assert.ok(east && arrow, 'the far end past the frame is named, with an arrow held to it');
+  assert.equal(east.properties.text, 'East End', 'named whole, on one row');
+  const [, by0, , by1] = east.properties.bx.split(',').map(Number);
+  assert.ok(by0 < 0 && by1 > 0, `its measured box straddles its line, so the name stands on it (${east.properties.bx})`);
+  assert.ok(Math.abs(arrow.properties.px[1]) < 2, `its arrow sits on the line, level with the pin (${arrow.properties.px})`);
+  assert.ok(Math.abs(arrow.properties.turn) <= 1, `its arrow turns along the line to the end (${arrow.properties.turn}°)`);
+  assert.ok(!drawn.features.some((f) => f.properties.kind === 'pointer' && f.properties.name === 'South End'), 'an end inside the frame keeps its name at its end, with no arrow');
+});
+
 // The rule on the real network (#206): Dry Creek, where the E, R and T lines
 // run side by side. The build's GTFS reading says all three stop there
 // (scripts/lib/stations.mjs, stationService), and the sheet's bar crosses
@@ -2372,4 +2442,30 @@ test('unslivered carries a dropped side route only over the stretch it ran besid
   assert.ok(withSide.length, 'SIDE still carried where it ran beside Broadway');
   assert.ok(withSide.every((o) => o.path.every((pt) => pt[1] >= 10 && pt[1] <= 190)), `SIDE drawn on Broadway beyond where it ran: ${withSide.map((o) => o.routes + '@' + o.path.map((p) => p[1]).join('-')).join(',')}`);
   assert.ok(onBroadway.some((o) => !o.routes.split(' ').includes('SIDE')), 'Broadway ends keep their own routes alone');
+});
+
+test('unslivered slices every split piece from the original street, so later pieces survive (#629 review)', () => {
+  // SIDE runs beside the middle piece of Broadway, bowed east in the middle so it
+  // leaves a stretch of Broadway uncovered, and comes back: that piece splits three
+  // ways - covered, bare, covered. Slicing the later pieces from the first
+  // (shortened) piece would make them zero-length and lose them. With snap -2 the
+  // covered stretch is within slim+snap=6 px of Broadway, so the bow's apex at x=7
+  // is uncovered there, while a ladder ring gets no bulge tolerance and the apex must
+  // stay within slim=8 px of the kept street or `apart` rejects the whole ring.
+  const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
+  const out = unslivered([
+    st('TRUNK', 'c15', [[0, 0], [0, 20]]),
+    st('TRUNK', 'c15', [[0, 20], [0, 180]]),
+    st('TRUNK', 'c15', [[0, 180], [0, 200]]),
+    st('RUNG', 'c15', [[0, 20], [6, 20]]),
+    st('SIDE', 'c60', [[6, 20], [6, 86], [7, 100], [6, 114], [6, 180]]),
+    st('RUNG', 'c15', [[6, 180], [0, 180]]),
+    st('NEXT', 'c30', [[0, 200], [0, 210]]),
+    st('SEXT', 'c30', [[6, 20], [16, 20]]),
+    st('NEXT', 'c30', [[6, 180], [16, 180]]),
+  ], 1000, 8, -2);
+  const mid = out.filter((o) => o.path.every((pt) => pt[0] === 0) && o.path.some((pt) => pt[1] > 20) && o.path.some((pt) => pt[1] < 180));
+  assert.ok(mid.some((o) => o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] < 90)), `first covered stretch carried: ${mid.map((o) => o.routes + '@' + o.path.map((p) => p[1]).join('-')).join(',')}`);
+  assert.ok(mid.some((o) => o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] > 110)), 'second covered stretch (after the bare middle) is still drawn');
+  assert.ok(mid.some((o) => !o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] > 90) && o.path.some((pt) => pt[1] < 130)), 'the bare middle piece between them is still drawn');
 });

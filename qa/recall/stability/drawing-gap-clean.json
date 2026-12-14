@@ -1,0 +1,85 @@
+{
+  "about": "Alameda, zoom 14.0 to 15.0 in 0.1 steps: ground and transit drawn at every step, so no frame has ground without transit.",
+  "frames": [
+    {
+      "leg": "in",
+      "zoom": 14,
+      "ground": 15,
+      "rail": 119,
+      "bus": 77
+    },
+    {
+      "leg": "in",
+      "zoom": 14.1,
+      "ground": 15,
+      "rail": 110,
+      "bus": 77
+    },
+    {
+      "leg": "in",
+      "zoom": 14.2,
+      "ground": 15,
+      "rail": 98,
+      "bus": 74
+    },
+    {
+      "leg": "in",
+      "zoom": 14.3,
+      "ground": 14,
+      "rail": 91,
+      "bus": 74
+    },
+    {
+      "leg": "in",
+      "zoom": 14.4,
+      "ground": 14,
+      "rail": 77,
+      "bus": 60
+    },
+    {
+      "leg": "in",
+      "zoom": 14.5,
+      "ground": 14,
+      "rail": 76,
+      "bus": 58
+    },
+    {
+      "leg": "in",
+      "zoom": 14.6,
+      "ground": 14,
+      "rail": 76,
+      "bus": 53
+    },
+    {
+      "leg": "in",
+      "zoom": 14.7,
+      "ground": 13,
+      "rail": 76,
+      "bus": 29
+    },
+    {
+      "leg": "in",
+      "zoom": 14.8,
+      "ground": 12,
+      "rail": 76,
+      "bus": 17
+    },
+    {
+      "leg": "in",
+      "zoom": 14.9,
+      "ground": 10,
+      "rail": 76,
+      "bus": 17
+    },
+    {
+      "leg": "in",
+      "zoom": 15,
+      "ground": 10,
+      "rail": 76,
+      "bus": 17
+    }
+  ],
+  "commit": "5dc7981ac2f52fce53e349b2db6a6473a4403f13",
+  "data_built": null,
+  "recorded": "2026-12-14"
+}

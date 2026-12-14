@@ -1,0 +1,842 @@
+[
+  {
+    "theme": "light",
+    "name": "map canvas has a label",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "zoom controls named",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "axe, at rest",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "a zoom is said",
+    "ok": true,
+    "detail": "Zoom 11.5 at 11.5"
+  },
+  {
+    "theme": "light",
+    "name": "found a bus line to tap",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "the card is said when it opens",
+    "ok": true,
+    "detail": "Union Station. Rail station. 7 routes"
+  },
+  {
+    "theme": "light",
+    "name": "card is a named region with a heading",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "route buttons say \"Route …\" or \"… Line\"",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "card has a close button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "axe, card open",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "a pick is said",
+    "ok": true,
+    "detail": "A Line shown, the rest faded"
+  },
+  {
+    "theme": "light",
+    "name": "the pressed button keeps focus",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "focus is visible on a route button",
+    "ok": true,
+    "detail": "solid"
+  },
+  {
+    "theme": "light",
+    "name": "a clear is said",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "close hides the card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "close clears the pick and says so",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "focus goes back to the map",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "Escape closes the card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "a keyboard zoom on the map is said",
+    "ok": true,
+    "detail": "Zoom 11 at 11"
+  },
+  {
+    "theme": "light",
+    "name": "panning without a zoom leaves the announcement alone",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "the district reset is said",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "found a stop group to tap",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "each letter is said as its stop",
+    "ok": true,
+    "detail": "- region \"17th St\": /   - heading \"17th St\" [level=2] /   - text: Routes by the letter of their stop Stop X /   - button \"Route 1\": \"1\""
+  },
+  {
+    "theme": "light",
+    "name": "axe, stop group card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "tab moves past the map",
+    "ok": true,
+    "detail": "inview → Key: what the marks on the map → network-button → live-button → go-button → Show my location → Zoom out → Show whole district"
+  },
+  {
+    "theme": "light",
+    "name": "focus visible on the sheet buttons",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "the map label names the list",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "Tab from the map reaches the list button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "the list button shows when focused",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "the list is said",
+    "ok": true,
+    "detail": "In view: 7 stops, 19 bus routes"
+  },
+  {
+    "theme": "light",
+    "name": "focus goes into the list",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "the list has a heading and items",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "axe, list of what is in view",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "a place in the list opens its card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "Escape goes back to the list button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "search: Tab from the top of the page reaches the box first",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "search: focus is visible on the box",
+    "ok": true,
+    "detail": "solid"
+  },
+  {
+    "theme": "light",
+    "name": "search: an empty result is said",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "search: the box is a named combobox that says its list is open",
+    "ok": true,
+    "detail": "{\"role\":\"combobox\",\"expanded\":\"true\",\"named\":true,\"list\":\"listbox\",\"listNamed\":true,\"options\":1,\"optionsNamed\":true,\"groups\":true,\"active\":true,\"activeLabel\":\"Route FreeRide, 16th Street FreeRide, Every 3 min\",\"said\":\"1 result\"}"
+  },
+  {
+    "theme": "light",
+    "name": "search: results are named options in a named listbox, in named groups",
+    "ok": true,
+    "detail": "{\"role\":\"combobox\",\"expanded\":\"true\",\"named\":true,\"list\":\"listbox\",\"listNamed\":true,\"options\":1,\"optionsNamed\":true,\"groups\":true,\"active\":true,\"activeLabel\":\"Route FreeRide, 16th Street FreeRide, Every 3 min\",\"said\":\"1 result\"}"
+  },
+  {
+    "theme": "light",
+    "name": "search: the box names the active result",
+    "ok": true,
+    "detail": "Route FreeRide, 16th Street FreeRide, Every 3 min"
+  },
+  {
+    "theme": "light",
+    "name": "search: how many results is said",
+    "ok": true,
+    "detail": "1 result"
+  },
+  {
+    "theme": "light",
+    "name": "search: the same count is said again after editing the query",
+    "ok": true,
+    "detail": "1 result"
+  },
+  {
+    "theme": "light",
+    "name": "search: the focus stays in the box while results show",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "axe, search results open",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "search: Escape closes the list and keeps the box",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "search: Enter opens the result and moves the focus to its card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "search: opening a drawn route says the pick and card",
+    "ok": true,
+    "detail": "Route FreeRide shown, the rest faded. 16th Street FreeRide. Union Station – Civic Center, Every 3 min. Route FreeRide"
+  },
+  {
+    "theme": "light",
+    "name": "route panel: Tab reaches its fold",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "route panel: focus is visible on the fold",
+    "ok": true,
+    "detail": "solid"
+  },
+  {
+    "theme": "light",
+    "name": "route panel: the fold says it is shut and what it opens",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "route panel: the fold says it is open, and keeps the focus",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "route panel: its rows are said when it opens",
+    "ok": true,
+    "detail": "Every 3 min weekdays, 9am to 3pm. Weekdays, 6 to 9am: Every 3 min. Weekdays, 3 to 6pm: Every 3 min. Weekdays, 7 to 10pm: Every 6 min. Saturday, 9am to 3pm: Every 6 min. Sunday, 9am to 3pm: Every 6 min. First trip 5:32am, last 12am on weekdays"
+  },
+  {
+    "theme": "light",
+    "name": "route panel: rows are terms with their figures, and the link says it opens a new tab",
+    "ok": true,
+    "detail": "- paragraph: /   - strong: Every 3 min /   - text: weekdays, 9am to 3pm / - term: Weekdays, 6 to 9am / - definition: Every 3 min / - term: Weekdays, 3 to 6pm"
+  },
+  {
+    "theme": "light",
+    "name": "axe, route panel open",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "route panel: Tab reaches the timetable link",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "route panel: focus is visible on the link",
+    "ok": true,
+    "detail": "solid"
+  },
+  {
+    "theme": "light",
+    "name": "route panel: Escape closes the card and returns to the search box",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "departures (stop): the card opens on what was found, with the focus in it",
+    "ok": true,
+    "detail": "16th Street & Stout St"
+  },
+  {
+    "theme": "light",
+    "name": "departures (stop): they sit under a heading that says they are scheduled",
+    "ok": true,
+    "detail": "Next departures, scheduled"
+  },
+  {
+    "theme": "light",
+    "name": "departures (stop): each row says its route, where to and its times; or the card says there are none",
+    "ok": true,
+    "detail": "No departures in the next 3 hours"
+  },
+  {
+    "theme": "light",
+    "name": "axe, departures on a stop's card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "departures (stop): Escape closes the card and returns to the search box",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "departures (station): the card opens on what was found, with the focus in it",
+    "ok": true,
+    "detail": "Union Station"
+  },
+  {
+    "theme": "light",
+    "name": "departures (station): they sit under a heading that says they are scheduled",
+    "ok": true,
+    "detail": "Next departures, scheduled"
+  },
+  {
+    "theme": "light",
+    "name": "departures (station): each row says its route, where to and its times; or the card says there are none",
+    "ok": true,
+    "detail": "A Line to Denver Airport 3:00am, 3:30am"
+  },
+  {
+    "theme": "light",
+    "name": "departures (station): the rows are a list",
+    "ok": true,
+    "detail": "- heading \"Next departures, scheduled\" [level=3] / - list: /   - listitem: /     - button \"A Line\""
+  },
+  {
+    "theme": "light",
+    "name": "axe, departures on a station's card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "departures (station): Escape closes the card and returns to the search box",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "light",
+    "name": "no page errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "map canvas has a label",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "zoom controls named",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "axe, at rest",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "a zoom is said",
+    "ok": true,
+    "detail": "Zoom 11.5 at 11.5"
+  },
+  {
+    "theme": "dark",
+    "name": "found a bus line to tap",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "the card is said when it opens",
+    "ok": true,
+    "detail": "Union Station. Rail station. 7 routes"
+  },
+  {
+    "theme": "dark",
+    "name": "card is a named region with a heading",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "route buttons say \"Route …\" or \"… Line\"",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "card has a close button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "axe, card open",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "a pick is said",
+    "ok": true,
+    "detail": "A Line shown, the rest faded"
+  },
+  {
+    "theme": "dark",
+    "name": "the pressed button keeps focus",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "focus is visible on a route button",
+    "ok": true,
+    "detail": "solid"
+  },
+  {
+    "theme": "dark",
+    "name": "a clear is said",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "close hides the card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "close clears the pick and says so",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "focus goes back to the map",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "Escape closes the card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "a keyboard zoom on the map is said",
+    "ok": true,
+    "detail": "Zoom 11 at 11"
+  },
+  {
+    "theme": "dark",
+    "name": "panning without a zoom leaves the announcement alone",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "the district reset is said",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "found a stop group to tap",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "each letter is said as its stop",
+    "ok": true,
+    "detail": "- region \"17th St\": /   - heading \"17th St\" [level=2] /   - text: Routes by the letter of their stop Stop X /   - button \"Route 1\": \"1\""
+  },
+  {
+    "theme": "dark",
+    "name": "axe, stop group card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "tab moves past the map",
+    "ok": true,
+    "detail": "inview → Key: what the marks on the map → network-button → live-button → go-button → Show my location → Zoom out → Show whole district"
+  },
+  {
+    "theme": "dark",
+    "name": "focus visible on the sheet buttons",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "the map label names the list",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "Tab from the map reaches the list button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "the list button shows when focused",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "the list is said",
+    "ok": true,
+    "detail": "In view: 7 stops, 19 bus routes"
+  },
+  {
+    "theme": "dark",
+    "name": "focus goes into the list",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "the list has a heading and items",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "axe, list of what is in view",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "a place in the list opens its card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "Escape goes back to the list button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "search: Tab from the top of the page reaches the box first",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "search: focus is visible on the box",
+    "ok": true,
+    "detail": "solid"
+  },
+  {
+    "theme": "dark",
+    "name": "search: an empty result is said",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "search: the box is a named combobox that says its list is open",
+    "ok": true,
+    "detail": "{\"role\":\"combobox\",\"expanded\":\"true\",\"named\":true,\"list\":\"listbox\",\"listNamed\":true,\"options\":1,\"optionsNamed\":true,\"groups\":true,\"active\":true,\"activeLabel\":\"Route FreeRide, 16th Street FreeRide, Every 3 min\",\"said\":\"1 result\"}"
+  },
+  {
+    "theme": "dark",
+    "name": "search: results are named options in a named listbox, in named groups",
+    "ok": true,
+    "detail": "{\"role\":\"combobox\",\"expanded\":\"true\",\"named\":true,\"list\":\"listbox\",\"listNamed\":true,\"options\":1,\"optionsNamed\":true,\"groups\":true,\"active\":true,\"activeLabel\":\"Route FreeRide, 16th Street FreeRide, Every 3 min\",\"said\":\"1 result\"}"
+  },
+  {
+    "theme": "dark",
+    "name": "search: the box names the active result",
+    "ok": true,
+    "detail": "Route FreeRide, 16th Street FreeRide, Every 3 min"
+  },
+  {
+    "theme": "dark",
+    "name": "search: how many results is said",
+    "ok": true,
+    "detail": "1 result"
+  },
+  {
+    "theme": "dark",
+    "name": "search: the same count is said again after editing the query",
+    "ok": true,
+    "detail": "1 result"
+  },
+  {
+    "theme": "dark",
+    "name": "search: the focus stays in the box while results show",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "axe, search results open",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "search: Escape closes the list and keeps the box",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "search: Enter opens the result and moves the focus to its card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "search: opening a drawn route says the pick and card",
+    "ok": true,
+    "detail": "Route FreeRide shown, the rest faded. 16th Street FreeRide. Union Station – Civic Center, Every 3 min. Route FreeRide"
+  },
+  {
+    "theme": "dark",
+    "name": "route panel: Tab reaches its fold",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "route panel: focus is visible on the fold",
+    "ok": true,
+    "detail": "solid"
+  },
+  {
+    "theme": "dark",
+    "name": "route panel: the fold says it is shut and what it opens",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "route panel: the fold says it is open, and keeps the focus",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "route panel: its rows are said when it opens",
+    "ok": true,
+    "detail": "Every 3 min weekdays, 9am to 3pm. Weekdays, 6 to 9am: Every 3 min. Weekdays, 3 to 6pm: Every 3 min. Weekdays, 7 to 10pm: Every 6 min. Saturday, 9am to 3pm: Every 6 min. Sunday, 9am to 3pm: Every 6 min. First trip 5:32am, last 12am on weekdays"
+  },
+  {
+    "theme": "dark",
+    "name": "route panel: rows are terms with their figures, and the link says it opens a new tab",
+    "ok": true,
+    "detail": "- paragraph: /   - strong: Every 3 min /   - text: weekdays, 9am to 3pm / - term: Weekdays, 6 to 9am / - definition: Every 3 min / - term: Weekdays, 3 to 6pm"
+  },
+  {
+    "theme": "dark",
+    "name": "axe, route panel open",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "route panel: Tab reaches the timetable link",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "route panel: focus is visible on the link",
+    "ok": true,
+    "detail": "solid"
+  },
+  {
+    "theme": "dark",
+    "name": "route panel: Escape closes the card and returns to the search box",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "departures (stop): the card opens on what was found, with the focus in it",
+    "ok": true,
+    "detail": "16th Street & Stout St"
+  },
+  {
+    "theme": "dark",
+    "name": "departures (stop): they sit under a heading that says they are scheduled",
+    "ok": true,
+    "detail": "Next departures, scheduled"
+  },
+  {
+    "theme": "dark",
+    "name": "departures (stop): each row says its route, where to and its times; or the card says there are none",
+    "ok": true,
+    "detail": "No departures in the next 3 hours"
+  },
+  {
+    "theme": "dark",
+    "name": "axe, departures on a stop's card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "departures (stop): Escape closes the card and returns to the search box",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "departures (station): the card opens on what was found, with the focus in it",
+    "ok": true,
+    "detail": "Union Station"
+  },
+  {
+    "theme": "dark",
+    "name": "departures (station): they sit under a heading that says they are scheduled",
+    "ok": true,
+    "detail": "Next departures, scheduled"
+  },
+  {
+    "theme": "dark",
+    "name": "departures (station): each row says its route, where to and its times; or the card says there are none",
+    "ok": true,
+    "detail": "A Line to Denver Airport 3:00am, 3:30am"
+  },
+  {
+    "theme": "dark",
+    "name": "departures (station): the rows are a list",
+    "ok": true,
+    "detail": "- heading \"Next departures, scheduled\" [level=3] / - list: /   - listitem: /     - button \"A Line\""
+  },
+  {
+    "theme": "dark",
+    "name": "axe, departures on a station's card",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "departures (station): Escape closes the card and returns to the search box",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "theme": "dark",
+    "name": "no page errors",
+    "ok": true,
+    "detail": ""
+  }
+]

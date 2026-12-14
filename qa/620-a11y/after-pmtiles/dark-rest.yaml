@@ -1,0 +1,27 @@
+- main:
+  - search "Search the map":
+    - combobox "Search routes, stations and stops"
+    - status
+  - region "Map of RTD bus and rail service. Tap a line, a station or a stop to hear what it is, or use the next button, List what's in view"
+  - button "List what's in view"
+  - 'button "Key: what the marks on the map mean"': Key
+  - group "Map mode":
+    - button "Network" [pressed]
+    - button "Live"
+    - button "Go"
+  - status
+  - text: Live vehicle positions. Line widths show the usual schedule.
+  - button "Show my location"
+  - group "Map zoom":
+    - button "Zoom out": −
+    - button "Show whole district"
+    - button "Zoom in": +
+  - button "Dark mode" [pressed]
+  - status
+- contentinfo:
+  - text: "Unofficial. Data: RTD"
+  - link "OpenStreetMap":
+    - /url: https://www.openstreetmap.org/copyright
+  - link "OpenFreeMap":
+    - /url: https://openfreemap.org
+  - button "Details"

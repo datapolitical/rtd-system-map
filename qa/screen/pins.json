@@ -624,5 +624,19 @@
       "saw": "city: names under the search bar and the mode switch, Englewood under the attribution, uneven naming, Yale off its tick"
     }
   ],
+  "livePins": [
+    {
+      "id": "p15-524-arrows",
+      "kind": "live-heading-off",
+      "mode": "live",
+      "found": "2026-12-13",
+      "by": "Chris, the live site on an iPhone, dark theme, LIVE downtown",
+      "view": { "zoom": 16, "lat": 39.75419, "lon": -104.99964, "theme": "dark" },
+      "originalView": { "zoom": 16, "lat": 39.7525, "lon": -104.9903, "theme": "dark" },
+      "target": "vehicles show no direction in Live; the few arrows do not point to the next stop",
+      "status": "fixed: the arrow follows the reported next stop on current code; the recorded-feed replay and the old-rule control are in qa/591-live-pixels/524",
+      "note": "qa/recall/finds.json 524-live-next-stop-arrows; judged by qa/screen/live.mjs --pin 524 --feed. The camera is the recorded feed's nearest downtown vehicle (Union Station), because the original 16th Street camera has no vehicle in the recording; the original camera is kept in originalView."
+    }
+  ],
   "shotsNote": "The five phone screenshots behind the pins, matched to exact cameras (station marks agree with a headless capture to 0.4 css px). The page on that phone is 402 x 654 css px (`phone-bars`). Each pin names the shot it came from in `shot`; score.mjs judges a pin on both its own view and its shot."
 }

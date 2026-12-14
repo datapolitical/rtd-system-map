@@ -6,7 +6,7 @@ import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
-import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels } from './keepout.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 
 // Modules the first frame does not need (load speed, Principle 2): they load
@@ -793,19 +793,30 @@ map.on('idle', townsOnScreen);
 // box (`bx` in the tiles, px from its point) is checked against the controls' rectangles as
 // the town names above are checked against the screen's edges; a covered name, and its
 // letters, are left off rather than half-hidden. Panning brings the name back where it fits.
+// A pointing name (a far end where its line leaves the whole-district frame, kind `pointer`
+// in the tiles) is judged against the screen's edges itself (#579): it names no station at
+// its pin, so zooming in never half-shows it — whole on the screen, or not at all, its
+// arrow and letters with it. Station names keep their built place at the boundary.
 const nameBase = new Map();
 function namesOffChrome() {
   const n = activeDrawing().id;
-  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`].filter((id) => map.getLayer(id));
+  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`, `pointer-${n}`].filter((id) => map.getLayer(id));
   if (!ids.length) return;
   for (const id of ids) if (!nameBase.has(id)) nameBase.set(id, map.getFilter(id));
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
   const source = `sheet-${n}`;
-  const names = rects.length && map.getSource(source)
+  const names = map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
     : [];
-  const dropped = [...new Set(coveredLabels(names, rects, (c) => map.project(c)))].sort();
+  const pointing = new Set(map.getSource(source)
+    ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'pointer'] }).map((f) => f.properties.nid).filter((nid) => nid != null)
+    : []);
+  const at = (c) => map.project(c);
+  const dropped = [...new Set([
+    ...coveredLabels(names, rects, at),
+    ...edgeLabels(names.filter((f) => f.properties.nid != null && pointing.has(f.properties.nid)), { width: box.width, height: box.height }, at),
+  ])].sort();
   const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
   for (const id of ids) {
     const base = nameBase.get(id);
@@ -1863,19 +1874,22 @@ function markImage(id) {
     lozenge(1.4); ctx.fillStyle = expressInk(theme, 2).c10; ctx.fill();
   } else {
     ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2, 0, 2 * Math.PI); ctx.fillStyle = c.ground; ctx.fill();
-    ctx.translate(w / 2, h / 2); ctx.fillStyle = airportInk(theme, 2).c10; ctx.fill(new Path2D(PLANE_PATH));
+    ctx.translate(w / 2, h / 2); ctx.fillStyle = airportInk(theme, 2, colors).c10; ctx.fill(new Path2D(PLANE_PATH));
   }
   return { width: canvas.width, height: canvas.height, data: ctx.getImageData(0, 0, canvas.width, canvas.height).data };
 }
 // A line letter's disc on the whole district (style.js, letter-chip): a signed distance field, so
 // the map inks it with the line's colour and rings it with ground as it does the circles. Its
-// edge is at 192 of 255, and a pixel on screen is 32 steps of it (MapLibre's SDF_PX).
+// edge is at 192 of 255, and a pixel on screen is 32 steps of it (MapLibre's SDF_PX). The
+// canvas carries a full halo's width of distance-field room around the edge (6 px of image
+// at twice screen size, over 2.75 px on screen): a smaller canvas clips the halo to a
+// blended one-pixel edge, so a cased chip's rim never reaches its casing colour.
 function discImage(id) {
   const m = /^letter-(disc|square)-([\d.]+)$/.exec(id);
   if (!m) return null;
   const square = m[1] === 'square';
   const r = Number(m[2]) * 2;
-  const side = Math.ceil(2 * r + 12);
+  const side = Math.ceil(2 * r + 24);
   const data = new Uint8ClampedArray(side * side * 4);
   // Rounded-square distance (half-size r, corner radius r*0.38) for commuter rail; circle otherwise.
   const corner = r * 0.38;

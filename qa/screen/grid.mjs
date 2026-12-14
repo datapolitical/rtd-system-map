@@ -98,27 +98,38 @@ const round6 = (v) => Math.round(v * 1e5) / 1e5;
 
 /**
  * Points of a sheet's network content: every vertex and a point at least every `gap` metres along
- * each line, flagged when the feature is a station mark. Returns [{lon, lat, station}].
+ * each line, flagged when the feature is a station mark and when the point is the end of a line.
+ * Returns [{lon, lat, station, end}].
  */
 export function contentPoints(sheet, gap = 150) {
   const out = [];
   const mPerDeg = 111320;
   for (const f of sheet.features ?? []) {
     if (!CONTENT.has(f.properties?.kind)) continue;
-    const g = f.geometry, station = f.properties.kind === 'station';
+    const g = f.geometry, station = f.properties.kind === 'station', rail = f.properties.kind === 'rail', terminal = station && !!f.properties.end;
     const lines = g.type === 'Point' ? [[g.coordinates]] : g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
     for (const line of lines) {
       for (let i = 0; i < line.length; i++) {
-        out.push({ lon: line[i][0], lat: line[i][1], station });
+        // An end is a terminal station or a rail piece's end, not every bus segment's vertex.
+        out.push({ lon: line[i][0], lat: line[i][1], station, end: terminal || (rail && (i === 0 || i === line.length - 1)) });
         if (i + 1 < line.length) {
           const dx = (line[i + 1][0] - line[i][0]) * Math.cos((line[i][1] * Math.PI) / 180) * mPerDeg, dy = (line[i + 1][1] - line[i][1]) * mPerDeg;
           const n = Math.floor(Math.hypot(dx, dy) / gap);
-          for (let k = 1; k <= n; k++) { const t = k / (n + 1); out.push({ lon: line[i][0] + t * (line[i + 1][0] - line[i][0]), lat: line[i][1] + t * (line[i + 1][1] - line[i][1]), station: false }); }
+          for (let k = 1; k <= n; k++) { const t = k / (n + 1); out.push({ lon: line[i][0] + t * (line[i + 1][0] - line[i][0]), lat: line[i][1] + t * (line[i + 1][1] - line[i][1]), station: false, end: false }); }
         }
       }
     }
   }
   return out;
+}
+
+/** The lattice cell of a point at one zoom: { i, j, lat, lon } with the cell's centre. */
+export function cellAt(lon, lat, zoom, vp = VIEWPORTS['phone-bars']) {
+  const sx = vp.w * (1 - OVERLAP), sy = vp.h * (1 - OVERLAP);
+  const [x, y] = toPx(lon, lat, zoom);
+  const i = Math.floor(x / sx), j = Math.floor(y / sy);
+  const [clon, clat] = fromPx((i + 0.5) * sx, (j + 0.5) * sy, zoom);
+  return { i, j, lat: round6(clat), lon: round6(clon) };
 }
 
 /**
@@ -132,22 +143,34 @@ export function tiles(points, zoom, vp) {
   for (const p of points) {
     const [x, y] = toPx(p.lon, p.lat, zoom);
     const i = Math.floor(x / sx), j = Math.floor(y / sy), k = `${i},${j}`;
-    const c = cells.get(k) ?? { i, j, station: false, n: 0 };
-    c.n++; c.station ||= p.station;
+    const c = cells.get(k) ?? { i, j, station: false, end: false, n: 0 };
+    c.n++; c.station ||= p.station; c.end ||= p.end;
     cells.set(k, c);
   }
   return [...cells.values()].map((c) => {
     const [lon, lat] = fromPx((c.i + 0.5) * sx, (c.j + 0.5) * sy, zoom);
-    return { lat: round6(lat), lon: round6(lon), station: c.station, n: c.n };
+    return { i: c.i, j: c.j, lat: round6(lat), lon: round6(lon), station: c.station, end: c.end, n: c.n };
   });
 }
 
 /** Spread `budget` over groups, smallest first (water filling), so no group takes more than its share of what is left. */
 export function allocate(sizes, budget) {
-  const order = sizes.map((s, i) => [s, i]).sort((a, b) => a[0] - b[0]);
   const out = new Array(sizes.length).fill(0);
-  let left = budget;
-  order.forEach(([s, i], k) => { const take = Math.min(s, Math.floor(left / (order.length - k))); out[i] = take; left -= take; });
+  let left = Math.min(budget, sizes.reduce((a, b) => a + b, 0));
+  let active = sizes.map((s, i) => i).filter((i) => sizes[i] > 0);
+  while (left > 0 && active.length) {
+    const share = Math.max(1, Math.floor(left / active.length));
+    let gave = 0;
+    const next = [];
+    for (const i of active) {
+      const take = Math.min(sizes[i] - out[i], share, left - gave);
+      if (take > 0) { out[i] += take; gave += take; }
+      if (out[i] < sizes[i]) next.push(i);
+    }
+    if (!gave) break;
+    left -= gave;
+    active = next;
+  }
   return out;
 }
 
@@ -155,10 +178,13 @@ const zoomName = ['bottom', 'middle', 'top'];
 
 /**
  * The `grid` set for one theme/viewport. `sheets` is { [drawingId]: geojson }, `zooms` the page's bands.
- * Returns { views, coverage } where coverage says per drawing how many content cells there were and
- * how many views were kept.
+ * Allocation is by stated priority: every pin as its own view, then the pre-check's worst cells
+ * promoted inside each drawing/zoom group, then cells holding a station or a terminal/rail end, then
+ * a seeded sample of the rest. Returns { views, coverage, priority, seed, budget }; coverage says per
+ * drawing how many content cells there were, how many views were kept and how the kept views split
+ * by tier.
  */
-export function gridSet({ sheets, zooms, viewport = 'phone-bars', theme = 'dark', seed = weekSeed(), budget = BUDGET }) {
+export function gridSet({ sheets, zooms, viewport = 'phone-bars', theme = 'dark', seed = weekSeed(), budget = BUDGET, pins = [], precheck = [] }) {
   const vp = VIEWPORTS[viewport];
   const rand = mulberry32(hashSeed(seed));
   const bs = bands(zooms, zooms.max), groups = [];
@@ -173,20 +199,64 @@ export function gridSet({ sheets, zooms, viewport = 'phone-bars', theme = 'dark'
       groups.push({ drawing: b.id, zoom, name, cells });
     }
   }
-  const kept = allocate(groups.map((g) => g.cells.length), budget);
-  const views = [];
+  // Priority 1: every pin, one view per camera (pins are few and each is a known fault).
+  const extra = [], seenCam = new Set();
+  for (const pin of pins) {
+    if (!pin.view) continue;
+    const c = pin.view, k = `${c.zoom}|${c.lat}|${c.lon}`;
+    if (seenCam.has(k)) continue;
+    seenCam.add(k);
+    extra.push({ id: `pin-${pin.id}`, set: 'grid', why: `pin ${pin.id}: ${pin.kind ?? ''} ${pin.target ?? pin.note ?? ''}`.slice(0, 160), pins: [pin.id], theme, viewport, camera: { zoom: c.zoom, lat: c.lat, lon: c.lon } });
+  }
+  const usedExtra = extra.slice(0, budget), views = [...usedExtra];
+  // Priority 2: pre-check candidates, promoted in their drawing's group whose zoom is nearest. There
+  // are thousands of them, so only the worst PRECHECK_PER_GROUP of a group are promoted; they are
+  // cells of the ordinary grid views, not extra views.
+  const PRECHECK_PER_GROUP = 3, promote = new Map(), preCount = new Map();
+  const nearestGroup = (drawing, zoom) => {
+    const list = groups.map((g, gi) => ({ g, gi })).filter(({ g }) => g.drawing === drawing);
+    return list.length ? list.reduce((a, b) => (Math.abs(b.g.zoom - zoom) < Math.abs(a.g.zoom - zoom) ? b : a)) : null;
+  };
+  const pinGroups = usedExtra.map((v) => ({ v, at: nearestGroup(v.drawing, v.camera.zoom) })).filter((x) => x.at);
+  for (const { v, at } of pinGroups) {
+    const c = cellAt(v.camera.lon, v.camera.lat, at.g.zoom, vp);
+    (promote.get(at.gi) ?? promote.set(at.gi, new Map()).get(at.gi)).set(`${c.i},${c.j}`, { tier: 'pin', hits: Infinity });
+  }
+  for (const c of [...precheck].sort((a, b) => (b.hits ?? 0) - (a.hits ?? 0))) {
+    const at = nearestGroup(c.drawing, c.zoom);
+    if (!at || (preCount.get(at.gi) ?? 0) >= PRECHECK_PER_GROUP) continue;
+    const cell = cellAt(c.lon, c.lat, at.g.zoom, vp), m = promote.get(at.gi) ?? promote.set(at.gi, new Map()).get(at.gi), key = `${cell.i},${cell.j}`;
+    if (m.has(key)) continue;
+    m.set(key, { tier: 'precheck', hits: c.hits ?? 0 });
+    preCount.set(at.gi, (preCount.get(at.gi) ?? 0) + 1);
+  }
+  const kept = allocate(groups.map((g) => g.cells.length), Math.max(0, budget - usedExtra.length));
   const coverage = {};
+  const priority = { pins: usedExtra.length, precheck: 0, stationEnd: 0, seeded: 0 };
   groups.forEach((g, gi) => {
-    // Every view that holds a rail station first; a seeded sample of the rest fills what is left.
-    const st = shuffle(g.cells.filter((c) => c.station), rand), rest = shuffle(g.cells.filter((c) => !c.station), rand);
-    const chosen = [...st, ...rest].slice(0, kept[gi]);
-    for (const c of chosen) views.push(mkView('grid', `grid-d${g.drawing}-${g.name}-${c.lat}_${c.lon}`, `drawing ${g.drawing} ${g.name}${c.station ? ', holds a station' : ''}`, theme, viewport, g.zoom, c.lat, c.lon, g.drawing));
-    const cov = (coverage[g.drawing] ??= { drawing: g.drawing, cells: 0, views: 0, stationCells: 0, stationViews: 0, zooms: {} });
+    const ko = (c) => `${c.i},${c.j}`, pm = promote.get(gi) ?? new Map(), slots = kept[gi];
+    const pr = g.cells.filter((c) => pm.has(ko(c))).sort((a, b) => (pm.get(ko(b)).tier === 'pin' ? 1 : 0) - (pm.get(ko(a)).tier === 'pin' ? 1 : 0) || pm.get(ko(b)).hits - pm.get(ko(a)).hits || ko(a).localeCompare(ko(b))).slice(0, slots);
+    const st = shuffle(g.cells.filter((c) => !pm.has(ko(c)) && (c.station || c.end)), rand);
+    const rest = shuffle(g.cells.filter((c) => !pm.has(ko(c)) && !(c.station || c.end)), rand);
+    const after = Math.max(0, slots - pr.length);
+    // Stations and ends come next, but the seeded remainder keeps half of what they do not take:
+    // without that reserve every view is a station and a rotating seed accumulates nothing.
+    const stTake = Math.min(st.length, Math.max(0, after - Math.min(rest.length, Math.floor(after / 2))));
+    const chosen = [...pr, ...st.slice(0, stTake), ...rest.slice(0, after - stTake)];
+    for (const c of pr) if (pm.get(ko(c)).tier === 'precheck') priority.precheck++;
+    priority.stationEnd += stTake;
+    priority.seeded += chosen.length - pr.length - stTake;
+    for (const c of chosen) {
+      const tier = pm.has(ko(c)) ? 'priority' : c.station || c.end ? 'station-end' : 'seeded';
+      views.push({ ...mkView('grid', `grid-d${g.drawing}-${g.name}-${c.lat}_${c.lon}`, `drawing ${g.drawing} ${g.name}${c.station ? ', holds a station' : c.end ? ', holds a line end' : ''}${tier === 'priority' ? ', pre-check or pin' : ''}`, theme, viewport, g.zoom, c.lat, c.lon, g.drawing), tier });
+    }
+    const cov = (coverage[g.drawing] ??= { drawing: g.drawing, cells: 0, views: 0, stationCells: 0, stationViews: 0, endCells: 0, endViews: 0, zooms: {} });
     cov.cells += g.cells.length; cov.views += chosen.length; cov.stationCells += st.length; cov.stationViews += chosen.filter((c) => c.station).length;
+    cov.endCells += g.cells.filter((c) => c.end).length; cov.endViews += chosen.filter((c) => c.end).length;
     cov.zooms[g.name] = { zoom: g.zoom, cells: g.cells.length, views: chosen.length, share: round(chosen.length / g.cells.length), stationCells: st.length, stationViews: chosen.filter((c) => c.station).length };
   });
   for (const c of Object.values(coverage)) c.share = round(c.views / c.cells);
-  return { views, coverage, seed, budget };
+  return { views: views.map(({ tier, ...v }) => v), coverage, priority, seed, budget };
 }
 
 function mkView(set, id, why, theme, viewport, zoom, lat, lon, drawing) {
@@ -254,7 +324,7 @@ export function viewsFor(set, { pins = [], shots = [], data = {}, theme, viewpor
   if (set === 'pins') return (theme === 'both' ? ['dark', 'light'] : [theme]).flatMap((t) => pinsSet(pins, { viewport, theme: t, shots }));
   const vp = viewport ?? 'phone-bars';
   const per = (make) => themes.flatMap((t) => make(t));
-  if (set === 'grid') return per((t) => gridSet({ ...data, theme: t, viewport: vp, seed, budget }).views);
+  if (set === 'grid') return per((t) => gridSet({ ...data, pins, theme: t, viewport: vp, seed, budget }).views);
   if (set === 'smoke') return per((t) => smokeSet({ ...data, theme: t, viewport: vp }));
   if (set === 'around') return per((t) => aroundSet({ zooms: data.zooms, place: data.place, theme: t, viewport: vp }));
   if (set === 'picks') return per((t) => picksSet({ ...data, theme: t, viewport: vp, seed }));

@@ -212,6 +212,11 @@ export const SIZES = {
   busBlipMetres: 120,
   busRun: 45,
   busRing: 32,
+  // A corner's rounding reaches at most this far along each arm, on the ground (#516):
+  // the turn radius in pixels is a junction at zoom 16 but most of a downtown block at
+  // zoom 14, where the curve cut across the corner and the line read as running
+  // diagonally off its street.
+  busCornerMetres: 12,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
@@ -1619,7 +1624,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     // its line where it goes off a phone's screen, `namePointer.reach` past that side, with an
     // arrow pointing at the end itself: on a phone the end is off the screen (Chris, 2026-11-18:
     // "so that you can see that it's Denver airport off to the side"; "it literally says Denver
-    // airport with an arrow").
+    // airport with an arrow"). It stands level with that line (#579): set diagonally off it, at
+    // the next zooms in it floated past the line's drawn end, an arrow across empty ground.
     let pointer = 0;
     if (keepIn && farOnly && (c[0] > keepIn[2] || c[0] < keepIn[0])) {
       const side = c[0] > keepIn[2] ? 1 : -1;
@@ -1631,6 +1637,28 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     // The arrow's room beside the name, toward the side it points off.
     const arrowRoom = pointer ? SIZES.namePointer.arrow + SIZES.namePointer.gap : 0;
     const half = pointer ? [0, 0] : [(bar.ends[1][0] - bar.ends[0][0]) / 2, (bar.ends[1][1] - bar.ends[0][1]) / 2];
+    // A pointing name stands on its own line on purpose (#579), so that line's ink under its
+    // box is no fault: what its swept box must still clear is every other line and mark.
+    // Its cells are the ink grid's rail cells for the lines it leaves the frame on.
+    const ownCells = new Set();
+    if (pointer) {
+      const ownPaths = lines.filter((l) => farLines(m).has(l.route)).flatMap((l) => l.paths);
+      for (const p of ownPaths.flatMap((path) => resample(path, 2))) {
+        for (let x = Math.floor((p[0] - (rail / 2 + 1.5)) / cell); x <= Math.floor((p[0] + (rail / 2 + 1.5)) / cell); x++) {
+          for (let y = Math.floor((p[1] - (rail / 2 + 1.5)) / cell); y <= Math.floor((p[1] + (rail / 2 + 1.5)) / cell); y++) ownCells.add(`${x},${y}`);
+        }
+      }
+    }
+    const inkedClear = (box, minimum = 0) => {
+      let n = 0;
+      for (let x = Math.floor(box[0] / cell); x <= Math.floor(box[2] / cell); x++) {
+        for (let y = Math.floor(box[1] / cell); y <= Math.floor(box[3] / cell); y++) {
+          const k = `${x},${y}`, cost = ink.get(k) ?? 0;
+          if (cost >= minimum && !ownCells.has(k)) n += cost;
+        }
+      }
+      return n;
+    };
     // Where every line at the bar ends and the station before stands closer than the name is
     // tall, a name beside the bar would stand beside that station too: it goes beyond the end
     // of the line instead, the way the line was heading.
@@ -1666,8 +1694,9 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
       let best = null;
       for (const reach of [1, 1.4, 1.8, 2.8]) {
         for (const [dx, dy, anchor, cost] of sides) {
-          // A pointing name stands on the frame's side of its line, its arrow at the end toward the edge.
-          if (pointer && dx * pointer >= 0) continue;
+          // A pointing name stands level with its line, on the frame's side of it, its arrow
+          // along the line toward the edge (#579): set diagonally it floated off the line.
+          if (pointer && (dx * pointer >= 0 || dy !== 0)) continue;
           const n = Math.hypot(dx, dy);
           // Leave a pixel of breathing room for the fixed-size halo beside a
           // district station mark; its line can otherwise graze the halo's corner.
@@ -1705,7 +1734,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
           // the map zooms out. Reserve that swept box, including its halo. Rail,
           // station marks and existing letters (cost 4) take priority over the
           // softer street/placement costs for an off-map destination, whose arrow
-          // preserves its association. Names beside a station retain their existing
+          // preserves its association (its own line excepted: it stands on it, #579).
+          // Names beside a station retain their existing
           // association costs: forcing rail clearance must not send a hub's name
           // away from its mark (#466).
           const words = [x0 + (pointer < 0 ? arrowRoom : 0), y0, x0 + w - (pointer > 0 ? arrowRoom : 0), y0 + tall];
@@ -1713,8 +1743,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
           const air = 2 / lowestScale;
           const swept = [Math.min(words[0], atLowest[0]) - air, Math.min(words[1], atLowest[1]) - air,
             Math.max(words[2], atLowest[2]) + air, Math.max(words[3], atLowest[3]) + air];
-          const railHits = sheet.whole && pointer ? inked(swept, 4) : 0;
-          const score = hits * 1000 + inked(box) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
+          const railHits = sheet.whole && pointer ? inkedClear(swept, 4) : 0;
+          const score = hits * 1000 + (pointer ? inkedClear(box) : inked(box)) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
           // The text stands clear of the arrow, which sits level with its first row.
           const tx = at[0] - pointer * arrowRoom;
           const arrow = pointer ? [at[0] - pointer * (SIZES.namePointer.arrow / 2), y0 + (size * 1.12) / 2] : null;
@@ -1961,6 +1991,9 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
   const held = new Set();
   const rank = (o) => CLASS_ORDER.indexOf(o.st.cls);
   const live = (k) => (at.get(k) ?? []).filter((o) => !gone.has(o));
+  // Split-corner IDs must stay unique for the whole call: `at` and `where` persist
+  // across rings, so a per-ring counter would reuse split:0 at a second corner.
+  let splitN = 0;
   const routesOf = (list) => [...new Set(list.flatMap((o) => String(o.st.routes).split(' ')))];
   for (const e of [...edges].sort((x, y) => x.len - y.len)) {
     if (gone.has(e) || e.a === e.b || e.len >= most) continue;
@@ -2429,7 +2462,7 @@ export function arced(streets, away = () => Infinity, clear = 0, along = Infinit
       if (!best || m > best.m) best = { c, m };
       if (m >= clear) break;
     }
-    if (!best || best.m <= own + 1 || !within(best.c, path, clear) || !within(path, best.c, clear)) continue;
+    if (!best || best.m <= own + 1 || !within(best.c, path, Math.min(clear, along)) || !within(path, best.c, Math.min(clear, along))) continue;
     out[i] = { ...edges[i].st, path: best.c };
   }
   return out;
@@ -3230,7 +3263,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
-  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]), SIZES.busTurn[sheet.id]), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
+  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3), Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre)), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
   // Restore joins only after the loop/strip cleanup: letting a new link close a strip
   // during that cleanup can move its other routes onto the wrong side. Its source ends
   // were neighbors before welding; find their final ends and keep all existing streets.
@@ -4677,7 +4710,17 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
       if (to - from < 2) continue;
       const span = partOf(path, from, to);
       if (span.length < 2) continue;
-      out.push({ bus: bi, path: span, props: st });
+      // A span that runs to the street's own end is the street arriving at the station it
+      // ends at, not passing under the rail on its way somewhere: the ground halo must not
+      // erase that last approach (the station's mark covers the crossing).
+      // ...and only when no other piece of the street carries on from that end: pieces split
+      // at junctions and route-list changes, so a piece's end is not always the street's.
+      // A closed street's own opposite end carries on too (its start is an arbitrary place on the loop).
+      const continues = (pt) => dist(path[0], path.at(-1)) <= 3
+        || busStreets.some((o, oi) => oi !== bi && (o.path ?? []).length > 1
+          && [o.path[0], o.path.at(-1)].some((q) => dist(q, pt) <= 3));
+      out.push({ bus: bi, path: span, props: st,
+        freeStart: from <= 0 && !continues(path[0]), freeEnd: to >= total && !continues(path.at(-1)) });
     }
   });
   // A street through a junction on the tracks is several pieces in the data, each owing a
@@ -4705,7 +4748,8 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
         const first = aStart ? [...a.path].reverse() : a.path;
         const second = bStart ? b.path : [...b.path].reverse();
         const dom = wideOf(a) === wideOf(b) ? (length(a.path) >= length(b.path) ? a : b) : (wideOf(a) > wideOf(b) ? a : b);
-        kept[i] = { bus: dom.bus, props: dom.props, path: [...first, ...second.slice(1)] };
+        kept[i] = { bus: dom.bus, props: dom.props, path: [...first, ...second.slice(1)],
+          freeStart: aStart ? a.freeEnd : a.freeStart, freeEnd: bStart ? b.freeEnd : b.freeStart };
         kept.splice(j, 1);
         merged = true;
         break join;
@@ -4720,7 +4764,7 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
       const perp = [-dir[1], dir[0]];
       return [[p[0] - perp[0] * tickHalf, p[1] - perp[1] * tickHalf], [p[0] + perp[0] * tickHalf, p[1] + perp[1] * tickHalf]];
     });
-    return { bus: s.bus, path: s.path, ticks, at: pointAlong(s.path, length(s.path) / 2) };
+    return { bus: s.bus, path: s.path, ticks, at: pointAlong(s.path, length(s.path) / 2), terminal: s.freeStart || s.freeEnd };
   });
 }
 
@@ -5048,6 +5092,31 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     const pts = beside(path, rows);
     return squares.some((q) => pts.some((p) => Math.abs(p[0] - q.at[0]) < squareRoom && Math.abs(p[1] - q.at[1]) < squareRoom));
   };
+  // A route number reads along its street, so it goes only where the stretch it is set on is
+  // straight enough to turn its figures by one angle: no segment may swing past the page's
+  // own line limit (`text-max-angle`, 25°) from the stretch's chord (#597). Below the figures
+  // a bend is a hairline; above them the words would fan round it.
+  const TURN_LIMIT = 25;
+  const straightEnough = (path) => {
+    const [a, b] = [path[0], path.at(-1)];
+    const chord = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    for (let i = 1; i < path.length; i++) {
+      const [dx, dy] = [path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]];
+      if (dx * dx + dy * dy < 1e-9) continue;
+      let turn = Math.atan2(dy, dx) - chord;
+      while (turn > Math.PI / 2) turn -= Math.PI;
+      while (turn < -Math.PI / 2) turn += Math.PI;
+      if (Math.abs((turn * 180) / Math.PI) > TURN_LIMIT) return false;
+    }
+    return true;
+  };
+  // Nor on a hall's floor: the number belongs to the street beside it, and there it would read
+  // as the room's own label (#597, Civic Center z15).
+  const onHall = (path, rows = 1) => {
+    if (!walls.length) return false;
+    const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
+    return walls.some((w) => pts.some((p) => within(p, w.ring)));
+  };
   // Bus stops with the street each is on, in the sheet's pixels, asked for once.
   let stopsPx = null;
   const onStreets = () => (stopsPx ??= busStops(stops, routes).map((f) => ({ at: toPx(f.geometry.coordinates, sheet.zoom),
@@ -5096,7 +5165,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
     return stationNames.every((n) => !pts.some((p) => p[0] > n.box[0] && p[0] < n.box[2] && p[1] > n.box[1] && p[1] < n.box[3]));
   };
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows), { shorter: common.shorter, clear: homelessClear })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     if (run.rows === 1) {
@@ -5228,7 +5297,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       const s = bus[crossing.bus];
       const mine = streetsForBridge[crossing.bus];
       const { path: _path, ...props } = mine;
-      features.push(feature({ kind: 'bridge', cls: s.cls, routes: listed(s.routes), n: s.n, ...props },
+      features.push(feature({ kind: 'bridge', cls: s.cls, routes: listed(s.routes), n: s.n, ...props, ...(crossing.terminal ? { terminal: true } : {}) },
         { type: 'LineString', coordinates: crossing.path.map(back) }));
       for (const tick of crossing.ticks) features.push(feature({ kind: 'bridge-tick' }, { type: 'LineString', coordinates: tick.map(back) }));
     }

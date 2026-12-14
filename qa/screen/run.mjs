@@ -1,6 +1,6 @@
 // npm run check:screen -- --url URL --set pins [--engine webkit] [--theme dark] [--out DIR] [--keep] [--only id,id]
 // Capture then measure; each view's folder holds rider.png and record.json (A, B, C, K, I only with --keep).
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { closeSession, launch, openPage, captureView, saveStyle } from './capture.mjs';
 import { measureView } from './measure.mjs';
@@ -10,6 +10,8 @@ import { loadConfig, loadRecords } from './inputs.mjs';
 import { detectAll } from './detect/index.mjs';
 import { collect } from './collect.mjs';
 import { score } from './score.mjs';
+import { coverageFromRun, coverageLines, scopeLines } from './coverage.mjs';
+import { planCandidates } from './plan.mjs';
 
 const DATA = new URL('../../public/data/', import.meta.url);
 const readJson = async (f) => JSON.parse(await readFile(new URL(f, DATA), 'utf8'));
@@ -20,9 +22,10 @@ export async function loadData(zooms, args) {
   for (const id of zooms.ids) sheets[id] = await readJson(`sheet-${id}.geojson`).catch(() => null);
   const stations = (await readJson('stations.geojson')).features;
   const routes = (await readJson('directory.json')).routes;
+  const plan = await readJson('lettering-plan.json');
   const meta = await readJson('sheets.json');
   const place = args.place ? parsePlace(args.place, stations) : null;
-  return { zooms, sheets, stations, routes, hub: meta.hub, place, names: args.names ? args.names.split('|') : [] };
+  return { zooms, sheets, stations, routes, plan, hub: meta.hub, place, names: args.names ? args.names.split('|') : [] };
 }
 
 /** `--place "lat,lon"` or a station's name. */
@@ -55,7 +58,7 @@ export async function run(args) {
   const out = args.out ?? `qa/.scratch/screen/${runId}`;
   const pinsDoc = JSON.parse(await readFile(new URL('./pins.json', import.meta.url), 'utf8')), pins = pinsDoc.pins, shots = pinsDoc.shots ?? [];
   const browser = await launch(args.engine, { software: args.software });
-  let views;
+  let views, data = null, zooms = null;
   if (args.set === 'pins') views = viewsFor('pins', { pins, shots, theme: args.theme, viewport: args.viewport });
   else if (args.set === 'plants') {
     // One dense station view (the pin 7 camera), every plant, and the same view clean; a fresh page for each.
@@ -65,10 +68,12 @@ export async function run(args) {
   } else {
     // The bands are the page's: open it once to read them.
     const probe = await openPage(browser, { url: args.url, theme: 'dark', viewport: 'phone' });
-    const zooms = probe.zooms;
+    zooms = probe.zooms;
     await closeSession(probe);
-    const data = await loadData(zooms, args);
+    data = await loadData(zooms, args);
     if (args.set === 'sweep') data.names = data.names.length ? data.names : [...new Set(pins.filter((p) => p.id.startsWith('p01-8.9')).flatMap((p) => p.targets ?? []))];
+    // The pre-check (no browser) proposes views where a label's box crosses a line stroke.
+    if (args.set === 'grid' && args.precheck !== 'off') data.precheck = planCandidates({ sheets: data.sheets, plan: data.plan, zooms, viewport: args.viewport ?? 'phone-bars' }).candidates;
     views = viewsFor(args.set, { pins, data, theme: args.theme, viewport: args.viewport, seed: args.seed ?? weekSeed(), budget: args.budget ? +args.budget : undefined });
   }
   if (args.only) { const ids = args.only.split(','); views = views.filter((v) => ids.some((id) => v.id.includes(id))); }
@@ -109,7 +114,29 @@ export async function run(args) {
   } finally { await browser.close(); }
   await writeFile(`${out}/summary.json`, JSON.stringify(summary, null, 1));
   if (!summary.views.length) throw new Error('nothing was captured');
+  // What this run measured, and what is left. The seed rotates weekly; the history adds the earlier
+  // records up so every drawing's never-yet-measured cells are computable from the records.
+  const seed = args.seed ?? weekSeed();
+  const historyDir = args['coverage-history'] ?? 'qa/.scratch/screen/coverage-history';
+  const history = await readCoverageHistory(historyDir);
+  const covData = data ?? { sheets: {}, zooms: null, stations: (await readJson('stations.geojson').catch(() => ({ features: [] }))).features };
+  const cov = coverageFromRun({ records: await loadRecords(out), sheets: covData.sheets ?? {}, zooms: covData.zooms ?? zooms, stations: { features: covData.stations ?? [] }, plan: covData.plan ?? null, pins, seed, viewport: args.viewport ?? 'phone-bars', history });
+  await writeFile(`${out}/coverage.json`, JSON.stringify(cov, null, 1));
+  await mkdir(historyDir, { recursive: true });
+  await writeFile(`${historyDir}/${runId}-${safe(args.set)}-${safe(seed)}.json`, JSON.stringify(cov, null, 1));
+  console.log(`\ncoverage record (seed ${cov.seed}): ${out}/coverage.json`);
+  for (const l of coverageLines(cov)) console.log(l);
+  console.log(`pins measured across the district: ${cov.pins.measured} of ${cov.pins.total}${cov.pins.share != null ? ` (${Math.round(cov.pins.share * 100)}%)` : ''}`);
   return { out, summary };
+}
+
+/** Earlier coverage records in a history folder (none is no history, not an error). */
+async function readCoverageHistory(dir) {
+  const out = [];
+  for (const f of (await readdir(dir).catch(() => [])).filter((f) => f.endsWith('.json')).sort()) {
+    try { out.push(JSON.parse(await readFile(`${dir}/${f}`, 'utf8'))); } catch { /* a half-written record is skipped */ }
+  }
+  return out;
 }
 
 /** Records -> findings -> collect -> score, all from files (no browser). */
@@ -121,6 +148,7 @@ export async function analyse(out, args = {}) {
   const s = doc.summary;
   console.log(`findings: ${s.total} (${s.faults} faults) from ${records.length} views`);
   console.log(Object.entries(s.byKind).map(([k, n]) => `  ${k}: ${n}`).join('\n'));
+  for (const l of scopeLines(doc.scope)) console.log(l);
   if (doc.changes) console.log(`since the earlier run: ${doc.changes.new.length} new, ${doc.changes.still.length} still, ${doc.changes.gone.length} gone`);
   const pinsDir = args.set === 'pins' ? out : args.pins ?? null;
   if (pinsDir || args.plants || args.set === 'plants') await score({ pinsDir, plantsDir: args.plants ?? (args.set === 'plants' ? out : null), out: `${out}/score.json`, strict: !!args.strict });

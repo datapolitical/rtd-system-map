@@ -151,21 +151,32 @@ run saves:
 
 Each kind has an induced record and a clean control. A kind passes only when
 the detector finds the induced fault and raises nothing on the clean control.
-The `lost-tap` clean probe is a real recorded burst of three quick taps
-(`stability/lost-tap-probe.json`, recorded 2026-12-14 on 6278b13); the induced
-record replays the pre-fix page, which asked for the same step on every tap.
-The other records are built from the fault's description, in the shape the
-named check saves. The summary prints induced faults caught / kinds and clean
+The `flicker`, `arrival-differs`, `label-pan` and `drawing-gap` records are
+saved from real Chromium runs at a 402 × 654 phone viewport
+(`stability/record-probes.mjs`; the JSON says the commit and the data build):
+Alameda zoom 14.0–14.9 with its name hidden at 14.4 (flicker), Alameda zoom 14
+moved to vs linked with a label hidden in the link run (arrival-differs),
+Alameda zoom 15 panned 100 px with a label hidden after it (label-pan), and
+Alameda zoom 14.0–15.0 with every rail and bus line hidden at 14.5–14.7
+(drawing-gap, a three-frame stall). To record them again: serve `public/` with
+`node qa/perf/serve.mjs public 8788`, then run
+`node qa/recall/stability/record-probes.mjs http://127.0.0.1:8788` (`ONLY=` a
+kind to record one). The `lost-tap` clean probe is a real recorded burst of
+three quick taps (`stability/lost-tap-probe.json`, recorded 2026-12-14 on
+6278b13); the induced record replays the pre-fix page, which asked for the same
+step on every tap. The summary prints induced faults caught / kinds and clean
 controls that raised / controls with denominators, and the stability finds in
-`finds.json` (`label-pan`, `lost-tap` ×2, `drawing-gap`) as must-find pins,
-each reproduced by its kind's induced record. The tier writes
-`out/stability.json` and a section of `coverage.md`; it never changes the
-ratchet.
+`finds.json` (`label-pan`, `lost-tap` ×2,
+`drawing-gap`) as must-find pins, each reproduced by its kind's induced record.
+The tier writes `out/stability.json` and a section of `coverage.md`; it never
+changes the ratchet.
 
-`interaction-budget` is listed unmeasured, not scored: `qa/perf/interaction.mjs`
-(the #471 check) needs a Mac GPU, and on a machine with software GL
-(SwiftShader) its frame timings are meaningless (`qa/perf/README.md`). Its
-budgets are not rebuilt or lowered here.
+`interaction-budget` and `label-pan-pixels` are listed unmeasured, not scored,
+each with its rider consequence. `qa/perf/interaction.mjs` (the #471 check)
+needs a Mac GPU, and on a machine with software GL (SwiftShader) its frame
+timings are meaningless (`qa/perf/README.md`); its budgets are not rebuilt or
+lowered here. `qa/labels.mjs` compares pixels, while the label-pan proof above
+compares records.
 
 ## The ratchet
 
