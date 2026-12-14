@@ -96,18 +96,22 @@ specialize only after seeing what people actually do.
 street, at every zoom, by the line's weight. And which routes run on it,
 without a tap, from the zoom where a rider is choosing a bus (Chris,
 2026-11-10: the map must show which route is which, at the appropriate zoom
-level). The first is drawn. The second is not yet: three ways of numbering
-the lines failed (see "Bus routes", "Numbers"), and the scheme and its zoom
-are still to be found (#7).
+level). The first is drawn at every zoom. The second is drawn from zoom
+12: each bus street's routes are named beside the street, without a tap,
+and from zoom 14 the street's name may lead that list (see "Bus routes",
+"Numbers"). Below 12, a tap says which route a line is. Three earlier ways
+of numbering the lines failed and were pulled (see "Bus routes",
+"Numbers").
 
 **Name what can be read as named.** A train line carries its letter along
 it, so any line on screen can be told from the others; a station is named
-where its name can sit beside it; a bus route is named where its number can
-be tied to one line or one street, and until a way of doing that passes
-review it is named by a tap. A label goes on the map only where a reader can
-tell at a glance what it belongs to. Bus numbers along shared streets were
-tried three ways and failed that test, so the map carries none today, not an
-ambiguous one (see "Map design"). Comparing V2 with other agencies'
+where its name can sit beside it; a bus street is named, from zoom 12, by
+the list of its routes beside it — tied to that one street, and from zoom
+14 that street's name may lead the list. A label goes on the map only where a
+reader can tell at a glance what it belongs to. Three earlier ways of numbering
+shared streets failed that test and were pulled (see "Bus routes",
+"Numbers"); below zoom 12, where no number is drawn, a tap names the route,
+not an ambiguous label (see "Map design"). Comparing V2 with other agencies'
 maps had found unnamed lines its biggest gap (see "Why"); a week of
 screenshots found labels that couldn't be tied to their lines a worse one.
 
@@ -352,7 +356,8 @@ route RTD runs, drawn by how often it comes on a typical weekday, 9am to 3pm:
 - Rail lines are the strongest element, in their official colors.
 
 Rail lines carry their letter, and stations their name, where it can be read
-as theirs (see "Map design"). Bus lines carry no number yet (see "Bus
+as theirs (see "Map design"). Bus streets carry no number at this view;
+from zoom 12 each carries the list of its routes beside it (see "Bus
 routes", "Numbers").
 Stations without trains for now are drawn gray (see "Station service").
 
@@ -1224,13 +1229,15 @@ below):
   yet, the letter sits at each end instead: both at once said the same thing
   twice. The letter is the whole label: where a line goes is in the key, the
   Lines list and the line's panel, not on the map.
-- Buses carry no number today, and must carry one from the zoom where a
-  rider is choosing a bus (Chris, 2026-11-10). On a shared street a number
-  beside the line can't be tied to one of the lines there, which is why the
-  three schemes tried so far came off the map (see "Bus routes", "Numbers").
-  Until a scheme ties each number to one line or one street (#7), a tap says
-  which route it is: no number is better than one that can't be read as
-  named. The lines' weight says how often a bus comes at every zoom.
+- Buses carry their routes beside the street, from zoom 12 (Chris,
+  2026-11-10: the map must show which route is which, without a tap, at the
+  zoom where a rider is choosing a bus). The list names every route on that
+  street, so it is tied to one street, not to one line picked out of the
+  lines sharing it; from zoom 14 the street's name may lead the list. Three
+  earlier schemes that tried to tie a number to one line came off the map
+  (see "Bus routes", "Numbers"). Below zoom 12 a tap says which route it
+  is: no number is better than one that can't be read as named. The lines'
+  weight says how often a bus comes at every zoom.
 - A station's name sits within about two ems of its mark, or isn't drawn at
   that zoom. The one exception is the hub where most lines end (Union
   Station), whose name may go further out until every station is named.
@@ -1368,9 +1375,9 @@ what it leaves to us:
   when each number has its own line; a 2021 study (MDPI, IJGI 11(6):338)
   found map-style bus layouts impose more cognitive load than linear ones.
   Our pills sat on streets shared by two to four routes of different tiers,
-  the known-bad case. So: no numbers on the map until each can be tied to
-  one line or one street; Halifax's one line and one box per street is the
-  form the sources support.
+  the known-bad case. So: numbers only where each is tied to
+  one line or one street — Halifax's one line and one box per street is the
+  form the sources support, and ours, beside each bus street from zoom 12.
 - **Density by zoom** is an industry convention, not a measured rule: Mapbox
   tiers its data by zoom and shows transit stops from 11; the Google and
   Apple transit patents keep line colors at every zoom and hold station
@@ -2141,10 +2148,21 @@ list; the map's bus lines are streets.
 
 **Numbers.** The map must show which route is which without a tap, at the
 appropriate zoom (Chris, 2026-11-10; see "What the bus lines say" under
-"Objective"). It doesn't yet: the map carries no bus route numbers today.
-The lines' weight says how often a bus comes; a tap on a line says which
-route it is and where it goes, and from zoom 16 each stop names the routes
-that serve it. Numbers on the lines were tried three ways over a
+"Objective"). It now does, from zoom 12 (`public/js/sheets/style.js`, the
+`bus-number` and `bus-stack` layers, drawn only from sheet 2 — zoom 12 in
+both that file's and `scripts/lib/sheets.mjs`'s `SHEETS`): beside each bus
+street, on the side the build chose for that stretch, sits the list of
+every route that street carries, in one row, or in two stacked rows where
+one row is too long for its stretch, set clear of the line itself so no
+figure is cut by it. Below zoom 12 there are no such layers, the lines'
+weight says how often a bus comes, and a tap on a line says which route it
+is and where it goes. The list is tied to one street, not to one line
+picked out of the lines sharing it, which is what the earlier schemes
+could not do. From zoom 14 (`scripts/lib/sheets.mjs`,
+`SIZES.streetNameFrom: 14`) that street's name may lead its list, and bus
+streets are named beside the street from their stops, in room the numbers
+left (`style.js`, `bus-street` from sheet 3). From zoom 16 each stop names
+the routes that serve it. Numbers on the lines were tried three ways over a
 week and pulled on 2026-11-06, when Chris's phone screenshots of downtown
 showed that even the best of them could be read but not understood: a
 reader could see "0 0L 83 +" and not know what it was telling them.
@@ -2166,19 +2184,17 @@ reader could see "0 0L 83 +" and not know what it was telling them.
   apart; and on the dark map a frequent pill and an every-30 pill were both
   near white, so the fill said nothing.
 
-The rule from here: numbers come back, at the zoom where a rider is choosing
-a bus, with a scheme in which a reader can tie every number to one line or
-one street, placed clear of every line, and shown to pass on the rubric's
-fixed views. Which scheme and which zoom are not decided; #7 researches how
-other maps place route numbers and proposes schemes for Chris to choose
-from. Until one passes, the map carries no number, not an ambiguous one.
-Where routes share a street the build still reads the street as one
+The scheme that passed ties every number to one street, shown from zoom
+12, the zoom where a rider is choosing a bus, placed clear of the line
+itself and shown to pass on the rubric's fixed views. Below that zoom a
+tap says which route a line is, and no ambiguous number is drawn in its
+place. Where routes share a street the build still reads the street as one
 (`scripts/lib/busnames.mjs`: routes within 35 m and 25 degrees of each other
 are one run, named strongest tier first, a route's per-tier stretches joined
-end to end, neighbouring stretches with the same names merged), so a shared
-street can be named once when a reason to name it is shown; the file it
+end to end, neighbouring stretches with the same names merged); the file it
 writes is not loaded by the page. The drawn streets come from
-`streets.mjs`, which uses the same alongside rule.
+`streets.mjs`, and `scripts/lib/sheets.mjs` sets each street's routes
+beside it.
 
 **Streets by combined frequency are built** (above); the earlier plan to
 count only stops both routes serve was dropped in favour of the rider's
@@ -2192,8 +2208,8 @@ Each bus tier fades in over about a zoom level rather than popping on.
 |---|---|---|
 | Below 9 (the overview: a phone's "Whole network") | Relief. Rail, with each line's letter at both ends and nothing else on it. Bus streets with a bus every 15 minutes or better, with no numbers. City names where they clear the lines. Main Interstate shields. No station marks, no FlexRide zones. | Alert marks on rail |
 | 9–11.5 (phones open at about 10, laptops at about 9.4) | Station ticks from 9. The letter at each rail line's end stays until 9.75. Every-16-to-30 streets from 9, fading in. From 9.75: rail letters along the lines, in place of the ones at the ends, and the names of the stations where lines end. Streets with a bus every 31 minutes or more from 10.5. Stations are small ticks (or dots, where lines part) to 10.25, one per cluster; capsules from 11. The hub's ring from 9.75 to 11. From 11: every station's name, town names, FlexRide zones, Interstate spur and US highway shields, and part-time buses. | Train positions from 9.75, closed stations |
-| 11.5–13 | Names keep off every bus line, not only the frequent ones. Main street names from 12, beside the street, where no line crosses them. Park-n-Rides and transit centers from 12.5. No bus numbers (see "Numbers"). | |
-| 13–14.5 | Most main streets named from about 13.5. Closed stations, ring and name together, from 13. Landmarks from 14. City names are gone by 13.5, towns by 14.5. | Bus positions, alert marks on bus routes |
+| 11.5–13 | Names keep off every bus line, not only the frequent ones. Main street names from 12, beside the street, where no line crosses them. Park-n-Rides and transit centers from 12.5. Bus route numbers along bus streets from 12 (see "Numbers"). | |
+| 13–14.5 | Most main streets named from about 13.5. Closed stations, ring and name together, from 13. Landmarks from 14. From 14, bus streets are named beside the street, and a street's name may lead its route list. City names are gone by 13.5, towns by 14.5. | Bus positions, alert marks on bus routes |
 | 14.5 and up | Smaller streets. Bus stops are loaded from zoom 14, when first needed, and drawn from 15. | Buses' route numbers, closed stops crossed out |
 | 16 and up | Stop names, with the routes that serve each stop | |
 
@@ -2409,21 +2425,33 @@ state; its icon and tooltip show the mode a tap will choose.
   from `public/js/palette.js`. Every interface color is a CSS custom property
   in `app.css`, with a dark set under the media query. No color literal sits
   in a layer definition.
-- **The hierarchy is the same, inverted.** On dark land (`#161B21`) the most
+- **The hierarchy is the same, inverted.** On dark land (`#0E141D`) the most
   frequent buses are the brightest and thickest, with the same widths and the
-  same dashes and dots as the light theme (12.3, 7.4 and 3.5:1 there).
+  same dashes and dots as the light theme (against the light land 6.2, 4.8 and
+  3.7:1, busiest to quietest; #585).
 - **Buses are a hue, not white.** On a dark map, near-white lines are what
   streets look like, and a white bus grid read as a street grid: the bus up
   I-25, with the 25 shield on it, read as the freeway (V2 review). So the
   dark tiers are one periwinkle, OKLCH hue 265, lighter and stronger by
-  tier: `#A1BDF9`, `#7C92C1`, `#667493`. Against the land 9.2, 5.6 and
-  3.7:1; against a dark road (`#2B343D`) 6.7, 4.1 and 2.7:1, so even the
-  lightest tier stands off the street it runs on. The hue is the light
+  tier: `#90AAE1`, `#7D92BE`, `#5D6C89`. Against the land 7.9, 5.9 and
+  3.5:1; against a dark road (`#131A25`) 7.5, 5.6 and 3.3:1, so even the
+  quietest tier stands off the street it runs on. In the light the same
+  steps are `#405990`, `#556B9A`, `#6D7D9F`: against the land 6.2, 4.8 and
+  3.7:1; against a light road (`#E9E6E0`) 5.5, 4.3 and 3.3:1. Every tier,
+  in the bus blue and in the express rose and airport indigo drawn the same
+  way, stands at least 3:1 against both the land and a road in both themes
+  (#585, replacing the quiet step's 2.4:1 light and 2.8:1 dark against the
+  land, under which route 120 at #13/39.9146/-105.020 read as its road, old
+  #34; `test/bus-tier-contrast.test.mjs` asserts it), and each step still
+  stands at least a quarter again above the one below, so the quiet step
+  gained contrast without joining the frequent ones. The one-pixel hairline
+  the opening sheets draw the quiet step in stays nearer the land, as
+  before: there it is the whole outer street grid. The hue is the light
   theme's navy ink (hue 251) turned a little toward violet, so the two
   themes' buses are one family, and it sits in the widest gap between rail
   colors: the A's sky blue is 226 and the E's purple, lifted, 303. It is not
   amber (Live) or green (parks). Frequent buses are no longer brighter than
-  the rail lines (lightness 0.80, where the A is 0.76 and the G 0.81), so
+  the rail lines (dark lightness 0.74, where the A is 0.76 and the G 0.81), so
   rail still leads. Roads keep their dark gray and draw under every bus line,
   and a highway shield gives way to any bus line drawn ("Basemap").
 - **Rail colors still come from RTD's data.** In dark, a line whose official
@@ -3161,7 +3189,8 @@ Live is off. Where the map opens is the first of these that applies:
 1. **A shared link** opens on what it shares, and nothing moves it.
 2. **Your location, if the browser already allows it.** The map opens on
    you at zoom 13.5 (about a 20-minute walk each way), with your blue dot.
-   The bus lines around you carry no numbers yet (see "Bus routes",
+   The bus lines around you are numbered from zoom 12, so at 13.5 they
+   already carry their routes beside the street (see "Bus routes",
    "Numbers"). The page never asks for your location
    on load: it checks the permission, and only an existing "allowed" counts.
    If you've started using the map before the position arrives, or you're
@@ -3208,7 +3237,7 @@ Without a card or a caption, the first screen answers:
 
 - **What the network is:** every line in view, drawn by how often it comes.
 - **What each line is:** rail letters along the lines. Bus lines are not
-  numbered yet (see "Bus routes", "Numbers").
+  numbered at this zoom (from 12 they are; see "Bus routes", "Numbers").
 - **Where the stations are, and what they're called.**
 - **Where things are:** city and town names, kept quiet and off the lines.
 - **That there's more:** the "Whole network" button.
