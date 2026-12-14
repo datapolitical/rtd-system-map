@@ -8,10 +8,13 @@ matrix](COVERAGE.md) and [command catalogue](COMMANDS.md) are kept in step
 with the code by `npm test` and `npm run check:operate`.
 
 This is the operating layer for issue #314. The research inventory, sources
-and gaps are [INVENTORY.md](INVENTORY.md); the fault-class catalogue is
-[qa/rules/fault-classes.md](../rules/fault-classes.md); the rule registry is
-[qa/rules/rules.md](../rules/rules.md); the evaluation scope and calibration
-rules are [docs/evaluation.md](../../docs/evaluation.md).
+and gaps are [INVENTORY.md](INVENTORY.md); the 39-class research catalogue
+(F01–F39, with per-class checks, recall evidence and ranked gaps) is
+[qa/314-coverage/REPORT.md](../314-coverage/REPORT.md), consolidated into
+this branch from PR #652 with its counts updated to the runs below; the
+fault-class taxonomy is [qa/rules/fault-classes.md](../rules/fault-classes.md);
+the rule registry is [qa/rules/rules.md](../rules/rules.md); the evaluation
+scope and calibration rules are [docs/evaluation.md](../../docs/evaluation.md).
 
 ## Start with the question
 
@@ -139,6 +142,12 @@ are findings, not confirmed faults. Not run: browser screen/plant grid, Live
 pixels (#591), cross-zoom confirmation (#310), journeys, interaction on a
 real GPU (#159), physical device/assistive technology, and human review; no
 captures were read.
+
+The [39-class catalogue](../314-coverage/REPORT.md) carries the same
+2026-12-14 numbers (67 baseline faults, 23 data pins, 18 of 34 recall pairs,
+29/53 and 36/53 plants) in its §1.3 and per-class verdicts; where the fresh
+runs or the committed #590/#591/#592/#593 evidence supersede its original
+`527bbfa` verdicts, the catalogue says so in place.
 
 ## Keeping this page true
 

@@ -8,11 +8,14 @@ drift from the checks.
 
 The inventory is **extensible, not exhaustive**. It was assembled by reading
 the project catalog rather than by re-running a web survey on this runner.
-That is a limitation, recorded below. The newer 39-class catalogue produced by
-the prior #314 coverage job is on open PR #652 (`qa/314-coverage/REPORT.md`);
-this branch does not duplicate that file. What it adds is the operating
-process, the machine-checked matrix and the gap list that the catalogue itself
-says the issue still needs.
+That is a limitation, recorded below. The 39-class research catalogue
+produced by the prior #314 coverage job (PR #652) is consolidated in this
+branch at [qa/314-coverage/REPORT.md](../314-coverage/REPORT.md), with its
+counts updated to the fresh runs in [README.md](README.md) (67 baseline
+faults, 23 data pins); this inventory and the operating process around it
+are its companions, not a duplicate. What they add is the operating
+process, the machine-checked matrix and the gap list that the catalogue
+itself says the issue still needs.
 
 ## Sources read, and how each is dated
 
@@ -29,7 +32,7 @@ says the issue still needs.
 | [qa/recall/README.md](../recall/README.md) | Historical Classic recall against 58 finds and planted faults | Frozen fixtures only; a regression ratchet, not current acceptance |
 | [qa/screen/README.md](../screen/README.md) | Current map by rendered phone pixels, pins, plants, triage | Current suite (started 2026-12-11) |
 | [qa/602-coverage/](../602-coverage/) | Whole-district pixel-coverage records | Two 2026-W51/W52 runs; shows sampling, not proof |
-| Issues #114, #159, #248, #310, #591, #594, #602; PR #652 | Reported faults, plans, and the prior catalogue | Read in full where public; #310 and #602 are closed, #159/#248/#591/#594 open |
+| Issues #114, #159, #248, #310, #591, #594, #602; PR #652 | Reported faults, plans, and the prior catalogue | Read in full where public; #310 and #602 are closed, #159/#248/#591/#594 open; the PR #652 catalogue is now in-branch at [qa/314-coverage/REPORT.md](../314-coverage/REPORT.md), counts updated |
 | [qa/rules/fault-classes.md](../rules/fault-classes.md) A-K | Prior project catalogue of fault classes | Cross-referenced in [COVERAGE.md](COVERAGE.md) |
 
 **Version boundary.** Historical Classic work (`qa/drawn`, `qa/lib`,
@@ -79,7 +82,7 @@ the limit each group still leaves.
 | Class | Why it was easy to miss | Where it is now |
 |---|---|---|
 | Drawn weight/tier vs feed headway | Build maths was unit-tested; nothing compared the shipped sheet to the feed | `qa/frequency.mjs` (#590) and the registry frequency classes |
-| Live/Go rendered position, heading and alert marks | The screen grid captures with Live off | `qa/screen/live.mjs`; #591 open for the committed fake-feed/plant/pin set |
+| Live/Go rendered position, heading and alert marks | The weekly screen grid captures with Live off | `qa/screen/live.mjs` on the committed recorded feed, with plants and the 524 pin (#591, `qa/591-live-pixels/`); still a separate manual set, not in the weekly grid |
 | Judgment: hierarchy, unexplained styles, unreadable Live state | No deterministic rule existed; only the sampled model look | Gap in [COVERAGE.md](COVERAGE.md); #594 |
 | Cross-zoom corridor/terminal/label contradictions | Candidates, with no single truth source | `qa/cross-zoom/`; confirmation gap, #310 closed |
 | Whole-district pixel coverage | Pixel checks are budget/seed samples, not a sweep | Coverage records in `qa/602-coverage/`; sampling remains a limit |
