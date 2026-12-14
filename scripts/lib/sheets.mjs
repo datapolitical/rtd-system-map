@@ -515,12 +515,12 @@ export function rounded(path, radius) {
   // A sharp turn stays where the path turns (#516): averaging across it cuts
   // the corner inside the street — over ±7 px at zoom 14 that is metres off
   // the road a bus turns at, and a tight multi-point turn farther. A point
-  // whose way in and way out (3 px each side) turn by more than 60° is held,
+  // whose way in and way out (5 px each side) turn by more than 60° is held,
   // and each stretch between held points is averaged on its own, ends pinned.
   const held = [0];
-  for (let i = 3; i < pts.length - 3; i++) {
-    const u = [pts[i][0] - pts[i - 3][0], pts[i][1] - pts[i - 3][1]];
-    const v = [pts[i + 3][0] - pts[i][0], pts[i + 3][1] - pts[i][1]];
+  for (let i = 5; i < pts.length - 5; i++) {
+    const u = [pts[i][0] - pts[i - 5][0], pts[i][1] - pts[i - 5][1]];
+    const v = [pts[i + 5][0] - pts[i][0], pts[i + 5][1] - pts[i][1]];
     const lu = Math.hypot(u[0], u[1]);
     const lv = Math.hypot(v[0], v[1]);
     if (lu && lv && (u[0] * v[0] + u[1] * v[1]) / (lu * lv) < 0.5) held.push(i);
