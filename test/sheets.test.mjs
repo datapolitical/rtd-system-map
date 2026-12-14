@@ -1276,6 +1276,25 @@ test('a street that turns at a corner turns as a pen would: the bend is rounded,
   assert.equal(c.path.length, 2);
 });
 
+test('on sheet 3 a corner is rounded on the ground, not most of a block: the curve stays off the corner by metres, not pixels (#516)', () => {
+  // The filleted fixture above, drawn on the zoom-14 sheet: 6 px of turn radius is
+  // ~44 m of street there, so the curve left the corner far behind and the line cut
+  // diagonally across the junction. Capped at busCornerMetres the cut stays small.
+  const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 2, hw: 15, zoom: 'far' }, coords);
+  const data = { routes: all([]), stations: all([]), terminals: null, streets: all([
+    street('1', [at3(0, 0), at3(100, 0)]), street('1', [at3(100, 0), at3(140, -20)]), street('2', [at3(100, 0), at3(100, 100)]),
+  ]) };
+  const bus = drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus' && f.geometry.type === 'LineString');
+  assert.ok(bus.length, 'the streets are drawn');
+  const arms = [[[0, 0], [100, 0]], [[100, 0], [140, -20]]];
+  let worst = 0;
+  for (const f of bus) for (const c of f.geometry.coordinates) {
+    const p = toPx(c, near.zoom).map((v, i) => v - origin3[i]);
+    worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
+  }
+  assert.ok(worst < 1.8, `drawn line strays ${worst.toFixed(2)} px off its streets at the corner (uncapped it is over 2 px)`);
+});
+
 test("a turnaround's bow is drawn in one sweep: no bulge or pinch from the route data", () => {
   // A straight way back between two corners, and a bow out that bulges and pinches.
   const bow = [[0, 0], [-10, -20], [5, -45], [-5, -60], [20, -80], [60, -85], [100, 0]];
