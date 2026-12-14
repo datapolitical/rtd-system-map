@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
-import { sheetStyle } from '../public/js/sheets/style.js';
+import { sheetStyle, SHEETS, HIGHEST } from '../public/js/sheets/style.js';
 import { withLandmarks, landmarkLayers, landmarkSource, directionLayer, DIRECTION_MARK } from '../public/js/sheets/zoomin.js';
 
 const C = { ground: '#000000' };
@@ -32,18 +32,26 @@ test('the street-level styles are valid in both themes and read the landmarks th
     assert.deepEqual(name('bus-street-3.5').layout['text-font'], ['Overpass Bold']);
     assert.ok(style.layers.some((l) => l.id === 'stop-direction-4'));
     style.sources.landmarks = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
-    style.layers.unshift(...landmarkLayers(C, theme));
+    style.layers.unshift(...landmarkLayers(C, theme, SHEETS.at(-1).zoom));
     assert.deepEqual(validateStyleMin(style), []);
   }
   assert.match(landmarkSource().data, /\/data\/landmarks\.geojson$/);
 });
 
-test('landmarks come in best served first: tier 1 from zoom 15, 2 from 16, 3 from 17', () => {
-  assert.deepEqual(landmarkLayers(C, 'light').map((l) => [l.filter[2], l.minzoom]), [[1, 15], [2, 16], [3, 17]]);
+test('landmarks come in best served first: tier 1 from zoom 15, 2 from 16, 3 from the deepest sheet (16), never past the map\'s maxZoom', () => {
+  const deepest = SHEETS.at(-1).zoom;
+  assert.deepEqual(landmarkLayers(C, 'light', deepest).map((l) => [l.filter[2], l.minzoom]), [[1, 15], [2, 16], [3, 16]]);
+  // #160 (z16+ review): tier 3 was gated at 17 while the map stops at HIGHEST (16.6), so those
+  // landmarks could never appear. Every landmark tier must open at or below the deepest zoom.
+  for (const l of landmarkLayers(C, 'light', deepest)) assert.ok(l.minzoom <= HIGHEST, `${l.id} minzoom ${l.minzoom} <= maxZoom ${HIGHEST}`);
+  // and the page's own wiring (main.js mapStyle) passes the same deepest sheet zoom:
+  // withLandmarks without it must not silently reintroduce an unreachable gate.
+  assert.ok(withLandmarks(sheetStyle('light', [], [], { continuous: true }), C, 'light', deepest)
+    .layers.filter((l) => /^landmark-\d+$/.test(l.id)).every((l) => l.minzoom <= HIGHEST));
 });
 
 test('landmark layers come before every other symbol layer, so they are placed last and give way', () => {
-  const style = withLandmarks(sheetStyle('dark', [], [], { continuous: true }), C, 'dark');
+  const style = withLandmarks(sheetStyle('dark', [], [], { continuous: true }), C, 'dark', SHEETS.at(-1).zoom);
   const at = (id) => style.layers.findIndex((l) => l.id === id);
   assert.equal(style.sources.landmarks.type, 'geojson');
   const own = (l) => l.id.startsWith('landmark-') || l.id.startsWith('keep-off-landmark-');
@@ -51,7 +59,7 @@ test('landmark layers come before every other symbol layer, so they are placed l
 });
 
 test('landmark names keep off the express, the airport buses and the frequent lines, and only landmarks give way to those marks', () => {
-  const style = withLandmarks(sheetStyle('dark', [], [], { continuous: true }), C, 'dark');
+  const style = withLandmarks(sheetStyle('dark', [], [], { continuous: true }), C, 'dark', SHEETS.at(-1).zoom);
   const keep = style.layers.filter((l) => l.id.startsWith('keep-off-landmark-'));
   // drawn from the drawing that serves zoom 15, for the express and airport lines as well as the frequent classes
   assert.deepEqual(keep.map((l) => l.id), ['keep-off-landmark-3.5', 'keep-off-landmark-4']);

@@ -34,15 +34,17 @@ export function directionLayer(c, theme, layer, kind) {
 
 // Landmarks, RTD's own list (public/data/landmarks.geojson, scripts/lib/landmarks.mjs: the ones the map
 // does not already name, each with a `tier` by how many buses serve it): names only, in a warm italic,
-// the best served from zoom 15, the next from 16, the rest from 17. Their layers come before every
+// the best served from zoom 15, the next from 16, the rest from the deepest drawing
+// (`deepestZoom`, the sheet's own zoom: the map's maxZoom is that plus the 0.6 the page allows past the last sheet,
+// so a tier gated above it would never show at all, #160). Their layers come before every
 // other symbol layer, and the map places symbols last layer first, so a landmark's name is placed
 // after every station, stop, street and line name and is the one that gives way.
 const LANDMARK_INK = { dark: '#cdb88c', light: '#7a5a1c' };
 export function landmarkSource() {
   return { type: 'geojson', data: new URL('../../data/landmarks.geojson', import.meta.url).href };
 }
-export function landmarkLayers(c, theme) {
-  return [[1, 15], [2, 16], [3, 17]].map(([tier, minzoom]) => ({
+export function landmarkLayers(c, theme, deepestZoom) {
+  return [[1, 15], [2, 16], [3, deepestZoom]].map(([tier, minzoom]) => ({
     id: `landmark-${tier}`, type: 'symbol', source: 'landmarks', minzoom, filter: ['==', ['get', 'tier'], tier],
     layout: { 'text-field': ['get', 'name'], 'text-font': FONT.italic, 'text-size': 11.5, 'text-max-width': 7, 'text-padding': 2,
       // Tries the point itself, then each side of it, up to 2.4 ems off (DESIGN.md allows a name 3.4 ems), before giving the name up.
@@ -59,10 +61,10 @@ export const LANDMARK_KEEP_OFF = 'keep-off-landmark';
  * first, so a landmark is placed after every name and mark, and after the bus lines' marks, which
  * block nothing else.
  */
-export function withLandmarks(style, c, theme) {
+export function withLandmarks(style, c, theme, deepestZoom) {
   const keep = style.layers.filter((l) => l.id.startsWith(`${LANDMARK_KEEP_OFF}-`));
   style.layers = style.layers.filter((l) => !keep.includes(l));
   style.sources.landmarks = landmarkSource();
-  style.layers.splice(Math.max(0, style.layers.findIndex((l) => l.type === 'symbol')), 0, ...landmarkLayers(c, theme), ...keep);
+  style.layers.splice(Math.max(0, style.layers.findIndex((l) => l.type === 'symbol')), 0, ...landmarkLayers(c, theme, deepestZoom), ...keep);
   return style;
 }
