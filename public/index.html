@@ -593,7 +593,18 @@
         p = fetch(url, { headers: { range } }).then(async (r) => {
           if (!r.ok && r.status !== 206) return null;
           const buf = await r.arrayBuffer();
-          return buf.byteLength ? buf : null;
+          if (!buf.byteLength) return null;
+          // A whole-file answer (200 to a range request: Cloudflare Pages by design, and a
+          // cold edge until the file is cached there, #694): take the requested slice out
+          // of the body instead of handing the whole archive on as the slice.
+          if (r.status === 200) {
+            const m = /bytes=(\d+)-(\d*)/.exec(range);
+            if (m) {
+              const slice = buf.slice(Number(m[1]), m[2] ? Number(m[2]) + 1 : undefined);
+              return slice.byteLength ? slice : null; // past EOF: the 416 a 206 host would have sent
+            }
+          }
+          return buf;
         }, () => null);
         warmed.set(key, p);
       }
@@ -652,7 +663,7 @@
           if (!dirBuf) return;
           const raw = await infl(dirBuf, intComp);
           // PMTiles directory: counts, tile-id deltas, runLengths, lengths, offsets (varints).
-          const rd = (buf, at) => { let v = 0, sh = 0, i = at; for (;;) { const b = buf[i++]; v += (b & 127) * 2 ** sh; if (b < 128) return [v, i]; sh += 7; } };
+          const rd = (buf, at) => { let v = 0, sh = 0, i = at; for (;;) { const b = buf[i++]; if (b === undefined) throw new Error('directory runs past its bytes'); v += (b & 127) * 2 ** sh; if (b < 128) return [v, i]; sh += 7; } };
           const u8 = new Uint8Array(raw);
           let [count, pos] = rd(u8, 0);
           const ids = [], runs = [], lens = [], offs = [];

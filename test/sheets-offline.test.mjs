@@ -43,6 +43,13 @@ function worker(site = {}, { offline = false } = {}) {
       fetched.push(path);
       if (state.offline) throw new Error('offline');
       if (!(path in state.site)) return new Response('missing', { status: 404 });
+      const range = request.headers?.get?.('range');
+      if (range && state.range206) {
+        const m = /bytes=(\d+)-(\d*)/.exec(range);
+        const body = state.site[path];
+        const slice = body.slice(Number(m[1]), m[2] ? Number(m[2]) + 1 : undefined);
+        return new Response(slice, { status: 206, headers: { 'content-range': `bytes ${m[1]}-${Number(m[1]) + slice.length - 1}/${body.length}`, etag: `"${body}"` } });
+      }
       return new Response(state.site[path], { status: 200, headers: { etag: `"${state.site[path]}"` } });
     },
     caches: { open: async (n) => open(n), keys: async () => [...stores.keys()], delete: async (n) => { if (state.deleteGate) await state.deleteGate; stores.delete(n); } },
@@ -58,6 +65,13 @@ function worker(site = {}, { offline = false } = {}) {
       events.get('fetch')({ request, clientId, resultingClientId: navigate ? clientId : undefined,
         respondWith: (p) => { answer = p; }, waitUntil: (p) => background.push(p) });
       return answer && (await answer).text();
+    },
+    async askRange(path, range) {
+      const request = new Request(`${ORIGIN}${path}`, { headers: { range } });
+      let answer;
+      events.get('fetch')({ request, clientId: 'tab', respondWith: (p) => { answer = p; }, waitUntil: (p) => background.push(p) });
+      const res = answer && (await answer);
+      return { status: res?.status, text: res ? await res.text() : null, rangeHeader: res?.headers.get('content-range') };
     },
     handled: (path) => { let r; events.get('fetch')({ request: new Request(`${ORIGIN}${path}`), respondWith: () => { r = true; }, waitUntil() {} }); return Boolean(r); },
     async message(data) { events.get('message')({ data, waitUntil: (p) => background.push(p) }); await w.settle(); },
@@ -213,6 +227,71 @@ test('the live relay, the classic map and other pages are left alone', () => {
   assert.equal(w.handled('/api/live.json'), false);
   assert.equal(w.handled('/data/departures/A.json'), true);
   assert.equal(w.handled('/data/live-groups.json'), true, 'Live ids belong to the same cached generation as their tiles');
+});
+
+test('a range request answered with the whole file is sliced to 206 and cached (#694)', async () => {
+  // Cloudflare Pages answers range requests with 200 and the whole file (its docs say so; a
+  // cold edge on the custom domain does the same, a warm one answers 206). The worker must
+  // slice the range out itself: the page asked for bytes 2-5, never for the file. Without
+  // the slicing the whole archive reached the PMTiles reader as if it were the slice, the
+  // directory parsed as garbage, and a post-deploy return visit stayed on Loading… (#694).
+  const w = worker({ '/tiles/a-123.pmtiles': '0123456789abcdef' });
+  const first = await w.askRange('/tiles/a-123.pmtiles', 'bytes=2-5');
+  assert.equal(first.status, 206);
+  assert.equal(first.text, '2345');
+  assert.equal(first.rangeHeader, 'bytes 2-5/16');
+  w.state.offline = true; // a repeat visit is answered from the range cache, no network
+  const second = await w.askRange('/tiles/a-123.pmtiles', 'bytes=2-5');
+  assert.equal(second.status, 206);
+  assert.equal(second.text, '2345');
+});
+
+test('a 206 range answer is cached and replayed (#694)', async () => {
+  const w = worker({ '/tiles/a-123.pmtiles': '0123456789abcdef' });
+  w.state.range206 = true;
+  const first = await w.askRange('/tiles/a-123.pmtiles', 'bytes=4-9');
+  assert.equal(first.status, 206);
+  assert.equal(first.text, '456789');
+  w.state.offline = true;
+  assert.equal((await w.askRange('/tiles/a-123.pmtiles', 'bytes=4-9')).text, '456789');
+});
+
+test('a whole-file range answer truncated at EOF replays with the clamped end (#694 review)', async () => {
+  const w = worker({ '/tiles/a-123.pmtiles': '0123456789abcdef' });
+  const first = await w.askRange('/tiles/a-123.pmtiles', 'bytes=14-100');
+  assert.equal(first.status, 206);
+  assert.equal(first.text, 'ef');
+  assert.equal(first.rangeHeader, 'bytes 14-15/16');
+  const open = await w.askRange('/tiles/a-123.pmtiles', 'bytes=14-');
+  assert.equal(open.text, 'ef');
+  assert.equal(open.rangeHeader, 'bytes 14-15/16');
+  w.state.offline = true; // replays come from the range cache below
+  const replay = await w.askRange('/tiles/a-123.pmtiles', 'bytes=14-100');
+  assert.equal(replay.status, 206);
+  assert.equal(replay.text, 'ef');
+  assert.equal(replay.rangeHeader, 'bytes 14-15/16', 'replay must not claim bytes past EOF');
+  const openReplay = await w.askRange('/tiles/a-123.pmtiles', 'bytes=14-');
+  assert.equal(openReplay.rangeHeader, 'bytes 14-15/16', 'open-ended replay ends at the last cached byte, not at its length');
+});
+
+test('a whole-file range answer past EOF (or reversed) is 416 and not cached (#694 review)', async () => {
+  const w = worker({ '/tiles/a-123.pmtiles': '0123456789abcdef' });
+  const past = await w.askRange('/tiles/a-123.pmtiles', 'bytes=20-25');
+  assert.equal(past.status, 416);
+  assert.equal(past.rangeHeader, 'bytes */16');
+  const reversed = await w.askRange('/tiles/a-123.pmtiles', 'bytes=5-2');
+  assert.equal(reversed.status, 416);
+  assert.equal(reversed.rangeHeader, 'bytes */16');
+  assert.equal(w.stores.get('sheets-pmtiles-ranges-v1')?.size ?? 0, 0, 'nothing cached for an unsatisfiable range');
+});
+
+test('whole-file slices are trimmed from the range cache like 206 slices (#694 review)', async () => {
+  // On a host that answers every range with 200 (Cloudflare Pages itself), every slice
+  // arrives through the whole-file path; it must be bounded like the 206 path (600).
+  const w = worker({ '/tiles/a-123.pmtiles': 'x'.repeat(1000) });
+  for (let i = 0; i < 700; i++) await w.askRange('/tiles/a-123.pmtiles', `bytes=${i}-${i}`);
+  const ranges = w.stores.get('sheets-pmtiles-ranges-v1');
+  assert.ok(ranges && ranges.size <= 600, `range cache bounded at 600, holds ${ranges?.size}`);
 });
 
 test('the PMTiles archive manifest is available offline', async () => {
