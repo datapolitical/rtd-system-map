@@ -39,6 +39,22 @@ export function liveLink(f, origin = '') {
   return /^https?:/.test(l) ? l : `${origin.replace(/\/$/, '')}${l}`;
 }
 
+/** Measured-vs-drawn denominators by kind, in the summary's own words. Pure. */
+export function scopeText(sc) {
+  if (!sc) return '';
+  const one = (o) => Object.entries(o).sort((a, b) => a[0].localeCompare(b[0])).map(([k, b]) => `${k} ${b.measured}/${b.drawn}`).join(', ');
+  return `labels: ${one(sc.labels)}${Object.keys(sc.marks).length ? `; marks: ${one(sc.marks)}` : ''}${Object.keys(sc.lines).length ? `; lines: ${one(sc.lines)}` : ''}. ${sc.note}`;
+}
+
+/** A coverage record as one sentence: what was measured, and that it is a sample. Pure. */
+export function coverageText(cov) {
+  if (!cov) return '';
+  const es = cov.drawings ?? [];
+  const sum = (f) => es.reduce((n, e) => n + f(e), 0);
+  const stTotal = Math.max(0, ...es.map((e) => e.stations.total)), stMost = Math.max(0, ...es.map((e) => e.stations.measured));
+  return `seed ${cov.seed}, ${es.length} records (drawing and theme): cells ${sum((e) => e.cells.measured)} of ${sum((e) => e.cells.total)}, stations up to ${stMost} of ${stTotal} in one drawing, labels ${sum((e) => e.labels.measured)} of ${sum((e) => e.labels.drawn)}, pins ${cov.pins?.measured ?? 0} of ${cov.pins?.total ?? 0}. A sample of the district, not a whole-network claim; coverage.json has each record.`;
+}
+
 const numbers = (m) => Object.entries(m ?? {}).filter(([, v]) => v != null && typeof v !== 'object').map(([k, v]) => `${k} ${typeof v === 'number' ? Math.round(v * 1000) / 1000 : v}`).join(', ')
   + Object.entries(m ?? {}).filter(([, v]) => v && typeof v === 'object' && !Array.isArray(v)).map(([k, v]) => `; ${k} ${Object.entries(v).map(([a, b]) => `${a} ${typeof b === 'number' ? Math.round(b * 100) / 100 : b}`).join(' ')}`).join('');
 
@@ -78,7 +94,7 @@ export async function buildReport(run, { rates = {}, calls = null, origin = proc
     return { error: true, html: `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Screen checks: no report</title><style>${CSS}</style><div class=err><h1>No report: ${esc(why)}</h1><p>This run folder holds no captures, so nothing was looked at. An empty report would read as "no faults"; it is an error instead.</p><p class=n>${esc(run)}</p></div>`, review: null };
   }
   // The weekly model step (look/weekly.mjs) leaves model-report.json in the run folder: its calls, tokens and cost go in the head, its findings in a section.
-  const mr = await readJson(`${run}/model-report.json`);
+  const mr = await readJson(`${run}/model-report.json`), cov = await readJson(`${run}/coverage.json`);
   if (mr?.stats) calls = { calls: mr.stats.calls, input: mr.stats.input, output: mr.stats.output, cost: mr.stats.cost ?? 0, model: mr.model, seconds: mr.seconds };
   const newKeys = new Set(doc.changes?.new ?? []), kinds = orderKinds(doc.findings, newKeys);
   const minutes = Math.round((summary.views ?? []).reduce((s, v) => s + (v.seconds ?? 0), 0) / 6) / 10;
@@ -88,7 +104,10 @@ export async function buildReport(run, { rates = {}, calls = null, origin = proc
     `<h1>Screen checks</h1><p class=dim>${esc(now.toISOString().slice(0, 10))} · set ${esc(summary.set ?? '?')} · arrival ${esc(summary.arrive ?? 'move')}</p>`,
     `<table class=tbl><tr><th>Looked at</th><td>${views} views, ${esc(themes || '-')}, ${minutes} min of capture${calls ? `, ${calls.calls} model calls (${calls.input + calls.output} tokens, cost ${Number(calls.cost ?? 0).toFixed(4)}${calls.model ? `, ${esc(calls.model)}` : ''}${calls.seconds != null ? `, ${calls.seconds} s` : ''})` : ', no model calls in this run (rules only)'}</td></tr>`,
     s ? `<tr><th>Against the pins</th><td>${s.pinsJudged} judged: ${s.found} found, ${s.partly} partly, ${s.missed} missed; ${s.notReproduced} not reproduced here${s.shot ? `. Phone screenshots: ${s.shot.found} found, ${s.shot.partly} partly, ${s.shot.missed} missed` : ''}</td></tr>` : '<tr><th>Against the pins</th><td class=dim>not scored in this run</td></tr>',
-    `<tr><th>Findings</th><td>${doc.summary.total} in all, <b>${doc.summary.faults}</b> faults${doc.changes ? `, ${doc.changes.new.length} new, ${doc.changes.gone.length} gone since the last run` : ''}</td></tr></table>`,
+    `<tr><th>Findings</th><td>${doc.summary.total} in all, <b>${doc.summary.faults}</b> faults${doc.changes ? `, ${doc.changes.new.length} new, ${doc.changes.gone.length} gone since the last run` : ''}</td></tr>`,
+    cov ? `<tr><th>Coverage</th><td>${esc(coverageText(cov))}</td></tr>` : '',
+    doc.scope ? `<tr><th>Measured</th><td>${esc(scopeText(doc.scope))}</td></tr>` : '',
+    `</table>`,
     `<h2>By kind</h2><table class=tbl><tr><th>kind</th><th>faults</th><th>notes</th><th>new</th><th>audit: real</th></tr>${kinds.map((k) => `<tr><td><a href="#k-${esc(k.kind)}">${esc(k.kind)}</a></td><td>${k.faults || ''}</td><td>${k.notes || ''}</td><td>${k.news || ''}</td><td>${rates[k.kind] ? pct(rates[k.kind].real) : '<span class=dim>-</span>'}</td></tr>`).join('')}</table>`,
   ].join('');
   const body = [], items = [];

@@ -1,0 +1,793 @@
+{
+ "version": 1,
+ "made": "2026-12-14T08:35:23.903Z",
+ "seed": "2026-W52",
+ "viewport": "phone-bars",
+ "drawings": [
+  {
+   "key": "0|dark",
+   "drawing": 0,
+   "theme": "dark",
+   "seed": "2026-W52",
+   "viewport": "phone-bars",
+   "views": 9,
+   "cells": {
+    "total": 27,
+    "measured": 3,
+    "share": 0.111,
+    "never": 23,
+    "cumulative": 4,
+    "cumulativeShare": 0.148
+   },
+   "stations": {
+    "total": 77,
+    "measured": 56,
+    "share": 0.727
+   },
+   "labels": {
+    "planned": 17,
+    "measuredPlanned": 8,
+    "share": 0.471,
+    "drawn": 159,
+    "measured": 157,
+    "drawnShare": 0.987,
+    "byKind": {
+     "freeway": {
+      "drawn": 30,
+      "measured": 30
+     },
+     "express-shield": {
+      "drawn": 8,
+      "measured": 8
+     },
+     "place": {
+      "drawn": 31,
+      "measured": 31
+     },
+     "name": {
+      "drawn": 44,
+      "measured": 42
+     },
+     "letter-chip": {
+      "drawn": 46,
+      "measured": 46
+     }
+    }
+   },
+   "pins": {
+    "total": 13,
+    "measured": 13,
+    "share": 1
+   },
+   "zooms": {
+    "bottom": {
+     "total": 5,
+     "measured": 1,
+     "share": 0.2
+    },
+    "middle": {
+     "total": 8,
+     "measured": 1,
+     "share": 0.125
+    },
+    "top": {
+     "total": 14,
+     "measured": 1,
+     "share": 0.071
+    }
+   },
+   "measuredCells": [
+    "bottom|142,159",
+    "middle|220,247",
+    "top|328,367"
+   ],
+   "stationsMeasured": [
+    "1",
+    "119",
+    "121",
+    "122",
+    "124",
+    "125",
+    "126",
+    "127",
+    "128",
+    "130",
+    "175",
+    "177",
+    "179",
+    "180",
+    "181",
+    "182",
+    "183",
+    "184",
+    "2",
+    "210",
+    "218",
+    "219",
+    "220",
+    "221",
+    "222",
+    "223",
+    "224",
+    "226",
+    "227",
+    "228",
+    "229",
+    "230",
+    "231",
+    "233",
+    "235",
+    "236",
+    "237",
+    "248",
+    "250",
+    "251",
+    "252",
+    "253",
+    "254",
+    "255",
+    "256",
+    "32",
+    "34",
+    "43",
+    "60",
+    "61",
+    "63",
+    "64",
+    "65",
+    "66",
+    "7",
+    "89"
+   ],
+   "pinsMeasured": [
+    "p01-8.9",
+    "p01-9.7-ne",
+    "p01-9.7-s",
+    "p01-9.7-w",
+    "p02",
+    "p03-C",
+    "p03-G",
+    "p03-N",
+    "p04",
+    "p05-9.7",
+    "p08-NE",
+    "p09-styles",
+    "p10-control"
+   ]
+  },
+  {
+   "key": "1|dark",
+   "drawing": 1,
+   "theme": "dark",
+   "seed": "2026-W52",
+   "viewport": "phone-bars",
+   "views": 3,
+   "cells": {
+    "total": 75,
+    "measured": 3,
+    "share": 0.04,
+    "never": 70,
+    "cumulative": 5,
+    "cumulativeShare": 0.067
+   },
+   "stations": {
+    "total": 77,
+    "measured": 45,
+    "share": 0.584
+   },
+   "labels": {
+    "planned": 73,
+    "measuredPlanned": 34,
+    "share": 0.466,
+    "drawn": 64,
+    "measured": 63,
+    "drawnShare": 0.984,
+    "byKind": {
+     "freeway": {
+      "drawn": 12,
+      "measured": 11
+     },
+     "express-shield": {
+      "drawn": 2,
+      "measured": 2
+     },
+     "place": {
+      "drawn": 4,
+      "measured": 4
+     },
+     "name": {
+      "drawn": 28,
+      "measured": 28
+     },
+     "letter": {
+      "drawn": 11,
+      "measured": 11
+     },
+     "letter-chip": {
+      "drawn": 7,
+      "measured": 7
+     }
+    }
+   },
+   "pins": {
+    "total": 0,
+    "measured": 0,
+    "share": null
+   },
+   "zooms": {
+    "bottom": {
+     "total": 16,
+     "measured": 1,
+     "share": 0.063
+    },
+    "middle": {
+     "total": 21,
+     "measured": 1,
+     "share": 0.048
+    },
+    "top": {
+     "total": 38,
+     "measured": 1,
+     "share": 0.026
+    }
+   },
+   "measuredCells": [
+    "bottom|339,380",
+    "middle|482,537",
+    "top|658,734"
+   ],
+   "stationsMeasured": [
+    "1",
+    "124",
+    "125",
+    "126",
+    "127",
+    "128",
+    "129",
+    "175",
+    "176",
+    "177",
+    "178",
+    "179",
+    "180",
+    "181",
+    "182",
+    "183",
+    "2",
+    "210",
+    "218",
+    "219",
+    "221",
+    "222",
+    "223",
+    "224",
+    "225",
+    "226",
+    "227",
+    "228",
+    "236",
+    "237",
+    "251",
+    "252",
+    "253",
+    "34",
+    "43",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "64",
+    "65",
+    "66",
+    "7",
+    "89"
+   ],
+   "pinsMeasured": []
+  },
+  {
+   "key": "1.5|dark",
+   "drawing": 1.5,
+   "theme": "dark",
+   "seed": "2026-W52",
+   "viewport": "phone-bars",
+   "views": 8,
+   "cells": {
+    "total": 193,
+    "measured": 3,
+    "share": 0.016,
+    "never": 188,
+    "cumulative": 5,
+    "cumulativeShare": 0.026
+   },
+   "stations": {
+    "total": 77,
+    "measured": 35,
+    "share": 0.455
+   },
+   "labels": {
+    "planned": 116,
+    "measuredPlanned": 31,
+    "share": 0.267,
+    "drawn": 238,
+    "measured": 236,
+    "drawnShare": 0.992,
+    "byKind": {
+     "freeway": {
+      "drawn": 6,
+      "measured": 6
+     },
+     "express-shield": {
+      "drawn": 11,
+      "measured": 11
+     },
+     "place": {
+      "drawn": 7,
+      "measured": 6
+     },
+     "name": {
+      "drawn": 130,
+      "measured": 129
+     },
+     "letter": {
+      "drawn": 42,
+      "measured": 42
+     },
+     "letter-chip": {
+      "drawn": 42,
+      "measured": 42
+     }
+    }
+   },
+   "pins": {
+    "total": 8,
+    "measured": 8,
+    "share": 1
+   },
+   "zooms": {
+    "bottom": {
+     "total": 38,
+     "measured": 1,
+     "share": 0.026
+    },
+    "middle": {
+     "total": 58,
+     "measured": 1,
+     "share": 0.017
+    },
+    "top": {
+     "total": 97,
+     "measured": 1,
+     "share": 0.01
+    }
+   },
+   "measuredCells": [
+    "bottom|679,760",
+    "middle|960,1077",
+    "top|1314,1469"
+   ],
+   "stationsMeasured": [
+    "1",
+    "124",
+    "125",
+    "126",
+    "127",
+    "128",
+    "129",
+    "175",
+    "176",
+    "177",
+    "178",
+    "218",
+    "219",
+    "220",
+    "224",
+    "225",
+    "226",
+    "227",
+    "228",
+    "235",
+    "236",
+    "251",
+    "252",
+    "43",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "64",
+    "65",
+    "66",
+    "86",
+    "87",
+    "89"
+   ],
+   "pinsMeasured": [
+    "p05-cc",
+    "p05-eng",
+    "p05-wm",
+    "p06-11.9",
+    "p07",
+    "p11-yale",
+    "p12-live-switch",
+    "p13-zoom-buttons"
+   ]
+  },
+  {
+   "key": "2|dark",
+   "drawing": 2,
+   "theme": "dark",
+   "seed": "2026-W52",
+   "viewport": "phone-bars",
+   "views": 7,
+   "cells": {
+    "total": 557,
+    "measured": 3,
+    "share": 0.005,
+    "never": 552,
+    "cumulative": 5,
+    "cumulativeShare": 0.009
+   },
+   "stations": {
+    "total": 77,
+    "measured": 15,
+    "share": 0.195
+   },
+   "labels": {
+    "planned": 783,
+    "measuredPlanned": 51,
+    "share": 0.065,
+    "drawn": 236,
+    "measured": 235,
+    "drawnShare": 0.996,
+    "byKind": {
+     "freeway": {
+      "drawn": 8,
+      "measured": 8
+     },
+     "express-shield": {
+      "drawn": 11,
+      "measured": 11
+     },
+     "bus-number": {
+      "drawn": 107,
+      "measured": 107
+     },
+     "name": {
+      "drawn": 48,
+      "measured": 47
+     },
+     "letter": {
+      "drawn": 21,
+      "measured": 21
+     },
+     "letter-chip": {
+      "drawn": 35,
+      "measured": 35
+     },
+     "bus-stack": {
+      "drawn": 3,
+      "measured": 3
+     },
+     "place": {
+      "drawn": 3,
+      "measured": 3
+     }
+    }
+   },
+   "pins": {
+    "total": 4,
+    "measured": 4,
+    "share": 1
+   },
+   "zooms": {
+    "bottom": {
+     "total": 105,
+     "measured": 1,
+     "share": 0.01
+    },
+    "middle": {
+     "total": 172,
+     "measured": 1,
+     "share": 0.006
+    },
+    "top": {
+     "total": 280,
+     "measured": 1,
+     "share": 0.004
+    }
+   },
+   "measuredCells": [
+    "bottom|1358,1521",
+    "middle|1921,2152",
+    "top|2625,2939"
+   ],
+   "stationsMeasured": [
+    "1",
+    "128",
+    "175",
+    "176",
+    "227",
+    "236",
+    "251",
+    "59",
+    "60",
+    "61",
+    "62",
+    "66",
+    "86",
+    "87",
+    "89"
+   ],
+   "pinsMeasured": [
+    "p05-osage",
+    "p06-12.85",
+    "p08-GC",
+    "p09-grid"
+   ]
+  },
+  {
+   "key": "2.5|dark",
+   "drawing": 2.5,
+   "theme": "dark",
+   "seed": "2026-W52",
+   "viewport": "phone-bars",
+   "views": 3,
+   "cells": {
+    "total": 1577,
+    "measured": 3,
+    "share": 0.002,
+    "never": 1572,
+    "cumulative": 5,
+    "cumulativeShare": 0.003
+   },
+   "stations": {
+    "total": 77,
+    "measured": 9,
+    "share": 0.117
+   },
+   "labels": {
+    "planned": 1599,
+    "measuredPlanned": 26,
+    "share": 0.016,
+    "drawn": 37,
+    "measured": 37,
+    "drawnShare": 1,
+    "byKind": {
+     "bus-number": {
+      "drawn": 13,
+      "measured": 13
+     },
+     "place": {
+      "drawn": 1,
+      "measured": 1
+     },
+     "name": {
+      "drawn": 8,
+      "measured": 8
+     },
+     "letter": {
+      "drawn": 8,
+      "measured": 8
+     },
+     "letter-chip": {
+      "drawn": 7,
+      "measured": 7
+     }
+    }
+   },
+   "pins": {
+    "total": 1,
+    "measured": 1,
+    "share": 1
+   },
+   "zooms": {
+    "bottom": {
+     "total": 295,
+     "measured": 1,
+     "share": 0.003
+    },
+    "middle": {
+     "total": 505,
+     "measured": 1,
+     "share": 0.002
+    },
+    "top": {
+     "total": 777,
+     "measured": 1,
+     "share": 0.001
+    }
+   },
+   "measuredCells": [
+    "bottom|2716,3042",
+    "middle|3848,4309",
+    "top|5257,5886"
+   ],
+   "stationsMeasured": [
+    "119",
+    "122",
+    "175",
+    "176",
+    "59",
+    "66",
+    "86",
+    "87",
+    "89"
+   ],
+   "pinsMeasured": [
+    "p14-rotated"
+   ]
+  },
+  {
+   "key": "3|dark",
+   "drawing": 3,
+   "theme": "dark",
+   "seed": "2026-W52",
+   "viewport": "phone-bars",
+   "views": 0,
+   "cells": {
+    "total": 4322,
+    "measured": 0,
+    "share": 0,
+    "never": 4322,
+    "cumulative": 0,
+    "cumulativeShare": 0
+   },
+   "stations": {
+    "total": 77,
+    "measured": 0,
+    "share": 0
+   },
+   "labels": {
+    "planned": 3380,
+    "measuredPlanned": 0,
+    "share": 0,
+    "drawn": 0,
+    "measured": 0,
+    "drawnShare": null,
+    "byKind": {}
+   },
+   "pins": {
+    "total": 0,
+    "measured": 0,
+    "share": null
+   },
+   "zooms": {
+    "bottom": {
+     "total": 824,
+     "measured": 0,
+     "share": 0
+    },
+    "middle": {
+     "total": 1388,
+     "measured": 0,
+     "share": 0
+    },
+    "top": {
+     "total": 2110,
+     "measured": 0,
+     "share": 0
+    }
+   },
+   "measuredCells": [],
+   "stationsMeasured": [],
+   "pinsMeasured": []
+  },
+  {
+   "key": "3.5|dark",
+   "drawing": 3.5,
+   "theme": "dark",
+   "seed": "2026-W52",
+   "viewport": "phone-bars",
+   "views": 0,
+   "cells": {
+    "total": 10624,
+    "measured": 0,
+    "share": 0,
+    "never": 10624,
+    "cumulative": 0,
+    "cumulativeShare": 0
+   },
+   "stations": {
+    "total": 77,
+    "measured": 0,
+    "share": 0
+   },
+   "labels": {
+    "planned": 6316,
+    "measuredPlanned": 0,
+    "share": 0,
+    "drawn": 0,
+    "measured": 0,
+    "drawnShare": null,
+    "byKind": {}
+   },
+   "pins": {
+    "total": 0,
+    "measured": 0,
+    "share": null
+   },
+   "zooms": {
+    "bottom": {
+     "total": 2200,
+     "measured": 0,
+     "share": 0
+    },
+    "middle": {
+     "total": 3445,
+     "measured": 0,
+     "share": 0
+    },
+    "top": {
+     "total": 4979,
+     "measured": 0,
+     "share": 0
+    }
+   },
+   "measuredCells": [],
+   "stationsMeasured": [],
+   "pinsMeasured": []
+  },
+  {
+   "key": "4|dark",
+   "drawing": 4,
+   "theme": "dark",
+   "seed": "2026-W52",
+   "viewport": "phone-bars",
+   "views": 0,
+   "cells": {
+    "total": 20007,
+    "measured": 0,
+    "share": 0,
+    "never": 20007,
+    "cumulative": 0,
+    "cumulativeShare": 0
+   },
+   "stations": {
+    "total": 77,
+    "measured": 0,
+    "share": 0
+   },
+   "labels": {
+    "planned": 12635,
+    "measuredPlanned": 0,
+    "share": 0,
+    "drawn": 0,
+    "measured": 0,
+    "drawnShare": null,
+    "byKind": {}
+   },
+   "pins": {
+    "total": 0,
+    "measured": 0,
+    "share": null
+   },
+   "zooms": {
+    "bottom": {
+     "total": 5257,
+     "measured": 0,
+     "share": 0
+    },
+    "middle": {
+     "total": 6683,
+     "measured": 0,
+     "share": 0
+    },
+    "top": {
+     "total": 8067,
+     "measured": 0,
+     "share": 0
+    }
+   },
+   "measuredCells": [],
+   "stationsMeasured": [],
+   "pinsMeasured": []
+  }
+ ],
+ "pins": {
+  "total": 26,
+  "measured": 26,
+  "share": 1
+ }
+}
