@@ -1,5 +1,5 @@
 // The vehicle viewer's connection. Stop-card predictions keep their own watcher.
-import { SCHEMA } from './realtime.js';
+import { SCHEMA, applyMessage } from './realtime.js';
 import { QUIET_MS } from './live-state.js';
 
 export function liveFeed(url, { changed = () => {}, Socket = globalThis.WebSocket, clock = Date.now, later = setTimeout, cancel = clearTimeout, random = Math.random } = {}) {
@@ -33,14 +33,23 @@ export function liveFeed(url, { changed = () => {}, Socket = globalThis.WebSocke
         let m;
         try { m = JSON.parse(e.data); } catch { incompatible = true; changed(); return; }
         const state = m?.kind === 'snapshot' || m?.kind === 'update';
+        const badRows = (xs) => !Array.isArray(xs) || !xs.every(Array.isArray);
         if (m?.v !== SCHEMA || !Number.isFinite(m.at) || (!state && m.kind !== 'tick') ||
-            (state && m.vehicles != null && (!(m.vehicles.at > 0) || !Array.isArray(m.vehicles.list) || !m.vehicles.list.every(Array.isArray)))) {
+            (state && m.kind === 'snapshot' && m.vehicles != null && (!(m.vehicles.at > 0) || badRows(m.vehicles.list))) ||
+            (m.kind === 'update' && (badRows(m.changed ?? []) || (m.gone != null && !Array.isArray(m.gone))))) {
           incompatible = true;
           changed();
           return;
         }
         heard = clock();
-        if (state) latest = m;
+        if (state) {
+          const applied = applyMessage(latest, m);
+          if (!applied) { // seq gap / delta before any snapshot: reconnect; the relay snapshots on connect (#544)
+            try { s.close(1000); } catch { /* closed() resyncs */ }
+            return;
+          }
+          latest = applied;
+        }
         failed = false;
         incompatible = false;
         attempts = 0;

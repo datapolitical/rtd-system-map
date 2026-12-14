@@ -10,7 +10,7 @@
 //   npx wrangler deploy --config live/wrangler.toml
 
 import { DurableObject } from 'cloudflare:workers';
-import { POLL_MS, VEHICLE_POLL_MS, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
+import { POLL_MS, VEHICLE_POLL_MS, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
 import { chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
@@ -138,7 +138,10 @@ export class LiveRoom extends DurableObject {
     // Stored before anyone sees it, so a viewer connecting now can't get a
     // snapshot older than the update everyone else just got.
     await this.ctx.storage.put(STATE_KEY, next);
-    const text = JSON.stringify(next.seq !== state.seq ? message(next, 'update') : tick(next));
+    // Deltas only (#544): changed vehicles + changed alerts. A full snapshot
+    // every 30 seqs (and on connect) bounds any drift; a seq gap resyncs too.
+    const text = JSON.stringify(next.seq === state.seq ? tick(next)
+      : next.seq % 30 === 0 ? message(next, 'snapshot') : deltaMessage(state, next));
     for (const socket of viewers) {
       try {
         socket.send(text);

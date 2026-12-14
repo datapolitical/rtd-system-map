@@ -66,7 +66,7 @@ async function lifecycle(t, indexState = 'available') {
   // at addLayer and then on every frame, and no vehicles ever draw from a ?mode=live link.
   assert.equal(live.styleParts('light'), null, 'no style parts before the source is installed');
   const at = Math.floor(Date.now() / 1000);
-  socket.onmessage({ data: JSON.stringify({ v: 1, kind: 'snapshot', at: at * 1000, vehicles: { at, list: [['v', 'X', 't', 0, -105, 40, 90, at]] } }) });
+  socket.onmessage({ data: JSON.stringify({ v: 2, kind: 'snapshot', seq: 1, at: at * 1000, vehicles: { at, list: [['v', 'X', 't', 0, -105, 40, 90, at]] } }) });
   assert.equal(status.textContent, 'Loading live positions…', 'a fresh feed does not claim vehicles are drawn before the layer is ready');
   map.emit('idle');
   const source = () => map.getSource('live-vehicles');
@@ -76,7 +76,7 @@ async function lifecycle(t, indexState = 'available') {
   // #485: an ordinary position update must not serialize the entire style (including
   // the large live route expressions), or rewrite any unchanged route paint.
   const styleReads = map.styleReads, paintWrites = map.paintWrites;
-  socket.onmessage({ data: JSON.stringify({ v: 1, kind: 'update', at: (at + 1) * 1000, vehicles: { at: at + 1, list: [['v', 'X', 'next-trip', 0, -105, 40.002, 90, at + 1]] } }) });
+  socket.onmessage({ data: JSON.stringify({ v: 2, kind: 'update', seq: 2, at: (at + 1) * 1000, vehiclesAt: at + 1, changed: [['v', 'X', 'next-trip', 0, -105, 40.002, 90, at + 1]] }) });
   assert.deepEqual(source().data.features[0].geometry.coordinates, [-105, 40.002], 'the update jumps to its exact reported position');
   assert.equal(source().data.features[0].properties.bearing, 90, 'the reported heading is kept');
   assert.equal(map.paintWrites - paintWrites, 0, 'unchanged status makes no paint writes');

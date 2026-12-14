@@ -10,7 +10,7 @@ import { vehicleLayers } from '../public/js/live.js';
 
 const at = 1_800_000_000;
 const row = (id, route, age = 0, lat = 40) => [id, route, 'trip', 0, -105, lat, 90, at - age];
-const snapshot = (list = [row('train', 'X')], extra = {}) => ({ v: 1, kind: 'snapshot', at: at * 1000, vehicles: { at, list }, ...extra });
+const snapshot = (list = [row('train', 'X')], extra = {}) => ({ v: 2, kind: 'snapshot', at: at * 1000, vehicles: { at, list }, ...extra });
 const statusAt = (age, options = {}) => liveStatus({ latest: snapshot(), now: (at + age) * 1000, waited: 0, ...options });
 
 test('the pill ages without a new snapshot; exact freshness boundaries and future clocks', () => {
@@ -30,7 +30,7 @@ test('a failing alerts feed never outranks positions that are late, missing or s
   const alertsFailing = (list = [{ id: 'a' }]) => snapshot(undefined, { problem: { feeds: ['alerts'] }, alerts: { at, list } });
   assert.match(statusAt(STALE_S + 5, { latest: alertsFailing() }).line, /2 min ago/, 'stale positions come first');
   assert.match(statusAt(10, { latest: alertsFailing(), preparing: true }).line, /Loading/, 'preparing comes first');
-  assert.match(liveStatus({ latest: { v: 1, kind: 'snapshot', at: at * 1000, problem: { feeds: ['alerts'] }, alerts: { at, list: [{ id: 'a' }] } }, now: at * 1000, waited: 0 }).line, /Loading/, 'no positions yet comes first');
+  assert.match(liveStatus({ latest: { v: 2, kind: 'snapshot', at: at * 1000, problem: { feeds: ['alerts'] }, alerts: { at, list: [{ id: 'a' }] } }, now: at * 1000, waited: 0 }).line, /Loading/, 'no positions yet comes first');
   assert.equal(statusAt(10, { latest: snapshot(undefined, { problem: { feeds: ['alerts'] } }) }).line, null, 'alerts never loaded: nothing to draw, no line');
   assert.equal(statusAt(10, { latest: alertsFailing([]) }).line, null, 'alerts loaded empty: nothing to draw, no line');
 });
@@ -241,7 +241,7 @@ test('ticks preserve the snapshot and its age increases without new positions', 
   assert.equal(positionAge(h.feed.state().latest, h.feed.state().now), 0);
   h.advance(5000);
   assert.equal(positionAge(h.feed.state().latest, h.feed.state().now), 5);
-  h.sockets[0].send({ v: 1, kind: 'tick', at: (at + 5) * 1000 });
+  h.sockets[0].send({ v: 2, kind: 'tick', at: (at + 5) * 1000 });
   assert.equal(h.feed.state().latest.vehicles.at, at);
   h.advance(120_000);
   assert.equal(liveStatus(h.feed.state()).stale, true);
@@ -254,7 +254,7 @@ test('the relay waking with an old stored snapshot cannot make old positions loo
   h.sockets[0].send(snapshot());
   assert.equal(positionAge(h.feed.state().latest, h.feed.state().now), 3600);
   assert.equal(liveStatus(h.feed.state()).stale, true);
-  h.sockets[0].send({ v: 1, kind: 'tick', at: at * 1000 });
+  h.sockets[0].send({ v: 2, kind: 'tick', at: at * 1000 });
   assert.equal(liveStatus(h.feed.state()).pulse, false);
 });
 
@@ -317,7 +317,7 @@ test('malformed and incompatible messages never replace the last usable snapshot
   const h = harness();
   h.feed.start();
   h.sockets[0].send(snapshot());
-  for (const message of ['broken', 'null', { v: 9, at: 1, kind: 'tick' }, { v: 1, kind: 'snapshot' }, snapshot({ bad: true }) , snapshot([null])]) {
+  for (const message of ['broken', 'null', { v: 9, at: 1, kind: 'tick' }, { v: 2, kind: 'snapshot' }, snapshot({ bad: true }) , snapshot([null])]) {
     h.sockets[0].send(message);
     assert.equal(h.feed.state().incompatible, true);
     assert.equal(h.feed.state().latest.vehicles.list.length, 1);

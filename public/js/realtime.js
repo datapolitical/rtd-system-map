@@ -5,7 +5,7 @@
 
 // Bumped when a message's shape changes. A page that gets a version it
 // doesn't know says Live isn't loading rather than drawing nonsense.
-export const SCHEMA = 1;
+export const SCHEMA = 2;
 
 // How often the relay asks RTD while anyone is watching. RTD regenerates its
 // feeds about every 30 seconds, so this catches a change within about 8
@@ -197,7 +197,7 @@ export function stopsMessage(index, stops, now) {
   return { v: SCHEMA, kind: 'stops', at: now, feed: index.at, stops: out };
 }
 
-/** The message a viewer gets: the whole state, as a snapshot or an update. */
+/** The full state, sent on connect and periodically (#544). */
 export const message = (state, kind) => ({
   v: SCHEMA,
   kind,
@@ -207,6 +207,53 @@ export const message = (state, kind) => ({
   alerts: state.alerts,
   problem: state.problem,
 });
+
+/**
+ * The delta from `prev` to `next` (#544): only vehicles whose row changed,
+ * plus ids that left; alerts only when their feed timestamp moved; problem
+ * only when it changed. Same positions/headings/alerts as the full state —
+ * the page merges by vehicle id (applyMessage). A gap in seq makes the page
+ * drop this and reconnect for a snapshot, so a missed message self-heals.
+ */
+export function deltaMessage(prev, next) {
+  const prevById = new Map((prev.vehicles?.list ?? []).map((r) => [r[0], r]));
+  const changed = [];
+  const seen = new Set();
+  for (const row of next.vehicles?.list ?? []) {
+    seen.add(row[0]);
+    const old = prevById.get(row[0]);
+    if (!old || JSON.stringify(old) !== JSON.stringify(row)) changed.push(row);
+  }
+  const gone = [...prevById.keys()].filter((id) => !seen.has(id));
+  const m = {
+    v: SCHEMA, kind: 'update', seq: next.seq, at: next.at,
+    vehiclesAt: next.vehicles?.at ?? 0, changed,
+    ...(gone.length ? { gone } : {}),
+  };
+  if (next.alerts?.at !== prev.alerts?.at) m.alerts = next.alerts;
+  if (JSON.stringify(next.problem ?? null) !== JSON.stringify(prev.problem ?? null)) m.problem = next.problem;
+  return m;
+}
+
+/**
+ * Fold a relay message into the page's state. Returns the new state, or null
+ * when an update can't be applied (no snapshot yet, or a seq gap) — the
+ * caller then reconnects and the relay's snapshot resyncs it (#544).
+ */
+export function applyMessage(current, m) {
+  if (m.kind === 'snapshot') return { seq: m.seq, at: m.at, vehicles: m.vehicles, alerts: m.alerts, problem: m.problem };
+  if (m.kind !== 'update') return current;
+  if (!current || m.seq !== current.seq + 1) return null;
+  const byId = new Map((current.vehicles?.list ?? []).map((r) => [r[0], r]));
+  for (const id of m.gone ?? []) byId.delete(id);
+  for (const row of m.changed ?? []) byId.set(row[0], row);
+  return {
+    seq: m.seq, at: m.at,
+    vehicles: { at: m.vehiclesAt, list: [...byId.values()] },
+    alerts: 'alerts' in m ? m.alerts : current.alerts,
+    problem: 'problem' in m ? m.problem : current.problem,
+  };
+}
 
 /** Nothing changed since the last message; the relay is alive. */
 export const tick = (state) => ({ v: SCHEMA, kind: 'tick', seq: state.seq, at: state.at });
