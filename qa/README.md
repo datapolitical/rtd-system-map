@@ -1,5 +1,13 @@
 # QA checks
 
+Start with [operate/README.md](operate/README.md): the runbook names each
+command's tier, prerequisites, cost, gate and limits. Its generated
+[coverage matrix](operate/COVERAGE.md) maps every registered rule and the A-K
+fault classes to the check and pin/plant that exercise them, and lists the
+classes no current evidence measures. The #314 research catalogue of 39
+rider-visible fault classes, with recall evidence and ranked gaps, is
+[314-coverage/REPORT.md](314-coverage/REPORT.md).
+
 The browser checks are Playwright suites (`npm run check`); this folder also
 holds the no-browser, data-level checks. Each script's header says what it
 reads, what it reports, and how it exits.
