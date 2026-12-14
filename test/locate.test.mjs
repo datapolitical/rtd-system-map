@@ -54,6 +54,13 @@ function fakeGeo({ deny = false } = {}) {
   return g;
 }
 const perms = (state) => ({ query: async () => ({ state }) });
+function fakeRecovery() {
+  const listeners=new Map(); const el={hidden:true, attrs:new Map(), textContent:'',
+    setAttribute(k,v){el.attrs.set(k,v)}, addEventListener(n,f){listeners.set(n,f)},
+    emit(n,e={}){listeners.get(n)?.(e)}, appendChild(){}};
+  el.emitLocation=(pos)=>{ el.position=pos; listeners.get('location')?.({target:el}); };
+  return el;
+}
 
 test('browser is never asked until the tap, and no location leaves the page', async (t) => {
   const fetches = []; const origFetch = globalThis.fetch;
@@ -177,17 +184,46 @@ test('locate.js sends nothing and stores no coordinates; geometry sane', () => {
   assert.match(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /id="locate-toggle"/);
 });
 
-test('iOS tip: shows once after first success on Apple mobile, dismiss stores only "seen"', async () => {
-  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage();
-  const tip = { hidden: true }, tipClose = fakeButton();
-  const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose, isAppleMobile: () => true, geolocation: geo, permissions: perms('prompt'), storage });
+test('iOS tip (#531): no tip on first visit, tip on second tap-visit, seen only on dismiss or pagehide', async () => {
+  const storage = fakeStorage();
+  const mk = () => {
+    const geo=fakeGeo(), map=fakeMap(), button=fakeButton(), tip={hidden:true}, tipClose=fakeButton(), doc=fakeDoc();
+    const view=initLocate(map,{button,status:{textContent:''},tip,tipClose,isAppleMobile:()=>true,geolocation:geo,permissions:perms('prompt'),storage,doc});
+    return {view,button,tip,tipClose,doc,geo};
+  };
+  const a=mk(); await a.view.ready; a.button.click();
+  assert.equal(a.tip.hidden,true,'no tip on first visit fix');
+  assert.equal(storage.getItem('rtd-locate-taps'),'1');
+  const b=mk(); await b.view.ready; b.button.click();
+  assert.equal(b.tip.hidden,false,'tip on second visit');
+  assert.equal(storage.getItem('rtd-locate-tip'),null,'not seen at show time');
+  b.doc.emit('pagehide');
+  assert.equal(storage.getItem('rtd-locate-tip'),'seen','seen on pagehide while visible');
+  const c=mk(); await c.view.ready; c.button.click();
+  assert.equal(c.tip.hidden,true,'never again after seen');
+});
+
+test('iOS tip (#531): standalone uses home-screen text, never address-bar steps', async () => {
+  const storage=fakeStorage({'rtd-locate-taps':'1'});
+  const spans={'[data-safari]':{hidden:false},'[data-standalone]':{hidden:true}};
+  const tip={hidden:true, querySelector:(q)=>spans[q]??null};
+  const geo=fakeGeo(), map=fakeMap(), button=fakeButton();
+  const view=initLocate(map,{button,status:{textContent:''},tip,tipClose:fakeButton(),isAppleMobile:()=>true,isStandalone:()=>true,geolocation:geo,permissions:perms('prompt'),storage,doc:fakeDoc()});
+  await view.ready; button.click();
+  assert.equal(tip.hidden,false);
+  assert.equal(spans['[data-standalone]'].hidden,false,'standalone text shown');
+  assert.equal(spans['[data-safari]'].hidden,true,'address-bar text hidden');
+});
+
+test('iOS tip (#531): auto-start and resume do not bump the tap counter', async () => {
+  const storage=fakeStorage({'rtd-locate-choice':'on'});
+  const geo=fakeGeo(), map=fakeMap(), button=fakeButton(), doc=fakeDoc(), tip={hidden:true};
+  const view=initLocate(map,{button,status:{textContent:''},tip,tipClose:fakeButton(),isAppleMobile:()=>true,geolocation:geo,permissions:perms('granted'),storage,doc});
   await view.ready;
-  assert.equal(tip.hidden, true, 'no tip before success');
-  button.click();
-  assert.equal(tip.hidden, false, 'tip after first successful locate');
-  tipClose.click();
-  assert.equal(tip.hidden, true, 'dismiss hides');
-  assert.deepEqual(storage.writes.at(-1), ['rtd-locate-tip', 'seen'], 'only "seen" stored for the tip');
+  assert.equal(storage.getItem('rtd-locate-taps'),null,'auto-start no bump');
+  doc.hidden=true; doc.emit('visibilitychange'); doc.hidden=false; doc.emit('visibilitychange');
+  await new Promise(setImmediate); await new Promise(setImmediate);
+  assert.equal(storage.getItem('rtd-locate-taps'),null,'resume no bump');
 });
 
 test('iOS tip: never shows on other browsers, nor when already seen, nor repeatedly', async () => {
@@ -212,7 +248,7 @@ test('iOS tip: never shows on other browsers, nor when already seen, nor repeate
 
 test('tip text matches the verified iOS path exactly', () => {
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-  assert.match(html, /To stop iPhone asking each time: tap aA in the address bar, Website Settings, Location, Allow\./);
+  assert.match(html, /To stop iPhone asking each time: open the page menu in the address bar, Website Settings, Location, Allow\./); assert.match(html, /data-standalone/); assert.match(html, /home-screen app/);
 });
 
 test('remembered-on + granted auto-starts with no prompt (on load)', async () => {
@@ -234,7 +270,7 @@ function fakeDoc() {
 }
 
 test('#522: iOS tip is deferred while Go is on (it would cover the rider dot), shown after on the next fix', async () => {
-  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage(), doc = fakeDoc();
+  const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), storage = fakeStorage({'rtd-locate-taps':'1'}), doc = fakeDoc();
   const tip = { hidden: true };
   const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose: fakeButton(), isAppleMobile: () => true, geolocation: geo, permissions: perms('prompt'), storage, doc });
   await view.ready;
@@ -452,8 +488,8 @@ test('M5: a watch TIMEOUT (code 3) after a live fix does not turn locate off', a
   assert.equal(view.active, true, 'later fixes still arrive');
 });
 
-test('tip is recorded seen at show time, so an undismissed tip never returns next session', async () => {
-  const storage = fakeStorage();
+test('tip undismissed in a session that ends without pagehide may return next session (#531)', async () => {
+  const storage = fakeStorage({'rtd-locate-taps':'1'});
   const mk = () => {
     const geo = fakeGeo(), map = fakeMap(), button = fakeButton(), tip = { hidden: true };
     const view = initLocate(map, { button, status: { textContent: '' }, tip, tipClose: fakeButton(), isAppleMobile: () => true, geolocation: geo, permissions: perms('prompt'), storage, doc: fakeDoc() });
@@ -462,7 +498,7 @@ test('tip is recorded seen at show time, so an undismissed tip never returns nex
   const a = mk(); await a.view.ready; a.button.click();
   assert.equal(a.tip.hidden, false);
   const b = mk(); await b.view.ready; b.button.click();
-  assert.equal(b.tip.hidden, true, 'second session: tip not shown again even though never dismissed');
+  assert.equal(b.tip.hidden, false, 'second session: tip may show again until dismiss/pagehide marks seen');
 });
 
 test('status pill is transient: it clears itself so it never sits on the map', async () => {
@@ -522,4 +558,26 @@ test('rendered geometry: key bottom clears button, off-button protrusion and pil
   assert.ok(keyBottom({ off: true }) <= offTop - 12, 'on: key clears the protruding off button by 12px, not 2px');
   assert.ok(keyBottom({ off: true, status: true }) <= statusTop - 12, 'pill showing: key clears it');
   assert.ok(statusElBottom > locateTop, 'pill overlaps the button strip when shown (why it must be cleared)');
+});
+
+test('#533: denied shows <geolocation> recovery; its position runs normal fix path and hides it', async () => {
+  const rec=fakeRecovery(), geo=fakeGeo({deny:true}), map=fakeMap(), button=fakeButton(), status={textContent:''};
+  const view=initLocate(map,{button,status,geolocation:geo,permissions:perms('prompt'),storage:fakeStorage(),doc:fakeDoc(),createRecovery:()=>rec});
+  await view.ready; button.click();
+  assert.equal(rec.hidden,false,'recovery shown after denied');
+  rec.emitLocation({coords:{longitude:-104.99,latitude:39.75,accuracy:25,heading:90}});
+  assert.equal(view.active,true); assert.ok(map.getSource('my-location'),'dot shown');
+  assert.equal(map.centres.length,1,'centred once'); assert.equal(rec.hidden,true,'recovery hidden after fix');
+});
+test('#533: without <geolocation> support nothing new appears', async () => {
+  const geo=fakeGeo({deny:true}), map=fakeMap(), button=fakeButton(), status={textContent:''};
+  const view=initLocate(map,{button,status,geolocation:geo,permissions:perms('prompt'),storage:fakeStorage(),doc:fakeDoc(),createRecovery:()=>null});
+  await view.ready; button.click();
+  assert.equal(view.active,false); assert.match(status.textContent,/denied/);
+});
+test('#533: permission query denied on load shows recovery', async () => {
+  const rec=fakeRecovery(), geo=fakeGeo(), map=fakeMap(), button=fakeButton();
+  const view=initLocate(map,{button,status:{textContent:''},geolocation:geo,permissions:perms('denied'),storage:fakeStorage({'rtd-locate-choice':'on'}),doc:fakeDoc(),createRecovery:()=>rec});
+  await view.ready;
+  assert.equal(rec.hidden,false);
 });
