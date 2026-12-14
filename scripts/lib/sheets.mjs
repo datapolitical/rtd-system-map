@@ -2205,9 +2205,7 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         // of it happens to project.
         if (guides && !guides.has(route)) continue;
         const pts = ptsByRoute.get(route) ?? [];
-        // Coverage is where the route runs beside this street: its source points
-        // and the dropped side's own points, either being evidence it ran there.
-        const source = [...(guides?.get(route) ?? []), o.st.path];
+        const source = guides?.get(route) ?? [o.st.path];
         for (const path of source) for (const pt of resample(path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= coverReach) pts.push(hit.along); }
         ptsByRoute.set(route, pts);
       }
