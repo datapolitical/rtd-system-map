@@ -76,7 +76,9 @@ async function lifecycle(t, indexState = 'available') {
   // #485: an ordinary position update must not serialize the entire style (including
   // the large live route expressions), or rewrite any unchanged route paint.
   const styleReads = map.styleReads, paintWrites = map.paintWrites;
-  socket.onmessage({ data: JSON.stringify({ v: 2, kind: 'update', seq: 2, at: (at + 1) * 1000, vehiclesAt: at + 1, changed: [['v', 'X', 'next-trip', 0, -105, 40.002, 90, at + 1]] }) });
+  // Compact delta row (#544): lon/lat are micro-degree offsets from the vehicle's last row
+  // (lon unchanged: 0; lat 40 -> 40.002: +200), time is an offset from vehiclesAt (0).
+  socket.onmessage({ data: JSON.stringify({ v: 2, kind: 'update', seq: 2, at: (at + 1) * 1000, vehiclesAt: at + 1, changed: [['v', 'X', 'next-trip', 0, 0, 200, 90, 0]] }) });
   assert.deepEqual(source().data.features[0].geometry.coordinates, [-105, 40.002], 'the update jumps to its exact reported position');
   assert.equal(source().data.features[0].properties.bearing, 90, 'the reported heading is kept');
   assert.equal(map.paintWrites - paintWrites, 0, 'unchanged status makes no paint writes');

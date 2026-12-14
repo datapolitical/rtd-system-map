@@ -9,7 +9,7 @@ const state = (seq, at, list, al = alerts(100)) => ({ seq, at: at * 1000, vehicl
 test('snapshot then deltas equals the full state, incl. removals and alerts-versioning', () => {
   const s1 = state(1, 100, [row('a', -105, 100), row('b', -104, 100), row('c', -103, 100)]);
   const s2 = state(2, 110, [row('a', -105.01, 110), row('c', -103, 100)]); // b gone, a moved, c unchanged
-  const s3 = state(3, 120, [row('a', -105.01, 110), row('c', -103.02, 120), row('d', -102, 120)], alerts(120));
+  const s3 = state(3, 120, [row('a', -105.01, 110), row('c', -103.02, 120), row('d', -102, 120)], { at: 120, list: [{ id: 'a1' }, { id: 'a2' }] });
   let cur = applyMessage(null, message(s1, 'snapshot'));
   const d2 = deltaMessage(s1, s2);
   assert.deepEqual(d2.changed.map((r) => r[0]), ['a'], 'only the moved vehicle is sent');
