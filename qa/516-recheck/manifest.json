@@ -1,0 +1,177 @@
+{
+  "base": "http://127.0.0.1:8792",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "shots": [
+    {
+      "name": "downing-z14",
+      "hash": "#14/39.7588/-104.9737",
+      "theme": "light",
+      "file": "downing-z14-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9737,
+          39.7588
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "champa-z14",
+      "hash": "#14/39.7445/-104.9968",
+      "theme": "light",
+      "file": "champa-z14-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9968,
+          39.7445
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "union-z14",
+      "hash": "#14/39.7542/-105.0017",
+      "theme": "light",
+      "file": "union-z14-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0017,
+          39.7542
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "civic-z14",
+      "hash": "#14/39.7406/-104.9868",
+      "theme": "light",
+      "file": "civic-z14-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9868,
+          39.7406
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "speer-z14",
+      "hash": "#14/39.7253/-104.9848",
+      "theme": "light",
+      "file": "speer-z14-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9848,
+          39.7253
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "west20-z14",
+      "hash": "#14/39.7468/-105.0183",
+      "theme": "light",
+      "file": "west20-z14-light.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0183,
+          39.7468
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "downing-z14",
+      "hash": "#14/39.7588/-104.9737",
+      "theme": "dark",
+      "file": "downing-z14-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9737,
+          39.7588
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "champa-z14",
+      "hash": "#14/39.7445/-104.9968",
+      "theme": "dark",
+      "file": "champa-z14-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9968,
+          39.7445
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "union-z14",
+      "hash": "#14/39.7542/-105.0017",
+      "theme": "dark",
+      "file": "union-z14-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0017,
+          39.7542
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "civic-z14",
+      "hash": "#14/39.7406/-104.9868",
+      "theme": "dark",
+      "file": "civic-z14-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9868,
+          39.7406
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "speer-z14",
+      "hash": "#14/39.7253/-104.9848",
+      "theme": "dark",
+      "file": "speer-z14-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -104.9848,
+          39.7253
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "west20-z14",
+      "hash": "#14/39.7468/-105.0183",
+      "theme": "dark",
+      "file": "west20-z14-dark.png",
+      "actual": {
+        "zoom": 14,
+        "center": [
+          -105.0183,
+          39.7468
+        ]
+      },
+      "errors": []
+    }
+  ]
+}
