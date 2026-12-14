@@ -1972,8 +1972,8 @@ streets that no longer met):
   the bus leaves the street to stop there. The same rule at three times
   the straight way, ends within 300 m and reach within 500 m, where a
   frequent line (headway 20 minutes or better) uses the stretch, is a
-  *lap* round the block: boarded, it stays as drawn; serving a place, it
-  ends at the place; with neither, it is drawn straight. A *spur* (one
+  *lap* round the block: where nobody boards on it and no place is served
+  by it, it is drawn straight; boarded or place-served, it stays as drawn. A *spur* (one
   loose end) under 300 m curling at least 1.6 times the straight way to a
   place it serves ends at the place along the spur; an ordinary L-turn
   and a spur nobody boards on stay as drawn. A ramp drawn straight across

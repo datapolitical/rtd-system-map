@@ -399,32 +399,28 @@ function simplifyLoops(graph, places = [], stops = []) {
     // the way straight between its ends, ends no more than LAP_CLOSE apart
     // and reaching no farther than LAP_REACH, is the bus going round the
     // block to come back — past DETOUR_CLOSE and LOOP_REACH above. It is
-    // tidied only as served() tidies a detour: a lap riders board on stays
-    // as drawn (a station's own loop at Decatur-Federal, #518 review), one
-    // serving a place ends at the place, and one with neither is drawn
-    // straight, the turn the bus makes. A terminal spur (one loose end,
-    // Union Station's bus concourse) curling at least SPUR_CURL times the
-    // straight way and serving a place the same way ends at the place along
-    // the spur, not round the ramp's far side; an ordinary L-turn (ratio
-    // ~1.4) and a spur nobody boards on stay as drawn. Both only where a
-    // frequent line uses the stretch: on a street with nothing much running,
-    // the shape as driven is the cue there is, and straightening it moved
-    // the ground a carried street name sat on (US 36 at DASH, #518).
+    // straightened only when nobody boards on it and no place is served by
+    // it (served() === 0): a boarded lap stays as drawn (the 6/43 hook at
+    // Union and the Decatur-Federal station loop both have stops/gates on
+    // them, #518 evidence), and a place-served lap is left to the detour
+    // rule below. A terminal spur (one loose end, Union Station's bus
+    // concourse) curling at least SPUR_CURL times the straight way and
+    // serving a place ends at the place along the spur, not round the
+    // ramp's far side; an ordinary L-turn (ratio ~1.4) and a spur nobody
+    // boards on stay as drawn. Both only where a frequent line uses the
+    // stretch: on a street with nothing much running, the shape as driven
+    // is the cue there is, and straightening it moved the ground a carried
+    // street name sat on (US 36 at DASH, #518).
     const looseU = liveAt(u).length === 1;
     const looseV = liveAt(v).length === 1;
     const frequent = [...set].some((s) => stretches[s].wk != null && stretches[s].wk <= LAP_WK_MAX);
     if (frequent && u !== v && chord > 0 && len >= LAP_TIMES * chord && chord <= LAP_CLOSE && reach <= LAP_REACH) {
-      const k = served(chain, true);
-      if (k > 0) {
-        shortEnd(chain, chainEdges, k, len);
-        continue;
-      }
-      if (k === 0) {
+      if (served(chain, true) === 0) {
         drop(chainEdges);
         add(u, v, set);
         continue;
       }
-      // k < 0: riders board on the lap; it stays as drawn.
+      // Riders board on it, or it serves a place: it stays as drawn.
     }
     if (frequent && looseU !== looseV && chord > 0 && len <= SPUR_MAX && len >= SPUR_CURL * chord) {
       const k = served(chain, false);
