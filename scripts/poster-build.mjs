@@ -70,6 +70,8 @@ try {
   if (done && !(await run(process.execPath, [fileURLToPath(new URL('og-image.mjs', import.meta.url)), site]))) console.log('poster: the sharing image was not taken; public/og.png is as it was');
   // The icons, cropped from the same build (scripts/icons.mjs).
   if (done && !(await run(process.execPath, [fileURLToPath(new URL('icons.mjs', import.meta.url)), site]))) console.log('poster: the icons were not taken; public/icons is as it was');
+  // The printable card and the slide, from the same build (scripts/card.mjs, #188).
+  if (done && !(await run(process.execPath, [fileURLToPath(new URL('card.mjs', import.meta.url)), site]))) console.log('poster: the card and slide were not made; public/share is as it was');
 } finally {
   server.close();
 }
