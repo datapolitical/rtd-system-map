@@ -261,6 +261,15 @@ export const SIZES = {
   busRowHeight: 1.15,
   // A bus station's hall is drawn where it is at least this wide; a street that ends this near its wall ends on it.
   hallWide: 5,
+  // From this zoom a hall that is a real room on the ground is drawn however narrow it is
+  // in this drawing's pixels: transit centers from 12.5 (DESIGN.md, "By zoom level"), and
+  // the zoom-12 drawing is the first that serves 12.5, so a hall under hallWide px wide at
+  // zoom 12 (Downtown Boulder, Civic Center: 2.3 and 1.3 px, but 34 m and 19 m across)
+  // waited for zoom 14 though it is the place those streets end at (#568). How wide a hall
+  // is in metres is its area over its longest reach (halls): under hallMinMetres it is a
+  // lane a bus drives through, not a room it boards in, and still waits for hallWide px.
+  hallFrom: 12,
+  hallMinMetres: 10,
   hallReach: 10,
   // The size of the lettering that says what a hall is.
   hallLetter: 9.5,
@@ -3867,9 +3876,13 @@ export function halls(terminals, sheet) {
       if (dist(ring[0], ring.at(-1)) > 1e-6) ring.push(ring[0]);
       let area = 0;
       for (let i = 1; i < ring.length; i++) area += ring[i - 1][0] * ring[i][1] - ring[i][0] * ring[i - 1][1];
-      // How wide it is: its area over its longest reach.
+      // How wide it is: its area over its longest reach, in this drawing's pixels and in
+      // metres on the ground (the same width at any zoom, so a real room is drawn from
+      // hallFrom however few pixels wide it is there: #568).
       const far = Math.max(...ring.map((p) => Math.max(...ring.map((q) => dist(p, q)))));
-      if (Math.abs(area) / 2 / (far || 1) >= SIZES.hallWide) out.push({ id: f.properties.id, name: f.properties.name, underground: !!f.properties.underground, ring: squared(ring) });
+      const wide = Math.abs(area) / 2 / (far || 1);
+      const wideMetres = wide * metresPerPixel(toLonLat(ring[0], sheet.zoom)[1], sheet.zoom);
+      if (wide >= SIZES.hallWide || (sheet.zoom >= SIZES.hallFrom && wideMetres >= SIZES.hallMinMetres)) out.push({ id: f.properties.id, name: f.properties.name, underground: !!f.properties.underground, ring: squared(ring) });
     }
   }
   return out;
@@ -3960,7 +3973,7 @@ export function through(streets) {
  * down where it would sit is moved along its run, a few pixels at a time, nearest first and
  * within a block before across one, to the first place `ok` takes.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true } = {}) {
   const out = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
   for (const { chain, paths } of through(streets)) {
@@ -3975,7 +3988,10 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       along += len;
     });
     const set = [];
-    const place = (run) => {
+    // Each placed label's glyph stretch along the street, where a homeless label's
+    // glyph must not run into one already placed (#321).
+    const glyphs = [];
+    const place = (run, { coverage = false, covered = null } = {}) => {
       const top = run.of.reduce((a, b) => (CLASS_ORDER.indexOf(b.cls) > CLASS_ORDER.indexOf(a.cls) ? b : a));
       const label = { ...top, routes: run.list };
       // In one row where the run holds the list that way; in two, stacked, where it holds only that.
@@ -3999,7 +4015,18 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           tries.push(...near(blocks.flatMap((q) => along(q.from + span / 2, q.from + q.len - span / 2))), ...near(along(span / 2, run.len - span / 2)));
         }
         for (const mid of tries) {
-          if (set.some((o) => Math.abs(o - (run.at + mid)) < every)) continue;
+          const at = run.at + mid;
+          if (coverage) {
+            // A homeless label (#321) may stand within `every` of a neighbour, but
+            // only where its glyph carries every route it names and its figures
+            // clear the neighbours' glyphs, so it belongs to the street it is on.
+            if (glyphs.some(([a, b]) => at - span / 2 < b + 4 && a - 4 < at + span / 2)) continue;
+            const seen = new Set();
+            run.pieces.forEach((q, k) => {
+              if (q.from < mid + span / 2 && q.from + q.len > mid - span / 2) String(run.of[k]?.routes ?? '').split(/[ ,]+/).forEach((r) => seen.add(r));
+            });
+            if (String(covered ?? run.list).split(' ').some((r) => !seen.has(r))) continue;
+          } else if (set.some((o) => Math.abs(o - at) < every)) continue;
           let path = partOf(run.path, mid - span / 2, mid + span / 2);
           if (path.length < 2) continue;
           // Read left to right; a stretch straight up the sheet, bottom to top.
@@ -4008,8 +4035,10 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           // Stacked rows are set straight, so they go only where the street is.
           if (rows > 1 && path.some((q) => toSegment(q, path[0], path.at(-1)).d > 2)) continue;
           if (!ok(path, rows)) continue;
-          set.push(run.at + mid);
-          out.push({ path, rows, routes: run.list, cls: top.cls, n: Math.max(...run.of.map((o) => o.n ?? 0)), run: { path: run.path, pieces: run.pieces, mid } });
+          if (coverage && !clear(path, rows)) continue;
+          set.push(at);
+          glyphs.push([at - span / 2, at + span / 2]);
+          out.push({ path, rows, routes: run.list, cls: top.cls, homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), run: { path: run.path, pieces: run.pieces, mid } });
           break;
         }
       }
@@ -4042,8 +4071,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     };
     // Each seed with its list in full, and where that sets nothing, in its shorter form.
     const forms = [(list) => list, ...(shorter ? [shorter] : [])];
-    for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
-      if (set.some((o) => Math.abs(o - (seed.at + seed.len / 2)) < every)) continue;
+    const grownPlace = (seed, opts = {}) => {
       const before = out.length;
       for (const form of forms) {
         const [lo, hi] = grow(runs.indexOf(seed), 1, form) ?? grow(runs.indexOf(seed), 2, form) ?? [];
@@ -4054,9 +4082,23 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           path: part.flatMap((r, k) => (k ? r.path.slice(1) : r.path)),
           pieces: part.flatMap((r) => r.pieces.map((q) => ({ from: q.from + r.at - part[0].at, len: q.len }))),
           of: part.flatMap((r) => r.of),
-        });
-        if (out.length > before) break;
+        }, { ...opts, covered: union(lo, hi) });
+        if (out.length > before) return true;
       }
+      return false;
+    };
+    for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
+      if (set.some((o) => Math.abs(o - (seed.at + seed.len / 2)) < every)) continue;
+      grownPlace(seed);
+    }
+    // A run no label sits on, whose place is within `every` of a neighbour's, is
+    // homeless (#321): the spacing leaves it nowhere, though its own stretch may
+    // carry its whole list clear of the neighbour's glyph. It is set grown, with
+    // coverage (place, above), only after every spaced label is placed.
+    for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
+      if (glyphs.some(([a, b]) => a < seed.at + seed.len && seed.at < b)) continue;
+      if (!set.some((o) => Math.abs(o - (seed.at + seed.len / 2)) < every)) continue;
+      grownPlace(seed, { coverage: true });
     }
   }
   return out;
@@ -4992,7 +5034,16 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   let carrying = null;
   // Every list set, as drawn: its stretch, its rows and its street's class (the tables keep off them).
   const numbered = [];
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows), { shorter: common.shorter })) {
+  // A homeless list (#321, labelRuns) is set only where its figures clear every
+  // station name's box: the page then lets it stand over the name's padding alone.
+  const homelessClear = (path, rows) => {
+    if (!stationNames.length) return true;
+    // beside's first fraction is the street's centreline, which may itself pass
+    // a name's box; the figures sit in the band from a quarter of its reach out.
+    const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
+    return stationNames.every((n) => !pts.some((p) => p[0] > n.box[0] && p[0] < n.box[2] && p[1] > n.box[1] && p[1] < n.box[3]));
+  };
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows), { shorter: common.shorter, clear: homelessClear })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     if (run.rows === 1) {
@@ -5015,7 +5066,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
       if (lead) named.push({ name: lead.name, at: pointAlong(lead.path, length(lead.path) / 2) });
       lists.push({ run, rows: 1, path: lead?.path ?? run.path, on: run.path, lead: lead?.name ?? null, at: features.length });
       numbered.push({ path: lead?.path ?? run.path, rows: 1, cls: run.cls, side: below.side ?? 1 });
-      features.push(feature({ kind: 'bus-label', cls: run.cls, label: listed(run.routes), ...allRoutes(run.routes), n: run.n, ...below, ...labelPair(run), ...(lead ? { street: lead.name } : {}) },
+      features.push(feature({ kind: 'bus-label', cls: run.cls, label: listed(run.routes), ...allRoutes(run.routes), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...below, ...labelPair(run), ...(lead ? { street: lead.name } : {}) },
         { type: 'LineString', coordinates: (lead?.path ?? run.path).map(back) }));
       continue;
     }
@@ -5023,7 +5074,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     lists.push({ run, rows: run.rows, path: run.path, on: run.path, lead: null, at: features.length });
     numbered.push({ path: run.path, rows: run.rows, cls: run.cls, side: below.side ?? 1 });
     const [a, b] = [run.path[0], run.path.at(-1)];
-    features.push(feature({ kind: 'bus-stack', cls: run.cls, label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), n: run.n, ...labelPair(run), angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
+    features.push(feature({ kind: 'bus-stack', cls: run.cls, label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...labelPair(run), angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
       { type: 'Point', coordinates: back(pointAlong(run.path, length(run.path) / 2)) }));
   }
   // A list's lettering, on the side of its street the page sets it (labelSide's `up`, or below):
@@ -5188,7 +5239,21 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         // ending together keep their row's spacing, centred on the station, so
         // no chip stacks on another (#536).
         const rc = [row.reduce((s, x) => s + x.at[0], 0) / row.length, row.reduce((s, x) => s + x.at[1], 0) / row.length];
-        const at = m.end ? [attachment.center[0] + b.at[0] - rc[0], attachment.center[1] + b.at[1] - rc[1]] : b.at;
+        let at = m.end ? [attachment.center[0] + b.at[0] - rc[0], attachment.center[1] + b.at[1] - rc[1]] : b.at;
+        if (m.end && row === place.letters && row.length) {
+          // Centring the row on the station can put it across the name's own text, which
+          // starts just past the bar (#547: the hub read "on Station"). A letter never
+          // covers its name: where the centred row would, the row stays where the name
+          // was scored with it, under the text. The name does not move.
+          const r = SIZES.nameLetter[sheet.id];
+          const tall = place.box[3] - place.box[1] - (2 * r + 5);
+          const text = [place.box[0], place.box[1], place.box[2], place.box[1] + tall];
+          const over = row.some((x) => {
+            const c = [attachment.center[0] + x.at[0] - rc[0], attachment.center[1] + x.at[1] - rc[1]];
+            return c[0] + r > text[0] && c[0] - r < text[2] && c[1] + r > text[1] && c[1] - r < text[3];
+          });
+          if (over) at = b.at;
+        }
         const d = at.map((v, i) => v - attachment.center[i]);
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };

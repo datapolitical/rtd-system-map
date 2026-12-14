@@ -223,14 +223,14 @@ test('evaluate.js: the operators read from its switch are the ones it implements
     );
   }
   assert.throws(() => evaluate(['no-such-operator-x']), /^Error: evaluate: no no-such-operator-x$/);
-  assert.ok(!IMPLEMENTED.has('has'), 'evaluate.js now implements `has`: this test no longer needs its example');
+  assert.ok(!IMPLEMENTED.has('frobnicate'), 'evaluate.js now implements `frobnicate`: this test no longer needs its example');
 });
 
 test('the walker reports an operator evaluate.js lacks, and nothing for a valid expression', () => {
   // The #58 filter, as a street layer had it.
-  const bad = ['all', ['any', ['has', 'zoom'], ['==', ['get', 'zoom'], 'far']], ['>', ['coalesce', ['get', 'n'], 0], 0]];
-  assert.deepEqual(missingFrom(bad), [{ op: 'has', at: [1, 1] }]);
-  assert.deepEqual(missingFrom(['!', ['has', 'zoom']]), [{ op: 'has', at: [1] }]);
+  const bad = ['all', ['any', ['frobnicate', 'zoom'], ['==', ['get', 'zoom'], 'far']], ['>', ['coalesce', ['get', 'n'], 0], 0]];
+  assert.deepEqual(missingFrom(bad), [{ op: 'frobnicate', at: [1, 1] }]);
+  assert.deepEqual(missingFrom(['!', ['frobnicate', 'zoom']]), [{ op: 'frobnicate', at: [1] }]);
   // The same filter as it is now.
   const good = ['all', ['any', ['==', ['coalesce', ['get', 'zoom'], ''], ''], ['all', ['==', ['get', 'zoom'], 'far'], ['<', ['zoom'], 16]]]];
   assert.deepEqual(missingFrom(good), []);
@@ -252,15 +252,15 @@ test('the walker reports an operator evaluate.js lacks, and nothing for a valid 
 
   // Outputs, fallbacks and the input are expressions.
   assert.deepEqual(
-    missingFrom(['match', ['has', 'a'], 'x', ['has', 'b'], ['has', 'c']]).map((m) => m.at),
+    missingFrom(['match', ['frobnicate', 'a'], 'x', ['frobnicate', 'b'], ['frobnicate', 'c']]).map((m) => m.at),
     [[1], [3], [4]],
   );
   assert.deepEqual(
-    missingFrom(['step', ['has', 'a'], ['has', 'b'], 10, ['has', 'c']]).map((m) => m.at),
+    missingFrom(['step', ['frobnicate', 'a'], ['frobnicate', 'b'], 10, ['frobnicate', 'c']]).map((m) => m.at),
     [[1], [2], [4]],
   );
   assert.deepEqual(
-    missingFrom(['interpolate', ['linear'], ['has', 'a'], 10, ['has', 'b'], 12, ['has', 'c']]).map((m) => m.at),
+    missingFrom(['interpolate', ['linear'], ['frobnicate', 'a'], 10, ['frobnicate', 'b'], 12, ['frobnicate', 'c']]).map((m) => m.at),
     [[2], [4], [6]],
   );
 });

@@ -1,8 +1,34 @@
 import { spawn } from 'node:child_process';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { devCommand } from './lib/ports.mjs';
+import { staleTiles } from './lib/tile-zooms.mjs';
 
-const { args, env } = devCommand(process.argv[2] === 'live');
+const live = process.argv[2] === 'live';
+const root = path.resolve(import.meta.dirname, '..');
+
+// Serving HEAD code over tiles cut by older code blanks whole zoom bands: the
+// style advertises zooms the tile folders do not hold (sheet-2 at maxzoom 12
+// over z11-only tiles paints no transit at z12.0-12.9, and Pages' SPA fallback
+// answers the missing .pbf with index HTML, so nothing 404s to warn anyone).
+// Recut from the built drawings first when that mismatch is on disk and the
+// data to cut from is here (a few seconds); publish-check catches the same
+// thing at deploy, but a dev server must not silently serve a blank band.
+if (!live) {
+  const { stale, problems } = await staleTiles(path.join(root, 'public/tiles'), path.join(root, 'public/data'));
+  if (stale) {
+    console.log('dev: tiles on disk do not match drawingTileZooms; recutting with scripts/tiles.mjs first:');
+    for (const problem of problems) console.log(`  ${problem}`);
+    const code = await new Promise((resolve) => {
+      const cut = spawn(process.execPath, [path.join(root, 'scripts/tiles.mjs')], { stdio: 'inherit' });
+      cut.on('error', () => resolve(1));
+      cut.on('exit', (exitCode) => resolve(exitCode ?? 1));
+    });
+    if (code !== 0) process.exit(code);
+  }
+}
+
+const { args, env } = devCommand(live);
 const wrangler = fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler.js', import.meta.url));
 const child = spawn(process.execPath, [wrangler, ...args, ...process.argv.slice(3)], { env, stdio: 'inherit' });
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
