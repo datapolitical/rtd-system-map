@@ -104,3 +104,48 @@ the machine into swap. `check:accuracy`, `check:screen`, `check:recall` and
 `check:evidence` already go through it. Run any other heavy script the same
 way: `scripts/qa-heavy.sh node qa/<script>.mjs`. Where `flock` or
 `systemd-run` is missing (macOS) that part is skipped.
+
+## Job runner pitfalls
+
+Lessons from repeated failures on 2026-12-14. Principle 1 ("Nothing a rider
+acts on is wrong") and Principle 2 ("Every pan, zoom and tap answers at once")
+in [principles.md](principles.md) apply to checks too: evidence collected on
+a blank or stale build is wrong evidence, and a stalled job is a failed check,
+not a slow one. See [verification.md](verification.md) for the evidence bar.
+
+- **No `gh` in GitHub Actions command jobs (jobs 1019, 1059, exit 4).**
+  `gh` there fails without `GH_TOKEN`. Never call `gh` from a command job;
+  check CI/PR state from mini instead.
+- **Fresh worktrees have no `public/data/` or tiles (jobs 1038, 1039, 1041,
+  1045).** Both are git-ignored, so journey/screenshot jobs served blank
+  transit bands and tap verdicts were meaningless. Journey jobs must run
+  `build:data`, `build:sheets` and the tile build first — or reuse an
+  already-built checkout — and must confirm transit is actually drawn in the
+  step-1 PNG before recording any tap verdict.
+- **No `npm ci` on Mac command jobs (job 1055).** Mac jobs reuse the
+  installed dependencies. `npm ci` is fine on GitHub jobs.
+- **Regenerate `COVERAGE.md` after merging `main` (job 1036; PRs 611, 614,
+  705, 707).** Merging main moves the fingerprint the coverage matrix is
+  checked against. Run `npm run check:operate -- --write` (see
+  `package.json`) after every merge from `main`, and commit the result.
+- **Long builds stall the watchdog (job 1045).** A build silent for >4 min
+  trips the opencode watchdog. Commit early, run builds in the background
+  and poll them, and use the command engine for builds.
+- **Job results must reach the orchestrator.** A worker that finishes a job
+  must message the orchestrator on completion; the orchestrator forwards the
+  result with the job number and log. Results routed only to a worker that
+  never takes them are lost.
+
+### Checklist
+
+Before submitting a job or merging `main`, confirm:
+
+- [ ] No `gh` call in a command job; CI checked from mini.
+- [ ] Journey/screenshot job: data, sheets and tiles built (or built
+      checkout reused); transit visible in step-1 PNG before verdicts.
+- [ ] No `npm ci` on Mac; installed deps reused.
+- [ ] After merging `main`: `check:operate --write` run, `COVERAGE.md`
+      fingerprint current and committed.
+- [ ] Long build: committed early, running in background, polled — not
+      waited on in the foreground.
+- [ ] On job completion: orchestrator messaged with job number and log.
