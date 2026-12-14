@@ -162,6 +162,8 @@
 <link rel="modulepreload" href="/vendor/maplibre-gl.mjs" fetchpriority="high">
 <link rel="modulepreload" href="/js/sheets/main.js" fetchpriority="high">
 <link rel="modulepreload" href="/js/sheets/style.js" fetchpriority="high">
+<link rel="modulepreload" href="/js/lang.js" fetchpriority="high">
+<link rel="modulepreload" href="/js/sheets/route-ends.js" fetchpriority="high">
 <link rel="modulepreload" href="/js/route-stops.js" fetchpriority="high">
 <link rel="modulepreload" href="/js/sheets/startup.js" fetchpriority="high">
 <link rel="modulepreload" href="/js/sheets/drawing-handoff.js" fetchpriority="high">
@@ -611,6 +613,34 @@
     const poster = document.getElementById('poster');
     const [z, lat, lon] = poster.dataset.view.split('/').map(Number);
     if (location.hash.length > 1 || !Number.isFinite(lon)) return;
+    // The range helper is defined now, before the gate below: the loader may ask for it
+    // as soon as it runs, and defining it starts no fetch. The warm-up fetches themselves
+    // wait for maplibre (#587), as the loose fetches do.
+    const warmed = (window.__pmtilesWarmed ??= new Map());
+    const rangeFetch = (window.__pmtilesRange = (url, range) => {
+      const key = `${url}|${range}`;
+      let p = warmed.get(key);
+      if (!p) {
+        p = fetch(url, { headers: { range } }).then(async (r) => {
+          if (!r.ok && r.status !== 206) return null;
+          const buf = await r.arrayBuffer();
+          if (!buf.byteLength) return null;
+          // A whole-file answer (200 to a range request: Cloudflare Pages by design, and a
+          // cold edge until the file is cached there, #694): take the requested slice out
+          // of the body instead of handing the whole archive on as the slice.
+          if (r.status === 200) {
+            const m = /bytes=(\d+)-(\d*)/.exec(range);
+            if (m) {
+              const slice = buf.slice(Number(m[1]), m[2] ? Number(m[2]) + 1 : undefined);
+              return slice.byteLength ? slice : null; // past EOF: the 416 a 206 host would have sent
+            }
+          }
+          return buf;
+        }, () => null);
+        warmed.set(key, p);
+      }
+      return p;
+    });
     (window.maplibreLoaded ?? Promise.resolve()).then(() => {
     const early = (window.early ??= {});
     const paths = [];
@@ -641,31 +671,6 @@
     // range and memoises it (the loader's FetchSource asks for the same ranges);
     // window.__pmtilesEarly[path] resolves with the tile's decompressed bytes for the
     // map's "early" protocol, which prefers it over a fresh archive read.
-    const warmed = (window.__pmtilesWarmed ??= new Map());
-    const rangeFetch = (window.__pmtilesRange = (url, range) => {
-      const key = `${url}|${range}`;
-      let p = warmed.get(key);
-      if (!p) {
-        p = fetch(url, { headers: { range } }).then(async (r) => {
-          if (!r.ok && r.status !== 206) return null;
-          const buf = await r.arrayBuffer();
-          if (!buf.byteLength) return null;
-          // A whole-file answer (200 to a range request: Cloudflare Pages by design, and a
-          // cold edge until the file is cached there, #694): take the requested slice out
-          // of the body instead of handing the whole archive on as the slice.
-          if (r.status === 200) {
-            const m = /bytes=(\d+)-(\d*)/.exec(range);
-            if (m) {
-              const slice = buf.slice(Number(m[1]), m[2] ? Number(m[2]) + 1 : undefined);
-              return slice.byteLength ? slice : null; // past EOF: the 416 a 206 host would have sent
-            }
-          }
-          return buf;
-        }, () => null);
-        warmed.set(key, p);
-      }
-      return p;
-    });
     const u64 = (buf, off) => { const v = new DataView(buf); return v.getUint32(off, true) + v.getUint32(off + 4, true) * 4294967296; };
     const infl = (o, t) => (t === 0 ? o : t === 2 && typeof DecompressionStream !== 'undefined'
       ? new Response(new Response(o).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : o);
