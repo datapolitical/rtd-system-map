@@ -350,8 +350,8 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
     else {
       const station = stationStops(feed, hubStationId.id).find((s) => s.lon != null) ?? stationStops(feed, hubStationId.id)[0];
       // The prompt asks for a Park-n-Ride: the nearest facility overall
-      // can be a transit center with no parking (Run 3: Union Station's
-      // own transit center, 0 spaces, 66 m), which is not the answer.
+      // can be a transit center with no parking (Run 3: the hub's own
+      // transit center, 0 spaces, tens of metres away), not the answer.
       const parkNRides = facilities.filter((f) => (f.spaces ?? 0) > 0);
       const nearest = facilitiesNear(parkNRides.length ? parkNRides : facilities, station.lon, station.lat)[0];
       const stationName = feed.stops.get(hubStationId.id)?.name ?? hubStationId.id;
