@@ -132,6 +132,23 @@ unloaded source for a current check.
 4. Regenerate with `npm run check:operate -- --write`; `npm test` then fails
    if the page, a command, a rule, a pin or a plant no longer resolves.
 
+## Recommended next work, in rider-consequence order
+
+The ranking follows [docs/evaluation.md](../../docs/evaluation.md): false rider
+information first, then unreadability/access, then frequency, association,
+instability and polish. Dependencies on #248, #159 and #310 are named.
+
+| Order | Work | Principle | Why now | Tracker / dependency |
+|---|---|---|---|---|
+| 1 | Verify Live/Go by pixels on a recorded fake feed, with plants and the 524-equivalent pin, then run it on a schedule | 1, 2 | The "right now" map is what a moving rider acts on; the weekly grid runs Live off | #591 |
+| 2 | Add an RTD answer key that does not import the build (rail ends, stations per line, routes per stop) and compare the sheets | 1 | A self-consistent pipeline can hide a fault from every check that shares its inputs | #248 step 8; no issue yet |
+| 3 | Confirm cross-zoom candidates into faults or controls, with triaged samples, and keep candidate counts out of fault counts | 1, 3 | Coarse drawings make corridor/terminal claims riders plan on | #310 is closed; confirmation needs a new issue |
+| 4 | Turn the judgment pins and hierarchy into a deterministic proxy or a calibrated model row; keep it unmeasured until it clears | 2, 4 | Four owner-found faults have no rule detector, and basemap/bus hierarchy has none | #594 |
+| 5 | Measure rendered coverage per drawing and publish the unmeasured share; use it to choose seeds, never as a sweep claim | 2 | The grid is a sample, and the sample's size is not currently a headline number | #602 records exist; no follow-up issue |
+| 6 | Prepare the physical-device and assistive-technology session (VoiceOver speech, magnification, reduced motion, touch) | 2 | Emulation cannot speak, reflow or feel a tap | docs/verification.md; no issue tracker |
+| 7 | Run a blind rider-task study for the Useful row | 3 | A map can pass every check and still fail the rider's question | #248 later phase |
+| 8 | Keep motion and interaction budgets on a named GPU device; do not infer hardware timing from software GL | 5 | A felt hitch is a candidate fault with no hardware evidence | #159 |
+
 ## Limits of this assessment
 
 - It indexes existing evidence and reads the catalog; it did not run the
