@@ -2,6 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+  // The interface follows the device's language (#25), Spanish when Spanish is among its
+  // preferred languages. ?lang=es or ?lang=en is a QA switch, never a saved choice.
+  (() => {
+    const tags = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    const asked = new URLSearchParams(location.search).get('lang');
+    const lang = asked === 'es' || asked === 'en' ? asked
+      : tags.some((tag) => /^es(-|$)/i.test(tag || '')) ? 'es' : 'en';
+    document.documentElement.lang = lang;
+    document.documentElement.dataset.lang = lang;
+  })();
+</script>
 <!-- The map's drawing programs, built in a worker while the page downloads. Building them is the
      graphics chip's work, and on a phone that had never opened the map it blocked the page about
      600 ms when MapLibre did it at its first draw. The programs are the map's own, recorded from
@@ -102,6 +114,7 @@
 <!-- Not needed before the map is drawn (the page uses none of its controls), so it never holds up the first paint. -->
 <link rel="stylesheet" href="/vendor/maplibre-gl.css" media="print" onload="this.media='all'">
 <link rel="modulepreload" href="/js/route-stops.js">
+<link rel="modulepreload" href="/js/lang.js">
 <link rel="modulepreload" href="/js/sheets/route-ends.js">
 <!-- Everything the opening view needs is asked for here, at once, instead of each file waiting
      for the one that names it (DESIGN.md, "Quality floor"). Modules the first frame does not

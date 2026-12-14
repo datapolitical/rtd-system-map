@@ -9,6 +9,9 @@ import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels, letteringScale } from './keepout.js';
 import { watchWebglContext } from './startup.js';
+import { installLanguage, mapLocale } from '../lang.js';
+
+installLanguage();
 
 // Modules the first frame does not need (load speed, Principle 2): they load
 // after sheetsready, or on first use, and every control awaits them. Only
@@ -286,7 +289,7 @@ const map = new maplibregl.Map({
   fadeDuration: 0,
   // What a screen reader calls the map (#14). Its canvas takes focus, and Tab moves on from it.
   // A screen reader can't tap a chosen spot on it, so the label names the list that can (#135).
-  locale: { 'Map.Title': 'Map of RTD bus and rail service. Tap a line, a station or a stop to hear what it is, or use the next button, List what\'s in view' },
+  locale: mapLocale(),
   // Keep neighbouring drawings and recently viewed tiles in the same bounded cache.
   maxTileCacheZoomLevels: 12,
   // The site's vector tiles already have the per-source zooms the drawing needs.

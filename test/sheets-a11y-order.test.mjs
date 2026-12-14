@@ -7,6 +7,7 @@ import fs from 'node:fs';
 
 const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+const lang = fs.readFileSync(new URL('../public/js/lang.js', import.meta.url), 'utf8');
 const at = (needle) => {
   const index = html.indexOf(needle);
   assert.ok(index >= 0, `index.html has ${needle}`);
@@ -25,5 +26,6 @@ test('the list of what is in view is next after the map, before the Key', () => 
   const between = html.slice(map, list);
   assert.doesNotMatch(between, /<button(?![^>]*\btabindex="-1")/, 'no other button between the map and the list');
   assert.match(main, /const listButton = document\.querySelector\('#inview'\)/);
-  assert.match(main, /Map\.Title[^\n]*List what\\?'s in view/);
+  assert.match(main, /locale: mapLocale\(\)/);
+  assert.match(lang, /en: [^\n]*List what's in view/);
 });
