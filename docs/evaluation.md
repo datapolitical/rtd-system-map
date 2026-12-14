@@ -3,6 +3,14 @@
 The ordered principles in DESIGN.md determine priority; evidence determines
 which claims are justified. A passing command covers only its stated scope.
 
+**If you are an outside contributor,** the short version is in
+[CONTRIBUTING.md](../CONTRIBUTING.md): run the checks your change needs, keep
+before/after pictures for a drawing change, and say what you ran in the pull
+request. This page is the fuller standard, used by the maintainer's
+implementation agent. Its tables name the smooth-zoom trial, which is retired;
+they are kept as the evidence record for that version, not as a second map a
+contributor must check.
+
 | Profile | Target | Required scope |
 |---|---|---|
 | Current sheets | `main`, `/` | Five scales: 8.75, 10, 12, 14, 16; actual settled camera; both themes; selection, theme/reload/clear |
