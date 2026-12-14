@@ -1,0 +1,75 @@
+{
+ "seconds": 1,
+ "peakRssMB": 250,
+ "judged": {
+  "colour-ground": 5296
+ },
+ "table": {
+  "colour-ground": {
+   "0/light": {
+    "note": 18,
+    "fault": 0
+   },
+   "1/light": {
+    "note": 18,
+    "fault": 0
+   },
+   "1.5/light": {
+    "note": 18,
+    "fault": 0
+   },
+   "2/light": {
+    "note": 126,
+    "fault": 0
+   },
+   "2.5/light": {
+    "note": 112,
+    "fault": 0
+   },
+   "3/light": {
+    "note": 120,
+    "fault": 0
+   },
+   "3.5/light": {
+    "note": 120,
+    "fault": 0
+   },
+   "4/light": {
+    "note": 135,
+    "fault": 0
+   },
+   "0/dark": {
+    "note": 18,
+    "fault": 0
+   },
+   "1/dark": {
+    "note": 18,
+    "fault": 0
+   },
+   "1.5/dark": {
+    "note": 18,
+    "fault": 0
+   },
+   "2/dark": {
+    "note": 106,
+    "fault": 0
+   },
+   "2.5/dark": {
+    "note": 92,
+    "fault": 0
+   },
+   "3/dark": {
+    "note": 96,
+    "fault": 0
+   },
+   "3.5/dark": {
+    "note": 96,
+    "fault": 0
+   },
+   "4/dark": {
+    "note": 105,
+    "fault": 0
+   }
+  }
+ }
+}
