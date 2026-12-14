@@ -52,6 +52,40 @@ test('late drawings keep the full paint order from every opening, in both themes
   }
 });
 
+test('station names and line letters sit above every line layer and are placed before the keep-off marks (#550)', () => {
+  // Decision 2026-11-06: nothing covers a name, and no name covers a line. A bus street or
+  // rail line drawn over a station name's glyphs (Union Stn, Denver Airport, RidgeGate
+  // Parkway, Eastlake / 124th Ave at z8.9-9.7) or over a line letter's disc (B, R, W) is
+  // the nightly label-covered finding. MapLibre paints in layer order and places symbols
+  // last layer first, so each drawing's name/letter layers must come after all of that
+  // drawing's line layers and after the unseen keep-off marks that hold other lettering
+  // off the lines. Moving the keep-off block back below the names (pre-#550) fails this.
+  for (const theme of ['light', 'dark']) {
+    const style = withLandmarks(sheetStyle(theme, [], [], { continuous: true }), PALETTES[theme], theme, SHEETS.at(-1).zoom);
+    const ids = style.layers.map((l) => l.id);
+    const at = (id) => ids.indexOf(id);
+    for (const { id: n } of DRAWINGS) {
+      const names = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`].filter((id) => at(id) >= 0);
+      assert.ok(names.length, `${theme} drawing ${n} has its name/letter layers`);
+      const lines = style.layers.filter((l) => /-\d$/.test(l.id) && l.id.endsWith(`-${n}`) && l.type === 'line')
+        .map((l) => l.id).filter((id) => id !== `station-divider-${n}`);
+      for (const id of lines) {
+        for (const name of names) {
+          assert.ok(at(name) > at(id), `${theme} ${name} paints above ${id}: nothing covers a name`);
+        }
+      }
+      // Placement: the keep-off marks, a hall's own words and a stop group's square give
+      // way to station names and letters, so they stand earlier in the list (placed later).
+      for (const held of [`keep-off-${n}`, `hall-name-${n}`, `group-stop-${n}`, `keep-off-stop-${n}`]) {
+        if (at(held) < 0) continue;
+        for (const name of names) {
+          assert.ok(at(name) > at(held), `${theme} ${name} is placed before ${held}`);
+        }
+      }
+    }
+  }
+});
+
 test('late drawings skip missing sources without using absent anchors or moving an outside overlay', () => {
   const base = { id: 'base', type: 'background' };
   const top = { id: 'top', type: 'symbol' };
