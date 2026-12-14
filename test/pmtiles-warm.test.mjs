@@ -28,7 +28,7 @@ function runHead({ search = '', hash = '', fetchImpl }) {
   const calls = [];
   const context = {
     URLSearchParams, location: { search, hash }, window: {}, innerWidth: 390, innerHeight: 664,
-    document: { getElementById: () => ({ dataset: { view: '10/39.747/-104.98', early: '{"ground":10,"sheet-1":9}' } }) },
+    document: { getElementById: () => ({ dataset: { view: '10/39.747/-104.98', early: '{"ground":10,"sheet-1":9}', archives: JSON.stringify([{ family: 'ground', file: 'g.pmtiles', minZoom: 10, maxZoom: 10 }]) } }) },
     fetch: (url, opts) => { calls.push({ url: String(url), opts }); return fetchImpl(url, opts); },
     Response, Uint8Array, ArrayBuffer, JSON, Math, Number, encodeURIComponent,
   };
@@ -47,7 +47,8 @@ test('head script warms PMTiles ranges for the opening view by default', async (
   });
   // Allow the async warm-up chain to run.
   await new Promise((r) => setTimeout(r, 50));
-  assert.ok(calls.some((c) => c.url.endsWith('/tiles/archives.json')), 'archives.json fetched in head: ' + calls.map((c) => c.url).join(', '));
+  assert.ok(!calls.some((c) => c.url.endsWith('/tiles/archives.json')), 'no archives.json fetch when the build-time stamp is present (that round-trip is the first-visit gap, #297): ' + calls.map((c) => c.url).join(', '));
+  assert.ok(calls.some((c) => c.url.endsWith('/tiles/g.pmtiles')), 'header range starts at once from the stamped archive list');
   assert.ok(window.__pmtilesRange, 'warm range helper exposed for the loader');
 });
 

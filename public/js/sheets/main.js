@@ -76,7 +76,13 @@ const usePmtiles = search.get('tiles') !== 'loose';
 const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}, pmtilesLoader] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
-  usePmtiles ? import('./pmtiles.js').then((m) => m.createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href).catch(() => null)) : null,
+  usePmtiles ? import('./pmtiles.js').then((m) => {
+    // The build-time archive list stamped into #poster (data-archives) means no
+    // archives.json round-trip before the first tile range (#297); fall back to fetching it.
+    let stamped = [];
+    try { stamped = JSON.parse(document.getElementById('poster')?.dataset.archives || '[]'); } catch { stamped = []; }
+    return stamped.length ? m.createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href) : m.createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href);
+  }).catch(() => null) : null,
 ]);
 window.sheetsDrawing = drawing;
 const [[west, south], [east, north]] = meta.bounds.core;

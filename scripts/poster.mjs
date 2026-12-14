@@ -100,5 +100,13 @@ const ground = (await readPack())?.planet ?? '';
 const attr = (v) => String(v).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const html = await readFile(PAGE, 'utf8');
 if (!/<div id="poster"[^>]*>/.test(html)) throw new Error('index.html has no <div id="poster" data-view> to write the view in');
-await writeFile(PAGE, html.replace(/<div id="poster"[^>]*>/, `<div id="poster" data-view="${view}" data-drawing="${drawing}" data-ground="${attr(ground)}" data-early="${attr(early)}">`));
+// The packed archives the opening view's ranges are read from (#297): recorded here, from
+// archives.json as built, so the head warm-up and the loader start range reads with no
+// archives.json round-trip (first visit). Empty when the build is loose (no packed tiles).
+let archives = '';
+try {
+  const { archives: built } = JSON.parse(await readFile(new URL('../public/tiles/archives.json', import.meta.url), 'utf8'));
+  archives = JSON.stringify(built);
+} catch { /* loose build: nothing to embed */ }
+await writeFile(PAGE, html.replace(/<div id="poster"[^>]*>/, `<div id="poster" data-view="${view}" data-drawing="${drawing}" data-ground="${attr(ground)}" data-early="${attr(early)}" data-archives="${attr(archives)}">`));
 console.log(`the view: ${view}`);
