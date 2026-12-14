@@ -2257,9 +2257,16 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         const st = { ...r.o.st, routes: [...new Set(piece.routes)].join(' '), n: Math.max(r.o.st.n ?? 0, piece.routes.length), cls: piece.has ? cls : r.o.st.cls, path: partOf(wholePath, piece.from, piece.to) };
         const edge = i === 0 ? r.o : { st, a: ends[i], b: ends[i + 1], len: length(st.path) };
         held.add(edge);
-        if (i === 0) { r.o.st = st; r.o.len = length(st.path); }
-        else { edges.push(edge); add(edge); }
-        if (i > 0) at.set(ends[i], [...(at.get(ends[i]) ?? []), i === 0 ? r.o : edge]);
+        if (i === 0) {
+          // The retained edge takes the first cut as its far end: re-register it there
+          // and take it off its old end, so a later ladder moving that end cannot
+          // stretch this fragment across the rest of the street (#451 review).
+          const oldB = r.o.b;
+          r.o.b = ends[1];
+          if (oldB !== ends[1]) at.set(oldB, (at.get(oldB) ?? []).filter((x) => x !== r.o));
+          at.set(ends[1], [...(at.get(ends[1]) ?? []), r.o]);
+          r.o.st = st; r.o.len = length(st.path);
+        } else { edges.push(edge); add(edge); }
       });
     }
     for (const r of drop.flat()) gone.add(r.o);
