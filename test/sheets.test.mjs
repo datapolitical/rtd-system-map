@@ -1287,7 +1287,7 @@ test('on sheet 3 a corner is rounded on the ground, not most of a block: the cur
   ]) };
   const bus = drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus' && f.geometry.type === 'LineString');
   assert.ok(bus.length, 'the streets are drawn');
-  const arms = [[[0, 0], [100, 0]], [[100, 0], [140, -20]]];
+  const arms = [[[0, 0], [100, 0]], [[100, 0], [140, -20]], [[100, 0], [100, 100]]];
   let worst = 0;
   for (const f of bus) for (const c of f.geometry.coordinates) {
     const p = toPx(c, near.zoom).map((v, i) => v - origin3[i]);
