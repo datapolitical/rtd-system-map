@@ -2196,11 +2196,15 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
       // this street at its end still covers only that end.
       const coverReach = Number.isFinite(fold) ? fold : reachPx;
       const cover = new Map();
+      const ptsByRoute = new Map();
       for (const o of dropped) for (const route of String(o.st.routes).split(' ')) {
-        const pts = [];
+        const pts = ptsByRoute.get(route) ?? [];
         for (const pt of resample(o.st.path, 1)) { const hit = nearest(r.o.st.path, pt); if (hit.d <= coverReach) pts.push(hit.along); }
+        ptsByRoute.set(route, pts);
+      }
+      for (const [route, pts] of ptsByRoute) {
         pts.sort((a, b) => a - b);
-        const runs = cover.get(route) ?? [];
+        const runs = [];
         for (const a of pts) {
           // The covered stretch is where this route's own points project onto the street,
           // merged across a gap of up to the fold reach (a bow's apex may fall outside
