@@ -2351,3 +2351,13 @@ not yet explained and stays open on #417.
   could be kept only far out, or across the PD street, came off their bars
   there; they now take the plain place.
 - 2026-12-13: Vehicle pills are one size for every vehicle in Live and Go (#535, Chris): size tiers (Go 13/11/10px by list position, Live rail 13px vs bus 12px) carried no meaning a rider could read. In Go, the vehicles RTD predicts will stop at the stop the rider is at carry a gold ring instead of the usual ring; gold only when one stop is clearly the rider's (riderStop in go.js), never when two stops are nearly as near, and never for estimated or rest vehicles (Principle 1). Live has no gold ring.
+- 2026-12-14: A route list whose run is within the spacing reach of a neighbour's
+  label is homeless (#321): it may still be set grown along its street, only where
+  its glyph stretch carries every route it names, clears neighbouring lists'
+  glyphs and station-name ink. Spaced labels are all placed first; homeless ones
+  are tagged and the page lets them stand over padding alone (their own layer,
+  after the station names), while every other list keeps off. At zoom 12 on
+  RTD's data this gains 15 lists and loses none (the Nine Mile
+  133/135/139/483/AT list; by pixels 14 draw, one bent glyph the page does not
+  set); across all drawings +33 route lists and -3 street names in the lettering
+  plan, still with no overlapping pairs.

@@ -1329,6 +1329,13 @@ what it leaves to us:
   occasionally," and "too much repetition can be overwhelming." So: a
   letter at least once a screen, evenly, on shared track at the same rate
   per line as alone.
+- **A list with no spaced place** (#321): where spacing leaves a run
+  homeless, its list may still be set grown along its stretch, only where
+  the figures' stretch carries every route it names, clear of neighbouring
+  lists' figures and of station-name ink (Principles 1 and 4 over 5). The
+  page lets those tagged lists stand over padding alone; every other list
+  keeps off. Measured on RTD's data (2026-12-14): 15 lists gained at
+  zoom 12 and none lost, the Nine Mile list among them.
 - **Transit maps name their termini** ("Route termini should be clearly
   marked, especially if trains or buses refer to those endpoints on their
   signboards," Railway Technology on transit map design; Nöllenburg & Wolff

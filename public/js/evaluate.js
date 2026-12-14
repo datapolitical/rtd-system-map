@@ -22,6 +22,8 @@ export function evaluate(expr, { zoom = 0, props = {}, state = {} } = {}) {
       return args[0];
     case 'get':
       return props[args[0]] ?? null;
+    case 'has':
+      return Object.hasOwn(props, args[0]);
     case 'global-state':
       return state[args[0]] ?? null;
     case 'coalesce':
