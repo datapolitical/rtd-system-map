@@ -68,15 +68,40 @@ const NAME_PAD = 3;
 export function coveredLabels(features, rects, project, scale = 1) {
   const covered = [];
   for (const f of features) {
-    const nid = f.properties?.nid;
-    if (nid == null || f.geometry?.type !== 'Point') continue;
-    const bx = String(f.properties.bx ?? '').split(',').map(Number);
-    if (bx.length !== 4 || bx.some((v) => !Number.isFinite(v))) continue;
-    const p = project(f.geometry.coordinates);
-    const box = { left: p.x + bx[0] * scale - NAME_PAD, top: p.y + bx[1] * scale - NAME_PAD, right: p.x + bx[2] * scale + NAME_PAD, bottom: p.y + bx[3] * scale + NAME_PAD };
-    if (rects.some((r) => box.left < r.right && box.right > r.left && box.top < r.bottom && box.bottom > r.top)) covered.push(nid);
+    const hit = labelBox(f, project, scale);
+    if (hit && rects.some((r) => hit.box.left < r.right && hit.box.right > r.left && hit.box.top < r.bottom && hit.box.bottom > r.top)) covered.push(hit.nid);
   }
   return covered;
+}
+
+/** A feature's measured box on screen (its `bx` from its point, with halo air), or null. */
+function labelBox(f, project, scale = 1) {
+  const nid = f.properties?.nid;
+  if (nid == null || f.geometry?.type !== 'Point') return null;
+  const bx = String(f.properties.bx ?? '').split(',').map(Number);
+  if (bx.length !== 4 || bx.some((v) => !Number.isFinite(v))) return null;
+  const p = project(f.geometry.coordinates);
+  return { nid, box: { left: p.x + bx[0] * scale - NAME_PAD, top: p.y + bx[1] * scale - NAME_PAD, right: p.x + bx[2] * scale + NAME_PAD, bottom: p.y + bx[3] * scale + NAME_PAD } };
+}
+
+/**
+ * The `nid`s of the given features whose measured box is not whole on the screen: it
+ * runs past an edge of the `{width, height}` screen (px, as `project` gives). For a
+ * pointing name (#579): it names no station at its pin, only the direction its line
+ * leaves the whole-district frame, so where the next zooms run its fixed place off
+ * a phone it is dropped whole — name, arrow and letters — not half a word at the
+ * edge, as a town's name is kept whole on that drawing (main.js, townsOnScreen).
+ * Station names at their stations are not judged here: they keep their built place
+ * at the boundary. A name with no measured box is never dropped by guesswork.
+ */
+export function edgeLabels(features, { width, height } = {}, project) {
+  if (!(width > 0) || !(height > 0)) return [];
+  const off = [];
+  for (const f of features) {
+    const hit = labelBox(f, project);
+    if (hit && (hit.box.left < 0 || hit.box.top < 0 || hit.box.right > width || hit.box.bottom > height)) off.push(hit.nid);
+  }
+  return off;
 }
 
 /** The visible controls' rectangles, relative to the map's own box. Hidden or zero-size ones are skipped. */

@@ -54,7 +54,7 @@ test('a bus number takes a side that misses a badge disc', () => {
   assert.notEqual(f.properties.side, 'b');
 });
 
-test('Live names still yield to vehicle bodies; Go vehicles neither collide nor reserve name space (#496)', () => {
+test('Live and Go vehicles always draw at their place; only Go bodies stop reserving name space (#496)', () => {
   for (const [go, layers] of [[false, vehicleLayers()], [true, goLayers(true)]]) {
     for (const l of layers) {
       assert.equal(l.layout['icon-allow-overlap'], true, `${l.id} always draws, at the true place`);

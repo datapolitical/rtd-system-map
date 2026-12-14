@@ -100,6 +100,19 @@ test('an alert mark over a station name is a dominates fault', () => {
   assert.equal(over.findings.find((f) => f.kind === 'live-dominates').measure.share, 1);
 });
 
+test('a name painted over a vehicle is readable; A vs B tells that from a vehicle painted over it (#622)', () => {
+  const feed = [row('A1')];
+  const d = { source: { vehicles: [{ props: { id: 'A1' }, at: [200, 200] }], alerts: [], go: [] }, layers: {} };
+  const C = mark([[185, 193, 30, 14, [255, 0, 0]]]);
+  const L = mark([[197, 197, 6, 6]]); // the vehicle's body at the same place as the name
+  const judgeAt = (A, B) => judgeLive({ feed: { vehicles: { list: feed } }, drawn: d, atOf: new Map([['A1', [200, 200]]]),
+    L, P: mark([]), Z: mark([]), C, A, B, classes: { name: { colour: [255, 0, 0] } }, zoom: 12, theme: 'dark', mode: 'live', view: 'test' });
+  assert.deepEqual(judgeAt(mark([[197, 197, 6, 6], [185, 193, 30, 14, [255, 0, 0]]]), mark([[197, 197, 6, 6]])).findings, [],
+    'the name changes the screen, so it is on top and readable');
+  const hidden = judgeAt(mark([[197, 197, 6, 6]]), mark([[197, 197, 6, 6]]));
+  assert.ok(hidden.findings.some((f) => f.kind === 'live-dominates'), 'the screen is the same with labels off: the vehicle covers the name');
+});
+
 test('a mark at the screen edge is not judged: it may be clipped', () => {
   const feed = [row('A1')];
   const d = { ...drawn(), layers: {} };

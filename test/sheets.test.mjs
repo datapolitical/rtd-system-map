@@ -1623,6 +1623,20 @@ test('a weight gathered at a corner is not handed on down a route, and not taken
   assert.equal(split.find((s) => s.routes === '1 2 3').cls, 'c30');
 });
 
+test('a route number is not set on a tight bend, and one on a hall is not the hall\'s label (#597)', () => {
+  const empty = { routes: all([]), stations: all([]), stops: null };
+  const labels = (data) => drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus-label');
+  // A street that turns a right angle at the middle, where its one number would be set: no label.
+  const corner = line({ mode: 'bus', cls: 'c15', routes: '72', n: 1, hw: 15, zoom: 'near' }, [at3(0, 0), at3(0, 80), at3(80, 80)]);
+  assert.equal(labels({ ...empty, streets: all([corner]), terminals: null }).length, 0, 'the only number on the street is not wrapped round its corner');
+  // A straight street beside a hall, with the room's floor above it where its number would sit.
+  const room = hall(1, [at3(50, -36), at3(150, -36), at3(150, -4), at3(50, -4)]);
+  const beside = line({ mode: 'bus', cls: 'c15', routes: '1', n: 1, hw: 15, zoom: 'near' }, [at3(0, 0), at3(200, 0)]);
+  assert.equal(labels({ ...empty, streets: all([beside]), terminals: all([room]) }).length, 0, 'the number stays off the hall');
+  // On open ground the same street still names its route.
+  assert.equal(labels({ ...empty, streets: all([beside]), terminals: null }).length, 1);
+});
+
 test('a list too long for one row is stacked in two beside a straight street, turned the way the street runs', async () => {
   const { stacked } = await import('../scripts/lib/sheets.mjs');
   const { sheetStyle } = await import('../public/js/sheets/style.js');
@@ -2278,6 +2292,36 @@ test('the whole district is framed on the frequent network, and a line running o
   assert.ok(e < ll(600, 0)[0] && e >= ll(249, 0)[0], 'the frame stops at the frequent network, short of the end');
   assert.ok(!drawn.features.some((f) => f.properties.kind === 'pointer' && f.properties.name === 'South End'), 'an end inside the frame is named at its end, with no arrow');
   assert.ok(!drawSheet({ routes, stations, streets, terminals: null }, SHEETS.find((s) => s.opens)).features.some((f) => f.properties.kind === 'pointer'), 'only the whole district points');
+});
+
+test('a far end past the frame stands level with its line, its arrow on the line (#579)', () => {
+  // At zoom 9 from a phone's opening centre the airport's pointing name floated in
+  // empty ground off its line, its arrow pointing right across empty map: the
+  // name must sit level with the line it leaves, arrow along it, so it reads as
+  // "this line, on to there", whole or (in the page, past the screen edge) not at all.
+  const whole = SHEETS.find((s) => s.whole);
+  const o = toPx([-105, 39.75], whole.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], whole.zoom);
+  const routes = all([
+    line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [ll(0, 0), ll(600, 0)]),
+    line({ mode: 'rail', route: 'B', color: '#C4D600', slot: 0 }, [ll(0, 0), ll(0, 300)]),
+  ]);
+  const stations = all([
+    point({ id: 1, name: 'Union Station', served: true, hub: true, lines: 'A B' }, ll(0, 0)),
+    point({ id: 2, name: 'East End', served: true, lines: 'A', end: true }, ll(600, 0)),
+    point({ id: 3, name: 'South End', served: true, lines: 'B', end: true }, ll(0, 300)),
+  ]);
+  const streets = all([line({ mode: 'bus', cls: 'c15', routes: '1', n: 1, hw: 15, zoom: 'far' }, [ll(-100, 100), ll(250, 100)])]);
+  const drawn = drawSheet({ routes, stations, streets, terminals: null }, whole);
+  const east = drawn.features.find((f) => f.properties.shape === 'name' && f.properties.name === 'East End' && !f.properties.alt);
+  const arrow = drawn.features.find((f) => f.properties.kind === 'pointer' && f.properties.nid === east?.properties.nid);
+  assert.ok(east && arrow, 'the far end past the frame is named, with an arrow held to it');
+  assert.equal(east.properties.text, 'East End', 'named whole, on one row');
+  const [, by0, , by1] = east.properties.bx.split(',').map(Number);
+  assert.ok(by0 < 0 && by1 > 0, `its measured box straddles its line, so the name stands on it (${east.properties.bx})`);
+  assert.ok(Math.abs(arrow.properties.px[1]) < 2, `its arrow sits on the line, level with the pin (${arrow.properties.px})`);
+  assert.ok(Math.abs(arrow.properties.turn) <= 1, `its arrow turns along the line to the end (${arrow.properties.turn}°)`);
+  assert.ok(!drawn.features.some((f) => f.properties.kind === 'pointer' && f.properties.name === 'South End'), 'an end inside the frame keeps its name at its end, with no arrow');
 });
 
 // The rule on the real network (#206): Dry Creek, where the E, R and T lines
