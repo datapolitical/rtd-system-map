@@ -2409,21 +2409,33 @@ state; its icon and tooltip show the mode a tap will choose.
   from `public/js/palette.js`. Every interface color is a CSS custom property
   in `app.css`, with a dark set under the media query. No color literal sits
   in a layer definition.
-- **The hierarchy is the same, inverted.** On dark land (`#161B21`) the most
+- **The hierarchy is the same, inverted.** On dark land (`#0E141D`) the most
   frequent buses are the brightest and thickest, with the same widths and the
-  same dashes and dots as the light theme (12.3, 7.4 and 3.5:1 there).
+  same dashes and dots as the light theme (against the light land 6.2, 4.8 and
+  3.7:1, busiest to quietest; #585).
 - **Buses are a hue, not white.** On a dark map, near-white lines are what
   streets look like, and a white bus grid read as a street grid: the bus up
   I-25, with the 25 shield on it, read as the freeway (V2 review). So the
   dark tiers are one periwinkle, OKLCH hue 265, lighter and stronger by
-  tier: `#A1BDF9`, `#7C92C1`, `#667493`. Against the land 9.2, 5.6 and
-  3.7:1; against a dark road (`#2B343D`) 6.7, 4.1 and 2.7:1, so even the
-  lightest tier stands off the street it runs on. The hue is the light
+  tier: `#90AAE1`, `#7D92BE`, `#5D6C89`. Against the land 7.9, 5.9 and
+  3.5:1; against a dark road (`#131A25`) 7.5, 5.6 and 3.3:1, so even the
+  quietest tier stands off the street it runs on. In the light the same
+  steps are `#405990`, `#556B9A`, `#6D7D9F`: against the land 6.2, 4.8 and
+  3.7:1; against a light road (`#E9E6E0`) 5.5, 4.3 and 3.3:1. Every tier,
+  in the bus blue and in the express rose and airport indigo drawn the same
+  way, stands at least 3:1 against both the land and a road in both themes
+  (#585, replacing the quiet step's 2.4:1 light and 2.8:1 dark against the
+  land, under which route 120 at #13/39.9146/-105.020 read as its road, old
+  #34; `test/bus-tier-contrast.test.mjs` asserts it), and each step still
+  stands at least a quarter again above the one below, so the quiet step
+  gained contrast without joining the frequent ones. The one-pixel hairline
+  the opening sheets draw the quiet step in stays nearer the land, as
+  before: there it is the whole outer street grid. The hue is the light
   theme's navy ink (hue 251) turned a little toward violet, so the two
   themes' buses are one family, and it sits in the widest gap between rail
   colors: the A's sky blue is 226 and the E's purple, lifted, 303. It is not
   amber (Live) or green (parks). Frequent buses are no longer brighter than
-  the rail lines (lightness 0.80, where the A is 0.76 and the G 0.81), so
+  the rail lines (dark lightness 0.74, where the A is 0.76 and the G 0.81), so
   rail still leads. Roads keep their dark gray and draw under every bus line,
   and a highway shield gives way to any bus line drawn ("Basemap").
 - **Rail colors still come from RTD's data.** In dark, a line whose official

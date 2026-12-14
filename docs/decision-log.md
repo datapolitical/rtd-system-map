@@ -2393,3 +2393,16 @@ not yet explained and stays open on #417.
   therefore leads the lines and buses matched no better, instead of sitting after them;
   a route matched better (route 15 for "15", "Broadway" for "broadway") still leads.
   DESIGN.md "Search" amended.
+- 2026-12-14 (#585): the quiet (hourly and less) bus tier's ink is raised to at
+  least 3:1 against both the land and a road in both themes (before: light
+  2.41:1 against the land and 2.14:1 against a road, dark 2.81:1 and 2.65:1,
+  so route 120 at #13/39.9146/-105.020 read as its road, old #34). In the
+  light the quiet step darkens (OKLCh lightness 0.70 to 0.59) and the middle
+  step with it (0.56 to 0.53) so each step still stands at least a quarter
+  again above the one below; in the dark the quiet step lightens (0.48 to
+  0.53). Widths are unchanged, so the tier order still reads at a glance
+  (Principle 3) and the quiet step does not dominate. The express rose and
+  airport indigo steps, drawn the same way, meet the floor too.
+  `test/bus-tier-contrast.test.mjs` asserts every tier against land and road
+  in both themes. The opening sheets' one-pixel hairline for the quiet step
+  stays nearer the land, as before. DESIGN.md "Dark mode" figures amended.
