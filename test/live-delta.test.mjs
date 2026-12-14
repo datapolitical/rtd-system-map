@@ -66,7 +66,9 @@ test('a gzipped binary frame is decompressed and applied like a text snapshot (#
   feed.start();
   const snap = JSON.stringify({ v: 2, kind: 'snapshot', seq: 1, at: 5000, vehicles: { at: 5, list: [row('a', -105, 5)] }, alerts: { at: 5, list: [] }, problem: null });
   FakeSocket.last.onmessage({ data: Uint8Array.from(gzipSync(snap)).buffer });
-  await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  // DecompressionStream is async; two ticks are not enough when the full suite runs files in parallel.
+  const deadline = Date.now() + 5000;
+  while (!feed.state().latest && Date.now() < deadline) await new Promise((r) => setImmediate(r));
   assert.equal(feed.state().latest.vehicles.list.length, 1, 'binary gzip frame decoded to the snapshot');
   assert.equal(feed.state().incompatible, false);
   // a following plain-text tick still works on the same socket
