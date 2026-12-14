@@ -444,6 +444,11 @@ map for right now:
   shrunk pin. A bus number sits beside its own pin, on the side that is clear of
   map labels (station, place, street and route names); pins may overlap each
   other, numbers never cover a name, and a pin ringed by labels shows no number.
+- **Names win over Live's vehicle bodies (#622):** a body is drawn above
+  its drawing's lines and under every label in that drawing (station, place,
+  street and route names, line letters and badges), so a capsule never covers
+  a name. The vehicle's reported position and heading do not move (Principle 1);
+  only the paint order changes.
 - **Vehicle-marker v5 (choice pending):** Live and Go use level-text capsules
   with slightly tighter, even side padding. At zoom 10 until bus capsules
   take over at 12, a bus dot has a short attached nose on its reported
