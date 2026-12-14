@@ -92,10 +92,11 @@ export function vehicleSnapshot(latest, routes, aliases, tracks, warn = console.
       const nextAt = byId ?? (named?.length ? named.reduce((best, c) => (distanceM(at, c) < distanceM(at, best) ? c : best)) : null);
       bearing = nextStopBearing(at, nextAt) ?? bearing;
     }
-    if (bearing === feedBearing) {
-      // No (resolvable) next stop: the vehicle's own movement between its last two reported
-      // positions points along the route toward the next stop (#524). Reported positions
-      // only; under 25 m of travel the direction would be noise, as in nextStopBearing.
+    if (bearing == null) {
+      // No next stop and no feed bearing: the vehicle's own movement between its last two
+      // reported positions points along the route toward the next stop (#524). Reported
+      // positions only; under 25 m of travel the direction would be noise, as in
+      // nextStopBearing. A known heading (next stop or feed) is never overwritten.
       const prev = prior?.get(v.id);
       if (prev && prev.t < v.at && distanceM(prev.at, at) >= 25) bearing = Math.round(bearingDeg(prev.at, at));
     }
