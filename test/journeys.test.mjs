@@ -320,7 +320,7 @@ function correctAnswer(task) {
       for (const part of task.check.parts) {
         const exp = e[part.from];
         if (part.kind === 'route-list') out[part.from] = Array.isArray(exp) ? exp : exp.routes;
-        else if (part.kind === 'line-ends') out[part.from] = Array.isArray(exp) ? exp : exp.ends;
+        else if (part.kind === 'line-ends') out[part.from] = e.terminals ? e.terminals.map((t) => t.name) : (Array.isArray(exp) ? exp : exp.ends);
         else if (part.kind === 'next-departure') out[part.from] = exp.clock;
         else if (part.kind === 'headway-minutes') out[part.from] = exp;
         else out[part.from] = exp;
@@ -352,6 +352,55 @@ test('start-small slice (C1 C2 C4 V1 V2): correct answers pass, planted wrong an
   const v2wrongEnds = correctAnswer(byId.V2);
   v2wrongEnds.ends = [...v2wrongEnds.ends, 'Imaginary Terminal'];
   assert.equal(gradeJourney(byId.V2, v2wrongEnds).verdict, 'wrong', 'an invented line end must fail');
+});
+
+test('line-ends by terminal identity: shortened and dashed names pass, wrong terminals fail', () => {
+  // Run-1 shape (#333): the card names a terminal in shortened form
+  // ("Jeffco", "Mineral", en-dash) where GTFS names the station in full.
+  // Grading must be by terminal-station identity, not raw headsign strings.
+  const task = {
+    id: 'V2', check: { kind: 'line-ends' },
+    expected: {
+      terminals: [
+        { id: 'JEFF', name: 'Jeffco Government Center Station', names: ['Jeffco Government Center Station', 'W-Line Jeffco'] },
+        { id: 'EAST', name: '124th - Eastlake Station', names: ['124th - Eastlake Station', 'Eastlake - 124th Station Track 2', '124th - Eastlake'] },
+        { id: 'MIN', name: 'Littleton / Mineral Ave Station', names: ['Littleton / Mineral Ave Station', 'C-Line to Mineral'] },
+      ],
+    },
+  };
+  assert.equal(gradeAnswer(task, ['Jeffco', '124th – Eastlake', 'Mineral']).verdict, 'right', 'shortened card names (incl. en-dash) name the same terminals');
+  assert.equal(gradeAnswer(task, ['Jeffco Government Center Station', 'Eastlake - 124th', 'Littleton / Mineral Ave Station']).verdict, 'right', 'full station names also name the same terminals');
+  assert.equal(gradeAnswer(task, ['Jeffco', '124th – Eastlake', 'Imaginary Terminal']).verdict, 'wrong', 'an invented terminal must fail');
+  assert.equal(gradeAnswer(task, ['Jeffco', '124th – Eastlake']).verdict, 'wrong', 'dropping a terminal must fail');
+  assert.equal(gradeAnswer(task, ['Jeffco', 'Jeffco Government Center Station', 'Mineral']).verdict, 'wrong', 'naming one terminal twice while dropping another must fail');
+  assert.equal(gradeAnswer(task, ['Station', '124th – Eastlake', 'Mineral']).verdict, 'wrong', 'a generic word alone names no terminal');
+  const ambiguous = {
+    id: 'V2', check: { kind: 'line-ends' },
+    expected: {
+      terminals: [
+        { id: 'APT', name: 'Airport Station', names: ['Airport Station'] },
+        { id: 'APTW', name: 'Airport West Station', names: ['Airport West Station'] },
+      ],
+    },
+  };
+  assert.equal(gradeAnswer(ambiguous, ['Airport', 'Airport West']).verdict, 'wrong', 'a name matching two terminals is ambiguous, not a pass');
+});
+
+test('generator V2 expected ends are outbound terminal stations, not raw headsigns', () => {
+  const { tasks } = generateTasks(feed, { seed: 7, at: AT, rtAlerts, tasks: ['V2'] });
+  const v2 = tasks.find((t) => t.id === 'V2');
+  assert.ok(v2, 'V2 generated');
+  // One outbound terminal per line-direction (dominant final station):
+  // L1 -> APT; L2 direction 0 splits NOR/SOU evenly in the fixture, tie
+  // breaks to NOR by station id. Inbound (hub-ending) trips excluded.
+  assert.deepEqual(v2.expected.terminals.map((t) => t.id).sort(), ['APT', 'NOR'],
+    'outbound terminal per line-direction from the hub (inbound headsigns excluded)');
+  const shortened = { lines: v2.expected.lines, ends: ['Airport', 'North'] };
+  assert.equal(gradeJourney(v2, shortened).verdict, 'right', 'card-style shortened terminal names pass');
+  const wrongEnd = { lines: v2.expected.lines, ends: ['Airport', 'Central'] };
+  assert.equal(gradeJourney(v2, wrongEnd).verdict, 'wrong', 'the hub itself is not an outbound end');
+  const shortTurn = { lines: v2.expected.lines, ends: ['Airport', 'North', 'South'] };
+  assert.equal(gradeJourney(v2, shortTurn).verdict, 'wrong', 'a non-dominant pattern terminus is not a further line end');
 });
 
 test('harness-graded tasks are not silently passed by the answer key', () => {
