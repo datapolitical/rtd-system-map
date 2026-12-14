@@ -1754,7 +1754,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
             const link = barLink(bar.ends, box);
             keep = link.gap <= SIZES.nameBarNear && !across(link);
           }
-          const candidate = { text, score, railHits, hits, box, anchor, tall, extraScore, arrow, keep, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
+          const candidate = { text, score, railHits, hits, box, textBox: [x0, y0, x0 + w, y0 + tall], anchor, tall, extraScore, arrow, keep, offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
           if (!best || railHits < best.railHits || (railHits === best.railHits && (candidate.keep !== best.keep ? candidate.keep : score < best.score))) best = candidate;
         }
       }
@@ -1793,7 +1793,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
       const letters = row.map((l, i) => ({ route: l.route, color: l.color, ink: inkOn(l.color), at: [left + r + i * (2 * r + 2), b.box[1] + b.tall + 3 + r] }));
       // The arrow turns to the end itself, clockwise from east in degrees, as MapLibre turns an icon.
       const arrow = b.arrow && { at: b.arrow, turn: Math.round((Math.atan2(mid[1] - b.arrow[1], mid[0] - b.arrow[0]) * 180) / Math.PI) };
-      const result = { text: b.text, box: b.box, anchor: b.anchor, offset: b.offset, justify, letters, arrow, hits: b.hits };
+      const result = { text: b.text, box: b.box, textBox: b.textBox, anchor: b.anchor, offset: b.offset, justify, letters, arrow, hits: b.hits };
       return result;
     };
     const { hits, ...chosen } = finish(best);
@@ -1814,9 +1814,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     // A chip never covers its own name's glyphs (#445: the G chip over "CO").
     n.bare = n.anchor.startsWith('bottom') ? n.letters : (() => {
       const moved = n.letters.map((l) => ({ ...l, at: [l.at[0], n.box[1] + r] }));
-      const tall = n.box[3] - n.box[1] - (2 * r + 5);
-      const text = [n.box[0] - 2, n.box[1] - 2, n.box[2] + 2, n.box[1] + tall + 2];
-      const over = moved.some((l) => l.at[0] + r > text[0] && l.at[0] - r < text[2] && l.at[1] + r > text[1] && l.at[1] - r < text[3]);
+      const text = n.textBox ?? n.box;
+      const over = moved.some((l) => l.at[0] + r > text[0] - 2 && l.at[0] - r < text[2] + 2 && l.at[1] + r > text[1] - 2 && l.at[1] - r < text[3] + 2);
       return over ? n.letters : moved;
     })();
   }

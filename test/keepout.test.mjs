@@ -116,6 +116,13 @@ test('only the covered names come back when several are on screen', () => {
   assert.deepEqual(coveredLabels([skyRidge, eastlake], [SEARCH], project), ['9.0']);
 });
 
+test('a name clear at its drawing zoom but covered once the ground has spread is dropped (#445)', () => {
+  // Point at (100, 103): unscaled box y 59.4..92.2 clears the search bar (bottom 56).
+  assert.deepEqual(coveredLabels([skyRidge], [SEARCH], at(100, 103)), []);
+  // At scale 2 (one zoom past the drawing) the same box reaches y 15.8..81.4, under the bar.
+  assert.deepEqual(coveredLabels([skyRidge], [SEARCH], at(100, 103), 2), ['28.0']);
+});
+
 test('a name with no measured box, and non-point features, are never dropped by guesswork', () => {
   const noBox = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: 'x' } };
   const badBox = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: 'y', bx: 'a,b' } };
