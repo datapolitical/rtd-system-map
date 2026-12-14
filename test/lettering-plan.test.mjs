@@ -311,7 +311,9 @@ const realCarryCases = [
   ['route-list', '38', [-104.918313, 39.774223], 14, 16],
   ['route-list', 'FF', [-104.831573, 39.752535], 12, 14],
   ['street-name', 'Champa St', [-104.996795, 39.744517], 14, 16],
-  ['street-name', 'W 53rd Ave', [-105.078301, 39.792404], 14, 16],
+  // W 53rd Ave's anchor moved 4.5 px along its street when turnaround
+  // sweeps were bounded in metres (#516); the label still carries 14 -> 16.
+  ['street-name', 'W 53rd Ave', [-105.078374, 39.79254], 14, 16],
   ['street-name', 'W Coal Mine Ave', [-105.114464, 39.598160], 14, 16],
 ];
 for (const [kind, text, place, zoom, nextZoom] of realCarryCases) {

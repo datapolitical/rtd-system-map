@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, rounded, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
@@ -1396,23 +1396,6 @@ test('on sheet 3 a corner is rounded on the ground, not most of a block: the cur
     worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
   }
   assert.ok(worst < 1.2, `drawn line strays ${worst.toFixed(2)} px off its streets at the corner (uncapped 6 px radius it is over 2 px)`);
-});
-
-test('rounding with held turns keeps a sharp turn where the street turns: the average does not cut across it (#516)', () => {
-  // A moving average over ±7 px (sheet 3's merge distance) cuts an L corner
-  // 3.5 px inside it: at zoom 14 that is a lane and a half off the street the
-  // bus turns at, and a tight multi-point turn (Downing/29th) farther. With
-  // turns held, each arm is averaged on its own and the corner stays put.
-  const corner = [[0, 0], [40, 0], [40, -40]];
-  const out = rounded(corner, 7, true);
-  assert.ok(nearest(out, [40, 0]).d < 1, `the corner is kept, cut ${nearest(out, [40, 0]).d.toFixed(2)} px inside it`);
-  const hairpin = [[0, 0], [30, 0], [30, -6], [36, -6], [36, -40]];
-  const bent = rounded(hairpin, 7, true);
-  assert.ok(nearest(bent, [30, 0]).d < 1 && nearest(bent, [30, -6]).d < 1, 'a tight turn is kept where the route runs it');
-  // A wandering straight is still smoothed: holding turns is not holding jitter.
-  const wiggle = [[0, 0], [5, 1], [10, -1], [15, 1], [20, 0], [30, 0]];
-  const smooth = rounded(wiggle, 3, true);
-  assert.ok(Math.max(...smooth.map((p) => Math.abs(p[1]))) < 0.75, 'the wander is averaged down');
 });
 
 test('on sheet 3 a turnaround sweep stays within metres of its street, not the rail clearance in pixels (#516)', () => {

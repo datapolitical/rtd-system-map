@@ -507,49 +507,28 @@ export function offset(path, by) {
   });
 }
 
-/** A path rounded over `radius` pixels: evenly spaced points, each the average of its neighbours. Ends stay put.
- * With `hold`, a point where the path turns sharply (by more than 60° over
- * 5 px each side) is held and each stretch between held points is averaged
- * on its own: averaging across a turn otherwise cuts the corner inside the
- * street by metres at the sheet's scale (#516). */
-export function rounded(path, radius, hold = false) {
+/** A path rounded over `radius` pixels: evenly spaced points, each the average of its neighbours. Ends stay put. */
+export function rounded(path, radius) {
   const pts = resample(path, 1);
   const r = Math.max(1, Math.round(radius));
   if (pts.length < 2 * r + 3) return pts;
-  const average = (seg) => {
-    let now = seg;
-    // Two passes of a moving average are close to a Gaussian.
-    for (let pass = 0; pass < 2; pass++) {
-      now = now.map((p, i) => {
-        const k = Math.min(r, i, now.length - 1 - i);
-        if (!k) return p;
-        let x = 0;
-        let y = 0;
-        for (let j = i - k; j <= i + k; j++) {
-          x += now[j][0];
-          y += now[j][1];
-        }
-        return [x / (2 * k + 1), y / (2 * k + 1)];
-      });
-    }
-    return now;
-  };
-  if (!hold) return average(pts);
-  const held = [0];
-  for (let i = 5; i < pts.length - 5; i++) {
-    const u = [pts[i][0] - pts[i - 5][0], pts[i][1] - pts[i - 5][1]];
-    const v = [pts[i + 5][0] - pts[i][0], pts[i + 5][1] - pts[i][1]];
-    const lu = Math.hypot(u[0], u[1]);
-    const lv = Math.hypot(v[0], v[1]);
-    if (lu && lv && (u[0] * v[0] + u[1] * v[1]) / (lu * lv) < 0.5) held.push(i);
+  let now = pts;
+  // Two passes of a moving average are close to a Gaussian.
+  for (let pass = 0; pass < 2; pass++) {
+    const next = now.map((p, i) => {
+      const k = Math.min(r, i, now.length - 1 - i);
+      if (!k) return p;
+      let x = 0;
+      let y = 0;
+      for (let j = i - k; j <= i + k; j++) {
+        x += now[j][0];
+        y += now[j][1];
+      }
+      return [x / (2 * k + 1), y / (2 * k + 1)];
+    });
+    now = next;
   }
-  held.push(pts.length - 1);
-  const out = [];
-  for (let s = 0; s < held.length - 1; s++) {
-    const seg = pts.slice(held[s], held[s + 1] + 1);
-    out.push(...(s ? average(seg).slice(1) : average(seg)));
-  }
-  return out;
+  return now;
 }
 
 /** Douglas-Peucker: drop points that move the path less than `tolerance` pixels. */
@@ -3131,14 +3110,6 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // (then the longer) is kept and carries the other's routes. Streets that meet end to end
   // are never folded into each other, so no street gains a gap.
   const cell = mergeDistance(sheet, lat);
-  // At the street sheets a turn held in the rounding stays on its street
-  // (#516, measured downtown at zoom 14: the cut was 3.5 px inside the
-  // corner). Wider sheets' strip and station rules are tuned to the smoothed
-  // path, and at zoom 16 the near streets already draw the turn, so the hold
-  // is for this band only, and only where the street is rounded as a whole:
-  // holding the re-rounding at route-set boundaries moved a street name off
-  // its stretch downtown and it gave way (measured: Champa St at zoom 14).
-  const holdTurns = sheet.zoom >= 14 && sheet.zoom < 16;
   const step = Math.min(2, cell / 3);
   const grid = new Map();
   const at = (p, dx = 0, dy = 0) => `${Math.floor(p[0] / cell) + dx},${Math.floor(p[1] / cell) + dy}`;
@@ -3275,7 +3246,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     // holds that corner too (else rounding drops the tip of a street drawn out and back, leaving a gap).
     const hold = sheet.streets === 'near' ? 1.6 : 0.5;
     const fixed = path.map((p, i) => (i > 0 && i < path.length - 1 && endsNear(p, hold) ? i : -1)).filter((i) => i > 0);
-    e.path = [0, ...fixed].flatMap((from, n) => { const part = rounded(path.slice(from, (n < fixed.length ? fixed[n] : path.length - 1) + 1), cell, holdTurns); return n ? part.slice(1) : part; });
+    e.path = [0, ...fixed].flatMap((from, n) => { const part = rounded(path.slice(from, (n < fixed.length ? fixed[n] : path.length - 1) + 1), cell); return n ? part.slice(1) : part; });
     e.len = length(e.path);
     // Where the folded routes start and stop along it, by point (the joined-on tails at either end
     // carry the routes of the point they leave from).
