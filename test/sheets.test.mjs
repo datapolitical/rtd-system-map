@@ -4,9 +4,8 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, sheetAt } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
-import { railKeepout } from '../scripts/lib/sheets.mjs';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
@@ -1298,6 +1297,26 @@ test('a street that turns at a corner turns as a pen would: the bend is rounded,
   assert.equal(c.path.length, 2);
 });
 
+test('on sheet 3 a corner is rounded on the ground, not most of a block: the curve stays off the corner by metres, not pixels (#516)', () => {
+  // The filleted fixture above, drawn on the zoom-14 sheet: 6 px of turn radius is
+  // ~22 m of street there, and most of a short downtown arm, so the curve left the
+  // corner far behind and the line cut diagonally across the junction. Capped at
+  // busCornerMetres (12 m, ~3 px here) the cut stays at the junction.
+  const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 2, hw: 15, zoom: 'near' }, coords);
+  const data = { routes: all([]), stations: all([]), terminals: null, streets: all([
+    street('1', [at3(0, 0), at3(100, 0)]), street('1', [at3(100, 0), at3(140, -20)]), street('2', [at3(100, 0), at3(100, 100)]),
+  ]) };
+  const bus = drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus' && f.geometry.type === 'LineString');
+  assert.ok(bus.length, 'the streets are drawn');
+  const arms = [[[0, 0], [100, 0]], [[100, 0], [140, -20]], [[100, 0], [100, 100]]];
+  let worst = 0;
+  for (const f of bus) for (const c of f.geometry.coordinates) {
+    const p = toPx(c, near.zoom).map((v, i) => v - origin3[i]);
+    worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
+  }
+  assert.ok(worst < 1.2, `drawn line strays ${worst.toFixed(2)} px off its streets at the corner (uncapped 6 px radius it is over 2 px)`);
+});
+
 test("a turnaround's bow is drawn in one sweep: no bulge or pinch from the route data", () => {
   // A straight way back between two corners, and a bow out that bulges and pinches.
   const bow = [[0, 0], [-10, -20], [5, -45], [-5, -60], [20, -80], [60, -85], [100, 0]];
@@ -1507,15 +1526,20 @@ test('a loop round blocks keeps its own path: a sweep is drawn only where it sta
   assert.notDeepEqual(smooth.path, bow, 'a wandering bow is still drawn in one sweep');
 });
 
-test('a turnaround whose own path runs against rail is drawn as a sweep beside it, and keeps its path where rail is far', () => {
+test('a turnaround whose own path runs against rail is drawn as a sweep beside it within the bound, and keeps its path where rail is far', () => {
   // A loop out west of the corners (0,0) and (0,100), its far side 8 px from rail down x = -108:
   // too far from a sweep to be smoothed (along 3), but the rail drawn wider than its track covers it.
+  // The beside-rail sweep may stray at most `along` from where the street runs: with along 3 no
+  // sweep within 3 px stands clear, so the loop keeps its own path (#516); with along 20 the sweep
+  // beside rail is drawn, within 20 px of where it runs.
   const bow = [[0, 0], [-60, -5], [-95, 20], [-100, 50], [-95, 80], [-60, 105], [0, 100]];
   const pair = () => [st(bow), st([[0, 0], [0, 100]])];
   const rail = (p) => Math.abs(p[0] + 108);
   const [free] = arced(pair(), () => Infinity, 20, 3);
   assert.deepEqual(free.path, bow, 'with no rail near, the loop keeps its own path');
-  const [held] = arced(pair(), rail, 20, 3);
+  const [kept] = arced(pair(), rail, 20, 3);
+  assert.deepEqual(kept.path, bow, 'within 3 px of where it runs nothing stands clear: the loop keeps its path');
+  const [held] = arced(pair(), rail, 20, 20);
   const clearOf = Math.min(...held.path.map(rail));
   const off = Math.max(...held.path.map((p) => nearest(bow, p).d));
   assert.ok(clearOf >= 20, `stands ${clearOf.toFixed(1)} px from rail`);
@@ -2393,4 +2417,55 @@ test('#349 scope: from sheet 2 (zoom 12) up part-time streets are styled exactly
     }
     for (const n of [1, 1.5]) assert.ok(layers.some((l) => l.id === `bus-part-time-${n}`), `${theme}: the overview keeps its part-time layer`);
   }
+});
+
+test('unslivered carries a dropped side route only over the stretch it ran beside the kept street (#451)', () => {
+  // A slim strip 6 px wide along Broadway: the east side (route SIDE, y 20..180) is
+  // the side not drawn, beside the middle of Broadway (route TRUNK, y 0..200, in
+  // three pieces at the rung junctions). SIDE ran beside TRUNK only over that
+  // middle stretch, so it must be carried there and nowhere else on Broadway.
+  const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
+  const out = unslivered([
+    st('TRUNK', 'c15', [[0, 0], [0, 20]]),
+    st('TRUNK', 'c15', [[0, 20], [0, 180]]),
+    st('TRUNK', 'c15', [[0, 180], [0, 200]]),
+    st('RUNG', 'c15', [[0, 20], [6, 20]]),
+    st('SIDE', 'c60', [[6, 20], [6, 180]]),
+    st('RUNG', 'c15', [[6, 180], [0, 180]]),
+    st('NEXT', 'c30', [[0, 200], [0, 210]]),
+    st('SEXT', 'c30', [[6, 20], [16, 20]]),
+    st('NEXT', 'c30', [[6, 180], [16, 180]]),
+  ], 1000, 8, 2);
+  const onBroadway = out.filter((o) => o.path.every((pt) => pt[0] === 0));
+  assert.ok(onBroadway.length, 'Broadway is still drawn');
+  const withSide = onBroadway.filter((o) => o.routes.split(' ').includes('SIDE'));
+  assert.ok(withSide.length, 'SIDE still carried where it ran beside Broadway');
+  assert.ok(withSide.every((o) => o.path.every((pt) => pt[1] >= 10 && pt[1] <= 190)), `SIDE drawn on Broadway beyond where it ran: ${withSide.map((o) => o.routes + '@' + o.path.map((p) => p[1]).join('-')).join(',')}`);
+  assert.ok(onBroadway.some((o) => !o.routes.split(' ').includes('SIDE')), 'Broadway ends keep their own routes alone');
+});
+
+test('unslivered slices every split piece from the original street, so later pieces survive (#629 review)', () => {
+  // SIDE runs beside the middle piece of Broadway, bowed east in the middle so it
+  // leaves a stretch of Broadway uncovered, and comes back: that piece splits three
+  // ways - covered, bare, covered. Slicing the later pieces from the first
+  // (shortened) piece would make them zero-length and lose them. With snap -2 the
+  // covered stretch is within slim+snap=6 px of Broadway, so the bow's apex at x=7
+  // is uncovered there, while a ladder ring gets no bulge tolerance and the apex must
+  // stay within slim=8 px of the kept street or `apart` rejects the whole ring.
+  const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
+  const out = unslivered([
+    st('TRUNK', 'c15', [[0, 0], [0, 20]]),
+    st('TRUNK', 'c15', [[0, 20], [0, 180]]),
+    st('TRUNK', 'c15', [[0, 180], [0, 200]]),
+    st('RUNG', 'c15', [[0, 20], [6, 20]]),
+    st('SIDE', 'c60', [[6, 20], [6, 86], [7, 100], [6, 114], [6, 180]]),
+    st('RUNG', 'c15', [[6, 180], [0, 180]]),
+    st('NEXT', 'c30', [[0, 200], [0, 210]]),
+    st('SEXT', 'c30', [[6, 20], [16, 20]]),
+    st('NEXT', 'c30', [[6, 180], [16, 180]]),
+  ], 1000, 8, -2);
+  const mid = out.filter((o) => o.path.every((pt) => pt[0] === 0) && o.path.some((pt) => pt[1] > 20) && o.path.some((pt) => pt[1] < 180));
+  assert.ok(mid.some((o) => o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] < 90)), `first covered stretch carried: ${mid.map((o) => o.routes + '@' + o.path.map((p) => p[1]).join('-')).join(',')}`);
+  assert.ok(mid.some((o) => o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] > 110)), 'second covered stretch (after the bare middle) is still drawn');
+  assert.ok(mid.some((o) => !o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] > 90) && o.path.some((pt) => pt[1] < 130)), 'the bare middle piece between them is still drawn');
 });

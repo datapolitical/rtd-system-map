@@ -1,0 +1,94 @@
+{
+  "base": "http://127.0.0.1:8788",
+  "device": "iPhone 14 profile via @playwright/test devices, browserName chromium, viewport 390x664, DPR 3",
+  "shots": [
+    {
+      "file": "qa/issue516-after6/union-z14-dark.png",
+      "place": "union",
+      "label": "Union Station",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.753,
+        "lon": -104.999
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.753,
+        "lon": -104.999,
+        "moving": false,
+        "timedOut": false,
+        "hash": "#14/39.753/-104.999"
+      },
+      "theme": "dark",
+      "seconds": 5.2,
+      "pageErrors": [],
+      "pageErrorDetails": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/issue516-after6/union-z14-light.png",
+      "place": "union",
+      "label": "Union Station",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.753,
+        "lon": -104.999
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.753,
+        "lon": -104.999,
+        "moving": false,
+        "timedOut": false,
+        "hash": "#14/39.753/-104.999"
+      },
+      "theme": "light",
+      "seconds": 5.11,
+      "pageErrors": [
+        "stationEntries is not defined"
+      ],
+      "pageErrorDetails": [
+        {
+          "message": "stationEntries is not defined",
+          "stack": "ReferenceError: stationEntries is not defined\n    at slotSourceEntries (http://127.0.0.1:8788/js/sheets/main.js:1144:19)\n    at slotScores (http://127.0.0.1:8788/js/sheets/main.js:1185:18)\n    at PR.placeKey (http://127.0.0.1:8788/js/sheets/main.js:1265:18)\n    at PR.fire (http://127.0.0.1:8788/vendor/maplibre-gl.mjs:5:33244)\n    at PR._render (http://127.0.0.1:8788/vendor/maplibre-gl.mjs:849:221871)\n    at http://127.0.0.1:8788/vendor/maplibre-gl.mjs:849:222905\n    at http://127.0.0.1:8788/vendor/maplibre-gl.mjs:5:24563"
+        }
+      ],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    },
+    {
+      "file": "qa/issue516-after6/civic-z14-dark.png",
+      "place": "civic",
+      "label": "Civic Center",
+      "requested": {
+        "zoom": 14,
+        "lat": 39.732,
+        "lon": -104.986
+      },
+      "actual": {
+        "zoom": 14,
+        "lat": 39.732,
+        "lon": -104.986,
+        "moving": false,
+        "timedOut": false,
+        "hash": "#14/39.732/-104.986"
+      },
+      "theme": "dark",
+      "seconds": 5.38,
+      "pageErrors": [],
+      "pageErrorDetails": [],
+      "viewport": {
+        "w": 390,
+        "h": 664,
+        "dpr": 3
+      }
+    }
+  ]
+}

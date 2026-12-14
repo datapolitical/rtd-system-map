@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { unzipSync } from 'fflate';
+import { dirname } from 'node:path';
 import { getBytes } from './http.mjs';
 
 const FILES = [
@@ -23,7 +24,7 @@ export async function loadGtfs(url, cache = null) {
   let bytes = cache && (await readFile(cache).then((b) => new Uint8Array(b), () => null));
   if (!bytes) {
     bytes = await getBytes(url);
-    if (cache) await writeFile(cache, bytes);
+    if (cache) { await mkdir(dirname(cache), { recursive: true }); await writeFile(cache, bytes); }
   }
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   const zipped = unzipSync(bytes, { filter: (f) => FILES.includes(basename(f.name)) });
