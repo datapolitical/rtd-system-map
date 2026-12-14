@@ -2,9 +2,9 @@
 //
 // The build downloads Via Mobility Services' feed (published by Passio) and
 // records what it holds in meta.json (`sources.hop`), the way RTD's own feed
-// is recorded. The HOP is not drawn yet: whether a non-RTD service belongs
-// on this map, and how it would be marked as the City's rather than RTD's,
-// is #347, and the feed's terms of use are unconfirmed (docs/hop-source.md).
+// is recorded, and the HOP is drawn from it (#347): marked as the City's
+// service rather than RTD's. The feed's terms of use are unconfirmed
+// (docs/hop-source.md).
 //
 // Everything here is read from the feed itself. The only choice made in code
 // is which routes are the HOP: the ones whose short name starts with the

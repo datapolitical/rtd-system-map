@@ -11,6 +11,7 @@ const text = {
     'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
     'wd,1,1,1,1,1,0,0,20260101,20271231',
     'sa,0,0,0,0,0,1,0,20260101,20271231',
+    'su,0,0,0,0,0,0,1,20260101,20271231',
   ].join('\n'),
   'calendar_dates.txt': 'service_id,date,exception_type',
   'routes.txt': [
@@ -29,7 +30,8 @@ const text = {
     'route_id,service_id,trip_id,shape_id,direction_id,trip_headsign',
     '6097,wd,t1,sh1,0,Downtown',
     '6097,wd,t2,sh1,0,Downtown',
-    '6098,wd,t3,sh2,1,Downtown',
+    '6098,wd,t3,sh2,0,Downtown',
+    '6097,su,t5,sh1,0,Downtown',
     '6112,wd,t4,sh3,0,Eldo',
   ].join('\n'),
   'stop_times.txt': [
@@ -40,6 +42,8 @@ const text = {
     't3,09:00:00,09:00:00,s2,1',
     't3,09:12:00,09:12:00,s1,2',
     't4,09:00:00,09:00:00,s3,1',
+    't5,10:00:00,10:00:00,s1,1',
+    't5,10:12:00,10:12:00,s2,2',
   ].join('\n'),
   'shapes.txt': [
     'shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence',
@@ -62,6 +66,9 @@ test('parseExtraFeed draws one HOP line from both directions, selected by the fe
   assert.equal(parsed.lineOf('6097'), 'HOP');
   assert.equal(parsed.lineOf('6112'), null);
   assert.ok(parsed.frequency.get('HOP')?.weekday);
+  // Both directions carry direction_id 0 in the feed; normalised, each keeps its own shape and headway.
+  assert.equal(parsed.frequency.get('HOP').weekday.headway, 12);
+  assert.ok(parsed.frequency.get('HOP')?.sunday);
   assert.ok(parsed.stopTimes.has('t1'));
 });
 

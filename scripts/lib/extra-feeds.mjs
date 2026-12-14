@@ -17,7 +17,7 @@ import { lineEnds, lineShapes, readCsv, representativeDates, routeFrequency } fr
 export const EXTRA_FEEDS = [
   {
     key: 'hop',
-    url: 'https://passio3.com/viaboulder/passioTransit/gtfs/google_transit.zip',
+    gtfsUrl: 'https://passio3.com/viaboulder/passioTransit/gtfs/google_transit.zip',
     urlEnv: 'BOULDER_HOP_GTFS_URL',
     zipEnv: 'BOULDER_HOP_GTFS_ZIP',
     // Who riders should understand runs it: the City's service, Via's buses.
@@ -49,8 +49,26 @@ const selected = (route, config) =>
  * the representative days, for busStretches), `lineOf` (route_id -> line)
  * and `ends` (lineEnds, for the directory).
  */
+// Two GTFS routes that are one line's two ways round (HOPCW/HOPCCW) often
+// both carry direction_id 0, and the shared measures key by direction_id
+// alone — kept as-is, their shapes and headways would merge into one way.
+// Prefix each selected route's direction with its route_id, so each way
+// keeps its own shape, headway and ends.
+function normalizeDirections(text, routeIds) {
+  const rows = readCsv(text['trips.txt']);
+  if (!rows.length || !('direction_id' in rows[0])) return text;
+  const esc = (v) => (/[",
+]/.test(v ?? '') ? `"${String(v).replaceAll('"', '""')}"` : v ?? '');
+  const body = rows.map((r) => {
+    const row = routeIds.has(r.route_id) ? { ...r, direction_id: `${r.route_id}:${r.direction_id ?? ''}` } : r;
+    return Object.values(row).map(esc).join(',');
+  });
+  return { ...text, 'trips.txt': [Object.keys(rows[0]).join(','), ...body].join('\n') };
+}
+
 export function parseExtraFeed(text, config, today) {
   const routes = readCsv(text['routes.txt']).filter((r) => selected(r, config));
+  text = normalizeDirections(text, new Set(routes.map((r) => r.route_id)));
   if (!routes.length) return null;
   let dates;
   try {
@@ -67,7 +85,7 @@ export function parseExtraFeed(text, config, today) {
   const byLine = new Map();
   for (const r of routes) {
     const line = lineOf.get(r.route_id);
-    const group = byLine.get(line) ?? byLine.set(line, { route: line, name: line, gtfsRoutes: [], paths: [] }).get(line);
+    const group = byLine.get(line) ?? byLine.set(line, { route: line, name: line, config, gtfsRoutes: [], paths: [] }).get(line);
     group.gtfsRoutes.push({ ...r, route_url: r.route_url || config.url || '' });
   }
   const shapes = lineShapes(text, (id) => lineOf.get(id) ?? null, dates.weekday?.services);
@@ -102,7 +120,7 @@ export function parseExtraFeed(text, config, today) {
 /** The meta.json record for an extra feed: its source, drawn lines and terms gap. */
 export function extraMeta(feed, parsed, summary) {
   return {
-    url: feed.url,
+    url: feed.gtfsUrl,
     ...(parsed ? { drawn: parsed.lines.map((l) => l.route) } : {}),
     agency: feed.agency,
     operator: feed.operator,

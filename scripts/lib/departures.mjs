@@ -98,7 +98,7 @@ export function departureTables(text, { lineOf = (id) => id, stations = [], feed
         if (!of) byStop.set(stop, (of = new Map()));
         let times = of.get(pattern);
         if (!times) of.set(pattern, (times = []));
-        times.push([at, calls.get(key)[1]]);
+        times.push([at, `${prefix}${calls.get(key)[1]}`]);
       }
     }
     rawTripIds.push(...[...calls.values()].map(([, raw]) => raw));
