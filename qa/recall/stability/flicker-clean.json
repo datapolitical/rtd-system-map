@@ -1,0 +1,191 @@
+{
+  "about": "Alameda, zoom 14.0 to 14.9 in 0.1 steps: the station names the page placed at each step. Clean: no name shown, gone and shown again while its place is on screen.",
+  "size": {
+    "w": 402,
+    "h": 654
+  },
+  "place": "Alameda",
+  "steps": [
+    {
+      "zoom": 14,
+      "drawing": 3,
+      "lat": 39.708681,
+      "lon": -104.993167,
+      "items": [
+        {
+          "key": "name|1.0|Alameda",
+          "cls": "name",
+          "text": "Alameda",
+          "lon": -104.9931675195694,
+          "lat": 39.708692977501414
+        },
+        {
+          "key": "name|13.0|I-25 / Broadway",
+          "cls": "name",
+          "text": "I-25 / Broadway",
+          "lon": -104.99015271663666,
+          "lat": 39.70196999355525
+        }
+      ]
+    },
+    {
+      "zoom": 14.1,
+      "drawing": 3,
+      "lat": 39.708681,
+      "lon": -104.993167,
+      "items": [
+        {
+          "key": "name|1.0|Alameda",
+          "cls": "name",
+          "text": "Alameda",
+          "lon": -104.9931675195694,
+          "lat": 39.708692977501414
+        },
+        {
+          "key": "name|13.0|I-25 / Broadway",
+          "cls": "name",
+          "text": "I-25 / Broadway",
+          "lon": -104.99015271663666,
+          "lat": 39.70196999355525
+        }
+      ]
+    },
+    {
+      "zoom": 14.2,
+      "drawing": 3,
+      "lat": 39.708681,
+      "lon": -104.993167,
+      "items": [
+        {
+          "key": "name|1.0|Alameda",
+          "cls": "name",
+          "text": "Alameda",
+          "lon": -104.9931675195694,
+          "lat": 39.708692977501414
+        },
+        {
+          "key": "name|13.0|I-25 / Broadway",
+          "cls": "name",
+          "text": "I-25 / Broadway",
+          "lon": -104.99015271663666,
+          "lat": 39.70196999355525
+        }
+      ]
+    },
+    {
+      "zoom": 14.3,
+      "drawing": 3,
+      "lat": 39.708681,
+      "lon": -104.993167,
+      "items": [
+        {
+          "key": "name|1.0|Alameda",
+          "cls": "name",
+          "text": "Alameda",
+          "lon": -104.9931675195694,
+          "lat": 39.708692977501414
+        },
+        {
+          "key": "name|13.0|I-25 / Broadway",
+          "cls": "name",
+          "text": "I-25 / Broadway",
+          "lon": -104.99015271663666,
+          "lat": 39.70196999355525
+        }
+      ]
+    },
+    {
+      "zoom": 14.4,
+      "drawing": 3,
+      "lat": 39.708681,
+      "lon": -104.993167,
+      "items": [
+        {
+          "key": "name|1.0|Alameda",
+          "cls": "name",
+          "text": "Alameda",
+          "lon": -104.9931675195694,
+          "lat": 39.708692977501414
+        }
+      ]
+    },
+    {
+      "zoom": 14.5,
+      "drawing": 3,
+      "lat": 39.708681,
+      "lon": -104.993167,
+      "items": [
+        {
+          "key": "name|1.0|Alameda",
+          "cls": "name",
+          "text": "Alameda",
+          "lon": -104.9931675195694,
+          "lat": 39.708692977501414
+        }
+      ]
+    },
+    {
+      "zoom": 14.6,
+      "drawing": 3,
+      "lat": 39.708681,
+      "lon": -104.993167,
+      "items": [
+        {
+          "key": "name|1.0|Alameda",
+          "cls": "name",
+          "text": "Alameda",
+          "lon": -104.9931675195694,
+          "lat": 39.708692977501414
+        }
+      ]
+    },
+    {
+      "zoom": 14.7,
+      "drawing": 3,
+      "lat": 39.708681,
+      "lon": -104.993167,
+      "items": [
+        {
+          "key": "name|1.0|Alameda",
+          "cls": "name",
+          "text": "Alameda",
+          "lon": -104.9931675195694,
+          "lat": 39.708692977501414
+        }
+      ]
+    },
+    {
+      "zoom": 14.8,
+      "drawing": 3,
+      "lat": 39.708681,
+      "lon": -104.993167,
+      "items": [
+        {
+          "key": "name|1.0|Alameda",
+          "cls": "name",
+          "text": "Alameda",
+          "lon": -104.9931675195694,
+          "lat": 39.708692977501414
+        }
+      ]
+    },
+    {
+      "zoom": 14.9,
+      "drawing": 3,
+      "lat": 39.708681,
+      "lon": -104.993167,
+      "items": [
+        {
+          "key": "name|1.0|Alameda",
+          "cls": "name",
+          "text": "Alameda",
+          "lon": -104.9931675195694,
+          "lat": 39.708692977501414
+        }
+      ]
+    }
+  ],
+  "commit": "5dc7981ac2f52fce53e349b2db6a6473a4403f13",
+  "data_built": null,
+  "recorded": "2026-12-14"
+}
