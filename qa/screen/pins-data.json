@@ -148,6 +148,162 @@
     }
    },
    "note": "Two rail lines at a distance of zero must be found, and not on the clean data."
+  },
+  {
+   "id": "d10-planted-truth-dropped-station",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-dropped-station",
+   "match": {
+    "kind": "truth-station",
+    "severity": "fault",
+    "target": "does not give to the line"
+   },
+   "note": "A served station taken off its line (gone from stations.geojson) must be found, and not on the clean data."
+  },
+  {
+   "id": "d11-planted-truth-extra-station",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-extra-station",
+   "match": {
+    "kind": "truth-station",
+    "severity": "fault",
+    "target": "none of the line's trips serve"
+   },
+   "note": "A station no trip serves, given to a line, must be found, and not on the clean data."
+  },
+  {
+   "id": "d12-planted-truth-unserved-flip",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-unserved-flip",
+   "match": {
+    "kind": "truth-station",
+    "severity": "fault",
+    "target": "does not give to the line"
+   },
+   "note": "A served station flipped to unserved is a dropped station to its line: must be found, and not on the clean data."
+  },
+  {
+   "id": "d13-planted-truth-wrong-order",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-wrong-order",
+   "match": {
+    "kind": "truth-order",
+    "severity": "fault",
+    "target": "out of order on the map"
+   },
+   "note": "Two neighbouring stations joined to each other's points put the feed's order backwards along the line: must be found, and not on the clean data."
+  },
+  {
+   "id": "d14-planted-truth-wrong-end",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-wrong-end",
+   "match": {
+    "kind": "truth-order",
+    "severity": "fault",
+    "target": "does not give as an end"
+   },
+   "note": "A line ended at a middle station instead of its end: must be found, and not on the clean data."
+  },
+  {
+   "id": "d15-planted-truth-missing-line",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-missing-line",
+   "match": {
+    "kind": "truth-line",
+    "severity": "fault",
+    "target": "is not on the map"
+   },
+   "note": "A running rail line taken off the map must be found, and not on the clean data."
+  },
+  {
+   "id": "d16-planted-truth-phantom-line",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-phantom-line",
+   "match": {
+    "kind": "truth-line",
+    "severity": "fault",
+    "target": "has no trips in the next"
+   },
+   "note": "A rail line drawn with no trips in the feed must be found, and not on the clean data."
+  },
+  {
+   "id": "d17-planted-truth-stale-feed",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-stale-feed",
+   "match": {
+    "kind": "truth-feed",
+    "severity": "fault",
+    "target": "but RTD publishes"
+   },
+   "note": "The map built from a different feed than RTD publishes now (stale feed) must be found, and not on the clean data."
+  },
+  {
+   "id": "d18-planted-truth-no-feed-record",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-no-feed-record",
+   "match": {
+    "kind": "truth-feed",
+    "severity": "fault",
+    "target": "does not say which feed"
+   },
+   "note": "Map data with no record of its feed must be found, and not on the clean data."
+  },
+  {
+   "id": "d19-planted-truth-drawn-dropped-station",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-drawn-dropped-station",
+   "match": {
+    "kind": "truth-drawn",
+    "severity": "fault",
+    "target": "^drawing "
+   },
+   "note": "A station missing from the finest drawing must be found as a fault, and not on the clean data."
+  },
+  {
+   "id": "d20-planted-truth-bus-missing",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-bus-missing",
+   "match": {
+    "kind": "truth-bus",
+    "severity": "fault",
+    "target": "is not in the finest drawing"
+   },
+   "note": "Bus routes stripped from the finest drawing must be found, and not on the clean data."
+  },
+  {
+   "id": "d21-planted-truth-bus-phantom",
+   "found": "2026-12-14",
+   "from": "A planted fault in a copy of the shipped data (qa/screen/lib/data-families.mjs, TRUTH_PLANTS, #592)",
+   "family": "plants",
+   "plant": "truth-bus-phantom",
+   "match": {
+    "kind": "truth-bus",
+    "severity": "fault",
+    "target": "drawn on the map but has no trips"
+   },
+   "note": "A bus route drawn with no trips in the feed must be found, and not on the clean data."
   }
  ]
 }
