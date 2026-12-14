@@ -31,6 +31,7 @@
     "check:recall": "scripts/qa-heavy.sh node qa/recall/recall.mjs",
     "check:cross-zoom": "node qa/cross-zoom/corridors.mjs",
     "check:accuracy": "scripts/qa-heavy.sh node qa/accuracy.mjs",
+    "check:frequency": "node qa/frequency.mjs",
     "check:evidence": "scripts/qa-heavy.sh node qa/evaluation/run.mjs",
     "check:screen": "scripts/qa-heavy.sh node qa/screen/run.mjs",
     "check:screen:weekly": "scripts/qa-heavy.sh node qa/screen/run.mjs --weekly",
