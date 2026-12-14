@@ -123,6 +123,23 @@ release approval.
 If a check seems to need a project change to pass, that is a finding, not an
 invitation to lower the threshold.
 
+## Runs behind this page
+
+Point-in-time record, not a standing guarantee. Re-run before relying on it.
+On 2026-12-14, branch `jobs/880` from `e5ffb6b`, Linux runner, `public/data`
+built 2026-12-12, current feed: `npm test` 1739 pass / 0 fail;
+`npm run check:operate` exit 0; `npm run check:recall` exit 0 (18 of 34
+historical Classic find:fixture pairs caught, 29 of 53 plants caught by
+default and 36 of 53 when pointed at each place, nothing worse than
+`baseline.json`); `npm run check:screen:data` exit 0 (5 families and plants
+ok; 23 data pins: 19 found, 4 clean, 0 missed, 0 raised where a pin says not
+here, 0 not run; 374.8 s, 2890 MB peak). The data run found 34 colour and 33
+shape findings to triage, and no truth, relations or steady faults; counts
+are findings, not confirmed faults. Not run: browser screen/plant grid, Live
+pixels (#591), cross-zoom confirmation (#310), journeys, interaction on a
+real GPU (#159), physical device/assistive technology, and human review; no
+captures were read.
+
 ## Keeping this page true
 
 ```sh
