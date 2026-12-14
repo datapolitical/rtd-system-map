@@ -1808,6 +1808,27 @@ The build works this out from the geometry every time
    what those places say together, so two lines never swap sides between one
    place and the next and never cross where a third joins or leaves (E and R
    stay side by side south of Lincoln, where the T ends).
+4b. Order the whole network at once (issue #16, LOOM's idea from Bast,
+   Brosi & Storandt 2018, reimplemented in `scripts/lib/lineorder.mjs`;
+   the #15 benchmark found LOOM's exact ILP too slow for the build, so
+   this is a deterministic hill-climb, not an ILP and not LOOM's code).
+   Each place is a bundle (an edge), each handover between consecutive
+   places along a line a node. From step 4's orders, moving one line to
+   another position in one bundle is kept only when it lowers LOOM's
+   penalty at that bundle's two ends: same-segment crossings x4, fork
+   crossings x1, separations x3 for buses; rail runs 0 / 0 / 1, so on
+   rail the pass may only remove separations and may never raise a
+   crossing count. A line that ends at a place must sit outside the
+   lines that run on past that end (the periphery, or no-stubs, rule);
+   a move that stubs one between two running-on lines is refused
+   outright. Buses draw one line per street today ("Bus routes"), so
+   they carry no bundle order for this pass to climb and their street
+   lists stay in number order by design; the 4 / 1 / 3 weights are in
+   `lineorder.mjs` for any future bus bundle, and the airport pair
+   (#346) keeps its fixed side. The build logs the penalty before and
+   after (`rail line ordering: ...`); on RTD's network at the time of
+   writing that is same-segment 0 -> 0, fork 0 -> 0, separations
+   0 -> 0, periphery 4 -> 0 in 3 moves and a few milliseconds.
 5. Point every shared piece the same way, and save each line's slot in its
    place. The map turns the slot into an on-screen offset that stays the
    same width at every zoom.
