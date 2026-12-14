@@ -1,0 +1,104 @@
+#544d compression measurement vs REAL RTD public feeds (mac/live544d, branch from mini/live-data-diet HEAD 945ea30a)
+tested commit: 945ea30a65b636da7b671343940fe9725469e68c (verify: git rev-parse HEAD in this worktree; origin/main 673f0fe58fd787a8c74b990c55487e62d0923d62 is ancestor of HEAD, no merge needed)
+base: https://open-data.rtd-denver.com/files/gtfs-rt/rtd/
+started: 2026-12-14T01:12:08.761Z
+polls=7 interval=10000ms MB=1e6 bytes
+fetch per poll: VehiclePosition.pb + Alerts.pb (both, every poll); vehiclesFrom/alertsFrom from public/js/realtime.js; decodeFeed from live/src/gtfsrt.mjs
+seq rule (refresh, realtime.js): increments when vehicles.at, alert list CONTENT (list JSON), or problem feeds change
+OLD worker (pre-#544 rule): full message(state,'snapshot') on seq change (incl. poll 1 initial), else tick(next)
+NEW worker (live/src/worker.mjs alarm): tick(next) if seq unchanged; snapshot if seq%30==0; else deltaMessage(prev,next); poll 1 = initial snapshot on connect
+sizes per SENT message: raw = Buffer.byteLength(JSON.stringify(msg),'utf8'); gz6/gz9 = node:zlib gzipSync level 6/9; br5/br11 = brotliCompressSync quality 5/11
+
+poll 1: seq=1 changed=true vehiclesAt=1797210725 vehicles=277 alerts=53 alertsAtFeed=1797210725 alertsListChanged=true problem=null
+  OLD sent snapshot: raw=50729B gz6=12967B gz9=12860B br5=12308B br11=10224B
+  NEW sent snapshot: raw=50729B gz6=12967B gz9=12860B br5=12308B br11=10224B
+  full snapshot this poll (ref, =OLD when OLD=snapshot): raw=50729B gz6=12967B gz9=12860B br5=12308B br11=10224B
+
+poll 2: seq=1 changed=false vehiclesAt=1797210725 vehicles=277 alerts=53 alertsAtFeed=1797210725 alertsListChanged=false problem=null
+  OLD sent tick: raw=48B gz6=68B gz9=68B br5=51B br11=52B
+  NEW sent tick: raw=48B gz6=68B gz9=68B br5=51B br11=52B
+  full snapshot this poll (ref, =OLD when OLD=snapshot): raw=50729B gz6=12968B gz9=12861B br5=12307B br11=10225B
+
+poll 3: seq=1 changed=false vehiclesAt=1797210725 vehicles=277 alerts=53 alertsAtFeed=1797210725 alertsListChanged=false problem=null
+  OLD sent tick: raw=48B gz6=68B gz9=68B br5=52B br11=51B
+  NEW sent tick: raw=48B gz6=68B gz9=68B br5=52B br11=51B
+  full snapshot this poll (ref, =OLD when OLD=snapshot): raw=50729B gz6=12967B gz9=12860B br5=12308B br11=10215B
+
+poll 4: seq=2 changed=true vehiclesAt=1797210755 vehicles=279 alerts=53 alertsAtFeed=1797210756 alertsListChanged=false problem=null
+  OLD sent snapshot: raw=50885B gz6=12996B gz9=12898B br5=12394B br11=10288B
+  NEW sent delta: raw=13381B gz6=3274B gz9=3230B br5=3212B br11=2793B
+  full snapshot this poll (ref, =OLD when OLD=snapshot): raw=50885B gz6=12996B gz9=12898B br5=12394B br11=10288B
+  delta prev->this (ref for changed transition, =NEW sent): raw=13381B gz6=3274B gz9=3230B br5=3212B br11=2793B
+
+poll 5: seq=2 changed=false vehiclesAt=1797210755 vehicles=279 alerts=53 alertsAtFeed=1797210756 alertsListChanged=false problem=null
+  OLD sent tick: raw=48B gz6=65B gz9=65B br5=51B br11=52B
+  NEW sent tick: raw=48B gz6=65B gz9=65B br5=51B br11=52B
+  full snapshot this poll (ref, =OLD when OLD=snapshot): raw=50885B gz6=12996B gz9=12898B br5=12395B br11=10274B
+
+poll 6: seq=2 changed=false vehiclesAt=1797210755 vehicles=279 alerts=53 alertsAtFeed=1797210756 alertsListChanged=false problem=null
+  OLD sent tick: raw=48B gz6=65B gz9=65B br5=52B br11=52B
+  NEW sent tick: raw=48B gz6=65B gz9=65B br5=52B br11=52B
+  full snapshot this poll (ref, =OLD when OLD=snapshot): raw=50885B gz6=12996B gz9=12898B br5=12395B br11=10274B
+
+poll 7: seq=3 changed=true vehiclesAt=1797210786 vehicles=279 alerts=53 alertsAtFeed=1797210786 alertsListChanged=true problem=null
+  OLD sent snapshot: raw=50897B gz6=12997B gz9=12894B br5=12406B br11=10295B
+  NEW sent delta: raw=40517B gz6=9623B gz9=9518B br5=9266B br11=7855B
+  full snapshot this poll (ref, =OLD when OLD=snapshot): raw=50897B gz6=12997B gz9=12894B br5=12406B br11=10295B
+  delta prev->this (ref for changed transition, =NEW sent): raw=40517B gz6=9623B gz9=9518B br5=9266B br11=7855B
+
+--- observed-window totals (actual sent messages, 7 polls) ---
+polls succeeded: 7/7 (see poll lines for failures/problem)
+seq-changed polls (incl. poll 1): 3; changed transitions excl. poll 1: 2; seqs: 1, 1, 1, 2, 2, 2, 3
+OLD sent kinds: snapshot, tick, tick, snapshot, tick, tick, snapshot
+NEW sent kinds: snapshot, tick, tick, delta, tick, tick, delta
+observed raw: OLD=152703B NEW=104819B ratioOLD/NEW=1.46x saved=31.36%
+observed gz6: OLD=39226B NEW=26130B ratioOLD/NEW=1.50x saved=33.39%
+observed gz9: OLD=38918B NEW=25874B ratioOLD/NEW=1.50x saved=33.52%
+observed br5: OLD=37314B NEW=24992B ratioOLD/NEW=1.49x saved=33.02%
+observed br11: OLD=31014B NEW=21079B ratioOLD/NEW=1.47x saved=32.03%
+full snapshot raw per poll: 50729, 50729, 50729, 50885, 50885, 50885, 50897 (mean=50819.86)
+full snapshot gz6 per poll: 12967, 12968, 12967, 12996, 12996, 12996, 12997 (mean=12983.86)
+full snapshot br5 per poll: 12308, 12307, 12308, 12394, 12395, 12395, 12406 (mean=12359.00)
+delta raw per changed transition (excl poll1): 13381, 40517 (mean=26949.00)
+delta gz6 per changed transition: 3274, 9623 (mean=6448.50)
+delta br5 per changed transition: 3212, 9266 (mean=6239.00)
+all-encodings means: fullAll.raw=50819.86 fullChanged.raw=50837.00 delta.raw=26949.00 fullAll.gz6=12983.86 fullChanged.gz6=12986.67 delta.gz6=6448.50 fullAll.gz9=12881.29 fullChanged.gz9=12884.00 delta.gz9=6374.00 fullAll.br5=12359.00 fullChanged.br5=12369.33 delta.br5=6239.00 fullAll.br11=10256.43 fullChanged.br11=10269.00 delta.br11=5324.00
+
+--- worst-case hourly figures (360 updates/hour = every poll changed; 544c model) ---
+OLD hourly = meanFullAll * 360
+NEW hourly (544c primary) = (meanDelta + meanFullChanged/30) * 360   [delta every changed poll + full snapshot amortised 1/30]
+NEW hourly (alt, snapshot REPLACES delta 1-in-30) = ((29*meanDelta + meanFullChanged)/30) * 360   [given for reference]
+hourly raw: OLD=18295149B (18.295 MB/h)  NEW=10311684B (10.312 MB/h)  NEWalt=9988296B (9.988 MB/h)  ratioOLD/NEW=1.77x
+hourly gz6: OLD=4674189B (4.674 MB/h)  NEW=2477300B (2.477 MB/h)  NEWalt=2399918B (2.400 MB/h)  ratioOLD/NEW=1.89x
+hourly gz9: OLD=4637263B (4.637 MB/h)  NEW=2449248B (2.449 MB/h)  NEWalt=2372760B (2.373 MB/h)  ratioOLD/NEW=1.89x
+hourly br5: OLD=4449240B (4.449 MB/h)  NEW=2394472B (2.394 MB/h)  NEWalt=2319604B (2.320 MB/h)  ratioOLD/NEW=1.86x
+hourly br11: OLD=3692314B (3.692 MB/h)  NEW=2039868B (2.040 MB/h)  NEWalt=1975980B (1.976 MB/h)  ratioOLD/NEW=1.81x
+(reference: OLD raw hourly known ~18.6 MB/h worst-case in 544c; this run meanFull raw*360 = 18295149B = 18.295 MB/h)
+
+--- combined ratios (old-raw worst-case hourly -> new compressed worst-case hourly) ---
+old-raw -> new-gz6: 7.39x  (18295149B/h -> 2477300B/h = 2.477 MB/h, saved 86.46%)
+old-raw -> new-br5: 7.64x  (18295149B/h -> 2394472B/h = 2.394 MB/h, saved 86.91%)
+old-raw -> new-raw: 1.77x saved 43.64%
+old-raw -> new-gz9 (extra): 7.47x saved 86.61%
+old-raw -> new-br11 (extra): 8.97x saved 88.85%
+within OLD full: raw/gz6=3.91x raw/gz9=3.95x raw/br5=4.11x raw/br11=4.95x
+within NEW (544c hourly model): raw/gz6=4.16x raw/br5=4.31x
+
+--- concatenated NEW stream (permessage-deflate history mimic) ---
+method: one node:zlib createDeflate({level:6}) stream over all 7 NEW sent messages in sequence, write(msg) + flush(Z_SYNC_FLUSH) between messages, finish at end (zlib format; permessage-deflate RFC7692 is raw deflate without zlib header/trailer and strips the 00 00 FF FF sync tail, so this is the history effect, not a wire-exact frame size)
+stream bytes (deflate+Z_SYNC_FLUSH, level 6): 25316B
+vs sum of per-message gzipSync level 6 for same NEW messages: 26130B  stream is -814B (-3.12%, stream/sum=0.97x, saving 3.12%)
+vs sum raw NEW: 104819B  stream/raw=0.24x saved 75.85%
+vs sum per-message brotli q5 NEW: 24992B  stream/br5sum=1.01x
+note: per-message gzip resets dictionary each message (and adds ~18B gzip header/trailer per message); the single stream keeps 32KB dictionary history across Z_SYNC_FLUSH boundaries, mimicking permessage-deflate. Ticks are tiny (48B raw) so sync-flush overhead per tick can outweigh history gain within this 7-message window.
+
+--- Cloudflare Durable Objects WebSocket permessage-deflate (docs) ---
+one fetch attempt: https://developers.cloudflare.com/durable-objects/api/websockets/ (title "Use WebSockets", fetched 2026-12-14 in this run; page metadata dateModified 2026-11-18)
+answer: NOT FOUND on that fetched page. The page contains no mention of "permessage-deflate", negotiated WebSocket compression, Sec-WebSocket-Extensions, or any option to enable negotiated compression for WebSocketPair / acceptWebSocket hibernation sockets. Absence on this one page is not proof it is unsupported platform-wide; it is simply not documented there.
+what the fetched page does say (verbatim-ish quotes):
+- "Two WebSocket APIs are available: 1. Hibernation WebSocket API ... 2. Web Standard WebSocket API ..." and "Calling acceptWebSocket() connects the WebSocket to the Durable Object ... Unlike ws.accept(), state.acceptWebSocket(ws) allows the Durable Object to be hibernated"
+- "The Cloudflare runtime automatically handles WebSocket protocol ping frames: Incoming ping frames receive automatic pong responses; Ping/pong handling does not interrupt hibernation; The webSocketMessage handler is not called for control frames"
+- under "Batch messages to reduce overhead": "Each WebSocket message incurs processing overhead ... Batch multiple logical messages into a single WebSocket frame"
+- hibernation: "Clients remain connected while the Durable Object is not in memory" / "When a message arrives, the Durable Object wakes up automatically". No compression negotiation is described.
+
+finished: 2026-12-14T01:13:11.937Z
