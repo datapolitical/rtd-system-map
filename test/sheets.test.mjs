@@ -381,12 +381,14 @@ test('a shared line stays lettered between dense station bars without touching t
 
 test('a stretch of line between dense station bars still carries its letter (#445)', () => {
   const lines = [{ route: 'W', color: '#009daa', paths: [[[0, 0], [900, 0]]] }];
-  const marks = Array.from({ length: 11 }, (_, i) => ({ ends: [[i * 38, -4], [i * 38, 10]], more: [] }));
+  // Bars along the track, as light-rail stations are drawn: each 28px long, centres 54px
+  // apart, so the gap between bars is 26px — nowhere even the minimum preferred clearance.
+  const marks = Array.from({ length: 17 }, (_, i) => ({ ends: [[i * 54 - 14, 0], [i * 54 + 14, 0]], more: [] }));
   const set = letters(lines, marks, sheet).filter((p) => p.route === 'W');
-  const clear = SIZES.letterClear[sheet.id];
-  assert.ok(set.some((p) => p.at[0] < 400), 'a letter on the dense stretch, not only past it');
-  assert.ok(set.some((p) => p.at[0] < 200), 'and one near its start, not only at its clearest (far) end (#445)');
-  for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= clear, 'the disc keeps the minimum air around a station bar');
+  assert.ok(set.length >= 3, 'letters along the dense stretch, not only at its clearest end');
+  assert.ok(set.some((p) => p.at[0] < 200), 'and one near its start (#445)');
+  const discClear = SIZES.letterDisc[sheet.id] + 1;
+  for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= discClear, 'the disc edge still clears every bar end');
 });
 
 test('a station bar is square across its line, and a line that ends at a station ends on its bar', () => {

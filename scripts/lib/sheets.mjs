@@ -1239,8 +1239,12 @@ export function letters(lines, marks, sheet) {
           if ((b - a) * 2 <= every) continue;
           const room = (p) => Math.min(...stops.map((s) => dist(s, p)), ...placed.map((s) => dist(s.at, p)), ...mine.map((s) => dist(s.at, p)), every);
           let best = -1, bestRoom = -Infinity;
+          // Bars along the track can nearly touch between close stations (the W line on
+          // the opening view), leaving nowhere even the minimum clearance: a letter there
+          // needs only its own radius plus a hair from a bar's end, its edge still clear.
+          const discClear = SIZES.letterDisc[sheet.id] + 2;
           for (let i = a + 1; i < b; i++) {
-            if (!fits(i, false, clear)) continue;
+            if (!fits(i, false, discClear)) continue;
             const r = room(pts[i]);
             if (r > bestRoom) { bestRoom = r; best = i; }
           }
