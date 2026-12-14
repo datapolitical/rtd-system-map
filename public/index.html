@@ -593,7 +593,15 @@
         p = fetch(url, { headers: { range } }).then(async (r) => {
           if (!r.ok && r.status !== 206) return null;
           const buf = await r.arrayBuffer();
-          return buf.byteLength ? buf : null;
+          if (!buf.byteLength) return null;
+          // A whole-file answer (200 to a range request: Cloudflare Pages by design, and a
+          // cold edge until the file is cached there, #694): take the requested slice out
+          // of the body instead of handing the whole archive on as the slice.
+          if (r.status === 200) {
+            const m = /bytes=(\d+)-(\d*)/.exec(range);
+            if (m) return buf.slice(Number(m[1]), m[2] ? Number(m[2]) + 1 : undefined);
+          }
+          return buf;
         }, () => null);
         warmed.set(key, p);
       }

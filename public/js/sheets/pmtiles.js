@@ -73,20 +73,34 @@ export function openingRangeRequests(archives, tiles, baseUrl) {
 // by the head script) instead of fetching again. Ranges are `bytes=<start>-<end>`
 // exactly as FetchSource asks; the head script stores each range's bytes under
 // `${url}|${range}`. Anything not warmed falls through to the network.
+//
+// The network fetch is our own, not FetchSource's, for one reason (#694): a host may
+// answer a range request with the whole file — Cloudflare Pages returns 200 to range
+// requests by design, and a cold edge on the custom domain does the same until the file
+// is cached there, so the first visit after a deploy (new hashed archives, cold
+// everywhere) got whole archives. FetchSource throws on that ("...does not support HTTP
+// Byte Serving"), and a warmed whole file handed on as the slice parsed as garbage.
+// Here a 200 is sliced to the requested range, and a warmed answer is trusted only when
+// it is exactly this range's length.
 export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed) {
   const source = new FetchSource(url);
-  if (!warmed || typeof warmed.get !== 'function') return source;
-  const inner = source.getBytes.bind(source);
-  source.getBytes = async (offset, length, signal, etag) => {
+  source.getBytes = async (offset, length, signal) => {
     const range = `bytes=${offset}-${offset + length - 1}`;
-    // The head script warms with page-relative URLs; the loader asks with absolute ones.
-    let hit = warmed.get(`${url}|${range}`);
-    if (!hit) { try { hit = warmed.get(`${new URL(url).pathname}|${range}`); } catch { /* keep miss */ } }
-    if (hit) {
-      const bytes = await hit;
-      if (bytes && bytes.byteLength) return { data: bytes };
+    if (warmed && typeof warmed.get === 'function') {
+      // The head script warms with page-relative URLs; the loader asks with absolute ones.
+      let hit = warmed.get(`${url}|${range}`);
+      if (!hit) { try { hit = warmed.get(`${new URL(url).pathname}|${range}`); } catch { /* keep miss */ } }
+      if (hit) {
+        const bytes = await hit;
+        if (bytes && bytes.byteLength === length) return { data: bytes };
+      }
     }
-    return inner(offset, length, signal, etag);
+    const res = await fetch(url, { signal, headers: { range } });
+    if (res.status !== 200 && res.status !== 206) throw new Error(`Bad response code: ${res.status}`);
+    const buf = await res.arrayBuffer();
+    const data = res.status === 206 ? buf.slice(0, length) : buf.slice(offset, offset + length);
+    const etag = res.headers.get('etag');
+    return { data, etag: etag && !etag.startsWith('W/') ? etag : undefined };
   };
   return source;
 }

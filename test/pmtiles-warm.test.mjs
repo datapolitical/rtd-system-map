@@ -30,7 +30,7 @@ function runHead({ search = '', hash = '', fetchImpl }) {
     URLSearchParams, location: { search, hash }, window: {}, innerWidth: 390, innerHeight: 664,
     document: { getElementById: () => ({ dataset: { view: '10/39.747/-104.98', early: '{"ground":10,"sheet-1":9}', archives: JSON.stringify([{ family: 'ground', file: 'g.pmtiles', minZoom: 10, maxZoom: 10 }]) } }) },
     fetch: (url, opts) => { calls.push({ url: String(url), opts }); return fetchImpl(url, opts); },
-    Response, Uint8Array, ArrayBuffer, JSON, Math, Number, encodeURIComponent,
+    Response, Uint8Array, ArrayBuffer, JSON, Math, Number, encodeURIComponent, DecompressionStream,
   };
   context.window = context; // window.early etc. land on the sandbox global like a page
   vm.runInNewContext(headScript(), context);
@@ -100,6 +100,37 @@ test('loader shares one header+directory read across opening tiles', async () =>
   const headerReads = reads.filter(([a, b]) => a === 0 && b === 16383).length;
   assert.equal(headerReads, 1, `header read once, reads: ${JSON.stringify(reads)}`);
   assert.ok(reads.length <= 2 + tiles.length, `reads bounded (header+dir+tiles): ${JSON.stringify(reads)}`);
+});
+
+test('head warm-up slices a whole-file (200) range answer (#694)', async () => {
+  // A cold Cloudflare Pages edge answers a range request with 200 and the whole archive.
+  // The warm-up must take its slice out of that body: handing the whole file on as the
+  // slice made the directory parse garbage and the tile decode fail, so the map stayed
+  // on Loading… (seen on iPhone Safari after the 09:55 deploy, #694).
+  const archive = buildPMTiles([{ z: 10, x: 213, y: 388, data: Buffer.from('tile-bytes') }]);
+  const full = archive.buffer.slice(archive.byteOffset, archive.byteOffset + archive.byteLength);
+  const { window } = runHead({ fetchImpl: async () => new Response(full.slice(0)) });
+  const path = '/tiles/ground/10/213/388.pbf';
+  for (let i = 0; i < 200 && !window.__pmtilesEarly?.[path]; i++) await new Promise((r) => setTimeout(r, 10));
+  assert.ok(window.__pmtilesEarly?.[path], 'opening tile warmed from whole-file answers: ' + Object.keys(window.__pmtilesEarly ?? {}).join(','));
+  const data = await window.__pmtilesEarly[path];
+  assert.equal(Buffer.from(data).toString(), 'tile-bytes');
+});
+
+test('loader slices a whole-file (200) range answer instead of failing (#694)', async () => {
+  const tiles = [{ z: 10, x: 212, y: 387, data: Buffer.from('tile-10/212/387') }];
+  const archive = buildPMTiles(tiles);
+  const full = archive.buffer.slice(archive.byteOffset, archive.byteOffset + archive.byteLength);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(full.slice(0)); // Range ignored: whole file
+  try {
+    const loader = createLoaderFromManifest(
+      { version: 1, archives: [{ family: 'ground', file: 'g.pmtiles', minZoom: 10, maxZoom: 10 }] },
+      'https://example.test/tiles/',
+    );
+    const got = await loader.tile('/tiles/ground/10/212/387.pbf');
+    assert.equal(Buffer.from(got).toString(), 'tile-10/212/387');
+  } finally { globalThis.fetch = realFetch; }
 });
 
 test('map protocol hands opening tiles to the map without a second archive read (towncrier: early reuse)', async () => {

@@ -185,6 +185,27 @@ async function rangeResponse(request, url) {
       const keys = await cache.keys();
       for (const old of keys.slice(0, Math.max(0, keys.length - 600))) await cache.delete(old).catch(() => {});
     }
+    return response;
+  }
+  if (response.status === 200) {
+    // The host answered the range request with the whole file. Cloudflare Pages does this
+    // by design ("Pages currently returns 200 responses for HTTP range requests", its
+    // serving docs), and a cold edge on the custom domain does the same until the file is
+    // cached there — so the first visit after a deploy, whose archives are new hashed
+    // files no edge has seen, got whole archives here. Handing the whole file on as the
+    // requested slice fed PMTiles garbage (directory read at the wrong offset) and its
+    // tiles never decoded: Loading… until a reload found the edge warm (#694). Slice the
+    // range out, cache the slice under its range key, and answer a proper 206.
+    const m = /bytes=(\d+)-(\d*)/.exec(range);
+    if (m) {
+      const body = await response.arrayBuffer();
+      const start = Number(m[1]);
+      if (start >= body.byteLength) return new Response(null, { status: 416, headers: { 'accept-ranges': 'bytes', 'content-range': `bytes */${body.byteLength}` } });
+      const end = m[2] ? Math.min(Number(m[2]), body.byteLength - 1) : body.byteLength - 1;
+      const slice = body.slice(start, end + 1);
+      if (cache) await cache.put(key, new Response(slice, { headers: { 'content-type': 'application/octet-stream', 'x-archive-size': String(body.byteLength) } })).catch(() => {});
+      return new Response(slice, { status: 206, headers: { 'accept-ranges': 'bytes', 'content-length': String(slice.byteLength), 'content-range': `bytes ${start}-${end}/${body.byteLength}` } });
+    }
   }
   return response;
 }
