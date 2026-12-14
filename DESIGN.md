@@ -3492,6 +3492,29 @@ its address fetch the new one. `node scripts/og-image.mjs` makes it again by
 hand from the live site. The browser tab says
 "RTD system map", and the sheets' credit line says the map is unofficial.
 
+### Printable card and slide
+
+For meetings and public comment, the build makes a small handout card and the
+same design as a slide (#188). Both carry the map's name, its address
+(`map.chrisfnicholson.com`), a QR code that opens it, and a picture of the map.
+
+- The card is 4 by 6 inches, printed on the light theme's ground so it uses
+  little ink. Its map picture is a still of central Denver, the address is
+  large enough to copy, and its QR code sits in a white 4-module quiet zone.
+- `public/share/card-sheet.pdf` puts two cards on a US Letter sheet with crop
+  marks, for printing at home. `public/share/card.pdf` is the single card for
+  a print shop, and `public/share/slide.pdf` is a 16:9 slide in the dark theme
+  used by the link preview.
+- `scripts/card.mjs` draws them from the site just built, so the map picture
+  is the drawing that goes live with it. The address comes from the page's
+  `og:url`, the picture is centred on `sheets.json`'s hub, and the QR code is
+  made by `scripts/lib/qrcode.mjs`; the card's address, routes and stations are
+  not written into its code. `scripts/poster-build.mjs` runs it after the icons, and
+  `npm run build:card` runs it by hand.
+- The QR code is version 3-M, dark on white, and is checked by decoding the
+  printed PDFs back to the map's address. A change to the card is approved by
+  Chris before it is shared (the issue's done-when).
+
 ### The key
 
 Always one tap away. The closed key is a button: its icon, the word "Key",
