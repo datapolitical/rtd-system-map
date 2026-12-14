@@ -307,6 +307,90 @@ test('lines that share track are drawn on one path, so the gaps in a pack are ev
   assert.ok(worst < 0.2, `Y is on X's path: ${worst.toFixed(2)} m off at worst`);
 });
 
+test('whole-network ordering: a crossing joiner no longer separates partners that run on together (issue #16)', () => {
+  // A and B share track from the south. C crosses in from the west on
+  // shared track and out to the east, while B leaves west at the far
+  // end: per-pair ordering can leave C between A and B, separating the
+  // pair that ran together into the pack. The LOOM pass (lineorder.mjs)
+  // orders the whole network at once and puts C outside them. Branch
+  // exits are scored at both ends of the shared ABC stretch, so the pass
+  // must put C on its east side -- the side it leaves toward at the
+  // north fork, where B leaves west -- rather than saving the A-B
+  // separation on the west side, which would cross both exits. C enters
+  // from the west, so two fork crossings at the south entry are
+  // unavoidable either way: fork stays 2 -> 2, never raised.
+  const lines = () => [
+    line('A', [[0, 0], [0, 20]]),
+    line('B', [[0, 0], [0, 16], [-6, 20]]),
+    line('C', [[-6, 4], [-2, 7], [0, 8], [0, 16], [6, 20]]),
+  ];
+  const before = sharedTrack(lines(), [], { orderPass: false });
+  assert.equal(before.orderScore.before.separation, 1, 'step 4 alone separates A and B with C between them');
+  assert.equal(before.orderScore.before.fork, 2, 'B west and C east exits are scored at the north fork');
+  assert.equal(Math.abs(east(atY(before.pieces, 'A', 12)[0]) - east(atY(before.pieces, 'B', 12)[0])), 2, 'without the pass C sits between A and B');
+  const { pieces, orderScore } = sharedTrack(lines());
+  assert.equal(orderScore.before.separation, 1);
+  assert.equal(orderScore.after.separation, 0, 'the pass removes the separation');
+  assert.equal(orderScore.after.same, 0, 'rail same-segment crossings stay 0');
+  assert.equal(orderScore.after.fork, orderScore.before.fork, 'fork crossings never rise, exits included');
+  assert.ok(orderScore.moves >= 1, 'the pass moved a line');
+  assert.equal(Math.abs(east(atY(pieces, 'A', 12)[0]) - east(atY(pieces, 'B', 12)[0])), 1, 'A and B are partners again, C outside');
+  assert.ok(east(atY(pieces, 'B', 12)[0]) < east(atY(pieces, 'A', 12)[0]), 'B takes the west side it leaves toward at the north fork');
+  assert.ok(east(atY(pieces, 'C', 12)[0]) > east(atY(pieces, 'A', 12)[0]), 'C takes the east side it leaves toward at the north fork');
+});
+
+test('whole-network ordering does not depend on which way a line is drawn (reversed B)', () => {
+  // The same network as the cross-joiner test, but B's path is drawn from
+  // its west branch end southward instead of from the south. Drawn
+  // geometry is identical, so scores and slots must be identical: B and
+  // A share handovers in the place frame, not only when both are drawn
+  // the same way round their parts.
+  const drawn = (reversed) => [
+    line('A', [[0, 0], [0, 20]]),
+    line('B', reversed ? [[-6, 20], [0, 16], [0, 0]] : [[0, 0], [0, 16], [-6, 20]]),
+    line('C', [[-6, 4], [-2, 7], [0, 8], [0, 16], [6, 20]]),
+  ];
+  const scoreOf = ({ before, after, moves }) => ({ before, after, moves });
+  const normal = sharedTrack(drawn(false));
+  const reversed = sharedTrack(drawn(true));
+  assert.equal(reversed.orderScore.before.separation, 1, 'A and B are scored at one handover even drawn opposite ways');
+  assert.deepEqual(scoreOf(reversed.orderScore), scoreOf(normal.orderScore), 'scores are the same either way round');
+  assert.equal(reversed.orderScore.after.separation, 0, 'the pass removes the separation');
+  for (const route of ['A', 'B', 'C']) {
+    assert.equal(east(atY(reversed.pieces, route, 12)[0]), east(atY(normal.pieces, route, 12)[0]), `${route} takes the same slot on the shared stretch`);
+  }
+  assert.ok(east(atY(reversed.pieces, 'B', 12)[0]) < east(atY(reversed.pieces, 'A', 12)[0]), 'B is west, as it leaves at the north fork');
+  assert.ok(east(atY(reversed.pieces, 'C', 12)[0]) > east(atY(reversed.pieces, 'A', 12)[0]), 'C is east, as it leaves at the north fork');
+});
+
+test('whole-network ordering does not depend on which way a pack line is drawn (reversed F)', () => {
+  // A and B share track south of the pack and run on north; C, D and E
+  // join at the pack's south end; B leaves west and D east at its north
+  // end; F runs through the pack and the southern stretch but ends at
+  // the pack's north end. Drawn F runs northward; reversed F is the same
+  // geometry drawn from its north end southward. Its terminating
+  // continuing set at the north end is the lines running on past that
+  // end, in the place frame either way -- reading the set off F's part
+  // direction instead credits it with the southern lines only, and F
+  // stubbed mid-pack goes uncounted.
+  const drawn = (reversed) => [
+    line('A', [[0, -6], [0, 20]]),
+    line('B', [[0, -6], [0, 8], [-6, 20]]),
+    line('C', [[0, 0], [0, 20]]),
+    line('D', [[0, 0], [0, 8], [6, 20]]),
+    line('E', [[0, 0], [0, 20]]),
+    line('F', reversed ? [[0, 8], [0, -6]] : [[0, -6], [0, 8]]),
+  ];
+  const scoreOf = ({ before, after, moves }) => ({ before, after, moves });
+  const normal = sharedTrack(drawn(false));
+  const reversed = sharedTrack(drawn(true));
+  assert.equal(normal.orderScore.before.periphery, 3, 'C, E and F are stubbed in the pack as step 4 leaves it');
+  assert.deepEqual(scoreOf(reversed.orderScore), scoreOf(normal.orderScore), 'scores are the same either way round');
+  for (const route of 'ABCDEF') {
+    assert.equal(east(atY(reversed.pieces, route, 4)[0]), east(atY(normal.pieces, route, 4)[0]), `${route} takes the same slot in the pack`);
+  }
+});
+
 test('where a line of a pack ends, the lines that run on take their places abreast of its end', () => {
   // X and Y share track from the south; Y ends 10 km up and X runs on.
   const { pieces } = sharedTrack([line('X', [[0, 0], [0, 20]]), line('Y', [[0, 0], [0, 10]])]);

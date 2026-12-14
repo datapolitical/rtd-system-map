@@ -59,24 +59,29 @@ const NAME_PAD = 3;
  * point on screen. A covered name is dropped by filter (main.js), not half-hidden: the name
  * layer lets its names overlap every other symbol, so the keepout marks above cannot hold
  * them back (#435).
+ *
+ * `scale` is how far the ground has spread since the drawing was built (2^(zoom -
+ * drawing.zoom)): `bx` offsets are in the drawing's own pixels, so between drawings
+ * the box on screen is wider than `bx` alone and a name could run under a control at
+ * z10.84 while its unscaled box missed it (#445). Offsets scale about the name's point.
  */
-export function coveredLabels(features, rects, project) {
+export function coveredLabels(features, rects, project, scale = 1) {
   const covered = [];
   for (const f of features) {
-    const hit = labelBox(f, project);
+    const hit = labelBox(f, project, scale);
     if (hit && rects.some((r) => hit.box.left < r.right && hit.box.right > r.left && hit.box.top < r.bottom && hit.box.bottom > r.top)) covered.push(hit.nid);
   }
   return covered;
 }
 
 /** A feature's measured box on screen (its `bx` from its point, with halo air), or null. */
-function labelBox(f, project) {
+function labelBox(f, project, scale = 1) {
   const nid = f.properties?.nid;
   if (nid == null || f.geometry?.type !== 'Point') return null;
   const bx = String(f.properties.bx ?? '').split(',').map(Number);
   if (bx.length !== 4 || bx.some((v) => !Number.isFinite(v))) return null;
   const p = project(f.geometry.coordinates);
-  return { nid, box: { left: p.x + bx[0] - NAME_PAD, top: p.y + bx[1] - NAME_PAD, right: p.x + bx[2] + NAME_PAD, bottom: p.y + bx[3] + NAME_PAD } };
+  return { nid, box: { left: p.x + bx[0] * scale - NAME_PAD, top: p.y + bx[1] * scale - NAME_PAD, right: p.x + bx[2] * scale + NAME_PAD, bottom: p.y + bx[3] * scale + NAME_PAD } };
 }
 
 /**

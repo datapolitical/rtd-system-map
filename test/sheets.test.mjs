@@ -417,6 +417,18 @@ test('a shared line stays lettered between dense station bars without touching t
   for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= SIZES.letterClear[sheet.id], 'the disc keeps the minimum air around the entire station bar');
 });
 
+test('a stretch of line between dense station bars still carries its letter (#445)', () => {
+  const lines = [{ route: 'W', color: '#009daa', paths: [[[0, 0], [900, 0]]] }];
+  // Bars along the track, as light-rail stations are drawn: each 28px long, centres 54px
+  // apart, so the gap between bars is 26px — nowhere even the minimum preferred clearance.
+  const marks = Array.from({ length: 17 }, (_, i) => ({ ends: [[i * 54 - 14, 0], [i * 54 + 14, 0]], more: [] }));
+  const set = letters(lines, marks, sheet).filter((p) => p.route === 'W');
+  assert.ok(set.length >= 3, 'letters along the dense stretch, not only at its clearest end');
+  assert.ok(set.some((p) => p.at[0] < 200), 'and one near its start (#445)');
+  const discClear = SIZES.letterDisc[sheet.id] + 1;
+  for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= discClear, 'the disc edge still clears every bar end');
+});
+
 test('a station bar is square across its line, and a line that ends at a station ends on its bar', () => {
   const rail = line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(0, 0), at(300, 120)]);
   const lines = railLines(all([rail]), sheet);
@@ -1486,10 +1498,13 @@ test('a selected line gets its own nearby platform label', () => {
   // Either bar's pick keeps the other bar's letters up, so neither bar goes unlabelled.
   assert.deepEqual([...first.railOthers].sort(), ['C']);
   assert.deepEqual([...picked.railOthers].sort(), ['A', 'B']);
-  // Without their name, letters under or beside a bar move up into its row.
+  // Without their name, letters under or beside a bar move up into its row — unless
+  // that move would lay them over the name's own text, in which case they stay under
+  // the text where the name was scored with them (#445).
   for (const n of [first, picked]) {
-    if (n.anchor.startsWith('bottom')) assert.deepEqual(n.bare, n.letters);
-    else assert.ok(n.bare[0].at[1] < n.letters[0].at[1] && n.bare[0].at[1] > n.box[1]);
+    const moved = n.bare[0].at[1] < n.letters[0].at[1];
+    if (moved) assert.ok(n.bare[0].at[1] > n.box[1], 'the moved row sits in the name row, below its top');
+    else assert.deepEqual(n.bare, n.letters, 'a row that would cover the text stays under it');
   }
 
   // Bus streets under it do not shorten a picked platform's name, as they do the ordinary one's.
@@ -2272,7 +2287,18 @@ test('chips of lines ending together at one station are spaced, not stacked on t
   const apart = Math.hypot(a.properties.px[0] - b.properties.px[0], a.properties.px[1] - b.properties.px[1]);
   const r = SIZES.nameLetter[whole.id];
   assert.ok(apart >= 2 * r, `chips sit apart (${apart}px), not stacked (${a.properties.px} / ${b.properties.px})`);
-  assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1 && Math.abs((a.properties.px[1] + b.properties.px[1]) / 2) < 1, 'the pair is centred on the station');
+  assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1, 'the pair is centred on the station across its end');
+  // A centred chip may sit at the station's height only where that clears its name's
+  // text (#547/#445); where it would cover a glyph the row stays at its placed height.
+  // The measured box below is the check that the chips as drawn are the chips measured.
+  const names = drawn.filter((f) => f.properties.shape === 'name' && f.properties.id === 2);
+  const at = toPx(names[0].geometry.coordinates, whole.zoom);
+  const [bx0, by0, bx1, by1] = names[0].properties.bx.split(',').map(Number);
+  const box = [at[0] + bx0, at[1] + by0, at[0] + bx1, at[1] + by1];
+  for (const c of [a, b]) {
+    const cx = at[0] + c.properties.px[0], cy = at[1] + c.properties.px[1];
+    assert.ok(cx >= box[0] - 1 && cx <= box[2] + 1 && cy >= box[1] - 1 && cy <= box[3] + 1, 'the measured name box follows the chips as drawn, not the row as first placed');
+  }
 });
 
 test('a station\'s own letters never cover its name: the row moves, the name stays (#547)', () => {

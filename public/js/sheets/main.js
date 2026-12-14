@@ -802,24 +802,34 @@ function namesOffChrome() {
   const n = activeDrawing().id;
   const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`, `pointer-${n}`].filter((id) => map.getLayer(id));
   if (!ids.length) return;
-  for (const id of ids) if (!nameBase.has(id)) nameBase.set(id, map.getFilter(id));
+  for (const id of ids) nameBase.set(id, map.getFilter(id) ?? null);
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
   const source = `sheet-${n}`;
   const names = map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
     : [];
+  // `bx` is in the drawing's own pixels; between drawings the ground has spread since
+  // the drawing was built, so the box on screen scales with the zoom (#445).
+  const scale = 2 ** (map.getZoom() - activeDrawing().zoom);
   const pointing = new Set(map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'pointer'] }).map((f) => f.properties.nid).filter((nid) => nid != null)
     : []);
   const at = (c) => map.project(c);
   const dropped = [...new Set([
-    ...coveredLabels(names, rects, at),
+    ...coveredLabels(names, rects, at, scale),
     ...edgeLabels(names.filter((f) => f.properties.nid != null && pointing.has(f.properties.nid)), { width: box.width, height: box.height }, at),
   ])].sort();
   const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
   for (const id of ids) {
-    const base = nameBase.get(id);
+    const current = map.getFilter(id);
+    // Our own clause from the last pass is not part of the base: strip it before
+    // remembering, or a pick's filter change is lost when the clause drops away and
+    // a name the clause held off a control comes back under it (#445).
+    const strip = (f) => (Array.isArray(f) && f[0] === 'all' && f.some((x) => Array.isArray(x) && x[0] === '!' && JSON.stringify(x).includes('"nid"'))
+      ? ['all', ...f.slice(1).filter((x) => !(Array.isArray(x) && x[0] === '!' && JSON.stringify(x).includes('"nid"')))] : f);
+    const base = strip(current);
+    nameBase.set(id, base);
     const filter = clause ? (base ? ['all', base, clause] : clause) : base;
     if (JSON.stringify(map.getFilter(id)) === JSON.stringify(filter)) continue;
     map.setFilter(id, filter);

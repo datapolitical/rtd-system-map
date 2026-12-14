@@ -80,7 +80,7 @@ Work on a branch from `main`. Open the pull request against `main`.
 
 [DESIGN.md](DESIGN.md) is the full specification; the principles are in
 [docs/principles.md](docs/principles.md), the decision log in
-[docs/decision-log.md](docs/decision-log.md), and what was measured, milestone
+[docs/decisions/](docs/decisions/), and what was measured, milestone
 by milestone, in [docs/measurements.md](docs/measurements.md). The
 specification is long. Don't read it first; search it for the part you're
 changing. If your change alters a decision, update the document it belongs
