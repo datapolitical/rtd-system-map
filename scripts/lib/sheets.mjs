@@ -3040,7 +3040,11 @@ export function stationWays(bus, streets, stations, marks, stops, sheet, walls =
       const drawn = bus.filter((st) => String(st.routes).split(' ').includes(route));
       if (!drawn.length) continue;
       const reached = Math.min(...drawn.map((st) => nearest(st.path, here).d));
-      if (reached - dist(bay.at, here) < gain) continue;
+      // Already there only if the drawn street actually passes the bay: a
+      // street that folds back short of it can still come within `gain` of
+      // the bay's distance from the station, and a turn into the bays that
+      // stops there would leave the route short (#516).
+      if (reached - dist(bay.at, here) < gain && drawn.some((st) => nearest(st.path, bay.at).d <= SIZES.busSnap)) continue;
       // The shortest way along the route's streets from there to one the sheet draws it on.
       const best = new Map([[bay, { d: 0 }]]);
       const open = [bay];
@@ -3152,6 +3156,10 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   const joined = new Set();
   for (const { a, b } of pairs.sort((x, y) => x.d - y.d)) {
     if (joined.has(a) || joined.has(b)) continue;
+    // A street that already passes the end it would join to is there already:
+    // joining draws it out and back along itself, a spike a rider reads as a
+    // hairpin (#516). The end is left for the walk below, which agrees.
+    if (nearest(a.e.path, b.p).d <= 0.5 || nearest(b.e.path, a.p).d <= 0.5) continue;
     joined.add(a).add(b);
     if (a.end) a.e.path.push(b.p); else a.e.path.unshift(b.p);
     a.e.len = length(a.e.path);
@@ -3173,6 +3181,10 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
         if (hit.d <= walkTo && (!best || hit.d < best.d)) best = hit;
       }
       if (!best) continue;
+      // A street that already passes the point it would be led to is there
+      // already: leading its end back to it draws the street out and back
+      // along itself, a spike a rider reads as a hairpin (#516).
+      if (nearest(x.e.path, best.at).d <= 0.5) continue;
       if (x.end) x.e.path.push(best.at); else x.e.path.unshift(best.at);
       x.e.len = length(x.e.path);
     }
@@ -3244,12 +3256,21 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // (then the longer) is kept and carries the other's routes. Streets that meet end to end
   // are never folded into each other, so no street gains a gap.
   const cell = mergeDistance(sheet, lat);
-  // The merge-distance rounding's reach on the ground (#82 stage 3, #516):
-  // bounded to busRoundMetres at every zoom. It was bounded only on the zoom
-  // 14-15 drawings, where the cut was measured; on the wide sheets the merge
-  // distance is most of a downtown block, and averaging across it is what
-  // stair-stepped the Market St diagonal (#516 knot).
-  const roundMax = SIZES.busRoundMetres * perMetre;
+  // The merge-distance rounding's reach on the ground (#82 stage 3, #516).
+  // It was bounded only on the zoom 14-15 drawings, where the cut was
+  // measured. On the wide sheets the merge distance is most of a downtown
+  // block, and averaging across it is what stair-stepped the Market St
+  // diagonal (#516 knot): a point may move at most busRoundMetres, never
+  // below a pixel, which would switch the rounding off where the tidies
+  // downstream are tuned with it on. From zoom 12 to 13 the bound is not
+  // applied: there a turn into a station's bays is shorter than the merge
+  // distance, and the bay-turn tidies (#308) fold it back on itself unless
+  // its corner is smoothed over the full window; the zoom 12 drawing was
+  // verified clean at Union Station as it stands (qa/516-chris-view). On
+  // the zoom 14-15 drawings the bound is exactly busRoundMetres, as before.
+  const roundMax = sheet.zoom >= 14 && sheet.zoom <= 15 ? SIZES.busRoundMetres * perMetre
+    : (sheet.zoom < 12 || sheet.zoom >= 13) ? Math.max(1, SIZES.busRoundMetres * perMetre)
+    : Infinity;
   const step = Math.min(2, cell / 3);
   const grid = new Map();
   const at = (p, dx = 0, dy = 0) => `${Math.floor(p[0] / cell) + dx},${Math.floor(p[1] / cell) + dy}`;
@@ -3343,10 +3364,12 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   }
   // Move each kept street to the middle of what was folded into it, then bring the streets
   // that met at a corner back to one point. The move toward the middle is capped on the
-  // ground (`busPullMetres`, #516): a folded neighbour a block away must not pull this
-  // street half a block off its own line, which on the wide sheets bent a straight
-  // street into a staircase across the blocks.
-  const pullMax = SIZES.busPullMetres * perMetre;
+  // ground (`busPullMetres`, #516), never below a pixel: a folded neighbour a
+  // block away must not pull this street half a block off its own line, which
+  // on the wide sheets bent a straight street into a staircase across the
+  // blocks; and below a pixel the pull would vanish where the widest sheets
+  // draw a divided road as one line by middling it.
+  const pullMax = Math.max(1, SIZES.busPullMetres * perMetre);
   for (const e of kept) {
     e.moved = e.pts.map((w, i) => {
       const from = e.pull[i];
