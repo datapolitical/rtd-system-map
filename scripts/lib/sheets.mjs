@@ -11,7 +11,7 @@ import { railDrawing } from './zoom-rail.mjs';
 import { sideLines } from './pairs.mjs';
 import { commonNames } from './common-names.mjs';
 import { textWidth } from '../glyphs.mjs';
-import { DRAWINGS, LOWEST, HIGHEST, RAIL_KEEPOUT } from '../../public/js/sheets/style.js';
+import { DRAWINGS, LOWEST, HIGHEST, RAIL_KEEPOUT, AIRPORT_PLANE } from '../../public/js/sheets/style.js';
 import { routeLine } from './routeline.mjs';
 import { stopBearing } from './stops.mjs';
 import { routeStopRadius, ROUTE_STOP_STROKE } from '../../public/js/route-stops.js';
@@ -4806,6 +4806,67 @@ export function placeStreetLetters(stretch, stops, solid, across = []) {
   return out;
 }
 
+function airportPlaneMarks(lines, airport, stops, sheet) {
+  if (!airport.size || !lines.length || !stops.length) return [];
+  const clear = AIRPORT_PLANE / 2 + 14;
+  const reach = 90;
+  const hubReach = 110;
+  const shortest = 36;
+  const airportStops = stops.filter((s) => s.routes.some((r) => airport.has(r)));
+  if (!airportStops.length) return [];
+  const hubs = [];
+  const grouped = new Set();
+  for (const stop of airportStops) {
+    if (grouped.has(stop)) continue;
+    const group = airportStops.filter((s) => dist(s.at, stop.at) < hubReach);
+    const routes = [...new Set(group.flatMap((s) => s.routes.filter((r) => airport.has(r))))];
+    if (routes.length < 2) continue;
+    hubs.push({ at: [group.reduce((n, s) => n + s.at[0], 0) / group.length, group.reduce((n, s) => n + s.at[1], 0) / group.length], routes });
+    group.forEach((s) => grouped.add(s));
+  }
+  const ends = lines.flatMap((l) => [l.path[0], l.path.at(-1)]);
+  const marks = [];
+  for (const route of airport) {
+    const mine = lines.filter((l) => l.routes.includes(route));
+    if (!mine.length) continue;
+    const parent = mine.map((_, i) => i);
+    const find = (i) => { while (parent[i] !== i) i = parent[i]; return i; };
+    const join = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[a] = b; };
+    const touches = (a, b) => [a[0], a.at(-1)].some((p) => b.some((q) => dist(p, q) <= 2));
+    for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
+      if (touches(mine[i].path, mine[j].path) || touches(mine[j].path, mine[i].path)) join(i, j);
+    }
+    const groups = new Map();
+    mine.forEach((l, i) => { const root = find(i); (groups.get(root) ?? groups.set(root, []).get(root)).push(l); });
+    for (const group of groups.values()) {
+      let best = null;
+      for (const l of group) for (let i = 1; i < l.path.length; i++) {
+        const [a, b] = [l.path[i - 1], l.path[i]];
+        const span = dist(a, b);
+        if (span < shortest) continue;
+        const at = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const near = airportStops.filter((s) => dist(s.at, at) < reach);
+        if (!near.length) continue;
+        if (Math.min(...stops.map((s) => dist(s.at, at))) < clear) continue;
+        if (ends.some((e) => dist(e, at) < 18)) continue;
+        const hub = hubs.some((h) => h.routes.includes(route) && dist(h.at, at) < hubReach * 1.6);
+        const score = (hub ? 1e9 : 0) + Math.min(span, 500) * 1000 + near.length * 10;
+        if (!best || score > best.score) best = { score, at, angle: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, routes: [route], acls: l.acls, xcls: l.xcls };
+      }
+      if (best) marks.push(best);
+    }
+  }
+  marks.sort((a, b) => b.score - a.score);
+  const gap = sheet.id >= 4 ? 320 : 200;
+  const kept = [];
+  for (const mark of marks) {
+    const same = kept.find((k) => dist(k.at, mark.at) < gap);
+    if (!same) { kept.push(mark); continue; }
+    for (const route of mark.routes) if (!same.routes.includes(route)) same.routes.push(route);
+  }
+  return kept;
+}
+
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
@@ -4897,10 +4958,14 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
   // labelled on this sheet; a tap gives the list anywhere.
   const size = SIZES.busLabelSize[sheet.id];
   const listed = (routes) => inOrder(String(routes).split(' ')).join(', ');
+  const planeLines = [];
   for (const s of bus) {
     const on = groupOf.get(s);
     const more = on ? { street: shortened(on.street), groups: groupRows(blockRows(s, on)), others: listed(String(s.routes).split(' ').filter((r) => !on.g.all.has(r)).join(' ')) } : {};
-    features.push(feature({ kind: 'bus', cls: s.cls, routes: listed(s.routes), n: s.n, hw: s.hw, ...(s.tier ? { tier: s.tier } : {}), ...(s.pt ? { pt: s.pt } : {}), ...(isExpress(s.routes, airport) ? { airport: true } : {}), ...(isExpress(s.routes, express) ? { express: true, shield: inOrder(String(s.routes).split(/[ ,]+/).filter((r) => express.has(r))).join(' ') } : {}), ...pairOf(s), ...more }, { type: 'LineString', coordinates: s.path.map(back) }));
+    const pair = pairOf(s);
+    features.push(feature({ kind: 'bus', cls: s.cls, routes: listed(s.routes), n: s.n, hw: s.hw, ...(s.tier ? { tier: s.tier } : {}), ...(s.pt ? { pt: s.pt } : {}), ...(isExpress(s.routes, airport) ? { airport: true } : {}), ...(isExpress(s.routes, express) ? { express: true, shield: inOrder(String(s.routes).split(/[ ,]+/).filter((r) => express.has(r))).join(' ') } : {}), ...pair, ...more }, { type: 'LineString', coordinates: s.path.map(back) }));
+    const mine = String(s.routes).split(/[ ,]+/).filter((r) => airport.has(r));
+    if (mine.length && !pair.pair) planeLines.push({ path: s.path, routes: mine });
   }
   // The airport buses' own line beside the express, composed into long runs (pairs.mjs).
   {
@@ -4914,7 +4979,12 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
     }
     for (const run of sideLines(shared, alone)) {
       features.push(feature({ kind: 'bus-pair', routes: listed(run.routes.join(' ')), acls: run.acls, xcls: run.xcls }, { type: 'LineString', coordinates: run.path.map(back) }));
+      const mine = run.routes.filter((r) => airport.has(r));
+      if (mine.length) planeLines.push({ path: run.path, routes: mine, acls: run.acls, xcls: run.xcls });
     }
+  }
+  for (const mark of airportPlaneMarks(planeLines, airport, endStops, sheet)) {
+    features.push(feature({ kind: 'airport-plane', routes: listed(mark.routes.join(' ')), angle: Math.round(mark.angle * 10) / 10, ...(mark.acls ? { acls: mark.acls, xcls: mark.xcls } : {}) }, { type: 'Point', coordinates: back(mark.at) }));
   }
   // Each route's picked line: its streets on this sheet composed into one clean path (routeLine).
   const byRoute = new Map();
