@@ -139,8 +139,8 @@
       "targets": [
         "Denver Airport"
       ],
-      "status": "open",
-      "note": "The name sits mid-map with an arrow, far from where the A Line leaves.",
+      "status": "not-a-fault",
+      "note": "Resolved #685: the name is a pointing far-end name (#579): it stands with its arrow toward the A Line end (at this camera the arrow and A badge tie it on screen), and drops whole at the screen edge. Label-far no longer faults a name whose pointer leader is beside it, and the pin is a control for that.",
       "shot": "shot-4"
     },
     {

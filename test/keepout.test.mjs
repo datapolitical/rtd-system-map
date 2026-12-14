@@ -207,6 +207,15 @@ test('a pointing name whose box runs past the screen edge is dropped whole', () 
   assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 838)), ['5.0']);
 });
 
+test('a pointing name clear at its drawing size but past the edge once its lettering has grown is dropped (#685)', () => {
+  // Same box as coveredLabels (#445): `bx` is in the drawing's own pixels, so the edge box
+  // grows by the lettering scale about the point, never by the ground's spread. Unscaled,
+  // point (110, 300) leaves the box's left at 110 - 104.4 - 2 = 3.6, on screen; at twice
+  // the lettering size it runs off the left edge and the name must drop whole, not show a sliver.
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(110, 300)), []);
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(110, 300), 2), ['5.0']);
+});
+
 test('a pointing name whole on the screen is kept', () => {
   // Point at (329, 300): box x 224.6..322.5, y 293.8..321.5, inside a 390x844 phone.
   assert.deepEqual(edgeLabels([pointerName], PHONE, at(329, 300)), []);

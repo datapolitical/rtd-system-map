@@ -1,0 +1,104 @@
+{
+ "planted": {
+  "planted": "move",
+  "id": {
+   "source": "live-vehicles",
+   "vehicle": "6399"
+  },
+  "px": 30
+ },
+ "expect": "live-vehicle-off",
+ "caught": 1,
+ "measure": {
+  "expected": [
+   332.5,
+   73.7
+  ],
+  "beforeClean": 0.2,
+  "afterPlant": 29.8
+ },
+ "reported": [
+  {
+   "kind": "live-vehicle-off",
+   "severity": "fault",
+   "view": "dark/live-14-39.754--105.001",
+   "theme": "dark",
+   "mode": "live",
+   "target": "vehicle 6399 (38)",
+   "text": "vehicle 6399 on route 38 is reported here but nothing of it is drawn",
+   "measure": {
+    "at": [
+     332.5,
+     73.7
+    ]
+   },
+   "box": null
+  }
+ ],
+ "findings": [
+  {
+   "kind": "live-vehicle-off",
+   "severity": "fault",
+   "view": "dark/live-14-39.754--105.001",
+   "theme": "dark",
+   "mode": "live",
+   "target": "vehicle 6399 (38)",
+   "text": "vehicle 6399 on route 38 is reported here but nothing of it is drawn",
+   "measure": {
+    "at": [
+     332.5,
+     73.7
+    ]
+   },
+   "box": null
+  },
+  {
+   "kind": "live-heading-off",
+   "severity": "fault",
+   "view": "dark/live-14-39.754--105.001",
+   "theme": "dark",
+   "mode": "live",
+   "target": "pointer 6399",
+   "text": "vehicle 6399 has a bearing but no pointer ink beside it",
+   "measure": {
+    "bearing": 2,
+    "basis": "drawn bearing"
+   },
+   "box": null
+  },
+  {
+   "kind": "live-heading-off",
+   "severity": "fault",
+   "view": "dark/live-14-39.754--105.001",
+   "theme": "dark",
+   "mode": "live",
+   "target": "pointer 6205",
+   "text": "vehicle 6205's pointer is at 129° but its bearing is 319°",
+   "measure": {
+    "angle": 129,
+    "bearing": 319,
+    "diff": 170,
+    "basis": "drawn bearing"
+   },
+   "box": null
+  },
+  {
+   "kind": "live-dominates",
+   "severity": "fault",
+   "view": "dark/live-14-39.754--105.001",
+   "theme": "dark",
+   "mode": "live",
+   "target": "name place at 205.3,492.7",
+   "text": "live marks cover 32% of a place name's letters",
+   "measure": {
+    "share": 0.3168
+   },
+   "box": [
+    205.3,
+    492.7,
+    5.7,
+    7
+   ]
+  }
+ ]
+}

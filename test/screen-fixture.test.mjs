@@ -11,7 +11,10 @@ test('the saved pin records raise the pinned faults and nothing on the clean lab
   assert.equal(fixture.records.length, 35); // 14 pin cameras in two themes and the five phone screenshots (dark)
   assert.deepEqual([...new Set(fixture.records.map((r) => r.theme))].sort(), ['dark', 'light']);
   const res = await score({ fixture, quiet: true });
-  const bad = res.pins.filter((r) => ['label-covered', 'label-far', 'label-cut', 'label-under-control'].includes(r.kind) && !['found', 'not reproduced'].includes(r.result));
+  // not-a-fault pins are controls, not pinned faults: p02 (Denver Airport pointing name, #685)
+  // is judged on fresh records, since these saved records predate the pointer-aware measure
+  // that recognises its leader arrow, so the old arithmetic still flags it there.
+  const bad = res.pins.filter((r) => r.status !== 'not-a-fault' && ['label-covered', 'label-far', 'label-cut', 'label-under-control'].includes(r.kind) && !['found', 'not reproduced'].includes(r.result));
   assert.deepEqual(bad, []);
   assert.equal(res.controls.raised, 0);
   assert.ok(res.summary.found >= 10);
