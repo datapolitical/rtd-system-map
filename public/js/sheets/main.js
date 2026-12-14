@@ -1,7 +1,7 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
-import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet } from './style.js';
+import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH } from './style.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
@@ -298,7 +298,20 @@ const initLocateDeferred = async () => {
   locateView ??= m.initLocate(map, { button: locateButtonEl, status: document.querySelector('#locate-status'), offButton: document.querySelector('#locate-off'), tip: document.querySelector('#locate-tip'), tipClose: document.querySelector('#locate-tip-close') });
   return locateView;
 };
-locateButtonEl?.addEventListener('click', (e) => { if (!locateView) { e.preventDefault(); initLocateDeferred(); } }, true);
+// A tap that lands while locate.js is still importing is remembered and
+// replayed once init resolves (start() is the tap's own action), instead of
+// being swallowed by the capture handler above.
+let locateTapPending = false;
+locateButtonEl?.addEventListener('click', (e) => {
+  if (locateView) return;
+  e.preventDefault();
+  locateTapPending = true;
+  initLocateDeferred().then(() => {
+    if (!locateTapPending) return;
+    locateTapPending = false;
+    locateView?.start();
+  }).catch(() => { locateTapPending = false; });
+}, true);
 if (window.sheetsReady) initLocateDeferred(); else window.addEventListener('sheetsready', () => { initLocateDeferred(); }, { once: true });
 // A theme change only recolours the drawing; keep its camera, card and route selection.
 const themeButton = document.querySelector('#theme-toggle');
@@ -1229,6 +1242,10 @@ function placeKey() {
   if (!keyBox || !map.isStyleLoaded()) return;
   const stops = keyStops();
   const g = stops.findIndex((s) => s.length);
+  // keyMarkersLive() is false until key-slot.js loads, so trigger that load
+  // (and re-place when it lands) before the gate, or a stationary map would
+  // never gain its key.
+  if (g >= 0 && !shown?.key && !keySlotCode) { loadKeySlot().then(() => placeKey()).catch(() => {}); return keyShown(false); }
   if (g < 0 || shown?.key || !keyMarkersLive()) return keyShown(false);
   if (g !== keyGroup) {
     keyGroup = g;
@@ -1787,8 +1804,8 @@ function markImage(id) {
   if (!m) return null;
   const [, kind, theme] = m;
   const c = PALETTES[theme];
-  const shield = keyCode?.EXPRESS_SHIELD ?? { w: 18, h: 10 };
-  const [w, h] = kind === 'express-shield' ? [shield.w, shield.h] : [(keyCode?.AIRPORT_PLANE ?? 13), (keyCode?.AIRPORT_PLANE ?? 13)];
+  const shield = EXPRESS_SHIELD;
+  const [w, h] = kind === 'express-shield' ? [shield.w, shield.h] : [AIRPORT_PLANE, AIRPORT_PLANE];
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
   const ctx = canvas.getContext('2d', { willReadFrequently: true }); // read back at once (groupImage)
@@ -1802,7 +1819,7 @@ function markImage(id) {
     lozenge(1.4); ctx.fillStyle = expressInk(theme, 2).c10; ctx.fill();
   } else {
     ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2, 0, 2 * Math.PI); ctx.fillStyle = c.ground; ctx.fill();
-    ctx.translate(w / 2, h / 2); ctx.fillStyle = airportInk(theme, 2).c10; if (keyCode?.PLANE_PATH) ctx.fill(new Path2D(keyCode.PLANE_PATH));
+    ctx.translate(w / 2, h / 2); ctx.fillStyle = airportInk(theme, 2).c10; ctx.fill(new Path2D(PLANE_PATH));
   }
   return { width: canvas.width, height: canvas.height, data: ctx.getImageData(0, 0, canvas.width, canvas.height).data };
 }

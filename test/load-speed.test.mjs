@@ -79,6 +79,27 @@ test('a failed deferred import clears its cached promise so the next use retries
   assert.match(main, /faultsPromise = null; throw e/, 'faults import also clears on rejection');
 });
 
+test('review fixes: first locate tap replays, key-slot loads before its gate, plane constants are static', () => {
+  const style = fs.readFileSync(path.join(PUBLIC, 'js/sheets/style.js'), 'utf8');
+  const key = fs.readFileSync(path.join(PUBLIC, 'js/sheets/key.js'), 'utf8');
+  // A tap during the locate import must replay once init resolves, not vanish.
+  assert.match(main, /locateTapPending = true/, 'the pending locate tap is remembered');
+  assert.match(main, /locateView\?\.start\(\)/, 'the pending tap is replayed via start()');
+  // placeKey must trigger the key-slot load before keyMarkersLive() (false
+  // until keySlotCode lands) can return, and re-place when it arrives.
+  const placeKeyAt = main.indexOf('function placeKey()');
+  const gateAt = main.indexOf('!keyMarkersLive()', placeKeyAt);
+  const triggerAt = main.indexOf('loadKeySlot().then(() => placeKey())', placeKeyAt);
+  assert.ok(triggerAt > placeKeyAt && triggerAt < gateAt, 'key-slot load triggers before the keyMarkersLive gate');
+  // markImage (the missing-image resolver) must not depend on deferred key.js:
+  // the shield/plane constants live in static style.js.
+  for (const name of ['EXPRESS_SHIELD', 'AIRPORT_PLANE', 'PLANE_PATH']) {
+    assert.match(style, new RegExp(`export const ${name} =`), `${name} is exported from style.js`);
+    assert.doesNotMatch(key, new RegExp(`export const ${name} =`), `${name} is not defined in deferred key.js`);
+  }
+  assert.doesNotMatch(main, /keyCode\?\.(?:EXPRESS_SHIELD|AIRPORT_PLANE|PLANE_PATH)/, 'markImage does not read the marks from deferred keyCode');
+});
+
 test('no Link header preloads a deferred module past index.html', () => {
   assert.doesNotMatch(headers, /Link:\s*<[^>]*\.(?:js|mjs)>/, 'no JS Link preload in _headers');
   assert.match(headers, /modulepreload/, '_headers names the preload policy');
