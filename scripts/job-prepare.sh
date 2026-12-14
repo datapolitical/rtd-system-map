@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# job-prepare: make sure the built map data exists before a job screenshots
+# or journeys it. public/data + public/tiles are gitignored build output
+# (DESIGN.md Rule 2: rebuilt, never committed), so a fresh worktree has
+# tracked files only and the map draws blank bands. Idempotent: reuse the
+# build on disk when it is there; otherwise build it (which also recuts
+# tiles/poster from RTD's current data via build:data).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [ -f public/data/directory.json ] && ls public/tiles/*.pmtiles >/dev/null 2>&1; then
+  echo "job-prepare: built data present (public/data/directory.json, public/tiles) — reusing"
+  exit 0
+fi
+echo "job-prepare: built data missing (fresh worktree) — running npm run build:data"
+[ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
+npm run build:data
+[ -f public/data/directory.json ] || { echo "job-prepare: build:data finished but public/data/directory.json is still missing" >&2; exit 1; }
+ls public/tiles/*.pmtiles >/dev/null 2>&1 || { echo "job-prepare: build:data finished but no public/tiles/*.pmtiles" >&2; exit 1; }
+echo "job-prepare: built data ready"
