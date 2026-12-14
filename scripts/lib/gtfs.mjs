@@ -106,7 +106,7 @@ export const iso = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
  * day stops looking at the first date that shares no service with the first
  * one found: the schedule in effect, however few of its days are left.
  * The search is also bounded by the schedule period in effect on the build
- * day itself (the earliest end date among its services): a build in the last
+ * day itself (the earliest end date among the services running that kind of day): a build in the last
  * days of a period, after that period's last Sunday say, must not take its
  * first Sunday from the next period (issue #357). A kind with no day left in
  * the period is taken from the eight weeks before the build day, inside the
@@ -123,8 +123,16 @@ export function representativeDates(text, today) {
   let day = parseYmd(anchor);
   // The period in effect on the build day ends when its first service ends.
   const inEffect = calendar.filter((c) => c.start_date <= anchor && anchor <= c.end_date);
-  const periodEnd = inEffect.length ? inEffect.map((c) => c.end_date).sort()[0] : feedEnd;
-  const periodStart = inEffect.length ? inEffect.map((c) => c.start_date).sort()[0] : feedStart;
+  // Bounds are per kind of day, from the services that run on that kind: a
+  // weekday-only extra service ending early must not cut Saturdays short.
+  const kindBounds = (kind) => {
+    const runs = inEffect.filter((c) => KINDS[kind].some((d) => c[WEEKDAY_FIELDS[d]] === '1'));
+    return {
+      end: runs.length ? runs.map((c) => c.end_date).sort()[0] : feedEnd,
+      start: runs.length ? runs.map((c) => c.start_date).sort()[0] : feedStart,
+    };
+  };
+  const bounds = Object.fromEntries(Object.keys(KINDS).map((k) => [k, kindBounds(k)]));
 
   const servicesOn = (date, dow) =>
     calendar
@@ -142,11 +150,12 @@ export function representativeDates(text, today) {
 
   const current = {};
   const replaced = new Set();
-  for (let i = 0; i < 56 && ymd(day) <= periodEnd; i++, day = new Date(day.getTime() + 864e5)) {
+  for (let i = 0; i < 56; i++, day = new Date(day.getTime() + 864e5)) {
     const date = ymd(day);
+    const kind = kindOf(day.getUTCDay());
+    if (date > bounds[kind].end) continue;
     if (exceptions.has(date)) continue;
     const services = servicesOn(date, day.getUTCDay());
-    const kind = kindOf(day.getUTCDay());
     if (replaced.has(kind)) continue;
     if (services.length) {
       current[kind] ??= new Set(services);
@@ -165,11 +174,11 @@ export function representativeDates(text, today) {
   const missing = new Set(Object.keys(KINDS).filter((k) => !patterns[k].size));
   if (inEffect.length && missing.size) {
     let back = new Date(parseYmd(anchor).getTime() - 864e5);
-    for (let i = 0; i < 56 && ymd(back) >= periodStart; i++, back = new Date(back.getTime() - 864e5)) {
+    for (let i = 0; i < 56; i++, back = new Date(back.getTime() - 864e5)) {
       const date = ymd(back);
       if (exceptions.has(date)) continue;
       const kind = kindOf(back.getUTCDay());
-      if (!missing.has(kind)) continue;
+      if (!missing.has(kind) || date < bounds[kind].start) continue;
       const services = servicesOn(date, back.getUTCDay());
       if (services.length) note(kind, date, services);
     }

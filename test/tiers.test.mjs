@@ -87,3 +87,18 @@ test('a build in the last days of a schedule never draws the next one early, for
   const onTheDay = representativeDates(text, new Date('2027-01-03T12:00:00Z'));
   assert.deepEqual(Object.values(onTheDay).map((d) => d.services), [['NEXT_WK'], ['NEXT_SA'], ['NEXT_SU']]);
 });
+
+test('a weekday-only service ending early does not cut Saturday or Sunday short (#357 review)', () => {
+  const calendar = [
+    'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+    'WK,1,1,1,1,1,0,0,20261213,20270327',
+    'SA,0,0,0,0,0,1,0,20261213,20270327',
+    'SU,0,0,0,0,0,0,1,20261213,20270327',
+    'EXTRA_WK,1,1,1,1,1,0,0,20261213,20261216',
+  ].join('\n');
+  const text = { 'calendar.txt': calendar, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  const dates = representativeDates(text, new Date('2026-12-14T12:00:00Z'));
+  assert.deepEqual(dates.saturday.services, ['SA']);
+  assert.deepEqual(dates.sunday.services, ['SU']);
+  assert.ok(dates.saturday.date >= '2026-12-19');
+});
