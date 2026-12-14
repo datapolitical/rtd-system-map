@@ -20,22 +20,25 @@ test('opening preload warms tiles in both modes (loose whole, packed by range)',
   }
 });
 
-test('map protocol saves archive tiles and recovers them offline', async () => {
+test('map protocol does not write whole tiles to a second cache, and still recovers a saved tile offline', async () => {
+  // Review of PR #577: writing every loader tile whole into sheets-tiles-v3 duplicated
+  // the service worker's range cache on the pan/zoom path. Writes are gone; the read
+  // fallback remains for a tile saved by an older visit.
   const source = main.match(/maplibregl\.addProtocol\('early',[\s\S]*?\n\}\);/)[0];
-  const entries = new Map();
-  let protocol, offline = false, archiveCalls = 0, fileCalls = 0;
-  const cache = { put: async (key, response) => entries.set(key, response), match: async (key) => entries.get(key)?.clone(), keys: async () => [...entries.keys()], delete: async (key) => entries.delete(key) };
+  let protocol, archiveCalls = 0, fileCalls = 0, puts = 0;
+  const saved = new Response(new TextEncoder().encode('tile'));
+  const cache = { put: async () => { puts++; }, match: async () => saved.clone(), keys: async () => [], delete: async () => true };
   const context = { URL, Response, Uint8Array, ArrayBuffer, isTile: (p) => p.startsWith('/tiles/'), notTile: () => false,
     window: {}, caches: { open: async () => cache }, maplibregl: { addProtocol: (_, fn) => { protocol = fn; } },
-    pmtilesLoader: { tile: async () => { archiveCalls++; if (offline) throw Error('offline'); return new TextEncoder().encode('tile').buffer; } },
+    pmtilesLoader: { tile: async () => { archiveCalls++; return new TextEncoder().encode('tile').buffer; } },
     fetch: async () => { fileCalls++; return new Response('file'); }, readEarly: async () => { fileCalls++; return new TextEncoder().encode('file').buffer; } };
   vm.runInNewContext(source, context);
   const request = { url: 'early://https://map.test/tiles/ground/10/1/1.pbf' };
   const abort = { signal: new AbortController().signal };
   assert.equal(new TextDecoder().decode((await protocol(request, abort)).data), 'tile');
-  offline = true;
-  assert.equal(new TextDecoder().decode((await protocol(request, abort)).data), 'tile');
-  assert.equal(archiveCalls, 2);
+  assert.equal(puts, 0, 'no whole-tile cache write on the loader path');
+  context.pmtilesLoader = { tile: async () => { throw Error('offline'); } };
+  assert.equal(new TextDecoder().decode((await protocol(request, abort)).data), 'tile', 'saved tile recovered when the loader fails');
   context.pmtilesLoader = null;
   assert.equal(new TextDecoder().decode((await protocol(request, abort)).data), 'file');
   assert.equal(fileCalls, 1);
