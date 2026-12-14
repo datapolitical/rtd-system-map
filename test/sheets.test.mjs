@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -1458,6 +1458,38 @@ test('on sheet 3 a turnaround sweep stays within metres of its street, not the r
     worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
   }
   assert.ok(worst < 6, `drawn line strays ${worst.toFixed(2)} px off its streets (the old rail-clearance bound let its sweep stray ~10 px)`);
+});
+
+test('rounding a tight turn moves no point farther than its bound from the street (#82)', () => {
+  // The merge-distance rounding at sheet 3 averages over ±7 px twice: at a
+  // tight interior turn that cuts the corner ~3.5 px inside it (~13 m at
+  // zoom 14; Downing/29th measured 37.8 m off its street, #516 after10).
+  // Bounded in the caller's pixels, the cut stays within the bound.
+  const path = [[0, 0], [60, 0], [60, 60]];
+  const plain = rounded(path, 7);
+  const capped = rounded(path, 7, 1.5);
+  const cut = (out) => Math.min(...resample(path, 1).map((p, i) => Math.hypot(out[i][0] - p[0], out[i][1] - p[1])));
+  const worstPlain = Math.max(...resample(path, 1).map((p, i) => Math.hypot(plain[i][0] - p[0], plain[i][1] - p[1])));
+  const worstCapped = Math.max(...resample(path, 1).map((p, i) => Math.hypot(capped[i][0] - p[0], capped[i][1] - p[1])));
+  assert.ok(worstPlain > 3, `unbounded rounding cuts ${worstPlain.toFixed(2)} px off the corner`);
+  assert.ok(worstCapped <= 1.501, `bounded rounding moves a point ${worstCapped.toFixed(2)} px off its street`);
+  assert.ok(cut(capped) >= 0, 'bounded rounding keeps every point');
+});
+
+test('on sheet 3 a tight interior turn is drawn on its street, not cut inside it (#82)', () => {
+  const street = (coords) => line({ mode: 'bus', cls: 'c15', routes: '1', n: 2, hw: 15, zoom: 'near' }, coords);
+  const arms = [[[0, 0], [100, 0]], [[100, 0], [100, 100]]];
+  const data = { routes: all([]), stations: all([]), terminals: null, streets: all([
+    street([[0, 0], [100, 0], [100, 100]].map(([x, y]) => at3(x, y))),
+  ]) };
+  const bus = drawSheet(data, near).features.filter((f) => f.properties.kind === 'bus' && f.geometry.type === 'LineString');
+  assert.ok(bus.length, 'the street is drawn');
+  let worst = 0;
+  for (const f of bus) for (const c of f.geometry.coordinates) {
+    const p = toPx(c, near.zoom).map((v, i) => v - origin3[i]);
+    worst = Math.max(worst, Math.min(...arms.map(([a, b]) => nearest([a, b], p).d)));
+  }
+  assert.ok(worst < 2.5, `drawn line strays ${worst.toFixed(2)} px off its street at the tight turn (the unbounded merge rounding cuts ~3.5 px here, and 37.8 m at Downing on the real map)`);
 });
 
 test("a turnaround's bow is drawn in one sweep: no bulge or pinch from the route data", () => {
