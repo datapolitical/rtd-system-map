@@ -3183,8 +3183,8 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   post = pruned(post, stub, walls); dump451('post-pruned', post);
   post = straightened(post, SIZES.busStraight); dump451('post-straightened', post);
   post = evened(post, SIZES.busRing); dump451('post-evened', post);
-  post = arced(post, SIZES.busTurn[sheet.id]); dump451('post-arced', post);
-  post = filleted(post, railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.rail[sheet.id]); dump451('post-filleted', post);
+  post = arced(post, railOff, SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3, SIZES.busTurn[sheet.id]); dump451('post-arced', post);
+  post = filleted(post, SIZES.busRing); dump451('post-filleted', post);
   post = toStations(post, marks, SIZES.busBridgeMetres * perMetre, walls); dump451('post-toStations', post);
   post = onWalls(post, walls); dump451('post-onWalls', post);
   post = unstubbed(post, SIZES.hallReach); dump451('post-unstubbed', post);
