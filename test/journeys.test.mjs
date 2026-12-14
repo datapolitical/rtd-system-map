@@ -390,12 +390,17 @@ test('generator V2 expected ends are outbound terminal stations, not raw headsig
   const { tasks } = generateTasks(feed, { seed: 7, at: AT, rtAlerts, tasks: ['V2'] });
   const v2 = tasks.find((t) => t.id === 'V2');
   assert.ok(v2, 'V2 generated');
-  assert.deepEqual(v2.expected.terminals.map((t) => t.id).sort(), ['APT', 'NOR', 'SOU'],
-    'outbound terminals from the hub: the airport, north and south termini (inbound headsigns excluded)');
-  const shortened = { lines: v2.expected.lines, ends: ['Airport', 'North', 'South'] };
+  // One outbound terminal per line-direction (dominant final station):
+  // L1 -> APT; L2 direction 0 splits NOR/SOU evenly in the fixture, tie
+  // breaks to NOR by station id. Inbound (hub-ending) trips excluded.
+  assert.deepEqual(v2.expected.terminals.map((t) => t.id).sort(), ['APT', 'NOR'],
+    'outbound terminal per line-direction from the hub (inbound headsigns excluded)');
+  const shortened = { lines: v2.expected.lines, ends: ['Airport', 'North'] };
   assert.equal(gradeJourney(v2, shortened).verdict, 'right', 'card-style shortened terminal names pass');
-  const wrongEnd = { lines: v2.expected.lines, ends: ['Airport', 'North', 'Central'] };
+  const wrongEnd = { lines: v2.expected.lines, ends: ['Airport', 'Central'] };
   assert.equal(gradeJourney(v2, wrongEnd).verdict, 'wrong', 'the hub itself is not an outbound end');
+  const shortTurn = { lines: v2.expected.lines, ends: ['Airport', 'North', 'South'] };
+  assert.equal(gradeJourney(v2, shortTurn).verdict, 'wrong', 'a non-dominant pattern terminus is not a further line end');
 });
 
 test('harness-graded tasks are not silently passed by the answer key', () => {

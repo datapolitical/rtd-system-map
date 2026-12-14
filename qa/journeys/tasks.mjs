@@ -49,18 +49,22 @@ const byId = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: 
 const pickSeeded = (rng, pool) => pool.length ? pool[Math.floor(rng() * pool.length)] : null;
 
 /**
- * Outbound terminal stations of rail trips calling at a station: for every
- * trip that calls at the hub and continues past it, the station of its
- * final call. Inbound trips ending at the hub are excluded, and branches
- * (two termini sharing a direction id) both appear. Aliases are that
- * station's GTFS names plus the headsigns of trips ending there, so the
- * grader can match the names a card actually shows (see answer-key.mjs
- * `matchTerminalEnds`, Run 1 finding). Sorted by station id.
+ * Outbound terminal station of each rail line-direction calling at a
+ * station: the final-call station most of that line-direction's trips
+ * through the hub end at. Trips are grouped by line and direction, so a
+ * line passing through the hub contributes both ends, and a hub terminus
+ * contributes its one outbound end; short-turn patterns ending short of
+ * the line's end do not become separate "ends" (Run 2 on the real feed:
+ * counting every pattern's last stop added a short-turn terminus no
+ * rider is shown as a line's end). Ties break by station id, sorted.
+ * Aliases are the terminal station's GTFS names plus the headsigns of
+ * trips ending there, so the grader can match the names a card actually
+ * shows (see answer-key.mjs `matchTerminalEnds`, Run 1 finding).
  */
 function outboundRailTerminals(feed, hubStationId, dateYmd) {
   const services = servicesOn(feed, dateYmd);
   const hubStops = new Set(stationStops(feed, hubStationId).map((s) => s.stopId));
-  const byTerminal = new Map();
+  const groups = new Map(); // line|direction -> { votes: Map(station -> n), aliases: Map(station -> Set) }
   for (const trip of feed.trips.values()) {
     if (!trip.isRail || !services.has(trip.serviceId)) continue;
     const calls = feed.byTrip.get(trip.tripId) ?? [];
@@ -68,15 +72,27 @@ function outboundRailTerminals(feed, hubStationId, dateYmd) {
     if (idx < 0 || idx === calls.length - 1) continue;
     const last = calls.at(-1);
     const terminalStation = stationOfStop(feed, last.stopId);
-    const entry = byTerminal.get(terminalStation) ?? byTerminal.set(terminalStation, {
-      id: terminalStation,
-      name: feed.stops.get(terminalStation)?.name ?? feed.stops.get(last.stopId)?.name ?? terminalStation,
-      names: new Set(),
-    }).get(terminalStation);
-    entry.names.add(entry.name);
+    const key = `${trip.routeName}|${trip.direction}`;
+    const g = groups.get(key) ?? groups.set(key, { votes: new Map(), aliases: new Map() }).get(key);
+    g.votes.set(terminalStation, (g.votes.get(terminalStation) ?? 0) + 1);
+    const names = g.aliases.get(terminalStation) ?? g.aliases.set(terminalStation, new Set()).get(terminalStation);
+    const stationName = feed.stops.get(terminalStation)?.name;
     const lastName = feed.stops.get(last.stopId)?.name;
-    if (lastName) entry.names.add(lastName);
-    if (trip.headsign) entry.names.add(trip.headsign);
+    if (stationName) names.add(stationName);
+    if (lastName) names.add(lastName);
+    if (trip.headsign) names.add(trip.headsign);
+  }
+  const byTerminal = new Map();
+  for (const g of groups.values()) {
+    const winner = [...g.votes.entries()].sort((a, b) => b[1] - a[1] || byId(a[0], b[0]))[0]?.[0];
+    if (!winner) continue;
+    const entry = byTerminal.get(winner) ?? byTerminal.set(winner, {
+      id: winner,
+      name: feed.stops.get(winner)?.name ?? winner,
+      names: new Set(),
+    }).get(winner);
+    for (const n of g.aliases.get(winner) ?? []) entry.names.add(n);
+    entry.names.add(entry.name);
   }
   return [...byTerminal.values()]
     .sort((a, b) => byId(a.id, b.id))
