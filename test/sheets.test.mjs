@@ -2120,6 +2120,14 @@ test('chips of lines ending together at one station are spaced, not stacked on t
   assert.ok(apart >= 2 * r, `chips sit apart (${apart}px), not stacked (${a.properties.px} / ${b.properties.px})`);
   assert.ok(Math.abs((a.properties.px[0] + b.properties.px[0]) / 2) < 1, 'the pair is centred on the station across its end');
   assert.ok(Math.abs(a.properties.px[1]) > r && Math.abs(b.properties.px[1]) > r, 'the pair keeps the height beside/under the name, not on the station point where it would cover its glyphs (#445)');
+  const names = drawn.filter((f) => f.properties.shape === 'name' && f.properties.id === 2);
+  const at = toPx(names[0].geometry.coordinates, whole.zoom);
+  const [bx0, by0, bx1, by1] = names[0].properties.bx.split(',').map(Number);
+  const box = [at[0] + bx0, at[1] + by0, at[0] + bx1, at[1] + by1];
+  for (const c of [a, b]) {
+    const cx = at[0] + c.properties.px[0], cy = at[1] + c.properties.px[1];
+    assert.ok(cx >= box[0] - 1 && cx <= box[2] + 1 && cy >= box[1] - 1 && cy <= box[3] + 1, 'the measured name box follows the chips as drawn, not the row as first placed');
+  }
 });
 
 test('a station\'s own letters never cover its name: the row moves, the name stays (#547)', () => {
