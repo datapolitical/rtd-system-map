@@ -3,8 +3,11 @@
   shotctl.py list                          pending screenshots, comments and open reviews
   shotctl.py done ID [--note TEXT]         mark a screenshot (file name) or comment/pick (c-...) handled;
                                            the note is shown to Chris as your reply
-  shotctl.py publish MANIFEST.json         post a review request (see shots.py for the format)
-  shotctl.py ask --title T --ask Q [--text X] IMG...   post a one-item review request from images
+  shotctl.py publish MANIFEST.json [--evaluate evaluate.json]
+                                           post a review request (see shots.py for the format); it must
+                                           carry the build commit and the `npm run evaluate` verdict
+  shotctl.py ask --title T --ask Q [--text X] [--evaluate evaluate.json] [--measured X] IMG...
+                                           post a one-item review request from images
   shotctl.py close REVIEW_ID [--note TEXT] close a review request
   shotctl.py release ID                    drop a session's claim so the hook announces it again
   shotctl.py picks REVIEW_ID               the review's picks as JSON: {"review": ..., "items": {ITEM_ID: ...}}
@@ -46,6 +49,11 @@ def cmd_list(home: Path) -> None:
     for r in open_reviews:
         n = sum(len(i["comments"]) for s in r["sections"] for i in s["items"]) + len(r["comments"])
         print(f"  {r['id']}  {r['status']:9} {r['created']}  {r['title']}  ({n} comment(s))")
+        ev = r.get("evaluate")
+        if ev:
+            gates = " · ".join(f"{name} {ev['gates'].get(name, '?')}" for name in ("Accurate", "Legible", "Smooth"))
+            print(f"        checks: {ev['verdict']} (build {r.get('commit', '')[:12]}) — {gates}"
+                  + (f"; failing: {'; '.join(ev.get('failing', []))}" if ev.get("failing") else ""))
         for label, choices, picked in [("review", r["choices"], r["picked"])] + [
                 (f"item {i['id']}", i["choices"], i["picked"]) for s in r["sections"] for i in s["items"]]:
             if choices:
@@ -65,6 +73,15 @@ def cmd_picks(home: Path, rid: str) -> None:
                       "items": {i["id"]: pick(i["picked"]) for s in r["sections"] for i in s["items"]}}))
 
 
+def read_evaluate(path: str):
+    """Parse an evaluate.json for --evaluate, naming the report and command on failure."""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise shots.ShotsError(f"Cannot read the evaluate report {path}: {e}. "
+                               f"Run {shots.EVALUATE_COMMAND} and pass its evaluate.json with --evaluate.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -74,10 +91,17 @@ def main() -> None:
     dn.add_argument("--note", default="")
     pb = sub.add_parser("publish")
     pb.add_argument("manifest")
+    pb.add_argument("--evaluate", default="",
+                    help="evaluate.json from `npm run evaluate`; its verdict summary is embedded "
+                         "(the manifest may instead carry an \"evaluate\" block itself)")
     ak = sub.add_parser("ask")
     ak.add_argument("--title", required=True)
     ak.add_argument("--ask", required=True, help="what Chris must do or decide, and how to answer")
     ak.add_argument("--text", default="")
+    ak.add_argument("--evaluate", default="",
+                    help="evaluate.json from `npm run evaluate`; required, its verdict is carried")
+    ak.add_argument("--commit", default="", help="build commit the pictures show (default: the report's)")
+    ak.add_argument("--measured", default="", help="the ask's measured value, shown beside the pictures")
     ak.add_argument("images", nargs="+")
     cl = sub.add_parser("close")
     cl.add_argument("review")
@@ -96,10 +120,15 @@ def main() -> None:
             for i in args.ids:
                 print(f"done: {shots.mark_done(home, i, args.note)}")
         elif args.cmd == "publish":
-            rid = shots.create_review(home, Path(args.manifest), session)
+            report = read_evaluate(args.evaluate) if args.evaluate else None
+            rid = shots.create_review(home, Path(args.manifest), session, evaluate_report=report)
             print(f"published {rid}: {PAGE}")
         elif args.cmd == "ask":
-            rid = shots.quick_review(home, args.title, args.text, [Path(p) for p in args.images], session, args.ask)
+            summary = shots.evaluate_summary(read_evaluate(args.evaluate)) if args.evaluate else None
+            rid = shots.quick_review(home, args.title, args.text, [Path(p) for p in args.images], session,
+                                     args.ask, evaluate=summary,
+                                     commit=args.commit or (summary["commit"] if summary else ""),
+                                     measured=args.measured)
             print(f"published {rid}: {PAGE}")
         elif args.cmd == "picks":
             cmd_picks(home, args.review)

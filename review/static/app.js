@@ -321,6 +321,7 @@
     if (it.title) card.append(el("h4", "", it.title));
     if (it.text) card.append(el("p", "what", it.text));
     if (it.ask) { const a = el("div", "item-ask"); a.append(el("strong", "", "Needs your answer: "), it.ask); card.append(a); }
+    if (it.measured) card.append(el("p", "item-measured", `Measured: ${it.measured}`));
     if (it.choices && it.choices.length) card.append(choiceBox(r, `item:${r.id}/${it.id}`, it.choices, it.picked));
     if (flip) {
       const pic = el("div", "pic");
@@ -363,6 +364,45 @@
     return card;
   }
 
+  function verdictBlock(r) {
+    const ev = r.evaluate;
+    if (!ev) return null;
+    const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+    const box = el("div", "verdict-block");
+    box.dataset.verdict = ev.verdict;
+    const head = el("div", "verdict-head");
+    const word = ev.verdict === "incomplete" ? "Incomplete" : cap(ev.verdict);
+    head.append(el("span", "verdict-label", "Checks' verdict"), el("span", `verdict-word ${ev.verdict}`, word));
+    box.append(head);
+    const row = el("div", "gate-row");
+    for (const name of ["Accurate", "Legible", "Smooth"]) {
+      const g = (ev.gates || {})[name];
+      if (g) row.append(el("span", `gate-chip ${g}`, `${name}: ${g}`));
+    }
+    box.append(row);
+    if (ev.failing && ev.failing.length) {
+      const ul = el("ul", "failing");
+      for (const f of ev.failing) ul.append(el("li", "", f));
+      box.append(ul);
+    }
+    const foot = el("p", "small verdict-commit");
+    const commit = ev.commit || r.commit || "";
+    if (commit) {
+      const code = el("code", "", commit.slice(0, 12) + "…");
+      code.title = commit;
+      foot.append("Build ", code);
+    }
+    if (ev.url) {
+      if (commit) foot.append(" · ");
+      const a = el("a", "", "Full report");
+      a.href = ev.url; a.target = "_blank"; a.rel = "noopener";
+      foot.append(a);
+    }
+    if (ev.verdict === "incomplete") foot.append(commit || ev.url ? " · " : "", "Not everything was measured; this is not a pass.");
+    if (foot.childNodes.length) box.append(foot);
+    return box;
+  }
+
   function reviewBlock(r) {
     const sec = el("section", "block review-block");
     sec.id = r.id; // linkable: /#<review id>
@@ -378,6 +418,8 @@
       if (r.choices.length) box.append(choiceBox(r, `review:${r.id}`, r.choices, r.picked, r.comments.filter((c) => !("choice" in c))));
       sec.append(box);
     }
+    const verdict = verdictBlock(r);
+    if (verdict) sec.append(verdict);
     sec.append(el("p", "small", `Posted ${r.created}`));
     if (r.intro) sec.append(el("p", "body", r.intro));
     if (r.status_note) sec.append(el("div", "status-note", r.status_note));

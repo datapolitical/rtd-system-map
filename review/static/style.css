@@ -158,3 +158,18 @@ details summary{cursor:pointer;font-weight:650;font-size:15px;padding:6px 0}deta
 @media(max-width:420px){.choice{font-size:17px;min-height:56px}}
 /* Review sections fold; pictures exist only while one is open. */
 .rsec{border-top:1px solid var(--line);margin-top:6px}.rsec>summary{padding:12px 0;min-height:44px}.rsec-title{font-size:15px;font-weight:650}.rsec[open]>summary{margin-bottom:4px}.rsec-body{padding-bottom:12px}.rsec:not([open])>summary .summary-note{color:var(--accent)}.rsec[open]>summary .summary-note{display:none}
+/* the checks' verdict beside the pictures (#607): words carry the meaning, colour only reinforces */
+.verdict-block{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px}
+.verdict-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.verdict-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.verdict-word{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 10px;border-radius:99px;border:2px solid var(--accent);color:var(--accent);white-space:nowrap}
+.verdict-word.fail{border-color:var(--error);color:var(--error)}
+.verdict-word.incomplete{border-color:var(--muted);color:var(--muted)}
+.gate-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gate-chip{font-size:12px;font-weight:650;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
+.gate-chip.pass{color:var(--accent);border-color:var(--accent)}
+.gate-chip.fail{color:var(--error);border-color:var(--error);font-weight:700}
+.failing{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.45}
+.failing li{margin:2px 0;overflow-wrap:anywhere}
+.verdict-commit{margin:10px 0 0}
+.item-measured{font-size:13px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
