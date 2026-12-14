@@ -260,6 +260,14 @@ test('ArcGIS facilities: normalization and nearest, wrong facility fails', () =>
   assert.equal(gradeAnswer(task, { name: 'Near Lot', spaces: 120 }).verdict, 'right');
   assert.equal(gradeAnswer(task, { name: 'Far Lot', spaces: 900 }).verdict, 'wrong');
   assert.equal(gradeAnswer(task, { name: 'Near Lot', spaces: 999 }).verdict, 'wrong');
+  // Run 3: the map drops generic suffixes on cards ("41st / Fox" for the
+  // facility the feed calls "41st / Fox Station"); distinctive tokens must
+  // match, invented or generic-only names must still fail.
+  const fox = { id: 'V4', check: { kind: 'facilities' }, expected: { name: '41st / Fox Station', spaces: 500 } };
+  assert.equal(gradeAnswer(fox, { name: '41st / Fox', spaces: 500 }).verdict, 'right');
+  assert.equal(gradeAnswer(fox, { name: 'Fox Station', spaces: 500 }).verdict, 'wrong', 'a dropped distinctive token is a different lot');
+  assert.equal(gradeAnswer(fox, { name: 'Station', spaces: 500 }).verdict, 'wrong', 'generic words alone name no facility');
+  assert.equal(gradeAnswer(fox, { name: '41st / Fox', spaces: 450 }).verdict, 'wrong');
 });
 
 // --- generator -----------------------------------------------------------------

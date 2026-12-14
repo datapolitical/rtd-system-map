@@ -874,6 +874,26 @@ export function facilitiesNear(facilities, lon, lat, { radiusM = Infinity } = {}
 // --- Grading ------------------------------------------------------------------
 
 const norm = (v) => String(v ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * Facility-name identity by distinctive tokens (Run 3, the facilities
+ * analogue of `matchTerminalEnds`): cards drop generic suffixes riders
+ * never read as part of the name ("41st / Fox" for the feed's
+ * "41st / Fox Station"), so generic words (station, transit center,
+ * park-n-ride, lot) are removed and the remaining token sets must be
+ * equal and non-empty. A dropped distinctive token, an invented lot, or
+ * generic words alone do not match.
+ */
+const FACILITY_GENERIC = new Set(['station', 'transit', 'center', 'park', 'n', 'ride', 'lot']);
+function facilityNameTokens(name) {
+  return new Set(norm(name).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter((w) => w && !FACILITY_GENERIC.has(w)));
+}
+export function matchFacilityName(got, expectedName) {
+  const a = facilityNameTokens(got);
+  const b = facilityNameTokens(expectedName);
+  if (!a.size || !b.size) return false;
+  return a.size === b.size && [...a].every((w) => b.has(w));
+}
 const asSet = (xs) => new Set((Array.isArray(xs) ? xs : xs == null ? [] : [xs]).map(norm).filter(Boolean));
 
 function verdict(ok, task, detail) {
@@ -1076,7 +1096,7 @@ export function gradeAnswer(task, answer) {
       if (typeof answer !== 'object') return unanswered;
       const gotName = norm(answer.name);
       if (!gotName) return unanswered;
-      const nameOk = gotName === norm(expected?.name);
+      const nameOk = matchFacilityName(answer.name, expected?.name ?? '');
       const spacesOk = expected?.spaces == null || answer.spaces == null || Number(answer.spaces) === Number(expected.spaces);
       return { ...verdict(nameOk && spacesOk, task, { gotName: answer.name, expectedName: expected?.name ?? null }), expected, got: answer };
     }

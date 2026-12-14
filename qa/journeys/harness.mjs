@@ -570,17 +570,26 @@ async function driveV4(page, trace, task) {
   const facilityName = task.expected?.name ?? '';
   const options = await searchOptions(page, facilityName);
   const normName = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const stripStation = (s) => normName(s).replace(/\s+station$/, '');
   let idx = options.findIndex((o) => normName(o.main) === normName(facilityName));
-  if (idx < 0) idx = options.findIndex((o) => normName(o.main).includes(normName(facilityName)));
+  if (idx < 0) idx = options.findIndex((o) => stripStation(o.main) === stripStation(facilityName));
+  if (idx < 0) idx = options.findIndex((o) => normName(facilityName).startsWith(normName(o.main)) && normName(o.main).length >= 4);
   await trace.step(`search “${facilityName}” (nearest Park-n-Ride)`, {
-    shot: 'search', note: idx >= 0 ? `chose “${options[idx].label}”` : `no exact result; saw: ${options.map((o) => o.label).join(' / ')}`,
-    walkthrough: cw('find the nearest Park-n-Ride and its size', 'the search results, which state parking spaces', 'the result matching the nearest facility', 'a spaces figure is stated beside its name', 'What is the nearest Park-n-Ride, and how big?'),
+    shot: 'search', note: idx >= 0 ? `chose “${options[idx].label}”` : `no matching result; saw: ${options.map((o) => o.label).join(' / ')}`,
+    walkthrough: cw('find the nearest Park-n-Ride and its size', 'the search results for its name', 'the result matching the nearest facility (the map drops the word “Station”)', 'the facility is opened', 'What is the nearest Park-n-Ride, and how big?'),
   });
   if (idx < 0 || !options.length) return { answer: null, notes: [`search for ${facilityName} found no matching facility result`] };
-  const opt = options[idx < 0 ? 0 : idx];
+  const opt = options[idx];
+  await page.locator('#search-list .opt').nth(idx).click();
+  await waitCard(page);
+  const card = await scrapeCard(page);
+  await trace.step('read the facility card', {
+    shot: 'card', note: `card title: “${card.title}”; card text: ${card.text.slice(0, 240)}`,
+    walkthrough: cw('read how many spaces it has', 'the opened card, which states its parking spaces beside its kind', '“N parking spaces” under the name', 'name and spaces are both stated', 'How big is this Park-n-Ride?'),
+  });
   return {
-    answer: { name: opt.main, spaces: spacesFromSearchText(`${opt.label} ${opt.sub}`) },
-    notes: [`search result read: “${opt.label}”`],
+    answer: { name: card.title || opt.main, spaces: spacesFromSearchText(`${card.text} ${opt.label} ${opt.sub}`) },
+    notes: [`search result read: “${opt.label}”; opened card titled “${card.title}”`],
   };
 }
 
