@@ -343,3 +343,25 @@ second call agrees; `trace-wrong` only when the second call gives the same wrong
 Rules added in this stage: `control-unnamed` and `thumb-reach` (`detect/controls.mjs`, both notes; threshold `config.controls.reachTop`).
 
 Journey questions: not trusted. The model answered 5 of 24 right and was wrong the same way twice on 15 (weekly step above), so `trace-wrong` files no issue. Change this line to `Journey questions: trusted` only after a reading test shows the questions are answered right more often than they are wrong.
+
+## Stage 4e: trusting the free weekly model (2026-12-13)
+
+What was built: an unreadable second look is retried once with a reminder and counted (`parseFailures`, `retries`, `secondLook` in
+`model-report.json`; a failed retry is no answer, never agreement); OpenCode runs with `PWD` set and only a `-free` model; `judge.mjs` obeys the
+rules of `model.mjs`; every weekly run re-scores the frozen 40-item answer key on a free `look.model` (`drift.mjs`, floors 34 of 40 right and
+17 of 20 caught in `look.drift`); the fallback in `look.premium` is Opus 5.5 (`claude-opus-5-5`), which the weekly job runs with the token file.
+
+Drift check, first run on the Mac (4 calls, 582 s): **38 of 40 right, 19 of 20 caught, 19 of 20 rejected**, 0 parse failures. It clears both floors.
+
+Journey questions, the full weekly journey questions on the free model, twice, on one day's captures (35 views, both themes):
+
+| run | right of 24 | second look | result |
+|---|---|---|---|
+| A | 19 | 5 asked, 5 parsed, 0 retried, 0 unparsed; 0 `trace-wrong` | below the bar of 20 |
+| B | none | the run crashed in the first look: the model answered in prose, not JSON, twice on the first batch ("bad answer twice") | no score |
+
+Journey questions: not trusted. Run A scored 19 of 24 (the bar is 20) and run B gave no score: the first look's answer could not be read as JSON after
+the model layer's retry, and the run stopped before the second look. The bar is not loosened. Two things stand out for a next try: run A's five
+wrong answers were all "which lines stop at a station" and the second look's answers were long prose with the right lines left out, so the questions
+themselves ask more of the picture than the model reads; and the first look has no retry beyond the model layer's, so one unreadable batch ends the
+whole weekly step (the second look no longer does).

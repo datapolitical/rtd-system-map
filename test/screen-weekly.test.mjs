@@ -13,10 +13,9 @@ import { codexWeeklyPercent, guardDecision } from '../qa/screen/usage-guard.mjs'
 
 const S = (f) => readFileSync(new URL(`../qa/screen/${f}`, import.meta.url), 'utf8');
 
-test('config: Astra 6.3 is the only premium name, at a pinned reasoning level; look.model is a free model for now', () => {
+test('config: Opus 5.5 is the only premium name (the fallback), with a pinned Codex reasoning level kept; look.model is a free model for now', () => {
   assert.equal(CONFIG.look.model, 'opencode-go/muse-ember-1.1-free');
-  assert.deepEqual(CONFIG.look.premium, ['gpt-6.3-astra']);
-  assert.ok(!CONFIG.look.premium.some((m) => /claude/i.test(m)));
+  assert.deepEqual(CONFIG.look.premium, ['claude-opus-5-5']);
   assert.equal(CONFIG.look.effort, 'xhigh');
 });
 
@@ -32,9 +31,9 @@ test('codexCommand passes the pinned reasoning level, and omits it when none is 
 });
 
 test('engineCommand refuses every premium name but the configured one', async () => {
-  const cmd = engineCommand({ engines: { codex: async () => ({ text: '{}', usage: {} }) } });
-  await cmd({ model: 'gpt-6.3-astra' });
-  for (const m of ['claude-opus-5-5', 'gpt-6.2-astra', 'opencode/gpt-6.3-astra']) await assert.rejects(cmd({ model: m }), /refusing premium/);
+  const cmd = engineCommand({ engines: { claude: async () => ({ text: '{}', usage: {} }), codex: async () => ({ text: '{}', usage: {} }) } });
+  await cmd({ model: 'claude-opus-5-5' });
+  for (const m of ['gpt-6.3-astra', 'gpt-6.2-astra', 'opencode/gpt-6.3-astra', 'claude-opus-4']) await assert.rejects(cmd({ model: m }), /refusing premium/);
 });
 
 test('usage guard: reads the codex weekly window, skips at 90 and over, runs when unknown', () => {
