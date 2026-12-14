@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
       # actions/checkout leaves a detached HEAD, and scripts/deploy.mjs
       # refuses to deploy from one; put the same commit on a local main.
       - name: Check out main on a branch
