@@ -11,7 +11,7 @@ import { decorateVehicles, capsuleImage, dotImage, tipImage, readableFill, inkOn
 import { vehicle } from './realtime.js';
 import { statusLine } from './live-status.js';
 import { alertFeatures, belowLabels, belowSheetLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
-import { applyLiveNow, captureLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll } from './live-now.js';
+import { applyLiveNow, captureLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll, createTierHold } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
 import { raiseDot } from './locate.js';
@@ -198,6 +198,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   let priorPos = new Map(), pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
+  const holdTiers = createTierHold(); // #12: a line changes tier only once the new tier has held ~10 minutes
   // A restored Live (the address's mode, turned on before the map has drawn) must not parse
   // its data ahead of the first frame: on a return visit the service worker answers
   // routes.geojson and every departures file at once, and parsing them on the main thread
@@ -237,7 +238,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (!on || !nowData || !map.getSource('live-vehicles')) return;
     const now = clockIn(new Date(), nowData.index.tz);
     nowMinute = now.minutes;
-    nowTiers = routeTiers(nowData.index, nowData.byPattern, now);
+    // A monotonic minute for the tier hold: the timetable date joined to its minutes.
+    const [yr, mo, dy] = [now.date.slice(0, 4), now.date.slice(4, 6), now.date.slice(6, 8)];
+    const atMin = now.minutes + Math.floor(Date.UTC(+yr, +mo - 1, +dy) / 60000);
+    nowTiers = holdTiers.apply(routeTiers(nowData.index, nowData.byPattern, now), atMin);
     const modes = routes ? new Map([...routes].map(([id, r]) => [id, r.mode])) : new Map();
     // Restyling every drawing's layers costs seconds on a phone (measured 8.5 s at 4x CPU, a stall once a minute): it is done only when what it
     // is made from changed (a route started or stopped running, or changed class), or the layers are new (install() forgets it).
@@ -464,7 +468,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       setStoppedAll([]);
       clearLiveNow(map);
       clearBadges(map);
-      nowTiers = null; nowMinute = -1; nowDrawn = null;
+      nowTiers = null; nowMinute = -1; nowDrawn = null; holdTiers.reset();
       setLivePhrases(null);
       draw(empty());
       goVehicles = [];
