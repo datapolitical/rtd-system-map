@@ -262,11 +262,19 @@ export function judgeLive({ feed, drawn, atOf, nextOf = null, L, P, Z, C, A = nu
   for (const v of expected) {
     if (!near(inkL, w, h, dpr, v.at[0], v.at[1], LIVE_T.position)) make('live-vehicle-off', { target: `vehicle ${v.id} (${v.route})`, text: `vehicle ${v.id} on route ${v.route} is reported here but nothing of it is drawn`, measure: { at: v.at } });
   }
-  const alertAt = drawn.source.alerts.map((a) => ({ ...a, expected: alertExpected(a, zoom) })).filter((a) => a.expected && onScreen(a.expected));
+  // An alert the page set aside (hide) is not drawn at all by design: live-places.js withholds it
+  // when no offset clears every name, and live.js shown() filters it. Judging its empty spot
+  // would fault the page for keeping names clear (real feed: route 8, z14 downtown).
+  const alertAt = drawn.source.alerts.map((a) => ({ ...a, expected: alertExpected(a, zoom) })).filter((a) => a.expected && onScreen(a.expected) && a.props.hide !== true && a.props.hide !== 'true');
   for (const b of blobs(inkL, w, h, dpr)) {
     // Near the screen edge: part of its mark can be off screen, so its centroid says nothing (the same
     // edge margin the expected positions get: a capsule is about 30 px wide, a pointer reaches 10 px more).
     if (b.box[0] < 18 || b.box[1] < 18 || b.box[0] + b.box[2] > W - 18 || b.box[1] + b.box[3] > H - 18) continue;
+    // Touching marks merge into one blob (downtown at z12 on the real feed): its centroid sits
+    // between the centres and says nothing about any one of them. The per-vehicle ink check above
+    // still judges absence; only the centroid readings stand down for a merged blob.
+    const inside = (x, y) => x >= b.box[0] - 2 && x <= b.box[0] + b.box[2] + 2 && y >= b.box[1] - 2 && y <= b.box[1] + b.box[3] + 2;
+    if (expected.filter((v) => inside(v.at[0], v.at[1])).length + alertAt.filter((a) => inside(a.expected[0], a.expected[1])).length >= 2) continue;
     const dv = Math.min(...expected.map((v) => Math.hypot(v.at[0] - b.cx, v.at[1] - b.cy)), Infinity);
     const da = Math.min(...alertAt.map((a) => Math.hypot(a.expected[0] - b.cx, a.expected[1] - b.cy)), Infinity);
     if (Math.min(dv, da) > LIVE_T.match) make('live-vehicle-extra', { target: `ink at ${b.cx},${b.cy}`, text: `live ink at ${b.cx}, ${b.cy} is ${r1(Math.min(dv, da))} px from any reported vehicle or alert`, measure: { nearest: r1(Math.min(dv, da)) }, box: b.box });
@@ -281,6 +289,16 @@ export function judgeLive({ feed, drawn, atOf, nextOf = null, L, P, Z, C, A = nu
   // names a next stop (the recorded fixture's RTD stop point), that direction is what #524 asks
   // the arrow to show; the page's drawn bearing is judged only when no stop point is available.
   const pointer = blobs(inkP, w, h, dpr);
+  // Every drawn tip, deduped across the drawing copies: a pointer blob is only this vehicle's
+  // when it is nearer this vehicle than any other, by a clear margin. In a downtown crowd the
+  // nearest blob is often a neighbour's (or two tips merged into one), which pixels alone
+  // cannot attribute (real feed, z12: dozens of false heading readings).
+  const tipKey = (f) => `${f.props.id ?? f.props.route}@${f.at}`;
+  const tipFeatures = [...new Map(Object.entries(drawn.layers)
+    .filter(([layer]) => /-tips?(?:-\d+(?:\.\d+)?)?$/.test(layer) || layer === 'live-go-tip')
+    .flatMap(([, list]) => list)
+    .filter((f) => f.at && f.props.headingKnown !== false)
+    .map((f) => [tipKey(f), f])).values()];
   for (const [layer, list] of Object.entries(drawn.layers)) {
     if (!/-tips?(?:-\d+(?:\.\d+)?)?$/.test(layer) && layer !== 'live-go-tip') continue;
     for (const f of list) {
@@ -296,6 +314,9 @@ export function judgeLive({ feed, drawn, atOf, nextOf = null, L, P, Z, C, A = nu
       if (!Number.isFinite(bearing)) continue;
       const nearest = pointer.map((b) => ({ b, d: Math.hypot(b.cx - f.at[0], b.cy - f.at[1]) })).filter((x) => x.d < 30).sort((a, b) => a.d - b.d)[0];
       if (!nearest) { make('live-heading-off', { target: `pointer ${id}`, text: `vehicle ${id} has a bearing but no pointer ink beside it`, measure: { bearing: Math.round(bearing), basis: stopAt ? 'next stop' : 'drawn bearing' } }); continue; }
+      const rivals = tipFeatures.filter((g) => tipKey(g) !== tipKey(f))
+        .map((g) => Math.hypot(g.at[0] - nearest.b.cx, g.at[1] - nearest.b.cy)).sort((a, b) => a - b);
+      if (rivals.length && rivals[0] <= nearest.d + 3) continue; // the blob is a neighbour's, or shared: not attributable
       const angle = (Math.atan2(nearest.b.cx - f.at[0], -(nearest.b.cy - f.at[1])) * 180 / Math.PI + 360) % 360; // clockwise from north
       const diff = Math.abs(((angle - bearing + 540) % 360) - 180);
       if (diff > LIVE_T.headingDeg) make('live-heading-off', { target: `pointer ${id}`, text: `vehicle ${id}'s pointer is at ${Math.round(angle)}° but its ${stopAt ? 'next stop' : 'bearing'} is ${Math.round(bearing)}°`, measure: { angle: Math.round(angle), bearing: Math.round(bearing), diff: Math.round(diff), basis: stopAt ? 'next stop' : 'drawn bearing' } });
@@ -460,7 +481,7 @@ async function runView(browser, { url, theme, mode, camera, out, plants = false,
     const imgs = {};
     for (const n of ['A', 'B', 'L', 'P', 'Z', 'C']) imgs[n] = await readFile(`${dir}/${n === 'A' ? 'map' : n}.png`).then(decodePng);
     const classes = Object.fromEntries(Object.entries(classColours).map(([k, v]) => [k, { colour: v }]));
-    const judge = (d, passes) => judgeLive({ feed, drawn: d, atOf, nextOf, L: passes.L, P: passes.P, Z: passes.Z, C: passes.C, A: passes.A, B: passes.B, classes, zoom: camera.zoom, theme, mode, view: result.view });
+    const judge = (d, passes, known) => judgeLive({ feed, drawn: d, atOf, nextOf, knownIds: known ?? null, L: passes.L, P: passes.P, Z: passes.Z, C: passes.C, A: passes.A, B: passes.B, classes, zoom: camera.zoom, theme, mode, view: result.view });
     const clean = judge(drawn, imgs);
     const knownIds = new Set(drawn.source.vehicles.map((f) => String(f.props.id)));
     result.camera = { requested: camera, actual: { zoom: drawn.zoom, lat: drawn.centre[1], lon: drawn.centre[0] } };
@@ -476,7 +497,9 @@ async function runView(browser, { url, theme, mode, camera, out, plants = false,
       // The most isolated vehicle: a moved mark must not merge into a neighbour's ink.
       const isolated = others.map((f) => ({ f, d: Math.min(...others.filter((g) => g !== f).map((g) => Math.hypot(g.at[0] - f.at[0], g.at[1] - f.at[1])), Infinity) })).sort((a, b) => b.d - a.d)[0];
       const alertIn = (f) => { const e = alertExpected(f, camera.zoom); return e && e[0] > 24 && e[0] < VIEWPORT.w - 24 && e[1] > 24 && e[1] < VIEWPORT.h - 24; };
-      const a = drawn.source.alerts.find((f) => f.props.kind === 'route' && alertIn(f)) ?? drawn.source.alerts.find(alertIn);
+      // A withheld alert (hide) has no mark to move: plant only on a mark the page actually draws.
+      const visibleAlert = (f) => f.props.hide !== true && f.props.hide !== 'true' && alertIn(f);
+      const a = drawn.source.alerts.find((f) => f.props.kind === 'route' && visibleAlert(f)) ?? drawn.source.alerts.find(visibleAlert);
       const cases = [
         { name: 'vehicle-moved', plant: { kind: 'move', id: { source: 'live-vehicles', vehicle: isolated?.f.props.id }, px: 30 }, expect: 'live-vehicle-off' },
         { name: 'vehicle-missing', plant: { kind: 'missing', id: { source: 'live-vehicles', vehicle: isolated?.f.props.id }, px: 0 }, expect: 'live-vehicle-off' },
@@ -507,8 +530,19 @@ async function runView(browser, { url, theme, mode, camera, out, plants = false,
         const plantedBlobs = blobs(inkOf(after[passKey]), imgs.L.w, imgs.L.h, VIEWPORT.dpr);
         const nearestOf = (list) => Math.min(...list.map((b) => Math.hypot(b.cx - expected[0], b.cy - expected[1])), Infinity);
         const before = nearestOf(cleanBlobs), afterD = nearestOf(plantedBlobs);
-        const caught = expected && before <= LIVE_T.position && (c.plant.kind === 'missing' ? afterD > LIVE_T.match : afterD > 20);
-        result.runs.push({ name: c.name, planted, expect: c.expect, caught: caught ? 1 : 0, measure: { expected, beforeClean: r1(before), afterPlant: r1(afterD) } });
+        // The detector itself must report at the planted fault: judge the planted passes against
+        // the clean drawn reference (true anchors and known ids), never the planted source, whose
+        // moved geometry would excuse its own ink. A silent detector here is a broken detector.
+        const pdir = `${dir}/${c.name}-passes`;
+        await capturePasses(page, pdir, { colours, classOf });
+        const pimgs = {};
+        for (const n of ['A', 'B', 'L', 'P', 'Z', 'C']) pimgs[n] = await readFile(`${pdir}/${n === 'A' ? 'map' : n}.png`).then(decodePng);
+        const plantedJudge = judge(drawn, pimgs, knownIds);
+        const needle = c.expect === 'live-alert-off' ? String(c.plant.id.route || c.plant.id.stop || '') : String(c.plant.id.vehicle);
+        const reported = plantedJudge.findings.filter((f) => f.kind === c.expect && String(f.target ?? '').includes(needle));
+        const caught = expected && before <= LIVE_T.position && (c.plant.kind === 'missing' ? afterD > LIVE_T.match : afterD > 20) && reported.length > 0;
+        result.runs.push({ name: c.name, planted, expect: c.expect, caught: caught ? 1 : 0, measure: { expected, beforeClean: r1(before), afterPlant: r1(afterD), reported: reported.map((f) => ({ target: f.target, text: f.text, measure: f.measure })) } });
+        await writeFile(`${dir}/${c.name}.json`, JSON.stringify({ planted, expect: c.expect, caught: caught ? 1 : 0, measure: { expected, beforeClean: r1(before), afterPlant: r1(afterD) }, reported, findings: plantedJudge.findings }, null, 1));
         await page.evaluate(restoreSources);
         await page.evaluate(repaint);
       }
