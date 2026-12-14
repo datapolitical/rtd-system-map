@@ -1655,6 +1655,24 @@ test('a homeless list is set on its own page layer, allowed over padding alone (
   }
 });
 
+test('sheet-4 lists always draw: overlap allowed, design spacing at the tile cut (#582/#583)', async () => {
+  const { sheetStyle } = await import('../public/js/sheets/style.js');
+  for (const theme of ['light', 'dark']) {
+    const layers = sheetStyle(theme).layers;
+    for (const id of ['bus-number-4', 'bus-stack-4', 'picked-number-4', 'picked-stack-4']) {
+      const layer = layers.find((l) => l.id === id);
+      assert.ok(layer, `${id} exists`);
+      assert.equal(layer.layout['text-allow-overlap'], true, `${id}: a build-placed list is never silently dropped by placement`);
+    }
+    // Tiles are cut one zoom under the drawing, so spacing baked at the tile
+    // zoom doubles on screen at z16: 160 tile px lands the design 320 px.
+    assert.equal(layers.find((l) => l.id === 'bus-number-4').layout['symbol-spacing'], 160);
+    // The rule is scoped to the deepest drawing: shallower lists keep off.
+    assert.notEqual(layers.find((l) => l.id === 'bus-number-3').layout['text-allow-overlap'], true);
+    assert.equal(layers.find((l) => l.id === 'bus-number-3').layout['symbol-spacing'], 260);
+  }
+});
+
 test('a line does not end at a station while another of its stations lies beyond, however near the end of the track', () => {
   // The widest sheet: the last two stations are 12 px apart, nearer than three pitches.
   const s1 = SHEETS.find((s) => s.opens);

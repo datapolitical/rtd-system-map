@@ -1,0 +1,130 @@
+[
+  {
+    "name": "aurora-z16",
+    "exp": "hide-all-keepers",
+    "errors": [],
+    "zoom": 16,
+    "drawing": 4,
+    "source": [
+      {
+        "kind": "bus-stack",
+        "label": "3, 3L, 6, 11,\n15L, 21, 130",
+        "homeless": null,
+        "px": [
+          195,
+          422
+        ]
+      },
+      {
+        "kind": "bus-label",
+        "label": "11, 21, 130",
+        "homeless": null,
+        "px": [
+          112,
+          756
+        ]
+      },
+      {
+        "kind": "bus-label",
+        "label": "3, 3L, 6, 15L",
+        "homeless": null,
+        "px": [
+          110,
+          314
+        ]
+      },
+      {
+        "kind": "bus-label",
+        "label": "6, 133, 153",
+        "homeless": null,
+        "px": [
+          448,
+          289
+        ]
+      },
+      {
+        "kind": "bus-label",
+        "label": "11",
+        "homeless": null,
+        "px": [
+          -54,
+          899
+        ]
+      },
+      {
+        "kind": "bus-stack",
+        "label": "3, 3L, 6, 11,\n15L, 21, 130",
+        "homeless": null,
+        "px": [
+          195,
+          422
+        ]
+      },
+      {
+        "kind": "bus-label",
+        "label": "11, 21, 130",
+        "homeless": null,
+        "px": [
+          112,
+          756
+        ]
+      },
+      {
+        "kind": "bus-label",
+        "label": "3, 3L, 6, 15L",
+        "homeless": null,
+        "px": [
+          110,
+          314
+        ]
+      },
+      {
+        "kind": "bus-label",
+        "label": "6, 133, 153",
+        "homeless": null,
+        "px": [
+          448,
+          289
+        ]
+      },
+      {
+        "kind": "bus-label",
+        "label": "11",
+        "homeless": null,
+        "px": [
+          -54,
+          899
+        ]
+      }
+    ],
+    "rendered": [
+      {
+        "layer": "bus-stack-4",
+        "kind": "bus-stack",
+        "label": "3, 3L, 6, 11,\n15L, 21, 130",
+        "px": [
+          195,
+          422
+        ]
+      },
+      {
+        "layer": "bus-number-4",
+        "kind": "bus-label",
+        "label": "3, 3L, 6, 15L",
+        "px": [
+          110,
+          314
+        ]
+      },
+      {
+        "layer": "bus-number-4",
+        "kind": "bus-label",
+        "label": "11, 21, 130",
+        "px": [
+          112,
+          756
+        ]
+      }
+    ]
+  }
+]

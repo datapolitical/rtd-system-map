@@ -10,6 +10,17 @@ export const SHAPE_CONFIG = {
   // evidence is the downtown picture and the control drawings; shape-side found nothing to judge.
   severity: { 'shape-join': 'note', 'shape-rail': 'note', 'shape-jump': 'note' }, // shape-off went back to a fault after its repair (qa/screen/notes/relations.md, "Repair": 6 of its 7 findings judged real); shape-join stays a note (at most 3 of 12 after the repair, re-judged)
 
+  // The record behind each kind (the minimum-evidence rule is in qa/screen/lib/triage.mjs): `judged`
+  // findings looked at one by one, `real` of them showing something untrue, `all` when every finding of
+  // the run was judged. Disposition: 'fault' (at the bar), 'repair' (a note until the named repair is
+  // made and it is re-judged), 'retire' (drop the kind) or 'unrated' (too few to judge).
+  triage: {
+    'shape-off': { judged: 7, real: 6, all: true, disposition: 'fault', evidence: 'notes/relations.md, Repair', rationale: 'off.allowPx 36 sits between the widest stray judged fine (34 px) and the narrowest judged wrong (39.6 px)' },
+    'shape-join': { judged: 12, real: 3, disposition: 'repair', evidence: 'notes/shape.md, Triage; notes/relations.md, Repair', next: 'treat parallel real streets within a drawn line width as one street, then re-judge' },
+    'shape-rail': { judged: 12, real: 2, disposition: 'repair', evidence: 'notes/shape.md, Triage', next: 'allow the build smoothing: a drawn line that simplifies a real bend' },
+    'shape-jump': { judged: 12, real: 4, disposition: 'repair', evidence: 'notes/shape.md, Triage', next: 'the 5 to 7 px shifts are hard to see: require a visible move or allow the drawings\' own noise' },
+  },
+
   windowPx: 201, // half of a 402 css px phone screen; windows step by half of this
   samplePx: 3, // drawn lines are sampled about this often ...
   sampleMinM: 3, // ... but never closer than this on the ground (the finest drawings would be millions of samples)

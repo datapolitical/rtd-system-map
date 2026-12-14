@@ -750,7 +750,16 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       // Set just beside the street, not on it: on it, the line shows between the figures and a
       // comma reads as a dash. The offset is the street's half width and a little air, in ems.
       // Where the build found room, the street's name leads its list, in the names' quieter grey and weight.
-      layout: { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 0, 1: 0, 2: 200, 3: 260, 4: 320 }, sizing),
+      // Sheet 4 (#582/#583): its tiles are cut one zoom under the drawing (drawingTileZooms), so
+      // spacing and collision boxes baked at the tile zoom scale up on screen (×2 at z16, ×3 at
+      // 16.6): instances landed twice as far apart as designed and lists lost placement wholesale
+      // to the unseen keep-off marks around crowded hubs. Halve the spacing so instances land at
+      // the design spacing at z16, and let the build's lists overlap like the homeless ones
+      // below: the build placed every one clear, so a collision must never silently drop it.
+      // A list still steps aside when its place falls outside the frame (at 16.6 the frame is
+      // 1.52× narrower than at 16.0); pan or zoom out and it returns. That is geography, stated.
+      layout: { 'symbol-placement': 'line', 'symbol-spacing': n === 4 ? 160 : sample({ 0: 0, 1: 0, 2: 200, 3: 260, 4: 320 }, sizing),
+        ...(n === 4 ? { 'text-allow-overlap': true } : {}),
         'text-field': ['case', ['has', 'street'], ['format', ['get', 'street'], { 'text-color': c.busStreetName, 'text-font': ['literal', FONT.regular] }, '\u2003', {}, ['get', 'label'], {}], ['get', 'label']],
         'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-angle': 25, 'text-padding': 4,
         // The build says which side has room (`side` -1: below the figures, where a street runs close above).
@@ -763,6 +772,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // farther off the street than a single row's, so the nearer row is where a single row would be.
     const busStack = (filter) => ({ filter,
       layout: { 'text-field': ['get', 'label'], 'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-width': 100, 'text-line-height': ROW_HEIGHT, 'text-justify': 'center', 'text-padding': 2,
+        ...(n === 4 ? { 'text-allow-overlap': true } : {}),
         'text-rotate': ['get', 'angle'], 'text-rotation-alignment': 'map', 'text-letter-spacing': 0.02, 'symbol-sort-key': ['-', 0, ['get', 'n']],
         'text-offset': liftBeside(ROW_HEIGHT / 2) },
       paint: { 'text-color': textInk(c.number, onBus('label')), 'text-halo-color': c.ground, 'text-halo-width': 1.8 } });
