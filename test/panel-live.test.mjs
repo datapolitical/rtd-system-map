@@ -116,9 +116,9 @@ test('fresh means the relay answered lately, the feed was read, and the feed is 
 test('only the relay\'s predictions for this page are taken; anything else is ignored', () => {
   const sent = JSON.stringify(stopsMessage(predictionsByStop({ header: { timestamp: 500 }, entities: [{ id: 'a', trip_update: { trip: { trip: '1001', route: '9' }, stops: [{ stop: '100', departure: { time: 600 } }] } }] }), ['100'], 9000));
   assert.deepEqual(received(sent, 9100), { at: 9100, feed: 500, problem: false, stops: { 100: { times: [['1001', 600, '9']] } } });
-  assert.deepEqual(received('{"v":1,"kind":"stops","at":1,"problem":true}', 5), { at: 5, feed: 0, problem: true, stops: {} });
-  assert.equal(received('{"v":1,"kind":"snapshot","vehicles":{}}', 5), null, 'an older relay\'s vehicles are not predictions');
-  assert.equal(received('{"v":2,"kind":"stops"}', 5), null, 'a version this page does not know');
+  assert.deepEqual(received('{"v":2,"kind":"stops","at":1,"problem":true}', 5), { at: 5, feed: 0, problem: true, stops: {} });
+  assert.equal(received('{"v":2,"kind":"snapshot","vehicles":{}}', 5), null, 'an older relay\'s vehicles are not predictions');
+  assert.equal(received('{"v":3,"kind":"stops"}', 5), null, 'a version this page does not know');
   assert.equal(received('nonsense', 5), null);
 });
 
