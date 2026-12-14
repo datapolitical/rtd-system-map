@@ -185,6 +185,40 @@ test('a sole late-starting extra neither shrinks nor stretches the period (#357 
   assert.ok(dates.sunday.date <= '2027-01-02');
 });
 
+test('a spanning service tied with the period cohort does not draw the next Sunday early (#357 re-review 5)', () => {
+  const calendar = [
+    'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+    'WK,1,1,1,1,1,0,0,20261213,20270102',
+    'SA_CARRY,0,0,0,0,0,1,0,20260927,20270102',
+    'SU_LONG,0,0,0,0,0,0,1,20261213,20270327',
+    'NEXT_WK,1,1,1,1,1,0,0,20270103,20270327',
+    'NEXT_SA,0,0,0,0,0,1,0,20270103,20270327',
+    'NEXT_SU,0,0,0,0,0,0,1,20270103,20270327',
+  ].join('\n');
+  const text = { 'calendar.txt': calendar, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  for (const buildDay of ['2026-12-14', '2026-12-21', '2026-12-28']) {
+    const dates = representativeDates(text, new Date(`${buildDay}T12:00:00Z`));
+    assert.deepEqual(dates.sunday.services, ['SU_LONG'], `build on ${buildDay}`);
+    assert.ok(dates.sunday.date <= '2027-01-02', `build on ${buildDay}: ${dates.sunday.date}`);
+  }
+});
+
+test('a sole late extra tied with a diminished cohort does not shrink the weekday bound (#357 re-review 5)', () => {
+  const calendar = [
+    'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+    'WK_CARRY,1,1,1,1,1,0,0,20260927,20270102',
+    'SA,0,0,0,0,0,1,0,20261213,20261219',
+    'SU,0,0,0,0,0,0,1,20261213,20270102',
+    'EXTRA_WK,1,1,1,1,1,0,0,20261220,20261227',
+    'NEXT_WK,1,1,1,1,1,0,0,20270103,20270327',
+    'NEXT_SA,0,0,0,0,0,1,0,20270103,20270327',
+    'NEXT_SU,0,0,0,0,0,0,1,20270103,20270327',
+  ].join('\n');
+  const text = { 'calendar.txt': calendar, 'calendar_dates.txt': 'service_id,date,exception_type' };
+  const dates = representativeDates(text, new Date('2026-12-21T12:00:00Z'));
+  assert.deepEqual(dates.weekday.services, ['WK_CARRY']);
+});
+
 test('the backward pick stays in the current period when a carry-over service spans both (#357 re-review)', () => {
   const calendar = [
     'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
