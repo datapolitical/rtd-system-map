@@ -1,9 +1,9 @@
 # #161 recheck C — the last parked fault: #82 readable bus geometry
 
-Date: 2026-12-14. Served tree: `e5ffb6bb410011cebb10d6b8d8bab42165ed90f3`
-(`main`, 2026-12-14). Build data: `2026-12-12T20:18:04.038Z` (GTFS
-`Sep26-37484-25-26-20261211-135420`). Branch: `jobs/892`. No map code
-changed; this directory is the only addition.
+Date: 2026-12-14. Map code: `e5ffb6bb410011cebb10d6b8d8bab42165ed90f3`
+(`main`, 2026-12-14); evidence commit: `b916cef`. Build data:
+`2026-12-12T20:18:04.038Z` (GTFS `Sep26-37484-25-26-20261211-135420`).
+Branch: `jobs/892`. No map code changed; this directory is the only addition.
 
 Issue #82 was the one reason still in the “Parked: recheck on the zoomable
 map” set without a current-map verdict after rechecks A (#6, #7, #34, #100)
@@ -20,19 +20,27 @@ checks those leftovers on the current map, in pixels.
 - Viewport: 390 × 844 CSS px, device scale factor 2, touch/mobile, Chromium
   with software GL, light and dark (`?theme=light|dark`), service workers
   blocked for the captures.
-- 23 places × 2 themes = 46 PNGs; `manifest.json` records each requested hash
+- 22 places × 2 themes = 44 PNGs; `manifest.json` records each requested hash
   and the actual centre/zoom. `#17` clamps to the map maximum 16.6.
-- Real build data, served by `npm run dev` (`wrangler pages dev public`,
-  port 8788). `npm run dev` recut the copied tiles from the data on disk
-  first (the known stale-band case); `public/tiles/` is gitignored and
-  nothing tracked changed. Server stopped by its own PID.
-- Read personally at original resolution: 17 PNGs (JUMP loop, Civic Center
-  hall light/dark, Union hall z16 light/dark and z17 light, Federal &
-  Colfax z14 dark and z16 light, Colfax/I-25 z16 light, Federal/I-70 z16
-  light, Arvada Ridge z12, route 24 z12, the two road jogs, Downtown Boulder
-  z16 light/dark, Eastlake z14, Union 120X z12, plus the JUMP crop). All
-  verdicts below rest on those pixels; the unread halves are committed and
-  use the same geometry sources.
+- Real build data. `npm run dev` recut the copied tiles from the data on disk
+  first (the known stale-band case); `public/tiles/` is gitignored and nothing
+  tracked changed. Because the copied `public/index.html` stamped archive names
+  from before that recut, `node scripts/poster-build.mjs` re-recorded the
+  opening view from this build for the captures; its generated page/icons/og
+  files were reverted afterwards, so only `qa/` changed.
+- `wrangler pages dev` answers PMTiles archive reads with `200` and no
+  `Content-Range`, so the default archive path cannot load there (the earlier
+  attempt showed `Failed to fetch`). The final captures came from a small
+  range-capable static server over `public/`
+  (`range-server.mjs`, port 8790), which serves the same files the
+  live site serves. That is a local-server limit, not a map fault.
+- Read personally at original resolution: 19 captures plus the JUMP crop (JUMP
+  loop light/dark, Civic Center hall light/dark, Union hall z16 light/dark and
+  z17 light, Federal & Colfax z14 dark and z16 light, Colfax/I-25 z16 light,
+  Federal/I-70 z16 light, Arvada Ridge z12, route 24 z12, the two road jogs,
+  Downtown Boulder z16 light/dark, Eastlake z14, Union 120X z12). All verdicts
+  below rest on those pixels; the unread halves are committed and use the same
+  geometry sources.
 
 Before evidence: the issue's own parked-fault text and comments (including
 the named leftover places) are the “before”. The previous recheck at commit
@@ -100,8 +108,8 @@ drawing is needed for #82.
 ## Ready-to-post comment for #82
 
 ```text
-Recheck on today's current map (/, commit e5ffb6b, real RTD data built
-2026-12-12; qa/161-recheck-c/REPORT.md with pictures, 17 PNGs read):
+Recheck on today's current map (/, map code e5ffb6b, real RTD data built
+2026-12-12; qa/161-recheck-c/REPORT.md with pictures, 19 captures read):
 
 FIXED. Civic Center and Union Station are real hall polygons with bus lines
 ending at their edges, clearly visible in light and dark (below-ground wash
@@ -130,10 +138,17 @@ first visit. This confirms the closed issue is fixed on the current map.
 
 ## Method limits (honest scope)
 
-- Captured 46 shots, all 200, 0 page errors. Read 17 personally (listed
-  above). Captures not read are committed; no verdict rests on one alone.
-- Not run: `npm test`, `check:map`, `check:screen`, `check:accuracy`
-  (recheck-only job; no code changed). The checks named above are the
+- Captured 44 shots (22 places × 2 themes), all 200, 0 page errors through the
+  range-capable static server. Read 19 personally (listed above), plus the JUMP
+  crop. Captures not read are committed; no verdict rests on one alone.
+- The first local attempt through `wrangler pages dev` logged `Failed to fetch`
+  because that server does not answer PMTiles range reads; those images were
+  replaced by the range-server capture above. The `#194` probe is independent
+  of archive serving and still measured 6 first-visit ground tiles.
+- Not run: `check:map`, `check:screen`, `check:accuracy` (recheck-only job; no
+  map code changed). `npm test` was run: 1731/1731 pass after
+  `node scripts/vendor.mjs`; the first run's 2 failures were the empty
+  gitignored `public/vendor/`, not the code. The checks named above are the
   detectors that would catch a regression, not results from this run.
 - Chromium with software GL at a 390×844 CSS viewport, not a physical
   iPhone/Safari. The Classic rechecks used the same basis.

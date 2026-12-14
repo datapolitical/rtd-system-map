@@ -43,10 +43,14 @@ still visible become follow-up issues against the new drawing, as #161 says.
   real build data at `527bbfac`; read by the agent; no map code changed.
 - Recheck B: 37 captures (plus 402×655 openings), 21 PNGs read; `#80`, `#114`,
   `#115` verdicts and a `/zoom/` probe; no map code changed.
-- Recheck C: 46 captures, 17 PNGs read, `#82` and the `#194` byte probe; no
-  map code changed.
-- No page errors in any capture set. `npm test` is run once in the C job
-  (reported in its final run), not a code-changing job.
+- Recheck C: 44 captures (22 places × 2 themes), 19 read (plus a crop), `#82`
+  and the `#194` byte probe; no map code changed.
+- No page errors in the final capture set. C was served through a range-capable
+  static server because `wrangler pages dev` answers PMTiles archive reads with
+  `200` and no `Content-Range`; an earlier local attempt through it showed
+  `Failed to fetch` and was replaced. `npm test` is run once in the C job:
+  1731/1731 pass after `node scripts/vendor.mjs` (the first run's 2 failures
+  were the empty gitignored `public/vendor/`, not the code).
 
 ## Unresolved tradeoff for the decision
 
