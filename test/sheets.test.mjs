@@ -6,6 +6,10 @@ import assert from 'node:assert/strict';
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
 import { SHEETS, SIZES, toPx, toLonLat, length, resample, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { writeSheets } from '../scripts/sheets.mjs';
 
 const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
@@ -316,6 +320,41 @@ test('namePriors keeps a rail pick\'s platform name and the ordinary name apart 
   assert.equal(both({ id: 7 }, mid, true), 'left');
   assert.equal(namePriors({ zoom: 11, features: [name('right')] }, 12)({ id: 7 }, mid, true), null, 'no platform name on the wider drawing to take a side from');
   assert.equal(namePriors({ zoom: 11, features: [name('left', { railAlt: '|A|' })] }, 12)({ id: 7 }, mid), null);
+});
+
+test('the side chosen across zooms is a strong bias, not an absolute (#331)', () => {
+  const marks = [handMark(1, 'Mill Station', [[0, 0]], { end: true })];
+  const preferred = (side) => () => side;
+  const raw = (n, anchor) => n.options.find((o) => o.anchor === anchor)?.score;
+  // One street through the chosen ('left') place: the raw gap is under the side cost
+  // (SIDE_COST, 60), so the chosen side stays.
+  const [mild] = names(marks, [], [], sheet, [streetAlong(0, 5, 250)], null, undefined, [], preferred('left'));
+  assert.ok(raw(mild, 'left') - raw(mild, 'right') < 60, `mild obstruction gap ${raw(mild, 'left') - raw(mild, 'right')} is under the side cost`);
+  assert.equal(mild.anchor, 'left', 'a lightly obstructed chosen side is kept');
+  assert.equal(mild.sideWhy, undefined);
+  // Streets through every place on the chosen side: the gap beats the cost, so the
+  // clear opposite side wins and records why.
+  const streets = Array.from({ length: 13 }, (_, i) => streetAlong(-18 + i * 3, 5, 250));
+  const [heavy] = names(marks, [], [], sheet, streets, null, undefined, [], preferred('left'));
+  assert.ok(raw(heavy, 'left') - raw(heavy, 'right') > 60, `heavy obstruction gap ${raw(heavy, 'left') - raw(heavy, 'right')} beats the side cost`);
+  assert.notEqual(heavy.anchor, 'left', 'a clear opposite side wins where the chosen one is heavily obstructed');
+  assert.match(heavy.sideWhy, /the side chosen across zooms \(left\) is not clear here; placed \S+/, 'leaving the chosen side records its reason');
+});
+
+test('a picked route\'s second place can leave the chosen side, and records why (#331, #117)', () => {
+  const s1 = SHEETS.find((s) => s.opens);
+  const o1 = toPx([-105, 39.75], s1.zoom);
+  const at1 = (x, y) => toLonLat([o1[0] + x, o1[1] + y], s1.zoom);
+  const lines = railLines(all([line({ mode: 'rail', route: 'E', color: '#552683', slot: 0 }, [at1(0, -300), at1(0, 300)])]), s1);
+  const marks = stationMarks(all([point({ id: 1, name: 'City', served: true, lines: 'E' }, at1(0, 0))]), lines, s1);
+  const streets = [-24, -12, 0, 12, 24].map((y) => ({ cls: 'c30', routes: y ? '1' : '28', n: 1, hw: 30, path: [[o1[0] - 200, o1[1] + y], [o1[0] + 200, o1[1] + y]] }));
+  const [plain] = names(marks, lines, [], s1, streets);
+  const [n] = names(marks, lines, [], s1, streets, null, undefined, [], () => plain.anchor);
+  assert.equal(n.anchor, plain.anchor, 'the ordinary name keeps the chosen side');
+  const alt = n.alts.find((a) => a.routes.includes('28'));
+  assert.ok(alt, 'it has a second place for the picked 28');
+  assert.notEqual(alt.anchor, plain.anchor, 'the second place leaves the chosen side to clear the picked route');
+  assert.match(alt.sideWhy, new RegExp(`the side chosen across zooms \\(${plain.anchor}\\)`), 'the second place records why it left the chosen side');
 });
 
 test('every bus street is drawn; one with no sheet mark is on every sheet; a blip takes the class of the stretches beside it', () => {
@@ -2563,4 +2602,25 @@ test('unslivered slices every split piece from the original street, so later pie
   assert.ok(mid.some((o) => o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] < 90)), `first covered stretch carried: ${mid.map((o) => o.routes + '@' + o.path.map((p) => p[1]).join('-')).join(',')}`);
   assert.ok(mid.some((o) => o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] > 110)), 'second covered stretch (after the bare middle) is still drawn');
   assert.ok(mid.some((o) => !o.routes.split(' ').includes('SIDE') && o.path.some((pt) => pt[1] > 90) && o.path.some((pt) => pt[1] < 130)), 'the bare middle piece between them is still drawn');
+});
+
+test('written sheets carry no internal nameOptions', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'sheets-options-'));
+  try {
+    const fc = (features) => ({ type: 'FeatureCollection', features });
+    const put = (name, features) => writeFileSync(path.join(dir, name), JSON.stringify(fc(features)));
+    put('routes.geojson', [line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(-200, 0), at(200, 0)])]);
+    put('stations.geojson', [point({ id: 1, name: 'Mill', served: true, lines: 'A' }, at(0, 0))]);
+    put('streets.geojson', []);
+    put('stops.geojson', []);
+    await writeSheets(dir);
+    const written = readdirSync(dir).filter((f) => /^sheet-\d/.test(f) && !f.includes('routes'));
+    assert.ok(written.length >= 5, `${written.length} sheets written`);
+    for (const f of written) {
+      const drawn = JSON.parse(readFileSync(path.join(dir, f), 'utf8'));
+      assert.equal('nameOptions' in drawn, false, `${f} must not ship the internal nameOptions`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
