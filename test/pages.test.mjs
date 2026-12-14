@@ -43,7 +43,7 @@ test('the front page asks at once for what its opening view needs, and only that
   const collect = (x) => (typeof x === 'string' ? x.startsWith('Overpass ') && fonts.add(x) : Array.isArray(x) && x.forEach(collect));
   for (const l of sheetStyle('light').layers) if (l.type === 'symbol' && (l.minzoom ?? 0) <= open && open < (l.maxzoom ?? 24)) collect(l.layout['text-font']);
   // Fetched by the head's own script and handed to the map (index.html, early; main.js, "early").
-  const [, list] = read('').match(/window\.early = Object\.fromEntries\(\[([^\]]*)\]/) ?? [];
+  const [, list] = read('').match(/for \(const font of \[([^\]]*)\]\)/) ?? [];
   const glyphs = [...(list ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(glyphs.sort(), [...fonts].sort(), 'the fonts the opening sheet letters with');
   assert.ok(!preloads.some((p) => p.startsWith('/vendor/glyphs/')), 'the glyphs are fetched once, not preloaded as well');

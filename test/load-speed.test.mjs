@@ -54,6 +54,43 @@ test('the preload list holds only what the first frame draws', () => {
   }
 });
 
+test('maplibre downloads first; the early work that can wait for it starts after it (#587)', () => {
+  // On a slow link every early byte shares the same bandwidth: maplibre-gl.mjs
+  // (300 KB) starts fifth but finishes last, after the font, glyph/tile fetches,
+  // css and data preloads ahead of it, so rtd:main (which waits for the module
+  // graph) lands near 4 s. Measured on the 1.6 Mbps/150 ms/4x-CPU profile
+  // (qa/587-load/measure.mjs), priority hints alone did not move it: the bytes
+  // had to not start until maplibre was in. So maplibre is preloaded first and
+  // high with main.js/style.js, and everything the first frame needs only after
+  // the map can run (glyphs, tiles, css, loadlog, the UI font, the meta/sheets
+  // preloads) starts when maplibre has downloaded — still before its first use,
+  // which is the map's first frame or later.
+  const link = (href) => html.match(new RegExp(`<link[^>]*href="${href.replaceAll('/', '\\/')}"[^>]*>`))?.[0] ?? '';
+  const order = preloads.map((p) => html.indexOf(`href="${p}"`));
+  const mlAt = preloads.indexOf('/vendor/maplibre-gl.mjs');
+  assert.ok(mlAt >= 0, 'maplibre is preloaded');
+  assert.equal(order[mlAt], Math.min(...order), 'maplibre is the first preload in the page');
+  for (const href of ['/vendor/maplibre-gl.mjs', '/js/sheets/main.js', '/js/sheets/style.js']) {
+    assert.match(link(href), /fetchpriority="high"/, `${href} preload is high priority (the module graph cannot run without it)`);
+  }
+  for (const href of ['/data/meta.json', '/data/sheets.json', '/vendor/overpass-latin.woff2']) {
+    assert.ok(!preloads.includes(href), `${href} is not preloaded ahead of maplibre`);
+  }
+  assert.match(link('/vendor/maplibre-gl.css'), /disabled/, 'maplibre css starts disabled, enabled when maplibre lands');
+  assert.match(html, /window\.maplibreLoaded = new Promise/, 'the gate is defined in the head');
+  assert.match(html, /e\.name\.endsWith\('\/vendor\/maplibre-gl\.mjs'\)/, 'the gate resolves on maplibre downloading');
+  assert.match(html, /window\.maplibreLoaded\.then\(\(\) => \{[^}]*fonts-ready/, 'the UI font class is added when maplibre lands');
+  assert.match(html, /html\.fonts-ready body \{ font-family: Overpass/, 'the chrome is in Overpass only after the gate');
+  assert(
+    (html.match(/fetch\(path, \{ priority: 'low' \}\)/g) || []).length >= 2,
+    'both early fetches (glyphs in head, tiles after the poster) are low priority',
+  );
+  assert.match(html, /maplibreLoaded[^;]*tiles|maplibreLoaded \?\? Promise\.resolve\(\)\)\.then/, 'the tiles fetch waits for the gate');
+  assert.match(html, /import\('\/js\/loadlog\.js'\)/, 'loadlog loads dynamically after the gate, not as a head script');
+  assert.doesNotMatch(html, /<script type="module" src="\/js\/loadlog\.js">/, 'loadlog is not a parser-time script');
+  assert.match(html, /fetch\(`\$\{site\}\/data\/programs\.json`, \{ priority: 'low' \}\)/, 'the shader warm-up fetch is low priority');
+});
+
 test('main.js loads the deferred modules dynamically, not statically', () => {
   // Static imports of deferred modules would put them back on the critical path.
   for (const name of ['pick.js', 'say.js', 'address.js', 'live-phrases.js', 'locate.js', 'key.js', 'key-slot.js', 'faults.js']) {
