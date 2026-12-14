@@ -1074,7 +1074,7 @@ test('the build finds the airport buses by RTD\'s route category, not a route li
 });
 
 test('the airport buses are drawn as any bus street of their frequency, in indigo, with a plane; clear of the rail lines and the bus blue', async () => {
-  const { sheetStyle, busInk, airportInk, airportWash, AIRPORT } = await import('../public/js/sheets/style.js');
+  const { sheetStyle, busInk, airportInk, airportWash, AIRPORT, airportQuietHue } = await import('../public/js/sheets/style.js');
   const { toOklch } = await import('../public/js/color.js');
   const { evaluate } = await import('../public/js/evaluate.js');
   const colors = ['#57C1E9', '#4E9D2D', '#F79239', '#552683', '#F6B221', '#9F26B5', '#C4D600', '#B71318', '#009DAA'];
@@ -1082,12 +1082,13 @@ test('the airport buses are drawn as any bus street of their frequency, in indig
   const lab = (c) => { const [L, C, h] = toOklch(c); return [L, C * Math.cos(h), C * Math.sin(h)]; };
   const dE = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
   for (const color of colors) assert.ok(deg((AIRPORT.hue * Math.PI) / 180, toOklch(color)[2]) >= 20, `indigo keeps 20 degrees off ${color}`);
+  for (const color of colors) assert.ok(deg(airportQuietHue(colors), toOklch(color)[2]) >= 25, `the quiet airport hue, derived from the rail colours, keeps 25 degrees off ${color}`);
   for (const theme of ['light', 'dark']) {
     const layers = sheetStyle(theme, [], colors).layers;
     const paint = (id, cls, props) => evaluate(layers.find((l) => l.id === id).paint['line-color'], { props: { cls, ...props }, state: { bus: '', rail: '' } });
-    const [blue, air] = [busInk(theme, 2, colors), airportInk(theme, 2)];
+    const [blue, air] = [busInk(theme, 2, colors), airportInk(theme, 2, colors)];
     for (const cls of ['c60', 'c15', 'c10']) {
-      assert.equal(paint('bus-2', cls, { airport: true }), { ...air, ...airportWash(theme) }[cls], `${theme} ${cls}: an airport street in indigo`);
+      assert.equal(paint('bus-2', cls, { airport: true }), { ...air, ...airportWash(theme, colors) }[cls], `${theme} ${cls}: an airport street in indigo`);
       assert.equal(paint('bus-2', cls, { airport: true, express: true }), paint('bus-2', cls, { express: true }), `${theme} ${cls}: the express wins where both run`);
       assert.ok(dE(air[cls], blue[cls]) >= 0.045, `${theme} ${cls}: indigo tells from the bus blue`);
       assert.ok(dE(air[cls], '#552683') >= 0.09, `${theme} ${cls}: indigo tells from the E Line`);
