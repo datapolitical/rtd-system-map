@@ -1,0 +1,2547 @@
+{
+ "url": "http://127.0.0.1:8788/?tiles=loose",
+ "label": "loose-f7509122",
+ "pairs": 5,
+ "linger": 2000,
+ "net": "4g",
+ "cpu": "4",
+ "method": "return-pairs.mjs style: fresh context/pair, first visit in pair then return visit same context; rtd:load mark; 390x844",
+ "firstLoadMs": [
+  1807,
+  1825,
+  1803,
+  1806,
+  1793
+ ],
+ "returnLoadMs": [
+  713,
+  713,
+  676,
+  749,
+  717
+ ],
+ "medianFirstLoadMs": 1806,
+ "p90FirstLoadMs": 1825,
+ "medianReturnLoadMs": 713,
+ "p90ReturnLoadMs": 749,
+ "firstPmReq": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "returnPmReq": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "firstLooseReq": [
+  12,
+  12,
+  12,
+  12,
+  12
+ ],
+ "returnLooseReq": [
+  12,
+  12,
+  12,
+  12,
+  12
+ ],
+ "firstTileReq": [
+  12,
+  12,
+  12,
+  12,
+  12
+ ],
+ "returnTileReq": [
+  12,
+  12,
+  12,
+  12,
+  12
+ ],
+ "returnControlled": "5/5",
+ "results": [
+  {
+   "pair": 1,
+   "first": {
+    "kind": "first",
+    "wallMs": 4196,
+    "marks": {
+     "main": 756,
+     "map-made": 1316,
+     "load": 1807,
+     "idle": 1855
+    },
+    "readyMs": 4190,
+    "controlled": true,
+    "workerStart": 0,
+    "navTransfer": 22458,
+    "resources": 46,
+    "tileReq": 12,
+    "tileBytes": 221569,
+    "pmReq": 0,
+    "pmBytes": 0,
+    "looseReq": 12,
+    "looseBytes": 221569,
+    "cacheInfo": {
+     "sheets-state": 1,
+     "sheets-p-mxmw9w8k8er1": 30,
+     "sheets-t-mxmw9w8k8er1": 0
+    },
+    "slow": [
+     {
+      "n": "/js/locate.js",
+      "s": 1813,
+      "e": 1972,
+      "w": 0,
+      "kb": 6
+     },
+     {
+      "n": "/js/sheets/faults.js",
+      "s": 1813,
+      "e": 1967,
+      "w": 0,
+      "kb": 3
+     },
+     {
+      "n": "/vendor/maplibre-gl.css",
+      "s": 1394,
+      "e": 1556,
+      "w": 0,
+      "kb": 10
+     },
+     {
+      "n": "/js/live-phrases.js",
+      "s": 1319,
+      "e": 1478,
+      "w": 0,
+      "kb": 1
+     },
+     {
+      "n": "/vendor/maplibre-gl.css",
+      "s": 184,
+      "e": 1281,
+      "w": 0,
+      "kb": 10
+     },
+     {
+      "n": "/js/sheets/address.js",
+      "s": 756,
+      "e": 1265,
+      "w": 0,
+      "kb": 2
+     },
+     {
+      "n": "/js/loadlog.js",
+      "s": 251,
+      "e": 1223,
+      "w": 0,
+      "kb": 7
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/388.pbf",
+      "s": 247,
+      "e": 1215,
+      "w": 0,
+      "kb": 42
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/389.pbf",
+      "s": 247,
+      "e": 1206,
+      "w": 0,
+      "kb": 27
+     },
+     {
+      "n": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+      "s": 1123,
+      "e": 1122,
+      "w": 0,
+      "kb": 155
+     }
+    ],
+    "reqSummary": {
+     "total": 48,
+     "pmtilesWithRange": 0,
+     "pmtiles": 0,
+     "pmtilesRangeHdr": 0,
+     "loose": 12,
+     "sample": [
+      {
+       "u": "/?tiles=loose",
+       "range": null
+      },
+      {
+       "u": "/js/route-stops.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/main.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/startup.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.mjs",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/style.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/drawing-handoff.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/fit.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/view.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/keepout.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/zoomin.js",
+       "range": null
+      },
+      {
+       "u": "/js/color.js",
+       "range": null
+      },
+      {
+       "u": "/data/meta.json",
+       "range": null
+      },
+      {
+       "u": "/data/sheets.json",
+       "range": null
+      },
+      {
+       "u": "/vendor/overpass-latin.woff2",
+       "range": null
+      },
+      {
+       "u": "blob:http://127.0.0.1:8788/e44f7d9f-ca72-4a79-a084-d75a354d780c",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/js/loadlog.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/address.js",
+       "range": null
+      },
+      {
+       "u": "/js/live-phrases.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/faults.js",
+       "range": null
+      },
+      {
+       "u": "/js/locate.js",
+       "range": null
+      },
+      {
+       "u": "/deploy-manifest.json",
+       "range": null
+      }
+     ]
+    },
+    "cdpFromCacheZeroByte": 2
+   },
+   "ret": {
+    "kind": "return",
+    "wallMs": 3161,
+    "marks": {
+     "main": 126,
+     "map-made": 223,
+     "load": 713,
+     "idle": 764
+    },
+    "readyMs": 3159,
+    "controlled": true,
+    "workerStart": 2,
+    "navTransfer": 0,
+    "resources": 46,
+    "tileReq": 12,
+    "tileBytes": 0,
+    "pmReq": 0,
+    "pmBytes": 0,
+    "looseReq": 12,
+    "looseBytes": 0,
+    "sw": {
+     "boot": 2005,
+     "first": true,
+     "install": 0,
+     "activateStart": 1,
+     "activateEnd": 1,
+     "stateMs": 0,
+     "switched": false,
+     "matchMs": 0,
+     "hit": true,
+     "totalMs": 0
+    },
+    "cacheInfo": {
+     "sheets-state": 2,
+     "sheets-p-mxmw9w8k8er1": 35,
+     "sheets-t-mxmw9w8k8er1": 12
+    },
+    "slow": [
+     {
+      "n": "/js/sheets/faults.js",
+      "s": 719,
+      "e": 721,
+      "w": 720,
+      "kb": 0
+     },
+     {
+      "n": "/js/locate.js",
+      "s": 720,
+      "e": 721,
+      "w": 720,
+      "kb": 0
+     }
+    ],
+    "reqSummary": {
+     "total": 48,
+     "pmtilesWithRange": 0,
+     "pmtiles": 0,
+     "pmtilesRangeHdr": 0,
+     "loose": 12,
+     "sample": [
+      {
+       "u": "/?tiles=loose",
+       "range": null
+      },
+      {
+       "u": "/js/route-stops.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/main.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/startup.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.mjs",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/style.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/drawing-handoff.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/fit.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/view.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/keepout.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/zoomin.js",
+       "range": null
+      },
+      {
+       "u": "/js/color.js",
+       "range": null
+      },
+      {
+       "u": "/data/meta.json",
+       "range": null
+      },
+      {
+       "u": "/data/sheets.json",
+       "range": null
+      },
+      {
+       "u": "/vendor/overpass-latin.woff2",
+       "range": null
+      },
+      {
+       "u": "/js/loadlog.js",
+       "range": null
+      },
+      {
+       "u": "blob:http://127.0.0.1:8788/8a69931e-f708-400f-8052-86fe27e201cd",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/address.js",
+       "range": null
+      },
+      {
+       "u": "/js/live-phrases.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/faults.js",
+       "range": null
+      },
+      {
+       "u": "/js/locate.js",
+       "range": null
+      },
+      {
+       "u": "/deploy-manifest.json",
+       "range": null
+      }
+     ]
+    },
+    "cdpFromCacheZeroByte": 43
+   }
+  },
+  {
+   "pair": 2,
+   "first": {
+    "kind": "first",
+    "wallMs": 4243,
+    "marks": {
+     "main": 750,
+     "map-made": 1306,
+     "load": 1825,
+     "idle": 1873
+    },
+    "readyMs": 4237,
+    "controlled": true,
+    "workerStart": 0,
+    "navTransfer": 22458,
+    "resources": 46,
+    "tileReq": 12,
+    "tileBytes": 221569,
+    "pmReq": 0,
+    "pmBytes": 0,
+    "looseReq": 12,
+    "looseBytes": 221569,
+    "cacheInfo": {
+     "sheets-state": 1,
+     "sheets-p-mxmwa20hb9hy": 30,
+     "sheets-t-mxmwa20hb9hy": 0
+    },
+    "slow": [
+     {
+      "n": "/js/locate.js",
+      "s": 1831,
+      "e": 1993,
+      "w": 0,
+      "kb": 6
+     },
+     {
+      "n": "/js/sheets/faults.js",
+      "s": 1831,
+      "e": 1989,
+      "w": 0,
+      "kb": 3
+     },
+     {
+      "n": "/vendor/maplibre-gl.css",
+      "s": 1407,
+      "e": 1584,
+      "w": 0,
+      "kb": 10
+     },
+     {
+      "n": "/js/live-phrases.js",
+      "s": 1309,
+      "e": 1469,
+      "w": 0,
+      "kb": 1
+     },
+     {
+      "n": "/vendor/maplibre-gl.css",
+      "s": 180,
+      "e": 1276,
+      "w": 0,
+      "kb": 10
+     },
+     {
+      "n": "/js/sheets/address.js",
+      "s": 750,
+      "e": 1253,
+      "w": 0,
+      "kb": 2
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/388.pbf",
+      "s": 241,
+      "e": 1238,
+      "w": 0,
+      "kb": 42
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/389.pbf",
+      "s": 242,
+      "e": 1224,
+      "w": 0,
+      "kb": 27
+     },
+     {
+      "n": "/js/loadlog.js",
+      "s": 246,
+      "e": 1219,
+      "w": 0,
+      "kb": 7
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/387.pbf",
+      "s": 241,
+      "e": 1114,
+      "w": 0,
+      "kb": 18
+     }
+    ],
+    "reqSummary": {
+     "total": 48,
+     "pmtilesWithRange": 0,
+     "pmtiles": 0,
+     "pmtilesRangeHdr": 0,
+     "loose": 12,
+     "sample": [
+      {
+       "u": "/?tiles=loose",
+       "range": null
+      },
+      {
+       "u": "/js/route-stops.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/main.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/startup.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.mjs",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/style.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/drawing-handoff.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/fit.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/view.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/keepout.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/zoomin.js",
+       "range": null
+      },
+      {
+       "u": "/js/color.js",
+       "range": null
+      },
+      {
+       "u": "/data/meta.json",
+       "range": null
+      },
+      {
+       "u": "/data/sheets.json",
+       "range": null
+      },
+      {
+       "u": "/vendor/overpass-latin.woff2",
+       "range": null
+      },
+      {
+       "u": "blob:http://127.0.0.1:8788/a6c7e14c-e1fa-42bd-b042-aa194f811228",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/js/loadlog.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/address.js",
+       "range": null
+      },
+      {
+       "u": "/js/live-phrases.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/faults.js",
+       "range": null
+      },
+      {
+       "u": "/js/locate.js",
+       "range": null
+      },
+      {
+       "u": "/deploy-manifest.json",
+       "range": null
+      }
+     ]
+    },
+    "cdpFromCacheZeroByte": 2
+   },
+   "ret": {
+    "kind": "return",
+    "wallMs": 3161,
+    "marks": {
+     "main": 133,
+     "map-made": 218,
+     "load": 713,
+     "idle": 765
+    },
+    "readyMs": 3155,
+    "controlled": true,
+    "workerStart": 0,
+    "navTransfer": 0,
+    "resources": 46,
+    "tileReq": 12,
+    "tileBytes": 0,
+    "pmReq": 0,
+    "pmBytes": 0,
+    "looseReq": 12,
+    "looseBytes": 0,
+    "sw": {
+     "boot": 2020,
+     "first": true,
+     "install": 0,
+     "activateStart": 0,
+     "activateEnd": 1,
+     "stateMs": 0,
+     "switched": false,
+     "matchMs": 0,
+     "hit": true,
+     "totalMs": 0
+    },
+    "cacheInfo": {
+     "sheets-state": 2,
+     "sheets-p-mxmwa20hb9hy": 35,
+     "sheets-t-mxmwa20hb9hy": 12
+    },
+    "slow": [
+     {
+      "n": "/js/locate.js",
+      "s": 720,
+      "e": 721,
+      "w": 720,
+      "kb": 0
+     },
+     {
+      "n": "/js/sheets/faults.js",
+      "s": 719,
+      "e": 720,
+      "w": 719,
+      "kb": 0
+     }
+    ],
+    "reqSummary": {
+     "total": 48,
+     "pmtilesWithRange": 0,
+     "pmtiles": 0,
+     "pmtilesRangeHdr": 0,
+     "loose": 12,
+     "sample": [
+      {
+       "u": "/?tiles=loose",
+       "range": null
+      },
+      {
+       "u": "/js/route-stops.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/main.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/startup.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.mjs",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/style.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/drawing-handoff.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/fit.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/view.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/keepout.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/zoomin.js",
+       "range": null
+      },
+      {
+       "u": "/js/color.js",
+       "range": null
+      },
+      {
+       "u": "/data/meta.json",
+       "range": null
+      },
+      {
+       "u": "/data/sheets.json",
+       "range": null
+      },
+      {
+       "u": "/vendor/overpass-latin.woff2",
+       "range": null
+      },
+      {
+       "u": "/js/loadlog.js",
+       "range": null
+      },
+      {
+       "u": "blob:http://127.0.0.1:8788/bf28d60b-ace8-456a-bf77-26511d0b7f19",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/address.js",
+       "range": null
+      },
+      {
+       "u": "/js/live-phrases.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/faults.js",
+       "range": null
+      },
+      {
+       "u": "/js/locate.js",
+       "range": null
+      },
+      {
+       "u": "/deploy-manifest.json",
+       "range": null
+      }
+     ]
+    },
+    "cdpFromCacheZeroByte": 43
+   }
+  },
+  {
+   "pair": 3,
+   "first": {
+    "kind": "first",
+    "wallMs": 4221,
+    "marks": {
+     "main": 750,
+     "map-made": 1316,
+     "load": 1803,
+     "idle": 1851
+    },
+    "readyMs": 4217,
+    "controlled": true,
+    "workerStart": 0,
+    "navTransfer": 22458,
+    "resources": 46,
+    "tileReq": 12,
+    "tileBytes": 221569,
+    "pmReq": 0,
+    "pmBytes": 0,
+    "looseReq": 12,
+    "looseBytes": 221569,
+    "cacheInfo": {
+     "sheets-state": 1,
+     "sheets-p-mxmwa7sw2hh1": 30,
+     "sheets-t-mxmwa7sw2hh1": 0
+    },
+    "slow": [
+     {
+      "n": "/js/locate.js",
+      "s": 1809,
+      "e": 1975,
+      "w": 0,
+      "kb": 6
+     },
+     {
+      "n": "/js/sheets/faults.js",
+      "s": 1809,
+      "e": 1970,
+      "w": 0,
+      "kb": 3
+     },
+     {
+      "n": "/vendor/maplibre-gl.css",
+      "s": 1397,
+      "e": 1567,
+      "w": 0,
+      "kb": 10
+     },
+     {
+      "n": "/js/live-phrases.js",
+      "s": 1319,
+      "e": 1482,
+      "w": 0,
+      "kb": 1
+     },
+     {
+      "n": "/vendor/maplibre-gl.css",
+      "s": 183,
+      "e": 1282,
+      "w": 0,
+      "kb": 10
+     },
+     {
+      "n": "/js/sheets/address.js",
+      "s": 749,
+      "e": 1265,
+      "w": 0,
+      "kb": 2
+     },
+     {
+      "n": "/js/loadlog.js",
+      "s": 248,
+      "e": 1224,
+      "w": 0,
+      "kb": 7
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/388.pbf",
+      "s": 244,
+      "e": 1217,
+      "w": 0,
+      "kb": 42
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/389.pbf",
+      "s": 244,
+      "e": 1206,
+      "w": 0,
+      "kb": 27
+     },
+     {
+      "n": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+      "s": 1123,
+      "e": 1122,
+      "w": 0,
+      "kb": 155
+     }
+    ],
+    "reqSummary": {
+     "total": 48,
+     "pmtilesWithRange": 0,
+     "pmtiles": 0,
+     "pmtilesRangeHdr": 0,
+     "loose": 12,
+     "sample": [
+      {
+       "u": "/?tiles=loose",
+       "range": null
+      },
+      {
+       "u": "/js/route-stops.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/main.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/startup.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.mjs",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/style.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/drawing-handoff.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/fit.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/view.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/keepout.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/zoomin.js",
+       "range": null
+      },
+      {
+       "u": "/js/color.js",
+       "range": null
+      },
+      {
+       "u": "/data/meta.json",
+       "range": null
+      },
+      {
+       "u": "/data/sheets.json",
+       "range": null
+      },
+      {
+       "u": "/vendor/overpass-latin.woff2",
+       "range": null
+      },
+      {
+       "u": "blob:http://127.0.0.1:8788/c0b4b443-9f19-4167-a949-8734cacee7e0",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/js/loadlog.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/address.js",
+       "range": null
+      },
+      {
+       "u": "/js/live-phrases.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/faults.js",
+       "range": null
+      },
+      {
+       "u": "/js/locate.js",
+       "range": null
+      },
+      {
+       "u": "/deploy-manifest.json",
+       "range": null
+      }
+     ]
+    },
+    "cdpFromCacheZeroByte": 2
+   },
+   "ret": {
+    "kind": "return",
+    "wallMs": 3099,
+    "marks": {
+     "main": 129,
+     "map-made": 203,
+     "load": 676,
+     "idle": 723
+    },
+    "readyMs": 3096,
+    "controlled": true,
+    "workerStart": 0,
+    "navTransfer": 0,
+    "resources": 46,
+    "tileReq": 12,
+    "tileBytes": 0,
+    "pmReq": 0,
+    "pmBytes": 0,
+    "looseReq": 12,
+    "looseBytes": 0,
+    "sw": {
+     "boot": 2012,
+     "first": true,
+     "install": 0,
+     "activateStart": 1,
+     "activateEnd": 1,
+     "stateMs": 0,
+     "switched": false,
+     "matchMs": 0,
+     "hit": true,
+     "totalMs": 0
+    },
+    "cacheInfo": {
+     "sheets-state": 2,
+     "sheets-p-mxmwa7sw2hh1": 35,
+     "sheets-t-mxmwa7sw2hh1": 12
+    },
+    "slow": [
+     {
+      "n": "/js/sheets/faults.js",
+      "s": 681,
+      "e": 682,
+      "w": 681,
+      "kb": 0
+     },
+     {
+      "n": "/js/locate.js",
+      "s": 681,
+      "e": 682,
+      "w": 681,
+      "kb": 0
+     }
+    ],
+    "reqSummary": {
+     "total": 48,
+     "pmtilesWithRange": 0,
+     "pmtiles": 0,
+     "pmtilesRangeHdr": 0,
+     "loose": 12,
+     "sample": [
+      {
+       "u": "/?tiles=loose",
+       "range": null
+      },
+      {
+       "u": "/js/route-stops.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/main.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/startup.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.mjs",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/style.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/drawing-handoff.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/fit.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/view.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/keepout.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/zoomin.js",
+       "range": null
+      },
+      {
+       "u": "/js/color.js",
+       "range": null
+      },
+      {
+       "u": "/data/meta.json",
+       "range": null
+      },
+      {
+       "u": "/data/sheets.json",
+       "range": null
+      },
+      {
+       "u": "/vendor/overpass-latin.woff2",
+       "range": null
+      },
+      {
+       "u": "/js/loadlog.js",
+       "range": null
+      },
+      {
+       "u": "blob:http://127.0.0.1:8788/870597f7-ac03-446e-91a1-31dff1a1b52c",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/address.js",
+       "range": null
+      },
+      {
+       "u": "/js/live-phrases.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/faults.js",
+       "range": null
+      },
+      {
+       "u": "/js/locate.js",
+       "range": null
+      },
+      {
+       "u": "/deploy-manifest.json",
+       "range": null
+      }
+     ]
+    },
+    "cdpFromCacheZeroByte": 43
+   }
+  },
+  {
+   "pair": 4,
+   "first": {
+    "kind": "first",
+    "wallMs": 4190,
+    "marks": {
+     "main": 744,
+     "map-made": 1306,
+     "load": 1806,
+     "idle": 1854
+    },
+    "readyMs": 4188,
+    "controlled": true,
+    "workerStart": 0,
+    "navTransfer": 22458,
+    "resources": 46,
+    "tileReq": 12,
+    "tileBytes": 221569,
+    "pmReq": 0,
+    "pmBytes": 0,
+    "looseReq": 12,
+    "looseBytes": 221569,
+    "cacheInfo": {
+     "sheets-state": 1,
+     "sheets-p-mxmwadjbw8kk": 30,
+     "sheets-t-mxmwadjbw8kk": 0
+    },
+    "slow": [
+     {
+      "n": "/js/locate.js",
+      "s": 1811,
+      "e": 1973,
+      "w": 0,
+      "kb": 6
+     },
+     {
+      "n": "/js/sheets/faults.js",
+      "s": 1811,
+      "e": 1967,
+      "w": 0,
+      "kb": 3
+     },
+     {
+      "n": "/vendor/maplibre-gl.css",
+      "s": 1386,
+      "e": 1546,
+      "w": 0,
+      "kb": 10
+     },
+     {
+      "n": "/js/live-phrases.js",
+      "s": 1309,
+      "e": 1466,
+      "w": 0,
+      "kb": 1
+     },
+     {
+      "n": "/vendor/maplibre-gl.css",
+      "s": 177,
+      "e": 1273,
+      "w": 0,
+      "kb": 10
+     },
+     {
+      "n": "/js/sheets/address.js",
+      "s": 744,
+      "e": 1250,
+      "w": 0,
+      "kb": 2
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/388.pbf",
+      "s": 237,
+      "e": 1234,
+      "w": 0,
+      "kb": 42
+     },
+     {
+      "n": "/js/loadlog.js",
+      "s": 241,
+      "e": 1225,
+      "w": 0,
+      "kb": 7
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/389.pbf",
+      "s": 237,
+      "e": 1215,
+      "w": 0,
+      "kb": 27
+     },
+     {
+      "n": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+      "s": 1132,
+      "e": 1130,
+      "w": 0,
+      "kb": 155
+     }
+    ],
+    "reqSummary": {
+     "total": 48,
+     "pmtilesWithRange": 0,
+     "pmtiles": 0,
+     "pmtilesRangeHdr": 0,
+     "loose": 12,
+     "sample": [
+      {
+       "u": "/?tiles=loose",
+       "range": null
+      },
+      {
+       "u": "/js/route-stops.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/main.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/startup.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.mjs",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/style.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/drawing-handoff.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/fit.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/view.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/keepout.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/zoomin.js",
+       "range": null
+      },
+      {
+       "u": "/js/color.js",
+       "range": null
+      },
+      {
+       "u": "/data/meta.json",
+       "range": null
+      },
+      {
+       "u": "/data/sheets.json",
+       "range": null
+      },
+      {
+       "u": "/vendor/overpass-latin.woff2",
+       "range": null
+      },
+      {
+       "u": "blob:http://127.0.0.1:8788/41afe353-3044-4af5-9e8d-c5481eed0764",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/js/loadlog.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/address.js",
+       "range": null
+      },
+      {
+       "u": "/js/live-phrases.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/faults.js",
+       "range": null
+      },
+      {
+       "u": "/js/locate.js",
+       "range": null
+      },
+      {
+       "u": "/deploy-manifest.json",
+       "range": null
+      }
+     ]
+    },
+    "cdpFromCacheZeroByte": 2
+   },
+   "ret": {
+    "kind": "return",
+    "wallMs": 3185,
+    "marks": {
+     "main": 132,
+     "map-made": 218,
+     "load": 749,
+     "idle": 797
+    },
+    "readyMs": 3181,
+    "controlled": true,
+    "workerStart": 0,
+    "navTransfer": 0,
+    "resources": 46,
+    "tileReq": 12,
+    "tileBytes": 0,
+    "pmReq": 0,
+    "pmBytes": 0,
+    "looseReq": 12,
+    "looseBytes": 0,
+    "sw": {
+     "boot": 1986,
+     "first": true,
+     "install": 0,
+     "activateStart": 1,
+     "activateEnd": 1,
+     "stateMs": 0,
+     "switched": false,
+     "matchMs": 0,
+     "hit": true,
+     "totalMs": 0
+    },
+    "cacheInfo": {
+     "sheets-state": 2,
+     "sheets-p-mxmwadjbw8kk": 35,
+     "sheets-t-mxmwadjbw8kk": 12
+    },
+    "slow": [
+     {
+      "n": "/js/sheets/faults.js",
+      "s": 755,
+      "e": 755,
+      "w": 755,
+      "kb": 0
+     },
+     {
+      "n": "/js/locate.js",
+      "s": 755,
+      "e": 755,
+      "w": 755,
+      "kb": 0
+     }
+    ],
+    "reqSummary": {
+     "total": 48,
+     "pmtilesWithRange": 0,
+     "pmtiles": 0,
+     "pmtilesRangeHdr": 0,
+     "loose": 12,
+     "sample": [
+      {
+       "u": "/?tiles=loose",
+       "range": null
+      },
+      {
+       "u": "/js/route-stops.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/main.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/startup.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.mjs",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/style.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/drawing-handoff.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/fit.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/view.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/keepout.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/zoomin.js",
+       "range": null
+      },
+      {
+       "u": "/js/color.js",
+       "range": null
+      },
+      {
+       "u": "/data/meta.json",
+       "range": null
+      },
+      {
+       "u": "/data/sheets.json",
+       "range": null
+      },
+      {
+       "u": "/vendor/overpass-latin.woff2",
+       "range": null
+      },
+      {
+       "u": "/js/loadlog.js",
+       "range": null
+      },
+      {
+       "u": "blob:http://127.0.0.1:8788/50e6c480-c99d-4b3a-a969-187771f4591b",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/address.js",
+       "range": null
+      },
+      {
+       "u": "/js/live-phrases.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/faults.js",
+       "range": null
+      },
+      {
+       "u": "/js/locate.js",
+       "range": null
+      },
+      {
+       "u": "/deploy-manifest.json",
+       "range": null
+      }
+     ]
+    },
+    "cdpFromCacheZeroByte": 43
+   }
+  },
+  {
+   "pair": 5,
+   "first": {
+    "kind": "first",
+    "wallMs": 4230,
+    "marks": {
+     "main": 746,
+     "map-made": 1315,
+     "load": 1793,
+     "idle": 1841
+    },
+    "readyMs": 4226,
+    "controlled": true,
+    "workerStart": 0,
+    "navTransfer": 22458,
+    "resources": 46,
+    "tileReq": 12,
+    "tileBytes": 221569,
+    "pmReq": 0,
+    "pmBytes": 0,
+    "looseReq": 12,
+    "looseBytes": 221569,
+    "cacheInfo": {
+     "sheets-state": 1,
+     "sheets-p-mxmwajbk5e8z": 30,
+     "sheets-t-mxmwajbk5e8z": 0
+    },
+    "slow": [
+     {
+      "n": "/js/locate.js",
+      "s": 1798,
+      "e": 1967,
+      "w": 0,
+      "kb": 6
+     },
+     {
+      "n": "/js/sheets/faults.js",
+      "s": 1798,
+      "e": 1961,
+      "w": 0,
+      "kb": 3
+     },
+     {
+      "n": "/vendor/maplibre-gl.css",
+      "s": 1394,
+      "e": 1555,
+      "w": 0,
+      "kb": 10
+     },
+     {
+      "n": "/js/live-phrases.js",
+      "s": 1318,
+      "e": 1477,
+      "w": 0,
+      "kb": 1
+     },
+     {
+      "n": "/vendor/maplibre-gl.css",
+      "s": 182,
+      "e": 1282,
+      "w": 0,
+      "kb": 10
+     },
+     {
+      "n": "/js/sheets/address.js",
+      "s": 746,
+      "e": 1262,
+      "w": 0,
+      "kb": 2
+     },
+     {
+      "n": "/js/loadlog.js",
+      "s": 247,
+      "e": 1233,
+      "w": 0,
+      "kb": 7
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/388.pbf",
+      "s": 243,
+      "e": 1207,
+      "w": 0,
+      "kb": 42
+     },
+     {
+      "n": "/tiles/sheet-1/10/213/389.pbf",
+      "s": 243,
+      "e": 1203,
+      "w": 0,
+      "kb": 27
+     },
+     {
+      "n": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+      "s": 1127,
+      "e": 1127,
+      "w": 0,
+      "kb": 155
+     }
+    ],
+    "reqSummary": {
+     "total": 48,
+     "pmtilesWithRange": 0,
+     "pmtiles": 0,
+     "pmtilesRangeHdr": 0,
+     "loose": 12,
+     "sample": [
+      {
+       "u": "/?tiles=loose",
+       "range": null
+      },
+      {
+       "u": "/js/route-stops.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/main.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/startup.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.mjs",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/style.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/drawing-handoff.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/fit.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/view.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/keepout.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/zoomin.js",
+       "range": null
+      },
+      {
+       "u": "/js/color.js",
+       "range": null
+      },
+      {
+       "u": "/data/meta.json",
+       "range": null
+      },
+      {
+       "u": "/data/sheets.json",
+       "range": null
+      },
+      {
+       "u": "/vendor/overpass-latin.woff2",
+       "range": null
+      },
+      {
+       "u": "blob:http://127.0.0.1:8788/252cf7d6-3507-4a36-b376-db97fd7fc9f7",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/js/loadlog.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/address.js",
+       "range": null
+      },
+      {
+       "u": "/js/live-phrases.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/faults.js",
+       "range": null
+      },
+      {
+       "u": "/js/locate.js",
+       "range": null
+      },
+      {
+       "u": "/deploy-manifest.json",
+       "range": null
+      }
+     ]
+    },
+    "cdpFromCacheZeroByte": 2
+   },
+   "ret": {
+    "kind": "return",
+    "wallMs": 3147,
+    "marks": {
+     "main": 132,
+     "map-made": 213,
+     "load": 717,
+     "idle": 766
+    },
+    "readyMs": 3144,
+    "controlled": true,
+    "workerStart": 0,
+    "navTransfer": 0,
+    "resources": 46,
+    "tileReq": 12,
+    "tileBytes": 0,
+    "pmReq": 0,
+    "pmBytes": 0,
+    "looseReq": 12,
+    "looseBytes": 0,
+    "sw": {
+     "boot": 2012,
+     "first": true,
+     "install": 0,
+     "activateStart": 0,
+     "activateEnd": 1,
+     "stateMs": 0,
+     "switched": false,
+     "matchMs": 0,
+     "hit": true,
+     "totalMs": 0
+    },
+    "cacheInfo": {
+     "sheets-state": 2,
+     "sheets-p-mxmwajbk5e8z": 35,
+     "sheets-t-mxmwajbk5e8z": 12
+    },
+    "slow": [
+     {
+      "n": "/js/locate.js",
+      "s": 723,
+      "e": 724,
+      "w": 723,
+      "kb": 0
+     },
+     {
+      "n": "/js/sheets/faults.js",
+      "s": 722,
+      "e": 723,
+      "w": 722,
+      "kb": 0
+     }
+    ],
+    "reqSummary": {
+     "total": 48,
+     "pmtilesWithRange": 0,
+     "pmtiles": 0,
+     "pmtilesRangeHdr": 0,
+     "loose": 12,
+     "sample": [
+      {
+       "u": "/?tiles=loose",
+       "range": null
+      },
+      {
+       "u": "/js/route-stops.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/main.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/startup.js",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.mjs",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/style.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/drawing-handoff.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/fit.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/view.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/keepout.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/zoomin.js",
+       "range": null
+      },
+      {
+       "u": "/js/color.js",
+       "range": null
+      },
+      {
+       "u": "/data/meta.json",
+       "range": null
+      },
+      {
+       "u": "/data/sheets.json",
+       "range": null
+      },
+      {
+       "u": "/vendor/overpass-latin.woff2",
+       "range": null
+      },
+      {
+       "u": "/js/loadlog.js",
+       "range": null
+      },
+      {
+       "u": "blob:http://127.0.0.1:8788/4812c146-69c3-4a14-82ae-899e6723c87a",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/ground/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/212/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/387.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/388.pbf",
+       "range": null
+      },
+      {
+       "u": "/tiles/sheet-1/10/213/389.pbf",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl.css",
+       "range": null
+      },
+      {
+       "u": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/address.js",
+       "range": null
+      },
+      {
+       "u": "/js/live-phrases.js",
+       "range": null
+      },
+      {
+       "u": "/js/sheets/faults.js",
+       "range": null
+      },
+      {
+       "u": "/js/locate.js",
+       "range": null
+      },
+      {
+       "u": "/deploy-manifest.json",
+       "range": null
+      }
+     ]
+    },
+    "cdpFromCacheZeroByte": 43
+   }
+  }
+ ]
+}
