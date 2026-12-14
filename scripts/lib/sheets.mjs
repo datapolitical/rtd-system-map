@@ -1229,20 +1229,24 @@ export function letters(lines, marks, sheet) {
       // dense station bars leave nowhere the preferred clearance (#3: the W line's
       // closely-spaced stations on the opening view). Give each such stretch one letter
       // at its clearest point, at the minimum clearance, clear of other letters.
-      {
+      // Repeat: one letter per stretch is not enough when the whole path was blank, as the
+      // clearest point chosen first may sit at the far end of a long line.
+      for (let round = 0; round < 8; round++) {
         const bounds = [0, ...mine.map((m) => m.i).sort((x, y) => x - y), pts.length - 1];
+        let placedAny = false;
         for (let g = 0; g + 1 < bounds.length; g++) {
           const [a, b] = [bounds[g], bounds[g + 1]];
           if ((b - a) * 2 <= every) continue;
-          const room = (p) => Math.min(...stops.map((s) => dist(s, p)), ...placed.map((s) => dist(s.at, p)), every);
+          const room = (p) => Math.min(...stops.map((s) => dist(s, p)), ...placed.map((s) => dist(s.at, p)), ...mine.map((s) => dist(s.at, p)), every);
           let best = -1, bestRoom = -Infinity;
           for (let i = a + 1; i < b; i++) {
             if (!fits(i, false, clear)) continue;
             const r = room(pts[i]);
             if (r > bestRoom) { bestRoom = r; best = i; }
           }
-          if (best >= 0) put(best);
+          if (best >= 0) { put(best); placedAny = true; }
         }
+        if (!placedAny) break;
       }
       // A short line wholly inside a shared pack still needs its own letter. The first pass
       // prefers open track; if there is none, use the clearest point on this line among its

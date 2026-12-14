@@ -385,6 +385,7 @@ test('a stretch of line between dense station bars still carries its letter (#44
   const set = letters(lines, marks, sheet).filter((p) => p.route === 'W');
   const clear = SIZES.letterClear[sheet.id];
   assert.ok(set.some((p) => p.at[0] < 400), 'a letter on the dense stretch, not only past it');
+  assert.ok(set.some((p) => p.at[0] < 200), 'and one near its start, not only at its clearest (far) end (#445)');
   for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= clear, 'the disc keeps the minimum air around a station bar');
 });
 
