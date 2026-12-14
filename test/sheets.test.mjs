@@ -968,8 +968,9 @@ test('a route number never sits on a stop: each stop holds its ground, placed be
 test('bus streets are three steps of one blue in the hue the rail colours leave free; each frequent street a band under every rail line with a spine down it', async () => {
   const { PALETTES, BUS_STEP, BUS_SPINE, railInk, busInk, busWash, busHue } = await import('../public/js/sheets/style.js');
   const { contrast, toOklch } = await import('../public/js/color.js');
-  // A thin line of light on dark ground reads fainter than the same contrast in ink on paper.
-  const least = { light: 1.8, dark: 2.2 };
+  // Every tier stands at least 3:1 against the ground (#585); against a road
+  // too is bus-tier-contrast.test.mjs's assertion, road being the binding case.
+  const least = { light: 3, dark: 3 };
   // Line colours as RTD gives them; the rule must hold for any of them.
   const colors = ['#57C1E9', '#4E9D2D', '#F79239', '#552683', '#F6B221', '#9F26B5', '#C4D600', '#B71318', '#009DAA'];
   const deg = (a, b) => { const d = Math.abs(a - b) * 180 / Math.PI % 360; return Math.min(d, 360 - d); };
