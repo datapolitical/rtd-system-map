@@ -1,6 +1,6 @@
 // The zoom trial's shared spine. Match the original (un-offset) track, then
 // share one rounded curve before assigning any screen-space line offsets.
-import { SIZES, toLonLat, nearest, length, offset } from './sheets.mjs';
+import { SIZES, toLonLat, nearest, length, offset, rounded } from './sheets.mjs';
 
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -35,7 +35,7 @@ function tangent(points, i) {
 
 export function canonicalTracks(raw, sheet) {
   const tracks = raw.joined.flatMap((line, i) => raw.tracks[i].map((t, run) => ({
-    route: line.route, color: line.color, run, original: t.pts,
+    route: line.route, color: line.color, ...(line.railKind?{railKind:line.railKind}:{}), run, original: t.pts,
     center: t.track.map((p) => [...p]), slots: easedSlots(t.pts),
   }))).sort((a, b) => a.route.localeCompare(b.route, 'en', { numeric: true }) || a.run - b.run);
   if (!tracks.length) return [];
@@ -94,6 +94,23 @@ export function canonicalTracks(raw, sheet) {
       }
     }
   }
+  // Smooth the shared curve as the anchored sheets do (railLines: rounded over
+  // the sheet's round radius), or the raw shape wiggle reads as jagged rail at
+  // the wide zooms (#523). Each smoothed point keeps the slot of the nearest
+  // point of the curve it came from, walked in order along the same track.
+  for (const track of tracks) {
+    const smooth = rounded(track.center, SIZES.round[sheet.id]);
+    if (smooth.length < 2) continue;
+    const slots = [];
+    let seg = 0;
+    for (const p of smooth) {
+      while (seg < track.center.length - 2 && nearestOn(p, track.center[seg + 1], track.center[seg + 2]).d < nearestOn(p, track.center[seg], track.center[seg + 1]).d) seg++;
+      const { t } = nearestOn(p, track.center[seg], track.center[seg + 1]);
+      slots.push(track.slots[seg] + (track.slots[seg + 1] - track.slots[seg]) * t);
+    }
+    track.center = smooth;
+    track.slots = slots;
+  }
   return tracks;
 }
 
@@ -147,7 +164,9 @@ export function fitTerminalSpines(tracks, lines, marks, pitch) {
           if (!best || d < best.d) best = { track, path, end, at, d };
         }
       }
-      if (!best || best.d > pitch) continue;
+      // Within a few pitches, not one: at the wide zooms a shape can stop a few
+      // pitches short of its station, and the curve below reaches the bar (#523).
+      if (!best || best.d > 4 * pitch) continue;
       const { track, path, end, at } = best;
       const a = end ? path.at(-2) : path[0], b = end ? path.at(-1) : path[1];
       const n = distance(a, b) || 1;
@@ -206,14 +225,14 @@ export function railDrawing(raw, sheet, markStations) {
   function positioned(collect) {
     const lines = new Map();
     for (const track of tracks) {
-      const { route, color } = track;
-      if (!lines.has(route)) lines.set(route, { route, color, paths: [] });
+      const { route, color, railKind } = track;
+      if (!lines.has(route)) lines.set(route, { route, color, ...(railKind ? { railKind } : {}), paths: [] });
       const path = [];
       for (const { slot, points } of slotPieces(track)) {
         const moved = offset(points, slot * raw.pitch);
         path.push(...moved.slice(path.length ? 1 : 0));
         if (!collect) continue;
-        features.push({ type: 'Feature', properties: { kind: 'rail', route, color, slot },
+        features.push({ type: 'Feature', properties: { kind: 'rail', route, color, ...(railKind ? { railKind } : {}), slot },
           geometry: { type: 'LineString', coordinates: points.map((p) => toLonLat(p, sheet.zoom)) } });
         if (!reference.has(route)) reference.set(route, []);
         reference.get(route).push({ points, moved });

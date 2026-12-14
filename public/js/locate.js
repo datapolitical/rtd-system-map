@@ -69,13 +69,19 @@ export function keyBottomAnchor({ tipVisible = false, locateTop = null, statusTo
   if (tipVisible && Number.isFinite(tipTop)) tops.push(tipTop);
   return Math.min(...tops);
 }
+export const isStandalone = () => {
+  try { return Boolean(globalThis.matchMedia?.('(display-mode: standalone)')?.matches || globalThis.navigator?.standalone === true); } catch { return false; }
+};
 export const appleMobile = () => {
   try {
     const ua = globalThis.navigator?.userAgent ?? '';
     const ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && (globalThis.navigator?.maxTouchPoints ?? 0) > 1);
-    const standalone = globalThis.matchMedia?.('(display-mode: standalone)')?.matches || globalThis.navigator?.standalone === true;
-    return Boolean(ios && !/CriOS|FxiOS|EdgiOS/.test(ua) && (/Safari/i.test(ua) || standalone));
+    return Boolean(ios && !/CriOS|FxiOS|EdgiOS/.test(ua) && (/Safari/i.test(ua) || isStandalone()));
   } catch { return false; }
+};
+/** #533: feature-detect Chrome's <geolocation> element; never browser-sniff. */
+export const supportsGeolocationElement = (win = globalThis) => {
+  try { return 'HTMLGeolocationElement' in win; } catch { return false; }
 };
 /** The rider's dot and its white halo are the top two layers, always (#467): over every marker, pointer, line, name, stop letter
  * and alert mark. Layers other modules add later (Live's alert marks, a drawing added after load) would cover them, so whoever adds
@@ -90,20 +96,32 @@ export function raiseDot(map) {
   } catch { /* a style change in flight: the next add raises them again */ }
 }
 
-export function initLocate(map, { onFix = null, button, offButton = null, status = null, statusMs = 6000, tip = null, tipClose = null, isAppleMobile, geolocation, permissions, storage, doc } = {}) {
+export function initLocate(map, { onFix = null, button, offButton = null, status = null, statusMs = 6000, tip = null, tipClose = null, isAppleMobile, isStandalone: standaloneFn, geolocation, permissions, storage, doc, createRecovery = null, recoveryHost = null } = {}) {
   const store = storage ?? (() => { try { return globalThis.localStorage; } catch { return null; } })();
   const remember = (on) => { try { store?.setItem(CHOICE_KEY, on ? 'on' : 'off'); } catch {} };
   const rememberedOn = () => { try { return store?.getItem(CHOICE_KEY) === 'on'; } catch { return false; } };
   const TIP_KEY = 'rtd-locate-tip';
+  const TAPS_KEY = 'rtd-locate-taps';
   const tipSeen = () => { try { return store?.getItem(TIP_KEY) === 'seen'; } catch { return false; } };
+  const tapCount = () => { try { return Number(store?.getItem(TAPS_KEY)) || 0; } catch { return 0; } };
   const hideTip = () => { if (tip) tip.hidden = true; };
+  const markTipSeen = () => { try { store?.setItem(TIP_KEY, 'seen'); } catch {} };
+  const apple = () => { try { return isAppleMobile ? isAppleMobile() : appleMobile(); } catch { return false; } };
+  const standaloneMode = () => { try { return standaloneFn ? standaloneFn() : isStandalone(); } catch { return false; } };
+  let tapCounted = false;
   const maybeShowTip = () => {
     if (!tip || tipSeen()) return;
-    if (!(isAppleMobile ? isAppleMobile() : appleMobile())) return;
-    try { store?.setItem(TIP_KEY, 'seen'); } catch {} // once ever, even if never dismissed
-    tip.hidden = false;
+    if ((doc ?? globalThis.document)?.documentElement?.classList?.contains('go')) return; // #522 defer in Go, not seen
+    if (!apple()) return;
+    if (tapCount() < 2) return; // #531: only once Safari has asked again (second tap-visit)
+    // #531 standalone home-screen app has no address bar: swap to text true there.
+    try {
+      const sa = tip.querySelector?.('[data-standalone]'), sf = tip.querySelector?.('[data-safari]');
+      if (sa && sf) { const st = standaloneMode(); sa.hidden = !st; sf.hidden = st; }
+    } catch {}
+    tip.hidden = false; // seen only on dismiss/pagehide below, not at show time
   };
-  tipClose?.addEventListener?.('click', () => { try { store?.setItem(TIP_KEY, 'seen'); } catch {} hideTip(); });
+  tipClose?.addEventListener?.('click', () => { markTipSeen(); hideTip(); });
   const geo = () => geolocation ?? globalThis.navigator?.geolocation;
   const perms = () => permissions ?? globalThis.navigator?.permissions;
   let data = null, active = false, suppressClick = false, timer = null, watchId = null, lastCentre = null;
@@ -125,6 +143,35 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
     button.setAttribute('aria-label', active ? 'My location shown. Press to centre again. Use Turn off my location, or long press, to turn off' : 'Show my location');
     if (offButton) offButton.hidden = !active;
   };
+  // #533 recovery via <geolocation> (Chrome 144+), feature-detected only.
+  let recoveryEl = null, recoveryTried = false;
+  const hideRecovery = () => { if (recoveryEl) recoveryEl.hidden = true; };
+  const ensureRecovery = () => {
+    if (recoveryEl || recoveryTried) return recoveryEl;
+    recoveryTried = true;
+    try {
+      const make = createRecovery ?? (() => {
+        if (!supportsGeolocationElement()) return null;
+        const d = doc ?? globalThis.document; if (!d?.createElement) return null;
+        const el = d.createElement('geolocation'); el.id = 'locate-recovery';
+        el.setAttribute?.('watch', ''); el.setAttribute?.('accuracymode', 'precise');
+        el.textContent = 'Turn location back on';
+        return el;
+      });
+      recoveryEl = make?.() ?? null;
+      if (recoveryEl) {
+        recoveryEl.hidden = true;
+        recoveryEl.addEventListener?.('location', (e) => {
+          const el = e?.target ?? recoveryEl; const pos = el.position ?? e?.position;
+          if (pos?.coords) { if (!choiceWritten) { remember(true); choiceWritten = true; } hideRecovery(); onPos(pos, true); }
+          else say('Location permission denied. The map is unchanged.');
+        });
+        (recoveryHost ?? button?.parentNode)?.appendChild?.(recoveryEl);
+      }
+    } catch { recoveryEl = null; }
+    return recoveryEl;
+  };
+  const maybeShowRecovery = () => { const el = ensureRecovery(); if (el) el.hidden = false; };
   const firstLabelId = () => { try { return map.getStyle?.()?.layers?.find((l) => l.type === 'symbol')?.id; } catch { return undefined; } };
   const ensure = () => {
     if (!map.getSource('my-location')) map.addSource('my-location', { type: 'geojson', data: data ?? locateData({ longitude: 0, latitude: 0 }) });
@@ -154,7 +201,7 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
     if (map.getSource('my-location')) map.getSource('my-location').setData(data); else ensure();
     setButton();
     if (!welcomed) { welcomed = true; say('You are shown as the blue dot.'); } // transient: later fixes must not restart its timer (M3)
-    maybeShowTip();
+    maybeShowTip(); hideRecovery();
     lastCentre = [longitude, latitude];
     onFix?.(); // Go (#400) reads lastCentre; the fix itself goes nowhere else
     // Centre once per activation (S2): later fixes only move the dot, so the
@@ -168,12 +215,14 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
     startFailed = true; // may fire synchronously, before watchPosition returns its id
     const denied = err?.code === 1;
     deactivate(denied ? 'Location permission denied. The map is unchanged.' : 'Location is unavailable right now. The map is unchanged.');
+    if (denied) maybeShowRecovery();
   };
   // The one watch for this activation. Re-tapping never starts another.
   const startWatch = (centre = true) => {
     const g = geo();
     if (!g?.watchPosition) { say('Location is not available in this browser.'); return; }
     if (watchId !== null) { if (centre && lastCentre && !centredOnce && map.easeTo) { centredOnce = true; centredCentre = [...lastCentre]; map.easeTo({ center: lastCentre, ...centreExtra }, { locate: true }); centreExtra = {}; } return; }
+    if (centre && watchId === null && !tapCounted && apple()) { tapCounted = true; try { store?.setItem(TAPS_KEY, String(tapCount() + 1)); } catch {} }
     if (centre) { centredOnce = false; welcomed = false; } // explicit start only: a suspend/resume restart must not re-centre or re-say the pill (review minor 3)
     startFailed = false;
     const id = g.watchPosition(
@@ -201,12 +250,12 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
     // explicit 'denied' turns locate off on return. granted/prompt/unknown all
     // restart: this rider had it on with a live fix this page load, and
     // restarting a watch never prompts (permission was already granted to run).
-    if (state === 'denied') { active = false; choiceWritten = false; data = null; lastCentre = null; centredCentre = null; welcomed = false; centredOnce = false; remember(false); clearLayers(); setButton(); }
+    if (state === 'denied') { active = false; choiceWritten = false; data = null; lastCentre = null; centredCentre = null; welcomed = false; centredOnce = false; remember(false); clearLayers(); setButton(); maybeShowRecovery(); }
     else startWatch(false);
   };
   const docEl = doc ?? globalThis.document;
   docEl?.addEventListener?.('visibilitychange', () => { if (docEl.hidden) suspend(); else void resume(); });
-  docEl?.addEventListener?.('pagehide', suspend);
+  docEl?.addEventListener?.('pagehide', () => { if (tip && !tip.hidden) markTipSeen(); suspend(); });
   docEl?.addEventListener?.('pageshow', () => { void resume(); });
   // On load: only auto-start when the rider left it on AND permission already
   // reads granted. 'prompt' (incl. iOS Safari, which reports prompt on a fresh
@@ -216,6 +265,7 @@ export function initLocate(map, { onFix = null, button, offButton = null, status
     let state = null;
     try { state = (await perms()?.query?.({ name: 'geolocation' }))?.state ?? null; } catch { state = null; }
     if (state === 'granted') startWatch(false);
+    else if (state === 'denied') maybeShowRecovery();
   })();
   button.addEventListener('click', () => {
     if (suppressClick) { suppressClick = false; return; }

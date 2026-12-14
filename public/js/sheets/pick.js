@@ -9,6 +9,12 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&
 /** The routes in a drawn list: "0, 1, 15L" or a stacked "15L,\n19" -> ['0', '1', '15L', '19']. */
 export const routeList = (text) => String(text ?? '').split(/,\s*/).map((r) => r.trim()).filter(Boolean);
 const railTitle = (routes) => routes.length === 1 ? `${routes[0]} Line` : `${routes.slice(0, -1).join(', ')} and ${routes.at(-1)} Lines`;
+/** What a picked rail line is called by family (#507): 'Commuter rail' / 'Light rail' when every picked line is that kind, else 'Rail'. Kind comes from GTFS route_type at build time (railKind on the feature / directory entry). */
+const railNote = (items) => {
+  const kinds = new Set((Array.isArray(items) ? items : [items]).map((x) => typeof x === 'string' ? null : x?.railKind || (x?.square ? 'commuter' : null)).filter(Boolean));
+  if (kinds.size === 1) return kinds.has('commuter') ? 'Commuter rail' : 'Light rail';
+  return 'Rail';
+};
 
 /**
  * The drawing on screen already knows which buses use each street. If a picked bus's separate
@@ -29,8 +35,8 @@ export function busFallback(map, picked, drawing) {
  */
 export function pickFrom({ station, letter, rail = [], stop, label, bus } = {}) {
   if (station) return { title: esc(station.name), note: 'Rail station', rail: String(station.lines ?? '').split(' ').filter(Boolean) };
-  if (letter) return { title: esc(railTitle([letter.route])), note: 'Rail', rail: [letter.route] };
-  if (rail.length) return { title: esc(railTitle(rail.map((r) => r.route))), note: 'Rail', rail: rail.map((r) => r.route) };
+  if (letter) return { title: esc(railTitle([letter.route])), note: railNote(letter), rail: [letter.route] };
+  if (rail.length) return { title: esc(railTitle(rail.map((r) => r.route))), note: railNote(rail), rail: rail.map((r) => r.route) };
   if (stop) return { title: esc(stop.name), note: ['Bus stop', stop.heading].filter(Boolean).join(' · '), bus: stop.routes };
   // A list giving separated lines by their common name means the routes it carries.
   const named = label && (label.routes ?? label.label);
@@ -47,7 +53,7 @@ export function pickFrom({ station, letter, rail = [], stop, label, bus } = {}) 
  * number gives, so a shared link shows what its sender saw. `{ title, note, rail | bus }`.
  */
 export function pickCard({ mode, route } = {}, r = null) {
-  const base = mode === 'rail' ? { title: esc(railTitle([route])), note: 'Rail', rail: [route] } : mode === 'bus' ? { title: 'Route', note: 'Bus', bus: route } : null;
+  const base = mode === 'rail' ? { title: esc(railTitle([route])), note: railNote(r ?? {}), rail: [route] } : mode === 'bus' ? { title: 'Route', note: 'Bus', bus: route } : null;
   if (!base || !r) return base;
   // With the route's entry in RTD's directory, the card says what the route is in one or two
   // lines: its chip and RTD's name for it, then its two ends and how often it runs.

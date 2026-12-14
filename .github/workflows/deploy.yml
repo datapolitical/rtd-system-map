@@ -40,6 +40,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Refuse before building anything: past 20,000 files Cloudflare Pages
+      # rejects the deploy (PR #530 reached 36,048; #551). The count needs
+      # no dependencies and no built data, so it runs before `npm ci`.
+      - name: Count the files the deploy would publish
+        run: node scripts/file-count.mjs
       - run: npm ci
       - name: Build the data (not in git)
         run: npm run build:data

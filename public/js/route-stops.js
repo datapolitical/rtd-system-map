@@ -1,6 +1,16 @@
 // Selectable stops for one highlighted line. Network membership and positions are built data.
 const collection = (features) => ({ type: 'FeatureCollection', features });
 const words = (text) => String(text ?? '').split(/[\s,]+/).filter(Boolean);
+const RADII = [[9, 2.5], [14, 4], [16, 4.5]];
+export const ROUTE_STOP_STROKE = 1.5;
+/** The renderer's radius, also used when reserving room for selected-stop lettering. */
+export function routeStopRadius(zoom) {
+  for (let i = 1; i < RADII.length; i++) {
+    const [lo, a] = RADII[i - 1], [hi, b] = RADII[i];
+    if (zoom <= hi) return a + (b - a) * Math.max(0, (zoom - lo) / (hi - lo));
+  }
+  return RADII.at(-1)[1];
+}
 
 /** Bus marks use the closest drawing's placed points; rail stations keep their built identity. */
 export function selectableStops(drawing, stations, stops, routes) {
@@ -61,7 +71,7 @@ export function markCenter(feature) {
 
 export function routeStopLayers(palette) {
   return [{ id: 'route-stops', type: 'circle', source: 'route-stops', paint: {
-    'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2.5, 14, 4, 16, 4.5],
-    'circle-color': palette.ground, 'circle-stroke-color': palette.pick, 'circle-stroke-width': 1.5,
+    'circle-radius': ['interpolate', ['linear'], ['zoom'], ...RADII.flat()],
+    'circle-color': palette.ground, 'circle-stroke-color': palette.pick, 'circle-stroke-width': ROUTE_STOP_STROKE,
   } }];
 }

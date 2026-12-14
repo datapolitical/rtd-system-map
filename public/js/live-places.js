@@ -51,11 +51,16 @@ export function nameLayerIds(style) {
  * Sets `off` ([x, y] px for the icon) and `toff` (the tag's offset in ems) and `hide` on each alert
  * mark in view; returns how many changed. A mark outside the view keeps what it had.
  */
+export const VEHICLE_LAYERS = ['live-trains', 'live-buses', 'live-go-pill', 'live-train-dots', 'live-bus-dots', 'live-bus-dot-headings'];
 export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10, layers = nameLayerIds(map.getStyle?.()) } = {}) {
   const c = map.getCanvas?.();
   if (!c || !map.project || !map.queryRenderedFeatures) return 0;
   const W = c.clientWidth, H = c.clientHeight;
-  const hits = (b) => { const ids = layers.filter((id) => !map.getLayer || map.getLayer(id)); return ids.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers: ids }).length > 0; };
+  // Vehicle capsules carry their route letter, so an alert mark on one hides that letter (#366:
+  // X marks over train letters at Union). Marks step off vehicles as they step off names; the
+  // vehicle itself never moves (Principle 1). Scoped to marks only, never to the map at large.
+  const allLayers = [...new Set([...layers, ...VEHICLE_LAYERS])];
+  const hits = (b) => { const ids = allLayers.filter((id) => !map.getLayer || map.getLayer(id)); return ids.length > 0 && map.queryRenderedFeatures([[b[0], b[1]], [b[2], b[3]]], { layers: ids }).length > 0; };
   let changed = 0;
   const taken = []; // boxes the marks before this one took, so marks never sit on each other
   for (const f of features) {

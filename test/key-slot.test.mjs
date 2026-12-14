@@ -5,10 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  isKeyNameLayer, isKeyAlertLayer, isKeyRouteLayer, isKeyLetterLayer, keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds,
-  distinctCount, slotScore, compareSlotScores, chooseSlot, coversProtected,
+  isKeyNameLayer, isKeyAlertLayer, isKeyRouteLayer, isKeyLetterLayer, isKeyShieldLayer, keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds,
+  distinctCount, slotScore, compareSlotScores, chooseSlot, coversProtected, isGroupMarkerLayer, groupMarkerLayerIds, markerLayersLive, markerLiveFromZoom,
   stationNameShown, stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries,
-  boxesIntersect, obbIntersectsRect, nameIdentity, routeIdentity, letterIdentity, countLetters, countRouteLists,
+  boxesIntersect, obbIntersectsRect, nameIdentity, routeIdentity, letterIdentity, countLetters, countRouteLists, shieldIdentity, countShields,
 } from '../public/js/sheets/key-slot.js';
 
 const layer = (id, type = 'symbol', extra = {}) => ({ id, type, layout: {}, ...extra });
@@ -38,6 +38,35 @@ test("Live alert marks count, vehicles and Go markers do not move for the key", 
   assert.deepEqual(keyAlertLayerIds(layers), ['live-alert-closed', 'live-alert-elevator', 'live-alert-routes-3', 'live-alert-routes-place-3']);
   assert.ok(isKeyAlertLayer(layer('live-alert-closed')));
   assert.ok(!isKeyAlertLayer(layer('live-buses')));
+});
+
+test('the stop-group key shows only while its letter markers are live at this zoom (#521)', () => {
+  // Bands as style.js sets them for the marker layers: street squares from the
+  // drawing at zoom 14, stop letters from zoom 16 (fixtures mirror those bands;
+  // the rule reads them off the layers, no zoom repeated in key-slot.js/main.js).
+  const layers = [
+    layer('group-stop-3', 'symbol', { minzoom: 14, maxzoom: 15 }),
+    layer('group-stop-3.5', 'symbol', { minzoom: 15, maxzoom: 16 }),
+    layer('stop-letter-4', 'symbol', { minzoom: 16, maxzoom: 24 }),
+    layer('bus-number-2.5', 'symbol', { minzoom: 13, maxzoom: 14 }),
+  ];
+  assert.deepEqual(groupMarkerLayerIds(layers), ['group-stop-3', 'group-stop-3.5', 'stop-letter-4']);
+  assert.ok(isGroupMarkerLayer(layers[0]));
+  assert.equal(markerLayersLive(layers, 13), false, 'z13: key data exists but no X/Y/Z squares are drawn');
+  assert.equal(markerLayersLive(layers, 13.9), false);
+  assert.equal(markerLayersLive(layers, 14), true, 'z14: the street squares appear');
+  assert.equal(markerLayersLive(layers, 15.5), true);
+  assert.equal(markerLayersLive(layers, 16), true, 'z16: stop letters take over');
+  assert.equal(markerLayersLive([], 16), false);
+  assert.equal(markerLayersLive([layer('group-stop-3', 'symbol', { minzoom: 14, layout: { visibility: 'none' } })], 15), false);
+  assert.equal(markerLiveFromZoom(layers), 14, 'the threshold is the first marker band\'s own minzoom');
+  assert.equal(markerLiveFromZoom([]), null);
+  const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  assert.match(main, /markerLiveFromZoom\(sheetStyle\(theme\(\), stations, colors/, 'the threshold comes from the built style, before mapStyle widens its bands');
+  assert.doesNotMatch(main, /markerLayersLive\(map\.getStyle/, 'the live style\'s widened bands would always read live (job 538 pictures)');
+  assert.match(main, /!keyMarkersLive\(\)\) return keyShown\(false\)/, 'placeKey hides the key below the marker threshold');
+  const style = fs.readFileSync(new URL('../public/js/sheets/style.js', import.meta.url), 'utf8');
+  assert.match(style, /if \(n >= 3\) \{\s*\n\s*\/\/ A lettered stop's letter on its street/, 'no street-square layer before the drawing that draws squares');
 });
 
 test('one drawn name or mark counted once, however many tiles the query came from', () => {
@@ -83,7 +112,7 @@ test('a settled corner covering a name or a mark is not kept', () => {
 
 test('main.js scores corners with names and alert marks, as actually drawn', () => {
   const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
-  assert.match(main, /from '\.\/key-slot\.js'/, 'the corner scoring lives in key-slot.js');
+  assert.match(main, /import\('\.\/key-slot\.js'\)/, 'the corner scoring lives in key-slot.js (loaded dynamically after sheetsready)');
   assert.match(main, /keyNameLayerIds\(/, 'place and station names join the count');
   assert.match(main, /keyAlertLayerIds\(/, 'Live alert marks join the count');
   assert.match(main, /coversProtected\(scores/, 'a corner the map has slid a name or mark under is given up on settling');
@@ -234,6 +263,32 @@ test('rail letters are a protected tier of their own, as drawn', () => {
   assert.equal(coversProtected({ names: 0, marks: 0, letters: 1 }), true, 'a settled corner over a letter is re-chosen');
 });
 
+test('express shields count in corner scoring, below route lists (#502)', () => {
+  const layers = [
+    layer('express-shield-3'), layer('express-shield-2.5'),
+    layer('bus-number-3'), layer('name-3'), layer('letter-3'),
+    layer('express-shield-3', 'symbol', { layout: { visibility: 'none' } }),
+  ];
+  assert.deepEqual(keyShieldLayerIds(layers), ['express-shield-3', 'express-shield-2.5']);
+  assert.ok(isKeyShieldLayer(layer('express-shield-3')));
+  assert.ok(!isKeyShieldLayer(layer('express-3')));
+  const ff = { layer: { id: 'express-shield-3' }, properties: { shield: 'FF', kind: 'bus' }, geometry: { type: 'LineString', coordinates: [[0, 0], [10, 10]] } };
+  const lx = { layer: { id: 'express-shield-3' }, properties: { shield: 'LX', kind: 'bus' }, geometry: { type: 'LineString', coordinates: [[20, 20], [30, 30]] } };
+  assert.equal(countShields([ff, { ...ff }, lx]), 2, 'one shield from two tiles is one shield; another street is another');
+  assert.equal(shieldIdentity(ff), shieldIdentity({ ...ff }));
+  const clearBusy = slotScore({ network: 999, names: 0, marks: 0, letters: 0, shields: 0, routes: 0 });
+  const shieldOnly = slotScore({ network: 0, names: 0, marks: 0, letters: 0, shields: 1, routes: 0 });
+  assert.ok(compareSlotScores(clearBusy, shieldOnly) < 0, 'covering an express shield loses to covering none, however much network');
+  const routeOnly = slotScore({ network: 0, names: 0, marks: 0, letters: 0, shields: 0, routes: 1 });
+  assert.ok(compareSlotScores(routeOnly, shieldOnly) > 0, 'a route list outranks a shield (#502 Union gate: the only shield-free corner cut the 38/120X list, which names the same routes)');
+  assert.equal(coversProtected({ names: 0, marks: 0, letters: 0, shields: 1 }), true, 'a settled corner over a shield is re-chosen');
+  const scores = {
+    'top-left': { names: 0, marks: 0, letters: 0, shields: countShields([ff]), routes: 0, network: 5 },
+    'bottom-left': { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 50 },
+  };
+  assert.equal(chooseSlot(['top-left', 'bottom-left'], (s) => scores[s]), 'bottom-left', 'the shield-free corner wins over the busier one');
+});
+
 test('hall and landmark names count from their source points, clear air included', () => {
   const at = () => ({ x: 150, y: 160 });
   const halls = hallEntries([{ properties: { text: 'Civic Center', r: 10 }, geometry: { type: 'Point', coordinates: [0, 0] } }], at, 11);
@@ -250,6 +305,8 @@ test('main.js scores corners from source boxes (hidden names count) plus rendere
   }
   assert.match(main, /keyLetterLayerIds\(/, 'rail letters join the count, as drawn');
   assert.match(main, /countLetters\(map\.queryRenderedFeatures/, 'letters are counted from rendered features');
+  assert.match(main, /keyShieldLayerIds\(/, 'express shields join the count (#502)');
+  assert.match(main, /countShields\(map\.queryRenderedFeatures/, 'shields are counted from rendered features, as drawn');
   assert.match(main, /countRouteLists\(routeIds\.length \? map\.queryRenderedFeatures/, 'route lists are counted from rendered features first');
   assert.ok(!main.includes('polylineIntersectsRect'), 'no padded street run scores a corner any more (gate 484)');
   assert.match(main, /querySourceFeatures\(source,/, 'station/hall/route boxes come from source features, not the rendered frame');

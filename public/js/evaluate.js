@@ -30,6 +30,10 @@ export function evaluate(expr, { zoom = 0, props = {}, state = {} } = {}) {
         if (v != null) return v;
       }
       return null;
+    case 'to-boolean': {
+      const v = ev(args[0]);
+      return typeof v === 'boolean' ? v : v == null ? false : Boolean(v);
+    }
     case 'boolean': {
       const v = ev(args[0]);
       return typeof v === 'boolean' ? v : args.length > 1 ? ev(args[1]) : Boolean(v);

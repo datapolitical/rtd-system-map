@@ -7,7 +7,7 @@
 // It is not written to the address, history or storage, and no request carries it: the stops the
 // relay is asked about come from the map's centre rounded to ~1 km (go.js watchedStops), the
 // same thing the map's tile requests already show.
-import { bubbles, restVehicles, sizeMarkers, bubbleData, markerOrder, stopGrid, nearestStopsIn, watchedStops, alertsNear, distanceM, goList, goLine } from './go.js';
+import { bubbles, restVehicles, sizeMarkers, bubbleData, markerOrder, stopGrid, nearestStopsIn, watchedStops, alertsNear, distanceM, goList, goLine, riderStop } from './go.js';
 
 const ZOOM = 14.5;
 const MIN_ZOOM = 13; // the furthest out Go zooms on its own to bring the vehicles into view
@@ -76,7 +76,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
       line.classList.add('sr');
     }
     // Every vehicle of the feed gets a marker, the ones heading the rider's way the main one; one setData, off screen too.
-    live.go.draw(bubbleData(sizeMarkers([...order, ...restVehicles({ vehicles, taken: new Set(order.map((b) => b.id)) })])));
+    live.go.draw(bubbleData(sizeMarkers([...order, ...restVehicles({ vehicles, taken: new Set(order.map((b) => b.id)) })], riderStop(near)))); // gold ring only at one clear stop (#535)
   }
 
   // Called at the end of every Live refresh (every 5 s, and on each feed message): only what really changed is worked out again.
@@ -171,7 +171,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     if ((live.go.version() > 0 && !waiting) || Date.now() - entry.since > ENTRY_WAIT_MS) commit();
   }
   function commit() {
-    const { ask } = entry;
+    const { ask, rider } = entry;
     entry = null; clearTimeout(entryPoll);
     const { top, bottom, box, ok } = clear();
     const padding = ok ? { top, bottom, left: 0, right: 0 } : undefined;
@@ -184,7 +184,12 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     }
     const extra = { ...(zoom != null ? { zoom } : {}), ...(padding ? { padding } : {}) };
     if (!Object.keys(extra).length) return;
-    if (zoom != null && locate.active && locate.lastCentre) locate.start(extra);
+    // #522: the rider's first fix may arrive after this entry move (the permission
+    // prompt is answered, then GPS resolves — routinely slower than ENTRY_WAIT_MS
+    // on iOS Safari). Going through locate.start even with no fix yet clears its
+    // hold and arms this zoom, so the late fix itself centres and zooms on the
+    // rider. Denied/unavailable keeps the plain move to the map centre instead.
+    if (zoom != null && rider && !locate.denied) locate.start(extra);
     else map.easeTo(extra, { locate: true });
   }
 

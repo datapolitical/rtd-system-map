@@ -5,7 +5,7 @@ import { liveStatus, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, O
 import { placeNumbers } from './live-numbers.js';
 import { settleMarks, nameLayerIds } from './live-places.js';
 import { trackIndex } from './track.js';
-import { PALETTES, railInk } from './sheets/style.js';
+import { PALETTES, railInk, DRAWINGS } from './sheets/style.js';
 import { tierOrder, tipFor } from './go.js';
 import { decorateVehicles, capsuleImage, dotImage, tipImage, readableFill, inkOn, shortRoute, FONT_CHECK, TIP_IMAGE, LIVE_TEXT, DOT, DOT_TIP, dotTipOffset } from './live-markers.js';
 import { vehicle } from './realtime.js';
@@ -20,16 +20,19 @@ import { applyBadges, clearBadges, DEFAULT_TREATMENT } from './live-badges.js';
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const offOpacity = ['case', ['boolean', ['get', 'off'], false], OFF_TRACK_OPACITY, 1];
 export const GO_SOURCE = 'live-go';
+/** Each drawing's zoom band, from DRAWINGS itself: a style read back from the running map has lost
+ * them (the handoff gates sheet layers by rewriting minzoom), and full-range alert copies stack (#447). */
+export const drawingBands = new Map(DRAWINGS.map((d, i) => [d.id, [i ? d.zoom : 0, DRAWINGS[i + 1]?.zoom ?? 24]]));
 /** From this zoom in, Go's markers draw every vehicle (a style zoom range, never code run on a pan); below it Live's own small marks
  * stay on, faded (Smooth in use, #469). One number, read by both sides of the hand-over. */
 export const GO_FROM = 12.5;
 /** Go (#400): the vehicles heading toward the rider are drawn as compact coloured markers: the route number inside and
  * a pointer on the side it is heading. Times and distances are in Go's list, never beside a marker (Chris, 2026-12-11).
  * How a marker looks is all here (goLayers, pillImage, tipImage), so another marker design swaps in at one place. */
-export function goLayers() {
+export function goLayers(go = false) {
   // The marker and its pointer always draw (allow-overlap), at the vehicle's true place, and sit ABOVE the map's names and badges.
-  // A marker's body takes part in label placement (icon-ignore-placement false), so a name or badge that would sit under one yields
-  // (drops) while the marker is never moved or hidden: only text gives way (Chris, 2026-12-11; Principles 1 and 4). Secondary
+  // Go-only experiment (#496, Chris 2026-12-13): vehicles do not reserve name space. A vehicle can cover its own stop's name;
+  // its reported position and heading remain exact (Principle 1). Live keeps its existing name placement. Secondary
   // markers (not heading the rider's way) are smaller, not fainter, so every marker reads at full colour. The number's size (`size`)
   // and the pointer's (`tip`) come with each point (go.js bubbleData); the capsules shrink a little when the map is zoomed out.
   const draw = { 'icon-allow-overlap': true, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
@@ -37,7 +40,7 @@ export function goLayers() {
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'bearing'],
       layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'pill'],
-      layout: { ...draw, 'icon-ignore-placement': false, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) } }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
+      layout: { ...draw, 'icon-ignore-placement': go, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) } }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
   ];
 }
 // The marker's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
@@ -61,11 +64,11 @@ export function vehicleLayers() {
       'icon-rotate': ['case', ['has', 'dotHeading'], ['get', 'bearing'], 0], 'icon-rotation-alignment': 'map', 'icon-size': scaled(BUS_DOT_RAMP, 1) },
     paint: { 'icon-opacity': offOpacity } });
   // A train's round body keeps its separate pointer below its capsule threshold.
-  const dotTip = (id, mode, r, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'dot'),
+  const dotTip = (id, mode, r, ramp, extra) => base(id, { ...extra, filter: ['all', hasMode(mode, 'dot'), ['==', ['get', 'headingKnown'], true]],
     layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': dotTipOffset(r), 'icon-size': scaled(ramp, DOT_TIP) },
     paint: { 'icon-opacity': offOpacity } });
   // The pointer of a capsule: per-point scale and offset (tipFor, from the capsule's own measured size); `ramp` shrinks both together.
-  const capTip = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
+  const capTip = (id, mode, ramp, extra) => base(id, { ...extra, filter: ['all', hasMode(mode, 'pill'), ['==', ['get', 'headingKnown'], true]],
     layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(ramp, ['get', 'tip']) },
     paint: { 'icon-opacity': offOpacity } });
   const capsule = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
@@ -98,6 +101,11 @@ function scaledBy(ramp, value) {
   return ['interpolate', ['linear'], ['zoom'], ...ramp.flatMap(([z, k]) => [z, ['*', value, k]])];
 }
 const scaled = (ramp, base) => (ramp.length === 1 ? base : ['interpolate', ['linear'], ['zoom'], ...ramp.flatMap(([z, k]) => [z, base * k])]);
+/** Live draws alert marks at this share of their original size, faded alike (#447); Go raises them only
+ * to GO_ALERT_CAP — somewhat more noticeable than in Live, never overpowering in any mode (Chris, 2026-12-13). */
+export const LIVE_ALERT_CAP = 0.62;
+export const GO_ALERT_CAP = 0.8;
+export const GO_ALERT_OPACITY = 0.85;
 /** Alert marks (Live 2b): a warning badge on a line, an X over a closed stop/station, an elevator badge. */
 export const underLabels = (layer) => layer.id === 'live-alert-routes';
 export const LIGHT_FADE = 0.4, DARK_FADE = 0.78;
@@ -116,15 +124,26 @@ export function alertLayers() {
   const placed = (home) => ['case', ['has', 'off'], ['array', 'number', 2, ['get', 'off']], ['literal', home]];
   const shown = (kind) => ['all', ['==', ['get', 'kind'], kind], ['!=', ['get', 'hide'], true]];
   const common = { 'icon-allow-overlap': false, 'icon-ignore-placement': false, 'icon-size': 1 };
+  // In Live an alert mark is secondary to the vehicles and the lines at every zoom (#447, Principle 5;
+  // Chris 2026-12-13): capped at LIVE_ALERT_CAP of its Go size and faded, on top of the same low-zoom
+  // ramp the vehicle capsules use (about half that again at z10, reaching the cap at z14). Every alert
+  // still draws (`icon-allow-overlap` stays on) and tapping it still shows it — only size and opacity
+  // step back. In Go a rider heading for a bus needs a closed stop to shout, so Go's quiet map raises
+  // these marks a step up (GO_ALERT_CAP, still restrained) instead of fading them (quietMap, below).
+  const atZoom = (stops) => ['interpolate', ['linear'], ['zoom'], ...stops.flat()];
+  const alertOpacity = atZoom([[10, 0.5], [11, 0.55], [13, 0.6], [14, LIVE_ALERT_CAP]]);
+  const alertSize = (full) => atZoom([[10, full * LIVE_ALERT_CAP * 0.5], [11, full * LIVE_ALERT_CAP * 0.62], [13, full * LIVE_ALERT_CAP * 0.85], [14, full * LIVE_ALERT_CAP]]);
   return [
     { id: 'live-alert-routes', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: shown('route'), layout: { ...common, 'icon-image': 'live-alert', 'icon-allow-overlap': true, 'icon-offset': placed([0, 0]), 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 13, 1], 'text-optional': true, 'text-field': ['get', 'route'],
-        'text-font': ['Overpass ExtraBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9.5, 13, 11], 'text-anchor': 'left', 'text-offset': ['case', ['has', 'toff'], ['array', 'number', 2, ['get', 'toff']], ['literal', [1.1, -0.4]]], 'text-allow-overlap': false, 'text-ignore-placement': false },
-      paint: { 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
+      filter: shown('route'), layout: { ...common, 'icon-image': 'live-alert', 'icon-allow-overlap': true, 'icon-offset': placed([0, 0]), 'icon-size': alertSize(1), 'text-optional': true, 'text-field': ['get', 'route'],
+        'text-font': ['Overpass ExtraBold'], 'text-size': atZoom([[10, 8], [11, 9], [13, 10.5], [14, 11]]), 'text-anchor': 'left', 'text-offset': ['case', ['has', 'toff'], ['array', 'number', 2, ['get', 'toff']], ['literal', [1.1, -0.4]]], 'text-allow-overlap': false, 'text-ignore-placement': false },
+      paint: { 'icon-opacity': alertOpacity, 'text-opacity': alertOpacity, 'text-color': '#d97706', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } },
     { id: 'live-alert-closed', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: shown('closed'), layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.72, 'icon-offset': placed([10, -10]) } },
+      filter: shown('closed'), layout: { ...common, 'icon-image': 'live-alert-closed', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': alertSize(0.72), 'icon-offset': placed([10, -10]) },
+      paint: { 'icon-opacity': alertOpacity } },
     { id: 'live-alert-elevator', type: 'symbol', source: 'live-alerts', minzoom: TRAINS_FROM,
-      filter: shown('elevator'), layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': 0.85, 'icon-offset': placed([10, 10]) } },
+      filter: shown('elevator'), layout: { ...common, 'icon-image': 'live-alert-elevator', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': alertSize(0.85), 'icon-offset': placed([10, 10]) },
+      paint: { 'icon-opacity': alertOpacity } },
   ];
 }
 
@@ -156,9 +175,33 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   let on = false, timer = null, rest = null, noteTimer = null, unavailable = false;
   let routes = null, tracks = null, routeGroups = null, alertNames, dataRequest = null, drawnLatest = null, positions = empty(), goVehicles = [];
-  let pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
+  let priorPos = new Map(), pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
+  // A restored Live (the address's mode, turned on before the map has drawn) must not parse
+  // its data ahead of the first frame: on a return visit the service worker answers
+  // routes.geojson and every departures file at once, and parsing them on the main thread
+  // held the first render back by well over a second under throttling. Live still turns on
+  // — and its feed still starts — at once; only this data work waits, for the first render
+  // (sheetsready) and then idle time with a short bound, so the same vehicles and tiers
+  // arrive, moments later. The departures follow the routes (toggle): started together,
+  // their 257 parses queue ahead of the one routes parse the vehicles wait on. A tap
+  // after the map has drawn starts at once, as before.
+  function afterFirstRender(start) {
+    if (typeof window === 'undefined' || window.sheetsReady || typeof window.addEventListener !== 'function') return start();
+    let fired = false, fallback = null;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      clearTimeout(fallback);
+      window.removeEventListener?.('sheetsready', fire);
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => { if (on) start(); }, { timeout: 300 });
+      else if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(() => { if (on) start(); }));
+      else if (on) start();
+    };
+    fallback = setTimeout(fire, 4000); // the map never drew (no style, no tiles): Live's data still loads
+    window.addEventListener('sheetsready', fire, { once: true });
+  }
   async function loadNow() {
     nowRequest ??= (async () => {
       const base = new URL('../data/departures/', import.meta.url);
@@ -245,14 +288,14 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     alertNames = nameLayerIds({ layers: base });
     for (const layer of alertLayers()) {
       if (!underLabels(layer)) { if (!map.getLayer(layer.id)) map.addLayer(layer); continue; }
-      for (const { before, layer: copy } of belowLabels(base, layer)) putCopy(copy, before);
+      for (const { before, layer: copy } of belowLabels(base, layer, drawingBands)) putCopy(copy, before);
     }
     nowDrawn = null; // its layers are new: the restyle is made again
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
     goVersion++; // and Go's markers name those images: Go draws them again at the refresh below
     decorate(positions); map.getSource('live-vehicles')?.setData(positions);
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
-    for (const layer of goLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer);
+    for (const layer of goLayers(goFaded)) if (!map.getLayer(layer.id)) map.addLayer(layer);
     // Drop stale per-drawing copies this install did not derive (e.g. a narrow `…-0` copy from
     // before the sheets were in): they stay in the stack and steal text placement from the wide
     // copies (#424 gate Q4 rerun, Mac job 302: failures always retained `-0` copies, passes none).
@@ -288,7 +331,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     redrawAlerts(latest);
     if (!routes || !tracks || drawnLatest === latest) return;
     drawnLatest = latest;
-    const { features: next, vehicles } = vehicleSnapshot(latest, routes, meta.live?.routes ?? {}, tracks);
+    const { features: next, vehicles } = vehicleSnapshot(latest, routes, meta.live?.routes ?? {}, tracks, console.warn, { byId: stopPoints, byName: stopNames }, priorPos);
+    priorPos = new Map(vehicles.map((v) => [v.id, { at: v.at, t: v.t }])); // this poll's reported positions are the next poll's movement baseline (#524)
     goVehicles = vehicles;
     // Vehicles jump to each new position (2026-12-09 decision); no gliding.
     // The capsule image carries its own text and ink. The retired side-number labels'
@@ -357,7 +401,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     dataRequest ??= Promise.all([
       directory().then((d) => { if (!d.routes?.length) throw new Error('No route directory'); stationPoints = new Map((d.stations ?? []).map((st) => [String(st.id), { at: st.at, name: st.name }])); return new Map(d.routes.map((r) => [r.route, r])); }),
       fetch(new URL('../data/routes.geojson', import.meta.url)).then((r) => { if (!r.ok) throw new Error('No tracks'); return r.json(); }).then((g) => { routeFeatureList = g.features ?? []; return trackIndex(g); }),
-      fetch(new URL('../data/stops.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => { stopPoints = new Map((g?.features ?? []).map((f) => [String(f.properties.id), f.geometry.coordinates])); }).catch(() => {}),
+      fetch(new URL('../data/stops.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => { stopPoints = new Map((g?.features ?? []).map((f) => [String(f.properties.id), f.geometry.coordinates]));
+        stopNames = new Map();
+        for (const f of g?.features ?? []) { const n = f.properties?.name; if (n) stopNames.set(n, [...(stopNames.get(n) ?? []), f.geometry.coordinates]); } }).catch(() => {}),
       // (Live 2b) Rail alert marks belong on the drawn station mark (platforms file), not the directory point.
       fetch(new URL('../data/platforms.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => {
         for (const f of g?.features ?? []) if (f.properties?.kind === 'mark' && f.properties.id != null && !platformMarks.has(String(f.properties.id))) platformMarks.set(String(f.properties.id), f.geometry.coordinates);
@@ -383,8 +429,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     if (on) {
       feed.pause(document.hidden);
       feed.start();
-      load();
-      loadNow().then(() => recomputeNow()).catch(() => {});
+      afterFirstRender(() => { load().then(() => loadNow()).then(() => recomputeNow()).catch(() => {}); });
       refresh();
       timer = setInterval(() => { feed.check(); refresh(); }, 5000);
     } else {
@@ -467,19 +512,19 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   // A route's capsule at a text size: the image is made when first needed (and again after a new style), its text drawn into it.
   let fontLoad = null;
-  function pillOf(route, text = shortRoute(route), size = LIVE_TEXT.bus) {
-    const key = `${route}|${size}`, known = pillFor.get(key);
+  function pillOf(route, text = shortRoute(route), size = LIVE_TEXT.bus, gold = false) {
+    const key = `${route}|${size}|${gold ? 'gold' : ''}`, known = pillFor.get(key);
     if (known && map.hasImage(known.name)) return known;
     if (typeof document !== 'undefined' && document.fonts && !document.fonts.check(FONT_CHECK)) {
       // The page's face is not in yet: draw nothing this round rather than a capsule in another face.
       fontLoad ??= document.fonts.load(FONT_CHECK).catch(() => {}).then(() => { fontLoad = null; pillFor = new Map(); goVersion++; if (on) refresh(); });
       return null;
     }
-    const fill = fillOf(route), ink = inkOn(fill), name = `cap-${theme()}-${size}-${fill.slice(1)}-${text}`;
+    const fill = fillOf(route), ink = inkOn(fill), name = `cap-${theme()}-${size}-${fill.slice(1)}-${text}${gold ? '-gold' : ''}`;
     try {
       const ratio = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 2)));
       const isRail = routes?.get(route)?.mode === 'rail';
-      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c,
+      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size, ...(gold ? { ring: '#caa116' } : {}) }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c,
         dot: `dot-${isRail ? 'r' : 'b'}-${theme()}-${fill.slice(1)}`, ...(isRail ? {} : { dotHeading: `dot-heading-${theme()}-${fill.slice(1)}` }) }; })();
       if (!map.hasImage(name)) map.addImage(name, made.c.data, { pixelRatio: made.c.pixelRatio });
       const r = isRail ? DOT.rail : DOT.bus, dotTheme = isRail ? 'light' : theme();
@@ -491,7 +536,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     } catch { return null; } // a style still loading: the next refresh draws it
   }
   const decorate = (data) => decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor);
-  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings, lettered stops and alert badges step back so
+  // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and lettered stops step back so
   // the vehicles heading their way are what the eye lands on. Paint only. It is applied when Go starts and again by install()
   // (a drawing or a style was added: its layers are new), never on a refresh; leaving Go puts each value back.
   const QUIET = 0.45;
@@ -505,10 +550,30 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     const first = v[0] === 'step' ? 2 : 4; // a step's outputs are at 2, 4, 6…; an interpolate's at 4, 6, 8…
     return v.map((x, i) => (i >= first && (i - first) % 2 === 0 ? ['*', QUIET, x] : x));
   }
+  // In Go an alert mark steps up a little, not back (#447, Chris 2026-12-13): a rider heading for a bus
+  // should notice a closed stop sooner, but the mark stays restrained — GO_ALERT_CAP of its original
+  // size at GO_ALERT_OPACITY, still secondary to the vehicles, lines and names. Live's values return after.
+  const alertProminentSize = (id) => id.includes('-closed') ? 0.72 * GO_ALERT_CAP : id.includes('-elevator') ? 0.85 * GO_ALERT_CAP
+    : ['interpolate', ['linear'], ['zoom'], 10, 0.7 * GO_ALERT_CAP, 13, GO_ALERT_CAP];
   function quietMap() {
     for (const id of map.getLayersOrder?.() ?? []) {
       const l = map.getLayer(id);
       if (!l) continue;
+      if (id.startsWith('live-alert')) {
+        const sizeKey = `${id}|icon-size@layout`, keptSize = quietWas.get(sizeKey), nowSize = l.layout?.['icon-size'];
+        const oursSize = keptSize && same(nowSize, keptSize.set);
+        if (goQuiet && !oursSize && typeof map.setLayoutProperty === 'function') {
+          const set = alertProminentSize(id); quietWas.set(sizeKey, { was: nowSize, set }); map.setLayoutProperty(id, 'icon-size', set);
+        } else if (!goQuiet && oursSize && typeof map.setLayoutProperty === 'function') map.setLayoutProperty(id, 'icon-size', keptSize.was ?? null);
+        for (const prop of ['icon-opacity', 'text-opacity']) {
+          if (l.paint?.[prop] === undefined && map.getPaintProperty?.(id, prop) === undefined) continue;
+          const key = `${id}|${prop}`, now = map.getPaintProperty(id, prop), kept = quietWas.get(key);
+          const ours = kept && same(now, kept.set);
+          if (goQuiet && !ours) { quietWas.set(key, { was: now, set: GO_ALERT_OPACITY }); map.setPaintProperty(id, prop, GO_ALERT_OPACITY); }
+          else if (!goQuiet && ours) map.setPaintProperty(id, prop, kept.was ?? null);
+        }
+        continue;
+      }
       const drawn = typeof l.source === 'string' && /^(sheet-|routes-)/.test(l.source);
       // RTD's lettered stops (X, Y, Z squares: `group-stop` and `stop-letter` of each drawing) step back with the lines (#470);
       // place and street names stay as they are.
@@ -537,15 +602,21 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (!map.getLayer(l.id)) continue;
       const { lo, hi, hidden } = goShape(l);
       map.setLayoutProperty(l.id, 'visibility', hidden ? 'none' : 'visible');
+      // Includes the small Live marks used below GO_FROM. Restore each definition's
+      // exact original when Go ends; this never runs on a position update or pan.
+      map.setLayoutProperty(l.id, 'icon-ignore-placement', goFaded ? true : l.layout['icon-ignore-placement']);
       if (!hidden) map.setLayerZoomRange(l.id, lo, hi);
       for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(l.id, prop, goFaded ? fadedOpacity() : offOpacity);
+    }
+    for (const l of goLayers()) if (map.getLayer(l.id)) {
+      map.setLayoutProperty(l.id, 'icon-ignore-placement', goFaded || l.layout['icon-ignore-placement']);
     }
   }
   // The same, as layer definitions, for a style built while Go is on (a theme change).
   const goStyled = (l) => {
     if (!goFaded) return l;
     const { lo, hi, hidden } = goShape(l);
-    return { ...l, minzoom: lo, maxzoom: hi, layout: { ...l.layout, ...(hidden ? { visibility: 'none' } : {}) },
+    return { ...l, minzoom: lo, maxzoom: hi, layout: { ...l.layout, 'icon-ignore-placement': true, ...(hidden ? { visibility: 'none' } : {}) },
       ...(l.paint?.['icon-opacity'] !== undefined ? { paint: { ...l.paint, 'icon-opacity': fadedOpacity() } } : {}) };
   };
   let goVersion = 0; // counts the feed updates drawn: Go draws once for each
@@ -562,7 +633,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       // bubbleData hands over fresh records. Decorate those in place, as Live does,
       // instead of copying every feature and property object a second time.
       for (const f of data.features) {
-        const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size);
+        const text = shortRoute(f.properties.route), size = f.properties.size, made = pillOf(f.properties.route, text, size, !!f.properties.gold);
         if (!made) continue;
         const bearing = f.properties.bearing;
         Object.assign(f.properties, { pill: made.name, text }, bearing == null ? {} : tipFor(text, bearing, size, [made.hw, made.hh]));
@@ -607,7 +678,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (!routes || !map.getSource('live-vehicles') || !map.getSource('live-alerts') || !map.getSource(GO_SOURCE)) return null;
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
         under: alertLayers().filter(underLabels).flatMap((l) => belowLabels(base, l)),
-        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers().map(goStyled), ...goLayers()] };
+        over: [...alertLayers().filter((l) => !underLabels(l)), ...vehicleLayers().map(goStyled), ...goLayers(goFaded)] };
     },
   };
 }
