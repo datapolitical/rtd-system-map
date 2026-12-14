@@ -13,8 +13,11 @@
 
 Read [DESIGN.md](DESIGN.md) before changing the map, interface, or data
 pipeline. It is the source of truth for the objective, audience, data sources,
-visual design, and milestones. If a decision changes, update DESIGN.md and add
-a line to docs/decision-log.md in the same change.
+visual design, and milestones. The design record is four documents (#68):
+[the principles](docs/principles.md) (in docs/principles.md), the specification
+(DESIGN.md itself), the decision log (docs/decision-log.md), and measurements
+(docs/measurements.md). If a decision changes, update the document it belongs
+to and add a line to docs/decision-log.md in the same change.
 
 Never write a real server or tailnet address into a committed file; the repo
 is public. Read it from `RTD_REVIEW_ORIGIN` or `RTD_SITE_URL`, or write a path
