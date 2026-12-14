@@ -1,0 +1,6 @@
+BEFORE (pre-fix representativeDates, HEAD~1) on the real built periods, reconstructed calendar (no holiday exceptions):
+build 2026-12-28 {"weekday":"2026-12-28 MT+WK","saturday":"2027-01-02 SA","sunday":"2027-01-03 SU_3883"}
+build 2026-12-30 {"weekday":"2026-12-30 MT+WK","saturday":"2027-01-02 SA","sunday":"2027-01-03 SU_3883"}
+build 2027-01-02 {"weekday":"2027-01-04 MT_3883+WK_3883","saturday":"2027-01-02 SA","sunday":"2027-01-03 SU_3883"}
+build 2027-01-03 {"weekday":"2027-01-04 MT_3883+WK_3883","saturday":"2027-01-09 SA_3883","sunday":"2027-01-03 SU_3883"}
+Dec 28/30 builds drew SU_3883 (the 2027-01-03 Sunday service) early; a Jan 2 build drew the whole new weekday. After the fix (representative-dates-real-index.txt) those builds stay on the Sep27-Jan2 services and Jan 3 builds take _3883.
