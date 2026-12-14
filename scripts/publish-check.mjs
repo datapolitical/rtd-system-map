@@ -6,11 +6,11 @@
 // about to go live is what that build made with the code going live beside it.
 //
 //   node scripts/publish-check.mjs
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DRAWINGS } from '../public/js/sheets/style.js';
-import { tileZoomProblems, pmtilesProblems } from './lib/tile-zooms.mjs';
+import { tileZoomProblems } from './lib/tile-zooms.mjs';
 import { dataCode, sheetsCode } from './lib/fingerprint.mjs';
 import { drawingFingerprint } from './sheets.mjs';
 import { groundNeeds, readPack } from './lib/basemap.mjs';
@@ -105,16 +105,7 @@ else {
 }
 // The tiles the page reads (scripts/tiles.mjs; git ignores them): each sheet, its route lines,
 // and the ground. Without them the site would upload with no map drawn.
-try {
-  const builtManifest = JSON.parse(await readFile(path.join(ROOT, 'public/tiles/archives.json'), 'utf8'));
-  const stamped = html.match(/<div id="poster"[^>]*\sdata-archives="([^"]*)"/)?.[1];
-  let stampedList = null;
-  try { stampedList = stamped ? JSON.parse(stamped.replaceAll('&quot;', '"').replaceAll('&amp;', '&')) : null; } catch { stampedList = null; }
-  if (JSON.stringify(stampedList) !== JSON.stringify(builtManifest.archives)) {
-    problems.push('the opening archive stamp in public/index.html does not match the built public/tiles/archives.json: run `node scripts/poster-build.mjs`, commit public/index.html, then `npm run deploy`');
-  }
-} catch { problems.push(...await tileZoomProblems(path.join(ROOT, 'public/tiles'))); }
-problems.push(...await pmtilesProblems(path.join(ROOT, 'public/tiles')));
+problems.push(...await tileZoomProblems(path.join(ROOT, 'public/tiles')));
 // What Cloudflare Pages takes: 20,000 files a site on its free plan (developers.cloudflare.com/pages/platform/limits).
 const count = async (dir) => (await readdir(dir, { withFileTypes: true, recursive: true })).filter((d) => d.isFile()).length;
 const files = await count(path.join(ROOT, 'public'));

@@ -31,7 +31,7 @@ const life = { install: null, actStart: null, actEnd: null, fetches: 0 };
 const ago = (t) => (t == null ? null : Math.round(t - T0));
 
 // The sheets page and what it fetches. Other pages (the classic map) are left to the network.
-const OWN = /^\/(?:|index\.html|js\/.+|vendor\/.+|tiles\/archives\.json|data\/(?:meta\.json|sheets\.json|directory\.json|live-groups\.json|programs\.json|facilities\.geojson|stops\.geojson|route-stops\.geojson|departures\/[\w-]+\.json))$/;
+const OWN = /^\/(?:|index\.html|js\/.+|vendor\/.+|data\/(?:meta\.json|sheets\.json|directory\.json|live-groups\.json|programs\.json|facilities\.geojson|stops\.geojson|route-stops\.geojson|departures\/[\w-]+\.json))$/;
 const TILE = /^\/tiles\/[\w.-]+\/\d+\/\d+\/\d+\.pbf$/;
 
 const kind = (url) => {
@@ -72,7 +72,7 @@ self.addEventListener('activate', (event) => {
   life.actStart = performance.now();
   event.waitUntil((async () => {
     const s = await state();
-    const live = new Set([STATE, RANGES, ...[s.current, s.next, s.prev].filter(Boolean).flatMap((id) => [pageName(id), tileName(id)])]);
+    const live = new Set([STATE, ...[s.current, s.next, s.prev].filter(Boolean).flatMap((id) => [pageName(id), tileName(id)])]);
     // A cache this version doesn't name is an old one's (older workers' too). Deleting a
     // generation of up to TILE_CAP tiles takes seconds on a phone, and a fresh worker's
     // activation gates the first navigation it serves, so the deletions run behind the
@@ -148,56 +148,9 @@ async function saved(event, key, k) {
   return response;
 }
 
-
-
-// PMTiles archives (#297): the loader reads archives by byte range, and a range answer can't
-// be replayed as a whole file, so the generation caches never kept them — repeat views
-// re-fetched every range and offline views drew nothing (job 592). Here each range is kept
-// under its own exact range key (the loader asks for the same header, directory and tile
-// ranges on every view), so a repeat view is answered from this cache with no network, and
-// an offline view draws what was seen. A whole-archive download was measured far slower
-// (job 583: 65 s to street level), so misses still fetch only the requested range.
-const RANGES = 'sheets-pmtiles-ranges-v1';
-let rangePuts = 0;
-async function rangeResponse(request, url) {
-  const range = request.headers.get('range') ?? '';
-  // A query parameter, not a fragment: Cache Storage ignores fragments, so ranges keyed
-  // by fragment would all collide on one entry per archive.
-  const key = `${url.href}?__range=${encodeURIComponent(range)}`;
-  const cache = await caches.open(RANGES).catch(() => null);
-  const hit = cache ? await cache.match(key).catch(() => null) : null;
-  if (hit) {
-    const bytes = await hit.arrayBuffer();
-    const m = /bytes=(\d+)-(\d*)/.exec(range);
-    const total = hit.headers.get('x-archive-size');
-    const headers = { 'accept-ranges': 'bytes', 'content-length': String(bytes.byteLength) };
-    if (m && total) headers['content-range'] = `bytes ${m[1]}-${m[2] || bytes.byteLength - 1}/${total}`;
-    return new Response(bytes, { status: range ? 206 : 200, headers });
-  }
-  const response = await fetch(request);
-  if (cache && response.status === 206) {
-    const total = /\/(\d+)$/.exec(response.headers.get('content-range') ?? '')?.[1];
-    const body = await response.clone().arrayBuffer();
-    const headers = { 'content-type': 'application/octet-stream' };
-    if (total) headers['x-archive-size'] = total;
-    await cache.put(key, new Response(body, { headers })).catch(() => {});
-    if (++rangePuts % 100 === 0) {
-      const keys = await cache.keys();
-      for (const old of keys.slice(0, Math.max(0, keys.length - 600))) await cache.delete(old).catch(() => {});
-    }
-  }
-  return response;
-}
-
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
-  const archiveUrl = new URL(request.url);
-  if (archiveUrl.origin === location.origin && archiveUrl.pathname.endsWith('.pmtiles') && request.headers.has('range')) {
-    event.respondWith(rangeResponse(request, archiveUrl));
-    return;
-  }
-  if (request.headers.has('range')) return;
+  if (request.method !== 'GET' || request.headers.has('range')) return;
   const url = new URL(request.url);
   const k = kind(url);
   if (!k) return;
