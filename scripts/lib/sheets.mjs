@@ -5224,7 +5224,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null } = {}
         // no chip stacks on another (#536).
         const rc = [row.reduce((s, x) => s + x.at[0], 0) / row.length, row.reduce((s, x) => s + x.at[1], 0) / row.length];
         let at = m.end ? [attachment.center[0] + b.at[0] - rc[0], attachment.center[1] + b.at[1] - rc[1]] : b.at;
-        if (m.end && row === place.letters && row.length) {
+        if (m.end && row.length) {
           // Centring the row on the station can put it across the name's own text, which
           // starts just past the bar (#547: the hub read "on Station"). A letter never
           // covers its name: where the centred row would, the row stays where the name
