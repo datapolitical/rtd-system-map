@@ -1,0 +1,29 @@
+{
+  "issue": 347,
+  "results": [
+    "boulder-loop-z12.5-light-before.png",
+    "boulder-loop-z12.5-light-mock-hop-frequent.png",
+    "boulder-detail-z15-light-before.png",
+    "boulder-detail-z15-light-mock-hop-frequent.png",
+    "boulder-loop-z12.5-light-mock-hop-via-colours.png",
+    "boulder-loop-z12.5-dark-before.png",
+    "boulder-loop-z12.5-dark-mock-hop-frequent.png",
+    "boulder-detail-z15-dark-before.png",
+    "boulder-detail-z15-dark-mock-hop-frequent.png",
+    "boulder-loop-z12.5-dark-mock-hop-via-colours.png"
+  ],
+  "views": [
+    {
+      "name": "boulder-loop",
+      "zoom": 12.5,
+      "lat": 40.0146,
+      "lon": -105.2675
+    },
+    {
+      "name": "boulder-detail",
+      "zoom": 15,
+      "lat": 40.0175,
+      "lon": -105.2615
+    }
+  ]
+}
