@@ -437,6 +437,14 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
   const stationInk = (color) => ['case', ['any', ['!', PICKED], atStation], color, ['!=', BUS, ''], fadeTo(color, FADE.stationNearBus), fadeTo(color, FADE.station)];
   const letterInk = byColor('ink', ['get', 'ink']);
   const cased = inks.filter((x) => x.casing);
+  // A pale line the light theme cases keeps RTD's colour; its letter disc takes the same
+  // casing as a rim, so the disc stands off the ground beside it (the line's own outline,
+  // railInk), fading with the line off a pick. A line with no casing keeps the ground as its
+  // rim, as every disc did before.
+  const badgeRim = (t) => (inks.length
+    ? ['match', ['get', 'color'], ...inks.flatMap((x) => [x.color, x.casing ? (t ? fadeTo(x.casing, t) : x.casing) : c.ground]), c.ground]
+    : c.ground);
+  const badgeCasing = unless(onRail, badgeRim(0), badgeRim(FADE.line));
   const layers = [
     { id: 'ground', type: 'background', paint: { 'background-color': c.ground } },
     { id: 'park', type: 'fill', source: 'ground', 'source-layer': 'park', paint: { 'fill-color': c.park } },
@@ -856,24 +864,24 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const isSquare = ['to-boolean', ['get', 'square']];
     if (!continuous) layer('letter-square', 'symbol', { filter: ['all', letterFilter, isSquare],
       layout: { 'icon-image': `letter-square-${discRadius}`, 'icon-size': disc / discRadius, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
-      paint: { 'icon-color': railLine, 'icon-halo-color': c.ground, 'icon-halo-width': 1.5 } });
+      paint: { 'icon-color': railLine, 'icon-halo-color': badgeCasing, 'icon-halo-width': 1.5 } });
     if (!continuous) layer('letter-disc', 'circle', { filter: ['all', letterFilter, ['!', isSquare]],
-      paint: { 'circle-radius': ['case', ['to-boolean', ['get', 'small']], small, disc], 'circle-color': railLine, 'circle-stroke-color': c.ground, 'circle-stroke-width': 1.5 } });
+      paint: { 'circle-radius': ['case', ['to-boolean', ['get', 'small']], small, disc], 'circle-color': railLine, 'circle-stroke-color': badgeCasing, 'circle-stroke-width': 1.5 } });
     layer('letter', 'symbol', { filter: letterFilter,
       layout: { 'text-field': ['get', 'route'], 'text-font': FONT.bold, 'text-size': ['case', ['to-boolean', ['get', 'small']], small * LETTER_TEXT, disc * LETTER_TEXT],
         'text-allow-overlap': true, 'text-offset': continuous ? ['get', 'em'] : [0, LETTER_LIFT],
         ...(continuous ? { 'icon-image': ['case', ['to-boolean', ['get', 'square']], `letter-square-${discRadius}`, `letter-disc-${discRadius}`], 'icon-offset': ['get', 'px'], 'icon-size': disc / discRadius, 'icon-allow-overlap': true } : {}) },
-      paint: { ...letterPaint, ...(continuous ? { 'icon-color': railLine, 'icon-halo-color': c.ground, 'icon-halo-width': 1.5 } : {}) } });
+      paint: { ...letterPaint, ...(continuous ? { 'icon-color': railLine, 'icon-halo-color': badgeCasing, 'icon-halo-width': 1.5 } : {}) } });
     // On the whole district a name's letters are held to the name in pixels (`px`, `em`: the
     // build), so they stay under it at whatever zoom the sheet rests at on this screen (#152,
     // main.js). The disc is an image the page draws (main.js, letter-disc-R), inked like the
-    // circle above, its edge of ground as the circle's stroke.
+    // circle above, its edge the line's casing (or the ground where the line has none).
     if (sheet.whole || continuous) layer('letter-chip', 'symbol', { filter: kind('letter', ['all', held, namePlace, fixedName, ['!', nameCovers]]),
       layout: { 'icon-image': ['case', ['to-boolean', ['get', 'square']], `letter-square-${chipRadius}`, `letter-disc-${chipRadius}`], 'icon-size': small / chipRadius, 'icon-offset': ['get', 'px'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
         'text-field': ['get', 'route'], 'text-font': FONT.bold, 'text-size': small * LETTER_TEXT, 'text-offset': ['get', 'em'], 'text-allow-overlap': true, 'text-ignore-placement': true },
       // A held chip belongs to the station name, as the name layer above reads: full while a bus
       // is picked (Go) or its own line is, faded only under another picked rail line (#495).
-      paint: { 'icon-color': unless(['any', onRail, ['!=', BUS, '']], lineInk, byColor('line', ['get', 'color'], FADE.line)), 'icon-halo-color': c.ground, 'icon-halo-width': 1.5, 'text-color': unless(['any', onRail, ['!=', BUS, '']], letterInk, byColor('ink', ['get', 'ink'], FADE.line)) } });
+      paint: { 'icon-color': unless(['any', onRail, ['!=', BUS, '']], lineInk, byColor('line', ['get', 'color'], FADE.line)), 'icon-halo-color': badgeCasing, 'icon-halo-width': 1.5, 'text-color': unless(['any', onRail, ['!=', BUS, '']], letterInk, byColor('ink', ['get', 'ink'], FADE.line)) } });
     // A far end named where its line goes off a phone's screen carries an arrow at the end itself
     // (`pointer`: the build), held to the name in pixels and turned toward it; the font has no
     // arrows, so the page draws it (main.js, pointer-arrow), inked as the name is.

@@ -94,7 +94,8 @@ test('citeDecision adds the decision to a finding where the map breaks one, and 
   assert.equal(citeDecision(citeDecision({ kind: 'label-covered', text: 'x.' })).text, f.text, 'twice adds it once');
 });
 
-// A badge has no casing in the style (its halo is the ground), so a pale disc is judged as drawn: the letter's ink is not an outline.
+// A badge's rim is the line's casing where the light theme gives it one, else the ground; the letter's ink is
+// not an outline, so a pale disc with a ground rim is judged as drawn.
 test('a pale badge disc is not passed on its letter ink', () => {
   const drawings = [{ drawing: '4', grounds: [{ role: 'land', hex: '#ffffff' }], lines: [], marks: [{ kind: 'badge', id: 'badge-Q', color: [240, 240, 240], halo: [255, 255, 255], ink: '#000000', alpha: 1 }] }];
   assert.equal(colourGround({ theme: 'light', drawings }).findings.filter((f) => f.target.startsWith('badge-Q~')).length, 1);
