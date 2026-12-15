@@ -1,18 +1,51 @@
-#159 full no-browser data checks — single run, all families together
-worktree: 1094/wt on branch mac/159-full-run
-base commit: 9453f7d0e2f918caa9d5dc16e884cdc0eb540e62 (9453f7d0 job 1073 wrap)
-date start: 2026-12-14 (local)
-ports: PORT=8788 LIVE_PORT=8789 (not used: no-browser run needs no servers; no servers started)
+[data-checks] truth: ok, 3 s
+[data-checks] colour: ok, 10.2 s
+truth: RTD route lines (routes.geojson) + feed shapes (download)
+real crossings between routes: 12615
+drawing 0: zoom 9.90, 160 windows, 33 findings, 3.6 s
+drawing 1: zoom 10.90, 358 windows, 36 findings, 3.2 s
+drawing 1.5: zoom 11.90, 488 windows, 67 findings, 3.3 s
+drawing 2: zoom 12.90, 406 windows, 114 findings, 3.5 s
+drawing 2.5: zoom 13.90, 330 windows, 188 findings, 5.0 s
+drawing 3: zoom 14.90, 376 windows, 255 findings, 8.4 s
+drawing 3.5: zoom 15.90, 250 windows, 132 findings, 18.6 s
+drawing 4: zoom 16.60, 375 windows, 31 findings, 29.6 s
+[data-checks] shape: ok, 84 s
+truth: RTD route lines (routes.geojson) + feed shapes (download)
+real transverse rail crossings: 48
+drawing 0: zoom 9.90, 4 findings, 1.8 s
+drawing 1: zoom 10.90, 12 findings, 2.1 s
+drawing 1.5: zoom 11.90, 21 findings, 2.9 s
+drawing 2: zoom 12.90, 60 findings, 5.1 s
+drawing 2.5: zoom 13.90, 83 findings, 10.8 s
+drawing 3: zoom 14.90, 90 findings, 23.1 s
+drawing 3.5: zoom 15.90, 141 findings, 50.0 s
+drawing 4: zoom 16.60, 192 findings, 88.2 s
+[data-checks] relations: ok, 187.7 s
+style light: 8 drawings
+style dark: 8 drawings
+steady-presence: 0
+steady-style: 0
+colour-ground: 294
+feed loaded
+truth-colour: 0
+feed-doubt: 9
+[data-checks] steady: ok, 5.6 s
+[data-checks] plants: ok, 24.3 s
+## Screen checks without a browser
 
-job-prepare: absent — package.json has no job-prepare script and scripts/job-prepare does not exist. Noted per task step 1.
-dependencies: NOT reinstalled (no npm ci/install run). node_modules present (drwxr-xr-x, not a symlink). public/data present (39 entries, sheet-0/1/1.5/2/2.5/3/3.5/4 present). qa/.scratch/screen/feed cache used by truth family if present.
-truth input note: truth family downloads/loads RTD feed zip via loadFeedZip cache (qa/.scratch/screen/feed) — no build performed.
+| family | status | faults | notes | time | peak memory |
+|---|---|--:|--:|--:|--:|
+| truth | ok | 0 | 2 | 3 s | 459 MB |
+| colour | ok | 35 | 234 | 10.2 s | 964 MB |
+| shape | ok | 40 | 1661 | 84 s | 2324 MB |
+| relations | ok | 0 | 559 | 187.7 s | 911 MB |
+| steady | ok | 0 | 301 | 5.6 s | 636 MB |
+| plants | ok | 0 | 0 | 24.3 s | 852 MB |
 
-planned command (ONE run, all families together, generous timeout, no --only, no piecewise splits):
-node qa/screen/data-checks.mjs --out qa/.scratch/screen/data-full > qa/screen/notes/full159/data-checks.log 2>&1
-(note: appending to this log after start; header above is preserved by the run? No — the run redirects > this file. Header is copied to report.md and to data-checks-header.txt if needed. To preserve, header is also written to head.txt in this folder before the run.)
-FAMILIES (qa/screen/lib/data-families.mjs): truth, colour, shape, relations, steady + plants (runs because pins name plants).
-Pins file: qa/screen/pins-data.json (24 pins d01-d24).
-Detector thresholds/rules: unchanged by this job.
+Run time 314.8 s.
 
---- run starting, output below is appended by the harness-style redirect (header preserved in head.txt) ---
+**Data pins:** 20 found, 4 clean (of 24); 0 missed, 0 raised where a pin says not here, 0 not run.
+
+[data-checks] done in 314.8 s; output in /Users/myagent/mac-jobs.noindex/1094/wt/qa/.scratch/screen/data-full
+EXIT_CODE=0
