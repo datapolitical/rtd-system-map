@@ -1,0 +1,260 @@
+{
+  "before": "http://127.0.0.1:8789",
+  "after": "http://127.0.0.1:8788",
+  "places": [
+    {
+      "routes": "402L",
+      "from": "c60",
+      "to": "c30",
+      "len": 172,
+      "at": [
+        -104.99604,
+        39.54883
+      ]
+    },
+    {
+      "routes": "59 99",
+      "from": "c30",
+      "to": "c15",
+      "len": 48,
+      "at": [
+        -105.09296,
+        39.6143
+      ]
+    },
+    {
+      "routes": "0B",
+      "from": "c30",
+      "to": "c15",
+      "len": 142,
+      "at": [
+        -104.99987,
+        39.65559
+      ]
+    },
+    {
+      "routes": "35 83D 83L 130 133 135 139",
+      "from": "c15",
+      "to": "c10",
+      "len": 49,
+      "at": [
+        -104.84705,
+        39.65743
+      ]
+    },
+    {
+      "routes": "22",
+      "from": "c30",
+      "to": "c15",
+      "len": 18,
+      "at": [
+        -104.992,
+        39.67835
+      ]
+    },
+    {
+      "routes": "11 14",
+      "from": "c15",
+      "to": "c10",
+      "len": 73,
+      "at": [
+        -104.98985,
+        39.70147
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "routes": "402L",
+      "from": "c60",
+      "to": "c30",
+      "theme": "light",
+      "phase": "before",
+      "file": "402L--104.99604_39.54883-light-before.png"
+    },
+    {
+      "routes": "402L",
+      "from": "c60",
+      "to": "c30",
+      "theme": "light",
+      "phase": "after",
+      "file": "402L--104.99604_39.54883-light-after.png"
+    },
+    {
+      "routes": "59 99",
+      "from": "c30",
+      "to": "c15",
+      "theme": "light",
+      "phase": "before",
+      "file": "59-99--105.09296_39.61430-light-before.png"
+    },
+    {
+      "routes": "59 99",
+      "from": "c30",
+      "to": "c15",
+      "theme": "light",
+      "phase": "after",
+      "file": "59-99--105.09296_39.61430-light-after.png"
+    },
+    {
+      "routes": "0B",
+      "from": "c30",
+      "to": "c15",
+      "theme": "light",
+      "phase": "before",
+      "file": "0B--104.99987_39.65559-light-before.png"
+    },
+    {
+      "routes": "0B",
+      "from": "c30",
+      "to": "c15",
+      "theme": "light",
+      "phase": "after",
+      "file": "0B--104.99987_39.65559-light-after.png"
+    },
+    {
+      "routes": "35 83D 83L 130 133 135 139",
+      "from": "c15",
+      "to": "c10",
+      "theme": "light",
+      "phase": "before",
+      "file": "35-83D-83L-130-133-135-139--104.84705_39.65743-light-before.png"
+    },
+    {
+      "routes": "35 83D 83L 130 133 135 139",
+      "from": "c15",
+      "to": "c10",
+      "theme": "light",
+      "phase": "after",
+      "file": "35-83D-83L-130-133-135-139--104.84705_39.65743-light-after.png"
+    },
+    {
+      "routes": "22",
+      "from": "c30",
+      "to": "c15",
+      "theme": "light",
+      "phase": "before",
+      "file": "22--104.99200_39.67835-light-before.png"
+    },
+    {
+      "routes": "22",
+      "from": "c30",
+      "to": "c15",
+      "theme": "light",
+      "phase": "after",
+      "file": "22--104.99200_39.67835-light-after.png"
+    },
+    {
+      "routes": "11 14",
+      "from": "c15",
+      "to": "c10",
+      "theme": "light",
+      "phase": "before",
+      "file": "11-14--104.98985_39.70147-light-before.png"
+    },
+    {
+      "routes": "11 14",
+      "from": "c15",
+      "to": "c10",
+      "theme": "light",
+      "phase": "after",
+      "file": "11-14--104.98985_39.70147-light-after.png"
+    },
+    {
+      "routes": "402L",
+      "from": "c60",
+      "to": "c30",
+      "theme": "dark",
+      "phase": "before",
+      "file": "402L--104.99604_39.54883-dark-before.png"
+    },
+    {
+      "routes": "402L",
+      "from": "c60",
+      "to": "c30",
+      "theme": "dark",
+      "phase": "after",
+      "file": "402L--104.99604_39.54883-dark-after.png"
+    },
+    {
+      "routes": "59 99",
+      "from": "c30",
+      "to": "c15",
+      "theme": "dark",
+      "phase": "before",
+      "file": "59-99--105.09296_39.61430-dark-before.png"
+    },
+    {
+      "routes": "59 99",
+      "from": "c30",
+      "to": "c15",
+      "theme": "dark",
+      "phase": "after",
+      "file": "59-99--105.09296_39.61430-dark-after.png"
+    },
+    {
+      "routes": "0B",
+      "from": "c30",
+      "to": "c15",
+      "theme": "dark",
+      "phase": "before",
+      "file": "0B--104.99987_39.65559-dark-before.png"
+    },
+    {
+      "routes": "0B",
+      "from": "c30",
+      "to": "c15",
+      "theme": "dark",
+      "phase": "after",
+      "file": "0B--104.99987_39.65559-dark-after.png"
+    },
+    {
+      "routes": "35 83D 83L 130 133 135 139",
+      "from": "c15",
+      "to": "c10",
+      "theme": "dark",
+      "phase": "before",
+      "file": "35-83D-83L-130-133-135-139--104.84705_39.65743-dark-before.png"
+    },
+    {
+      "routes": "35 83D 83L 130 133 135 139",
+      "from": "c15",
+      "to": "c10",
+      "theme": "dark",
+      "phase": "after",
+      "file": "35-83D-83L-130-133-135-139--104.84705_39.65743-dark-after.png"
+    },
+    {
+      "routes": "22",
+      "from": "c30",
+      "to": "c15",
+      "theme": "dark",
+      "phase": "before",
+      "file": "22--104.99200_39.67835-dark-before.png"
+    },
+    {
+      "routes": "22",
+      "from": "c30",
+      "to": "c15",
+      "theme": "dark",
+      "phase": "after",
+      "file": "22--104.99200_39.67835-dark-after.png"
+    },
+    {
+      "routes": "11 14",
+      "from": "c15",
+      "to": "c10",
+      "theme": "dark",
+      "phase": "before",
+      "file": "11-14--104.98985_39.70147-dark-before.png"
+    },
+    {
+      "routes": "11 14",
+      "from": "c15",
+      "to": "c10",
+      "theme": "dark",
+      "phase": "after",
+      "file": "11-14--104.98985_39.70147-dark-after.png"
+    }
+  ]
+}

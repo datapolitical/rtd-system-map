@@ -1152,10 +1152,10 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
     const b = JSON.stringify([...f.geometry.coordinates].reverse());
     return a < b ? a : b;
   };
-  const far = smoothClasses(draw(graph, () => false).map(strip));
+  const far = smoothClasses(draw(graph, () => false).map(strip), places);
   let streets = far;
   if (graph !== graph.plain) {
-    const near = smoothClasses(draw(graph.plain, () => false).map(strip));
+    const near = smoothClasses(draw(graph.plain, () => false).map(strip), places);
     const inNear = new Set(near.map(same));
     const inFar = new Set(far.map(same));
     streets = [...far.map((f) => (inNear.has(same(f)) ? f : tag(f, 'far'))), ...near.filter((f) => !inFar.has(same(f))).map((f) => tag(f, 'near'))];
@@ -1173,7 +1173,7 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
  * class away, shortest first, so a width doesn't flicker along a block.
  * Only `cls` changes; the geometry is untouched.
  */
-function smoothClasses(streets) {
+function smoothClasses(streets, places = []) {
   const key = (p) => `${p[0].toFixed(4)},${p[1].toFixed(4)}`;
   const at = new Map(); // end key -> the streets with an end there
   streets.forEach((f, i) => {
@@ -1231,6 +1231,45 @@ function smoothClasses(streets) {
       for (let i = r.from; i < r.to; i++) cls[i] = cls[into.from];
     }
     chain.forEach((i, k) => { streets[i].properties.cls = cls[k]; });
+  }
+  // Widths near stations (#82 stage 3): the chain above stops at a junction
+  // where more than two streets meet, which is exactly a station's junction,
+  // so a short piece through it kept a flickering class. Within 250 m of a
+  // station or Park-n-Ride (`places`), a piece under CLASS_MIN that shares a
+  // route and an endpoint with a neighbour one class stronger takes that
+  // neighbour's class, shortest first, until none qualifies. Only `cls`
+  // changes, and only upward by one step toward a measured neighbour, so a
+  // long street keeps the frequency actually measured on it.
+  if (places.length) {
+    const nearPlace = streets.map((f) => {
+      const c = f.geometry.coordinates;
+      const kx = (Math.PI / 180) * 6371000 * Math.cos((c[0][1] * Math.PI) / 180);
+      const ky = (Math.PI / 180) * 6371000;
+      return places.some((p) => c.some((q) => Math.hypot((q[0] - p[0]) * kx, (q[1] - p[1]) * ky) <= 250));
+    });
+    const routesOf = (i) => new Set((streets[i].properties.routes ?? '').split(' ').filter(Boolean));
+    for (let pass = 0; pass < 100; pass++) {
+      const change = [];
+      streets.forEach((f, i) => {
+        const p = f.properties;
+        if (!nearPlace[i] || !p.cls || (p.len ?? 0) >= CLASS_MIN) return;
+        const my = routesOf(i);
+        let into = null;
+        streets.forEach((g, j) => {
+          if (i === j || !g.properties.cls) return;
+          if (CLASS_STEP[g.properties.cls] !== CLASS_STEP[p.cls] + 1) return;
+          if (![...routesOf(j)].some((r) => my.has(r))) return;
+          const ends = new Set([f.geometry.coordinates[0], f.geometry.coordinates.at(-1)].map(key));
+          if (!ends.has(key(g.geometry.coordinates[0])) && !ends.has(key(g.geometry.coordinates.at(-1)))) return;
+          if (!into || (g.properties.len ?? 0) > (streets[into].properties.len ?? 0)) into = j;
+        });
+        if (into != null) change.push({ i, into, length: p.len ?? 0 });
+      });
+      if (!change.length) break;
+      change.sort((a, b) => a.length - b.length);
+      const { i, into } = change[0];
+      streets[i].properties.cls = streets[into].properties.cls;
+    }
   }
   return streets;
 }
