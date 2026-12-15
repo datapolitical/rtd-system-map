@@ -1,0 +1,4064 @@
+[
+  {
+    "id": "dfdfc5221fe3-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#9.90/39.78821/-104.90612",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -104.90612,
+      "lat": 39.78821
+    },
+    "transitLayers": 126,
+    "transitFeats": 1683,
+    "names": [
+      {
+        "layer": "station-0",
+        "text": "Eastlake / 124th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 256,
+          "name": "Eastlake / 124th Ave",
+          "hub": false,
+          "end": true,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lincoln",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 121,
+          "name": "Lincoln",
+          "hub": false,
+          "end": true,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -5.305732552186492,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "County Line",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 119,
+          "name": "County Line",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -8.704331780213147,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Dry Creek",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 122,
+          "name": "Dry Creek",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -17.901455412053977,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Littleton / Mineral",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 64,
+          "name": "Littleton / Mineral",
+          "hub": false,
+          "end": true,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Arapahoe at Village Center",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 2,
+          "name": "Arapahoe at Village Center",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -23.707043596216337,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Littleton / Downtown",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 63,
+          "name": "Littleton / Downtown",
+          "hub": false,
+          "end": false,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Orchard",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 124,
+          "name": "Orchard",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -23.554012743127508,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Belleview",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 125,
+          "name": "Belleview",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -20.966912580569343,
+          "markOffset": "0.26,-0.01",
+          "mark": "station-bar-23-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Oxford-City of Sheridan",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 65,
+          "name": "Oxford-City of Sheridan",
+          "hub": false,
+          "end": false,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Dayton",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 130,
+          "name": "Dayton",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.06,0.12",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Southmoor",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 43,
+          "name": "Southmoor",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -18.298818913639305,
+          "markOffset": "-2.62,0.22",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Englewood",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 60,
+          "name": "Englewood",
+          "hub": false,
+          "end": false,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Nine Mile",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 32,
+          "name": "Nine Mile",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Yale",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 126,
+          "name": "Yale",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -30.20099797711107,
+          "markOffset": "2.1,0.01",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Iliff",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 233,
+          "name": "Iliff",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 127,
+          "name": "Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -50.970576162992394,
+          "markOffset": "2.1,0",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Evans",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 61,
+          "name": "Evans",
+          "hub": false,
+          "end": false,
+          "lines": "C E",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "-0.64,-0.14",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Florida",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 229,
+          "name": "Florida",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Louisiana / Pearl",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 128,
+          "name": "Louisiana / Pearl",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -47.21439140135172,
+          "markOffset": "-1.44,0.12",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Alameda",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 1,
+          "name": "Alameda",
+          "hub": false,
+          "end": true,
+          "lines": "C E T",
+          "single": false,
+          "fat": false,
+          "angle": -20.973060049149797,
+          "markOffset": "-0.13,0",
+          "mark": "station-bar-24-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "2nd Ave / Abilene",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 230,
+          "name": "2nd Ave / Abilene",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "10th / Osage",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 66,
+          "name": "10th / Osage",
+          "hub": false,
+          "end": false,
+          "lines": "C E",
+          "single": false,
+          "fat": false,
+          "angle": -23.408553304079074,
+          "markOffset": "-1.05,-0.01",
+          "mark": "station-bar-19-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "13th Avenue",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 231,
+          "name": "13th Avenue",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Perry",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 177,
+          "name": "Perry",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Decatur-Federal",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 175,
+          "name": "Decatur-Federal",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "-0.07,-0.39",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "single": false,
+          "fat": true,
+          "angle": 31.22360296442635,
+          "markOffset": "0,0",
+          "mark": "station-bar-34-32",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Fitzsimons",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 235,
+          "name": "Fitzsimons",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": false,
+          "fat": false,
+          "angle": -80.29823345416743,
+          "markOffset": "0,0",
+          "mark": "station-bar-10-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "38th / Blake",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 236,
+          "name": "38th / Blake",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.16,0.36",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "40th / Airport - Gateway Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 7,
+          "name": "40th / Airport - Gateway Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Central Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 219,
+          "name": "Central Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "41st / Fox",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 227,
+          "name": "41st / Fox",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": 10.190720159658385,
+          "markOffset": "0.78,-0.14",
+          "mark": "station-bar-18-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "40th / Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 218,
+          "name": "40th / Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 251,
+          "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.1,0.08",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": -42.817639336313746,
+          "markOffset": "1.97,0.12",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "60th/Sheridan-Arvada Gold Strike",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 224,
+          "name": "60th/Sheridan-Arvada Gold Strike",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "61st / Pena",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 237,
+          "name": "61st / Pena",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Westminster",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 228,
+          "name": "Westminster",
+          "hub": false,
+          "end": true,
+          "lines": "B",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.08,-0.1",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Commerce City / 72nd Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 252,
+          "name": "Commerce City / 72nd Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Original Thornton / 88th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 253,
+          "name": "Original Thornton / 88th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Thornton Crossroads / 104th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 254,
+          "name": "Thornton Crossroads / 104th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Northglenn / 112th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 255,
+          "name": "Northglenn / 112th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-divider-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "single": false,
+          "fat": true,
+          "angle": 31.22360296442635,
+          "markOffset": "0,0",
+          "mark": "station-bar-34-32",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Thornton",
+        "props": {
+          "class": "city",
+          "name": "Thornton",
+          "rank": 13
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Eastlake / 124th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 256,
+          "name": "Eastlake / 124th Ave",
+          "hub": false,
+          "end": true,
+          "lines": "N",
+          "minor": false,
+          "text": "Eastlake /\n124th Ave",
+          "anchor": "bottom",
+          "side": "bottom",
+          "offset": "0,-3.3090909090903797",
+          "justify": "center",
+          "nid": "7.0",
+          "bx": "-25.9,-61,25.9,5.2",
+          "under": "|53|LX2|93L|AB|AL|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "minor": false,
+          "text": "Union Stn",
+          "anchor": "left",
+          "side": "left",
+          "offset": "1.3348424188959391,0",
+          "justify": "left",
+          "nid": "0.0",
+          "bx": "-5.2,-6.2,65.1,21.6",
+          "under": "|0|0L|1|116X|14|16|19|32|4|44|52|9|C|CV|E|EV|FreeRide|MetroRide|PD|RX|T|10|11|20|3|105|12|121|15|15L|24|3L|40|43|46|48|6|65|73|8|83D|83L|ART|FF|153|37|42|45|49|7|88|A|R|28|38|",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "dfdfc5221fe3-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#9.90/39.78821/-104.90612",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -104.90612,
+      "lat": 39.78821
+    },
+    "transitLayers": 134,
+    "transitFeats": 1821,
+    "names": [
+      {
+        "layer": "station-0",
+        "text": "Eastlake / 124th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 256,
+          "name": "Eastlake / 124th Ave",
+          "hub": false,
+          "end": true,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lincoln",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 121,
+          "name": "Lincoln",
+          "hub": false,
+          "end": true,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -5.305732552186492,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "County Line",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 119,
+          "name": "County Line",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -8.704331780213147,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Dry Creek",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 122,
+          "name": "Dry Creek",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -17.901455412053977,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Littleton / Mineral",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 64,
+          "name": "Littleton / Mineral",
+          "hub": false,
+          "end": true,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Arapahoe at Village Center",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 2,
+          "name": "Arapahoe at Village Center",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -23.707043596216337,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Littleton / Downtown",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 63,
+          "name": "Littleton / Downtown",
+          "hub": false,
+          "end": false,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Orchard",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 124,
+          "name": "Orchard",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -23.554012743127508,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Belleview",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 125,
+          "name": "Belleview",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -20.966912580569343,
+          "markOffset": "0.26,-0.01",
+          "mark": "station-bar-23-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Oxford-City of Sheridan",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 65,
+          "name": "Oxford-City of Sheridan",
+          "hub": false,
+          "end": false,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Dayton",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 130,
+          "name": "Dayton",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.06,0.12",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Southmoor",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 43,
+          "name": "Southmoor",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -18.298818913639305,
+          "markOffset": "-2.62,0.22",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Englewood",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 60,
+          "name": "Englewood",
+          "hub": false,
+          "end": false,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Nine Mile",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 32,
+          "name": "Nine Mile",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Yale",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 126,
+          "name": "Yale",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -30.20099797711107,
+          "markOffset": "2.1,0.01",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Iliff",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 233,
+          "name": "Iliff",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 127,
+          "name": "Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -50.970576162992394,
+          "markOffset": "2.1,0",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Evans",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 61,
+          "name": "Evans",
+          "hub": false,
+          "end": false,
+          "lines": "C E",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "-0.64,-0.14",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Florida",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 229,
+          "name": "Florida",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Louisiana / Pearl",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 128,
+          "name": "Louisiana / Pearl",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -47.21439140135172,
+          "markOffset": "-1.44,0.12",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Alameda",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 1,
+          "name": "Alameda",
+          "hub": false,
+          "end": true,
+          "lines": "C E T",
+          "single": false,
+          "fat": false,
+          "angle": -20.973060049149797,
+          "markOffset": "-0.13,0",
+          "mark": "station-bar-24-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "2nd Ave / Abilene",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 230,
+          "name": "2nd Ave / Abilene",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "10th / Osage",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 66,
+          "name": "10th / Osage",
+          "hub": false,
+          "end": false,
+          "lines": "C E",
+          "single": false,
+          "fat": false,
+          "angle": -23.408553304079074,
+          "markOffset": "-1.05,-0.01",
+          "mark": "station-bar-19-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "13th Avenue",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 231,
+          "name": "13th Avenue",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Perry",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 177,
+          "name": "Perry",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Decatur-Federal",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 175,
+          "name": "Decatur-Federal",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "-0.07,-0.39",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "single": false,
+          "fat": true,
+          "angle": 31.22360296442635,
+          "markOffset": "0,0",
+          "mark": "station-bar-34-32",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Fitzsimons",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 235,
+          "name": "Fitzsimons",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": false,
+          "fat": false,
+          "angle": -80.29823345416743,
+          "markOffset": "0,0",
+          "mark": "station-bar-10-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "38th / Blake",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 236,
+          "name": "38th / Blake",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.16,0.36",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "40th / Airport - Gateway Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 7,
+          "name": "40th / Airport - Gateway Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Central Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 219,
+          "name": "Central Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "41st / Fox",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 227,
+          "name": "41st / Fox",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": 10.190720159658385,
+          "markOffset": "0.78,-0.14",
+          "mark": "station-bar-18-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "40th / Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 218,
+          "name": "40th / Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 251,
+          "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.1,0.08",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": -42.817639336313746,
+          "markOffset": "1.97,0.12",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "60th/Sheridan-Arvada Gold Strike",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 224,
+          "name": "60th/Sheridan-Arvada Gold Strike",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "61st / Pena",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 237,
+          "name": "61st / Pena",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Westminster",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 228,
+          "name": "Westminster",
+          "hub": false,
+          "end": true,
+          "lines": "B",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.08,-0.1",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Commerce City / 72nd Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 252,
+          "name": "Commerce City / 72nd Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Original Thornton / 88th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 253,
+          "name": "Original Thornton / 88th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Thornton Crossroads / 104th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 254,
+          "name": "Thornton Crossroads / 104th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Northglenn / 112th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 255,
+          "name": "Northglenn / 112th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-divider-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "single": false,
+          "fat": true,
+          "angle": 31.22360296442635,
+          "markOffset": "0,0",
+          "mark": "station-bar-34-32",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Thornton",
+        "props": {
+          "class": "city",
+          "name": "Thornton",
+          "rank": 13
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Eastlake / 124th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 256,
+          "name": "Eastlake / 124th Ave",
+          "hub": false,
+          "end": true,
+          "lines": "N",
+          "minor": false,
+          "text": "Eastlake /\n124th Ave",
+          "anchor": "bottom",
+          "side": "bottom",
+          "offset": "0,-3.3090909090903797",
+          "justify": "center",
+          "nid": "7.0",
+          "bx": "-25.9,-61,25.9,5.2",
+          "under": "|53|LX2|93L|AB|AL|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "minor": false,
+          "text": "Union Stn",
+          "anchor": "left",
+          "side": "left",
+          "offset": "1.3348424188959391,0",
+          "justify": "left",
+          "nid": "0.0",
+          "bx": "-5.2,-6.2,65.1,21.6",
+          "under": "|0|0L|1|116X|14|16|19|32|4|44|52|9|C|CV|E|EV|FreeRide|MetroRide|PD|RX|T|10|11|20|3|105|12|121|15|15L|24|3L|40|43|46|48|6|65|73|8|83D|83L|ART|FF|153|37|42|45|49|7|88|A|R|28|38|",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "1d862bd22280-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#9.90/39.87305/-104.97971",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -104.97971,
+      "lat": 39.87305
+    },
+    "transitLayers": 126,
+    "transitFeats": 1598,
+    "names": [
+      {
+        "layer": "station-0",
+        "text": "Eastlake / 124th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 256,
+          "name": "Eastlake / 124th Ave",
+          "hub": false,
+          "end": true,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Belleview",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 125,
+          "name": "Belleview",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -20.966912580569343,
+          "markOffset": "0.26,-0.01",
+          "mark": "station-bar-23-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Oxford-City of Sheridan",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 65,
+          "name": "Oxford-City of Sheridan",
+          "hub": false,
+          "end": false,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Dayton",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 130,
+          "name": "Dayton",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.06,0.12",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Southmoor",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 43,
+          "name": "Southmoor",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -18.298818913639305,
+          "markOffset": "-2.62,0.22",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Englewood",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 60,
+          "name": "Englewood",
+          "hub": false,
+          "end": false,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Nine Mile",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 32,
+          "name": "Nine Mile",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Yale",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 126,
+          "name": "Yale",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -30.20099797711107,
+          "markOffset": "2.1,0.01",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Iliff",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 233,
+          "name": "Iliff",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 127,
+          "name": "Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -50.970576162992394,
+          "markOffset": "2.1,0",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Evans",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 61,
+          "name": "Evans",
+          "hub": false,
+          "end": false,
+          "lines": "C E",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "-0.64,-0.14",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Florida",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 229,
+          "name": "Florida",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Louisiana / Pearl",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 128,
+          "name": "Louisiana / Pearl",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -47.21439140135172,
+          "markOffset": "-1.44,0.12",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Alameda",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 1,
+          "name": "Alameda",
+          "hub": false,
+          "end": true,
+          "lines": "C E T",
+          "single": false,
+          "fat": false,
+          "angle": -20.973060049149797,
+          "markOffset": "-0.13,0",
+          "mark": "station-bar-24-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Federal Center",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 182,
+          "name": "Federal Center",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "10th / Osage",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 66,
+          "name": "10th / Osage",
+          "hub": false,
+          "end": false,
+          "lines": "C E",
+          "single": false,
+          "fat": false,
+          "angle": -23.408553304079074,
+          "markOffset": "-1.05,-0.01",
+          "mark": "station-bar-19-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Oak",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 181,
+          "name": "Oak",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Perry",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 177,
+          "name": "Perry",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lamar",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 210,
+          "name": "Lamar",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lakewood-Wadsworth",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 179,
+          "name": "Lakewood-Wadsworth",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Garrison",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 180,
+          "name": "Garrison",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Decatur-Federal",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 175,
+          "name": "Decatur-Federal",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "-0.07,-0.39",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "single": false,
+          "fat": true,
+          "angle": 31.22360296442635,
+          "markOffset": "0,0",
+          "mark": "station-bar-34-32",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Fitzsimons",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 235,
+          "name": "Fitzsimons",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": false,
+          "fat": false,
+          "angle": -80.29823345416743,
+          "markOffset": "0,0",
+          "mark": "station-bar-10-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "38th / Blake",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 236,
+          "name": "38th / Blake",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.16,0.36",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Central Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 219,
+          "name": "Central Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "41st / Fox",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 227,
+          "name": "41st / Fox",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": 10.190720159658385,
+          "markOffset": "0.78,-0.14",
+          "mark": "station-bar-18-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "40th / Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 218,
+          "name": "40th / Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 251,
+          "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.1,0.08",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Arvada Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 223,
+          "name": "Arvada Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Olde Town Arvada",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 34,
+          "name": "Olde Town Arvada",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": -42.817639336313746,
+          "markOffset": "1.97,0.12",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "60th/Sheridan-Arvada Gold Strike",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 224,
+          "name": "60th/Sheridan-Arvada Gold Strike",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Westminster",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 228,
+          "name": "Westminster",
+          "hub": false,
+          "end": true,
+          "lines": "B",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.08,-0.1",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Commerce City / 72nd Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 252,
+          "name": "Commerce City / 72nd Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Original Thornton / 88th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 253,
+          "name": "Original Thornton / 88th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Thornton Crossroads / 104th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 254,
+          "name": "Thornton Crossroads / 104th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Northglenn / 112th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 255,
+          "name": "Northglenn / 112th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-divider-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "single": false,
+          "fat": true,
+          "angle": 31.22360296442635,
+          "markOffset": "0,0",
+          "mark": "station-bar-34-32",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Broomfield",
+        "props": {
+          "class": "city",
+          "name": "Broomfield",
+          "rank": 13
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Lakewood",
+        "props": {
+          "class": "city",
+          "name": "Lakewood",
+          "rank": 14
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Thornton",
+        "props": {
+          "class": "city",
+          "name": "Thornton",
+          "rank": 13
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Eastlake / 124th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 256,
+          "name": "Eastlake / 124th Ave",
+          "hub": false,
+          "end": true,
+          "lines": "N",
+          "minor": false,
+          "text": "Eastlake /\n124th Ave",
+          "anchor": "bottom",
+          "side": "bottom",
+          "offset": "0,-3.3090909090903797",
+          "justify": "center",
+          "nid": "7.0",
+          "bx": "-25.9,-61,25.9,5.2",
+          "under": "|53|LX2|93L|AB|AL|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "minor": false,
+          "text": "Union Stn",
+          "anchor": "left",
+          "side": "left",
+          "offset": "1.3348424188959391,0",
+          "justify": "left",
+          "nid": "0.0",
+          "bx": "-5.2,-6.2,65.1,21.6",
+          "under": "|0|0L|1|116X|14|16|19|32|4|44|52|9|C|CV|E|EV|FreeRide|MetroRide|PD|RX|T|10|11|20|3|105|12|121|15|15L|24|3L|40|43|46|48|6|65|73|8|83D|83L|ART|FF|153|37|42|45|49|7|88|A|R|28|38|",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "1d862bd22280-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#9.90/39.87305/-104.97971",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -104.97971,
+      "lat": 39.87305
+    },
+    "transitLayers": 134,
+    "transitFeats": 1736,
+    "names": [
+      {
+        "layer": "station-0",
+        "text": "Eastlake / 124th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 256,
+          "name": "Eastlake / 124th Ave",
+          "hub": false,
+          "end": true,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Belleview",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 125,
+          "name": "Belleview",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -20.966912580569343,
+          "markOffset": "0.26,-0.01",
+          "mark": "station-bar-23-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Oxford-City of Sheridan",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 65,
+          "name": "Oxford-City of Sheridan",
+          "hub": false,
+          "end": false,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Dayton",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 130,
+          "name": "Dayton",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.06,0.12",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Southmoor",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 43,
+          "name": "Southmoor",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -18.298818913639305,
+          "markOffset": "-2.62,0.22",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Englewood",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 60,
+          "name": "Englewood",
+          "hub": false,
+          "end": false,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Nine Mile",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 32,
+          "name": "Nine Mile",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Yale",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 126,
+          "name": "Yale",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -30.20099797711107,
+          "markOffset": "2.1,0.01",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Iliff",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 233,
+          "name": "Iliff",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 127,
+          "name": "Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -50.970576162992394,
+          "markOffset": "2.1,0",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Evans",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 61,
+          "name": "Evans",
+          "hub": false,
+          "end": false,
+          "lines": "C E",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "-0.64,-0.14",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Florida",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 229,
+          "name": "Florida",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Louisiana / Pearl",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 128,
+          "name": "Louisiana / Pearl",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -47.21439140135172,
+          "markOffset": "-1.44,0.12",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Alameda",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 1,
+          "name": "Alameda",
+          "hub": false,
+          "end": true,
+          "lines": "C E T",
+          "single": false,
+          "fat": false,
+          "angle": -20.973060049149797,
+          "markOffset": "-0.13,0",
+          "mark": "station-bar-24-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Federal Center",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 182,
+          "name": "Federal Center",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "10th / Osage",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 66,
+          "name": "10th / Osage",
+          "hub": false,
+          "end": false,
+          "lines": "C E",
+          "single": false,
+          "fat": false,
+          "angle": -23.408553304079074,
+          "markOffset": "-1.05,-0.01",
+          "mark": "station-bar-19-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Oak",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 181,
+          "name": "Oak",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Perry",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 177,
+          "name": "Perry",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lamar",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 210,
+          "name": "Lamar",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lakewood-Wadsworth",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 179,
+          "name": "Lakewood-Wadsworth",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Garrison",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 180,
+          "name": "Garrison",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Decatur-Federal",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 175,
+          "name": "Decatur-Federal",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "-0.07,-0.39",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "single": false,
+          "fat": true,
+          "angle": 31.22360296442635,
+          "markOffset": "0,0",
+          "mark": "station-bar-34-32",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Fitzsimons",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 235,
+          "name": "Fitzsimons",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": false,
+          "fat": false,
+          "angle": -80.29823345416743,
+          "markOffset": "0,0",
+          "mark": "station-bar-10-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "38th / Blake",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 236,
+          "name": "38th / Blake",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.16,0.36",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Central Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 219,
+          "name": "Central Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "41st / Fox",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 227,
+          "name": "41st / Fox",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": 10.190720159658385,
+          "markOffset": "0.78,-0.14",
+          "mark": "station-bar-18-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "40th / Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 218,
+          "name": "40th / Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 251,
+          "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.1,0.08",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Arvada Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 223,
+          "name": "Arvada Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Olde Town Arvada",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 34,
+          "name": "Olde Town Arvada",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": -42.817639336313746,
+          "markOffset": "1.97,0.12",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "60th/Sheridan-Arvada Gold Strike",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 224,
+          "name": "60th/Sheridan-Arvada Gold Strike",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Westminster",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 228,
+          "name": "Westminster",
+          "hub": false,
+          "end": true,
+          "lines": "B",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.08,-0.1",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Commerce City / 72nd Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 252,
+          "name": "Commerce City / 72nd Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Original Thornton / 88th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 253,
+          "name": "Original Thornton / 88th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Thornton Crossroads / 104th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 254,
+          "name": "Thornton Crossroads / 104th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Northglenn / 112th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 255,
+          "name": "Northglenn / 112th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-divider-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "single": false,
+          "fat": true,
+          "angle": 31.22360296442635,
+          "markOffset": "0,0",
+          "mark": "station-bar-34-32",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Broomfield",
+        "props": {
+          "class": "city",
+          "name": "Broomfield",
+          "rank": 13
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Lakewood",
+        "props": {
+          "class": "city",
+          "name": "Lakewood",
+          "rank": 14
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Thornton",
+        "props": {
+          "class": "city",
+          "name": "Thornton",
+          "rank": 13
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Eastlake / 124th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 256,
+          "name": "Eastlake / 124th Ave",
+          "hub": false,
+          "end": true,
+          "lines": "N",
+          "minor": false,
+          "text": "Eastlake /\n124th Ave",
+          "anchor": "bottom",
+          "side": "bottom",
+          "offset": "0,-3.3090909090903797",
+          "justify": "center",
+          "nid": "7.0",
+          "bx": "-25.9,-61,25.9,5.2",
+          "under": "|53|LX2|93L|AB|AL|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Union Station",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 89,
+          "name": "Union Station",
+          "hub": true,
+          "end": true,
+          "lines": "A B C E G N W",
+          "minor": false,
+          "text": "Union Stn",
+          "anchor": "left",
+          "side": "left",
+          "offset": "1.3348424188959391,0",
+          "justify": "left",
+          "nid": "0.0",
+          "bx": "-5.2,-6.2,65.1,21.6",
+          "under": "|0|0L|1|116X|14|16|19|32|4|44|52|9|C|CV|E|EV|FreeRide|MetroRide|PD|RX|T|10|11|20|3|105|12|121|15|15L|24|3L|40|43|46|48|6|65|73|8|83D|83L|ART|FF|153|37|42|45|49|7|88|A|R|28|38|",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "d46b41b6897f-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#10.90/39.78821/-104.83253",
+    "zoom": 10.9,
+    "centre": {
+      "lng": -104.83253,
+      "lat": 39.78821
+    },
+    "transitLayers": 126,
+    "transitFeats": 531,
+    "names": [
+      {
+        "layer": "station-1",
+        "text": "Iliff",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 233,
+          "name": "Iliff",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Florida",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 229,
+          "name": "Florida",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Aurora Metro Center",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 234,
+          "name": "Aurora Metro Center",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "2nd Ave / Abilene",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 230,
+          "name": "2nd Ave / Abilene",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "13th Avenue",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 231,
+          "name": "13th Avenue",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Colfax",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 232,
+          "name": "Colfax",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Fitzsimons",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 235,
+          "name": "Fitzsimons",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-1-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "40th / Airport - Gateway Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 7,
+          "name": "40th / Airport - Gateway Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Central Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 219,
+          "name": "Central Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "61st / Pena",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 237,
+          "name": "61st / Pena",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "name-1",
+        "text": "Colfax",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 232,
+          "name": "Colfax",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "minor": true,
+          "text": "Colfax",
+          "anchor": "bottom-left",
+          "side": "bottom-left",
+          "offset": "1.3463313113796176,-1.3463313113781623",
+          "justify": "left",
+          "nid": "23.0",
+          "bx": "13.5,-24.7,42.2,-13.5",
+          "under": "|153|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-1",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "minor": false,
+          "text": "Peoria",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-0.6002839724950837,0.6002839724938183",
+          "justify": "right",
+          "nid": "3.0",
+          "sideWhy": "the side chosen across zooms (left) is not clear here; placed top-right",
+          "bx": "-41.4,6.9,-6.9,19.8",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-1",
+        "text": "61st / Pena",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 237,
+          "name": "61st / Pena",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "minor": true,
+          "text": "61st /\nPena",
+          "anchor": "left",
+          "side": "left",
+          "offset": "1.9039999999993598,0",
+          "justify": "left",
+          "nid": "25.0",
+          "bx": "19,-11.2,44.5,11.2",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "d46b41b6897f-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#10.90/39.78821/-104.83253",
+    "zoom": 10.9,
+    "centre": {
+      "lng": -104.83253,
+      "lat": 39.78821
+    },
+    "transitLayers": 134,
+    "transitFeats": 534,
+    "names": [
+      {
+        "layer": "station-1",
+        "text": "Iliff",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 233,
+          "name": "Iliff",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Florida",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 229,
+          "name": "Florida",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Aurora Metro Center",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 234,
+          "name": "Aurora Metro Center",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "2nd Ave / Abilene",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 230,
+          "name": "2nd Ave / Abilene",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "13th Avenue",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 231,
+          "name": "13th Avenue",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Colfax",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 232,
+          "name": "Colfax",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Fitzsimons",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 235,
+          "name": "Fitzsimons",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-1-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "40th / Airport - Gateway Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 7,
+          "name": "40th / Airport - Gateway Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Central Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 219,
+          "name": "Central Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "61st / Pena",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 237,
+          "name": "61st / Pena",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "name-1",
+        "text": "Colfax",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 232,
+          "name": "Colfax",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "minor": true,
+          "text": "Colfax",
+          "anchor": "bottom-left",
+          "side": "bottom-left",
+          "offset": "1.3463313113796176,-1.3463313113781623",
+          "justify": "left",
+          "nid": "23.0",
+          "bx": "13.5,-24.7,42.2,-13.5",
+          "under": "|153|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-1",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "minor": false,
+          "text": "Peoria",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-0.6002839724950837,0.6002839724938183",
+          "justify": "right",
+          "nid": "3.0",
+          "sideWhy": "the side chosen across zooms (left) is not clear here; placed top-right",
+          "bx": "-41.4,6.9,-6.9,19.8",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-1",
+        "text": "61st / Pena",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 237,
+          "name": "61st / Pena",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "minor": true,
+          "text": "61st /\nPena",
+          "anchor": "left",
+          "side": "left",
+          "offset": "1.9039999999993598,0",
+          "justify": "left",
+          "nid": "25.0",
+          "bx": "19,-11.2,44.5,11.2",
+          "introduced": true
+        }
+      }
+    ]
+  }
+]
