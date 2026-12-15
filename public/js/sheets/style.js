@@ -223,7 +223,7 @@ export const PALETTES = {
     // busiest bus street had when bus streets were grey. Rail's own inks were set against it.
     railFloor: '#79818d',
     hall: '#243147', hallEdge: '#6a7a98',
-    mark: '#ffffff', markEdge: '#0e141d', name: '#f3f5f9', place: '#5f6b82', city: '#9ba5b8', streetName: '#5c6780', busStreetName: '#7b869b', number: '#c9d2e4', stop: '#aab6cf',
+    mark: '#ffffff', markEdge: '#0e141d', name: '#f3f5f9', place: '#5f6b82', city: '#9ba5b8', streetName: '#5c6780', busStreetName: '#7b869b', number: '#c9d2e4', stop: '#aab6cf', waterName: '#7388a5',
     // A picked bus route: the brightest ink on the sheet, nearly the station names', and no rail line's hue.
     pick: '#eef1f6',
   },
@@ -234,7 +234,7 @@ export const PALETTES = {
     busWash: { mid: [0.78, 0.07], top: [0.72, 0.09], strength: 0.9 },
     railFloor: '#70757c',
     hall: '#dcd8cf', hallEdge: '#979ba3',
-    mark: '#ffffff', markEdge: '#1b2230', name: '#161c28', place: '#8b8f98', city: '#555a63', streetName: '#8a8d95', busStreetName: '#73777f', number: '#3a4560', stop: '#566179',
+    mark: '#ffffff', markEdge: '#1b2230', name: '#161c28', place: '#8b8f98', city: '#555a63', streetName: '#8a8d95', busStreetName: '#73777f', number: '#3a4560', stop: '#566179', waterName: '#48667c',
     pick: '#1d2433',
   },
 };
@@ -359,6 +359,13 @@ export const PLACE_SIZE = { 0: 10.5, 1: 10.5, 2: 10.5, 3: 10, 4: 10.5 };
 // apart with the sheet; a long name wraps at AREA_MAX_WIDTH instead of running off a phone.
 export const AREA_SPACING = { 0: 0.22, 1: 0.22, 2: 0.22, 3: 0.5, 4: 0.65 };
 export const AREA_MAX_WIDTH = 8;
+
+// River and lake names (#242): set in italic along the water, the way a printed map letters
+// water, with the sheet's size and the letters a little apart. A name repeats along a long
+// river every WATER_SPACING pixels at most.
+export const WATER_SIZE = { 0: 9.5, 1: 9.5, 2: 9.5, 3: 10, 4: 11 };
+export const WATER_SPACING = { 0: 300, 1: 320, 2: 360, 3: 420, 4: 480 };
+export const WATER_LETTER_SPACING = 0.08;
 // A street's name in the short form a map sets it in: "West Colfax Avenue" is "W Colfax Ave".
 const STREET_PREFIX = { 'North ': 'N ', 'South ': 'S ', 'East ': 'E ', 'West ': 'W ' };
 const STREET_SUFFIX = { ' Avenue': ' Ave', ' Street': ' St', ' Boulevard': ' Blvd', ' Parkway': ' Pkwy', ' Road': ' Rd', ' Drive': ' Dr',
@@ -426,7 +433,7 @@ export function mix(color, ground, t) {
 // `faded` are the same expression with each colour mixed toward the ground.
 const unless = (hit, full, faded) => ['case', ['any', ['!', PICKED], hit], full, faded];
 
-const FONT = { regular: ['Overpass Regular'], medium: ['Overpass Medium'], semibold: ['Overpass SemiBold'], bold: ['Overpass ExtraBold'] };
+const FONT = { regular: ['Overpass Regular'], medium: ['Overpass Medium'], semibold: ['Overpass SemiBold'], bold: ['Overpass ExtraBold'], italic: ['Overpass Italic'] };
 const byKey = (key, table) => ['match', key, ...Object.entries(table).flat(), Object.values(table)[0]];
 const kind = (k, ...more) => ['all', ['==', ['get', 'kind'], k], ...more];
 const ROUND = { 'line-cap': 'round', 'line-join': 'round' };
@@ -804,6 +811,24 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         Object.assign(l.paint, loud.paint);
       }
     }
+    // Water names (#242): a river's name set along its line, and a lake's along the
+    // centreline OpenMapTiles gives a lake big enough for one. Italic, as a printed map
+    // letters water, and quiet: placed before the place names, so a town's name wins the
+    // room. A small lake's point name is not set yet: nothing in the tiles says which
+    // pond is worth a name (test/water-names.test.mjs records what the tiles hold).
+    if (n >= 2) {
+      const water = { 'text-font': FONT.italic, 'text-size': sample(WATER_SIZE, sizing), 'text-letter-spacing': WATER_LETTER_SPACING,
+        'symbol-placement': 'line', 'symbol-spacing': sample(WATER_SPACING, sizing), 'text-max-angle': 30, 'text-padding': 4, 'text-keep-upright': true };
+      const waterPaint = { 'text-color': c.waterName, 'text-halo-color': c.ground, 'text-halo-width': 1.4, 'text-halo-blur': 0.3 };
+      layers.push({ id: `water-name-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'waterway', ...band,
+        filter: ['all', ['==', ['get', 'class'], 'river'], ['has', 'name']],
+        layout: { ...water, 'text-field': ['get', 'name'] },
+        paint: waterPaint });
+      layers.push({ id: `water-lake-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'water_name', ...band,
+        filter: ['all', ['==', ['geometry-type'], 'LineString'], ['has', 'name'], ['!=', ['get', 'intermittent'], 1]],
+        layout: { ...water, 'text-field': ['get', 'name'] },
+        paint: waterPaint });
+    }
     // Route numbers along each bus street, from the second sheet.
     const unseen = { layout: { 'symbol-placement': 'line', 'symbol-spacing': 6, 'text-field': 'o', 'text-font': FONT.medium, 'text-size': 7, 'text-allow-overlap': true, 'text-padding': 0, 'text-rotation-alignment': 'viewport' }, paint: { 'text-opacity': 0 } };
     // Landmark names keep off the lines that read as lines (#387): the frequent buses, the express and the airport
@@ -811,6 +836,31 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // and put straight after the landmark layers (zoomin.js, withLandmarks), so only a landmark gives way to it.
     if (n >= STREET_LEVEL) layer(LANDMARK_KEEP_OFF, 'symbol', { filter: ['all', ['in', ['get', 'kind'], ['literal', ['bus', 'bus-pair']]],
       ['any', ['in', rc, ['literal', ['c15', 'c10', 'c5', 'c3']]], ['==', ['get', 'express'], true], ['==', ['get', 'airport'], true]]], ...unseen });
+    // Place names: on the first two sheets cities and towns, closer in a city's own neighbourhoods. They are
+    // placed by rank (the tiles' importance, cities before towns, a city's statistical neighbourhoods before
+    // OSM's smaller ones), before route numbers and station names but below the marks that keep lettering off
+    // the busiest streets and rail: a town's name gives way to a frequent bus's line rather than the line
+    // running through it (PR709 evidence, residual 41: DENVER, AURORA, EDGEWATER crossed by bus lines), and
+    // it never covers rail or a station. A listing such as "Quality Hill Historic District" is a register
+    // entry, not a name people use for where they are, so it is not set.
+    const classes = n < (continuous ? 2.5 : 3) ? ['city', 'town'] : ['suburb', 'quarter', 'neighbourhood'];
+    // An area's name is set across its ground, not as a point label (#242): sentence case, its
+    // letters spread with the sheet, and a wide wrap so it reads as one line of area lettering.
+    const area = ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]];
+    const areaDrawing = !classes.includes('city');
+    const major = ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'rank'], 99], PLACE_MAJOR_RANK]];
+    layers.push({ id: `place-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
+      filter: ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', ['in', ['upcase', ['get', 'name']], ['literal', named]]],
+        ['!', ['in', 'historic district', ['downcase', ['get', 'name']]]],
+        // The whole district names its own towns, not the next county's (#152): district is from sheets.json.
+        ...(sheet.whole && district ? [['within', district]] : [])],
+      layout: { 'text-field': ['case', area, ['get', 'name'], ['upcase', ['get', 'name']]], 'text-font': ['case', major, ['literal', FONT.semibold], ['literal', FONT.medium]],
+        'text-size': ['case', major, sample(PLACE_SIZE, sizing) + 2, sample(PLACE_SIZE, sizing)], 'text-letter-spacing': ['case', major, 0.26, area, sample(AREA_SPACING, sizing), 0.22], 'text-padding': 4, 'text-max-width': ['case', area, AREA_MAX_WIDTH, 8],
+        // On the whole district Denver and Aurora sit among the lines: there a name may stand to a side of its point.
+        // An area name may do the same near a sheet edge, so a spread name is moved rather than cut off.
+        ...(sheet.whole ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.9 } : areaDrawing ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.4 } : { 'text-anchor': 'center' }),
+        'symbol-sort-key': ['+', ['*', 100, ['index-of', ['get', 'class'], ['literal', classes]]], ['to-number', ['get', 'rank'], 99]] },
+      paint: { 'text-color': ['case', major, c.city, c.place], 'text-halo-color': c.ground, 'text-halo-width': 2.2, 'text-halo-blur': 0.4 } });
     layer('keep-off-bus', 'symbol', { filter: kind('bus', ['in', rc, ['literal', ['c15', 'c10', 'c5', 'c3']]]), ...unseen });
     // Repeated along them: the express's slanted shield with its name from RTD's data (`shield`), and the
     // airport buses' small plane, pointing along the line. Above keep-off-bus so they are placed first and
@@ -888,30 +938,6 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-offset': liftBeside(ROW_HEIGHT / 2) },
       paint: { 'text-color': textInk(c.number, onBus('label')), 'text-halo-color': c.ground, 'text-halo-width': 1.8 } });
     if (n >= 2) layer('bus-stack', 'symbol', busStack(kind('bus-stack', notPicked, ['!', ['has', 'homeless']])));
-    // Place names: on the first two sheets cities and towns, closer in a city's own neighbourhoods. They are
-    // placed by rank (the tiles' importance, cities before towns, a city's statistical neighbourhoods before
-    // OSM's smaller ones), after rail, its letters and station names but before route numbers and the marks
-    // that keep lettering off bus streets: a town's name sits over bus streets on its halo, never over rail
-    // or a station. A listing such as "Quality Hill Historic District" is a register entry, not a name people
-    // use for where they are, so it is not set.
-    const classes = n < (continuous ? 2.5 : 3) ? ['city', 'town'] : ['suburb', 'quarter', 'neighbourhood'];
-    // An area's name is set across its ground, not as a point label (#242): sentence case, its
-    // letters spread with the sheet, and a wide wrap so it reads as one line of area lettering.
-    const area = ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]];
-    const areaDrawing = !classes.includes('city');
-    const major = ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'rank'], 99], PLACE_MAJOR_RANK]];
-    layers.push({ id: `place-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
-      filter: ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', ['in', ['upcase', ['get', 'name']], ['literal', named]]],
-        ['!', ['in', 'historic district', ['downcase', ['get', 'name']]]],
-        // The whole district names its own towns, not the next county's (#152): district is from sheets.json.
-        ...(sheet.whole && district ? [['within', district]] : [])],
-      layout: { 'text-field': ['case', area, ['get', 'name'], ['upcase', ['get', 'name']]], 'text-font': ['case', major, ['literal', FONT.semibold], ['literal', FONT.medium]],
-        'text-size': ['case', major, sample(PLACE_SIZE, sizing) + 2, sample(PLACE_SIZE, sizing)], 'text-letter-spacing': ['case', major, 0.26, area, sample(AREA_SPACING, sizing), 0.22], 'text-padding': 4, 'text-max-width': ['case', area, AREA_MAX_WIDTH, 8],
-        // On the whole district Denver and Aurora sit among the lines: there a name may stand to a side of its point.
-        // An area name may do the same near a sheet edge, so a spread name is moved rather than cut off.
-        ...(sheet.whole ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.9 } : areaDrawing ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.4 } : { 'text-anchor': 'center' }),
-        'symbol-sort-key': ['+', ['*', 100, ['index-of', ['get', 'class'], ['literal', classes]]], ['to-number', ['get', 'rank'], 99]] },
-      paint: { 'text-color': ['case', major, c.city, c.place], 'text-halo-color': c.ground, 'text-halo-width': 2.2, 'text-halo-blur': 0.4 } });
     // A picked bus route holds its ground like rail: placed before the place names, so a town's
     // name and its halo move off the route instead of cutting it.
     layer('keep-off-pick', 'symbol', { source: routes, filter: pickBus, ...unseen });

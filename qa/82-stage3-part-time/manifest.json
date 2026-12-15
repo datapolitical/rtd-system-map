@@ -1,0 +1,324 @@
+{
+  "before": "http://127.0.0.1:8789",
+  "after": "http://127.0.0.1:8788",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "places": [
+    {
+      "route": "AT",
+      "at": [
+        -104.78943,
+        39.76378
+      ],
+      "d": 225
+    },
+    {
+      "route": "11",
+      "at": [
+        -105.00873,
+        39.69578
+      ],
+      "d": 208
+    },
+    {
+      "route": "23",
+      "at": [
+        -105.02635,
+        39.73952
+      ],
+      "d": 131
+    },
+    {
+      "route": "LX2",
+      "at": [
+        -105.10386,
+        40.1494
+      ],
+      "d": 116
+    },
+    {
+      "route": "LD1",
+      "at": [
+        -105.08408,
+        39.97352
+      ],
+      "d": 37
+    },
+    {
+      "route": "RX",
+      "at": [
+        -104.99054,
+        39.77276
+      ],
+      "d": 19
+    }
+  ],
+  "shots": [
+    {
+      "route": "AT",
+      "at": [
+        -104.78943,
+        39.76378
+      ],
+      "d": 225,
+      "theme": "light",
+      "phase": "before",
+      "file": "AT--104.78943_39.76378-light-before.png"
+    },
+    {
+      "route": "AT",
+      "at": [
+        -104.78943,
+        39.76378
+      ],
+      "d": 225,
+      "theme": "light",
+      "phase": "after",
+      "file": "AT--104.78943_39.76378-light-after.png"
+    },
+    {
+      "route": "11",
+      "at": [
+        -105.00873,
+        39.69578
+      ],
+      "d": 208,
+      "theme": "light",
+      "phase": "before",
+      "file": "11--105.00873_39.69578-light-before.png"
+    },
+    {
+      "route": "11",
+      "at": [
+        -105.00873,
+        39.69578
+      ],
+      "d": 208,
+      "theme": "light",
+      "phase": "after",
+      "file": "11--105.00873_39.69578-light-after.png"
+    },
+    {
+      "route": "23",
+      "at": [
+        -105.02635,
+        39.73952
+      ],
+      "d": 131,
+      "theme": "light",
+      "phase": "before",
+      "file": "23--105.02635_39.73952-light-before.png"
+    },
+    {
+      "route": "23",
+      "at": [
+        -105.02635,
+        39.73952
+      ],
+      "d": 131,
+      "theme": "light",
+      "phase": "after",
+      "file": "23--105.02635_39.73952-light-after.png"
+    },
+    {
+      "route": "LX2",
+      "at": [
+        -105.10386,
+        40.1494
+      ],
+      "d": 116,
+      "theme": "light",
+      "phase": "before",
+      "file": "LX2--105.10386_40.14940-light-before.png"
+    },
+    {
+      "route": "LX2",
+      "at": [
+        -105.10386,
+        40.1494
+      ],
+      "d": 116,
+      "theme": "light",
+      "phase": "after",
+      "file": "LX2--105.10386_40.14940-light-after.png"
+    },
+    {
+      "route": "LD1",
+      "at": [
+        -105.08408,
+        39.97352
+      ],
+      "d": 37,
+      "theme": "light",
+      "phase": "before",
+      "file": "LD1--105.08408_39.97352-light-before.png"
+    },
+    {
+      "route": "LD1",
+      "at": [
+        -105.08408,
+        39.97352
+      ],
+      "d": 37,
+      "theme": "light",
+      "phase": "after",
+      "file": "LD1--105.08408_39.97352-light-after.png"
+    },
+    {
+      "route": "RX",
+      "at": [
+        -104.99054,
+        39.77276
+      ],
+      "d": 19,
+      "theme": "light",
+      "phase": "before",
+      "file": "RX--104.99054_39.77276-light-before.png"
+    },
+    {
+      "route": "RX",
+      "at": [
+        -104.99054,
+        39.77276
+      ],
+      "d": 19,
+      "theme": "light",
+      "phase": "after",
+      "file": "RX--104.99054_39.77276-light-after.png"
+    },
+    {
+      "route": "AT",
+      "at": [
+        -104.78943,
+        39.76378
+      ],
+      "d": 225,
+      "theme": "dark",
+      "phase": "before",
+      "file": "AT--104.78943_39.76378-dark-before.png"
+    },
+    {
+      "route": "AT",
+      "at": [
+        -104.78943,
+        39.76378
+      ],
+      "d": 225,
+      "theme": "dark",
+      "phase": "after",
+      "file": "AT--104.78943_39.76378-dark-after.png"
+    },
+    {
+      "route": "11",
+      "at": [
+        -105.00873,
+        39.69578
+      ],
+      "d": 208,
+      "theme": "dark",
+      "phase": "before",
+      "file": "11--105.00873_39.69578-dark-before.png"
+    },
+    {
+      "route": "11",
+      "at": [
+        -105.00873,
+        39.69578
+      ],
+      "d": 208,
+      "theme": "dark",
+      "phase": "after",
+      "file": "11--105.00873_39.69578-dark-after.png"
+    },
+    {
+      "route": "23",
+      "at": [
+        -105.02635,
+        39.73952
+      ],
+      "d": 131,
+      "theme": "dark",
+      "phase": "before",
+      "file": "23--105.02635_39.73952-dark-before.png"
+    },
+    {
+      "route": "23",
+      "at": [
+        -105.02635,
+        39.73952
+      ],
+      "d": 131,
+      "theme": "dark",
+      "phase": "after",
+      "file": "23--105.02635_39.73952-dark-after.png"
+    },
+    {
+      "route": "LX2",
+      "at": [
+        -105.10386,
+        40.1494
+      ],
+      "d": 116,
+      "theme": "dark",
+      "phase": "before",
+      "file": "LX2--105.10386_40.14940-dark-before.png"
+    },
+    {
+      "route": "LX2",
+      "at": [
+        -105.10386,
+        40.1494
+      ],
+      "d": 116,
+      "theme": "dark",
+      "phase": "after",
+      "file": "LX2--105.10386_40.14940-dark-after.png"
+    },
+    {
+      "route": "LD1",
+      "at": [
+        -105.08408,
+        39.97352
+      ],
+      "d": 37,
+      "theme": "dark",
+      "phase": "before",
+      "file": "LD1--105.08408_39.97352-dark-before.png"
+    },
+    {
+      "route": "LD1",
+      "at": [
+        -105.08408,
+        39.97352
+      ],
+      "d": 37,
+      "theme": "dark",
+      "phase": "after",
+      "file": "LD1--105.08408_39.97352-dark-after.png"
+    },
+    {
+      "route": "RX",
+      "at": [
+        -104.99054,
+        39.77276
+      ],
+      "d": 19,
+      "theme": "dark",
+      "phase": "before",
+      "file": "RX--104.99054_39.77276-dark-before.png"
+    },
+    {
+      "route": "RX",
+      "at": [
+        -104.99054,
+        39.77276
+      ],
+      "d": 19,
+      "theme": "dark",
+      "phase": "after",
+      "file": "RX--104.99054_39.77276-dark-after.png"
+    }
+  ]
+}

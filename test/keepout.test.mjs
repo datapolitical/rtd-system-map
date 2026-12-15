@@ -224,9 +224,11 @@ test('a pointing name whole on the screen is kept', () => {
   assert.deepEqual(edgeLabels([noBox], PHONE, at(0, 0)), []);
 });
 
-test('main.js drops a pointing name whole at the screen edge, arrow and letters with it', () => {
+test('main.js drops any name whole at the screen edge, arrow and letters with it', () => {
   const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
   assert.match(main, /edgeLabels\(/, 'the edge drop is wired into namesOffChrome');
-  assert.match(main, /\['==', \['get', 'kind'\], 'pointer'\]/, 'only pointer (far-end) names are edge-dropped, by their build kind');
+  // PR709 evidence (residuals 19 and 40): station names are judged at the edge as well as
+  // far-end pointer names, so a name cut by the screen is dropped whole, not half a word.
+  assert.match(main, /edgeLabels\(names,/, 'every name in the station-name layer is edge-dropped');
   assert.ok(main.includes('`pointer-${n}`'), 'the arrow layer is filtered by the same nid clause');
 });
