@@ -372,5 +372,127 @@ export async function plantRun() {
     }
     Object.assign(out, found);
   }
+  // #114 generality experiments (2026-12-15): one seeded fault per class that lacked
+  // unpointed proof, each scored by the whole-model detector that already exists for
+  // it against a clean control on the same data. No new detector: where none exists
+  // (G hierarchy, B3/B4, K) there is deliberately no plant here — see
+  // qa/detector-generality-114.md. Candidates are derived from the data, never named.
+  {
+    const { thingsOf } = await import('./steady-things.mjs');
+    const { steadyPresence } = await import('../detect/steady-presence.mjs');
+    const { STEADY_CONFIG } = await import('./steady-config.mjs');
+    const { DRAWINGS } = await import('../../../public/js/sheets/style.js');
+    const sheets = [];
+    for (const d of DRAWINGS) sheets.push({ id: String(d.id), features: JSON.parse(await readFile(path.join(DATA, `sheet-${d.id}.geojson`), 'utf8')).features });
+    const plan = JSON.parse(await readFile(path.join(DATA, 'lettering-plan.json'), 'utf8'));
+    const runWith = (list, planObj) => steadyPresence({ ...thingsOf({ sheets: list, plan: planObj }), cfg: { ...STEADY_CONFIG, triageNote: {} } }).findings;
+    const cleanAll = runWith(sheets, plan);
+    const fam = (f) => ({ ...f, family: 'plants' });
+    const mid = sheets.findIndex((s) => String(s.id) === '2');
+    // E (letters): a route number present before and after drawing 2, removed from it.
+    {
+      const things = thingsOf({ sheets, plan }).things;
+      const cand = [...things.number.entries()].find(([, t]) => t.present.has('2') && sheets.some((s, i) => i < mid && t.present.has(String(s.id))) && sheets.some((s, i) => i > mid && t.present.has(String(s.id))));
+      if (cand) {
+        const [route] = cand;
+        const planted = sheets.map((s, i) => (i === mid ? { ...s, features: s.features.filter((f) => !(f.properties.kind === 'letter' && String(f.properties.route) === route)) } : s));
+        const got = runWith(planted, plan).filter((f) => f.target === `number:${route}`);
+        out['letter-gone-from-a-drawing'] = { planted: got.map(fam), clean: cleanAll.filter((f) => f.target === `number:${route}`).map(fam) };
+      }
+    }
+    // I (labels): a station name the plan stops on >=3 sheets incl. drawing 2, unstopped there.
+    {
+      const things = thingsOf({ sheets, plan }).things;
+      const cand = [...things.name.entries()].find(([, t]) => t.present.has('2') && t.present.size >= 3);
+      if (cand) {
+        const [station] = cand;
+        const mutPlan = { ...plan, labels: plan.labels.map((l) => (l.kind === 'station-name' && String(l.key).split(':')[1] === station ? { ...l, stops: (l.stops ?? []).filter((s) => String(s.sheet) !== '2') } : l)) };
+        const got = runWith(sheets, mutPlan).filter((f) => f.target === `name:${station}`);
+        out['station-name-gone-from-a-drawing'] = { planted: got.map(fam), clean: cleanAll.filter((f) => f.target === `name:${station}`).map(fam) };
+      }
+    }
+  }
+  // F2 (colour): a rail line recoloured to its ground in one drawing/theme.
+  {
+    const { colourGround } = await import('../detect/colour-ground.mjs');
+    const { drawingLines } = await import('./style-lines.mjs');
+    const { toHex } = await import('./colour.mjs');
+    const [d] = await drawingLines({ theme: 'light', geometry: false, only: ['2'] });
+    const rails = d.lines.filter((l) => l.cls === 'rail');
+    if (rails.length) {
+      const groundHex = toHex(d.ground);
+      const go = (lines) => colourGround({ theme: 'light', drawings: [{ drawing: '2', lines: lines.map((l) => ({ id: l.id, rail: l.cls === 'rail', color: l.color, casing: l.casing ?? null, width: 2, alpha: l.opacity ?? 1 })), marks: [], grounds: [{ role: 'map', hex: groundHex }] }] }).findings.map((f) => ({ ...f, family: 'plants' }));
+      const cleanAll = go(d.lines);
+      // A victim the clean run does not already flag: setting it to the ground must be a new finding.
+      const victim = rails.find((l) => !cleanAll.some((f) => String(f.target).startsWith(`${l.id}~`)));
+      if (victim) {
+        const plantedLines = d.lines.map((l) => (l === victim ? { ...l, color: d.ground, casing: null } : l));
+        out['rail-colour-set-to-ground'] = { planted: go(plantedLines).filter((f) => String(f.target).startsWith(`${victim.id}~`)), clean: cleanAll.filter((f) => String(f.target).startsWith(`${victim.id}~`)) };
+      }
+    }
+  }
+  // A (hook/stray) and H (fragment/loop): shape detectors over one whole drawing,
+  // planted vs clean on the same drawing. A kind already raised clean is not scored.
+  {
+    const { buildDrawn } = await import('./shape-ctx.mjs');
+    const { makeProj } = await import('./shape-geo.mjs');
+    const { detectRail } = await import('../detect/shape-rail.mjs');
+    const { detectLoop } = await import('../detect/shape-loop.mjs');
+    const { detectKept } = await import('../detect/shape-kept.mjs');
+    const { SHAPE_CONFIG } = await import('./shape-config.mjs');
+    const { RELATION_CONFIG } = await import('./relation-config.mjs');
+    const { bands, loadTruth } = await import('../shape.mjs');
+    const { lat0, truth } = await loadTruth({ feed: false });
+    const shapeCfg = { ...SHAPE_CONFIG, relation: RELATION_CONFIG };
+    const proj = makeProj(lat0);
+    const fam = (f) => ({ ...f, family: 'plants' });
+    const off = (p, dLon, dLat) => [p[0] + dLon, p[1] + dLat];
+    for (const b of [...bands()].reverse()) {
+      if (out['rail-end-hook'] && out['rail-stray-piece'] && out['bus-closed-loop'] && out['bus-middle-removed']) break;
+      const features = JSON.parse(await readFile(path.join(DATA, `sheet-${b.id}.geojson`), 'utf8')).features;
+      const ctxOf = (list) => buildDrawn({ id: String(b.id), features: list, proj, zoom: b.top, lat0, cfg: shapeCfg });
+      const cleanRail = detectRail(ctxOf(features), truth).findings;
+      if (cleanRail.length) continue;
+      const rails = features.filter((f) => f.properties.kind === 'rail' && f.geometry.type === 'LineString' && f.geometry.coordinates.length > 8);
+      const buses = features.filter((f) => f.properties?.kind === 'bus' && f.geometry.type === 'LineString' && f.geometry.coordinates.length > 20);
+      if (!rails.length || !buses.length) continue;
+      const cleanLoop = detectLoop(ctxOf(features), truth).findings;
+      const cleanKept = detectKept(ctxOf(features), truth).findings;
+      // A-hook: barb bent sideways off a rail end.
+      if (!out['rail-end-hook']) {
+        const src = rails[0], co = src.geometry.coordinates, end = co[co.length - 1], prev = co[co.length - 2];
+        const tip = off(end, -(prev[0] - end[0]) * 0.5 + 0.004, -(prev[1] - end[1]) * 0.5);
+        const planted = features.map((f) => (f === src ? { ...f, geometry: { type: 'LineString', coordinates: [...co, tip] } } : f));
+        const got = detectRail(ctxOf(planted), truth).findings;
+        out['rail-end-hook'] = { planted: got.map(fam), clean: cleanRail.map(fam) };
+      }
+      // A-stray: a short rail piece floating beside a real rail line.
+      if (!out['rail-stray-piece']) {
+        const src = rails[0], co = src.geometry.coordinates, k = Math.floor(co.length / 2);
+        const seg = co.slice(k, k + 10).map((p) => off(p, 0.01, 0.005));
+        const planted = [...features, { ...src, geometry: { type: 'LineString', coordinates: seg } }];
+        const got = detectRail(ctxOf(planted), truth).findings;
+        out['rail-stray-piece'] = { planted: got.map(fam), clean: cleanRail.map(fam) };
+      }
+      // H6 loop: a small closed square drawn as a bus line where no street closes.
+      if (!out['bus-closed-loop'] && !cleanLoop.length) {
+        const src = buses[0], co = src.geometry.coordinates, c = co[Math.floor(co.length / 2)], s = 0.0015;
+        const square = [c, off(c, s, 0), off(c, s, s), off(c, 0, s), c];
+        const planted = [...features, { ...src, geometry: { type: 'LineString', coordinates: square } }];
+        const got = detectLoop(ctxOf(planted), truth).findings;
+        out['bus-closed-loop'] = { planted: got.map(fam), clean: cleanLoop.map(fam) };
+      }
+      // H5 fragment: the middle of a long bus line removed, leaving two pieces.
+      if (!out['bus-middle-removed']) {
+        const src = buses[0], co = src.geometry.coordinates, k = Math.floor(co.length / 2), w = Math.max(2, Math.floor(co.length / 10));
+        const planted = features.filter((f) => f !== src).concat([
+          { ...src, geometry: { type: 'LineString', coordinates: co.slice(0, k - w) } },
+          { ...src, geometry: { type: 'LineString', coordinates: co.slice(k + w) } },
+        ]);
+        const got = detectKept(ctxOf(planted), truth).findings;
+        out['bus-middle-removed'] = { planted: got.map(fam), clean: cleanKept.map(fam) };
+      }
+    }
+  }
   return out;
 }
