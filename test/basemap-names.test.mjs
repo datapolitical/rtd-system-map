@@ -4,7 +4,7 @@
 // what the style draws, so the next `npm run build:basemap` carries them.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { groundBuildDraws, groundBuildNeeds, groundDraws, groundNeeds, mergeNeeds, readPack } from '../scripts/lib/basemap.mjs';
+import { BAKED_PLACE_FIELDS, groundBuildDraws, groundBuildNeeds, groundDraws, groundNeeds, mergeNeeds, readPack } from '../scripts/lib/basemap.mjs';
 
 test('groundBuildNeeds keeps river and lake names for the build', () => {
   // The style draws rivers as lines (waterway) and lakes as fills (water), and
@@ -22,7 +22,8 @@ test('mergeNeeds unions the style and build needs without dropping fields', () =
   // water_name is a build-only layer.
   assert.deepEqual([...merged.water_name].sort(), ['class', 'intermittent', 'name']);
   // Style-only layers stay as the style declared them.
-  assert.deepEqual([...merged.place].sort(), ['class', 'name', 'rank']);
+  // `side` joins place when the style's planned layer reads the baked plan (#331 stage 2).
+  assert.deepEqual([...merged.place].sort(), ['class', 'name', 'rank', 'side']);
   assert.deepEqual([...merged.transportation].sort(), ['brunnel', 'class']);
 });
 
@@ -63,6 +64,9 @@ test('the committed ground pack holds every field the style reads', async () => 
   for (const [layer, fields] of Object.entries(groundNeeds())) {
     assert.ok(pack.layers[layer], `the pack holds the ${layer} layer`);
     for (const field of fields) {
+      // The basenames bake supplies the planned place fields at tile-cut time (#331);
+      // the pack itself never holds them.
+      if (layer === 'place' && BAKED_PLACE_FIELDS.includes(field)) continue;
       assert.ok(pack.layers[layer].includes(field), `the pack holds ${layer}.${field}`);
     }
   }
