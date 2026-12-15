@@ -108,6 +108,27 @@ export const OPENING = SHEETS.findIndex((s) => s.opens);
  * put the first view on a threshold where the sheet below drops the full
  * names and line chips, and phones of different sizes could disagree. */
 export const OPENING_ZOOM = SHEETS[OPENING].zoom + 0.25;
+/** Half-width, in zooms, of the line-letter crossfade at a drawing edge (#331): a copy
+ * that exists in only one drawing fades in/out over this span either side of the edge
+ * instead of popping at it. Copies present in both drawings (snapped by the build,
+ * letterPriors) sit at the same place and crossfade in place. */
+export const LETTER_FADE = 0.5;
+export function fadeLetterLayer(layer, drawing, prev, next) {
+  const base = layer.id.slice(0, layer.id.lastIndexOf('-'));
+  if (base !== 'letter' && base !== 'letter-chip') return layer;
+  if (!prev && !next) return layer;
+  // One zoom interpolate only: MapLibre rejects an expression holding two
+  // zoom-based subexpressions, so the in/out ramps are stops on a single curve
+  // (flat at 1 between them) rather than a product of two curves.
+  const stops = [];
+  if (prev) stops.push([drawing.zoom - LETTER_FADE, 0], [drawing.zoom + LETTER_FADE, 1]);
+  if (next) stops.push([next.zoom - LETTER_FADE, 1], [next.zoom + LETTER_FADE, 0]);
+  const opacity = zoomCurve(stops.filter((s, i) => i === 0 || s[0] !== stops[i - 1][0]));
+  const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': opacity, 'text-opacity': opacity } };
+  if (prev) result.minzoom = Math.max(prev.zoom, drawing.zoom - LETTER_FADE);
+  if (next) result.maxzoom = next.zoom + LETTER_FADE;
+  return result;
+}
 // How far out and in the map goes (main.js); the ground's tiles reach as far (scripts/basemap.mjs).
 export const LOWEST = SHEETS[0].zoom - 0.6;
 export const HIGHEST = SHEETS.at(-1).zoom + 0.6;
@@ -1160,7 +1181,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     }
     const next = drawings[i + 1];
     const end = next ? layersFor(drawing, i, next.id) : [];
-    layers.push(...base.map((layer, j) => smoothLayer(layer, end[j], drawing, next)));
+    layers.push(...base.map((layer, j) => fadeLetterLayer(smoothLayer(layer, end[j], drawing, next), drawing, drawings[i - 1], next)));
   }
   // One GL program per kind of layer. MapLibre builds a program for each mix of paint values that
   // are the same for the whole layer and that vary by feature, and building one holds up the

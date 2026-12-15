@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { evaluate } from '../public/js/evaluate.js';
 import { contrast } from '../public/js/color.js';
-import { BADGE_CASING_RIM, BADGE_RIM, FADE, PALETTES, mix, railInk, sheetStyle } from '../public/js/sheets/style.js';
+import { BADGE_CASING_RIM, BADGE_RIM, FADE, LETTER_FADE, PALETTES, fadeLetterLayer, mix, railInk, sheetStyle } from '../public/js/sheets/style.js';
 
 // One colour the light theme must case (a pale hue) and one it need not (a dark hue).
 const PALE = '#C4D600';
@@ -117,4 +117,30 @@ test('the disc distance field has room for the widest halo, so the rim is not cl
   assert.ok(m, 'the disc canvas padding is in main.js');
   const padCss = Number(m[1]) / 2 / 2; // image px at 2x, half each side, in CSS px
   assert.ok(padCss >= BADGE_CASING_RIM, `the canvas leaves ${padCss} CSS px of field past the edge, enough for the ${BADGE_CASING_RIM} px rim`);
+});
+
+test('#331: a single-drawing line letter crossfades at the band edge instead of popping', () => {
+  const prev = { zoom: 10 }, drawing = { zoom: 11 }, next = { zoom: 12 };
+  const layer = { id: 'letter-2', type: 'symbol', paint: {} };
+  const faded = fadeLetterLayer(layer, drawing, prev, next);
+  assert.equal(faded.minzoom, drawing.zoom - LETTER_FADE);
+  assert.equal(faded.maxzoom, next.zoom + LETTER_FADE);
+  const at = (z) => evaluate(faded.paint['icon-opacity'], { zoom: z, props: {}, state: NONE });
+  assert.equal(at(drawing.zoom - LETTER_FADE), 0, 'invisible where the fade in starts');
+  assert.equal(at(drawing.zoom), 0.5, 'half-way at its own edge');
+  assert.equal(at(drawing.zoom + LETTER_FADE), 1, 'full once inside its band');
+  assert.equal(at(next.zoom - LETTER_FADE), 1);
+  assert.equal(at(next.zoom), 0.5, 'half-way at the next edge');
+  assert.equal(at(next.zoom + LETTER_FADE), 0);
+  // Non-letter layers, and the end drawings with one neighbour, are untouched / single-sided.
+  assert.equal(fadeLetterLayer({ id: 'name-2', paint: {} }, drawing, prev, next).paint['icon-opacity'], undefined);
+  const first = fadeLetterLayer(layer, { zoom: 8.75 }, null, { zoom: 10 });
+  assert.equal(first.minzoom, undefined);
+  assert.equal(evaluate(first.paint['text-opacity'], { zoom: 10, props: {}, state: NONE }), 0.5);
+  // The continuous style carries the fade on letter layers only, overlapping at each edge.
+  const style = sheetStyle('light', [], [], { continuous: true });
+  const letters = style.layers.filter((l) => /^letter(-\d|-\d+-chip|-chip-)/.test(l.id) || /^letter-\d/.test(l.id));
+  assert.ok(letters.length, 'letter layers are there');
+  assert.ok(letters.every((l) => JSON.stringify(l.paint?.['icon-opacity'] ?? '').includes('zoom')), 'every letter layer fades with zoom');
+  assert.ok(style.layers.filter((l) => !/^letter/.test(l.id)).every((l) => !JSON.stringify(l.paint?.['icon-opacity'] ?? '').includes('letter')), 'no other layer is marked');
 });

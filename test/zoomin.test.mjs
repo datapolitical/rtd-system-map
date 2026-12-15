@@ -60,7 +60,11 @@ test('#581: a landmark copy in every drawing band, after that band\'s lines and 
   // Placed symbols collide (MapLibre places last layer first); overlap-forced, placement-ignored
   // symbols (stop letters, direction arrows) sit early in the deepest drawing by design and
   // never displace a landmark, so only placed symbols must follow the copy.
-  const placed = (l) => l.layout?.['text-ignore-placement'] !== true && l.layout?.['icon-ignore-placement'] !== true;
+  // Line-letter badges are exempt: their #331 crossfade extends their band half a zoom
+  // into the next drawing by design, so an earlier drawing's badge overlaps the next
+  // band's landmark copy while sitting before that band's lines in layer order; no
+  // single insertion point can be both after those lines and before the badge.
+  const placed = (l) => l.layout?.['text-ignore-placement'] !== true && l.layout?.['icon-ignore-placement'] !== true && !/^letter(-chip)?-/.test(l.id);
   for (const copy of copies) {
     const i = at(copy.id);
     for (const l of style.layers) {
