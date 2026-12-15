@@ -256,7 +256,10 @@ export function placeEdgeLetters(map) {
   if (!layer || map.getZoom() < layer.minzoom) return [];
   const area = uncovered(map);
   const controls = controlBoxes(map);
-  const drawn = map.queryRenderedFeatures({ layers: [LETTERS] });
+  // Read the letters along the lines and the edge letters already placed: a
+  // line named by an edge letter must not be proposed again, or the pass can
+  // never settle (qa.pending would always have one to place).
+  const drawn = map.queryRenderedFeatures({ layers: [LETTERS, LAYER].filter((id) => map.getLayer(id)) });
   const taken = drawn.map((f) => {
     const p = map.project(f.geometry.coordinates);
     return [p.x, p.y];
