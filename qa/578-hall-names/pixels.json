@@ -1,0 +1,394 @@
+[
+  {
+    "key": "boulder-z12-dark",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "boulder-z12-light",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "boulder-z12.4-dark",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "boulder-z12.4-light",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "boulder-z12.5-dark",
+    "added": 1300,
+    "removed": 1378,
+    "addedCss": [
+      207,
+      418,
+      293,
+      425
+    ],
+    "removedCss": [
+      205,
+      410,
+      312,
+      426
+    ],
+    "addedFromHall": 55,
+    "removedFromHall": 64
+  },
+  {
+    "key": "boulder-z12.5-light",
+    "added": 1426,
+    "removed": 1337,
+    "addedCss": [
+      205,
+      410,
+      312,
+      426
+    ],
+    "removedCss": [
+      207,
+      417,
+      312,
+      425
+    ],
+    "addedFromHall": 64,
+    "removedFromHall": 65
+  },
+  {
+    "key": "boulder-z13-dark",
+    "added": 1406,
+    "removed": 2068,
+    "addedCss": [
+      204,
+      416,
+      329,
+      430
+    ],
+    "removedCss": [
+      205,
+      407,
+      355,
+      451
+    ],
+    "addedFromHall": 72,
+    "removedFromHall": 85
+  },
+  {
+    "key": "boulder-z13-light",
+    "added": 2253,
+    "removed": 1420,
+    "addedCss": [
+      205,
+      407,
+      355,
+      451
+    ],
+    "removedCss": [
+      204,
+      415,
+      354,
+      430
+    ],
+    "addedFromHall": 85,
+    "removedFromHall": 84
+  },
+  {
+    "key": "boulder-z13.5-dark",
+    "added": 1447,
+    "removed": 1172,
+    "addedCss": [
+      210,
+      417,
+      303,
+      425
+    ],
+    "removedCss": [
+      209,
+      416,
+      293,
+      460
+    ],
+    "addedFromHall": 62,
+    "removedFromHall": 58
+  },
+  {
+    "key": "boulder-z13.5-light",
+    "added": 1497,
+    "removed": 1448,
+    "addedCss": [
+      209,
+      416,
+      304,
+      460
+    ],
+    "removedCss": [
+      210,
+      417,
+      303,
+      427
+    ],
+    "addedFromHall": 64,
+    "removedFromHall": 62
+  },
+  {
+    "key": "boulder-z14-dark",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "boulder-z14-light",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "civic-z12-dark",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "civic-z12-light",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "civic-z12.4-dark",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "civic-z12.4-light",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "civic-z12.5-dark",
+    "added": 1634,
+    "removed": 645,
+    "addedCss": [
+      132,
+      430,
+      187,
+      448
+    ],
+    "removedCss": [
+      133,
+      428,
+      188,
+      449
+    ],
+    "addedFromHall": 39,
+    "removedFromHall": 38
+  },
+  {
+    "key": "civic-z12.5-light",
+    "added": 703,
+    "removed": 1639,
+    "addedCss": [
+      133,
+      428,
+      188,
+      449
+    ],
+    "removedCss": [
+      132,
+      430,
+      187,
+      448
+    ],
+    "addedFromHall": 38,
+    "removedFromHall": 39
+  },
+  {
+    "key": "civic-z13-dark",
+    "added": 1822,
+    "removed": 847,
+    "addedCss": [
+      209,
+      413,
+      282,
+      434
+    ],
+    "removedCss": [
+      208,
+      414,
+      299,
+      433
+    ],
+    "addedFromHall": 51,
+    "removedFromHall": 59
+  },
+  {
+    "key": "civic-z13-light",
+    "added": 837,
+    "removed": 1818,
+    "addedCss": [
+      208,
+      414,
+      299,
+      433
+    ],
+    "removedCss": [
+      209,
+      413,
+      282,
+      434
+    ],
+    "addedFromHall": 59,
+    "removedFromHall": 51
+  },
+  {
+    "key": "civic-z13.5-dark",
+    "added": 1877,
+    "removed": 390,
+    "addedCss": [
+      210,
+      413,
+      269,
+      433
+    ],
+    "removedCss": [
+      208,
+      412,
+      249,
+      434
+    ],
+    "addedFromHall": 45,
+    "removedFromHall": 34
+  },
+  {
+    "key": "civic-z13.5-light",
+    "added": 397,
+    "removed": 1873,
+    "addedCss": [
+      208,
+      412,
+      249,
+      434
+    ],
+    "removedCss": [
+      210,
+      413,
+      269,
+      433
+    ],
+    "addedFromHall": 34,
+    "removedFromHall": 45
+  },
+  {
+    "key": "civic-z14-dark",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "civic-z14-light",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "union-z12.5-dark",
+    "added": 1635,
+    "removed": 622,
+    "addedCss": [
+      247,
+      564,
+      301,
+      582
+    ],
+    "removedCss": [
+      247,
+      562,
+      303,
+      583
+    ],
+    "addedFromHall": 170,
+    "removedFromHall": 170
+  },
+  {
+    "key": "union-z12.5-light",
+    "added": 683,
+    "removed": 1635,
+    "addedCss": [
+      247,
+      562,
+      303,
+      583
+    ],
+    "removedCss": [
+      247,
+      564,
+      301,
+      582
+    ],
+    "addedFromHall": 170,
+    "removedFromHall": 170
+  },
+  {
+    "key": "union-z14-dark",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  },
+  {
+    "key": "union-z14-light",
+    "added": 0,
+    "removed": 0,
+    "addedCss": null,
+    "removedCss": null,
+    "addedFromHall": null,
+    "removedFromHall": null
+  }
+]
