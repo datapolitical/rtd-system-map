@@ -35,7 +35,7 @@
 //    its routes the other way within TWIN_METERS alongside it, carries no
 //    arrows (until stage 2 draws the road as one line, #81).
 
-import { MIDDAY } from './gtfs.mjs';
+import { MIDDAY, WINDOWS } from './gtfs.mjs';
 import { dedupe, length, partsOf, projection, simplify } from './geom.mjs';
 import { classOf as classOfBph } from '../../public/js/frequency.js';
 
@@ -81,6 +81,8 @@ const PART_TIME_ORDER = ['peak', 'limited', 'none', 'unknown'];
 // Tiers that run through the window and so count toward the street.
 const ALL_DAY = new Set(['frequent', 'every30', 'hourly', 'infrequent']);
 const HOURS = (MIDDAY[1] - MIDDAY[0]) / 3600;
+// The evening window the secondary other-times views measure in (#11): 7 to 10pm.
+const EVE_HOURS = (WINDOWS.eve[1] - WINDOWS.eve[0]) / 3600;
 
 const collator = new Intl.Collator('en', { numeric: true });
 const byNumber = (a, b) => collator.compare(a, b);
@@ -136,11 +138,20 @@ export function streetGraph(features, project, { tolerance = NODE_METERS, close 
   const stretchOf = new Map();
   const lines = [];
   for (const f of features) {
-    const { route, tier, wk } = f.properties;
-    const key = `${route}\u0000${tier}\u0000${wk ?? ''}`;
+    // A stretch is a route at one tier and headway at each time (#11): the evening,
+    // Saturday and Sunday headways and tiers ride along so a run can be added up at
+    // any of them; older features without them simply have no other-time service.
+    const { route, tier, wk, wk_eve, eve_tier, sa, su, sa_tier, su_tier, wk_trips, sa_trips, su_trips } = f.properties;
+    const key = [route, tier, wk ?? '', wk_eve ?? '', eve_tier ?? '', sa ?? '', sa_tier ?? '', su ?? '', su_tier ?? ''].join('\u0000');
     if (!stretchOf.has(key)) {
       stretchOf.set(key, stretches.length);
-      stretches.push({ route: String(route), tier, wk: wk ?? null });
+      stretches.push({
+        route: String(route), tier, wk: wk ?? null,
+        eve: wk_eve ?? null, eveTier: eve_tier ?? null,
+        sa: sa ?? null, saTier: sa_tier ?? null,
+        su: su ?? null, suTier: su_tier ?? null,
+        trips: { weekday: wk_trips ?? 0, saturday: sa_trips ?? 0, sunday: su_trips ?? 0 },
+      });
     }
     for (const part of partsOf(f.geometry)) if (part.length >= 2) lines.push({ stretch: stretchOf.get(key), coords: part.map(project) });
   }
@@ -844,8 +855,8 @@ export function runsOf(graph) {
 }
 
 // Evenly spaced departures for a stretch with no measured cell nearby: its
-// own weekday headway, both ways.
-const evenly = (wk) => (wk ? Array.from({ length: Math.floor((HOURS * 60) / wk) }, (_, k) => MIDDAY[0] + k * wk * 60) : []);
+// own headway in that time's window, both ways.
+const evenly = (wk, hours = HOURS, from = MIDDAY[0]) => (wk ? Array.from({ length: Math.floor((hours * 60) / wk) }, (_, k) => from + k * wk * 60) : []);
 
 /**
  * The streets: LineString features, one per run, with `routes` (every route
@@ -866,7 +877,12 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
     const grid = new Cells(CELL_NEAR);
     for (const c of list) {
       const at = project(c.at);
-      grid.add({ at, dir: c.dir, with: c.with ?? [], against: c.against ?? [] }, at);
+      grid.add({
+        at, dir: c.dir, with: c.with ?? [], against: c.against ?? [],
+        eveWith: c.eveWith ?? [], eveAgainst: c.eveAgainst ?? [],
+        saWith: c.saWith ?? [], saAgainst: c.saAgainst ?? [],
+        suWith: c.suWith ?? [], suAgainst: c.suAgainst ?? [],
+      }, at);
     }
     cellsOf.set(String(route), grid);
   }
@@ -892,26 +908,45 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
       const seg = [pts[k - 1], pts[k]];
       const t = cum[k] > cum[k - 1] ? (total / 2 - cum[k - 1]) / (cum[k] - cum[k - 1]) : 0;
       const mid = [seg[0][0] + t * (seg[1][0] - seg[0][0]), seg[0][1] + t * (seg[1][1] - seg[0][1])];
-      const routes = new Map(); // route -> { allDay, wk }
+      const routes = new Map(); // route -> { allDay, wk, eve/sa/su: { allDay, hw }, trips }
       for (const s of run.stretches) {
-        const { route, tier, wk } = stretches[s];
-        const r = routes.get(route) ?? { allDay: false, wk: null, tiers: new Set() };
+        const st = stretches[s];
+        const { route, tier, wk } = st;
+        const r = routes.get(route) ?? {
+          allDay: false, wk: null, tiers: new Set(),
+          eve: { allDay: false, hw: null }, sa: { allDay: false, hw: null }, su: { allDay: false, hw: null },
+          trips: { weekday: 0, saturday: 0, sunday: 0 },
+        };
         r.tiers.add(tier);
         if (ALL_DAY.has(tier)) {
           r.allDay = true;
           r.wk = r.wk == null ? wk : Math.min(r.wk, wk ?? r.wk);
         }
+        // The other times (#11), each measured as weekday midday is: a route counts at a
+        // time when its tier there runs through that time's window.
+        for (const [key, hw, tierAt] of [['eve', st.eve, st.eveTier], ['sa', st.sa, st.saTier], ['su', st.su, st.suTier]]) {
+          if (ALL_DAY.has(tierAt)) {
+            r[key].allDay = true;
+            r[key].hw = r[key].hw == null ? hw : Math.min(r[key].hw, hw ?? r[key].hw);
+          }
+          r.trips[key === 'eve' ? 'weekday' : key === 'sa' ? 'saturday' : 'sunday'] = Math.max(
+            r.trips[key === 'eve' ? 'weekday' : key === 'sa' ? 'saturday' : 'sunday'], st.trips?.[key === 'eve' ? 'weekday' : key === 'sa' ? 'saturday' : 'sunday'] ?? 0);
+        }
         routes.set(route, r);
       }
-      // Departures each way along the run, from each all-day route's cell
-      // nearest its middle on its own line.
-      const fwd = [];
-      const back = [];
-      // Each route's own departures too, so a street can be rated for some of its routes alone (`split`).
-      const own = new Map();
+      // Departures each way along the run at each time, from each counted route's cell
+      // nearest its middle on its own line. Weekday counts a route only when it runs all
+      // day there, exactly as before; at another time a cell showing two or more
+      // departures in that time's window counts too, so a stretch measured only there
+      // still classes the street there.
+      const TIMES = [
+        { id: 'wk', withK: 'with', againstK: 'against' },
+        { id: 'eve', withK: 'eveWith', againstK: 'eveAgainst' },
+        { id: 'sa', withK: 'saWith', againstK: 'saAgainst' },
+        { id: 'su', withK: 'suWith', againstK: 'suAgainst' },
+      ];
+      const perTime = Object.fromEntries(TIMES.map((t) => [t.id, { fwd: [], back: [], own: new Map() }]));
       for (const [route, r] of routes) {
-        if (!r.allDay) continue;
-        own.set(route, [fwd.length, back.length]);
         // The route's cell nearest the run's middle, one for each way its line
         // runs there: a street drawn once has one, but a divided road drawn
         // down its middle (#81) has a cell on each carriageway, each line
@@ -932,43 +967,75 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
           const b = best[k];
           if (!b || (onLine && !b.onLine) || (onLine === b.onLine && d < b.d)) best[k] = { c, onLine, d, same: k === 0 };
         }
-        if (!best[0] && !best[1]) {
-          fwd.push(...evenly(r.wk));
-          back.push(...evenly(r.wk));
-          continue;
-        }
-        // Each way once: from the nearer cell when both read it.
         const cells = best.filter(Boolean).sort((x, y) => x.d - y.d);
-        const take = (x) => ({ f: x.same ? x.c.with : x.c.against, b: x.same ? x.c.against : x.c.with });
-        const [first, second] = cells.map(take);
-        fwd.push(...(first.f.length || !second ? first.f : second.f));
-        back.push(...(first.b.length || !second ? first.b : second.b));
+        for (const t of TIMES) {
+          const pt = perTime[t.id];
+          const allDayT = t.id === 'wk' ? r.allDay : r[t.id].allDay;
+          let fTasks = null;
+          let bTasks = null;
+          if (cells.length) {
+            // Each way once: from the nearer cell when both read it.
+            const take = (x) => ({ f: x.same ? x.c[t.withK] : x.c[t.againstK], b: x.same ? x.c[t.againstK] : x.c[t.withK] });
+            const [first, second] = cells.map(take);
+            fTasks = first.f.length || !second ? first.f : second.f;
+            bTasks = first.b.length || !second ? first.b : second.b;
+            if (t.id === 'wk' ? !allDayT : !(allDayT || fTasks.length + bTasks.length >= 2)) continue;
+          } else {
+            if (!allDayT) continue;
+            const hwT = t.id === 'wk' ? r.wk : r[t.id].hw;
+            const [hours, from] = t.id === 'eve' ? [EVE_HOURS, WINDOWS.eve[0]] : [HOURS, MIDDAY[0]];
+            fTasks = evenly(hwT, hours, from);
+            bTasks = evenly(hwT, hours, from);
+          }
+          pt.own.set(route, [pt.fwd.length, pt.back.length]);
+          pt.fwd.push(...fTasks);
+          pt.back.push(...bTasks);
+        }
       }
       // Where a route that keeps its own line (`apart`: the airport buses) shares a street with other
-      // all-day routes, how often the apart routes come on their own, and the rest without them: the
-      // street is drawn as two lines there, each as wide as its own buses (#346).
-      const allDayNames = [...own.keys()];
-      const slices = new Map(allDayNames.map((r, i) => {
-        const [f0, b0] = own.get(r);
-        const [f1, b1] = i + 1 < allDayNames.length ? own.get(allDayNames[i + 1]) : [fwd.length, back.length];
-        return [r, [fwd.slice(f0, f1), back.slice(b0, b1)]];
-      }));
-      const split = (() => {
-        const mine = allDayNames.filter((r) => apart.has(r));
-        if (!mine.length || mine.length === allDayNames.length) return null;
+      // counted routes, how often the apart routes come on their own, and the rest without them: the
+      // street is drawn as two lines there, each as wide as its own buses (#346). At each time (#11).
+      const splitFor = (id) => {
+        const pt = perTime[id];
+        const counted = [...pt.own.keys()];
+        const slices = new Map(counted.map((r, i) => {
+          const [f0, b0] = pt.own.get(r);
+          const [f1, b1] = i + 1 < counted.length ? pt.own.get(counted[i + 1]) : [pt.fwd.length, pt.back.length];
+          return [r, [pt.fwd.slice(f0, f1), pt.back.slice(b0, b1)]];
+        }));
+        const mine = counted.filter((r) => apart.has(r));
+        if (!mine.length || mine.length === counted.length) return null;
         const pick = (set) => { const f = [], b = []; for (const r of set) { const [x, y] = slices.get(r); f.push(...x); b.push(...y); } return Math.max(rate(f), rate(b)); };
-        return { a: pick(mine), x: pick(allDayNames.filter((r) => !apart.has(r))) };
-      })();
-      const [rf, rb] = [rate(fwd), rate(back)];
+        return { a: pick(mine), x: pick(counted.filter((r) => !apart.has(r))) };
+      };
+      const split = splitFor('wk');
+      const [rf, rb] = [rate(perTime.wk.fwd), rate(perTime.wk.back)];
       const oneway = rf > 0 && rb <= ONE_WAY * rf ? 1 : rb > 0 && rf <= ONE_WAY * rb ? -1 : 0;
       const bph = Math.max(rf, rb);
+      // Each other time's class (#11): no departures in its window means no class. What
+      // runs that day but not in the window (Saturday, Sunday only) is part-time there,
+      // drawn as a few trips are drawn on a weekday; nothing at all there is not running.
+      const runsThatDay = (kind) => [...routes.values()].some((r) => r.trips[kind] > 0);
+      const otherTime = (id, kind) => {
+        const pt = perTime[id];
+        const at = Math.max(rate(pt.fwd), rate(pt.back));
+        const limited = at === 0 && kind !== 'weekday' && runsThatDay(kind);
+        return {
+          cls: at > 0 ? classOf(at) : null,
+          hw: at > 0 ? Math.max(1, Math.round(60 / at)) : null,
+          limited,
+          notRunning: at === 0 && !limited,
+          split: splitFor(id),
+        };
+      };
+      const times = { eve: otherTime('eve', 'weekday'), sa: otherTime('sa', 'saturday'), su: otherTime('su', 'sunday') };
       const names = [...routes.keys()].sort(byNumber);
       const n = [...routes.values()].filter((r) => r.allDay).length;
       const keep = run.nodes.map((n, i) => i === 0 || i === run.nodes.length - 1 || degree.get(n) > 2);
     // A street that runs down a divided road's middle: its points came from
     // both carriageways and jitter, so it is drawn smoother (out to z16 only).
     const merged = run.nodes.some((n) => graph.movedNodes?.has(n));
-      return { pts, keep, names, routes, n, pt: names.length - n, bph, oneway, total, nodes: run.nodes, merged, split };
+      return { pts, keep, names, routes, n, pt: names.length - n, bph, oneway, total, nodes: run.nodes, merged, split, times };
     });
 
     // Twins: the other carriageway of a two-way road.
@@ -1033,6 +1100,12 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
       const coords = dedupe(kept.map(unproject));
       if (coords.length < 2) return;
       const oneway = l.oneway && !twinned[i];
+      const otherTimesProps = (line) => Object.assign({}, ...[['e', line.times.eve, 'splitEve'], ['s', line.times.sa, 'splitSat'], ['u', line.times.su, 'splitSun']].map(([k, t, splitKey]) => ({
+        ...(t.cls ? { [`c${k}`]: t.cls, [`h${k}`]: t.hw } : {}),
+        ...(t.limited ? { [`t${k}`]: 'limited' } : {}),
+        ...(t.notRunning ? { [`n${k}`]: true } : {}),
+        ...(t.split ? { [splitKey]: { a: classOf(t.split.a), ahw: Math.max(1, Math.round(60 / t.split.a)), x: classOf(t.split.x), xhw: Math.max(1, Math.round(60 / t.split.x)) } } : {}),
+      })));
       streets.push({
         moved: l.nodes.some(isMoved),
         type: 'Feature',
@@ -1046,6 +1119,10 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
           hw: l.bph > 0 ? Math.max(1, Math.round(60 / l.bph)) : null,
           cls: classOf(l.bph),
           ...(l.split ? { split: { a: classOf(l.split.a), ahw: Math.max(1, Math.round(60 / l.split.a)), x: classOf(l.split.x), xhw: Math.max(1, Math.round(60 / l.split.x)) } } : {}),
+          // The same street at the other times (#11): its class and wait there, a few
+          // trips there (`t?`), or no bus there at all (`n?`). Absent on streets a build
+          // without those measures drew; the page then keeps the weekday class.
+          ...otherTimesProps(l),
           len: Math.round(length(pts)),
           ...(oneway ? { oneway: 1 } : {}),
           ...(partTime ? { tier: partTime } : {}),
