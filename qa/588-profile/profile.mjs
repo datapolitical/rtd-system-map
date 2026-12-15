@@ -210,9 +210,9 @@ for (const themeName of THEMES) {
     await cdp.send('Profiler.start');
     await page.goto(PAGE_URL, { waitUntil: 'commit', timeout: 90000 });
     await page.waitForFunction(() => performance.getEntriesByName('rtd:load')[0], null, { timeout: 90000, polling: 25 });
-    await page.screenshot({ path: path.join(HERE, `shot-${theme}-${rep}-atload.png`) }).catch(() => {});
+    await page.screenshot({ path: path.join(HERE, `shot-${themeName}-${rep}-atload.png`) }).catch(() => {});
     await page.waitForFunction(() => window.sheetsAll === true, null, { timeout: 30000, polling: 50 }).catch(() => {});
-    await page.screenshot({ path: path.join(HERE, `shot-${theme}-${rep}-settled.png`) }).catch(() => {});
+    await page.screenshot({ path: path.join(HERE, `shot-${themeName}-${rep}-settled.png`) }).catch(() => {});
     const { profile } = await cdp.send('Profiler.stop');
     const data = await page.evaluate(() => {
       const nav = performance.getEntriesByType('navigation')[0];
