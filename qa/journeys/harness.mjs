@@ -25,9 +25,8 @@
 // before the drive.
 //
 // Tasks with no driver — A1-A3 (screen-reader speech is not what this
-// harness can truthfully grade), R2 (no rider surface states
-// the answer; reasons in NOT_GRADABLE_REASONS) — return `not-gradable`
-// with a reason. Driven: C1 C2 C3 C4 V1 V2 R3 P1 P2 P3 P4 R1 R4 V3 V4.
+// harness can truthfully grade) — return `not-gradable`
+// with a reason. Driven: C1 C2 C3 C4 V1 V2 R1 R2 R3 P1 P2 P3 P4 R4 V3 V4.
 import { chromium } from '@playwright/test';
 import { transitLayerIds, assertTransitDrawn } from './prototype.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -35,25 +34,24 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkURL } from '../../scripts/lib/ports.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
-import { alertsForRoute, discoverFacilitiesLayer, fetchFacilities, loadGtfs, loadRtFeed, localParts, nextDateOfKind } from './answer-key.mjs';
+import { alertsForRoute, discoverFacilitiesLayer, fetchFacilities, loadGtfs, loadRtFeed, localParts, nextDateOfKind, stationStops } from './answer-key.mjs';
 import { generateTasks, gradeJourney, START_SMALL_IDS } from './tasks.mjs';
-import { busRoutesFromCard, clockToHHMM, headlineAsRow, lastTripFromCard, nextDepartureFor, panelHeadwayAt, parseShareHash, railPathFromRows, routeCardLine, routeOptionIndex, spacesFromSearchText, stationAnswer, sundayFrequentRoutes, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
+import { busRoutesFromCard, clockToHHMM, frequentRoutes, headlineAsRow, lastTripFromCard, middayHeadwayFromHeadline, nextDepartureFor, panelHeadwayAt, parseShareHash, railPathFromRows, routeCardLine, routeOptionIndex, spacesFromSearchText, stationAnswer, sundayFrequentRoutes, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
 
 export const NOT_GRADABLE_REASONS = {
   A1: 'not-gradable: screen-reader journey. Opening the Key by keyboard can be probed, but a harness cannot hear what a screen reader says about thick vs dashed lines; that needs a real-device VoiceOver pass (plan step 6).',
   A2: 'not-gradable: screen-reader journey. Keyboard reachability of a route panel is not the same as a screen-reader rider arriving at it; VoiceOver on a real device is a follow-up (plan step 6).',
   A3: 'not-gradable: screen-reader journey. Accessible name/order can be probed, but what a rider without sight actually hears (station name, next trains) needs a real-device VoiceOver pass (plan step 6).',
-  R2: 'not-gradable: no rider surface lists every 15-minutes-or-better line within 2 km of downtown in one place; a pan-and-read enumeration cannot be transcribed faithfully here.',
 };
 
-const DRIVER_IDS = ['C1', 'C2', 'C3', 'C4', 'V1', 'V2', 'R3', 'P1', 'P2', 'P3', 'P4', 'R1', 'R4', 'V3', 'V4'];
+const DRIVER_IDS = ['C1', 'C2', 'C3', 'C4', 'V1', 'V2', 'R1', 'R2', 'R3', 'P1', 'P2', 'P3', 'P4', 'R4', 'V3', 'V4'];
 
 /** Which driver (if any) runs a task, and why not when none does. Pure; tested. */
 export function planTask(task) {
   const id = task?.id;
   if (DRIVER_IDS.includes(id)) return { driver: id, notGradable: false, reason: null };
   const reason = NOT_GRADABLE_REASONS[id] ??
-    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C3, C4, V1, V2, R3, P1, P2, P3, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
+    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C3, C4, V1, V2, R1, R2, R3, P1, P2, P3, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
   return { driver: null, notGradable: true, reason };
 }
 
@@ -752,6 +750,94 @@ async function driveC3(page, trace, task, feed) {
   };
 }
 
+// R2: "Which lines run every 15 minutes or better within about 2 km of <hub> at weekday noon?
+// List them."
+// Rider path: a researcher opens the map over downtown, asks "what's in view" (the map's own
+// list of the lines drawn on screen), and then opens each line's card and reads its weekday
+// midday figure ("Every N min weekdays, 9am to 3pm"). The answer is the lines whose own card
+// states 15 minutes or better. The key computes the same list from GTFS for stops within 2 km
+// of the hub; the view is a rectangle, not a circle, so a line drawn just outside the radius can
+// appear here and a line just inside a corner can be missed -- recorded in the notes, not hidden.
+async function driveR2(page, trace, task, feed) {
+  const hubId = task.context?.hubStationId;
+  const hub = feed.stops.get(hubId);
+  const hubName = hub?.name ?? 'Union Station';
+  const hubStop = stationStops(feed, hubId).find((s) => s.lon != null) ?? hub;
+  const picked = await searchAndPick(page, trace, {
+    query: String(hubName).replace(/\s+Station$/, ''),
+    walkthrough: searchWalk(hubName, 'stand downtown and see which lines are near'),
+    choose: (opts) => {
+      const rail = opts.findIndex((o) => o.label.includes('Rail station'));
+      return rail >= 0 ? rail : opts.findIndex((o) => o.main.toLowerCase() === String(hubName).toLowerCase());
+    },
+  });
+  if (!picked) return { answer: null, notes: [`no station result for ${hubName}`] };
+
+  // The downtown view: the 2 km radius fits across a phone at zoom 13 (about 5.7 km wide).
+  await page.evaluate(({ lon, lat }) => new Promise((resolve) => {
+    const map = window.sheetsMap;
+    if (!map) return resolve(false);
+    map.once('idle', () => resolve(true));
+    map.jumpTo({ center: [lon, lat], zoom: 13 });
+    setTimeout(() => resolve(true), 5000);
+  }), { lon: hubStop.lon, lat: hubStop.lat }).catch(() => {});
+  await page.waitForTimeout(1200);
+
+  // "What's in view": the map's own list of lines drawn on this screen (#135).
+  await page.evaluate(() => document.querySelector('#inview')?.click());
+  await page.waitForSelector('#card.list', { timeout: 15_000 }).catch(() => {});
+  const list = await scrapeCard(page);
+  const inView = [...new Map((list?.chips ?? []).map((c) => [`${c.mode}:${c.route}`, c])).values()];
+  await trace.step(`stand downtown and list what is in view over ${hubName}`, {
+    shot: 'downtown',
+    note: `in view: ${inView.map((c) => `${c.route} (${c.mode})`).join(', ') || '(none)'}`,
+    walkthrough: cw('see which lines are near downtown', 'the map over the hub, then “List what’s in view”', 'the list names every line drawn on screen', 'the lines near downtown are listed', 'Which lines run near here at all?'),
+  });
+  if (!inView.length) return { answer: null, notes: ['the in-view list named no lines; nothing to read'] };
+  await page.evaluate(() => document.querySelector('#card button.close')?.click());
+  await page.waitForTimeout(300);
+
+  // Each line's card, read for its weekday midday figure.
+  const readings = [];
+  for (const c of inView) {
+    const code = String(c.route);
+    const options = await searchOptions(page, code);
+    const lower = code.toLowerCase();
+    let idx = options.findIndex((o) => {
+      const l = o.label.toLowerCase();
+      return l.startsWith(`${lower} line,`) || l.startsWith(`route ${lower},`) || l.startsWith(`${lower},`);
+    });
+    if (idx < 0) idx = options.findIndex((o) => o.main.toLowerCase() === lower);
+    if (idx < 0) { readings.push({ route: code, minutes: null, raw: 'no route result' }); continue; }
+    await page.locator('#search-list .opt').nth(idx).click();
+    await waitCard(page);
+    const more = page.locator('#card button.more').first();
+    if (await more.count()) {
+      if ((await more.getAttribute('aria-expanded')) !== 'true') { await more.click(); await page.waitForTimeout(400); }
+    }
+    const card = await scrapeCard(page);
+    const midday = middayHeadwayFromHeadline(card?.headline ?? '');
+    readings.push({ route: code, minutes: midday.minutes, raw: midday.raw });
+    await page.evaluate(() => document.querySelector('#card button.close')?.click());
+    await page.waitForTimeout(150);
+  }
+  const lines = frequentRoutes(readings, 15);
+  const stated = readings.filter((r) => r.minutes != null);
+  await trace.step('read each in-view line’s weekday midday frequency', {
+    shot: 'result',
+    note: `${readings.length} lines read; ${stated.length} stated a midday headway; ${lines.length} are 15 min or better: ${lines.join(', ')}`,
+    walkthrough: cw('list the lines that run every 15 minutes or better', 'each line’s card, then “Times through the week”', 'the headline states the weekday midday figure', 'the 15-minute list is complete', 'Which lines come at least every 15 minutes at noon?'),
+  });
+  return {
+    answer: lines,
+    notes: [
+      `${lines.length} of ${readings.length} in-view lines at 15 min or better at weekday midday`,
+      `readings: ${readings.map((r) => `${r.route}: ${r.raw || 'no figure'}`).join('; ')}`,
+      'the view is a rectangle at zoom 13, not the key’s 2 km circle: a line drawn just outside the radius can be listed here, and one just inside a corner can be missed',
+    ],
+  };
+}
+
 async function driveV4(page, trace, task) {
   const facilityName = task.expected?.name ?? '';
   const options = await searchOptions(page, facilityName);
@@ -849,7 +935,7 @@ async function driveR1(page, trace, task, feed) {
   };
 }
 
-const DRIVERS = { C1: driveC1, C2: driveC2, C3: driveC3, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P1: driveP1, P2: driveP2, P3: driveP3, P4: driveP4, R1: driveR1, R4: driveR4, V3: driveV3, V4: driveV4 };
+const DRIVERS = { C1: driveC1, C2: driveC2, C3: driveC3, C4: driveC4, V1: driveV1, V2: driveV2, R1: driveR1, R2: driveR2, R3: driveR3, P1: driveP1, P2: driveP2, P3: driveP3, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
 
 // --- run ----------------------------------------------------------------------
 

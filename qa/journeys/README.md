@@ -10,9 +10,10 @@ first step-7 driver (R3); and **Run 3** ([RUN-3.md](RUN-3.md)): C2
 rerun where the relay binds, step-7 drivers P2/P4/R4/V3/V4, and the
 step-5 seeded exploration pass (`explore.mjs`); **Run 4** ([RUN-4.md](RUN-4.md)):
 the P1 driver; **Run 5** ([RUN-5.md](RUN-5.md)): the P3 driver; and
-**Run 6** ([RUN-6.md](RUN-6.md)): the R1 driver.
-Remaining: step 6 (real-rider/VoiceOver calibration) and drivers for
-C3/R2 — see "What comes next" and the "Runbook".
+**Run 6** ([RUN-6.md](RUN-6.md)): the R1 and R2 drivers, which exposed
+the rectangle-vs-radius question.
+Remaining: step 6 (real-rider/VoiceOver calibration) and the driver for
+C3 — see "What comes next" and the "Runbook".
 
 Every answer a simulated rider gives is graded here against RTD's own
 published data, never against the agent's claim and never against the map's
@@ -25,14 +26,14 @@ own build output.
 | `answer-key.mjs` | Independent reader of RTD's GTFS zip, GTFS-realtime protobufs (`Alerts.pb`, `TripUpdate.pb`, `VehiclePosition.pb`) and ArcGIS facilities layer, plus the per-kind grader. |
 | `tasks.mjs` | Seeded generator: turns a feed into the 20 plan tasks (5 personas), each with a prompt, finish line and expected answer. |
 | `extract.mjs` | Pure transcription of what a rider reads off a card (clocks, frequency phrases, headsigns) into grader answers. |
-| `harness.mjs` | Playwright driver: search, tap, read the card, per-step trace + screenshots, grade. Drivers for C1 C2 C4 V1 V2 R3 P1 P2 P3 P4 R4 V3 V4; everything else `not-gradable` with a task-specific reason. |
+| `harness.mjs` | Playwright driver: search, tap, read the card, per-step trace + screenshots, grade. Drivers for C1 C2 C3 C4 V1 V2 R1 R2 R3 P1 P2 P3 P4 R4 V3 V4; everything else `not-gradable` with a task-specific reason. |
 | `explore.mjs` | Step-5 seeded exploration pass: samples stops/stations/routes beyond the 20 tasks, grades card invariants against GTFS. |
 | `RUN-1.md`, `run-1/` | First end-to-end run (step 4): verdicts, pictures read, findings. |
 | `RUN-4.md`, `run-4-p1/` | Run 4: P1 driver (most frequent bus near a stop + next departure). |
 | `RUN-5.md`, `run-4-p3/` | Run 5: P3 driver (15-min-or-better at noon and 9 pm, read route by route). |
 | `RUN-2.md`, `run-2-light/`, `run-2-dark/`, `run-2-planted/`, `run-2-r3/` | Run 2: V2 by terminal identity, dark theme, planted-fault build check, R3 driver. |
 | `RUN-3.md`, `run-3-light/`, `run-3-dark/`, `run-3-c2-83l/`, `run-3-explore-light/`, `run-3-explore-1-light/` | Run 3: C2 where the relay binds, five more drivers, exploration pass; first draw preserved as adjudication evidence. |
-| `RUN-6.md`, `run-6-r1/` | Run 6: the R1 driver reads every route card's Sunday row; verdict wrong on FF vs FF1 (family naming) and JUMP 35 vs 29. |
+| `RUN-6.md`, `run-6-r1/`, `run-6-r2/` | Run 6: the R1 driver reads every route card's Sunday row (wrong on FF vs FF1 family naming and JUMP 35 vs 29); the R2 downtown-network driver (wrong: 31 missing from the view, 0L outside the radius, FF family name). |
 | `../../test/journeys.test.mjs` | Unit tests on a synthetic mini-GTFS and hand-encoded GTFS-RT. Wrong answers must fail. |
 | `../../test/journeys-harness.test.mjs` | Extractor + harness-plan tests (planted wrong clocks/tiers, not-gradable dispatch). |
 
@@ -160,7 +161,7 @@ because address search is not built; its expected answer (routes within a
 | A2 keyboard-only route panel | screen-reader | harness | browser |
 | A3 station + next trains non-visually | screen-reader | harness | browser (expected trains supplied) |
 | R1 Sunday 30-min-or-better network | researcher | answer key | — |
-| R2 15-min-or-better near downtown at noon | researcher | answer key | — |
+| R2 15-min-or-better near downtown at noon | researcher | answer key (harness driver) | browser |
 | R3 shareable view round-trip | researcher | answer key (harness driver) | browser |
 | R4 station served this week? | researcher | answer key | — |
 
@@ -329,7 +330,7 @@ loosened for any of it.
 
 6. **Real-rider calibration** (needs people; A1–A3 need a real-device
    VoiceOver pass — prepared question for Chris in RUN-2's scope note).
-7. Drivers for the remaining tasks (C3, R2) — each keeps a
+7. Driver for C3 — it keeps a
    task-specific `not-gradable` reason in the harness until a rider
    surface exists. P5 remains skipped (needs an independent street
    source). Findings from any run go to issues, confident-wrong
@@ -337,5 +338,5 @@ loosened for any of it.
 
 Estimate spent so far: step 1 (answer key) + step 2 (task spec) ≈ the
 plan's 180 + 60 min; step 3 (harness) + step 4 (first run) ≈ the
-plan's 240 + 180 min; Runs 2–5 on top of that. Step 6 and the three
-remaining drivers remain.
+plan's 240 + 180 min; Runs 2–6 on top of that. Step 6 and C3's driver
+remain. Run 6's R2 exposed the 2 km circle vs the phone view's rectangle.
