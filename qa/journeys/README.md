@@ -223,6 +223,7 @@ full feed (headways are recomputed per route; memoised within a run).
 | R4 | search the station; open its card | departures shown or absent (`served` true/false) |
 | V3 | search the hub station, expand its card | the card's bus chips (key counts stops within 250 m; see RUN-3 for the FF-grouping discrepancy) |
 | V4 | search the nearest Park-n-Ride's name, open the matching result | the opened card's name + "N parking spaces" (distinctive-token name match) |
+| P1 | search the stop, read its card's per-route rows | the route with the smallest stated headway + that row's first clock ([RUN-4.md](RUN-4.md); the now-rate stands in for midday, a recorded limitation) |
 
 C2 is a now-answer: its route is picked by the seeded generation, but
 its expected alerts are recomputed from a fresh `Alerts.pb` at the
@@ -309,7 +310,7 @@ is absent from the directory, search and station cards.
 
 6. **Real-rider calibration** (needs people; A1–A3 need a real-device
    VoiceOver pass — prepared question for Chris in RUN-2's scope note).
-7. Drivers for the remaining tasks (C3, P1, P3, R1, R2) — each keeps a
+7. Drivers for the remaining tasks (C3, P3, R1, R2) — each keeps a
    task-specific `not-gradable` reason in the harness until a rider
    surface exists. P5 remains skipped (needs an independent street
    source). Findings from any run go to issues, confident-wrong

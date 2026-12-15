@@ -173,16 +173,46 @@ test('harness plan: start-small tasks get drivers, A1-A3 are not-gradable with r
   assert.ok(c3.reason.length > 10);
 });
 
-test('Run 3 drivers: P2 P4 R4 V3 V4 planned; C3 P1 P3 R1 R2 stay not-gradable with task-specific reasons', () => {
+test('Run 3 drivers: P2 P4 R4 V3 V4 planned; C3 P3 R1 R2 stay not-gradable with task-specific reasons', () => {
   for (const id of ['P2', 'P4', 'R4', 'V3', 'V4']) {
     assert.ok(planTask({ id }).driver, `${id} needs a driver`);
   }
-  for (const id of ['C3', 'P1', 'P3', 'R1', 'R2']) {
+  for (const id of ['C3', 'P3', 'R1', 'R2']) {
     const plan = planTask({ id });
     assert.equal(plan.driver, null, `${id} must not be fake-driven`);
     assert.equal(plan.reason, NOT_GRADABLE_REASONS[id], `${id} needs its own reason, not the generic one`);
     assert.match(plan.reason, /not-gradable/);
   }
+});
+
+test('P1 now has a driver: the most-frequent-row pick is graded, a wrong route or clock fails', () => {
+  assert.ok(planTask({ id: 'P1' }).driver, 'P1 is driven now that the stop card states each route\'s frequency');
+  const task = {
+    id: 'P1',
+    check: { kind: 'composite', parts: [{ kind: 'route-list', from: 'route' }, { kind: 'next-departure', from: 'clock' }] },
+    expected: { route: ['15'], clock: { clock: '10:12', seconds: 10 * 3600 + 12 * 60 } },
+  };
+  assert.equal(gradeJourney(task, { route: ['15'], clock: '10:12' }).verdict, 'right');
+  // Planted wrong: a less frequent route read as the busiest.
+  assert.equal(gradeJourney(task, { route: ['0'], clock: '10:12' }).verdict, 'wrong');
+  // Planted wrong: the right route, a clock an hour out.
+  assert.equal(gradeJourney(task, { route: ['15'], clock: '11:12' }).verdict, 'wrong');
+  // No frequency stated on any row: unanswered, never a silent pass.
+  assert.equal(gradeJourney(task, { route: [], clock: null }).verdict, 'unanswered');
+});
+
+test('P1 ranking: the smallest stated headway wins, ties keep the card order', () => {
+  const rows = [
+    { chip: '0', every: tierFromPhrase('every 30 min'), times: ['10:05am'] },
+    { chip: '15', every: tierFromPhrase('every 12 min'), times: ['10:12am', '10:24am'] },
+    { chip: '6', every: tierFromPhrase('every 15 min'), times: ['10:01am'] },
+  ];
+  const ranked = rows.filter((r) => r.every.minutes != null).sort((a, b) => a.every.minutes - b.every.minutes);
+  assert.equal(ranked[0].chip, '15');
+  assert.equal(ranked[0].times.map(clockToHHMM).find(Boolean), '10:12');
+  // A row with no frequency is never ranked (it cannot be called busiest).
+  assert.equal([...rows, { chip: '99', every: tierFromPhrase('Rush hours only'), times: [] }]
+    .filter((r) => r.every.minutes != null).length, 3);
 });
 
 test('sundayHeadwayFromRows reads the panel Sunday row, never Saturday or the headline', () => {

@@ -25,9 +25,9 @@
 // before the drive.
 //
 // Tasks with no driver — A1-A3 (screen-reader speech is not what this
-// harness can truthfully grade), C3/P1/P3/R1/R2 (no rider surface states
+// harness can truthfully grade), C3/P3/R1/R2 (no rider surface states
 // the answer; reasons in NOT_GRADABLE_REASONS) — return `not-gradable`
-// with a reason. Driven: C1 C2 C4 V1 V2 R3 P2 P4 R4 V3 V4.
+// with a reason. Driven: C1 C2 C4 V1 V2 R3 P1 P2 P4 R4 V3 V4.
 import { chromium } from '@playwright/test';
 import { transitLayerIds, assertTransitDrawn } from './prototype.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -44,20 +44,19 @@ export const NOT_GRADABLE_REASONS = {
   A2: 'not-gradable: screen-reader journey. Keyboard reachability of a route panel is not the same as a screen-reader rider arriving at it; VoiceOver on a real device is a follow-up (plan step 6).',
   A3: 'not-gradable: screen-reader journey. Accessible name/order can be probed, but what a rider without sight actually hears (station name, next trains) needs a real-device VoiceOver pass (plan step 6).',
   C3: 'not-gradable: the stop card shows next departures only, never the last trip tonight, and the route panel\'s last trip is route-wide on weekdays, not this stop tonight. No honest transcription exists until a card states a stop\'s last departure (recorded in RUN-3).',
-  P1: 'not-gradable: the prompt place is seeded from a real stop because address search is not built, and no card or list ranks the buses within a walk of a place. A rider path does not exist yet.',
   P3: 'not-gradable: no single card states whether this stop has 15-minute-or-better service at noon and at 9 pm; the stop card shows next departures only, and the panel evening row is per route. Driving it honestly needs every route at the stop opened in turn.',
   R1: 'not-gradable: no rider surface lists the Sunday 30-minutes-or-better network in one place; enumerating it would mean panning the whole map and reading every line chip, which this harness cannot do honestly.',
   R2: 'not-gradable: no rider surface lists every 15-minutes-or-better line within 2 km of downtown in one place; a pan-and-read enumeration cannot be transcribed faithfully here.',
 };
 
-const DRIVER_IDS = ['C1', 'C2', 'C4', 'V1', 'V2', 'R3', 'P2', 'P4', 'R4', 'V3', 'V4'];
+const DRIVER_IDS = ['C1', 'C2', 'C4', 'V1', 'V2', 'R3', 'P1', 'P2', 'P4', 'R4', 'V3', 'V4'];
 
 /** Which driver (if any) runs a task, and why not when none does. Pure; tested. */
 export function planTask(task) {
   const id = task?.id;
   if (DRIVER_IDS.includes(id)) return { driver: id, notGradable: false, reason: null };
   const reason = NOT_GRADABLE_REASONS[id] ??
-    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C4, V1, V2, R3, P2, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
+    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C4, V1, V2, R3, P1, P2, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
   return { driver: null, notGradable: true, reason };
 }
 
@@ -177,9 +176,14 @@ async function scrapeCard(page) {
     const rows = [...card.querySelectorAll('.next li')].map((li) => {
       const to = li.querySelector('.to')?.cloneNode(true);
       to?.querySelector('.sr')?.remove();
+      // The card states "every N min" between the headsign and the clocks (#333, #705);
+      // read it apart from the headsign so a frequency can be graded on its own.
+      const every = to?.querySelector('.every')?.innerText?.replace(/\s+/g, ' ').trim() ?? '';
+      to?.querySelector('.every')?.remove();
       return {
         chip: li.querySelector('.chip')?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
         headsign: to?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
+        every,
         times: [...li.querySelectorAll('.at time')].map((t) => t.innerText.trim()),
         liveTimes: [...li.querySelectorAll('.at time.live')].length,
       };
@@ -496,6 +500,55 @@ async function driveP2(page, trace, task, feed) {
     : { answer: { direct: false }, notes: ['no departure row to the destination on the fully expanded card'] };
 }
 
+// P1: "I'm near <stop> (about a 5-minute walk around it). What is the most frequent bus route
+// here at midday, and when is its next departure from the nearest stop serving it?"
+// Rider path: the stop's card names every route serving it, one row each, with "every N min"
+// from the gap between its next two trips (#705) — so the busiest row is the most frequent
+// route as the map states it. Its next departure is the first clock on that row. The answer key
+// counts routes within a 400 m walk and ranks them by the feed's midday headway; the map only
+// knows the one stop the rider opened, so a route that is busier a block away is a genuine gap
+// the key would catch, recorded rather than smoothed over.
+async function driveP1(page, trace, task, feed) {
+  const { stopId } = task.context ?? {};
+  const stopName = feed.stops.get(stopId)?.name ?? '';
+  const query = String(stopId ?? stopName);
+  const picked = await searchAndPick(page, trace, {
+    query, label: 'stop',
+    walkthrough: searchWalk(stopId ? `stop ${stopId}` : stopName, 'find the most frequent bus and its next departure'),
+    choose: (opts) => {
+      const byCode = opts.findIndex((o) => o.label.includes(`Stop ${query}`));
+      if (byCode >= 0) return byCode;
+      return opts.findIndex((o) => o.main.toLowerCase() === String(stopName).toLowerCase());
+    },
+  });
+  if (!picked) return { answer: null, notes: [`search for ${query} found no matching stop result`] };
+  const card = await scrapeCard(page);
+  const rows = (card.rows ?? []).map((r) => ({ chip: cleanChip(r.chip), every: tierFromPhrase(r.every), times: r.times }));
+  await trace.step('read the stop card: routes and how often each comes', {
+    shot: 'card',
+    note: `rows: ${rows.map((r) => `${r.chip}: ${r.every.minutes != null ? `every ${r.every.minutes} min` : r.every.raw || '(no frequency)'} · ${r.times.join(', ')}`).join('; ') || card.departuresText}`,
+    walkthrough: cw('find the most frequent bus and its next one', 'the “Next departures” rows, one per route', 'each row states its own “every N min”', 'frequencies and clocks are listed', 'Which bus comes most often near here, and when is the next one?'),
+  });
+  // Most frequent = the smallest stated headway; ties go to the row the card lists first.
+  const ranked = rows.filter((r) => r.every.minutes != null).sort((a, b) => a.every.minutes - b.every.minutes);
+  const best = ranked[0] ?? null;
+  if (!best) {
+    return {
+      answer: null,
+      notes: [`the card stated no per-route frequency (${rows.map((r) => r.chip).join(', ') || 'no rows'}); a rider here cannot tell which bus is most frequent`],
+    };
+  }
+  const clock = best.times.map(clockToHHMM).find(Boolean) ?? null;
+  return {
+    answer: { route: [best.chip], clock },
+    notes: [
+      `most frequent row on the card: ${best.chip} (every ${best.every.minutes} min), next ${clock ?? 'unreadable'}`,
+      `all stated rates: ${ranked.map((r) => `${r.chip}=${r.every.minutes}`).join(', ')}`,
+      'the map card is for the one stop opened; the key counts every route within a 400 m walk, so a busier route a block away would be a real map/key gap, not a driver error',
+    ],
+  };
+}
+
 async function driveV3(page, trace, task, feed) {
   const stationName = feed.stops.get(task.context?.stationId)?.name ?? '';
   const picked = await searchAndPick(page, trace, {
@@ -594,7 +647,7 @@ async function driveV4(page, trace, task) {
   };
 }
 
-const DRIVERS = { C1: driveC1, C2: driveC2, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P2: driveP2, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
+const DRIVERS = { C1: driveC1, C2: driveC2, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P1: driveP1, P2: driveP2, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
 
 // --- run ----------------------------------------------------------------------
 
@@ -716,13 +769,22 @@ async function main(argv = process.argv.slice(2)) {
       try {
         // Step-1 guard (prototype.mjs): fail loudly, never grade, when no
         // transit layer drew — blank bands mean build:data is missing.
-        const transitRendered = await page.evaluate(() => {
+        // Poll first: a slow first render (a busy CI runner, software GL) can
+        // take longer than the page's settle wait, and a single early sample
+        // would call a map that is still drawing blank. The gate itself is
+        // unchanged: if nothing draws within the timeout, it still fails.
+        const transitCount = () => page.evaluate(() => {
           const map = window.sheetsMap;
           if (!map) return 0;
           const ids = map.getStyle().layers.map((l) => l.id)
             .filter((id) => /^(route-|rail-|bus-|transit-|sheet-|line-|stop-)/.test(id) && map.getLayer(id));
           return ids.length ? map.queryRenderedFeatures({ layers: ids }).length : 0;
         }).catch(() => 0);
+        let transitRendered = await transitCount();
+        for (let waited = 0; transitRendered === 0 && waited < 30_000; waited += 1_000) {
+          await page.waitForTimeout(1_000);
+          transitRendered = await transitCount();
+        }
         assertTransitDrawn(transitRendered);
         await trace.step('open the map', {
           shot: 'open', note: `390x844, ${opts.theme}${id === 'C2' || opts.now ? ', real clock' : `, clock held at ${atSim.toISOString()}`}`,
