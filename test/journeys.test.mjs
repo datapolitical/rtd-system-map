@@ -390,6 +390,8 @@ test('all 20 plan tasks are emitted or honestly skipped', () => {
   const byId = Object.fromEntries(tasks.map((t) => [t.id, t]));
   assert.deepEqual(byId.R1.expected.routes, ['10']);
   assert.deepEqual(byId.V3.expected.routes, ['10', '42']);
+  assert.equal(byId.R2.check.radiusM, 250, 'R2 is anchored on the station, not a 2 km circle');
+  assert.deepEqual(byId.R2.expected.routes, ['10'], 'only the 15-minute bus is frequent at the hub');
   assert.equal(byId.V1.expected.boardingStation, 'APT', 'V1 boards at the airport terminus station');
   assert.equal(byId.V1.expected.line, 'L1');
 });

@@ -34,7 +34,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkURL } from '../../scripts/lib/ports.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
-import { alertsForRoute, discoverFacilitiesLayer, fetchFacilities, loadGtfs, loadRtFeed, localParts, nextDateOfKind, stationStops } from './answer-key.mjs';
+import { alertsForRoute, discoverFacilitiesLayer, fetchFacilities, loadGtfs, loadRtFeed, localParts, nextDateOfKind } from './answer-key.mjs';
 import { generateTasks, gradeJourney, START_SMALL_IDS } from './tasks.mjs';
 import { busRoutesFromCard, clockToHHMM, frequentRoutes, headlineAsRow, lastTripFromCard, middayHeadwayFromHeadline, nextDepartureFor, panelHeadwayAt, parseShareHash, railPathFromRows, routeCardLine, routeOptionIndex, spacesFromSearchText, stationAnswer, sundayFrequentRoutes, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
 
@@ -760,12 +760,10 @@ async function driveC3(page, trace, task, feed) {
 // appear here and a line just inside a corner can be missed -- recorded in the notes, not hidden.
 async function driveR2(page, trace, task, feed) {
   const hubId = task.context?.hubStationId;
-  const hub = feed.stops.get(hubId);
-  const hubName = hub?.name ?? 'Union Station';
-  const hubStop = stationStops(feed, hubId).find((s) => s.lon != null) ?? hub;
+  const hubName = feed.stops.get(hubId)?.name ?? 'Union Station';
   const picked = await searchAndPick(page, trace, {
     query: String(hubName).replace(/\s+Station$/, ''),
-    walkthrough: searchWalk(hubName, 'stand downtown and see which lines are near'),
+    walkthrough: searchWalk(hubName, 'see which lines run often from the station'),
     choose: (opts) => {
       const rail = opts.findIndex((o) => o.label.includes('Rail station'));
       return rail >= 0 ? rail : opts.findIndex((o) => o.main.toLowerCase() === String(hubName).toLowerCase());
@@ -773,33 +771,23 @@ async function driveR2(page, trace, task, feed) {
   });
   if (!picked) return { answer: null, notes: [`no station result for ${hubName}`] };
 
-  // The downtown view: the 2 km radius fits across a phone at zoom 13 (about 5.7 km wide).
-  await page.evaluate(({ lon, lat }) => new Promise((resolve) => {
-    const map = window.sheetsMap;
-    if (!map) return resolve(false);
-    map.once('idle', () => resolve(true));
-    map.jumpTo({ center: [lon, lat], zoom: 13 });
-    setTimeout(() => resolve(true), 5000);
-  }), { lon: hubStop.lon, lat: hubStop.lat }).catch(() => {});
-  await page.waitForTimeout(1200);
-
-  // "What's in view": the map's own list of lines drawn on this screen (#135).
-  await page.evaluate(() => document.querySelector('#inview')?.click());
-  await page.waitForSelector('#card.list', { timeout: 15_000 }).catch(() => {});
-  const list = await scrapeCard(page);
-  const inView = [...new Map((list?.chips ?? []).map((c) => [`${c.mode}:${c.route}`, c])).values()];
-  await trace.step(`stand downtown and list what is in view over ${hubName}`, {
-    shot: 'downtown',
-    note: `in view: ${inView.map((c) => `${c.route} (${c.mode})`).join(', ') || '(none)'}`,
-    walkthrough: cw('see which lines are near downtown', 'the map over the hub, then “List what’s in view”', 'the list names every line drawn on screen', 'the lines near downtown are listed', 'Which lines run near here at all?'),
+  // The station card, expanded, states every line at the station -- the same
+  // 250 m stop cluster the answer key counts -- so no viewport is involved.
+  let card = await scrapeCard(page);
+  card = (await expandCard(page, trace, task.id, 'expand “All departures and lines”', `chips before expand: ${card.chips.map((c) => `${c.route} (${c.mode})`).join(', ')}`)) ?? card;
+  const atStation = [...new Map((card.chips ?? []).map((c) => [`${c.mode}:${c.route}`, c])).values()];
+  await trace.step(`read the lines on the ${hubName} card`, {
+    shot: 'card',
+    note: `lines at the station: ${atStation.map((c) => `${c.route} (${c.mode})`).join(', ') || '(none)'}`,
+    walkthrough: cw('list the lines at the station', 'the expanded station card', 'its chips name every line serving the station', 'the list is complete', 'Which lines are at this station at all?'),
   });
-  if (!inView.length) return { answer: null, notes: ['the in-view list named no lines; nothing to read'] };
+  if (!atStation.length) return { answer: null, notes: ['the station card named no lines; nothing to read'] };
   await page.evaluate(() => document.querySelector('#card button.close')?.click());
   await page.waitForTimeout(300);
 
   // Each line's card, read for its weekday midday figure.
   const readings = [];
-  for (const c of inView) {
+  for (const c of atStation) {
     const code = String(c.route);
     const options = await searchOptions(page, code);
     const lower = code.toLowerCase();
@@ -815,15 +803,15 @@ async function driveR2(page, trace, task, feed) {
     if (await more.count()) {
       if ((await more.getAttribute('aria-expanded')) !== 'true') { await more.click(); await page.waitForTimeout(400); }
     }
-    const card = await scrapeCard(page);
-    const midday = middayHeadwayFromHeadline(card?.headline ?? '');
+    const routeCard = await scrapeCard(page);
+    const midday = middayHeadwayFromHeadline(routeCard?.headline ?? '');
     readings.push({ route: code, minutes: midday.minutes, raw: midday.raw });
     await page.evaluate(() => document.querySelector('#card button.close')?.click());
     await page.waitForTimeout(150);
   }
   const lines = frequentRoutes(readings, 15);
   const stated = readings.filter((r) => r.minutes != null);
-  await trace.step('read each in-view line’s weekday midday frequency', {
+  await trace.step('read each station line’s weekday midday frequency', {
     shot: 'result',
     note: `${readings.length} lines read; ${stated.length} stated a midday headway; ${lines.length} are 15 min or better: ${lines.join(', ')}`,
     walkthrough: cw('list the lines that run every 15 minutes or better', 'each line’s card, then “Times through the week”', 'the headline states the weekday midday figure', 'the 15-minute list is complete', 'Which lines come at least every 15 minutes at noon?'),
@@ -831,9 +819,9 @@ async function driveR2(page, trace, task, feed) {
   return {
     answer: lines,
     notes: [
-      `${lines.length} of ${readings.length} in-view lines at 15 min or better at weekday midday`,
+      `${lines.length} of ${readings.length} station lines at 15 min or better at weekday midday`,
       `readings: ${readings.map((r) => `${r.route}: ${r.raw || 'no figure'}`).join('; ')}`,
-      'the view is a rectangle at zoom 13, not the key’s 2 km circle: a line drawn just outside the radius can be listed here, and one just inside a corner can be missed',
+      'station-anchored: the area is the station card’s own lines, matching the key’s 250 m stop cluster; a line at a nearby separate stop is a genuine map/key gap, recorded rather than smoothed over',
     ],
   };
 }

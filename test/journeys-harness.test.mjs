@@ -318,7 +318,7 @@ test('R1 planted-wrong control: a route list missing a line, or with an invented
 });
 
 test('R2 now has a driver: a route at 16 min is not 15-or-better, and a missing or invented line fails', () => {
-  assert.ok(planTask({ id: 'R2' }).driver, 'R2 is driven now that a downtown view lists its lines and each route card states its midday figure');
+  assert.ok(planTask({ id: 'R2' }).driver, 'R2 is driven now that the station card lists its lines and each route card states its midday figure');
   // The extractor takes the weekday midday figure from the headline, never a weekend or rush row.
   assert.deepEqual(middayHeadwayFromHeadline('Every 15 min weekdays, 9am to 3pm'), { minutes: 15, raw: 'Every 15 min weekdays, 9am to 3pm' });
   assert.deepEqual(middayHeadwayFromHeadline('Every 16 min weekdays, 9am to 3pm'), { minutes: 16, raw: 'Every 16 min weekdays, 9am to 3pm' });

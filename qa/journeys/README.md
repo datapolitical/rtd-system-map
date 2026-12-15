@@ -34,6 +34,7 @@ own build output.
 | `RUN-2.md`, `run-2-light/`, `run-2-dark/`, `run-2-planted/`, `run-2-r3/` | Run 2: V2 by terminal identity, dark theme, planted-fault build check, R3 driver. |
 | `RUN-3.md`, `run-3-light/`, `run-3-dark/`, `run-3-c2-83l/`, `run-3-explore-light/`, `run-3-explore-1-light/` | Run 3: C2 where the relay binds, five more drivers, exploration pass; first draw preserved as adjudication evidence. |
 | `RUN-6.md`, `run-6-r1/`, `run-6-r2/` | Run 6: the R1 driver reads every route card's Sunday row (wrong on FF vs FF1 family naming and JUMP 35 vs 29); the R2 downtown-network driver (wrong: 31 missing from the view, 0L outside the radius, FF family name). |
+| `RUN-7.md`, `run-7-r2/`, `run-8-r2/` | Run 7: R2 redefined station-anchored (no 2 km circle); the first pass and the rerun after the key gained the station's own stops. |
 | `../../test/journeys.test.mjs` | Unit tests on a synthetic mini-GTFS and hand-encoded GTFS-RT. Wrong answers must fail. |
 | `../../test/journeys-harness.test.mjs` | Extractor + harness-plan tests (planted wrong clocks/tiers, not-gradable dispatch). |
 
@@ -161,7 +162,7 @@ because address search is not built; its expected answer (routes within a
 | A2 keyboard-only route panel | screen-reader | harness | browser |
 | A3 station + next trains non-visually | screen-reader | harness | browser (expected trains supplied) |
 | R1 Sunday 30-min-or-better network | researcher | answer key | — |
-| R2 15-min-or-better near downtown at noon | researcher | answer key (harness driver) | browser |
+| R2 15-min-or-better lines at the hub at noon | researcher | answer key (harness driver) | browser |
 | R3 shareable view round-trip | researcher | answer key (harness driver) | browser |
 | R4 station served this week? | researcher | answer key | — |
 
@@ -332,7 +333,7 @@ loosened for any of it.
    VoiceOver pass — prepared question for Chris in RUN-2's scope note).
 7. Driver for C3 — it keeps a
    task-specific `not-gradable` reason in the harness until a rider
-   surface exists. P5 remains skipped (needs an independent street
+   surface exists. R2 is driven from the hub station card (Run 7). P5 remains skipped (needs an independent street
    source). Findings from any run go to issues, confident-wrong
    first, with the run folder as evidence.
 
