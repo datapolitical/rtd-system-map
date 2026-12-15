@@ -17,7 +17,10 @@ import { stopBearing } from './stops.mjs';
 import { routeStopRadius, ROUTE_STOP_STROKE } from '../../public/js/route-stops.js';
 
 /** A small cost for a station name on a side other than the one chosen across zooms (#331).
- * It is below one collision, so a clear side still wins where the chosen one cannot be set. */
+ * It is below one collision, so a clear side still wins where the chosen one cannot be set.
+ * An ordinary placement no longer relies on this cost alone: the chosen side holds while
+ * it is hard-clear (see betterPlacement in names); the cost still steers picked-route
+ * second places and the score thresholds that decide shortening and crowding. */
 const SIDE_COST = 60;
 
 /** The sheets: the zoom each is drawn for and which set of bus streets it uses. Sheet 0 is the
@@ -1852,16 +1855,21 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     const betterOption = (a, b) => !b || a.railHits < b.railHits
       || (a.railHits === b.railHits && (a.hits < b.hits || (a.hits === b.hits && ((a.chipHits ?? 0) < (b.chipHits ?? 0) || ((a.chipHits ?? 0) === (b.chipHits ?? 0) && a.score < b.score)))));
     // Hard constraints first: no rail ink, then no name collision. The side chosen across
-    // zooms is then a strong bias carried in the score (SIDE_COST on any other side), not
-    // an absolute: a clear opposite side wins where the chosen one is heavily obstructed
-    // (the score gap beats the cost), and a picked-route second place can leave it the
-    // same way. Within one side (or with no chosen side), a kept wider side still settles
-    // the place before the drawing's own cost.
+    // zooms then holds wherever it is itself hard-clear (no rail ink, no collision, no
+    // covered chip): a name flipping sides mid-zoom reads as a different place (lettering
+    // audit F1, Union Station right at z10-11, far left at z12-14, right again at z15),
+    // and soft ink alone was enough to flip it because the bias was only a score cost
+    // (SIDE_COST) that a busy drawing's ink gap routinely beats. Only a hard block on the
+    // chosen side lets the opposite side win, and then the reason is recorded. A
+    // picked-route second place (scored with `extra`) may still leave the chosen side to
+    // clear the pick, as before. Within one side (or with no chosen side), a kept wider
+    // side still settles the place before the drawing's own cost.
     const betterPlacement = (a, b) => {
       if (a.railHits !== b.railHits) return a.railHits < b.railHits;
       if (a.hits !== b.hits) return a.hits < b.hits;
       if ((a.chipHits ?? 0) !== (b.chipHits ?? 0)) return (a.chipHits ?? 0) < (b.chipHits ?? 0);
       if (a.pref !== b.pref) {
+        if (!a.scored && !b.scored) return a.pref;
         if (a.score !== b.score) return a.score < b.score;
         return a.pref;
       }
@@ -1960,7 +1968,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
             const link = barLink(bar.ends, box);
             keep = link.gap <= SIZES.nameBarNear && !across(link);
           }
-          const candidate = { text, score, rawScore, railHits, hits, chipHits, box, textBox: [x0, y0, x0 + w, y0 + tall], anchor, tall, extraScore, arrow, keep, pref: Boolean(pref && anchor === pref), reach, dist: Math.hypot(at[0] - c[0], at[1] - c[1]), offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
+          const candidate = { text, score, rawScore, railHits, hits, chipHits, box, textBox: [x0, y0, x0 + w, y0 + tall], anchor, tall, extraScore, arrow, keep, pref: Boolean(pref && anchor === pref), scored: Boolean(extra), reach, dist: Math.hypot(at[0] - c[0], at[1] - c[1]), offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
           if (!extra && !self) {
             const option = { anchor, railHits, hits, chipHits, score: rawScore, reach, dist: candidate.dist };
             if (betterOption(option, options.get(anchor))) options.set(anchor, option);

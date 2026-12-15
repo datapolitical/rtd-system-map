@@ -322,7 +322,7 @@ test('namePriors keeps a rail pick\'s platform name and the ordinary name apart 
   assert.equal(namePriors({ zoom: 11, features: [name('left', { railAlt: '|A|' })] }, 12)({ id: 7 }, mid), null);
 });
 
-test('the side chosen across zooms is a strong bias, not an absolute (#331)', () => {
+test('the side chosen across zooms holds while hard-clear, and soft ink alone cannot flip it (#331, lettering audit F1)', () => {
   const marks = [handMark(1, 'Mill Station', [[0, 0]], { end: true })];
   const preferred = (side) => () => side;
   const raw = (n, anchor) => n.options.find((o) => o.anchor === anchor)?.score;
@@ -332,13 +332,24 @@ test('the side chosen across zooms is a strong bias, not an absolute (#331)', ()
   assert.ok(raw(mild, 'left') - raw(mild, 'right') < 60, `mild obstruction gap ${raw(mild, 'left') - raw(mild, 'right')} is under the side cost`);
   assert.equal(mild.anchor, 'left', 'a lightly obstructed chosen side is kept');
   assert.equal(mild.sideWhy, undefined);
-  // Streets through every place on the chosen side: the gap beats the cost, so the
-  // clear opposite side wins and records why.
+  // Streets through every place on the chosen side: the raw ink gap now far beats any
+  // score cost, but bus-street ink is soft — it does not hard-block the side. Before this
+  // rule the gap flipped Union Station's name across its mark at z12-14 (audit F1). The
+  // chosen side is kept, however obstructed softly.
   const streets = Array.from({ length: 13 }, (_, i) => streetAlong(-18 + i * 3, 5, 250));
   const [heavy] = names(marks, [], [], sheet, streets, null, undefined, [], preferred('left'));
   assert.ok(raw(heavy, 'left') - raw(heavy, 'right') > 60, `heavy obstruction gap ${raw(heavy, 'left') - raw(heavy, 'right')} beats the side cost`);
-  assert.notEqual(heavy.anchor, 'left', 'a clear opposite side wins where the chosen one is heavily obstructed');
-  assert.match(heavy.sideWhy, /the side chosen across zooms \(left\) is not clear here; placed \S+/, 'leaving the chosen side records its reason');
+  assert.equal(heavy.anchor, 'left', 'soft ink alone no longer flips the chosen side');
+  assert.equal(heavy.sideWhy, undefined);
+  // Hard-blocked still flips, with its reason: a second station hard against Mill on the
+  // chosen side, named first (hub outranks end), so every 'left' place of Mill's collides
+  // with its name while the far side stays clear.
+  const blocker = handMark(2, 'Blocker', [[55, 0]], { hub: true });
+  const pair = names([handMark(1, 'Mill Station', [[0, 0]], { end: true }), blocker], [], [], sheet, [], null, undefined, [], (m) => (m.id === 1 ? 'left' : null));
+  const mill = pair.find((n) => n.mark.id === 1);
+  assert.ok(mill, 'Mill Station is named beside the blocker');
+  assert.notEqual(mill.anchor, 'left', 'a hard collision on the chosen side lets the clear side win');
+  assert.match(mill.sideWhy, /the side chosen across zooms \(left\) is not clear here; placed \S+/, 'leaving the chosen side records its reason');
 });
 
 test('a picked route\'s second place can leave the chosen side, and records why (#331, #117)', () => {
