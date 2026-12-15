@@ -663,14 +663,19 @@ function tell(what, { pick = null, announce = true } = {}) {
     card.classList.toggle('open', Boolean(panel) && panelOpen);
     card.innerHTML = `<div class="head"><div class="routes">${routes.map(chip).join('')}</div><b id="card-title" role="heading" aria-level="2">${esc(what.name)}</b></div>`
       + `${what.line ? `<span class="line">${detail(what.line)}</span>` : ''}`
+      + '<div class="route-alerts" hidden></div><div class="route-vehicles" hidden></div>'
       + `<span class="hint" data-stop-hint>${stopHint()}</span>`
       + (panel ? `<button type="button" class="more" aria-expanded="${panelOpen}" aria-controls="route-more">Times through the week<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5.5 8 4.5 4.5L14.5 8"/></svg></button>`
         + `<div id="route-more"${panelOpen ? '' : ' hidden'}>${panelCode.routePanelHtml(panel)}</div>` : '')
       + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
     card.hidden = false;
     clearInterval(departuresTimer);
-    redrawDepartures = null;
-    liveWatch?.watch([]);
+    // Alerts and (in Live) vehicles on the route's own card (#13): the card connection asks
+    // for alerts alone (a route has no stops to watch), in either view, and redraws only
+    // these sections when answers arrive, so the panel fold and focus stay put.
+    redrawDepartures = () => { if (shown === what && !card.hidden) { renderRouteAlerts(what); renderRouteVehicles(what); } };
+    loadLive().then(() => { if (shown === what) { liveWatch?.watch([], { alerts: true }); renderRouteAlerts(what); renderRouteVehicles(what); } }).catch(() => {});
+    renderRouteVehicles(what);
     sayCard({ title: what.name, note: what.line });
     keepFocus();
     requestAnimationFrame(keepVisible);
@@ -719,6 +724,9 @@ function close({ focus = false } = {}) {
   if (focus) (opener ?? map.getCanvas()).focus({ preventScroll: true });
 }
 card.addEventListener('click', (e) => {
+  // A vehicle row on a route card (#13): that vehicle's own card.
+  const vehicleRow = e.target.closest('button[data-vehicle]');
+  if (vehicleRow) { const v = liveView?.vehicleDetail?.(vehicleRow.dataset.vehicle); if (v) showVehicle(v); return; }
   if (e.target.closest('button.all-departures')) {
     shown.moreDepartures = !shown.moreDepartures;
     redrawDepartures?.();
@@ -742,6 +750,8 @@ card.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-route]');
   if (!b) return;
   const p = { mode: b.dataset.mode, route: b.dataset.route };
+  // A vehicle card's chip opens that route's card (#13).
+  if (shown?.kind === 'vehicle') { setPick(p); openCard(p); return; }
   setPick(picked?.mode === p.mode && picked.route === p.route ? null : p);
   say(pickSaid(picked));
   // Changed in place, so the button pressed keeps its focus (and a screen reader its place).
@@ -905,6 +915,8 @@ const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: color
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
 map.on('click', async (e) => {
   if (liveView?.alertTap?.(e)) return;
+  const vehicleHit = liveView?.vehicleTap?.(e);
+  if (vehicleHit) return showVehicle(vehicleHit);
   await Promise.all([loadPick(), loadSay()]);
   const { pickFrom } = pickCode;
   opener = null;
@@ -998,6 +1010,110 @@ const loadLive = async () => {
   }
   return liveCode;
 };
+// Panel alerts and the vehicle panel's words (js/panel/alerts.js, vehicle.js; #13), loaded
+// with the first card that asks, like the departures and route panels.
+let alertsCode = null;
+let vehicleCode = null;
+const loadAlerts = async () => (alertsCode ??= await import('../panel/alerts.js'));
+const loadVehicle = async () => (vehicleCode ??= await import('../panel/vehicle.js'));
+// Whether a route is on the map (the same drawn routes a chip's mode is read from).
+const knownRoute = (r) => Boolean(drawnRoutes?.rail?.includes(r) || drawnRoutes?.bus?.includes(r));
+const panelAlertOpts = () => ({ aliases: meta.live?.routes ?? {}, known: knownRoute });
+
+// The alerts section of an open route card (#13): only RTD's in-effect alerts naming this
+// route, only while they are arriving fresh. Redrawn in place; a keyboard focus inside the
+// section keeps its place by leaving the old words alone.
+async function renderRouteAlerts(what) {
+  const box = card.querySelector('.route-alerts');
+  if (!box || shown !== what || box.contains(document.activeElement)) return;
+  const code = await loadAlerts().catch(() => null);
+  const live = await loadLive().catch(() => null);
+  if (!code || shown !== what || !box.isConnected || box.contains(document.activeElement)) return;
+  const state = liveWatch?.state();
+  const route = picked?.route ?? what.routes?.[0]?.route;
+  const list = route && live?.alertsFresh(state, Date.now())
+    ? code.alertsForRoute(state.alerts, route, panelAlertOpts()) : [];
+  box.innerHTML = code.panelAlertsHtml(list);
+  box.hidden = !list.length;
+}
+
+// The vehicles on an open route's line right now (#13, in Live): the count is the fact,
+// each row a vehicle a tap opens. Positions only; nothing here moves a vehicle (Principle 1).
+async function renderRouteVehicles(what) {
+  const box = card.querySelector('.route-vehicles');
+  if (!box || shown !== what || box.contains(document.activeElement)) return;
+  const code = await loadVehicle().catch(() => null);
+  if (!code || shown !== what || !box.isConnected || box.contains(document.activeElement)) return;
+  const route = picked?.route ?? what.routes?.[0]?.route;
+  const vs = route ? (liveView?.go.vehicles() ?? []).filter((v) => v.route === route) : [];
+  if (!vs.length) { box.innerHTML = ''; box.hidden = true; return; }
+  const rows = vs.slice(0, 4).map((v) => `<li><button type="button" class="vehicle-row" data-vehicle="${esc(v.id)}">${esc(code.compass(v.bearing) || (v.mode === 'rail' ? 'Train' : 'Bus'))}</button></li>`).join('');
+  box.innerHTML = `<span class="head" role="heading" aria-level="3">Vehicles now</span><ul>${rows}${vs.length > 4 ? `<li class="more-row">and ${vs.length - 4} more</li>` : ''}</ul>`;
+  box.hidden = false;
+}
+
+// A tapped vehicle's card (#13): its route, where it is headed and its next stop, how late
+// it is (when a prediction matches its trip at that stop), and how full. Lines with no
+// honest source stay out (js/panel/vehicle.js). Its chip opens the route's card.
+function showVehicle(v) {
+  if (!v?.route) return;
+  clearInterval(departuresTimer);
+  redrawDepartures = null;
+  card.classList.remove('arrival', 'list', 'open');
+  card.classList.add('route'); // the compact head layout a route card uses (chip + name on one line)
+  const mode = v.mode === 'rail' ? 'rail' : 'bus';
+  const what = { kind: 'vehicle', vehicle: v, routes: [{ mode, route: v.route, ...(mode === 'rail' ? { color: colorOf.get(v.route) ?? '#888888' } : {}) }] };
+  shown = what;
+  let name = mode === 'rail' ? `${v.route} Line` : `Route ${v.route}`;
+  let delayMin = null;
+  let announced = false;
+  const render = () => {
+    if (shown !== what) return;
+    const lines = vehicleCode ? vehicleCode.vehicleLines(v, { delayMin }) : [];
+    card.innerHTML = `<div class="head"><div class="routes">${chip(what.routes[0])}</div><b id="card-title" role="heading" aria-level="2">${esc(name)}</b></div>`
+      + (lines.length ? `<span class="line">${detail(lines.join(' · '))}</span>` : '')
+      + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
+    card.hidden = false;
+    if (!announced && vehicleCode) { announced = true; say(vehicleCode.vehicleSaid(name, lines)); }
+  };
+  loadVehicle().then(() => render(), () => {});
+  routeEntry({ mode, route: v.route }).then((r) => {
+    if (r && mode === 'bus' && r.name) { name = String(r.name); render(); }
+  }).catch(() => {});
+  if (v.stopId && v.trip) armVehicleDelay(what, v, (minutes) => { delayMin = minutes; render(); });
+  requestAnimationFrame(keepVisible);
+}
+
+// How late the tapped vehicle is: its trip's prediction at its next stop against the
+// timetable there, matched the same way a card's live times are (#13). No match, no line.
+async function armVehicleDelay(what, v, applyDelay) {
+  try {
+    const dep = await loadDepartures();
+    const { index, records, ids } = await departures.stops({ stops: [v.stopId] });
+    if (!records.length || shown !== what) return;
+    const tripsStop = (await departures.trips(ids))[0];
+    const live = await loadLive().catch(() => null);
+    if (!live || shown !== what) return;
+    const fill = () => {
+      if (shown !== what || card.hidden) return;
+      const state = liveWatch.state();
+      if (!live.fresh(state, Date.now())) return;
+      const next = dep.upcoming(records, index, dep.clockIn(new Date(), index.tz), {
+        only: (route) => route === v.route,
+        live: live.liveFor(state, ids, [tripsStop], index, Date.now()),
+      });
+      const t = next.rows.flatMap((row) => row.times).find((x) => x.live && x.trip === String(v.trip));
+      if (t) applyDelay(t.minutes - t.scheduled);
+    };
+    liveWatch.watch(ids);
+    redrawDepartures = () => { if (shown === what && !card.hidden) fill(); };
+    departuresTimer = setInterval(() => {
+      if (shown === what && !card.hidden) { liveWatch.watch(ids); fill(); }
+      else { clearInterval(departuresTimer); if (redrawDepartures) { redrawDepartures = null; liveWatch?.watch([]); } }
+    }, 15_000);
+    fill();
+  } catch { /* no honest delay: the line stays out */ }
+}
 // How long live times may take to arrive before the card says they aren't loading.
 const LIVE_WAIT_MS = 20_000;
 async function showDepartures(what) {
@@ -1016,6 +1132,8 @@ async function showDepartures(what) {
     // A stop's own line under its departures: its number, and whether a wheelchair can board there.
     const about = what.stops?.length === 1 ? [what.note?.includes(what.stops[0]) ? '' : `Stop ${what.stops[0]}`, accessible(records[0])].filter(Boolean).join(' · ') : '';
     const live = records.length ? await loadLive().catch(() => null) : null;
+    if (request !== departureRequest || shown !== what || !box.isConnected) return;
+    const alertsMod = records.length ? await loadAlerts().catch(() => null) : null;
     if (request !== departureRequest || shown !== what || !box.isConnected) return;
     const asked = Date.now();
     let trips = null; // each departure's trip, read once predictions arrive
@@ -1041,6 +1159,13 @@ async function showDepartures(what) {
       // whole lines (the A to Denver Airport behind "All departures"), frequency unstated.
       const most = what.moreDepartures ? Infinity : Math.max(3, new Set((next?.rows ?? []).map((r) => r.name)).size);
       const lines = routesOf(what);
+      // Alerts in the panel (#13): every in-effect alert naming these stops or a route
+      // serving them, while alerts are arriving fresh. Drawn marks keep their own words on
+      // the map; here the text belongs with the departures it changes.
+      const serving = new Set([...lines.map((r) => r.route), ...records.flatMap((rec) => (rec?.d ?? []).map(([p]) => index.patterns[p]?.[0])).filter(Boolean)]);
+      const alertList = alertsMod && live && state && live.alertsFresh(state, now)
+        ? alertsMod.alertsForPlace(state.alerts, { stops: ids, routes: [...serving] }, panelAlertOpts()) : [];
+      const alertsSegment = alertsMod ? alertsMod.panelAlertsHtml(alertList) : '';
       const expand = (next?.rows.length ?? 0) > 3 || lines.length > 1;
       // A redraw while the keyboard is in the box (a live update, or a chip pressed) keeps its place.
       const heldChip = box.contains(document.activeElement) ? document.activeElement.closest('button[data-route]') : null;
@@ -1049,6 +1174,7 @@ async function showDepartures(what) {
       what.focusChip = null;
       box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures${what.departureRoute ? ` · ${esc(what.departureRoute)}` : ''}, ${next?.live ? 'live' : 'scheduled'}</span>`
         + (next ? departuresHtml(next, { chip: departureChip, most, eachRoute: !what.moreDepartures }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
+        + alertsSegment
         + (expand ? `<button type="button" class="all-departures" aria-expanded="${Boolean(what.moreDepartures)}">${what.moreDepartures ? 'Show less' : next?.rows.length > most ? 'All departures and lines' : 'Lines here'}</button>` : '')
         + (what.moreDepartures && lines.length > 1 ? `<div class="routes">${lines.map(chip).join('')}</div>` : '')
         + (kind ? `<p class="kind">${esc(kind)}</p>` : '')
@@ -1589,6 +1715,8 @@ const ensureLive = () => (liveView ? Promise.resolve(liveView) : (startingLive ?
   try {
     const { initLive } = await import('../live.js');
     liveView = initLive(map, { meta, directory: readDirectory, theme, changed: placeKey, controlled: true });
+    // A route card's vehicle rows follow the feed (#13), redrawn in place on each refresh.
+    liveView.go.onRefresh(() => { if (shown?.kind === 'route' && !card.hidden) renderRouteVehicles(shown); });
     window.sheetsLive = liveView; // QA hooks (capture.mjs), like window.sheetsMap
     return liveView;
   } catch {
