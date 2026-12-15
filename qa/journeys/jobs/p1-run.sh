@@ -7,7 +7,9 @@
 # public/tiles) or build it; the harness's step-1 guard then fails loudly if
 # the transit layers never drew, so a blank map is never graded.
 set -euo pipefail
-cd "$(dirname "$0")/../.."   # repo root
+# The job runs this in the worktree's root (GitHub: GITHUB_WORKSPACE; Mac: the
+# worktree dir). $0 is a temp copy of this script, so it never names the repo.
+cd "${GITHUB_WORKSPACE:-$PWD}"
 
 export PORT="${PORT:-8788}"
 export LIVE_PORT="${LIVE_PORT:-8789}"
