@@ -2,7 +2,7 @@
 // Usage: node qa/331-fractional-letters/dump-gates.mjs [base-url]
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 let server, base = process.argv[2];
 if (!base) {
@@ -39,7 +39,14 @@ const dump = await page.evaluate(() => {
     if (out.layers[id].spec) { delete out.layers[id].spec.layout; delete out.layers[id].spec.paint; }
   }
   out.sheet15Used = m.style.tileManagers['sheet-1.5']?.used;
+  out.sheet15Tiles = m.style.tileManagers['sheet-1.5']?.getIds().length;
+  // Probe: force the incoming fade layers visible; if counts stay 0 the tiles/buckets are missing.
+  for (const id of ['name-1.5', 'letter-1.5', 'bus-number-1.5']) { const l = m.getLayer(id); if (l) { l.minzoom = 0; l.maxzoom = 24; } }
+  // The handoff's query wrapper filters its hidden set; bypass by querying the style directly.
+  try { out.forced = m.style.queryRenderedFeatures({ layers: ['name-1.5'] }).length; } catch (e) { out.forced = `err:${e.message}`; }
   return out;
 });
 console.log(JSON.stringify(dump, null, 2));
+await mkdir('qa/331-fractional-letters/captures', { recursive: true });
+await writeFile('qa/331-fractional-letters/captures/dump.json', JSON.stringify(dump, null, 2));
 await browser.close(); server?.close();
