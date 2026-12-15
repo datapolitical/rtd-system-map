@@ -663,3 +663,12 @@ test('withPlaceLabels: faults, overlaps and side changes now audit place names t
   assert.equal(sideFaults(moved).length, 1);
   assert.equal(withPlaceLabels(plan, null), plan);
 });
+
+test('withPlaceLabels: stops expand to intermediate drawings the basenames plan does not frame', () => {
+  const plan = { drawings: [{ zoom: 12 }, { zoom: 13 }, { zoom: 14 }], labels: [] };
+  const merged = withPlaceLabels(plan, basenamesPlan([placeName()]));
+  const [label] = merged.labels;
+  assert.deepEqual(label.stops.map((s) => s.zoom), [12, 13, 14]);
+  assert.deepEqual(label.stops[1].room, label.stops[0].room);
+  assert.ok(!carryFaults(merged).some((f) => f.kind === 'gap'));
+});

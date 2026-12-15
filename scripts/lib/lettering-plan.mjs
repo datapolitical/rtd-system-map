@@ -1018,10 +1018,29 @@ export function placeLabels(basenames) {
   });
 }
 
-/** The lettering plan with the basenames plan's place names folded in (#331 stage 3). */
+/** The lettering plan with the basenames plan's place names folded in (#331 stage 3).
+ * The basenames plan frames only the drawings its placement was checked on
+ * (8.75, 10, 12, 14, 16), while the lettering plan also carries the drawings
+ * between them; a place checked at one centre and side stands there on those
+ * too, so its stops are expanded to every drawing in its range, carrying the
+ * nearest framed stop's room (label room is in drawing pixels, which do not
+ * change with zoom). Without this the carry audit would (correctly) call every
+ * intermediate drawing a gap. */
 export function withPlaceLabels(plan, basenames) {
   const places = placeLabels(basenames);
   if (!places.length) return plan;
+  const zooms = plan.drawings.map((d) => d.zoom);
+  for (const label of places) {
+    const have = new Set(label.stops.map((s) => s.zoom));
+    for (const zoom of zooms) {
+      if (zoom < label.from || zoom > label.to || have.has(zoom)) continue;
+      const near = [...label.stops].reverse().find((s) => s.zoom < zoom) ?? label.stops[0];
+      label.stops.push({ ...near, zoom, room: [...near.room] });
+    }
+    label.stops.sort((a, b) => a.zoom - b.zoom);
+    label.from = label.stops[0].zoom;
+    label.to = label.stops.at(-1).zoom;
+  }
   return { ...plan, labels: [...plan.labels, ...places].sort((a, b) => a.id.localeCompare(b.id)) };
 }
 
