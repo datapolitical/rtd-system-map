@@ -12,19 +12,21 @@ FIND="$ROOT/qa/.scratch/82-stage3-part-time/findings"
 BASE_WT="${BASE_WT:-/tmp/rtd-82-base}"
 
 [ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
-bash scripts/job-prepare.sh
+# The runner unpacks the live build into public/; this rule changes the street
+# graph, so build this branch's own data rather than reuse it.
+npm run build:data
 
 # The map's faults, from the same checks on both builds, so a difference is
 # the map and not the checker.
 mkdir -p "$FIND/head" "$FIND/base"
-node qa/checks/report.mjs --out "$FIND/head"
+node qa/checks/report.mjs --out "$FIND/head" --url "$SITE"
 
 git worktree add --detach "$BASE_WT" "$BASE_SHA" >/dev/null
 (
   cd "$BASE_WT"
   [ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
   bash scripts/job-prepare.sh
-  node qa/checks/report.mjs --out "$FIND/base"
+  node qa/checks/report.mjs --out "$FIND/base" --url "$SITE"
 )
 node qa/checks/map-diff.mjs --base "$FIND/base/findings.json" --head "$FIND/head/findings.json" --out qa/82-stage3-part-time
 
