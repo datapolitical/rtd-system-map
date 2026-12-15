@@ -35,6 +35,7 @@ own build output.
 | `RUN-3.md`, `run-3-light/`, `run-3-dark/`, `run-3-c2-83l/`, `run-3-explore-light/`, `run-3-explore-1-light/` | Run 3: C2 where the relay binds, five more drivers, exploration pass; first draw preserved as adjudication evidence. |
 | `RUN-6.md`, `run-6-r1/`, `run-6-r2/` | Run 6: the R1 driver reads every route card's Sunday row (wrong on FF vs FF1 family naming and JUMP 35 vs 29); the R2 downtown-network driver (wrong: 31 missing from the view, 0L outside the radius, FF family name). |
 | `RUN-7.md`, `run-7-r2/`, `run-8-r2/` | Run 7: R2 redefined station-anchored (no 2 km circle); the first pass and the rerun after the key gained the station's own stops. |
+| `RUN-9.md`, `run-9-r1/` | Run 9: R1 rerun on current main after #736 (JUMP average gap) and #741 (family chip name) — **right**, 43 routes on both sides. |
 | `../../test/journeys.test.mjs` | Unit tests on a synthetic mini-GTFS and hand-encoded GTFS-RT. Wrong answers must fail. |
 | `../../test/journeys-harness.test.mjs` | Extractor + harness-plan tests (planted wrong clocks/tiers, not-gradable dispatch). |
 
@@ -55,11 +56,28 @@ Two deliberate deviations from the plan comment, both forced by that rule:
 - **V3** in the plan mapped buses at the hub "through `meta.families`".
   `meta.json` is build output, so instead V3 lists the GTFS route names
   serving stops within 250 m — the feed's own truth, ungrouped.
-- **P5** (which route serves a named street) is **skipped**, honestly:
-  GTFS shapes do not name streets, and the only street geometry in the repo
-  is the build's. It needs a street source independent of the build before
-  it can be graded. The generator reports it in `skipped` with that reason
-  rather than inventing an expected answer.
+- **P5** (which route serves a named street) is **skipped**, honestly, for
+  two exact reasons (rechecked 2026-12-15; this is the blocker recorded on
+  #333):
+  1. *No independent street geometry for the answer key.* GTFS shapes do
+     not name streets, and the only named-street geometry in the repo is
+     the build's own (`scripts/lib/streets.mjs`). Grading against it would
+     let a build bug be its own expected answer, breaking the independence
+     rule above. It needs a street source fetched independently — e.g.
+     OpenStreetMap named ways, fetched directly by `answer-key.mjs` the
+     way facilities are fetched from ArcGIS — plus a stated tolerance for
+     "a shape serves this street".
+  2. *No rider surface answers the whole-street question.* Tapping a drawn
+     street gives the routes on that stretch only ("Routes on this
+     street", `public/js/sheets/pick.js`); nothing lists every route on a
+     whole named street (e.g. all of Colfax, end to end). A whole-street
+     expected list therefore cannot be graded against the segment answer
+     a rider can actually read — the same mismatch Run 6/R2 recorded for
+     the 2 km circle vs the phone view. P5 must be re-anchored to one
+     named stretch (a place on the street, as P1/P3 are anchored to a
+     stop) before a driver can be built.
+  The generator reports it in `skipped` with that reason rather than
+  inventing an expected answer.
 
 ## Use
 

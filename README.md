@@ -39,7 +39,8 @@ behaves, and how it's checked.
 
 ### Run it
 
-You need Node 22. Wrangler and Playwright come with `npm install`.
+You need Node 22 (`.nvmrc` pins it for nvm/fnm users). Wrangler and
+Playwright come with `npm install`.
 
 ```sh
 npm install                      # also copies MapLibre and the font into public/vendor/

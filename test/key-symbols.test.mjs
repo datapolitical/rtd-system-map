@@ -37,10 +37,10 @@ test('at drawing 3 (z14) every Network-mode transit symbol has a key row', () =>
 });
 
 test('no phantom rows: symbols not drawn at that drawing have no row', () => {
-  // z14 (drawing 3): part-time streets are solid here, and stop rings wait for sheet 4.
+  // z14 (drawing 3): part-time streets are dashed here too (#82), and stop rings wait for sheet 4.
   const z14 = rows(at(3)).map((r) => r.id);
-  assert.ok(!z14.includes('part-time-peak'), 'part-time dashed streets are overview-only');
-  assert.ok(!z14.includes('part-time-limited'));
+  assert.ok(z14.includes('part-time-peak'), 'part-time dashed streets are drawn at every drawing');
+  assert.ok(z14.includes('part-time-limited'));
   assert.ok(!z14.includes('stop-ring'), 'stop rings are drawn from sheet 4 (z16) up');
   // Overview (drawing 1): part-time rows appear, stop rings and letter squares do not.
   const overview = rows(at(1)).map((r) => r.id);
@@ -49,10 +49,10 @@ test('no phantom rows: symbols not drawn at that drawing have no row', () => {
   assert.ok(!overview.includes('stop-ring'));
   assert.ok(!overview.includes('bus-numbers'), 'route numbers start at sheet 2');
   assert.ok(!overview.includes('letter-square'), 'lettered-stop squares start at sheet 2');
-  // Sheet 4 (z16): the stop ring joins, part-time rows stay away.
+  // Sheet 4 (z16): the stop ring joins, part-time rows are still there (#82).
   const z16 = rows(at(4)).map((r) => r.id);
   assert.ok(z16.includes('stop-ring'));
-  assert.ok(!z16.includes('part-time-peak'));
+  assert.ok(z16.includes('part-time-peak'));
 });
 
 test('frequency rows cover every street class exactly once, busiest first', () => {
@@ -131,15 +131,19 @@ test('dashed rows are the dashes the map draws, at the zooms it draws them', () 
   assert.equal(marked.swatch.dashWidth, MARKED_DASH.width(sample(RAIL, 3)));
   assert.equal(marked.swatch.dashColor, DASH.dark);
   assert.equal(byId(at(3, 'light'), 'marked-dash').swatch.dashColor, DASH.light);
-  // Part-time dashes (overview only): width is the part-time floor rule from style.js.
+  // Part-time dashes (every drawing, #82): width is the part-time floor rule from style.js.
   const peak = byId(at(1), 'part-time-peak');
   assert.deepEqual(peak.swatch.dasharray, PART_TIME_DASH);
   assert.equal(peak.swatch.width, Math.max(widthOf(1).c15, sample(WIDTH_FLOOR, 1)));
   assert.deepEqual(byId(at(1), 'part-time-limited').swatch.dasharray, LIMITED_DASH);
-  // The map's part-time layers carry those same dash patterns.
+  assert.equal(byId(at(4), 'part-time-peak').swatch.width, Math.max(widthOf(4).c15, sample(WIDTH_FLOOR, 4)), 'the z16 key swatch is the z16 dash width');
+  // The map's part-time layers carry those same dash patterns, at the overview and at sheet 4.
   const style = sheetStyle('dark', [], colors, { continuous: true, only: [1] });
   assert.deepEqual(style.layers.find((l) => l.id === 'bus-part-time-1').paint['line-dasharray'], PART_TIME_DASH);
   assert.deepEqual(style.layers.find((l) => l.id === 'bus-limited-1').paint['line-dasharray'], LIMITED_DASH);
+  const street = sheetStyle('dark', [], colors, { continuous: true, only: [4] });
+  assert.deepEqual(street.layers.find((l) => l.id === 'bus-part-time-4').paint['line-dasharray'], PART_TIME_DASH);
+  assert.deepEqual(street.layers.find((l) => l.id === 'bus-limited-4').paint['line-dasharray'], LIMITED_DASH);
   assert.deepEqual(style.layers.find((l) => l.id === 'marked-dash-1').paint['line-dasharray'], MARKED_DASH.dasharray);
 });
 

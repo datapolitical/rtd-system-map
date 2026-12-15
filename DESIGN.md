@@ -2125,6 +2125,14 @@ streets that no longer met):
   barb) stops at the tip. A loop no rider boards on goes, and a stem under
   120 m with it. Not a stretch under 60 m (a street corner), nor a loop
   that is all of its line (a circulator).
+- *Widths near stations*: a street's class holds into a station's junction,
+  not just along a chain. The `CLASS_MIN` chain stops where more than two
+  streets meet, which is exactly a station's junction, so within 250 m of a
+  station or Park-n-Ride a piece under `CLASS_MIN` that shares a route and an
+  endpoint with a neighbour one class stronger takes that neighbour's class,
+  so the width doesn't step down at the place riders transfer. Only the class
+  changes, and only toward a measured neighbour one step away; a long street
+  keeps the frequency measured on it.
 - Every count of the streets at a junction follows the graph as it is
   tidied (edges are emptied and added as ramps are drawn straight): counted
   from the graph as it first was, a ramp drawn straight was missed where it
@@ -2201,8 +2209,16 @@ width plus 30 m. What a sheet may leave off or draw simpler, by design:
 Anything else is a fault and is fixed at its cause, not allowed for here.
 
 *Terminals* (`footprints.mjs`; `scripts/build-data.mjs`, `shortenAtHall`;
-#82): each of RTD's bus-station facilities (class `BUS` or `STN` in RTD's
-facilities layer) is drawn as the hall its bus gates stand in, from
+#82, #78): a terminal is where buses lay over — where RTD's lines end.
+The build counts distinct bus lines whose GTFS last stop (either
+direction, `lineEnds`) falls within 120 m of each bus-station facility
+(class `BUS` or `STN`); at least three lines ending there makes it a
+terminal candidate (`terminalCandidates`, `TERMINAL_MIN_LINES = 3`).
+No name or drawing artefact (a dangling street end) decides it, so the
+set moves with RTD's service, not with the drawing. A rail station
+where buses end is not a bus terminal by this count: its shape is
+already drawn as the station. Each candidate is
+drawn as the hall its bus gates stand in, from
 OpenStreetMap at build time (`terminalShapeOf`): its `amenity=bus_station`
 hall, above or below ground; else the `public_transport=platform` +
 `bus=yes` platforms at its gates; else the station building holding them;
@@ -3629,9 +3645,10 @@ each swatch the street layer's band, spine and ink at that drawing), then
 trains (the solid line, the letter bubble, the station tick or dot), the
 express shield and airport plane with their pale dashed spine, route numbers
 by a street, a bus hall, and lettered stops. Stop rings join on sheet 4
-(zoom 16), and the part-time dashes are shown only at the overview drawings,
-where they are drawn; close in those streets are plain thin lines, and the
-key says so. Every swatch is taken from `public/js/sheets/style.js`'s
+(zoom 16), and the part-time dashes are shown at every drawing, where they
+are drawn — close in as well as far out, so a part-time street (and a snapped
+part-time excursion on its all-day street) never reads as an all-day line
+(#82). Every swatch is taken from `public/js/sheets/style.js`'s
 constants (`public/js/sheets/key.js` builds the rows), so the key cannot
 drift from the map. The stop-group box (#198) is separate and unchanged.
 
@@ -4215,7 +4232,12 @@ RTD GTFS ──────────────────────┼�
   of features smooth on phones. Version 6, which ships as ES modules (a main
   file and a worker, about 360 KB with brotli). Older versions are smaller
   but carry an unpatched attribution XSS (fixed in 6.4.1) and get no fixes.
-  The page preloads the main module and starts the worker early.
+  The page preloads the main module and starts the worker early. The build
+  also writes the main module precompressed at brotli quality 11 (245 KB
+  against the 306 KB Pages serves), and the Pages middleware returns that
+  body to browsers that accept brotli: on Fast 4G the wait before the page's
+  own code runs is this file's transfer, so its bytes are the lever (#587,
+  docs/decisions/2026-12-15-fast4g-vendor-brotli.md).
 - `npm run build:data` discovers, fetches, checks, and writes the data and
   takes the loading pictures; `npm run build:sheets` redraws the sheets and
   pictures from the data on disk; `npm run build`

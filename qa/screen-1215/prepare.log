@@ -1,0 +1,9 @@
+
+> job:prepare
+> bash scripts/job-prepare.sh
+
+Wrote /Users/myagent/mac-jobs.noindex/1207/wt/qa/operate/COVERAGE.md.
+Wrote /Users/myagent/mac-jobs.noindex/1207/wt/qa/operate/COMMANDS.md.
+70 rules; 67 checked; 36 proven; 3 quiet-only; 28 unproven; 3 no-check-yet; fingerprint 9d9d84cd34a2d976
+70 rules; 67 checked; 36 proven; 3 quiet-only; 28 unproven; 3 no-check-yet; fingerprint 9d9d84cd34a2d976
+job-prepare: built data present (public/data/directory.json, public/tiles) — reusing

@@ -1,0 +1,30 @@
+== built data on disk ==
+meta.built        2026-12-15T10:56:35.498Z
+meta.dates        {"weekday":"2026-12-15","saturday":"2026-12-19","sunday":"2026-12-20"}
+gtfs.version      Sep26-37484-25-26-20261211-135420
+gtfs.start..end   20260927..20270327
+index.tz          America/Denver  from..to 20250101..20271231
+service periods   20250101..20271231, 20260523..20260907, 20260927..20270102, 20270103..20270327
+derived nextStart 20270103 (first service start after earliest sampled date)
+PASS feed/index already carries a next period after the build -- starts=20250101,20260523,20260927,20270103
+PASS sampled dates all lie in the period in effect at build time -- period=20260927..20270102 dates={"weekday":"2026-12-15","saturday":"2026-12-19","sunday":"2026-12-20"}
+
+== scheduleDue(current meta, real index) ==
+  2026-12-15T12:00:00Z -> null
+PASS scheduleDue at 2026-12-15T12:00:00Z
+  2027-01-03T06:59:00Z -> null
+PASS scheduleDue at 2027-01-03T06:59:00Z
+  2027-01-03T07:00:00Z -> a service period starting 2027-01-03 is now in effect (map built 2026-12-15)
+PASS scheduleDue at 2027-01-03T07:00:00Z
+  2027-01-03T12:00:00Z -> a service period starting 2027-01-03 is now in effect (map built 2026-12-15)
+PASS scheduleDue at 2027-01-03T12:00:00Z
+  2027-01-20T12:00:00Z -> a service period starting 2027-01-03 is now in effect (map built 2026-12-15)
+PASS scheduleDue at 2027-01-20T12:00:00Z
+PASS due string is stable (watcher alerts once, dedup by hash of changes) -- a service period starting 2027-01-03 is now in effect (map built 2026-12-15)
+
+== representativeDates(reconstructed calendar, all index services) ==
+build-day sweep 20260927..20270327 (main period bounds from meta/index)
+PASS every build day 20260927..20270327 picks its own period, never due at build, due at next start iff built before it -- 182/182 days
+PASS reconstructed picks for this build's day reproduce meta.dates -- meta={"weekday":"2026-12-15","saturday":"2026-12-19","sunday":"2026-12-20"} reproduced={"weekday":"2026-12-15","saturday":"2026-12-19","sunday":"2026-12-20"}
+
+ALL CHECKS PASS

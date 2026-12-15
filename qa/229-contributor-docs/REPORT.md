@@ -9,6 +9,20 @@ docs/evaluation.md, qa/README.md and DESIGN.md (0 broken); queried GitHub
 for label counts and the private-vulnerability-reporting setting.
 `test/contributor-docs.test.mjs` now pins the in-repo invariants below.
 
+Re-audited 2026-12-15 (job on `mac/229-auto-...`, base `8cc68083`): the
+pinning test passes 10/10 after adding the Node 22 pin it found missing
+(below); `npm run dev` served the map on the assigned port and the three
+390x844 Chromium captures in this folder (`opening-light.png`,
+`opening-dark.png`, `downtown-z14-light.png`, read by eye) show the
+drawing rendering in both themes. `npm run check` ran 82 tests: 66 passed,
+16 failed, in clusters unrelated to this docs-only diff (lowzoom-names
+`fixture@84` internal errors in both themes, the Key touch-tap test, the
+Alameda bus-selection tile test, and two startup-tiles tests; the diff
+touches no map code, and this checkout pairs `8cc68083` code with a copied
+live build's data). GitHub could not be re-queried from that runner
+(`gh` returned 401), so label counts below are the 2026-12-14 figures,
+unchanged in-repo since.
+
 ## Where each phase stands
 
 | Phase | State | Evidence |
@@ -17,13 +31,18 @@ for label counts and the private-vulnerability-reporting setting.
 | 2 Stale wording | Done (#246), one residual fixed here | Five sheets everywhere outside the decision log; `.gitignore` no longer calls `public/data.next/` committed. Residual found in this pass: README.md and DESIGN.md still said "add a line to docs/decisions/" though decisions are now one file per change — fixed, and pinned by test. |
 | 3 Separate contributor from agent | Done (#660) | CLAUDE.md and DESIGN.md both open with a note to outside contributors naming what is the maintainer's agent setup; README.md has an "Automation (maintainer setup)" section grouping `agent.yml`, `.github/daily/`, `.claude/agents/`, `opencode.json`, `review/`, `status/`, `refresh/` and the `needs Chris` / `made by:` labels; docs/refining.md, docs/verification.md and docs/evaluation.md each lead with the contributor's path. |
 | 4 Split DESIGN.md (#68) | Done as #68 defines it | Four documents exist: docs/principles.md, DESIGN.md (specification), docs/decisions/ (decision log, built by `npm run decisions`), docs/measurements.md, plus docs/red-team-reviews.md. DESIGN.md has a contents list and an **In short:** summary at the top of every non-stub section; both are pinned by test. Honest caveat: the specification alone is still 4,431 lines / 279 KB, so "short enough to skim in one sitting" holds only via the contents and summaries, not by length. Moving more spec detail out is a quiet-window decision for Chris, as the issue itself warns. |
-| 5 Orientation and onramp | Done except labelling | docs/architecture.md shows the pipeline stages; qa/README.md maps current, historical and agent-tooling folders; Classic/historical npm scripts carry a `classic:` prefix (pinned by test); releases v1.0, v1.1 and v2.0 each list their closed issues, so the optional CHANGELOG is not needed. Labelling starter issues is the one item left (below). |
+| 5 Orientation and onramp | Done except labelling | docs/architecture.md shows the pipeline stages; qa/README.md maps current, historical and agent-tooling folders; Classic/historical npm scripts carry a `classic:` prefix (pinned by test); releases v1.0, v1.1 and v2.0 each list their closed issues, so the optional CHANGELOG is not needed. Labelling starter issues is the one item left (below). One gap found 2026-12-15 and fixed: README.md and CONTRIBUTING.md said "You need Node 22" but a fresh clone carried no `.nvmrc` and no `engines` field to say so; both are now pinned and tested (CI already pinned `node-version: 22` itself). |
 
 Clone-to-check path: every command CONTRIBUTING.md names (`npm install`,
 `npm test`, `npm run build:data`, `npm run dev`, `npm run check`) exists in
-package.json (pinned by test). A literal fresh-clone run was not done here:
-this runner may not run `npm install`, and its `public/data/` is a copy of
-the live build, so it cannot stand in for a clone.
+package.json (pinned by test). A literal fresh-clone run was not done here
+or on 2026-12-15: these runners may not run `npm install`, and their
+`public/data/` is a copy of the live build, so neither can stand in for a
+clone. What was run 2026-12-15 is the rest of the path: `npm run dev` on
+port 8794 (the assigned 8795 was already held by a pre-existing process
+this job did not start or touch, so its own Live relay was not started;
+the sheet-map checks need none), then `npm run check` (66 passed /
+16 failed as above), plus the captures in this folder.
 
 ## Starter issues: prepared for Chris to label
 
@@ -44,22 +63,30 @@ agent-harness work as a newcomer's first change.
   already named, 60-minute estimate, milestone "Easy to read". One check
   first: its done-when offers Chris the alternative branch ("Or Chris
   confirms zoom 14 is a deliberate calm-map choice"). Label it only if
-  the implementation branch is the wanted outcome.
+  the implementation branch is the wanted outcome. Unchanged on
+  2026-12-15: `hallNameFrom` is still 14 in `scripts/lib/sheets.mjs`.
 
 ### Ready after one decision from Chris: `good first issue`
 
 - **#185** — An email address for corrections. The work itself is one
   Cloudflare Email Routing rule and one line in the README, but choosing
   the address and the forwarding target needs Chris (the issue says so).
-  Once he has set the rule and a test message arrives, it is a true
-  first change: add the address to the README.
+  Update 2026-12-15: an unlanded branch commit (`034a628a`, "Refs #185:
+  put the corrections email in the README") already chose
+  `map@chrisfnicholson.com` and added it to that branch's README; it is
+  not on `main`, and its own message says the routing rule and a delivered
+  test message are still needed before the issue closes. Once Chris has
+  set the rule and a test message arrives, it is a true first change:
+  land the README line.
 
 ### `help wanted`, not `good first issue`
 
 - **#313** — Track future Downtown Loop–Peoria light rail service.
   Beginner-readable research against RTD's published sources, but it is
   tracking over time with an explicit "do not change the map yet", so it
-  suits `help wanted`, not a first code change.
+  suits `help wanted`, not a first code change. Update 2026-12-15: the
+  first verification landed (#664, in `main`); the issue stays open for a
+  later service change, and the label is still Chris's to apply.
 
 ### Considered and rejected, with reasons
 

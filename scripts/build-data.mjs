@@ -26,7 +26,8 @@ import { busStretches } from './lib/stretches.mjs';
 import { forkedFamilies, forkedStops, splitForks } from './lib/forks.mjs';
 import { buildStreets } from './lib/streets.mjs';
 import { airportRoutes } from './lib/sheets.mjs';
-import { BUILDING_R, terminalFootprints } from './lib/footprints.mjs';
+import { BUILDING_R, terminalCandidates, terminalFootprints } from './lib/footprints.mjs';
+import { snapPartTime } from './lib/parttime.mjs';
 import { extendLineToPlatforms, hallRoofs, platformsToMarks, stationStructures } from './lib/structures.mjs';
 import { clipAtHalls, shortenAtHall, stopsOfHalls } from './lib/halls.mjs';
 import { countProblems } from './lib/counts.mjs';
@@ -429,7 +430,10 @@ async function main() {
   const split = busStretches(buses.filter((f) => !extraRoutes.has(f.properties.route)), gtfs.text, dates, (id) => groupOf.get(id) ?? id, { stopTimes });
   for (const { text, parsed } of parsedExtras) {
     if (!parsed.features?.length) continue;
-    const extraSplit = busStretches(parsed.features, text, parsed.dates, (id) => groupOf.get(id) ?? id, { stopTimes: parsed.stopTimes });
+    // On the normalised feed the parser measured (parsed.text): the raw
+    // text's trip/direction ids are not stopTimes', and its blank
+    // direction_ids would measure the HOP as rush-hours-only (#347).
+    const extraSplit = busStretches(parsed.features, parsed.text ?? text, parsed.dates, (id) => groupOf.get(id) ?? id, { stopTimes: parsed.stopTimes });
     split.features.push(...extraSplit.features);
     split.report.push(...extraSplit.report);
     for (const [route, loads] of extraSplit.loads) split.loads.set(route, [...(split.loads.get(route) ?? []), ...loads]);
@@ -590,7 +594,15 @@ async function main() {
   // found here because a hall between a station's platform groups says where
   // their marks go. The station points are as they were when the halls were
   // found further down: the walk's move comes after.
-  const busStations = geo.facilities.flatMap((f, i) => (['BUS', 'STN'].includes(f.properties.class) ? [i] : []));
+  const busLinesEarly = new Set(geo.routes.filter((f) => f.properties.mode === 'bus').map((f) => f.properties.route));
+  const busEnds = new Map([...lineEnds(gtfs.text, (id) => (busLinesEarly.has(groupOf.get(id)) ? groupOf.get(id) : null), dates.weekday?.services), ...parsedExtras.flatMap((e) => e.parsed.ends)]);
+  // Terminals are found from where RTD's lines end (#78), not from the
+  // drawing or the facility class: >=3 distinct bus lines ending within
+  // 120 m. With no GTFS ends at all, fall back to the old BUS/STN set so a
+  // feed failure does not silently un-draw every hall.
+  const byLineEnds = terminalCandidates(geo.facilities, busEnds);
+  const busStations = byLineEnds.length ? byLineEnds : geo.facilities.flatMap((f, i) => (['BUS', 'STN'].includes(f.properties.class) ? [i] : []));
+  console.log(`  bus terminals found from where lines end (#78): ${busStations.map((i) => geo.facilities[i].properties.name).join(', ') || 'none'}`);
   const nearRail = (q) => geo.stations.some((s) => Math.hypot((s.geometry.coordinates[0] - q[0]) * 85300, (s.geometry.coordinates[1] - q[1]) * 110540) < 100);
   const hallsBefore =
     (await readFile(path.join(OUT, 'terminals.geojson'), 'utf8').then((t) => JSON.parse(t).features).catch(() => null)) ??
@@ -764,7 +776,7 @@ async function main() {
     stops: geo.stops,
     facilities: geo.facilities,
     service,
-    busEnds: new Map([...lineEnds(gtfs.text, (id) => (busLines.has(groupOf.get(id)) ? groupOf.get(id) : null), dates.weekday?.services), ...parsedExtras.flatMap((e) => e.parsed.ends)]),
+    busEnds,
     lineOf: (code) => (busLines.has(code) ? code : byCode.get(code) ?? null),
     levels,
     otherTimes,
@@ -836,8 +848,8 @@ async function main() {
     console.log(`  stops only trains call at (platforms, not drawn as stops): ${platforms}`);
   }
   // Bus stations drawn as their halls (DESIGN.md, "Bus routes", "Terminals";
-  // scripts/lib/footprints.mjs, #82): each of RTD's bus-station facilities
-  // (class BUS or STN) as the hall its gates stand in, from OpenStreetMap,
+  // scripts/lib/footprints.mjs, #82): each terminal found from line ends
+  // (found from where RTD's lines end, #78) as the hall its gates stand in, from OpenStreetMap,
   // above ground or below; at a rail station only a bus hall or bus
   // platforms. A bus that boards in a hall is drawn only as far as its edge:
   // the way round the block to its ramp is the approach, not the route
@@ -855,6 +867,10 @@ async function main() {
   // The rail stations' shapes, and the roofs over the halls, drawn as one
   // layer: platforms, canopies and station buildings (network.js, 'structures').
   geo.structures = [...shapesAt.features, ...footprints.canopies];
+  // A part-time excursion is drawn along the all-day line it shares: the dash
+  // says the route is part-time, not that it wanders beside the street
+  // (DESIGN.md, "Readable geometry"; scripts/lib/parttime.mjs; #82).
+  geo.routes = snapPartTime(geo.routes, { precision: PRECISION });
   const built = buildStreets(geo.routes.filter((f) => f.properties.mode === 'bus'), split.loads, {
     precision: PRECISION,
     places: [...geo.stations, ...geo.facilities].map((f) => f.geometry.coordinates),

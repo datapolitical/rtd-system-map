@@ -1,0 +1,252 @@
+{
+ "fetched_at_utc": "2026-12-15T14:38:05.200534Z",
+ "base": "https://map.chrisfnicholson.com",
+ "deploy_manifest": {
+  "status": 200,
+  "len": 180,
+  "etag": "\"c4480aae6c0dbe278dd661334ae268eb\"",
+  "data": {
+   "commit": "a0bbd35522dc2dec271af7ddedd80aa1d791f389",
+   "branch": "main",
+   "dirty": true,
+   "built": "2026-12-15T13:56:38.111Z",
+   "deployed": "2026-12-15T14:18:52.277795Z"
+  }
+ },
+ "index_html": {
+  "status": 200,
+  "bytes": 96747,
+  "chars": 96732,
+  "etag": null,
+  "content_encoding": null,
+  "data-view": {
+   "attr_len": 31,
+   "decoded_len": 31,
+   "decoded": "10.25/39.74593199/-105.00177700",
+   "parsed": "10.25/39.74593199/-105.00177700"
+  },
+  "data-drawing": {
+   "attr_len": 64,
+   "decoded_len": 64,
+   "decoded": "4ec0c242a25300df60058d5ae42c6decd830b68872f4804a0c57a88f1762f0af",
+   "parsed": "4ec0c242a25300df60058d5ae42c6decd830b68872f4804a0c57a88f1762f0af"
+  },
+  "data-ground": {
+   "attr_len": 18,
+   "decoded_len": 18,
+   "decoded": "20261122_124456_pt",
+   "parsed": "20261122_124456_pt"
+  },
+  "data-early": {
+   "attr_len": 46,
+   "decoded_len": 26,
+   "decoded": "{\"ground\":10,\"sheet-1\":10}",
+   "parsed_type": "dict",
+   "count": 2,
+   "parsed": {
+    "ground": 10,
+    "sheet-1": 10
+   }
+  },
+  "data-ranges": {
+   "attr_len": 2641,
+   "decoded_len": 2161,
+   "decoded": "{\"/tiles/ground/10/212/387.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1299017,1309926,2],\"/tiles/ground/10/212/388.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1213304,1226004,2],\"/tiles/ground/10/2...",
+   "parsed_type": "dict",
+   "count": 24,
+   "by_family": {
+    "ground": 12,
+    "sheet-1": 12
+   },
+   "sheet1_count": 12,
+   "sheet1_keys": [
+    "/tiles/sheet-1/10/211/387.pbf",
+    "/tiles/sheet-1/10/211/388.pbf",
+    "/tiles/sheet-1/10/211/389.pbf",
+    "/tiles/sheet-1/10/212/387.pbf",
+    "/tiles/sheet-1/10/212/388.pbf",
+    "/tiles/sheet-1/10/212/389.pbf",
+    "/tiles/sheet-1/10/213/387.pbf",
+    "/tiles/sheet-1/10/213/388.pbf",
+    "/tiles/sheet-1/10/213/389.pbf",
+    "/tiles/sheet-1/10/214/387.pbf",
+    "/tiles/sheet-1/10/214/388.pbf",
+    "/tiles/sheet-1/10/214/389.pbf"
+   ],
+   "ground_keys": [
+    "/tiles/ground/10/211/387.pbf",
+    "/tiles/ground/10/211/388.pbf",
+    "/tiles/ground/10/211/389.pbf",
+    "/tiles/ground/10/212/387.pbf",
+    "/tiles/ground/10/212/388.pbf",
+    "/tiles/ground/10/212/389.pbf",
+    "/tiles/ground/10/213/387.pbf",
+    "/tiles/ground/10/213/388.pbf",
+    "/tiles/ground/10/213/389.pbf",
+    "/tiles/ground/10/214/387.pbf",
+    "/tiles/ground/10/214/388.pbf",
+    "/tiles/ground/10/214/389.pbf"
+   ]
+  },
+  "data-archives": {
+   "attr_len": 4798,
+   "decoded_len": 2798,
+   "decoded": "[{\"file\":\"ground-overview-5bf22d7553b4.pmtiles\",\"family\":\"ground\",\"band\":\"overview\",\"minZoom\":8,\"maxZoom\":11},{\"file\":\"ground-mid-9c255b0c843c.pmtiles\",\"family\":\"ground\",\"band\":\"mid\",\"minZoom\":12,\"max...",
+   "parsed_type": "list",
+   "count": 24
+  }
+ },
+ "vendor": {
+  "/vendor/maplibre-gl.mjs.br": {
+   "plain": {
+    "status": 200,
+    "wire_len": 245431,
+    "content_encoding": null,
+    "content_length": "245431",
+    "etag": "\"3bf4ba2190e40c25d3248ddc4b996dbd\"",
+    "content_type": "application/octet-stream"
+   },
+   "br": {
+    "status": 200,
+    "wire_len": 245431,
+    "content_encoding": null,
+    "content_length": "245431",
+    "etag": "\"3bf4ba2190e40c25d3248ddc4b996dbd\"",
+    "content_type": "application/octet-stream"
+   }
+  },
+  "/vendor/maplibre-gl.mjs": {
+   "plain": {
+    "status": 200,
+    "wire_len": 1106041,
+    "content_encoding": null,
+    "content_length": null,
+    "etag": null,
+    "content_type": "application/javascript; charset=utf-8"
+   },
+   "br": {
+    "status": 200,
+    "wire_len": 1106041,
+    "content_encoding": null,
+    "content_length": null,
+    "etag": null,
+    "content_type": "application/javascript; charset=utf-8"
+   }
+  },
+  "/vendor/maplibre-gl.css": {
+   "plain": {
+    "status": 200,
+    "wire_len": 71596,
+    "content_encoding": null,
+    "content_length": null,
+    "etag": "W/\"7768d788de6e2fcdcf967b4c5bce0187\"",
+    "content_type": "text/css; charset=utf-8"
+   },
+   "br": {
+    "status": 200,
+    "wire_len": 9637,
+    "content_encoding": "br",
+    "content_length": null,
+    "etag": "W/\"7768d788de6e2fcdcf967b4c5bce0187\"",
+    "content_type": "text/css; charset=utf-8"
+   }
+  },
+  "/vendor/fflate.mjs": {
+   "plain": {
+    "status": 200,
+    "wire_len": 90922,
+    "content_encoding": null,
+    "content_length": null,
+    "etag": "W/\"d854abc577ebadf75df79dffb1f2b72a\"",
+    "content_type": "application/javascript"
+   },
+   "br": {
+    "status": 200,
+    "wire_len": 23570,
+    "content_encoding": "br",
+    "content_length": null,
+    "etag": "W/\"d854abc577ebadf75df79dffb1f2b72a\"",
+    "content_type": "application/javascript"
+   }
+  },
+  "/vendor/pmtiles.mjs": {
+   "plain": {
+    "status": 200,
+    "wire_len": 14888,
+    "content_encoding": null,
+    "content_length": null,
+    "etag": "W/\"b1ab320a78438d07234e260a34ed8bfb\"",
+    "content_type": "application/javascript"
+   },
+   "br": {
+    "status": 200,
+    "wire_len": 5646,
+    "content_encoding": "br",
+    "content_length": null,
+    "etag": "W/\"b1ab320a78438d07234e260a34ed8bfb\"",
+    "content_type": "application/javascript"
+   }
+  },
+  "/vendor/maplibre-gl-worker.mjs": {
+   "plain": {
+    "status": 200,
+    "wire_len": 550754,
+    "content_encoding": null,
+    "content_length": "550754",
+    "etag": "\"6bd45195e077514ac6a74b7326597ddc\"",
+    "content_type": "application/javascript"
+   },
+   "br": {
+    "status": 200,
+    "wire_len": 156744,
+    "content_encoding": "br",
+    "content_length": null,
+    "etag": "W/\"6bd45195e077514ac6a74b7326597ddc\"",
+    "content_type": "application/javascript"
+   }
+  }
+ },
+ "directory": {
+  "status": 200,
+  "bytes": 71317,
+  "etag": "\"c573efa14138f3d0f258b338bbb95d5e\"",
+  "routes_count": 119,
+  "stations_count": 77,
+  "HOP": [
+   {
+    "route": "HOP",
+    "aliases": [
+     "HOPCW",
+     "HOPCCW"
+    ],
+    "name": "HOP",
+    "mode": "bus",
+    "tier": "frequent",
+    "color": null,
+    "wk": 12,
+    "sa": 15,
+    "su": 23,
+    "wk_trips": 134,
+    "sa_trips": 112,
+    "su_trips": 76,
+    "wk_first": "07:00",
+    "wk_last": "21:22",
+    "wk_am": 12,
+    "wk_pm": 12,
+    "wk_eve": 22,
+    "url": "https://bouldercolorado.gov/services/hop-bus",
+    "operator": "Via Mobility Services",
+    "agency": "City of Boulder",
+    "urlText": "The HOP on the City of Boulder\u2019s site",
+    "bbox": [
+     -105.28382,
+     40.00547,
+     -105.25141,
+     40.02369
+    ],
+    "goes": []
+   }
+  ]
+ },
+ "vendor_worker_br_refetched_at_utc": "2026-12-15T14:38:26.640934Z"
+}

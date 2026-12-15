@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: nothing changed: no rebuild
+ok 1 - nothing changed: no rebuild
+  ---
+  duration_ms: 1.586416
+  type: 'test'
+  ...
+# Subtest: an edited layer, a new GTFS file or a changed item each call for a rebuild
+ok 2 - an edited layer, a new GTFS file or a changed item each call for a rebuild
+  ---
+  duration_ms: 1.197916
+  type: 'test'
+  ...
+# Subtest: a source that cannot be read is reported, not rebuilt on
+ok 3 - a source that cannot be read is reported, not rebuilt on
+  ---
+  duration_ms: 0.188917
+  type: 'test'
+  ...
+# Subtest: a schedule already in the feed is due only once its start date arrives
+ok 4 - a schedule already in the feed is due only once its start date arrives
+  ---
+  duration_ms: 11.721584
+  type: 'test'
+  ...
+# Subtest: a rebuild in the last days of the old schedule is due on the new start date (\#357)
+ok 5 - a rebuild in the last days of the old schedule is due on the new start date (\#357)
+  ---
+  duration_ms: 0.26925
+  type: 'test'
+  ...
+# Subtest: after a rebuild on the new schedule nothing is due again
+ok 6 - after a rebuild on the new schedule nothing is due again
+  ---
+  duration_ms: 0.103458
+  type: 'test'
+  ...
+# Subtest: a second published schedule taking effect later is not masked by the first (\#357)
+ok 7 - a second published schedule taking effect later is not masked by the first (\#357)
+  ---
+  duration_ms: 0.298833
+  type: 'test'
+  ...
+# Subtest: a feed with a single service period is never due
+ok 8 - a feed with a single service period is never due
+  ---
+  duration_ms: 0.061792
+  type: 'test'
+  ...
+# Subtest: a missing departures index or missing dates is not due
+ok 9 - a missing departures index or missing dates is not due
+  ---
+  duration_ms: 0.256167
+  type: 'test'
+  ...
+# Subtest: the schedule date is the feed timezone’s date, not UTC’s
+ok 10 - the schedule date is the feed timezone’s date, not UTC’s
+  ---
+  duration_ms: 0.47675
+  type: 'test'
+  ...
+# Subtest: headways set the tier
+ok 11 - headways set the tier
+  ---
+  duration_ms: 0.562125
+  type: 'test'
+  ...
+# Subtest: no midday trips, but both rush periods, is rush hours only
+ok 12 - no midday trips, but both rush periods, is rush hours only
+  ---
+  duration_ms: 0.104542
+  type: 'test'
+  ...
+# Subtest: no midday trips and only early-morning trips is a few trips, not rush hours
+ok 13 - no midday trips and only early-morning trips is a few trips, not rush hours
+  ---
+  duration_ms: 0.047709
+  type: 'test'
+  ...
+# Subtest: one midday trip is infrequent, and no trips at all is none
+ok 14 - one midday trip is infrequent, and no trips at all is none
+  ---
+  duration_ms: 0.049291
+  type: 'test'
+  ...
+# Subtest: buses bunched in pairs are not frequent
+ok 15 - buses bunched in pairs are not frequent
+  ---
+  duration_ms: 0.361834
+  type: 'test'
+  ...
+# Subtest: a timetable alternating a short and a long gap reads as its average, not the longer gap
+ok 16 - a timetable alternating a short and a long gap reads as its average, not the longer gap
+  ---
+  duration_ms: 0.074083
+  type: 'test'
+  ...
+# Subtest: a timetable drifting a minute or two keeps its headway
+ok 17 - a timetable drifting a minute or two keeps its headway
+  ---
+  duration_ms: 0.125125
+  type: 'test'
+  ...
+# Subtest: a schedule published ahead of time does not become the typical day before it starts
+ok 18 - a schedule published ahead of time does not become the typical day before it starts
+  ---
+  duration_ms: 1.905292
+  type: 'test'
+  ...
+# Subtest: a build in the last days of a schedule never draws the next one early, for any kind of day (\#357)
+ok 19 - a build in the last days of a schedule never draws the next one early, for any kind of day (\#357)
+  ---
+  duration_ms: 1.502334
+  type: 'test'
+  ...
+# Subtest: a weekday-only service ending early does not cut Saturday or Sunday short (\#357 review)
+ok 20 - a weekday-only service ending early does not cut Saturday or Sunday short (\#357 review)
+  ---
+  duration_ms: 0.528833
+  type: 'test'
+  ...
+# Subtest: a same-kind extra service ending early does not steal or abort its kind (\#357 re-review)
+ok 21 - a same-kind extra service ending early does not steal or abort its kind (\#357 re-review)
+  ---
+  duration_ms: 0.344625
+  type: 'test'
+  ...
+# Subtest: a kind whose service has ended is taken from just before the build, never from the next period (\#357 re-review)
+ok 22 - a kind whose service has ended is taken from just before the build, never from the next period (\#357 re-review)
+  ---
+  duration_ms: 0.239208
+  type: 'test'
+  ...
+# Subtest: a kind whose service ended more than eight weeks ago is still found in its period (\#357 confirmatory)
+ok 23 - a kind whose service ended more than eight weeks ago is still found in its period (\#357 confirmatory)
+  ---
+  duration_ms: 0.204875
+  type: 'test'
+  ...
+# Subtest: a sole late-starting extra neither shrinks nor stretches the period (\#357 confirmatory)
+ok 24 - a sole late-starting extra neither shrinks nor stretches the period (\#357 confirmatory)
+  ---
+  duration_ms: 0.219125
+  type: 'test'
+  ...
+# Subtest: a spanning service tied with the period cohort does not draw the next Sunday early (\#357 re-review 5)
+ok 25 - a spanning service tied with the period cohort does not draw the next Sunday early (\#357 re-review 5)
+  ---
+  duration_ms: 0.297209
+  type: 'test'
+  ...
+# Subtest: a sole late extra tied with a diminished cohort does not shrink the weekday bound (\#357 re-review 5)
+ok 26 - a sole late extra tied with a diminished cohort does not shrink the weekday bound (\#357 re-review 5)
+  ---
+  duration_ms: 0.223166
+  type: 'test'
+  ...
+# Subtest: staggered period ends with a spanning Sunday abort nothing and draw nothing early (\#357 re-review 6)
+ok 27 - staggered period ends with a spanning Sunday abort nothing and draw nothing early (\#357 re-review 6)
+  ---
+  duration_ms: 0.429375
+  type: 'test'
+  ...
+# Subtest: the backward pick stays in the current period when a carry-over service spans both (\#357 re-review)
+ok 28 - the backward pick stays in the current period when a carry-over service spans both (\#357 re-review)
+  ---
+  duration_ms: 0.137792
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73.715584

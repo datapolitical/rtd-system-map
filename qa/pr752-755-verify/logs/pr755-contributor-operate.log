@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: phase 1: the front door files and templates exist
+ok 1 - phase 1: the front door files and templates exist
+  ---
+  duration_ms: 0.612333
+  type: 'test'
+  ...
+# Subtest: phase 1: templates ask for what a maintainer needs
+ok 2 - phase 1: templates ask for what a maintainer needs
+  ---
+  duration_ms: 1.835166
+  type: 'test'
+  ...
+# Subtest: phase 1: CONTRIBUTING gives the first-change path and the deploy rule
+ok 3 - phase 1: CONTRIBUTING gives the first-change path and the deploy rule
+  ---
+  duration_ms: 0.257667
+  type: 'test'
+  ...
+# Subtest: phase 5: the Node version the docs name is pinned for a fresh clone
+ok 4 - phase 5: the Node version the docs name is pinned for a fresh clone
+  ---
+  duration_ms: 0.221625
+  type: 'test'
+  ...
+# Subtest: phase 3: shared rules are marked as shared, agent setup as the maintainer's
+ok 5 - phase 3: shared rules are marked as shared, agent setup as the maintainer's
+  ---
+  duration_ms: 2.096583
+  type: 'test'
+  ...
+# Subtest: phase 4: DESIGN.md contents anchors resolve and sections carry a summary
+ok 6 - phase 4: DESIGN.md contents anchors resolve and sections carry a summary
+  ---
+  duration_ms: 4.757167
+  type: 'test'
+  ...
+# Subtest: phase 5: architecture, qa/ guide and the classic: prefix are in place
+ok 7 - phase 5: architecture, qa/ guide and the classic: prefix are in place
+  ---
+  duration_ms: 0.513041
+  type: 'test'
+  ...
+# Subtest: phase 5: the starter-issue pack is prepared for the maintainer to label
+ok 8 - phase 5: the starter-issue pack is prepared for the maintainer to label
+  ---
+  duration_ms: 0.093
+  type: 'test'
+  ...
+# Subtest: stale wording: decisions are one file per change, not a line
+ok 9 - stale wording: decisions are one file per change, not a line
+  ---
+  duration_ms: 6.649833
+  type: 'test'
+  ...
+# Subtest: contributor-facing docs link only to files and anchors that exist
+ok 10 - contributor-facing docs link only to files and anchors that exist
+  ---
+  duration_ms: 2.102667
+  type: 'test'
+  ...
+# Subtest: the catalogue and matrix are internally consistent
+ok 11 - the catalogue and matrix are internally consistent
+  ---
+  duration_ms: 1.062375
+  type: 'test'
+  ...
+# Subtest: every registry rule is in exactly one starting category
+ok 12 - every registry rule is in exactly one starting category
+  ---
+  duration_ms: 0.204167
+  type: 'test'
+  ...
+# Subtest: categoryOf is total and stable for every rule
+ok 13 - categoryOf is total and stable for every rule
+  ---
+  duration_ms: 0.123125
+  type: 'test'
+  ...
+# Subtest: every A-K group names real registry rules
+ok 14 - every A-K group names real registry rules
+  ---
+  duration_ms: 0.129792
+  type: 'test'
+  ...
+# Subtest: every named gap carries a rider consequence, a why, and a tracker or its reason
+ok 15 - every named gap carries a rider consequence, a why, and a tracker or its reason
+  ---
+  duration_ms: 0.073042
+  type: 'test'
+  ...
+# Subtest: every catalogued command exists in package.json and matches its text
+ok 16 - every catalogued command exists in package.json and matches its text
+  ---
+  duration_ms: 3.006208
+  type: 'test'
+  ...
+# Subtest: the committed pages are the ones the code renders
+ok 17 - the committed pages are the ones the code renders
+  ---
+  duration_ms: 1.488458
+  type: 'test'
+  ...
+# Subtest: the evidence behind the counts is present
+ok 18 - the evidence behind the counts is present
+  ---
+  duration_ms: 0.0755
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67.556791

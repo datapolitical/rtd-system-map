@@ -52,7 +52,7 @@ const growsAt = (id) => {
   if (/^(stop|stop-letter|pick-stop|pick-letter|keep-off-stop)$/.test(id)) return 16;
   if (/^(street-name|bus-street|picked-street|group-stop)$/.test(id)) return 14;
   // A hall's name appears from the zoom-12 drawing, the first that serves 12.5 (HALL_NAME_FROM).
-  if (id === 'hall-label') return 12;
+  if (id === 'hall-label' || id === 'hall-label-var') return 12;
   if (/^(bus-number|bus-stack|picked-number|picked-stack)$/.test(id)) return 12;
 };
 function smoothLayer(layer, nextLayer, drawing, next) {
@@ -661,7 +661,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const airWhole = (table) => ['case', PICKED, byKey(ac, fadeTable(table, FADE.line)), byKey(ac, table)];
     layer('pair-rim', 'line', { filter: kind('bus-pair'), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', acWidth, 1.6], 'line-offset': airOffset, 'line-opacity': idleOpacity } });
-    layer('bus', 'line', { filter: kind('bus', ...(overview ? [['!', onPartTime]] : [])), layout: { ...ROUND, 'line-sort-key': ['match', rc, ...order.flatMap((k, j) => [k, j]), 0] },
+    layer('bus', 'line', { filter: kind('bus', ['!', onPartTime]), layout: { ...ROUND, 'line-sort-key': ['match', rc, ...order.flatMap((k, j) => [k, j]), 0] },
       // The picked route's own streets are drawn again on top (pick-bus, below), so all of them fade here.
       paint: { 'line-color': whole(body, roseBody, airBody), 'line-width': overview ? ['case', ['any', onExpress, onAirport], ptWidth, byKey(rc, widths)] : byKey(rc, widths), 'line-opacity': idleOpacity } });
     layer('pair-air', 'line', { filter: kind('bus-pair'), layout: ROUND,
@@ -671,18 +671,22 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const spine = Object.fromEntries(Object.entries(widths).map(([k, x]) => [k, x * (BUS_STEP[k] === 1 ? BUS_SPINE.mid : BUS_SPINE.top)]));
     layer('bus-spine', 'line', { filter: kind('bus', frequent), layout: ROUND,
       paint: { 'line-color': whole(ink, rose, air), 'line-width': byKey(rc, spine), 'line-opacity': idleOpacity } });
-    // Part-time-only streets (#349): rush hours dashed, a few trips dotted, in the mid bus ink
+    // Part-time-only streets (#349, #82): rush hours dashed, a few trips dotted, in the mid bus ink
     // (rose for the express, indigo for the airport buses), over a rim of ground like the
     // frequent streets. Solid quiet streets keep their look; these never read as roads.
-    // Overview only (drawings before sheet 2): from zoom 12 up these streets draw as they did before.
-    if (overview) {
+    // At every drawing, not only the overview: the snapped part-time geometry is already
+    // correct in the tiles (P1, no false information), so the defect at street zooms was
+    // readability only (P5) — a part-time street drawn solid, in the same ink and width as
+    // an all-day one, could not be told apart. The `bus` layer above excludes these
+    // features at every drawing, so the dash gaps are ground, not a solid line showing
+    // through (and where a snapped excursion shares its all-day street's geometry, the
+    // dash sits on exactly those coordinates and does not wander beside them).
     layer('bus-part-time-rim', 'line', { filter: kind('bus', onPartTime), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', ptWidth, 1.6] } });
     layer('bus-part-time', 'line', { filter: kind('bus', ['all', onPartTime, ['==', ptTier, 'peak']]), layout: ROUND,
       paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': PART_TIME_DASH } });
     layer('bus-limited', 'line', { filter: kind('bus', ['all', onPartTime, ['!=', ptTier, 'peak']]), layout: { ...ROUND, 'line-cap': 'round' },
       paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': LIMITED_DASH } });
-    }
     layer('pair-air-spine', 'line', { filter: kind('bus-pair', airFrequent), layout: ROUND,
       paint: { 'line-color': airWhole(air), 'line-width': byKey(ac, spine), 'line-offset': airOffset, 'line-opacity': idleOpacity } });
     // The express and the airport buses where they run often: a thin pale dashed line down the spine,
@@ -718,7 +722,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const expressOverRail = () => {
       layer('bus-over-rim', 'line', { filter: kind('bus', onExpress), layout: ROUND,
         paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 1.6], 'line-opacity': idleOpacity } });
-      layer('bus-over', 'line', { filter: kind('bus', overview ? ['all', onExpress, ['!', onPartTime]] : onExpress), layout: ROUND,
+      layer('bus-over', 'line', { filter: kind('bus', ['all', onExpress, ['!', onPartTime]]), layout: ROUND,
         paint: { 'line-color': whole(body, roseBody, airBody), 'line-width': byKey(rc, widths), 'line-opacity': idleOpacity } });
       layer('bus-over-spine', 'line', { filter: kind('bus', ['all', onExpress, frequent]), layout: ROUND,
         paint: { 'line-color': whole(ink, rose, air), 'line-width': byKey(rc, spine), 'line-opacity': idleOpacity } });
@@ -820,9 +824,19 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // Water names (#242): a river's name set along its line, and a lake's along the
     // centreline OpenMapTiles gives a lake big enough for one. Italic, as a printed map
     // letters water, and quiet: placed before the place names, so a town's name wins the
-    // room. A small lake's point name is not set yet: nothing in the tiles says which
-    // pond is worth a name (test/water-names.test.mjs records what the tiles hold).
-    if (n >= 2) {
+    // room. A lake OpenMapTiles names only by a point (Sloan's Lake and most ponds:
+    // 505 of the metro's 519 distinct lake names in the pack) is set at its point, in the
+    // same italic, wrapped so a long name stays near its water. Which point lakes are
+    // worth a name is already ranked in the tiles: OpenMapTiles admits a lake to
+    // water_name only from the zoom its size earns (none below tile zoom 13, the great
+    // reservoirs from 12, Sloan's Lake from 14), and the ground source serves those
+    // tiles at those zooms, so the names arrive as the rider zooms in and MapLibre's
+    // collision drops the rest where they do not fit. Point names give way like the
+    // line names: this block sits before the place names and every transit label. From
+    // the 1.5 drawing (zoom 11) the same rule letters the great rivers where they run
+    // in the open (the South Platte past Chatfield); the whole-district drawings stay
+    // unlettered, and downtown the rail corridor still takes the room (qa/242-point-lakes/).
+    if (n >= 1.5) {
       const water = { 'text-font': FONT.italic, 'text-size': sample(WATER_SIZE, sizing), 'text-letter-spacing': WATER_LETTER_SPACING,
         'symbol-placement': 'line', 'symbol-spacing': sample(WATER_SPACING, sizing), 'text-max-angle': 30, 'text-padding': 4, 'text-keep-upright': true };
       const waterPaint = { 'text-color': c.waterName, 'text-halo-color': c.ground, 'text-halo-width': 1.4, 'text-halo-blur': 0.3 };
@@ -833,6 +847,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       layers.push({ id: `water-lake-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'water_name', ...band,
         filter: ['all', ['==', ['geometry-type'], 'LineString'], ['has', 'name'], ['!=', ['get', 'intermittent'], 1]],
         layout: { ...water, 'text-field': ['get', 'name'] },
+        paint: waterPaint });
+      layers.push({ id: `water-point-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'water_name', ...band,
+        filter: ['all', ['==', ['geometry-type'], 'Point'], ['has', 'name'], ['!=', ['get', 'intermittent'], 1]],
+        layout: { 'text-font': FONT.italic, 'text-size': sample(WATER_SIZE, sizing), 'text-letter-spacing': WATER_LETTER_SPACING,
+          'text-field': ['get', 'name'], 'text-max-width': 7, 'text-padding': 4, 'text-anchor': 'center' },
         paint: waterPaint });
     }
     // Route numbers along each bus street, from the second sheet.
@@ -959,10 +978,16 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // every band layer's minzoom, so the zoom is also in the layer's metadata (rtd:from).
     if (n >= 2) {
       const size = sample(NAME_SIZE, sizing) - 2;
-      layer('hall-label', 'symbol', { ...(sheet.zoom < HALL_NAME_FROM ? { minzoom: HALL_NAME_FROM, metadata: { ...(band.metadata ?? {}), 'rtd:from': HALL_NAME_FROM } } : {}), filter: kind('hall-label'),
-        layout: { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
-          'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 },
-        paint: { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 } });
+<      const hallPaint = { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 };
+      const hallLayout = { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
+        'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 };
+      const hallGate = sheet.zoom < HALL_NAME_FROM ? { minzoom: HALL_NAME_FROM, metadata: { ...(band.metadata ?? {}), 'rtd:from': HALL_NAME_FROM } } : {};
+      // A hall whose side the build baked (#331) is drawn at that one place, from the
+      // common lettering plan; a hall with no clear side keeps the variable anchors.
+      layer('hall-label', 'symbol', { ...hallGate, filter: kind('hall-label', ['has', 'anchor']),
+        layout: { ...hallLayout, 'text-anchor': ['get', 'anchor'] }, paint: hallPaint });
+      layer('hall-label-var', 'symbol', { ...hallGate, filter: kind('hall-label', ['!', ['has', 'anchor']]),
+        layout: { ...hallLayout, 'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'] }, paint: hallPaint });
     }
     // The picked route's own numbers, and the street's name leading them, placed before the marks
     // above: otherwise those marks, which keep other lettering off the route, keep its own off too.
