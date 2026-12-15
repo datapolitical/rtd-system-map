@@ -359,6 +359,13 @@ export const RULES = [
     note: 'Capped at a note: 2 of 12 judged real, most cannot be judged from a crop.',
   },
   {
+    id: 'label-jump', kind: 'label-jump', area: 'labels', level: 'soft',
+    words: 'A name keeps its place against its own mark between neighbouring zooms.',
+    check: 'qa/screen/detect/label-jump.mjs', pins: ['p16-name-jump-12'], plants: [], principle: 2,
+    consequence: 'A name that jumps across its mark reads as a different station, and the rider loses their place.',
+    note: 'Capped at a note: a jump is a placement change, not a wrong fact, and the grid samples only part of each band.',
+  },
+  {
     id: 'label-overlap', kind: 'label-overlap', area: 'labels', level: 'soft',
     words: 'Two labels\' text does not touch, and two names are not drawn as one piece.',
     check: 'qa/screen/detect/label-overlap.mjs', pins: [], plants: ['names-overlap'], principle: 4,
