@@ -7,12 +7,23 @@ node: v22.23.5 (macOS, Apple Silicon)
 prepare (no install; node_modules and public/data were present):
 $ npm run job:prepare
 > bash scripts/job-prepare.sh
-[see prepare.log] fingerprint 6a65626519731f8e
+Wrote qa/operate/COVERAGE.md.
+Wrote qa/operate/COMMANDS.md.
+70 rules; 67 checked; 36 proven; 3 quiet-only; 28 unproven; 3 no-check-yet; fingerprint 6a65626519731f8e
 job-prepare: built data present (public/data/directory.json, public/tiles) — reusing
+[full output in prepare.log]
 
-ports: PORT=8790 and LIVE_PORT=8791 assigned (slot 1); this run needs no browser or
-server (data-checks.mjs is no-browser), so none was started. No servers to stop.
+run (single invocation, all families, background with nohup, PID 8830, polled by exact PID to exit):
+$ node qa/screen/data-checks.mjs --out qa/.scratch/screen/data-full-1215b --against baseline > qa/screen-1215b/data-checks.log 2>&1
+[data-checks] done in 298.2 s; summary made 2026-12-15T17:42:24.820Z
+Total 2703 findings (74 fault, 2629 note); pins 20 found / 4 clean / 0 missed (ok: true).
+Vs current committed baseline (72 keys): 8 new, 6 gone (see changes.json).
 
-run: ONE full invocation planned (all families, --against baseline), background, PID
-polled by exact PID. Details appended/finalised after completion. No threshold,
-baseline, pin or code changes.
+The exit code was not captured (the nohup child was reparented to init, so there
+was no `wait`). Every family reported ok and the pin score is ok: true, which
+data-checks.mjs's own rules turn into exit 0. One polling shell was interrupted
+mid-run; PID 8830 was not stopped and ran to completion. No second run was launched.
+No thresholds, code, pins or baseline changed (no --update-baseline flag used).
+
+ports: PORT=8790 and LIVE_PORT=8791 were assigned; this run needs no browser or
+server, so none was started and none needed stopping.
