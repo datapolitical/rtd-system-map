@@ -1,0 +1,57 @@
+// Nightly 2026-12-15 key 99ee25415814: letter-chip at station 64 (39.579757,-105.025175),
+// drawing 0 dark z9.36. Capture exact view + probe rendered features/layers at the station.
+// Usage: node mac-checks/nightly-1215/cap.mjs <outdir> <label> [base]
+import { chromium, devices } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const [out = 'qa/.scratch/nightly-1215', label = 'before'] = process.argv.slice(2);
+const base = process.env.BASE || 'http://127.0.0.1:8788';
+mkdirSync(out, { recursive: true });
+const phone = { ...devices['iPhone 14'] }; delete phone.defaultBrowserType;
+const STATION = [39.579757, -105.025175];
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const report = [];
+for (const theme of ['dark', 'light']) {
+  const ctx = await b.newContext({ ...phone, colorScheme: theme, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  // exact detector view: hash from new.md url (centre 39.79534,-105.01159 z9.3583)
+  await page.goto(`${base}/?theme=${theme}&qa=nightly1215&tiles=loose#9.3583/39.79534/-105.01159`);
+  await page.waitForFunction(() => window.sheetsReady && window.sheetsAll && !window.sheetsMap.isMoving() && window.sheetsMap.isStyleLoaded() && window.sheetsMap.areTilesLoaded(), null, { timeout: 90000 });
+  await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: `${out}/chip-wide-${theme}-${label}.png` });
+  const probe = await page.evaluate((st) => {
+    const m = window.sheetsMap;
+    const pt = m.project([st[1], st[0]]);
+    const layers = (m.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => /letter|station|^name/.test(id));
+    const rendered = {};
+    for (const id of layers) {
+      try {
+        const fs = m.queryRenderedFeatures(pt, { layers: [id], tolerance: 24 });
+        if (fs.length) rendered[id] = fs.map((f) => ({ props: f.properties, geom: f.geometry?.type }));
+      } catch (e) { rendered[id] = `ERR ${e.message}`; }
+    }
+    const layerInfo = {};
+    for (const id of layers) {
+      const l = m.getLayer(id);
+      if (l) layerInfo[id] = { visibility: m.getLayoutProperty(id, 'visibility'), type: l.type, minzoom: l.minzoom, maxzoom: l.maxzoom };
+    }
+    return { zoom: m.getZoom(), center: [m.getCenter().lat, m.getCenter().lng], pt: [pt.x, pt.y], layers, layerInfo, rendered,
+      transit: m.queryRenderedFeatures({ layers: layers.filter((id) => id.startsWith('rail')) }).length };
+  }, STATION);
+  report.push({ theme, probe, errors: [...new Set(errors)].slice(0, 8) });
+  console.log(theme, 'zoom', probe.zoom, 'layers', probe.layers.join(','), 'rendered', Object.keys(probe.rendered).join(',') || 'NONE');
+  // close view centred on the station, same zoom and a nearer one
+  for (const z of [9.3583, 11.5]) {
+    await page.evaluate(([z, st]) => window.sheetsMap.jumpTo({ zoom: z, center: [st[1], st[0]] }), [z, STATION]);
+    await page.waitForFunction(() => !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded(), null, { timeout: 60000 });
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${out}/chip-station-z${z}-${theme}-${label}.png` });
+    console.log(theme, 'station z', z);
+  }
+  await ctx.close();
+}
+writeFileSync(`${out}/probe-${label}.json`, JSON.stringify(report, null, 1));
+await b.close();
