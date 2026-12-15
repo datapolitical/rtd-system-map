@@ -320,6 +320,8 @@
   #card.route .head .routes { flex: none; margin: 0; padding: 0; max-height: none; }
   #card.route .head b { padding-right: 0; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #card.route span { margin-top: 2px; font-size: 12px; }
+  /* A vehicle's line (#13) is the card's last line: keep it clear of the Key pill that sits over a short card's bottom-right corner. */
+  #card.route span.line { padding-right: 84px; }
   #card.route button.close { top: 5px; }
   /* The route panel (js/panel/route.js), folded under the card's two lines: a quiet row opens it. */
   #card.route button.more { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; width: calc(100% + 20px); min-height: 32px; margin: 6px -10px -7px; padding: 1px 10px 0;
