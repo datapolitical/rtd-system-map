@@ -23,11 +23,12 @@ own build output.
 | `answer-key.mjs` | Independent reader of RTD's GTFS zip, GTFS-realtime protobufs (`Alerts.pb`, `TripUpdate.pb`, `VehiclePosition.pb`) and ArcGIS facilities layer, plus the per-kind grader. |
 | `tasks.mjs` | Seeded generator: turns a feed into the 20 plan tasks (5 personas), each with a prompt, finish line and expected answer. |
 | `extract.mjs` | Pure transcription of what a rider reads off a card (clocks, frequency phrases, headsigns) into grader answers. |
-| `harness.mjs` | Playwright driver: search, tap, read the card, per-step trace + screenshots, grade. Drivers for C1 C2 C4 V1 V2 R3 P2 P4 R4 V3 V4; everything else `not-gradable` with a task-specific reason. |
+| `harness.mjs` | Playwright driver: search, tap, read the card, per-step trace + screenshots, grade. Drivers for C1 C2 C3 C4 V1 V2 R2 R3 P2 P4 R4 V3 V4; everything else `not-gradable` with a task-specific reason. |
 | `explore.mjs` | Step-5 seeded exploration pass: samples stops/stations/routes beyond the 20 tasks, grades card invariants against GTFS. |
 | `RUN-1.md`, `run-1/` | First end-to-end run (step 4): verdicts, pictures read, findings. |
 | `RUN-2.md`, `run-2-light/`, `run-2-dark/`, `run-2-planted/`, `run-2-r3/` | Run 2: V2 by terminal identity, dark theme, planted-fault build check, R3 driver. |
 | `RUN-3.md`, `run-3-light/`, `run-3-dark/`, `run-3-c2-83l/`, `run-3-explore-light/`, `run-3-explore-1-light/` | Run 3: C2 where the relay binds, five more drivers, exploration pass; first draw preserved as adjudication evidence. |
+| `RUN-7.md`, `run-7-r2/`, `run-8-r2/` | Run 7: R2 redefined station-anchored (no 2 km circle); the first pass and the rerun after the key gained the station's own stops. |
 | `../../test/journeys.test.mjs` | Unit tests on a synthetic mini-GTFS and hand-encoded GTFS-RT. Wrong answers must fail. |
 | `../../test/journeys-harness.test.mjs` | Extractor + harness-plan tests (planted wrong clocks/tiers, not-gradable dispatch). |
 
