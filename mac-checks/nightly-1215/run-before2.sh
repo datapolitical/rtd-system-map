@@ -6,6 +6,6 @@ for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8788/ >/dev/null 2>&1 && bre
 node mac-checks/nightly-1215/cap.mjs qa/nightly-1215 before
 rc=$?
 kill $(cat /tmp/dev.pid) 2>/dev/null
-git add -f qa/nightly-1215 >/dev/null 2>&1
+git config user.email qa@local; git config user.name qa; git add -f qa/nightly-1215 >/dev/null 2>&1
 git commit -m "qa: nightly-1215 before captures" >/dev/null 2>&1
 echo "capture_rc=$rc"; cat qa/nightly-1215/probe-before.json | head -c 2500; echo

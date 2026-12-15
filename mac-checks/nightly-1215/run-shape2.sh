@@ -8,9 +8,9 @@ rc=$?
 kill $(cat /tmp/dev.pid) 2>/dev/null
 python3 -c "
 import json,sys
-r=json.load(open('qa/.scratch/nightly-1215/shape-shape.json'))
+r=json.load(open('qa/nightly-1215/shape-shape.json'))
 print(r)
 sys.exit(3 if any(x['transit']<=0 for x in r) else 0)
 "
-git add -f qa/nightly-1215; git commit -m "qa: nightly-1215 shape captures" || true
-ls qa/.scratch/nightly-1215/
+git config user.email qa@local; git config user.name qa; git add -f qa/nightly-1215; git commit -m "qa: nightly-1215 shape captures" || true
+ls qa/nightly-1215/
