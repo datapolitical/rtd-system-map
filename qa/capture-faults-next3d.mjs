@@ -1,12 +1,12 @@
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 const VIEWS = [
-  { id: '135078a448c4-dark', url: 'https://rtd-system-map.pages.dev/?theme=dark#11.90/39.64682/-104.86932' },
-  { id: '135078a448c4-light', url: 'https://rtd-system-map.pages.dev/?theme=light#11.90/39.64682/-104.86932' },
-  { id: 'd924f0172bf2-dark', url: 'https://rtd-system-map.pages.dev/?theme=dark#11.90/39.56085/-104.94991' },
-  { id: 'd924f0172bf2-light', url: 'https://rtd-system-map.pages.dev/?theme=light#11.90/39.56085/-104.94991' },
-  { id: 'b6d42d829d6f-dark', url: 'https://rtd-system-map.pages.dev/?theme=dark#11.90/39.84505/-104.94991' },
-  { id: 'b6d42d829d6f-light', url: 'https://rtd-system-map.pages.dev/?theme=light#11.90/39.84505/-104.94991' },
+  { id: '135078a448c4-dark', url: 'https://rtd-system-map.pages.dev/?theme=dark#9.90/39.64682/-104.86932' },
+  { id: '135078a448c4-light', url: 'https://rtd-system-map.pages.dev/?theme=light#9.90/39.64682/-104.86932' },
+  { id: 'd924f0172bf2-dark', url: 'https://rtd-system-map.pages.dev/?theme=dark#9.90/39.56085/-104.94991' },
+  { id: 'd924f0172bf2-light', url: 'https://rtd-system-map.pages.dev/?theme=light#9.90/39.56085/-104.94991' },
+  { id: 'b6d42d829d6f-dark', url: 'https://rtd-system-map.pages.dev/?theme=dark#9.90/39.84505/-104.94991' },
+  { id: 'b6d42d829d6f-light', url: 'https://rtd-system-map.pages.dev/?theme=light#9.90/39.84505/-104.94991' },
 ];
 await mkdir('qa/faults-next3d-capture', { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
