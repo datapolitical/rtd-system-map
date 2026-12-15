@@ -218,6 +218,7 @@ full feed (headways are recomputed per route; memoised within a run).
 | V1 | search the airport station | the departure row headed to the prompt's destination |
 | V2 | search the hub station, expand “All departures and lines” | rail chips (lines) + departure headsigns (ends, graded by terminal identity) |
 | R3 | open the shared link for the expected view, read the settled camera, reopen the link | settled camera centre/zoom on the second opening |
+| C3 | search the stop, open its card | the card's “Last trip tonight” line |
 | P2 | search the origin station, expand its card | the departure row headed to the airport |
 | P4 | search the route; read card ends, open “Times through the week” | card ends (terminal identity) + the Sunday row's minutes |
 | R4 | search the station; open its card | departures shown or absent (`served` true/false) |

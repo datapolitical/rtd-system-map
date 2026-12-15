@@ -123,3 +123,18 @@ export function railPathFromRows(rows, destinationName) {
   const row = (rows ?? []).find((r) => norm(r.headsign) === dest || norm(r.headsign).includes(dest) || dest.includes(norm(r.headsign)));
   return row ? { line: String(row.chip ?? '').trim() } : null;
 }
+
+/**
+ * The last trip tonight from a stop card's line ("Last trip tonight: 9 to
+ * Downtown, 12:10am (after midnight)" or "Last trip tonight: none left
+ * today.") to `{ clock, afterMidnight, none, raw }`. A card that states no
+ * last trip is `{ clock: null, ... }`, never a guessed time.
+ */
+export function lastTripFromCard(text) {
+  const raw = String(text ?? '').replace(/\s+/g, ' ').trim();
+  const line = /last trip tonight[:\u2014-]?\s*(.*)$/i.exec(raw)?.[1]?.trim() ?? '';
+  if (!line) return { clock: null, afterMidnight: false, none: false, raw: '' };
+  if (/none left|no trips left|no service/i.test(line)) return { clock: null, afterMidnight: false, none: true, raw: line };
+  const m = /(\d{1,2}:\d{2}\s*(?:am|pm))/i.exec(line);
+  return { clock: m ? clockToHHMM(m[1]) : null, afterMidnight: /after midnight/i.test(line), none: false, raw: line };
+}

@@ -258,7 +258,9 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
   }
 
   if (want('C3')) {
-    const pool = stopsWithTodayService.filter((s) => lastDeparture(feed, s.stopId, { dateYmd: todayYmd }));
+    // A plain stop, not a rail platform: a platform opens its station's card, which has no
+    // single stop's last-trip line. The last trip counts only boardable calls (lastDeparture).
+    const pool = stopsWithTodayService.filter((s) => !s.parent && lastDeparture(feed, s.stopId, { dateYmd: todayYmd }));
     const stop = pickSeeded(rng, pool);
     if (!stop) skip('C3', 'no stop has a last trip on the run date');
     else {
