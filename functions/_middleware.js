@@ -44,7 +44,8 @@ function ifNoneMatchIncludes(request, tag) {
   const header = (request.headers.get('if-none-match') || '').trim();
   if (!header || !tag) return false;
   if (header === '*') return true;
-  return header.split(',').map((t) => t.trim().replace(/^W\//i, '')).includes(tag);
+  const bare = tag.replace(/^W\//i, '');
+  return header.split(',').map((t) => t.trim().replace(/^W\//i, '')).includes(bare);
 }
 
 async function precompressed(context) {

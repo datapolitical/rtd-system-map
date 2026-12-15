@@ -154,7 +154,7 @@ test('the identity body weak ETag (W/"<hash>") does not revalidate as the brotli
   assert.equal(nextCalled, false);
   // A substring/superset tag in a list likewise must not match...
   const listed = await onRequest({
-    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': `"other", W/"vendor-br-br"` } }),
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': `"other", W/"vendor-br"` } }),
     env: { ASSETS: { fetch: async () => new Response('x', { status: 200, headers: { etag: '"vendor-br"' } }) } },
     next: async () => new Response('next'),
   });
