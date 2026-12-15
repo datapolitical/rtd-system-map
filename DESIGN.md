@@ -4204,7 +4204,12 @@ RTD GTFS ──────────────────────┼�
   of features smooth on phones. Version 6, which ships as ES modules (a main
   file and a worker, about 360 KB with brotli). Older versions are smaller
   but carry an unpatched attribution XSS (fixed in 6.4.1) and get no fixes.
-  The page preloads the main module and starts the worker early.
+  The page preloads the main module and starts the worker early. The build
+  also writes the main module precompressed at brotli quality 11 (245 KB
+  against the 306 KB Pages serves), and the Pages middleware returns that
+  body to browsers that accept brotli: on Fast 4G the wait before the page's
+  own code runs is this file's transfer, so its bytes are the lever (#587,
+  docs/decisions/2026-12-15-fast4g-vendor-brotli.md).
 - `npm run build:data` discovers, fetches, checks, and writes the data and
   takes the loading pictures; `npm run build:sheets` redraws the sheets and
   pictures from the data on disk; `npm run build`
