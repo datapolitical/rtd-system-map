@@ -1,0 +1,1144 @@
+[
+  {
+    "id": "z11.5-light",
+    "zoom": 11.5,
+    "theme": "light",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "FAILED http://127.0.0.1:44335/faults",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "FAILED http://127.0.0.1:44335/deploy-manifest.json"
+    ],
+    "centre": {
+      "lng": -104.9981,
+      "lat": 39.7458
+    },
+    "letters": [
+      {
+        "layer": "letter-1.5",
+        "route": "B",
+        "px": "2.75,-0.15",
+        "em": "0.248,0.046",
+        "square": true,
+        "x": 205,
+        "y": 200,
+        "lonlat": [
+          -104.99717473983765,
+          39.78994010594502
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "G",
+        "px": "-2.6,0.9",
+        "em": "-0.235,0.141",
+        "square": true,
+        "x": 203,
+        "y": 155,
+        "lonlat": [
+          -104.99771118164062,
+          39.798463867240486
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "G",
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": true,
+        "x": 44,
+        "y": 124,
+        "lonlat": [
+          -105.03618478775024,
+          39.804118313621245
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "N",
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": true,
+        "x": 399,
+        "y": 95,
+        "lonlat": [
+          -104.94994640350342,
+          39.80967339556989
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "B",
+        "px": "1.63,-1.26",
+        "em": "0.147,-0.054",
+        "square": true,
+        "x": 145,
+        "y": 94,
+        "lonlat": [
+          -105.01163721084595,
+          39.80988767757367
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "B",
+        "px": "0.21,-0.27",
+        "em": "0.019,0.035",
+        "square": true,
+        "x": 105,
+        "y": 51,
+        "lonlat": [
+          -105.02148628234863,
+          39.8178486047492
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "C",
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": false,
+        "x": 209,
+        "y": 860,
+        "lonlat": [
+          -104.99614477157593,
+          39.66681327146
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "E",
+        "px": "0.76,-2.64",
+        "em": "0.069,-0.178",
+        "square": false,
+        "x": 385,
+        "y": 768,
+        "lonlat": [
+          -104.95337963104248,
+          39.683972780648844
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "E",
+        "px": "1.6,-2.24",
+        "em": "0.145,-0.142",
+        "square": false,
+        "x": 311,
+        "y": 738,
+        "lonlat": [
+          -104.97131824493408,
+          39.689554069672255
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "E",
+        "px": "2.73,-3.09",
+        "em": "0.247,-0.219",
+        "square": false,
+        "x": 262,
+        "y": 696,
+        "lonlat": [
+          -104.98339891433716,
+          39.69741334474736
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "C",
+        "px": "-2.56,0.99",
+        "em": "-0.232,0.15",
+        "square": false,
+        "x": 194,
+        "y": 573,
+        "lonlat": [
+          -104.99977111816406,
+          39.72049066392799
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "E",
+        "px": "4.02,-1.51",
+        "em": "0.363,-0.076",
+        "square": false,
+        "x": 163,
+        "y": 484,
+        "lonlat": [
+          -105.0074315071106,
+          39.737059312000184
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "G",
+        "px": "-5.8,0.73",
+        "em": "-0.523,0.126",
+        "square": true,
+        "x": 206,
+        "y": 338,
+        "lonlat": [
+          -104.99685287475586,
+          39.76423053166516
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "N",
+        "px": "0.73,0.45",
+        "em": "0.066,0.101",
+        "square": true,
+        "x": 237,
+        "y": 321,
+        "lonlat": [
+          -104.98929977416992,
+          39.767413828561644
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "A",
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": true,
+        "x": 364,
+        "y": 287,
+        "lonlat": [
+          -104.95861530303955,
+          39.77374699709074
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "A",
+        "small": true,
+        "held": true,
+        "px": "49.5,15.2",
+        "em": "6.005,1.91",
+        "square": true,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "B",
+        "small": true,
+        "held": true,
+        "px": "63.1,15.2",
+        "em": "7.656,1.91",
+        "square": true,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "G",
+        "small": true,
+        "held": true,
+        "px": "76.7,15.2",
+        "em": "9.307,1.91",
+        "square": true,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "N",
+        "small": true,
+        "held": true,
+        "px": "90.3,15.2",
+        "em": "10.959,1.91",
+        "square": true,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "C",
+        "small": true,
+        "held": true,
+        "px": "103.9,15.2",
+        "em": "12.61,1.91",
+        "square": false,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "E",
+        "small": true,
+        "held": true,
+        "px": "117.5,15.2",
+        "em": "14.261,1.91",
+        "square": false,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "W",
+        "small": true,
+        "held": true,
+        "px": "131.1,15.2",
+        "em": "15.912,1.91",
+        "square": false,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      }
+    ]
+  },
+  {
+    "id": "z11.5-dark",
+    "zoom": 11.5,
+    "theme": "dark",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "FAILED http://127.0.0.1:44335/faults",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "FAILED http://127.0.0.1:44335/deploy-manifest.json"
+    ],
+    "centre": {
+      "lng": -104.9981,
+      "lat": 39.7458
+    },
+    "letters": [
+      {
+        "layer": "letter-1.5",
+        "route": "B",
+        "px": "2.75,-0.15",
+        "em": "0.248,0.046",
+        "square": true,
+        "x": 205,
+        "y": 200,
+        "lonlat": [
+          -104.99717473983765,
+          39.78994010594502
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "G",
+        "px": "-2.6,0.9",
+        "em": "-0.235,0.141",
+        "square": true,
+        "x": 203,
+        "y": 155,
+        "lonlat": [
+          -104.99771118164062,
+          39.798463867240486
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "G",
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": true,
+        "x": 44,
+        "y": 124,
+        "lonlat": [
+          -105.03618478775024,
+          39.804118313621245
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "N",
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": true,
+        "x": 399,
+        "y": 95,
+        "lonlat": [
+          -104.94994640350342,
+          39.80967339556989
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "B",
+        "px": "1.63,-1.26",
+        "em": "0.147,-0.054",
+        "square": true,
+        "x": 145,
+        "y": 94,
+        "lonlat": [
+          -105.01163721084595,
+          39.80988767757367
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "B",
+        "px": "0.21,-0.27",
+        "em": "0.019,0.035",
+        "square": true,
+        "x": 105,
+        "y": 51,
+        "lonlat": [
+          -105.02148628234863,
+          39.8178486047492
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "C",
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": false,
+        "x": 209,
+        "y": 860,
+        "lonlat": [
+          -104.99614477157593,
+          39.66681327146
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "E",
+        "px": "0.76,-2.64",
+        "em": "0.069,-0.178",
+        "square": false,
+        "x": 385,
+        "y": 768,
+        "lonlat": [
+          -104.95337963104248,
+          39.683972780648844
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "E",
+        "px": "1.6,-2.24",
+        "em": "0.145,-0.142",
+        "square": false,
+        "x": 311,
+        "y": 738,
+        "lonlat": [
+          -104.97131824493408,
+          39.689554069672255
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "E",
+        "px": "2.73,-3.09",
+        "em": "0.247,-0.219",
+        "square": false,
+        "x": 262,
+        "y": 696,
+        "lonlat": [
+          -104.98339891433716,
+          39.69741334474736
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "C",
+        "px": "-2.56,0.99",
+        "em": "-0.232,0.15",
+        "square": false,
+        "x": 194,
+        "y": 573,
+        "lonlat": [
+          -104.99977111816406,
+          39.72049066392799
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "E",
+        "px": "4.02,-1.51",
+        "em": "0.363,-0.076",
+        "square": false,
+        "x": 163,
+        "y": 484,
+        "lonlat": [
+          -105.0074315071106,
+          39.737059312000184
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "G",
+        "px": "-5.8,0.73",
+        "em": "-0.523,0.126",
+        "square": true,
+        "x": 206,
+        "y": 338,
+        "lonlat": [
+          -104.99685287475586,
+          39.76423053166516
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "N",
+        "px": "0.73,0.45",
+        "em": "0.066,0.101",
+        "square": true,
+        "x": 237,
+        "y": 321,
+        "lonlat": [
+          -104.98929977416992,
+          39.767413828561644
+        ]
+      },
+      {
+        "layer": "letter-1.5",
+        "route": "A",
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": true,
+        "x": 364,
+        "y": 287,
+        "lonlat": [
+          -104.95861530303955,
+          39.77374699709074
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "A",
+        "small": true,
+        "held": true,
+        "px": "49.5,15.2",
+        "em": "6.005,1.91",
+        "square": true,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "B",
+        "small": true,
+        "held": true,
+        "px": "63.1,15.2",
+        "em": "7.656,1.91",
+        "square": true,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "G",
+        "small": true,
+        "held": true,
+        "px": "76.7,15.2",
+        "em": "9.307,1.91",
+        "square": true,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "N",
+        "small": true,
+        "held": true,
+        "px": "90.3,15.2",
+        "em": "10.959,1.91",
+        "square": true,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "C",
+        "small": true,
+        "held": true,
+        "px": "103.9,15.2",
+        "em": "12.61,1.91",
+        "square": false,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "E",
+        "small": true,
+        "held": true,
+        "px": "117.5,15.2",
+        "em": "14.261,1.91",
+        "square": false,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      },
+      {
+        "layer": "letter-chip-1.5",
+        "route": "W",
+        "small": true,
+        "held": true,
+        "px": "131.1,15.2",
+        "em": "15.912,1.91",
+        "square": false,
+        "x": 186,
+        "y": 392,
+        "lonlat": [
+          -105.00178813934326,
+          39.754250849288695
+        ]
+      }
+    ]
+  },
+  {
+    "id": "z12.5-light",
+    "zoom": 12.5,
+    "theme": "light",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "FAILED http://127.0.0.1:44335/faults",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "FAILED http://127.0.0.1:44335/deploy-manifest.json"
+    ],
+    "centre": {
+      "lng": -104.9981,
+      "lat": 39.7458
+    },
+    "letters": [
+      {
+        "layer": "letter-2",
+        "route": "B",
+        "px": "3,0.08",
+        "em": "0.258,0.067",
+        "square": true,
+        "x": 214,
+        "y": 52,
+        "lonlat": [
+          -104.99655246734619,
+          39.78173684322749
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "E",
+        "px": "2.74,-1.22",
+        "em": "0.235,-0.045",
+        "square": false,
+        "x": 213,
+        "y": 773,
+        "lonlat": [
+          -104.99662756919861,
+          39.71440844309362
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "C",
+        "px": "-2.75,1.19",
+        "em": "-0.237,0.162",
+        "square": false,
+        "x": 185,
+        "y": 710,
+        "lonlat": [
+          -105.00005006790161,
+          39.72030086053121
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "C",
+        "px": "-2.84,0.96",
+        "em": "-0.244,0.142",
+        "square": false,
+        "x": 161,
+        "y": 647,
+        "lonlat": [
+          -105.00301122665405,
+          39.72617627128997
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "E",
+        "px": "3.68,-0.71",
+        "em": "0.316,-0.001",
+        "square": false,
+        "x": 130,
+        "y": 550,
+        "lonlat": [
+          -105.0066590309143,
+          39.73526896773586
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "W",
+        "px": "-0.28,-3.36",
+        "em": "-0.024,-0.229",
+        "square": false,
+        "x": 74,
+        "y": 521,
+        "lonlat": [
+          -105.01351475715637,
+          39.737933841139636
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "A",
+        "px": "5.26,6.11",
+        "em": "0.452,0.585",
+        "square": true,
+        "x": 232,
+        "y": 295,
+        "lonlat": [
+          -104.99429941177368,
+          39.75900993606044
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "G",
+        "px": "-5.44,0.03",
+        "em": "-0.467,0.062",
+        "square": true,
+        "x": 214,
+        "y": 224,
+        "lonlat": [
+          -104.99657392501831,
+          39.76564901374641
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "N",
+        "px": "0.45,0.34",
+        "em": "0.038,0.09",
+        "square": true,
+        "x": 272,
+        "y": 203,
+        "lonlat": [
+          -104.989492893219,
+          39.76761174889734
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "T",
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": false,
+        "x": 259,
+        "y": 876,
+        "lonlat": [
+          -104.99111294746399,
+          39.70481774628141
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "A",
+        "small": true,
+        "held": true,
+        "px": "-42,0",
+        "em": "-4.93,0.06",
+        "square": true,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "B",
+        "small": true,
+        "held": true,
+        "px": "-28,0",
+        "em": "-3.286,0.06",
+        "square": true,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "G",
+        "small": true,
+        "held": true,
+        "px": "-14,0",
+        "em": "-1.643,0.06",
+        "square": true,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "N",
+        "small": true,
+        "held": true,
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": true,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "C",
+        "small": true,
+        "held": true,
+        "px": "14,0",
+        "em": "1.643,0.06",
+        "square": false,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "E",
+        "small": true,
+        "held": true,
+        "px": "28,0",
+        "em": "3.286,0.06",
+        "square": false,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "W",
+        "small": true,
+        "held": true,
+        "px": "42,0",
+        "em": "4.93,0.06",
+        "square": false,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      }
+    ]
+  },
+  {
+    "id": "z12.5-dark",
+    "zoom": 12.5,
+    "theme": "dark",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "FAILED http://127.0.0.1:44335/faults",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "FAILED http://127.0.0.1:44335/deploy-manifest.json"
+    ],
+    "centre": {
+      "lng": -104.9981,
+      "lat": 39.7458
+    },
+    "letters": [
+      {
+        "layer": "letter-2",
+        "route": "B",
+        "px": "3,0.08",
+        "em": "0.258,0.067",
+        "square": true,
+        "x": 214,
+        "y": 52,
+        "lonlat": [
+          -104.99655246734619,
+          39.78173684322749
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "E",
+        "px": "2.74,-1.22",
+        "em": "0.235,-0.045",
+        "square": false,
+        "x": 213,
+        "y": 773,
+        "lonlat": [
+          -104.99662756919861,
+          39.71440844309362
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "C",
+        "px": "-2.75,1.19",
+        "em": "-0.237,0.162",
+        "square": false,
+        "x": 185,
+        "y": 710,
+        "lonlat": [
+          -105.00005006790161,
+          39.72030086053121
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "C",
+        "px": "-2.84,0.96",
+        "em": "-0.244,0.142",
+        "square": false,
+        "x": 161,
+        "y": 647,
+        "lonlat": [
+          -105.00301122665405,
+          39.72617627128997
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "E",
+        "px": "3.68,-0.71",
+        "em": "0.316,-0.001",
+        "square": false,
+        "x": 130,
+        "y": 550,
+        "lonlat": [
+          -105.0066590309143,
+          39.73526896773586
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "W",
+        "px": "-0.28,-3.36",
+        "em": "-0.024,-0.229",
+        "square": false,
+        "x": 74,
+        "y": 521,
+        "lonlat": [
+          -105.01351475715637,
+          39.737933841139636
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "A",
+        "px": "5.26,6.11",
+        "em": "0.452,0.585",
+        "square": true,
+        "x": 232,
+        "y": 295,
+        "lonlat": [
+          -104.99429941177368,
+          39.75900993606044
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "G",
+        "px": "-5.44,0.03",
+        "em": "-0.467,0.062",
+        "square": true,
+        "x": 214,
+        "y": 224,
+        "lonlat": [
+          -104.99657392501831,
+          39.76564901374641
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "N",
+        "px": "0.45,0.34",
+        "em": "0.038,0.09",
+        "square": true,
+        "x": 272,
+        "y": 203,
+        "lonlat": [
+          -104.989492893219,
+          39.76761174889734
+        ]
+      },
+      {
+        "layer": "letter-2",
+        "route": "T",
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": false,
+        "x": 259,
+        "y": 876,
+        "lonlat": [
+          -104.99111294746399,
+          39.70481774628141
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "A",
+        "small": true,
+        "held": true,
+        "px": "-42,0",
+        "em": "-4.93,0.06",
+        "square": true,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "B",
+        "small": true,
+        "held": true,
+        "px": "-28,0",
+        "em": "-3.286,0.06",
+        "square": true,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "G",
+        "small": true,
+        "held": true,
+        "px": "-14,0",
+        "em": "-1.643,0.06",
+        "square": true,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "N",
+        "small": true,
+        "held": true,
+        "px": "0,0",
+        "em": "0,0.06",
+        "square": true,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "C",
+        "small": true,
+        "held": true,
+        "px": "14,0",
+        "em": "1.643,0.06",
+        "square": false,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "E",
+        "small": true,
+        "held": true,
+        "px": "28,0",
+        "em": "3.286,0.06",
+        "square": false,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      },
+      {
+        "layer": "letter-chip-2",
+        "route": "W",
+        "small": true,
+        "held": true,
+        "px": "42,0",
+        "em": "4.93,0.06",
+        "square": false,
+        "x": 171,
+        "y": 346,
+        "lonlat": [
+          -105.0017774105072,
+          39.75428384235664
+        ]
+      }
+    ]
+  }
+]
