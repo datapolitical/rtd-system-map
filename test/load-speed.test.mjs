@@ -55,7 +55,7 @@ test('the preload list holds only what the first frame draws', () => {
   }
 });
 
-test('maplibre downloads first; the early work that can wait for it starts after it (#587)', () => {
+test('maplibre downloads first; the early work that can wait for it starts after it (#587, #589)', () => {
   // On a slow link every early byte shares the same bandwidth: maplibre-gl.mjs
   // (300 KB) starts fifth but finishes last, after the font, glyph/tile fetches,
   // css and data preloads ahead of it, so rtd:main (which waits for the module
@@ -65,7 +65,10 @@ test('maplibre downloads first; the early work that can wait for it starts after
   // high with main.js/style.js, and everything the first frame needs only after
   // the map can run (glyphs, tiles, css, loadlog, the UI font, the meta/sheets
   // preloads) starts when maplibre has downloaded — still before its first use,
-  // which is the map's first frame or later.
+  // which is the map's first frame or later. Glyphs fetch at low priority; the
+  // opening tiles at normal (default) priority (qa/589-fix: low regressed
+  // Typical ready +267 ms); the chrome swaps to Overpass only after the gate
+  // (font-display: swap, the .fonts-ready class).
   const link = (href) => html.match(new RegExp(`<link[^>]*href="${href.replaceAll('/', '\\/')}"[^>]*>`))?.[0] ?? '';
   const order = preloads.map((p) => html.indexOf(`href="${p}"`));
   const mlAt = preloads.indexOf('/vendor/maplibre-gl.mjs');
@@ -87,9 +90,13 @@ test('maplibre downloads first; the early work that can wait for it starts after
     'the glyph early fetch in the head is low priority',
   );
   // Tiles: main's packed early fetch (range reads after the poster) runs inside
-  // the same gate asserted below, so it cannot take link share ahead of maplibre
-  // either; the loose form keeps its own low-priority fetch inside the gate.
-  assert.match(html, /maplibreLoaded[^;]*tiles|maplibreLoaded \?\? Promise\.resolve\(\)\)\.then/, 'the tiles fetch waits for the gate');
+  // the same gate, so it cannot take link share ahead of maplibre either. Once
+  // past the gate they fetch at normal (default) priority — never low (which
+  // regressed Typical ready, qa/589-fix) and never ahead of the gate.
+  assert.match(html, /maplibreLoaded \?\? Promise\.resolve\(\)\)\.then\(\(\) => \{[\s\S]*?__pmtilesRange/, 'the packed tile warm-up runs inside the gate');
+  assert.match(html, /fetch\(url, \{ headers: \{ range \}, priority: 'default' \}\)/, 'the packed tile range fetch is normal priority, not low');
+  assert.match(html, /early\[path\] = fetch\(path, \{ priority: 'default' \}\)/, 'the loose tile fetch is normal priority, not low');
+  assert.match(html, /font-display: swap/, 'the UI font swaps in, it does not block');
   assert.match(html, /import\('\/js\/loadlog\.js'\)/, 'loadlog loads dynamically after the gate, not as a head script');
   assert.doesNotMatch(html, /<script type="module" src="\/js\/loadlog\.js">/, 'loadlog is not a parser-time script');
   assert.match(html, /fetch\(`\$\{site\}\/data\/programs\.json`, \{ priority: 'low' \}\)/, 'the shader warm-up fetch is low priority');

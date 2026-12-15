@@ -5,6 +5,7 @@ import { devCommand } from './lib/ports.mjs';
 import { staleTiles } from './lib/tile-zooms.mjs';
 
 const live = process.argv[2] === 'live';
+const root = path.resolve(import.meta.dirname, '..');
 // Fresh worktree: public/data is gitignored build output, so the map would
 // draw blank bands. Build it first (idempotent; reuses an existing build).
 if (!live) {
@@ -16,7 +17,6 @@ if (!live) {
     if (code !== 0) process.exit(code);
   }
 }
-const root = path.resolve(import.meta.dirname, '..');
 
 // Serving HEAD code over tiles cut by older code blanks whole zoom bands: the
 // style advertises zooms the tile folders do not hold (sheet-2 at maxzoom 12
