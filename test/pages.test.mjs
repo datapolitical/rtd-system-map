@@ -34,6 +34,15 @@ test('each page asks only for files the site has', () => {
   }
 });
 
+test('the opening zoom sits inside its drawing band, never on a boundary (#115)', async () => {
+  const { SHEETS, OPENING, OPENING_ZOOM, DRAWINGS, drawingAt } = await import('../public/js/sheets/style.js');
+  const opening = DRAWINGS.find((d) => d.id === SHEETS[OPENING].id && d.zoom === SHEETS[OPENING].zoom);
+  assert.ok(!DRAWINGS.some((d) => d.zoom === OPENING_ZOOM), 'opening zoom is no drawing\'s boundary zoom');
+  assert.equal(drawingAt(OPENING_ZOOM), opening, 'opening zoom draws with the opening sheet');
+  const next = DRAWINGS[DRAWINGS.indexOf(opening) + 1];
+  assert.ok(OPENING_ZOOM > opening.zoom && OPENING_ZOOM < next.zoom, 'opening zoom is strictly inside the band');
+});
+
 test('the front page asks at once for what its opening view needs, and only that', async () => {
   const { SHEETS, OPENING, sheetStyle } = await import('../public/js/sheets/style.js');
   const preloads = [...read('').matchAll(/<link rel="(?:modulepreload|preload)" href="([^"]+)"/g)].map((m) => decodeURIComponent(m[1]));
@@ -43,7 +52,7 @@ test('the front page asks at once for what its opening view needs, and only that
   const collect = (x) => (typeof x === 'string' ? x.startsWith('Overpass ') && fonts.add(x) : Array.isArray(x) && x.forEach(collect));
   for (const l of sheetStyle('light').layers) if (l.type === 'symbol' && (l.minzoom ?? 0) <= open && open < (l.maxzoom ?? 24)) collect(l.layout['text-font']);
   // Fetched by the head's own script and handed to the map (index.html, early; main.js, "early").
-  const [, list] = read('').match(/window\.early = Object\.fromEntries\(\[([^\]]*)\]/) ?? [];
+  const [, list] = read('').match(/for \(const font of \[([^\]]*)\]\)/) ?? [];
   const glyphs = [...(list ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(glyphs.sort(), [...fonts].sort(), 'the fonts the opening sheet letters with');
   assert.ok(!preloads.some((p) => p.startsWith('/vendor/glyphs/')), 'the glyphs are fetched once, not preloaded as well');
@@ -51,12 +60,18 @@ test('the front page asks at once for what its opening view needs, and only that
   // zooms the map drew it from (data-early, scripts/poster.mjs), and no sheet's whole drawing.
   assert.ok(!preloads.some((p) => /^\/data\/sheet-/.test(p)), 'no sheet is fetched whole');
   const early = JSON.parse((read('').match(/<div id="poster"[^>]*\sdata-early="([^"]*)"/)?.[1] ?? '{}').replaceAll('&quot;', '"'));
-  const { DRAWINGS, drawingTileZooms, tileZooms } = await import('../public/js/sheets/style.js');
+  const { DRAWINGS, drawingTileZooms } = await import('../public/js/sheets/style.js');
   assert.deepEqual(Object.keys(early).sort(), ['ground', `sheet-${SHEETS[OPENING].id}`], 'the opening sheet and the ground');
   const opening = DRAWINGS.find((d) => d.id === SHEETS[OPENING].id && d.zoom === SHEETS[OPENING].zoom);
-  // The poster records the tile zoom the opening view actually loaded, which is the
-  // opening drawing's own zoom band or its sheet band's, by where the capture sat.
-  assert.ok([tileZooms(OPENING).maxzoom, drawingTileZooms(opening).maxzoom].includes(early[`sheet-${SHEETS[OPENING].id}`]), 'the opening drawing\'s tiles');
+  // The poster records the tile zoom the opening view actually loaded (#588): the handoff
+  // loads the opening drawing's tiles at its own zoom (drawing-handoff.js updates the
+  // manager at floor(drawing.zoom)), clamped to the source's cut. Fetching any other
+  // zoom wastes the head start on tiles the map never asks for (sheet-1 was recorded
+  // at 9 while the map loads 10, so the opening tiles waited ~250 ms into the window).
+  const band = drawingTileZooms(opening);
+  const loadedAt = Math.max(band.minzoom, Math.min(band.maxzoom, Math.floor(opening.zoom)));
+  assert.equal(early[`sheet-${SHEETS[OPENING].id}`], loadedAt, 'the opening drawing\'s tiles, at the zoom the map loads them');
+  assert.equal(early.ground, Math.floor(SHEETS[OPENING].zoom), 'the ground\'s tiles at the opening zoom');
   // Every module the page's script imports statically, so none waits for the one that names it.
   // Modules main.js loads dynamically after sheetsready (load speed) are deliberately not
   // preloaded; test/load-speed.test.mjs holds that list.

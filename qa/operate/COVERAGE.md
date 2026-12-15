@@ -5,7 +5,7 @@ files. Do not edit by hand: `npm test` and `npm run check:operate` fail when
 this page and the checks disagree. The entry point and runbook are
 [README.md](README.md).
 
-Evidence fingerprint: `c8db95d8d123f9b3`. Each number below is read from
+Evidence fingerprint: `eb7cefe50c78dfea`. Each number below is read from
 the committed pins, plants, baselines and registry, not from a live run.
 
 ## What this page is, and is not
@@ -31,7 +31,7 @@ the committed pins, plants, baselines and registry, not from a live run.
 | Data-family baseline faults (2026-12-14) | 67 |
 | Historical Classic find:fixture pairs scored / caught at own places | 34 / 18 |
 | Historical Classic planted kinds with any catch (of 12) | 7 |
-| Historical finds recorded (scored and unscored) | 58 |
+| Historical finds recorded (scored and unscored) | 59 |
 
 ## The six starting categories
 
