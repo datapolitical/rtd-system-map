@@ -393,9 +393,16 @@ export function planEntries({ id: sheetId, zoom, features }) {
       const rows = hallRows(p.text, size);
       const width = Math.max(...rows.map((row) => textWidth(row, FONT.name, size)));
       const height = rows.length * size * 1.12;
-      const centre = [at[0] + (p.r ?? 0) + size / 2 + width / 2, at[1]];
+      const off = (p.r ?? 0) + size / 2;
+      // A baked anchor (#331) names the played side and place; without one the plan
+      // keeps its long-standing right-of-hall assumption and the page varies.
+      const dir = { left: [1, 0], right: [-1, 0], top: [0, -1], bottom: [0, 1],
+        'top-left': [0.7071, -0.7071], 'top-right': [-0.7071, -0.7071],
+        'bottom-left': [0.7071, 0.7071], 'bottom-right': [-0.7071, 0.7071] }[p.anchor] ?? [1, 0];
+      const centre = [at[0] + dir[0] * off + (dir[0] > 0 ? width / 2 : dir[0] < 0 ? -width / 2 : 0),
+        at[1] + dir[1] * off + (dir[1] > 0 ? height / 2 : dir[1] < 0 ? -height / 2 : 0)];
       out.push({ kind: 'hall-label', key: `hall-label:${p.text}`, text: rows.join('\n'), font: FONT.name,
-        anchor: at, centre, angle: 0, size, room: [width, height] });
+        anchor: at, centre, angle: 0, size, room: [width, height], ...(p.anchor ? { side: p.anchor } : {}) });
     }
   }
   // A fixed order, so the same drawing always makes the same plan (and the nth copy of
@@ -1059,7 +1066,7 @@ export function carryFaults(plan) {
 export function sideFaults(plan) {
   const faults = [];
   for (const l of plan.labels) {
-    if (!['station-name', 'route-list', 'street-name'].includes(l.kind)) continue;
+    if (!['station-name', 'route-list', 'street-name', 'hall-label'].includes(l.kind)) continue;
     for (let i = 1; i < l.stops.length; i++) {
       const [was, now] = [l.stops[i - 1], l.stops[i]];
       if (was.side && now.side && was.side !== now.side && !now.sideWhy)

@@ -95,8 +95,12 @@ test('a train layer draws each capsule at its reported place: no offset (#426)',
 test('a bus hall\'s name can stand at a corner of its hall when the four sides hold vehicles (Civic Center z16)', async () => {
   const { readFile } = await import('node:fs/promises');
   const src = await readFile(new URL('../public/js/sheets/style.js', import.meta.url), 'utf8');
-  const at = src.indexOf("layer('hall-label'");
-  assert.ok(at > 0, 'the hall label layer exists');
+  const at = src.indexOf("layer('hall-label-var'");
+  assert.ok(at > 0, 'the variable-anchor fallback layer exists');
   const anchors = src.slice(at, at + 900).match(/'text-variable-anchor': \[([^\]]*)\]/)?.[1] ?? '';
   for (const side of ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right']) assert.ok(anchors.includes(`'${side}'`), `hall name may stand ${side}`);
+  // A hall with a baked anchor (#331) is drawn at that one planned place instead.
+  const bakedAt = src.indexOf("layer('hall-label'");
+  assert.ok(src.slice(bakedAt, bakedAt + 700).includes("'text-anchor': ['get', 'anchor']"), 'baked halls read their planned anchor');
+  assert.ok(src.slice(bakedAt, bakedAt + 700).includes("['has', 'anchor']"), 'baked layer only takes halls carrying an anchor');
 });
