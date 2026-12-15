@@ -92,6 +92,10 @@ test('a window is measured as midday is: the typical gap, or the average where b
   assert.equal(headwayIn(pairs, WINDOWS.pm).headway, 24); // the average gap (BUNCHED), not the two-minute median
   // A departure on the hour the window ends is the next window's.
   assert.equal(headwayIn([6 * 3600, 7 * 3600, 9 * 3600], WINDOWS.am).departures, 2);
+  // Alternating 25/35 gaps (JUMP on Sunday, #333): the average, 30, not the median 35.
+  const alternating = [9 * 3600];
+  for (const gap of [35, 25, 35, 25, 35, 25, 35, 25, 35, 25, 35]) alternating.push(alternating.at(-1) + gap * 60);
+  assert.equal(headwayIn(alternating, [9 * 3600, 15 * 3600]).headway, 30);
 });
 
 test('the less frequent direction sets a window\'s frequency; one-way service is marked', () => {

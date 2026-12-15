@@ -136,18 +136,33 @@ function allHeadways(feed, dateYmd, window) {
     }
   }
   const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
-  const perRouteDir = new Map();
-  for (const [key, times] of perRoute) {
-    const [routeId, direction] = key.split('|');
+  // The same measure as the map's headwayIn (scripts/lib/gtfs.mjs): the median
+  // gap, or the average where the gaps are bunched or unevenly spaced (#333).
+  const headway = (times) => {
     const sorted = [...times].sort((a, b) => a - b);
     const gaps = sorted.slice(1).map((t, i) => t - sorted[i]);
-    const hw = gaps.length ? Math.round(median(gaps) / 60) : null;
+    if (!gaps.length) return null;
+    const typical = median(gaps);
+    const average = (sorted.at(-1) - sorted[0]) / gaps.length;
+    const ordered = [...gaps].sort((a, b) => a - b);
+    const q = (p) => { const i = (ordered.length - 1) * p; const lo = Math.floor(i); const hi = Math.ceil(i); return ordered[lo] + (ordered[hi] - ordered[lo]) * (i - lo); };
+    const uneven = gaps.length >= 4 && typical > 0 && q(0.75) - q(0.25) > typical * 0.25;
+    return Math.round((average > 1.5 * typical || uneven ? average : typical) / 60);
+  };
+  const perRouteDir = new Map(); // route|direction -> { departures, hw } at the busiest stop
+  for (const [key, times] of perRoute) {
+    const [routeId, direction] = key.split('|');
+    const hw = headway(times);
+    const candidate = { departures: times.length, hw };
     const mapKey = `${routeId}|${direction}`;
     const cur = perRouteDir.get(mapKey);
-    if (!cur || (hw ?? Infinity) < (cur ?? Infinity)) perRouteDir.set(mapKey, hw);
+    // The busiest stop wins, as in the answer key's windowHeadway: a short-turn
+    // stop that only some trips call at must not set the direction (Run 3).
+    if (!cur || candidate.departures > cur.departures ||
+        (candidate.departures === cur.departures && (candidate.hw ?? Infinity) < (cur.hw ?? Infinity))) perRouteDir.set(mapKey, candidate);
   }
   const out = new Map();
-  for (const [key, hw] of perRouteDir) {
+  for (const [key, { hw }] of perRouteDir) {
     const routeId = key.slice(0, key.lastIndexOf('|'));
     const cur = out.get(routeId);
     if (cur === undefined || (hw ?? Infinity) > (cur ?? Infinity)) out.set(routeId, hw);

@@ -23,6 +23,10 @@ test('twenty seeded phone views at 10 to 12 each show a letter for every rail li
   for (const [i, v] of views.entries()) {
     await mapPage.jump(v);
     const { raw, findings } = await mapPage.detect(['letters']);
+    // transit>0 gate: the seeded view is centred on rail geometry, so a view
+    // with no rail line drawn is a blank map, not a passing one. Without this
+    // a map that never drew would report no findings and pass.
+    expect(raw.letters.lines.length, `view ${i}: no rail line drawn`).toBeGreaterThan(0);
     if (!findings.length) pass++;
     if (!findings.some((f) => f.kind === 'letter-missing')) passBig++;
     await mapPage.report(`view-${i}-missing`, raw, findings);
