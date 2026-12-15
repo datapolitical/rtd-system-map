@@ -27,6 +27,33 @@ export const GATE_R = 160;
 // A gate stop this far outside the hall OSM draws is still the hall's gate:
 // Civic Center's canopy outline stops a few metres short of its outer gates.
 export const GATE_NEAR = 30;
+// A terminal is where buses lay over: where RTD's lines end (#78). A facility
+// is a terminal candidate when this many distinct bus lines have an end
+// (GTFS last stop, either direction) within TERMINAL_END_R of it. Three
+// takes in rail stations where a few buses end; the shape rules below keep
+// those to a bus hall or bus platforms, never the rail building itself.
+export const TERMINAL_END_R = 120;
+export const TERMINAL_MIN_LINES = 3;
+
+/**
+ * Facility indexes that are terminals by where lines end (#78, #82 stage 3):
+ * at least TERMINAL_MIN_LINES distinct lines in `busEnds` (line -> [{at}])
+ * end within TERMINAL_END_R of the facility. Derived from RTD's GTFS only;
+ * no facility class or name is consulted, so the set moves with the service.
+ */
+export function terminalCandidates(facilities, busEnds) {
+  const ends = [];
+  for (const [line, dirs] of busEnds ?? []) for (const d of dirs ?? []) if (d?.at) ends.push({ line, at: d.at });
+  const out = [];
+  facilities.forEach((f, i) => {
+    const p = f.geometry?.coordinates;
+    if (!p) return;
+    const lines = new Set(ends.filter((e) => metres(e.at, p) <= TERMINAL_END_R).map((e) => e.line));
+    if (lines.size >= TERMINAL_MIN_LINES) out.push(i);
+  });
+  return out;
+}
+
 // A hall grown to take in gates it missed may not grow past this multiple of
 // its own area: beyond that the outline is not a hall with a notch, it is the
 // wrong shape, and the gates stay street stops.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { area, footprintOf, inRing, parseOsm, terminalFootprints } from '../scripts/lib/footprints.mjs';
+import { area, footprintOf, inRing, parseOsm, terminalCandidates, terminalFootprints } from '../scripts/lib/footprints.mjs';
 
 // A rectangle in lon/lat about a corner, `w` and `h` in metres (near the
 // equator, where a degree is 111.32 km).
@@ -172,4 +172,20 @@ test("when OpenStreetMap doesn't answer, the hall is the last build's, its stops
   const none = await terminalFootprints({ facilities: [facility], indexes: [0], stops: Object.values(stops()), fetchText: down, log: () => {} });
   assert.equal(none.terminals.size, 0);
   assert.deepEqual(none.lost, ['Test Station']);
+});
+
+test('terminals are found from where lines end: three distinct lines within 120 m (#78)', () => {
+  const fac = (name, lon) => ({ type: 'Feature', properties: { name, class: 'LRT' }, geometry: { type: 'Point', coordinates: [lon, 39.74] } });
+  const near = 100 * DEG; // 100 m east
+  const facilities = [fac('Hub', -105), fac('Quiet', -104.9), fac('OneLine', -104.8)];
+  const ends = new Map([
+    ['A', [{ at: [-105 + near, 39.74] }, { at: [-104.8, 39.74] }]],
+    ['B', [{ at: [-105 + near, 39.74] }]],
+    ['C', [{ at: [-105, 39.74] }]],
+    ['D', [{ at: [-105 + 5 * near, 39.74] }]], // 500 m away: not Hub's end
+  ]);
+  // Class is LRT for all: the class no longer decides.
+
+  assert.deepEqual(terminalCandidates(facilities, ends), [0]);
+  assert.deepEqual(terminalCandidates(facilities, new Map()), []);
 });
