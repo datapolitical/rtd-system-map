@@ -2,29 +2,29 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 bash scripts/job-prepare.sh
+[ -f public/data/sheet-1.5.geojson ] || node scripts/sheets.mjs
+node scripts/tiles.mjs
 export PORT=8788
-npx wrangler pages dev public --port "$PORT" --inspector-port 0 > /tmp/wrangler-814.log 2>&1 &
-DEV=$!; trap 'kill "$DEV" 2>/dev/null || true' EXIT
-for _ in $(seq 1 60); do curl -fs "http://127.0.0.1:$PORT/data/meta.json" >/dev/null 2>&1 && break; sleep 2; done
-curl -fs "http://127.0.0.1:$PORT/data/meta.json" >/dev/null || { cat /tmp/wrangler-814.log; exit 1; }
-echo "HEAD=$(git rev-parse HEAD) halo:"; grep -n "bridge-under" -A2 public/js/sheets/style.js | head
+start_server() {
+  npx wrangler pages dev public --port "$PORT" --inspector-port 0 > "/tmp/wrangler-814-$1.log" 2>&1 &
+  DEV=$!
+  for _ in $(seq 1 60); do curl -fs "http://127.0.0.1:$PORT/data/meta.json" >/dev/null 2>&1 && break; sleep 2; done
+  curl -fs "http://127.0.0.1:$PORT/data/meta.json" >/dev/null || { cat "/tmp/wrangler-814-$1.log"; exit 1; }
+}
+trap 'kill "${DEV:-}" 2>/dev/null || true' EXIT
+start_server after
+echo "HEAD=$(git rev-parse HEAD) halo (after, expect 1.6):"; grep -n "bridge-under" -A2 public/js/sheets/style.js | head -3
 node qa/814-halo/capture.mjs after "http://127.0.0.1:$PORT"
-# BEFORE: pre-fix style.js from 824268e7^ (+5 halo), same data/tiles
+kill "$DEV" 2>/dev/null || true; sleep 2
 git show 824268e7^:public/js/sheets/style.js > public/js/sheets/style.js
-grep -n "bridge-under" -A2 public/js/sheets/style.js | head
+start_server before
+echo "halo (before, expect 5):"; grep -n "bridge-under" -A2 public/js/sheets/style.js | head -3
+curl -fs "http://127.0.0.1:$PORT/js/sheets/style.js" | grep -n "bridge-under" -A2 | head -3
 node qa/814-halo/capture.mjs before "http://127.0.0.1:$PORT"
+kill "$DEV" 2>/dev/null || true
 git checkout -- public/js/sheets/style.js
-python3 - <<'PY'
-from PIL import Image
-import os,collections
-for root,_,fs in os.walk('qa/814-halo'):
- for f in sorted(fs):
-  if f.endswith('.png'):
-   p=os.path.join(root,f); im=Image.open(p).convert('RGB'); cols=im.getcolors(maxcolors=1000000) or []
-   # transit pixels: saturated or strong non-grey colors
-   sat=sum(n for n,c in cols if max(c)-min(c)>60)
-   print(p, im.size, 'saturated_px', sat, 'distinct', len(cols))
-PY
+python3 qa/814-halo/count.py
+md5sum qa/814-halo/after/*.png qa/814-halo/before/*.png
 git add -A qa/814-halo
 git -c user.name="mac-job" -c user.email="mac-job@localhost" commit -q -m "Refs #814: halo before/after captures" || true
 ls -lh qa/814-halo/before qa/814-halo/after
