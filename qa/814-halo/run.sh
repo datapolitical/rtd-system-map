@@ -12,6 +12,18 @@ start_server() {
   curl -fs "http://127.0.0.1:$PORT/data/meta.json" >/dev/null || { cat "/tmp/wrangler-814-$1.log"; exit 1; }
 }
 trap 'kill "${DEV:-}" 2>/dev/null || true' EXIT
+if [ -n "${ONLY:-}" ]; then
+  start_server "$ONLY"
+  echo "HEAD=$(git rev-parse HEAD) halo ($ONLY):"; grep -n "bridge-under" -A2 public/js/sheets/style.js | head -3
+  node qa/814-halo/capture.mjs "$ONLY" "http://127.0.0.1:$PORT"
+  kill "$DEV" 2>/dev/null || true
+  python3 qa/814-halo/count.py
+  md5sum qa/814-halo/"$ONLY"/*.png
+  git add -A qa/814-halo
+  git -c user.name="mac-job" -c user.email="mac-job@localhost" commit -q -m "Refs #814: halo $ONLY captures" || true
+  ls -lh qa/814-halo/"$ONLY"
+  exit 0
+fi
 start_server after
 echo "HEAD=$(git rev-parse HEAD) halo (after, expect 1.6):"; grep -n "bridge-under" -A2 public/js/sheets/style.js | head -3
 node qa/814-halo/capture.mjs after "http://127.0.0.1:$PORT"

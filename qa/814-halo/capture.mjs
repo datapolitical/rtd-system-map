@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 const [label='after', base='http://127.0.0.1:8788'] = process.argv.slice(2);
 const out=`qa/814-halo/${label}`; mkdirSync(out,{recursive:true});
 const phone={...devices['iPhone 14']}; delete phone.defaultBrowserType;
-const views={empower:[14.8,39.7445,-105.0205], union:[14.8,39.758,-104.996]};
+const views={empower:[14.3,39.7475,-105.0195], union:[14.8,39.758,-104.996]};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const theme of ['light','dark']){
  const ctx=await b.newContext({...phone,colorScheme:theme,serviceWorkers:'block'});
@@ -17,7 +17,7 @@ for(const theme of ['light','dark']){
   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   await page.waitForTimeout(1500);
   await page.waitForFunction(()=>!window.sheetsMap.isMoving()&&window.sheetsMap.areTilesLoaded(),null,{timeout:60000});
-  const diag=await page.evaluate(() => { const m=window.sheetsMap; const layers=m.getStyle().layers.filter(l=>l.id.startsWith('bridge-under')); const feats=layers.map(l=>m.queryRenderedFeatures({layers:[l.id]}).length); return {halo: layers.map(l=>JSON.stringify(l.paint['line-width'])), feats}; });
+  const diag=await page.evaluate(() => { const m=window.sheetsMap; const layers=m.getStyle().layers.filter(l=>l.id.startsWith('bridge-under')); const feats=layers.map(l=>m.queryRenderedFeatures({layers:[l.id]}).length); return {haloAdd: layers.map(l=>{const w=l.paint['line-width']; return Array.isArray(w)?w[w.length-1]:w;}), feats}; });
   console.log('DIAG',label,theme,k,JSON.stringify(diag));
   const buf=await page.screenshot({path:`${out}/${k}-${theme}-${label}.png`});
   console.log(theme,k,'bytes',buf.length);
