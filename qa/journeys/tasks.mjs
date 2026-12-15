@@ -449,7 +449,7 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
     }
   }
 
-  if (want('P5')) skip('P5', 'needs street geometry independent of the build to name which routes serve a named street; GTFS shapes alone do not name streets (deferred, see README)');
+  if (want('P5')) skip('P5', 'not gradable as written (#333): (1) no street geometry independent of the build is available to the answer key — GTFS shapes do not name streets, and the only named street geometry in the repo is the build\'s own (scripts/lib/streets.mjs), so expected routes would repeat the build\'s bugs; (2) no rider surface answers the whole-street question — tapping a drawn street gives the routes on that stretch only ("Routes on this street", public/js/sheets/pick.js), so a whole-street expected list (e.g. all of Colfax) cannot be graded against the segment answer a rider can actually read. Needs: an independent named-street source in the answer key (e.g. OpenStreetMap fetched directly, as facilities are fetched from ArcGIS) AND the task re-anchored to one named stretch, before a driver can be built (see README)');
 
   // ---- Screen-reader / low-vision (harness-graded) ---------------------------
   if (want('A1')) {
