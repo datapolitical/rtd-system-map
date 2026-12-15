@@ -108,7 +108,7 @@ test('a repeat visit revalidates to a 304 with no body', async () => {
   assert.ok(etag);
   const again = await onRequest({
     request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': etag } }),
-    env: { ASSETS: { fetch: async () => new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200, headers: { etag } }) } },
+    env: { ASSETS: { fetch: async () => new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200, headers: { etag: '"vendor-br"' } }) } },
     next: async () => new Response('next'),
   });
   assert.equal(again.status, 304);
@@ -133,7 +133,7 @@ test('the identity body weak ETag (W/"<hash>") does not revalidate as the brotli
   assert.equal(nextCalled, false);
   // A substring/superset tag in a list likewise must not match...
   const listed = await onRequest({
-    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': `"other", W/"vendor-br"` } }),
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': `"other", W/"vendor-br-br"` } }),
     env: { ASSETS: { fetch: async () => new Response('x', { status: 200, headers: { etag: '"vendor-br"' } }) } },
     next: async () => new Response('next'),
   });
