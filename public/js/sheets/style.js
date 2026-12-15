@@ -100,11 +100,14 @@ export const LETTER_FADE = 0.5;
 export function fadeLetterLayer(layer, drawing, prev, next) {
   const base = layer.id.slice(0, layer.id.lastIndexOf('-'));
   if (base !== 'letter' && base !== 'letter-chip') return layer;
-  const parts = [];
-  if (prev) parts.push(zoomCurve([[drawing.zoom - LETTER_FADE, 0], [drawing.zoom + LETTER_FADE, 1]]));
-  if (next) parts.push(zoomCurve([[next.zoom - LETTER_FADE, 1], [next.zoom + LETTER_FADE, 0]]));
-  if (!parts.length) return layer;
-  const opacity = parts.length === 1 ? parts[0] : ['*', ...parts];
+  if (!prev && !next) return layer;
+  // One zoom interpolate only: MapLibre rejects an expression holding two
+  // zoom-based subexpressions, so the in/out ramps are stops on a single curve
+  // (flat at 1 between them) rather than a product of two curves.
+  const stops = [];
+  if (prev) stops.push([drawing.zoom - LETTER_FADE, 0], [drawing.zoom + LETTER_FADE, 1]);
+  if (next) stops.push([next.zoom - LETTER_FADE, 1], [next.zoom + LETTER_FADE, 0]);
+  const opacity = zoomCurve(stops.filter((s, i) => i === 0 || s[0] !== stops[i - 1][0]));
   const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': opacity, 'text-opacity': opacity } };
   if (prev) result.minzoom = Math.max(prev.zoom, drawing.zoom - LETTER_FADE);
   if (next) result.maxzoom = next.zoom + LETTER_FADE;
