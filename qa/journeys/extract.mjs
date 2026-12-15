@@ -116,6 +116,48 @@ export function spacesFromSearchText(text) {
   return m ? Number(m[1].replaceAll(',', '')) : null;
 }
 
+/**
+ * The index of the route result for `code` in a search list, else -1.
+ * A route row's label starts with "Route <code>, ..." (bus) or
+ * "<code> Line, ..." (rail); a stop, station or place with the same
+ * number is never taken for the route. When RTD prints a variant code the
+ * map draws under its family name (searching "FF1" finds route FF), the
+ * one route row returned is that route.
+ */
+export function routeOptionIndex(options, code) {
+  const want = norm(code);
+  const rows = (options ?? []).map((o, i) => ({ o, i }))
+    .filter(({ o }) => /^route\s+[^,]+,\s/i.test(o.label ?? '') || /^[^,]+ line,\s/i.test(o.label ?? ''));
+  const codeOf = (label) => {
+    const m = /^route\s+([^,]+),/i.exec(label ?? '') ?? /^([^,]+) line,/i.exec(label ?? '');
+    return m ? norm(m[1]) : null;
+  };
+  const exact = rows.find(({ o }) => codeOf(o.label) === want);
+  if (exact) return exact.i;
+  // A variant code ("FF1") or a route the map names differently: one route row is it.
+  return rows.length === 1 ? rows[0].i : -1;
+}
+
+/**
+ * The routes whose Sunday midday row is `maxMinutes` or better, from
+ * per-route readings `[{ route, minutes }]` the driver read off each route
+ * card. A missing row, "No service" or "A few trips" carries no minutes and
+ * is never listed; a route read twice is listed once. Sorted so the report
+ * reads in route order (the grader compares sets, not order).
+ */
+export function sundayFrequentRoutes(readings, maxMinutes = 30) {
+  const seen = new Set();
+  const out = [];
+  for (const r of readings ?? []) {
+    const route = String(r?.route ?? '').trim();
+    const key = route.toLowerCase();
+    if (!route || seen.has(key) || r.minutes == null || r.minutes > maxMinutes) continue;
+    seen.add(key);
+    out.push(route);
+  }
+  return out.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
 /** The rail-path answer from a station card's rows: the line whose departure heads to the destination, else null. */
 export function railPathFromRows(rows, destinationName) {
   const dest = norm(destinationName);

@@ -5,7 +5,7 @@
 // route's row picked.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows, parseShareHash, sundayHeadwayFromRows, busRoutesFromCard, spacesFromSearchText } from '../qa/journeys/extract.mjs';
+import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows, parseShareHash, sundayHeadwayFromRows, busRoutesFromCard, spacesFromSearchText, routeOptionIndex, sundayFrequentRoutes } from '../qa/journeys/extract.mjs';
 import { gradeJourney } from '../qa/journeys/tasks.mjs';
 import { buildFeed, localParts } from '../qa/journeys/answer-key.mjs';
 import { planTask, NOT_GRADABLE_REASONS, simulatedAt, zonedInstant } from '../qa/journeys/harness.mjs';
@@ -173,16 +173,58 @@ test('harness plan: start-small tasks get drivers, A1-A3 are not-gradable with r
   assert.ok(c3.reason.length > 10);
 });
 
-test('Run 3 drivers: P2 P4 R4 V3 V4 planned; C3 P1 P3 R1 R2 stay not-gradable with task-specific reasons', () => {
+test('Run 3 drivers: P2 P4 R4 V3 V4 planned; C3 P1 P3 R2 stay not-gradable with task-specific reasons', () => {
   for (const id of ['P2', 'P4', 'R4', 'V3', 'V4']) {
     assert.ok(planTask({ id }).driver, `${id} needs a driver`);
   }
-  for (const id of ['C3', 'P1', 'P3', 'R1', 'R2']) {
+  for (const id of ['C3', 'P1', 'P3', 'R2']) {
     const plan = planTask({ id });
     assert.equal(plan.driver, null, `${id} must not be fake-driven`);
     assert.equal(plan.reason, NOT_GRADABLE_REASONS[id], `${id} needs its own reason, not the generic one`);
     assert.match(plan.reason, /not-gradable/);
   }
+});
+
+test('R1 now has a driver: the Sunday network read off every route card', () => {
+  assert.ok(planTask({ id: 'R1' }).driver, 'R1 is driven now that each route card states its Sunday frequency');
+  // The route result is the route, never a stop or station that shares its number.
+  const options = [
+    { label: 'Denver Airport Station, Rail station, A' },
+    { label: 'Route 16, East Colfax Avenue, Every 15 min' },
+    { label: 'Stop 16, West Colfax Avenue' },
+  ];
+  assert.equal(routeOptionIndex(options, '16'), 1);
+  // A rail line is found by its "Line" row.
+  assert.equal(routeOptionIndex([{ label: 'A Line, Union Station to Denver Airport' }], 'A'), 0);
+  // A variant code the map draws under its family name: the one route row is it.
+  assert.equal(routeOptionIndex([{ label: 'Route FF, Flatiron Flyer, Every 30 min' }], 'FF1'), 0);
+  // Nothing route-shaped: no honest pick.
+  assert.equal(routeOptionIndex([{ label: 'Stop 5, Main Street' }], '5'), -1);
+});
+
+test('R1 Sunday list: 30 is in, 31 is out, no row is out, a duplicate is one line', () => {
+  const readings = [
+    { route: '15', minutes: 15 },
+    { route: '10', minutes: 30 }, // the boundary is "or better"
+    { route: '9', minutes: 31 }, // planted wrong: just over the line
+    { route: '100', minutes: null, raw: 'No service' },
+    { route: '0', minutes: 30 },
+    { route: '15', minutes: 15 }, // read twice, listed once
+  ];
+  assert.deepEqual(sundayFrequentRoutes(readings), ['0', '10', '15']);
+  // Planted wrong: dropping a route or inventing one changes the set.
+  assert.notDeepEqual(sundayFrequentRoutes(readings), ['0', '10']);
+  assert.notDeepEqual(sundayFrequentRoutes(readings), ['0', '9', '10', '15']);
+  // A route whose row was "A few trips" can never be taken for frequent.
+  assert.deepEqual(sundayFrequentRoutes([{ route: '3', minutes: null, raw: 'A few trips' }]), []);
+});
+
+test('R1 planted-wrong control: a route list missing a line, or with an invented one, grades wrong', () => {
+  const task = { id: 'R1', check: { kind: 'route-list' }, expected: { routes: ['0', '10', '15'] } };
+  assert.equal(gradeJourney(task, ['15', '0', '10']).verdict, 'right', 'order does not matter');
+  assert.equal(gradeJourney(task, ['0', '10']).verdict, 'wrong', 'a dropped line is wrong');
+  assert.equal(gradeJourney(task, ['0', '10', '15', '9']).verdict, 'wrong', 'an invented line is wrong');
+  assert.equal(gradeJourney(task, []).verdict, 'unanswered', 'an empty answer is never right');
 });
 
 test('sundayHeadwayFromRows reads the panel Sunday row, never Saturday or the headline', () => {

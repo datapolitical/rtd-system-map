@@ -9,7 +9,7 @@ identity, a dark-theme run, the planted-fault build check, and the
 first step-7 driver (R3); and **Run 3** ([RUN-3.md](RUN-3.md)): C2
 rerun where the relay binds, step-7 drivers P2/P4/R4/V3/V4, and the
 step-5 seeded exploration pass (`explore.mjs`). Remaining: step 6
-(real-rider/VoiceOver calibration) and drivers for C3/P1/P3/R1/R2 —
+(real-rider/VoiceOver calibration) and drivers for C3/P1/P3/R2 —
 see "What comes next" and the "Runbook".
 
 Every answer a simulated rider gives is graded here against RTD's own
@@ -222,6 +222,7 @@ full feed (headways are recomputed per route; memoised within a run).
 | P4 | search the route; read card ends, open “Times through the week” | card ends (terminal identity) + the Sunday row's minutes |
 | R4 | search the station; open its card | departures shown or absent (`served` true/false) |
 | V3 | search the hub station, expand its card | the card's bus chips (key counts stops within 250 m; see RUN-3 for the FF-grouping discrepancy) |
+| R1 | open the Key and pick Sunday, then search each route, open its card, unfold “Times through the week” | the Sunday midday row of every route card |
 | V4 | search the nearest Park-n-Ride's name, open the matching result | the opened card's name + "N parking spaces" (distinctive-token name match) |
 
 C2 is a now-answer: its route is picked by the seeded generation, but
@@ -270,6 +271,7 @@ PORT=8788 npm run dev &  LIVE_PORT=8789 npm run dev:live &
 npm run journeys:run -- --seed 333 --theme light --out qa/journeys/run-<n>-light
 npm run journeys:run -- --seed 333 --theme dark  --out qa/journeys/run-<n>-dark
 npm run journeys:run -- --ids R3 --seed 333 --out qa/.scratch/journeys/r3-check
+npm run journeys:run -- --ids R1 --seed 333 --theme light --out qa/journeys/run-6-r1
 node qa/journeys/explore.mjs --seed 3333 --theme light --out qa/journeys/run-<n>-explore-light
 ```
 
@@ -309,7 +311,7 @@ is absent from the directory, search and station cards.
 
 6. **Real-rider calibration** (needs people; A1–A3 need a real-device
    VoiceOver pass — prepared question for Chris in RUN-2's scope note).
-7. Drivers for the remaining tasks (C3, P1, P3, R1, R2) — each keeps a
+7. Drivers for the remaining tasks (C3, P1, P3, R2) — each keeps a
    task-specific `not-gradable` reason in the harness until a rider
    surface exists. P5 remains skipped (needs an independent street
    source). Findings from any run go to issues, confident-wrong
