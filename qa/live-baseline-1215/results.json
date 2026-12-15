@@ -1,0 +1,145 @@
+{
+  "base": "https://map.chrisfnicholson.com",
+  "capturedAt": "2026-12-15T10:12:30.681Z",
+  "manifest": {
+    "commit": "9d6884245c2fdef5e754ef99283bd8707cdbf449",
+    "branch": "main",
+    "dirty": false,
+    "built": "2026-12-15T09:29:27.207Z",
+    "deployed": "2026-12-15T09:53:48.106Z"
+  },
+  "manifestError": null,
+  "stamps": {
+    "data-ranges": {
+      "attr": "ranges",
+      "present": true,
+      "attrLengthChars": 2641,
+      "decodedLengthChars": 2161,
+      "entryCount": 24
+    },
+    "data-early": {
+      "attr": "early",
+      "present": true,
+      "attrLengthChars": 46,
+      "decodedLengthChars": 26,
+      "entryCount": 2,
+      "decoded": "{\"ground\":10,\"sheet-1\":10}"
+    },
+    "data-archives": {
+      "attr": "archives",
+      "present": true,
+      "attrLengthChars": 4798,
+      "decodedLengthChars": 2798,
+      "entryCount": 24
+    },
+    "htmlLengthChars": 96732
+  },
+  "captures": [
+    {
+      "capture": "opening-light.png",
+      "theme": "light",
+      "url": "https://map.chrisfnicholson.com/?theme=light",
+      "transitRendered": 2176,
+      "camera": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ],
+        "hash": "",
+        "theme": "light"
+      },
+      "ms": 2886,
+      "errors": []
+    },
+    {
+      "capture": "opening-dark.png",
+      "theme": "dark",
+      "url": "https://map.chrisfnicholson.com/?theme=dark",
+      "transitRendered": 2001,
+      "camera": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ],
+        "hash": "",
+        "theme": "dark"
+      },
+      "ms": 2379,
+      "errors": []
+    },
+    {
+      "capture": "sunday-key-light.png",
+      "theme": "light",
+      "url": "https://map.chrisfnicholson.com/?theme=light#10.25/39.7459/-105.0018?time=sunday",
+      "transitRenderedBefore": 2176,
+      "transitRendered": 1945,
+      "keyTimeNow": "Showing Sunday, 9am to 3pm",
+      "camera": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ],
+        "hash": "#10.25/39.7459/-105.0018?time=sunday"
+      },
+      "ms": 2824,
+      "errors": []
+    },
+    {
+      "capture": "south-platte-z15-light.png",
+      "theme": "light",
+      "url": "https://map.chrisfnicholson.com/?theme=light#15/39.76253/-104.99691",
+      "target": {
+        "name": "South Platte River",
+        "lon": -104.99690651893616,
+        "lat": 39.762531613505104,
+        "zoom": 15
+      },
+      "transitRenderedAtOpening": 2176,
+      "transitRenderedAtRiver": 441,
+      "waterDrawn": {
+        "water-name-3.5": 1
+      },
+      "placed": true,
+      "camera": {
+        "zoom": 15,
+        "center": [
+          -104.99690651893616,
+          39.762531613505104
+        ],
+        "hash": "#15/39.76253/-104.99691"
+      },
+      "ms": 3114,
+      "errors": []
+    },
+    {
+      "capture": "south-platte-z15-dark.png",
+      "theme": "dark",
+      "url": "https://map.chrisfnicholson.com/?theme=dark#15/39.76253/-104.99691",
+      "target": {
+        "name": "South Platte River",
+        "lon": -104.99690651893616,
+        "lat": 39.762531613505104,
+        "zoom": 15
+      },
+      "transitRenderedAtOpening": 2001,
+      "transitRenderedAtRiver": 403,
+      "waterDrawn": {
+        "water-name-3.5": 1
+      },
+      "placed": true,
+      "camera": {
+        "zoom": 15,
+        "center": [
+          -104.99690651893616,
+          39.762531613505104
+        ],
+        "hash": "#15/39.76253/-104.99691"
+      },
+      "ms": 2809,
+      "errors": []
+    }
+  ]
+}

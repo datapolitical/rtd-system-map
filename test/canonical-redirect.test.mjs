@@ -68,13 +68,14 @@ test('the redirect carries a bounded Cache-Control', async () => {
 test('_routes.json keeps static assets off the Function while entry and deep paths still invoke it', async () => {
   const routes = JSON.parse(await readFile(new URL('../public/_routes.json', import.meta.url), 'utf8'));
   assert.equal(routes.version, 1);
-  const matches = (pattern, path) => pattern.endsWith('/*') ? path.startsWith(pattern.slice(0, -1)) : pattern === path;
+  const matches = (pattern, path) => new RegExp(`^${pattern.split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(path);
   const invokes = (path) => routes.include.some((p) => matches(p, path)) && !routes.exclude.some((p) => matches(p, path));
   // Static on the canonical domain: served without a billed Function invocation.
-  for (const path of ['/tiles/sheet-3/9/1/2.pbf', '/data/stops.geojson', '/js/live.js', '/vendor/maplibre.js', '/icons/favicon-32.png', '/poster/x.png', '/favicon.ico', '/_headers', '/_redirects', '/deploy-manifest.json', '/sw.js', '/manifest.webmanifest', '/og.png'])
+  for (const path of ['/tiles/sheet-3/9/1/2.pbf', '/data/stops.geojson', '/js/live.js', '/vendor/maplibre-gl.css', '/vendor/overpass-latin.woff2', '/vendor/glyphs/Overpass%20Medium/0-255.pbf', '/vendor/maplibre-gl-worker.mjs', '/vendor/fflate.mjs', '/vendor/pmtiles.mjs', '/vendor/maplibre-gl.mjs.br', '/icons/favicon-32.png', '/poster/x.png', '/favicon.ico', '/_headers', '/_redirects', '/deploy-manifest.json', '/sw.js', '/manifest.webmanifest', '/og.png'])
     assert.equal(invokes(path), false, path);
-  // Entry pages and any deep (non-asset) path still run the redirect, and Live still runs.
-  for (const path of ['/', '/index.html', '/some/deep/path', '/live/stream', '/live/state'])
+  // The vendor bundle runs the Function (#587, to serve its q11 brotli body),
+  // as do entry pages and any deep (non-asset) path, and Live.
+  for (const path of ['/vendor/maplibre-gl.mjs', '/', '/index.html', '/some/deep/path', '/live/stream', '/live/state'])
     assert.equal(invokes(path), true, path);
 });
 

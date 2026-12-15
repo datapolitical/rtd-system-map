@@ -1,0 +1,104 @@
+{
+ "meta": {
+  "runId": "2026-12-15T06-23-00-386Z",
+  "seed": "333",
+  "theme": "light",
+  "base": "http://127.0.0.1:8788",
+  "atSim": "2026-12-15T17:07:00.000Z",
+  "mapBuilt": "2026-12-14T19:45:13.767Z",
+  "feedVersion": "Sep26-37484-25-26-20261211-135420",
+  "feedSha256": "f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3"
+ },
+ "results": [
+  {
+   "taskId": "C3",
+   "personaLabel": "Daily commuter",
+   "prompt": "What time is the last trip tonight from Peoria St & Del Mar Cir N?",
+   "finishLine": "Read the last departure time from this stop tonight.",
+   "verdict": "right",
+   "reason": null,
+   "answer": {
+    "clock": "00:30"
+   },
+   "expected": {
+    "clock": "24:30",
+    "seconds": 88221,
+    "routeName": "121",
+    "direction": "1",
+    "headsign": "Nine Mile via Peoria",
+    "serviceDate": "20261215"
+   },
+   "detail": {
+    "verdict": "right",
+    "taskId": "C3",
+    "kind": "last-departure",
+    "severity": null,
+    "diffSeconds": 21,
+    "expected": {
+     "clock": "24:30",
+     "seconds": 88221,
+     "routeName": "121",
+     "direction": "1",
+     "headsign": "Nine Mile via Peoria",
+     "serviceDate": "20261215"
+    },
+    "got": {
+     "clock": "00:30"
+    }
+   },
+   "severity": null,
+   "notes": [
+    "card’s last trip: 00:30 (after midnight)",
+    "line read: “121 to Nine Mile via Peoria, 12:30am (after midnight)”"
+   ],
+   "trace": [
+    {
+     "n": 1,
+     "action": "open the map",
+     "note": "390x844, light, clock held at 2026-12-15T17:07:00.000Z",
+     "screenshot": "shots/C3-s01-open.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 17975,
+     "walkthrough": {
+      "willTry": "start from the whole map",
+      "willNotice": "the map with search on top",
+      "willAssociate": "search is how a rider names a place/route",
+      "willSeeProgress": "the map is drawn",
+      "thinkAloud": "I just opened the map."
+     }
+    },
+    {
+     "n": 2,
+     "action": "search “15927”",
+     "note": "chose “Peoria St & Del Mar Cir N, Stop 15927, Southbound”",
+     "screenshot": "shots/C3-s02-search.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 28818,
+     "walkthrough": {
+      "willTry": "look for stop 15927 to read the last trip tonight",
+      "willNotice": "the search box at the top (“Search routes, stations, stops”)",
+      "willAssociate": "the result whose words match what was typed",
+      "willSeeProgress": "a results list opens under the box",
+      "thinkAloud": "I'll search for stop 15927."
+     }
+    },
+    {
+     "n": 3,
+     "action": "read the stop card’s last-trip line",
+     "note": "last-trip line: “Last trip tonight: 121 to Nine Mile via Peoria, 12:30am (after midnight)”; rows: 2",
+     "screenshot": "shots/C3-s03-card.png",
+     "url": "http://127.0.0.1:8788/?theme=light#16.5/39.728210/-104.847330",
+     "elapsedMs": 41066,
+     "walkthrough": {
+      "willTry": "find when service ends here",
+      "willNotice": "the “Last trip tonight” line under the departures",
+      "willAssociate": "that line names the route and clock",
+      "willSeeProgress": "the last trip is stated or none is left",
+      "thinkAloud": "When is the last trip from here?"
+     }
+    }
+   ],
+   "seconds": 41
+  }
+ ]
+}

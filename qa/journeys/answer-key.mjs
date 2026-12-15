@@ -222,12 +222,15 @@ export function buildFeed(texts, { sha256 = null, size = null } = {}) {
   for (const row of parseCsv(texts['stop_times.txt'])) {
     if (!trips.has(row.trip_id)) continue;
     const seconds = gtfsSeconds(row.departure_time || row.arrival_time || '0:00:00');
-    const entry = { tripId: row.trip_id, stopId: row.stop_id, seconds, sequence: Number(row.stop_sequence) || 0 };
+    const entry = { tripId: row.trip_id, stopId: row.stop_id, seconds, sequence: Number(row.stop_sequence) || 0, pickup: row.pickup_type !== '1' };
     (byStop.get(row.stop_id) ?? byStop.set(row.stop_id, []).get(row.stop_id)).push(entry);
     (byTrip.get(row.trip_id) ?? byTrip.set(row.trip_id, []).get(row.trip_id)).push(entry);
   }
   for (const list of byStop.values()) list.sort((a, b) => a.seconds - b.seconds || a.tripId.localeCompare(b.tripId));
   for (const list of byTrip.values()) list.sort((a, b) => a.sequence - b.sequence);
+  // A rider boards a call that is not its trip's last stop and is not set-down only, as the
+  // map's own departures are built (scripts/lib/departures.mjs).
+  const boards = (e) => e.pickup && byTrip.get(e.tripId)?.at(-1)?.sequence !== e.sequence;
 
   const shapes = new Map();
   if (texts['shapes.txt']) {
@@ -245,7 +248,7 @@ export function buildFeed(texts, { sha256 = null, size = null } = {}) {
     sha256, size,
     timezone: agency.agency_timezone || 'America/Denver',
     feedInfo: { version: info.feed_version ?? null, start: info.feed_start_date ?? null, end: info.feed_end_date ?? null },
-    routes, stops, trips, byStop, byTrip, shapes,
+    routes, stops, trips, byStop, byTrip, shapes, boards,
     calendar: parseCsv(texts['calendar.txt'] ?? ''),
     calendarDates: parseCsv(texts['calendar_dates.txt'] ?? ''),
   };
@@ -294,6 +297,7 @@ export function nextDepartures(feed, stopId, { at = new Date(), route = null, di
     const serviceYmd = addDaysYmd(ymd, offset);
     const services = servicesOn(feed, serviceYmd);
     for (const e of feed.byStop.get(stopId) ?? []) {
+      if (!feed.boards(e)) continue;
       const trip = feed.trips.get(e.tripId);
       if (!trip || !services.has(trip.serviceId)) continue;
       if (!routeMatches(trip, route)) continue;
@@ -316,6 +320,7 @@ export function lastDeparture(feed, stopId, { dateYmd, route = null, direction =
   const services = servicesOn(feed, dateYmd);
   let best = null;
   for (const e of feed.byStop.get(stopId) ?? []) {
+    if (!feed.boards(e)) continue;
     const trip = feed.trips.get(e.tripId);
     if (!trip || !services.has(trip.serviceId)) continue;
     if (!routeMatches(trip, route)) continue;
@@ -906,6 +911,34 @@ export function matchFacilityName(got, expectedName) {
 }
 const asSet = (xs) => new Set((Array.isArray(xs) ? xs : xs == null ? [] : [xs]).map(norm).filter(Boolean));
 
+/**
+ * The name prefixes that stand for one service: a prefix under which every
+ * GTFS route has the same route_long_name, and which two or more published
+ * names share (a lone route has no family). The map draws a family as one line
+ * under the part its members' names share -- FF for FF1 to FF5 (DESIGN,
+ * "Routes are matched between ArcGIS and GTFS") -- so a rider can only answer
+ * "FF". A prefix shared by different services ("0" over 0, 0B and 0L; "15"
+ * over 15 and 15L) is never coherent, so a family name can never stand for a
+ * route that is not its own service. Derived from the feed alone: `routes` is
+ * an iterable of { name, longName } (buildFeed's feed.routes values).
+ */
+export function coherentRoutePrefixes(routes) {
+  const at = new Map(); // prefix -> { longs: Set(route_long_name), names: Set(route name) }
+  for (const r of routes ?? []) {
+    const name = norm(r?.name ?? r?.route_short_name ?? r?.routeId);
+    const long = norm(r?.longName ?? r?.route_long_name);
+    for (let i = 1; i <= name.length; i++) {
+      const p = name.slice(0, i);
+      const e = at.get(p) ?? at.set(p, { longs: new Set(), names: new Set() }).get(p);
+      e.longs.add(long);
+      e.names.add(name);
+    }
+  }
+  // Two or more published names under one long name: a lone route's shorter
+  // prefix ("1" over only "10") is not a family name.
+  return [...at].filter(([, e]) => e.longs.size === 1 && e.names.size >= 2).map(([p]) => p).sort();
+}
+
 function verdict(ok, task, detail) {
   return { verdict: ok ? 'right' : 'wrong', taskId: task.id, kind: task.check?.kind ?? null, severity: ok ? null : SEVERITY[task.check?.kind] ?? 'false information', ...detail };
 }
@@ -1029,7 +1062,11 @@ export function gradeAnswer(task, answer) {
       const gotSec = typeof gotText === 'number' ? gotText : gtfsSeconds(String(gotText).includes(':') ? String(gotText) : '0:00');
       const expSec = expected?.seconds;
       if (expSec == null) return { verdict: 'not-gradable', taskId: task.id, kind, severity: null, expected, got: answer, detail: 'answer key found no such departure' };
-      const diff = Math.abs(gotSec - expSec);
+      // A rider reads a clock, and a card says "12:10am" for an after-midnight trip GTFS writes as
+      // 24:10: when the key's time is past midnight, also compare against its clock within the day.
+      // (Only then: wrapping two ordinary times would let 23:59 and 00:01 pass as two minutes.)
+      const day = 24 * 3600;
+      const diff = expSec >= day ? Math.min(Math.abs(gotSec - expSec), Math.abs(gotSec - (expSec % day))) : Math.abs(gotSec - expSec);
       return { ...verdict(diff <= TOLERANCES.departureSeconds, task, { diffSeconds: diff }), expected, got: answer };
     }
     case 'headway-minutes': {
@@ -1050,8 +1087,17 @@ export function gradeAnswer(task, answer) {
       const got = asSet(Array.isArray(answer) ? answer : typeof answer === 'string' ? [answer] : answer.routes ?? answer.lines ?? answer.route ?? answer.line);
       if (!got.size) return unanswered;
       const exp = asSet(expected?.routes ?? expected?.lines ?? expected);
-      const missing = [...exp].filter((r) => !got.has(r));
-      const extra = [...got].filter((r) => !exp.has(r));
+      // The map draws a family as one line under the part its members' names
+      // share (FF for FF1 to FF5), so a family name and its variant subname are
+      // the same service. `familyPrefixes` (tasks.mjs, from GTFS alone) holds
+      // only prefixes under which every route is one service, so "0" never
+      // stands for 0B, nor "15" for 15L.
+      const family = new Set((expected?.familyPrefixes ?? []).map(norm));
+      const same = (a, b) => a === b ||
+        (a.length < b.length && family.has(a) && b.startsWith(a)) ||
+        (b.length < a.length && family.has(b) && a.startsWith(b));
+      const missing = [...exp].filter((e) => ![...got].some((g) => same(e, g)));
+      const extra = [...got].filter((g) => ![...exp].some((e) => same(g, e)));
       return { ...verdict(!missing.length && !extra.length, task, { missing, extra }), expected, got: answer };
     }
     case 'line-ends': {

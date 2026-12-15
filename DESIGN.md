@@ -747,7 +747,12 @@ frequent direction. When trips bunch, the average gap stands in for the
 median: if the average is more than 1.5 times the median, the average is
 used (`BUNCHED` in `scripts/lib/gtfs.mjs`). The threshold comes from the
 November 2026 feed, where genuinely bunched pairs ran at 4 times the median
-or more and ordinary timetable drift stayed under 1.4. Route 8's Broadway
+or more and ordinary timetable drift stayed under 1.4. The average also stands
+in when the middle half of the gaps spans more than a quarter of the median
+(`SPREAD`, #333): a timetable alternating a short and a long gap has a median
+longer than its average, so the median would report the worst gap as the
+typical one. JUMP on Sunday (25 and 35 minutes, two buses an hour) read 35,
+over the 30-minute tier's edge, where its rider interval is 30. Route 8's Broadway
 stretch is the one that changed: "every 7 min" became every 30. The window
 follows the time the map shows:
 
@@ -2120,6 +2125,14 @@ streets that no longer met):
   barb) stops at the tip. A loop no rider boards on goes, and a stem under
   120 m with it. Not a stretch under 60 m (a street corner), nor a loop
   that is all of its line (a circulator).
+- *Widths near stations*: a street's class holds into a station's junction,
+  not just along a chain. The `CLASS_MIN` chain stops where more than two
+  streets meet, which is exactly a station's junction, so within 250 m of a
+  station or Park-n-Ride a piece under `CLASS_MIN` that shares a route and an
+  endpoint with a neighbour one class stronger takes that neighbour's class,
+  so the width doesn't step down at the place riders transfer. Only the class
+  changes, and only toward a measured neighbour one step away; a long street
+  keeps the frequency measured on it.
 - Every count of the streets at a junction follows the graph as it is
   tidied (edges are emptied and added as ramps are drawn straight): counted
   from the graph as it first was, a ramp drawn straight was missed where it
@@ -2429,7 +2442,7 @@ draws it at its zoom (see "The key"). Nothing in the key is a second drawing.
   at 12.3 every line but the N has one.
 
   **Edge letters** (`public/js/edgeletters.js`, layer `rail-edge-letters`,
-  from the letters' zoom): when the map comes to rest, each rail line on
+  from the letters' zoom): after each move settles, each rail line on
   screen that has no letter drawn gets one, a little in from where it
   enters. Lines and where they run are read from what the map has drawn (the
   rail layer, and the letters drawn by `rail-bullets`), so nothing about the
@@ -2450,12 +2463,17 @@ draws it at its zoom (see "The key"). Nothing in the key is a second drawing.
   from the page, and the map less a full-width band for each of the top and
   bottom ones is where a letter counts, so a line seen only under a card gets
   none and a letter hidden under one does not name its line.
-  It runs once after each move, only over the rail layer (1 to 2 ms at zoom
-  12 on the phone profile), never while the map moves. Why not more
-  letters in the build: a set is shown across a whole zoom, so the spacing
-  runs 270 to 540 px, and a stretch of a line under 300 px or a stub at the
-  edge can fall between two (measured 2026-11-07: 16 of 20 random phone
-  views).
+  It runs on a short debounce after `moveend`, again when the routes source
+  reports its data, and on later frames until the drawing settles, only over
+  the rail layer (1 to 2 ms at zoom 12 on the phone profile); it never waits
+  for the map to go idle, because a slow renderer can draw frame after frame
+  without ever reporting idle. A pass writes only when the letters change,
+  and a letter already placed by this layer names its line, so the passes
+  stop once everything on screen has one. Why not more letters in the
+  build: a set is shown across a whole zoom, so the spacing runs 270 to
+  540 px, and a stretch of a line under 300 px or a stub at the edge can
+  fall between two (measured 2026-11-07: 16 of 20 random phone views;
+  2026-12-15: 20 of 20 in light and 20 of 20 in dark with the edge pass).
 - **Not running** (at the time shown): a hairline in the lightest bus gray,
   with no tag, so the network keeps its shape without claiming service.
 - **Vehicles** (Live): a small rounded arrow pointing where the vehicle is
@@ -4210,7 +4228,12 @@ RTD GTFS ──────────────────────┼�
   of features smooth on phones. Version 6, which ships as ES modules (a main
   file and a worker, about 360 KB with brotli). Older versions are smaller
   but carry an unpatched attribution XSS (fixed in 6.4.1) and get no fixes.
-  The page preloads the main module and starts the worker early.
+  The page preloads the main module and starts the worker early. The build
+  also writes the main module precompressed at brotli quality 11 (245 KB
+  against the 306 KB Pages serves), and the Pages middleware returns that
+  body to browsers that accept brotli: on Fast 4G the wait before the page's
+  own code runs is this file's transfer, so its bytes are the lever (#587,
+  docs/decisions/2026-12-15-fast4g-vendor-brotli.md).
 - `npm run build:data` discovers, fetches, checks, and writes the data and
   takes the loading pictures; `npm run build:sheets` redraws the sheets and
   pictures from the data on disk; `npm run build`

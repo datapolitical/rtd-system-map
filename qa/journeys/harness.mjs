@@ -25,9 +25,8 @@
 // before the drive.
 //
 // Tasks with no driver — A1-A3 (screen-reader speech is not what this
-// harness can truthfully grade), C3/P1/P3/R1/R2 (no rider surface states
-// the answer; reasons in NOT_GRADABLE_REASONS) — return `not-gradable`
-// with a reason. Driven: C1 C2 C4 V1 V2 R3 P2 P4 R4 V3 V4.
+// harness can truthfully grade) — return `not-gradable`
+// with a reason. Driven: C1 C2 C3 C4 V1 V2 R1 R2 R3 P1 P2 P3 P4 R4 V3 V4.
 import { chromium } from '@playwright/test';
 import { transitLayerIds, assertTransitDrawn } from './prototype.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -37,27 +36,22 @@ import { checkURL } from '../../scripts/lib/ports.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { alertsForRoute, discoverFacilitiesLayer, fetchFacilities, loadGtfs, loadRtFeed, localParts, nextDateOfKind } from './answer-key.mjs';
 import { generateTasks, gradeJourney, START_SMALL_IDS } from './tasks.mjs';
-import { busRoutesFromCard, clockToHHMM, nextDepartureFor, parseShareHash, railPathFromRows, routeCardLine, spacesFromSearchText, stationAnswer, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
+import { busRoutesFromCard, clockToHHMM, frequentRoutes, headlineAsRow, lastTripFromCard, middayHeadwayFromHeadline, nextDepartureFor, panelHeadwayAt, parseShareHash, railPathFromRows, routeCardLine, routeOptionIndex, spacesFromSearchText, stationAnswer, sundayFrequentRoutes, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
 
 export const NOT_GRADABLE_REASONS = {
   A1: 'not-gradable: screen-reader journey. Opening the Key by keyboard can be probed, but a harness cannot hear what a screen reader says about thick vs dashed lines; that needs a real-device VoiceOver pass (plan step 6).',
   A2: 'not-gradable: screen-reader journey. Keyboard reachability of a route panel is not the same as a screen-reader rider arriving at it; VoiceOver on a real device is a follow-up (plan step 6).',
   A3: 'not-gradable: screen-reader journey. Accessible name/order can be probed, but what a rider without sight actually hears (station name, next trains) needs a real-device VoiceOver pass (plan step 6).',
-  C3: 'not-gradable: the stop card shows next departures only, never the last trip tonight, and the route panel\'s last trip is route-wide on weekdays, not this stop tonight. No honest transcription exists until a card states a stop\'s last departure (recorded in RUN-3).',
-  P1: 'not-gradable: the prompt place is seeded from a real stop because address search is not built, and no card or list ranks the buses within a walk of a place. A rider path does not exist yet.',
-  P3: 'not-gradable: no single card states whether this stop has 15-minute-or-better service at noon and at 9 pm; the stop card shows next departures only, and the panel evening row is per route. Driving it honestly needs every route at the stop opened in turn.',
-  R1: 'not-gradable: no rider surface lists the Sunday 30-minutes-or-better network in one place; enumerating it would mean panning the whole map and reading every line chip, which this harness cannot do honestly.',
-  R2: 'not-gradable: no rider surface lists every 15-minutes-or-better line within 2 km of downtown in one place; a pan-and-read enumeration cannot be transcribed faithfully here.',
 };
 
-const DRIVER_IDS = ['C1', 'C2', 'C4', 'V1', 'V2', 'R3', 'P2', 'P4', 'R4', 'V3', 'V4'];
+const DRIVER_IDS = ['C1', 'C2', 'C3', 'C4', 'V1', 'V2', 'R1', 'R2', 'R3', 'P1', 'P2', 'P3', 'P4', 'R4', 'V3', 'V4'];
 
 /** Which driver (if any) runs a task, and why not when none does. Pure; tested. */
 export function planTask(task) {
   const id = task?.id;
   if (DRIVER_IDS.includes(id)) return { driver: id, notGradable: false, reason: null };
   const reason = NOT_GRADABLE_REASONS[id] ??
-    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C4, V1, V2, R3, P2, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
+    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C3, C4, V1, V2, R1, R2, R3, P1, P2, P3, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
   return { driver: null, notGradable: true, reason };
 }
 
@@ -177,9 +171,14 @@ async function scrapeCard(page) {
     const rows = [...card.querySelectorAll('.next li')].map((li) => {
       const to = li.querySelector('.to')?.cloneNode(true);
       to?.querySelector('.sr')?.remove();
+      // The card states "every N min" between the headsign and the clocks (#333, #705);
+      // read it apart from the headsign so a frequency can be graded on its own.
+      const every = to?.querySelector('.every')?.innerText?.replace(/\s+/g, ' ').trim() ?? '';
+      to?.querySelector('.every')?.remove();
       return {
         chip: li.querySelector('.chip')?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
         headsign: to?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
+        every,
         times: [...li.querySelectorAll('.at time')].map((t) => t.innerText.trim()),
         liveTimes: [...li.querySelectorAll('.at time.live')].length,
       };
@@ -195,6 +194,7 @@ async function scrapeCard(page) {
         label: dt.innerText.trim(), value: dt.nextElementSibling?.innerText?.trim() ?? '',
       })),
       departuresText: card.querySelector('.departures')?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
+      lastTrip: card.querySelector('.departures .last-trip')?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
     };
   });
 }
@@ -496,6 +496,154 @@ async function driveP2(page, trace, task, feed) {
     : { answer: { direct: false }, notes: ['no departure row to the destination on the fully expanded card'] };
 }
 
+// P1: "I'm near <stop> (about a 5-minute walk around it). What is the most frequent bus route
+// here at midday, and when is its next departure from the nearest stop serving it?"
+// Rider path: the stop's card names every route serving it, one row each, with "every N min"
+// from the gap between its next two trips (#705) — so the busiest row is the most frequent
+// route as the map states it. Its next departure is the first clock on that row. The answer key
+// counts routes within a 400 m walk and ranks them by the feed's midday headway; the map only
+// knows the one stop the rider opened, so a route that is busier a block away is a genuine gap
+// the key would catch, recorded rather than smoothed over.
+async function driveP1(page, trace, task, feed) {
+  const { stopId } = task.context ?? {};
+  const stopName = feed.stops.get(stopId)?.name ?? '';
+  const query = String(stopId ?? stopName);
+  const picked = await searchAndPick(page, trace, {
+    query, label: 'stop',
+    walkthrough: searchWalk(stopId ? `stop ${stopId}` : stopName, 'find the most frequent bus and its next departure'),
+    choose: (opts) => {
+      const byCode = opts.findIndex((o) => o.label.includes(`Stop ${query}`));
+      if (byCode >= 0) return byCode;
+      return opts.findIndex((o) => o.main.toLowerCase() === String(stopName).toLowerCase());
+    },
+  });
+  if (!picked) return { answer: null, notes: [`search for ${query} found no matching stop result`] };
+  const card = await scrapeCard(page);
+  const rows = (card.rows ?? []).map((r) => ({ chip: cleanChip(r.chip), every: tierFromPhrase(r.every), times: r.times }));
+  await trace.step('read the stop card: routes and how often each comes', {
+    shot: 'card',
+    note: `rows: ${rows.map((r) => `${r.chip}: ${r.every.minutes != null ? `every ${r.every.minutes} min` : r.every.raw || '(no frequency)'} · ${r.times.join(', ')}`).join('; ') || card.departuresText}`,
+    walkthrough: cw('find the most frequent bus and its next one', 'the “Next departures” rows, one per route', 'each row states its own “every N min”', 'frequencies and clocks are listed', 'Which bus comes most often near here, and when is the next one?'),
+  });
+  // Most frequent = the smallest stated headway; ties go to the row the card lists first.
+  const ranked = rows.filter((r) => r.every.minutes != null).sort((a, b) => a.every.minutes - b.every.minutes);
+  const best = ranked[0] ?? null;
+  if (!best) {
+    return {
+      answer: null,
+      notes: [`the card stated no per-route frequency (${rows.map((r) => r.chip).join(', ') || 'no rows'}); a rider here cannot tell which bus is most frequent`],
+    };
+  }
+  const clock = best.times.map(clockToHHMM).find(Boolean) ?? null;
+  return {
+    answer: { route: [best.chip], clock },
+    notes: [
+      `most frequent row on the card: ${best.chip} (every ${best.every.minutes} min), next ${clock ?? 'unreadable'}`,
+      `all stated rates: ${ranked.map((r) => `${r.chip}=${r.every.minutes}`).join(', ')}`,
+      'the map card is for the one stop opened; the key counts every route within a 400 m walk, so a busier route a block away would be a real map/key gap, not a driver error',
+    ],
+  };
+}
+
+// P3: "Near <stop>: is there a bus or train every 15 minutes or better at weekday noon? At 9 pm?
+// Answer yes or no for each."
+// Rider path: open the stop's card, which names every route serving it; then, for each route,
+// search it by its number, open its card and unfold "Times through the week", reading the row
+// whose hours cover noon (12:00) and the one covering 9 pm (21:00). The stop card itself shows
+// next departures only, so it says nothing about noon or 9 pm: the week panel is the rider's
+// one surface for this question, and it is per route, not per stop.
+// The answer is yes when any route serving the stop states 15 min or better in that window, no
+// when every route states a rate (or no service) worse than that, and unanswered when a route's
+// panel states nothing for the window (never a silent no). The answer key measures each route at
+// this stop in a one-hour window from 12:00 and 21:00; the panel's rows are route-wide and use
+// the build's wider windows, so a route whose rate differs at this stop, or changes inside a
+// window, could differ from the key. Recorded in the notes, not smoothed over.
+async function driveP3(page, trace, task, feed) {
+  const { stopId } = task.context ?? {};
+  const stopName = feed.stops.get(stopId)?.name ?? '';
+  const query = String(stopId ?? stopName);
+  const picked = await searchAndPick(page, trace, {
+    query, label: 'stop',
+    walkthrough: searchWalk(stopId ? `stop ${stopId}` : stopName, 'see whether service comes every 15 minutes at noon and at 9 pm'),
+    choose: (opts) => {
+      const byCode = opts.findIndex((o) => o.label.includes(`Stop ${query}`));
+      if (byCode >= 0) return byCode;
+      return opts.findIndex((o) => o.main.toLowerCase() === String(stopName).toLowerCase());
+    },
+  });
+  if (!picked) return { answer: null, notes: [`search for ${query} found no matching stop result`] };
+  const card = await scrapeCard(page);
+  const here = [...new Map([
+    ...card.chips.map((c) => ({ mode: c.mode, route: c.route })),
+    ...card.rows.map((r) => ({ mode: '', route: cleanChip(r.chip) })),
+  ].filter((c) => c.route).map((c) => [c.route, c])).values()];
+  await trace.step('read the stop card: which routes serve this stop', {
+    shot: 'card',
+    note: `routes: ${here.map((c) => `${c.route}${c.mode ? ` (${c.mode})` : ''}`).join(', ') || card.departuresText}`,
+    walkthrough: cw('list the routes at this stop', 'the stop card\'s route chips and departure rows', 'each chip or row is one route serving here', 'the routes are listed', 'Which buses and trains stop here?'),
+  });
+  // Each route in turn: search it, open its card, unfold the week panel, read noon and 9 pm.
+  const windows = { noon: 12 * 60, evening: 21 * 60 };
+  const reads = { noon: [], evening: [] };
+  for (const r of here) {
+    const options = await searchOptions(page, r.route);
+    const idx = options.findIndex((o) => o.label.toLowerCase().startsWith(`route ${r.route.toLowerCase()},`)
+      || o.label.toLowerCase().startsWith(`${r.route.toLowerCase()} line,`));
+    if (idx < 0) {
+      await trace.step(`search route ${r.route}`, { shot: 'search', note: `no route result; saw: ${options.map((o) => o.label).join(' / ')}` });
+      for (const key of Object.keys(windows)) reads[key].push({ route: r.route, covered: false });
+      continue;
+    }
+    await page.locator('#search-list .opt').nth(idx).click();
+    await waitCard(page);
+    const more = page.locator('#card button.more');
+    if (!(await more.count())) {
+      await trace.step(`open route ${r.route}: no week panel`, { shot: 'route', note: 'the route card has no “Times through the week” fold' });
+      for (const key of Object.keys(windows)) reads[key].push({ route: r.route, covered: false });
+      continue;
+    }
+    if ((await more.first().getAttribute('aria-expanded')) !== 'true') { await more.first().click(); await page.waitForTimeout(600); }
+    const routeCard = await scrapeCard(page);
+    const headlineRow = headlineAsRow(routeCard.headline ?? '');
+    const rows = [...(headlineRow ? [headlineRow] : []), ...routeCard.panelRows];
+    const read = {};
+    for (const [key, minutes] of Object.entries(windows)) {
+      read[key] = panelHeadwayAt(rows, minutes);
+      reads[key].push({ route: r.route, ...read[key] });
+    }
+    await trace.step(`read route ${r.route}'s week panel: noon and 9 pm`, {
+      shot: 'panel',
+      note: `headline: ${routeCard.headline ?? '(none)'}; rows: ${routeCard.panelRows.map((x) => `${x.label}: ${x.value}`).join('; ')} → noon ${describeWindow(read.noon)}, 9 pm ${describeWindow(read.evening)}`,
+      walkthrough: cw(`read how often ${r.route} runs at noon and at 9 pm`, 'the “Times through the week” rows under the route card', 'each row names its day and hours, then its frequency', 'noon and 9 pm each fall in a row', 'At midday? In the evening?'),
+    });
+  }
+  const yesNo = (key) => {
+    const list = reads[key];
+    if (!list.length) return { value: null, why: 'no route at the stop could be read' };
+    // Yes when any route states 15 min or better. A row with no number ("No trips",
+    // "A few trips") is a rider's no: the map said something, and it was not 15-or-better.
+    // Only a window no row covers at all is unanswered, never a silent no.
+    const good = list.filter((x) => x.covered && x.minutes != null && x.minutes <= 15);
+    if (good.length) return { value: true, why: `${good.map((x) => `${x.route}=${x.minutes}`).join(', ')} at or better than 15 min` };
+    const uncovered = list.filter((x) => !x.covered);
+    if (uncovered.length) return { value: null, why: `${uncovered.map((x) => x.route).join(', ')} stated nothing for this window` };
+    return { value: false, why: list.map((x) => `${x.route}=${x.minutes != null ? `${x.minutes} min` : x.raw || '(no number)'}`).join(', ') };
+  };
+  const noon = yesNo('noon');
+  const evening = yesNo('evening');
+  const perRoute = (key) => reads[key].map((x) => `${x.route}: ${describeWindow(x)}`).join('; ');
+  return {
+    answer: { noon: noon.value, evening: evening.value },
+    notes: [
+      `noon: ${noon.why} (${perRoute('noon')})`,
+      `9 pm: ${evening.why} (${perRoute('evening')})`,
+      'each route was opened by search and read from its week panel; the panel is route-wide, the key measures at this stop in a one-hour window, so a route that runs less often here (or changes rate inside a window) could differ',
+    ],
+  };
+}
+
+const describeWindow = (x) => (x.covered ? `${x.minutes != null ? `every ${x.minutes} min` : x.raw || '(no number)'}${x.label ? ` (${x.label})` : ''}` : 'not covered');
+
 async function driveV3(page, trace, task, feed) {
   const stationName = feed.stops.get(task.context?.stationId)?.name ?? '';
   const picked = await searchAndPick(page, trace, {
@@ -567,6 +715,117 @@ async function driveR4(page, trace, task, feed) {
   return { answer: { served }, notes: [`search result said: “${picked.label}”`] };
 }
 
+// C3: "What time is the last trip tonight from <stop>?"
+// Rider path: search the stop, open its card, read the "Last trip tonight" line, which the
+// card states over the whole service day (not just the three hours next departures cover).
+// The answer key's lastDeparture counts only calls a rider can board (not a trip's last stop,
+// not set-down only), the same calls the map's card lists, so the two read the same timetable.
+async function driveC3(page, trace, task, feed) {
+  const { stopId } = task.context ?? {};
+  const stopName = feed.stops.get(stopId)?.name ?? '';
+  const stopCode = feed.stops.get(stopId)?.code || null;
+  const query = stopCode || stopName || String(stopId);
+  const picked = await searchAndPick(page, trace, {
+    query, label: 'stop',
+    walkthrough: searchWalk(stopCode ? `stop ${stopCode}` : stopName, 'read the last trip tonight'),
+    choose: (opts) => {
+      const byCode = stopCode ? opts.findIndex((o) => o.label.includes(`Stop ${stopCode}`)) : -1;
+      if (byCode >= 0) return byCode;
+      return opts.findIndex((o) => o.main.toLowerCase() === String(stopName).toLowerCase());
+    },
+  });
+  if (!picked) return { answer: null, notes: [`search for ${query} found no matching stop result`] };
+  const card = await scrapeCard(page);
+  const read = lastTripFromCard(card.lastTrip || card.departuresText);
+  await trace.step('read the stop card’s last-trip line', {
+    shot: 'card',
+    note: `last-trip line: “${card.lastTrip || '(none)'}”; rows: ${card.rows.length}`,
+    walkthrough: cw('find when service ends here', 'the “Last trip tonight” line under the departures', 'that line names the route and clock', 'the last trip is stated or none is left', 'When is the last trip from here?'),
+  });
+  if (read.none) return { answer: null, notes: ['the card says no trips are left today; the key still expects a time, so this is a real map/key gap'] };
+  if (!read.clock) return { answer: null, notes: [`no last-trip clock readable (“${card.lastTrip || card.departuresText || 'empty card'}”)`] };
+  return {
+    answer: { clock: read.clock },
+    notes: [`card’s last trip: ${read.clock}${read.afterMidnight ? ' (after midnight)' : ''}`, `line read: “${read.raw}”`],
+  };
+}
+
+// R2: "Which lines run every 15 minutes or better within about 2 km of <hub> at weekday noon?
+// List them."
+// Rider path: a researcher opens the map over downtown, asks "what's in view" (the map's own
+// list of the lines drawn on screen), and then opens each line's card and reads its weekday
+// midday figure ("Every N min weekdays, 9am to 3pm"). The answer is the lines whose own card
+// states 15 minutes or better. The key computes the same list from GTFS for stops within 2 km
+// of the hub; the view is a rectangle, not a circle, so a line drawn just outside the radius can
+// appear here and a line just inside a corner can be missed -- recorded in the notes, not hidden.
+async function driveR2(page, trace, task, feed) {
+  const hubId = task.context?.hubStationId;
+  const hubName = feed.stops.get(hubId)?.name ?? 'Union Station';
+  const picked = await searchAndPick(page, trace, {
+    query: String(hubName).replace(/\s+Station$/, ''),
+    walkthrough: searchWalk(hubName, 'see which lines run often from the station'),
+    choose: (opts) => {
+      const rail = opts.findIndex((o) => o.label.includes('Rail station'));
+      return rail >= 0 ? rail : opts.findIndex((o) => o.main.toLowerCase() === String(hubName).toLowerCase());
+    },
+  });
+  if (!picked) return { answer: null, notes: [`no station result for ${hubName}`] };
+
+  // The station card, expanded, states every line at the station -- the same
+  // 250 m stop cluster the answer key counts -- so no viewport is involved.
+  let card = await scrapeCard(page);
+  card = (await expandCard(page, trace, task.id, 'expand “All departures and lines”', `chips before expand: ${card.chips.map((c) => `${c.route} (${c.mode})`).join(', ')}`)) ?? card;
+  const atStation = [...new Map((card.chips ?? []).map((c) => [`${c.mode}:${c.route}`, c])).values()];
+  await trace.step(`read the lines on the ${hubName} card`, {
+    shot: 'card',
+    note: `lines at the station: ${atStation.map((c) => `${c.route} (${c.mode})`).join(', ') || '(none)'}`,
+    walkthrough: cw('list the lines at the station', 'the expanded station card', 'its chips name every line serving the station', 'the list is complete', 'Which lines are at this station at all?'),
+  });
+  if (!atStation.length) return { answer: null, notes: ['the station card named no lines; nothing to read'] };
+  await page.evaluate(() => document.querySelector('#card button.close')?.click());
+  await page.waitForTimeout(300);
+
+  // Each line's card, read for its weekday midday figure.
+  const readings = [];
+  for (const c of atStation) {
+    const code = String(c.route);
+    const options = await searchOptions(page, code);
+    const lower = code.toLowerCase();
+    let idx = options.findIndex((o) => {
+      const l = o.label.toLowerCase();
+      return l.startsWith(`${lower} line,`) || l.startsWith(`route ${lower},`) || l.startsWith(`${lower},`);
+    });
+    if (idx < 0) idx = options.findIndex((o) => o.main.toLowerCase() === lower);
+    if (idx < 0) { readings.push({ route: code, minutes: null, raw: 'no route result' }); continue; }
+    await page.locator('#search-list .opt').nth(idx).click();
+    await waitCard(page);
+    const more = page.locator('#card button.more').first();
+    if (await more.count()) {
+      if ((await more.getAttribute('aria-expanded')) !== 'true') { await more.click(); await page.waitForTimeout(400); }
+    }
+    const routeCard = await scrapeCard(page);
+    const midday = middayHeadwayFromHeadline(routeCard?.headline ?? '');
+    readings.push({ route: code, minutes: midday.minutes, raw: midday.raw });
+    await page.evaluate(() => document.querySelector('#card button.close')?.click());
+    await page.waitForTimeout(150);
+  }
+  const lines = frequentRoutes(readings, 15);
+  const stated = readings.filter((r) => r.minutes != null);
+  await trace.step('read each station line’s weekday midday frequency', {
+    shot: 'result',
+    note: `${readings.length} lines read; ${stated.length} stated a midday headway; ${lines.length} are 15 min or better: ${lines.join(', ')}`,
+    walkthrough: cw('list the lines that run every 15 minutes or better', 'each line’s card, then “Times through the week”', 'the headline states the weekday midday figure', 'the 15-minute list is complete', 'Which lines come at least every 15 minutes at noon?'),
+  });
+  return {
+    answer: lines,
+    notes: [
+      `${lines.length} of ${readings.length} station lines at 15 min or better at weekday midday`,
+      `readings: ${readings.map((r) => `${r.route}: ${r.raw || 'no figure'}`).join('; ')}`,
+      'station-anchored: the area is the station card’s own lines, matching the key’s 250 m stop cluster; a line at a nearby separate stop is a genuine map/key gap, recorded rather than smoothed over',
+    ],
+  };
+}
+
 async function driveV4(page, trace, task) {
   const facilityName = task.expected?.name ?? '';
   const options = await searchOptions(page, facilityName);
@@ -594,7 +853,77 @@ async function driveV4(page, trace, task) {
   };
 }
 
-const DRIVERS = { C1: driveC1, C2: driveC2, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P2: driveP2, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
+// R1: "Show the Sunday network: which lines run every 30 minutes or better at midday on Sunday?
+// List them."
+// Rider path: a researcher first looks at the Sunday network itself (the Key's time chooser
+// redraws every line for Sunday), then works through the route directory: search each route,
+// open its card, unfold "Times through the week", and read the Sunday midday row. The answer is
+// the routes whose own card states 30 minutes or better. The key computes the same list from
+// RTD's GTFS alone, so a route the map leaves out (or overstates) is a real finding, not a
+// driver guess. Budget: one search + card + panel per route, no screenshot per route.
+async function driveR1(page, trace, task, feed) {
+  // 1. The Sunday network, drawn: the Key's chooser redraws the map for the day in question.
+  await page.locator('#key-toggle').click();
+  await page.waitForSelector('#key-times button[data-time="sunday"]', { timeout: 10_000 });
+  await page.locator('#key-times button[data-time="sunday"]').click();
+  await page.waitForTimeout(1000);
+  const shownTime = await page.locator('#key-time-now').innerText().catch(() => '');
+  await trace.step('open the Key and show the Sunday network', {
+    shot: 'sunday', note: `the Key’s time line now reads “${shownTime}”`,
+    walkthrough: cw('see the network as it runs on Sunday', 'the Key button, then the Sunday pick', 'the time chooser names the day and redraws every line', 'the map is redrawn for Sunday', 'Which lines run often on Sunday?'),
+  });
+  await page.locator('#key-close').click();
+  await page.waitForTimeout(300);
+
+  // 2. Each route's card, one at a time, reading only what the card states.
+  const routes = [...feed.routes.values()].sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true }));
+  const readings = [];
+  for (const r of routes) {
+    const code = String(r.name ?? r.routeId);
+    const options = await searchOptions(page, code);
+    const idx = routeOptionIndex(options, code);
+    if (idx < 0) {
+      readings.push({ route: code, minutes: null, raw: 'no route result', missing: true });
+      continue;
+    }
+    await page.locator('#search-list .opt').nth(idx).click();
+    await waitCard(page);
+    let card = await scrapeCard(page);
+    const more = page.locator('#card button.more').first();
+    await more.waitFor({ state: 'attached', timeout: 5000 }).catch(() => {});
+    if (await more.count()) {
+      // The fold keeps its state between cards: open it only when it is closed.
+      if ((await more.getAttribute('aria-expanded')) !== 'true') {
+        await more.click();
+        await page.waitForTimeout(350);
+      }
+      card = (await scrapeCard(page)) ?? card;
+    }
+    const sunday = sundayHeadwayFromRows(card?.panelRows ?? []);
+    readings.push({
+      route: card?.chips?.[0]?.route ?? code,
+      code, minutes: sunday.minutes, raw: sunday.raw, found: Boolean(card),
+    });
+  }
+  const lines = sundayFrequentRoutes(readings);
+  const stated = readings.filter((r) => r.minutes != null);
+  const missing = readings.filter((r) => r.missing);
+  await trace.step('work through every route card’s Sunday row', {
+    shot: 'result',
+    note: `${readings.length} routes read; ${stated.length} stated a Sunday headway; ${lines.length} are 30 min or better`,
+    walkthrough: cw('list every line that runs every 30 minutes or better on Sunday', 'each route’s card, then “Times through the week”', 'the card’s Sunday row states its own frequency', 'the Sunday list is now complete', 'Which lines are 30 minutes or better on Sunday?'),
+  });
+  return {
+    answer: lines,
+    notes: [
+      `${lines.length} of ${readings.length} routes at 30 min or better on Sunday`,
+      `route cards read: ${readings.map((r) => `${r.route}: ${r.raw || 'no Sunday row'}${r.missing ? ' (not found in search)' : ''}`).join('; ')}`,
+      ...(missing.length ? [`no search result for ${missing.map((r) => r.route).join(', ')}: a rider cannot open these lines at all`] : []),
+    ],
+  };
+}
+
+const DRIVERS = { C1: driveC1, C2: driveC2, C3: driveC3, C4: driveC4, V1: driveV1, V2: driveV2, R1: driveR1, R2: driveR2, R3: driveR3, P1: driveP1, P2: driveP2, P3: driveP3, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
 
 // --- run ----------------------------------------------------------------------
 
@@ -716,13 +1045,22 @@ async function main(argv = process.argv.slice(2)) {
       try {
         // Step-1 guard (prototype.mjs): fail loudly, never grade, when no
         // transit layer drew — blank bands mean build:data is missing.
-        const transitRendered = await page.evaluate(() => {
+        // Poll first: a slow first render (a busy CI runner, software GL) can
+        // take longer than the page's settle wait, and a single early sample
+        // would call a map that is still drawing blank. The gate itself is
+        // unchanged: if nothing draws within the timeout, it still fails.
+        const transitCount = () => page.evaluate(() => {
           const map = window.sheetsMap;
           if (!map) return 0;
           const ids = map.getStyle().layers.map((l) => l.id)
             .filter((id) => /^(route-|rail-|bus-|transit-|sheet-|line-|stop-)/.test(id) && map.getLayer(id));
           return ids.length ? map.queryRenderedFeatures({ layers: ids }).length : 0;
         }).catch(() => 0);
+        let transitRendered = await transitCount();
+        for (let waited = 0; transitRendered === 0 && waited < 30_000; waited += 1_000) {
+          await page.waitForTimeout(1_000);
+          transitRendered = await transitCount();
+        }
         assertTransitDrawn(transitRendered);
         await trace.step('open the map', {
           shot: 'open', note: `390x844, ${opts.theme}${id === 'C2' || opts.now ? ', real clock' : `, clock held at ${atSim.toISOString()}`}`,
