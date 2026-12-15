@@ -189,10 +189,13 @@ test('no centre room: a name stands on a clear side of its unchanged point (#331
   const size = PLACE_SIZE[sheet.id];
   const name = names[0];
   const text = name.name.toUpperCase();
-  // Block exactly the centred box (no moves allowed): a side must be taken,
-  // the point unchanged, and the reserved/checked box is the side's box.
+  // Block a strip through the centre (no moves allowed): the centred box
+  // hits it, a side box standing clear of the point does not. A side must be
+  // taken, the point unchanged, and the reserved/checked box is the side's.
   const room = new Room();
-  room.add(nameBox(text, name.at, sheet.zoom, size));
+  const by = toPx(name.at, sheet.zoom)[1];
+  const bb = nameBox(text, name.at, sheet.zoom, size);
+  room.add([bb[0], by - 2, bb[2], by + 2]);
   const out = placeBaseNames([name], [{ zoom: sheet.zoom, size, room }], { moves: [0] });
   assert.equal(out.names.length, 1);
   assert.notEqual(out.names[0].side, 'center');
