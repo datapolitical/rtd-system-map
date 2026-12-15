@@ -814,9 +814,19 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // Water names (#242): a river's name set along its line, and a lake's along the
     // centreline OpenMapTiles gives a lake big enough for one. Italic, as a printed map
     // letters water, and quiet: placed before the place names, so a town's name wins the
-    // room. A small lake's point name is not set yet: nothing in the tiles says which
-    // pond is worth a name (test/water-names.test.mjs records what the tiles hold).
-    if (n >= 2) {
+    // room. A lake OpenMapTiles names only by a point (Sloan's Lake and most ponds:
+    // 505 of the metro's 519 distinct lake names in the pack) is set at its point, in the
+    // same italic, wrapped so a long name stays near its water. Which point lakes are
+    // worth a name is already ranked in the tiles: OpenMapTiles admits a lake to
+    // water_name only from the zoom its size earns (none below tile zoom 13, the great
+    // reservoirs from 12, Sloan's Lake from 14), and the ground source serves those
+    // tiles at those zooms, so the names arrive as the rider zooms in and MapLibre's
+    // collision drops the rest where they do not fit. Point names give way like the
+    // line names: this block sits before the place names and every transit label. From
+    // the 1.5 drawing (zoom 11) the same rule letters the great rivers where they run
+    // in the open (the South Platte past Chatfield); the whole-district drawings stay
+    // unlettered, and downtown the rail corridor still takes the room (qa/242-point-lakes/).
+    if (n >= 1.5) {
       const water = { 'text-font': FONT.italic, 'text-size': sample(WATER_SIZE, sizing), 'text-letter-spacing': WATER_LETTER_SPACING,
         'symbol-placement': 'line', 'symbol-spacing': sample(WATER_SPACING, sizing), 'text-max-angle': 30, 'text-padding': 4, 'text-keep-upright': true };
       const waterPaint = { 'text-color': c.waterName, 'text-halo-color': c.ground, 'text-halo-width': 1.4, 'text-halo-blur': 0.3 };
@@ -827,6 +837,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       layers.push({ id: `water-lake-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'water_name', ...band,
         filter: ['all', ['==', ['geometry-type'], 'LineString'], ['has', 'name'], ['!=', ['get', 'intermittent'], 1]],
         layout: { ...water, 'text-field': ['get', 'name'] },
+        paint: waterPaint });
+      layers.push({ id: `water-point-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'water_name', ...band,
+        filter: ['all', ['==', ['geometry-type'], 'Point'], ['has', 'name'], ['!=', ['get', 'intermittent'], 1]],
+        layout: { 'text-font': FONT.italic, 'text-size': sample(WATER_SIZE, sizing), 'text-letter-spacing': WATER_LETTER_SPACING,
+          'text-field': ['get', 'name'], 'text-max-width': 7, 'text-padding': 4, 'text-anchor': 'center' },
         paint: waterPaint });
     }
     // Route numbers along each bus street, from the second sheet.

@@ -1,0 +1,105 @@
+{
+ "phase": "after",
+ "base": "http://127.0.0.1:8788",
+ "results": [
+  {
+   "theme": "light",
+   "zoom": 14,
+   "area": "Sunnyside",
+   "placed": true,
+   "file": "Sunnyside-z14-light.png",
+   "camera": {
+    "zoom": 14,
+    "counts": {
+     "place-0": 0,
+     "place-1": 0,
+     "place-1.5": 0,
+     "place-2": 0,
+     "place-2.5": 0,
+     "place-3": 1,
+     "place-3.5": 0,
+     "place-4": 0
+    }
+   },
+   "expectedSpacing": null,
+   "maxWidth": 8,
+   "drawn": {
+    "place-3": {
+     "count": 1,
+     "cls": "suburb",
+     "field": "[\"case\",[\"in\",[\"get\",\"class\"],[\"literal\",[\"suburb\",\"quarter\",\"neighbourhood\"]]],[\"get\",\"name\"],[\"upcase\",[\"get\",\"name\"]]]",
+     "spacing": "[\"case\",[\"all\",[\"==\",[\"get\",\"class\"],\"city\"],[\"<=\",[\"to-number\",[\"get\",\"rank\"],99],8]],0.26,[\"in\",[\"get\",\"class\"],[\"literal\",[\"suburb\",\"quarter\",\"neighbourhood\"]]],0.5,0.22]",
+     "maxWidth": "[\"case\",[\"in\",[\"get\",\"class\"],[\"literal\",[\"suburb\",\"quarter\",\"neighbourhood\"]]],8,8]",
+     "variable": "[\"center\",\"top\",\"bottom\",\"left\",\"right\",\"top-left\",\"top-right\",\"bottom-left\",\"bottom-right\"]",
+     "offset": "0.4"
+    }
+   }
+  },
+  {
+   "theme": "light",
+   "zoom": 15,
+   "area": "Five Points",
+   "placed": true,
+   "file": "Five-Points-z15-light.png",
+   "camera": {
+    "zoom": 15,
+    "counts": {
+     "place-0": 0,
+     "place-1": 0,
+     "place-1.5": 0,
+     "place-2": 0,
+     "place-2.5": 0,
+     "place-3": 0,
+     "place-3.5": 1,
+     "place-4": 0
+    }
+   },
+   "expectedSpacing": null,
+   "maxWidth": 8,
+   "drawn": {
+    "place-3.5": {
+     "count": 1,
+     "cls": "suburb",
+     "field": "[\"case\",[\"in\",[\"get\",\"class\"],[\"literal\",[\"suburb\",\"quarter\",\"neighbourhood\"]]],[\"get\",\"name\"],[\"upcase\",[\"get\",\"name\"]]]",
+     "spacing": "[\"case\",[\"all\",[\"==\",[\"get\",\"class\"],\"city\"],[\"<=\",[\"to-number\",[\"get\",\"rank\"],99],8]],0.26,[\"in\",[\"get\",\"class\"],[\"literal\",[\"suburb\",\"quarter\",\"neighbourhood\"]]],0.575,0.22]",
+     "maxWidth": "[\"case\",[\"in\",[\"get\",\"class\"],[\"literal\",[\"suburb\",\"quarter\",\"neighbourhood\"]]],8,8]",
+     "variable": "[\"center\",\"top\",\"bottom\",\"left\",\"right\",\"top-left\",\"top-right\",\"bottom-left\",\"bottom-right\"]",
+     "offset": "0.4"
+    }
+   }
+  },
+  {
+   "theme": "dark",
+   "zoom": 15,
+   "area": "Sunnyside",
+   "placed": true,
+   "file": "Sunnyside-z15-dark.png",
+   "camera": {
+    "zoom": 15,
+    "counts": {
+     "place-0": 0,
+     "place-1": 0,
+     "place-1.5": 0,
+     "place-2": 0,
+     "place-2.5": 0,
+     "place-3": 0,
+     "place-3.5": 1,
+     "place-4": 0
+    }
+   },
+   "expectedSpacing": null,
+   "maxWidth": 8,
+   "drawn": {
+    "place-3.5": {
+     "count": 1,
+     "cls": "suburb",
+     "field": "[\"case\",[\"in\",[\"get\",\"class\"],[\"literal\",[\"suburb\",\"quarter\",\"neighbourhood\"]]],[\"get\",\"name\"],[\"upcase\",[\"get\",\"name\"]]]",
+     "spacing": "[\"case\",[\"all\",[\"==\",[\"get\",\"class\"],\"city\"],[\"<=\",[\"to-number\",[\"get\",\"rank\"],99],8]],0.26,[\"in\",[\"get\",\"class\"],[\"literal\",[\"suburb\",\"quarter\",\"neighbourhood\"]]],0.575,0.22]",
+     "maxWidth": "[\"case\",[\"in\",[\"get\",\"class\"],[\"literal\",[\"suburb\",\"quarter\",\"neighbourhood\"]]],8,8]",
+     "variable": "[\"center\",\"top\",\"bottom\",\"left\",\"right\",\"top-left\",\"top-right\",\"bottom-left\",\"bottom-right\"]",
+     "offset": "0.4"
+    }
+   }
+  }
+ ]
+}

@@ -13,17 +13,19 @@ import { readPack } from '../scripts/lib/basemap.mjs';
 import { STACKS } from '../scripts/glyphs.mjs';
 
 const waterLayers = (theme = 'light') => sheetStyle(theme, [], [], { continuous: true }).layers
-  .filter((l) => /^water-(name|lake)-/.test(l.id));
+  .filter((l) => /^water-(name|lake|point)-/.test(l.id));
 const layerNamed = (id, theme = 'light') => sheetStyle(theme, [], [], { continuous: true }).layers.find((l) => l.id === id);
 const keeps = (layer, type, properties, zoom = 12) => featureFilter(layer.filter, 'filter').filter({ zoom }, { type, properties });
 
 test('water names follow the water in italic, from the second sheet', () => {
   for (const theme of ['light', 'dark']) {
     const layers = waterLayers(theme);
-    // Drawings 0, 1 and 1.5 (the overview) keep their ground unlettered: a name there is a
-    // speck at the district's scale. The first water lettering is drawing 2's.
-    for (const drawing of DRAWINGS.filter((d) => d.id < 2)) assert.equal(layerNamed(`water-name-${drawing.id}`, theme), undefined, `${theme}: no river names at drawing ${drawing.id}`);
-    for (const drawing of DRAWINGS.filter((d) => d.id >= 2)) {
+    // Drawings 0 and 1 (the whole-district overviews) keep their ground unlettered: a name
+    // there is a speck at the district's scale. From drawing 1.5 (zoom 11) water is
+    // lettered where the tiles and collision let it fit: the low-zoom tiles hold only the
+    // great rivers and reservoirs, and downtown's rail corridor still wins the room.
+    for (const drawing of DRAWINGS.filter((d) => d.id < 1.5)) assert.equal(layerNamed(`water-name-${drawing.id}`, theme), undefined, `${theme}: no river names at drawing ${drawing.id}`);
+    for (const drawing of DRAWINGS.filter((d) => d.id >= 1.5)) {
       for (const kind of ['name', 'lake']) {
         const l = layerNamed(`water-${kind}-${drawing.id}`, theme);
         assert.ok(l, `${theme}: drawing ${drawing.id} letters ${kind}s`);
@@ -33,6 +35,15 @@ test('water names follow the water in italic, from the second sheet', () => {
         assert.deepEqual(l.layout['text-field'], ['get', 'name']);
         assert.equal(l.layout['text-keep-upright'], true, `${theme}: a name is never set upside down`);
       }
+      // A lake OpenMapTiles names only by a point (Sloan's Lake, most ponds: 505 of
+      // the metro's 519 distinct lake names) is lettered at its point, in the same
+      // italic, so the name sits on the water it names.
+      const point = layerNamed(`water-point-${drawing.id}`, theme);
+      assert.ok(point, `${theme}: drawing ${drawing.id} letters point-named lakes`);
+      assert.equal(point.type, 'symbol');
+      assert.equal(point['source-layer'], 'water_name');
+      assert.notEqual(point.layout['symbol-placement'], 'line', `${theme}: a point name is set at its point, not along a line`);
+      assert.deepEqual(point.layout['text-field'], ['get', 'name']);
     }
   }
 });
@@ -50,9 +61,16 @@ test('a river is kept by its class and its name; a lake only on a named, lasting
 
   const lake = layerNamed('water-lake-2');
   assert.equal(keeps(lake, 2, { name: 'Cherry Creek Reservoir', intermittent: 0 }), true, 'a named lake centreline');
-  assert.equal(keeps(lake, 1, { name: "Sloan's Lake", intermittent: 0 }), false, 'a point name is not set yet (see the decision note)');
+  assert.equal(keeps(lake, 1, { name: "Sloan's Lake", intermittent: 0 }), false, 'the centreline layer does not take a point');
   assert.equal(keeps(lake, 2, { name: 'Seasonal Pond', intermittent: 1 }), false, 'an intermittent body is skipped, as the basemap rule says');
   assert.equal(keeps(lake, 2, { intermittent: 0 }), false, 'an unnamed centreline');
+
+  const point = layerNamed('water-point-2');
+  assert.ok(point, 'drawing 2 has a point-lake layer');
+  assert.equal(keeps(point, 1, { name: "Sloan's Lake", intermittent: 0 }), true, 'a named point lake is lettered at its point');
+  assert.equal(keeps(point, 2, { name: 'Cherry Creek Reservoir', intermittent: 0 }), false, 'the point layer does not take a centreline');
+  assert.equal(keeps(point, 1, { name: 'Seasonal Pond', intermittent: 1 }), false, 'an intermittent point is skipped, as the basemap rule says');
+  assert.equal(keeps(point, 1, { intermittent: 0 }), false, 'an unnamed point');
 });
 
 test('the ground pack holds the river and lake names', async () => {
