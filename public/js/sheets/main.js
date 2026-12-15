@@ -2,7 +2,7 @@
 import * as maplibregl from '/vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom, latShift } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
-import { routeEndFeatures, routeEndRoom } from './route-ends.js';
+import { routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
@@ -567,7 +567,16 @@ function showRouteEnds(p) {
   if (!p) return;
   routeEntry(p).then((r) => {
     if (request !== endsRequest || !r) return;
-    map.getSource('route-ends')?.setData(routeEndFeatures(r));
+    // A terminus the current drawing already names as a station keeps that one name (#331):
+    // the end label would only repeat it a few pixels away (route-ends.js).
+    let stationNames = [];
+    try {
+      const source = `sheet-${activeDrawing().id}`;
+      stationNames = map.getSource(source)
+        ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] }).map((f) => f.properties.text)
+        : [];
+    } catch { stationNames = []; }
+    map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: withoutStationEnds(routeEndFeatures(r).features, stationNames) });
   }).catch(() => {});
 }
 function setPick(p) {

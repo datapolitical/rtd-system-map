@@ -1,7 +1,7 @@
 // #251: a picked route's two ends are named on the map.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeEndFeatures, routeEnd, routeEndRoom } from '../public/js/sheets/route-ends.js';
+import { routeEndFeatures, routeEnd, routeEndRoom, withoutStationEnds } from '../public/js/sheets/route-ends.js';
 import { routeEndLayers, PALETTES } from '../public/js/sheets/style.js';
 
 test('a route\'s directory entry gives one end label at each end, in RTD\'s own name', () => {
@@ -49,4 +49,21 @@ test('the fit leaves room for the longest end label, and none for a route with n
   assert.ok(short > 50 && short < long, 'a label is measured by its name');
   assert.ok(long <= 126, 'a wrapped label needs at most its 9em width and gap');
   assert.equal(routeEndRoom({ goes: [{ name: 'Union Station', at: [-105, 39] }, { name: 'Colfax Station', at: [-104, 39] }] }), 108);
+});
+
+test('an end a drawn station already names is dropped; other ends keep their label (#331)', () => {
+  const ends = routeEndFeatures({ goes: [
+    { name: 'Union Station', at: [-105.000558, 39.753394] },
+    { name: 'Colfax Station', at: [-104.82309, 39.740066] },
+    { name: 'Downtown Boulder', at: [-105.27, 40.02] },
+  ] }).features;
+  // Union: the station name in the drawing already says it; the concourse copy would repeat it.
+  assert.deepEqual(withoutStationEnds(ends, ['Union Station']).map((f) => f.properties.name),
+    ['Colfax Station', 'Downtown Boulder']);
+  // Colfax: end and station name meet on the shortened card form.
+  assert.deepEqual(withoutStationEnds(ends, ['Union Station', 'Colfax Station']).map((f) => f.properties.name),
+    ['Downtown Boulder']);
+  // No drawn station names (or none matching): every end keeps its label.
+  assert.equal(withoutStationEnds(ends, []).length, 3);
+  assert.equal(withoutStationEnds(ends, ['Aurora Metro Center']).length, 3);
 });

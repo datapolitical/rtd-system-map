@@ -10,6 +10,19 @@ export const routeEnd = (name) => (/union/i.test(name) ? String(name) : String(n
  * RTD's trips reach. An end with no name or no place is left out; a loop already
  * carries one end in the directory, so it gets one label.
  */
+/**
+ * An end that a station in the current drawing already names is not drawn again (#331):
+ * the station's own name carries the place, and a second copy at the route's terminus point
+ * reads as a different label for the same thing (Principle 4, ownership). Comparison is on
+ * the shortened card form, so "Colfax Station" the end and "Colfax Station" the station
+ * name meet. Ends no drawn station names keep their label.
+ */
+export function withoutStationEnds(features, stationNames) {
+  const named = new Set([...stationNames].map((n) => routeEnd(n).trim().toLowerCase()).filter(Boolean));
+  if (!named.size) return features;
+  return features.filter((f) => !named.has(routeEnd(f.properties.name).trim().toLowerCase()));
+}
+
 export function routeEndFeatures(entry) {
   const goes = Array.isArray(entry?.goes) ? entry.goes : [];
   return { type: 'FeatureCollection', features: goes.flatMap((g) => {
