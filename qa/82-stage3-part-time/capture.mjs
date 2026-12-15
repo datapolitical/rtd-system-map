@@ -26,12 +26,12 @@ const { project } = projection(partsOf(first.geometry).find((p) => p.length >= 2
 const offPoints = [];
 bus.forEach((f, i) => {
   if (JSON.stringify(f.geometry) === JSON.stringify(snapped[i].geometry)) return;
-  const after = snapped[i].geometry.coordinates;
+  const after = partsOf(snapped[i].geometry).map((line) => line.map(project));
   let best = null;
-  for (const p of f.geometry.coordinates) {
+  for (const part of partsOf(f.geometry)) for (const p of part) {
     const q = project(p);
     let d = Infinity;
-    for (let k = 1; k < after.length; k++) d = Math.min(d, segmentDistance(q, project(after[k - 1]), project(after[k])));
+    for (const line of after) for (let k = 1; k < line.length; k++) d = Math.min(d, segmentDistance(q, line[k - 1], line[k]));
     if (d > 12 && (!best || d > best.d)) best = { d, p };
   }
   if (best) offPoints.push({ route: f.properties.route, at: best.p, d: Math.round(best.d) });
