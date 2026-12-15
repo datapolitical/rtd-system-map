@@ -17,6 +17,8 @@ ROOT=$PWD
 ARCHIVE=${ARCHIVE:-$(dirname "$ROOT")/rtd-system-map-classic}
 PORT=${PORT:-8877}
 RESULTS=${RESULTS:-qa/classic/jobs/out}
+SPEC=${SPEC:-letters.spec.mjs}
+PROJECTS=${PROJECTS:---project phone-light --project phone-dark}
 
 echo "== $(date '+%F %T') prepare the current map data"
 bash scripts/job-prepare.sh
@@ -53,8 +55,8 @@ mkdir -p "$RESULTS"
 STATUS=0
 CHECK_URL="http://127.0.0.1:$PORT" \
 PLAYWRIGHT_JSON_OUTPUT_FILE="$ROOT/$RESULTS/report.json" \
-  npx playwright test -c qa/classic/playwright.config.mjs letters.spec.mjs \
-    --project phone-light --project phone-dark --grep-invert '@deep' \
+  npx playwright test -c qa/classic/playwright.config.mjs "$SPEC" \
+    $PROJECTS --grep-invert '@deep' \
     --reporter=line,json || STATUS=$?
 # Bring the captures and attached JSON back with the job's commit.
 if [ -d qa/classic/checks/out ]; then cp -R qa/classic/checks/out "$RESULTS/captures" 2>/dev/null || true; fi
