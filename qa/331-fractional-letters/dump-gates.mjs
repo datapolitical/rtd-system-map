@@ -38,6 +38,7 @@ const dump = await page.evaluate(async () => {
     try { out.layers[id].rendered = m.queryRenderedFeatures({ layers: [id] }).length; } catch (e) { out.layers[id].rendered = `err:${e.message}`; }
     if (out.layers[id].spec) { delete out.layers[id].spec.layout; delete out.layers[id].spec.paint; }
   }
+  out.handoff = window.__handoffDebug ? window.__handoffDebug() : 'missing';
   out.sheet15Used = m.style.tileManagers['sheet-1.5']?.used;
   await new Promise((resolve) => { m.jumpTo({ zoom: 10.9 }); setTimeout(resolve, 1500); });
   const l15 = m.getLayer('name-1.5');

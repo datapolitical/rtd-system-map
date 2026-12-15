@@ -59,6 +59,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   // unhidden them, and a map left idle inside the window (a deep link at z10.75) never
   // gets another _updateSources to undo it (dump2: name-1.5 back at minzoom 24, idle).
   let lastZoom = null;
+  let debugState = {};
 
   // A neighbouring drawing's fading layers (#331) show only inside the ±LETTER_FADE window
   // around the edge the two drawings share, gated to that window so MapLibre hides them
@@ -171,6 +172,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       // leaves the incoming drawing's tiles unloaded for the whole window.
       if (atEdge) show(target, camera.zoom);
       updateSources(camera, coordinates);
+      debugState = { atEdge, active: active.id, target: target.id, zoom: camera.zoom, needed: [...needed].map((d) => d.id) };
 
       const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
         coversViewport(managers[`sheet-${id}`]) && (!routes || coversViewport(managers[`routes-${id}`]));
@@ -183,9 +185,11 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       }
       const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom);
       const best = eligible.sort((a, b) => b.zoom - a.zoom).find(covered);
+      debugState.best = best?.id ?? null;
       if (best && (best === target || best.zoom > active.zoom || !covered(active))) show(best, camera.zoom);
+      debugState.activeAfter = active.id;
     };
   });
 
-  return { active: () => active, attachLayers };
+  return { active: () => active, attachLayers, debug: () => debugState };
 }
