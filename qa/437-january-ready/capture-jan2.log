@@ -1,0 +1,7 @@
+jan2-light-opening.png: zoom=10.25 406138 bytes sha256:b3cbdcd2fbf8 errors=[]
+jan2-light-downtown.png: zoom=14.00 549640 bytes sha256:211bbea259aa errors=[]
+jan2-light-t-corridor.png: zoom=13.00 155792 bytes sha256:347efd65e607 errors=[]
+jan2-dark-opening.png: zoom=10.25 370894 bytes sha256:a72cdb676955 errors=[]
+jan2-dark-downtown.png: zoom=14.00 506898 bytes sha256:5ff457bd83e4 errors=[]
+jan2-dark-t-corridor.png: zoom=13.00 144362 bytes sha256:d6b2cf51841b errors=[]
+captures distinct: b3cbdcd2fbf8,211bbea259aa,347efd65e607,a72cdb676955,5ff457bd83e4,d6b2cf51841b
