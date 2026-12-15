@@ -5,7 +5,9 @@
 # and stops the server. The PNGs and index.json land in qa/242-area-names/after/,
 # which the job commits so the session can read them.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+# The job runs a copy of this file from a temp path, so the repo root comes from
+# the checkout, not from the script's own location.
+cd "${GITHUB_WORKSPACE:-$(git rev-parse --show-toplevel)}"
 export PORT="${PORT:-8788}"
 
 bash scripts/job-prepare.sh
