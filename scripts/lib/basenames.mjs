@@ -313,6 +313,29 @@ export function roomOfSheet(drawn, sheet) {
   return room;
 }
 
+/**
+ * Reserve a lettering plan's carried ink in `room` at `zoom` (#235 stage 2):
+ * every non-place label's stop becomes its rotated box, as the upright box
+ * around the turned text (the bus-stack precedent in roomOfSheet). The drawn
+ * room approximates sheet ink from geometry; the plan owns the exact ink a
+ * carried placement takes on every drawing, so new place placements avoid
+ * planned boxes, not just drawn ones. Place-name stops are skipped: they are
+ * what this placement is deciding. Returns the room.
+ */
+export function roomOfPlan(plan, zoom, room = new Room()) {
+  for (const label of plan?.labels ?? []) {
+    if (label.kind === 'place-name' || label.partOf) continue;
+    const s = (label.stops ?? []).find((x) => x.zoom === zoom);
+    if (!s?.at || !s.room) continue;
+    const [x, y] = toPx(s.at, zoom);
+    const a = ((Number(s.angle) || 0) * Math.PI) / 180;
+    const hx = (Math.abs(Math.cos(a)) * s.room[0] + Math.abs(Math.sin(a)) * s.room[1]) / 2;
+    const hy = (Math.abs(Math.sin(a)) * s.room[0] + Math.abs(Math.cos(a)) * s.room[1]) / 2;
+    room.add([x - hx, y - hy, x + hx, y + hy]);
+  }
+  return room;
+}
+
 // A point `metres` from `at`, along a bearing given as [east, north].
 const movedTo = ([lon, lat], [east, north], metres) => [
   lon + metres * east / (111320 * Math.cos((lat * Math.PI) / 180)),
