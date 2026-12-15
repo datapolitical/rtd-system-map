@@ -171,6 +171,7 @@
 <link rel="modulepreload" href="/js/sheets/view.js" fetchpriority="high">
 <link rel="modulepreload" href="/js/sheets/keepout.js" fetchpriority="high">
 <link rel="modulepreload" href="/js/sheets/zoomin.js" fetchpriority="high">
+<link rel="modulepreload" href="/js/sheets/times.js" fetchpriority="high">
 <!-- Named by style.js and pick.js, so without these they waited for those files to arrive first. -->
 <link rel="modulepreload" href="/js/color.js" fetchpriority="high">
 <!-- meta.json/sheets.json are fetched by main.js as it starts (#587): preloading them
@@ -492,6 +493,14 @@
   #key-close { all: unset; flex: none; width: 36px; height: 36px; margin: -6px -6px 0 0; border-radius: 18px; text-align: center; font-size: 22px; line-height: 36px; color: var(--note); cursor: pointer; touch-action: manipulation; }
   #key-close:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
   #key-panel .key-lede { margin: 2px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--note); }
+  /* The Key's time chooser (#11): the map's lines are drawn for one time, named here and
+     picked here; Live replaces the chosen time while it is on. */
+  #key-panel .key-time-now { margin: 10px 0 0; font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+  #key-times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #key-times button { all: unset; padding: 7px 11px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-touch-callout: none; }
+  #key-times button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+  #key-times button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #key-times button:disabled { opacity: 0.45; cursor: default; }
   #key-panel .key-sec { margin-top: 14px; }
   #key-panel .key-sec h3 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--note); }
   #key-panel .key-sec:first-of-type h3 { color: var(--ink); }
@@ -569,6 +578,8 @@
 <aside id="key-panel" hidden role="region" aria-labelledby="key-panel-title">
   <div class="key-head"><h2 id="key-panel-title">Key</h2><button id="key-close" type="button" aria-label="Close key">&times;</button></div>
   <p class="key-lede">What the marks on the map mean, at the zoom you are looking at. Tap a line, a station or a stop for its routes and times.</p>
+  <p id="key-time-now" class="key-time-now"></p>
+  <div id="key-times" role="group" aria-label="Time of service shown"></div>
   <div id="key-body"></div>
 </aside>
 <div id="live-controls">
