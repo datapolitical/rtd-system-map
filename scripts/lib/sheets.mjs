@@ -1347,6 +1347,30 @@ export function letters(lines, marks, sheet) {
 }
 
 /**
+ * Drop the opening sheet's letter discs that the opening phone view would clip (#114
+ * 21/33). `hubAt` is the hub mark's middle in this sheet's pixels. The opening view
+ * (main.js): zoom `sheet.zoom + 0.25`, centred on the hub's longitude at its latitude
+ * minus 0.035°, lifted north by the search bar (its 44px bar under a 12px top inset,
+ * plus 4px: 60px) at that zoom. The phone is 402x655 (qa/screen's phone viewport).
+ * A disc is dropped when its centre is within its radius, its rim and 2px of the
+ * view's edge, inside or outside it: half a disc at the edge reads as a scrap, and a
+ * disc just outside it is offscreen on a slightly narrower phone anyway.
+ */
+export function dropOpeningEdgeDiscs(discs, hubAt, sheet) {
+  const [hubLon, hubLat] = toLonLat(hubAt, sheet.zoom);
+  const openZoom = sheet.zoom + 0.25;
+  const lift = (60 * 360 * Math.cos((hubLat * Math.PI) / 180)) / (512 * 2 ** openZoom);
+  const home = toPx([hubLon, hubLat - 0.035 + lift], sheet.zoom);
+  const scale = 2 ** (openZoom - sheet.zoom);
+  const halfW = 402 / 2 / scale, halfH = 655 / 2 / scale;
+  const reach = SIZES.letterDisc[sheet.id] + 2.75 + 2;
+  return discs.filter((d) => {
+    const dx = Math.abs(d.at[0] - home[0]), dy = Math.abs(d.at[1] - home[1]);
+    return !(((dx > halfW - reach && dx < halfW + reach) || (dy > halfH - reach && dy < halfH + reach)) && dx < halfW + reach && dy < halfH + reach);
+  });
+}
+
+/**
  * Whether a name in `box` reads as another station's. It does when it is nearer one of the
  * `others` bars than its own; and when it stands level with another bar close by (or in line
  * above or below it) while it is neither with its own: the eye reads a name with the bar it
@@ -5340,7 +5364,20 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   const bus = [...tidy, ...turnsIn.map(({ station, ...street }) => street)];
   // On the whole district a line's letter is under its far end's name, not on the line (names).
   const lettered = sheet.zoom < SIZES.nameFarUntil ? new Set([...farEnds(marks)].filter(([, x]) => x.named).map(([route]) => route)) : new Set();
-  const discs = letters(lines, marks, sheet).filter((d) => !lettered.has(d.route));
+  let discs = letters(lines, marks, sheet).filter((d) => !lettered.has(d.route));
+  // The opening sheet's discs must not sit half off the opening phone's edge (#114 items
+  // 21/33: the W and R discs clipped by the 402px-wide opening view). Principle 4: a label
+  // that can't be tied to its line at a glance is dropped, not nudged. The opening view is
+  // defined in main.js (centre: the hub, 0.035° south, lifted by the search bar's height;
+  // zoom: this sheet's + 0.25) on the 402x655 phone the screen checks use (qa/screen):
+  // a disc whose centre falls within its radius + rim + 2px of that view's edge would be
+  // drawn clipped there, so it is dropped here; the line keeps its other discs.
+  if (sheet.opens) {
+    const hubMark = marks.find((m) => m.hub);
+    if (hubMark) {
+      discs = dropOpeningEdgeDiscs(discs, lerp(hubMark.ends[0], hubMark.ends[1], 0.5), sheet);
+    }
+  }
   const express = expressRoutes(routes);
   const airport = airportRoutes(routes);
   const back = (p) => toLonLat(p, sheet.zoom);
