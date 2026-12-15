@@ -201,9 +201,11 @@ export function wrappedTextSize(text, size, factor, maxEm, lineHeight = 1.2) {
 }
 
 /** A place name's box, centred on its point as the place layer sets it: the size
- * and spacing main.js works out from the drawing and the place's class and rank. */
-export function placeNameBox(p, point, { size, spacing = 0.22 }) {
-  const { width, height } = wrappedTextSize(String(p?.name ?? '').toUpperCase(), size, 0.68 + spacing, 8);
+ * and spacing main.js works out from the drawing and the place's class and rank.
+ * A city or town in capitals; an area (#242) in sentence case across a wider wrap. */
+export function placeNameBox(p, point, { size, spacing = 0.22, upper = true, maxEm = 8 }) {
+  const text = upper ? String(p?.name ?? '').toUpperCase() : String(p?.name ?? '');
+  const { width, height } = wrappedTextSize(text, size, 0.68 + spacing, maxEm);
   return centeredBox(point, width + 4, height);
 }
 
