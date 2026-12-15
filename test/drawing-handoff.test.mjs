@@ -114,12 +114,12 @@ test('repairing an inverted pair moves the old anchor below an interleaved outsi
 });
 
 // A MapLibre stand-in with just what drawingHandoff reaches into.
-function fakeMap(zoom, initial, { moving = true } = {}) {
+function fakeMap(zoom, initial, { moving = true, from = null } = {}) {
   const sets = ['ground', 'sheet', 'routes'];
   const managers = Object.fromEntries(DRAWINGS.flatMap(({ id }) => sets.map((set) => [`${set}-${id}`, {
     used: false, getIds: () => [], getTileByID: () => null, update() {},
   }])));
-  const layers = DRAWINGS.map(({ id }) => ({ id: `rail-${id}`, minzoom: 0, serialize: () => ({}), spec: { id: `rail-${id}`, metadata: { 'rtd:drawing': id } } }));
+  const layers = DRAWINGS.map(({ id }) => ({ id: `rail-${id}`, minzoom: 0, serialize: () => ({}), spec: { id: `rail-${id}`, metadata: { 'rtd:drawing': id, ...(from && id === initial.id ? { 'rtd:from': from } : {}) } } }));
   const handlers = {};
   const queried = { layers: null };
   const style = { tileManagers: managers, _updateSources() {}, queryRenderedFeatures: (geometry, options) => { queried.layers = options?.layers ?? null; return []; } };
@@ -130,7 +130,7 @@ function fakeMap(zoom, initial, { moving = true } = {}) {
   };
   const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false });
   handlers['style.load']();
-  return { managers, style, handoff, queried, update: (z) => style._updateSources({ zoom: z }, []) };
+  return { map, managers, style, handoff, queried, update: (z) => style._updateSources({ zoom: z }, []) };
 }
 
 const sheetUsed = (managers) => DRAWINGS.filter(({ id }) => managers[`sheet-${id}`].used);
@@ -178,4 +178,20 @@ test('a query naming a layer not in the style (rail-0 race) reaches MapLibre wit
   const { style, queried } = fakeMap(first.zoom, first, { moving: false });
   style.queryRenderedFeatures(null, { layers: [`rail-${first.id}`, 'rail-0-missing', 'gone'] });
   assert.deepEqual(queried.layers, [`rail-${first.id}`]);
+});
+
+test('a layer that joins its drawing later keeps its own first zoom inside the band (#578)', () => {
+  // The handoff shows one drawing at a time by rewriting minzoom (0 for the active drawing's
+  // layers, 24 for the rest). A layer whose metadata says it starts at 12.5 within the zoom-12
+  // band (a bus hall's name) must not be shown from 12 just because its drawing is.
+  const { map, update } = fakeMap(12.25, second, { moving: false, from: 12.5 });
+  const label = map.getLayer(`rail-${second.id}`);
+  assert.equal(label.minzoom, 12.5, 'the hall name waits for 12.5');
+  assert.equal(map.getLayer(`rail-${first.id}`).minzoom, 24, 'another drawing stays hidden');
+  // At 12.5 the same layer is at its zoom and shows; a drawing that is not active stays hidden.
+  const at125 = fakeMap(12.5, second, { moving: false, from: 12.5 });
+  assert.equal(at125.map.getLayer(`rail-${second.id}`).minzoom, 12.5);
+  const later = fakeMap(13, third, { moving: false });
+  assert.equal(later.map.getLayer(`rail-${second.id}`).minzoom, 24, 'the drawing below leaves');
+  assert.equal(later.map.getLayer(`rail-${third.id}`).minzoom, 0, 'and the next drawing shows');
 });

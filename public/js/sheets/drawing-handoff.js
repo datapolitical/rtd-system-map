@@ -54,6 +54,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   let active = initial;
   let layers = new Map();
   let hidden = new Set();
+  // A layer's own first zoom inside its band (`rtd:from` in its metadata, style.js): the band's
+  // drawing is shown from its zoom, but a layer may join it later, as a bus hall's name does at
+  // 12.5 on the zoom-12 drawing (#578).
+  const from = new Map();
 
   function show(drawing) {
     active = drawing;
@@ -61,7 +65,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     for (const [id, group] of layers) {
       const visible = id === active.id;
       for (const layer of group) {
-        layer.minzoom = visible ? 0 : 24;
+        layer.minzoom = visible ? (from.get(layer.id) ?? 0) : 24;
         if (!visible) hidden.add(layer.id);
       }
     }
@@ -73,6 +77,8 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       if (drawing === undefined) continue;
       const layer = map.getLayer(spec.id);
       if (!layer) continue;
+      const first = Number(spec.metadata?.['rtd:from']);
+      if (Number.isFinite(first) && first > 0) from.set(spec.id, first);
       if (!layers.has(drawing)) layers.set(drawing, []);
       const group = layers.get(drawing);
       if (group.includes(layer)) continue;

@@ -50,7 +50,9 @@ const SIZE_PROPERTIES = {
 };
 const growsAt = (id) => {
   if (/^(stop|stop-letter|pick-stop|pick-letter|keep-off-stop)$/.test(id)) return 16;
-  if (/^(street-name|bus-street|picked-street|hall-label|group-stop)$/.test(id)) return 14;
+  if (/^(street-name|bus-street|picked-street|group-stop)$/.test(id)) return 14;
+  // A hall's name appears from the zoom-12 drawing, the first that serves 12.5 (HALL_NAME_FROM).
+  if (id === 'hall-label') return 12;
   if (/^(bus-number|bus-stack|picked-number|picked-stack)$/.test(id)) return 12;
 };
 function smoothLayer(layer, nextLayer, drawing, next) {
@@ -148,6 +150,10 @@ export const PART_TIME_DASH = [4, 3];
 export const LIMITED_DASH = [0.1, 2.2];
 export const WIDTH_FLOOR = { 0: 1.6, 1: 1.8, 2: 2, 3: 2.2, 4: 2.6 };
 export const HALL_EDGE = { 0: 0, 1: 0, 2: 1, 3: 1.2, 4: 1.6 };
+// From this zoom a bus station's name stands beside its hall (scripts/lib/sheets.mjs,
+// SIZES.hallNameFrom has it in the zoom-12 drawing): transit centers from 12.5 (DESIGN.md,
+// "By zoom level"), so the page shows the hall's own drawing from there, not from 12.
+export const HALL_NAME_FROM = 12.5;
 // A station mark's sizes, as shares of the rail width: a one-line station's dot is wider than
 // its line by this much, a tick across lines is this share as thick, a hub's tick is this much
 // more, and lines meeting back to back get a fat mark (this share, plus this much).
@@ -947,10 +953,13 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // otherwise keep the name off every side, and the station would lose its name while its own
     // bus is picked. The picked route's numbers below still come first, so its lists keep their
     // room before the name; a plain route list at the hall mouth may give way to the name instead,
-    // which happens only at the three halls and leaves the list set along the rest of its street.
-    if (n >= 3) {
+    // which happens only at the halls and leaves the list set along the rest of its street.
+    // The zoom-12 drawing carries the name from 12.5 (HALL_NAME_FROM), where a transit center
+    // appears: at 12 to 12.4 its hall is drawn but stays unnamed (#578). The handoff rewrites
+    // every band layer's minzoom, so the zoom is also in the layer's metadata (rtd:from).
+    if (n >= 2) {
       const size = sample(NAME_SIZE, sizing) - 2;
-      layer('hall-label', 'symbol', { filter: kind('hall-label'),
+      layer('hall-label', 'symbol', { ...(sheet.zoom < HALL_NAME_FROM ? { minzoom: HALL_NAME_FROM, metadata: { ...(band.metadata ?? {}), 'rtd:from': HALL_NAME_FROM } } : {}), filter: kind('hall-label'),
         layout: { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
           'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 },
         paint: { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 } });
