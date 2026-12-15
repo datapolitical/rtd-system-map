@@ -23,6 +23,7 @@ const THEMES = arg('themes', 'light,dark').split(',');
 const CPU = Number(arg('cpu', 4));
 const PORT = envPort('PORT', 8788);
 const BASE = (arg('url', `http://127.0.0.1:${PORT}`)).replace(/\/$/, '');
+const QUERY = arg('query', ''); const PAGE_URL = BASE + '/' + (QUERY ? '?' + QUERY : '');
 const OUT = path.resolve(arg('out', path.join(HERE, 'return.json')));
 const TRACE_DIR = path.resolve(arg('traces', path.join(HERE, 'traces')));
 const MAPS = {};
@@ -185,7 +186,7 @@ for (const themeName of THEMES) {
     // First visit installs the worker and saves the build's files and tile ranges.
     const first = await ctx.newPage();
     first.on('pageerror', (e) => console.log('FIRST PAGEERROR', e.message));
-    await first.goto(BASE + '/', { waitUntil: 'commit', timeout: 90000 });
+    await first.goto(PAGE_URL, { waitUntil: 'commit', timeout: 90000 });
     await first.waitForFunction(() => window.sheetsReady === true, null, { timeout: 90000, polling: 50 });
     await first.waitForFunction(() => window.sheetsAll === true, null, { timeout: 90000, polling: 50 }).catch(() => {});
     await first.waitForTimeout(3500);
@@ -207,9 +208,11 @@ for (const themeName of THEMES) {
     await cdp.send('Profiler.setSamplingInterval', { interval: 500 });
     const startWall = Date.now();
     await cdp.send('Profiler.start');
-    await page.goto(BASE + '/', { waitUntil: 'commit', timeout: 90000 });
+    await page.goto(PAGE_URL, { waitUntil: 'commit', timeout: 90000 });
     await page.waitForFunction(() => performance.getEntriesByName('rtd:load')[0], null, { timeout: 90000, polling: 25 });
+    await page.screenshot({ path: path.join(HERE, `shot-${theme}-${rep}-atload.png`) }).catch(() => {});
     await page.waitForFunction(() => window.sheetsAll === true, null, { timeout: 30000, polling: 50 }).catch(() => {});
+    await page.screenshot({ path: path.join(HERE, `shot-${theme}-${rep}-settled.png`) }).catch(() => {});
     const { profile } = await cdp.send('Profiler.stop');
     const data = await page.evaluate(() => {
       const nav = performance.getEntriesByType('navigation')[0];

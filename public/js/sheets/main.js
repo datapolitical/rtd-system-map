@@ -305,6 +305,25 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
+// #588 prototype (option b, measure-only, ?defer588): park the nonessential
+// opening ground layers until after the first 'load', then re-add them in
+// their original order. Saves their draw/placement work from the measured
+// window; the first frame momentarily lacks park/water/landmark grounds.
+if (new URLSearchParams(location.search).has('defer588')) {
+  const DEFERRED = ['park', 'landmark', 'landmark-airport', 'water', 'river'];
+  let deferredSpecs = null, deferredBefore = null;
+  map.once('styledata', () => {
+    const layers = map.getStyle()?.layers ?? [];
+    deferredSpecs = DEFERRED.map((id) => layers.find((l) => l.id === id)).filter(Boolean);
+    deferredBefore = layers[layers.findIndex((l) => l.id === 'river') + 1]?.id ?? undefined;
+    for (const id of DEFERRED) if (map.getLayer(id)) map.removeLayer(id);
+  });
+  map.once('load', () => {
+    if (!deferredSpecs) return;
+    for (const spec of deferredSpecs) if (!map.getLayer(spec.id)) map.addLayer(spec, deferredBefore && map.getLayer(deferredBefore) ? deferredBefore : undefined);
+    performance.mark('rtd:deferred-restored');
+  });
+}
 // The chosen time (#11) once the style is in: MapLibre will not take global state before it.
 map.once('load', () => map.setGlobalStateProperty('time', chosenTime));
 // A WebGL context lost mid-session is not the no-WebGL startup failure (#548): the
