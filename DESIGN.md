@@ -2428,7 +2428,7 @@ draws it at its zoom (see "The key"). Nothing in the key is a second drawing.
   at 12.3 every line but the N has one.
 
   **Edge letters** (`public/js/edgeletters.js`, layer `rail-edge-letters`,
-  from the letters' zoom): when the map comes to rest, each rail line on
+  from the letters' zoom): after each move settles, each rail line on
   screen that has no letter drawn gets one, a little in from where it
   enters. Lines and where they run are read from what the map has drawn (the
   rail layer, and the letters drawn by `rail-bullets`), so nothing about the
@@ -2449,12 +2449,17 @@ draws it at its zoom (see "The key"). Nothing in the key is a second drawing.
   from the page, and the map less a full-width band for each of the top and
   bottom ones is where a letter counts, so a line seen only under a card gets
   none and a letter hidden under one does not name its line.
-  It runs once after each move, only over the rail layer (1 to 2 ms at zoom
-  12 on the phone profile), never while the map moves. Why not more
-  letters in the build: a set is shown across a whole zoom, so the spacing
-  runs 270 to 540 px, and a stretch of a line under 300 px or a stub at the
-  edge can fall between two (measured 2026-11-07: 16 of 20 random phone
-  views).
+  It runs on a short debounce after `moveend`, again when the routes source
+  reports its data, and on later frames until the drawing settles, only over
+  the rail layer (1 to 2 ms at zoom 12 on the phone profile); it never waits
+  for the map to go idle, because a slow renderer can draw frame after frame
+  without ever reporting idle. A pass writes only when the letters change,
+  and a letter already placed by this layer names its line, so the passes
+  stop once everything on screen has one. Why not more letters in the
+  build: a set is shown across a whole zoom, so the spacing runs 270 to
+  540 px, and a stretch of a line under 300 px or a stub at the edge can
+  fall between two (measured 2026-11-07: 16 of 20 random phone views;
+  2026-12-15: 20 of 20 in light and 20 of 20 in dark with the edge pass).
 - **Not running** (at the time shown): a hairline in the lightest bus gray,
   with no tag, so the network keeps its shape without claiming service.
 - **Vehicles** (Live): a small rounded arrow pointing where the vehicle is
