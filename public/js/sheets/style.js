@@ -92,20 +92,25 @@ export const OPENING = SHEETS.findIndex((s) => s.opens);
  * put the first view on a threshold where the sheet below drops the full
  * names and line chips, and phones of different sizes could disagree. */
 export const OPENING_ZOOM = SHEETS[OPENING].zoom + 0.25;
-/** Half-width, in zooms, of the line-letter crossfade at a drawing edge (#331): a copy
+/** Half-width, in zooms, of the crossfade at a drawing edge (#331): a copy
  * that exists in only one drawing fades in/out over this span either side of the edge
  * instead of popping at it. Copies present in both drawings (snapped by the build,
  * letterPriors) sit at the same place and crossfade in place. */
 export const LETTER_FADE = 0.5;
+/** Layer bases that crossfade at a drawing edge (#331: line letters in PR #806; bus route
+ * lists and station names likewise) instead of popping at full size in the new band. */
+const FADE_BASES = new Set(['letter', 'letter-chip', 'bus-number', 'bus-stack', 'picked-number', 'picked-stack',
+  'bus-number-homeless', 'bus-stack-homeless', 'name', 'hall-label', 'hall-label-var']);
 export function fadeLetterLayer(layer, drawing, prev, next) {
   const base = layer.id.slice(0, layer.id.lastIndexOf('-'));
-  if (base !== 'letter' && base !== 'letter-chip') return layer;
+  if (!FADE_BASES.has(base)) return layer;
   const parts = [];
   if (prev) parts.push(zoomCurve([[drawing.zoom - LETTER_FADE, 0], [drawing.zoom + LETTER_FADE, 1]]));
   if (next) parts.push(zoomCurve([[next.zoom - LETTER_FADE, 1], [next.zoom + LETTER_FADE, 0]]));
   if (!parts.length) return layer;
-  const opacity = parts.length === 1 ? parts[0] : ['*', ...parts];
-  const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': opacity, 'text-opacity': opacity } };
+  const fade = parts.length === 1 ? parts[0] : ['*', ...parts];
+  const withFade = (prior) => prior === undefined ? fade : ['*', prior, fade];
+  const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': withFade(layer.paint?.['icon-opacity']), 'text-opacity': withFade(layer.paint?.['text-opacity']) } };
   if (prev) result.minzoom = Math.max(prev.zoom, drawing.zoom - LETTER_FADE);
   if (next) result.maxzoom = next.zoom + LETTER_FADE;
   return result;
