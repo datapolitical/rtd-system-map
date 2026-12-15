@@ -1293,8 +1293,8 @@ export function letters(lines, marks, sheet, prior = null) {
         return best;
       }).filter((i) => i >= 0);
       const snap = (i) => {
-        let best = i;
-        for (const a of anchors) if (Math.abs(a - i) * 2 <= every / 2 && Math.abs(a - i) < Math.abs(best - i) && fits(a)) best = a;
+        let best = i, bestD = Infinity;
+        for (const a of anchors) if (Math.abs(a - i) * 2 <= every / 2 && Math.abs(a - i) < bestD && fits(a)) { best = a; bestD = Math.abs(a - i); }
         return best;
       };
       // The first clear spot from each end, so the letter is as near the line's ends (and
