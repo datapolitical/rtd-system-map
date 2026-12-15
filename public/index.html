@@ -683,6 +683,9 @@
     const infl = (o, t) => (t === 0 ? o : t === 2 && typeof DecompressionStream !== 'undefined'
       ? new Response(new Response(o).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : o);
     (window.__pmtilesEarly ??= {});
+    // Sheet tiles before ground tiles: a host allows only a few concurrent fetches, and
+    // the sheet archive is the one the map draws last, so its ranges start first (#510 prototype).
+    paths.sort((a, b) => (a.includes('/sheet-') ? 0 : 1) - (b.includes('/sheet-') ? 0 : 1));
     // Build-time exact ranges (data-ranges, scripts/poster.mjs): opening tile bytes go
     // straight out with no header->directory chain. Unrealised tiles fall back below.
     let stampedRanges = {};
@@ -696,6 +699,19 @@
         return infl(buf, tc ?? 0); // decompress exactly as the discovery chain below does
       });
     }
+    // Warm each opening archive's index (16 KiB header, then root directory) in parallel
+    // with the direct tile ranges above, so tiles MapLibre asks for beyond the stamped
+    // set (overscan, a nearby zoom) resolve in the loader with no serial discovery
+    // after map-made (#510 prototype). Same ranges the loader asks for, so they are reused.
+    (async () => {
+      const files = new Set(Object.values(stampedRanges).map(([file]) => file));
+      await Promise.all([...files].map(async (file) => {
+        const headBuf = await rangeFetch(`/tiles/${file}`, 'bytes=0-16383');
+        if (!headBuf) return;
+        const rootOff = u64(headBuf, 8), rootLen = u64(headBuf, 16);
+        if (rootLen > 0) await rangeFetch(`/tiles/${file}`, `bytes=${rootOff}-${rootOff + rootLen - 1}`);
+      })).catch(() => {});
+    })();
     (async () => {
       let archives = [];
       try { archives = JSON.parse(poster.dataset.archives || '[]'); } catch { archives = []; }
