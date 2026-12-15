@@ -14,7 +14,7 @@ const asked = (page) => refs(page).map((ref) => new URL(ref, `http://site/${page
 // Without it these checks skip, loudly, instead of failing.
 
 test('the sheet map is the only deployed application; old Classic links redirect to it', () => {
-  assert.ok(asked('').includes('/js/sheets/main.js'), 'the front page runs the sheets');
+  assert.ok(asked('').includes('/js/sheets/first.js'), 'the front page runs the sheets (the first-frame bundle, #587)');
   assert.ok(!asked('').some((p) => p.startsWith('/classic')), 'and does not link to the classic map');
   assert.ok(!fs.existsSync(path.join(PUBLIC, 'classic')), 'Classic is not deployed');
   for (const name of ['main.js', 'network.js', 'select.js', 'legend.js', 'search.js']) {
@@ -72,13 +72,13 @@ test('the front page asks at once for what its opening view needs, and only that
   const loadedAt = Math.max(band.minzoom, Math.min(band.maxzoom, Math.floor(opening.zoom)));
   assert.equal(early[`sheet-${SHEETS[OPENING].id}`], loadedAt, 'the opening drawing\'s tiles, at the zoom the map loads them');
   assert.equal(early.ground, Math.floor(SHEETS[OPENING].zoom), 'the ground\'s tiles at the opening zoom');
-  // Every module the page's script imports statically, so none waits for the one that names it.
-  // Modules main.js loads dynamically after sheetsready (load speed) are deliberately not
-  // preloaded; test/load-speed.test.mjs holds that list.
-  const main = fs.readFileSync(path.join(PUBLIC, 'js/sheets/main.js'), 'utf8');
-  for (const [, from] of main.matchAll(/^import .* from '([^']+)';$/gm)) {
-    assert.ok(preloads.includes(new URL(from, 'http://site/js/sheets/').pathname), `${from} is preloaded`);
-  }
+  // Every module the page's script imports statically is in the first-frame bundle
+  // (js/sheets/first.js, #587: scripts/bundle-first.mjs), so none waits for the one that
+  // names it. The bundle is checked fresh against the sources by scripts/publish-check.mjs
+  // and by test/load-speed.test.mjs. Modules main.js loads dynamically after sheetsready
+  // (load speed) are in neither the bundle nor the preloads; that lists holds them.
+  assert.ok(preloads.includes('/js/sheets/first.js'), 'the first-frame bundle is preloaded');
+  assert.ok(preloads.includes('/vendor/maplibre-gl.mjs'), 'maplibre is preloaded beside it');
 });
 
 test('the sheets\' style is a valid MapLibre style in both themes, every sheet\'s sizes filled in (#152)', async () => {
