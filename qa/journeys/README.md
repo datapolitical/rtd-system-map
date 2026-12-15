@@ -56,11 +56,28 @@ Two deliberate deviations from the plan comment, both forced by that rule:
 - **V3** in the plan mapped buses at the hub "through `meta.families`".
   `meta.json` is build output, so instead V3 lists the GTFS route names
   serving stops within 250 m — the feed's own truth, ungrouped.
-- **P5** (which route serves a named street) is **skipped**, honestly:
-  GTFS shapes do not name streets, and the only street geometry in the repo
-  is the build's. It needs a street source independent of the build before
-  it can be graded. The generator reports it in `skipped` with that reason
-  rather than inventing an expected answer.
+- **P5** (which route serves a named street) is **skipped**, honestly, for
+  two exact reasons (rechecked 2026-12-15; this is the blocker recorded on
+  #333):
+  1. *No independent street geometry for the answer key.* GTFS shapes do
+     not name streets, and the only named-street geometry in the repo is
+     the build's own (`scripts/lib/streets.mjs`). Grading against it would
+     let a build bug be its own expected answer, breaking the independence
+     rule above. It needs a street source fetched independently — e.g.
+     OpenStreetMap named ways, fetched directly by `answer-key.mjs` the
+     way facilities are fetched from ArcGIS — plus a stated tolerance for
+     "a shape serves this street".
+  2. *No rider surface answers the whole-street question.* Tapping a drawn
+     street gives the routes on that stretch only ("Routes on this
+     street", `public/js/sheets/pick.js`); nothing lists every route on a
+     whole named street (e.g. all of Colfax, end to end). A whole-street
+     expected list therefore cannot be graded against the segment answer
+     a rider can actually read — the same mismatch Run 6/R2 recorded for
+     the 2 km circle vs the phone view. P5 must be re-anchored to one
+     named stretch (a place on the street, as P1/P3 are anchored to a
+     stop) before a driver can be built.
+  The generator reports it in `skipped` with that reason rather than
+  inventing an expected answer.
 
 ## Use
 
