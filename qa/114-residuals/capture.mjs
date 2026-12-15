@@ -58,7 +58,7 @@ for (const theme of ['light', 'dark']) {
 for (const z of [9.5, 9.75]) for (const theme of ['light', 'dark']) shot(`downtown-z${String(z).replace('.', '_')}`, theme, 390, 844, DENVER[0], DENVER[1], z);
 // Residual 46: E/T chips under the Key at z10.5, both phone widths.
 shot('downtown-z10_5', 'light', 390, 844, DENVER[0], DENVER[1], 10.5);
-shot('downtown-z10_5', 'light', 402, 655, DENVER[0], DENVER[1], 10.5);
+shot('downtown-z10_5-402', 'light', 402, 655, DENVER[0], DENVER[1], 10.5);
 shot('downtown-z10_5', 'dark', 390, 844, DENVER[0], DENVER[1], 10.5);
 
 const phone = { ...devices['iPhone 14'] };

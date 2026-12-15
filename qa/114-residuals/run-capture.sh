@@ -7,6 +7,8 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 # Reuse the unpacked live-build data/tiles; build only if absent.
 bash scripts/job-prepare.sh
+# Unit tests first: the filter/style changes must not break the existing suite.
+npm test
 # Recut the loose tile folders to this branch's drawing zooms (the copied
 # index.html keeps its old archive stamp, so captures read ?tiles=loose). If the
 # smooth-zoom drawings are absent, redraw the sheets from the data first.
@@ -19,4 +21,4 @@ node qa/114-residuals/capture.mjs
 # The Mac command runner does not auto-commit; commit the PNGs/manifest so mini
 # can pull the branch. One-off identity so no worktree config is written.
 git add -A qa/114-residuals
-git -c user.name="mac-job" -c user.email="mac-job@localhost" commit -q -m "Refs #114: before captures (19/40/41/46)" || true
+git -c user.name="mac-job" -c user.email="mac-job@localhost" commit -q -m "Refs #114: captures (19/40/41/46)" || true
