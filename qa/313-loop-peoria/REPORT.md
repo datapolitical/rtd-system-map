@@ -1,5 +1,11 @@
 # Issue #313 verification — future Downtown Loop–Peoria light rail
 
+> **2026-12-15 refresh:** see [REPORT-2026-12-15.md](REPORT-2026-12-15.md)
+> (files prefixed `2026-12-15-`). Conclusion unchanged: still no published
+> Downtown Loop–Peoria / H service in RTD's final January 2027 changes or
+> the live GTFS feed (same SHA-256), nothing to draw, keep-or-close is
+> Chris's call. The 2026-12-14 text below is the prior checkpoint.
+
 Date: 2026-12-14. Branch: `jobs/881`. Verification only: no production code
 or map data was changed, and no build was run. The current data is the
 2026-12-12 live build already in `public/data/`.

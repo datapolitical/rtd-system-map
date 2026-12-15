@@ -13,7 +13,11 @@ const same = (a, b) => Math.abs(a - b) < 1e-3;
 /** The records of a pin's view (its camera and theme). */
 export function recordsOfPin(pin, records) {
   const v = pin.view;
-  return records.filter((r) => r.theme === (v.theme ?? 'dark') && r.camera?.requested && same(r.camera.requested.zoom, v.zoom) && same(r.camera.requested.lat, v.lat) && same(r.camera.requested.lon, v.lon));
+  const at = (zoom) => records.filter((r) => r.theme === (v.theme ?? 'dark') && r.camera?.requested && same(r.camera.requested.zoom, zoom) && same(r.camera.requested.lat, v.lat) && same(r.camera.requested.lon, v.lon));
+  const out = at(v.zoom);
+  // A neighbouring-zoom pin (label-jump) is judged on both of its cameras.
+  if (pin.pair) for (const r of at(pin.pair.zoom)) if (!out.includes(r)) out.push(r);
+  return out;
 }
 
 /** Does a finding of the pin's kind belong to one of the pin's targets? Returns the target it names, or null. */

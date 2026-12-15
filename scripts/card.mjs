@@ -7,6 +7,7 @@
 //
 // scripts/poster-build.mjs runs it on the site it serves from public/, after the icons.
 import { chromium } from '@playwright/test';
+import { chromiumArgs } from './lib/browser-args.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -148,7 +149,7 @@ export async function writeCard(site = siteArg, { out = OUT, preview = PREVIEW }
 
   await mkdir(out, { recursive: true });
   if (preview) await mkdir(preview, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: chromiumArgs() });
   try {
     const cardMap = await still(browser, site, hub, { width: 712, height: 520, zoom: 12.1, theme: 'light' });
     const slideMap = await still(browser, site, hub, { width: 660, height: 640, zoom: 12.35, theme: 'dark' });

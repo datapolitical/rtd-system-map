@@ -154,8 +154,14 @@ runs or the committed #590/#591/#592/#593 evidence supersede its original
 ```sh
 npm run check:operate            # validate the matrix and catalogue
 npm run check:operate -- --write # rewrite COVERAGE.md and COMMANDS.md
+scripts/regen-coverage.sh        # rewrite, then validate, after merging main
 npm test                         # the registry and operate tests
 ```
+
+After merging `main`, run `scripts/regen-coverage.sh` and commit both pages.
+The script rewrites them whole, so it also repairs conflict markers or the
+duplicate fingerprint line a union merge leaves behind. Never add
+`merge=union` for `COVERAGE.md`: `check:operate` rejects the duplicate line.
 
 The validator refuses a command naming a missing npm script or file, a rule
 in no category, an A-K group naming no registry rule, a gap with no rider

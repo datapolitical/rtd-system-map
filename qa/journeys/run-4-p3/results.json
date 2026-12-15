@@ -1,0 +1,127 @@
+{
+ "meta": {
+  "runId": "2026-12-15T06-59-16-109Z",
+  "seed": "333",
+  "theme": "light",
+  "base": "http://127.0.0.1:8788",
+  "atSim": "2026-12-15T17:07:00.000Z",
+  "mapBuilt": "2026-12-14T19:45:13.767Z",
+  "feedVersion": "Sep26-37484-25-26-20261211-135420",
+  "feedSha256": "f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3"
+ },
+ "results": [
+  {
+   "taskId": "P3",
+   "personaLabel": "Occasional trip planner",
+   "prompt": "Near Sheridan Blvd & W 35th Ave: is there a bus or train every 15 minutes or better at weekday noon? At 9 pm? Answer yes or no for each.",
+   "finishLine": "Yes/no for 15-min-or-better service at noon and at 9 pm.",
+   "verdict": "right",
+   "reason": null,
+   "answer": {
+    "noon": false,
+    "evening": false
+   },
+   "expected": {
+    "noon": false,
+    "evening": false
+   },
+   "detail": {
+    "verdict": "right",
+    "taskId": "P3",
+    "kind": "composite",
+    "severity": null,
+    "parts": [
+     {
+      "from": "noon",
+      "kind": "yes-no",
+      "verdict": "right",
+      "detail": null
+     },
+     {
+      "from": "evening",
+      "kind": "yes-no",
+      "verdict": "right",
+      "detail": null
+     }
+    ],
+    "expected": {
+     "noon": false,
+     "evening": false
+    },
+    "got": {
+     "noon": false,
+     "evening": false
+    }
+   },
+   "severity": null,
+   "notes": [
+    "noon: 51=30 min (51: every 30 min (Weekdays, 9am to 3pm))",
+    "9 pm: 51=43 min (51: every 43 min (Weekdays, 7 to 10pm))",
+    "each route was opened by search and read from its week panel; the panel is route-wide, the key measures at this stop in a one-hour window, so a route that runs less often here (or changes rate inside a window) could differ"
+   ],
+   "trace": [
+    {
+     "n": 1,
+     "action": "open the map",
+     "note": "390x844, light, clock held at 2026-12-15T17:07:00.000Z",
+     "screenshot": "shots/P3-s01-open.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 4888,
+     "walkthrough": {
+      "willTry": "start from the whole map",
+      "willNotice": "the map with search on top",
+      "willAssociate": "search is how a rider names a place/route",
+      "willSeeProgress": "the map is drawn",
+      "thinkAloud": "I just opened the map."
+     }
+    },
+    {
+     "n": 2,
+     "action": "search “16468”",
+     "note": "chose “Sheridan Blvd & W 35th Ave, Stop 16468, Northbound”",
+     "screenshot": "shots/P3-s02-search.png",
+     "url": "http://127.0.0.1:8788/?theme=light",
+     "elapsedMs": 11168,
+     "walkthrough": {
+      "willTry": "look for stop 16468 to see whether service comes every 15 minutes at noon and at 9 pm",
+      "willNotice": "the search box at the top (“Search routes, stations, stops”)",
+      "willAssociate": "the result whose words match what was typed",
+      "willSeeProgress": "a results list opens under the box",
+      "thinkAloud": "I'll search for stop 16468."
+     }
+    },
+    {
+     "n": 3,
+     "action": "read the stop card: which routes serve this stop",
+     "note": "routes: 51",
+     "screenshot": "shots/P3-s03-card.png",
+     "url": "http://127.0.0.1:8788/?theme=light#16.5/39.766260/-105.053140",
+     "elapsedMs": 23099,
+     "walkthrough": {
+      "willTry": "list the routes at this stop",
+      "willNotice": "the stop card's route chips and departure rows",
+      "willAssociate": "each chip or row is one route serving here",
+      "willSeeProgress": "the routes are listed",
+      "thinkAloud": "Which buses and trains stop here?"
+     }
+    },
+    {
+     "n": 4,
+     "action": "read route 51's week panel: noon and 9 pm",
+     "note": "headline: Every 30 min weekdays, 9am to 3pm; rows: Weekdays, 6 to 9am: Every 30 min; Weekdays, 3 to 6pm: Every 30 min; Weekdays, 7 to 10pm: Every 43 min; Saturday, 9am to 3pm: Every 30 min; Sunday, 9am to 3pm: Every 30 min → noon every 30 min (Weekdays, 9am to 3pm), 9 pm every 43 min (Weekdays, 7 to 10pm)",
+     "screenshot": "shots/P3-s04-panel.png",
+     "url": "http://127.0.0.1:8788/?theme=light#10.33/39.7215/-105.0312/bus/51",
+     "elapsedMs": 25774,
+     "walkthrough": {
+      "willTry": "read how often 51 runs at noon and at 9 pm",
+      "willNotice": "the “Times through the week” rows under the route card",
+      "willAssociate": "each row names its day and hours, then its frequency",
+      "willSeeProgress": "noon and 9 pm each fall in a row",
+      "thinkAloud": "At midday? In the evening?"
+     }
+    }
+   ],
+   "seconds": 26
+  }
+ ]
+}

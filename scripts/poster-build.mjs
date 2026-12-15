@@ -5,8 +5,11 @@
 //
 //   node scripts/poster-build.mjs
 //
-// A browser that won't install or start leaves the build as it is: the page then falls back
-// to its defaults and shows "Loading…" on plain ground.
+// A browser that won't install or start is a FAILED build (exit 1): swallowing
+// it used to leave empty {} stamps in #poster on CI while the build reported
+// success, so the live page fell back to "Loading…" on plain ground. Principle 1
+// ("Nothing a rider acts on is wrong", docs/principles.md): a silent empty stamp
+// is wrong data shipped as if it were evidence.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -61,18 +64,24 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const site = `http://127.0.0.1:${server.address().port}/`;
 
 let done = false;
+let failed = false;
 try {
-  if (!(await run('npx', ['playwright', 'install', 'chromium', '--only-shell']))) console.log('poster: the browser did not install');
-  else done = await run(process.execPath, [fileURLToPath(new URL('poster.mjs', import.meta.url)), site]);
+  // Install is best-effort (CI images may already carry Chromium); the recording
+  // itself is not: if poster.mjs fails, this build fails.
+  if (!process.env.POSTER_SKIP_BROWSER_INSTALL && !(await run('npx', ['playwright', 'install', 'chromium', '--only-shell']))) console.log('poster: browser install failed; trying the recording anyway (a preinstalled browser may still work)');
+  done = await run(process.execPath, [fileURLToPath(new URL('poster.mjs', import.meta.url)), site]);
+  if (!done) failed = true;
+  const step = async (label, args) => { if (done && !(await run(process.execPath, args))) { console.log(`poster: ${label}`); failed = true; } };
   // The loading sketch, from the opening view just recorded and the rail lines (scripts/sketch.mjs).
-  if (done && !(await run(process.execPath, [fileURLToPath(new URL('sketch.mjs', import.meta.url))]))) console.log('poster: the loading sketch was not written; run node scripts/sketch.mjs');
+  await step('the loading sketch was not written; run node scripts/sketch.mjs', [fileURLToPath(new URL('sketch.mjs', import.meta.url))]);
   // The sharing image, from the same build (scripts/og-image.mjs).
-  if (done && !(await run(process.execPath, [fileURLToPath(new URL('og-image.mjs', import.meta.url)), site]))) console.log('poster: the sharing image was not taken; public/og.png is as it was');
+  await step('the sharing image was not taken; public/og.png is as it was', [fileURLToPath(new URL('og-image.mjs', import.meta.url)), site]);
   // The icons, cropped from the same build (scripts/icons.mjs).
-  if (done && !(await run(process.execPath, [fileURLToPath(new URL('icons.mjs', import.meta.url)), site]))) console.log('poster: the icons were not taken; public/icons is as it was');
+  await step('the icons were not taken; public/icons is as it was', [fileURLToPath(new URL('icons.mjs', import.meta.url)), site]);
   // The printable card and the slide, from the same build (scripts/card.mjs, #188).
-  if (done && !(await run(process.execPath, [fileURLToPath(new URL('card.mjs', import.meta.url)), site]))) console.log('poster: the card and slide were not made; public/share is as it was');
+  await step('the card and slide were not made; public/share is as it was', [fileURLToPath(new URL('card.mjs', import.meta.url)), site]);
 } finally {
   server.close();
 }
-console.log(done ? 'poster: opening view recorded from this build' : 'poster: opening view not recorded from this build; the page shows "Loading…" on plain ground until a build records it');
+console.log(done && !failed ? 'poster: opening view recorded from this build' : 'poster: FAILED - opening view not recorded from this build');
+process.exit(done && !failed ? 0 : 1);

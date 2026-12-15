@@ -565,6 +565,27 @@
       "target": "bus numbers turned on the downtown grid",
       "status": "open",
       "note": "Downtown at 12.85: the route numbers are set along the lines and several read at a steep angle."
+    },
+    {
+      "id": "p16-name-jump-12",
+      "found": "2026-12-14",
+      "by": "PR #281 residue / #159, measured on the saved pins records",
+      "kind": "label-jump",
+      "drawing": 2,
+      "view": {
+        "zoom": 12,
+        "lat": 39.7543,
+        "lon": -105.0018,
+        "theme": "dark",
+        "viewport": "phone"
+      },
+      "pair": { "zoom": 11.9 },
+      "target": "a station name moving across its mark between neighbouring zooms",
+      "targets": [
+        "Union Station"
+      ],
+      "status": "open",
+      "note": "Across the z11.9 to z12 handover Union Station's name flips from the right of its mark to the left: its offset from the anchor changes by 149 px (the next largest name change is 44 px). The z11.9 record is pin-p06-11.9 and the z12 record is pin-p08-GC in qa/screen/fixtures/pins-records.json.gz."
     }
   ],
   "shots": [

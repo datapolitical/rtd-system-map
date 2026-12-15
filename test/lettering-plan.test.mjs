@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { boxesOverlap, carryFaults, chooseNameSides, corners, droppedLabels, letteringPlan, overlapFaults, planFaults, planReport, Room, sideFaults } from '../scripts/lib/lettering-plan.mjs';
+import { boxesOverlap, carryFaults, chooseLabelSides, chooseNameSides, corners, droppedLabels, letteringPlan, overlapFaults, planFaults, planReport, Room, sideFaults } from '../scripts/lib/lettering-plan.mjs';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 
 const DATA = fileURLToPath(new URL('../public/data/', import.meta.url));
@@ -178,6 +178,42 @@ test('one side is chosen for a station name from every drawing it appears on', (
   assert.equal(sides.get('7 0'), 'left', 'the clear side across both drawings wins over the closer one clear on only one');
 });
 
+test('route lists and street names choose one side from every drawing they appear on', () => {
+  const opt = (kind, text, mid, side, feasible) => ({ kind, text, mid, side, feasible });
+  // The same list at the same ground place on both drawings (mids are each drawing's
+  // own pixels, so zoom 14's are four times zoom 12's for the same place).
+  const drawings = [
+    { zoom: 12, labels: [opt('route-list', '1, 20', [100, 100], 1, [1, -1]), opt('street-name', 'Test St', [300, 100], 1, [1, -1])] },
+    { zoom: 14, labels: [opt('route-list', '1,\n20', [400, 400], -1, [-1]), opt('street-name', 'Test St', [1200, 400], -1, [1, -1])] },
+  ];
+  const entries = chooseLabelSides(drawings);
+  const lists = entries.filter((e) => e.kind === 'route-list');
+  assert.equal(lists.length, 2, 'the list is linked across the drawings despite its rows');
+  assert.ok(lists.every((e) => e.side === -1), 'below, the only side the closer drawing can set, is chosen for the whole life');
+  assert.deepEqual(lists[0].at, [100, 100], 'entries sit in reference-zoom pixels');
+  const streets = entries.filter((e) => e.kind === 'street-name');
+  assert.ok(streets.every((e) => e.side === 1), 'with both sides clear everywhere, above wins the tie');
+  // A copy too far from the last drawing's is its own lineage, with its own choice.
+  const far = chooseLabelSides([
+    { zoom: 12, labels: [opt('route-list', '1', [0, 0], 1, [1])] },
+    { zoom: 14, labels: [opt('route-list', '1', [4000, 0], -1, [-1])] },
+  ]);
+  assert.deepEqual(far.map((e) => e.side), [1, -1], 'distant copies do not force one side on each other');
+});
+
+test('a route list records its side, and a side change without its reason is caught', () => {
+  const plan = letteringPlan(sheets([list([-100, 0], [100, 0], '1, 20', '1 20'), list([-100, 200], [100, 200], '37', '37', { side: -1 })], [list([-100, 0], [100, 0], '1, 20', '1 20')]), { carry: true });
+  const above = plan.labels.find((l) => l.kind === 'route-list' && l.text === '1, 20');
+  assert.ok(above.stops.every((s) => s.side === 'above'), 'a list with no side property sits above its street');
+  const below = plan.labels.find((l) => l.kind === 'route-list' && l.text === '37');
+  assert.ok(below.stops.every((s) => s.side === 'below'), 'a list set below its street records below');
+  assert.equal(sideFaults(plan).length, 0);
+  above.stops[above.stops.length - 1].side = 'below';
+  assert.deepEqual(sideFaults(plan), [{ kind: 'side', id: above.id, zoom: 14, from: 'above', to: 'below' }], 'an unexplained list side change is caught');
+  above.stops[above.stops.length - 1].sideWhy = 'the side chosen across zooms (above) is not clear here; placed below';
+  assert.equal(sideFaults(plan).length, 0, 'with its reason recorded, the change is no fault');
+});
+
 test('a chosen side that cannot be set on one drawing is reported with its own reason', () => {
   const first = name(7, '0.0', 'Union Station', [0, 0]);
   const second = name(7, '0.0', 'Union Station', [0, 0]);
@@ -342,6 +378,20 @@ test('a merged route list hands over to a nearby detailed list instead of duplic
   assert.equal(child.text, '0');
   assert.match(child.stops[0].why, /handover/);
   assert.equal(carryFaults(plan).length, 0);
+});
+
+test('a handover list blocked by a list already placed slides along its street instead of vanishing', () => {
+  const plan = letteringPlan(sheets(
+    [list([-100, 0], [100, 0], '1', '1')],
+    [list([-100, 0], [100, 0], '0', '0'), list([-100, 0], [100, 0], '1, 37', '1 37')],
+  ), { carry: true });
+  const old = plan.labels.find((l) => l.kind === 'route-list' && l.text === '1');
+  const child = plan.labels.find((l) => l.parent === old.id);
+  assert.ok(child, 'the detailed list takes over from the trunk');
+  assert.equal(child.text, '1, 37');
+  assert.match(child.stops[0].why, /handover: a more detailed route list replaces it at zoom 14/);
+  assert.match(child.stops[0].why, /moved along its alignment to clear the overlap/, 'the blocked handover records its slide');
+  assert.equal(carryFaults(plan).length, 0, 'the trunk has its successor and nothing is lost unexplained');
 });
 
 test('a handover reason belongs only to the stop where the handover happens', () => {

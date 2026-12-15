@@ -1,0 +1,43 @@
+feed_info/other check date run 2026-12-15
+loop ids ['22356', '22357', '22367', '22368', '23046', '23047', '23055', '23056', '34114', '34115', '34116', '34117', '35266']
+peoria ids ['34471', '34472', '34495', '34496', '34497', '34499', '34502', '34738', '34739', '34744', '34745', '34746', '34751']
+
+== 20261215 ==
+LOOP:
+  FreeRide (FREE, type 3): ['16th Street & California St', '16th Street & Stout St']
+  light-rail(type0) routes: none
+PEORIA:
+  121 (121, type 3): ['Peoria Station Gate D', 'Peoria Station Gate F']
+  153 (153, type 3): ['Peoria Station Gate G']
+  37 (37, type 3): ['Peoria Station Gate B', 'Peoria Station Gate H']
+  45 (45, type 3): ['Peoria Station Gate C']
+  A (A, type 2): ['Peoria Station Track 1', 'Peoria Station Track 2']
+  R (107R, type 0): ['Peoria Station']
+  light-rail(type0) routes: ['R']
+
+== 20270103 ==
+LOOP:
+  FreeRide (FREE, type 3): ['16th Street & California St', '16th Street & Stout St']
+  light-rail(type0) routes: none
+PEORIA:
+  121 (121, type 3): ['Peoria Station Gate D', 'Peoria Station Gate F']
+  153 (153, type 3): ['Peoria Station Gate G']
+  45 (45, type 3): ['Peoria Station Gate C']
+  A (A, type 2): ['Peoria Station Track 1', 'Peoria Station Track 2']
+  R (107R, type 0): ['Peoria Station']
+  light-rail(type0) routes: ['R']
+
+== 20270104 ==
+LOOP:
+  FreeRide (FREE, type 3): ['16th Street & California St', '16th Street & Stout St']
+  light-rail(type0) routes: none
+PEORIA:
+  121 (121, type 3): ['Peoria Station Gate D', 'Peoria Station Gate F']
+  153 (153, type 3): ['Peoria Station Gate G']
+  37 (37, type 3): ['Peoria Station Gate B', 'Peoria Station Gate H']
+  45 (45, type 3): ['Peoria Station Gate C']
+  A (A, type 2): ['Peoria Station Track 1', 'Peoria Station Track 2']
+  R (107R, type 0): ['Peoria Station']
+  light-rail(type0) routes: ['R']
+
+H in routes.txt? False

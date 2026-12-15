@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: the catalogue and matrix are internally consistent
+ok 1 - the catalogue and matrix are internally consistent
+  ---
+  duration_ms: 1.037833
+  type: 'test'
+  ...
+# Subtest: every registry rule is in exactly one starting category
+ok 2 - every registry rule is in exactly one starting category
+  ---
+  duration_ms: 0.201292
+  type: 'test'
+  ...
+# Subtest: categoryOf is total and stable for every rule
+ok 3 - categoryOf is total and stable for every rule
+  ---
+  duration_ms: 0.121416
+  type: 'test'
+  ...
+# Subtest: every A-K group names real registry rules
+ok 4 - every A-K group names real registry rules
+  ---
+  duration_ms: 0.12775
+  type: 'test'
+  ...
+# Subtest: every named gap carries a rider consequence, a why, and a tracker or its reason
+ok 5 - every named gap carries a rider consequence, a why, and a tracker or its reason
+  ---
+  duration_ms: 0.071292
+  type: 'test'
+  ...
+# Subtest: every catalogued command exists in package.json and matches its text
+ok 6 - every catalogued command exists in package.json and matches its text
+  ---
+  duration_ms: 2.916334
+  type: 'test'
+  ...
+# Subtest: the committed pages are the ones the code renders
+ok 7 - the committed pages are the ones the code renders
+  ---
+  duration_ms: 1.608875
+  type: 'test'
+  ...
+# Subtest: the evidence behind the counts is present
+ok 8 - the evidence behind the counts is present
+  ---
+  duration_ms: 0.079458
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66.742458

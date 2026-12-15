@@ -7,6 +7,10 @@
 # tiles/poster from RTD's current data via build:data).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# A branch merged from main can carry a stale or conflicted generated coverage
+# page. Regenerate it before anything reuses this checkout, so checks and the
+# job's own commit see a valid page instead of a fingerprint duplicate.
+bash scripts/regen-coverage.sh
 if [ -f public/data/directory.json ] && ls public/tiles/*.pmtiles >/dev/null 2>&1; then
   echo "job-prepare: built data present (public/data/directory.json, public/tiles) — reusing"
   exit 0

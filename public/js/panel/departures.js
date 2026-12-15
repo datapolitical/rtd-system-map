@@ -81,8 +81,10 @@ const LIVE_NEAR = 90;
  *
  * Returns `{ rows, known, ends, live }`: `ends` says trips only end at these stops; `live` that
  * at least one time shown is a prediction; `rows` are `[{ route, name, headsign, times: [{ minutes,
- * clock, in, live }] }]`, one per route and destination, soonest first, each with its next `each`
- * departures within `within` minutes; `known` is false when the date is outside the timetable.
+ * scheduled, trip, clock, in, live }] }]` (`scheduled` the timetable minutes the time replaces,
+ * `trip` its trip when predictions were matched, for a vehicle's lateness, #13), one per route
+ * and destination, soonest first, each with its next `each` departures within `within` minutes;
+ * `known` is false when the date is outside the timetable.
  * `first(route)` puts some routes ahead (a station's trains before its buses).
  * `only(route)` restricts a picked line's card without changing trip matching or service dates.
  */
@@ -123,7 +125,7 @@ export function upcoming(records, index, now, { each = 2, within = 180, first = 
           if (at < (predicted ? here - 0.5 : now.minutes) || at > now.minutes + within) continue;
           const key = `${name}|${headsign}`;
           const row = rows.get(key) ?? rows.set(key, { route, name, headsign, times: [] }).get(key);
-          row.times.push({ at, live: predicted });
+          row.times.push({ at, live: predicted, scheduled, trip: trips ? String(live.id(trips[i])) : null });
         }
       }
     });
@@ -135,7 +137,7 @@ export function upcoming(records, index, now, { each = 2, within = 180, first = 
     // row runs right now, stated rather than left for the rider to subtract (#333). A live
     // pair's gap is a prediction's, not the timetable's, so it says nothing.
     const gap = times.length > 1 && !times[0].live && !times[1].live ? Math.round(times[1].at - times[0].at) : null;
-    return { ...row, every: gap > 0 && gap <= 240 ? gap : null, times: times.map((t) => ({ minutes: t.at, clock: clock(Math.floor(t.at)), in: Math.max(0, Math.round(t.at - here)), live: t.live })) };
+    return { ...row, every: gap > 0 && gap <= 240 ? gap : null, times: times.map((t) => ({ minutes: t.at, scheduled: t.scheduled, trip: t.trip ?? null, clock: clock(Math.floor(t.at)), in: Math.max(0, Math.round(t.at - here)), live: t.live })) };
   });
   list.sort((a, b) => Number(first(b.route)) - Number(first(a.route)) || a.times[0].minutes - b.times[0].minutes || String(a.name).localeCompare(String(b.name), 'en', { numeric: true }));
   return { rows: list, known: true, ends, live: list.some((row) => row.times.some((t) => t.live)) };
@@ -143,6 +145,54 @@ export function upcoming(records, index, now, { each = 2, within = 180, first = 
 
 /** A time as a row shows it: a prediction as minutes from now ("4 min", "Now"), a scheduled time as the clock ("9:41pm"). */
 export const timeText = (t) => (!t.live ? t.clock : t.in < 1 ? 'Now' : t.in < 60 ? `${t.in} min` : t.clock);
+
+/**
+ * The last trip still to come from these stops today (#333, C3): "What time is the last trip
+ * tonight from here?" The next-departures rows stop three hours out, so this reads the whole
+ * service day instead: today's trips, and last night's that run past midnight, the latest one.
+ * `records`, `index` and `now` are `upcoming`'s. Returns `{ known, none, minutes, clock,
+ * afterMidnight, route, name, headsign }`: `known` false when the date is outside the
+ * timetable, `none` true when nothing is left today.
+ */
+export function lastTripTonight(records, index, now) {
+  const today = servicesOn(index, now.date);
+  const yesterday = servicesOn(index, addDays(now.date, -1));
+  if (!today && !yesterday) return { known: false, none: true };
+  let best = null;
+  for (const record of records ?? []) {
+    for (const [pattern, gaps] of record?.d ?? []) {
+      const [route, name, headsign, service] = index.patterns[pattern] ?? [];
+      if (route === undefined) continue;
+      for (const [runs, shift] of [[today?.has(service), 0], [yesterday?.has(service), -1440]]) {
+        if (!runs) continue;
+        let t = 0;
+        for (const gap of gaps) {
+          t += gap;
+          const minutes = t + shift;
+          if (minutes < now.minutes) continue;
+          // Yesterday's service is today's small hours, and today's trip past 24:00 is tomorrow's.
+          if (!best || minutes > best.minutes) best = { minutes, route, name, headsign, afterMidnight: shift < 0 || t >= 1440 };
+        }
+      }
+    }
+  }
+  if (!best) return { known: true, none: true };
+  return { known: true, none: false, ...best, clock: clock(best.minutes) };
+}
+
+/** The last trip as a card line, or '' when the timetable does not cover today. */
+export function lastTripHtml(last) {
+  if (!last || !last.known) return '';
+  if (last.none) return '<p class="last-trip">Last trip tonight: none left today.</p>';
+  return `<p class="last-trip">Last trip tonight: <b>${esc(last.name)}</b> to ${esc(last.headsign)}, ${esc(last.clock)}${last.afterMidnight ? ' (after midnight)' : ''}</p>`;
+}
+
+/** The last trip as a screen reader hears it. */
+export function lastTripSaid(last) {
+  if (!last || !last.known) return '';
+  if (last.none) return 'Last trip tonight: no trips left today';
+  return `Last trip tonight: route ${last.name} to ${last.headsign} at ${last.clock}${last.afterMidnight ? ', after midnight' : ''}`;
+}
 
 /** Whether a stop can be boarded from a wheelchair, as RTD's stops file says: 1 yes, 2 no, anything else not said. */
 export const accessible = (record) => (record?.a === 1 ? 'Wheelchair accessible' : record?.a === 2 ? 'Not wheelchair accessible' : '');

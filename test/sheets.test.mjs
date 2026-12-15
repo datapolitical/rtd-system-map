@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, labelFeasibleSides, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -1274,7 +1274,10 @@ test('bus widths: the frequent step as wide as rail, the busiest few a size up o
   for (const theme of ['dark', 'light']) {
     const spine = sheetStyle(theme).layers.find((l) => l.id === 'bus-spine-2');
     assert.ok(spine, `${theme}: the frequent steps carry a spine`);
-    assert.ok(!JSON.stringify(spine.filter).match(/c30|c60/), `${theme}: the quiet steps carry none`);
+    // The frequent list the spine admits (#11: the time-aware class expression may
+    // name the quiet classes as its fallback, but admits only the frequent ones).
+    const frequentList = JSON.stringify(spine.filter).match(/\["literal",\[([^\]]*)\]\]/)?.[1] ?? '';
+    assert.ok(frequentList.includes('"c15"') && !frequentList.includes('"c30"') && !frequentList.includes('"c60"'), `${theme}: the quiet steps carry none`);
   }
 });
 
@@ -1326,6 +1329,11 @@ test('route numbers go on the side of their street with room: not on a street th
   // A street drawn straight down is read top to bottom (the page turns figures over only when a line runs leftward):
   // the side above its figures is its right, clear of the street on its left.
   assert.equal(labelSide(st([[107, 0], [107, 300]]), [left], 8.5), 1);
+  assert.equal(labelSide(far, [far, left, right], 8.5, 1, null, -1), -1, 'a side chosen across zooms wins where it is clear, even though above is too');
+  assert.equal(labelSide(right, [far, left, right], 8.5, 1, null, -1), -1, 'the chosen side below is also the only clear one');
+  assert.equal(labelSide(right, [left, right, squeezed], 8.5, 1, null, -1), 0, 'a chosen side that is crowded here does not force lettering onto a street');
+  assert.deepEqual(labelFeasibleSides(far, [far, left, right], 8.5), [1, -1], 'both sides are feasible where no street runs close');
+  assert.deepEqual(labelFeasibleSides(right, [far, left, right], 8.5), [-1], 'only below is feasible beside a close street above');
   const { sheetStyle } = await import('../public/js/sheets/style.js');
   const numbers = sheetStyle('dark').layers.find((l) => l.id === 'bus-number-2');
   const [, test, below, above] = numbers.layout['text-offset'];
@@ -2635,19 +2643,33 @@ test('#349/#350 gate: the z11 drawing keeps the overview (no band), and a quiet 
   }
 });
 
-test('#349 scope: from sheet 2 (zoom 12) up part-time streets are styled exactly as on main, no tier styling', async () => {
+test('#349/#82 scope: part-time streets are dashed/dotted at every drawing (incl. sheet 4, z16), and never also drawn solid', async () => {
+  // P1: the snapped part-time geometry in the tiles is already correct, so no
+  // geometry changes here. P5: the defect was readability — at street zooms a
+  // part-time street drew solid in the same ink/width as an all-day one.
   const { sheetStyle } = await import('../public/js/sheets/style.js');
+  const { evaluate } = await import('../public/js/evaluate.js');
+  const st = { bus: '', rail: '' };
   for (const theme of ['light', 'dark']) {
     const layers = sheetStyle(theme, [], [], { continuous: true }).layers;
-    for (const n of [2, 3, 4]) {
-      const mine = layers.filter((l) => l.id.endsWith(`-${n}`) && /^(bus|bus-over|bus-over-rim)-/.test(l.id));
-      assert.ok(mine.length, `${theme}: bus layers exist at drawing ${n}`);
-      assert.ok(!layers.some((l) => l.id === `bus-part-time-${n}` || l.id === `bus-limited-${n}` || l.id === `bus-part-time-rim-${n}`), `${theme}: no part-time layers at drawing ${n}`);
-      assert.ok(!JSON.stringify(layers.filter((l) => l.id.endsWith(`-${n}`))).includes('"tier"'), `${theme}: nothing at drawing ${n} reads tier`);
-      const bus = layers.find((l) => l.id === `bus-${n}`);
-      assert.deepEqual(bus.filter, ['all', ['==', ['get', 'kind'], 'bus']], `${theme}: bus-${n} draws every bus street, as main does`);
+    for (const n of [0, 1, 1.5, 2, 3, 4]) {
+      for (const name of ['bus-part-time', 'bus-limited', 'bus-part-time-rim']) {
+        assert.ok(layers.some((l) => l.id === `${name}-${n}`), `${theme}: ${name}-${n} exists at drawing ${n}`);
+      }
+      const id = (name) => layers.find((l) => l.id === `${name}-${n}`);
+      const peak = { props: { kind: 'bus', cls: 'c60', tier: 'peak' }, state: st };
+      const few = { props: { kind: 'bus', cls: 'c60', tier: 'limited' }, state: st };
+      assert.ok(evaluate(id('bus-part-time').filter, peak) && !evaluate(id('bus-part-time').filter, few), `${theme}: drawing ${n} rush hours dashed, few trips not`);
+      assert.ok(evaluate(id('bus-limited').filter, few) && !evaluate(id('bus-limited').filter, peak), `${theme}: drawing ${n} a few trips dotted, rush hours not`);
+      // The dash must not sit on a solid copy of itself: even when the snapped
+      // excursion shares an all-day street, this feature itself is excluded
+      // from the solid layer, so the gaps read as ground.
+      assert.ok(!evaluate(id('bus').filter, peak) && !evaluate(id('bus').filter, few), `${theme}: drawing ${n} part-time street is not also drawn solid`);
+      assert.ok(evaluate(id('bus').filter, { props: { kind: 'bus', cls: 'c60' }, state: st }), `${theme}: drawing ${n} all-day street stays solid`);
     }
-    for (const n of [1, 1.5]) assert.ok(layers.some((l) => l.id === `bus-part-time-${n}`), `${theme}: the overview keeps its part-time layer`);
+    // The express redraw over rail (sheet 2+) likewise never redraws a part-time street solid.
+    const over = layers.find((l) => l.id === 'bus-over-4');
+    assert.ok(over && !evaluate(over.filter, { props: { kind: 'bus', cls: 'c30', express: true, tier: 'peak' }, state: st }), `${theme}: bus-over-4 excludes part-time`);
   }
 });
 

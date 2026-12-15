@@ -19,8 +19,8 @@
 
 This is the source of truth for what this site is, who it is for, and how it
 should look and behave. Search it before changing the map, the interface, or
-the data pipeline. When a decision changes, update this file and add a line to
-the decision log in [docs/decisions/](docs/decisions/).
+the data pipeline. When a decision changes, update this file and add a file in
+[docs/decisions/](docs/decisions/) (one per change).
 
 The design record is four documents (#68): [the principles](docs/principles.md)
 (six priorities, in order), this file (the specification), the
@@ -172,7 +172,7 @@ its next departures in either view.
 officials need a clear picture of where Denver has useful transit and when.
 The opening picture is one time, weekday daytime (decided 2026-12-13,
 #233); a frequency map at another time of the week ("here's Denver's Sunday
-network") is a secondary, opt-in view under PMTiles (#297), when built,
+network") is a secondary, opt-in view in the Key (#11, built 2026-12-14),
 and every view can be shared as a link. They need no extra features.
 
 ## Why: the research behind these choices
@@ -588,8 +588,14 @@ next one?" and "is anything wrong?" in either view, Live or not:
 Built on today's sheets (2026-11-27, #13): a stop's and a station's card
 show the next departures, live where RTD has a prediction and scheduled
 otherwise (see "Departures", "Live times on a card"). Alerts in panels and
-the vehicle panel are not built; the vehicle panel and alert marks on the
-map wait for Live on the zoomable map (#251).
+the vehicle panel followed with Live on the zoomable map (2026-12-14, #13):
+a stop's, station's and line's card shows every in-effect alert naming its
+stops or routes, while alerts are arriving fresh (see "Alerts on a card"),
+a line's card lists its vehicles now, and tapping a vehicle in Live opens
+its panel — route, where it is headed and its next stop, how late it is
+when a prediction matches its trip, and how full. The words are their own
+code (`public/js/panel/alerts.js`, `public/js/panel/vehicle.js`), like the
+departures panel's.
 
 *Done when:* someone can answer "when's the next bus I can catch from here?"
 in under 20 seconds, and "what's the most frequent bus within a 5-minute walk
@@ -603,17 +609,22 @@ transit maps work this way: it shows what the system offers, not what is
 running this minute, and someone looking late at night may be planning the
 next day and want the full map. The key says so ("Weekdays, 9am to 3pm").
 
-Other times (Weekday evening, Saturday, Sunday) become a secondary,
-opt-in feature, worked out as part of PMTiles (#297), not now; nothing
-from the #233 candidates is built under #233. If other times are built
-later:
+Other times (Weekday evening, Saturday, Sunday) are a secondary,
+opt-in feature in the Key (#11, built 2026-12-14, after PMTiles #297 landed):
+the build measures each street at those times as it measures weekday midday,
+and the page switches between the measured classes by the chosen time.
 
 - The reader picks the time; the map never switches to the current time
   on its own. (Live is separate: it shows the next 90 minutes.)
-- The map redraws for the time chosen, and the key's title says which.
-- The choice is part of the link, so "Denver's Sunday network" can be shared.
-- Turning on Live replaces the chosen time with now. Turning it off returns
-  to the chosen time.
+- The map redraws for the time chosen, and the Key says which, under its
+  title ("Showing Sunday, 9am to 3pm"), with the hours from the build's
+  measured windows.
+- The choice is part of the link (`?time=sunday`), so "Denver's Sunday
+  network" can be shared.
+- Turning on Live replaces the chosen time with now (the chooser sleeps).
+  Turning it off returns to the chosen time.
+- A day and time you pick remains unbuilt: the three typical times above
+  are the Key's choices.
 
 ### 5. Find anything
 
@@ -736,17 +747,22 @@ frequent direction. When trips bunch, the average gap stands in for the
 median: if the average is more than 1.5 times the median, the average is
 used (`BUNCHED` in `scripts/lib/gtfs.mjs`). The threshold comes from the
 November 2026 feed, where genuinely bunched pairs ran at 4 times the median
-or more and ordinary timetable drift stayed under 1.4. Route 8's Broadway
+or more and ordinary timetable drift stayed under 1.4. The average also stands
+in when the middle half of the gaps spans more than a quarter of the median
+(`SPREAD`, #333): a timetable alternating a short and a long gap has a median
+longer than its average, so the median would report the worst gap as the
+typical one. JUMP on Sunday (25 and 35 minutes, two buses an hour) read 35,
+over the 30-minute tier's edge, where its rider interval is 30. Route 8's Broadway
 stretch is the one that changed: "every 7 min" became every 30. The window
 follows the time the map shows:
 
 | Time shown | Window |
 |---|---|
 | Weekday daytime (the full map, the default, decided 2026-12-13, #233) | 9am to 3pm on a representative weekday |
-| Saturday, Sunday (secondary, opt-in; part of PMTiles #297, not built now) | 9am to 3pm on a representative date |
-| Weekday evening (secondary, opt-in; part of PMTiles #297, not built now) | 7 to 10pm on a representative weekday |
+| Saturday, Sunday (secondary, opt-in in the Key, #11) | 9am to 3pm on a representative date |
+| Weekday evening (secondary, opt-in in the Key, #11) | 7 to 10pm on a representative weekday |
 | Live | the next 90 minutes of today's service |
-| A day and time you pick (with the secondary other-times feature, #297) | the 90 minutes from then, on that date's service |
+| A day and time you pick (not built) | the 90 minutes from then, on that date's service |
 
 Times are Denver's, whatever time zone the device is set to. Representative
 dates come from the feed's calendar (see Rule 1). Live and a picked time use
@@ -782,7 +798,7 @@ disagree about the same route.
 | Every 30 | 16–30 min | medium |
 | Hourly | 31–60 min | thin, light |
 | Infrequent | more than 60 min, or a single trip | thin, light (the same look as hourly) |
-| Not running | no departure in the next hour (Live, picked time); no trips that day (typical times) | hairline, faint, no tag |
+| Not running | no departure in the next hour (Live, picked time); no trips in the window (the other typical times, #11) or that day (weekday midday) | hairline, faint, no tag |
 
 Hourly and infrequent stay separate in the data (`tier` keeps both) but share
 one look and one row in the key, "Every 31 min or more", because the 30-minute,
@@ -893,8 +909,9 @@ publishes:
 - **A schedule summary:** each route's departure times at its reference stop,
   for each direction and service pattern, plus the calendar with its
   exceptions. It loads in the background after the map draws, so Live
-  switches instantly (and, when other times are built as a secondary
-  feature under PMTiles #297, those times too). It must stay small: tens of KB
+  switches instantly. (The other typical times, #11, are measured in the
+  build into the tiles themselves, like weekday midday, so they switch
+  with no download at all.) It must stay small: tens of KB
   compressed, measured on every build.
 - **Per-route timetables:** compact stop patterns with trip start times and
   offsets, one small file per route. They load when a stop, station, or route
@@ -960,6 +977,23 @@ There is no Live button on the sheets: an open card is what asks.
   times aren't loading. These are scheduled."
 - A relay that knows nothing of predictions, or no relay, leaves the
   timetable: the page works with either.
+
+**Alerts on a card (#13, 2026-12-14).** The same card connection carries
+RTD's in-effect alerts, in either view: a stop's or station's card asks for
+its stops' predictions as above, a line's card asks for alerts alone
+(`{"watch": [], "alerts": true}`), and the relay answers with the alerts it
+holds (`public/js/panel/live.js`, `alertsFresh`). An alert belongs on a card
+only where RTD names it: a stop it lists, or a route it lists (resolved
+through the same learned alias table as the map's marks). Nothing stale is
+shown: the relay sends alerts only while its own fetch is under twice the
+minute cadence old, and the page only while they keep arriving; while only
+cards watch, the relay refreshes its stored alerts on that cadence itself
+and never fetches vehicles or TripUpdates for them (`live/src/worker.mjs`,
+`refreshAlertsOnly`). The card caps the alerts in a scrolling list, in the
+departures list's own pattern. A vehicle's lateness on its panel is the
+same match the card makes: the vehicle's trip's prediction at its next
+stop against the timetable there (`scheduled` beside each live time in
+`public/js/panel/departures.js`), said only when matched.
 
 To match by trip the build keeps each departure's trip id beside its time,
 in files of their own (`data/departures/trips-N.json`, about 1.7 MB
@@ -1302,11 +1336,12 @@ miss it? If not, it waits for the zoom where they would. Applied
 north end of the N line and almost none downtown, repeated each line's
 letter three or four times, and set town names where they read as stations:
 
-- **A station name's side is chosen once across the drawings (#331).** The
-  build records the sides each drawing can actually set and chooses one side
-  for the name's whole life, then records any forced change with its reason.
-  Where the wider drawing's place is still clear on that side, it is kept, so
-  a name does not cover its own line letters.
+- **A label's side is chosen once across the drawings (#331).** The build
+  records the sides each drawing can actually set — for a station name, a route
+  list and a street name alike — and chooses one side for the label's whole
+  life, then records any forced change with its reason. Where the wider
+  drawing's place is still clear on that side, it is kept, so a name does not
+  cover its own line letters.
 - **Station names go to the ends of the lines.** Until zoom 11 the only
   stations named are where a rail line ends (the build marks them, `end`;
   Union Station among them), the station with the most routes first: at
@@ -2090,6 +2125,14 @@ streets that no longer met):
   barb) stops at the tip. A loop no rider boards on goes, and a stem under
   120 m with it. Not a stretch under 60 m (a street corner), nor a loop
   that is all of its line (a circulator).
+- *Widths near stations*: a street's class holds into a station's junction,
+  not just along a chain. The `CLASS_MIN` chain stops where more than two
+  streets meet, which is exactly a station's junction, so within 250 m of a
+  station or Park-n-Ride a piece under `CLASS_MIN` that shares a route and an
+  endpoint with a neighbour one class stronger takes that neighbour's class,
+  so the width doesn't step down at the place riders transfer. Only the class
+  changes, and only toward a measured neighbour one step away; a long street
+  keeps the frequency measured on it.
 - Every count of the streets at a junction follows the graph as it is
   tidied (edges are emptied and added as ramps are drawn straight): counted
   from the graph as it first was, a ramp drawn straight was missed where it
@@ -2166,8 +2209,16 @@ width plus 30 m. What a sheet may leave off or draw simpler, by design:
 Anything else is a fault and is fixed at its cause, not allowed for here.
 
 *Terminals* (`footprints.mjs`; `scripts/build-data.mjs`, `shortenAtHall`;
-#82): each of RTD's bus-station facilities (class `BUS` or `STN` in RTD's
-facilities layer) is drawn as the hall its bus gates stand in, from
+#82, #78): a terminal is where buses lay over — where RTD's lines end.
+The build counts distinct bus lines whose GTFS last stop (either
+direction, `lineEnds`) falls within 120 m of each bus-station facility
+(class `BUS` or `STN`); at least three lines ending there makes it a
+terminal candidate (`terminalCandidates`, `TERMINAL_MIN_LINES = 3`).
+No name or drawing artefact (a dangling street end) decides it, so the
+set moves with RTD's service, not with the drawing. A rail station
+where buses end is not a bus terminal by this count: its shape is
+already drawn as the station. Each candidate is
+drawn as the hall its bus gates stand in, from
 OpenStreetMap at build time (`terminalShapeOf`): its `amenity=bus_station`
 hall, above or below ground; else the `public_transport=platform` +
 `bus=yes` platforms at its gates; else the station building holding them;
@@ -2393,7 +2444,7 @@ draws it at its zoom (see "The key"). Nothing in the key is a second drawing.
   at 12.3 every line but the N has one.
 
   **Edge letters** (`public/js/edgeletters.js`, layer `rail-edge-letters`,
-  from the letters' zoom): when the map comes to rest, each rail line on
+  from the letters' zoom): after each move settles, each rail line on
   screen that has no letter drawn gets one, a little in from where it
   enters. Lines and where they run are read from what the map has drawn (the
   rail layer, and the letters drawn by `rail-bullets`), so nothing about the
@@ -2414,12 +2465,17 @@ draws it at its zoom (see "The key"). Nothing in the key is a second drawing.
   from the page, and the map less a full-width band for each of the top and
   bottom ones is where a letter counts, so a line seen only under a card gets
   none and a letter hidden under one does not name its line.
-  It runs once after each move, only over the rail layer (1 to 2 ms at zoom
-  12 on the phone profile), never while the map moves. Why not more
-  letters in the build: a set is shown across a whole zoom, so the spacing
-  runs 270 to 540 px, and a stretch of a line under 300 px or a stub at the
-  edge can fall between two (measured 2026-11-07: 16 of 20 random phone
-  views).
+  It runs on a short debounce after `moveend`, again when the routes source
+  reports its data, and on later frames until the drawing settles, only over
+  the rail layer (1 to 2 ms at zoom 12 on the phone profile); it never waits
+  for the map to go idle, because a slow renderer can draw frame after frame
+  without ever reporting idle. A pass writes only when the letters change,
+  and a letter already placed by this layer names its line, so the passes
+  stop once everything on screen has one. Why not more letters in the
+  build: a set is shown across a whole zoom, so the spacing runs 270 to
+  540 px, and a stretch of a line under 300 px or a stub at the edge can
+  fall between two (measured 2026-11-07: 16 of 20 random phone views;
+  2026-12-15: 20 of 20 in light and 20 of 20 in dark with the edge pass).
 - **Not running** (at the time shown): a hairline in the lightest bus gray,
   with no tag, so the network keeps its shape without claiming service.
 - **Vehicles** (Live): a small rounded arrow pointing where the vehicle is
@@ -3480,7 +3536,8 @@ also the keyboard path to every route.
 ### Shareable links
 
 The URL reflects what's open (`#route=15`, `#station=…`, `#here=lat,lon`) and
-when (`#at=sunday`, `#at=2026-11-27T18:00`, `#live`), so any view can be
+when (`#at=sunday`, `#at=2026-11-27T18:00`, `#live`) in the older design;
+on today's sheets it is the address below, so any view can be
 shared or bookmarked.
 
 The address is the share link (#14). It holds the current fractional zoom,
@@ -3491,7 +3548,9 @@ clears the pick. A plain visit keeps its plain address until the view changes.
 An address that names no view or a centre off the map opens the default
 view. Routes removed from the build are dropped from old links. A mode other
 than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider
-position is never written.
+position is never written. The chosen time (#11) follows beside it as
+`?time=sunday` (or `?mode=live&time=sunday` under Live), weekday daytime
+writing nothing; picking a time rewrites only that part, never the centre.
 
 ### Link preview
 
@@ -3585,17 +3644,23 @@ each swatch the street layer's band, spine and ink at that drawing), then
 trains (the solid line, the letter bubble, the station tick or dot), the
 express shield and airport plane with their pale dashed spine, route numbers
 by a street, a bus hall, and lettered stops. Stop rings join on sheet 4
-(zoom 16), and the part-time dashes are shown only at the overview drawings,
-where they are drawn; close in those streets are plain thin lines, and the
-key says so. Every swatch is taken from `public/js/sheets/style.js`'s
+(zoom 16), and the part-time dashes are shown at every drawing, where they
+are drawn — close in as well as far out, so a part-time street (and a snapped
+part-time excursion on its all-day street) never reads as an all-day line
+(#82). Every swatch is taken from `public/js/sheets/style.js`'s
 constants (`public/js/sheets/key.js` builds the rows), so the key cannot
 drift from the map. The stop-group box (#198) is separate and unchanged.
 
-Other times are a secondary, opt-in feature worked out as part of PMTiles
-(#297; decided 2026-12-13, #233). When they are built (Weekday evening,
-Saturday, Sunday, Pick a day and time — reader-picked, never switching to
-now on its own), they go under the title. Until then the title names the
-one time the map shows: weekday daytime.
+Other times are a secondary, opt-in feature under the title (#11, built
+2026-12-14; decided 2026-12-13, #233): a line naming the time the lines are
+drawn for ("Showing Sunday, 9am to 3pm", hours from the build's windows)
+and four picks — Weekday daytime, Weekday evenings, Saturday, Sunday —
+reader-picked, never switching to now on its own. Picking one redraws the
+streets at that time (each street carries its measured class there; a
+street with no bus then is a faint hairline, a few trips then the dotted
+part-time line far out) and writes `?time=` in the address. While Live is
+on the picks sleep and the line reads "Live, next 90 minutes"; Live off
+brings the chosen time back. A day and time you pick is not built.
 
 It shows what a symbol means, not statistics about it: no route counts.
 Rows appear only when the data has that thing (the closed-station row only
@@ -3920,9 +3985,8 @@ smooth on a phone, in both themes, and working offline.
     was over half the page's opening main-thread time (#105).
 - **Offline:** after the first visit, a service worker keeps the page, the
   map data, and the schedule, so the full map and scheduled departures
-  work with no signal (underground at Union Station, say) — and, when
-  other times are built as a secondary feature under PMTiles (#297),
-  those too. Live
+  work with no signal (underground at Union Station, say) — other times
+  too, their classes riding in the same tiles (#11). Live
   says it's offline. Tiles already seen are kept up to a size cap.
   This is dependable only once the site is on the Home Screen, where
   Safari's seven-day deletion of a site's storage does not apply (see
@@ -4096,7 +4160,9 @@ Not whether anyone likes the map (see "Preference is not performance" under
 6. Is anything wrong on the W Line right now?
 
 Tasks 1, 5 and 6 need Live (task 3's Sunday and task 5's 9pm half also need
-the secondary other-times feature, #297, not built now); tasks 2 to 4 should
+the secondary other-times feature, built in the Key #11: task 3's Sunday
+figure is in the route panel's rows and on the Sunday-drawn map; task 5's
+9pm half is the Weekday evenings view); tasks 2 to 4 should
 work from the opening view without either. The opening view is one time,
 weekday daytime (decided 2026-12-13, #233).
 
@@ -4165,7 +4231,12 @@ RTD GTFS ──────────────────────┼�
   of features smooth on phones. Version 6, which ships as ES modules (a main
   file and a worker, about 360 KB with brotli). Older versions are smaller
   but carry an unpatched attribution XSS (fixed in 6.4.1) and get no fixes.
-  The page preloads the main module and starts the worker early.
+  The page preloads the main module and starts the worker early. The build
+  also writes the main module precompressed at brotli quality 11 (245 KB
+  against the 306 KB Pages serves), and the Pages middleware returns that
+  body to browsers that accept brotli: on Fast 4G the wait before the page's
+  own code runs is this file's transfer, so its bytes are the lever (#587,
+  docs/decisions/2026-12-15-fast4g-vendor-brotli.md).
 - `npm run build:data` discovers, fetches, checks, and writes the data and
   takes the loading pictures; `npm run build:sheets` redraws the sheets and
   pictures from the data on disk; `npm run build`
@@ -4310,10 +4381,10 @@ The roadmap now uses three open milestones (Chris, 2026-12-06):
    - End-to-end route tracing (#251), including route ends and a view that
      leaves room for the panel. Existing highlight and stop picking are its
      starting point.
-   - Other times (decided 2026-12-13, #233): the map stays at one time,
-     weekday daytime. Saturday, Sunday and evening are a secondary,
-     opt-in feature worked out as part of PMTiles (#297; #11 waits on
-     #297), reader-picked and never switching to now on its own.
+   - Other times (decided 2026-12-13, #233; built 2026-12-14, #11): the map
+     opens at one time, weekday daytime. Saturday, Sunday and evening are
+     a secondary, opt-in feature in the Key, reader-picked and never
+     switching to now on its own; Live replaces the chosen time while on.
 3. **Later.** Unscheduled work: sharing (#183 to #189), joint lettering
    and basemap names (#331, #235), visual overrides (#64), ground and
    water/area lettering (#241, #242), edge letters, relief, archive packing,
@@ -4357,9 +4428,10 @@ evidence; resolved ones stay as history.
   the frequency of the window the Key names. Resolved by #233 (Chris,
   2026-12-13): the map stays at one time, weekday daytime ("Weekdays, 9am
   to 3pm"), not as a stricter tier and not switching times on its own.
-  Span at other times (Saturday, Sunday, evening) shows only if built
-  later as a secondary, opt-in feature under PMTiles (#297, milestone 8;
-  #11 waits on #297), picked by the reader.
+  Span at other times (Saturday, Sunday, evening) shows in the secondary,
+  opt-in Key chooser built under #11 (2026-12-14), picked by the reader:
+  a street draws at the frequency of the window the chooser names, as at
+  weekday midday.
 - **Rail frequency (decided, weights open):** weekday midday, A, C, E, G, R,
   T, and W run every 15 minutes; N every 30; and B hourly. (The feed's D
   trips are positioning trains and aren't drawn; see "Trains that aren't a

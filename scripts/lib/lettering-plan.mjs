@@ -112,6 +112,66 @@ export function chooseNameSides(drawings) {
 }
 
 /**
+ * Choose one side per route list and street name across every drawing (#331, the
+ * station names' joint choice extended to the other side-bearing lettering). The
+ * drawings supply what each actually set (`labels`, from drawSheet's own record):
+ * where the stretch's middle sits in that drawing's pixels, the side it took, and
+ * every side that drawing could have set. Copies are linked across neighbouring
+ * drawings by identity and nearness in reference pixels, as the plan links them;
+ * a lineage takes the side fewest of its drawings cannot set, then the side its
+ * drawings took most, then above its street. One entry per stop comes back, at
+ * reference-zoom pixels, for the drawing to prefer.
+ */
+export function chooseLabelSides(drawings) {
+  const sorted = [...drawings].sort((a, b) => a.zoom - b.zoom);
+  let active = [];
+  const lineages = [];
+  for (const drawing of sorted) {
+    const scale = 2 ** (REFERENCE_ZOOM - drawing.zoom);
+    const here = (drawing.labels ?? []).map((o) => ({
+      ...o,
+      key: o.kind === 'route-list' ? `route-list:${listKey(o.text)}` : `street-name:${o.text}`,
+      at: [o.mid[0] * scale, o.mid[1] * scale],
+    }));
+    const pairs = [];
+    active.forEach((lin, i) => here.forEach((o, j) => {
+      if (o.key !== lin.key) return;
+      const d = Math.hypot(o.at[0] - lin.at[0], o.at[1] - lin.at[1]);
+      if (d <= 32) pairs.push([d, i, j]);
+    }));
+    pairs.sort((a, b) => a[0] - b[0]);
+    const usedL = new Set(), usedH = new Set(), next = [];
+    for (const [, i, j] of pairs) {
+      if (usedL.has(i) || usedH.has(j)) continue;
+      usedL.add(i); usedH.add(j);
+      const lin = active[i];
+      lin.stops.push(here[j]);
+      lin.at = here[j].at;
+      next.push(lin);
+    }
+    here.forEach((o, j) => {
+      if (usedH.has(j)) return;
+      const lin = { key: o.key, at: o.at, stops: [o] };
+      lineages.push(lin);
+      next.push(lin);
+    });
+    active = next;
+  }
+  const out = [];
+  for (const lin of lineages) {
+    let best = null;
+    for (const s of [1, -1]) {
+      const bad = lin.stops.filter((o) => !(o.feasible ?? [o.side]).includes(s)).length;
+      const taken = lin.stops.filter((o) => o.side === s).length;
+      const rank = [bad, -taken, s === 1 ? 0 : 1];
+      if (!best || lexLess(rank, best.rank)) best = { side: s, rank };
+    }
+    for (const o of lin.stops) out.push({ kind: o.kind, text: o.text, side: best.side, at: o.at });
+  }
+  return out;
+}
+
+/**
  * One record of the room the labels of one drawing take. A label is taken before the
  * ones that give way to it; `hits` answers what it would overlap. The grid is only an
  * index — whether two boxes share ink is decided exactly (`boxesOverlap`), never by a
@@ -286,6 +346,7 @@ export function planEntries({ id: sheetId, zoom, features }) {
       out.push({
         kind: 'route-list', key: `route-list:${listKey(p.label)}`, text: p.label, street: p.street ?? null, font: FONT.list,
         anchor: place.mid, centre: place.centre, angle: place.angle, size: listSize, room: [wide, listSize * ROW_HEIGHT],
+        side: p.side === -1 ? 'below' : 'above', ...(p.sideWhy ? { sideWhy: p.sideWhy } : {}),
       });
     }
     if (p.kind === 'bus-stack' && listSize) {
@@ -301,6 +362,7 @@ export function planEntries({ id: sheetId, zoom, features }) {
         kind: 'route-list', key: `route-list:${listKey(p.label)}`, text: p.label, street: null, font: FONT.list,
         anchor: at, centre: [at[0] + normal[0] * off * side, at[1] + normal[1] * off * side], angle, size: listSize,
         room: [width, rows * listSize * ROW_HEIGHT],
+        side: p.side === -1 ? 'below' : 'above', ...(p.sideWhy ? { sideWhy: p.sideWhy } : {}),
       });
     }
     // A bus street's own name, from RTD's stop names, beside the street like its list.
@@ -311,6 +373,7 @@ export function planEntries({ id: sheetId, zoom, features }) {
         kind: 'street-name', key: `street-name:${p.label}`, text: p.label, font: FONT.street,
         anchor: place.mid, centre: place.centre, angle: place.angle, size: listSize,
         room: [textWidth(p.label, FONT.street, listSize, LETTER_SPACING), listSize * ROW_HEIGHT],
+        side: p.side === -1 ? 'below' : 'above', ...(p.sideWhy ? { sideWhy: p.sideWhy } : {}),
       });
     }
     // What a hall is, down its axis. Unlike the old page layer, the plan owns its exact centre.
@@ -330,9 +393,16 @@ export function planEntries({ id: sheetId, zoom, features }) {
       const rows = hallRows(p.text, size);
       const width = Math.max(...rows.map((row) => textWidth(row, FONT.name, size)));
       const height = rows.length * size * 1.12;
-      const centre = [at[0] + (p.r ?? 0) + size / 2 + width / 2, at[1]];
+      const off = (p.r ?? 0) + size / 2;
+      // A baked anchor (#331) names the played side and place; without one the plan
+      // keeps its long-standing right-of-hall assumption and the page varies.
+      const dir = { left: [1, 0], right: [-1, 0], top: [0, -1], bottom: [0, 1],
+        'top-left': [0.7071, -0.7071], 'top-right': [-0.7071, -0.7071],
+        'bottom-left': [0.7071, 0.7071], 'bottom-right': [-0.7071, 0.7071] }[p.anchor] ?? [1, 0];
+      const centre = [at[0] + dir[0] * off + (dir[0] > 0 ? width / 2 : dir[0] < 0 ? -width / 2 : 0),
+        at[1] + dir[1] * off + (dir[1] > 0 ? height / 2 : dir[1] < 0 ? -height / 2 : 0)];
       out.push({ kind: 'hall-label', key: `hall-label:${p.text}`, text: rows.join('\n'), font: FONT.name,
-        anchor: at, centre, angle: 0, size, room: [width, height] });
+        anchor: at, centre, angle: 0, size, room: [width, height], ...(p.anchor ? { side: p.anchor } : {}) });
     }
   }
   // A fixed order, so the same drawing always makes the same plan (and the nth copy of
@@ -599,6 +669,7 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
       if (freshId) placedAs.set(freshId, label.id);
     };
     const ranks = [...new Set([...before, ...fresh].map((x) => RANK[x.label.kind]))].sort((a, b) => a - b);
+    const deferred = [];
     for (const rank of ranks) {
     const ordered = [...before].filter((x) => RANK[x.label.kind] === rank).sort((a, b) => a.label.id.localeCompare(b.label.id));
     for (const old of ordered) {
@@ -690,6 +761,8 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
           for (const candidate of alignmentPlacements(base, drawing.zoom)) {
             if (room.hits(stopBox(candidate, drawing.zoom)).length) continue;
             candidate.moved = ROUND(distanceAt(old.stop.at, candidate.at, drawing.zoom));
+            if (candidate.side && old.stop.side && candidate.side !== old.stop.side && !candidate.sideWhy)
+              candidate.sideWhy = accurateSideWhy(source.key, old.stop.side, candidate, drawing.zoom);
             candidate.why = `${fullReason}; moved along its alignment to clear the overlap`;
             take(source, candidate, false);
             finish(source, candidate, now?.label.id);
@@ -767,13 +840,24 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
         // A handover pointed at a list that could not be set here (it overlaps a list
         // already placed). Hand the trunk over to one of those instead, when it is a
         // same-zoom list sharing a route, so the trunk still records its successor.
+        let retargeted = false;
         if (handoverParent) {
           const retarget = hits.map((hit) => labels.get(hit.id)).find((other) =>
             other?.kind === 'route-list' && other.from === drawing.zoom && !other.parent && sharesRoute(handoverText, other.stops[0].text));
           if (retarget) {
             retarget.parent = handoverParent;
             retarget.stops[0].why = why;
+            retargeted = true;
           }
+        }
+        // No placed list can take the handover over: the list itself may still be set,
+        // slid along its own alignment to clear what blocks it here, as a carried list
+        // may (above). It waits until every other addition of this rank is placed, so
+        // its slide cannot take room a successor counted on. The move keeps its
+        // handover parent and records both reasons.
+        if (!retargeted && handoverParent && (label.kind === 'route-list' || label.kind === 'street-name')) {
+          deferred.push({ label, stop, freshId: item.label.id, hits: hits.map((h) => h.id) });
+          continue;
         }
         // It cannot start here. Keep an existing earlier interval with its reason, but
         // do not write a new label with no placements.
@@ -783,6 +867,17 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
       take(label, stop, false);
       finish(label, stop, item.label.id);
     }
+    }
+    // Blocked handover lists, slid along their alignment into room still free (above):
+    // last, after every rank is placed, so a slide takes only room nothing else wanted.
+    for (const { label, stop, freshId, hits } of deferred) {
+      for (const candidate of alignmentPlacements(stop, drawing.zoom)) {
+        if (room.hits(stopBox(candidate, drawing.zoom)).length) continue;
+        candidate.why = `${stop.why ? `${stop.why}; ` : ''}no longer fits at zoom ${drawing.zoom}: overlaps ${hits.join(', ')}; moved along its alignment to clear the overlap`;
+        take(label, candidate, false);
+        finish(label, candidate, freshId);
+        break;
+      }
     }
     before = current;
   }
@@ -963,14 +1058,15 @@ export function carryFaults(plan) {
 }
 
 /**
- * A station name's side may change between drawings only with its own recorded reason.
- * A movement reason is not enough: the fault is the reader's landmark crossing the track,
- * the street or the station, and it must name the side and why it could not stay there.
+ * A label's side may change between drawings only with its own recorded reason.
+ * A movement reason is not enough: the fault is the reader's landmark crossing the track
+ * or the street, and it must name the side and why it could not stay there. Checked
+ * for every side-bearing kind: station names, route lists and street names (#331).
  */
 export function sideFaults(plan) {
   const faults = [];
   for (const l of plan.labels) {
-    if (l.kind !== 'station-name') continue;
+    if (!['station-name', 'route-list', 'street-name', 'hall-label'].includes(l.kind)) continue;
     for (let i = 1; i < l.stops.length; i++) {
       const [was, now] = [l.stops[i - 1], l.stops[i]];
       if (was.side && now.side && was.side !== now.side && !now.sideWhy)

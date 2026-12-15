@@ -92,3 +92,11 @@ test('the frame sits in the middle of the free band', opts, () => {
   assert.ok(Math.abs((north - room.top) - (844 - room.bottom - south)) < 0.01);
   assert.equal(offset, (room.top - room.bottom) / 2);
 });
+
+test('a screen shift moves the ground by its pixels, more at a closer zoom (#114 19)', async () => {
+  const { latShift } = await import('../public/js/sheets/fit.js');
+  assert.equal(latShift(0, 39.75, 10.25), 0);
+  assert.ok(Math.abs(latShift(60, 39.75, 10.25) - 0.0266) < 0.0005, `${latShift(60, 39.75, 10.25)} degrees for 60 px`);
+  assert.ok(Math.abs(latShift(120, 39.75, 10.25) - 2 * latShift(60, 39.75, 10.25)) < 1e-12, 'twice the pixels, twice the ground');
+  assert.ok(Math.abs(latShift(60, 39.75, 11.25) - latShift(60, 39.75, 10.25) / 2) < 1e-12, 'one zoom in, half the ground');
+});

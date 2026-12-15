@@ -39,6 +39,15 @@ test('buses bunched in pairs are not frequent', () => {
   assert.equal(tierAt(pairs), 'every30');
 });
 
+test('a timetable alternating a short and a long gap reads as its average, not the longer gap', () => {
+  // JUMP on Sunday (#333): two buses an hour, 25 and 35 minutes apart. The
+  // median gap is 35 (odd count), which crossed the 30-minute tier's edge;
+  // a rider's interval is the average, 30.
+  const alternating = [35, 25, 35, 25, 35, 25, 35, 25, 35, 25, 35];
+  assert.equal(directionSummary(departures(alternating)).headway, 30);
+  assert.equal(tierAt(alternating), 'every30');
+});
+
 test('a timetable drifting a minute or two keeps its headway', () => {
   const drift = [30, 29, 31, 33, 30, 29, 31, 33, 30, 29, 31];
   assert.equal(directionSummary(departures(drift)).headway, 30);

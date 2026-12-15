@@ -18,6 +18,11 @@ test('the saved pin records raise the pinned faults and nothing on the clean lab
   assert.deepEqual(bad, []);
   assert.equal(res.controls.raised, 0);
   assert.ok(res.summary.found >= 10);
+  // #159 residue: the saved z11.9 and z12 records at Union Station show the name jumping across its mark.
+  const jump = detectAll(fixture.records, fixture.config).filter((f) => f.kind === 'label-jump' && /Union Station/.test(f.target));
+  assert.ok(jump.length >= 1, 'the Union Station name jump is found');
+  assert.ok(jump.every((f) => f.measure.movedPx > 60));
+  assert.equal(res.pins.find((r) => r.id === 'p16-name-jump-12').result, 'found');
 });
 
 test('the saved records find the line pins on their own cameras and on the phone screenshots', async () => {

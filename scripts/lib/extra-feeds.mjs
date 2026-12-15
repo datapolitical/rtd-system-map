@@ -46,8 +46,14 @@ const selected = (route, config) =>
  * { route, name, gtfsRoutes, paths, stops } plus, for the caller:
  * `dates` (the feed's own representative days), `frequency` (line -> day
  * summaries, from routeFrequency), `stopTimes` (trip_id -> stops/times on
- * the representative days, for busStretches), `lineOf` (route_id -> line)
- * and `ends` (lineEnds, for the directory).
+ * the representative days, for busStretches), `lineOf` (route_id -> line),
+ * `ends` (lineEnds, for the directory) and `text` (the normalised feed
+ * itself: frequencies expanded, directions prefixed, final departures
+ * blanked). Callers that re-read trips/stop_times — busStretches,
+ * departureTables — must use `text`, never the raw feed: the raw trips'
+ * ids and direction_ids are not the ones `stopTimes`/`frequency` were
+ * measured on, and a blank direction_id left in them forms a phantom
+ * direction that measures as no midday service (#347).
  */
 // Two GTFS routes that are one line's two ways round (HOPCW/HOPCCW) often
 // both carry direction_id 0, and the shared measures key by direction_id
@@ -198,6 +204,7 @@ export function parseExtraFeed(text, config, today) {
   if (!lines.length) return null;
   return {
     config,
+    text,
     dates,
     frequency,
     stopTimes,

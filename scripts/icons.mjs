@@ -6,6 +6,7 @@
 //
 //   node scripts/icons.mjs [site] [--theme dark|light] [--view region|downtown|station]
 import { chromium } from '@playwright/test';
+import { chromiumArgs } from './lib/browser-args.mjs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -62,7 +63,7 @@ export async function writeIcons(site, { theme = ICON_THEME, view = ICON_VIEW } 
   const { hub } = JSON.parse(await readFile(path.join(OUT, 'data', 'sheets.json'), 'utf8'));
   if (!Array.isArray(hub)) throw new Error('sheets.json names no hub to take the icon at');
   if (!(view in VIEWS)) throw new Error(`no icon view "${view}" (${Object.keys(VIEWS).join(', ')})`);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: chromiumArgs() });
   let plain, maskable;
   try {
     plain = await crop(browser, site, hub, { theme, zoom: VIEWS[view] });

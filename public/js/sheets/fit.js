@@ -41,6 +41,16 @@ export function wholeFit(frame, { width, height, top = 0, bottom = 0, side = WHO
   return { zoom, offset: (top - bottom) / 2 };
 }
 
+/**
+ * How far north, in degrees of latitude, the centre moves when the camera is shifted
+ * `px` pixels down the screen at `zoom`: the ground one screen pixel covers at `at`
+ * (Web Mercator, as the sheets are drawn). Used to keep the opening view's northern
+ * line ends and letters clear of the search bar (#114 19).
+ */
+export function latShift(px, at, zoom) {
+  return (px * 360 * Math.cos((at * Math.PI) / 180)) / (512 * 2 ** zoom);
+}
+
 /** The frame's edges in px from the screen's top and bottom, at `zoom`, centred as wholeFit says. */
 export function frameEdges(frame, { height, top = 0, bottom = 0 }, zoom) {
   const [, s, , n] = frame;

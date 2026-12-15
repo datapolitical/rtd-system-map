@@ -81,6 +81,7 @@ changed; the browser and phone kinds need the page and were not rerun.
 | relation-position | a station off its lines | none settles it | stands | none |
 | bundle-flip | a shared bundle's order flips | 2026-11-06 sides | breaks | text cites |
 | bundle-join | a bundle joins badly | 2026-11-06 sides bear on it | stands | none |
+| bundle-gap | a bundle's lines run closer than the designed gap | 2026-11-06 shared track: each pair of lines keeps its sides | stands | none |
 | transfer-false | a transfer claimed that the stops do not make | none | stands | none |
 | spacing-off | uneven spacing of a list | none | stands | none |
 | steady-presence | a thing present at one drawing, gone at a finer | 2026-11-06 every mark earns its place (thinning at the overview is on purpose; the check judges the rest) | stands | none |
@@ -90,6 +91,7 @@ changed; the browser and phone kinds need the page and were not rerun.
 | label-faint | a label under 4.5:1 | 2026-11-06 light-theme labels darkened to 4.5:1 | breaks | text cites |
 | label-far | a name too far from its mark | 2026-11-07 names within 1.4 em | breaks | text cites |
 | label-overlap | labels overlap | none | stands | none |
+| label-jump | a name moves across its mark between neighbouring zooms | 2026-12-09 a name is judged as its whole label | stands | none |
 | label-under-control | a label under a control | 2026-12-11 the stop-group key (not names) is clamped clear | stands | none |
 | name-missing | a drawn thing with no name | none | stands | none |
 | names-uneven | uneven names along a line | 2026-12-09 a name is judged as its whole label | stands | none |

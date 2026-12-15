@@ -52,7 +52,7 @@ test("a picked bus whose line didn't draw is highlighted on the streets of the d
 });
 
 test('a picked route holds on every sheet: its pieces are drawn on top, the rest fades toward the ground', () => {
-  assert.deepEqual(Object.keys(STATE).sort(), ['bus', 'busFallbackSheet', 'rail']);
+  assert.deepEqual(Object.keys(STATE).sort(), ['bus', 'busFallbackSheet', 'rail', 'time']);
   for (const theme of ['light', 'dark']) {
     const style = sheetStyle(theme, [], ['#57C1E9', '#E31837']);
     assert.deepEqual(style.state, STATE);
