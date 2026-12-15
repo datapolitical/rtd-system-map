@@ -66,7 +66,7 @@ test('bakePlaces writes side+centre and emits the planned point as geometry for 
   // Planned point emit: the moved centre's geometry is the planned point;
   // the side-only place (at = its own point) keeps its geometry.
   assert.equal(feats[0].properties.place_moved, true);
-  assert.deepEqual(feats[0].loadGeometry(), [[{ x: tileCoordsFor([centre[0] + 0.003, centre[1]], 14, EXTENT, tx, ty)[0], y: pt[1] }]]);
+  assert.deepEqual(feats[0].loadGeometry().map((r) => r.map((q) => ({ x: q.x, y: q.y }))), [[{ x: tileCoordsFor([centre[0] + 0.003, centre[1]], 14, EXTENT, tx, ty)[0], y: pt[1] }]]);
   const src = new VectorTile(new PbfReader(tileBytes())).layers.place;
   assert.deepEqual(feats[1].loadGeometry(), src.feature(1).loadGeometry());
   // Other layers survive the re-encode.
