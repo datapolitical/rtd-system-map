@@ -300,7 +300,8 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
-map.setGlobalStateProperty('time', chosenTime);
+// The chosen time (#11) once the style is in: MapLibre will not take global state before it.
+map.once('load', () => map.setGlobalStateProperty('time', chosenTime));
 // A WebGL context lost mid-session is not the no-WebGL startup failure (#548): the
 // browser had WebGL, MapLibre tries to restore the context, and while it is gone
 // the reload advice shows in #map-error (startup.js). Restored, it hides again.
