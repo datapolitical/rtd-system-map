@@ -1,0 +1,48 @@
+feed sha256 f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3 matches meta: true
+
+december build 2026-12-15: representative dates {"weekday":{"date":"2026-12-15","services":["MT","WK"]},"saturday":{"date":"2026-12-19","services":["SA"]},"sunday":{"date":"2026-12-20","services":["SU"]}}
+
+january build 2027-01-04: representative dates {"weekday":{"date":"2027-01-04","services":["MT_3883","WK_3883"]},"saturday":{"date":"2027-01-09","services":["SA_3883"]},"sunday":{"date":"2027-01-10","services":["SU_3883"]}}
+
+== routes whose weekday tier or existence changes ==
+0B (South Broadway): weekday every30 (wk 30, 78 trips) -> frequent (wk 15, 126 trips)
+0L (South Broadway Limited): weekday frequent (wk 15, 99 trips) -> infrequent (wk 345, 57 trips)
+3 (Alameda Avenue): weekday every30 (wk 30, 72 trips) -> frequent (wk 15, 125 trips)
+24 (University Blvd): weekday hourly (wk 60, 40 trips) -> every30 (wk 30, 67 trips)
+51 (Sheridan Blvd): weekday every30 (wk 30, 73 trips) -> frequent (wk 15, 124 trips)
+65 (Monaco Parkway): weekday every30 (wk 30, 76 trips) -> frequent (wk 15, 122 trips)
+66 (Arapahoe Road): weekday hourly (wk 60, 33 trips) -> every30 (wk 30, 61 trips)
+131 (East Iliff / Seven Hills): weekday none (no trips that day) -> every30 (wk 30, 63 trips)
+133 (Hampden/Tower): weekday every30 (wk 30, 73 trips) -> frequent (wk 15, 123 trips)
+169 (Buckley Road): weekday hourly (wk 60, 42 trips) -> every30 (wk 30, 68 trips)
+AB1 (Boulder / Denver Airport): weekday hourly (wk 47, 45 trips) -> hourly (wk 31, 73 trips)
+AB2 (Boulder / Denver Airport): weekday infrequent (wk 330, 18 trips) -> hourly (wk 60, 26 trips)
+ART (Art District Connector): weekday every30 (wk 30, 70 trips) -> none (no trips that day)
+D (18th&California Station to Mineral Station): weekday limited (wk –, 5 trips) -> none (no trips that day)
+T (Lincoln Station to Alameda Station): weekday frequent (wk 15, 121 trips) -> none (no trips that day)
+
+15 GTFS routes change weekday tier/headway.
+
+== Saturday/Sunday-only changes (same tier both periods on weekday) ==
+28 saturday: hourly (wk 60, 35 trips) -> infrequent (wk 62, 35 trips)
+28 sunday: hourly (wk 60, 35 trips) -> infrequent (wk 61, 35 trips)
+51 saturday: every30 (wk 30, 61 trips) -> frequent (wk 15, 99 trips)
+51 sunday: every30 (wk 30, 57 trips) -> frequent (wk 15, 91 trips)
+121 sunday: every30 (wk 30, 83 trips) -> frequent (wk 15, 129 trips)
+131 saturday: none (no trips that day) -> every30 (wk 30, 62 trips)
+131 sunday: none (no trips that day) -> every30 (wk 30, 62 trips)
+AB2 saturday: none (no trips that day) -> hourly (wk 60, 27 trips)
+AB2 sunday: none (no trips that day) -> hourly (wk 60, 27 trips)
+AB3 saturday: peak (wk –, 9 trips) -> none (no trips that day)
+ART saturday: hourly (wk 60, 40 trips) -> none (no trips that day)
+ART sunday: hourly (wk 60, 36 trips) -> none (no trips that day)
+D saturday: infrequent (wk –, 5 trips) -> none (no trips that day)
+D sunday: infrequent (wk –, 5 trips) -> none (no trips that day)
+T saturday: frequent (wk 15, 116 trips) -> none (no trips that day)
+T sunday: frequent (wk 15, 108 trips) -> none (no trips that day)
+december weekday: 130 route_ids measured, 8835 trips on representative day
+december saturday: 130 route_ids measured, 6458 trips on representative day
+december sunday: 130 route_ids measured, 5423 trips on representative day
+january weekday: 127 route_ids measured, 9011 trips on representative day
+january saturday: 127 route_ids measured, 6443 trips on representative day
+january sunday: 127 route_ids measured, 5466 trips on representative day

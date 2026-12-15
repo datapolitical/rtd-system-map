@@ -590,13 +590,13 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       false];
     // A street with no bus at the chosen time: the quiet hairline, faint (DESIGN.md tiers).
     const idleOpacity = ['case', notRunning, 0.3, 1];
-    // A rail line that does not run at the chosen time (`re`/`rs`/`ru`, from the build):
-    // faded, its letter not drawn. Missing on an older build: the line runs.
+    // A rail line that does not run at the chosen time (`rw`/`re`/`rs`/`ru`, from the
+    // build): faded, its letter not drawn. Missing on an older build: the line runs.
     const railNotRunning = ['case',
       ['==', TIME, 'evening'], ['==', ['coalesce', ['get', 're'], true], false],
       ['==', TIME, 'saturday'], ['==', ['coalesce', ['get', 'rs'], true], false],
       ['==', TIME, 'sunday'], ['==', ['coalesce', ['get', 'ru'], true], false],
-      false];
+      ['==', ['coalesce', ['get', 'rw'], true], false]];
     const railOpacity = ['case', railNotRunning, 0.35, 1];
     const frequent = ['in', rc, ['literal', ['c15', 'c10', 'c5', 'c3']]];
     const ink = busInk(theme, n, colors);
