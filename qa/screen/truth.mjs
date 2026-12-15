@@ -253,11 +253,23 @@ export function truth({ feed, data, today, published = null }) {
   const covers = (codes) => new Set([...codes].flatMap((c) => [...(members.get(c) ?? [c])]));
   const finestBus = covers(drawnBy(finest));
   const feedBus = feed.bus;
+  // Routes served by an extra feed (directory extras/extra-feeds, e.g. HOP via Via/Passio) are
+  // not in RTD's GTFS, so feed.bus never contains them. The build records them in meta.extras
+  // only when the extra feed parses to lines with trips (paths and stops), and in
+  // sources.<key>.drawn with that feed's service window. Count those as having trips when the
+  // window covers today; a drawn route in neither feed is still phantom.
+  const extraBus = new Set();
+  for (const e of data.meta?.extras ?? []) if (e?.route) extraBus.add(e.route);
+  for (const s of Object.values(data.meta?.sources ?? {})) {
+    if (!s || typeof s !== 'object' || !Array.isArray(s.drawn)) continue;
+    if (s.start && s.end && (today < s.start || today > s.end)) continue;
+    for (const r of s.drawn) extraBus.add(r);
+  }
   for (const r of [...feedBus].sort()) if (!finestBus.has(r)) out.push(finding('truth-bus', { drawing: finest, target: `route ${r}`, text: `Bus route ${r} has trips in the next ${feed.dates.length} days but is not in the finest drawing (${finest}).`, measure: {} }));
   const allDrawn = new Set(sheetIds.flatMap((id) => [...drawnBy(id)]));
   for (const r of [...allDrawn].sort()) {
     const names = members.get(r) ?? new Set([r]);
-    if (![...names].some((n) => feedBus.has(n) || feedLines.has(n))) out.push(finding('truth-bus', { target: `route ${r}`, text: `Route ${r} is drawn on the map but has no trips in the feed's next ${feed.dates.length} days.`, measure: {}, evidence: { feedNames: [...names] } }));
+    if (![...names].some((n) => feedBus.has(n) || feedLines.has(n) || extraBus.has(n))) out.push(finding('truth-bus', { target: `route ${r}`, text: `Route ${r} is drawn on the map but has no trips in the feed's next ${feed.dates.length} days.`, measure: {}, evidence: { feedNames: [...names], extraFeedNames: [...extraBus] } }));
   }
 
   out.summary = summary;
