@@ -94,7 +94,9 @@ export function belowLabels(base, layer, bands = null) {
     if (first) out.push({ before: first.l.id, layer: copy(`${layer.id}-${n}`, first, band.minzoom, band.maxzoom) });
   }
   if (out.length) return out.filter((x) => x.layer.minzoom < x.layer.maxzoom);
-  const places = base.filter((l) => l.id.startsWith('place-'));
+  // The planned place layer (#331) shares its fallback's band and classes: copying
+  // per planned layer too would draw every alert twice.
+  const places = base.filter((l) => l.id.startsWith('place-') && !l.id.endsWith('-planned'));
   if (!places.length) return [{ before: alertBefore(base), layer }];
   return places.map((p) => ({ before: p.id, layer: copy(`${layer.id}-${p.id}`, p, p.minzoom, p.maxzoom) })).filter((x) => x.layer.minzoom < x.layer.maxzoom);
 }
