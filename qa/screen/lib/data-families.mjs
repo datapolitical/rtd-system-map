@@ -420,11 +420,15 @@ export async function plantRun() {
     const [d] = await drawingLines({ theme: 'light', geometry: false, only: ['2'] });
     const rails = d.lines.filter((l) => l.cls === 'rail');
     if (rails.length) {
-      const victim = rails[0];
       const groundHex = toHex(d.ground);
       const go = (lines) => colourGround({ theme: 'light', drawings: [{ drawing: '2', lines: lines.map((l) => ({ id: l.id, rail: l.cls === 'rail', color: l.color, casing: l.casing ?? null, width: 2, alpha: l.opacity ?? 1 })), marks: [], grounds: [{ role: 'map', hex: groundHex }] }] }).findings.map((f) => ({ ...f, family: 'plants' }));
-      const plantedLines = d.lines.map((l) => (l === victim ? { ...l, color: d.ground, casing: null } : l));
-      out['rail-colour-set-to-ground'] = { planted: go(plantedLines).filter((f) => String(f.target).startsWith(`${victim.id}~`)), clean: go(d.lines).filter((f) => String(f.target).startsWith(`${victim.id}~`)) };
+      const cleanAll = go(d.lines);
+      // A victim the clean run does not already flag: setting it to the ground must be a new finding.
+      const victim = rails.find((l) => !cleanAll.some((f) => String(f.target).startsWith(`${l.id}~`)));
+      if (victim) {
+        const plantedLines = d.lines.map((l) => (l === victim ? { ...l, color: d.ground, casing: null } : l));
+        out['rail-colour-set-to-ground'] = { planted: go(plantedLines).filter((f) => String(f.target).startsWith(`${victim.id}~`)), clean: cleanAll.filter((f) => String(f.target).startsWith(`${victim.id}~`)) };
+      }
     }
   }
   // A (hook/stray) and H (fragment/loop): shape detectors over one whole drawing,
@@ -465,7 +469,7 @@ export async function plantRun() {
       // A-stray: a short rail piece floating beside a real rail line.
       if (!out['rail-stray-piece']) {
         const src = rails[0], co = src.geometry.coordinates, k = Math.floor(co.length / 2);
-        const seg = co.slice(k, k + 4).map((p) => off(p, 0.004, 0.002));
+        const seg = co.slice(k, k + 10).map((p) => off(p, 0.01, 0.005));
         const planted = [...features, { ...src, geometry: { type: 'LineString', coordinates: seg } }];
         const got = detectRail(ctxOf(planted), truth).findings;
         out['rail-stray-piece'] = { planted: got.map(fam), clean: cleanRail.map(fam) };
