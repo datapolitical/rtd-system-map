@@ -1,0 +1,18 @@
+job 1215b screen data-checks: full no-browser run
+made: 2026-12-15
+branch: mac/screen-1215b
+base commit: 2f2e32aa5945a212ea58a6cac4ec87ada358b8e2 (worktree base from mac-job; current origin/main at job creation)
+node: v22.23.5 (macOS, Apple Silicon)
+
+prepare (no install; node_modules and public/data were present):
+$ npm run job:prepare
+> bash scripts/job-prepare.sh
+[see prepare.log] fingerprint 6a65626519731f8e
+job-prepare: built data present (public/data/directory.json, public/tiles) — reusing
+
+ports: PORT=8790 and LIVE_PORT=8791 assigned (slot 1); this run needs no browser or
+server (data-checks.mjs is no-browser), so none was started. No servers to stop.
+
+run: ONE full invocation planned (all families, --against baseline), background, PID
+polled by exact PID. Details appended/finalised after completion. No threshold,
+baseline, pin or code changes.
