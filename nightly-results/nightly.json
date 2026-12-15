@@ -1,0 +1,322 @@
+{
+ "version": 1,
+ "made": "2026-12-15T21:54:05.776Z",
+ "run": {
+  "site": "http://127.0.0.1:8788",
+  "id": null,
+  "url": null,
+  "sha": null,
+  "ref": null
+ },
+ "summary": {
+  "seconds": 495,
+  "peakMemoryMB": 1819,
+  "groups": 5,
+  "baselined": 0,
+  "notBaselined": 5,
+  "instances": 37,
+  "failed": [],
+  "data": {
+   "status": "skipped",
+   "error": null,
+   "seconds": null,
+   "families": {}
+  },
+  "browser": {
+   "status": "ok",
+   "error": null,
+   "seconds": 495,
+   "views": 35,
+   "viewErrors": []
+  }
+ },
+ "groups": [
+  {
+   "key": "label-covered|LB-02|letter-chip:?@39.58,-105.02",
+   "id": "99ee25415814",
+   "kind": "label-covered",
+   "rule": "LB-02",
+   "target": "letter-chip:?@39.58,-105.02",
+   "family": "browser",
+   "count": 1,
+   "drawings": [
+    0
+   ],
+   "themes": [
+    "dark"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 0,
+     "zoom": 9.3583,
+     "lat": 39.79534,
+     "lon": -105.01159
+    }
+   ],
+   "rank": 25.9,
+   "worst": {
+    "drawing": 0,
+    "theme": "dark",
+    "view": {
+     "id": "shot-3",
+     "zoom": 9.3583,
+     "lat": 39.79534,
+     "lon": -105.01159
+    },
+    "link": "/?theme=dark#9.36/39.79534/-105.01159",
+    "level": "lost",
+    "text": "90% of the pixels of \"letter-chip\" have something drawn over them (rail over 54% of those pixels), and 100% of its letters are hit. Decision 2026-11-06 no name covers a line.",
+    "measure": {
+     "coveredPx": 0.895,
+     "covered": 1,
+     "coveredBy": {
+      "label": 0,
+      "bus": 0.459,
+      "street": 0,
+      "rail": 0.541,
+      "other": 0
+     }
+    },
+    "threshold": {
+     "struck": 0.05,
+     "lost": 0.2
+    },
+    "crop": "crops/99ee25415814.png"
+   },
+   "decision": {
+    "outcome": "breaks",
+    "decisions": [
+     "2026-11-06 no name covers a line"
+    ],
+    "cite": "Decision 2026-11-06 no name covers a line."
+   },
+   "baselined": false
+  },
+  {
+   "key": "label-under-control|UI-01|name:?@39.74,-105.00",
+   "id": "00d688b644e5",
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "target": "name:?@39.74,-105.00",
+   "family": "browser",
+   "count": 1,
+   "drawings": [
+    2
+   ],
+   "themes": [
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 2,
+     "zoom": 12.85,
+     "lat": 39.7628,
+     "lon": -104.999
+    }
+   ],
+   "rank": 5.84,
+   "worst": {
+    "drawing": 2,
+    "theme": "light",
+    "view": {
+     "id": "pin-p05-osage",
+     "zoom": 12.85,
+     "lat": 39.7628,
+     "lon": -104.999
+    },
+    "link": "/?theme=light#12.85/39.76280/-104.99900",
+    "level": null,
+    "text": "84% of \"name\" is hidden by #credit.",
+    "measure": {
+     "hidden": 0.839,
+     "control": "#credit",
+     "underShare": 0.949
+    },
+    "threshold": {
+     "hidden": 0.1
+    },
+    "crop": "crops/00d688b644e5.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [
+     "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+    ],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "name-missing|ST-NAME|station#251",
+   "id": "3b557209d969",
+   "kind": "name-missing",
+   "rule": "ST-NAME",
+   "target": "station#251",
+   "family": "browser",
+   "count": 6,
+   "drawings": [
+    1.5
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 1,
+   "placeList": [
+    {
+     "drawing": 1.5,
+     "zoom": 11.1,
+     "lat": 39.745,
+     "lon": -104.99
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": 1.5,
+    "theme": "dark",
+    "view": {
+     "id": "pin-p05-cc",
+     "zoom": 11.1,
+     "lat": 39.745,
+     "lon": -104.99
+    },
+    "link": "/?theme=dark#11.10/39.74500/-104.99000",
+    "level": null,
+    "text": "The mark of 48th Ave/Brighton Blvd@Nat'l Western Ctr is on screen with no name (the lettering plan names it in this drawing).",
+    "measure": {
+     "planned": true,
+     "end": false,
+     "hub": false
+    },
+    "threshold": {},
+    "crop": "crops/3b557209d969.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "name-missing|ST-NAME|station#86",
+   "id": "43020daf8dc4",
+   "kind": "name-missing",
+   "rule": "ST-NAME",
+   "target": "station#86",
+   "family": "browser",
+   "count": 11,
+   "drawings": [
+    1.5,
+    2
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 2,
+   "placeList": [
+    {
+     "drawing": 1.5,
+     "zoom": 11.1,
+     "lat": 39.745,
+     "lon": -104.99
+    },
+    {
+     "drawing": 2,
+     "zoom": 12.85,
+     "lat": 39.7543,
+     "lon": -105.0018
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": 1.5,
+    "theme": "dark",
+    "view": {
+     "id": "pin-p05-cc",
+     "zoom": 11.1,
+     "lat": 39.745,
+     "lon": -104.99
+    },
+    "link": "/?theme=dark#11.10/39.74500/-104.99000",
+    "level": null,
+    "text": "The mark of Empower Field at Mile High is on screen with no name (the lettering plan names it in this drawing).",
+    "measure": {
+     "planned": true,
+     "end": false,
+     "hub": false
+    },
+    "threshold": {},
+    "crop": "crops/43020daf8dc4.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [],
+    "cite": null
+   },
+   "baselined": false
+  },
+  {
+   "key": "name-missing|ST-NAME|station#87",
+   "id": "5ab2a1f26277",
+   "kind": "name-missing",
+   "rule": "ST-NAME",
+   "target": "station#87",
+   "family": "browser",
+   "count": 18,
+   "drawings": [
+    1.5,
+    2
+   ],
+   "themes": [
+    "dark",
+    "light"
+   ],
+   "places": 2,
+   "placeList": [
+    {
+     "drawing": 1.5,
+     "zoom": 11.1,
+     "lat": 39.745,
+     "lon": -104.99
+    },
+    {
+     "drawing": 2,
+     "zoom": 12.85,
+     "lat": 39.7628,
+     "lon": -104.999
+    }
+   ],
+   "rank": 5,
+   "worst": {
+    "drawing": 1.5,
+    "theme": "dark",
+    "view": {
+     "id": "pin-p05-cc",
+     "zoom": 11.1,
+     "lat": 39.745,
+     "lon": -104.99
+    },
+    "link": "/?theme=dark#11.10/39.74500/-104.99000",
+    "level": null,
+    "text": "The mark of Ball Arena / Elitch Gardens Station is on screen with no name (the lettering plan names it in this drawing).",
+    "measure": {
+     "planned": true,
+     "end": false,
+     "hub": false
+    },
+    "threshold": {},
+    "crop": "crops/5ab2a1f26277.png"
+   },
+   "decision": {
+    "outcome": "stands",
+    "decisions": [],
+    "cite": null
+   },
+   "baselined": false
+  }
+ ]
+}
