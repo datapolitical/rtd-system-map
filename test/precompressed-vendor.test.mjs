@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { brotliDecompressSync } from 'node:zlib';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { onRequest } from '../functions/_middleware.js';
 
 // The precompressed vendor asset (#587): the middleware answers
@@ -61,11 +61,16 @@ test('a client without brotli gets the identity body with its original weak ETag
     const { response, nextCalled } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding });
     assert.equal(nextCalled, false, String(encoding));
     assert.equal(response.status, 200, String(encoding));
-    assert.equal(response.headers.get('content-encoding'), 'identity', String(encoding));
     assert.equal(response.headers.get('etag'), 'W/"vendor"', String(encoding));
     assert.equal(response.headers.get('vary'), 'Accept-Encoding', String(encoding));
     const original = await readFile(new URL('../public/vendor/maplibre-gl.mjs', import.meta.url));
-    assert.ok(Buffer.from(await response.arrayBuffer()).equals(original), String(encoding));
+    const body = Buffer.from(await response.arrayBuffer());
+    if (response.headers.get('content-encoding') === 'gzip') {
+      assert.ok(gunzipSync(body).equals(original), `${encoding}: gzipped identity body decodes to module`);
+    } else {
+      assert.equal(response.headers.get('content-encoding'), 'identity', String(encoding));
+      assert.ok(body.equals(original), String(encoding));
+    }
   }
 });
 

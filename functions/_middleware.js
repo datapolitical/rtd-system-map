@@ -81,23 +81,32 @@ async function precompressed(context) {
     const asset = await assets.fetch(new URL(PRECOMPRESSED, url.origin));
     if (!asset.ok || (asset.headers.get('content-type') || '').includes('text/html')) return null;
     let base = bareEtag(asset.headers.get('etag'));
-    let body = asset.body;
-    if (!base) {
-      const bytes = await asset.arrayBuffer();
-      base = await hashEtag(bytes);
-      body = bytes;
-    }
+    const bytes = await asset.arrayBuffer();
+    if (!base) base = await hashEtag(bytes);
     // Explicit, unconditional: the returned response's ETag header is set
     // here, never inherited from asset.body/the runtime (live defect).
     const identityEtag = `W/${base}`;
+    // The downstream asset/compression layer post-processes Function
+    // responses for this asset path: left unencoded, it compresses the body
+    // itself, replaces our ETag with "<hash>-br" and even answers 304s
+    // against that tag (pinned in wrangler pages dev, mac-jobs 1508/1513/
+    // 1517 — Content-Encoding: identity and Content-Length were both
+    // overridden). The brotli branch survives because it arrives already
+    // encoded. So: pre-encode with a coding the client accepts (gzip, else
+    // deflate), keeping the identity *tag* W/"<hash>" — the decoded body is
+    // identical, and encodeBody:'manual' stops any second pass. Clients
+    // accepting neither get the plain body.
+    const ae = request.headers.get('accept-encoding') || '';
+    const coding = /\bgzip\b/.test(ae) ? 'gzip' : /\bdeflate\b/.test(ae) ? 'deflate' : null;
+    let body = bytes;
+    if (coding) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream(coding));
+      body = await new Response(stream).arrayBuffer();
+    }
     const headers = new Headers({
       'Content-Type': 'application/javascript; charset=utf-8',
-      // Explicit identity encoding: without it the runtime/edge recompresses
-      // this body (gzip) and REPLACES our ETag with "<hash>-br" (pinned by
-      // instrumented wrangler pages dev run, mac-job 1508: our headers were
-      // present but ETag came back strong/-br with Content-Encoding: gzip).
-      // Naming the encoding ourselves stops that transform and its rewrite.
-      'Content-Encoding': 'identity',
+      'Content-Encoding': coding || 'identity',
+      'Content-Length': String(body.byteLength),
       Vary: 'Accept-Encoding',
       // private + CDN no-store: a shared/edge cache must not serve a stale
       // variant-tagged copy of this URL to the other variant. The browser
