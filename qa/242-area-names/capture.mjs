@@ -72,7 +72,7 @@ for (const theme of ['light', 'dark']) {
   await settled(page).catch(() => {});
   const places = {};
   for (const [lat, lon] of [[39.7392, -104.9903], [39.78, -104.99], [39.70, -105.0], [39.74, -105.05], [39.74, -104.93]]) {
-    await page.evaluate(({ lat, lon }) => window.sheetsMap.jumpTo({ center: [lon, lat], zoom: 14 }), { lat, lon });
+    await page.evaluate(({ lat, lon }) => { window.sheetsMap.jumpTo({ center: [lon, lat], zoom: 14 }); }, { lat, lon });
     await settled(page).catch(() => {});
     Object.assign(places, await sourcePlaces(page).catch(() => ({})));
   }
@@ -82,7 +82,7 @@ for (const theme of ['light', 'dark']) {
       const pt = places[area];
       const file = `${area.replace(/\s+/g, '-')}-z${zoom}-${theme}.png`;
       if (!pt) { results.push({ theme, zoom, area, placed: false, why: 'name not in the source tiles' }); continue; }
-      await page.evaluate(({ lon, lat, zoom }) => window.sheetsMap.jumpTo({ center: [lon, lat], zoom }), { ...pt, zoom });
+      await page.evaluate(({ lon, lat, zoom }) => { window.sheetsMap.jumpTo({ center: [lon, lat], zoom }); }, { ...pt, zoom });
       await settled(page).catch(() => {});
       await page.waitForTimeout(WAIT);
       const drawn = await drawnAs(page, area).catch(() => ({}));
