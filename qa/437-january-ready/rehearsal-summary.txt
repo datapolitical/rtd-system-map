@@ -44,3 +44,14 @@ via scheduleDue, and again if the layers change afterwards (different
 change hash). Runbook note: after the January rebuild, check
 meta.unmatched.gtfsRoutesNotOnMap; a January-only GTFS route there means
 RTD's map layers have not flipped yet -- rebuild again when they do.
+
+Addendum (same day, after the first captures): the rehearsal pixels
+(jan-*.png) showed a defect -- with RTD's December layer still listing
+T, the January drawing carried T at full strength with T letters on the
+default weekday view, although its tier is `none`. Rail lines carried
+running flags only for evening/Saturday/Sunday, never weekday. Fixed by
+measuring `runs_wk` in the build and carrying `rw` to the drawings and
+style, like the other times (test/other-times.test.mjs, fails without
+the fix). A second rehearsal build (rehearsal-build2.log) and captures
+(jan2-*.png) show T faded with no T letter in light and dark, E
+unchanged; downtown captures are byte-identical to the first rehearsal.
