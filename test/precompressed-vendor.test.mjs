@@ -19,6 +19,7 @@ async function run(url, { method = 'GET', encoding = 'gzip, deflate, br', assets
       fetch: async (input) => {
         const path = typeof input === 'string' ? input : new URL(input).pathname;
         assetRequests.push(path);
+        if (path === '/vendor/maplibre-gl.mjs') return new Response(await readFile(new URL('../public/vendor/maplibre-gl.mjs', import.meta.url)), { status: 200, headers: { 'content-type': 'application/javascript; charset=utf-8', etag: 'W/"vendor-br"' } });
         if (path !== brAsset) return new Response('not found', { status: 404 });
         return new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200, headers: { 'content-type': 'application/octet-stream', etag: '"vendor-br"' } });
       },
@@ -55,12 +56,32 @@ test('a HEAD keeps the headers and drops the body', async () => {
   assert.equal(await response.text(), '');
 });
 
-test('a client without brotli goes through next(), as before', async () => {
+test('a client without brotli gets the identity body with its original weak ETag, not -br', async () => {
   for (const encoding of ['gzip, deflate', '', null]) {
     const { response, nextCalled } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding });
-    assert.equal(nextCalled, true, String(encoding));
-    assert.equal(await response.text(), 'next', String(encoding));
+    assert.equal(nextCalled, false, String(encoding));
+    assert.equal(response.status, 200, String(encoding));
+    assert.equal(response.headers.get('content-encoding'), null, String(encoding));
+    assert.equal(response.headers.get('etag'), 'W/"vendor"', String(encoding));
+    assert.equal(response.headers.get('vary'), 'Accept-Encoding', String(encoding));
+    const original = await readFile(new URL('../public/vendor/maplibre-gl.mjs', import.meta.url));
+    assert.ok(Buffer.from(await response.arrayBuffer()).equals(original), String(encoding));
   }
+});
+
+test('identity revalidation matches only the identity tag, per-variant', async () => {
+  const mk = (inm) => onRequest({
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'gzip', 'if-none-match': inm } }),
+    env: { ASSETS: { fetch: async (input) => {
+      const path = new URL(input).pathname;
+      if (path === '/vendor/maplibre-gl.mjs') return new Response('identity', { status: 200, headers: { 'content-type': 'application/javascript', etag: 'W/"vendor-br"' } });
+      return new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200, headers: { etag: '"vendor-br"' } });
+    } } },
+    next: async () => new Response('next'),
+  });
+  assert.equal((await mk('W/"vendor"')).status, 304, 'identity tag revalidates identity');
+  assert.equal((await mk('"vendor-br-br"')).status, 200, 'variant tag must not revalidate identity');
+  assert.equal((await mk('"other"')).status, 200, 'unrelated tag gets full body');
 });
 
 test('other paths and other methods are not touched', async () => {
@@ -133,7 +154,7 @@ test('the identity body weak ETag (W/"<hash>") does not revalidate as the brotli
   assert.equal(nextCalled, false);
   // A substring/superset tag in a list likewise must not match...
   const listed = await onRequest({
-    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': `"other", W/"vendor-br-br"` } }),
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': `"other", W/"vendor-br"` } }),
     env: { ASSETS: { fetch: async () => new Response('x', { status: 200, headers: { etag: '"vendor-br"' } }) } },
     next: async () => new Response('next'),
   });

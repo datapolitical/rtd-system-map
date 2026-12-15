@@ -3,10 +3,10 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const VIEWS = [
   { id: 'ff235fd060fc-dark', url: 'https://rtd-system-map.pages.dev/?theme=dark#16.6/39.80526/-105.00537' },
   { id: 'ff235fd060fc-light', url: 'https://rtd-system-map.pages.dev/?theme=light#16.6/39.80526/-105.00537' },
+  { id: 'e0c99d104283-dark', url: 'https://rtd-system-map.pages.dev/?theme=dark#15.9/39.80598/-105.00538' },
+  { id: 'e0c99d104283-light', url: 'https://rtd-system-map.pages.dev/?theme=light#15.9/39.80598/-105.00538' },
   { id: '78a485444c35-dark', url: 'https://rtd-system-map.pages.dev/?theme=dark#16.6/39.83369/-104.68597' },
   { id: '78a485444c35-light', url: 'https://rtd-system-map.pages.dev/?theme=light#16.6/39.83369/-104.68597' },
-  { id: '7ae614907896-dark', url: 'https://rtd-system-map.pages.dev/?theme=dark#16.6/39.90258/-104.95985' },
-  { id: '7ae614907896-light', url: 'https://rtd-system-map.pages.dev/?theme=light#16.6/39.90258/-104.95985' },
 ];
 await mkdir('qa/faults-next3s-capture', { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });

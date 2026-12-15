@@ -184,6 +184,128 @@
     ]
   },
   {
+    "id": "e0c99d104283-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#15.9/39.80598/-105.00538",
+    "zoom": 15.9,
+    "centre": {
+      "lng": -105.00538,
+      "lat": 39.80598
+    },
+    "transitLayers": 126,
+    "transitFeats": 13,
+    "names": [
+      {
+        "layer": "station-3.5",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": -57.10064340014662,
+          "markOffset": "4.53,0",
+          "mark": "station-bar-36-20"
+        }
+      },
+      {
+        "layer": "street-name-3.5",
+        "text": "Pecos Street",
+        "props": {
+          "class": "secondary",
+          "name": "Pecos Street"
+        }
+      },
+      {
+        "layer": "name-3.5",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "minor": false,
+          "text": "Pecos Junction",
+          "anchor": "bottom-left",
+          "side": "bottom-left",
+          "offset": "1.7754247309470719,-3.2548086641864344",
+          "justify": "left",
+          "nid": "27.0",
+          "sideWhy": "the side chosen across zooms (top-left) is not clear here; placed bottom-left",
+          "bx": "24.5,-60.2,122.4,-25.8"
+        }
+      }
+    ]
+  },
+  {
+    "id": "e0c99d104283-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#15.9/39.80598/-105.00538",
+    "zoom": 15.9,
+    "centre": {
+      "lng": -105.00538,
+      "lat": 39.80598
+    },
+    "transitLayers": 134,
+    "transitFeats": 15,
+    "names": [
+      {
+        "layer": "station-3.5",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": -57.10064340014662,
+          "markOffset": "4.53,0",
+          "mark": "station-bar-36-20"
+        }
+      },
+      {
+        "layer": "street-name-3.5",
+        "text": "Pecos Street",
+        "props": {
+          "class": "secondary",
+          "name": "Pecos Street"
+        }
+      },
+      {
+        "layer": "name-3.5",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "minor": false,
+          "text": "Pecos Junction",
+          "anchor": "bottom-left",
+          "side": "bottom-left",
+          "offset": "1.7754247309470719,-3.2548086641864344",
+          "justify": "left",
+          "nid": "27.0",
+          "sideWhy": "the side chosen across zooms (top-left) is not clear here; placed bottom-left",
+          "bx": "24.5,-60.2,122.4,-25.8"
+        }
+      }
+    ]
+  },
+  {
     "id": "78a485444c35-dark",
     "url": "https://rtd-system-map.pages.dev/?theme=dark#16.6/39.83369/-104.68597",
     "zoom": 16.6,
