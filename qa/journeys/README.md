@@ -155,7 +155,7 @@ because address search is not built; its expected answer (routes within a
 | A2 keyboard-only route panel | screen-reader | harness | browser |
 | A3 station + next trains non-visually | screen-reader | harness | browser (expected trains supplied) |
 | R1 Sunday 30-min-or-better network | researcher | answer key | — |
-| R2 15-min-or-better near downtown at noon | researcher | answer key | — |
+| R2 15-min-or-better lines at the hub at noon | researcher | answer key (harness driver) | browser |
 | R3 shareable view round-trip | researcher | answer key (harness driver) | browser |
 | R4 station served this week? | researcher | answer key | — |
 
@@ -310,9 +310,9 @@ is absent from the directory, search and station cards.
 
 6. **Real-rider calibration** (needs people; A1–A3 need a real-device
    VoiceOver pass — prepared question for Chris in RUN-2's scope note).
-7. Drivers for the remaining tasks (C3, P1, P3, R1, R2) — each keeps a
+7. Drivers for the remaining tasks (C3, P1, P3, R1) — each keeps a
    task-specific `not-gradable` reason in the harness until a rider
-   surface exists. P5 remains skipped (needs an independent street
+   surface exists. R2 is driven from the hub station card (Run 7). P5 remains skipped (needs an independent street
    source). Findings from any run go to issues, confident-wrong
    first, with the run folder as evidence.
 

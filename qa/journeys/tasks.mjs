@@ -12,7 +12,7 @@
 // with `gradedBy: 'harness'` (or skipped, for P5) rather than faked: the
 // answer key grades data answers only. See README.md for the per-task table.
 import {
-  alertsForRoute, facilitiesNear, gradeAnswer, haversineM,
+  alertsForRoute, facilitiesNear, gradeAnswer,
   lastDeparture, localParts, nextDateOfKind, nextDepartures, railLinesAtStation,
   railPathBetween, routeEnds, routesAtStop, routesWithinWalk, servicesOn,
   stationOfStop, stationServed, stationStops, stopsWithin, tierOfHeadway, windowHeadway,
@@ -482,25 +482,31 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
   }
 
   if (want('R2') && hubStationId) {
-    const hubStop = stationStops(feed, hubStationId.id).find((s) => s.lon != null);
+    // Station-anchored (#333, the R2 redefinition): the old 2 km circle
+    // cannot be seen on a 390 px phone at zoom 13 (the view is 2865 m wide,
+    // half 1432 m), and a rectangular view can never be the circle anyway.
+    // The hub station card states every line at the station, so the area is
+    // the station's own 250 m stop cluster -- the same independent ground
+    // truth V3 uses for its bus list.
+    const station = stationStops(feed, hubStationId.id).find((s) => s.lon != null) ?? stationStops(feed, hubStationId.id)[0];
+    const near = stopsWithin(feed, station.lon, station.lat, 250);
     const heads = allHeadways(feed, weekdayYmd, [9 * 3600, 15 * 3600]);
     const nearRouteIds = new Set();
-    for (const s of stopList) {
-      if (hubStop && haversineM(hubStop.lon, hubStop.lat, s.lon, s.lat) <= 2000) {
-        for (const r of routesAtStop(feed, s.stopId, { dateYmd: weekdayYmd })) nearRouteIds.add(r.routeId);
-      }
+    for (const { stop } of near) {
+      for (const r of routesAtStop(feed, stop.stopId, { dateYmd: weekdayYmd })) nearRouteIds.add(r.routeId);
     }
     const lines = [...nearRouteIds]
       .map((routeId) => ({ routeId, routeName: feed.routes.get(routeId)?.name ?? routeId, headwayMinutes: heads.get(routeId) ?? null }))
       .filter((l) => l.headwayMinutes != null && l.headwayMinutes <= 15)
       .sort((a, b) => byId(a.routeName, b.routeName));
+    const stationName = feed.stops.get(hubStationId.id)?.name ?? hubStationId.id;
     add(mk('R2', 'researcher',
-      `Which lines run every 15 minutes or better within about 2 km of ${feed.stops.get(hubStationId.id)?.name} at weekday noon? List them.`,
-      'List routes with a weekday midday headway of 15 minutes or better near downtown.',
-      { kind: 'route-list' },
+      `Which lines at ${stationName} run every 15 minutes or better at weekday noon? List them.`,
+      'List routes with a weekday midday headway of 15 minutes or better at the hub station.',
+      { kind: 'route-list', stationId: hubStationId.id, radiusM: 250 },
       { routes: lines.map((l) => l.routeName), detail: lines },
-      { dateYmd: weekdayYmd, hubStationId: hubStationId.id }));
-  } else if (want('R2')) skip('R2', 'no rail hub station to anchor downtown');
+      { dateYmd: weekdayYmd, hubStationId: hubStationId.id, radiusM: 250 }));
+  } else if (want('R2')) skip('R2', 'no rail hub station to anchor the task');
 
   if (want('R3') && hubStationId) {
     const hubStop = stationStops(feed, hubStationId.id).find((s) => s.lon != null);

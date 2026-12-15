@@ -21,7 +21,7 @@ export PORT="${PORT:-8788}"
 export LIVE_PORT="${LIVE_PORT:-8789}"
 # Keep the evidence inside the repo so it comes back on the job branch (the
 # queue's own OUT is a temp folder outside the worktree).
-OUT="${R2_OUT:-qa/journeys/run-6-r2}"
+OUT="${R2_OUT:-qa/journeys/run-7-r2}"
 mkdir -p "$OUT"
 SITE_LOG="$OUT/site.log"
 
