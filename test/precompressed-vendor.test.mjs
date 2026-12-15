@@ -161,6 +161,46 @@ test('the identity body weak ETag (W/"<hash>") does not revalidate as the brotli
   assert.equal(listed.status, 304, 'weak form of the exact variant etag in a list still matches');
 });
 
+test('identity response header is explicitly the bare weak tag even when the asset tag is contaminated/unquoted', async () => {
+  // Live defect: identity 200s carried W/"<hash>-br" and an identity client
+  // holding that tag got a 304 from the br branch. The middleware must SET
+  // the response ETag itself, whatever shape the asset tag arrives in.
+  for (const assetEtag of ['W/"vendor-br"', '"vendor-br"', 'vendor-br', 'W/"vendor"']) {
+    const res = await onRequest({
+      request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'gzip', 'if-none-match': '"vendor-br"' } }),
+      env: { ASSETS: { fetch: async () => new Response('identity', { status: 200, headers: { 'content-type': 'application/javascript', etag: assetEtag } }) } },
+      next: async () => new Response('next'),
+    });
+    assert.equal(res.status, 200, `asset etag ${assetEtag}: br tag must not revalidate identity`);
+    assert.equal(res.headers.get('etag'), 'W/"vendor"', `asset etag ${assetEtag}`);
+    assert.match(res.headers.get('cache-control') ?? '', /^private/, 'shared cache must not serve stale variant copy');
+    assert.equal(res.headers.get('cdn-cache-control'), 'no-store');
+  }
+});
+
+test('no asset ETag at all: both variants still send an explicit ETag and revalidate per-variant', async () => {
+  const env = { ASSETS: { fetch: async (input) => {
+    const path = new URL(input).pathname;
+    return new Response(path.endsWith('.br') ? 'br-body' : 'identity-body', { status: 200, headers: { 'content-type': 'application/javascript' } });
+  } } };
+  const mk = (encoding, inm) => onRequest({
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': encoding, ...(inm ? { 'if-none-match': inm } : {}) } }),
+    env, next: async () => new Response('next'),
+  });
+  const id = await mk('gzip');
+  assert.match(id.headers.get('etag') ?? '', /^W\/"[0-9a-f]{64}"$/, `identity fallback etag: ${id.headers.get('etag')}`);
+  const br = await mk('br');
+  assert.match(br.headers.get('etag') ?? '', /^"[0-9a-f]{64}-br"$/, `br fallback etag: ${br.headers.get('etag')}`);
+  const id304 = await mk('gzip', id.headers.get('etag'));
+  assert.equal(id304.status, 304);
+  assert.equal(id304.headers.get('etag'), id.headers.get('etag'), '304 carries the identity tag header');
+  assert.equal((await mk('gzip', br.headers.get('etag'))).status, 200, 'br tag must not revalidate identity (fallback)');
+  const br304 = await mk('br', br.headers.get('etag'));
+  assert.equal(br304.status, 304);
+  assert.equal(br304.headers.get('etag'), br.headers.get('etag'), '304 carries the variant tag header');
+  assert.equal((await mk('br', id.headers.get('etag'))).status, 200, 'identity tag must not revalidate br (fallback)');
+});
+
 test('the bare pages.dev host still redirects, precompressed path included', async () => {
   const { response, nextCalled } = await run('https://rtd-system-map.pages.dev/vendor/maplibre-gl.mjs');
   assert.equal(nextCalled, false);
