@@ -1086,6 +1086,13 @@ export function overlapFaults(plan) {
   return faults;
 }
 
+/** The place-vs-sheet subset of `overlapFaults` (#235 stage 2 room accounting):
+ * place boxes are accounted in the same shared room as every sheet label, so
+ * these are faults like any other overlap — named here for the report only. */
+export function crossKindOverlaps(plan) {
+  return overlapFaults(plan).filter((f) => (f.aKind === 'place-name') !== (f.bKind === 'place-name'));
+}
+
 // A child counts only if it starts on the next drawing and records why it took over.
 function handoverParents(plan) {
   const nextZoom = new Map(plan.drawings.slice(1).map((d, i) => [plan.drawings[i].zoom, d.zoom]));
