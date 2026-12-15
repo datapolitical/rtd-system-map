@@ -8,6 +8,7 @@ import { labelUnderControl } from '../qa/screen/detect/label-under-control.mjs';
 import { labelCut } from '../qa/screen/detect/label-cut.mjs';
 import { labelFar } from '../qa/screen/detect/label-far.mjs';
 import { labelOverlap } from '../qa/screen/detect/label-overlap.mjs';
+import { labelJump } from '../qa/screen/detect/label-jump.mjs';
 import { nameMissing, planIndex, stationIndex } from '../qa/screen/detect/name-missing.mjs';
 import { namesUneven } from '../qa/screen/detect/names-uneven.mjs';
 import { chromeFaint, chromeCovers, coveredShare } from '../qa/screen/detect/chrome.mjs';
@@ -58,6 +59,22 @@ test('label-faint: one finding per freeway class, per label otherwise', () => {
   assert.equal(f.length, 2);
   assert.equal(f.filter((x) => x.target === 'class:freeway').length, 1);
   assert.equal(f.find((x) => x.target === 'class:freeway').measure.shields, 2);
+});
+
+test('label-jump: a name that moves across its anchor between neighbouring zooms, and only then', () => {
+  const at = (zoom, box, anchor, o = {}) => rec([lab({ text: 'Union Station', id: 89, box, anchor })], { id: `z${zoom}`, camera: { requested: { zoom, lat: 39.75, lon: -105 }, actual: { zoom, lat: 39.75, lon: -105 } }, ...o });
+  // The z11.9 -> 12 handover in the pins fixture: the name flips from the right of its mark to the left.
+  const f = labelJump([at(11.9, [245, 432, 72, 9], [201, 437]), at(12, [104, 385, 72, 9], [201, 437])], cfg);
+  assert.equal(f.length, 1);
+  assert.equal(f[0].view.id, 'z12', 'the finding belongs to the closer drawing');
+  assert.equal(f[0].level, 'side');
+  assert.ok(f[0].measure.movedPx > 100);
+  // A small placement nudge, a zoom step too far apart, and a different camera raise nothing.
+  assert.equal(labelJump([at(11.9, [245, 432, 72, 9], [201, 437]), at(12, [250, 434, 72, 9], [201, 437])], cfg).length, 0);
+  assert.equal(labelJump([at(11.9, [245, 432, 72, 9], [201, 437]), at(12.85, [104, 385, 72, 9], [201, 437])], cfg).length, 0);
+  assert.equal(labelJump([at(11.9, [245, 432, 72, 9], [201, 437]), at(12, [104, 385, 72, 9], [201, 437], { camera: { requested: { zoom: 12, lat: 39.76, lon: -105 }, actual: { zoom: 12, lat: 39.76, lon: -105 } } })], cfg).length, 0);
+  // The theme is part of the pair: a dark record never pairs with a light one.
+  assert.equal(labelJump([at(11.9, [245, 432, 72, 9], [201, 437]), at(12, [104, 385, 72, 9], [201, 437], { theme: 'light' })], cfg).length, 0);
 });
 
 test('label-under-control uses hidden, names the control', () => {

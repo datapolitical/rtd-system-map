@@ -42,6 +42,15 @@ export const CONFIG = {
   overlap: {
     share: 0.05,        // share of a label's text pixels that meet another label's text
   },
+  // label-jump: a name's place against its own anchor changes between neighbouring zooms (#159 residue:
+  // the grid samples lo/mid/hi-0.05 of a band, not the steps between). Calibrated on the saved pins
+  // fixture at the z11.9 -> 12 handover near Union Station: Union Station's offset changes by 149 px
+  // (it flips from the right of its mark to the left); the next largest name change is 44 px.
+  jump: {
+    maxPx: 60,          // css px of change in the box centre relative to the label's own anchor
+    gapMax: 0.15,       // zoom apart: neighbouring samples only (a 0.25 sweep step or a handover fits; a whole band does not)
+    classes: ['name'],  // station names: a name that jumps across its station reads as another station's
+  },
   missing: {
     edgeX: 70,          // css px: a mark nearer a side edge than this has its name off screen (judged sheet: 9 of 21 were marks at an edge)
     edgeY: 24,

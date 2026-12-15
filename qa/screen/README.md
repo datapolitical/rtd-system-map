@@ -187,6 +187,7 @@ reason for each. Initial thresholds are starting points to be calibrated on pins
 | `label-cut` | UI-02 | a label is cut by the screen edge (a finding on app-chosen views; a count elsewhere) |
 | `label-far` | LB-03 | a name is nearer another station's mark than its own, or further from its own than the drawing's reach |
 | `label-overlap` | LB-01 | two network labels' glyph boxes overlap |
+| `label-jump` | ZM-01 | a name's offset from its anchor changes by more than 60 px between neighbouring zooms (at most 0.15 apart) at one camera |
 | `name-missing` | station identity | a station mark is in clear view and no name for it is on screen, in a drawing that names stations |
 | `names-uneven` | LB-09, consistency | along one rail line in view, named and unnamed stations alternate |
 | `mark-covered` | ST, KD-02 | a station mark, rail letter or badge has `ink` below 0.85 |

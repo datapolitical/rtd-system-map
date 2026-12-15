@@ -340,6 +340,10 @@ Labels are placed by MapLibre, so these rules are tests on the result. The DESIG
 - Measure: contrast ratio of label text against its background, ordered rail letters >= station names >= place names >= minor base names; Landman: points of interest were set "in a brown color much closer to that of the map's background".
 - Basis: stated. Source: Landman 2015 [LAND15]; Brewer 2015, ch. 1 [BREWER]. verified: yes
 
+**ZM-01** A label keeps its place against its own mark between neighbouring zooms.
+- Measure: change in the offset from a label's anchor to its box centre between two zooms at most 0.15 apart at the same camera: <= 60 CSS px (the smallest jump that moves a name across its station; see qa/screen/config.mjs, jump).
+- Basis: derived (continuity of placement under zoom). Source: the continuous-zoom work in #159; a placement that changes under a small zoom change is read as a different place.
+
 ## 8. Background and geography
 
 **BG-01** The base map recedes: every base feature class has lower contrast against the background than every transit class.

@@ -33,6 +33,13 @@ test('pinsSet makes one view per camera and skips pins without a view', () => {
   assert.ok(VIEWPORTS.phone.w === 402 && VIEWPORTS.phone.dpr === 3);
 });
 
+test('a pin that compares neighbouring zooms captures both cameras', () => {
+  const view = { zoom: 12, lat: 1, lon: 2, theme: 'dark', viewport: 'phone' };
+  const set = pinsSet([{ id: 'j', kind: 'label-jump', target: 'a name', view, pair: { zoom: 11.9 } }]);
+  assert.deepEqual(set.map((v) => v.camera.zoom).sort((a, b) => a - b), [11.9, 12]);
+  assert.equal(set.find((v) => v.camera.zoom === 11.9).pins[0], 'j-pair');
+});
+
 import { gridSet, tiles, allocate, weekSeed, mulberry32, toPx, fromPx, smokeSet, aroundSet, picksSet, sweepSet, contentPoints, viewsFor } from '../qa/screen/grid.mjs';
 
 const line = (a, b, kind = 'bus') => ({ type: 'Feature', properties: { kind }, geometry: { type: 'LineString', coordinates: [a, b] } });

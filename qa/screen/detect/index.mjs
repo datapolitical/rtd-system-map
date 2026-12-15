@@ -4,6 +4,7 @@ import { labelUnderControl } from './label-under-control.mjs';
 import { labelCut } from './label-cut.mjs';
 import { labelFar } from './label-far.mjs';
 import { labelOverlap } from './label-overlap.mjs';
+import { labelJump } from './label-jump.mjs';
 import { nameMissing } from './name-missing.mjs';
 import { namesUneven } from './names-uneven.mjs';
 import { endDetached, lineWobble, lineGap, markCovered, markOffLine, numberRotated, numberSparse } from './lines.mjs';
@@ -13,7 +14,7 @@ import { PHONE_DETECTORS } from '../phone/index.mjs';
 
 export const DETECTORS = {
   'label-covered': labelCovered, 'label-faint': labelFaint, 'label-under-control': labelUnderControl, 'label-cut': labelCut,
-  'label-far': labelFar, 'label-overlap': labelOverlap, 'name-missing': nameMissing, 'names-uneven': namesUneven,
+  'label-far': labelFar, 'label-overlap': labelOverlap, 'label-jump': labelJump, 'name-missing': nameMissing, 'names-uneven': namesUneven,
   'chrome-faint': chromeFaint, 'chrome-covers': chromeCovers, 'control-unnamed': controlUnnamed, 'thumb-reach': thumbReach,
   'end-detached': endDetached, 'line-wobble': lineWobble, 'line-gap': lineGap, 'mark-covered': markCovered, 'mark-off-line': markOffLine,
   'number-rotated': numberRotated, 'number-sparse': numberSparse,
