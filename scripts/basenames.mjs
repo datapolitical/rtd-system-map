@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { readPack } from './lib/basemap.mjs';
-import { checkPlan, drawingsNeeded, placeBaseNames, placeId, placeSize, planOf, readPlaces, roomOfSheet } from './lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, checkPlan, drawingsNeeded, placeBaseNames, placeId, placeSize, planOf, readPlaces, roomOfSheet } from './lib/basenames.mjs';
 import { SHEETS } from './lib/sheets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,7 +28,10 @@ if (!pack) {
   process.exit(1);
 }
 const at = Date.now();
-const { names, counts, deepZoom } = readPlaces(pack);
+// Every class the page letters (#331): cities and towns at the wide drawings,
+// districts and neighbourhoods closer in — one common plan, each name checked
+// on every drawing from its first zoom inward at one centre and side.
+const { names, counts, deepZoom } = readPlaces(pack, { classes: ALL_PLACE_CLASSES });
 const readMs = Date.now() - at;
 if (!names.length) {
   console.error('basenames: the ground holds no place names the page letters; is the place layer still in basemap/?');

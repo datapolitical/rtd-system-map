@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readPack } from '../scripts/lib/basemap.mjs';
-import { PLACE_CLASSES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, roomOfSheet } from '../scripts/lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, roomOfSheet } from '../scripts/lib/basenames.mjs';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 import { PLACE_SIZE } from '../public/js/sheets/style.js';
 
@@ -163,6 +163,32 @@ test('two places with one name and one point-pair stay two, each with its own fi
   const { names } = chainPlaces([rec(12, [0, 0]), rec(12, [2, 0]), rec(11, [1, 0])]);
   assert.equal(names.length, 2);
   assert.deepEqual(names.map((n) => n.from).sort(), [11, 12], 'one place is not claimed by both');
+});
+
+test('the common plan records one centre and side per place, cities and towns included (#331)', { skip: noGround }, () => {
+  const all = readPlaces(pack, { classes: ALL_PLACE_CLASSES });
+  const city = all.names.find((n) => n.cls === 'city');
+  const town = all.names.find((n) => n.cls === 'town');
+  assert.ok(city && town, 'the ground holds cities and towns the wider drawings letter');
+  const sheet = sheetAt(10);
+  const frames = [{ zoom: sheet.zoom, size: PLACE_SIZE[sheet.id], room: new Room() }];
+  const out = placeBaseNames([{ ...city, id: placeId(city) }], frames);
+  assert.equal(out.names.length, 1);
+  assert.equal(out.names[0].side, 'center', 'the planned side is recorded, not re-decided at draw time');
+  const plan = planOf({ ...out, frames, source: {} });
+  assert.equal(plan.names[0].kind, 'city');
+  assert.equal(plan.names[0].side, 'center');
+  assert.deepEqual(plan.names[0].at, out.names[0].at.map((v) => Math.round(v * 1e6) / 1e6), 'the centre is the planned ground point');
+  assert.deepEqual(checkPlan(plan), []);
+  const bad = { ...plan, names: [{ ...plan.names[0], side: 'sideways' }] };
+  assert.ok(checkPlan(bad).some((p) => /side sideways/.test(p)), 'a side the page cannot stand is caught');
+});
+
+test('the style consumes a planned side and falls back to variable anchors without one (#331)', () => {
+  const style = readFileSync(new URL('../public/js/sheets/style.js', import.meta.url), 'utf8');
+  assert.match(style, /place-\$\{n\}-planned/, 'a planned place layer exists');
+  assert.match(style, /'text-anchor': \['coalesce', \['get', 'side'\], 'center'\]/, 'it reads the planned side');
+  assert.match(style, /\['has', 'side'\][\s\S]{0,400}text-variable-anchor|text-variable-anchor[\s\S]{0,200}\['!', \['has', 'side'\]\]/, 'places without a side keep the variable anchors');
 });
 
 test('a plan is not checked on a partial set of drawings: a missing sheet is reported', () => {
