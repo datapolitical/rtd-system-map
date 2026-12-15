@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readPack } from '../scripts/lib/basemap.mjs';
-import { ALL_PLACE_CLASSES, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, roomOfSheet } from '../scripts/lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 import { PLACE_SIZE } from '../public/js/sheets/style.js';
 
@@ -182,6 +182,49 @@ test('the common plan records one centre and side per place, cities and towns in
   assert.deepEqual(checkPlan(plan), []);
   const bad = { ...plan, names: [{ ...plan.names[0], side: 'sideways' }] };
   assert.ok(checkPlan(bad).some((p) => /side sideways/.test(p)), 'a side the page cannot stand is caught');
+});
+
+test('no centre room: a name stands on a clear side of its unchanged point (#331 stage 2)', { skip: noGround }, () => {
+  const sheet = sheetAt(14);
+  const size = PLACE_SIZE[sheet.id];
+  const name = names[0];
+  const text = name.name.toUpperCase();
+  // Block a strip through the centre (no moves allowed): the centred box
+  // hits it, a side box standing clear of the point does not. A side must be
+  // taken, the point unchanged, and the reserved/checked box is the side's.
+  const room = new Room();
+  const by = toPx(name.at, sheet.zoom)[1];
+  const bb = nameBox(text, name.at, sheet.zoom, size);
+  room.add([bb[0], by - 2, bb[2], by + 2]);
+  const out = placeBaseNames([name], [{ zoom: sheet.zoom, size, room }], { moves: [0] });
+  assert.equal(out.names.length, 1);
+  assert.notEqual(out.names[0].side, 'center');
+  assert.deepEqual(out.names[0].at, name.at, 'a side keeps the place point bakePlaces joins on');
+  assert.equal(out.names[0].moved, 0);
+  const plan = planOf({ names: out.names, frames: [{ zoom: sheet.zoom, size }], source: {} });
+  assert.equal(plan.names[0].side, out.names[0].side);
+  assert.deepEqual(checkPlan(plan), [], 'checkPlan audits the side box, not the centre');
+  // The side placement reserves its own box in the room it was placed against.
+  assert.ok(room.hits(sideBox(text, name.at, sheet.zoom, size, out.names[0].side)), 'the placed side box is taken');
+});
+
+test('centre room anywhere keeps centre: sides never displace a centre placement', { skip: noGround }, () => {
+  const sheet = sheetAt(14);
+  const size = PLACE_SIZE[sheet.id];
+  const out = placeBaseNames(names.slice(0, 20), [{ zoom: sheet.zoom, size, room: new Room() }]);
+  assert.ok(out.names.every((n) => n.side === 'center'), 'empty room: every side fallback-preserving name stays centre');
+  assert.deepEqual(sideBox('BAKER', names[0].at, sheet.zoom, size, 'center'), nameBox('BAKER', names[0].at, sheet.zoom, size));
+});
+
+test('room taken on every side too: still dropped, not nudged onto a line (#331 stage 2)', { skip: noGround }, () => {
+  const sheet = sheetAt(14);
+  const size = PLACE_SIZE[sheet.id];
+  const room = new Room();
+  const [x, y] = toPx(names[0].at, sheet.zoom);
+  room.add([x - 500, y - 500, x + 500, y + 500]);
+  const out = placeBaseNames([names[0]], [{ zoom: sheet.zoom, size, room }], { moves: [0] });
+  assert.equal(out.names.length, 0);
+  assert.equal(out.dropped.length, 1);
 });
 
 test('a plan is not checked on a partial set of drawings: a missing sheet is reported', () => {

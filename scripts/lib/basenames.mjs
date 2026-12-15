@@ -194,6 +194,22 @@ export function nameBox(text, at, zoom, size) {
   return [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
 }
 
+// #331 stage 2: the box a name takes standing on a `side` of its point, as the
+// renderer's variable anchor sets it (the point at that edge of the text, a
+// small gap clear). `center` is nameBox. Shared by placement and checkPlan so
+// a planned side reserves exactly the room the plan check audits.
+export const SIDE_GAP = 6;
+export function sideBox(text, at, zoom, size, side = 'center') {
+  const box = nameBox(text, at, zoom, size);
+  if (side === 'center') return box;
+  const w = box[2] - box[0], h = box[3] - box[1];
+  const east = side.includes('right') ? -(w / 2 + SIDE_GAP) : side.includes('left') ? w / 2 + SIDE_GAP : 0;
+  const north = side.includes('bottom') ? -(h / 2 + SIDE_GAP) : side.includes('top') ? h / 2 + SIDE_GAP : 0;
+  return [box[0] + east, box[1] + north, box[2] + east, box[3] + north];
+}
+// Sides tried, most readable first, when no centre move clears (#331 stage 2).
+export const SIDE_ORDER = ['top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
+
 /** The room labels take in one drawing, as boxes on a grid. */
 export class Room {
   constructor(cell = CELL) {
@@ -342,17 +358,26 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
       }
       if (found) break;
     }
+    // #331 stage 2: no centre move clears — try standing on a side of the
+    // unchanged point, in SIDE_ORDER. The plan keeps the place's own point as
+    // `at` (bakePlaces joins on it) and records the side; the renderer keeps
+    // today's variable anchors until it reads baked `side`. Tried only after
+    // every centre move, so a place that centred before still centres.
+    if (!found) {
+      for (const side of SIDE_ORDER) {
+        const clear = range.every((f) => !f.room.hits(sideBox(text, name.at, f.zoom, sizeForName(name, f.size), side)));
+        if (clear) { found = { at: name.at, moved: 0, side }; break; }
+      }
+    }
     if (!found) {
       dropped.push({ ...name, reason: 'no room in every drawing from its first zoom' });
       continue;
     }
-    for (const f of range) f.room.add(nameBox(text, found.at, f.zoom, sizeForName(name, f.size)));
+    const side = found.side ?? 'center';
+    for (const f of range) f.room.add(sideBox(text, found.at, f.zoom, sizeForName(name, f.size), side));
     // One ground centre and one side for the name's whole life (#331): the
-    // plan's `at` is the centre, `side` where the name stands from it. Today
-    // every planned place stands centred on its point; a side is recorded
-    // here so a later stage can move a name to a clear side without the
-    // renderer re-deciding it per viewport.
-    placed.push({ ...name, at: found.at, moved: found.moved, side: 'center', from: range[0].zoom, to: range.at(-1).zoom });
+    // plan's `at` is the centre, `side` where the name stands from it.
+    placed.push({ ...name, at: found.at, moved: found.moved, side, from: range[0].zoom, to: range.at(-1).zoom });
   }
   return { names: placed, dropped };
 }
@@ -378,7 +403,7 @@ export function checkPlan(plan) {
     const room = new Room();
     for (const n of plan.names) {
       if (n.from > f.zoom || n.to < f.zoom) continue;
-      const box = nameBox(n.text, n.at, f.zoom, sizeForName(n, f.size));
+      const box = sideBox(n.text, n.at, f.zoom, sizeForName(n, f.size), n.side ?? 'center');
       if (room.hits(box)) problems.push(`${n.id}: overlaps another name at ${f.zoom}`);
       room.add(box);
     }
