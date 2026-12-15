@@ -107,8 +107,10 @@ function labelBox(f, project, scale = 1) {
  * leaves the whole-district frame, so where the next zooms run its fixed place off
  * a phone it is dropped whole — name, arrow and letters — not half a word at the
  * edge, as a town's name is kept whole on that drawing (main.js, townsOnScreen).
- * Station names at their stations are not judged here: they keep their built place
- * at the boundary. A name with no measured box is never dropped by guesswork.
+ * Station names are judged the same way (PR709 evidence, residuals 19 and 40): a
+ * name cut by the screen reads as cut, so it is kept whole or left off, its letters
+ * with it, rather than half a word at the edge. A name with no measured box is never
+ * dropped by guesswork.
  * `scale` is the lettering growth since the drawing was built (letteringScale, as
  * in coveredLabels): at a band's top the unscaled box can fit by a few px while
  * the grown glyphs run past the edge (#685).

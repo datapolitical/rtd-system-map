@@ -800,17 +800,20 @@ function alignFound() {
   selectedAt = at;
 }
 map.on('idle', alignFound);
-// On the whole district a town's name that would run off the screen is left off, not cut (Chris,
-// 2026-11-20, of Boulder and Parker at a phone's edges): each town's name is measured where it is
-// centred on its point (style.js, place: its size, capitals and spacing) and kept only whole on
-// the screen. Panning brings it back where it fits.
-let edgeClause = null;
+// A city or town name that would run off the screen is left off, not cut (Chris, 2026-11-20, of
+// Boulder and Parker at a phone's edges): each name is measured where it is placed (style.js,
+// place: its size, capitals and spacing) and kept only whole on the screen. Panning brings it
+// back where it fits. Cities and towns are named on the wide drawings (n < 2.5; the opening and
+// the whole district among them), closer in the layer names neighbourhoods, which are not judged
+// here. The clause is kept per drawing so each place layer strips only its own previous clause.
+const townClause = new Map();
 function townsOnScreen() {
   const n = activeDrawing().id;
   const id = `place-${n}`;
-  if (!activeDrawing().whole || !map.getLayer(id)) return;
+  if (n >= 2.5 || !map.getLayer(id)) return;
   let filter = map.getFilter(id);
-  const had = edgeClause && JSON.stringify(filter.at(-1)) === JSON.stringify(edgeClause);
+  const prev = townClause.get(id);
+  const had = prev && Array.isArray(filter) && JSON.stringify(filter.at(-1)) === JSON.stringify(prev);
   if (had) filter = filter.slice(0, -1);
   const { clientWidth: wide, clientHeight: high } = map.getContainer();
   const off = new Set();
@@ -818,14 +821,14 @@ function townsOnScreen() {
     const name = t.properties.name;
     if (!name || t.geometry.type !== 'Point') continue;
     const major = t.properties.class === 'city' && Number(t.properties.rank ?? 99) <= PLACE_MAJOR_RANK;
-    const size = PLACE_SIZE[n] + (major ? 2 : 0);
+    const size = sample(PLACE_SIZE, n) + (major ? 2 : 0);
     const half = (name.length * size * (0.68 + (major ? 0.26 : 0.22))) / 2 + 2;
     const p = map.project(t.geometry.coordinates);
     if (p.x - half < 0 || p.x + half > wide || p.y - size < 0 || p.y + size > high) off.add(name);
   }
   const clause = ['!', ['in', ['get', 'name'], ['literal', [...off].sort()]]];
-  if (had && JSON.stringify(clause) === JSON.stringify(edgeClause)) return;
-  edgeClause = clause;
+  if (had && JSON.stringify(clause) === JSON.stringify(prev)) return;
+  townClause.set(id, clause);
   map.setFilter(id, [...filter, clause]);
 }
 map.on('moveend', townsOnScreen);
@@ -836,10 +839,11 @@ map.on('idle', townsOnScreen);
 // box (`bx` in the tiles, px from its point) is checked against the controls' rectangles as
 // the town names above are checked against the screen's edges; a covered name, and its
 // letters, are left off rather than half-hidden. Panning brings the name back where it fits.
-// A pointing name (a far end where its line leaves the whole-district frame, kind `pointer`
-// in the tiles) is judged against the screen's edges itself (#579): it names no station at
-// its pin, so zooming in never half-shows it — whole on the screen, or not at all, its
-// arrow and letters with it. Station names keep their built place at the boundary.
+// Station names and pointing names alike are judged against the screen's edges (#579): a
+// name cut by the screen reads as cut, so it is kept whole on the screen or not at all,
+// its letters and arrow with it. Nothing a rider acts on is served by half a name
+// (PR709 evidence, residuals 19 and 40: "Eastlake / 124th Ave", "Wheat Ridge / Ward Road"
+// and the AURORA / Peoria / Thornton Crossroads edges). Panning or zooming brings it back.
 const nameBase = new Map();
 function namesOffChrome() {
   const n = activeDrawing().id;
@@ -860,13 +864,10 @@ function namesOffChrome() {
   const drawing = activeDrawing();
   const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
   const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
-  const pointing = new Set(map.getSource(source)
-    ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'pointer'] }).map((f) => f.properties.nid).filter((nid) => nid != null)
-    : []);
   const at = (c) => map.project(c);
   const dropped = [...new Set([
     ...coveredLabels(names, rects, at, scale),
-    ...edgeLabels(names.filter((f) => f.properties.nid != null && pointing.has(f.properties.nid)), { width: box.width, height: box.height }, at, scale),
+    ...edgeLabels(names, { width: box.width, height: box.height }, at, scale),
   ])].sort();
   const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
   for (const id of ids) {
