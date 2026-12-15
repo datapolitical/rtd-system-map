@@ -1,0 +1,784 @@
+[
+  {
+    "id": "d9dc6540129e-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#10.90/39.97203/-105.23728",
+    "zoom": 10.9,
+    "centre": {
+      "lng": -105.23728,
+      "lat": 39.97203
+    },
+    "transitLayers": 126,
+    "transitFeats": 234,
+    "names": [
+      {
+        "layer": "place-1",
+        "text": "Gunbarrel",
+        "props": {
+          "class": "town",
+          "name": "Gunbarrel",
+          "rank": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "d9dc6540129e-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#10.90/39.97203/-105.23728",
+    "zoom": 10.9,
+    "centre": {
+      "lng": -105.23728,
+      "lat": 39.97203
+    },
+    "transitLayers": 134,
+    "transitFeats": 234,
+    "names": [
+      {
+        "layer": "place-1",
+        "text": "Gunbarrel",
+        "props": {
+          "class": "town",
+          "name": "Gunbarrel",
+          "rank": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "c8918451bbde-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#9.90/39.98617/-105.23728",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -105.23728,
+      "lat": 39.98617
+    },
+    "transitLayers": 126,
+    "transitFeats": 284,
+    "names": [
+      {
+        "layer": "station-0",
+        "text": "Oak",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 181,
+          "name": "Oak",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Garrison",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 180,
+          "name": "Garrison",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Wheat Ridge / Ward Road",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 222,
+          "name": "Wheat Ridge / Ward Road",
+          "hub": false,
+          "end": true,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Arvada Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 223,
+          "name": "Arvada Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Boulder",
+        "props": {
+          "class": "city",
+          "name": "Boulder",
+          "rank": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "c8918451bbde-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#9.90/39.98617/-105.23728",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -105.23728,
+      "lat": 39.98617
+    },
+    "transitLayers": 134,
+    "transitFeats": 285,
+    "names": [
+      {
+        "layer": "station-0",
+        "text": "Oak",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 181,
+          "name": "Oak",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Garrison",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 180,
+          "name": "Garrison",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Wheat Ridge / Ward Road",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 222,
+          "name": "Wheat Ridge / Ward Road",
+          "hub": false,
+          "end": true,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Arvada Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 223,
+          "name": "Arvada Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Boulder",
+        "props": {
+          "class": "city",
+          "name": "Boulder",
+          "rank": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "fed96141aec9-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#10.90/39.81663/-104.91293",
+    "zoom": 10.9,
+    "centre": {
+      "lng": -104.91293,
+      "lat": 39.81663
+    },
+    "transitLayers": 126,
+    "transitFeats": 776,
+    "names": [
+      {
+        "layer": "station-1",
+        "text": "Eastlake / 124th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 256,
+          "name": "Eastlake / 124th Ave",
+          "hub": false,
+          "end": true,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Louisiana / Pearl",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 128,
+          "name": "Louisiana / Pearl",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -45.51700707657896,
+          "markOffset": "-1.87,0.12",
+          "mark": "station-bar-20-10"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "I-25 / Broadway",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 62,
+          "name": "I-25 / Broadway",
+          "hub": false,
+          "end": false,
+          "lines": "C E T",
+          "single": false,
+          "fat": false,
+          "angle": -30.441156427415887,
+          "markOffset": "-0.47,0.02",
+          "mark": "station-bar-28-10",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Fitzsimons",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 235,
+          "name": "Fitzsimons",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-1-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "38th / Blake",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 236,
+          "name": "38th / Blake",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.07,0.14",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Central Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 219,
+          "name": "Central Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "40th / Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 218,
+          "name": "40th / Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 251,
+          "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Commerce City / 72nd Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 252,
+          "name": "Commerce City / 72nd Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Original Thornton / 88th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 253,
+          "name": "Original Thornton / 88th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Thornton Crossroads / 104th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 254,
+          "name": "Thornton Crossroads / 104th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Northglenn / 112th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 255,
+          "name": "Northglenn / 112th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "name-1",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "minor": false,
+          "text": "Peoria",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-0.6002839724950837,0.6002839724938183",
+          "justify": "right",
+          "nid": "3.0",
+          "sideWhy": "the side chosen across zooms (left) is not clear here; placed top-right",
+          "bx": "-41.4,6.9,-6.9,19.8",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "fed96141aec9-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#10.90/39.81663/-104.91293",
+    "zoom": 10.9,
+    "centre": {
+      "lng": -104.91293,
+      "lat": 39.81663
+    },
+    "transitLayers": 134,
+    "transitFeats": 802,
+    "names": [
+      {
+        "layer": "station-1",
+        "text": "Eastlake / 124th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 256,
+          "name": "Eastlake / 124th Ave",
+          "hub": false,
+          "end": true,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Louisiana / Pearl",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 128,
+          "name": "Louisiana / Pearl",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -45.51700707657896,
+          "markOffset": "-1.87,0.12",
+          "mark": "station-bar-20-10"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "I-25 / Broadway",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 62,
+          "name": "I-25 / Broadway",
+          "hub": false,
+          "end": false,
+          "lines": "C E T",
+          "single": false,
+          "fat": false,
+          "angle": -30.441156427415887,
+          "markOffset": "-0.47,0.02",
+          "mark": "station-bar-28-10",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Fitzsimons",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 235,
+          "name": "Fitzsimons",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-1-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "38th / Blake",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 236,
+          "name": "38th / Blake",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.07,0.14",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Central Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 219,
+          "name": "Central Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "40th / Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 218,
+          "name": "40th / Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 251,
+          "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Commerce City / 72nd Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 252,
+          "name": "Commerce City / 72nd Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Original Thornton / 88th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 253,
+          "name": "Original Thornton / 88th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Thornton Crossroads / 104th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 254,
+          "name": "Thornton Crossroads / 104th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "station-1",
+        "text": "Northglenn / 112th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 255,
+          "name": "Northglenn / 112th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-20"
+        }
+      },
+      {
+        "layer": "name-1",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "minor": false,
+          "text": "Peoria",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-0.6002839724950837,0.6002839724938183",
+          "justify": "right",
+          "nid": "3.0",
+          "sideWhy": "the side chosen across zooms (left) is not clear here; placed top-right",
+          "bx": "-41.4,6.9,-6.9,19.8",
+          "introduced": true
+        }
+      }
+    ]
+  }
+]
