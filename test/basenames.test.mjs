@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readPack } from '../scripts/lib/basemap.mjs';
-import { ALL_PLACE_CLASSES, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, roomOfPlan, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, intermediateFrames, roomOfPlan, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 import { PLACE_SIZE } from '../public/js/sheets/style.js';
 
@@ -247,6 +247,28 @@ test('roomOfPlan: planned ink is reserved, so a place on it moves or takes a sid
   const out = placeBaseNames([name], [{ zoom: sheet.zoom, size, room }], { moves: [0] });
   // No centre move allowed: the name must not centre on the planned ink; it
   // takes a clear side or is dropped with a reason, never silently centred.
+  if (out.names.length) assert.notEqual(out.names[0].side, 'center');
+  else assert.match(out.dropped[0].reason, /no room/);
+});
+
+
+// #235 stage 3: ink that exists only between sheets (zoom 15, between the 14
+// and 16 drawings) must be reserved too. All 8 cross-kind overlaps left after
+// sheet-zoom plan reservation sat at zoom 15. Principles 4/5: "Every label
+// clearly belongs to one thing"; "The map is calm, not crowded."
+test('intermediateFrames: plan ink at a between-sheet zoom (15) is reserved in placement', { skip: noGround }, () => {
+  const name = names[0];
+  // Ink only at 15: clear at 14, blocked at 15.
+  const plan = { labels: [{ id: 'route-list:here', kind: 'route-list', partOf: null, stops: [{ zoom: 15, at: name.at, angle: 0, room: [240, 30] }] }] };
+  const frames = intermediateFrames(plan, [{ id: 3.5, zoom: 15 }, { id: 3, zoom: 14 }, { id: 1.5, zoom: 11 }], [14, 16]);
+  assert.deepEqual(frames.map((f) => f.zoom), [11, 15]);
+  assert.ok(Math.abs(frames[1].size - 10.25) < 1e-9, `interpolated place size at 15, got ${frames[1].size}`);
+  const sheetFrames = [
+    { zoom: 14, size: PLACE_SIZE[3], room: new Room() },
+    ...frames.filter((f) => f.zoom === 15),
+  ];
+  assert.ok(!sheetFrames[0].room.hits(nameBox(name.name.toUpperCase(), name.at, 14, PLACE_SIZE[3])), 'clear at 14 alone');
+  const out = placeBaseNames([name], sheetFrames, { moves: [0] });
   if (out.names.length) assert.notEqual(out.names[0].side, 'center');
   else assert.match(out.dropped[0].reason, /no room/);
 });

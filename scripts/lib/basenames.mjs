@@ -22,7 +22,7 @@ import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { textWidth } from '../glyphs.mjs';
 import { SIZES, toPx } from './sheets.mjs';
-import { PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT } from '../../public/js/sheets/style.js';
+import { PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT, sample } from '../../public/js/sheets/style.js';
 
 // The classes the page letters from the first sheet that draws neighbourhoods
 // inward, most important first. This is style.js's `classes` at `place-<n>`
@@ -459,4 +459,22 @@ export function planOf({ names, frames, source }) {
 export const placeId = (r) => `place:${r.cls}:${r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}:${r.at[0].toFixed(4)},${r.at[1].toFixed(4)}`;
 
 /** The size the page letters these names at, on a drawing of `sheet`. */
-export const placeSize = (sheet) => PLACE_SIZE[sheet.id];
+export const placeSize = (sheet) => sample(PLACE_SIZE, sheet.id);
+
+/**
+ * Placement frames for the drawings between sheets (11, 13, 15; style.js
+ * DRAWINGS), reserved from the lettering plan alone (#235 stage 3). The plan
+ * expands a carried stop to every drawing in its range, so ink that only
+ * exists between two sheets (a route list at 15 that neither 14 nor 16
+ * draws) was invisible to placement checked only on sheets: the remaining
+ * cross-kind overlaps after reserving sheet-zoom plan ink all sat at zoom 15.
+ * The plan owns that ink exactly, so no drawn sheet is needed for these
+ * frames; `sheetZooms` are excluded (already framed from their drawings).
+ */
+export function intermediateFrames(plan, drawings, sheetZooms) {
+  const framed = new Set(sheetZooms);
+  return drawings
+    .filter((d) => !framed.has(d.zoom))
+    .sort((a, b) => a.zoom - b.zoom)
+    .map((d) => ({ zoom: d.zoom, size: placeSize(d), room: roomOfPlan(plan, d.zoom) }));
+}
