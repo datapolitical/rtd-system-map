@@ -978,7 +978,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // every band layer's minzoom, so the zoom is also in the layer's metadata (rtd:from).
     if (n >= 2) {
       const size = sample(NAME_SIZE, sizing) - 2;
-<      const hallPaint = { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 };
+      const hallPaint = { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 };
       const hallLayout = { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
         'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 };
       const hallGate = sheet.zoom < HALL_NAME_FROM ? { minzoom: HALL_NAME_FROM, metadata: { ...(band.metadata ?? {}), 'rtd:from': HALL_NAME_FROM } } : {};
