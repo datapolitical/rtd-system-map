@@ -19,6 +19,10 @@ post.
 This is unofficial. It is built only from RTD's public data and is not
 affiliated with RTD.
 
+Corrections are welcome by email at
+[map@chrisfnicholson.com](mailto:map@chrisfnicholson.com): tell us the line or
+stop and what is wrong, with a screenshot if you can.
+
 ## Development
 
 To report a problem or send a change, start with
