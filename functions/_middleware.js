@@ -41,17 +41,28 @@ async function precompressed(context) {
   // 200 with index.html), which would be served as brotli garbage. Only take a
   // real, non-HTML body.
   if (!asset.ok || (asset.headers.get('content-type') || '').includes('text/html')) return null;
-  const etag = asset.headers.get('etag');
+  // This variant gets its own strong ETag, derived from the asset's. Pages
+  // gives the plain module a weak ETag over the same hash (W/"<hash>" for the
+  // identity body, "<hash>" for the .br file): reusing it made a brotli client
+  // holding the identity body match here and be handed a 304 for a body it
+  // does not have, so it kept the 1.1 MB identity copy (live, #587 follow-up).
+  const rawEtag = (asset.headers.get('etag') || '').trim();
+  const etag = /^W\//i.test(rawEtag) ? rawEtag.replace(/^W\//i, '') : rawEtag;
+  const variantEtag = etag.startsWith('"') && etag.endsWith('"') ? `${etag.slice(0, -1)}-br"` : etag || null;
   const headers = new Headers({
     'Content-Type': 'application/javascript; charset=utf-8',
     'Content-Encoding': 'br',
     Vary: 'Accept-Encoding',
     'Cache-Control': 'public, max-age=0, must-revalidate, no-transform',
   });
-  if (etag) headers.set('ETag', etag);
+  if (variantEtag) headers.set('ETag', variantEtag);
   // A repeat visit revalidates: answer 304 when the browser already has this body,
-  // so it costs no bytes, as the static asset's own 304 did.
-  if (etag && (request.headers.get('if-none-match') || '').includes(etag)) return new Response(null, { status: 304, headers });
+  // so it costs no bytes, as the static asset's own 304 did. Match a listed
+  // ETag exactly (weak comparison, per RFC 9110 §13.1.2) — never a substring,
+  // which is how the identity body's W/"<hash>" used to match the .br "<hash>".
+  const ifNoneMatch = (request.headers.get('if-none-match') || '').trim();
+  const candidates = ifNoneMatch === '*' ? ['*'] : ifNoneMatch.split(',').map((tag) => tag.trim().replace(/^W\//i, ''));
+  if (variantEtag && candidates.includes(variantEtag)) return new Response(null, { status: 304, headers });
   // A HEAD keeps the headers and drops the body, as the asset server does.
   // encodeBody: 'manual' is required for a body that is already compressed: by
   // default the runtime compresses it again to match Content-Encoding, which

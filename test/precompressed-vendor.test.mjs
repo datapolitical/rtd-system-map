@@ -115,6 +115,31 @@ test('a repeat visit revalidates to a 304 with no body', async () => {
   assert.equal(await again.text(), '');
 });
 
+test('the identity body weak ETag (W/"<hash>") does not revalidate as the brotli body', async () => {
+  // Live bug: a brotli client holding the cached 1.1 MB identity body sent
+  // If-None-Match: W/"<hash>", and "<hash>" is a substring of that, so the
+  // middleware answered 304 and the browser kept the identity copy forever.
+  const { response, nextCalled } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding: 'br' });
+  const brEtag = response.headers.get('etag');
+  assert.ok(brEtag && !brEtag.startsWith('W/'), `variant etag is strong: ${brEtag}`);
+  const identityEtag = `W/${brEtag.replace(/-br$/, '')}`;
+  const again = await onRequest({
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': identityEtag } }),
+    env: { ASSETS: { fetch: async () => new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200, headers: { etag: '"vendor-br"' } }) } },
+    next: async () => new Response('next'),
+  });
+  assert.equal(again.status, 200, 'identity etag must get the full brotli body, not a 304');
+  assert.equal(again.headers.get('content-encoding'), 'br');
+  assert.equal(nextCalled, false);
+  // A substring/superset tag in a list likewise must not match...
+  const listed = await onRequest({
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': `"other", W/"vendor-br"` } }),
+    env: { ASSETS: { fetch: async () => new Response('x', { status: 200, headers: { etag: '"vendor-br"' } }) } },
+    next: async () => new Response('next'),
+  });
+  assert.equal(listed.status, 304, 'weak form of the exact variant etag in a list still matches');
+});
+
 test('the bare pages.dev host still redirects, precompressed path included', async () => {
   const { response, nextCalled } = await run('https://rtd-system-map.pages.dev/vendor/maplibre-gl.mjs');
   assert.equal(nextCalled, false);
