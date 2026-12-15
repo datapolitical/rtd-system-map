@@ -68,13 +68,14 @@ export async function publishFiles(root = path.resolve(import.meta.dirname, '..'
   const tracked = await trackedFiles(root);
   add('public/ (tracked)', tracked.length);
 
-  // public/vendor/: vendor.mjs copies 6 files from node_modules; glyphs.mjs
-  // writes one .pbf per font stack and range. Read those tables from its
-  // source so this script needs no installed dependencies.
+  // public/vendor/: vendor.mjs copies 7 files from node_modules (maplibre-gl.mjs
+  // and its precompressed .br, #587); glyphs.mjs writes one .pbf per font stack
+  // and range. Read those tables from its source so this script needs no
+  // installed dependencies.
   const glyphsSrc = await readFile(path.join(root, 'scripts', 'glyphs.mjs'), 'utf8');
   const stacks = glyphsSrc.match(/export const STACKS = \{([^}]*)\}/)[1].match(/'/g).length / 2;
   const ranges = glyphsSrc.match(/const RANGES = \[([^\]]*)\]/)[1].split(',').filter((s) => s.trim()).length;
-  add('public/vendor', 6 + stacks * ranges);
+  add('public/vendor', 7 + stacks * ranges);
 
   // public/tiles/ground/: tiles.mjs unpacks the committed pack, one file per
   // index entry in basemap/ground.json (readPack's count).

@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { brotliDecompressSync } from 'node:zlib';
+import { onRequest } from '../functions/_middleware.js';
+
+// The precompressed vendor asset (#587): the middleware answers
+// /vendor/maplibre-gl.mjs with the q11 brotli body scripts/vendor.mjs writes,
+// so Fast 4G saves the 61 KB Pages' own compression leaves. Anything else,
+// or a client without brotli, goes through next() unchanged.
+
+const brAsset = '/vendor/maplibre-gl.mjs.br';
+
+async function run(url, { method = 'GET', encoding = 'gzip, deflate, br', assets = true } = {}) {
+  let nextCalled = false;
+  const assetRequests = [];
+  const env = assets ? {
+    ASSETS: {
+      fetch: async (input) => {
+        const path = typeof input === 'string' ? input : new URL(input).pathname;
+        assetRequests.push(path);
+        if (path !== brAsset) return new Response('not found', { status: 404 });
+        return new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200, headers: { 'content-type': 'application/octet-stream', etag: '"vendor-br"' } });
+      },
+    },
+  } : {};
+  const headers = encoding ? { 'accept-encoding': encoding } : {};
+  const response = await onRequest({
+    request: new Request(url, { method, headers }),
+    env,
+    next: async () => { nextCalled = true; return new Response('next'); },
+  });
+  return { response, nextCalled, assetRequests };
+}
+
+test('the vendor bundle is served as one q11 brotli body to a brotli client', async () => {
+  const { response, nextCalled, assetRequests } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding: 'gzip, deflate, br' });
+  assert.equal(nextCalled, false);
+  assert.deepEqual(assetRequests, [brAsset]);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-encoding'), 'br');
+  assert.equal(response.headers.get('vary'), 'Accept-Encoding');
+  assert.match(response.headers.get('content-type') ?? '', /javascript/);
+  // The body decodes to the very module index.html preloads, and is smaller than Pages' own.
+  const decoded = brotliDecompressSync(Buffer.from(await response.arrayBuffer()));
+  const original = await readFile(new URL('../public/vendor/maplibre-gl.mjs', import.meta.url));
+  assert.ok(decoded.equals(original), 'the brotli body is the vendor module');
+  assert.ok((await readFile(new URL(`../public${brAsset}`, import.meta.url))).length < original.length);
+});
+
+test('a HEAD keeps the headers and drops the body', async () => {
+  const { response, nextCalled } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { method: 'HEAD' });
+  assert.equal(nextCalled, false);
+  assert.equal(response.headers.get('content-encoding'), 'br');
+  assert.equal(await response.text(), '');
+});
+
+test('a client without brotli goes through next(), as before', async () => {
+  for (const encoding of ['gzip, deflate', '', null]) {
+    const { response, nextCalled } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding });
+    assert.equal(nextCalled, true, String(encoding));
+    assert.equal(await response.text(), 'next', String(encoding));
+  }
+});
+
+test('other paths and other methods are not touched', async () => {
+  for (const [url, method] of [['https://map.chrisfnicholson.com/vendor/maplibre-gl.css', 'GET'], ['https://map.chrisfnicholson.com/js/sheets/main.js', 'GET'], ['https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', 'POST']]) {
+    const { nextCalled } = await run(url, { method });
+    assert.equal(nextCalled, true, `${method} ${url}`);
+  }
+});
+
+test('with no ASSETS binding (local dev, tests) it falls through instead of failing', async () => {
+  const { response, nextCalled } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { assets: false });
+  assert.equal(nextCalled, true);
+  assert.equal(await response.text(), 'next');
+});
+
+test('a missing precompressed asset falls back to next()', async () => {
+  // ASSETS answers 404 for everything: the build never wrote the .br file.
+  let fellThrough = false;
+  const fallback = await onRequest({
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br' } }),
+    env: { ASSETS: { fetch: async () => new Response('nope', { status: 404 }) } },
+    next: async () => { fellThrough = true; return new Response('next'); },
+  });
+  assert.equal(fellThrough, true);
+  assert.equal(await fallback.text(), 'next');
+});
+
+test('an HTML fallback for the .br path is not served as brotli garbage', async () => {
+  // Pages' SPA fallback answers a missing file with index.html and a 200; that
+  // must fall through to the normal asset, not be handed over as Content-Encoding: br.
+  let fellThrough = false;
+  const fallback = await onRequest({
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br' } }),
+    env: { ASSETS: { fetch: async () => new Response('<!doctype html><title>map</title>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }) } },
+    next: async () => { fellThrough = true; return new Response('next'); },
+  });
+  assert.equal(fellThrough, true);
+  assert.equal(fallback.headers.get('content-encoding'), null);
+  assert.equal(await fallback.text(), 'next');
+});
+
+test('a repeat visit revalidates to a 304 with no body', async () => {
+  const { response } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding: 'br' });
+  const etag = response.headers.get('etag');
+  assert.ok(etag);
+  const again = await onRequest({
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': etag } }),
+    env: { ASSETS: { fetch: async () => new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200, headers: { etag } }) } },
+    next: async () => new Response('next'),
+  });
+  assert.equal(again.status, 304);
+  assert.equal(await again.text(), '');
+});
+
+test('the bare pages.dev host still redirects, precompressed path included', async () => {
+  const { response, nextCalled } = await run('https://rtd-system-map.pages.dev/vendor/maplibre-gl.mjs');
+  assert.equal(nextCalled, false);
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get('location'), 'https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs');
+});
