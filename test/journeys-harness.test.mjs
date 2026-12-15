@@ -5,7 +5,7 @@
 // route's row picked.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows, parseShareHash, sundayHeadwayFromRows, busRoutesFromCard, spacesFromSearchText } from '../qa/journeys/extract.mjs';
+import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows, parseShareHash, sundayHeadwayFromRows, busRoutesFromCard, spacesFromSearchText, lastTripFromCard } from '../qa/journeys/extract.mjs';
 import { gradeJourney } from '../qa/journeys/tasks.mjs';
 import { buildFeed, localParts } from '../qa/journeys/answer-key.mjs';
 import { planTask, NOT_GRADABLE_REASONS, simulatedAt, zonedInstant } from '../qa/journeys/harness.mjs';
@@ -168,16 +168,16 @@ test('harness plan: start-small tasks get drivers, A1-A3 are not-gradable with r
     assert.match(plan.reason, /not-gradable|not driven|VoiceOver|round-trip|device/i);
   }
   // A task kind with no driver yet is not-gradable too, never a silent pass.
-  const c3 = planTask({ id: 'C3', check: { kind: 'last-departure' } });
-  assert.equal(c3.driver, null);
-  assert.ok(c3.reason.length > 10);
+  const p3 = planTask({ id: 'P3', check: { kind: 'headway-tier' } });
+  assert.equal(p3.driver, null);
+  assert.ok(p3.reason.length > 10);
 });
 
-test('Run 3 drivers: P2 P4 R4 V3 V4 planned; C3 P1 P3 R1 R2 stay not-gradable with task-specific reasons', () => {
+test('Run 3 drivers: P2 P4 R4 V3 V4 planned; P1 P3 R1 R2 stay not-gradable with task-specific reasons', () => {
   for (const id of ['P2', 'P4', 'R4', 'V3', 'V4']) {
     assert.ok(planTask({ id }).driver, `${id} needs a driver`);
   }
-  for (const id of ['C3', 'P1', 'P3', 'R1', 'R2']) {
+  for (const id of ['P1', 'P3', 'R1', 'R2']) {
     const plan = planTask({ id });
     assert.equal(plan.driver, null, `${id} must not be fake-driven`);
     assert.equal(plan.reason, NOT_GRADABLE_REASONS[id], `${id} needs its own reason, not the generic one`);
@@ -211,6 +211,22 @@ test('spacesFromSearchText reads the parking-spaces figure a rider sees in searc
   assert.equal(spacesFromSearchText('Park-n-Ride · 742 parking spaces'), 742);
   assert.equal(spacesFromSearchText('Transit center'), null);
   assert.equal(spacesFromSearchText(''), null);
+});
+
+test('lastTripFromCard reads the card line; a planted wrong clock fails the key', () => {
+  const right = lastTripFromCard('Last trip tonight: 9 to Downtown, 12:10am (after midnight)');
+  assert.equal(right.clock, '00:10');
+  assert.equal(right.afterMidnight, true);
+  assert.equal(right.none, false);
+  const task = { id: 'C3', check: { kind: 'last-departure' }, expected: { seconds: 24 * 3600 + 10 * 60 } };
+  assert.equal(gradeJourney(task, { clock: right.clock }).verdict, 'right');
+  // Planted wrong: a clock an hour out, and a midnight time taken as noon, both fail.
+  assert.equal(gradeJourney(task, { clock: '01:10' }).verdict, 'wrong');
+  assert.equal(gradeJourney(task, { clock: '12:10' }).verdict, 'wrong');
+  // No line, or "none left", is no answer at all: unanswered, never a pass.
+  assert.deepEqual(lastTripFromCard('Next departures, scheduled'), { clock: null, afterMidnight: false, none: false, raw: '' });
+  assert.equal(lastTripFromCard('Last trip tonight: none left today.').none, true);
+  assert.equal(lastTripFromCard('').clock, null);
 });
 
 test('P4-style composite: ends by terminal identity plus Sunday minutes; either part wrong fails', () => {

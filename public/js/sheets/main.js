@@ -1137,7 +1137,7 @@ async function showDepartures(what) {
   box.hidden = false;
   liveWatch?.watch([]);
   try {
-    const { upcoming, clockIn, departuresHtml, accessible } = await loadDepartures();
+    const { upcoming, clockIn, departuresHtml, accessible, lastTripTonight, lastTripHtml } = await loadDepartures();
     const { index, records, ids } = await departures.stops({ stops: what.stops ?? [], station: what.station ?? null });
     if (request !== departureRequest || shown !== what || !box.isConnected) return;
     // A stop's own line under its departures: its number, and whether a wheelchair can board there.
@@ -1183,12 +1183,15 @@ async function showDepartures(what) {
       const keep = what.focusChip ?? (heldChip ? { mode: heldChip.dataset.mode, route: heldChip.dataset.route } : null);
       const heldMore = box.contains(document.activeElement) && document.activeElement.matches('button.all-departures');
       what.focusChip = null;
+      // A stop's own last trip tonight (#333, C3): the next-departures rows stop three hours out, so this reads the whole day.
+      const lastTrip = what.stops?.length === 1 && records.length ? lastTripTonight(records, index, clockIn(new Date(now), index.tz)) : null;
       box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures${what.departureRoute ? ` · ${esc(what.departureRoute)}` : ''}, ${next?.live ? 'live' : 'scheduled'}</span>`
         + (next ? departuresHtml(next, { chip: departureChip, most, eachRoute: !what.moreDepartures }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
         + alertsSegment
         + (expand ? `<button type="button" class="all-departures" aria-expanded="${Boolean(what.moreDepartures)}">${what.moreDepartures ? 'Show less' : next?.rows.length > most ? 'All departures and lines' : 'Lines here'}</button>` : '')
         + (what.moreDepartures && lines.length > 1 ? `<div class="routes">${lines.map(chip).join('')}</div>` : '')
         + (kind ? `<p class="kind">${esc(kind)}</p>` : '')
+        + (lastTrip ? lastTripHtml(lastTrip) : '')
         + (about ? `<p class="about">${detail(about)}</p>` : '');
       box.dataset.kind = next?.live ? 'live' : 'scheduled';
       box.hidden = false;

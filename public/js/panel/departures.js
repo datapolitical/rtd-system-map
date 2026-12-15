@@ -146,6 +146,53 @@ export function upcoming(records, index, now, { each = 2, within = 180, first = 
 /** A time as a row shows it: a prediction as minutes from now ("4 min", "Now"), a scheduled time as the clock ("9:41pm"). */
 export const timeText = (t) => (!t.live ? t.clock : t.in < 1 ? 'Now' : t.in < 60 ? `${t.in} min` : t.clock);
 
+/**
+ * The last trip still to come from these stops today (#333, C3): "What time is the last trip
+ * tonight from here?" The next-departures rows stop three hours out, so this reads the whole
+ * service day instead: today's trips, and last night's that run past midnight, the latest one.
+ * `records`, `index` and `now` are `upcoming`'s. Returns `{ known, none, minutes, clock,
+ * afterMidnight, route, name, headsign }`: `known` false when the date is outside the
+ * timetable, `none` true when nothing is left today.
+ */
+export function lastTripTonight(records, index, now) {
+  const today = servicesOn(index, now.date);
+  const yesterday = servicesOn(index, addDays(now.date, -1));
+  if (!today && !yesterday) return { known: false, none: true };
+  let best = null;
+  for (const record of records ?? []) {
+    for (const [pattern, gaps] of record?.d ?? []) {
+      const [route, name, headsign, service] = index.patterns[pattern] ?? [];
+      if (route === undefined) continue;
+      for (const [runs, shift] of [[today?.has(service), 0], [yesterday?.has(service), -1440]]) {
+        if (!runs) continue;
+        let t = 0;
+        for (const gap of gaps) {
+          t += gap;
+          const minutes = t + shift;
+          if (minutes < now.minutes) continue;
+          if (!best || minutes > best.minutes) best = { minutes, route, name, headsign };
+        }
+      }
+    }
+  }
+  if (!best) return { known: true, none: true };
+  return { known: true, none: false, ...best, clock: clock(best.minutes), afterMidnight: best.minutes >= 1440 };
+}
+
+/** The last trip as a card line, or '' when the timetable does not cover today. */
+export function lastTripHtml(last) {
+  if (!last || !last.known) return '';
+  if (last.none) return '<p class="last-trip">Last trip tonight: none left today.</p>';
+  return `<p class="last-trip">Last trip tonight: <b>${esc(last.name)}</b> to ${esc(last.headsign)}, ${esc(last.clock)}${last.afterMidnight ? ' (after midnight)' : ''}</p>`;
+}
+
+/** The last trip as a screen reader hears it. */
+export function lastTripSaid(last) {
+  if (!last || !last.known) return '';
+  if (last.none) return 'Last trip tonight: no trips left today';
+  return `Last trip tonight: route ${last.name} to ${last.headsign} at ${last.clock}${last.afterMidnight ? ', after midnight' : ''}`;
+}
+
 /** Whether a stop can be boarded from a wheelchair, as RTD's stops file says: 1 yes, 2 no, anything else not said. */
 export const accessible = (record) => (record?.a === 1 ? 'Wheelchair accessible' : record?.a === 2 ? 'Not wheelchair accessible' : '');
 

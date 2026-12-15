@@ -183,13 +183,26 @@ test('next departure after midnight comes from the previous service date', () =>
 
 test('last departure and headways match the fixture by hand', () => {
   const last = lastDeparture(feed, 'BUS1', { dateYmd: MON, route: 'R10' });
-  assert.equal(last.clock, '21:17'); // dir1 returns to BUS1 17 min after its 21:00 start
+  // 21:00 is BUS1's last boardable R10 trip: direction 1 later returns to BUS1 at 21:17,
+  // but that is its trip's last stop, where nobody boards (the map's card omits it too).
+  assert.equal(last.clock, '21:00');
+  assert.equal(last.direction, '0');
   const midday10 = windowHeadway(feed, 'R10', { dateYmd: MON });
   assert.equal(midday10.headwayMinutes, 15);
   assert.equal(tierOfHeadway(15), '15-min-or-better');
   const sunday = nextDateOfKind(feed, MON, 'sunday');
   assert.equal(windowHeadway(feed, 'R10', { dateYmd: sunday }).headwayMinutes, 30);
   assert.equal(windowHeadway(feed, 'R42', { dateYmd: sunday }).headwayMinutes, 60);
+});
+
+test('an after-midnight departure grades by clock across midnight; two ordinary times do not wrap', () => {
+  // A card says "12:10am" for GTFS's 24:10.
+  const late = { id: 'C3', check: { kind: 'last-departure' }, expected: { seconds: 24 * 3600 + 10 * 60 } };
+  assert.equal(gradeAnswer(late, '00:10').verdict, 'right');
+  assert.equal(gradeAnswer(late, '00:45').verdict, 'wrong', '35 minutes late is still wrong');
+  // Two ordinary times a day apart must not pass: 23:59 vs 00:01 is 23h58m, not 2 minutes.
+  const eve = { id: 'C1', check: { kind: 'next-departure' }, expected: { seconds: 23 * 3600 + 59 * 60 } };
+  assert.equal(gradeAnswer(eve, '00:01').verdict, 'wrong');
 });
 
 test('windowHeadway measures the busiest stop per direction, not the sparsest stop on the route (Run 3)', () => {

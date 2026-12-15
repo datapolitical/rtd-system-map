@@ -25,9 +25,9 @@
 // before the drive.
 //
 // Tasks with no driver — A1-A3 (screen-reader speech is not what this
-// harness can truthfully grade), C3/P1/P3/R1/R2 (no rider surface states
+// harness can truthfully grade), P1/P3/R1/R2 (no rider surface states
 // the answer; reasons in NOT_GRADABLE_REASONS) — return `not-gradable`
-// with a reason. Driven: C1 C2 C4 V1 V2 R3 P2 P4 R4 V3 V4.
+// with a reason. Driven: C1 C2 C3 C4 V1 V2 R3 P2 P4 R4 V3 V4.
 import { chromium } from '@playwright/test';
 import { transitLayerIds, assertTransitDrawn } from './prototype.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -37,27 +37,26 @@ import { checkURL } from '../../scripts/lib/ports.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { alertsForRoute, discoverFacilitiesLayer, fetchFacilities, loadGtfs, loadRtFeed, localParts, nextDateOfKind } from './answer-key.mjs';
 import { generateTasks, gradeJourney, START_SMALL_IDS } from './tasks.mjs';
-import { busRoutesFromCard, clockToHHMM, nextDepartureFor, parseShareHash, railPathFromRows, routeCardLine, spacesFromSearchText, stationAnswer, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
+import { busRoutesFromCard, clockToHHMM, lastTripFromCard, nextDepartureFor, parseShareHash, railPathFromRows, routeCardLine, spacesFromSearchText, stationAnswer, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
 
 export const NOT_GRADABLE_REASONS = {
   A1: 'not-gradable: screen-reader journey. Opening the Key by keyboard can be probed, but a harness cannot hear what a screen reader says about thick vs dashed lines; that needs a real-device VoiceOver pass (plan step 6).',
   A2: 'not-gradable: screen-reader journey. Keyboard reachability of a route panel is not the same as a screen-reader rider arriving at it; VoiceOver on a real device is a follow-up (plan step 6).',
   A3: 'not-gradable: screen-reader journey. Accessible name/order can be probed, but what a rider without sight actually hears (station name, next trains) needs a real-device VoiceOver pass (plan step 6).',
-  C3: 'not-gradable: the stop card shows next departures only, never the last trip tonight, and the route panel\'s last trip is route-wide on weekdays, not this stop tonight. No honest transcription exists until a card states a stop\'s last departure (recorded in RUN-3).',
   P1: 'not-gradable: the prompt place is seeded from a real stop because address search is not built, and no card or list ranks the buses within a walk of a place. A rider path does not exist yet.',
   P3: 'not-gradable: no single card states whether this stop has 15-minute-or-better service at noon and at 9 pm; the stop card shows next departures only, and the panel evening row is per route. Driving it honestly needs every route at the stop opened in turn.',
   R1: 'not-gradable: no rider surface lists the Sunday 30-minutes-or-better network in one place; enumerating it would mean panning the whole map and reading every line chip, which this harness cannot do honestly.',
   R2: 'not-gradable: no rider surface lists every 15-minutes-or-better line within 2 km of downtown in one place; a pan-and-read enumeration cannot be transcribed faithfully here.',
 };
 
-const DRIVER_IDS = ['C1', 'C2', 'C4', 'V1', 'V2', 'R3', 'P2', 'P4', 'R4', 'V3', 'V4'];
+const DRIVER_IDS = ['C1', 'C2', 'C3', 'C4', 'V1', 'V2', 'R3', 'P2', 'P4', 'R4', 'V3', 'V4'];
 
 /** Which driver (if any) runs a task, and why not when none does. Pure; tested. */
 export function planTask(task) {
   const id = task?.id;
   if (DRIVER_IDS.includes(id)) return { driver: id, notGradable: false, reason: null };
   const reason = NOT_GRADABLE_REASONS[id] ??
-    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C4, V1, V2, R3, P2, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
+    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C3, C4, V1, V2, R3, P2, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
   return { driver: null, notGradable: true, reason };
 }
 
@@ -195,6 +194,7 @@ async function scrapeCard(page) {
         label: dt.innerText.trim(), value: dt.nextElementSibling?.innerText?.trim() ?? '',
       })),
       departuresText: card.querySelector('.departures')?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
+      lastTrip: card.querySelector('.departures .last-trip')?.innerText?.replace(/\s+/g, ' ').trim() ?? '',
     };
   });
 }
@@ -567,6 +567,41 @@ async function driveR4(page, trace, task, feed) {
   return { answer: { served }, notes: [`search result said: “${picked.label}”`] };
 }
 
+// C3: "What time is the last trip tonight from <stop>?"
+// Rider path: search the stop, open its card, read the "Last trip tonight" line, which the
+// card states over the whole service day (not just the three hours next departures cover).
+// The answer key's lastDeparture counts only calls a rider can board (not a trip's last stop,
+// not set-down only), the same calls the map's card lists, so the two read the same timetable.
+async function driveC3(page, trace, task, feed) {
+  const { stopId } = task.context ?? {};
+  const stopName = feed.stops.get(stopId)?.name ?? '';
+  const stopCode = feed.stops.get(stopId)?.code || null;
+  const query = stopCode || stopName || String(stopId);
+  const picked = await searchAndPick(page, trace, {
+    query, label: 'stop',
+    walkthrough: searchWalk(stopCode ? `stop ${stopCode}` : stopName, 'read the last trip tonight'),
+    choose: (opts) => {
+      const byCode = stopCode ? opts.findIndex((o) => o.label.includes(`Stop ${stopCode}`)) : -1;
+      if (byCode >= 0) return byCode;
+      return opts.findIndex((o) => o.main.toLowerCase() === String(stopName).toLowerCase());
+    },
+  });
+  if (!picked) return { answer: null, notes: [`search for ${query} found no matching stop result`] };
+  const card = await scrapeCard(page);
+  const read = lastTripFromCard(card.lastTrip || card.departuresText);
+  await trace.step('read the stop card’s last-trip line', {
+    shot: 'card',
+    note: `last-trip line: “${card.lastTrip || '(none)'}”; rows: ${card.rows.length}`,
+    walkthrough: cw('find when service ends here', 'the “Last trip tonight” line under the departures', 'that line names the route and clock', 'the last trip is stated or none is left', 'When is the last trip from here?'),
+  });
+  if (read.none) return { answer: null, notes: ['the card says no trips are left today; the key still expects a time, so this is a real map/key gap'] };
+  if (!read.clock) return { answer: null, notes: [`no last-trip clock readable (“${card.lastTrip || card.departuresText || 'empty card'}”)`] };
+  return {
+    answer: { clock: read.clock },
+    notes: [`card’s last trip: ${read.clock}${read.afterMidnight ? ' (after midnight)' : ''}`, `line read: “${read.raw}”`],
+  };
+}
+
 async function driveV4(page, trace, task) {
   const facilityName = task.expected?.name ?? '';
   const options = await searchOptions(page, facilityName);
@@ -594,7 +629,7 @@ async function driveV4(page, trace, task) {
   };
 }
 
-const DRIVERS = { C1: driveC1, C2: driveC2, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P2: driveP2, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
+const DRIVERS = { C1: driveC1, C2: driveC2, C3: driveC3, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P2: driveP2, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
 
 // --- run ----------------------------------------------------------------------
 

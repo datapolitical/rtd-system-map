@@ -222,12 +222,15 @@ export function buildFeed(texts, { sha256 = null, size = null } = {}) {
   for (const row of parseCsv(texts['stop_times.txt'])) {
     if (!trips.has(row.trip_id)) continue;
     const seconds = gtfsSeconds(row.departure_time || row.arrival_time || '0:00:00');
-    const entry = { tripId: row.trip_id, stopId: row.stop_id, seconds, sequence: Number(row.stop_sequence) || 0 };
+    const entry = { tripId: row.trip_id, stopId: row.stop_id, seconds, sequence: Number(row.stop_sequence) || 0, pickup: row.pickup_type !== '1' };
     (byStop.get(row.stop_id) ?? byStop.set(row.stop_id, []).get(row.stop_id)).push(entry);
     (byTrip.get(row.trip_id) ?? byTrip.set(row.trip_id, []).get(row.trip_id)).push(entry);
   }
   for (const list of byStop.values()) list.sort((a, b) => a.seconds - b.seconds || a.tripId.localeCompare(b.tripId));
   for (const list of byTrip.values()) list.sort((a, b) => a.sequence - b.sequence);
+  // A rider boards a call that is not its trip's last stop and is not set-down only, as the
+  // map's own departures are built (scripts/lib/departures.mjs).
+  const boards = (e) => e.pickup && byTrip.get(e.tripId)?.at(-1)?.sequence !== e.sequence;
 
   const shapes = new Map();
   if (texts['shapes.txt']) {
@@ -245,7 +248,7 @@ export function buildFeed(texts, { sha256 = null, size = null } = {}) {
     sha256, size,
     timezone: agency.agency_timezone || 'America/Denver',
     feedInfo: { version: info.feed_version ?? null, start: info.feed_start_date ?? null, end: info.feed_end_date ?? null },
-    routes, stops, trips, byStop, byTrip, shapes,
+    routes, stops, trips, byStop, byTrip, shapes, boards,
     calendar: parseCsv(texts['calendar.txt'] ?? ''),
     calendarDates: parseCsv(texts['calendar_dates.txt'] ?? ''),
   };
@@ -294,6 +297,7 @@ export function nextDepartures(feed, stopId, { at = new Date(), route = null, di
     const serviceYmd = addDaysYmd(ymd, offset);
     const services = servicesOn(feed, serviceYmd);
     for (const e of feed.byStop.get(stopId) ?? []) {
+      if (!feed.boards(e)) continue;
       const trip = feed.trips.get(e.tripId);
       if (!trip || !services.has(trip.serviceId)) continue;
       if (!routeMatches(trip, route)) continue;
@@ -316,6 +320,7 @@ export function lastDeparture(feed, stopId, { dateYmd, route = null, direction =
   const services = servicesOn(feed, dateYmd);
   let best = null;
   for (const e of feed.byStop.get(stopId) ?? []) {
+    if (!feed.boards(e)) continue;
     const trip = feed.trips.get(e.tripId);
     if (!trip || !services.has(trip.serviceId)) continue;
     if (!routeMatches(trip, route)) continue;
@@ -1029,7 +1034,11 @@ export function gradeAnswer(task, answer) {
       const gotSec = typeof gotText === 'number' ? gotText : gtfsSeconds(String(gotText).includes(':') ? String(gotText) : '0:00');
       const expSec = expected?.seconds;
       if (expSec == null) return { verdict: 'not-gradable', taskId: task.id, kind, severity: null, expected, got: answer, detail: 'answer key found no such departure' };
-      const diff = Math.abs(gotSec - expSec);
+      // A rider reads a clock, and a card says "12:10am" for an after-midnight trip GTFS writes as
+      // 24:10: when the key's time is past midnight, also compare against its clock within the day.
+      // (Only then: wrapping two ordinary times would let 23:59 and 00:01 pass as two minutes.)
+      const day = 24 * 3600;
+      const diff = expSec >= day ? Math.min(Math.abs(gotSec - expSec), Math.abs(gotSec - (expSec % day))) : Math.abs(gotSec - expSec);
       return { ...verdict(diff <= TOLERANCES.departureSeconds, task, { diffSeconds: diff }), expected, got: answer };
     }
     case 'headway-minutes': {

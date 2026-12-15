@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { departureTables, sign } from '../scripts/lib/departures.mjs';
-import { upcoming, servicesOn, clockIn, addDays, clock, chunkOf, accessible, departuresHtml, departuresSaid, departureSource } from '../public/js/panel/departures.js';
+import { upcoming, servicesOn, clockIn, addDays, clock, chunkOf, accessible, departuresHtml, departuresSaid, departureSource, lastTripTonight, lastTripHtml, lastTripSaid } from '../public/js/panel/departures.js';
 
 const csv = (rows) => rows.map((r) => r.join(',')).join('\n');
 // Two bus routes and a rail line. Route 9 has a variant, 9L, that the map draws as route 9.
@@ -128,6 +128,23 @@ test('a service day runs past midnight: last night\'s late trips are still to co
   // 12:02am Saturday: Friday's service still running. 12:02am Sunday: Saturday ran nothing.
   assert.deepEqual(flat(upcoming([record('100')], index, at('20261128', 0, 2))), ['9 Downtown 12:10am']);
   assert.deepEqual(flat(upcoming([record('100')], index, at('20261129', 0, 2))), []);
+});
+
+test('last trip tonight reads the whole day, past the 3-hour window, and says the route', () => {
+  // Bus 9 at A St (100): the last weekday trips are the 11:50pm and the 12:10am after midnight.
+  const morning = lastTripTonight([record('100')], index, at('20261130', 8));
+  assert.equal(morning.clock, '12:10am');
+  assert.equal(morning.afterMidnight, true);
+  assert.equal(morning.name, '9');
+  assert.match(lastTripHtml(morning), /Last trip tonight: <b>9<\/b> to Downtown, 12:10am \(after midnight\)/);
+  assert.equal(lastTripSaid(morning), 'Last trip tonight: route 9 to Downtown at 12:10am, after midnight');
+  // At 12:05am Tuesday, Monday's 12:10am is the last; 12:11am Saturday: Friday's 12:10am is gone and Saturday runs nothing.
+  assert.equal(lastTripTonight([record('100')], index, at('20261201', 0, 5)).clock, '12:10am');
+  assert.equal(lastTripTonight([record('100')], index, at('20261128', 0, 11)).none, true);
+  assert.match(lastTripHtml(lastTripTonight([record('100')], index, at('20261128', 0, 11))), /none left today/);
+  // A date outside the timetable says nothing rather than guessing.
+  assert.equal(lastTripTonight([record('100')], index, at('20270301', 8)).known, false);
+  assert.equal(lastTripHtml(lastTripTonight([record('100')], index, at('20270301', 8))), '');
 });
 
 test('nothing beyond the hours ahead; a date outside the timetable is said, not guessed', () => {
