@@ -75,6 +75,13 @@ const MERGED_SIMPLIFY = 8;
 const CLOSE_METERS = 30;
 const CLOSE_COS = Math.cos((60 * Math.PI) / 180);
 const CLOSE_ANY = 15;
+
+// Within one set of routes, a class that holds for less than this (metres) is
+// the same buses read a little differently (a trip at the window's edge), and
+// takes its neighbour's class (DESIGN.md, "Bus routes": `CLASS_MIN`). It only
+// ever changes a street's width, never where it is drawn.
+const CLASS_MIN = 200;
+const CLASS_STEP = { c60: 0, c30: 1, c15: 2, c10: 3, c5: 4, c3: 5 };
 // A part-time street takes the strongest part-time tier on it: rush hours
 // (dashed) before a few trips (dotted).
 const PART_TIME_ORDER = ['peak', 'limited', 'none', 'unknown'];
@@ -1145,15 +1152,87 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
     const b = JSON.stringify([...f.geometry.coordinates].reverse());
     return a < b ? a : b;
   };
-  const far = draw(graph, () => false).map(strip);
+  const far = smoothClasses(draw(graph, () => false).map(strip));
   let streets = far;
   if (graph !== graph.plain) {
-    const near = draw(graph.plain, () => false).map(strip);
+    const near = smoothClasses(draw(graph.plain, () => false).map(strip));
     const inNear = new Set(near.map(same));
     const inFar = new Set(far.map(same));
     streets = [...far.map((f) => (inNear.has(same(f)) ? f : tag(f, 'far'))), ...near.filter((f) => !inFar.has(same(f))).map((f) => tag(f, 'near'))];
   }
   return { streets, report: graphReport(graph) };
+}
+
+/**
+ * A street's width holds for a few blocks (DESIGN.md, "Bus routes":
+ * `CLASS_MIN`). Streets meeting end to end along one street are chained
+ * (a place where exactly two street ends meet is a continuation, not a
+ * junction), and within a chain a class that holds for less than CLASS_MIN
+ * metres is the same buses read a little differently: it takes the class of
+ * the longer neighbour when that neighbour shares its routes or is a single
+ * class away, shortest first, so a width doesn't flicker along a block.
+ * Only `cls` changes; the geometry is untouched.
+ */
+function smoothClasses(streets) {
+  const key = (p) => `${p[0].toFixed(4)},${p[1].toFixed(4)}`;
+  const at = new Map(); // end key -> the streets with an end there
+  streets.forEach((f, i) => {
+    const c = f.geometry.coordinates;
+    for (const p of [c[0], c.at(-1)]) (at.get(key(p)) ?? at.set(key(p), []).get(key(p))).push(i);
+  });
+  // The neighbour a street continues into at each end: the only other street there.
+  const next = streets.map((f, i) => {
+    const c = f.geometry.coordinates;
+    return [c[0], c.at(-1)].map((p) => {
+      const here = at.get(key(p)) ?? [];
+      return here.length === 2 ? here.find((j) => j !== i) ?? null : null;
+    });
+  });
+  const seen = new Set();
+  for (let s = 0; s < streets.length; s++) {
+    if (seen.has(s)) continue;
+    // The chain through s, both ways, as an ordered list.
+    const chain = [s];
+    seen.add(s);
+    for (let dir = 0; dir < 2; dir++) {
+      let cur = s;
+      for (;;) {
+        const n = next[cur][dir === 0 ? 1 : 0];
+        if (n == null || seen.has(n)) break;
+        seen.add(n);
+        if (dir === 0) chain.push(n); else chain.unshift(n);
+        cur = n;
+      }
+    }
+    if (chain.length < 2) continue;
+    const setKey = (i) => streets[i].properties.routes ?? '';
+    const len = (i) => streets[i].properties.len ?? 0;
+    const cls = chain.map((i) => streets[i].properties.cls);
+    for (let pass = 0; pass < 100; pass++) {
+      // Runs of one class with the same routes.
+      const runs = [];
+      for (let i = 0; i < chain.length; ) {
+        let j = i;
+        while (j < chain.length && cls[j] === cls[i] && setKey(chain[j]) === setKey(chain[i])) j++;
+        runs.push({ from: i, to: j, length: cls.slice(i, j).reduce((sum, _, k) => sum + len(chain[i + k]), 0) });
+        i = j;
+      }
+      const change = runs
+        .map((r, k) => {
+          if (r.length >= CLASS_MIN || !cls[r.from]) return null;
+          const near = [runs[k - 1], runs[k + 1]].filter((n) => n && cls[n.from] && (setKey(chain[n.from]) === setKey(chain[r.from]) || Math.abs(CLASS_STEP[cls[n.from]] - CLASS_STEP[cls[r.from]]) === 1));
+          return near.length ? { r, into: near.sort((a, b) => b.length - a.length)[0] } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.r.length - b.r.length);
+      if (!change.length) break;
+      // One run at a time (the shortest), so its neighbour is measured as it now is.
+      const { r, into } = change[0];
+      for (let i = r.from; i < r.to; i++) cls[i] = cls[into.from];
+    }
+    chain.forEach((i, k) => { streets[i].properties.cls = cls[k]; });
+  }
+  return streets;
 }
 
 /** The streets alone (buildStreets without its report). */
