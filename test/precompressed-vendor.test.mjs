@@ -20,7 +20,7 @@ async function run(url, { method = 'GET', encoding = 'gzip, deflate, br', assets
         const path = typeof input === 'string' ? input : new URL(input).pathname;
         assetRequests.push(path);
         if (path !== brAsset) return new Response('not found', { status: 404 });
-        return new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200 });
+        return new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200, headers: { 'content-type': 'application/octet-stream', etag: '"vendor-br"' } });
       },
     },
   } : {};
@@ -86,6 +86,33 @@ test('a missing precompressed asset falls back to next()', async () => {
   });
   assert.equal(fellThrough, true);
   assert.equal(await fallback.text(), 'next');
+});
+
+test('an HTML fallback for the .br path is not served as brotli garbage', async () => {
+  // Pages' SPA fallback answers a missing file with index.html and a 200; that
+  // must fall through to the normal asset, not be handed over as Content-Encoding: br.
+  let fellThrough = false;
+  const fallback = await onRequest({
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br' } }),
+    env: { ASSETS: { fetch: async () => new Response('<!doctype html><title>map</title>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }) } },
+    next: async () => { fellThrough = true; return new Response('next'); },
+  });
+  assert.equal(fellThrough, true);
+  assert.equal(fallback.headers.get('content-encoding'), null);
+  assert.equal(await fallback.text(), 'next');
+});
+
+test('a repeat visit revalidates to a 304 with no body', async () => {
+  const { response } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding: 'br' });
+  const etag = response.headers.get('etag');
+  assert.ok(etag);
+  const again = await onRequest({
+    request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': etag } }),
+    env: { ASSETS: { fetch: async () => new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200, headers: { etag } }) } },
+    next: async () => new Response('next'),
+  });
+  assert.equal(again.status, 304);
+  assert.equal(await again.text(), '');
 });
 
 test('the bare pages.dev host still redirects, precompressed path included', async () => {

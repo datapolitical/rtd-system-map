@@ -37,7 +37,10 @@ async function precompressed(context) {
   if (!assets) return null;
   // The .br file is a static asset; the asset server answers it like any file.
   const asset = await assets.fetch(new URL(PRECOMPRESSED_BR, url.origin));
-  if (!asset.ok) return null;
+  // A missing asset can come back as the site's HTML (the SPA fallback answers
+  // 200 with index.html), which would be served as brotli garbage. Only take a
+  // real, non-HTML body.
+  if (!asset.ok || (asset.headers.get('content-type') || '').includes('text/html')) return null;
   const etag = asset.headers.get('etag');
   const headers = new Headers({
     'Content-Type': 'application/javascript; charset=utf-8',
