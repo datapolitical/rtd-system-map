@@ -1,0 +1,7 @@
+before-light-opening.png: 432264 bytes sha256:7a87f7204883 errors=[]
+light downtown zoom=14
+before-light-downtown.png: 545854 bytes sha256:d9529b5fd201 errors=[]
+before-dark-opening.png: 393570 bytes sha256:16f05d85a46d errors=[]
+dark downtown zoom=14
+before-dark-downtown.png: 504413 bytes sha256:cd9f5ccb3302 errors=[]
+captures distinct: 7a87f7204883,d9529b5fd201,16f05d85a46d,cd9f5ccb3302
