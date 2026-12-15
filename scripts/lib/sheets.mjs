@@ -4455,7 +4455,7 @@ export function streetIndex(streets, size = 64) {
  * the numbers would sit on that street. The page sets figures upright, so which side is above
  * them follows the way the block runs across the screen.
  */
-export function labelSide(street, streets, size, rows = 1, index = null) {
+function sideCrowding(street, streets, size, rows = 1, index = null) {
   const len = length(street.path);
   // Near its corners a block meets its cross streets; a short block is judged at its middle.
   const margin = Math.min(size + 2, len / 2);
@@ -4485,6 +4485,26 @@ export function labelSide(street, streets, size, rows = 1, index = null) {
     }
     return probes && hits / probes >= 0.25;
   };
+  return crowded;
+}
+
+/** The sides of its street a block's lettering can take at this zoom: 1, -1, both, or neither. */
+export function labelFeasibleSides(street, streets, size, rows = 1, index = null) {
+  const crowded = sideCrowding(street, streets, size, rows, index);
+  const feasible = [];
+  if (!crowded(1)) feasible.push(1);
+  if (!crowded(-1)) feasible.push(-1);
+  return feasible;
+}
+
+export function labelSide(street, streets, size, rows = 1, index = null, preferred = 0) {
+  const crowded = sideCrowding(street, streets, size, rows, index);
+  // A side chosen across zooms (#331) wins wherever it is clear here; where it is
+  // crowded, the clear side is taken and the caller records why it left the chosen one.
+  if (preferred === -1) {
+    if (!crowded(-1)) return -1;
+    return crowded(1) ? 0 : 1;
+  }
   if (!crowded(1)) return 1;
   return crowded(-1) ? 0 : -1;
 }
@@ -5230,7 +5250,7 @@ function airportPlaneMarks(lines, airport, stops, sheet) {
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
-export function drawSheet(data, sheet, { continuous = false, wider = null, nameSides = null } = {}) {
+export function drawSheet(data, sheet, { continuous = false, wider = null, nameSides = null, sidePlan = null, wantLabelOptions = false } = {}) {
   // A zoom draws the sheet between the two it falls between (#155): `drawSheet(data, 13)`.
   if (typeof sheet === 'number') sheet = sheetAt(sheet);
   const { routes, stations, streets, terminals, stops } = data;
@@ -5376,7 +5396,46 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   const width = (s, rows = 1) => Math.max(...(rows > 1 ? stacked(s.routes) : [listed(s.routes)]).map((row) => row.length)) * size * 0.5 + 2 * SIZES.busLabelAir;
   const sides = new Map();
   const nearBus = streetIndex(bus);
-  const side = (path, rows) => { if (!sides.has(path)) sides.set(path, labelSide({ path }, bus, size, rows, nearBus)); return sides.get(path); };
+  // The side chosen across zooms for a stretch like this one (#331): the nearest entry
+  // the joint choice made, in reference-zoom pixels, within 24 of this stretch's middle.
+  // (Stretches picked at neighbouring zooms can sit a few dozen reference pixels apart.)
+  // It is a preference, not a lock: labelSide takes it only where it is clear here.
+  const sideGrid = sidePlan?.length ? (() => {
+    const grid = new Map(), cell = 16;
+    for (const e of sidePlan) {
+      const k = `${Math.floor(e.at[0] / cell)},${Math.floor(e.at[1] / cell)}`;
+      grid.set(k, [...(grid.get(k) ?? []), e]);
+    }
+    return { grid, cell };
+  })() : null;
+  const chosenSideFor = (path) => {
+    if (!sideGrid) return 0;
+    const mid = pointAlong(path, length(path) / 2), scale = 2 ** (12 - sheet.zoom);
+    const at = [mid[0] * scale, mid[1] * scale];
+    let best = 0, bestD = 24;
+    const { grid, cell } = sideGrid;
+    for (let gx = Math.floor(at[0] / cell) - 2; gx <= Math.floor(at[0] / cell) + 2; gx++)
+      for (let gy = Math.floor(at[1] / cell) - 2; gy <= Math.floor(at[1] / cell) + 2; gy++)
+        for (const e of grid.get(`${gx},${gy}`) ?? []) {
+          const d = Math.hypot(e.at[0] - at[0], e.at[1] - at[1]);
+          if (d < bestD) [best, bestD] = [e.side, d];
+        }
+    return best;
+  };
+  const sideInfo = (path, rows = 1) => {
+    if (!sides.has(path)) {
+      const preferred = chosenSideFor(path);
+      sides.set(path, { side: labelSide({ path }, bus, size, rows, nearBus, preferred), preferred });
+    }
+    return sides.get(path);
+  };
+  const side = (path, rows) => sideInfo(path, rows).side;
+  // Why this stretch left the side chosen across zooms, where it had to (#331).
+  const sideWhyFor = (path, rows = 1) => {
+    const { side: placed, preferred } = sideInfo(path, rows);
+    return preferred && placed && placed !== preferred
+      ? `the side chosen across zooms (${preferred === 1 ? 'above' : 'below'}) is not clear here; placed ${placed === 1 ? 'above' : 'below'}` : null;
+  };
   const preferredSide = nameSides ? (m, bi, picked) => nameSides.get(`${m.id} ${bi}${picked ? ' picked' : ''}`) ?? null : null;
   // The wider drawing's place still wins within the side chosen across zooms: it keeps a name
   // where it was and clear of its own line letters (#331). The chosen side outranks it.
@@ -5503,6 +5562,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
+    const whySide = sideWhyFor(run.path, run.rows);
     if (run.rows === 1) {
       // From the sheet that names bus streets, the street's name leads its list where the block
       // the list sits in holds both, clear of stops and of a tile's edge: the list itself is
@@ -5523,7 +5583,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       if (lead) named.push({ name: lead.name, at: pointAlong(lead.path, length(lead.path) / 2) });
       lists.push({ run, rows: 1, path: lead?.path ?? run.path, on: run.path, lead: lead?.name ?? null, at: features.length });
       numbered.push({ path: lead?.path ?? run.path, rows: 1, cls: run.cls, side: below.side ?? 1 });
-      features.push(feature({ kind: 'bus-label', cls: run.cls, label: listed(run.routes), ...allRoutes(run.routes), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...below, ...labelPair(run), ...(lead ? { street: lead.name } : {}) },
+      features.push(feature({ kind: 'bus-label', cls: run.cls, label: listed(run.routes), ...allRoutes(run.routes), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...below, ...(whySide ? { sideWhy: whySide } : {}), ...labelPair(run), ...(lead ? { street: lead.name } : {}) },
         { type: 'LineString', coordinates: (lead?.path ?? run.path).map(back) }));
       continue;
     }
@@ -5531,7 +5591,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     lists.push({ run, rows: run.rows, path: run.path, on: run.path, lead: null, at: features.length });
     numbered.push({ path: run.path, rows: run.rows, cls: run.cls, side: below.side ?? 1 });
     const [a, b] = [run.path[0], run.path.at(-1)];
-    features.push(feature({ kind: 'bus-stack', cls: run.cls, label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...labelPair(run), angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
+    features.push(feature({ kind: 'bus-stack', cls: run.cls, label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...below, ...(whySide ? { sideWhy: whySide } : {}), ...labelPair(run), angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10 },
       { type: 'Point', coordinates: back(pointAlong(run.path, length(run.path) / 2)) }));
   }
   // A list's lettering, on the side of its street the page sets it (labelSide's `up`, or below):
@@ -5602,7 +5662,8 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       // the name with them while one is picked, as it shows their numbers.
       const mid = pointAlong(run.path, length(run.path) / 2);
       const lines = inOrder([...new Set(bus.filter((st) => boxed(st.path, mid, 1) && nearest(st.path, mid).d < 1).flatMap((st) => String(st.routes).split(' ').filter(Boolean)))]).join(', ');
-      features.push(feature({ kind: 'bus-street', cls: run.cls, label, lines, ...below, ...(spare ? { spare: true } : {}) }, { type: 'LineString', coordinates: run.path.map(back) }));
+      const whySide = sideWhyFor(run.path, 1);
+      features.push(feature({ kind: 'bus-street', cls: run.cls, label, lines, ...below, ...(whySide ? { sideWhy: whySide } : {}), ...(spare ? { spare: true } : {}) }, { type: 'LineString', coordinates: run.path.map(back) }));
     };
     const namedStreets = byName.filter((st) => st.routes !== NONE);
     const fits = (path) => oneTile(path) && side(path, 1) !== 0 && !listedOn(path) && !onStop(path) && !onSquare(path, 1);
@@ -5947,8 +6008,29 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     key: `${n.mark.id} ${n.barIndex}${n.railAlt.length ? ' picked' : ''}`,
     side: n.side, options: n.options, ...(n.sideWhy ? { sideWhy: n.sideWhy } : {}),
   }));
+  // What the joint side choice needs from this drawing (#331): each route list and street
+  // name actually set, where its stretch's middle sits in this drawing's pixels, the side
+  // it took and every side this drawing could have set. Only when asked (the build's first
+  // pass); never written to a sheet.
+  const labelOptions = wantLabelOptions ? features.flatMap((f) => {
+    const p = f.properties;
+    if (p.kind === 'bus-label' || p.kind === 'bus-street') {
+      const path = f.geometry.coordinates.map((c) => toPx(c, sheet.zoom));
+      if (path.length < 2) return [];
+      return [{
+        kind: p.kind === 'bus-street' ? 'street-name' : 'route-list', text: p.label,
+        mid: pointAlong(path, length(path) / 2), side: p.side === -1 ? -1 : 1,
+        feasible: labelFeasibleSides({ path }, bus, size, 1, nearBus),
+      }];
+    }
+    if (p.kind === 'bus-stack') return [{
+      kind: 'route-list', text: p.label, mid: toPx(f.geometry.coordinates, sheet.zoom),
+      side: p.side === -1 ? -1 : 1, feasible: [p.side === -1 ? -1 : 1],
+    }];
+    return [];
+  }) : null;
   return { type: 'FeatureCollection', hub: hub ? back(lerp(hub.ends[0], hub.ends[1], 0.5)) : null, features,
-    nameOptions, ...(nameHandover ? { nameHandover } : {}) };
+    nameOptions, ...(labelOptions ? { labelOptions } : {}), ...(nameHandover ? { nameHandover } : {}) };
 }
 
 /**
