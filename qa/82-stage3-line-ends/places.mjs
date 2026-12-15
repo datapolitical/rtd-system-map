@@ -16,5 +16,9 @@ const places = [];
 for (const [name, f] of H) if (!B.has(name)) places.push({ name, change: 'added', at: centroid(f) });
 for (const [name, f] of B) if (!H.has(name)) places.push({ name, change: 'dropped', at: centroid(f) });
 places.sort((a, b) => a.name.localeCompare(b.name));
+if (!places.length) {
+  for (const [name, f] of H) places.push({ name, change: 'kept', at: centroid(f) });
+  places.sort((a, b) => a.name.localeCompare(b.name));
+}
 await writeFile(process.argv[4], JSON.stringify({ places: places.slice(0, 6) }, null, 2) + '\n');
 console.log(places.map((p) => `${p.change} ${p.name}`).join('\n') || 'no terminal set change');
