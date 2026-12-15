@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, labelFeasibleSides, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -1329,6 +1329,11 @@ test('route numbers go on the side of their street with room: not on a street th
   // A street drawn straight down is read top to bottom (the page turns figures over only when a line runs leftward):
   // the side above its figures is its right, clear of the street on its left.
   assert.equal(labelSide(st([[107, 0], [107, 300]]), [left], 8.5), 1);
+  assert.equal(labelSide(far, [far, left, right], 8.5, 1, null, -1), -1, 'a side chosen across zooms wins where it is clear, even though above is too');
+  assert.equal(labelSide(right, [far, left, right], 8.5, 1, null, -1), -1, 'the chosen side below is also the only clear one');
+  assert.equal(labelSide(right, [left, right, squeezed], 8.5, 1, null, -1), 0, 'a chosen side that is crowded here does not force lettering onto a street');
+  assert.deepEqual(labelFeasibleSides(far, [far, left, right], 8.5), [1, -1], 'both sides are feasible where no street runs close');
+  assert.deepEqual(labelFeasibleSides(right, [far, left, right], 8.5), [-1], 'only below is feasible beside a close street above');
   const { sheetStyle } = await import('../public/js/sheets/style.js');
   const numbers = sheetStyle('dark').layers.find((l) => l.id === 'bus-number-2');
   const [, test, below, above] = numbers.layout['text-offset'];
