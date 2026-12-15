@@ -1,0 +1,30 @@
+{
+ "made": "2026-12-15T21:54:05.776Z",
+ "run": {
+  "site": "http://127.0.0.1:8788",
+  "id": null,
+  "url": null,
+  "sha": null,
+  "ref": null
+ },
+ "seconds": 495,
+ "peakMemoryMB": 1819,
+ "groups": 5,
+ "baselined": 0,
+ "notBaselined": 5,
+ "instances": 37,
+ "failed": [],
+ "data": {
+  "status": "skipped",
+  "error": null,
+  "seconds": null,
+  "families": {}
+ },
+ "browser": {
+  "status": "ok",
+  "error": null,
+  "seconds": 495,
+  "views": 35,
+  "viewErrors": []
+ }
+}
