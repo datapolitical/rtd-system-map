@@ -196,7 +196,7 @@ test('#331: inside the fade window the neighbouring drawing\'s fading layers sho
   const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
   const incoming = byId[`name-${third.id}`];
   assert.equal(incoming.minzoom, third.zoom - LETTER_FADE, 'incoming station names keep their fade-in gate');
-  assert.equal(incoming.maxzoom, fourth.zoom + LETTER_FADE);
+  assert.equal(incoming.maxzoom, third.zoom + LETTER_FADE);
   assert.equal(byId[`name-${drawingAt(zoom).id}`].minzoom, 0, 'the active drawing stays fully shown');
   assert.equal(byId[`rail-${third.id}`].minzoom, 24, 'non-fading layers of the neighbour stay hidden');
   assert.equal(byId[`name-${fourth.id}`].minzoom, 24, 'a drawing two steps away stays hidden');
@@ -207,5 +207,5 @@ test('#331: inside the fade window the neighbouring drawing\'s fading layers sho
   // Past the edge the outgoing names keep their fade-out gate while the incoming drawing is active.
   update(third.zoom + LETTER_FADE / 2);
   assert.equal(byId[`name-${third.id}`].minzoom, 0, 'the next drawing is active past its edge');
-  assert.equal(byId[`name-${drawingAt(zoom).id}`].minzoom, drawingAt(zoom).zoom - LETTER_FADE, 'outgoing names keep their fade-out gate');
+  assert.equal(byId[`name-${drawingAt(zoom).id}`].minzoom, third.zoom - LETTER_FADE, 'outgoing names keep their fade-out gate');
 });

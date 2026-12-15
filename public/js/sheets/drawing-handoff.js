@@ -55,24 +55,25 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   let layers = new Map();
   let hidden = new Set();
 
-  // The style's own gates for each layer, captured before show() rewrites them: a neighbouring
-  // drawing's fading layers (#331) keep theirs, so MapLibre itself shows them only inside the
-  // ±LETTER_FADE window around the shared edge and hides them outside it.
-  const gates = new Map();
+  // A neighbouring drawing's fading layers (#331) show only inside the ±LETTER_FADE window
+  // around the edge the two drawings share, gated to that window so MapLibre hides them
+  // outside it without another show(). (The live layers' own gates are all 0/24 — mapStyle
+  // widens them so the worker prepares buckets either side of this gate — so the window is
+  // computed from the drawings, not captured from the layers.)
   function show(drawing, zoom = null) {
     active = drawing;
     hidden = new Set();
     const index = DRAWINGS.indexOf(drawing);
     for (const [id, group] of layers) {
+      const other = DRAWINGS.findIndex((d) => d.id === id);
       const visible = id === active.id;
-      const neighbour = Math.abs(DRAWINGS.findIndex((d) => d.id === id) - index) === 1;
+      const boundary = Math.abs(other - index) === 1 ? DRAWINGS[Math.max(other, index)].zoom : null;
       for (const layer of group) {
-        const gate = gates.get(layer);
-        const fading = !visible && neighbour && zoom !== null && gate && fadesAtEdge(layer.id)
-          && zoom >= gate.minzoom && zoom < gate.maxzoom;
+        const fading = !visible && boundary !== null && zoom !== null && fadesAtEdge(layer.id)
+          && zoom >= boundary - LETTER_FADE && zoom < boundary + LETTER_FADE;
         if (visible) { layer.minzoom = 0; layer.maxzoom = 24; }
-        else if (fading) { layer.minzoom = gate.minzoom; layer.maxzoom = gate.maxzoom; }
-        else { layer.minzoom = 24; layer.maxzoom = 24; if (!hidden.has(layer.id)) hidden.add(layer.id); }
+        else if (fading) { layer.minzoom = boundary - LETTER_FADE; layer.maxzoom = boundary + LETTER_FADE; }
+        else { layer.minzoom = 24; layer.maxzoom = 24; hidden.add(layer.id); }
       }
     }
   }
@@ -86,7 +87,6 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       if (!layers.has(drawing)) layers.set(drawing, []);
       const group = layers.get(drawing);
       if (group.includes(layer)) continue;
-      if (!gates.has(layer)) gates.set(layer, { minzoom: layer.minzoom ?? 0, maxzoom: layer.maxzoom ?? 24 });
       // Only the live layer's gate changes. Keep the worker's wide range
       // when MapLibre serializes layers again (for example, on a route pick).
       const serialize = layer.serialize.bind(layer);
@@ -159,6 +159,11 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         managers[`sheet-${id}`].used = used;
         managers[`routes-${id}`].used = used && routes;
       }
+      // Unhide the neighbour's fading layers before MapLibre updates its tile managers:
+      // it marks a manager used only when a layer of its drawing is visible at this zoom,
+      // so unhiding afterwards (the dump at z10.75: sheet-1.5 unused, nothing rendered)
+      // leaves the incoming drawing's tiles unloaded for the whole window.
+      if (atEdge) show(target, camera.zoom);
       updateSources(camera, coordinates);
 
       const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
