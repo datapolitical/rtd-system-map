@@ -1,7 +1,7 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
-import { SHEETS, DRAWINGS, OPENING, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
+import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
 import { routeEndFeatures, routeEndRoom } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
@@ -115,7 +115,7 @@ const { readView, writeView, withMode, drawsRoute, renamedRoutes } = await addre
 const view = readView(location.hash);
 const asked = view?.center && !onMap(view.center) ? null : view;
 const clampZoom = (z) => Math.max(LOWEST, Math.min(HIGHEST, z));
-const start = clampZoom(asked?.zoom ?? zooms[OPENING]);
+const start = clampZoom(asked?.zoom ?? OPENING_ZOOM);
 const initialDrawing = drawingAt(start);
 let routeLines = asked?.pick?.mode === 'bus';
 let openingZoom = !asked;
@@ -1037,7 +1037,9 @@ async function showDepartures(what) {
       // Which kind of time is shown is always said. Live times were tried and are not here: said too.
       const failed = live && !isFresh && (state?.problem || now - asked > LIVE_WAIT_MS);
       const kind = next?.live ? 'Minutes live · clock times scheduled' : failed && next?.rows.length ? 'Scheduled · live times unavailable' : '';
-      const most = what.moreDepartures ? Infinity : 3;
+      // Collapsed, one row per route serving here (#333): at a hub the soonest three hid
+      // whole lines (the A to Denver Airport behind "All departures"), frequency unstated.
+      const most = what.moreDepartures ? Infinity : Math.max(3, new Set((next?.rows ?? []).map((r) => r.name)).size);
       const lines = routesOf(what);
       const expand = (next?.rows.length ?? 0) > 3 || lines.length > 1;
       // A redraw while the keyboard is in the box (a live update, or a chip pressed) keeps its place.
@@ -1046,8 +1048,8 @@ async function showDepartures(what) {
       const heldMore = box.contains(document.activeElement) && document.activeElement.matches('button.all-departures');
       what.focusChip = null;
       box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures${what.departureRoute ? ` · ${esc(what.departureRoute)}` : ''}, ${next?.live ? 'live' : 'scheduled'}</span>`
-        + (next ? departuresHtml(next, { chip: departureChip, most }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
-        + (expand ? `<button type="button" class="all-departures" aria-expanded="${Boolean(what.moreDepartures)}">${what.moreDepartures ? 'Show less' : next?.rows.length > 3 ? 'All departures and lines' : 'Lines here'}</button>` : '')
+        + (next ? departuresHtml(next, { chip: departureChip, most, eachRoute: !what.moreDepartures }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
+        + (expand ? `<button type="button" class="all-departures" aria-expanded="${Boolean(what.moreDepartures)}">${what.moreDepartures ? 'Show less' : next?.rows.length > most ? 'All departures and lines' : 'Lines here'}</button>` : '')
         + (what.moreDepartures && lines.length > 1 ? `<div class="routes">${lines.map(chip).join('')}</div>` : '')
         + (kind ? `<p class="kind">${esc(kind)}</p>` : '')
         + (about ? `<p class="about">${detail(about)}</p>` : '');
@@ -1535,7 +1537,7 @@ listButton?.addEventListener('click', showList);
 
 // A plain visit keeps its plain address until the view changes: it is the opening view, and the
 // loading picture is fetched early only for an address without one (index.html).
-const opening = writeView({ zoom: zooms[OPENING], center: home });
+const opening = writeView({ zoom: OPENING_ZOOM, center: home });
 let mode = 'network'; // the map's mode (#400): Network, Live or Go; the address carries it, never Go's rider position
 function remember(e) {
   if (e?.locate) return; // S3 privacy: a locate-driven move never reaches the address/share link
