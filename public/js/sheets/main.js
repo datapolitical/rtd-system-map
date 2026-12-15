@@ -1,7 +1,7 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom } from './fit.js';
-import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
+import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
 import { routeEndFeatures, routeEndRoom } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
@@ -1373,7 +1373,9 @@ function slotSourceEntries() {
     named: new Set(stations.map((s) => String(s).toUpperCase())),
     sizeFor: (p) => {
       const major = p.class === 'city' && Number(p.rank ?? 99) <= PLACE_MAJOR_RANK;
-      return { size: sample(PLACE_SIZE, n) + (major ? 2 : 0), spacing: major ? 0.26 : 0.22 };
+      const area = ['suburb', 'quarter', 'neighbourhood'].includes(p.class);
+      return { size: sample(PLACE_SIZE, n) + (major ? 2 : 0), spacing: major ? 0.26 : area ? sample(AREA_SPACING, n) : 0.22,
+        upper: !area, maxEm: area ? AREA_MAX_WIDTH : 8 };
     },
   });
   const hall = hallEntries(sourceFeatures(sheetSource, { sourceLayer: TILE_LAYER,

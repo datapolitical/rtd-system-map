@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { drawSheet, districtShape, sheetExtent, sheetAt, withServedStops } from './lib/sheets.mjs';
 import { sheetsCode } from './lib/fingerprint.mjs';
-import { chooseNameSides, letteringPlan, planReport } from './lib/lettering-plan.mjs';
+import { chooseLabelSides, chooseNameSides, letteringPlan, planReport } from './lib/lettering-plan.mjs';
 import { DRAWINGS, listKey } from '../public/js/sheets/style.js';
 import { resolveVisualFixes, visualFixReport } from './lib/visual-fixes.mjs';
 import visualFixes from './visual-fixes.json' with { type: 'json' };
@@ -69,22 +69,27 @@ export async function writeSheets(dir) {
     let prior = null;
     for (const { zoom } of DRAWINGS) {
       const sheet = sheetAt(zoom);
-      const drawn = drawSheet(data, sheet, { continuous: true, wider: prior });
-      optionDrawings.push({ id: sheet.id, zoom: sheet.zoom, names: drawn.nameOptions ?? [] });
+      const drawn = drawSheet(data, sheet, { continuous: true, wider: prior, wantLabelOptions: true });
+      optionDrawings.push({ id: sheet.id, zoom: sheet.zoom, names: drawn.nameOptions ?? [], labels: drawn.labelOptions ?? [] });
       prior = { zoom: sheet.zoom, features: drawn.features };
     }
   }
   const nameSides = chooseNameSides(optionDrawings);
+  // Route lists and street names choose their side the same way, once across every
+  // drawing (#331): the side fewest drawings cannot set, from what each drawing could set.
+  const sidePlan = chooseLabelSides(optionDrawings);
+  console.log(`joint lettering sides: ${sidePlan.length} route-list/street-name stops, ${new Set(sidePlan.map((e) => e.side)).size} sides chosen`);
   // Widest first: each drawing is handed the one before it, whose street names it keeps (#159).
   let wider = null;
   const streetNames = [];
   for (const { zoom } of DRAWINGS) {
     const sheet = sheetAt(zoom);
-    const drawn = drawSheet(data, sheet, { continuous: true, wider, nameSides });
+    const drawn = drawSheet(data, sheet, { continuous: true, wider, nameSides, sidePlan });
     wider = { zoom: sheet.zoom, features: drawn.features };
     const { nameHandover = [] } = drawn;
     delete drawn.nameHandover;
     delete drawn.nameOptions;
+    delete drawn.labelOptions;
     streetNames.push(...nameHandover);
     if (nameHandover.length) {
       const n = (outcome) => nameHandover.filter((e) => e.outcome === outcome).length;
@@ -138,7 +143,7 @@ export async function writeSheets(dir) {
   await writeFile(path.join(dir, 'lettering-plan.json'), raw);
   console.log(`lettering plan: ${report.labels} labels on ${report.stops} drawings (${Object.entries(report.byKind).map(([k, n]) => `${n} ${k}`).join(', ')}), ${
     (Buffer.byteLength(raw) / 1e3).toFixed(0)} KB raw and ${(gzipSync(raw).length / 1e3).toFixed(0)} KB gzipped; ${
-    report.overlap.count} overlapping label pairs, ${report.carry.count} unrecorded zoom changes, ${report.sides.count} unexplained station-name side changes and ${report.losses.length} street names lost`);
+    report.overlap.count} overlapping label pairs, ${report.carry.count} unrecorded zoom changes, ${report.sides.count} unexplained side changes and ${report.losses.length} street names lost`);
   // RTD's district, for the towns the whole-district sheet names (#152). A build without it names every town.
   const district = districtShape(await read('boundary').catch(() => null));
   await writeFile(path.join(dir, 'sheets.json'), JSON.stringify({ drawing: await drawingFingerprint(opening), code: await sheetsCode(), hub, stations: [...named], colors: [...colors], district, frame, groups: groups.filter(Boolean), visualFixes: fixReport,
