@@ -436,16 +436,17 @@ export async function plantRun() {
     const { detectLoop } = await import('../detect/shape-loop.mjs');
     const { detectKept } = await import('../detect/shape-kept.mjs');
     const { SHAPE_CONFIG } = await import('./shape-config.mjs');
+    const { RELATION_CONFIG } = await import('./relation-config.mjs');
     const { bands, loadTruth } = await import('../shape.mjs');
-    const { lat0 } = await loadTruth({ feed: false });
-    const truth = (await loadTruth({ feed: false })).truth;
+    const { lat0, truth } = await loadTruth({ feed: false });
+    const shapeCfg = { ...SHAPE_CONFIG, relation: RELATION_CONFIG };
     const proj = makeProj(lat0);
     const fam = (f) => ({ ...f, family: 'plants' });
     const off = (p, dLon, dLat) => [p[0] + dLon, p[1] + dLat];
     for (const b of [...bands()].reverse()) {
       if (out['rail-end-hook'] && out['rail-stray-piece'] && out['bus-closed-loop'] && out['bus-middle-removed']) break;
       const features = JSON.parse(await readFile(path.join(DATA, `sheet-${b.id}.geojson`), 'utf8')).features;
-      const ctxOf = (list) => buildDrawn({ id: String(b.id), features: list, proj, zoom: b.top, lat0, cfg: SHAPE_CONFIG });
+      const ctxOf = (list) => buildDrawn({ id: String(b.id), features: list, proj, zoom: b.top, lat0, cfg: shapeCfg });
       const cleanRail = detectRail(ctxOf(features), truth).findings;
       if (cleanRail.length) continue;
       const rails = features.filter((f) => f.properties.kind === 'rail' && f.geometry.type === 'LineString' && f.geometry.coordinates.length > 8);
