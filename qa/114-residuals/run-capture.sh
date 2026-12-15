@@ -16,3 +16,7 @@ fi
 node scripts/tiles.mjs
 export CHECK_COMMIT="$(git rev-parse HEAD)"
 node qa/114-residuals/capture.mjs
+# The Mac command runner does not auto-commit; commit the PNGs/manifest so mini
+# can pull the branch. One-off identity so no worktree config is written.
+git add -A qa/114-residuals
+git -c user.name="mac-job" -c user.email="mac-job@localhost" commit -q -m "Refs #114: before captures (19/40/41/46)" || true
