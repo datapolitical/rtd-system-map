@@ -84,6 +84,10 @@ try {
         if (!drawing) throw new Error('The map has no drawing fingerprint');
         // Each tile set the view is drawn from and the zoom of its tiles there, for the page to
         // fetch them as it loads (index.html, data-early).
+        // loaded() can return before PMTiles tiles exist in the tile managers
+        // on a slow runner (empty data-early on GitHub while the Mac stamps
+        // ground+sheet-1); wait for the tiles themselves, then diagnose loudly.
+        await page.waitForFunction(() => window.sheetsMap.areTilesLoaded ? window.sheetsMap.areTilesLoaded() : window.sheetsMap.loaded(), null, { timeout: 60_000, polling: 250 }).catch(() => {});
         const early = await page.evaluate(() => {
           const map = window.sheetsMap;
           const zoom = map.getZoom();
@@ -98,6 +102,10 @@ try {
           }
           return Object.fromEntries(Object.entries(zooms).sort(([a], [b]) => a.localeCompare(b)));
         });
+        if (!Object.keys(early).length) {
+          const diag = await page.evaluate(() => Object.entries(window.sheetsMap.style.tileManagers ?? {}).map(([n, tm]) => `${n}:type=${tm.getSource?.().type},ids=${tm.getIds?.().length}`).join(' '));
+          console.log(`poster: WARNING empty early tiles at ${theme}/${size.name}x${scale}; tileManagers: ${diag}`);
+        }
         earlies.add(JSON.stringify(early));
         drawings.add(drawing);
         views.add(view);
