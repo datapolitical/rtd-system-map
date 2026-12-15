@@ -1,0 +1,496 @@
+[
+  {
+    "id": "ff235fd060fc-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#16.6/39.80526/-105.00537",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -105.00537,
+      "lat": 39.80526
+    },
+    "transitLayers": 126,
+    "transitFeats": 9,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "Pecos Junction Station Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "34546",
+          "name": "Pecos Junction Station Gate B",
+          "heading": "Eastbound",
+          "routes": "19"
+        }
+      },
+      {
+        "layer": "station-4",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": 122.27399507202091,
+          "markOffset": "5.25,0",
+          "mark": "station-bar-42-23"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "West 62nd Parkway",
+        "props": {
+          "class": "tertiary",
+          "name": "West 62nd Parkway"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Osage Street",
+        "props": {
+          "class": "minor",
+          "name": "Osage Street"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Pecos Junction Station Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "34546",
+          "name": "Pecos Junction Station Gate B",
+          "heading": "Eastbound",
+          "routes": "19"
+        }
+      },
+      {
+        "layer": "name-4",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "minor": false,
+          "text": "Pecos Junction",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-1.131691159808944,1.244489975145151",
+          "justify": "right",
+          "nid": "27.0",
+          "sideWhy": "the side chosen across zooms (top-left) is not clear here; placed top-right",
+          "bx": "-119.7,18,-16.4,54",
+          "under": "|19|"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ff235fd060fc-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#16.6/39.80526/-105.00537",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -105.00537,
+      "lat": 39.80526
+    },
+    "transitLayers": 134,
+    "transitFeats": 10,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "Pecos Junction Station Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "34546",
+          "name": "Pecos Junction Station Gate B",
+          "heading": "Eastbound",
+          "routes": "19"
+        }
+      },
+      {
+        "layer": "station-4",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "single": false,
+          "fat": false,
+          "angle": 122.27399507202091,
+          "markOffset": "5.25,0",
+          "mark": "station-bar-42-23"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "West 62nd Parkway",
+        "props": {
+          "class": "tertiary",
+          "name": "West 62nd Parkway"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Osage Street",
+        "props": {
+          "class": "minor",
+          "name": "Osage Street"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Pecos Junction Station Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "34546",
+          "name": "Pecos Junction Station Gate B",
+          "heading": "Eastbound",
+          "routes": "19"
+        }
+      },
+      {
+        "layer": "name-4",
+        "text": "Pecos Junction",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 226,
+          "name": "Pecos Junction",
+          "hub": false,
+          "end": false,
+          "lines": "B G",
+          "minor": false,
+          "text": "Pecos Junction",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-1.131691159808944,1.244489975145151",
+          "justify": "right",
+          "nid": "27.0",
+          "sideWhy": "the side chosen across zooms (top-left) is not clear here; placed top-right",
+          "bx": "-119.7,18,-16.4,54",
+          "under": "|19|"
+        }
+      }
+    ]
+  },
+  {
+    "id": "78a485444c35-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#16.6/39.83369/-104.68597",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -104.68597,
+      "lat": 39.83369
+    },
+    "transitLayers": 126,
+    "transitFeats": 10,
+    "names": [
+      {
+        "layer": "street-name-4",
+        "text": "East 75th Avenue",
+        "props": {
+          "class": "tertiary",
+          "name": "East 75th Avenue"
+        }
+      }
+    ]
+  },
+  {
+    "id": "78a485444c35-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#16.6/39.83369/-104.68597",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -104.68597,
+      "lat": 39.83369
+    },
+    "transitLayers": 134,
+    "transitFeats": 10,
+    "names": [
+      {
+        "layer": "street-name-4",
+        "text": "East 75th Avenue",
+        "props": {
+          "class": "tertiary",
+          "name": "East 75th Avenue"
+        }
+      }
+    ]
+  },
+  {
+    "id": "7ae614907896-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#16.6/39.90258/-104.95985",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -104.95985,
+      "lat": 39.90258
+    },
+    "transitLayers": 126,
+    "transitFeats": 8,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "Northglenn & 112th Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "35388",
+          "name": "Northglenn & 112th Station Gate C",
+          "heading": "Eastbound",
+          "routes": "19"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Northglenn & 112th Station Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "23446",
+          "name": "Northglenn & 112th Station Gate B",
+          "heading": "Southwest-bound",
+          "routes": "112"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Northglenn & 112th Station Gate A",
+        "props": {
+          "kind": "stop",
+          "id": "23700",
+          "name": "Northglenn & 112th Station Gate A",
+          "heading": "Eastbound",
+          "routes": "7"
+        }
+      },
+      {
+        "layer": "station-4",
+        "text": "Northglenn / 112th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 255,
+          "name": "Northglenn / 112th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-38"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Claude Court",
+        "props": {
+          "class": "tertiary",
+          "name": "Claude Court"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "York Street",
+        "props": {
+          "class": "minor",
+          "name": "York Street"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Northglenn & 112th Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "35388",
+          "name": "Northglenn & 112th Station Gate C",
+          "heading": "Eastbound",
+          "routes": "19"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Northglenn & 112th Station Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "23446",
+          "name": "Northglenn & 112th Station Gate B",
+          "heading": "Southwest-bound",
+          "routes": "112"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Northglenn & 112th Station Gate A",
+        "props": {
+          "kind": "stop",
+          "id": "23700",
+          "name": "Northglenn & 112th Station Gate A",
+          "heading": "Eastbound",
+          "routes": "7"
+        }
+      },
+      {
+        "layer": "name-4",
+        "text": "Northglenn / 112th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 255,
+          "name": "Northglenn / 112th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "minor": false,
+          "text": "Northglenn /\n112th Ave",
+          "anchor": "bottom-right",
+          "side": "bottom-right",
+          "offset": "-0.6144514098635008,-0.6144514097992716",
+          "justify": "right",
+          "nid": "67.0",
+          "bx": "-95.9,-41.4,-8.9,-8.9"
+        }
+      }
+    ]
+  },
+  {
+    "id": "7ae614907896-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#16.6/39.90258/-104.95985",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -104.95985,
+      "lat": 39.90258
+    },
+    "transitLayers": 134,
+    "transitFeats": 8,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "Northglenn & 112th Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "35388",
+          "name": "Northglenn & 112th Station Gate C",
+          "heading": "Eastbound",
+          "routes": "19"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Northglenn & 112th Station Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "23446",
+          "name": "Northglenn & 112th Station Gate B",
+          "heading": "Southwest-bound",
+          "routes": "112"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Northglenn & 112th Station Gate A",
+        "props": {
+          "kind": "stop",
+          "id": "23700",
+          "name": "Northglenn & 112th Station Gate A",
+          "heading": "Eastbound",
+          "routes": "7"
+        }
+      },
+      {
+        "layer": "station-4",
+        "text": "Northglenn / 112th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 255,
+          "name": "Northglenn / 112th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-38"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Claude Court",
+        "props": {
+          "class": "tertiary",
+          "name": "Claude Court"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "York Street",
+        "props": {
+          "class": "minor",
+          "name": "York Street"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Northglenn & 112th Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "35388",
+          "name": "Northglenn & 112th Station Gate C",
+          "heading": "Eastbound",
+          "routes": "19"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Northglenn & 112th Station Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "23446",
+          "name": "Northglenn & 112th Station Gate B",
+          "heading": "Southwest-bound",
+          "routes": "112"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Northglenn & 112th Station Gate A",
+        "props": {
+          "kind": "stop",
+          "id": "23700",
+          "name": "Northglenn & 112th Station Gate A",
+          "heading": "Eastbound",
+          "routes": "7"
+        }
+      },
+      {
+        "layer": "name-4",
+        "text": "Northglenn / 112th Ave",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 255,
+          "name": "Northglenn / 112th Ave",
+          "hub": false,
+          "end": false,
+          "lines": "N",
+          "minor": false,
+          "text": "Northglenn /\n112th Ave",
+          "anchor": "bottom-right",
+          "side": "bottom-right",
+          "offset": "-0.6144514098635008,-0.6144514097992716",
+          "justify": "right",
+          "nid": "67.0",
+          "bx": "-95.9,-41.4,-8.9,-8.9"
+        }
+      }
+    ]
+  }
+]
