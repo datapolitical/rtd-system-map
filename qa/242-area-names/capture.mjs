@@ -86,9 +86,14 @@ for (const theme of ['light', 'dark']) {
       await settled(page).catch(() => {});
       await page.waitForTimeout(WAIT);
       const drawn = await drawnAs(page, area).catch(() => ({}));
+      const camera = await page.evaluate(() => {
+        const m = window.sheetsMap; const counts = {};
+        for (const l of m.getStyle().layers.filter((l) => /^place-/.test(l.id))) counts[l.id] = m.queryRenderedFeatures({ layers: [l.id] }).length;
+        return { zoom: m.getZoom(), counts };
+      }).catch(() => ({}));
       await page.screenshot({ path: path.join(out, phase, file) });
       const placed = Object.keys(drawn).length > 0;
-      results.push({ theme, zoom, area, placed, file, point: pt, expectedSpacing: sample(AREA_SPACING, zoom), maxWidth: AREA_MAX_WIDTH, drawn });
+      results.push({ theme, zoom, area, placed, file, camera, expectedSpacing: sample(AREA_SPACING, zoom), maxWidth: AREA_MAX_WIDTH, drawn });
       console.log(file, placed ? `placed ${Object.keys(drawn).join(',')}` : 'NOT placed (collision?)');
     }
   }
