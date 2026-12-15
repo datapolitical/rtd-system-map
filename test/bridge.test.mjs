@@ -3,7 +3,7 @@
 // paths in a sheet's pixels; no place, route or street is named by the rule.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bridgeCrossings, SHEETS } from '../scripts/lib/sheets.mjs';
+import { bridgeCrossings, busWide, SIZES, SHEETS } from '../scripts/lib/sheets.mjs';
 import { sheetStyle } from '../public/js/sheets/style.js';
 
 const sheet = SHEETS[3]; // zoom 14
@@ -20,8 +20,22 @@ test('a bus street crossing rail gets one span across the tracks, with end ticks
   // Each tick runs square across the bus street (here vertical) at a span end.
   for (const tick of crossing.ticks) {
     assert.ok(Math.abs(tick[0][0] - tick[1][0]) < 0.01);
-    assert.ok(Math.abs(tick[1][1] - tick[0][1]) > 8);
+    assert.ok(Math.abs(tick[1][1] - tick[0][1]) > busWide('c15', sheet), 'the tick at least spans the street, to the casing edge');
   }
+});
+
+// Audit F3 (#541): a tick caps the bridge casing exactly — wide/2 + the casing each side,
+// never past it — so at a pack (I-25 E/T/R) it cannot stab across the pack lines; and a
+// span running to the street's own end has no bridge end to cap on that side.
+test('ticks run only to the casing edge, and not at a terminal end', () => {
+  const pack = rail([[45, 0], [45, 100]], [[55, 0], [55, 100]], [[65, 0], [65, 100]]);
+  const [crossing] = bridgeCrossings(bus([[0, 50], [115, 50]]), pack, sheet);
+  assert.equal(crossing.ticks.length, 2);
+  const casingEdge = busWide('c15', sheet) + 2 * SIZES.bridgeCasing[sheet.id];
+  for (const tick of crossing.ticks) assert.ok(Math.abs(Math.abs(tick[1][1] - tick[0][1]) - casingEdge) < 0.01, `tick ${tick} is not exactly the casing width`);
+  const [ending] = bridgeCrossings(bus([[0, 50], [55, 50]]), rail([[55, 0], [55, 100]]), sheet);
+  assert.equal(ending.terminal, true);
+  assert.equal(ending.ticks.length, 1, 'the end where the street itself ends gets no tick');
 });
 
 test('a bus street running beside or along rail is not a crossing', () => {
