@@ -32,7 +32,7 @@ bus.forEach((f, i) => {
     const q = project(p);
     let d = Infinity;
     for (let k = 1; k < after.length; k++) d = Math.min(d, segmentDistance(q, project(after[k - 1]), project(after[k])));
-    if (d > 15 && (!best || d > best.d)) best = { d, p };
+    if (d > 12 && (!best || d > best.d)) best = { d, p };
   }
   if (best) offPoints.push({ route: f.properties.route, at: best.p, d: Math.round(best.d) });
 });
@@ -60,7 +60,7 @@ try {
     let visits = 0;
     for (const place of places) {
       for (const [phase, base] of [['before', BEFORE], ['after', AFTER]]) {
-        const hash = `#15/${place.at[1].toFixed(5)}/${place.at[0].toFixed(5)}`;
+        const hash = `#16/${place.at[1].toFixed(5)}/${place.at[0].toFixed(5)}`;
         await page.goto(`${base}/?theme=${theme}&qa=${++visits}${hash}`);
         await page.waitForFunction(() => window.sheetsReady && window.sheetsAll && window.sheetsMap
           && !window.sheetsMap.isMoving() && window.sheetsMap.loaded()
