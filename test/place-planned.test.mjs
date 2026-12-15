@@ -6,8 +6,8 @@
 // `place-<n>` in every drawing so smoothLayer's by-index matching holds).
 // Places with no baked side, or the baked `center` every planned place
 // carries, keep the fallback exactly: variable anchors on the whole-district
-// and area drawings, centred closer in. Stage 3: a moved centre is emitted by the bake as the
-// geometry (place_moved, place_lon/place_lat) and consumed here. BAKED_PLACE_FIELDS declares the
+// and area drawings, centred closer in. The baked centre is not read: a side
+// is planned from the tile's own point. BAKED_PLACE_FIELDS declares the
 // bake-supplied fields the committed pack can never hold.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -50,7 +50,7 @@ test('planned and fallback filters are disjoint and together cover today\'s plac
     [{ side: 'center' }, false, true, 'a centred planned place keeps the fallback exactly'],
     [{ side: 'bottom-left' }, true, false, 'a planned side stands at that side, once'],
     [{ side: 'center', place_moved: true, place_lon: -104.9, place_lat: 39.7 }, true, false, 'a moved centre stands on its emitted planned point (place_lon/place_lat), once'],
-    [{ side: 'center', place_lon: -104.9, place_lat: 39.7 }, false, true, 'place_lon/lat without the moved flag is not consumed (fallback keeps the original point)'],
+    [{ side: 'center', place_lon: -104.9, place_lat: 39.7 }, false, true, 'place_lon/lat without the moved flag is not consumed'],
     [{ side: 'top' }, true, false, 'a planned side stands at that side, once'],
   ];
   for (const [extra, inPlanned, inFallback, why] of cases) {

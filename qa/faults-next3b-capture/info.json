@@ -1,0 +1,438 @@
+[
+  {
+    "id": "eaec2d5273ae-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#11.90/40.15584/-105.12690",
+    "zoom": 11.9,
+    "centre": {
+      "lng": -105.1269,
+      "lat": 40.15584
+    },
+    "transitLayers": 126,
+    "transitFeats": 65,
+    "names": [
+      {
+        "layer": "place-1.5",
+        "text": "Longmont",
+        "props": {
+          "class": "city",
+          "name": "Longmont",
+          "rank": 11
+        }
+      }
+    ]
+  },
+  {
+    "id": "eaec2d5273ae-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#11.90/40.15584/-105.12690",
+    "zoom": 11.9,
+    "centre": {
+      "lng": -105.1269,
+      "lat": 40.15584
+    },
+    "transitLayers": 134,
+    "transitFeats": 65,
+    "names": [
+      {
+        "layer": "place-1.5",
+        "text": "Longmont",
+        "props": {
+          "class": "city",
+          "name": "Longmont",
+          "rank": 11
+        }
+      }
+    ]
+  },
+  {
+    "id": "f5ec584e6f34-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#11.90/39.71113/-104.93633",
+    "zoom": 11.9,
+    "centre": {
+      "lng": -104.93633,
+      "lat": 39.71113
+    },
+    "transitLayers": 126,
+    "transitFeats": 502,
+    "names": [
+      {
+        "layer": "station-1.5",
+        "text": "University of Denver",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 129,
+          "name": "University of Denver",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -68.87814872012206,
+          "markOffset": "-2.75,0",
+          "mark": "station-bar-22-12"
+        }
+      },
+      {
+        "layer": "station-1.5",
+        "text": "38th / Blake",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 236,
+          "name": "38th / Blake",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-22"
+        }
+      },
+      {
+        "layer": "station-1.5",
+        "text": "Southmoor",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 43,
+          "name": "Southmoor",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -22.692601097077187,
+          "markOffset": "-2.92,0",
+          "mark": "station-bar-22-12"
+        }
+      },
+      {
+        "layer": "station-1.5",
+        "text": "Yale",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 126,
+          "name": "Yale",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -29.337071769885288,
+          "markOffset": "2.75,0",
+          "mark": "station-bar-22-12"
+        }
+      },
+      {
+        "layer": "station-1.5",
+        "text": "Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 127,
+          "name": "Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -58.411828310330954,
+          "markOffset": "2.75,-0.01",
+          "mark": "station-bar-22-12"
+        }
+      },
+      {
+        "layer": "name-1.5",
+        "text": "University of Denver",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 129,
+          "name": "University of Denver",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "minor": false,
+          "text": "University\nof Denver",
+          "anchor": "bottom-left",
+          "side": "bottom-left",
+          "offset": "0.6533559588614204,-0.5165542743786279",
+          "justify": "left",
+          "nid": "25.0",
+          "sideWhy": "the side chosen across zooms (right) is not clear here; placed bottom-left",
+          "bx": "7.5,-31.7,62.6,-5.9",
+          "under": "|11|24|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-1.5",
+        "text": "Yale",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 126,
+          "name": "Yale",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "minor": false,
+          "text": "Yale",
+          "anchor": "bottom-left",
+          "side": "bottom-left",
+          "offset": "0.9644985177589621,-0.8731996128133134",
+          "justify": "left",
+          "nid": "22.0",
+          "sideWhy": "the side chosen across zooms (top-left) is not clear here; placed bottom-left",
+          "bx": "11.1,-22.9,34.6,-10",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-1.5",
+        "text": "Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 127,
+          "name": "Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "minor": false,
+          "text": "Colorado",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-0.6345469819675402,0.5554062572874776",
+          "justify": "right",
+          "nid": "23.0",
+          "sideWhy": "the side chosen across zooms (left) is not clear here; placed top-right",
+          "bx": "-55.7,6.4,-7.3,19.3",
+          "under": "|40|46|",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "f5ec584e6f34-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#11.90/39.71113/-104.93633",
+    "zoom": 11.9,
+    "centre": {
+      "lng": -104.93633,
+      "lat": 39.71113
+    },
+    "transitLayers": 134,
+    "transitFeats": 504,
+    "names": [
+      {
+        "layer": "station-1.5",
+        "text": "University of Denver",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 129,
+          "name": "University of Denver",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -68.87814872012206,
+          "markOffset": "-2.75,0",
+          "mark": "station-bar-22-12"
+        }
+      },
+      {
+        "layer": "station-1.5",
+        "text": "38th / Blake",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 236,
+          "name": "38th / Blake",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-22"
+        }
+      },
+      {
+        "layer": "station-1.5",
+        "text": "Southmoor",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 43,
+          "name": "Southmoor",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -22.692601097077187,
+          "markOffset": "-2.92,0",
+          "mark": "station-bar-22-12"
+        }
+      },
+      {
+        "layer": "station-1.5",
+        "text": "Yale",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 126,
+          "name": "Yale",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -29.337071769885288,
+          "markOffset": "2.75,0",
+          "mark": "station-bar-22-12"
+        }
+      },
+      {
+        "layer": "station-1.5",
+        "text": "Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 127,
+          "name": "Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -58.411828310330954,
+          "markOffset": "2.75,-0.01",
+          "mark": "station-bar-22-12"
+        }
+      },
+      {
+        "layer": "name-1.5",
+        "text": "University of Denver",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 129,
+          "name": "University of Denver",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "minor": false,
+          "text": "University\nof Denver",
+          "anchor": "bottom-left",
+          "side": "bottom-left",
+          "offset": "0.6533559588614204,-0.5165542743786279",
+          "justify": "left",
+          "nid": "25.0",
+          "sideWhy": "the side chosen across zooms (right) is not clear here; placed bottom-left",
+          "bx": "7.5,-31.7,62.6,-5.9",
+          "under": "|11|24|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-1.5",
+        "text": "Yale",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 126,
+          "name": "Yale",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "minor": false,
+          "text": "Yale",
+          "anchor": "bottom-left",
+          "side": "bottom-left",
+          "offset": "0.9644985177589621,-0.8731996128133134",
+          "justify": "left",
+          "nid": "22.0",
+          "sideWhy": "the side chosen across zooms (top-left) is not clear here; placed bottom-left",
+          "bx": "11.1,-22.9,34.6,-10",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-1.5",
+        "text": "Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 127,
+          "name": "Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "minor": false,
+          "text": "Colorado",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-0.6345469819675402,0.5554062572874776",
+          "justify": "right",
+          "nid": "23.0",
+          "sideWhy": "the side chosen across zooms (left) is not clear here; placed top-right",
+          "bx": "-55.7,6.4,-7.3,19.3",
+          "under": "|40|46|",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "e66e2dc6e16c-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#11.90/39.99324/-105.08090",
+    "zoom": 11.9,
+    "centre": {
+      "lng": -105.0809,
+      "lat": 39.99324
+    },
+    "transitLayers": 126,
+    "transitFeats": 65,
+    "names": [
+      {
+        "layer": "place-1.5",
+        "text": "Lafayette",
+        "props": {
+          "class": "town",
+          "name": "Lafayette",
+          "rank": 11
+        }
+      }
+    ]
+  },
+  {
+    "id": "e66e2dc6e16c-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#11.90/39.99324/-105.08090",
+    "zoom": 11.9,
+    "centre": {
+      "lng": -105.0809,
+      "lat": 39.99324
+    },
+    "transitLayers": 134,
+    "transitFeats": 65,
+    "names": [
+      {
+        "layer": "place-1.5",
+        "text": "Lafayette",
+        "props": {
+          "class": "town",
+          "name": "Lafayette",
+          "rank": 11
+        }
+      }
+    ]
+  }
+]

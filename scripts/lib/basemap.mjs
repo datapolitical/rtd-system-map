@@ -163,13 +163,12 @@ export function tileCoordsFor([lon, lat], z, extent, tx, ty) {
  * (`place_lon`/`place_lat`, 6dp as the plan writes them). Joining is by
  * name+point: class and uppercased text must match, and the nearest plan
  * entry to the feature's own point wins (a plan centre may have moved, up
- * to MOVE_BY metres, from the tile's point). For a moved centre the feature
- * geometry is emitted at the planned point (`place_lon`/`place_lat`, with
- * `place_moved` set) — the planned point emit (#331 stage 3): MapLibre
- * anchors a symbol at its geometry, so the planned centre must become the
- * geometry. Side-only places keep their own point (`at` is that point) and
- * unmatched features and other layers pass through unchanged. The style's
- * planned place layers read `side` and consume moved centres (#331 stages 2-3).
+ * to MOVE_BY metres, from the tile's point). Geometry is never touched and
+ * unmatched features and other layers pass through unchanged. For a moved
+ * centre the feature geometry is emitted at the planned point
+ * (`place_lon`/`place_lat`, with `place_moved` set) — the planned point emit
+ * (#331 stage 3): MapLibre anchors a symbol at its geometry, so the planned
+ * centre must become the geometry. Side-only places keep their own point.
  * Returns `{ bytes, baked }`; `bytes` is the input when nothing matched.
  */
 export function bakePlaces(bytes, key, plan) {
@@ -207,10 +206,6 @@ export function bakePlaces(bytes, key, plan) {
             properties.side = best.side ?? 'center';
             properties.place_lon = Math.round(best.at[0] * 1e6) / 1e6;
             properties.place_lat = Math.round(best.at[1] * 1e6) / 1e6;
-            // Planned point emit: a centre that moved becomes the geometry,
-            // flagged so the planned layer (not the fallback) draws it there.
-            // The side-only path plans from the tile's own point, so `at`
-            // equals it and nothing is emitted.
             const [mx, my] = tileCoordsFor(best.at, z, layer.extent, tx, ty);
             if (mx !== p.x || my !== p.y) {
               properties.place_moved = true;

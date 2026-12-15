@@ -878,17 +878,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       'symbol-sort-key': ['+', ['*', 100, ['index-of', ['get', 'class'], ['literal', classes]]], ['to-number', ['get', 'rank'], 99]] };
     const placePaint = { 'text-color': ['case', major, c.city, c.place], 'text-halo-color': c.ground, 'text-halo-width': 2.2, 'text-halo-blur': 0.4 };
     // A place whose tile carries the basenames plan's baked non-centre side (#331) stands at that one
-    // planned side, chosen by the build against every drawing — the hall-anchor pattern (#762); a
-    // moved centre stands centred on its emitted planned point. An unmoved baked `center`, and a tile
-    // with no bake at all, keep the fallback below exactly (variable anchors on the whole-district and
-    // area drawings, centred closer in). Pushed in every drawing, immediately before the
+    // planned side, chosen by the build against every drawing — the hall-anchor pattern (#762). The
+    // A moved centre (#331 stage 3) stands centred on its emitted planned point: bakePlaces rewrote
+    // its geometry to `place_lon`/`place_lat` and flagged `place_moved`. An unmoved baked `center`,
+    // and a tile with no bake at all, keep the fallback below exactly. Pushed in every drawing, immediately before the
     // fallback, so smoothLayer's by-index match to the next drawing holds.
-    // A moved centre (#331 stage 3): bakePlaces emitted the planned point as the
-    // feature geometry and flagged it `place_moved` with its planned
-    // `place_lon`/`place_lat`; the planned layer consumes it (at its baked
-    // `center` side, on the planned geometry). An unbaked or unmoved place has
-    // no `place_lon`/`place_lat` pair to consume and keeps the fallback, whose
-    // geometry is the original point.
     const plannedPlace = ['any', ['all', ['has', 'side'], ['!=', ['get', 'side'], 'center']],
       ['all', ['==', ['get', 'place_moved'], true], ['has', 'place_lon'], ['has', 'place_lat'], ['!=', ['get', 'place_lon'], null], ['!=', ['get', 'place_lat'], null]]];
     layers.push({ id: `place-${n}-planned`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
