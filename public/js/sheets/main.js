@@ -576,10 +576,15 @@ function showRouteEnds(p) {
       if (request !== endsRequest) return;
       let nearNames = [];
       try {
-        // Rendered names only: a station name the drawing does not show here (Colfax at z16)
-        // cannot carry the terminus, so the end label stays (job 1490 after-capture).
-        const nameLayer = `name-${activeDrawing().id}`;
-        const stations = map.getLayer(nameLayer) ? map.queryRenderedFeatures({ layers: [nameLayer] }) : [];
+        // Source station names near the end: rendered-feature queries proved unreliable
+        // here (jobs 1500/1538: Union duplicate survived both the pick-time and idle
+        // passes). Proximity does the Colfax protection instead: its station sits
+        // ~200 m from the directory end point, beyond the 240 px radius at z16, while
+        // Union's end point is at its station.
+        const source = `sheet-${activeDrawing().id}`;
+        const stations = map.getSource(source)
+          ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+          : [];
         const named = (f) => routeEnd(f.properties.name).trim().toLowerCase();
         nearNames = [...new Set(ends.flatMap((end) => {
           const at = map.project(end.geometry.coordinates);

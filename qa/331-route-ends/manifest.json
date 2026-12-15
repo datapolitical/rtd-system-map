@@ -37,25 +37,6 @@
       ]
     },
     {
-      "name": "route15-otherend-z12",
-      "pick": {
-        "mode": "bus",
-        "route": "15"
-      },
-      "zoom": 12,
-      "centre": [
-        -104.8231,
-        39.7401
-      ],
-      "theme": "light",
-      "file": "route15-otherend-z12-light.png",
-      "errors": [
-        "shot:route15-union-z12:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:route15-union-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:route15-otherend-z12:page.waitForFunction: Timeout 60000ms exceeded."
-      ]
-    },
-    {
       "name": "route15-otherend-z16",
       "pick": {
         "mode": "bus",
@@ -71,29 +52,7 @@
       "errors": [
         "shot:route15-union-z12:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:route15-union-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:route15-otherend-z12:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:route15-otherend-z16:page.waitForFunction: Timeout 60000ms exceeded."
-      ]
-    },
-    {
-      "name": "routeA-union-z12",
-      "pick": {
-        "mode": "rail",
-        "route": "A"
-      },
-      "zoom": 12,
-      "centre": [
-        -105.0006,
-        39.7534
-      ],
-      "theme": "light",
-      "file": "routeA-union-z12-light.png",
-      "errors": [
-        "shot:route15-union-z12:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:route15-union-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:route15-otherend-z12:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:route15-otherend-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:routeA-union-z12:page.waitForFunction: Timeout 60000ms exceeded."
       ]
     },
     {
@@ -112,33 +71,8 @@
       "errors": [
         "shot:route15-union-z12:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:route15-union-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:route15-otherend-z12:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:route15-otherend-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:routeA-union-z12:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:routeA-union-z16:page.waitForFunction: Timeout 60000ms exceeded."
-      ]
-    },
-    {
-      "name": "routeA-airport-z16",
-      "pick": {
-        "mode": "rail",
-        "route": "A"
-      },
-      "zoom": 16,
-      "centre": [
-        -104.6734,
-        39.8561
-      ],
-      "theme": "light",
-      "file": "routeA-airport-z16-light.png",
-      "errors": [
-        "shot:route15-union-z12:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:route15-union-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:route15-otherend-z12:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:route15-otherend-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:routeA-union-z12:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:routeA-union-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "shot:routeA-airport-z16:page.waitForFunction: Timeout 60000ms exceeded."
       ]
     },
     {

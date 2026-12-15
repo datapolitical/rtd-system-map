@@ -66,3 +66,12 @@ Job 1500 (v2 proximity on rendered names): Colfax correct (label kept),
 tests 5/5 and check:plan pass (evidence files in this folder), but Union
 z16 duplicate returned — `queryRenderedFeatures` ran at pick time before
 the station names were placed. V3 re-applies the filter on map idle.
+
+## Addendum 3: v3 (idle retry on rendered names) still missed Union
+
+Job 1538: Colfax correct, Union duplicate back. Rendered-feature queries
+at pick time and on idle both failed to see the placed Union station name
+in this harness. V4 uses source station-name features (timing-independent)
+with the same 240 px screen-proximity rule; Colfax's protection now comes
+from distance (its station is ~200 m from the directory end point), not
+from rendered visibility.
