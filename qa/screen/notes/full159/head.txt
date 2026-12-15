@@ -1,0 +1,18 @@
+#159 full no-browser data checks — single run, all families together
+worktree: 1094/wt on branch mac/159-full-run
+base commit: 9453f7d0e2f918caa9d5dc16e884cdc0eb540e62 (9453f7d0 job 1073 wrap)
+date start: 2026-12-14 (local)
+ports: PORT=8788 LIVE_PORT=8789 (not used: no-browser run needs no servers; no servers started)
+
+job-prepare: absent — package.json has no job-prepare script and scripts/job-prepare does not exist. Noted per task step 1.
+dependencies: NOT reinstalled (no npm ci/install run). node_modules present (drwxr-xr-x, not a symlink). public/data present (39 entries, sheet-0/1/1.5/2/2.5/3/3.5/4 present). qa/.scratch/screen/feed cache used by truth family if present.
+truth input note: truth family downloads/loads RTD feed zip via loadFeedZip cache (qa/.scratch/screen/feed) — no build performed.
+
+planned command (ONE run, all families together, generous timeout, no --only, no piecewise splits):
+node qa/screen/data-checks.mjs --out qa/.scratch/screen/data-full > qa/screen/notes/full159/data-checks.log 2>&1
+(note: appending to this log after start; header above is preserved by the run? No — the run redirects > this file. Header is copied to report.md and to data-checks-header.txt if needed. To preserve, header is also written to head.txt in this folder before the run.)
+FAMILIES (qa/screen/lib/data-families.mjs): truth, colour, shape, relations, steady + plants (runs because pins name plants).
+Pins file: qa/screen/pins-data.json (24 pins d01-d24).
+Detector thresholds/rules: unchanged by this job.
+
+--- run starting, output below is appended by the harness-style redirect (header preserved in head.txt) ---
