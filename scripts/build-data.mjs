@@ -27,6 +27,7 @@ import { forkedFamilies, forkedStops, splitForks } from './lib/forks.mjs';
 import { buildStreets } from './lib/streets.mjs';
 import { airportRoutes } from './lib/sheets.mjs';
 import { BUILDING_R, terminalFootprints } from './lib/footprints.mjs';
+import { snapPartTime } from './lib/parttime.mjs';
 import { extendLineToPlatforms, hallRoofs, platformsToMarks, stationStructures } from './lib/structures.mjs';
 import { clipAtHalls, shortenAtHall, stopsOfHalls } from './lib/halls.mjs';
 import { countProblems } from './lib/counts.mjs';
@@ -855,6 +856,10 @@ async function main() {
   // The rail stations' shapes, and the roofs over the halls, drawn as one
   // layer: platforms, canopies and station buildings (network.js, 'structures').
   geo.structures = [...shapesAt.features, ...footprints.canopies];
+  // A part-time excursion is drawn along the all-day line it shares: the dash
+  // says the route is part-time, not that it wanders beside the street
+  // (DESIGN.md, "Readable geometry"; scripts/lib/parttime.mjs; #82).
+  geo.routes = snapPartTime(geo.routes, { precision: PRECISION });
   const built = buildStreets(geo.routes.filter((f) => f.properties.mode === 'bus'), split.loads, {
     precision: PRECISION,
     places: [...geo.stations, ...geo.facilities].map((f) => f.geometry.coordinates),

@@ -2134,6 +2134,12 @@ streets that no longer met):
 - A street with only part-time routes is drawn from the graph too, as their
   dashed or dotted line (`n: 0`, `tier`), so it meets the streets it joins
   and moves with a divided road.
+- A part-time excursion that leaves the all-day line it shares and comes
+  back to it within 300 m (a terminal hook, the far side of a one-way pair,
+  a ramp) is drawn along that line, so the dash shares the solid line
+  instead of wandering beside it (`parttime.mjs`: within `SNAP` of the line
+  is on it, `SNAP_MAX` bounds the departure). A longer departure is a line
+  of its own and stays as drawn.
 
 *Route accuracy* (`qa/accuracy.mjs`, `npm run check:accuracy`; #117): every
 sheet's bus lines are checked against both of RTD's sources, its route layer
