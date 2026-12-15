@@ -16,8 +16,10 @@ import { AREA_SPACING, AREA_MAX_WIDTH, sample } from '../../public/js/sheets/sty
 const base = (process.env.BASE || `http://127.0.0.1:${process.env.PORT || 8788}`).replace(/\/$/, '');
 const out = new URL('.', import.meta.url).pathname;
 const phase = process.env.PHASE || 'after';
-const AREAS = ['Downtown', 'Sunnyside', 'Five Points', 'Baker', 'Highland', 'Capitol Hill'];
-const ZOOMS = [14, 15, 16];
+const AREAS = (process.env.AREAS ? process.env.AREAS.split(',') : ['Downtown', 'Sunnyside', 'Five Points', 'Baker', 'Highland', 'Capitol Hill']).map((s) => s.trim());
+const ZOOMS = (process.env.ZOOMS ? process.env.ZOOMS.split(',') : ['14', '15', '16']).map(Number);
+// The place layer fades between drawings; a short wait can query the outgoing one.
+const WAIT = Number(process.env.WAIT ?? 900);
 
 await mkdir(path.join(out, phase), { recursive: true });
 const phone = { ...devices['iPhone 14'] };
@@ -82,7 +84,7 @@ for (const theme of ['light', 'dark']) {
       if (!pt) { results.push({ theme, zoom, area, placed: false, why: 'name not in the source tiles' }); continue; }
       await page.evaluate(({ lon, lat, zoom }) => window.sheetsMap.jumpTo({ center: [lon, lat], zoom }), { ...pt, zoom });
       await settled(page).catch(() => {});
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(WAIT);
       const drawn = await drawnAs(page, area).catch(() => ({}));
       await page.screenshot({ path: path.join(out, phase, file) });
       const placed = Object.keys(drawn).length > 0;
