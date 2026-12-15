@@ -124,10 +124,14 @@ not a slow one. See [verification.md](verification.md) for the evidence bar.
   step-1 PNG before recording any tap verdict.
 - **No `npm ci` on Mac command jobs (job 1055).** Mac jobs reuse the
   installed dependencies. `npm ci` is fine on GitHub jobs.
-- **Regenerate `COVERAGE.md` after merging `main` (job 1036; PRs 611, 614,
-  705, 707).** Merging main moves the fingerprint the coverage matrix is
-  checked against. Run `npm run check:operate -- --write` (see
-  `package.json`) after every merge from `main`, and commit the result.
+- **Regenerate `COVERAGE.md` after merging `main` (jobs 713, 717, 1036, 1066,
+  1068; PRs 611, 614, 705, 707).** Merging main moves the fingerprint the
+  coverage matrix is checked against. Run `scripts/regen-coverage.sh` after
+  every merge from `main`, and commit the result. It rewrites both generated
+  pages whole, so it also clears conflict markers or a duplicated fingerprint
+  line. `scripts/job-prepare.sh` runs it before its early exit, so a prepared
+  checkout is repaired too. Do not use `merge=union` on `COVERAGE.md`: it keeps
+  both fingerprint lines and `check:operate` then fails.
 - **Long builds stall the watchdog (job 1045).** A build silent for >4 min
   trips the opencode watchdog. Commit early, run builds in the background
   and poll them, and use the command engine for builds.
@@ -144,8 +148,9 @@ Before submitting a job or merging `main`, confirm:
 - [ ] Journey/screenshot job: data, sheets and tiles built (or built
       checkout reused); transit visible in step-1 PNG before verdicts.
 - [ ] No `npm ci` on Mac; installed deps reused.
-- [ ] After merging `main`: `check:operate --write` run, `COVERAGE.md`
-      fingerprint current and committed.
+- [ ] After merging `main`: `scripts/regen-coverage.sh` run (or
+      `job-prepare` has repaired it), `COVERAGE.md` fingerprint current and
+      committed.
 - [ ] Long build: committed early, running in background, polled — not
       waited on in the foreground.
 - [ ] On job completion: orchestrator messaged with job number and log.
