@@ -747,7 +747,12 @@ frequent direction. When trips bunch, the average gap stands in for the
 median: if the average is more than 1.5 times the median, the average is
 used (`BUNCHED` in `scripts/lib/gtfs.mjs`). The threshold comes from the
 November 2026 feed, where genuinely bunched pairs ran at 4 times the median
-or more and ordinary timetable drift stayed under 1.4. Route 8's Broadway
+or more and ordinary timetable drift stayed under 1.4. The average also stands
+in when the middle half of the gaps spans more than a quarter of the median
+(`SPREAD`, #333): a timetable alternating a short and a long gap has a median
+longer than its average, so the median would report the worst gap as the
+typical one. JUMP on Sunday (25 and 35 minutes, two buses an hour) read 35,
+over the 30-minute tier's edge, where its rider interval is 30. Route 8's Broadway
 stretch is the one that changed: "every 7 min" became every 30. The window
 follows the time the map shows:
 
