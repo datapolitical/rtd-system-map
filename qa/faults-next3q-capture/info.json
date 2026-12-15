@@ -1,0 +1,1452 @@
+[
+  {
+    "id": "a05d4b2643ac-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#9.9/39.73137/-105.17179",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -105.17179,
+      "lat": 39.73137
+    },
+    "transitLayers": 126,
+    "transitFeats": 496,
+    "names": [
+      {
+        "layer": "station-0",
+        "text": "Littleton / Mineral",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 64,
+          "name": "Littleton / Mineral",
+          "hub": false,
+          "end": true,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Federal Center",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 182,
+          "name": "Federal Center",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Red Rocks College",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 183,
+          "name": "Red Rocks College",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Jefferson CO Government-Golden",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 184,
+          "name": "Jefferson CO Government-Golden",
+          "hub": false,
+          "end": true,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Oak",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 181,
+          "name": "Oak",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Perry",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 177,
+          "name": "Perry",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lamar",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 210,
+          "name": "Lamar",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lakewood-Wadsworth",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 179,
+          "name": "Lakewood-Wadsworth",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Garrison",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 180,
+          "name": "Garrison",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Decatur-Federal",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 175,
+          "name": "Decatur-Federal",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "-0.07,-0.39",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Wheat Ridge / Ward Road",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 222,
+          "name": "Wheat Ridge / Ward Road",
+          "hub": false,
+          "end": true,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Arvada Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 223,
+          "name": "Arvada Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Olde Town Arvada",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 34,
+          "name": "Olde Town Arvada",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "60th/Sheridan-Arvada Gold Strike",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 224,
+          "name": "60th/Sheridan-Arvada Gold Strike",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Westminster",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 228,
+          "name": "Westminster",
+          "hub": false,
+          "end": true,
+          "lines": "B",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.08,-0.1",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Lakewood",
+        "props": {
+          "class": "city",
+          "name": "Lakewood",
+          "rank": 14
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Jefferson CO Government-Golden",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 184,
+          "name": "Jefferson CO Government-Golden",
+          "hub": false,
+          "end": true,
+          "lines": "W",
+          "minor": false,
+          "text": "Jefferson CO\nGovt-Golden",
+          "anchor": "top",
+          "side": "top",
+          "offset": "0,1.9090909090909092",
+          "justify": "center",
+          "nid": "4.0",
+          "sideWhy": "the side chosen across zooms (right) is not clear here; placed top",
+          "bx": "-32.8,-5.2,32.8,61",
+          "under": "|116X|22|3|99|CV|59|",
+          "cover": "|EV|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Wheat Ridge / Ward Road",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 222,
+          "name": "Wheat Ridge / Ward Road",
+          "hub": false,
+          "end": true,
+          "lines": "G",
+          "minor": false,
+          "text": "Wheat Ridge /\nWard Road",
+          "anchor": "right",
+          "side": "right",
+          "offset": "-0.9545454545454546,0",
+          "justify": "right",
+          "nid": "6.0",
+          "sideWhy": "the side chosen across zooms (top) is not clear here; placed right",
+          "bx": "-82.5,-12.3,5.2,27.7",
+          "under": "|17|23|32|38|W|44|52|72|GS|",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "a05d4b2643ac-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#9.9/39.73137/-105.17179",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -105.17179,
+      "lat": 39.73137
+    },
+    "transitLayers": 134,
+    "transitFeats": 503,
+    "names": [
+      {
+        "layer": "station-0",
+        "text": "Littleton / Mineral",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 64,
+          "name": "Littleton / Mineral",
+          "hub": false,
+          "end": true,
+          "lines": "C",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Federal Center",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 182,
+          "name": "Federal Center",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Red Rocks College",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 183,
+          "name": "Red Rocks College",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Jefferson CO Government-Golden",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 184,
+          "name": "Jefferson CO Government-Golden",
+          "hub": false,
+          "end": true,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Oak",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 181,
+          "name": "Oak",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Perry",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 177,
+          "name": "Perry",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lamar",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 210,
+          "name": "Lamar",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lakewood-Wadsworth",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 179,
+          "name": "Lakewood-Wadsworth",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Garrison",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 180,
+          "name": "Garrison",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Decatur-Federal",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 175,
+          "name": "Decatur-Federal",
+          "hub": false,
+          "end": false,
+          "lines": "W",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "-0.07,-0.39",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Wheat Ridge / Ward Road",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 222,
+          "name": "Wheat Ridge / Ward Road",
+          "hub": false,
+          "end": true,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Arvada Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 223,
+          "name": "Arvada Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Olde Town Arvada",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 34,
+          "name": "Olde Town Arvada",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "60th/Sheridan-Arvada Gold Strike",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 224,
+          "name": "60th/Sheridan-Arvada Gold Strike",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Westminster",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 228,
+          "name": "Westminster",
+          "hub": false,
+          "end": true,
+          "lines": "B",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.08,-0.1",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Lakewood",
+        "props": {
+          "class": "city",
+          "name": "Lakewood",
+          "rank": 14
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Jefferson CO Government-Golden",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 184,
+          "name": "Jefferson CO Government-Golden",
+          "hub": false,
+          "end": true,
+          "lines": "W",
+          "minor": false,
+          "text": "Jefferson CO\nGovt-Golden",
+          "anchor": "top",
+          "side": "top",
+          "offset": "0,1.9090909090909092",
+          "justify": "center",
+          "nid": "4.0",
+          "sideWhy": "the side chosen across zooms (right) is not clear here; placed top",
+          "bx": "-32.8,-5.2,32.8,61",
+          "under": "|116X|22|3|99|CV|59|",
+          "cover": "|EV|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Wheat Ridge / Ward Road",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 222,
+          "name": "Wheat Ridge / Ward Road",
+          "hub": false,
+          "end": true,
+          "lines": "G",
+          "minor": false,
+          "text": "Wheat Ridge /\nWard Road",
+          "anchor": "right",
+          "side": "right",
+          "offset": "-0.9545454545454546,0",
+          "justify": "right",
+          "nid": "6.0",
+          "sideWhy": "the side chosen across zooms (top) is not clear here; placed right",
+          "bx": "-82.5,-12.3,5.2,27.7",
+          "under": "|17|23|32|38|W|44|52|72|GS|",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "ea798d2edc53-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#16.6/39.56198/-104.96056",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -104.96056,
+      "lat": 39.56198
+    },
+    "transitLayers": 126,
+    "transitFeats": 15,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "Dad Clark Dr & S University Blvd",
+        "props": {
+          "kind": "stop",
+          "id": "22675",
+          "name": "Dad Clark Dr & S University Blvd",
+          "heading": "Westbound",
+          "bearing": 165,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "S University Blvd & Dad Clark Dr",
+        "props": {
+          "kind": "stop",
+          "id": "22676",
+          "name": "S University Blvd & Dad Clark Dr",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "C-470 & University PnR Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "21326",
+          "name": "C-470 & University PnR Gate B",
+          "heading": "Northbound",
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Dad Clark Dr & S University Blvd",
+        "props": {
+          "kind": "stop",
+          "id": "22675",
+          "name": "Dad Clark Dr & S University Blvd",
+          "heading": "Westbound",
+          "bearing": 165,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "S University Blvd & Dad Clark Dr",
+        "props": {
+          "kind": "stop",
+          "id": "22676",
+          "name": "S University Blvd & Dad Clark Dr",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Burnley Court",
+        "props": {
+          "class": "minor",
+          "name": "Burnley Court"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Dad Clark Dr & S University Blvd",
+        "props": {
+          "kind": "stop",
+          "id": "22675",
+          "name": "Dad Clark Dr & S University Blvd",
+          "heading": "Westbound",
+          "bearing": 165,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "S University Blvd & Dad Clark Dr",
+        "props": {
+          "kind": "stop",
+          "id": "22676",
+          "name": "S University Blvd & Dad Clark Dr",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "C-470 & University PnR Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "21326",
+          "name": "C-470 & University PnR Gate B",
+          "heading": "Northbound",
+          "routes": "24"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ea798d2edc53-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#16.6/39.56198/-104.96056",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -104.96056,
+      "lat": 39.56198
+    },
+    "transitLayers": 134,
+    "transitFeats": 15,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "Dad Clark Dr & S University Blvd",
+        "props": {
+          "kind": "stop",
+          "id": "22675",
+          "name": "Dad Clark Dr & S University Blvd",
+          "heading": "Westbound",
+          "bearing": 165,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "S University Blvd & Dad Clark Dr",
+        "props": {
+          "kind": "stop",
+          "id": "22676",
+          "name": "S University Blvd & Dad Clark Dr",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "C-470 & University PnR Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "21326",
+          "name": "C-470 & University PnR Gate B",
+          "heading": "Northbound",
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Dad Clark Dr & S University Blvd",
+        "props": {
+          "kind": "stop",
+          "id": "22675",
+          "name": "Dad Clark Dr & S University Blvd",
+          "heading": "Westbound",
+          "bearing": 165,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "S University Blvd & Dad Clark Dr",
+        "props": {
+          "kind": "stop",
+          "id": "22676",
+          "name": "S University Blvd & Dad Clark Dr",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Burnley Court",
+        "props": {
+          "class": "minor",
+          "name": "Burnley Court"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Dad Clark Dr & S University Blvd",
+        "props": {
+          "kind": "stop",
+          "id": "22675",
+          "name": "Dad Clark Dr & S University Blvd",
+          "heading": "Westbound",
+          "bearing": 165,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "S University Blvd & Dad Clark Dr",
+        "props": {
+          "kind": "stop",
+          "id": "22676",
+          "name": "S University Blvd & Dad Clark Dr",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "24"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "C-470 & University PnR Gate B",
+        "props": {
+          "kind": "stop",
+          "id": "21326",
+          "name": "C-470 & University PnR Gate B",
+          "heading": "Northbound",
+          "routes": "24"
+        }
+      }
+    ]
+  },
+  {
+    "id": "66afae45d06b-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#16.6/39.70139/-104.98972",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -104.98972,
+      "lat": 39.70139
+    },
+    "transitLayers": 126,
+    "transitFeats": 65,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate A1",
+        "props": {
+          "kind": "stop",
+          "id": "26272",
+          "name": "I-25 & Broadway Station Gate A1",
+          "heading": "Southbound",
+          "bearing": 300,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate E2",
+        "props": {
+          "kind": "stop",
+          "id": "26286",
+          "name": "I-25 & Broadway Station Gate E2",
+          "heading": "Westbound",
+          "bearing": 255,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate D1",
+        "props": {
+          "kind": "stop",
+          "id": "26282",
+          "name": "I-25 & Broadway Station Gate D1",
+          "heading": "Westbound",
+          "bearing": 270,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate A3",
+        "props": {
+          "kind": "stop",
+          "id": "26274",
+          "name": "I-25 & Broadway Station Gate A3",
+          "heading": "Westbound",
+          "bearing": 90,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate A2",
+        "props": {
+          "kind": "stop",
+          "id": "26273",
+          "name": "I-25 & Broadway Station Gate A2",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "0"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate A4",
+        "props": {
+          "kind": "stop",
+          "id": "26275",
+          "name": "I-25 & Broadway Station Gate A4",
+          "heading": "",
+          "routes": "0, 14"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "I-25 & Broadway Station Gate A3",
+        "props": {
+          "kind": "stop",
+          "id": "26274",
+          "name": "I-25 & Broadway Station Gate A3",
+          "heading": "Westbound",
+          "bearing": 90,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "I-25 & Broadway Station Gate D1",
+        "props": {
+          "kind": "stop",
+          "id": "26282",
+          "name": "I-25 & Broadway Station Gate D1",
+          "heading": "Westbound",
+          "bearing": 270,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "I-25 & Broadway Station Gate E2",
+        "props": {
+          "kind": "stop",
+          "id": "26286",
+          "name": "I-25 & Broadway Station Gate E2",
+          "heading": "Westbound",
+          "bearing": 255,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "I-25 & Broadway Station Gate A2",
+        "props": {
+          "kind": "stop",
+          "id": "26273",
+          "name": "I-25 & Broadway Station Gate A2",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "0"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "I-25 & Broadway Station Gate A1",
+        "props": {
+          "kind": "stop",
+          "id": "26272",
+          "name": "I-25 & Broadway Station Gate A1",
+          "heading": "Southbound",
+          "bearing": 300,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "station-4",
+        "text": "I-25 / Broadway",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 62,
+          "name": "I-25 / Broadway",
+          "hub": false,
+          "end": false,
+          "lines": "C E T",
+          "single": false,
+          "fat": false,
+          "angle": -5.98060094462636,
+          "markOffset": "0,0",
+          "mark": "station-bar-63-23"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate A4",
+        "props": {
+          "kind": "stop",
+          "id": "26275",
+          "name": "I-25 & Broadway Station Gate A4",
+          "heading": "",
+          "routes": "0, 14"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate A3",
+        "props": {
+          "kind": "stop",
+          "id": "26274",
+          "name": "I-25 & Broadway Station Gate A3",
+          "heading": "Westbound",
+          "bearing": 90,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate D1",
+        "props": {
+          "kind": "stop",
+          "id": "26282",
+          "name": "I-25 & Broadway Station Gate D1",
+          "heading": "Westbound",
+          "bearing": 270,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate E2",
+        "props": {
+          "kind": "stop",
+          "id": "26286",
+          "name": "I-25 & Broadway Station Gate E2",
+          "heading": "Westbound",
+          "bearing": 255,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate A2",
+        "props": {
+          "kind": "stop",
+          "id": "26273",
+          "name": "I-25 & Broadway Station Gate A2",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "0"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate A1",
+        "props": {
+          "kind": "stop",
+          "id": "26272",
+          "name": "I-25 & Broadway Station Gate A1",
+          "heading": "Southbound",
+          "bearing": 300,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "name-4",
+        "text": "I-25 / Broadway",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 62,
+          "name": "I-25 / Broadway",
+          "hub": false,
+          "end": false,
+          "lines": "C E T",
+          "minor": false,
+          "text": "I-25 /\nBroadway",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-1.4498804048474492,1.4498804048474492",
+          "justify": "right",
+          "nid": "14.0",
+          "bx": "-88.1,21,-21,73.3"
+        }
+      }
+    ]
+  },
+  {
+    "id": "66afae45d06b-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#16.6/39.70139/-104.98972",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -104.98972,
+      "lat": 39.70139
+    },
+    "transitLayers": 134,
+    "transitFeats": 67,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate A1",
+        "props": {
+          "kind": "stop",
+          "id": "26272",
+          "name": "I-25 & Broadway Station Gate A1",
+          "heading": "Southbound",
+          "bearing": 300,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate E2",
+        "props": {
+          "kind": "stop",
+          "id": "26286",
+          "name": "I-25 & Broadway Station Gate E2",
+          "heading": "Westbound",
+          "bearing": 255,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate D1",
+        "props": {
+          "kind": "stop",
+          "id": "26282",
+          "name": "I-25 & Broadway Station Gate D1",
+          "heading": "Westbound",
+          "bearing": 270,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate A3",
+        "props": {
+          "kind": "stop",
+          "id": "26274",
+          "name": "I-25 & Broadway Station Gate A3",
+          "heading": "Westbound",
+          "bearing": 90,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate A2",
+        "props": {
+          "kind": "stop",
+          "id": "26273",
+          "name": "I-25 & Broadway Station Gate A2",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "0"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "I-25 & Broadway Station Gate A4",
+        "props": {
+          "kind": "stop",
+          "id": "26275",
+          "name": "I-25 & Broadway Station Gate A4",
+          "heading": "",
+          "routes": "0, 14"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "I-25 & Broadway Station Gate A3",
+        "props": {
+          "kind": "stop",
+          "id": "26274",
+          "name": "I-25 & Broadway Station Gate A3",
+          "heading": "Westbound",
+          "bearing": 90,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "I-25 & Broadway Station Gate D1",
+        "props": {
+          "kind": "stop",
+          "id": "26282",
+          "name": "I-25 & Broadway Station Gate D1",
+          "heading": "Westbound",
+          "bearing": 270,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "I-25 & Broadway Station Gate E2",
+        "props": {
+          "kind": "stop",
+          "id": "26286",
+          "name": "I-25 & Broadway Station Gate E2",
+          "heading": "Westbound",
+          "bearing": 255,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "I-25 & Broadway Station Gate A2",
+        "props": {
+          "kind": "stop",
+          "id": "26273",
+          "name": "I-25 & Broadway Station Gate A2",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "0"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "I-25 & Broadway Station Gate A1",
+        "props": {
+          "kind": "stop",
+          "id": "26272",
+          "name": "I-25 & Broadway Station Gate A1",
+          "heading": "Southbound",
+          "bearing": 300,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "station-4",
+        "text": "I-25 / Broadway",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 62,
+          "name": "I-25 / Broadway",
+          "hub": false,
+          "end": false,
+          "lines": "C E T",
+          "single": false,
+          "fat": false,
+          "angle": -5.98060094462636,
+          "markOffset": "0,0",
+          "mark": "station-bar-63-23"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate A4",
+        "props": {
+          "kind": "stop",
+          "id": "26275",
+          "name": "I-25 & Broadway Station Gate A4",
+          "heading": "",
+          "routes": "0, 14"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate A3",
+        "props": {
+          "kind": "stop",
+          "id": "26274",
+          "name": "I-25 & Broadway Station Gate A3",
+          "heading": "Westbound",
+          "bearing": 90,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate D1",
+        "props": {
+          "kind": "stop",
+          "id": "26282",
+          "name": "I-25 & Broadway Station Gate D1",
+          "heading": "Westbound",
+          "bearing": 270,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate E2",
+        "props": {
+          "kind": "stop",
+          "id": "26286",
+          "name": "I-25 & Broadway Station Gate E2",
+          "heading": "Westbound",
+          "bearing": 255,
+          "routes": "11"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate A2",
+        "props": {
+          "kind": "stop",
+          "id": "26273",
+          "name": "I-25 & Broadway Station Gate A2",
+          "heading": "Northbound",
+          "bearing": 255,
+          "routes": "0"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "I-25 & Broadway Station Gate A1",
+        "props": {
+          "kind": "stop",
+          "id": "26272",
+          "name": "I-25 & Broadway Station Gate A1",
+          "heading": "Southbound",
+          "bearing": 300,
+          "routes": "0L"
+        }
+      },
+      {
+        "layer": "name-4",
+        "text": "I-25 / Broadway",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 62,
+          "name": "I-25 / Broadway",
+          "hub": false,
+          "end": false,
+          "lines": "C E T",
+          "minor": false,
+          "text": "I-25 /\nBroadway",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-1.4498804048474492,1.4498804048474492",
+          "justify": "right",
+          "nid": "14.0",
+          "bx": "-88.1,21,-21,73.3"
+        }
+      }
+    ]
+  }
+]
