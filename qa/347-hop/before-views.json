@@ -1,0 +1,58 @@
+[
+ {
+  "theme": "light",
+  "view": "downtown-12.5",
+  "zoom": 12.5,
+  "file": "before-downtown-12.5-light.png",
+  "errors": []
+ },
+ {
+  "theme": "light",
+  "view": "downtown-15",
+  "zoom": 15,
+  "file": "before-downtown-15-light.png",
+  "errors": []
+ },
+ {
+  "theme": "light",
+  "view": "boulder-junction-15",
+  "zoom": 15,
+  "file": "before-boulder-junction-15-light.png",
+  "errors": []
+ },
+ {
+  "theme": "light",
+  "view": "cu-14",
+  "zoom": 14,
+  "file": "before-cu-14-light.png",
+  "errors": []
+ },
+ {
+  "theme": "dark",
+  "view": "downtown-12.5",
+  "zoom": 12.5,
+  "file": "before-downtown-12.5-dark.png",
+  "errors": []
+ },
+ {
+  "theme": "dark",
+  "view": "downtown-15",
+  "zoom": 15,
+  "file": "before-downtown-15-dark.png",
+  "errors": []
+ },
+ {
+  "theme": "dark",
+  "view": "boulder-junction-15",
+  "zoom": 15,
+  "file": "before-boulder-junction-15-dark.png",
+  "errors": []
+ },
+ {
+  "theme": "dark",
+  "view": "cu-14",
+  "zoom": 14,
+  "file": "before-cu-14-dark.png",
+  "errors": []
+ }
+]
