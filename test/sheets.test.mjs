@@ -429,6 +429,16 @@ test('a stretch of line between dense station bars still carries its letter (#44
   for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= discClear, 'the disc edge still clears every bar end');
 });
 
+test('a line letter keeps the wider drawing place across the fractional gap (#331)', () => {
+  const lines = [{ route: 'W', color: '#009daa', paths: [[[0, 0], [1200, 0]]] }];
+  const prior = new Map([['W', [[320, 0], [900, 40]]]]);
+  const kept = letters(lines, [], sheet, prior).filter((p) => p.route === 'W').sort((a, b) => a.at[0] - b.at[0]);
+  assert.ok(kept[0].at[0] <= 100 && kept.at(-1).at[0] >= 1100, 'coverage still reaches both ends of the line');
+  for (let i = 1; i < kept.length; i++) assert.ok(kept[i].at[0] - kept[i - 1].at[0] <= 390, 'no gap wider than one and a half spacings opens up');
+  assert.ok(kept.some((p) => Math.abs(p.at[0] - 320) <= 2), 'the disc near the prior place keeps it');
+  assert.ok(!kept.some((p) => Math.abs(p.at[1] - 40) <= 2 && Math.abs(p.at[0] - 900) <= 2), 'a prior off the line is never used');
+});
+
 test('a station bar is square across its line, and a line that ends at a station ends on its bar', () => {
   const rail = line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(0, 0), at(300, 120)]);
   const lines = railLines(all([rail]), sheet);

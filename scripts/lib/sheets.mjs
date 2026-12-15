@@ -1245,7 +1245,7 @@ function segmentGrid(lines, within) {
  * it, clear of station marks and other letters, near each end and then every
  * so often, so any phone screen with a line on it has its letter.
  */
-export function letters(lines, marks, sheet) {
+export function letters(lines, marks, sheet, prior = null) {
   const placed = [];
   const bars = marks.flatMap((m) => [m.ends, ...m.more]);
   const stops = bars.flat();
@@ -1283,15 +1283,30 @@ export function letters(lines, marks, sheet) {
         mine.push(letter);
         letterGrid.add(letter);
       };
+      // The wider drawing's disc places for this route (#331): a free choice within half a
+      // spacing of one keeps that place across the fractional gap between drawings, when it
+      // still fits here. The snap never moves a letter further than the free choice would
+      // have strayed from its spacing, so coverage is unchanged.
+      const anchors = (prior?.get(line.route) ?? []).map((p) => {
+        let best = -1, bestD = Infinity;
+        pts.forEach((q, i) => { const d = dist(p, q); if (d < bestD) { bestD = d; best = i; } });
+        return best;
+      }).filter((i) => i >= 0);
+      const snap = (i) => {
+        let best = i, bestD = Infinity;
+        for (const a of anchors) if (Math.abs(a - i) * 2 <= every / 2 && Math.abs(a - i) < bestD && fits(a)) { best = a; bestD = Math.abs(a - i); }
+        return best;
+      };
       // The first clear spot from each end, so the letter is as near the line's ends (and
       // the hub, where lines are told apart) as it can be; then one every so often between.
-      const first = pts.findIndex((_, i) => fits(i));
+      const firstFree = pts.findIndex((_, i) => fits(i));
+      const first = firstFree >= 0 ? snap(firstFree) : -1;
       if (first >= 0) {
         put(first);
-        for (let i = pts.length - 1; i > first; i--) if (fits(i)) { put(i); break; }
+        for (let i = pts.length - 1; i > first; i--) if (fits(i)) { put(snap(i)); break; }
         const last = Math.max(...mine.map((m) => m.i));
         for (let i = first, from = first; i < last; i++) {
-          if ((i - from) * 2 >= every && (last - i) * 2 >= every / 2 && fits(i)) { put(i); from = i; }
+          if ((i - from) * 2 >= every && (last - i) * 2 >= every / 2 && fits(i)) { const at = snap(i); put(at); from = at; i = at; }
         }
       }
       // A line that shares its track for a long way would go unlettered there: where it has
@@ -5364,7 +5379,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   const bus = [...tidy, ...turnsIn.map(({ station, ...street }) => street)];
   // On the whole district a line's letter is under its far end's name, not on the line (names).
   const lettered = sheet.zoom < SIZES.nameFarUntil ? new Set([...farEnds(marks)].filter(([, x]) => x.named).map(([route]) => route)) : new Set();
-  let discs = letters(lines, marks, sheet).filter((d) => !lettered.has(d.route));
+  let discs = letters(lines, marks, sheet, wider ? letterPriors(wider, sheet.zoom) : null).filter((d) => !lettered.has(d.route));
   // The opening sheet's discs must not sit half off the opening phone's edge (#114 items
   // 21/33: the W and R discs clipped by the 402px-wide opening view). Principle 4: a label
   // that can't be tied to its line at a glance is dropped, not nudged. The opening view is
@@ -6175,6 +6190,19 @@ export function namePriors(wider, zoom) {
     }
     return best && best.d < 60 ? best.anchor : null;
   };
+}
+
+/** The wider drawing's line-letter disc places, per route, in the pixels of `zoom` (#331):
+ * the places `letters` prefers within half a spacing, so a disc keeps its place across the
+ * fractional gap instead of jumping to a fresh chainage at the band edge. */
+export function letterPriors(wider, zoom) {
+  const byRoute = new Map();
+  for (const { properties: p, geometry } of wider.features) {
+    if (p.kind !== 'letter' || p.small || geometry.type !== 'Point') continue;
+    if (!byRoute.has(p.route)) byRoute.set(p.route, []);
+    byRoute.get(p.route).push(toPx(geometry.coordinates, zoom));
+  }
+  return byRoute;
 }
 
 /** The street names a drawing shows, alone or leading a route list, each at its stretch's
