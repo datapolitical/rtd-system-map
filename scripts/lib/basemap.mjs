@@ -46,7 +46,7 @@ export async function writePack(about, tiles, dir = DIR) {
  * can never owe them: groundNeeds exempts them, and a tile unpacked without a
  * plan simply never matches the planned layer (the fallback draws the place).
  */
-export const BAKED_PLACE_FIELDS = ['side', 'place_lon', 'place_lat'];
+export const BAKED_PLACE_FIELDS = ['side', 'place_lon', 'place_lat', 'place_moved'];
 
 /**
  * What the map reads of the ground, from its style in both themes: each layer of the tiles it draws
@@ -148,6 +148,15 @@ export function mergeNeeds(...maps) {
 /** A tile point's longitude/latitude (see basenames.mjs, tilePoint). */
 export const tilePointOf = tilePoint;
 
+/** Tile coordinates for a lon/lat point — tilePoint's inverse. */
+export function tileCoordsFor([lon, lat], z, extent, tx, ty) {
+  const world = 2 ** z;
+  const gx = ((lon + 180) / 360) * world;
+  const rad = (lat * Math.PI) / 180;
+  const gy = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * world;
+  return [Math.round((gx - tx) * extent), Math.round((gy - ty) * extent)];
+}
+
 /**
  * Bakes the basenames plan (#331 stage 1) into one ground tile's place
  * features: each matched place gains `side` and its planned centre
@@ -155,9 +164,11 @@ export const tilePointOf = tilePoint;
  * name+point: class and uppercased text must match, and the nearest plan
  * entry to the feature's own point wins (a plan centre may have moved, up
  * to MOVE_BY metres, from the tile's point). Geometry is never touched and
- * unmatched features and other layers pass through unchanged. The style's
- * planned place layers read `side` (#331 stage 2); the baked centre is not
- * read by the anchor — a side is planned from the tile's own point.
+ * unmatched features and other layers pass through unchanged. For a moved
+ * centre the feature geometry is emitted at the planned point
+ * (`place_lon`/`place_lat`, with `place_moved` set) — the planned point emit
+ * (#331 stage 3): MapLibre anchors a symbol at its geometry, so the planned
+ * centre must become the geometry. Side-only places keep their own point.
  * Returns `{ bytes, baked }`; `bytes` is the input when nothing matched.
  */
 export function bakePlaces(bytes, key, plan) {
@@ -179,6 +190,7 @@ export function bakePlaces(bytes, key, plan) {
     for (let i = 0; i < layer.length; i++) {
       const f = layer.feature(i);
       const properties = { ...f.properties };
+      let geometry = null;
       if (name === 'place' && properties.name) {
         const cands = byName.get(`${properties.class}|${String(properties.name).toUpperCase()}`) ?? [];
         const geom = f.loadGeometry();
@@ -194,11 +206,16 @@ export function bakePlaces(bytes, key, plan) {
             properties.side = best.side ?? 'center';
             properties.place_lon = Math.round(best.at[0] * 1e6) / 1e6;
             properties.place_lat = Math.round(best.at[1] * 1e6) / 1e6;
+            const [mx, my] = tileCoordsFor(best.at, z, layer.extent, tx, ty);
+            if (mx !== p.x || my !== p.y) {
+              properties.place_moved = true;
+              geometry = geom.map((ring, ri) => ri === 0 ? ring.map((q, qi) => qi === 0 ? { x: mx, y: my } : q) : ring);
+            }
             baked++;
           }
         }
       }
-      features.push({ type: f.type, id: f.id, properties, loadGeometry: () => f.loadGeometry() });
+      features.push({ type: f.type, id: f.id, properties, loadGeometry: () => geometry ?? f.loadGeometry() });
     }
     layers[name] = { name, version: 2, extent: layer.extent, length: features.length, feature: (i) => features[i] };
   }
