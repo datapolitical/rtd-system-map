@@ -138,8 +138,11 @@ test('last trip tonight reads the whole day, past the 3-hour window, and says th
   assert.equal(morning.name, '9');
   assert.match(lastTripHtml(morning), /Last trip tonight: <b>9<\/b> to Downtown, 12:10am \(after midnight\)/);
   assert.equal(lastTripSaid(morning), 'Last trip tonight: route 9 to Downtown at 12:10am, after midnight');
-  // At 12:05am Tuesday, Monday's 12:10am is the last; 12:11am Saturday: Friday's 12:10am is gone and Saturday runs nothing.
-  assert.equal(lastTripTonight([record('100')], index, at('20261201', 0, 5)).clock, '12:10am');
+  // At 12:05am Tuesday, Monday's 12:10am is the last (and is after midnight, though its clock is 12:10am);
+  // 12:11am Saturday: Friday's 12:10am is gone and Saturday runs nothing.
+  const tue = lastTripTonight([record('100')], index, at('20261201', 0, 5));
+  assert.equal(tue.clock, '12:10am');
+  assert.equal(tue.afterMidnight, true);
   assert.equal(lastTripTonight([record('100')], index, at('20261128', 0, 11)).none, true);
   assert.match(lastTripHtml(lastTripTonight([record('100')], index, at('20261128', 0, 11))), /none left today/);
   // A date outside the timetable says nothing rather than guessing.

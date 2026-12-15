@@ -170,13 +170,14 @@ export function lastTripTonight(records, index, now) {
           t += gap;
           const minutes = t + shift;
           if (minutes < now.minutes) continue;
-          if (!best || minutes > best.minutes) best = { minutes, route, name, headsign };
+          // Yesterday's service is today's small hours, and today's trip past 24:00 is tomorrow's.
+          if (!best || minutes > best.minutes) best = { minutes, route, name, headsign, afterMidnight: shift < 0 || t >= 1440 };
         }
       }
     }
   }
   if (!best) return { known: true, none: true };
-  return { known: true, none: false, ...best, clock: clock(best.minutes), afterMidnight: best.minutes >= 1440 };
+  return { known: true, none: false, ...best, clock: clock(best.minutes) };
 }
 
 /** The last trip as a card line, or '' when the timetable does not cover today. */
