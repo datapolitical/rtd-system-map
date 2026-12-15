@@ -29,14 +29,20 @@ if (!base) {
 }
 const VIEWS = [];
 for (const zoom of [11.5, 12.5]) for (const theme of ['light', 'dark']) VIEWS.push({ id: `z${zoom}-${theme}`, zoom, theme });
-const browser = await chromium.launch(process.platform === 'darwin' ? { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } : {});
+const browser = await chromium.launch(process.platform === 'darwin' ? { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } : { args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
 const out = [];
 for (const v of VIEWS) {
   const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, colorScheme: v.theme, serviceWorkers: 'block' });
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); page.on('requestfailed', (r) => errors.push(`FAILED ${r.url()}`));
   await page.goto(`${base}?theme=${v.theme}#${v.zoom}/39.7458/-104.9981`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.sheetsReady && window.sheetsMap, null, { timeout: 120000 });
+  try {
+    await page.waitForFunction(() => window.sheetsReady && window.sheetsMap, null, { timeout: 120000 });
+  } catch (e) {
+    await page.screenshot({ path: `${OUT}/${v.id}-failed.png` }).catch(() => {});
+    await writeFile(`${OUT}/${v.id}-failed.json`, JSON.stringify({ errors, state: await page.evaluate(() => ({ ready: window.sheetsReady, all: window.sheetsAll, hasMap: !!window.sheetsMap, title: document.title })).catch(() => null) }, null, 2));
+    throw e;
+  }
   await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.areTilesLoaded(); }, null, { timeout: 120000 });
   await page.waitForTimeout(2000);
   const info = await page.evaluate(() => {
