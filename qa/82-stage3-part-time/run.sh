@@ -10,6 +10,7 @@ cd "$ROOT"
 BASE_SHA="${BASE_SHA:-8065a8b4}"
 FIND="$ROOT/qa/.scratch/82-stage3-part-time/findings"
 BASE_WT="${BASE_WT:-/tmp/rtd-82-base}"
+SITE="https://drawn-map.rtd-system-map.pages.dev"
 
 [ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
 # The runner unpacks the live build into public/; this rule changes the street
