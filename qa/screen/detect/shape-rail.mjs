@@ -87,5 +87,8 @@ export function detectRail(ctx, truth) {
       threshold: { sidewaysPx: cfg.sidewaysPx, runPx: cfg.runPx, bendDeg: cfg.bendDeg, bends: cfg.bends },
     }));
   }
-  return { findings: thin([...out, ...strays], (f) => f.measure.sidewaysPx + 20 * f.measure.bends), windows: [] };
+  // A stray outranks a window finding at the same place: both can fire on one piece (300 m of
+  // it is past the window run too), and thinning would otherwise keep the window one and drop
+  // the stray, which is the finding that names the fault.
+  return { findings: thin([...out, ...strays], (f) => (f.measure.strayPiece ? 1000 : 0) + f.measure.sidewaysPx + 20 * f.measure.bends), windows: [] };
 }

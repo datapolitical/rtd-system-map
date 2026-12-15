@@ -106,8 +106,9 @@ test('a short rail piece far from any track is shape-rail; short pieces near it 
   assert.ok(stray.findings.some((f) => f.measure.strayPiece), 'the stray piece');
   const home = detectRail(drawnOf([line('rail', 'R', [[0, 0], [8000, 0]]), line('rail', 'R', [[2000, 5], [2300, 5]])], 12), truth);
   assert.deepEqual(home.findings.filter((f) => f.measure.strayPiece), [], 'a short piece on the track');
-  // 240 m off (~8 px): inside the smoothing range the triage judged fine, so not a stray.
-  const smoothed = detectRail(drawnOf([line('rail', 'R', [[0, 0], [8000, 0]]), line('rail', 'R', [[2000, 240], [2300, 240]])], 12), truth);
+  // 150 m off (~10 px at zoom 12, where a px is ~14.6 m): inside the smoothing range the
+  // triage judged fine, so not a stray.
+  const smoothed = detectRail(drawnOf([line('rail', 'R', [[0, 0], [8000, 0]]), line('rail', 'R', [[2000, 150], [2300, 150]])], 12), truth);
   assert.deepEqual(smoothed.findings.filter((f) => f.measure.strayPiece), [], 'a short piece at smoothing distance');
 });
 
