@@ -1037,7 +1037,9 @@ async function showDepartures(what) {
       // Which kind of time is shown is always said. Live times were tried and are not here: said too.
       const failed = live && !isFresh && (state?.problem || now - asked > LIVE_WAIT_MS);
       const kind = next?.live ? 'Minutes live · clock times scheduled' : failed && next?.rows.length ? 'Scheduled · live times unavailable' : '';
-      const most = what.moreDepartures ? Infinity : 3;
+      // Collapsed, one row per route serving here (#333): at a hub the soonest three hid
+      // whole lines (the A to Denver Airport behind "All departures"), frequency unstated.
+      const most = what.moreDepartures ? Infinity : Math.max(3, new Set((next?.rows ?? []).map((r) => r.name)).size);
       const lines = routesOf(what);
       const expand = (next?.rows.length ?? 0) > 3 || lines.length > 1;
       // A redraw while the keyboard is in the box (a live update, or a chip pressed) keeps its place.
@@ -1046,8 +1048,8 @@ async function showDepartures(what) {
       const heldMore = box.contains(document.activeElement) && document.activeElement.matches('button.all-departures');
       what.focusChip = null;
       box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures${what.departureRoute ? ` · ${esc(what.departureRoute)}` : ''}, ${next?.live ? 'live' : 'scheduled'}</span>`
-        + (next ? departuresHtml(next, { chip: departureChip, most }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
-        + (expand ? `<button type="button" class="all-departures" aria-expanded="${Boolean(what.moreDepartures)}">${what.moreDepartures ? 'Show less' : next?.rows.length > 3 ? 'All departures and lines' : 'Lines here'}</button>` : '')
+        + (next ? departuresHtml(next, { chip: departureChip, most, eachRoute: !what.moreDepartures }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
+        + (expand ? `<button type="button" class="all-departures" aria-expanded="${Boolean(what.moreDepartures)}">${what.moreDepartures ? 'Show less' : next?.rows.length > most ? 'All departures and lines' : 'Lines here'}</button>` : '')
         + (what.moreDepartures && lines.length > 1 ? `<div class="routes">${lines.map(chip).join('')}</div>` : '')
         + (kind ? `<p class="kind">${esc(kind)}</p>` : '')
         + (about ? `<p class="about">${detail(about)}</p>` : '');

@@ -55,15 +55,20 @@ test('the preload list holds only what the first frame draws', () => {
   }
 });
 
-test('maplibre first; glyphs/tiles/font wait for it (#589)', () => {
-  // On a first visit the opening tiles (207 KB), glyphs (77 KB) and font (39 KB) started
-  // at page load and shared one throttled connection with the module graph: at Fast 4G
-  // rtd:main waited behind them (qa/589-fix; baseline PR #707 qa/589-measure). Priority
-  // hints alone did not move the graph under aggregate throttling (measured, #587), so
-  // maplibre/main/style preload first at fetchpriority=high and the early work the first
-  // frame needs only after the map can run (glyphs, opening tiles, UI font) starts when
-  // maplibre has downloaded — still before its first use (main.js falls back to fetching
-  // glyphs/tiles itself if ever asked earlier).
+test('maplibre downloads first; the early work that can wait for it starts after it (#587, #589)', () => {
+  // On a slow link every early byte shares the same bandwidth: maplibre-gl.mjs
+  // (300 KB) starts fifth but finishes last, after the font, glyph/tile fetches,
+  // css and data preloads ahead of it, so rtd:main (which waits for the module
+  // graph) lands near 4 s. Measured on the 1.6 Mbps/150 ms/4x-CPU profile
+  // (qa/587-load/measure.mjs), priority hints alone did not move it: the bytes
+  // had to not start until maplibre was in. So maplibre is preloaded first and
+  // high with main.js/style.js, and everything the first frame needs only after
+  // the map can run (glyphs, tiles, css, loadlog, the UI font, the meta/sheets
+  // preloads) starts when maplibre has downloaded — still before its first use,
+  // which is the map's first frame or later. Glyphs fetch at low priority; the
+  // opening tiles at normal (default) priority (qa/589-fix: low regressed
+  // Typical ready +267 ms); the chrome swaps to Overpass only after the gate
+  // (font-display: swap, the .fonts-ready class).
   const link = (href) => html.match(new RegExp(`<link[^>]*href="${href.replaceAll('/', '\\/')}"[^>]*>`))?.[0] ?? '';
   const order = preloads.map((p) => html.indexOf(`href="${p}"`));
   const mlAt = preloads.indexOf('/vendor/maplibre-gl.mjs');
@@ -72,13 +77,28 @@ test('maplibre first; glyphs/tiles/font wait for it (#589)', () => {
   for (const href of ['/vendor/maplibre-gl.mjs', '/js/sheets/main.js', '/js/sheets/style.js']) {
     assert.match(link(href), /fetchpriority="high"/, `${href} preload is high priority (the module graph cannot run without it)`);
   }
-  assert.ok(!preloads.includes('/vendor/overpass-latin.woff2'), 'the UI font is not preloaded ahead of maplibre');
+  for (const href of ['/data/meta.json', '/data/sheets.json', '/vendor/overpass-latin.woff2']) {
+    assert.ok(!preloads.includes(href), `${href} is not preloaded ahead of maplibre`);
+  }
+  assert.match(link('/vendor/maplibre-gl.css'), /disabled/, 'maplibre css starts disabled, enabled when maplibre lands');
   assert.match(html, /window\.maplibreLoaded = new Promise/, 'the gate is defined in the head');
   assert.match(html, /e\.name\.endsWith\('\/vendor\/maplibre-gl\.mjs'\)/, 'the gate resolves on maplibre downloading');
-  assert.match(html, /maplibreLoaded\.then\(\(\) => \{[^}]*fonts-ready/, 'glyphs and the font class start at the gate');
+  assert.match(html, /window\.maplibreLoaded\.then\(\(\) => \{[^}]*fonts-ready/, 'the UI font class is added when maplibre lands');
   assert.match(html, /html\.fonts-ready body \{ font-family: Overpass/, 'the chrome is in Overpass only after the gate');
-  assert.match(html, /fetch\(path, \{ priority: 'low' \}\)/, 'the glyph fetches are low priority');
-  assert.match(html, /await \(window\.maplibreLoaded/, 'the opening-tile fetch awaits the gate');
+  assert(
+    (html.match(/fetch\(path, \{ priority: 'low' \}\)/g) || []).length >= 1,
+    'the glyph early fetch in the head is low priority',
+  );
+  // Tiles: main's packed early fetch (range reads after the poster) runs inside
+  // the same gate, so it cannot take link share ahead of maplibre either. Once
+  // past the gate they fetch at normal (default) priority — never low (which
+  // regressed Typical ready, qa/589-fix) and never ahead of the gate.
+  assert.match(html, /maplibreLoaded \?\? Promise\.resolve\(\)\)\.then\(\(\) => \{[\s\S]*?__pmtilesRange/, 'the packed tile warm-up runs inside the gate');
+  assert.match(html, /fetch\(url, \{ headers: \{ range \}, priority: 'default' \}\)/, 'the packed tile range fetch is normal priority, not low');
+  assert.match(html, /early\[path\] = fetch\(path, \{ priority: 'default' \}\)/, 'the loose tile fetch is normal priority, not low');
+  assert.match(html, /font-display: swap/, 'the UI font swaps in, it does not block');
+  assert.match(html, /import\('\/js\/loadlog\.js'\)/, 'loadlog loads dynamically after the gate, not as a head script');
+  assert.doesNotMatch(html, /<script type="module" src="\/js\/loadlog\.js">/, 'loadlog is not a parser-time script');
   assert.match(html, /fetch\(`\$\{site\}\/data\/programs\.json`, \{ priority: 'low' \}\)/, 'the shader warm-up fetch is low priority');
 });
 
