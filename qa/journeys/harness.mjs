@@ -769,13 +769,22 @@ async function main(argv = process.argv.slice(2)) {
       try {
         // Step-1 guard (prototype.mjs): fail loudly, never grade, when no
         // transit layer drew — blank bands mean build:data is missing.
-        const transitRendered = await page.evaluate(() => {
+        // Poll first: a slow first render (a busy CI runner, software GL) can
+        // take longer than the page's settle wait, and a single early sample
+        // would call a map that is still drawing blank. The gate itself is
+        // unchanged: if nothing draws within the timeout, it still fails.
+        const transitCount = () => page.evaluate(() => {
           const map = window.sheetsMap;
           if (!map) return 0;
           const ids = map.getStyle().layers.map((l) => l.id)
             .filter((id) => /^(route-|rail-|bus-|transit-|sheet-|line-|stop-)/.test(id) && map.getLayer(id));
           return ids.length ? map.queryRenderedFeatures({ layers: ids }).length : 0;
         }).catch(() => 0);
+        let transitRendered = await transitCount();
+        for (let waited = 0; transitRendered === 0 && waited < 30_000; waited += 1_000) {
+          await page.waitForTimeout(1_000);
+          transitRendered = await transitCount();
+        }
         assertTransitDrawn(transitRendered);
         await trace.step('open the map', {
           shot: 'open', note: `390x844, ${opts.theme}${id === 'C2' || opts.now ? ', real clock' : `, clock held at ${atSim.toISOString()}`}`,
