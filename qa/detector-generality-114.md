@@ -120,3 +120,37 @@ address-free run, not by a pointed pin. Until rows 1–9 are scored,
 closing #114 should cite this statement, not claim generality.
 
 No Claude/Codex used. No threshold loosened.
+
+## Per-class plant experiments (2026-12-15, mac-jobs 1430 + 1432)
+
+One seeded fault per class that lacked unpointed proof, added to the existing
+data plant run (`plantRun` in `qa/screen/lib/data-families.mjs`, the same
+harness as d08/d22–d24), each scored planted-vs-clean on the same whole-model
+run with no pointed pin. No new detector was built; no threshold loosened.
+Runs: job 1430 (plants ok, 183 s; 18 data pins found / 0 missed) and job 1432
+(plants ok, 184 s) after fixing the F2 victim selection. Principles applied,
+again: "Nothing a rider acts on is wrong" (1) — a letter or name that vanishes
+at one zoom is a rider-facing wrong; "Every label clearly belongs to one
+thing" (4).
+
+| Plant (class) | Detector (whole-model, unpointed) | Planted | Clean | Verdict |
+|---|---|---:|---:|---|
+| `letter-gone-from-a-drawing` (E) | `steady-presence` (number class) | 1 | 0 | **Caught** — E proven unpointed for a dropped letter |
+| `station-name-gone-from-a-drawing` (I) | `steady-presence` (name class, lettering plan) | 1 | 0 | **Caught at data level** — a name unstopped on one drawing; page placement (collision, cut, cover) still only pointed/screen-sampled |
+| `rail-colour-set-to-ground` (F2) | `colour-ground` | 1 | 0 | **Caught** — F2 proven unpointed for a rail line at its ground's colour (victim chosen among rails the clean run passes; first try 1/1 was the victim already flagged clean) |
+| `rail-end-hook` (A) | `shape-rail` | 3 | 0 | **Caught** as note-capped findings — detector fires unpointed; severity claim still capped |
+| `rail-stray-piece` (A) | `shape-rail` | 0 | 0 | **Missed**, twice (4-point piece, then a 10-point piece ~1 km off-track): no shape detector required-run catches a short floating rail piece. Genuine remaining gap in A |
+| `bus-middle-removed` (H5) | `shape-kept` | 14 | 14 | **Inconclusive as scored**: `shape-kept` already fires 14× on the clean drawing and the plant changed the count not at all; neither caught nor clean control |
+| `bus-closed-loop` (H6) | `shape-loop` | — | — | **Not scored**: no drawing was clean of `shape-loop` findings, so no honest control existed (the kind is retired as a fault and runs as a note) |
+| G hierarchy | — | — | — | **No detector exists** (0/4 proven stands). Planting a too-strong corridor is possible in the data, but nothing measures it; detector-build is a separate decision |
+| B3 knot-in-junction, B4 oversized hub mark | — | — | — | **No detector exists**; not planted, same reason |
+| J3/J4 framing generality | — | — | — | Not planted here: framing needs named-view/page context, not a data mutation |
+| K unanticipated | — | — | — | Cannot be planted by construction; stays sampled weekly look, as above |
+
+Revised clause accounting: unpointed proof now additionally covers E (dropped
+letter), F2 (rail at ground colour), A-hook, and I at the data level. Still
+unproven unpointed: A-stray (missed by the existing detector), H5/H6
+(inconclusive/not scoreable with current note-capped kinds), I placement on
+the page, J3/J4, G and B3/B4 (no detector), K (by design). Two early job
+failures (1427, 1428) were wiring bugs in the new plants (hex vs RGB arrays;
+missing relations config), fixed without touching any detector.
