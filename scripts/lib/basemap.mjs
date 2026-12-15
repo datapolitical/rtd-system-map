@@ -136,6 +136,14 @@ export function mergeNeeds(...maps) {
 export const tilePointOf = tilePoint;
 
 /**
+ * The place fields the bake below supplies at tile-cut time (#331 stage 1), so
+ * the committed pack need not hold them: `side` is read by the style's planned
+ * place layer, and `place_lon`/`place_lat` carry the planned centre beside it.
+ * The pack checks (publish-check, test/basemap-names) exempt these fields.
+ */
+export const BAKED_PLACE_FIELDS = ['place_lat', 'place_lon', 'side'];
+
+/**
  * Bakes the basenames plan (#331 stage 1) into one ground tile's place
  * features: each matched place gains `side` and its planned centre
  * (`place_lon`/`place_lat`, 6dp as the plan writes them). Joining is by

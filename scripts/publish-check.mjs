@@ -13,7 +13,7 @@ import { DRAWINGS } from '../public/js/sheets/style.js';
 import { tileZoomProblems, pmtilesProblems } from './lib/tile-zooms.mjs';
 import { dataCode, sheetsCode } from './lib/fingerprint.mjs';
 import { drawingFingerprint } from './sheets.mjs';
-import { groundNeeds, readPack } from './lib/basemap.mjs';
+import { BAKED_PLACE_FIELDS, groundNeeds, readPack } from './lib/basemap.mjs';
 import { sketch } from './sketch.mjs';
 import { tilesForBounds, TILES } from '../live/src/graphql.mjs';
 
@@ -97,7 +97,8 @@ const pack = await readPack();
 if (!pack) problems.push('basemap/ has no ground tiles: run `npm run build:basemap` and commit basemap/');
 else {
   for (const [layer, fields] of Object.entries(groundNeeds())) {
-    const missing = fields.filter((f) => !pack.layers?.[layer]?.includes(f));
+    // The basenames bake supplies the planned place fields at tile-cut time (#331).
+    const missing = fields.filter((f) => !pack.layers?.[layer]?.includes(f) && !(layer === 'place' && BAKED_PLACE_FIELDS.includes(f)));
     if (!pack.layers?.[layer] || missing.length) problems.push(`the style reads the ground's ${layer}${missing.length ? ` (${missing.join(', ')})` : ''}, which basemap/ left out: run \`npm run build:basemap\` and commit basemap/`);
   }
   const shows = html.match(/<div id="poster"[^>]*\sdata-ground="([^"]*)"/)?.[1];

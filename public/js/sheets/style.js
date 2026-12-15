@@ -868,18 +868,35 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const area = ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]];
     const areaDrawing = !classes.includes('city');
     const major = ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'rank'], 99], PLACE_MAJOR_RANK]];
-    layers.push({ id: `place-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
-      filter: ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', ['in', ['upcase', ['get', 'name']], ['literal', named]]],
+    const placeFilter = ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', ['in', ['upcase', ['get', 'name']], ['literal', named]]],
         ['!', ['in', 'historic district', ['downcase', ['get', 'name']]]],
         // The whole district names its own towns, not the next county's (#152): district is from sheets.json.
-        ...(sheet.whole && district ? [['within', district]] : [])],
-      layout: { 'text-field': ['case', area, ['get', 'name'], ['upcase', ['get', 'name']]], 'text-font': ['case', major, ['literal', FONT.semibold], ['literal', FONT.medium]],
+        ...(sheet.whole && district ? [['within', district]] : [])];
+    const placeLayout = { 'text-field': ['case', area, ['get', 'name'], ['upcase', ['get', 'name']]], 'text-font': ['case', major, ['literal', FONT.semibold], ['literal', FONT.medium]],
         'text-size': ['case', major, sample(PLACE_SIZE, sizing) + 2, sample(PLACE_SIZE, sizing)], 'text-letter-spacing': ['case', major, 0.26, area, sample(AREA_SPACING, sizing), 0.22], 'text-padding': 4, 'text-max-width': ['case', area, AREA_MAX_WIDTH, 8],
-        // On the whole district Denver and Aurora sit among the lines: there a name may stand to a side of its point.
-        // An area name may do the same near a sheet edge, so a spread name is moved rather than cut off.
-        ...(sheet.whole ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.9 } : areaDrawing ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.4 } : { 'text-anchor': 'center' }),
-        'symbol-sort-key': ['+', ['*', 100, ['index-of', ['get', 'class'], ['literal', classes]]], ['to-number', ['get', 'rank'], 99]] },
-      paint: { 'text-color': ['case', major, c.city, c.place], 'text-halo-color': c.ground, 'text-halo-width': 2.2, 'text-halo-blur': 0.4 } });
+        'symbol-sort-key': ['+', ['*', 100, ['index-of', ['get', 'class'], ['literal', classes]]], ['to-number', ['get', 'rank'], 99]] };
+    const placePaint = { 'text-color': ['case', major, c.city, c.place], 'text-halo-color': c.ground, 'text-halo-width': 2.2, 'text-halo-blur': 0.4 };
+    const placeAnchor = (sheet.whole ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.9 }
+      : areaDrawing ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.4 } : { 'text-anchor': 'center' });
+    // A place whose side the basenames plan baked into its tile (#331 stage 1, PR770) and
+    // which is not the centre stands at that one planned side, from the plan, before the
+    // fallback below — the hall-anchor pattern (#762). Everything else keeps today's
+    // drawing exactly: a baked `center` (every planned place today) stays on the fallback,
+    // so its variable anchor on the whole-district and area drawings, or its centred
+    // anchor closer in, is unchanged until the plan records a side. The baked centre
+    // (`place_lon`/`place_lat`) is not read here: the label point is the tile geometry,
+    // and a side is only planned from that point, so no name moves on this change.
+    const plannedSide = ['all', ['has', 'side'], ['!=', ['get', 'side'], 'center']];
+    layers.push({ id: `place-${n}-planned`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
+      filter: ['all', placeFilter, plannedSide],
+      layout: { ...placeLayout, 'text-anchor': ['get', 'side'] },
+      paint: placePaint });
+    // On the whole district Denver and Aurora sit among the lines: there a name may stand to a side of its point.
+    // An area name may do the same near a sheet edge, so a spread name is moved rather than cut off.
+    layers.push({ id: `place-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
+      filter: ['all', placeFilter, ['any', ['!', ['has', 'side']], ['==', ['get', 'side'], 'center']]],
+      layout: { ...placeLayout, ...placeAnchor },
+      paint: placePaint });
     layer('keep-off-bus', 'symbol', { filter: kind('bus', ['in', rc, ['literal', ['c15', 'c10', 'c5', 'c3']]]), ...unseen });
     // Repeated along them: the express's slanted shield with its name from RTD's data (`shield`), and the
     // airport buses' small plane, pointing along the line. Above keep-off-bus so they are placed first and
