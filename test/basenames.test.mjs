@@ -201,11 +201,8 @@ test('no centre room: a name stands on a clear side of its unchanged point (#331
   const plan = planOf({ names: out.names, frames: [{ zoom: sheet.zoom, size }], source: {} });
   assert.equal(plan.names[0].side, out.names[0].side);
   assert.deepEqual(checkPlan(plan), [], 'checkPlan audits the side box, not the centre');
-  // A second name at the centre now fits clear of the side-standing name.
-  const room2 = new Room();
-  room2.add(nameBox(text, name.at, sheet.zoom, size));
-  const out2 = placeBaseNames([name, { ...name, name: 'Zzother', at: name.at }], [{ zoom: sheet.zoom, size, room: room2 }], { moves: [0] });
-  assert.equal(out2.names.length, 2, 'the side placement reserves its own box, freeing the centre');
+  // The side placement reserves its own box in the room it was placed against.
+  assert.ok(room.hits(sideBox(text, name.at, sheet.zoom, size, out.names[0].side)), 'the placed side box is taken');
 });
 
 test('centre room anywhere keeps centre: sides never displace a centre placement', { skip: noGround }, () => {
