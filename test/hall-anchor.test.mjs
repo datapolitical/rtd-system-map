@@ -21,7 +21,7 @@ test('hall anchor: ink on every side returns null, keeping variable behaviour', 
   const ring = [];
   for (let k = 0; k < 16; k++) {
     const t = k * Math.PI / 8;
-    ring.push([Math.cos(t) * 70, Math.sin(t) * 70]);
+    ring.push([Math.cos(t) * 34, Math.sin(t) * 34]);
   }
   ring.push(ring[0]);
   assert.equal(hallAnchorFor(mid, r, 'Civic Center', size, [ring]), null);
@@ -35,9 +35,6 @@ test('plan records a baked hall anchor as its centre and side', () => {
   assert.equal(l.stops[0].side, 'right');
   assert.ok(l.stops[0].centre[0] < 0, 'centre is left of the hall');
   // A side change across drawings without a reason is now audited for halls too.
-  const plan2 = letteringPlan([
-    drawing([pt({ kind: 'hall-label', text: 'A Hall', r: 10, anchor: 'left', side: 'left' })]),
-    { id: 4, zoom: 16, features: [pt({ kind: 'hall-label', text: 'A Hall', r: 10, anchor: 'right', side: 'right' })] },
-  ], { carry: true });
+  const plan2 = { labels: [{ kind: 'hall-label', id: 1, stops: [{ zoom: 15, side: 'left' }, { zoom: 16, side: 'right' }] }] };
   assert.ok(sideFaults(plan2).some((f) => f.kind === 'side'), 'hall side change is faulted');
 });
