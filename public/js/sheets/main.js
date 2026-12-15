@@ -1,6 +1,6 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '../../vendor/maplibre-gl.mjs';
-import { wholeFit, roomFrom } from './fit.js';
+import { wholeFit, roomFrom, latShift } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
 import { routeEndFeatures, routeEndRoom } from './route-ends.js';
 import { clearPoint } from './view.js';
@@ -123,7 +123,12 @@ const start = clampZoom(asked?.zoom ?? OPENING_ZOOM);
 const initialDrawing = drawingAt(start);
 let routeLines = asked?.pick?.mode === 'bus';
 let openingZoom = !asked;
-const home = hub ? [hub[0], hub[1] - 0.035] : [(west + east) / 2, (south + north) / 2];
+// The opening view sits below the search bar, not under it (#114 19): the bar's height in
+// ground, at the opening zoom, moves the centre north so the N line's end and letter show.
+const topBar = () => (document.querySelector('#finder .bar')?.getBoundingClientRect().bottom ?? 0) + 4;
+const home = hub
+  ? [hub[0], hub[1] - 0.035 + latShift(topBar(), hub[1], OPENING_ZOOM)]
+  : [(west + east) / 2, (south + north) / 2];
 
 // The glyphs and tiles of the opening view, fetched by the page's head (index.html, early) as it
 // loads, are handed to the map here, so the first drawing doesn't wait for requests the map makes
