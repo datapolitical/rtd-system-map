@@ -1,13 +1,13 @@
 // #242 area-lettering visual pass: captures of neighbourhood/district names on the
 // continuous sheet map, 390x844 phone, light and dark, at the drawings that letter
-// areas (z12 spacing 0.22, z14 0.5, z16 0.65). Each area's drawn point is found once
-// at z12 (where all are in view), then the camera flies to it at each zoom and
-// screenshots it. It records what placed at that point: text, class, the layout
-// expressions the layer carries, and the expected spacing for the zoom. Nothing
-// rendered at the name's point means a collision hid it. PHASE names the output
-// folder so before/after runs (the caller swaps style.js or checks out an older
-// commit) sit side by side.
-// Run: PORT=8788 PHASE=before node qa/242-area-names/capture.mjs
+// areas (z14 spacing 0.5, z15 between, z16 0.65; areas are only drawn from sizing
+// 2.5, so z12 shows none). Each area's point comes from the loaded ground tiles'
+// place source features (querySourceFeatures, so a name need not be in view yet),
+// then the camera flies there at each zoom and screenshots it. It records what
+// placed at that point: the layer, its class, and the layout expressions it carries.
+// Nothing rendered at the name's point means a collision hid it. PHASE names the
+// output folder so before/after runs sit side by side.
+// Run: PORT=8788 PHASE=after node qa/242-area-names/capture.mjs
 import { chromium, devices } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -16,8 +16,8 @@ import { AREA_SPACING, AREA_MAX_WIDTH, sample } from '../../public/js/sheets/sty
 const base = (process.env.BASE || `http://127.0.0.1:${process.env.PORT || 8788}`).replace(/\/$/, '');
 const out = new URL('.', import.meta.url).pathname;
 const phase = process.env.PHASE || 'after';
-const AREAS = ['Downtown', 'Sunnyside', 'Five Points', 'Baker'];
-const ZOOMS = [12, 14, 16];
+const AREAS = ['Downtown', 'Sunnyside', 'Five Points', 'Baker', 'Highland', 'Capitol Hill'];
+const ZOOMS = [14, 15, 16];
 
 await mkdir(path.join(out, phase), { recursive: true });
 const phone = { ...devices['iPhone 14'] };
@@ -28,20 +28,21 @@ const settled = (page) => page.waitForFunction(() => {
   return window.sheetsReady && m && !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded();
 }, null, { timeout: 120_000 });
 
-// Every named place drawn in the viewport, once per name, with its drawn point.
-const placesInView = (page) => page.evaluate(() => {
+// Named place features in the loaded ground tiles, with their points. Source
+// features include names not currently rendered (collision only affects drawing).
+const sourcePlaces = (page) => page.evaluate(() => {
   const m = window.sheetsMap;
-  const layers = m.getStyle().layers.filter((l) => /^place-/.test(l.id) && !m.getLayer(l.id).isHidden(m.getZoom())).map((l) => l.id);
-  const feats = layers.flatMap((id) => m.queryRenderedFeatures({ layers: [id] }).map((f) => ({
-    layer: id, name: f.properties.name, cls: f.properties.class,
-    x: f.geometry?.coordinates?.[0], y: f.geometry?.coordinates?.[1],
-  }))).filter((f) => f.name);
-  const seen = new Map();
-  for (const f of feats) if (!seen.has(f.name)) seen.set(f.name, f);
-  return [...seen.values()];
+  const feats = m.querySourceFeatures('ground', { sourceLayer: 'place' });
+  const out = {};
+  for (const f of feats) {
+    const p = f.properties || {};
+    const c = f.geometry?.type === 'Point' ? f.geometry.coordinates : null;
+    if (p.name && c && !out[p.name]) out[p.name] = { lon: c[0], lat: c[1], cls: p.class };
+  }
+  return out;
 });
 
-// What the place layers draw for this name at the current view, and their layout.
+// What the place layers draw for this name in the current view, and their layout.
 const drawnAs = (page, name) => page.evaluate((name) => {
   const m = window.sheetsMap;
   const res = {};
@@ -63,24 +64,30 @@ for (const theme of ['light', 'dark']) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem('live', 'off'));
-  await page.goto(`${base}/?theme=${theme}#12/39.7392/-104.9903`, { waitUntil: 'domcontentloaded' });
+  // Start at z14 downtown, where every area is drawn, then gather names from a
+  // few views across the central city (querySourceFeatures sees loaded tiles only).
+  await page.goto(`${base}/?theme=${theme}#14/39.7392/-104.9903`, { waitUntil: 'domcontentloaded' });
   await settled(page).catch(() => {});
-  // Where each area's point is, found once where all are in view.
-  const points = {};
-  for (const f of await placesInView(page).catch(() => [])) points[f.name] = { lon: f.x, lat: f.y };
+  const places = {};
+  for (const [lat, lon] of [[39.7392, -104.9903], [39.78, -104.99], [39.70, -105.0], [39.74, -105.05], [39.74, -104.93]]) {
+    await page.evaluate(({ lat, lon }) => window.sheetsMap.jumpTo({ center: [lon, lat], zoom: 14 }), { lat, lon });
+    await settled(page).catch(() => {});
+    Object.assign(places, await sourcePlaces(page).catch(() => ({})));
+  }
+  console.log('source place names found:', Object.keys(places).length, AREAS.filter((a) => places[a]).join(', '));
   for (const zoom of ZOOMS) {
     for (const area of AREAS) {
-      const pt = points[area];
+      const pt = places[area];
       const file = `${area.replace(/\s+/g, '-')}-z${zoom}-${theme}.png`;
-      if (!pt) { results.push({ theme, zoom, area, placed: false, why: 'name not drawn at z12' }); continue; }
+      if (!pt) { results.push({ theme, zoom, area, placed: false, why: 'name not in the source tiles' }); continue; }
       await page.evaluate(({ lon, lat, zoom }) => window.sheetsMap.jumpTo({ center: [lon, lat], zoom }), { ...pt, zoom });
       await settled(page).catch(() => {});
       await page.waitForTimeout(900);
       const drawn = await drawnAs(page, area).catch(() => ({}));
       await page.screenshot({ path: path.join(out, phase, file) });
       const placed = Object.keys(drawn).length > 0;
-      results.push({ theme, zoom, area, placed, file, expectedSpacing: sample(AREA_SPACING, zoom), maxWidth: AREA_MAX_WIDTH, drawn });
-      console.log(file, placed ? 'placed' : 'NOT placed (collision?)');
+      results.push({ theme, zoom, area, placed, file, point: pt, expectedSpacing: sample(AREA_SPACING, zoom), maxWidth: AREA_MAX_WIDTH, drawn });
+      console.log(file, placed ? `placed ${Object.keys(drawn).join(',')}` : 'NOT placed (collision?)');
     }
   }
   console.log(theme, 'pageerrors:', errors.slice(0, 5), 'count', errors.length);
