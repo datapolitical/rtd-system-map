@@ -22,6 +22,16 @@ the bus-list and station-name bases, same ±0.5 zoom pattern: outgoing opacity
 A pre-existing opacity on the layer is multiplied, not replaced. No build
 change, no other layer kind touched. Non-continuous style unchanged.
 
+The first own-build captures (job 1452) were pixel-identical to the before
+captures: the drawing handoff (`drawing-handoff.js`) gates every non-active
+drawing's layers to `minzoom 24`, so no fading layer of a neighbouring
+drawing ever renders (this also meant PR #806's letter fade was inert in the
+live map). `show()` now keeps a neighbouring drawing's fading layers
+(`fadesAtEdge`) at their style gates inside the ±0.5 window around the shared
+edge — MapLibre hides them outside it — and the handoff requests the
+neighbour's tiles inside the window. All other layers stay gated to the one
+active drawing, as before.
+
 ## Principles
 
 - 4: "Every label clearly belongs to one thing. A label that can't be tied to

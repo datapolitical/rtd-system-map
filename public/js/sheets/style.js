@@ -101,9 +101,12 @@ export const LETTER_FADE = 0.5;
  * lists and station names likewise) instead of popping at full size in the new band. */
 const FADE_BASES = new Set(['letter', 'letter-chip', 'bus-number', 'bus-stack', 'picked-number', 'picked-stack',
   'bus-number-homeless', 'bus-stack-homeless', 'name', 'hall-label', 'hall-label-var']);
+/** Whether a layer crossfades at a drawing edge (#331), by its id before the drawing number.
+ * The drawing handoff (drawing-handoff.js) uses this to let a neighbouring drawing's fading
+ * layers show during the fade window; every other layer stays gated to its own drawing. */
+export const fadesAtEdge = (id) => FADE_BASES.has(id.slice(0, id.lastIndexOf('-')));
 export function fadeLetterLayer(layer, drawing, prev, next) {
-  const base = layer.id.slice(0, layer.id.lastIndexOf('-'));
-  if (!FADE_BASES.has(base)) return layer;
+  if (!fadesAtEdge(layer.id)) return layer;
   const parts = [];
   if (prev) parts.push(zoomCurve([[drawing.zoom - LETTER_FADE, 0], [drawing.zoom + LETTER_FADE, 1]]));
   if (next) parts.push(zoomCurve([[next.zoom - LETTER_FADE, 1], [next.zoom + LETTER_FADE, 0]]));

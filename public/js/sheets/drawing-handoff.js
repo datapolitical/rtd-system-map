@@ -1,7 +1,7 @@
 // Stage the incoming drawing in MapLibre's own tile managers. The worker can
 // prepare its lines and labels early. The renderer and symbol placement use
 // one drawing at a time, even when the camera has crossed its nominal band.
-import { DRAWINGS, drawingAt } from './style.js';
+import { DRAWINGS, LETTER_FADE, drawingAt, fadesAtEdge } from './style.js';
 
 export const drawingId = ({ metadata }) => metadata?.['rtd:drawing'];
 
@@ -55,14 +55,24 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   let layers = new Map();
   let hidden = new Set();
 
-  function show(drawing) {
+  // The style's own gates for each layer, captured before show() rewrites them: a neighbouring
+  // drawing's fading layers (#331) keep theirs, so MapLibre itself shows them only inside the
+  // ±LETTER_FADE window around the shared edge and hides them outside it.
+  const gates = new Map();
+  function show(drawing, zoom = null) {
     active = drawing;
     hidden = new Set();
+    const index = DRAWINGS.indexOf(drawing);
     for (const [id, group] of layers) {
       const visible = id === active.id;
+      const neighbour = Math.abs(DRAWINGS.findIndex((d) => d.id === id) - index) === 1;
       for (const layer of group) {
-        layer.minzoom = visible ? 0 : 24;
-        if (!visible) hidden.add(layer.id);
+        const gate = gates.get(layer);
+        const fading = !visible && neighbour && zoom !== null && gate && fadesAtEdge(layer.id)
+          && zoom >= gate.minzoom && zoom < gate.maxzoom;
+        if (visible) { layer.minzoom = 0; layer.maxzoom = 24; }
+        else if (fading) { layer.minzoom = gate.minzoom; layer.maxzoom = gate.maxzoom; }
+        else { layer.minzoom = 24; layer.maxzoom = 24; if (!hidden.has(layer.id)) hidden.add(layer.id); }
       }
     }
   }
@@ -76,6 +86,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       if (!layers.has(drawing)) layers.set(drawing, []);
       const group = layers.get(drawing);
       if (group.includes(layer)) continue;
+      if (!gates.has(layer)) gates.set(layer, { minzoom: layer.minzoom ?? 0, maxzoom: layer.maxzoom ?? 24 });
       // Only the live layer's gate changes. Keep the worker's wide range
       // when MapLibre serializes layers again (for example, on a route pick).
       const serialize = layer.serialize.bind(layer);
@@ -122,6 +133,17 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     style._updateSources = (camera, coordinates) => {
       const target = drawingAt(camera.zoom);
       const needed = new Set([active, target]);
+      // Inside a drawing edge's fade window (#331) the neighbouring drawing's fading layers
+      // show beside the active drawing's, so its tiles must load too, on both sides of the edge.
+      const atEdge = DRAWINGS.some((d) => Math.abs(camera.zoom - d.zoom) < LETTER_FADE
+        && (needed.has(d) || needed.has(DRAWINGS[DRAWINGS.indexOf(d) - 1])));
+      if (atEdge) {
+        for (const d of DRAWINGS) if (Math.abs(camera.zoom - d.zoom) < LETTER_FADE) {
+          needed.add(d);
+          const prev = DRAWINGS[DRAWINGS.indexOf(d) - 1];
+          if (prev) needed.add(prev);
+        }
+      }
       // The district's names can leave the viewport on a fast cold zoom.
       // Its first local drawing is required fallback coverage, not speculation.
       if (active.whole) needed.add(DRAWINGS[1]);
@@ -141,10 +163,16 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
 
       const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
         coversViewport(managers[`sheet-${id}`]) && (!routes || coversViewport(managers[`routes-${id}`]));
-      if (target === active && covered(active)) return;
+      if (target === active && covered(active)) {
+        // No switch to make, but entering the fade window must unhide the neighbour's
+        // fading layers (and leaving it must hide them again); their own gates then
+        // track the exact zoom. Outside the window this is a no-op re-gate.
+        if (atEdge) show(active, camera.zoom);
+        return;
+      }
       const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom);
       const best = eligible.sort((a, b) => b.zoom - a.zoom).find(covered);
-      if (best && (best === target || best.zoom > active.zoom || !covered(active))) show(best);
+      if (best && (best === target || best.zoom > active.zoom || !covered(active))) show(best, camera.zoom);
     };
   });
 
