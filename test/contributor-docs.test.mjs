@@ -61,6 +61,17 @@ test('phase 1: CONTRIBUTING gives the first-change path and the deploy rule', ()
   assert.match(read('README.md'), /\[CONTRIBUTING\.md\]\(CONTRIBUTING\.md\)/);
 });
 
+test('phase 5: the Node version the docs name is pinned for a fresh clone', () => {
+  // README.md and CONTRIBUTING.md both say "You need Node 22", but nothing in
+  // a fresh clone said so until a command failed cryptically on another major.
+  assert.ok(exists('.nvmrc'),
+    '.nvmrc is missing: a newcomer on the wrong Node gets no hint');
+  assert.match(read('.nvmrc'), /^22\b/m, '.nvmrc does not pin Node 22');
+  const pkg = JSON.parse(read('package.json'));
+  assert.match(String(pkg.engines?.node ?? ''), /22/,
+    'package.json engines does not name Node 22, so npm never warns');
+});
+
 test('phase 3: shared rules are marked as shared, agent setup as the maintainer\'s', () => {
   for (const p of ['CLAUDE.md', 'DESIGN.md']) {
     assert.match(read(p).slice(0, 2000), /outside contributor/i,

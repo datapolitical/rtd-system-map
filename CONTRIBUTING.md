@@ -29,7 +29,8 @@ change, but don't commit what it makes.
 
 ## Your first change
 
-You need Node 22 and git. Wrangler and Playwright come with `npm install`.
+You need Node 22 and git (`.nvmrc` pins Node 22 for nvm/fnm users).
+Wrangler and Playwright come with `npm install`.
 
 ```sh
 npm install                      # also copies MapLibre and the font into public/vendor/
