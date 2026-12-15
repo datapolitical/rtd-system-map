@@ -304,3 +304,16 @@ test('a divided road whose carriageways are drawn at different spacing is still 
   assert.ok(dist(c[0], c.at(-1)) / KM > 1, 'one line end to end, not a loop back to its start');
   assert.ok(Math.abs(km(far[0]) - 2) < 0.1, `${km(far[0]).toFixed(2)} km: one 2 km line, not a loop of two`);
 });
+
+test('a width holds for a few blocks: a short run takes its neighbour\'s class (#82, CLASS_MIN)', () => {
+  // One street, one route, in two stretches: a 40 m stretch where a trip at the
+  // window's edge tips it a class quieter, then a kilometre at the true rate.
+  // The 40 m is under CLASS_MIN and one class away, so it takes the long one.
+  const out = streets([
+    route('7', [[0, 0], [0.04, 0]], 30), // every 16-30: c30
+    route('7', [[0.04, 0], [1, 0]], 15), // every 11-15: c15
+  ]);
+  const seven = out.filter((f) => f.properties.routes === '7');
+  assert.equal(new Set(seven.map((f) => f.properties.cls)).size, 1, `flickers: ${seven.map((f) => f.properties.cls).join(',')}`);
+  assert.equal(seven[0].properties.cls, 'c15');
+});
