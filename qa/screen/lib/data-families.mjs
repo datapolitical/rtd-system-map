@@ -422,7 +422,7 @@ export async function plantRun() {
     if (rails.length) {
       const victim = rails[0];
       const groundHex = toHex(d.ground);
-      const go = (lines) => colourGround({ theme: 'light', drawings: [{ drawing: '2', lines: lines.map((l) => ({ id: l.id, rail: l.cls === 'rail', color: toHex(l.color), casing: l.casing ? toHex(l.casing) : null, width: 2, alpha: l.opacity ?? 1 })), marks: [], grounds: [{ role: 'map', hex: groundHex }] }] }).findings.map((f) => ({ ...f, family: 'plants' }));
+      const go = (lines) => colourGround({ theme: 'light', drawings: [{ drawing: '2', lines: lines.map((l) => ({ id: l.id, rail: l.cls === 'rail', color: l.color, casing: l.casing ?? null, width: 2, alpha: l.opacity ?? 1 })), marks: [], grounds: [{ role: 'map', hex: groundHex }] }] }).findings.map((f) => ({ ...f, family: 'plants' }));
       const plantedLines = d.lines.map((l) => (l === victim ? { ...l, color: d.ground, casing: null } : l));
       out['rail-colour-set-to-ground'] = { planted: go(plantedLines).filter((f) => String(f.target).startsWith(`${victim.id}~`)), clean: go(d.lines).filter((f) => String(f.target).startsWith(`${victim.id}~`)) };
     }
