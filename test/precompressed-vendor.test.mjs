@@ -122,7 +122,7 @@ test('the identity body weak ETag (W/"<hash>") does not revalidate as the brotli
   const { response, nextCalled } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding: 'br' });
   const brEtag = response.headers.get('etag');
   assert.ok(brEtag && !brEtag.startsWith('W/'), `variant etag is strong: ${brEtag}`);
-  const identityEtag = `W/${brEtag.replace(/-br$/, '')}`;
+  const identityEtag = `W/${brEtag.replace(/-br"$/, '"')}`;
   const again = await onRequest({
     request: new Request('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { headers: { 'accept-encoding': 'br', 'if-none-match': identityEtag } }),
     env: { ASSETS: { fetch: async () => new Response(await readFile(new URL(`../public${brAsset}`, import.meta.url)), { status: 200, headers: { etag: '"vendor-br"' } }) } },
