@@ -1,0 +1,364 @@
+{
+  "phase": "after",
+  "base": "http://127.0.0.1:8788",
+  "results": [
+    {
+      "theme": "light",
+      "target": "South Platte River",
+      "zoom": 15,
+      "placed": true,
+      "file": "South-Platte-River-z15-light.png",
+      "settleMs": 343,
+      "camera": {
+        "zoom": 15,
+        "counts": {
+          "water-name-2": 0,
+          "water-lake-2": 0,
+          "water-name-2.5": 0,
+          "water-lake-2.5": 0,
+          "water-name-3": 0,
+          "water-lake-3": 0,
+          "water-name-3.5": 1,
+          "water-lake-3.5": 0,
+          "water-name-4": 0,
+          "water-lake-4": 0
+        }
+      },
+      "source": {
+        "layer": "waterway",
+        "cls": "river",
+        "len": 0.02374,
+        "at": [
+          -104.99690651893616,
+          39.762531613505104
+        ]
+      },
+      "drawn": {
+        "water-name-3.5": {
+          "count": 1,
+          "font": "[\"Overpass Italic\"]",
+          "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],15,10.5,16,11]",
+          "spacing": "450",
+          "placement": "\"line\"",
+          "letterSpacing": "0.08"
+        }
+      },
+      "expected": {
+        "size": 10.5,
+        "spacing": 450,
+        "letterSpacing": 0.08
+      }
+    },
+    {
+      "theme": "light",
+      "target": "Cherry Creek",
+      "zoom": 15,
+      "placed": true,
+      "file": "Cherry-Creek-z15-light.png",
+      "settleMs": 135,
+      "camera": {
+        "zoom": 15,
+        "counts": {
+          "water-name-2": 0,
+          "water-lake-2": 0,
+          "water-name-2.5": 0,
+          "water-lake-2.5": 0,
+          "water-name-3": 0,
+          "water-lake-3": 0,
+          "water-name-3.5": 1,
+          "water-lake-3.5": 0,
+          "water-name-4": 0,
+          "water-lake-4": 0
+        }
+      },
+      "source": {
+        "layer": "waterway",
+        "cls": "river",
+        "len": 0.02181,
+        "at": [
+          -104.99444425106049,
+          39.73455941751027
+        ]
+      },
+      "drawn": {
+        "water-name-3.5": {
+          "count": 1,
+          "font": "[\"Overpass Italic\"]",
+          "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],15,10.5,16,11]",
+          "spacing": "450",
+          "placement": "\"line\"",
+          "letterSpacing": "0.08"
+        }
+      },
+      "expected": {
+        "size": 10.5,
+        "spacing": 450,
+        "letterSpacing": 0.08
+      }
+    },
+    {
+      "theme": "light",
+      "target": "Cherry Creek Reservoir",
+      "zoom": 15,
+      "placed": true,
+      "file": "Cherry-Creek-Reservoir-z15-light.png",
+      "settleMs": 100,
+      "camera": {
+        "zoom": 15,
+        "counts": {
+          "water-name-2": 0,
+          "water-lake-2": 0,
+          "water-name-2.5": 0,
+          "water-lake-2.5": 0,
+          "water-name-3": 0,
+          "water-lake-3": 0,
+          "water-name-3.5": 0,
+          "water-lake-3.5": 1,
+          "water-name-4": 0,
+          "water-lake-4": 0
+        }
+      },
+      "source": {
+        "layer": "water_name",
+        "cls": "lake",
+        "len": 0.02495,
+        "at": [
+          -104.85832750797272,
+          39.64130147654453
+        ]
+      },
+      "drawn": {
+        "water-lake-3.5": {
+          "count": 1,
+          "font": "[\"Overpass Italic\"]",
+          "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],15,10.5,16,11]",
+          "spacing": "450",
+          "placement": "\"line\"",
+          "letterSpacing": "0.08"
+        }
+      },
+      "expected": {
+        "size": 10.5,
+        "spacing": 450,
+        "letterSpacing": 0.08
+      }
+    },
+    {
+      "theme": "light",
+      "target": "Sloan's Lake",
+      "zoom": 15,
+      "placed": false,
+      "file": "Sloan-s-Lake-z15-light.png",
+      "settleMs": 91,
+      "camera": {
+        "zoom": 15,
+        "counts": {
+          "water-name-2": 0,
+          "water-lake-2": 0,
+          "water-name-2.5": 0,
+          "water-lake-2.5": 0,
+          "water-name-3": 0,
+          "water-lake-3": 0,
+          "water-name-3.5": 0,
+          "water-lake-3.5": 0,
+          "water-name-4": 0,
+          "water-lake-4": 0
+        }
+      },
+      "source": {
+        "layer": "water_name",
+        "cls": "lake",
+        "len": 0,
+        "at": [
+          -105.04808306694031,
+          39.748340711046666
+        ]
+      },
+      "drawn": {},
+      "expected": {
+        "size": 10.5,
+        "spacing": 450,
+        "letterSpacing": 0.08
+      }
+    },
+    {
+      "theme": "dark",
+      "target": "South Platte River",
+      "zoom": 15,
+      "placed": true,
+      "file": "South-Platte-River-z15-dark.png",
+      "settleMs": 308,
+      "camera": {
+        "zoom": 15,
+        "counts": {
+          "water-name-2": 0,
+          "water-lake-2": 0,
+          "water-name-2.5": 0,
+          "water-lake-2.5": 0,
+          "water-name-3": 0,
+          "water-lake-3": 0,
+          "water-name-3.5": 1,
+          "water-lake-3.5": 0,
+          "water-name-4": 0,
+          "water-lake-4": 0
+        }
+      },
+      "source": {
+        "layer": "waterway",
+        "cls": "river",
+        "len": 0.02374,
+        "at": [
+          -104.99690651893616,
+          39.762531613505104
+        ]
+      },
+      "drawn": {
+        "water-name-3.5": {
+          "count": 1,
+          "font": "[\"Overpass Italic\"]",
+          "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],15,10.5,16,11]",
+          "spacing": "450",
+          "placement": "\"line\"",
+          "letterSpacing": "0.08"
+        }
+      },
+      "expected": {
+        "size": 10.5,
+        "spacing": 450,
+        "letterSpacing": 0.08
+      }
+    },
+    {
+      "theme": "dark",
+      "target": "Cherry Creek",
+      "zoom": 15,
+      "placed": true,
+      "file": "Cherry-Creek-z15-dark.png",
+      "settleMs": 141,
+      "camera": {
+        "zoom": 15,
+        "counts": {
+          "water-name-2": 0,
+          "water-lake-2": 0,
+          "water-name-2.5": 0,
+          "water-lake-2.5": 0,
+          "water-name-3": 0,
+          "water-lake-3": 0,
+          "water-name-3.5": 1,
+          "water-lake-3.5": 0,
+          "water-name-4": 0,
+          "water-lake-4": 0
+        }
+      },
+      "source": {
+        "layer": "waterway",
+        "cls": "river",
+        "len": 0.02181,
+        "at": [
+          -104.99444425106049,
+          39.73455941751027
+        ]
+      },
+      "drawn": {
+        "water-name-3.5": {
+          "count": 1,
+          "font": "[\"Overpass Italic\"]",
+          "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],15,10.5,16,11]",
+          "spacing": "450",
+          "placement": "\"line\"",
+          "letterSpacing": "0.08"
+        }
+      },
+      "expected": {
+        "size": 10.5,
+        "spacing": 450,
+        "letterSpacing": 0.08
+      }
+    },
+    {
+      "theme": "dark",
+      "target": "Cherry Creek Reservoir",
+      "zoom": 15,
+      "placed": true,
+      "file": "Cherry-Creek-Reservoir-z15-dark.png",
+      "settleMs": 118,
+      "camera": {
+        "zoom": 15,
+        "counts": {
+          "water-name-2": 0,
+          "water-lake-2": 0,
+          "water-name-2.5": 0,
+          "water-lake-2.5": 0,
+          "water-name-3": 0,
+          "water-lake-3": 0,
+          "water-name-3.5": 0,
+          "water-lake-3.5": 1,
+          "water-name-4": 0,
+          "water-lake-4": 0
+        }
+      },
+      "source": {
+        "layer": "water_name",
+        "cls": "lake",
+        "len": 0.02495,
+        "at": [
+          -104.85832750797272,
+          39.64130147654453
+        ]
+      },
+      "drawn": {
+        "water-lake-3.5": {
+          "count": 1,
+          "font": "[\"Overpass Italic\"]",
+          "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],15,10.5,16,11]",
+          "spacing": "450",
+          "placement": "\"line\"",
+          "letterSpacing": "0.08"
+        }
+      },
+      "expected": {
+        "size": 10.5,
+        "spacing": 450,
+        "letterSpacing": 0.08
+      }
+    },
+    {
+      "theme": "dark",
+      "target": "Sloan's Lake",
+      "zoom": 15,
+      "placed": false,
+      "file": "Sloan-s-Lake-z15-dark.png",
+      "settleMs": 82,
+      "camera": {
+        "zoom": 15,
+        "counts": {
+          "water-name-2": 0,
+          "water-lake-2": 0,
+          "water-name-2.5": 0,
+          "water-lake-2.5": 0,
+          "water-name-3": 0,
+          "water-lake-3": 0,
+          "water-name-3.5": 0,
+          "water-lake-3.5": 0,
+          "water-name-4": 0,
+          "water-lake-4": 0
+        }
+      },
+      "source": {
+        "layer": "water_name",
+        "cls": "lake",
+        "len": 0,
+        "at": [
+          -105.04808306694031,
+          39.748340711046666
+        ]
+      },
+      "drawn": {},
+      "expected": {
+        "size": 10.5,
+        "spacing": 450,
+        "letterSpacing": 0.08
+      }
+    }
+  ]
+}
