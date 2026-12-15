@@ -44,12 +44,17 @@ export function pinsSet(pins, { theme, viewport, shots = [] } = {}) {
   }
   for (const pin of pins) {
     if (!pin.view) continue;
-    const v = pinView(pin);
-    if (theme) v.theme = theme;
-    if (viewport) v.viewport = viewport;
-    const key = viewKey(v);
-    const have = byKey.get(key);
-    if (have) { have.pins.push(pin.id); have.why += `; ${v.why}`; } else byKey.set(key, v);
+    // A pin that compares neighbouring zooms (`pair`) owns both cameras, so its pair is captured even
+    // when no other pin sits there: the lower view is `pin-<id>-pair`, the pin's own view stays the closer one.
+    const list = [pinView(pin)];
+    if (pin.pair) list.push(pinView({ ...pin, id: `${pin.id}-pair`, view: { ...pin.view, zoom: pin.pair.zoom } }));
+    for (const v of list) {
+      if (theme) v.theme = theme;
+      if (viewport) v.viewport = viewport;
+      const key = viewKey(v);
+      const have = byKey.get(key);
+      if (have) { have.pins.push(v.pins[0]); have.why += `; ${v.why}`; } else byKey.set(key, v);
+    }
   }
   return [...byKey.values()];
 }

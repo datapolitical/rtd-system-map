@@ -68,6 +68,7 @@ export const SQUARED = {
   'label-faint': breaks('Decision 2026-11-06 light-theme labels are darkened to 4.5:1.', '2026-11-06 light-theme labels are darkened to 4.5:1'),
   'label-far': breaks(`Decision ${D.nearName}.`, D.nearName),
   'label-overlap': stands(),
+  'label-jump': stands(D.name),
   'label-under-control': stands('2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)'),
   'name-missing': stands(),
   'names-uneven': stands(D.name),

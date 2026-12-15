@@ -5,7 +5,7 @@ files. Do not edit by hand: `npm test` and `npm run check:operate` fail when
 this page and the checks disagree. The entry point and runbook are
 [README.md](README.md).
 
-Evidence fingerprint: `748e65da17484d14`. Each number below is read from
+Evidence fingerprint: `9d9d84cd34a2d976`. Each number below is read from
 the committed pins, plants, baselines and registry, not from a live run.
 
 ## What this page is, and is not
@@ -21,13 +21,13 @@ the committed pins, plants, baselines and registry, not from a live run.
 
 | | |
 |---|---|
-| Registered rules | 69 (22 hard, 47 soft) |
-| Rules with a check | 66 |
-| Rules proven by a fault pin or plant | 35 |
+| Registered rules | 70 (22 hard, 48 soft) |
+| Rules with a check | 67 |
+| Rules proven by a fault pin or plant | 36 |
 | Rules with only a quiet control | 3 |
 | Rules with a check but no recall evidence | 28 |
 | Rules with no check yet | 3 |
-| Screen pins / data pins / browser plants | 26 / 24 / 15 |
+| Screen pins / data pins / browser plants | 27 / 24 / 15 |
 | Data-family baseline faults (2026-12-14) | 67 |
 | Historical Classic find:fixture pairs scored / caught at own places | 34 / 18 |
 | Historical Classic planted kinds with any catch (of 12) | 7 |
@@ -43,7 +43,7 @@ below is assigned to exactly one, so the counts add up to the registry.
 | Source freshness and service semantics | 1 | 7 | 6 | 1 | 0 | partial: 1 check(s) unproven |
 | Geography, topology and truthful rider claims | 1 | 13 | 3 | 10 | 0 | partial: 10 check(s) unproven |
 | Drawn geometry and association | 2 | 13 | 10 | 3 | 0 | partial: 3 check(s) unproven |
-| Legibility and hierarchy | 2 | 25 | 14 | 6 | 3 | partial: 3 rule(s) have no check |
+| Legibility and hierarchy | 2 | 26 | 15 | 6 | 3 | partial: 3 rule(s) have no check |
 | Zoom, pan and interaction | 2 | 4 | 1 | 2 | 0 | partial: 2 check(s) unproven |
 | Accessibility and usability | 2 | 7 | 1 | 6 | 0 | partial: 6 check(s) unproven |
 
@@ -131,6 +131,7 @@ the split's threshold is not separately proven by it.
 | `label-cut` On a view the rider panned to, a cut name is counted, at a number that must not grow. | soft | `qa/screen/detect/label-cut.mjs` | pins p06-12.85, p06-11.9; plants name-cut | proven-fires |
 | `label-faint` A name's text is at least 3:1 against what is around it. | soft | `qa/screen/detect/label-faint.mjs` | plants name-faint | proven-fires |
 | `label-far` A station's name is nearer its own mark than any other station's, and not far from it. | soft | `qa/screen/detect/label-far.mjs` | pins p02, p11-yale; plants name-far | proven-fires |
+| `label-jump` A name keeps its place against its own mark between neighbouring zooms. | soft | `qa/screen/detect/label-jump.mjs` | pins p16-name-jump-12 | proven-fires |
 | `label-overlap` Two labels' text does not touch, and two names are not drawn as one piece. | soft | `qa/screen/detect/label-overlap.mjs` | plants names-overlap | proven-fires |
 | `label-under-control` A control does not cover a station name. | hard | `qa/screen/detect/label-under-control.mjs` | pins p05-cc, p05-eng, p05-wm, p05-9.7, p05-osage; plants control-over-name | proven-fires |
 | `label-under-control` A control over any other label is counted, at a number that must not grow. | soft | `qa/screen/detect/label-under-control.mjs` | pins p05-cc, p05-eng, p05-wm, p05-9.7, p05-osage; plants control-over-name | proven-fires |

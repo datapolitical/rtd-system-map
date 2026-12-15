@@ -91,6 +91,7 @@ changed; the browser and phone kinds need the page and were not rerun.
 | label-faint | a label under 4.5:1 | 2026-11-06 light-theme labels darkened to 4.5:1 | breaks | text cites |
 | label-far | a name too far from its mark | 2026-11-07 names within 1.4 em | breaks | text cites |
 | label-overlap | labels overlap | none | stands | none |
+| label-jump | a name moves across its mark between neighbouring zooms | 2026-12-09 a name is judged as its whole label | stands | none |
 | label-under-control | a label under a control | 2026-12-11 the stop-group key (not names) is clamped clear | stands | none |
 | name-missing | a drawn thing with no name | none | stands | none |
 | names-uneven | uneven names along a line | 2026-12-09 a name is judged as its whole label | stands | none |
