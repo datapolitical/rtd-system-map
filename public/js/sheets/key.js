@@ -125,7 +125,7 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
     id: 'buses', title: 'More bus marks', rows: [
       {
         id: 'marked-dash', label: 'Pale dashes down a bus line',
-        sub: 'an express or airport bus that runs often',
+        sub: 'an express or airport bus that runs often — the dashes end where that bus thins out',
         swatch: {
           ...bandSwatch('dashband', ink, wash),
           dashColor: DASH[theme], dashWidth: MARKED_DASH.width(w), dasharray: MARKED_DASH.dasharray,
