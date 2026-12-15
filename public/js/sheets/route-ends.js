@@ -15,7 +15,9 @@ export const routeEnd = (name) => (/union/i.test(name) ? String(name) : String(n
  * the station's own name carries the place, and a second copy at the route's terminus point
  * reads as a different label for the same thing (Principle 4, ownership). Comparison is on
  * the shortened card form, so "Colfax Station" the end and "Colfax Station" the station
- * name meet. Ends no drawn station names keep their label.
+ * name meet. The caller passes only names of stations near the end on screen: a same-named
+ * station far away must not silence an end whose own label is the only name at its terminus
+ * (Colfax Station, job 1490 after-capture: no drawn station name covers it).
  */
 export function withoutStationEnds(features, stationNames) {
   const named = new Set([...stationNames].map((n) => routeEnd(n).trim().toLowerCase()).filter(Boolean));

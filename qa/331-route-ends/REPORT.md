@@ -48,3 +48,14 @@ job to confirm the plan itself is unchanged.
 Before: diag6 PNGs in this folder. After: recapture in the verification job
 (z16 Union must show one "Union Station"; Colfax other end must keep its
 single label; a non-station end must keep its end label).
+
+## Addendum: first attempt regressed Colfax, rule tightened
+
+Job 1490 (v1: drop by name anywhere in the drawing) fixed Union z16 — read
+myself: one "Union Station" — but Colfax Station z16 lost its only label:
+that label was the route-end itself, and no station name is drawn there at
+z16 (source features exist; the rendered name layer does not show it).
+V2 therefore drops an end only when a **rendered** station name of the same
+shortened form sits within 240 screen px of the end point. Union (rendered
+name at the bar, end at the concourse) still drops; Colfax keeps its end
+label. Recapture is in job diag8.

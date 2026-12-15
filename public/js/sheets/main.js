@@ -2,7 +2,7 @@
 import * as maplibregl from '/vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom, latShift } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
-import { routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
+import { routeEnd, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
@@ -567,16 +567,26 @@ function showRouteEnds(p) {
   if (!p) return;
   routeEntry(p).then((r) => {
     if (request !== endsRequest || !r) return;
-    // A terminus the current drawing already names as a station keeps that one name (#331):
-    // the end label would only repeat it a few pixels away (route-ends.js).
-    let stationNames = [];
+    // A terminus a nearby station in the current drawing already names keeps that one
+    // name (#331): the end label would only repeat it a few pixels away (route-ends.js).
+    // Nearness is on screen, where the repetition reads; a same-named station elsewhere
+    // in the drawing does not silence an end that is its terminus's only name.
+    const ends = routeEndFeatures(r).features;
+    let nearNames = [];
     try {
-      const source = `sheet-${activeDrawing().id}`;
-      stationNames = map.getSource(source)
-        ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] }).map((f) => f.properties.text)
-        : [];
-    } catch { stationNames = []; }
-    map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: withoutStationEnds(routeEndFeatures(r).features, stationNames) });
+      // Rendered names only: a station name the drawing does not show here (Colfax at z16)
+      // cannot carry the terminus, so the end label stays (job 1490 after-capture).
+      const nameLayer = `name-${activeDrawing().id}`;
+      const stations = map.getLayer(nameLayer) ? map.queryRenderedFeatures({ layers: [nameLayer] }) : [];
+      const named = (f) => routeEnd(f.properties.name).trim().toLowerCase();
+      nearNames = [...new Set(ends.flatMap((end) => {
+        const at = map.project(end.geometry.coordinates);
+        return stations.filter((f) => f.properties.text && routeEnd(f.properties.text).trim().toLowerCase() === named(end)
+          && f.geometry.coordinates && Math.hypot(...map.project(f.geometry.coordinates).toArray().map((v, i) => v - at.toArray()[i])) < 240)
+          .map((f) => f.properties.text);
+      }))];
+    } catch { nearNames = []; }
+    map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: withoutStationEnds(ends, nearNames) });
   }).catch(() => {});
 }
 function setPick(p) {
