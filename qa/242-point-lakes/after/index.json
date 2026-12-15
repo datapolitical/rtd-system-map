@@ -1,0 +1,308 @@
+{
+ "phase": "after",
+ "base": "http://127.0.0.1:8788",
+ "results": [
+  {
+   "theme": "light",
+   "target": "Sloan's Lake",
+   "zoom": 15,
+   "placed": true,
+   "file": "Sloan-s-Lake-z15-light.png",
+   "settleMs": 788,
+   "camera": {
+    "zoom": 15,
+    "counts": {
+     "water-name-2": 0,
+     "water-lake-2": 0,
+     "water-point-2": 0,
+     "water-name-2.5": 0,
+     "water-lake-2.5": 0,
+     "water-point-2.5": 0,
+     "water-name-3": 0,
+     "water-lake-3": 0,
+     "water-point-3": 0,
+     "water-name-3.5": 0,
+     "water-lake-3.5": 0,
+     "water-point-3.5": 1,
+     "water-name-4": 0,
+     "water-lake-4": 0,
+     "water-point-4": 0
+    }
+   },
+   "source": {
+    "layer": "water_name",
+    "cls": "lake",
+    "len": 0,
+    "at": [
+     -105.04808306694031,
+     39.748340711046666
+    ]
+   },
+   "drawn": {
+    "water-point-3.5": {
+     "count": 1,
+     "font": "[\"Overpass Italic\"]",
+     "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],15,10.5,16,11]",
+     "letterSpacing": "0.08"
+    }
+   },
+   "expected": {
+    "size": 10.5,
+    "spacing": 450,
+    "letterSpacing": 0.08
+   }
+  },
+  {
+   "theme": "light",
+   "target": "Smith Lake",
+   "zoom": 14,
+   "placed": true,
+   "file": "Smith-Lake-z14-light.png",
+   "settleMs": 680,
+   "camera": {
+    "zoom": 14,
+    "counts": {
+     "water-name-2": 0,
+     "water-lake-2": 0,
+     "water-point-2": 0,
+     "water-name-2.5": 0,
+     "water-lake-2.5": 0,
+     "water-point-2.5": 0,
+     "water-name-3": 0,
+     "water-lake-3": 0,
+     "water-point-3": 3,
+     "water-name-3.5": 0,
+     "water-lake-3.5": 0,
+     "water-point-3.5": 0,
+     "water-name-4": 0,
+     "water-lake-4": 0,
+     "water-point-4": 0
+    }
+   },
+   "source": {
+    "layer": "water_name",
+    "cls": "lake",
+    "len": 0,
+    "at": [
+     -104.97111439704895,
+     39.70473933147554
+    ]
+   },
+   "drawn": {
+    "water-point-3": {
+     "count": 1,
+     "font": "[\"Overpass Italic\"]",
+     "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],14,10,15,10.5]",
+     "letterSpacing": "0.08"
+    }
+   },
+   "expected": {
+    "size": 10,
+    "spacing": 420,
+    "letterSpacing": 0.08
+   }
+  },
+  {
+   "theme": "light",
+   "target": "Ferril Lake",
+   "zoom": 15,
+   "placed": true,
+   "file": "Ferril-Lake-z15-light.png",
+   "settleMs": 788,
+   "camera": {
+    "zoom": 15,
+    "counts": {
+     "water-name-2": 0,
+     "water-lake-2": 0,
+     "water-point-2": 0,
+     "water-name-2.5": 0,
+     "water-lake-2.5": 0,
+     "water-point-2.5": 0,
+     "water-name-3": 0,
+     "water-lake-3": 0,
+     "water-point-3": 0,
+     "water-name-3.5": 0,
+     "water-lake-3.5": 0,
+     "water-point-3.5": 5,
+     "water-name-4": 0,
+     "water-lake-4": 0,
+     "water-point-4": 0
+    }
+   },
+   "source": {
+    "layer": "water_name",
+    "cls": "lake",
+    "len": 0,
+    "at": [
+     -104.94915246963501,
+     39.746105202107515
+    ]
+   },
+   "drawn": {
+    "water-point-3.5": {
+     "count": 1,
+     "font": "[\"Overpass Italic\"]",
+     "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],15,10.5,16,11]",
+     "letterSpacing": "0.08"
+    }
+   },
+   "expected": {
+    "size": 10.5,
+    "spacing": 450,
+    "letterSpacing": 0.08
+   }
+  },
+  {
+   "theme": "light",
+   "target": "South Platte River",
+   "zoom": 15,
+   "placed": true,
+   "file": "South-Platte-River-z15-light.png",
+   "settleMs": 544,
+   "camera": {
+    "zoom": 15,
+    "counts": {
+     "water-name-2": 0,
+     "water-lake-2": 0,
+     "water-point-2": 0,
+     "water-name-2.5": 0,
+     "water-lake-2.5": 0,
+     "water-point-2.5": 0,
+     "water-name-3": 0,
+     "water-lake-3": 0,
+     "water-point-3": 0,
+     "water-name-3.5": 1,
+     "water-lake-3.5": 0,
+     "water-point-3.5": 0,
+     "water-name-4": 0,
+     "water-lake-4": 0,
+     "water-point-4": 0
+    }
+   },
+   "source": {
+    "layer": "waterway",
+    "cls": "river",
+    "len": 0.02374,
+    "at": [
+     -104.99690651893616,
+     39.762531613505104
+    ]
+   },
+   "drawn": {
+    "water-name-3.5": {
+     "count": 1,
+     "font": "[\"Overpass Italic\"]",
+     "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],15,10.5,16,11]",
+     "spacing": "450",
+     "placement": "\"line\"",
+     "letterSpacing": "0.08"
+    }
+   },
+   "expected": {
+    "size": 10.5,
+    "spacing": 450,
+    "letterSpacing": 0.08
+   }
+  },
+  {
+   "theme": "dark",
+   "target": "Sloan's Lake",
+   "zoom": 15,
+   "placed": true,
+   "file": "Sloan-s-Lake-z15-dark.png",
+   "settleMs": 731,
+   "camera": {
+    "zoom": 15,
+    "counts": {
+     "water-name-2": 0,
+     "water-lake-2": 0,
+     "water-point-2": 0,
+     "water-name-2.5": 0,
+     "water-lake-2.5": 0,
+     "water-point-2.5": 0,
+     "water-name-3": 0,
+     "water-lake-3": 0,
+     "water-point-3": 0,
+     "water-name-3.5": 0,
+     "water-lake-3.5": 0,
+     "water-point-3.5": 1,
+     "water-name-4": 0,
+     "water-lake-4": 0,
+     "water-point-4": 0
+    }
+   },
+   "source": {
+    "layer": "water_name",
+    "cls": "lake",
+    "len": 0,
+    "at": [
+     -105.04808306694031,
+     39.748340711046666
+    ]
+   },
+   "drawn": {
+    "water-point-3.5": {
+     "count": 1,
+     "font": "[\"Overpass Italic\"]",
+     "size": "[\"interpolate\",[\"linear\"],[\"zoom\"],15,10.5,16,11]",
+     "letterSpacing": "0.08"
+    }
+   },
+   "expected": {
+    "size": 10.5,
+    "spacing": 450,
+    "letterSpacing": 0.08
+   }
+  },
+  {
+   "theme": "dark",
+   "target": "Smith Lake",
+   "zoom": 16,
+   "placed": true,
+   "file": "Smith-Lake-z16-dark.png",
+   "settleMs": 387,
+   "camera": {
+    "zoom": 16,
+    "counts": {
+     "water-name-2": 0,
+     "water-lake-2": 0,
+     "water-point-2": 0,
+     "water-name-2.5": 0,
+     "water-lake-2.5": 0,
+     "water-point-2.5": 0,
+     "water-name-3": 0,
+     "water-lake-3": 0,
+     "water-point-3": 0,
+     "water-name-3.5": 0,
+     "water-lake-3.5": 0,
+     "water-point-3.5": 0,
+     "water-name-4": 0,
+     "water-lake-4": 0,
+     "water-point-4": 2
+    }
+   },
+   "source": {
+    "layer": "water_name",
+    "cls": "lake",
+    "len": 0,
+    "at": [
+     -104.97111439704895,
+     39.70473933147554
+    ]
+   },
+   "drawn": {
+    "water-point-4": {
+     "count": 1,
+     "font": "[\"Overpass Italic\"]",
+     "size": "11",
+     "letterSpacing": "0.08"
+    }
+   },
+   "expected": {
+    "size": 11,
+    "spacing": 480,
+    "letterSpacing": 0.08
+   }
+  }
+ ]
+}

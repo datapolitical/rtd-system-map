@@ -430,7 +430,10 @@ async function main() {
   const split = busStretches(buses.filter((f) => !extraRoutes.has(f.properties.route)), gtfs.text, dates, (id) => groupOf.get(id) ?? id, { stopTimes });
   for (const { text, parsed } of parsedExtras) {
     if (!parsed.features?.length) continue;
-    const extraSplit = busStretches(parsed.features, text, parsed.dates, (id) => groupOf.get(id) ?? id, { stopTimes: parsed.stopTimes });
+    // On the normalised feed the parser measured (parsed.text): the raw
+    // text's trip/direction ids are not stopTimes', and its blank
+    // direction_ids would measure the HOP as rush-hours-only (#347).
+    const extraSplit = busStretches(parsed.features, parsed.text ?? text, parsed.dates, (id) => groupOf.get(id) ?? id, { stopTimes: parsed.stopTimes });
     split.features.push(...extraSplit.features);
     split.report.push(...extraSplit.report);
     for (const [route, loads] of extraSplit.loads) split.loads.set(route, [...(split.loads.get(route) ?? []), ...loads]);

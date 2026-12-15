@@ -1,0 +1,1096 @@
+TAP version 13
+# Subtest: at drawing 3 (z14) every Network-mode transit symbol has a key row
+ok 1 - at drawing 3 (z14) every Network-mode transit symbol has a key row
+  ---
+  duration_ms: 7.95925
+  type: 'test'
+  ...
+# Subtest: no phantom rows: symbols not drawn at that drawing have no row
+ok 2 - no phantom rows: symbols not drawn at that drawing have no row
+  ---
+  duration_ms: 9.419458
+  type: 'test'
+  ...
+# Subtest: frequency rows cover every street class exactly once, busiest first
+ok 3 - frequency rows cover every street class exactly once, busiest first
+  ---
+  duration_ms: 16.327791
+  type: 'test'
+  ...
+# Subtest: frequency swatches equal the map widths and inks at that drawing
+ok 4 - frequency swatches equal the map widths and inks at that drawing
+  ---
+  duration_ms: 4.726791
+  type: 'test'
+  ...
+# Subtest: rail swatches equal the rail layer at that drawing
+ok 5 - rail swatches equal the rail layer at that drawing
+  ---
+  duration_ms: 15.495792
+  type: 'test'
+  ...
+# Subtest: station tick and dot swatches use the station mark sizes the layer uses
+ok 6 - station tick and dot swatches use the station mark sizes the layer uses
+  ---
+  duration_ms: 0.872083
+  type: 'test'
+  ...
+# Subtest: dashed rows are the dashes the map draws, at the zooms it draws them
+ok 7 - dashed rows are the dashes the map draws, at the zooms it draws them
+  ---
+  duration_ms: 15.047667
+  type: 'test'
+  ...
+# Subtest: express, airport, hall, numbers and stop swatches match their layers
+ok 8 - express, airport, hall, numbers and stop swatches match their layers
+  ---
+  duration_ms: 1.431583
+  type: 'test'
+  ...
+# Subtest: lettered-stop squares use the group badge sizes and inks from the data letters
+ok 9 - lettered-stop squares use the group badge sizes and inks from the data letters
+  ---
+  duration_ms: 3.2295
+  type: 'test'
+  ...
+# Subtest: tiers at 9pm: running waits, and an idle route says when it starts
+ok 10 - tiers at 9pm: running waits, and an idle route says when it starts
+  ---
+  duration_ms: 2.60075
+  type: 'test'
+  ...
+# Subtest: not running means nothing leaves within the hour, even inside the 90-minute window (\#12)
+ok 11 - not running means nothing leaves within the hour, even inside the 90-minute window (\#12)
+  ---
+  duration_ms: 0.400459
+  type: 'test'
+  ...
+# Subtest: a tier is held about ten minutes at the edges of the day before a line changes (\#12)
+ok 12 - a tier is held about ten minutes at the edges of the day before a line changes (\#12)
+  ---
+  duration_ms: 0.293583
+  type: 'test'
+  ...
+# Subtest: the feed calendar rules: a holiday exception swaps in Sunday service
+ok 13 - the feed calendar rules: a holiday exception swaps in Sunday service
+  ---
+  duration_ms: 0.226459
+  type: 'test'
+  ...
+# Subtest: a route whose alert stops all service draws as not running (the hook)
+ok 14 - a route whose alert stops all service draws as not running (the hook)
+  ---
+  duration_ms: 0.202042
+  type: 'test'
+  ...
+# Subtest: patternTimes keeps one series per pattern, unexpanded gaps in
+ok 15 - patternTimes keeps one series per pattern, unexpanded gaps in
+  ---
+  duration_ms: 0.648667
+  type: 'test'
+  ...
+# Subtest: a second apply (the minute roll) restores and recaptures without throwing
+ok 16 - a second apply (the minute roll) restores and recaptures without throwing
+  ---
+  duration_ms: 0.764584
+  type: 'test'
+  ...
+# Subtest: apply then clear restores the static map exactly (Live-off parity)
+ok 17 - apply then clear restores the static map exactly (Live-off parity)
+  ---
+  duration_ms: 0.597959
+  type: 'test'
+  ...
+# Subtest: a replaced style is not restored from the old style's captures
+ok 18 - a replaced style is not restored from the old style's captures
+  ---
+  duration_ms: 0.613209
+  type: 'test'
+  ...
+# Subtest: onStoppedAll hands back its unsubscribe, and Live code no longer hangs off globalThis
+ok 19 - onStoppedAll hands back its unsubscribe, and Live code no longer hangs off globalThis
+  ---
+  duration_ms: 14.93825
+  type: 'test'
+  ...
+# Subtest: the half-step drawings (rail-1.5) are restyled too, not left drawn
+ok 20 - the half-step drawings (rail-1.5) are restyled too, not left drawn
+  ---
+  duration_ms: 0.55175
+  type: 'test'
+  ...
+# Subtest: an idle rail line goes to a hairline under a zoom-curved width too (the styles' own shape)
+ok 21 - an idle rail line goes to a hairline under a zoom-curved width too (the styles' own shape)
+  ---
+  duration_ms: 2.830584
+  type: 'test'
+  ...
+# Subtest: the real continuous bus widths are restyled: running streets take their tier width, idle streets a hairline, unknown streets keep theirs
+ok 22 - the real continuous bus widths are restyled: running streets take their tier width, idle streets a hairline, unknown streets keep theirs
+  ---
+  duration_ms: 314.203083
+  type: 'test'
+  ...
+# Subtest: an open route card re-says its line when Live turns off (no stale Live wording)
+ok 23 - an open route card re-says its line when Live turns off (no stale Live wording)
+  ---
+  duration_ms: 0.413958
+  type: 'test'
+  ...
+# Subtest: a second apply with the same tiers sets no paint or filter (\#485 stall)
+ok 24 - a second apply with the same tiers sets no paint or filter (\#485 stall)
+  ---
+  duration_ms: 0.264916
+  type: 'test'
+  ...
+# Subtest: the time choices are the four the Key offers, and only those
+ok 25 - the time choices are the four the Key offers, and only those
+  ---
+  duration_ms: 1.1935
+  type: 'test'
+  ...
+# Subtest: the chosen time is in the share link, and a link without one is weekday daytime
+ok 26 - the chosen time is in the share link, and a link without one is weekday daytime
+  ---
+  duration_ms: 0.567083
+  type: 'test'
+  ...
+# Subtest: changing mode or time in the address leaves the other as it was
+ok 27 - changing mode or time in the address leaves the other as it was
+  ---
+  duration_ms: 0.285375
+  type: 'test'
+  ...
+# Subtest: a street carries each time its own class, measured the same way as weekday
+ok 28 - a street carries each time its own class, measured the same way as weekday
+  ---
+  duration_ms: 7.572792
+  type: 'test'
+  ...
+# Subtest: a street whose buses run that day but not in the window is part-time at that time
+ok 29 - a street whose buses run that day but not in the window is part-time at that time
+  ---
+  duration_ms: 2.785583
+  type: 'test'
+  ...
+# Subtest: measured cells at another time class the street there, whatever weekday says
+ok 30 - measured cells at another time class the street there, whatever weekday says
+  ---
+  duration_ms: 20.151167
+  type: 'test'
+  ...
+# Subtest: a stretch knows its evening and Saturday headways, and its cells carry those windows
+ok 31 - a stretch knows its evening and Saturday headways, and its cells carry those windows
+  ---
+  duration_ms: 40.355916
+  type: 'test'
+  ...
+# Subtest: the style switches street classes by the chosen time, and rail by its running times
+ok 32 - the style switches street classes by the chosen time, and rail by its running times
+  ---
+  duration_ms: 79.139208
+  type: 'test'
+  ...
+# Subtest: the Key at another time shows no rush-hour dash that time never draws
+ok 33 - the Key at another time shows no rush-hour dash that time never draws
+  ---
+  duration_ms: 4.277708
+  type: 'test'
+  ...
+# Subtest: pixels and lon/lat turn into each other
+ok 34 - pixels and lon/lat turn into each other
+  ---
+  duration_ms: 3.179167
+  type: 'test'
+  ...
+# Subtest: pieces in any order and direction join into one path
+ok 35 - pieces in any order and direction join into one path
+  ---
+  duration_ms: 0.816541
+  type: 'test'
+  ...
+# Subtest: a rail line is one whole path however its pieces come, and two lines on one track sit side by side
+ok 36 - a rail line is one whole path however its pieces come, and two lines on one track sit side by side
+  ---
+  duration_ms: 27.29375
+  type: 'test'
+  ...
+# Subtest: lines on one track stay a pitch apart up to the fork where one goes another way
+ok 37 - lines on one track stay a pitch apart up to the fork where one goes another way
+  ---
+  duration_ms: 15.274875
+  type: 'test'
+  ...
+# Subtest: a piece run the other way keeps its side of the track
+ok 38 - a piece run the other way keeps its side of the track
+  ---
+  duration_ms: 1.874209
+  type: 'test'
+  ...
+# Subtest: a station is one bar across the lines that stop there, and a far line listed by mistake is left out
+ok 39 - a station is one bar across the lines that stop there, and a far line listed by mistake is left out
+  ---
+  duration_ms: 14.58525
+  type: 'test'
+  ...
+# Subtest: a bar crosses every line that stops there, and never reaches one that passes without stopping
+ok 40 - a bar crosses every line that stops there, and never reaches one that passes without stopping
+  ---
+  duration_ms: 20.00175
+  type: 'test'
+  ...
+# Subtest: a passing line right beside the outer line cannot shorten the bar so it fails to cross its own line
+ok 41 - a passing line right beside the outer line cannot shorten the bar so it fails to cross its own line
+  ---
+  duration_ms: 14.768916
+  type: 'test'
+  ...
+# Subtest: one line through a station keeps its dot, and the bar that grows is only across two or more
+ok 42 - one line through a station keeps its dot, and the bar that grows is only across two or more
+  ---
+  duration_ms: 2.239375
+  type: 'test'
+  ...
+# Subtest: a name sits clear of the lines and of other names
+ok 43 - a name sits clear of the lines and of other names
+  ---
+  duration_ms: 105.592875
+  type: 'test'
+  ...
+# Subtest: a name keeps the side the wider drawing gave it while it fits, and crosses once when it does not (\#156)
+ok 44 - a name keeps the side the wider drawing gave it while it fits, and crosses once when it does not (\#156)
+  ---
+  duration_ms: 26.505583
+  type: 'test'
+  ...
+# Subtest: a side is not kept on a drawn bus street, so no pick moves a name that stood still (\#156)
+ok 45 - a side is not kept on a drawn bus street, so no pick moves a name that stood still (\#156)
+  ---
+  duration_ms: 14.9
+  type: 'test'
+  ...
+# Subtest: a side is not kept where a bus street comes under it before the next drawing (\#156)
+ok 46 - a side is not kept where a bus street comes under it before the next drawing (\#156)
+  ---
+  duration_ms: 7.505709
+  type: 'test'
+  ...
+# Subtest: a kept side never costs a name, a bus street or a pick move the plain drawing is clear of (\#156)
+ok 47 - a kept side never costs a name, a bus street or a pick move the plain drawing is clear of (\#156)
+  ---
+  duration_ms: 478.9705
+  type: 'test'
+  ...
+# Subtest: a kept side never takes the room another station's name needs (\#156)
+ok 48 - a kept side never takes the room another station's name needs (\#156)
+  ---
+  duration_ms: 12.978208
+  type: 'test'
+  ...
+# Subtest: at a station of two bars a kept side never takes the name from beside the other bar (\#156)
+ok 49 - at a station of two bars a kept side never takes the name from beside the other bar (\#156)
+  ---
+  duration_ms: 33.455334
+  type: 'test'
+  ...
+# Subtest: at a station of one bar a kept side is given up rather than float far from the bar (\#511)
+ok 50 - at a station of one bar a kept side is given up rather than float far from the bar (\#511)
+  ---
+  duration_ms: 1.601833
+  type: 'test'
+  ...
+# Subtest: a kept side is given up where a drawn street lies between the name and its bar (\#511)
+ok 51 - a kept side is given up where a drawn street lies between the name and its bar (\#511)
+  ---
+  duration_ms: 2.617708
+  type: 'test'
+  ...
+# Subtest: namePriors reads the wider drawing: a station name's side, nearest its own bar, never a picked route's second place
+ok 52 - namePriors reads the wider drawing: a station name's side, nearest its own bar, never a picked route's second place
+  ---
+  duration_ms: 0.256167
+  type: 'test'
+  ...
+# Subtest: namePriors keeps a rail pick's platform name and the ordinary name apart (\#156)
+ok 53 - namePriors keeps a rail pick's platform name and the ordinary name apart (\#156)
+  ---
+  duration_ms: 0.209666
+  type: 'test'
+  ...
+# Subtest: the side chosen across zooms is a strong bias, not an absolute (\#331)
+ok 54 - the side chosen across zooms is a strong bias, not an absolute (\#331)
+  ---
+  duration_ms: 3.870042
+  type: 'test'
+  ...
+# Subtest: a picked route's second place can leave the chosen side, and records why (\#331, \#117)
+ok 55 - a picked route's second place can leave the chosen side, and records why (\#331, \#117)
+  ---
+  duration_ms: 5.385333
+  type: 'test'
+  ...
+# Subtest: every bus street is drawn; one with no sheet mark is on every sheet; a blip takes the class of the stretches beside it
+ok 56 - every bus street is drawn; one with no sheet mark is on every sheet; a blip takes the class of the stretches beside it
+  ---
+  duration_ms: 8.67225
+  type: 'test'
+  ...
+# Subtest: a sheet is rail, bus, stations and letters, and lettering reads on its colour
+ok 57 - a sheet is rail, bus, stations and letters, and lettering reads on its colour
+  ---
+  duration_ms: 12.000917
+  type: 'test'
+  ...
+# Subtest: a second track beside a line is not drawn, and a line that never runs alone still gets its letter
+ok 58 - a second track beside a line is not drawn, and a line that never runs alone still gets its letter
+  ---
+  duration_ms: 7.825209
+  type: 'test'
+  ...
+# Subtest: a short line wholly sharing a pack still carries its own letter
+ok 59 - a short line wholly sharing a pack still carries its own letter
+  ---
+  duration_ms: 0.670333
+  type: 'test'
+  ...
+# Subtest: a shared line stays lettered between dense station bars without touching them
+ok 60 - a shared line stays lettered between dense station bars without touching them
+  ---
+  duration_ms: 4.685459
+  type: 'test'
+  ...
+# Subtest: a stretch of line between dense station bars still carries its letter (\#445)
+ok 61 - a stretch of line between dense station bars still carries its letter (\#445)
+  ---
+  duration_ms: 3.615542
+  type: 'test'
+  ...
+# Subtest: a station bar is square across its line, and a line that ends at a station ends on its bar
+ok 62 - a station bar is square across its line, and a line that ends at a station ends on its bar
+  ---
+  duration_ms: 1.078417
+  type: 'test'
+  ...
+# Subtest: the two halves of a divided road are one line down the middle with the routes of both
+ok 63 - the two halves of a divided road are one line down the middle with the routes of both
+  ---
+  duration_ms: 2.283834
+  type: 'test'
+  ...
+# Subtest: a street folded into one beside it adds its routes only along the stretch they share, not along all of the other
+ok 64 - a street folded into one beside it adds its routes only along the stretch they share, not along all of the other
+  ---
+  duration_ms: 3.333333
+  type: 'test'
+  ...
+# Subtest: a short break between two ends that share a route is bridged, and a short stretch takes the weight of the street it runs into
+ok 65 - a short break between two ends that share a route is bridged, and a short stretch takes the weight of the street it runs into
+  ---
+  duration_ms: 2.355541
+  type: 'test'
+  ...
+# Subtest: a name is shortened only where the full name sits badly, and the short form stays plain
+ok 66 - a name is shortened only where the full name sits badly, and the short form stays plain
+  ---
+  duration_ms: 2.355375
+  type: 'test'
+  ...
+# Subtest: a turnaround too small to read as a ring is drawn as the point its streets meet at
+ok 67 - a turnaround too small to read as a ring is drawn as the point its streets meet at
+  ---
+  duration_ms: 1.226166
+  type: 'test'
+  ...
+# Subtest: nearby street ends stay connected when welding pulls them to distant corners
+ok 68 - nearby street ends stay connected when welding pulls them to distant corners
+  ---
+  duration_ms: 4.346583
+  type: 'test'
+  ...
+# Subtest: a bus station's hall is drawn where it is wide enough to see, and a street that stops at its wall ends on it
+ok 69 - a bus station's hall is drawn where it is wide enough to see, and a street that stops at its wall ends on it
+  ---
+  duration_ms: 3.263709
+  type: 'test'
+  ...
+# Subtest: a hall that is a real room on the ground is marked from the zoom-12 drawing, though it is under hallWide px wide there (\#568)
+ok 70 - a hall that is a real room on the ground is marked from the zoom-12 drawing, though it is under hallWide px wide there (\#568)
+  ---
+  duration_ms: 0.362375
+  type: 'test'
+  ...
+# Subtest: a turnaround whose data stops short of the street it leaves from is drawn closed
+ok 71 - a turnaround whose data stops short of the street it leaves from is drawn closed
+  ---
+  duration_ms: 2.485875
+  type: 'test'
+  ...
+# Subtest: two ways round a strip too thin to see into are drawn as one street with the routes of both
+ok 72 - two ways round a strip too thin to see into are drawn as one street with the routes of both
+  ---
+  duration_ms: 3.45975
+  type: 'test'
+  ...
+# Subtest: a route that only crosses a thin strip is not drawn round it
+ok 73 - a route that only crosses a thin strip is not drawn round it
+  ---
+  duration_ms: 5.551
+  type: 'test'
+  ...
+# Subtest: a street is labelled with its whole list, only where the list fits, and labels of one street stand well apart
+ok 74 - a street is labelled with its whole list, only where the list fits, and labels of one street stand well apart
+  ---
+  duration_ms: 1.640166
+  type: 'test'
+  ...
+# Subtest: a homeless list is set grown only where its glyph carries every route it names (\#321)
+ok 75 - a homeless list is set grown only where its glyph carries every route it names (\#321)
+  ---
+  duration_ms: 0.513541
+  type: 'test'
+  ...
+# Subtest: streets have a corner wherever they meet: at a side street, at a crossing, and where an end stops a hair short
+ok 76 - streets have a corner wherever they meet: at a side street, at a crossing, and where an end stops a hair short
+  ---
+  duration_ms: 0.274917
+  type: 'test'
+  ...
+# Subtest: an end a hair off a street just short of its corner is led on to that corner
+ok 77 - an end a hair off a street just short of its corner is led on to that corner
+  ---
+  duration_ms: 0.116375
+  type: 'test'
+  ...
+# Subtest: a short zigzag of one street between two corners keeps the street whole
+ok 78 - a short zigzag of one street between two corners keeps the street whole
+  ---
+  duration_ms: 0.203083
+  type: 'test'
+  ...
+# Subtest: a turnaround loop carries only the routes that go round it, not those on a block of its stem
+ok 79 - a turnaround loop carries only the routes that go round it, not those on a block of its stem
+  ---
+  duration_ms: 1.199625
+  type: 'test'
+  ...
+# Subtest: a short end that leads nowhere is not drawn, however many pieces it is in; a long one and one at a hall are
+ok 80 - a short end that leads nowhere is not drawn, however many pieces it is in; a long one and one at a hall are
+  ---
+  duration_ms: 0.197584
+  type: 'test'
+  ...
+# Subtest: a turnaround drawn as a loop too slim to see into is one street out to its end; a round one stays a loop
+ok 81 - a turnaround drawn as a loop too slim to see into is one street out to its end; a round one stays a loop
+  ---
+  duration_ms: 0.201459
+  type: 'test'
+  ...
+# Subtest: a street folded into a near one gives it its routes only where the two run together, not along the whole of it
+ok 82 - a street folded into a near one gives it its routes only where the two run together, not along the whole of it
+  ---
+  duration_ms: 2.803709
+  type: 'test'
+  ...
+# Subtest: two near streets tied by short links are drawn as one, and a small square block between through streets is kept
+ok 83 - two near streets tied by short links are drawn as one, and a small square block between through streets is kept
+  ---
+  duration_ms: 6.332125
+  type: 'test'
+  ...
+# Subtest: a hall is drawn as a squared room over the same ground, and no street is drawn inside it
+ok 84 - a hall is drawn as a squared room over the same ground, and no street is drawn inside it
+  ---
+  duration_ms: 2.725333
+  type: 'test'
+  ...
+# Subtest: a knot gathered to a point beside a street going through does not bend that street
+ok 85 - a knot gathered to a point beside a street going through does not bend that street
+  ---
+  duration_ms: 1.488625
+  type: 'test'
+  ...
+# Subtest: route numbers are set beside their street, clear of its ink, on every sheet that has them
+ok 86 - route numbers are set beside their street, clear of its ink, on every sheet that has them
+  ---
+  duration_ms: 26.153834
+  type: 'test'
+  ...
+# Subtest: in the dark a hall stands off the ground and the buildings round it
+ok 87 - in the dark a hall stands off the ground and the buildings round it
+  ---
+  duration_ms: 0.2675
+  type: 'test'
+  ...
+# Subtest: a street that stops short of a slanted wall carries straight on to it, not round to its nearest point
+ok 88 - a street that stops short of a slanted wall carries straight on to it, not round to its nearest point
+  ---
+  duration_ms: 0.6805
+  type: 'test'
+  ...
+# Subtest: a street that meets a cross street at two corners a little apart goes straight across at one
+ok 89 - a street that meets a cross street at two corners a little apart goes straight across at one
+  ---
+  duration_ms: 0.332042
+  type: 'test'
+  ...
+# Subtest: along a street nothing else meets, a short stretch a class apart takes its neighbour's weight; a long one stays
+ok 90 - along a street nothing else meets, a short stretch a class apart takes its neighbour's weight; a long one stays
+  ---
+  duration_ms: 0.155166
+  type: 'test'
+  ...
+# Subtest: a quiet piece between two pieces of one frequent line, on their routes, takes their weight: no break in an express line
+ok 91 - a quiet piece between two pieces of one frequent line, on their routes, takes their weight: no break in an express line
+  ---
+  duration_ms: 0.215541
+  type: 'test'
+  ...
+# Subtest: a slim loop whose way back wanders longer than its way out, with a small bulge, is still one street out to a round end
+ok 92 - a slim loop whose way back wanders longer than its way out, with a small bulge, is still one street out to a round end
+  ---
+  duration_ms: 0.358334
+  type: 'test'
+  ...
+# Subtest: a route number never sits on a stop: each stop holds its ground, placed before the numbers
+ok 93 - a route number never sits on a stop: each stop holds its ground, placed before the numbers
+  ---
+  duration_ms: 15.645375
+  type: 'test'
+  ...
+# Subtest: bus streets are three steps of one blue in the hue the rail colours leave free; each frequent street a band under every rail line with a spine down it
+ok 94 - bus streets are three steps of one blue in the hue the rail colours leave free; each frequent street a band under every rail line with a spine down it
+  ---
+  duration_ms: 6.643334
+  type: 'test'
+  ...
+# Subtest: the opening sheet draws its quiet step fainter than the quiet step elsewhere, still above the ground
+ok 95 - the opening sheet draws its quiet step fainter than the quiet step elsewhere, still above the ground
+  ---
+  duration_ms: 8.718125
+  type: 'test'
+  ...
+# Subtest: the express is drawn as any bus street of its frequency, in rose: same band, spine, widths and order, no casing or station dots
+ok 96 - the express is drawn as any bus street of its frequency, in rose: same band, spine, widths and order, no casing or station dots
+  ---
+  duration_ms: 28.574292
+  type: 'test'
+  ...
+# Subtest: the build finds the express by RTD's route category, not a route list
+ok 97 - the build finds the express by RTD's route category, not a route list
+  ---
+  duration_ms: 0.335541
+  type: 'test'
+  ...
+# Subtest: the build finds the airport buses by RTD's route category, not a route list
+ok 98 - the build finds the airport buses by RTD's route category, not a route list
+  ---
+  duration_ms: 0.077833
+  type: 'test'
+  ...
+# Subtest: an airport route gets one plane on a stretch, on a straight clear of stops and bends
+ok 99 - an airport route gets one plane on a stretch, on a straight clear of stops and bends
+  ---
+  duration_ms: 21.379667
+  type: 'test'
+  ...
+# Subtest: an airport plane is found on a finely segmented straight, a short stretch, an approximate join, and each disconnected stretch (\#596, \#663 review)
+ok 100 - an airport plane is found on a finely segmented straight, a short stretch, an approximate join, and each disconnected stretch (\#596, \#663 review)
+  ---
+  duration_ms: 18.222459
+  type: 'test'
+  ...
+# Subtest: the airport buses are drawn as any bus street of their frequency, in indigo, with a plane; clear of the rail lines and the bus blue
+ok 101 - the airport buses are drawn as any bus street of their frequency, in indigo, with a plane; clear of the rail lines and the bus blue
+  ---
+  duration_ms: 52.949959
+  type: 'test'
+  ...
+# Subtest: in the dark a lifted line keeps its hue and stays a strong colour: red stays red, not salmon
+ok 102 - in the dark a lifted line keeps its hue and stays a strong colour: red stays red, not salmon
+  ---
+  duration_ms: 2.180959
+  type: 'test'
+  ...
+# Subtest: the page inks each line from the colours the build found: pale ones cased in the light, dim ones lifted in the dark
+ok 103 - the page inks each line from the colours the build found: pale ones cased in the light, dim ones lifted in the dark
+  ---
+  duration_ms: 34.701542
+  type: 'test'
+  ...
+# Subtest: bus widths: the frequent step as wide as rail, the busiest few a size up on sheets 1 to 3, the middle step under it, the quiet step as before; the frequent steps read by a spine
+ok 104 - bus widths: the frequent step as wide as rail, the busiest few a size up on sheets 1 to 3, the middle step under it, the quiet step as before; the frequent steps read by a spine
+  ---
+  duration_ms: 22.514458
+  type: 'test'
+  ...
+# Subtest: a street that drifts a pixel or two through its corners is drawn straight, its cross streets with it; a real bend stays
+ok 105 - a street that drifts a pixel or two through its corners is drawn straight, its cross streets with it; a real bend stays
+  ---
+  duration_ms: 0.440958
+  type: 'test'
+  ...
+# Subtest: a street that stops a short walk from a rail station, heading for it, is led on to the station
+ok 106 - a street that stops a short walk from a rail station, heading for it, is led on to the station
+  ---
+  duration_ms: 2.54175
+  type: 'test'
+  ...
+# Subtest: route numbers go on the side of their street with room: not on a street that runs close beside it
+ok 107 - route numbers go on the side of their street with room: not on a street that runs close beside it
+  ---
+  duration_ms: 8.982583
+  type: 'test'
+  ...
+# Subtest: a block too short for its numbers and some air before its cross streets is not labelled
+ok 108 - a block too short for its numbers and some air before its cross streets is not labelled
+  ---
+  duration_ms: 4.397583
+  type: 'test'
+  ...
+# Subtest: a stop the build counted as a bus station's, or one only trains call at, is not ringed: the hall and the bar stand for it
+ok 109 - a stop the build counted as a bus station's, or one only trains call at, is not ringed: the hall and the bar stand for it
+  ---
+  duration_ms: 0.21675
+  type: 'test'
+  ...
+# Subtest: a line's tail track past its last station is no part of it: the line ends at that station's bar
+ok 110 - a line's tail track past its last station is no part of it: the line ends at that station's bar
+  ---
+  duration_ms: 10.599708
+  type: 'test'
+  ...
+# Subtest: lines that end at one bar coming in from either side meet back to back at one fat bar with a divider down it
+ok 111 - lines that end at one bar coming in from either side meet back to back at one fat bar with a divider down it
+  ---
+  duration_ms: 27.110375
+  type: 'test'
+  ...
+# Subtest: a street that turns at a corner turns as a pen would: the bend is rounded, a street carrying straight on is not
+ok 112 - a street that turns at a corner turns as a pen would: the bend is rounded, a street carrying straight on is not
+  ---
+  duration_ms: 0.440208
+  type: 'test'
+  ...
+# Subtest: on sheet 3 a corner is rounded on the ground, not most of a block: the curve stays off the corner by metres, not pixels (\#516)
+ok 113 - on sheet 3 a corner is rounded on the ground, not most of a block: the curve stays off the corner by metres, not pixels (\#516)
+  ---
+  duration_ms: 2.201583
+  type: 'test'
+  ...
+# Subtest: on sheet 3 a turnaround sweep stays within metres of its street, not the rail clearance in pixels (\#516)
+ok 114 - on sheet 3 a turnaround sweep stays within metres of its street, not the rail clearance in pixels (\#516)
+  ---
+  duration_ms: 2.160708
+  type: 'test'
+  ...
+# Subtest: rounding a tight turn moves no point farther than its bound from the street (\#82)
+ok 115 - rounding a tight turn moves no point farther than its bound from the street (\#82)
+  ---
+  duration_ms: 0.1685
+  type: 'test'
+  ...
+# Subtest: on sheet 3 a tight interior turn is drawn on its street, not cut inside it (\#82)
+ok 116 - on sheet 3 a tight interior turn is drawn on its street, not cut inside it (\#82)
+  ---
+  duration_ms: 1.404167
+  type: 'test'
+  ...
+# Subtest: a turnaround's bow is drawn in one sweep: no bulge or pinch from the route data
+ok 117 - a turnaround's bow is drawn in one sweep: no bulge or pinch from the route data
+  ---
+  duration_ms: 0.839792
+  type: 'test'
+  ...
+# Subtest: where lines end together at a bar its name carries their letters, and a station's far bar is named too
+ok 118 - where lines end together at a bar its name carries their letters, and a station's far bar is named too
+  ---
+  duration_ms: 10.308125
+  type: 'test'
+  ...
+# Subtest: a selected line gets its own nearby platform label
+ok 119 - a selected line gets its own nearby platform label
+  ---
+  duration_ms: 17.487458
+  type: 'test'
+  ...
+# Subtest: a long hall says what it is down its length; a place that shares a station's name is not lettered twice; a label is never a list cut short
+ok 120 - a long hall says what it is down its length; a place that shares a station's name is not lettered twice; a label is never a list cut short
+  ---
+  duration_ms: 7.247875
+  type: 'test'
+  ...
+# Subtest: lines that end over a hall end at its wall; a corner beside a wall sits on it; a street carrying all of a neighbour's routes is no lighter
+ok 121 - lines that end over a hall end at its wall; a corner beside a wall sits on it; a street carrying all of a neighbour's routes is no lighter
+  ---
+  duration_ms: 9.608667
+  type: 'test'
+  ...
+# Subtest: a stop whose ring would sit half under a rail line is not ringed
+ok 122 - a stop whose ring would sit half under a rail line is not ringed
+  ---
+  duration_ms: 2.302208
+  type: 'test'
+  ...
+# Subtest: a street with many routes is labelled with all of them, or not at all: never a count of the rest
+ok 123 - a street with many routes is labelled with all of them, or not at all: never a count of the rest
+  ---
+  duration_ms: 4.433417
+  type: 'test'
+  ...
+# Subtest: a stop's ring sits on the street its buses are drawn on, and the two sides of a street are one ring
+ok 124 - a stop's ring sits on the street its buses are drawn on, and the two sides of a street are one ring
+  ---
+  duration_ms: 0.273833
+  type: 'test'
+  ...
+# Subtest: a station's two gates one way round that land ring on ring are rings in a row, each its own (\#102)
+ok 125 - a station's two gates one way round that land ring on ring are rings in a row, each its own (\#102)
+  ---
+  duration_ms: 1.040125
+  type: 'test'
+  ...
+# Subtest: a stop in a bay or set back from the road still lands on its line, up to SIZES.stopReach metres off (\#168)
+ok 126 - a stop in a bay or set back from the road still lands on its line, up to SIZES.stopReach metres off (\#168)
+  ---
+  duration_ms: 0.473708
+  type: 'test'
+  ...
+# Subtest: a stop each way either side of a crossing is one ring at the crossing (Chris, 2026-11-20)
+ok 127 - a stop each way either side of a crossing is one ring at the crossing (Chris, 2026-11-20)
+  ---
+  duration_ms: 0.946709
+  type: 'test'
+  ...
+# Subtest: a loop round blocks keeps its own path: a sweep is drawn only where it stays within a street of it
+ok 128 - a loop round blocks keeps its own path: a sweep is drawn only where it stays within a street of it
+  ---
+  duration_ms: 1.595375
+  type: 'test'
+  ...
+# Subtest: a turnaround whose own path runs against rail is drawn as a sweep beside it within the bound, and keeps its path where rail is far
+ok 129 - a turnaround whose own path runs against rail is drawn as a sweep beside it within the bound, and keeps its path where rail is far
+  ---
+  duration_ms: 0.786792
+  type: 'test'
+  ...
+# Subtest: a turnaround's bow is drawn tighter where it would run against rail, and a line's lead-in starts from its station, not its tail track's end
+ok 130 - a turnaround's bow is drawn tighter where it would run against rail, and a line's lead-in starts from its station, not its tail track's end
+  ---
+  duration_ms: 16.916208
+  type: 'test'
+  ...
+# Subtest: a heavy street does not run on past the corner its routes turn at
+ok 131 - a heavy street does not run on past the corner its routes turn at
+  ---
+  duration_ms: 1.416791
+  type: 'test'
+  ...
+# Subtest: a short stretch is made heavier only by a stretch of the same routes
+ok 132 - a short stretch is made heavier only by a stretch of the same routes
+  ---
+  duration_ms: 0.172084
+  type: 'test'
+  ...
+# Subtest: a short run off a corridor into streets drawn far fainter takes their weight, not a stub ending in nothing
+ok 133 - a short run off a corridor into streets drawn far fainter takes their weight, not a stub ending in nothing
+  ---
+  duration_ms: 2.2135
+  type: 'test'
+  ...
+# Subtest: a weight gathered at a corner is not handed on down a route, and not taken from buses with another street to take
+ok 134 - a weight gathered at a corner is not handed on down a route, and not taken from buses with another street to take
+  ---
+  duration_ms: 0.191292
+  type: 'test'
+  ...
+# Subtest: a route number is not set on a tight bend, and one on a hall is not the hall's label (\#597)
+ok 135 - a route number is not set on a tight bend, and one on a hall is not the hall's label (\#597)
+  ---
+  duration_ms: 2.656167
+  type: 'test'
+  ...
+# Subtest: a list too long for one row is stacked in two beside a straight street, turned the way the street runs
+ok 136 - a list too long for one row is stacked in two beside a straight street, turned the way the street runs
+  ---
+  duration_ms: 13.418875
+  type: 'test'
+  ...
+# Subtest: a homeless list is set on its own page layer, allowed over padding alone (\#321)
+ok 137 - a homeless list is set on its own page layer, allowed over padding alone (\#321)
+  ---
+  duration_ms: 21.549834
+  type: 'test'
+  ...
+# Subtest: sheet-4 lists always draw: overlap allowed, design spacing at the tile cut (\#582/\#583)
+ok 138 - sheet-4 lists always draw: overlap allowed, design spacing at the tile cut (\#582/\#583)
+  ---
+  duration_ms: 21.62075
+  type: 'test'
+  ...
+# Subtest: a line does not end at a station while another of its stations lies beyond, however near the end of the track
+ok 139 - a line does not end at a station while another of its stations lies beyond, however near the end of the track
+  ---
+  duration_ms: 5.355667
+  type: 'test'
+  ...
+# Subtest: the curve into a last station never reaches back past the station before: that bar stays on its line
+ok 140 - the curve into a last station never reaches back past the station before: that bar stays on its line
+  ---
+  duration_ms: 1.572042
+  type: 'test'
+  ...
+# Subtest: a last station whose neighbour is closer than its name is tall is named beyond the end of the line
+ok 141 - a last station whose neighbour is closer than its name is tall is named beyond the end of the line
+  ---
+  duration_ms: 5.3795
+  type: 'test'
+  ...
+# Subtest: a bend smaller than a line is wide is drawn straight; a real turn keeps its place; the pack moves as one
+ok 142 - a bend smaller than a line is wide is drawn straight; a real turn keeps its place; the pack moves as one
+  ---
+  duration_ms: 18.367916
+  type: 'test'
+  ...
+# Subtest: a name that cannot sit right beside its bar stands off only as far as it must
+ok 143 - a name that cannot sit right beside its bar stands off only as far as it must
+  ---
+  duration_ms: 3.586459
+  type: 'test'
+  ...
+# Subtest: a name set on a route's street has a second place off that route, for when it is picked (\#117)
+ok 144 - a name set on a route's street has a second place off that route, for when it is picked (\#117)
+  ---
+  duration_ms: 4.011208
+  type: 'test'
+  ...
+# Subtest: a district picked name clears real stop symbols even off its simplified route line
+ok 145 - a district picked name clears real stop symbols even off its simplified route line
+  ---
+  duration_ms: 3.308917
+  type: 'test'
+  ...
+# Subtest: where a line at the side of a pack ends, the lines beside it carry straight on; where one in the middle ends, the others close up
+ok 146 - where a line at the side of a pack ends, the lines beside it carry straight on; where one in the middle ends, the others close up
+  ---
+  duration_ms: 13.033042
+  type: 'test'
+  ...
+# Subtest: a name level with another station's bar, and not with its own, reads as the other's
+ok 147 - a name level with another station's bar, and not with its own, reads as the other's
+  ---
+  duration_ms: 0.214334
+  type: 'test'
+  ...
+# Subtest: nearer: a letter row nearer another bar than its own reads as the other's
+ok 148 - nearer: a letter row nearer another bar than its own reads as the other's
+  ---
+  duration_ms: 0.055875
+  type: 'test'
+  ...
+# Subtest: strayBy costs a name level with another station as much as sitting on it
+ok 149 - strayBy costs a name level with another station as much as sitting on it
+  ---
+  duration_ms: 0.156125
+  type: 'test'
+  ...
+# Subtest: a label run takes its street from the names of the stops its routes serve beside it
+ok 150 - a label run takes its street from the names of the stops its routes serve beside it
+  ---
+  duration_ms: 0.267875
+  type: 'test'
+  ...
+# Subtest: a bus line ends on a mark: led on to the stop its route ends at, lines ending at one stop share it; a spur near none of its stops goes
+ok 151 - a bus line ends on a mark: led on to the stop its route ends at, lines ending at one stop share it; a spur near none of its stops goes
+  ---
+  duration_ms: 0.378041
+  type: 'test'
+  ...
+# Subtest: a line whose last stop is behind its end ends level with the stop, not doubled back to it (\#102)
+ok 152 - a line whose last stop is behind its end ends level with the stop, not doubled back to it (\#102)
+  ---
+  duration_ms: 0.141375
+  type: 'test'
+  ...
+# Subtest: RTD's stop groups: a stop's letter from its name, and a pair of streets that share letters and routes is one table
+ok 153 - RTD's stop groups: a stop's letter from its name, and a pair of streets that share letters and routes is one table
+  ---
+  duration_ms: 0.465333
+  type: 'test'
+  ...
+# Subtest: on sheet 3 a lettered pair gets one key in place of its route lists, its letters on its streets; with no letters, the lists stay
+ok 154 - on sheet 3 a lettered pair gets one key in place of its route lists, its letters on its streets; with no letters, the lists stay
+  ---
+  duration_ms: 33.850792
+  type: 'test'
+  ...
+# Subtest: on sheet 2 a lettered pair gets the key too, with no box or hairline on the map and no letters on its streets
+ok 155 - on sheet 2 a lettered pair gets the key too, with no box or hairline on the map and no letters on its streets
+  ---
+  duration_ms: 3.066208
+  type: 'test'
+  ...
+# Subtest: on sheet 3 every lettered stop shows its letter in a square on its street, off the cross streets, and none is dropped
+ok 156 - on sheet 3 every lettered stop shows its letter in a square on its street, off the cross streets, and none is dropped
+  ---
+  duration_ms: 60.367958
+  type: 'test'
+  ...
+# Subtest: the whole district names only the hub and each line's far end, inward, with the far ends' letters (\#152)
+ok 157 - the whole district names only the hub and each line's far end, inward, with the far ends' letters (\#152)
+  ---
+  duration_ms: 7.945042
+  type: 'test'
+  ...
+# Subtest: RTD's boundary mask becomes the district: its cut-outs, the places in them not in the district as holes (\#152)
+ok 158 - RTD's boundary mask becomes the district: its cut-outs, the places in them not in the district as holes (\#152)
+  ---
+  duration_ms: 0.81025
+  type: 'test'
+  ...
+# Subtest: the frame of the whole district holds its rail and its names' boxes, not the bus streets past them (\#152)
+ok 159 - the frame of the whole district holds its rail and its names' boxes, not the bus streets past them (\#152)
+  ---
+  duration_ms: 0.345542
+  type: 'test'
+  ...
+# Subtest: on the whole district a name's letters are held to it in pixels, at its station (\#152)
+ok 160 - on the whole district a name's letters are held to it in pixels, at its station (\#152)
+  ---
+  duration_ms: 30.586958
+  type: 'test'
+  ...
+# Subtest: chips of lines ending together at one station are spaced, not stacked on the station (\#536)
+ok 161 - chips of lines ending together at one station are spaced, not stacked on the station (\#536)
+  ---
+  duration_ms: 6.903708
+  type: 'test'
+  ...
+# Subtest: a station's own letters never cover its name: the row moves, the name stays (\#547)
+ok 162 - a station's own letters never cover its name: the row moves, the name stays (\#547)
+  ---
+  duration_ms: 97.746666
+  type: 'test'
+  ...
+# Subtest: a district name wraps without losing words when its halo would sweep over unrelated rail
+ok 163 - a district name wraps without losing words when its halo would sweep over unrelated rail
+  ---
+  duration_ms: 18.324291
+  type: 'test'
+  ...
+# Subtest: on the whole district a name moves or drops where a neighbouring end chip sweeps onto it (\#682)
+ok 164 - on the whole district a name moves or drops where a neighbouring end chip sweeps onto it (\#682)
+  ---
+  duration_ms: 21.765208
+  type: 'test'
+  ...
+# Subtest: district rail exclusions cover the corridor without changing its real geometry
+ok 165 - district rail exclusions cover the corridor without changing its real geometry
+  ---
+  duration_ms: 0.77475
+  type: 'test'
+  ...
+# Subtest: the whole district is framed on the frequent network, and a line running on past it is named where it leaves (\#152)
+ok 166 - the whole district is framed on the frequent network, and a line running on past it is named where it leaves (\#152)
+  ---
+  duration_ms: 29.020167
+  type: 'test'
+  ...
+# Subtest: a far end past the frame stands level with its line, its arrow on the line (\#579)
+ok 167 - a far end past the frame stands level with its line, its arrow on the line (\#579)
+  ---
+  duration_ms: 10.048291
+  type: 'test'
+  ...
+# Subtest: Dry Creek: the bar crosses the E, R and T lines that stop there (real data)
+ok 168 - Dry Creek: the bar crosses the E, R and T lines that stop there (real data)
+  ---
+  duration_ms: 418.830292
+  type: 'test'
+  ...
+# Subtest: \#349/\#350: part-time streets carry their tier to the page and draw dashed/dotted in bus ink; frequent streets are solid ink at the overview, band and spine unchanged above it
+ok 169 - \#349/\#350: part-time streets carry their tier to the page and draw dashed/dotted in bus ink; frequent streets are solid ink at the overview, band and spine unchanged above it
+  ---
+  duration_ms: 24.102916
+  type: 'test'
+  ...
+# Subtest: \#349/\#350 gate: the z11 drawing keeps the overview (no band), and a quiet airport bus is mid ink and wide, not a hairline
+ok 170 - \#349/\#350 gate: the z11 drawing keeps the overview (no band), and a quiet airport bus is mid ink and wide, not a hairline
+  ---
+  duration_ms: 41.383458
+  type: 'test'
+  ...
+# Subtest: \#349/\#82 scope: part-time streets are dashed/dotted at every drawing (incl. sheet 4, z16), and never also drawn solid
+ok 171 - \#349/\#82 scope: part-time streets are dashed/dotted at every drawing (incl. sheet 4, z16), and never also drawn solid
+  ---
+  duration_ms: 35.224667
+  type: 'test'
+  ...
+# Subtest: unslivered carries a dropped side route only over the stretch it ran beside the kept street (\#451)
+ok 172 - unslivered carries a dropped side route only over the stretch it ran beside the kept street (\#451)
+  ---
+  duration_ms: 0.598041
+  type: 'test'
+  ...
+# Subtest: unslivered slices every split piece from the original street, so later pieces survive (\#629 review)
+ok 173 - unslivered slices every split piece from the original street, so later pieces survive (\#629 review)
+  ---
+  duration_ms: 0.581041
+  type: 'test'
+  ...
+# visual fixes: 0 live pins (resolved only, not yet applied to any drawing), 0 skipped
+# joint lettering sides: 0 route-list/street-name stops, 0 sides chosen
+# sheet 0 (zoom 8.75): 1 rail lines, 0 station names (0 placed again for a pick), 0 letters, 0 bus streets
+# sheet 1 (zoom 10): 1 rail lines, 1 station names (0 placed again for a pick), 1 letters, 0 bus streets
+# sheet 1.5 (zoom 11): 1 rail lines, 1 station names (0 placed again for a pick), 2 letters, 0 bus streets
+# sheet 2 (zoom 12): 1 rail lines, 1 station names (0 placed again for a pick), 3 letters, 0 bus streets
+# sheet 2.5 (zoom 13): 1 rail lines, 1 station names (0 placed again for a pick), 4 letters, 0 bus streets
+# sheet 3 (zoom 14): 1 rail lines, 1 station names (0 placed again for a pick), 6 letters, 0 bus streets
+# sheet 3.5 (zoom 15): 1 rail lines, 1 station names (0 placed again for a pick), 10 letters, 0 bus streets
+# sheet 4 (zoom 16): 1 rail lines, 1 station names (0 placed again for a pick), 17 letters, 0 bus streets
+# lettering plan: 25 labels on 67 drawings (24 line-letter, 1 station-name), 14 KB raw and 1 KB gzipped; 0 overlapping label pairs, 0 unrecorded zoom changes, 0 unexplained side changes and 0 street names lost
+# Subtest: written sheets carry no internal nameOptions
+ok 174 - written sheets carry no internal nameOptions
+  ---
+  duration_ms: 493.482042
+  type: 'test'
+  ...
+# Subtest: evaluate.js: the operators read from its switch are the ones it implements
+ok 175 - evaluate.js: the operators read from its switch are the ones it implements
+  ---
+  duration_ms: 2.32675
+  type: 'test'
+  ...
+# Subtest: the walker reports an operator evaluate.js lacks, and nothing for a valid expression
+ok 176 - the walker reports an operator evaluate.js lacks, and nothing for a valid expression
+  ---
+  duration_ms: 0.924833
+  type: 'test'
+  ...
+# Subtest: the archived renderer evaluates expressions only in legend.js, whose layers are listed here
+ok 177 - the archived renderer evaluates expressions only in legend.js, whose layers are listed here
+  ---
+  duration_ms: 13.499125
+  type: 'test'
+  ...
+# Subtest: every expression the page evaluates itself uses only operators evaluate.js implements (light theme)
+ok 178 - every expression the page evaluates itself uses only operators evaluate.js implements (light theme)
+  ---
+  duration_ms: 106.640125
+  type: 'test'
+  ...
+# Subtest: every expression the page evaluates itself uses only operators evaluate.js implements (dark theme)
+ok 179 - every expression the page evaluates itself uses only operators evaluate.js implements (dark theme)
+  ---
+  duration_ms: 83.727458
+  type: 'test'
+  ...
+1..179
+# tests 179
+# suites 0
+# pass 179
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4003.079417
+exit=0

@@ -1,0 +1,33 @@
+[
+  {
+    "route": "HOP",
+    "name": "HOP",
+    "category": "City of Boulder HOP",
+    "mode": "bus",
+    "agency": "City of Boulder",
+    "operator": "Via Mobility Services",
+    "urlText": "The HOP on the City of Boulder\u2019s site",
+    "gtfs": "HOPCW HOPCCW",
+    "color": null,
+    "text_color": null,
+    "tier": "frequent",
+    "wk": 12,
+    "sa": 15,
+    "su": 23,
+    "wk_eve": 23,
+    "runs_eve": true,
+    "runs_sat": true,
+    "runs_sun": true,
+    "wk_trips": 134,
+    "sa_trips": 112,
+    "su_trips": 76,
+    "wk_first": "07:14",
+    "wk_last": "21:38",
+    "eve_tier": "every30",
+    "sa_tier": "frequent",
+    "su_tier": "every30",
+    "route_tier": "frequent",
+    "route_wk": 12,
+    "stretch": 0
+  }
+]

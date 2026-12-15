@@ -3,7 +3,7 @@
 // constants the map draws with (style.js, imported here; frequency.js for the
 // street classes), so a swatch cannot drift from the map: change the drawing
 // and the key changes with it. Rows follow the drawing on screen, exactly as
-// the layers do (style.js, layersFor): part-time dashes only at the overview,
+// the layers do (style.js, layersFor): part-time dashes at every drawing,
 // route numbers and lettered-stop squares from sheet 2, stop rings only on
 // sheet 4. A row appears only when the data has that thing (a train colour, a
 // lettered-stop group). Nothing about RTD's network is named here: colours
@@ -184,9 +184,10 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
   }
   if (stopRows.length) sections.push({ id: 'stops', title: 'Stops', rows: stopRows });
 
-  if (overview) {
-    // Part-time streets are dashed or dotted only at the overview; close in
-    // they are plain thin lines (style.js, bus-part-time layers). At another
+  {
+    // Part-time streets are dashed or dotted at every drawing (style.js,
+    // bus-part-time layers), so a snapped part-time excursion reads as
+    // part-time on its street close in as well as far out (#82). At another
     // time (#11) there is no rush-hours dash: what runs then only a few trips
     // is dotted, and a street with no bus then is a faint hairline.
     const width = Math.max(busWidth(drawingId, 'c15'), sample(WIDTH_FLOOR, drawingId));
@@ -194,8 +195,8 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
     sections.push({
       id: 'part-time', title: 'Buses that run only sometimes',
       sub: otherTime
-        ? 'Drawn this way only far out. Close in, these are plain thin lines like the quietest buses above. A street with no bus at this time is a faint hairline.'
-        : 'Drawn this way only far out. Close in, these are plain thin lines like the quietest buses above.',
+        ? 'Dashed or dotted wherever you are. A street with no bus at this time is a faint hairline.'
+        : 'Dashed or dotted wherever you are.',
       rows: [
         ...(!otherTime ? [{
           id: 'part-time-peak', label: 'Rush hours only', sub: 'buses only in the rush hours',
