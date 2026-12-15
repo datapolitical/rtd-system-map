@@ -1,0 +1,97 @@
+{
+ "version": 1,
+ "made": "2026-12-14T23:55:31.498Z",
+ "seconds": 233.8,
+ "total": 559,
+ "fault": 0,
+ "note": 559,
+ "failed": [],
+ "families": {
+  "relations": {
+   "status": "ok",
+   "seconds": 211.1,
+   "peakRssMB": 1190,
+   "findings": 559,
+   "fault": 0,
+   "note": 559
+  },
+  "plants": {
+   "status": "ok",
+   "seconds": 22.8,
+   "peakRssMB": 2054,
+   "findings": 0,
+   "fault": 0,
+   "note": 0
+  }
+ },
+ "peakFamily": {
+  "family": "plants",
+  "peakRssMB": 2054
+ },
+ "byKind": {
+  "shape-loop": {
+   "fault": 0,
+   "note": 495
+  },
+  "transfer-false": {
+   "fault": 0,
+   "note": 56
+  },
+  "relation-position": {
+   "fault": 0,
+   "note": 2
+  },
+  "relation-crossing": {
+   "fault": 0,
+   "note": 6
+  }
+ },
+ "byDrawing": {
+  "0": {
+   "fault": 0,
+   "note": 4
+  },
+  "1": {
+   "fault": 0,
+   "note": 12
+  },
+  "2": {
+   "fault": 0,
+   "note": 41
+  },
+  "3": {
+   "fault": 0,
+   "note": 86
+  },
+  "4": {
+   "fault": 0,
+   "note": 182
+  },
+  "1.5": {
+   "fault": 0,
+   "note": 21
+  },
+  "2.5": {
+   "fault": 0,
+   "note": 79
+  },
+  "3.5": {
+   "fault": 0,
+   "note": 134
+  }
+ },
+ "bySeverity": {
+  "fault": 0,
+  "note": 559
+ },
+ "pins": {
+  "pins": 24,
+  "judged": 17,
+  "found": 17,
+  "clean": 0,
+  "missed": 0,
+  "raised": 0,
+  "notRun": 7,
+  "ok": true
+ }
+}

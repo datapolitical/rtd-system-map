@@ -93,6 +93,14 @@ test('bundle-join: a line that leaves on the side it is not on is found; leaving
   assert.deepEqual(sev(ok, 'bundle-join'), []);
 });
 
+test('bundle-gap: lines half a pitch apart over a long shared stretch are found; a pitch apart is not (#159)', () => {
+  const along = [[0, 0], [4000, 0]];
+  const steady = drawnOf([line('rail', 'A', along, { slot: -1 }), line('rail', 'B', along, { slot: 0 })]); // one pitch apart: designed
+  assert.deepEqual(sev(detectBundle(steady, truthOf([])), 'bundle-gap'), []);
+  const close = drawnOf([line('rail', 'A', along, { slot: -0.5 }), line('rail', 'B', along, { slot: 0 })]); // half a pitch: ink overlaps
+  assert.ok(sev(detectBundle(close, truthOf([])), 'bundle-gap').length >= 1);
+});
+
 test('transfer-false: a line drawn through a station it does not serve, and a through line drawn broken, are found; clear drawings are not', () => {
   const truth = truthOf([['R1', 'rail', [[0, 0], [4000, 0]]], ['R2', 'rail', [[0, 0], [4000, 0]]]], [realStation(1, 'R1', [2000, 0])]);
   const through = drawnOf([line('rail', 'R1', [[0, 0], [4000, 0]], { slot: 0 }), line('rail', 'R2', [[0, 0], [4000, 0]], { slot: 0 }), station(1, 'R1', [2000, 0])]);

@@ -1,0 +1,32 @@
+truth: RTD route lines (routes.geojson) + feed shapes (download)
+real transverse rail crossings: 48
+drawing 0: zoom 9.90, 4 findings, 2.4 s
+drawing 1: zoom 10.90, 12 findings, 2.6 s
+drawing 1.5: zoom 11.90, 21 findings, 3.5 s
+drawing 2: zoom 12.90, 60 findings, 5.9 s
+drawing 2.5: zoom 13.90, 83 findings, 12.6 s
+drawing 3: zoom 14.90, 90 findings, 26.0 s
+drawing 3.5: zoom 15.90, 141 findings, 58.4 s
+drawing 4: zoom 16.60, 192 findings, 97.5 s
+[data-checks] relations: ok, 211.1 s
+[data-checks] plants: ok, 22.8 s
+## Screen checks without a browser
+
+| family | status | faults | notes | time | peak memory |
+|---|---|--:|--:|--:|--:|
+| relations | ok | 0 | 559 | 211.1 s | 1190 MB |
+| plants | ok | 0 | 0 | 22.8 s | 2054 MB |
+
+Run time 233.8 s.
+
+**Data pins:** 17 found, 0 clean (of 24); 0 missed, 0 raised where a pin says not here, 7 not run.
+- d01-downtown-direction-1: not run
+- d02-downtown-direction-1.5: not run
+- d03-downtown-direction-not-in-finer: not run
+- d04-line-d-not-drawn: not run
+- d05-express-colour-changes-1.5-to-2: not run
+- d06-rail-lines-under-3-to-1-light: not run
+- d07-e-and-n-too-close: not run
+
+[data-checks] done in 233.8 s; output in /home/runner/work/rtd-system-map/rtd-system-map/qa/.scratch/screen/data-relations
+exit=0

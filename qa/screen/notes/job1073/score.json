@@ -1,0 +1,199 @@
+{
+ "summary": {
+  "pins": 24,
+  "judged": 17,
+  "found": 17,
+  "clean": 0,
+  "missed": 0,
+  "raised": 0,
+  "notRun": 7,
+  "ok": true
+ },
+ "rows": [
+  {
+   "id": "d01-downtown-direction-1",
+   "family": "shape",
+   "expect": "found",
+   "result": "not run",
+   "count": 0
+  },
+  {
+   "id": "d02-downtown-direction-1.5",
+   "family": "shape",
+   "expect": "found",
+   "result": "not run",
+   "count": 0
+  },
+  {
+   "id": "d03-downtown-direction-not-in-finer",
+   "family": "shape",
+   "expect": "absent",
+   "result": "not run",
+   "count": 0
+  },
+  {
+   "id": "d04-line-d-not-drawn",
+   "family": "truth",
+   "expect": "absent",
+   "result": "not run",
+   "count": 0
+  },
+  {
+   "id": "d05-express-colour-changes-1.5-to-2",
+   "family": "steady",
+   "expect": "absent",
+   "result": "not run",
+   "count": 0
+  },
+  {
+   "id": "d06-rail-lines-under-3-to-1-light",
+   "family": "steady",
+   "expect": "absent",
+   "result": "not run",
+   "count": 0
+  },
+  {
+   "id": "d07-e-and-n-too-close",
+   "family": "colour",
+   "expect": "found",
+   "result": "not run",
+   "count": 0
+  },
+  {
+   "id": "d08-planted-rail-gone-from-a-drawing",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d09-planted-two-rail-lines-one-colour",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d10-planted-truth-dropped-station",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 3,
+   "cleanCount": 0
+  },
+  {
+   "id": "d11-planted-truth-extra-station",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d12-planted-truth-unserved-flip",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 3,
+   "cleanCount": 0
+  },
+  {
+   "id": "d13-planted-truth-wrong-order",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 2,
+   "cleanCount": 0
+  },
+  {
+   "id": "d14-planted-truth-wrong-end",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d15-planted-truth-missing-line",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d16-planted-truth-phantom-line",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d17-planted-truth-stale-feed",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d18-planted-truth-no-feed-record",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d19-planted-truth-drawn-dropped-station",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d20-planted-truth-bus-missing",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 120,
+   "cleanCount": 0
+  },
+  {
+   "id": "d21-planted-truth-bus-phantom",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d22-planted-bundle-flip",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 2,
+   "cleanCount": 0
+  },
+  {
+   "id": "d23-planted-bundle-join",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 1,
+   "cleanCount": 0
+  },
+  {
+   "id": "d24-planted-bundle-gap",
+   "family": "plants",
+   "expect": "found",
+   "result": "found",
+   "count": 2,
+   "cleanCount": 0
+  }
+ ]
+}

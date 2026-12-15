@@ -129,7 +129,7 @@ export const FAULT_GROUPS = [
   },
   {
     id: 'C', title: 'Shared track: order, gaps and marks on a bundle', items: 'C1-C4',
-    kinds: ['bundle-flip:fault', 'bundle-flip:note', 'spacing-off:fault', 'spacing-off:note', 'relation-position'],
+    kinds: ['bundle-flip:fault', 'bundle-flip:note', 'bundle-gap:fault', 'bundle-gap:note', 'spacing-off:fault', 'spacing-off:note', 'relation-position'],
     limit: 'Relations kinds are note-capped after triage; the historical pack detectors score Classic, not the current sheets.',
   },
   {

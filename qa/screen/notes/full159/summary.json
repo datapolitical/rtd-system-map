@@ -1,0 +1,201 @@
+{
+ "version": 1,
+ "made": "2026-12-15T00:25:03.773Z",
+ "seconds": 314.8,
+ "total": 2832,
+ "fault": 75,
+ "note": 2757,
+ "failed": [],
+ "families": {
+  "truth": {
+   "status": "ok",
+   "seconds": 3,
+   "peakRssMB": 459,
+   "findings": 2,
+   "fault": 0,
+   "note": 2
+  },
+  "colour": {
+   "status": "ok",
+   "seconds": 10.2,
+   "peakRssMB": 964,
+   "findings": 269,
+   "fault": 35,
+   "note": 234
+  },
+  "shape": {
+   "status": "ok",
+   "seconds": 84,
+   "peakRssMB": 2324,
+   "findings": 1701,
+   "fault": 40,
+   "note": 1661
+  },
+  "relations": {
+   "status": "ok",
+   "seconds": 187.7,
+   "peakRssMB": 911,
+   "findings": 559,
+   "fault": 0,
+   "note": 559
+  },
+  "steady": {
+   "status": "ok",
+   "seconds": 5.6,
+   "peakRssMB": 636,
+   "findings": 301,
+   "fault": 0,
+   "note": 301
+  },
+  "plants": {
+   "status": "ok",
+   "seconds": 24.3,
+   "peakRssMB": 852,
+   "findings": 0,
+   "fault": 0,
+   "note": 0
+  }
+ },
+ "peakFamily": {
+  "family": "shape",
+  "peakRssMB": 2324
+ },
+ "byKind": {
+  "truth-drawn": {
+   "fault": 0,
+   "note": 2
+  },
+  "colour-close": {
+   "fault": 35,
+   "note": 234
+  },
+  "shape-direction": {
+   "fault": 31,
+   "note": 0
+  },
+  "shape-join": {
+   "fault": 0,
+   "note": 44
+  },
+  "shape-rail": {
+   "fault": 0,
+   "note": 474
+  },
+  "shape-kept": {
+   "fault": 0,
+   "note": 298
+  },
+  "shape-jump": {
+   "fault": 0,
+   "note": 845
+  },
+  "shape-off": {
+   "fault": 9,
+   "note": 0
+  },
+  "shape-loop": {
+   "fault": 0,
+   "note": 495
+  },
+  "transfer-false": {
+   "fault": 0,
+   "note": 56
+  },
+  "relation-position": {
+   "fault": 0,
+   "note": 2
+  },
+  "relation-crossing": {
+   "fault": 0,
+   "note": 6
+  },
+  "colour-ground": {
+   "fault": 0,
+   "note": 294
+  },
+  "feed-doubt": {
+   "fault": 0,
+   "note": 7
+  }
+ },
+ "byDrawing": {
+  "0": {
+   "fault": 22,
+   "note": 88
+  },
+  "1": {
+   "fault": 16,
+   "note": 109
+  },
+  "2": {
+   "fault": 8,
+   "note": 229
+  },
+  "3": {
+   "fault": 1,
+   "note": 412
+  },
+  "4": {
+   "fault": 9,
+   "note": 281
+  },
+  "1.5": {
+   "fault": 13,
+   "note": 119
+  },
+  "2.5": {
+   "fault": 2,
+   "note": 333
+  },
+  "3.5": {
+   "fault": 4,
+   "note": 334
+  },
+  "0>1": {
+   "fault": 0,
+   "note": 9
+  },
+  "1>1.5": {
+   "fault": 0,
+   "note": 8
+  },
+  "2>2.5": {
+   "fault": 0,
+   "note": 54
+  },
+  "3>3.5": {
+   "fault": 0,
+   "note": 127
+  },
+  "1.5>2": {
+   "fault": 0,
+   "note": 16
+  },
+  "2.5>3": {
+   "fault": 0,
+   "note": 115
+  },
+  "3.5>4": {
+   "fault": 0,
+   "note": 516
+  },
+  "-": {
+   "fault": 0,
+   "note": 7
+  }
+ },
+ "bySeverity": {
+  "fault": 75,
+  "note": 2757
+ },
+ "pins": {
+  "pins": 24,
+  "judged": 24,
+  "found": 20,
+  "clean": 4,
+  "missed": 0,
+  "raised": 0,
+  "notRun": 0,
+  "ok": true
+ }
+}

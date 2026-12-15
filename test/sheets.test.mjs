@@ -1274,7 +1274,10 @@ test('bus widths: the frequent step as wide as rail, the busiest few a size up o
   for (const theme of ['dark', 'light']) {
     const spine = sheetStyle(theme).layers.find((l) => l.id === 'bus-spine-2');
     assert.ok(spine, `${theme}: the frequent steps carry a spine`);
-    assert.ok(!JSON.stringify(spine.filter).match(/c30|c60/), `${theme}: the quiet steps carry none`);
+    // The frequent list the spine admits (#11: the time-aware class expression may
+    // name the quiet classes as its fallback, but admits only the frequent ones).
+    const frequentList = JSON.stringify(spine.filter).match(/\["literal",\[([^\]]*)\]\]/)?.[1] ?? '';
+    assert.ok(frequentList.includes('"c15"') && !frequentList.includes('"c30"') && !frequentList.includes('"c60"'), `${theme}: the quiet steps carry none`);
   }
 });
 

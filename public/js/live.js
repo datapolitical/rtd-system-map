@@ -1,7 +1,7 @@
 // Live 1: positions over the continuous map. Frequency still describes the usual schedule.
 import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { liveFeed } from './live-feed.js';
-import { liveStatus, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
+import { liveStatus, vehicleSnapshot, zoomGuidance, normalizeStopName, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
 import { placeNumbers } from './live-numbers.js';
 import { settleMarks, nameLayerIds } from './live-places.js';
 import { trackIndex } from './track.js';
@@ -195,7 +195,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   let on = false, timer = null, rest = null, noteTimer = null, unavailable = false;
   let routes = null, tracks = null, routeGroups = null, alertNames, dataRequest = null, drawnLatest = null, positions = empty(), goVehicles = [];
-  let priorPos = new Map(), pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
+  let priorPos = new Map(), pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stopNameById = new Map(), stopIdByNormName = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
   const holdTiers = createTierHold(); // #12: a line changes tier only once the new tier has held ~10 minutes
@@ -430,8 +430,14 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       directory().then((d) => { if (!d.routes?.length) throw new Error('No route directory'); stationPoints = new Map((d.stations ?? []).map((st) => [String(st.id), { at: st.at, name: st.name }])); return new Map(d.routes.map((r) => [r.route, r])); }),
       fetch(new URL('../data/routes.geojson', import.meta.url)).then((r) => { if (!r.ok) throw new Error('No tracks'); return r.json(); }).then((g) => { routeFeatureList = g.features ?? []; return trackIndex(g); }),
       fetch(new URL('../data/stops.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => { stopPoints = new Map((g?.features ?? []).map((f) => [String(f.properties.id), f.geometry.coordinates]));
-        stopNames = new Map();
-        for (const f of g?.features ?? []) { const n = f.properties?.name; if (n) stopNames.set(n, [...(stopNames.get(n) ?? []), f.geometry.coordinates]); } }).catch(() => {}),
+        stopNames = new Map(); stopNameById = new Map(); stopIdByNormName = new Map();
+        for (const f of g?.features ?? []) {
+          const n = f.properties?.name;
+          if (f.properties?.id != null && n && !stopNameById.has(String(f.properties.id))) stopNameById.set(String(f.properties.id), n);
+          const norm = n ? normalizeStopName(n) : '';
+          if (norm && f.properties?.id != null && !stopIdByNormName.has(norm)) stopIdByNormName.set(norm, String(f.properties.id));
+          if (n) stopNames.set(n, [...(stopNames.get(n) ?? []), f.geometry.coordinates]);
+        } }).catch(() => {}),
       // (Live 2b) Rail alert marks belong on the drawn station mark (platforms file), not the directory point.
       fetch(new URL('../data/platforms.geojson', import.meta.url)).then((r) => r.ok ? r.json() : null).then((g) => {
         for (const f of g?.features ?? []) if (f.properties?.kind === 'mark' && f.properties.id != null && !platformMarks.has(String(f.properties.id))) platformMarks.set(String(f.properties.id), f.geometry.coordinates);
@@ -517,6 +523,39 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     requestAnimationFrame(fit);
     setTimeout(fit, 80);
     return true;
+  }
+  // Tap a vehicle (#13): the vehicle panel's detail, or null. The feed's stop is an id
+  // (public feed, or GraphQL enriched from it) or a name (GraphQL's currentStop): resolved
+  // to a display name and, where the id is known, the id a prediction can be matched at.
+  // An unresolved stop is left unnamed rather than shown as a bare id (Principle 1).
+  function resolveStop(stop) {
+    if (!stop) return { stopName: '', stopId: null };
+    const byId = stopNameById.get(String(stop));
+    if (byId) return { stopName: byId, stopId: String(stop) };
+    if (stopNames.has(String(stop))) return { stopName: String(stop), stopId: stopIdByNormName.get(normalizeStopName(stop)) ?? null };
+    const byNorm = stopIdByNormName.get(normalizeStopName(stop));
+    return byNorm && stopNameById.has(byNorm) ? { stopName: stopNameById.get(byNorm), stopId: byNorm } : { stopName: '', stopId: null };
+  }
+  function vehicleDetail(id) {
+    const v = goVehicles.find((x) => String(x.id) === String(id));
+    if (!v) return null;
+    // Occupancy is decoded here, on a tap, not carried on every poll's snapshot (#485).
+    const row = (feed.state().latest?.vehicles?.list ?? []).find((r) => String(r[0]) === String(id));
+    const raw = row ? vehicle(row) : null;
+    return { ...v, occupancy: raw?.occupancy ?? null, ...resolveStop(v.stop) };
+  }
+  function vehicleTap(e) {
+    if (!on) return null;
+    const marks = [...new Set([
+      ...(typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []).map((l) => l.id) : []),
+      ...VEHICLE_LAYERS, 'live-go-pill', 'live-go-tip',
+    ])].filter((id) => (VEHICLE_LAYERS.some((p) => id === p || id.startsWith(`${p}-`)) || id.startsWith('live-go-')) && map.getLayer(id));
+    if (!marks.length) return null;
+    const box = [[e.point.x - 18, e.point.y - 18], [e.point.x + 18, e.point.y + 18]];
+    const hit = map.queryRenderedFeatures(box, { layers: marks })[0];
+    if (!hit) return null;
+    const p = hit.properties;
+    return vehicleDetail(p.id) ?? { id: p.id, route: p.route, mode: p.mode, at: hit.geometry.coordinates, bearing: p.headingKnown === true || p.headingKnown === 'true' ? Number(p.bearing) : null, trip: null, stop: null, stopName: '', stopId: null, occupancy: null };
   }
   // Go (#400) reads what Live already holds: the vehicles it drew (with their trips and real bearings),
   // the alerts it drew and the snapshot's feed time. Nothing here is asked of the relay again.
@@ -696,6 +735,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // The mode control (#400) turns Live on and off; a click on the segment is its own.
     setOn(want) { if (want !== on) toggle(); },
     alertTap,
+    vehicleTap,
+    vehicleDetail,
     // Adding later sheets retains existing originals. A theme replacement gets fresh ones.
     styleChanged: ({ replaced = true } = {}) => { if (replaced) forgetLiveNow(); install(); },
     // Keep the source and its layers in a theme diff so the renderer can retain its tiles.

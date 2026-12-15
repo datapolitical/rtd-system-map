@@ -1,0 +1,51 @@
+[data-checks] truth: ok, 3 s
+[data-checks] colour: ok, 10.2 s
+truth: RTD route lines (routes.geojson) + feed shapes (download)
+real crossings between routes: 12615
+drawing 0: zoom 9.90, 160 windows, 33 findings, 3.6 s
+drawing 1: zoom 10.90, 358 windows, 36 findings, 3.2 s
+drawing 1.5: zoom 11.90, 488 windows, 67 findings, 3.3 s
+drawing 2: zoom 12.90, 406 windows, 114 findings, 3.5 s
+drawing 2.5: zoom 13.90, 330 windows, 188 findings, 5.0 s
+drawing 3: zoom 14.90, 376 windows, 255 findings, 8.4 s
+drawing 3.5: zoom 15.90, 250 windows, 132 findings, 18.6 s
+drawing 4: zoom 16.60, 375 windows, 31 findings, 29.6 s
+[data-checks] shape: ok, 84 s
+truth: RTD route lines (routes.geojson) + feed shapes (download)
+real transverse rail crossings: 48
+drawing 0: zoom 9.90, 4 findings, 1.8 s
+drawing 1: zoom 10.90, 12 findings, 2.1 s
+drawing 1.5: zoom 11.90, 21 findings, 2.9 s
+drawing 2: zoom 12.90, 60 findings, 5.1 s
+drawing 2.5: zoom 13.90, 83 findings, 10.8 s
+drawing 3: zoom 14.90, 90 findings, 23.1 s
+drawing 3.5: zoom 15.90, 141 findings, 50.0 s
+drawing 4: zoom 16.60, 192 findings, 88.2 s
+[data-checks] relations: ok, 187.7 s
+style light: 8 drawings
+style dark: 8 drawings
+steady-presence: 0
+steady-style: 0
+colour-ground: 294
+feed loaded
+truth-colour: 0
+feed-doubt: 9
+[data-checks] steady: ok, 5.6 s
+[data-checks] plants: ok, 24.3 s
+## Screen checks without a browser
+
+| family | status | faults | notes | time | peak memory |
+|---|---|--:|--:|--:|--:|
+| truth | ok | 0 | 2 | 3 s | 459 MB |
+| colour | ok | 35 | 234 | 10.2 s | 964 MB |
+| shape | ok | 40 | 1661 | 84 s | 2324 MB |
+| relations | ok | 0 | 559 | 187.7 s | 911 MB |
+| steady | ok | 0 | 301 | 5.6 s | 636 MB |
+| plants | ok | 0 | 0 | 24.3 s | 852 MB |
+
+Run time 314.8 s.
+
+**Data pins:** 20 found, 4 clean (of 24); 0 missed, 0 raised where a pin says not here, 0 not run.
+
+[data-checks] done in 314.8 s; output in /Users/myagent/mac-jobs.noindex/1094/wt/qa/.scratch/screen/data-full
+EXIT_CODE=0

@@ -1,0 +1,22 @@
+[data-checks] truth: ok, 1.9 s
+[data-checks] colour: ok, 12 s
+truth: RTD route lines (routes.geojson) + feed shapes (download)
+real crossings between routes: 12615
+drawing 0: zoom 9.90, 160 windows, 33 findings, 4.4 s
+drawing 1: zoom 10.90, 358 windows, 36 findings, 3.2 s
+drawing 1.5: zoom 11.90, 488 windows, 67 findings, 3.3 s
+drawing 2: zoom 12.90, 406 windows, 114 findings, 3.8 s
+drawing 2.5: zoom 13.90, 330 windows, 188 findings, 5.3 s
+drawing 3: zoom 14.90, 376 windows, 255 findings, 8.9 s
+drawing 3.5: zoom 15.90, 250 windows, 132 findings, 18.5 s
+drawing 4: zoom 16.60, 375 windows, 31 findings, 26.5 s
+[data-checks] shape: ok, 80.4 s
+truth: RTD route lines (routes.geojson) + feed shapes (download)
+real transverse rail crossings: 48
+drawing 0: zoom 9.90, 4 findings, 2.4 s
+drawing 1: zoom 10.90, 12 findings, 2.5 s
+drawing 1.5: zoom 11.90, 21 findings, 3.6 s
+drawing 2: zoom 12.90, 60 findings, 5.8 s
+drawing 2.5: zoom 13.90, 83 findings, 12.2 s
+drawing 3: zoom 14.90, 90 findings, 25.6 s
+drawing 3.5: zoom 15.90, 141 findings, 54.1 s

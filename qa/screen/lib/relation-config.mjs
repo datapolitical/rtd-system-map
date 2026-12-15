@@ -36,6 +36,7 @@ export const RELATION_CONFIG = {
     'relation-crossing': { unit: 'px beyond the allowed reach', accept: 1, refuse: 10, source: 'fault 9, gap 4, BSS07/ISO19157 topological consistency' },
     'bundle-flip': { unit: 'pairs of lines whose order flips at the place', accept: 1, refuse: 2, source: 'fault 19, gap 3, LRR18 Slip F' },
     'bundle-join': { unit: 'lines the leaving (or entering) line has to cross', accept: 1, refuse: 2, source: 'fault 20, LRR18 Slip J' },
+    'bundle-gap': { unit: 'pairs of lines run closer than one pitch apart over a long shared stretch', accept: 1, refuse: 2, source: 'issue #159: exact rail-gap geometry in px (slot difference times the pitch of style.js RAIL+GAP, minus the rail width); one pitch apart is the designed gap' },
     'transfer-false': { unit: 'px a passing line reaches inside the mark\'s width (depth), or px of real continuation past a broken end', accept: 2, refuse: 8, source: 'faults 10 and 21, gap 2, LRR18 Trans P / Slip U' },
     'spacing-off': { unit: 'factor the spacing departs from the line\'s median ratio', accept: 1.4, refuse: 2, source: 'fault 23, gap 12, BSS07 pattern/distribution, ZAS08' },
   },
@@ -73,6 +74,11 @@ export const RELATION_CONFIG = {
     junctionPx: 60, // a line joining or leaving the bundle within this of a flip makes it a junction
     exitPx: 40, // the side a line leaves toward is read this far on
     exitSin: 0.17, // it must turn away by at least this (10 degrees) to have a side
+    gapTie: 0.15, // slot units: closer than one pitch by more than this is under the designed gap (a slot is 1/32 of a step, so 0.15 is about five eased steps)
+    gapRunPx: 60, // px along the bundle: a close stretch this long is a gap fault, not a crossing or an easing (#159 exact rail-gap geometry)
+    sheetZooms: [8.75, 10, 12, 14, 16], // style.js SHEETS zooms, for the pitch at a drawing's zoom
+    railPx: { 0: 3, 1: 3.6, 2: 4.4, 3: 5.6, 4: 8 }, // style.js RAIL by sheet: the drawn rail width in px
+    gapPx: { 0: 1.2, 1: 1.4, 2: 1.6, 3: 2, 4: 2.5 }, // style.js GAP by sheet: the designed clear gap in px (same table as transfer.gapPx)
   },
   transfer: {
     gapPx: { 0: 1.2, 1: 1.4, 2: 1.6, 3: 2, 4: 2.5 }, // the gap between lines that share track, by sheet (style.js GAP, not exported); a line sits slot x (rail width + gap) px beside the shared track

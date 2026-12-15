@@ -354,6 +354,13 @@ async function main() {
       wk: f.weekday?.headway ?? null,
       sa: f.saturday?.headway ?? null,
       su: f.sunday?.headway ?? null,
+      // Whether the route runs at all in each other time's window (#11), so the drawings
+      // can fade a line that does not: evening departures in 7-10pm, Saturday and Sunday
+      // departures in the midday hours. Weekday runs by `tier`/`wk` as before.
+      wk_eve: f.weekday?.windows?.eve?.headway ?? null,
+      runs_eve: (f.weekday?.windows?.eve?.departures ?? 0) > 0,
+      runs_sat: (f.saturday?.middayDepartures ?? 0) > 0,
+      runs_sun: (f.sunday?.middayDepartures ?? 0) > 0,
       wk_trips: f.weekday?.trips ?? 0,
       sa_trips: f.saturday?.trips ?? 0,
       su_trips: f.sunday?.trips ?? 0,
