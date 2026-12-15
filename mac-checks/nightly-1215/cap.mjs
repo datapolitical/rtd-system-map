@@ -52,7 +52,7 @@ for (const theme of ['dark', 'light']) {
     return { zoom: m.getZoom(), center: [m.getCenter().lat, m.getCenter().lng], pt: [pt.x, pt.y], layers, layerInfo, rendered,
       transit: m.queryRenderedFeatures({ layers: (m.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => /^rail-\d/.test(id) && !id.includes('rim')) }).length, sourceLetters: (() => { try { return m.querySourceFeatures('routes-0').filter((f) => f.properties.kind === 'letter').slice(0,3).map((f) => f.properties); } catch (e) { return String(e.message); } })() };
   }, STATION);
-  report.push({ theme, probe, errors: [...new Set(errors)].slice(0, 8) });
+  report.push({ theme, probe, filt, errors: [...new Set(errors)].slice(0, 8) });
   console.log(theme, 'zoom', probe.zoom, 'layers', probe.layers.join(','), 'rendered', Object.keys(probe.rendered).join(',') || 'NONE');
   // close view centred on the station, same zoom and a nearer one
   for (const z of [9.3583, 11.5]) {
