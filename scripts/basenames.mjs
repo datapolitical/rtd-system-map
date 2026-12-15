@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { readPack } from './lib/basemap.mjs';
-import { ALL_PLACE_CLASSES, checkPlan, drawingsNeeded, placeBaseNames, placeId, placeSize, planOf, readPlaces, roomOfSheet } from './lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, checkPlan, drawingsNeeded, placeBaseNames, placeId, placeSize, planOf, readPlaces, roomOfPlan, roomOfSheet } from './lib/basenames.mjs';
 import { SHEETS } from './lib/sheets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,10 +48,18 @@ if (!sheets.length || missing.length) {
   process.exit(1);
 }
 
+// #235 stage 2: reserve the lettering plan's carried ink too, so a new place
+// placement avoids planned boxes (the exact ink), not only the drawn room's
+// approximation of it. Absent plan, placement falls back to drawn room alone.
+const planPath = path.join(DATA, 'lettering-plan.json');
+const letteringPlan = existsSync(planPath) ? JSON.parse(readFileSync(planPath, 'utf8')) : null;
+
 const frames = [];
 for (const sheet of sheets) {
   const drawn = JSON.parse(readFileSync(path.join(DATA, `sheet-${sheet.id}.geojson`), 'utf8'));
-  frames.push({ zoom: sheet.zoom, size: placeSize(sheet), room: roomOfSheet(drawn, sheet) });
+  const room = roomOfSheet(drawn, sheet);
+  if (letteringPlan) roomOfPlan(letteringPlan, sheet.zoom, room);
+  frames.push({ zoom: sheet.zoom, size: placeSize(sheet), room });
 }
 
 const withIds = names.map((r) => ({ ...r, id: placeId(r) }));
