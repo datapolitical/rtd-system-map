@@ -11,7 +11,7 @@
 # Results land in qa/classic/jobs/out/ so the job's commit brings the report
 # and the captures back with the branch.
 set -euo pipefail
-cd "$(dirname "$0")/../.."   # repo root (the job's worktree)
+cd "$(dirname "$0")/../../.."   # repo root (the job's worktree)
 ROOT=$PWD
 
 ARCHIVE=${ARCHIVE:-$(dirname "$ROOT")/rtd-system-map-classic}
