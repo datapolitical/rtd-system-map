@@ -172,7 +172,7 @@ its next departures in either view.
 officials need a clear picture of where Denver has useful transit and when.
 The opening picture is one time, weekday daytime (decided 2026-12-13,
 #233); a frequency map at another time of the week ("here's Denver's Sunday
-network") is a secondary, opt-in view under PMTiles (#297), when built,
+network") is a secondary, opt-in view in the Key (#11, built 2026-12-14),
 and every view can be shared as a link. They need no extra features.
 
 ## Why: the research behind these choices
@@ -603,17 +603,22 @@ transit maps work this way: it shows what the system offers, not what is
 running this minute, and someone looking late at night may be planning the
 next day and want the full map. The key says so ("Weekdays, 9am to 3pm").
 
-Other times (Weekday evening, Saturday, Sunday) become a secondary,
-opt-in feature, worked out as part of PMTiles (#297), not now; nothing
-from the #233 candidates is built under #233. If other times are built
-later:
+Other times (Weekday evening, Saturday, Sunday) are a secondary,
+opt-in feature in the Key (#11, built 2026-12-14, after PMTiles #297 landed):
+the build measures each street at those times as it measures weekday midday,
+and the page switches between the measured classes by the chosen time.
 
 - The reader picks the time; the map never switches to the current time
   on its own. (Live is separate: it shows the next 90 minutes.)
-- The map redraws for the time chosen, and the key's title says which.
-- The choice is part of the link, so "Denver's Sunday network" can be shared.
-- Turning on Live replaces the chosen time with now. Turning it off returns
-  to the chosen time.
+- The map redraws for the time chosen, and the Key says which, under its
+  title ("Showing Sunday, 9am to 3pm"), with the hours from the build's
+  measured windows.
+- The choice is part of the link (`?time=sunday`), so "Denver's Sunday
+  network" can be shared.
+- Turning on Live replaces the chosen time with now (the chooser sleeps).
+  Turning it off returns to the chosen time.
+- A day and time you pick remains unbuilt: the three typical times above
+  are the Key's choices.
 
 ### 5. Find anything
 
@@ -743,10 +748,10 @@ follows the time the map shows:
 | Time shown | Window |
 |---|---|
 | Weekday daytime (the full map, the default, decided 2026-12-13, #233) | 9am to 3pm on a representative weekday |
-| Saturday, Sunday (secondary, opt-in; part of PMTiles #297, not built now) | 9am to 3pm on a representative date |
-| Weekday evening (secondary, opt-in; part of PMTiles #297, not built now) | 7 to 10pm on a representative weekday |
+| Saturday, Sunday (secondary, opt-in in the Key, #11) | 9am to 3pm on a representative date |
+| Weekday evening (secondary, opt-in in the Key, #11) | 7 to 10pm on a representative weekday |
 | Live | the next 90 minutes of today's service |
-| A day and time you pick (with the secondary other-times feature, #297) | the 90 minutes from then, on that date's service |
+| A day and time you pick (not built) | the 90 minutes from then, on that date's service |
 
 Times are Denver's, whatever time zone the device is set to. Representative
 dates come from the feed's calendar (see Rule 1). Live and a picked time use
@@ -782,7 +787,7 @@ disagree about the same route.
 | Every 30 | 16–30 min | medium |
 | Hourly | 31–60 min | thin, light |
 | Infrequent | more than 60 min, or a single trip | thin, light (the same look as hourly) |
-| Not running | no departure in the next hour (Live, picked time); no trips that day (typical times) | hairline, faint, no tag |
+| Not running | no departure in the next hour (Live, picked time); no trips in the window (the other typical times, #11) or that day (weekday midday) | hairline, faint, no tag |
 
 Hourly and infrequent stay separate in the data (`tier` keeps both) but share
 one look and one row in the key, "Every 31 min or more", because the 30-minute,
@@ -893,8 +898,9 @@ publishes:
 - **A schedule summary:** each route's departure times at its reference stop,
   for each direction and service pattern, plus the calendar with its
   exceptions. It loads in the background after the map draws, so Live
-  switches instantly (and, when other times are built as a secondary
-  feature under PMTiles #297, those times too). It must stay small: tens of KB
+  switches instantly. (The other typical times, #11, are measured in the
+  build into the tiles themselves, like weekday midday, so they switch
+  with no download at all.) It must stay small: tens of KB
   compressed, measured on every build.
 - **Per-route timetables:** compact stop patterns with trip start times and
   offsets, one small file per route. They load when a stop, station, or route
@@ -3480,7 +3486,8 @@ also the keyboard path to every route.
 ### Shareable links
 
 The URL reflects what's open (`#route=15`, `#station=…`, `#here=lat,lon`) and
-when (`#at=sunday`, `#at=2026-11-27T18:00`, `#live`), so any view can be
+when (`#at=sunday`, `#at=2026-11-27T18:00`, `#live`) in the older design;
+on today's sheets it is the address below, so any view can be
 shared or bookmarked.
 
 The address is the share link (#14). It holds the current fractional zoom,
@@ -3491,7 +3498,9 @@ clears the pick. A plain visit keeps its plain address until the view changes.
 An address that names no view or a centre off the map opens the default
 view. Routes removed from the build are dropped from old links. A mode other
 than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider
-position is never written.
+position is never written. The chosen time (#11) follows beside it as
+`?time=sunday` (or `?mode=live&time=sunday` under Live), weekday daytime
+writing nothing; picking a time rewrites only that part, never the centre.
 
 ### Link preview
 
@@ -3591,11 +3600,16 @@ key says so. Every swatch is taken from `public/js/sheets/style.js`'s
 constants (`public/js/sheets/key.js` builds the rows), so the key cannot
 drift from the map. The stop-group box (#198) is separate and unchanged.
 
-Other times are a secondary, opt-in feature worked out as part of PMTiles
-(#297; decided 2026-12-13, #233). When they are built (Weekday evening,
-Saturday, Sunday, Pick a day and time — reader-picked, never switching to
-now on its own), they go under the title. Until then the title names the
-one time the map shows: weekday daytime.
+Other times are a secondary, opt-in feature under the title (#11, built
+2026-12-14; decided 2026-12-13, #233): a line naming the time the lines are
+drawn for ("Showing Sunday, 9am to 3pm", hours from the build's windows)
+and four picks — Weekday daytime, Weekday evenings, Saturday, Sunday —
+reader-picked, never switching to now on its own. Picking one redraws the
+streets at that time (each street carries its measured class there; a
+street with no bus then is a faint hairline, a few trips then the dotted
+part-time line far out) and writes `?time=` in the address. While Live is
+on the picks sleep and the line reads "Live, next 90 minutes"; Live off
+brings the chosen time back. A day and time you pick is not built.
 
 It shows what a symbol means, not statistics about it: no route counts.
 Rows appear only when the data has that thing (the closed-station row only
@@ -3920,9 +3934,8 @@ smooth on a phone, in both themes, and working offline.
     was over half the page's opening main-thread time (#105).
 - **Offline:** after the first visit, a service worker keeps the page, the
   map data, and the schedule, so the full map and scheduled departures
-  work with no signal (underground at Union Station, say) — and, when
-  other times are built as a secondary feature under PMTiles (#297),
-  those too. Live
+  work with no signal (underground at Union Station, say) — other times
+  too, their classes riding in the same tiles (#11). Live
   says it's offline. Tiles already seen are kept up to a size cap.
   This is dependable only once the site is on the Home Screen, where
   Safari's seven-day deletion of a site's storage does not apply (see
@@ -4096,7 +4109,9 @@ Not whether anyone likes the map (see "Preference is not performance" under
 6. Is anything wrong on the W Line right now?
 
 Tasks 1, 5 and 6 need Live (task 3's Sunday and task 5's 9pm half also need
-the secondary other-times feature, #297, not built now); tasks 2 to 4 should
+the secondary other-times feature, built in the Key #11: task 3's Sunday
+figure is in the route panel's rows and on the Sunday-drawn map; task 5's
+9pm half is the Weekday evenings view); tasks 2 to 4 should
 work from the opening view without either. The opening view is one time,
 weekday daytime (decided 2026-12-13, #233).
 
@@ -4310,10 +4325,10 @@ The roadmap now uses three open milestones (Chris, 2026-12-06):
    - End-to-end route tracing (#251), including route ends and a view that
      leaves room for the panel. Existing highlight and stop picking are its
      starting point.
-   - Other times (decided 2026-12-13, #233): the map stays at one time,
-     weekday daytime. Saturday, Sunday and evening are a secondary,
-     opt-in feature worked out as part of PMTiles (#297; #11 waits on
-     #297), reader-picked and never switching to now on its own.
+   - Other times (decided 2026-12-13, #233; built 2026-12-14, #11): the map
+     opens at one time, weekday daytime. Saturday, Sunday and evening are
+     a secondary, opt-in feature in the Key, reader-picked and never
+     switching to now on its own; Live replaces the chosen time while on.
 3. **Later.** Unscheduled work: sharing (#183 to #189), joint lettering
    and basemap names (#331, #235), visual overrides (#64), ground and
    water/area lettering (#241, #242), edge letters, relief, archive packing,
@@ -4357,9 +4372,10 @@ evidence; resolved ones stay as history.
   the frequency of the window the Key names. Resolved by #233 (Chris,
   2026-12-13): the map stays at one time, weekday daytime ("Weekdays, 9am
   to 3pm"), not as a stricter tier and not switching times on its own.
-  Span at other times (Saturday, Sunday, evening) shows only if built
-  later as a secondary, opt-in feature under PMTiles (#297, milestone 8;
-  #11 waits on #297), picked by the reader.
+  Span at other times (Saturday, Sunday, evening) shows in the secondary,
+  opt-in Key chooser built under #11 (2026-12-14), picked by the reader:
+  a street draws at the frequency of the window the chooser names, as at
+  weekday midday.
 - **Rail frequency (decided, weights open):** weekday midday, A, C, E, G, R,
   T, and W run every 15 minutes; N every 30; and B hourly. (The feed's D
   trips are positioning trains and aren't drawn; see "Trains that aren't a

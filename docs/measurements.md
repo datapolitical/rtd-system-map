@@ -152,15 +152,27 @@ follows the maintainer's sign-off.
       *Done when:* Live on at any zoom shows something live or says why
       not, and nothing on the pill can be read as the time of day.
    8. **Other times: the key's time choices (secondary, under PMTiles #297;
-      decided 2026-12-13, #233).** Not built now: the main map stays at
-      weekday daytime. When PMTiles lands, work out evening, Saturday and
-      Sunday as an opt-in secondary view here (#11 waits on #297): the
-      schedule summary in the build (tiers per route for weekday midday,
-      weekday evening, Saturday, Sunday, and now), and a chooser in the
-      Key's title. The reader picks the time; the Key never switches to
-      the current time on its own.
-      *Done when:* validation task 5 is answerable at the picked time, and
-      the Key never names a time other than the one the lines are drawn for.
+      decided 2026-12-13, #233).** The main map stays at weekday daytime;
+      evening, Saturday and Sunday are an opt-in secondary view in the Key
+      (#11, done 2026-12-14): the build measures every street at those
+      times as it measures weekday midday (combined departures in the
+      window, in the tiles), and a chooser under the Key's title picks
+      among weekday daytime, weekday evenings, Saturday and Sunday. The
+      reader picks the time; it never switches to the current time on its
+      own. Measured on the 2026-12-14 build (same GTFS as the weekday map,
+      weekday classes unchanged on every matched street): of 4,575 drawn
+      streets, 3,979 run weekday evenings, 3,979 Saturdays and 3,629
+      Sundays in the window; the frequent step (every 15 min or better)
+      counts 1,240 streets at weekday midday, 282 in the evening, 811 on
+      Saturday and 378 on Sunday. Captures in `qa/11-other-times/`:
+      Sunday at the opening zoom draws a visibly thinner network (3.9% of
+      pixels differ from weekday, light); a shared `?time=sunday` link
+      opens on Sunday (3.2% at zoom 12); Live from Sunday changed 11.9% of
+      pixels and Live off restored the Sunday drawing exactly (0.00%).
+      *Done when:* validation task 5 is answerable at the picked time (its
+      9pm half is the Weekday evenings view), and the Key never names a
+      time other than the one the lines are drawn for (the chooser's
+      "Showing …" line, Live's "Live, next 90 minutes" while Live is on).
    9. **Live tiers and hairlines.** From the summary and the feeds, the
       next-90-minute tier per route when Live is on, hairlines for lines not
       running with when they start, holding a tier a few minutes at the
