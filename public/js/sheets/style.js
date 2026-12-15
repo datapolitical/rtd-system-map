@@ -354,6 +354,11 @@ export const NAME_SIZE = { 0: 11, 1: 11.5, 2: 11.5, 3: 13, 4: 14.5 };
 export const PLACE_MAJOR_RANK = 8;
 export const PLACE_SIZE = { 0: 10.5, 1: 10.5, 2: 10.5, 3: 10, 4: 10.5 };
 
+// Neighbourhood and district names (#242): set in sentence case and spread across their
+// ground, the way a printed map letters an area rather than marks a point. The letters grow
+// apart with the sheet; a long name wraps at AREA_MAX_WIDTH instead of running off a phone.
+export const AREA_SPACING = { 0: 0.22, 1: 0.22, 2: 0.22, 3: 0.5, 4: 0.65 };
+export const AREA_MAX_WIDTH = 8;
 // A street's name in the short form a map sets it in: "West Colfax Avenue" is "W Colfax Ave".
 const STREET_PREFIX = { 'North ': 'N ', 'South ': 'S ', 'East ': 'E ', 'West ': 'W ' };
 const STREET_SUFFIX = { ' Avenue': ' Ave', ' Street': ' St', ' Boulevard': ' Blvd', ' Parkway': ' Pkwy', ' Road': ' Rd', ' Drive': ' Dr',
@@ -890,14 +895,17 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // or a station. A listing such as "Quality Hill Historic District" is a register entry, not a name people
     // use for where they are, so it is not set.
     const classes = n < (continuous ? 2.5 : 3) ? ['city', 'town'] : ['suburb', 'quarter', 'neighbourhood'];
+    // An area's name is set across its ground, not as a point label (#242): sentence case, its
+    // letters spread with the sheet, and a wide wrap so it reads as one line of area lettering.
+    const area = ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]];
     const major = ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'rank'], 99], PLACE_MAJOR_RANK]];
     layers.push({ id: `place-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
       filter: ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', ['in', ['upcase', ['get', 'name']], ['literal', named]]],
         ['!', ['in', 'historic district', ['downcase', ['get', 'name']]]],
         // The whole district names its own towns, not the next county's (#152): district is from sheets.json.
         ...(sheet.whole && district ? [['within', district]] : [])],
-      layout: { 'text-field': ['upcase', ['get', 'name']], 'text-font': ['case', major, ['literal', FONT.semibold], ['literal', FONT.medium]],
-        'text-size': ['case', major, sample(PLACE_SIZE, sizing) + 2, sample(PLACE_SIZE, sizing)], 'text-letter-spacing': ['case', major, 0.26, 0.22], 'text-padding': 4, 'text-max-width': 8,
+      layout: { 'text-field': ['case', area, ['get', 'name'], ['upcase', ['get', 'name']]], 'text-font': ['case', major, ['literal', FONT.semibold], ['literal', FONT.medium]],
+        'text-size': ['case', major, sample(PLACE_SIZE, sizing) + 2, sample(PLACE_SIZE, sizing)], 'text-letter-spacing': ['case', major, 0.26, area, sample(AREA_SPACING, sizing), 0.22], 'text-padding': 4, 'text-max-width': ['case', area, AREA_MAX_WIDTH, 8],
         // On the whole district Denver and Aurora sit among the lines: there a name may stand to a side of its point.
         ...(sheet.whole ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.9 } : { 'text-anchor': 'center' }),
         'symbol-sort-key': ['+', ['*', 100, ['index-of', ['get', 'class'], ['literal', classes]]], ['to-number', ['get', 'rank'], 99]] },
