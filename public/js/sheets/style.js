@@ -155,17 +155,19 @@ export const BUS_SPINE = { mid: 0.45, top: 0.42 };
 // the purple lines and the red one, and never red.
 export const EXPRESS_HUE = 355;
 // The dashed line down the express's and the airport buses' spine.
-export const DASH = { light: '#ffffff', dark: '#f1eef3' };
-// The casing under that dash: a dark outline in the light theme (a pale ground casing there
-// swallows the white dash where the spine is thin — seen on I-25 at z11.75, 2026-12-15), near
-// the ground in the dark, where the pale dash already stands off the dark spine.
-export const DASH_CASING = { light: '#232936', dark: '#10141c' };
+export const DASH = { light: '#232936', dark: '#f1eef3' };
+// The casing under that dash ink, and why the ink flips by theme: in light the dash is dark
+// navy — at the overview the spine can be thinner than the dash, so a white dash spills onto
+// pale ground and vanishes (seen on I-25 at z11.75, 2026-12-15), while navy reads on the rose,
+// blue and indigo spines and on the pale band alike. In dark the dash is near-white on the dark
+// spine. The casing is the ground in light (it washes the navy dash off the pale band edges)
+// and near-ground dark in dark.
 // That dash's pattern and width (a share of the sheet's rail width): wide and long enough
 // to read at the opening sheet, where the express runs beside the rail lines it must not
 // be mistaken for (#114 item 16). The part-time streets'
 // dashes at the overview, and the hall edge's width: exported so the Key (#492) shows the
 // same patterns the layers below draw, from these values.
-export const MARKED_DASH = { dasharray: [3, 2], width: (railWidth) => Math.max(1.1, railWidth * 0.34), casing: 1.9 };
+export const MARKED_DASH = { dasharray: [3, 2], width: (railWidth) => Math.max(1.1, railWidth * 0.34), casing: 1.5 };
 export const PART_TIME_DASH = [4, 3];
 export const LIMITED_DASH = [0.1, 2.2];
 export const WIDTH_FLOOR = { 0: 1.6, 1: 1.8, 2: 2, 3: 2.2, 4: 2.6 };
@@ -744,11 +746,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // restarting — and stubbing — at every street segment. A quiet one stays a plain line.
     const dashPaint = (extra = {}) => ({ 'line-width': MARKED_DASH.width(w), 'line-dasharray': MARKED_DASH.dasharray, ...extra });
     layer('marked-dash-casing', 'line', { filter: kind('bus-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': unless(onBus(), DASH_CASING[theme], fadeTo(DASH_CASING[theme], FADE.line)), ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing }) } });
+      paint: { 'line-color': unless(onBus(), theme === 'light' ? c.ground : DASH_CASING[theme], fadeTo(theme === 'light' ? c.ground : DASH_CASING[theme], FADE.line)), ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing }) } });
     layer('marked-dash', 'line', { filter: kind('bus-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
       paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), ...dashPaint() } });
     layer('pair-air-dash-casing', 'line', { filter: kind('bus-pair-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': unless(onBus(), DASH_CASING[theme], fadeTo(DASH_CASING[theme], FADE.line)), ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing, 'line-offset': airOffset }) } });
+      paint: { 'line-color': unless(onBus(), theme === 'light' ? c.ground : DASH_CASING[theme], fadeTo(theme === 'light' ? c.ground : DASH_CASING[theme], FADE.line)), ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing, 'line-offset': airOffset }) } });
     layer('pair-air-dash', 'line', { filter: kind('bus-pair-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
       paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), ...dashPaint({ 'line-offset': airOffset }) } });
     // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses

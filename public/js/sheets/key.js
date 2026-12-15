@@ -128,7 +128,7 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
         sub: 'an express or airport bus that runs often, over its solid line — the dashes end where that bus thins out',
         swatch: {
           ...bandSwatch('dashband', ink, wash),
-          dashColor: DASH[theme], dashWidth: MARKED_DASH.width(w), dasharray: MARKED_DASH.dasharray, dashCasingWidth: MARKED_DASH.width(w) * MARKED_DASH.casing, dashCasingColor: DASH_CASING[theme],
+          dashColor: DASH[theme], dashWidth: MARKED_DASH.width(w), dasharray: MARKED_DASH.dasharray, dashCasingWidth: MARKED_DASH.width(w) * MARKED_DASH.casing, dashCasingColor: theme === 'light' ? c.ground : DASH_CASING[theme],
         },
       },
       {
