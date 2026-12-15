@@ -1,0 +1,61 @@
+{
+  "base": "http://127.0.0.1:8788",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "shots": [
+    {
+      "name": "at-z16",
+      "hash": "#16/39.76378/-104.78943",
+      "theme": "light",
+      "file": "at-z16-light.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -104.78943,
+          39.76378
+        ]
+      }
+    },
+    {
+      "name": "lx2-z16",
+      "hash": "#16/40.14940/-105.10386",
+      "theme": "light",
+      "file": "lx2-z16-light.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.10386,
+          40.1494
+        ]
+      }
+    },
+    {
+      "name": "at-z16",
+      "hash": "#16/39.76378/-104.78943",
+      "theme": "dark",
+      "file": "at-z16-dark.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -104.78943,
+          39.76378
+        ]
+      }
+    },
+    {
+      "name": "lx2-z16",
+      "hash": "#16/40.14940/-105.10386",
+      "theme": "dark",
+      "file": "lx2-z16-dark.png",
+      "actual": {
+        "zoom": 16,
+        "center": [
+          -105.10386,
+          40.1494
+        ]
+      }
+    }
+  ]
+}
