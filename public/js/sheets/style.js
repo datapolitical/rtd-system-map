@@ -655,7 +655,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const airWhole = (table) => ['case', PICKED, byKey(ac, fadeTable(table, FADE.line)), byKey(ac, table)];
     layer('pair-rim', 'line', { filter: kind('bus-pair'), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', acWidth, 1.6], 'line-offset': airOffset, 'line-opacity': idleOpacity } });
-    layer('bus', 'line', { filter: kind('bus', ...(overview ? [['!', onPartTime]] : [])), layout: { ...ROUND, 'line-sort-key': ['match', rc, ...order.flatMap((k, j) => [k, j]), 0] },
+    layer('bus', 'line', { filter: kind('bus', ['!', onPartTime]), layout: { ...ROUND, 'line-sort-key': ['match', rc, ...order.flatMap((k, j) => [k, j]), 0] },
       // The picked route's own streets are drawn again on top (pick-bus, below), so all of them fade here.
       paint: { 'line-color': whole(body, roseBody, airBody), 'line-width': overview ? ['case', ['any', onExpress, onAirport], ptWidth, byKey(rc, widths)] : byKey(rc, widths), 'line-opacity': idleOpacity } });
     layer('pair-air', 'line', { filter: kind('bus-pair'), layout: ROUND,
@@ -665,18 +665,22 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const spine = Object.fromEntries(Object.entries(widths).map(([k, x]) => [k, x * (BUS_STEP[k] === 1 ? BUS_SPINE.mid : BUS_SPINE.top)]));
     layer('bus-spine', 'line', { filter: kind('bus', frequent), layout: ROUND,
       paint: { 'line-color': whole(ink, rose, air), 'line-width': byKey(rc, spine), 'line-opacity': idleOpacity } });
-    // Part-time-only streets (#349): rush hours dashed, a few trips dotted, in the mid bus ink
+    // Part-time-only streets (#349, #82): rush hours dashed, a few trips dotted, in the mid bus ink
     // (rose for the express, indigo for the airport buses), over a rim of ground like the
     // frequent streets. Solid quiet streets keep their look; these never read as roads.
-    // Overview only (drawings before sheet 2): from zoom 12 up these streets draw as they did before.
-    if (overview) {
+    // At every drawing, not only the overview: the snapped part-time geometry is already
+    // correct in the tiles (P1, no false information), so the defect at street zooms was
+    // readability only (P5) — a part-time street drawn solid, in the same ink and width as
+    // an all-day one, could not be told apart. The `bus` layer above excludes these
+    // features at every drawing, so the dash gaps are ground, not a solid line showing
+    // through (and where a snapped excursion shares its all-day street's geometry, the
+    // dash sits on exactly those coordinates and does not wander beside them).
     layer('bus-part-time-rim', 'line', { filter: kind('bus', onPartTime), layout: ROUND,
       paint: { 'line-color': c.ground, 'line-width': ['+', ptWidth, 1.6] } });
     layer('bus-part-time', 'line', { filter: kind('bus', ['all', onPartTime, ['==', ptTier, 'peak']]), layout: ROUND,
       paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': PART_TIME_DASH } });
     layer('bus-limited', 'line', { filter: kind('bus', ['all', onPartTime, ['!=', ptTier, 'peak']]), layout: { ...ROUND, 'line-cap': 'round' },
       paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': LIMITED_DASH } });
-    }
     layer('pair-air-spine', 'line', { filter: kind('bus-pair', airFrequent), layout: ROUND,
       paint: { 'line-color': airWhole(air), 'line-width': byKey(ac, spine), 'line-offset': airOffset, 'line-opacity': idleOpacity } });
     // The express and the airport buses where they run often: a thin pale dashed line down the spine,
@@ -712,7 +716,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const expressOverRail = () => {
       layer('bus-over-rim', 'line', { filter: kind('bus', onExpress), layout: ROUND,
         paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 1.6], 'line-opacity': idleOpacity } });
-      layer('bus-over', 'line', { filter: kind('bus', overview ? ['all', onExpress, ['!', onPartTime]] : onExpress), layout: ROUND,
+      layer('bus-over', 'line', { filter: kind('bus', ['all', onExpress, ['!', onPartTime]]), layout: ROUND,
         paint: { 'line-color': whole(body, roseBody, airBody), 'line-width': byKey(rc, widths), 'line-opacity': idleOpacity } });
       layer('bus-over-spine', 'line', { filter: kind('bus', ['all', onExpress, frequent]), layout: ROUND,
         paint: { 'line-color': whole(ink, rose, air), 'line-width': byKey(rc, spine), 'line-opacity': idleOpacity } });
