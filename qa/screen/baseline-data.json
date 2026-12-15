@@ -2,7 +2,7 @@
  "version": 1,
  "note": "Keys of the faults the no-browser checks find on the data of the day (notes left out). Rewritten by data-checks.mjs --update-baseline.",
  "made": "2026-12-15T15:17:54.233Z",
- "count": 73,
+ "count": 72,
  "keys": [
   "colour|colour-close|0|dark|A~W",
   "colour|colour-close|0|dark|C~G",
@@ -75,7 +75,6 @@
   "shape|shape-off|4|-|39.76697,-104.85101",
   "shape|shape-off|4|-|39.80524,-105.00537",
   "shape|shape-off|4|-|39.83367,-104.68597",
-  "shape|shape-off|4|-|39.90255,-104.95985",
-  "truth|truth-bus|-|-|route HOP"
+  "shape|shape-off|4|-|39.90255,-104.95985"
  ]
 }
