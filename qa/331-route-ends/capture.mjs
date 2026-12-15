@@ -1,0 +1,35 @@
+// #331 route-end labels: picked-route termini at z12/z16, light+dark.
+import { chromium } from '@playwright/test';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+const BASE=(process.argv[2]??'http://127.0.0.1:8788').replace(/\/$/,'');
+const OUT=path.dirname(new URL(import.meta.url).pathname);
+const shots=[
+ {name:'route15-union-z12',pick:{mode:'bus',route:'15'},zoom:12,centre:[-105.0006,39.7534]},
+ {name:'route15-union-z16',pick:{mode:'bus',route:'15'},zoom:16,centre:[-105.0006,39.7534]},
+ {name:'route15-otherend-z12',pick:{mode:'bus',route:'15'},zoom:12,centre:[-104.8231,39.7401]},
+ {name:'route15-otherend-z16',pick:{mode:'bus',route:'15'},zoom:16,centre:[-104.8231,39.7401]},
+ {name:'routeA-union-z12',pick:{mode:'rail',route:'A'},zoom:12,centre:[-105.0006,39.7534]},
+ {name:'routeA-union-z16',pick:{mode:'rail',route:'A'},zoom:16,centre:[-105.0006,39.7534]},
+ {name:'routeA-airport-z16',pick:{mode:'rail',route:'A'},zoom:16,centre:[-104.6734,39.8561]},
+];
+await mkdir(OUT,{recursive:true});
+const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const manifest={base:BASE,shots:[]};
+for(const theme of ['light','dark']){
+ const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,colorScheme:theme,serviceWorkers:'block'});
+ const page=await ctx.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(`${BASE}/?theme=${theme}`);
+ await page.waitForFunction(()=>window.sheetsReady&&window.sheetsAll&&window.sheetsMap,null,{timeout:90000});
+ for(const s of shots){
+   await page.evaluate(({pick,zoom,centre})=>{ const m=window.sheetsMap; m.jumpTo({zoom,center:centre}); window.sheetsPick(pick); },s);
+   await page.waitForTimeout(2500);
+   const file=`${s.name}-${theme}.png`;
+   await page.screenshot({path:path.join(OUT,file)});
+   manifest.shots.push({...s,theme,file,errors:[...errors]});
+ }
+ await ctx.close();
+}
+await writeFile(path.join(OUT,'manifest.json'),JSON.stringify(manifest,null,2));
+await browser.close();
+console.log('shots',manifest.shots.length);
