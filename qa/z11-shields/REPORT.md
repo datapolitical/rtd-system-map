@@ -7,9 +7,7 @@ drawing is fractional sheet id 1.5, so sample() interpolated 320 (sheet 1) to
 Fix: shieldSpacing() holds the overview spacing flat through id 1.5 (320px),
 falling to sheet 2's 200px only at id 2. Sheets 0,1,2,3,4 unchanged.
 
-Captures (US-36 z11, 390x844, mac-job own-build 1441 at 7ac32aac; before =
-PR797's same-recipe capture qa/114-residuals650/after at main 973a168b's parent
-state, 260px):
+Captures (US-36 z11, 390x844, mac-job own-build 1441 at 7ac32aac; before = mac-job 1439 own-build at main 973a168b (260px). It matches PR797's same-recipe capture placements exactly.):
 - Before (dark, read myself): 6 FF shields in frame along US-36.
 - After (dark+light, read myself): 4 FF shields in frame — the NW pair and
   the mid-line shield remain, line still named, no longer studded.
