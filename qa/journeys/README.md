@@ -28,6 +28,7 @@ own build output.
 | `RUN-1.md`, `run-1/` | First end-to-end run (step 4): verdicts, pictures read, findings. |
 | `RUN-2.md`, `run-2-light/`, `run-2-dark/`, `run-2-planted/`, `run-2-r3/` | Run 2: V2 by terminal identity, dark theme, planted-fault build check, R3 driver. |
 | `RUN-3.md`, `run-3-light/`, `run-3-dark/`, `run-3-c2-83l/`, `run-3-explore-light/`, `run-3-explore-1-light/` | Run 3: C2 where the relay binds, five more drivers, exploration pass; first draw preserved as adjudication evidence. |
+| `RUN-6.md`, `run-6-r1/` | Run 6: the R1 driver reads every route card's Sunday row; verdict wrong on FF vs FF1 (family naming) and JUMP 35 vs 29. |
 | `../../test/journeys.test.mjs` | Unit tests on a synthetic mini-GTFS and hand-encoded GTFS-RT. Wrong answers must fail. |
 | `../../test/journeys-harness.test.mjs` | Extractor + harness-plan tests (planted wrong clocks/tiers, not-gradable dispatch). |
 
@@ -306,6 +307,16 @@ both fixed with regression tests — the map was right in each case.
 Two real map gaps are filed from this run (texts in RUN-3.md):
 search finds nothing for variant codes 228A/FF1, and the GTFS D line
 is absent from the directory, search and station cards.
+
+## Run 6 ([RUN-6.md](RUN-6.md)): R1, the Sunday network
+
+The R1 driver opens the Key on Sunday, then reads the Sunday row of all 131
+route cards (431 s). Verdict **wrong**: the map draws the FF family as
+“FF” where the key names FF1 (the V3 family-naming difference again), and
+the JUMP card says every 35 min where the key computes 29 (a real
+disagreement at the 30-minute boundary, worth an issue). Routes 131 and D
+have no search result (D is the known missing line). The grader is not
+loosened for any of it.
 
 ## What comes next (#333 plan)
 
