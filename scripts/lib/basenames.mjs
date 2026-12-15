@@ -360,9 +360,9 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
     }
     // #331 stage 2: no centre move clears — try standing on a side of the
     // unchanged point, in SIDE_ORDER. The plan keeps the place's own point as
-    // `at` (bakePlaces joins on it) and records the side; the renderer keeps
-    // today's variable anchors until it reads baked `side`. Tried only after
-    // every centre move, so a place that centred before still centres.
+    // `at` (bakePlaces joins on it) and records the side; the planned place
+    // layer reads baked `side` when a tile carries it. Tried only after every
+    // centre move, so a place that centred before still centres.
     if (!found) {
       for (const side of SIDE_ORDER) {
         const clear = range.every((f) => !f.room.hits(sideBox(text, name.at, f.zoom, sizeForName(name, f.size), side)));
