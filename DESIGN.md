@@ -3644,9 +3644,10 @@ each swatch the street layer's band, spine and ink at that drawing), then
 trains (the solid line, the letter bubble, the station tick or dot), the
 express shield and airport plane with their pale dashed spine, route numbers
 by a street, a bus hall, and lettered stops. Stop rings join on sheet 4
-(zoom 16), and the part-time dashes are shown only at the overview drawings,
-where they are drawn; close in those streets are plain thin lines, and the
-key says so. Every swatch is taken from `public/js/sheets/style.js`'s
+(zoom 16), and the part-time dashes are shown at every drawing, where they
+are drawn — close in as well as far out, so a part-time street (and a snapped
+part-time excursion on its all-day street) never reads as an all-day line
+(#82). Every swatch is taken from `public/js/sheets/style.js`'s
 constants (`public/js/sheets/key.js` builds the rows), so the key cannot
 drift from the map. The stop-group box (#198) is separate and unchanged.
 
