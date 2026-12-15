@@ -1,5 +1,4 @@
 set -e
-npm ci --no-audit --no-fund
 node scripts/bundle-first.mjs --check
 node --test test/basemap-bake.test.mjs test/place-planned.test.mjs test/basemap-names.test.mjs test/basenames.test.mjs
 npm run build:basenames
