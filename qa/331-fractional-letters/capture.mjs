@@ -16,6 +16,10 @@ if (!base) {
       let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       if (p.endsWith('/')) p += 'index.html';
       const file = join('public', normalize(p).replace(/^(\.\.[\\/])+/g, ''));
+      try {
+        const br = await readFile(`${file}.br`);
+        res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'content-encoding': 'br' }); res.end(br); return;
+      } catch {}
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }); res.end(body);
     } catch { res.writeHead(404); res.end(); }
@@ -25,12 +29,12 @@ if (!base) {
 }
 const VIEWS = [];
 for (const zoom of [11.5, 12.5]) for (const theme of ['light', 'dark']) VIEWS.push({ id: `z${zoom}-${theme}`, zoom, theme });
-const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch(process.platform === 'darwin' ? { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } : {});
 const out = [];
 for (const v of VIEWS) {
   const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, colorScheme: v.theme, serviceWorkers: 'block' });
   const page = await ctx.newPage();
-  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); page.on('requestfailed', (r) => errors.push(`FAILED ${r.url()}`));
   await page.goto(`${base}?theme=${v.theme}#${v.zoom}/39.7458/-104.9981`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady && window.sheetsMap, null, { timeout: 120000 });
   await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.areTilesLoaded(); }, null, { timeout: 120000 });
