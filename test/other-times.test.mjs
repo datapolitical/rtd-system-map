@@ -24,7 +24,7 @@ test('the time choices are the four the Key offers, and only those', () => {
   assert.equal(timeLabel('saturday', WIN), 'Saturday, 9am to 3pm');
   assert.equal(timeLabel('sunday', WIN), 'Sunday, 9am to 3pm');
   assert.equal(timeLabel('sunday', {}), 'Sunday', 'no measured windows: the day, never invented hours');
-  assert.equal(timeLabel('whenever', WIN), 'Weekday daytime');
+  assert.equal(timeLabel('whenever', WIN), 'Weekdays, 9am to 3pm', 'an unknown time is the usual one, still labelled');
 });
 
 test('the chosen time is in the share link, and a link without one is weekday daytime', () => {

@@ -29,7 +29,7 @@ const busWidth = (drawingId, cls) => sample(
  * from the data (sheets.json), `rail` the lines (`meta.rail`: route letter and
  * colour), `groupLetters` the first stop group's letters, all from the data.
  */
-export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail = [], groupLetters = [], extras = [] } = {}) {
+export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail = [], groupLetters = [], extras = [], time = 'weekday' } = {}) {
   const c = PALETTES[theme];
   const overview = drawingId < 2;
   const ink = busInk(theme, drawingId, colors);
@@ -186,18 +186,23 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
 
   if (overview) {
     // Part-time streets are dashed or dotted only at the overview; close in
-    // they are plain thin lines (style.js, bus-part-time layers).
+    // they are plain thin lines (style.js, bus-part-time layers). At another
+    // time (#11) there is no rush-hours dash: what runs then only a few trips
+    // is dotted, and a street with no bus then is a faint hairline.
     const width = Math.max(busWidth(drawingId, 'c15'), sample(WIDTH_FLOOR, drawingId));
+    const otherTime = time !== 'weekday';
     sections.push({
       id: 'part-time', title: 'Buses that run only sometimes',
-      sub: 'Drawn this way only far out. Close in, these are plain thin lines like the quietest buses above.',
+      sub: otherTime
+        ? 'Drawn this way only far out. Close in, these are plain thin lines like the quietest buses above. A street with no bus at this time is a faint hairline.'
+        : 'Drawn this way only far out. Close in, these are plain thin lines like the quietest buses above.',
       rows: [
-        {
+        ...(!otherTime ? [{
           id: 'part-time-peak', label: 'Rush hours only', sub: 'buses only in the rush hours',
           swatch: { kind: 'dashline', width, color: ink.c15, dasharray: PART_TIME_DASH },
-        },
+        }] : []),
         {
-          id: 'part-time-limited', label: 'A few trips a day',
+          id: 'part-time-limited', label: otherTime ? 'A few trips at this time' : 'A few trips a day',
           swatch: { kind: 'dashline', width, color: ink.c15, dasharray: LIMITED_DASH },
         },
       ],
