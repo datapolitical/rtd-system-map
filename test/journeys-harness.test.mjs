@@ -217,6 +217,9 @@ test('R1 Sunday list: 30 is in, 31 is out, no row is out, a duplicate is one lin
   assert.notDeepEqual(sundayFrequentRoutes(readings), ['0', '9', '10', '15']);
   // A route whose row was "A few trips" can never be taken for frequent.
   assert.deepEqual(sundayFrequentRoutes([{ route: '3', minutes: null, raw: 'A few trips' }]), []);
+  // A family drawn as one line can be several GTFS routes: the best Sunday figure counts.
+  assert.deepEqual(sundayFrequentRoutes([{ route: 'FF', minutes: 60 }, { route: 'FF', minutes: 30 }]), ['FF'],
+    'the 30-minute variant makes FF a 30-minute line');
 });
 
 test('R1 planted-wrong control: a route list missing a line, or with an invented one, grades wrong', () => {

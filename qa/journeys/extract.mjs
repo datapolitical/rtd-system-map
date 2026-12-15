@@ -146,16 +146,18 @@ export function routeOptionIndex(options, code) {
  * reads in route order (the grader compares sets, not order).
  */
 export function sundayFrequentRoutes(readings, maxMinutes = 30) {
-  const seen = new Set();
-  const out = [];
+  const best = new Map(); // route (lower case) -> { route, minutes }
   for (const r of readings ?? []) {
     const route = String(r?.route ?? '').trim();
+    if (!route) continue;
     const key = route.toLowerCase();
-    if (!route || seen.has(key) || r.minutes == null || r.minutes > maxMinutes) continue;
-    seen.add(key);
-    out.push(route);
+    const cur = best.get(key);
+    // One name can be several GTFS routes (a family): the best Sunday figure is the route's.
+    if (!cur || (r.minutes != null && (cur.minutes == null || r.minutes < cur.minutes))) best.set(key, { route: cur?.route ?? route, minutes: r.minutes });
   }
-  return out.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return [...best.values()].filter((r) => r.minutes != null && r.minutes <= maxMinutes)
+    .map((r) => r.route)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 
 /** The rail-path answer from a station card's rows: the line whose departure heads to the destination, else null. */
