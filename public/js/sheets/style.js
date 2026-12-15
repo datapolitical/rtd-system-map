@@ -156,6 +156,10 @@ export const BUS_SPINE = { mid: 0.45, top: 0.42 };
 export const EXPRESS_HUE = 355;
 // The dashed line down the express's and the airport buses' spine.
 export const DASH = { light: '#ffffff', dark: '#f1eef3' };
+// The casing under that dash: a dark outline in the light theme (a pale ground casing there
+// swallows the white dash where the spine is thin — seen on I-25 at z11.75, 2026-12-15), near
+// the ground in the dark, where the pale dash already stands off the dark spine.
+export const DASH_CASING = { light: '#232936', dark: '#10141c' };
 // That dash's pattern and width (a share of the sheet's rail width): wide and long enough
 // to read at the opening sheet, where the express runs beside the rail lines it must not
 // be mistaken for (#114 item 16). The part-time streets'
@@ -740,11 +744,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // restarting — and stubbing — at every street segment. A quiet one stays a plain line.
     const dashPaint = (extra = {}) => ({ 'line-width': MARKED_DASH.width(w), 'line-dasharray': MARKED_DASH.dasharray, ...extra });
     layer('marked-dash-casing', 'line', { filter: kind('bus-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': c.ground, ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing }) } });
+      paint: { 'line-color': unless(onBus(), DASH_CASING[theme], fadeTo(DASH_CASING[theme], FADE.line)), ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing }) } });
     layer('marked-dash', 'line', { filter: kind('bus-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
       paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), ...dashPaint() } });
     layer('pair-air-dash-casing', 'line', { filter: kind('bus-pair-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': c.ground, ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing, 'line-offset': airOffset }) } });
+      paint: { 'line-color': unless(onBus(), DASH_CASING[theme], fadeTo(DASH_CASING[theme], FADE.line)), ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing, 'line-offset': airOffset }) } });
     layer('pair-air-dash', 'line', { filter: kind('bus-pair-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
       paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), ...dashPaint({ 'line-offset': airOffset }) } });
     // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses

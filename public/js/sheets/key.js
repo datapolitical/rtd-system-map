@@ -12,7 +12,7 @@ import {
   RAIL, GAP, sample, BUS_WIDTH, BUS_STEP, BUS_SPINE, busInk, busWash,
   expressInk, expressWash, airportInk, airportWash, railInk,
   PALETTES, GROUP, GROUP_INK, STOP_RING, NUMBER_SIZE, DASH,
-  MARKED_DASH, PART_TIME_DASH, LIMITED_DASH, WIDTH_FLOOR, HALL_EDGE,
+  MARKED_DASH, DASH_CASING, PART_TIME_DASH, LIMITED_DASH, WIDTH_FLOOR, HALL_EDGE,
   LETTER_DISC, LETTER_CHIP, LETTER_TEXT, BADGE_RIM, BADGE_CASING_RIM,
   STATION_DOT_OVER, STATION_TICK, STATION_FAT, STATION_FAT_OVER,
   EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH,
@@ -128,7 +128,7 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
         sub: 'an express or airport bus that runs often, over its solid line — the dashes end where that bus thins out',
         swatch: {
           ...bandSwatch('dashband', ink, wash),
-          dashColor: DASH[theme], dashWidth: MARKED_DASH.width(w), dasharray: MARKED_DASH.dasharray, dashCasingWidth: MARKED_DASH.width(w) * MARKED_DASH.casing, dashCasingColor: c.ground,
+          dashColor: DASH[theme], dashWidth: MARKED_DASH.width(w), dasharray: MARKED_DASH.dasharray, dashCasingWidth: MARKED_DASH.width(w) * MARKED_DASH.casing, dashCasingColor: DASH_CASING[theme],
         },
       },
       {
