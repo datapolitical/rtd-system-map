@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { planFaults, planReport } from './lib/lettering-plan.mjs';
+import { planFaults, planReport, withPlaceLabels } from './lib/lettering-plan.mjs';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data');
 let plan;
@@ -15,6 +15,16 @@ try {
   console.error(`public/data/lettering-plan.json is missing or unreadable (${err.code ?? err.message}): run \`npm run build:sheets\``);
   process.exit(1);
 }
+// #331 stage 3: fold the basenames plan's place names into the one plan's audits
+// when a build wrote it; a build without it is audited as before, and says so.
+let places = 0;
+try {
+  const basenames = JSON.parse(await readFile(path.join(DATA, 'basenames.json'), 'utf8'));
+  const merged = withPlaceLabels(plan, basenames);
+  places = merged.labels.length - plan.labels.length;
+  plan = merged;
+} catch { /* no basenames plan in this build: sheet labels only */ }
+console.log(places ? `Place names folded in from basenames.json: ${places} labels also audited` : 'No basenames.json in this build: sheet labels only (place names unaudited)');
 const raw = JSON.stringify(plan);
 const report = planReport(plan);
 const list = (title, rows) => {
