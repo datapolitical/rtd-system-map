@@ -1,0 +1,228 @@
+
+> dev
+> NODE_OPTIONS=--max-old-space-size=4096 node scripts/dev.mjs site
+
+dev: tiles on disk do not match drawingTileZooms; recutting with scripts/tiles.mjs first:
+  public/tiles/ground is missing or empty: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-0 needs tile zooms [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-0 needs tile zooms [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-1 needs tile zooms [9, 10], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-1 needs tile zooms [9, 10], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-1.5 needs tile zooms [10, 11], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-1.5 needs tile zooms [10, 11], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-2 needs tile zooms [11, 12], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-2 needs tile zooms [11, 12], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-2.5 needs tile zooms [12], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-2.5 needs tile zooms [12], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-3 needs tile zooms [13], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-3 needs tile zooms [13], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-3.5 needs tile zooms [14], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-3.5 needs tile zooms [14], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-4 needs tile zooms [15], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-4 needs tile zooms [15], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+Cut 7791 sheet tiles and unpacked 7733 ground tiles into public/tiles; packed 15516 tiles into 24 PMTiles archives
+
+ ⛅️ wrangler 4.173.1
+────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mUSE `cf`, THE CLOUDFLARE CLI[0m
+
+  `cf` 1.0 is now Cloudflare's recommended default CLI.
+  Use it alongside Wrangler for account and platform resource tasks, and find commands in plain language.
+  For Workers, `cf` offers typed configuration and reusable builds.
+  
+  Global install (`npm install -g cf@latest`) or read-only migration preview (`npx cf migrate --dry-run`).
+  Each option requires explicit user approval before running or installing `cf` or changing the project.
+  Read the docs at [4mhttps://developers.cloudflare.com/cf/[0m
+  Set WRANGLER_HIDE_BANNER=true to hide the Wrangler banner.
+
+
+✨ Compiled Worker successfully
+✨ Parsed 3 valid redirect rules.
+The redirect rule /favicon.ico → 200 /icons/favicon-32.png could be made more performant by bringing it above any lines with splats or placeholders.
+✨ Parsed 5 valid header rules.
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.LIVE_ROOM (LiveRoom, defined in rtd-system-map-live)                  Durable Object            local [not connected]
+env.CF_PAGES ("1")                                                        Environment Variable      local
+env.CF_PAGES_BRANCH ("mac/357-auto-rebuild-when-rtd-s-janua...")          Environment Variable      local
+env.CF_PAGES_COMMIT_SHA ("fddac9ccf5b2f5ab8d798e5bef53d4cb5d28b...")      Environment Variable      local
+env.CF_PAGES_URL ("https://fddac9cc.rtd-system-map.pages...")             Environment Variable      local
+
+
+Service bindings, Durable Object bindings, and Tail consumers connect to other Wrangler or Vite dev processes running locally, with their connection status indicated by [connected] or [not connected]. For more details, refer to https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#local-development
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://localhost:8790
+[wrangler:info] GET / 200 OK (15ms)
+[wrangler:info] GET / 200 OK (11ms)
+[wrangler:info] GET /vendor/maplibre-gl.css 200 OK (19ms)
+[wrangler:info] GET /vendor/maplibre-gl.mjs 200 OK (23ms)
+[wrangler:info] GET /js/sheets/main.js 200 OK (29ms)
+[wrangler:info] GET /js/sheets/style.js 200 OK (38ms)
+[wrangler:info] GET /js/route-stops.js 200 OK (19ms)
+[wrangler:info] GET /js/lang.js 200 OK (45ms)
+[wrangler:info] GET /js/sheets/route-ends.js 200 OK (44ms)
+[wrangler:info] GET /js/sheets/startup.js 200 OK (15ms)
+[wrangler:info] GET /js/sheets/drawing-handoff.js 200 OK (21ms)
+[wrangler:info] GET /js/sheets/fit.js 200 OK (27ms)
+[wrangler:info] GET /js/sheets/view.js 200 OK (21ms)
+[wrangler:info] GET /js/sheets/keepout.js 200 OK (19ms)
+[wrangler:info] GET /js/sheets/zoomin.js 200 OK (9ms)
+[wrangler:info] GET /js/sheets/times.js 200 OK (10ms)
+[wrangler:info] GET /data/programs.json 200 OK (11ms)
+[wrangler:info] GET /js/color.js 200 OK (12ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20Medium/0-255.pbf 200 OK (19ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20SemiBold/0-255.pbf 200 OK (25ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20ExtraBold/0-255.pbf 200 OK (28ms)
+[wrangler:info] GET /vendor/maplibre-gl.css 304 Not Modified (30ms)
+[wrangler:info] GET /js/loadlog.js 200 OK (34ms)
+[wrangler:info] GET /js/sheets/address.js 200 OK (29ms)
+[wrangler:info] GET /vendor/overpass-latin.woff2 200 OK (11ms)
+[wrangler:info] GET /data/meta.json 200 OK (19ms)
+[wrangler:info] GET /data/sheets.json 200 OK (21ms)
+[wrangler:info] GET /vendor/maplibre-gl-worker.mjs 200 OK (14ms)
+[wrangler:info] GET /js/live-phrases.js 200 OK (6ms)
+[wrangler:info] GET /data/landmarks.geojson 200 OK (4ms)
+[wrangler:info] GET /tiles/ground/10/213/388.pbf 200 OK (15ms)
+[wrangler:info] GET /tiles/ground/10/213/389.pbf 200 OK (16ms)
+[wrangler:info] GET /tiles/ground/10/213/387.pbf 200 OK (16ms)
+[wrangler:info] GET /tiles/sheet-1/10/213/388.pbf 200 OK (20ms)
+[wrangler:info] GET /tiles/sheet-1/10/213/389.pbf 200 OK (23ms)
+[wrangler:info] GET /tiles/sheet-1/10/213/387.pbf 200 OK (29ms)
+[wrangler:info] GET /js/sheets/faults.js 200 OK (12ms)
+[wrangler:info] GET /js/locate.js 200 OK (12ms)
+[wrangler:info] GET /deploy-manifest.json 200 OK (6ms)
+[wrangler:info] GET /js/sheets/pick.js 200 OK (6ms)
+[wrangler:info] GET /js/sheets/say.js 200 OK (10ms)
+[wrangler:info] GET /js/sheets/key.js 200 OK (11ms)
+[wrangler:info] GET /js/sheets/key-slot.js 200 OK (14ms)
+[wrangler:info] GET /js/often.js 200 OK (21ms)
+[wrangler:info] GET /js/frequency.js 200 OK (20ms)
+[wrangler:info] GET /deploy-manifest.json 200 OK (29ms)
+[wrangler:info] GET /tiles/ground/14/3413/6217.pbf 200 OK (23ms)
+[wrangler:info] GET /tiles/ground/14/3413/6216.pbf 200 OK (23ms)
+[wrangler:info] GET /tiles/ground/14/3412/6217.pbf 200 OK (27ms)
+[wrangler:info] GET /tiles/ground/14/3412/6216.pbf 200 OK (28ms)
+[wrangler:info] GET /tiles/ground/14/3413/6218.pbf 200 OK (30ms)
+[wrangler:info] GET /tiles/sheet-0/8/53/97.pbf 200 OK (9ms)
+[wrangler:info] GET /tiles/ground/14/3412/6218.pbf 200 OK (31ms)
+[wrangler:info] GET /tiles/sheet-1.5/11/426/777.pbf 200 OK (14ms)
+[wrangler:info] GET /tiles/sheet-2.5/12/853/1554.pbf 200 OK (11ms)
+[wrangler:info] GET /tiles/sheet-3/13/1706/3108.pbf 200 OK (17ms)
+[wrangler:info] GET /tiles/sheet-3/13/1706/3109.pbf 200 OK (15ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3413/6217.pbf 200 OK (27ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3413/6216.pbf 200 OK (28ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3412/6217.pbf 200 OK (14ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3412/6216.pbf 200 OK (13ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3413/6218.pbf 200 OK (11ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3412/6218.pbf 200 OK (12ms)
+[wrangler:info] GET /tiles/ground/8/53/97.pbf 200 OK (26ms)
+[wrangler:info] GET /tiles/ground/11/426/777.pbf 200 OK (25ms)
+[wrangler:info] GET /tiles/ground/13/1706/3108.pbf 200 OK (27ms)
+[wrangler:info] GET /tiles/ground/13/1706/3109.pbf 200 OK (25ms)
+[wrangler:info] GET /tiles/ground/14/3413/6217.pbf 304 Not Modified (24ms)
+[wrangler:info] GET /tiles/ground/14/3413/6216.pbf 304 Not Modified (26ms)
+[wrangler:info] GET /tiles/ground/14/3412/6217.pbf 304 Not Modified (12ms)
+[wrangler:info] GET /tiles/ground/14/3412/6216.pbf 304 Not Modified (10ms)
+[wrangler:info] GET /tiles/ground/14/3413/6218.pbf 304 Not Modified (11ms)
+[wrangler:info] GET /tiles/ground/14/3412/6218.pbf 304 Not Modified (11ms)
+[wrangler:info] GET /tiles/ground/14/3413/6217.pbf 304 Not Modified (11ms)
+[wrangler:info] GET /tiles/ground/14/3413/6216.pbf 304 Not Modified (13ms)
+[wrangler:info] GET /tiles/ground/14/3412/6217.pbf 304 Not Modified (12ms)
+[wrangler:info] GET /tiles/ground/14/3412/6216.pbf 304 Not Modified (16ms)
+[wrangler:info] GET /tiles/ground/14/3413/6218.pbf 304 Not Modified (15ms)
+[wrangler:info] GET /tiles/ground/14/3412/6218.pbf 304 Not Modified (14ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20SemiBold/8192-8447.pbf 200 OK (24ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20Bold/0-255.pbf 200 OK (23ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20Regular/0-255.pbf 200 OK (25ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20Italic/0-255.pbf 200 OK (14ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20Medium/8192-8447.pbf 200 OK (16ms)
+[wrangler:info] GET /tiles/sheet-2/12/853/1554.pbf 200 OK (6ms)
+[wrangler:info] GET /tiles/ground/12/853/1554.pbf 200 OK (12ms)
+[wrangler:info] GET /js/panel/route.js 200 OK (4ms)
+[wrangler:info] GET / 200 OK (22ms)
+[wrangler:info] GET /vendor/maplibre-gl.css 200 OK (7ms)
+[wrangler:info] GET /vendor/maplibre-gl.mjs 200 OK (10ms)
+[wrangler:info] GET /js/sheets/main.js 200 OK (17ms)
+[wrangler:info] GET /js/sheets/style.js 200 OK (19ms)
+[wrangler:info] GET /js/lang.js 200 OK (19ms)
+[wrangler:info] GET /js/sheets/route-ends.js 200 OK (22ms)
+[wrangler:info] GET /js/route-stops.js 200 OK (21ms)
+[wrangler:info] GET /js/sheets/drawing-handoff.js 200 OK (13ms)
+[wrangler:info] GET /js/sheets/startup.js 200 OK (13ms)
+[wrangler:info] GET /js/sheets/fit.js 200 OK (10ms)
+[wrangler:info] GET /js/sheets/view.js 200 OK (11ms)
+[wrangler:info] GET /js/sheets/keepout.js 200 OK (10ms)
+[wrangler:info] GET /js/sheets/zoomin.js 200 OK (9ms)
+[wrangler:info] GET /js/sheets/times.js 200 OK (9ms)
+[wrangler:info] GET /js/color.js 200 OK (10ms)
+[wrangler:info] GET /data/programs.json 200 OK (14ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20Medium/0-255.pbf 200 OK (24ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20SemiBold/0-255.pbf 200 OK (25ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20ExtraBold/0-255.pbf 200 OK (25ms)
+[wrangler:info] GET /vendor/maplibre-gl.css 304 Not Modified (24ms)
+[wrangler:info] GET /js/loadlog.js 200 OK (29ms)
+[wrangler:info] GET /js/sheets/address.js 200 OK (16ms)
+[wrangler:info] GET /vendor/overpass-latin.woff2 200 OK (11ms)
+[wrangler:info] GET /data/meta.json 200 OK (9ms)
+[wrangler:info] GET /data/sheets.json 200 OK (6ms)
+[wrangler:info] GET /vendor/maplibre-gl-worker.mjs 200 OK (10ms)
+[wrangler:info] GET /js/live-phrases.js 200 OK (5ms)
+[wrangler:info] GET /data/landmarks.geojson 200 OK (4ms)
+[wrangler:info] GET /tiles/ground/10/213/388.pbf 200 OK (14ms)
+[wrangler:info] GET /tiles/ground/10/213/389.pbf 200 OK (14ms)
+[wrangler:info] GET /tiles/ground/10/213/387.pbf 200 OK (17ms)
+[wrangler:info] GET /tiles/sheet-1/10/213/388.pbf 200 OK (18ms)
+[wrangler:info] GET /tiles/sheet-1/10/213/389.pbf 200 OK (18ms)
+[wrangler:info] GET /tiles/sheet-1/10/213/387.pbf 200 OK (24ms)
+[wrangler:info] GET /js/sheets/faults.js 200 OK (14ms)
+[wrangler:info] GET /js/locate.js 200 OK (15ms)
+[wrangler:info] GET /deploy-manifest.json 200 OK (4ms)
+[wrangler:info] GET /js/sheets/pick.js 200 OK (7ms)
+[wrangler:info] GET /js/sheets/say.js 200 OK (8ms)
+[wrangler:info] GET /js/sheets/key.js 200 OK (10ms)
+[wrangler:info] GET /js/sheets/key-slot.js 200 OK (11ms)
+[wrangler:info] GET /js/often.js 200 OK (13ms)
+[wrangler:info] GET /js/frequency.js 200 OK (12ms)
+[wrangler:info] GET /tiles/ground/14/3413/6217.pbf 200 OK (27ms)
+[wrangler:info] GET /tiles/ground/14/3413/6216.pbf 200 OK (27ms)
+[wrangler:info] GET /tiles/ground/14/3412/6216.pbf 200 OK (33ms)
+[wrangler:info] GET /tiles/ground/14/3412/6217.pbf 200 OK (30ms)
+[wrangler:info] GET /tiles/ground/14/3413/6218.pbf 200 OK (36ms)
+[wrangler:info] GET /tiles/sheet-0/8/53/97.pbf 200 OK (8ms)
+[wrangler:info] GET /tiles/ground/14/3412/6218.pbf 200 OK (43ms)
+[wrangler:info] GET /tiles/sheet-1.5/11/426/777.pbf 200 OK (14ms)
+[wrangler:info] GET /tiles/sheet-2.5/12/853/1554.pbf 200 OK (12ms)
+[wrangler:info] GET /tiles/sheet-3/13/1706/3108.pbf 200 OK (13ms)
+[wrangler:info] GET /tiles/sheet-3/13/1706/3109.pbf 200 OK (22ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3413/6217.pbf 200 OK (29ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3413/6216.pbf 200 OK (10ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3412/6217.pbf 200 OK (14ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3412/6216.pbf 200 OK (14ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3413/6218.pbf 200 OK (12ms)
+[wrangler:info] GET /tiles/sheet-3.5/14/3412/6218.pbf 200 OK (13ms)
+[wrangler:info] GET /tiles/ground/8/53/97.pbf 200 OK (20ms)
+[wrangler:info] GET /tiles/ground/11/426/777.pbf 200 OK (20ms)
+[wrangler:info] GET /tiles/ground/13/1706/3108.pbf 200 OK (22ms)
+[wrangler:info] GET /tiles/ground/13/1706/3109.pbf 200 OK (15ms)
+[wrangler:info] GET /tiles/ground/14/3413/6217.pbf 304 Not Modified (19ms)
+[wrangler:info] GET /tiles/ground/14/3413/6216.pbf 304 Not Modified (23ms)
+[wrangler:info] GET /tiles/ground/14/3412/6217.pbf 304 Not Modified (22ms)
+[wrangler:info] GET /tiles/ground/14/3412/6216.pbf 304 Not Modified (28ms)
+[wrangler:info] GET /tiles/ground/14/3413/6218.pbf 304 Not Modified (23ms)
+[wrangler:info] GET /tiles/ground/14/3412/6218.pbf 304 Not Modified (23ms)
+[wrangler:info] GET /tiles/ground/14/3413/6217.pbf 304 Not Modified (13ms)
+[wrangler:info] GET /tiles/ground/14/3413/6216.pbf 304 Not Modified (10ms)
+[wrangler:info] GET /tiles/ground/14/3412/6217.pbf 304 Not Modified (13ms)
+[wrangler:info] GET /tiles/ground/14/3412/6216.pbf 304 Not Modified (14ms)
+[wrangler:info] GET /tiles/ground/14/3413/6218.pbf 304 Not Modified (11ms)
+[wrangler:info] GET /tiles/ground/14/3412/6218.pbf 304 Not Modified (21ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20SemiBold/8192-8447.pbf 200 OK (13ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20Bold/0-255.pbf 200 OK (24ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20Regular/0-255.pbf 200 OK (23ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20Italic/0-255.pbf 200 OK (5ms)
+[wrangler:info] GET /vendor/glyphs/Overpass%20Medium/8192-8447.pbf 200 OK (12ms)
+[wrangler:info] GET /tiles/sheet-2/12/853/1554.pbf 200 OK (6ms)
+[wrangler:info] GET /tiles/ground/12/853/1554.pbf 200 OK (9ms)
+[wrangler:info] GET /deploy-manifest.json 200 OK (20ms)
+[wrangler:info] GET /js/panel/route.js 200 OK (17ms)
