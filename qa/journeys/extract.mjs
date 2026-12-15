@@ -138,3 +138,36 @@ export function lastTripFromCard(text) {
   const m = /(\d{1,2}:\d{2}\s*(?:am|pm))/i.exec(line);
   return { clock: m ? clockToHHMM(m[1]) : null, afterMidnight: /after midnight/i.test(line), none: false, raw: line };
 }
+
+/**
+ * A route card's weekday midday frequency from its headline ("Every 15 min
+ * weekdays, 9am to 3pm") to `{ minutes, raw }`. The headline is the midday
+ * figure the panel states first (#333, R2); "Rush hours only", "A few trips
+ * a day" and "No weekday service" carry no headway, so minutes is null and
+ * the words are kept for the trace, never guessed into a number.
+ */
+export function middayHeadwayFromHeadline(text) {
+  const raw = String(text ?? '').replace(/\s+/g, ' ').trim();
+  const m = /every\s+(\d+)\s+min/i.exec(raw);
+  return { minutes: m ? Number(m[1]) : null, raw };
+}
+
+/**
+ * The routes at or under `maxMinutes` from per-route readings
+ * `[{ route, minutes }]`, deduped by name (a family's several GTFS routes
+ * share one chip, so the best figure is the family's), sorted for reading.
+ * A route with no stated figure is never counted as frequent.
+ */
+export function frequentRoutes(readings, maxMinutes = 15) {
+  const best = new Map();
+  for (const r of readings ?? []) {
+    const route = String(r?.route ?? '').trim();
+    if (!route) continue;
+    const key = route.toLowerCase();
+    const cur = best.get(key);
+    if (!cur || (r.minutes != null && (cur.minutes == null || r.minutes < cur.minutes))) best.set(key, { route: cur?.route ?? route, minutes: r.minutes });
+  }
+  return [...best.values()].filter((r) => r.minutes != null && r.minutes <= maxMinutes)
+    .map((r) => r.route)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
