@@ -7,11 +7,8 @@ const OUT=path.dirname(new URL(import.meta.url).pathname);
 const shots=[
  {name:'route15-union-z12',pick:{mode:'bus',route:'15'},zoom:12,centre:[-105.0006,39.7534]},
  {name:'route15-union-z16',pick:{mode:'bus',route:'15'},zoom:16,centre:[-105.0006,39.7534]},
- {name:'route15-otherend-z12',pick:{mode:'bus',route:'15'},zoom:12,centre:[-104.8231,39.7401]},
  {name:'route15-otherend-z16',pick:{mode:'bus',route:'15'},zoom:16,centre:[-104.8231,39.7401]},
- {name:'routeA-union-z12',pick:{mode:'rail',route:'A'},zoom:12,centre:[-105.0006,39.7534]},
  {name:'routeA-union-z16',pick:{mode:'rail',route:'A'},zoom:16,centre:[-105.0006,39.7534]},
- {name:'routeA-airport-z16',pick:{mode:'rail',route:'A'},zoom:16,centre:[-104.6734,39.8561]},
 ];
 await mkdir(OUT,{recursive:true});
 const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});

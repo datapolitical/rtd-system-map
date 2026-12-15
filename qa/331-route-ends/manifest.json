@@ -93,7 +93,6 @@
         "shot:route15-union-z16:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:route15-otherend-z12:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:route15-otherend-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "Cannot read properties of undefined (reading 'length')",
         "shot:routeA-union-z12:page.waitForFunction: Timeout 60000ms exceeded."
       ]
     },
@@ -115,7 +114,6 @@
         "shot:route15-union-z16:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:route15-otherend-z12:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:route15-otherend-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "Cannot read properties of undefined (reading 'length')",
         "shot:routeA-union-z12:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:routeA-union-z16:page.waitForFunction: Timeout 60000ms exceeded."
       ]
@@ -138,7 +136,6 @@
         "shot:route15-union-z16:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:route15-otherend-z12:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:route15-otherend-z16:page.waitForFunction: Timeout 60000ms exceeded.",
-        "Cannot read properties of undefined (reading 'length')",
         "shot:routeA-union-z12:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:routeA-union-z16:page.waitForFunction: Timeout 60000ms exceeded.",
         "shot:routeA-airport-z16:page.waitForFunction: Timeout 60000ms exceeded."

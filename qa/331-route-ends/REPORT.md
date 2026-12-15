@@ -59,3 +59,10 @@ V2 therefore drops an end only when a **rendered** station name of the same
 shortened form sits within 240 screen px of the end point. Union (rendered
 name at the bar, end at the concourse) still drops; Colfax keeps its end
 label. Recapture is in job diag8.
+
+## Addendum 2: v2 timing miss at Union
+
+Job 1500 (v2 proximity on rendered names): Colfax correct (label kept),
+tests 5/5 and check:plan pass (evidence files in this folder), but Union
+z16 duplicate returned — `queryRenderedFeatures` ran at pick time before
+the station names were placed. V3 re-applies the filter on map idle.

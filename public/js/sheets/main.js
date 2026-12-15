@@ -567,26 +567,33 @@ function showRouteEnds(p) {
   if (!p) return;
   routeEntry(p).then((r) => {
     if (request !== endsRequest || !r) return;
+    const ends = routeEndFeatures(r).features;
     // A terminus a nearby station in the current drawing already names keeps that one
     // name (#331): the end label would only repeat it a few pixels away (route-ends.js).
     // Nearness is on screen, where the repetition reads; a same-named station elsewhere
     // in the drawing does not silence an end that is its terminus's only name.
-    const ends = routeEndFeatures(r).features;
-    let nearNames = [];
-    try {
-      // Rendered names only: a station name the drawing does not show here (Colfax at z16)
-      // cannot carry the terminus, so the end label stays (job 1490 after-capture).
-      const nameLayer = `name-${activeDrawing().id}`;
-      const stations = map.getLayer(nameLayer) ? map.queryRenderedFeatures({ layers: [nameLayer] }) : [];
-      const named = (f) => routeEnd(f.properties.name).trim().toLowerCase();
-      nearNames = [...new Set(ends.flatMap((end) => {
-        const at = map.project(end.geometry.coordinates);
-        return stations.filter((f) => f.properties.text && routeEnd(f.properties.text).trim().toLowerCase() === named(end)
-          && f.geometry.coordinates && Math.hypot(...map.project(f.geometry.coordinates).toArray().map((v, i) => v - at.toArray()[i])) < 240)
-          .map((f) => f.properties.text);
-      }))];
-    } catch { nearNames = []; }
-    map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: withoutStationEnds(ends, nearNames) });
+    const applyEnds = () => {
+      if (request !== endsRequest) return;
+      let nearNames = [];
+      try {
+        // Rendered names only: a station name the drawing does not show here (Colfax at z16)
+        // cannot carry the terminus, so the end label stays (job 1490 after-capture).
+        const nameLayer = `name-${activeDrawing().id}`;
+        const stations = map.getLayer(nameLayer) ? map.queryRenderedFeatures({ layers: [nameLayer] }) : [];
+        const named = (f) => routeEnd(f.properties.name).trim().toLowerCase();
+        nearNames = [...new Set(ends.flatMap((end) => {
+          const at = map.project(end.geometry.coordinates);
+          return stations.filter((f) => f.properties.text && routeEnd(f.properties.text).trim().toLowerCase() === named(end)
+            && f.geometry.coordinates && Math.hypot(...map.project(f.geometry.coordinates).toArray().map((v, i) => v - at.toArray()[i])) < 240)
+            .map((f) => f.properties.text);
+        }))];
+      } catch { nearNames = []; }
+      map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: withoutStationEnds(ends, nearNames) });
+    };
+    applyEnds();
+    // Rendered features exist only once the names are placed; the first pass runs at pick
+    // time, often before placement, so re-apply on idle (job 1500: Union duplicate back).
+    map.once('idle', applyEnds);
   }).catch(() => {});
 }
 function setPick(p) {
