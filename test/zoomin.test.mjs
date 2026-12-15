@@ -82,8 +82,13 @@ test('landmark names keep off the express, the airport buses and the frequent li
   // drawn from the drawing that serves zoom 15, for the express and airport lines as well as the frequent classes
   assert.deepEqual(keep.map((l) => l.id), ['keep-off-landmark-3.5', 'keep-off-landmark-4']);
   assert.deepEqual(keep[0].filter[1], ['in', ['get', 'kind'], ['literal', ['bus', 'bus-pair']]]);
-  // the frequent buses, the express and the airport buses: lines a name must not sit on
-  assert.deepEqual(keep[0].filter[2].slice(1).map((f) => JSON.stringify(f)).sort(), [JSON.stringify(['==', ['get', 'airport'], true]), JSON.stringify(['==', ['get', 'express'], true]), JSON.stringify(['in', ['get', 'cls'], ['literal', ['c15', 'c10', 'c5', 'c3']]])].sort());
+  // the frequent buses, the express and the airport buses: lines a name must not sit on.
+  // The frequent clause is the time-aware class expression (#11): it admits exactly the
+  // frequent classes at the chosen time, whatever shape names them.
+  const clauses = keep[0].filter[2].slice(1).map((f) => JSON.stringify(f)).sort();
+  const frequent = keep[0].filter[2].slice(1).find((f) => f[0] === 'in' && Array.isArray(f[2]) && f[2][0] === 'literal');
+  assert.deepEqual(frequent?.[2], ['literal', ['c15', 'c10', 'c5', 'c3']], 'the frequent classes, at the chosen time');
+  assert.deepEqual(clauses.filter((c) => !c.includes('"literal"')).sort(), [JSON.stringify(['==', ['get', 'airport'], true]), JSON.stringify(['==', ['get', 'express'], true])].sort());
   // inside its own band, after that band's lines with the landmarks (#581), before its other symbols:
   // the marks are placed before a landmark name, and only the landmark gives way to them.
   const bandOf = (l) => `${l.minzoom ?? 0}|${l.maxzoom ?? 24}`;
