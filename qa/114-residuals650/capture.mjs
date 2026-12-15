@@ -9,7 +9,7 @@ import { chromium, devices } from '@playwright/test';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, '../..');
 const BASE = 'http://127.0.0.1:8788';
-const OUT = process.env.OUT ? path.resolve(process.env.OUT) : DIR;
+const OUT = process.env.SHOTS_OUT ? path.resolve(process.env.SHOTS_OUT) : DIR;
 mkdirSync(OUT, { recursive: true });
 const wrangler = path.join(ROOT, 'node_modules/wrangler/bin/wrangler.js');
 const server = spawn(process.execPath, [wrangler, 'pages', 'dev', 'public', '--port', '8788', '--inspector-port', '0'], {
