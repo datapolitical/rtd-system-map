@@ -106,6 +106,29 @@ test('after a rebuild on the new schedule nothing is due again', () => {
   assert.equal(scheduleDue(meta, twoPeriodIndex, new Date('2027-01-10T12:00:00Z')), null);
 });
 
+test('a second published schedule taking effect later is not masked by the first (#357)', () => {
+  // The merged departures index can carry two starts after the build (an
+  // extra feed's period, then the main January period). Each taking effect
+  // must alert: the watcher dedups by this string, so reporting only the
+  // first start would keep returning it after the second takes effect and
+  // the second would never alert (unless a rebuild intervenes).
+  const meta = { built: '2026-12-15T18:00:00Z', dates: { weekday: '2026-12-15' } };
+  const index = {
+    tz: 'America/Denver',
+    services: {
+      WK: { days: '1111100', from: '20260927', to: '20270102' },
+      EARLY: { days: '1111100', from: '20261220', to: '20270102' },
+      LATE: { days: '1111100', from: '20270103', to: '20270327' },
+    },
+  };
+  const first = scheduleDue(meta, index, new Date('2026-12-20T12:00:00Z'));
+  assert.match(first, /starting 2026-12-20/);
+  assert.equal(scheduleDue(meta, index, new Date('2027-01-02T12:00:00Z')), first, 'stable until the next start');
+  const second = scheduleDue(meta, index, new Date('2027-01-03T12:00:00Z'));
+  assert.match(second, /starting 2027-01-03/, 'the later start alerts too');
+  assert.notEqual(second, first);
+});
+
 test('a feed with a single service period is never due', () => {
   const meta = { built: '2026-12-09T18:00:00Z', dates: { weekday: '2026-12-09' } };
   const index = { services: { WK: { days: '1111100', from: '20260927', to: '20270327' } } };

@@ -89,7 +89,12 @@ export function scheduleDue(meta, index, now = new Date()) {
   if (!built) return null;
   const today = dayInTz(now, index?.tz);
   const starts = [...new Set(Object.values(index?.services ?? {}).map((s) => s?.from).filter(Boolean))].sort();
-  const next = starts.find((from) => from > built);
-  if (!next || today < next) return null;
-  return `a service period starting ${iso(next)} is now in effect (map built ${iso(built)})`;
+  // The latest start that has taken effect: the merged index can carry two
+  // starts after the build (an extra feed's, then the main period's), and
+  // reporting only the first would keep returning it after the second took
+  // effect, so the watcher's dedup would never alert for the second. The
+  // string stays stable between starts, so each taking effect alerts once.
+  const due = starts.filter((from) => from > built && from <= today).at(-1);
+  if (!due) return null;
+  return `a service period starting ${iso(due)} is now in effect (map built ${iso(built)})`;
 }
