@@ -1,0 +1,162 @@
+[
+  {
+    "name": "network-z8.15",
+    "z": 8.15,
+    "lat": 39.75,
+    "lon": -105,
+    "theme": "light",
+    "file": "network-z8.15-light.png",
+    "actual": {
+      "zoom": 8.15,
+      "center": [
+        -105,
+        39.75
+      ]
+    },
+    "errors": []
+  },
+  {
+    "name": "downtown-z8.15",
+    "z": 8.15,
+    "lat": 39.7528,
+    "lon": -105.0003,
+    "theme": "light",
+    "file": "downtown-z8.15-light.png",
+    "actual": {
+      "zoom": 8.15,
+      "center": [
+        -105.0003,
+        39.7528
+      ]
+    },
+    "errors": []
+  },
+  {
+    "name": "union-z16.6",
+    "z": 16.6,
+    "lat": 39.7536,
+    "lon": -105.00067,
+    "theme": "light",
+    "file": "union-z16.6-light.png",
+    "actual": {
+      "zoom": 16.6,
+      "center": [
+        -105.00067,
+        39.7536
+      ]
+    },
+    "errors": []
+  },
+  {
+    "name": "civic-z16.6",
+    "z": 16.6,
+    "lat": 39.74106,
+    "lon": -104.9868,
+    "theme": "light",
+    "file": "civic-z16.6-light.png",
+    "actual": {
+      "zoom": 16.6,
+      "center": [
+        -104.9868,
+        39.74106
+      ]
+    },
+    "errors": []
+  },
+  {
+    "name": "union-z16",
+    "z": 16,
+    "lat": 39.7536,
+    "lon": -105.00067,
+    "theme": "light",
+    "file": "union-z16-light.png",
+    "actual": {
+      "zoom": 16,
+      "center": [
+        -105.00067,
+        39.7536
+      ]
+    },
+    "errors": []
+  },
+  {
+    "name": "network-z8.15",
+    "z": 8.15,
+    "lat": 39.75,
+    "lon": -105,
+    "theme": "dark",
+    "file": "network-z8.15-dark.png",
+    "actual": {
+      "zoom": 8.15,
+      "center": [
+        -105,
+        39.75
+      ]
+    },
+    "errors": []
+  },
+  {
+    "name": "downtown-z8.15",
+    "z": 8.15,
+    "lat": 39.7528,
+    "lon": -105.0003,
+    "theme": "dark",
+    "file": "downtown-z8.15-dark.png",
+    "actual": {
+      "zoom": 8.15,
+      "center": [
+        -105.0003,
+        39.7528
+      ]
+    },
+    "errors": []
+  },
+  {
+    "name": "union-z16.6",
+    "z": 16.6,
+    "lat": 39.7536,
+    "lon": -105.00067,
+    "theme": "dark",
+    "file": "union-z16.6-dark.png",
+    "actual": {
+      "zoom": 16.6,
+      "center": [
+        -105.00067,
+        39.7536
+      ]
+    },
+    "errors": []
+  },
+  {
+    "name": "civic-z16.6",
+    "z": 16.6,
+    "lat": 39.74106,
+    "lon": -104.9868,
+    "theme": "dark",
+    "file": "civic-z16.6-dark.png",
+    "actual": {
+      "zoom": 16.6,
+      "center": [
+        -104.9868,
+        39.74106
+      ]
+    },
+    "errors": []
+  },
+  {
+    "name": "union-z16",
+    "z": 16,
+    "lat": 39.7536,
+    "lon": -105.00067,
+    "theme": "dark",
+    "file": "union-z16-dark.png",
+    "actual": {
+      "zoom": 16,
+      "center": [
+        -105.00067,
+        39.7536
+      ]
+    },
+    "errors": []
+  }
+]

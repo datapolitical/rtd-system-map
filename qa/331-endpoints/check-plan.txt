@@ -1,0 +1,29 @@
+
+> check:plan
+> node scripts/check-plan.mjs
+
+lettering plan: 12740 labels, 24911 placements on 8 drawings
+By kind
+       2  hall-label
+       1  hall-name
+     948  line-letter
+    8376  route-list
+      73  station-letter
+      68  station-name
+    3272  street-name
+  6796 KB raw, 521 KB gzipped; 309 placements shown only while a route is picked
+Neighbouring drawings: before -> after; carried (of which retained despite no fresh placement), moved, handovers, gave way, added
+  8.75 -> 10: 16 -> 67; 9 (6 retained), 0 moved, 0 handovers, 0 gave way, 51 added
+  10 -> 11: 67 -> 134; 39 (12 retained), 1 moved, 2 handovers, 0 gave way, 69 added
+  11 -> 12: 134 -> 748; 68 (21 retained), 0 moved, 1 handovers, 0 gave way, 615 added
+  12 -> 13: 748 -> 1555; 668 (364 retained), 5 moved, 8 handovers, 0 gave way, 815 added
+  13 -> 14: 1555 -> 3355; 1473 (854 retained), 6 moved, 9 handovers, 0 gave way, 1809 added
+  14 -> 15: 3355 -> 6363; 3179 (1784 retained), 88 moved, 21 handovers, 0 gave way, 3029 added
+  15 -> 16: 6363 -> 12673; 6133 (2858 retained), 136 moved, 25 handovers, 2 gave way, 6336 added
+Street names lost between drawings (the drawing gave them up; riders lose them here): 2
+  Colfax Ave at -104.83020,39.74039, zoom 15 -> 16: every stretch near it is taken by a route list, a tile edge, a stop's ring; no route list in the way has another legible spot on its line
+  Table Mesa Dr at -105.23928,39.98594, zoom 15 -> 16: every stretch near it is taken by a route list, a tile edge, a stop's ring; no route list in the way has another legible spot on its line
+Overlapping label pairs (must be none)
+Zoom changes without a recorded reason (must be none)
+Side changes without their own reason (must be none): 0
+The plan is whole and consistent: unique ids, ink on every stop, no overlaps, every zoom change explained, and every side change has its own reason (lost street names are listed above).

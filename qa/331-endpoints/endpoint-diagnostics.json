@@ -1,0 +1,134 @@
+{
+ "drawings": [
+  8.75,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "transitions": [
+  {
+   "from": 8.75,
+   "to": 10,
+   "before": 16,
+   "after": 67,
+   "carried": 9,
+   "retained": 6,
+   "moved": 0,
+   "handovers": 0,
+   "gaveWay": 0,
+   "added": 51
+  },
+  {
+   "from": 10,
+   "to": 11,
+   "before": 67,
+   "after": 134,
+   "carried": 39,
+   "retained": 12,
+   "moved": 1,
+   "handovers": 2,
+   "gaveWay": 0,
+   "added": 69
+  },
+  {
+   "from": 11,
+   "to": 12,
+   "before": 134,
+   "after": 748,
+   "carried": 68,
+   "retained": 21,
+   "moved": 0,
+   "handovers": 1,
+   "gaveWay": 0,
+   "added": 615
+  },
+  {
+   "from": 12,
+   "to": 13,
+   "before": 748,
+   "after": 1555,
+   "carried": 668,
+   "retained": 364,
+   "moved": 5,
+   "handovers": 8,
+   "gaveWay": 0,
+   "added": 815
+  },
+  {
+   "from": 13,
+   "to": 14,
+   "before": 1555,
+   "after": 3355,
+   "carried": 1473,
+   "retained": 854,
+   "moved": 6,
+   "handovers": 9,
+   "gaveWay": 0,
+   "added": 1809
+  },
+  {
+   "from": 14,
+   "to": 15,
+   "before": 3355,
+   "after": 6363,
+   "carried": 3179,
+   "retained": 1784,
+   "moved": 88,
+   "handovers": 21,
+   "gaveWay": 0,
+   "added": 3029
+  },
+  {
+   "from": 15,
+   "to": 16,
+   "before": 6363,
+   "after": 12673,
+   "carried": 6133,
+   "retained": 2858,
+   "moved": 136,
+   "handovers": 25,
+   "gaveWay": 2,
+   "added": 6336
+  }
+ ],
+ "losses": [
+  {
+   "id": "street-name:Colfax Ave#6",
+   "text": "Colfax Ave",
+   "from": 15,
+   "zoom": 16,
+   "at": [
+    -104.830197,
+    39.740388
+   ],
+   "reason": "every stretch near it is taken by a route list, a tile edge, a stop's ring; no route list in the way has another legible spot on its line"
+  },
+  {
+   "id": "street-name:Table Mesa Dr#2",
+   "text": "Table Mesa Dr",
+   "from": 15,
+   "zoom": 16,
+   "at": [
+    -105.239276,
+    39.985943
+   ],
+   "reason": "every stretch near it is taken by a route list, a tile edge, a stop's ring; no route list in the way has another legible spot on its line"
+  }
+ ],
+ "overlaps": {
+  "count": 0,
+  "byPair": [],
+  "byZoom": []
+ },
+ "sides": {
+  "count": 0,
+  "bySide": [],
+  "byZoom": []
+ },
+ "faults": [],
+ "faultCount": 0
+}
