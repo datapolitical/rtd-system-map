@@ -5,7 +5,7 @@ files. Do not edit by hand: `npm test` and `npm run check:operate` fail when
 this page and the checks disagree. The entry point and runbook are
 [README.md](README.md).
 
-Evidence fingerprint: `550dbe1768542e67`. Each number below is read from
+Evidence fingerprint: `eb7cefe50c78dfea`. Each number below is read from
 the committed pins, plants, baselines and registry, not from a live run.
 
 ## What this page is, and is not
@@ -21,17 +21,17 @@ the committed pins, plants, baselines and registry, not from a live run.
 
 | | |
 |---|---|
-| Registered rules | 69 (22 hard, 47 soft) |
-| Rules with a check | 66 |
-| Rules proven by a fault pin or plant | 35 |
+| Registered rules | 67 (21 hard, 46 soft) |
+| Rules with a check | 64 |
+| Rules proven by a fault pin or plant | 33 |
 | Rules with only a quiet control | 3 |
 | Rules with a check but no recall evidence | 28 |
 | Rules with no check yet | 3 |
-| Screen pins / data pins / browser plants | 26 / 24 / 15 |
+| Screen pins / data pins / browser plants | 26 / 23 / 15 |
 | Data-family baseline faults (2026-12-14) | 67 |
 | Historical Classic find:fixture pairs scored / caught at own places | 34 / 18 |
 | Historical Classic planted kinds with any catch (of 12) | 7 |
-| Historical finds recorded (scored and unscored) | 58 |
+| Historical finds recorded (scored and unscored) | 59 |
 
 ## The six starting categories
 
@@ -41,7 +41,7 @@ below is assigned to exactly one, so the counts add up to the registry.
 | Category | Principle | Rules | Proven | Unproven | No check | Verdict |
 |---|---|---|---|---|---|---|
 | Source freshness and service semantics | 1 | 7 | 6 | 1 | 0 | partial: 1 check(s) unproven |
-| Geography, topology and truthful rider claims | 1 | 13 | 3 | 10 | 0 | partial: 10 check(s) unproven |
+| Geography, topology and truthful rider claims | 1 | 11 | 1 | 10 | 0 | partial: 10 check(s) unproven |
 | Drawn geometry and association | 2 | 13 | 10 | 3 | 0 | partial: 3 check(s) unproven |
 | Legibility and hierarchy | 2 | 25 | 14 | 6 | 3 | partial: 3 rule(s) have no check |
 | Zoom, pan and interaction | 2 | 4 | 1 | 2 | 0 | partial: 2 check(s) unproven |
@@ -97,8 +97,6 @@ the split's threshold is not separately proven by it.
 | `bundle-flip` A small order change in a bundle is counted, at a number that must not grow. | soft | `qa/screen/detect/bundle.mjs` | pins d22-planted-bundle-flip | proven-fires |
 | `bundle-join` A line leaving or entering a bundle sits on the side it leaves toward, so it does not cross the lines that stay. | hard | `qa/screen/detect/bundle.mjs` | pins d23-planted-bundle-join | proven-fires |
 | `bundle-join` A few crossings at a bundle join are counted, at a number that must not grow. | soft | `qa/screen/detect/bundle.mjs` | pins d23-planted-bundle-join | proven-fires |
-| `bundle-gap` Lines sharing track keep the designed clear gap: their centres stay a full pitch apart, so the ink never touches over a long shared stretch. | hard | `qa/screen/detect/bundle.mjs` | pins d24-planted-bundle-gap | proven-fires |
-| `bundle-gap` A pair run closer than one pitch is counted, at a number that must not grow. | soft | `qa/screen/detect/bundle.mjs` | pins d24-planted-bundle-gap | proven-fires |
 | `transfer-false` The drawing does not read as an interchange where there is none: no line passes a station it does not serve, and no through service is drawn broken. | soft | `qa/screen/detect/transfer-false.mjs` | - | unproven |
 | `spacing-off` Station spacing along a line keeps that line's own proportion between drawn and real distance. | hard | `qa/screen/detect/spacing-off.mjs` | - | unproven |
 | `spacing-off` A spacing a little off the line's own proportion is counted, at a number that must not grow. | soft | `qa/screen/detect/spacing-off.mjs` | - | unproven |
@@ -199,7 +197,7 @@ still does not measure.
 |---|---|---|---|---|---|
 | A Continuity: a line is one unbroken path (A1-A5) | 5 | 3 | 0 | 2 | Line-gap and wobble are note-capped; "hook" and "stray piece" have no current pin or plant. |
 | B Junctions and hubs: every line's entry and exit is readable (B1-B5) | 5 | 3 | 0 | 2 | No current check measures a mark much larger than its neighbours or a knot inside a junction. |
-| C Shared track: order, gaps and marks on a bundle (C1-C4) | 7 | 4 | 0 | 3 | Relations kinds are note-capped after triage; the historical pack detectors score Classic, not the current sheets. |
+| C Shared track: order, gaps and marks on a bundle (C1-C4) | 5 | 2 | 0 | 3 | Relations kinds are note-capped after triage; the historical pack detectors score Classic, not the current sheets. |
 | D Marks: visible, consistent, in place, right size (D1-D5) | 2 | 2 | 0 | 0 | No current check measures mark size, parallel marks, askew ticks or ends uneven. |
 | E Line letters and numbers (E1-E3) | 3 | 1 | 0 | 1 | number-sparse has no pin or plant, and both number kinds are note-capped. |
 | F Colour: lines tell apart and read on their ground (F1-F3) | 5 | 2 | 2 | 1 | colour-ground carries a large baseline count that a control says the casing decision models away; it needs triage. |

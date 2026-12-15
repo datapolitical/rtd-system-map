@@ -161,7 +161,18 @@ test('times and dates', () => {
 test('the HTML and what a screen reader hears', () => {
   const u = upcoming([record('100')], index, at('20261130', 7, 55));
   const html = departuresHtml(u, { chip: (row) => `<b>${row.name}</b>` });
-  assert.match(html, /^<ul class="next"><li><b>9<\/b><span class="to"><span class="sr">to <\/span>Downtown<\/span><span class="at"><time>8:00am<\/time><i aria-hidden="true">,<\/i> <time>8:30am<\/time><\/span><\/li>/);
+  assert.match(html, /^<ul class="next"><li><b>9<\/b><span class="to"><span class="sr">to <\/span>Downtown<span class="every">every 30 min<\/span><\/span><span class="at"><time>8:00am<\/time><i aria-hidden="true">,<\/i> <time>8:30am<\/time><\/span><\/li>/);
+  // `every` is the gap between the two shown scheduled trips; a single or a live time states none.
+  assert.equal(u.rows.find((r) => r.headsign === 'Uptown').every, null);
+  assert.doesNotMatch(departuresHtml({ rows: [{ route: 'A', name: 'A', headsign: 'Denver Airport', times: [{ clock: '2:00pm', live: true }, { clock: '2:15pm', live: true }] }], known: true }), /every/);
+  // eachRoute (#333): the first row of every route is named before a second direction of one route repeats.
+  const many = { known: true, rows: [
+    { route: 'W', name: 'W', headsign: 'Jeffco', every: 15, times: [{ clock: '2:00pm' }] },
+    { route: 'W', name: 'W', headsign: 'Union Station', every: 15, times: [{ clock: '2:01pm' }] },
+    { route: 'A', name: 'A', headsign: 'Denver Airport', every: 15, times: [{ clock: '2:03pm' }] },
+  ] };
+  assert.match(departuresHtml(many, { most: 2, eachRoute: true }), /^<ul class="next"><li><b>A<\/b>/);
+  assert.match(departuresHtml(many, { most: 2, eachRoute: true }), /Denver Airport<span class="every">every 15 min<\/span>/);
   assert.equal(departuresSaid(u), 'Scheduled departures: Route 9 to Downtown, 8:00am and 8:30am. Route 9 to Uptown, 8:12am. Route 9L to Downtown, 8:15am');
   assert.equal(departuresSaid(u, { most: 2 }), 'Scheduled departures: Route 9 to Downtown, 8:00am and 8:30am. Route 9 to Uptown, 8:12am. And 1 more');
   assert.match(departuresHtml(u, { most: 2 }), /<p class="more">and 1 more route in the next 3 hours<\/p>$/);

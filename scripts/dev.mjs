@@ -6,6 +6,17 @@ import { staleTiles } from './lib/tile-zooms.mjs';
 
 const live = process.argv[2] === 'live';
 const root = path.resolve(import.meta.dirname, '..');
+// Fresh worktree: public/data is gitignored build output, so the map would
+// draw blank bands. Build it first (idempotent; reuses an existing build).
+if (!live) {
+  const { existsSync } = await import('node:fs');
+  if (!existsSync(path.join(root, 'public/data/directory.json'))) {
+    console.log('dev: no built data on disk; running scripts/job-prepare.sh first:');
+    const prep = spawn('bash', [path.join(root, 'scripts/job-prepare.sh')], { stdio: 'inherit' });
+    const code = await new Promise((resolve) => { prep.on('error', () => resolve(1)); prep.on('exit', (c) => resolve(c ?? 1)); });
+    if (code !== 0) process.exit(code);
+  }
+}
 
 // Serving HEAD code over tiles cut by older code blanks whole zoom bands: the
 // style advertises zooms the tile folders do not hold (sheet-2 at maxzoom 12

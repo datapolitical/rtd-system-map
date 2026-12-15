@@ -87,6 +87,11 @@ function smoothLayer(layer, nextLayer, drawing, next) {
 export const edge = (i) => (SHEETS[i].zoom + SHEETS[i + 1].zoom) / 2;
 /** The index in SHEETS of the sheet a plain visit opens on. */
 export const OPENING = SHEETS.findIndex((s) => s.opens);
+/** The zoom a plain visit opens at (#115): a quarter-step inside the opening
+ * drawing's band, never on its boundary. Opening exactly on a drawing zoom
+ * put the first view on a threshold where the sheet below drops the full
+ * names and line chips, and phones of different sizes could disagree. */
+export const OPENING_ZOOM = SHEETS[OPENING].zoom + 0.25;
 // How far out and in the map goes (main.js); the ground's tiles reach as far (scripts/basemap.mjs).
 export const LOWEST = SHEETS[0].zoom - 0.6;
 export const HIGHEST = SHEETS.at(-1).zoom + 0.6;
