@@ -14,7 +14,7 @@ import path from 'node:path';
 import { GeoJSONVT } from '@maplibre/geojson-vt';
 import { fromGeojsonVt } from '@maplibre/vt-pbf';
 import { DRAWINGS, TILING, TILE_LAYER, drawingTileZooms, listKey } from '../public/js/sheets/style.js';
-import { readPack } from './lib/basemap.mjs';
+import { bakePlaces, readPack } from './lib/basemap.mjs';
 import { packTiles } from './pack-tiles.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -134,11 +134,21 @@ export async function cut(file, name, zooms, out = OUT) {
 export async function unpackGround(out = OUT) {
   const pack = await readPack();
   if (!pack) return 0;
+  // #331 stage 1: bake the basenames plan's centre+side into the ground's
+  // place features when a plan was built (npm run build:basenames). No plan
+  // (a fresh checkout, or before build:basenames) unpacks the pack as-is.
+  // The bake touches properties only, so the drawing is unchanged.
+  let plan = null;
+  try { plan = JSON.parse(await readFile(path.join(DATA, 'basenames.json'), 'utf8')); } catch { plan = null; }
+  let baked = 0;
   for (const [key, bytes] of pack.tiles()) {
     const [z, x, y] = key.split('/');
+    const r = plan ? bakePlaces(bytes, key, plan) : { bytes, baked: 0 };
+    baked += r.baked;
     await mkdir(path.join(out, 'ground', z, x), { recursive: true });
-    await writeFile(path.join(out, 'ground', z, x, `${y}.pbf`), bytes);
+    await writeFile(path.join(out, 'ground', z, x, `${y}.pbf`), r.bytes);
   }
+  if (plan) console.log(`tiles: baked centre+side into ${baked} ground place features from basenames.json`);
   return pack.count;
 }
 
