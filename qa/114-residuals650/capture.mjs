@@ -46,11 +46,6 @@ async function setupPage(browser, { theme, w, h }) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/^https:\/\/static\.cloudflareinsights\.com\//, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   await page.route(/^https:\/\/cloudflareinsights\.com\//, (r) => r.fulfill({ status: 204, body: '' }));
-  await page.route('**/js/sheets/main.js', async (route) => {
-    const res = await route.fetch();
-    const body = (await res.text()).replace('window.sheetsZooms =', 'window.__map = map; window.sheetsZooms =');
-    await route.fulfill({ response: res, body });
-  });
   await page.addInitScript(() => localStorage.setItem('live', 'off'));
   return { context, page, errors };
 }
@@ -66,10 +61,10 @@ try {
     try {
       const res = await page.goto(`${BASE}/${v.hash ?? ''}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
       status = res?.status() ?? null;
-      await page.waitForFunction(() => Boolean(window.__map), null, { timeout: 60_000 });
-      await page.waitForFunction(() => window.__map.loaded(), null, { timeout: 60_000 }).catch(() => {});
+      await page.waitForFunction(() => window.sheetsReady && Boolean(window.sheetsMap), null, { timeout: 60_000 });
+      await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 60_000 }).catch(() => {});
       await page.waitForTimeout(1800);
-      measured = await page.evaluate(() => { const m = window.__map; return { zoom: +m.getZoom().toFixed(3), centre: m.getCenter().toArray().map((n) => +n.toFixed(5)) }; }).catch(() => null);
+      measured = await page.evaluate(() => { const m = window.sheetsMap; return { zoom: +m.getZoom().toFixed(3), centre: m.getCenter().toArray().map((n) => +n.toFixed(5)) }; }).catch(() => null);
       await page.screenshot({ path: path.join(OUT, v.name) });
     } catch (e) { errors.push(`capture: ${e.message}`); }
     manifest.push({ file: v.name, hash: v.hash, status, measured, pageErrors: errors });
