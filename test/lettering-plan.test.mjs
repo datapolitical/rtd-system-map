@@ -471,7 +471,10 @@ test('the carried plan from the real map has no overlaps or unexplained changes'
 // to a substitute or reappear after a gap.
 const realCarryCases = [
   ['route-list', '37', [-104.824451, 39.763497], 14, 16],
-  ['route-list', '38', [-104.918313, 39.774223], 14, 16],
+  // 38's place moved ~50 px at zoom 14 when station names began holding their chosen
+  // side while hard-clear (lettering audit F1, 2026-12-15): the same label, still
+  // continuing 14 -> 16, now stands at [-104.92036, 39.7747].
+  ['route-list', '38', [-104.92036, 39.7747], 14, 16],
   ['route-list', 'FF', [-104.831573, 39.752535], 12, 14],
   ['street-name', 'Champa St', [-104.996795, 39.744517], 14, 16],
   // W 53rd Ave's anchor moved 4.5 px along its street when turnaround

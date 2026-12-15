@@ -9,7 +9,12 @@
   at zoom 12–14 as a label for the ground west of the hall, not the hall.
   The plan already recorded the cause: the joint choice picked the right-hand
   side (`left` anchor), and zoom 12–14 deviated with "the side chosen across
-  zooms (left) is not clear here", on soft ink alone.
+  zooms (left) is not clear here", on soft ink alone. Measured on the option
+  pass, the right-hand side at zoom 12/13/14 was hard-clear (no rail hits, no
+  collisions) with raw scores 261/175/137 against the flipped side's
+  47/58/61 — gaps of 214/117/76 points of street ink, each beating the
+  60-point side cost. After this change a rebuild puts Union Station's name
+  on the right-hand side at every drawing, zoom 8.75 to 16.
 
   The rule is now: the chosen side holds wherever it is hard-clear — no rail
   ink, no name collision, no covered held chip (`railHits`/`hits`/`chipHits`
