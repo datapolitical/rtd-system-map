@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipSync, strToU8 } from 'fflate';
 import {
-  alertsForRoute, buildFeed, decodeRtFeed, facilitiesNear, gradeAnswer,
+  alertsForRoute, buildFeed, coherentRoutePrefixes, decodeRtFeed, facilitiesNear, gradeAnswer,
   lastDeparture, nextDepartures, normalizeFacilities, parseCsv, predictedDeparture,
   railLinesAtStation, readGtfsZip, routesAtStop, servicesOn, stationServed,
   stopsWithin, tierOfHeadway, windowHeadway, nextDateOfKind,
@@ -394,6 +394,27 @@ test('all 20 plan tasks are emitted or honestly skipped', () => {
   assert.deepEqual(byId.R2.expected.routes, ['10'], 'only the 15-minute bus is frequent at the hub');
   assert.equal(byId.V1.expected.boardingStation, 'APT', 'V1 boards at the airport terminus station');
   assert.equal(byId.V1.expected.line, 'L1');
+});
+
+test('a family name is the same service as its variant subname, and no other', () => {
+  const routes = [
+    { name: 'FF1', longName: 'Flatiron Flyer' }, { name: 'FF2', longName: 'Flatiron Flyer' },
+    { name: 'FF3', longName: 'Flatiron Flyer' }, { name: 'FF4', longName: 'Flatiron Flyer' },
+    { name: 'FF5', longName: 'Flatiron Flyer' },
+    { name: '0', longName: 'Broadway' }, { name: '0B', longName: 'South Broadway' }, { name: '0L', longName: 'South Broadway Limited' },
+    { name: '15', longName: 'East Colfax Avenue' }, { name: '15L', longName: 'East Colfax Limited' },
+  ];
+  const familyPrefixes = coherentRoutePrefixes(routes);
+  assert.ok(familyPrefixes.includes('ff'), 'FF names the FF1-FF5 family');
+  assert.ok(!familyPrefixes.includes('0'), '0 is not a family over 0B/0L (different services)');
+  assert.ok(!familyPrefixes.includes('15'), '15 is not a family over 15L (different services)');
+  const task = (routes) => ({ id: 'R1', check: { kind: 'route-list' }, expected: { routes, familyPrefixes } });
+  assert.equal(gradeAnswer(task(['FF1']), ['FF']).verdict, 'right', 'the rider sees the family chip FF');
+  assert.equal(gradeAnswer(task(['FF']), ['FF1']).verdict, 'right', 'a variant names the same family service');
+  assert.equal(gradeAnswer(task(['FF1', 'FF2']), ['FF']).verdict, 'right', 'one family chip covers every variant in the key');
+  assert.equal(gradeAnswer(task(['0B']), ['0']).verdict, 'wrong', '0 must not stand for 0B');
+  assert.equal(gradeAnswer(task(['15L']), ['15']).verdict, 'wrong', '15 must not stand for 15L');
+  assert.equal(gradeAnswer(task(['FF1']), ['FF2']).verdict, 'wrong', 'a different variant is not the expected one');
 });
 
 function correctAnswer(task) {

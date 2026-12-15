@@ -911,6 +911,29 @@ export function matchFacilityName(got, expectedName) {
 }
 const asSet = (xs) => new Set((Array.isArray(xs) ? xs : xs == null ? [] : [xs]).map(norm).filter(Boolean));
 
+/**
+ * The name prefixes that stand for one service: a prefix under which every
+ * GTFS route has the same route_long_name. The map draws a family as one line
+ * under the part its members' names share -- FF for FF1 to FF5 (DESIGN,
+ * "Routes are matched between ArcGIS and GTFS") -- so a rider can only answer
+ * "FF". A prefix shared by different services ("0" over 0, 0B and 0L; "15"
+ * over 15 and 15L) is never coherent, so a family name can never stand for a
+ * route that is not its own service. Derived from the feed alone: `routes` is
+ * an iterable of { name, longName } (buildFeed's feed.routes values).
+ */
+export function coherentRoutePrefixes(routes) {
+  const longs = new Map(); // prefix -> Set(route_long_name)
+  for (const r of routes ?? []) {
+    const name = norm(r?.name ?? r?.route_short_name ?? r?.routeId);
+    const long = norm(r?.longName ?? r?.route_long_name);
+    for (let i = 1; i <= name.length; i++) {
+      const p = name.slice(0, i);
+      (longs.get(p) ?? longs.set(p, new Set()).get(p)).add(long);
+    }
+  }
+  return [...longs].filter(([, set]) => set.size === 1).map(([p]) => p);
+}
+
 function verdict(ok, task, detail) {
   return { verdict: ok ? 'right' : 'wrong', taskId: task.id, kind: task.check?.kind ?? null, severity: ok ? null : SEVERITY[task.check?.kind] ?? 'false information', ...detail };
 }
@@ -1059,8 +1082,17 @@ export function gradeAnswer(task, answer) {
       const got = asSet(Array.isArray(answer) ? answer : typeof answer === 'string' ? [answer] : answer.routes ?? answer.lines ?? answer.route ?? answer.line);
       if (!got.size) return unanswered;
       const exp = asSet(expected?.routes ?? expected?.lines ?? expected);
-      const missing = [...exp].filter((r) => !got.has(r));
-      const extra = [...got].filter((r) => !exp.has(r));
+      // The map draws a family as one line under the part its members' names
+      // share (FF for FF1 to FF5), so a family name and its variant subname are
+      // the same service. `familyPrefixes` (tasks.mjs, from GTFS alone) holds
+      // only prefixes under which every route is one service, so "0" never
+      // stands for 0B, nor "15" for 15L.
+      const family = new Set((expected?.familyPrefixes ?? []).map(norm));
+      const same = (a, b) => a === b ||
+        (a.length < b.length && family.has(a) && b.startsWith(a)) ||
+        (b.length < a.length && family.has(b) && a.startsWith(b));
+      const missing = [...exp].filter((e) => ![...got].some((g) => same(e, g)));
+      const extra = [...got].filter((g) => ![...exp].some((e) => same(g, e)));
       return { ...verdict(!missing.length && !extra.length, task, { missing, extra }), expected, got: answer };
     }
     case 'line-ends': {

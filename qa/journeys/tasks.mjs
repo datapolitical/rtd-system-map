@@ -12,7 +12,7 @@
 // with `gradedBy: 'harness'` (or skipped, for P5) rather than faked: the
 // answer key grades data answers only. See README.md for the per-task table.
 import {
-  alertsForRoute, facilitiesNear, gradeAnswer,
+  alertsForRoute, coherentRoutePrefixes, facilitiesNear, gradeAnswer,
   lastDeparture, localParts, nextDateOfKind, nextDepartures, railLinesAtStation,
   railPathBetween, routeEnds, routesAtStop, routesWithinWalk, servicesOn,
   stationOfStop, stationServed, stationStops, stopsWithin, tierOfHeadway, windowHeadway,
@@ -491,7 +491,7 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
         'Show the Sunday network: which lines run every 30 minutes or better at midday on Sunday? List them.',
         'List every route with a Sunday midday headway of 30 minutes or better.',
         { kind: 'route-list' },
-        { routes: lines.map((l) => l.routeName), detail: lines },
+        { routes: lines.map((l) => l.routeName), detail: lines, familyPrefixes: coherentRoutePrefixes(feed.routes.values()) },
         { dateYmd: sundayYmd }));
     }
   }
@@ -522,7 +522,7 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
       `Which lines at ${stationName} run every 15 minutes or better at weekday noon? List them.`,
       'List routes with a weekday midday headway of 15 minutes or better at the hub station.',
       { kind: 'route-list', stationId: hubStationId.id, radiusM: 250 },
-      { routes: lines.map((l) => l.routeName), detail: lines },
+      { routes: lines.map((l) => l.routeName), detail: lines, familyPrefixes: coherentRoutePrefixes(feed.routes.values()) },
       { dateYmd: weekdayYmd, hubStationId: hubStationId.id, radiusM: 250 }));
   } else if (want('R2')) skip('R2', 'no rail hub station to anchor the task');
 

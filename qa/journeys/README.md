@@ -121,7 +121,7 @@ Composite tasks grade every part and are right only when all parts are.
 | `alerts` | list of alert headers (`[]` = none) | presence matches; if alerts exist, a claimed header matches one |
 | `headway-tier` | tier word or minutes | same tier (`none`, `15/30-min-or-better`, `hourly`, `infrequent`) |
 | `headway-minutes` | minutes | within tolerance of the expected headway |
-| `route-list` | list of route names, or one name | exact set match |
+| `route-list` | list of route names, or one name | exact set match, except a family chip's name (`FF`) and its variant subname (`FF1`) are the same service |
 | `line-ends` | list of terminal names | by terminal-station identity when the key carries `terminals` (shortened/full card names match; invented, dropped, duplicated or ambiguous terminals fail), else exact set match |
 | `station-served`, `yes-no` | yes/no, served/not | matches expected boolean |
 | `rail-path` | `{line}`, `{direct:false}`, `"no direct train"` | line matches a direct expected ride; "no direct" only when none exists |
