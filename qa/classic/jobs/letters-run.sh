@@ -58,5 +58,12 @@ PLAYWRIGHT_JSON_OUTPUT_FILE="$ROOT/$RESULTS/report.json" \
     --reporter=line,json || STATUS=$?
 # Bring the captures and attached JSON back with the job's commit.
 if [ -d qa/classic/checks/out ]; then cp -R qa/classic/checks/out "$RESULTS/captures" 2>/dev/null || true; fi
-echo "== $(date '+%F %T') letters spec exit $STATUS; report in $RESULTS"
-exit "$STATUS"
+# A detector change also runs the recall score (qa/recall/README.md).
+RECALL=0
+if [ "${RUN_RECALL:-0}" = 1 ]; then
+  echo "== $(date '+%F %T') recall score"
+  npm run check:recall || RECALL=$?
+fi
+echo "== $(date '+%F %T') letters spec exit $STATUS, recall exit $RECALL; report in $RESULTS"
+[ "$STATUS" = 0 ] || exit "$STATUS"
+exit "$RECALL"

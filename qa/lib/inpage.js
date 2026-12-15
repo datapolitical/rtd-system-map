@@ -428,10 +428,15 @@
     const out = {};
     for (const k of lines) {
       const { xs, ys } = reach[k];
+      const span = Math.round(Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)));
+      // A line that only touches the uncovered area at a point spans 0 px:
+      // nothing of it can be seen, so it is not crossing the screen and no
+      // letter could name it.
+      if (!span) continue;
       const mid = Math.floor(xs.length / 2);
-      out[k] = { span: Math.round(Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))), x: xs[mid], y: ys[mid] };
+      out[k] = { span, x: xs[mid], y: ys[mid] };
     }
-    return { lines, letters, reach: out };
+    return { lines: Object.keys(out), letters, reach: out };
   };
 
   // Each rail letter on screen: its text color and its bullet's fill (the

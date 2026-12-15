@@ -331,7 +331,9 @@ function inside(points, area) {
     if (run && run.points.length > 1) {
       run.endsAtEdge = endsAtEdge;
       run.length = run.points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - run.points[i][0], p[1] - run.points[i][1]), 0);
-      runs.push(run);
+      // A run of no length is a line only touching the area at a point: it has
+      // no spot a letter could be read at, so it gets none.
+      if (run.length > 0) runs.push(run);
     }
     run = null;
   };
