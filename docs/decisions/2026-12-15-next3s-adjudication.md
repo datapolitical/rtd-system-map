@@ -57,3 +57,14 @@ segments sit on their pale street traces in light, and the diagonal
 connector between them is the RTD guide's own connector geometry.
 No bus stroke is drawn on a street it does not take, and none was
 moved off its guide. Quieted; no code change.
+
+## 7ae614907896 — shape-off (drawing 4, z16.6) (added by PR #818)
+
+Dark and light captures at z16.6 centred 39.90258,-104.95985
+(mac-job 1489, transitFeats 8/8) show Northglenn / 112th Ave station
+(N) and route 112's grey line leaving the station along 112th Ave,
+then bending south on the pale York St street trace to its 7/19/112
+stops; in light each drawn line sits on the street beneath it.
+Quieted in the findings store on this evidence; no code change.
+ff235fd060fc and 78a485444c35 above are the same keys quieted by
+PR #817 (mac-job 1486) — this PR's quieting is idempotent.
