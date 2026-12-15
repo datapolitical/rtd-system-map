@@ -176,6 +176,17 @@ test('a family of routes drawn under one code counts for its members', () => {
   assert.deepEqual(of(run(data, texts), 'truth-bus'), []);
 });
 
+test('an extra-feed route drawn with trips there (HOP) is not phantom, a route with trips nowhere still is', () => {
+  const data = mapData();
+  data.meta.extras = [{ route: 'HOP', agency: 'City of Boulder', operator: 'Via Mobility Services', service: 'City of Boulder HOP' }];
+  data.meta.sources.hop = { drawn: ['HOP'], start: '20300101', end: '20300131' };
+  data.sheets[2].push(bus('HOP'), bus('Q9'));
+  // sheet 2 must stay finest; pad with extra bus features as in the test above
+  data.sheets[2].push(...Array.from({ length: 5 }, () => bus('Q9')));
+  const f = of(run(data), 'truth-bus');
+  assert.deepEqual(f.map((x) => x.target), ['route Q9']);
+});
+
 test('findings have the shared shape', () => {
   const data = mapData();
   data.stations = data.stations.filter((f) => f.properties.id !== 102);
