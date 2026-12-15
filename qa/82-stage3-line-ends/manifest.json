@@ -1,0 +1,116 @@
+{
+  "before": "http://127.0.0.1:8789",
+  "after": "http://127.0.0.1:8788",
+  "places": [
+    {
+      "name": "Downtown Boulder Station",
+      "change": "kept",
+      "at": [
+        -105.27662333333332,
+        40.017104999999994
+      ]
+    },
+    {
+      "name": "Union Station Transit Center",
+      "change": "kept",
+      "at": [
+        -105.001846,
+        39.754452
+      ]
+    },
+    {
+      "name": "Wade Blank Civic Center Station",
+      "change": "kept",
+      "at": [
+        -104.98670263157894,
+        39.74103263157895
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "Downtown Boulder Station",
+      "change": "kept",
+      "theme": "light",
+      "phase": "before",
+      "file": "Downtown-Boulder-Station-light-before.png"
+    },
+    {
+      "name": "Downtown Boulder Station",
+      "change": "kept",
+      "theme": "light",
+      "phase": "after",
+      "file": "Downtown-Boulder-Station-light-after.png"
+    },
+    {
+      "name": "Union Station Transit Center",
+      "change": "kept",
+      "theme": "light",
+      "phase": "before",
+      "file": "Union-Station-Transit-Center-light-before.png"
+    },
+    {
+      "name": "Union Station Transit Center",
+      "change": "kept",
+      "theme": "light",
+      "phase": "after",
+      "file": "Union-Station-Transit-Center-light-after.png"
+    },
+    {
+      "name": "Wade Blank Civic Center Station",
+      "change": "kept",
+      "theme": "light",
+      "phase": "before",
+      "file": "Wade-Blank-Civic-Center-Station-light-before.png"
+    },
+    {
+      "name": "Wade Blank Civic Center Station",
+      "change": "kept",
+      "theme": "light",
+      "phase": "after",
+      "file": "Wade-Blank-Civic-Center-Station-light-after.png"
+    },
+    {
+      "name": "Downtown Boulder Station",
+      "change": "kept",
+      "theme": "dark",
+      "phase": "before",
+      "file": "Downtown-Boulder-Station-dark-before.png"
+    },
+    {
+      "name": "Downtown Boulder Station",
+      "change": "kept",
+      "theme": "dark",
+      "phase": "after",
+      "file": "Downtown-Boulder-Station-dark-after.png"
+    },
+    {
+      "name": "Union Station Transit Center",
+      "change": "kept",
+      "theme": "dark",
+      "phase": "before",
+      "file": "Union-Station-Transit-Center-dark-before.png"
+    },
+    {
+      "name": "Union Station Transit Center",
+      "change": "kept",
+      "theme": "dark",
+      "phase": "after",
+      "file": "Union-Station-Transit-Center-dark-after.png"
+    },
+    {
+      "name": "Wade Blank Civic Center Station",
+      "change": "kept",
+      "theme": "dark",
+      "phase": "before",
+      "file": "Wade-Blank-Civic-Center-Station-dark-before.png"
+    },
+    {
+      "name": "Wade Blank Civic Center Station",
+      "change": "kept",
+      "theme": "dark",
+      "phase": "after",
+      "file": "Wade-Blank-Civic-Center-Station-dark-after.png"
+    }
+  ]
+}

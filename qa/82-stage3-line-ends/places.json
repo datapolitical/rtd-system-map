@@ -1,0 +1,28 @@
+{
+  "places": [
+    {
+      "name": "Downtown Boulder Station",
+      "change": "kept",
+      "at": [
+        -105.27662333333332,
+        40.017104999999994
+      ]
+    },
+    {
+      "name": "Union Station Transit Center",
+      "change": "kept",
+      "at": [
+        -105.001846,
+        39.754452
+      ]
+    },
+    {
+      "name": "Wade Blank Civic Center Station",
+      "change": "kept",
+      "at": [
+        -104.98670263157894,
+        39.74103263157895
+      ]
+    }
+  ]
+}
