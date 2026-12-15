@@ -913,7 +913,8 @@ const asSet = (xs) => new Set((Array.isArray(xs) ? xs : xs == null ? [] : [xs]).
 
 /**
  * The name prefixes that stand for one service: a prefix under which every
- * GTFS route has the same route_long_name. The map draws a family as one line
+ * GTFS route has the same route_long_name, and which two or more published
+ * names share (a lone route has no family). The map draws a family as one line
  * under the part its members' names share -- FF for FF1 to FF5 (DESIGN,
  * "Routes are matched between ArcGIS and GTFS") -- so a rider can only answer
  * "FF". A prefix shared by different services ("0" over 0, 0B and 0L; "15"
@@ -922,16 +923,20 @@ const asSet = (xs) => new Set((Array.isArray(xs) ? xs : xs == null ? [] : [xs]).
  * an iterable of { name, longName } (buildFeed's feed.routes values).
  */
 export function coherentRoutePrefixes(routes) {
-  const longs = new Map(); // prefix -> Set(route_long_name)
+  const at = new Map(); // prefix -> { longs: Set(route_long_name), names: Set(route name) }
   for (const r of routes ?? []) {
     const name = norm(r?.name ?? r?.route_short_name ?? r?.routeId);
     const long = norm(r?.longName ?? r?.route_long_name);
     for (let i = 1; i <= name.length; i++) {
       const p = name.slice(0, i);
-      (longs.get(p) ?? longs.set(p, new Set()).get(p)).add(long);
+      const e = at.get(p) ?? at.set(p, { longs: new Set(), names: new Set() }).get(p);
+      e.longs.add(long);
+      e.names.add(name);
     }
   }
-  return [...longs].filter(([, set]) => set.size === 1).map(([p]) => p);
+  // Two or more published names under one long name: a lone route's shorter
+  // prefix ("1" over only "10") is not a family name.
+  return [...at].filter(([, e]) => e.longs.size === 1 && e.names.size >= 2).map(([p]) => p).sort();
 }
 
 function verdict(ok, task, detail) {
