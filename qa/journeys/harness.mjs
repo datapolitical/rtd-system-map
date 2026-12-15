@@ -25,9 +25,9 @@
 // before the drive.
 //
 // Tasks with no driver — A1-A3 (screen-reader speech is not what this
-// harness can truthfully grade), C3/P3/R1/R2 (no rider surface states
+// harness can truthfully grade), C3/R1/R2 (no rider surface states
 // the answer; reasons in NOT_GRADABLE_REASONS) — return `not-gradable`
-// with a reason. Driven: C1 C2 C4 V1 V2 R3 P1 P2 P4 R4 V3 V4.
+// with a reason. Driven: C1 C2 C4 V1 V2 R3 P1 P2 P3 P4 R4 V3 V4.
 import { chromium } from '@playwright/test';
 import { transitLayerIds, assertTransitDrawn } from './prototype.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -37,26 +37,25 @@ import { checkURL } from '../../scripts/lib/ports.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { alertsForRoute, discoverFacilitiesLayer, fetchFacilities, loadGtfs, loadRtFeed, localParts, nextDateOfKind } from './answer-key.mjs';
 import { generateTasks, gradeJourney, START_SMALL_IDS } from './tasks.mjs';
-import { busRoutesFromCard, clockToHHMM, nextDepartureFor, parseShareHash, railPathFromRows, routeCardLine, spacesFromSearchText, stationAnswer, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
+import { busRoutesFromCard, clockToHHMM, headlineAsRow, nextDepartureFor, panelHeadwayAt, parseShareHash, railPathFromRows, routeCardLine, spacesFromSearchText, stationAnswer, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
 
 export const NOT_GRADABLE_REASONS = {
   A1: 'not-gradable: screen-reader journey. Opening the Key by keyboard can be probed, but a harness cannot hear what a screen reader says about thick vs dashed lines; that needs a real-device VoiceOver pass (plan step 6).',
   A2: 'not-gradable: screen-reader journey. Keyboard reachability of a route panel is not the same as a screen-reader rider arriving at it; VoiceOver on a real device is a follow-up (plan step 6).',
   A3: 'not-gradable: screen-reader journey. Accessible name/order can be probed, but what a rider without sight actually hears (station name, next trains) needs a real-device VoiceOver pass (plan step 6).',
   C3: 'not-gradable: the stop card shows next departures only, never the last trip tonight, and the route panel\'s last trip is route-wide on weekdays, not this stop tonight. No honest transcription exists until a card states a stop\'s last departure (recorded in RUN-3).',
-  P3: 'not-gradable: no single card states whether this stop has 15-minute-or-better service at noon and at 9 pm; the stop card shows next departures only, and the panel evening row is per route. Driving it honestly needs every route at the stop opened in turn.',
   R1: 'not-gradable: no rider surface lists the Sunday 30-minutes-or-better network in one place; enumerating it would mean panning the whole map and reading every line chip, which this harness cannot do honestly.',
   R2: 'not-gradable: no rider surface lists every 15-minutes-or-better line within 2 km of downtown in one place; a pan-and-read enumeration cannot be transcribed faithfully here.',
 };
 
-const DRIVER_IDS = ['C1', 'C2', 'C4', 'V1', 'V2', 'R3', 'P1', 'P2', 'P4', 'R4', 'V3', 'V4'];
+const DRIVER_IDS = ['C1', 'C2', 'C4', 'V1', 'V2', 'R3', 'P1', 'P2', 'P3', 'P4', 'R4', 'V3', 'V4'];
 
 /** Which driver (if any) runs a task, and why not when none does. Pure; tested. */
 export function planTask(task) {
   const id = task?.id;
   if (DRIVER_IDS.includes(id)) return { driver: id, notGradable: false, reason: null };
   const reason = NOT_GRADABLE_REASONS[id] ??
-    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C4, V1, V2, R3, P1, P2, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
+    `not-gradable: no driver for ${id ?? 'this task'} yet (driven: C1, C2, C4, V1, V2, R3, P1, P2, P3, P4, R4, V3, V4); scaling to the other tasks is step 7.`;
   return { driver: null, notGradable: true, reason };
 }
 
@@ -549,6 +548,105 @@ async function driveP1(page, trace, task, feed) {
   };
 }
 
+// P3: "Near <stop>: is there a bus or train every 15 minutes or better at weekday noon? At 9 pm?
+// Answer yes or no for each."
+// Rider path: open the stop's card, which names every route serving it; then, for each route,
+// search it by its number, open its card and unfold "Times through the week", reading the row
+// whose hours cover noon (12:00) and the one covering 9 pm (21:00). The stop card itself shows
+// next departures only, so it says nothing about noon or 9 pm: the week panel is the rider's
+// one surface for this question, and it is per route, not per stop.
+// The answer is yes when any route serving the stop states 15 min or better in that window, no
+// when every route states a rate (or no service) worse than that, and unanswered when a route's
+// panel states nothing for the window (never a silent no). The answer key measures each route at
+// this stop in a one-hour window from 12:00 and 21:00; the panel's rows are route-wide and use
+// the build's wider windows, so a route whose rate differs at this stop, or changes inside a
+// window, could differ from the key. Recorded in the notes, not smoothed over.
+async function driveP3(page, trace, task, feed) {
+  const { stopId } = task.context ?? {};
+  const stopName = feed.stops.get(stopId)?.name ?? '';
+  const query = String(stopId ?? stopName);
+  const picked = await searchAndPick(page, trace, {
+    query, label: 'stop',
+    walkthrough: searchWalk(stopId ? `stop ${stopId}` : stopName, 'see whether service comes every 15 minutes at noon and at 9 pm'),
+    choose: (opts) => {
+      const byCode = opts.findIndex((o) => o.label.includes(`Stop ${query}`));
+      if (byCode >= 0) return byCode;
+      return opts.findIndex((o) => o.main.toLowerCase() === String(stopName).toLowerCase());
+    },
+  });
+  if (!picked) return { answer: null, notes: [`search for ${query} found no matching stop result`] };
+  const card = await scrapeCard(page);
+  const here = [...new Map([
+    ...card.chips.map((c) => ({ mode: c.mode, route: c.route })),
+    ...card.rows.map((r) => ({ mode: '', route: cleanChip(r.chip) })),
+  ].filter((c) => c.route).map((c) => [c.route, c])).values()];
+  await trace.step('read the stop card: which routes serve this stop', {
+    shot: 'card',
+    note: `routes: ${here.map((c) => `${c.route}${c.mode ? ` (${c.mode})` : ''}`).join(', ') || card.departuresText}`,
+    walkthrough: cw('list the routes at this stop', 'the stop card\'s route chips and departure rows', 'each chip or row is one route serving here', 'the routes are listed', 'Which buses and trains stop here?'),
+  });
+  // Each route in turn: search it, open its card, unfold the week panel, read noon and 9 pm.
+  const windows = { noon: 12 * 60, evening: 21 * 60 };
+  const reads = { noon: [], evening: [] };
+  for (const r of here) {
+    const options = await searchOptions(page, r.route);
+    const idx = options.findIndex((o) => o.label.toLowerCase().startsWith(`route ${r.route.toLowerCase()},`)
+      || o.label.toLowerCase().startsWith(`${r.route.toLowerCase()} line,`));
+    if (idx < 0) {
+      await trace.step(`search route ${r.route}`, { shot: 'search', note: `no route result; saw: ${options.map((o) => o.label).join(' / ')}` });
+      for (const key of Object.keys(windows)) reads[key].push({ route: r.route, covered: false });
+      continue;
+    }
+    await page.locator('#search-list .opt').nth(idx).click();
+    await waitCard(page);
+    const more = page.locator('#card button.more');
+    if (!(await more.count())) {
+      await trace.step(`open route ${r.route}: no week panel`, { shot: 'route', note: 'the route card has no “Times through the week” fold' });
+      for (const key of Object.keys(windows)) reads[key].push({ route: r.route, covered: false });
+      continue;
+    }
+    if ((await more.first().getAttribute('aria-expanded')) !== 'true') { await more.first().click(); await page.waitForTimeout(600); }
+    const routeCard = await scrapeCard(page);
+    const headlineRow = headlineAsRow(routeCard.headline ?? '');
+    const rows = [...(headlineRow ? [headlineRow] : []), ...routeCard.panelRows];
+    const read = {};
+    for (const [key, minutes] of Object.entries(windows)) {
+      read[key] = panelHeadwayAt(rows, minutes);
+      reads[key].push({ route: r.route, ...read[key] });
+    }
+    await trace.step(`read route ${r.route}'s week panel: noon and 9 pm`, {
+      shot: 'panel',
+      note: `headline: ${routeCard.headline ?? '(none)'}; rows: ${routeCard.panelRows.map((x) => `${x.label}: ${x.value}`).join('; ')} → noon ${describeWindow(read.noon)}, 9 pm ${describeWindow(read.evening)}`,
+      walkthrough: cw(`read how often ${r.route} runs at noon and at 9 pm`, 'the “Times through the week” rows under the route card', 'each row names its day and hours, then its frequency', 'noon and 9 pm each fall in a row', 'At midday? In the evening?'),
+    });
+  }
+  const yesNo = (key) => {
+    const list = reads[key];
+    if (!list.length) return { value: null, why: 'no route at the stop could be read' };
+    // Yes when any route states 15 min or better. A row with no number ("No trips",
+    // "A few trips") is a rider's no: the map said something, and it was not 15-or-better.
+    // Only a window no row covers at all is unanswered, never a silent no.
+    const good = list.filter((x) => x.covered && x.minutes != null && x.minutes <= 15);
+    if (good.length) return { value: true, why: `${good.map((x) => `${x.route}=${x.minutes}`).join(', ')} at or better than 15 min` };
+    const uncovered = list.filter((x) => !x.covered);
+    if (uncovered.length) return { value: null, why: `${uncovered.map((x) => x.route).join(', ')} stated nothing for this window` };
+    return { value: false, why: list.map((x) => `${x.route}=${x.minutes != null ? `${x.minutes} min` : x.raw || '(no number)'}`).join(', ') };
+  };
+  const noon = yesNo('noon');
+  const evening = yesNo('evening');
+  const perRoute = (key) => reads[key].map((x) => `${x.route}: ${describeWindow(x)}`).join('; ');
+  return {
+    answer: { noon: noon.value, evening: evening.value },
+    notes: [
+      `noon: ${noon.why} (${perRoute('noon')})`,
+      `9 pm: ${evening.why} (${perRoute('evening')})`,
+      'each route was opened by search and read from its week panel; the panel is route-wide, the key measures at this stop in a one-hour window, so a route that runs less often here (or changes rate inside a window) could differ',
+    ],
+  };
+}
+
+const describeWindow = (x) => (x.covered ? `${x.minutes != null ? `every ${x.minutes} min` : x.raw || '(no number)'}${x.label ? ` (${x.label})` : ''}` : 'not covered');
+
 async function driveV3(page, trace, task, feed) {
   const stationName = feed.stops.get(task.context?.stationId)?.name ?? '';
   const picked = await searchAndPick(page, trace, {
@@ -647,7 +745,7 @@ async function driveV4(page, trace, task) {
   };
 }
 
-const DRIVERS = { C1: driveC1, C2: driveC2, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P1: driveP1, P2: driveP2, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
+const DRIVERS = { C1: driveC1, C2: driveC2, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P1: driveP1, P2: driveP2, P3: driveP3, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
 
 // --- run ----------------------------------------------------------------------
 

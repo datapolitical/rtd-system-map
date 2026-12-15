@@ -105,6 +105,67 @@ export function sundayHeadwayFromRows(rows) {
   return { minutes: m ? Number(m[1]) : null, raw };
 }
 
+/**
+ * A clock as a week panel's label writes it ("9am", "3pm", "10pm") to minutes
+ * since midnight, or null. `inheritMeridiem` supplies am/pm when the first
+ * clock of a span leaves it off ("6 to 9am" means 6am).
+ */
+function labelClock(text, inheritMeridiem = null) {
+  const m = /^(\d{1,2})(?::(\d{2}))?(am|pm)?$/i.exec(String(text ?? '').trim());
+  if (!m) return null;
+  const meridiem = (m[3] ?? inheritMeridiem ?? '').toLowerCase();
+  if (!meridiem) return null;
+  const hour = Number(m[1]) % 12 + (meridiem === 'pm' ? 12 : 0);
+  return hour * 60 + Number(m[2] ?? 0);
+}
+
+/** A span as panel labels write it ("6 to 9am", "9am to 3pm", "7 to 10pm") to `{ from, to }` minutes, or null. A window through midnight ends past 1440. */
+export function spanMinutes(text) {
+  const m = /^(.+?)\s+to\s+(.+)$/i.exec(String(text ?? '').trim());
+  if (!m) return null;
+  const to = labelClock(m[2]);
+  if (to == null) return null;
+  const from = labelClock(m[1], /(am|pm)/i.exec(m[2])?.[1] ?? null);
+  if (from == null) return null;
+  return { from, to: to <= from ? to + 1440 : to };
+}
+
+/** A week-panel row's label ("Weekdays, 7 to 10pm", "Sunday, 9am to 3pm") to `{ day, from, to }`, or null. `day` is weekday, saturday or sunday; hours are null when the label names none. */
+export function panelRowWindow(label) {
+  const m = /^(weekdays?|saturdays?|sundays?)\b(?:,\s*(.*))?$/i.exec(String(label ?? '').trim());
+  if (!m) return null;
+  const day = m[1].toLowerCase().replace(/s$/, '');
+  const span = m[2] ? spanMinutes(m[2]) : null;
+  return { day, from: span?.from ?? null, to: span?.to ?? null };
+}
+
+/** A route panel's headline ("Every 30 min weekdays, 9am to 3pm") as a row like the panel's own ("Weekdays, 9am to 3pm" → "Every 30 min"), or null when it names no weekday hours. */
+export function headlineAsRow(headline) {
+  const m = /^(.*?)\s+weekdays?,\s*(.+)$/i.exec(String(headline ?? '').trim());
+  if (!m) return null;
+  return { label: `Weekdays, ${m[2]}`, value: m[1].trim() };
+}
+
+/**
+ * The headway a route panel states at a time of day (minutes since midnight):
+ * the row whose day and hours cover it ("Weekdays, 7 to 10pm" covers 9 pm), with
+ * its minutes. `covered` is false when no row covers the time (the driver then
+ * says unanswered, never a silent no); minutes is null when the row's words carry
+ * no number ("No service", "A few trips"), with `noService` set for the former.
+ */
+export function panelHeadwayAt(rows, minutesOfDay, { day = 'weekday' } = {}) {
+  for (const row of rows ?? []) {
+    const w = panelRowWindow(row.label);
+    if (!w || w.day !== day || w.from == null) continue;
+    const t = minutesOfDay < w.from ? minutesOfDay + 1440 : minutesOfDay;
+    if (t < w.from || t >= w.to) continue;
+    const raw = String(row.value ?? '').trim();
+    const m = /every\s+(\d+)\s+min/i.exec(raw);
+    return { minutes: m ? Number(m[1]) : null, raw, label: String(row.label), covered: true, noService: /no service|no trips|no weekday service/i.test(raw) };
+  }
+  return { minutes: null, raw: '', label: null, covered: false, noService: false };
+}
+
 /** Bus route names from a station card's chips (mode 'bus' only), deduped in card order. Rail chips never count as buses. */
 export function busRoutesFromCard(chips) {
   return [...new Set((chips ?? []).filter((c) => c.mode === 'bus').map((c) => String(c.route ?? '').trim()).filter(Boolean))];

@@ -5,7 +5,7 @@
 // route's row picked.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows, parseShareHash, sundayHeadwayFromRows, busRoutesFromCard, spacesFromSearchText } from '../qa/journeys/extract.mjs';
+import { clockToHHMM, tierFromPhrase, routeCardLine, nextDepartureFor, stationAnswer, railPathFromRows, parseShareHash, sundayHeadwayFromRows, busRoutesFromCard, spacesFromSearchText, spanMinutes, panelRowWindow, headlineAsRow, panelHeadwayAt } from '../qa/journeys/extract.mjs';
 import { gradeJourney } from '../qa/journeys/tasks.mjs';
 import { buildFeed, localParts } from '../qa/journeys/answer-key.mjs';
 import { planTask, NOT_GRADABLE_REASONS, simulatedAt, zonedInstant } from '../qa/journeys/harness.mjs';
@@ -173,11 +173,11 @@ test('harness plan: start-small tasks get drivers, A1-A3 are not-gradable with r
   assert.ok(c3.reason.length > 10);
 });
 
-test('Run 3 drivers: P2 P4 R4 V3 V4 planned; C3 P3 R1 R2 stay not-gradable with task-specific reasons', () => {
+test('Run 3 drivers: P2 P4 R4 V3 V4 planned; C3 R1 R2 stay not-gradable with task-specific reasons', () => {
   for (const id of ['P2', 'P4', 'R4', 'V3', 'V4']) {
     assert.ok(planTask({ id }).driver, `${id} needs a driver`);
   }
-  for (const id of ['C3', 'P3', 'R1', 'R2']) {
+  for (const id of ['C3', 'R1', 'R2']) {
     const plan = planTask({ id });
     assert.equal(plan.driver, null, `${id} must not be fake-driven`);
     assert.equal(plan.reason, NOT_GRADABLE_REASONS[id], `${id} needs its own reason, not the generic one`);
@@ -213,6 +213,68 @@ test('P1 ranking: the smallest stated headway wins, ties keep the card order', (
   // A row with no frequency is never ranked (it cannot be called busiest).
   assert.equal([...rows, { chip: '99', every: tierFromPhrase('Rush hours only'), times: [] }]
     .filter((r) => r.every.minutes != null).length, 3);
+});
+
+test('P3 now has a driver: yes/no at noon and 9 pm is graded, either wrong answer fails', () => {
+  assert.ok(planTask({ id: 'P3' }).driver, 'P3 is driven now that each route\'s week panel states its rate by hours');
+  const task = {
+    id: 'P3',
+    check: { kind: 'composite', parts: [{ kind: 'yes-no', from: 'noon' }, { kind: 'yes-no', from: 'evening' }] },
+    expected: { noon: false, evening: false },
+  };
+  assert.equal(gradeJourney(task, { noon: false, evening: false }).verdict, 'right');
+  // Planted wrong: a 30-min route called 15-or-better at noon.
+  assert.equal(gradeJourney(task, { noon: true, evening: false }).verdict, 'wrong');
+  // Planted wrong: the evening answered from the midday row.
+  assert.equal(gradeJourney(task, { noon: false, evening: true }).verdict, 'wrong');
+  // Nothing read for a window: unanswered, never a silent pass.
+  assert.equal(gradeJourney(task, { noon: null, evening: false }).verdict, 'unanswered');
+  assert.equal(gradeJourney({ ...task, expected: { noon: true, evening: false } }, { noon: true, evening: false }).verdict, 'right');
+});
+
+test('spanMinutes reads a panel label\'s hours, carrying am/pm across the span', () => {
+  assert.deepEqual(spanMinutes('9am to 3pm'), { from: 9 * 60, to: 15 * 60 });
+  assert.deepEqual(spanMinutes('6 to 9am'), { from: 6 * 60, to: 9 * 60 }, 'the bare 6 takes the span\'s am');
+  assert.deepEqual(spanMinutes('7 to 10pm'), { from: 19 * 60, to: 22 * 60 }, 'the bare 7 takes the span\'s pm');
+  assert.deepEqual(spanMinutes('7 to 10pm'), { from: 19 * 60, to: 22 * 60 });
+  assert.equal(spanMinutes('all day'), null);
+});
+
+test('panelRowWindow names the day and hours a week row covers, and nothing it does not', () => {
+  assert.deepEqual(panelRowWindow('Weekdays, 7 to 10pm'), { day: 'weekday', from: 19 * 60, to: 22 * 60 });
+  assert.deepEqual(panelRowWindow('Weekdays, 6 to 9am'), { day: 'weekday', from: 6 * 60, to: 9 * 60 });
+  assert.deepEqual(panelRowWindow('Sunday, 9am to 3pm'), { day: 'sunday', from: 9 * 60, to: 15 * 60 });
+  assert.deepEqual(panelRowWindow('Saturday'), { day: 'saturday', from: null, to: null });
+  assert.equal(panelRowWindow('Every 30 min'), null);
+});
+
+test('panelHeadwayAt reads the row covering the asked time, never a neighbouring row', () => {
+  const rows = [
+    { label: 'Weekdays, 6 to 9am', value: 'Every 15 min' },
+    { label: 'Weekdays, 9am to 3pm', value: 'Every 30 min' },
+    { label: 'Weekdays, 3 to 6pm', value: 'Every 12 min' },
+    { label: 'Weekdays, 7 to 10pm', value: 'Every 45 min' },
+    { label: 'Sunday, 9am to 3pm', value: 'Every 30 min' },
+  ];
+  assert.equal(panelHeadwayAt(rows, 12 * 60).minutes, 30, 'noon is in the 9am to 3pm row');
+  assert.equal(panelHeadwayAt(rows, 12 * 60).minutes <= 15, false);
+  assert.equal(panelHeadwayAt(rows, 16 * 60 + 30).minutes, 12, '4:30pm is in the 3 to 6pm row');
+  assert.equal(panelHeadwayAt(rows, 16 * 60 + 30).minutes <= 15, true);
+  assert.equal(panelHeadwayAt(rows, 21 * 60).minutes, 45, '9pm is in the 7 to 10pm row');
+  // A time no weekday row covers is not covered: the driver then says unanswered, not no.
+  const noonOnly = [{ label: 'Weekdays, 9am to 3pm', value: 'Every 30 min' }];
+  assert.deepEqual(panelHeadwayAt(noonOnly, 21 * 60), { minutes: null, raw: '', label: null, covered: false, noService: false });
+  // "No service" is covered with no number, and flagged so the driver need not call it a rate.
+  const none = panelHeadwayAt([{ label: 'Weekdays, 7 to 10pm', value: 'No service' }], 21 * 60);
+  assert.equal(none.covered, true);
+  assert.equal(none.minutes, null);
+  assert.equal(none.noService, true);
+});
+
+test('headlineAsRow turns the panel headline into the row it restates', () => {
+  assert.deepEqual(headlineAsRow('Every 30 min weekdays, 9am to 3pm'), { label: 'Weekdays, 9am to 3pm', value: 'Every 30 min' });
+  assert.equal(headlineAsRow('Every 30 min'), null, 'no hours named, so it covers no window on its own');
+  assert.equal(headlineAsRow(''), null);
 });
 
 test('sundayHeadwayFromRows reads the panel Sunday row, never Saturday or the headline', () => {
