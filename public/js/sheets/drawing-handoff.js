@@ -54,13 +54,18 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   let active = initial;
   let layers = new Map();
   let hidden = new Set();
+  // The last camera zoom _updateSources saw. attachLayers re-gates with show(active) and no
+  // zoom; without this it would hide a neighbour's fading layers again after the window had
+  // unhidden them, and a map left idle inside the window (a deep link at z10.75) never
+  // gets another _updateSources to undo it (dump2: name-1.5 back at minzoom 24, idle).
+  let lastZoom = null;
 
   // A neighbouring drawing's fading layers (#331) show only inside the ±LETTER_FADE window
   // around the edge the two drawings share, gated to that window so MapLibre hides them
   // outside it without another show(). (The live layers' own gates are all 0/24 — mapStyle
   // widens them so the worker prepares buckets either side of this gate — so the window is
   // computed from the drawings, not captured from the layers.)
-  function show(drawing, zoom = null) {
+  function show(drawing, zoom = lastZoom) {
     active = drawing;
     hidden = new Set();
     const index = DRAWINGS.indexOf(drawing);
@@ -131,6 +136,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     // the staged sources before tile selection, then choose the drawing
     // before the same frame's symbol placement and paint.
     style._updateSources = (camera, coordinates) => {
+      lastZoom = camera.zoom;
       const target = drawingAt(camera.zoom);
       const needed = new Set([active, target]);
       // Inside a drawing edge's fade window (#331) the neighbouring drawing's fading layers

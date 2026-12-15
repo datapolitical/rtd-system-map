@@ -29,7 +29,7 @@ await page.waitForFunction(() => window.sheetsReady && window.sheetsMap, null, {
 await page.waitForFunction(() => window.sheetsAll, null, { timeout: 120000 });
 await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.areTilesLoaded(); }, null, { timeout: 120000 });
 await page.waitForTimeout(3000);
-const dump = await page.evaluate(() => {
+const dump = await page.evaluate(async () => {
   const m = window.sheetsMap;
   const out = { zoom: m.getZoom(), layers: {} };
   for (const id of ['name-1', 'name-1.5', 'bus-number-2', 'bus-number-2.5', 'letter-1', 'letter-1.5']) {
@@ -39,11 +39,16 @@ const dump = await page.evaluate(() => {
     if (out.layers[id].spec) { delete out.layers[id].spec.layout; delete out.layers[id].spec.paint; }
   }
   out.sheet15Used = m.style.tileManagers['sheet-1.5']?.used;
+  await new Promise((resolve) => { m.jumpTo({ zoom: 10.9 }); setTimeout(resolve, 1500); });
+  const l15 = m.getLayer('name-1.5');
+  out.afterNudge = l15 ? { minzoom: l15.minzoom, maxzoom: l15.maxzoom } : null;
+  try { out.afterNudge.rendered = m.queryRenderedFeatures(null, { layers: ['name-1.5'] }).length; } catch {}
+  m.jumpTo({ zoom: 10.75 });
   out.sheet15Tiles = m.style.tileManagers['sheet-1.5']?.getIds().length;
   // Probe: force the incoming fade layers visible; if counts stay 0 the tiles/buckets are missing.
   for (const id of ['name-1.5', 'letter-1.5', 'bus-number-1.5']) { const l = m.getLayer(id); if (l) { l.minzoom = 0; l.maxzoom = 24; } }
   // The handoff's query wrapper filters its hidden set; bypass by querying the style directly.
-  try { out.forced = m.style.queryRenderedFeatures({ layers: ['name-1.5'] }).length; } catch (e) { out.forced = `err:${e.message}`; }
+  try { out.forced = m.queryRenderedFeatures(null, { layers: ['name-1.5'] }).length; } catch (e) { out.forced = `err:${e.message}`; }
   return out;
 });
 console.log(JSON.stringify(dump, null, 2));
