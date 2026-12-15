@@ -6,6 +6,10 @@ import path from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import { sheetStyle } from '../../public/js/sheets/style.js';
+import { VectorTile } from '@mapbox/vector-tile';
+import { PbfReader } from 'pbf';
+import { fromVectorTileJs } from '@maplibre/vt-pbf';
+import { tilePoint } from './basenames.mjs';
 
 export const DIR = path.resolve(import.meta.dirname, '../../basemap');
 
@@ -125,4 +129,65 @@ export function mergeNeeds(...maps) {
     }
   }
   return out;
+}
+
+
+/** A tile point's longitude/latitude (see basenames.mjs, tilePoint). */
+export const tilePointOf = tilePoint;
+
+/**
+ * Bakes the basenames plan (#331 stage 1) into one ground tile's place
+ * features: each matched place gains `side` and its planned centre
+ * (`place_lon`/`place_lat`, 6dp as the plan writes them). Joining is by
+ * name+point: class and uppercased text must match, and the nearest plan
+ * entry to the feature's own point wins (a plan centre may have moved, up
+ * to MOVE_BY metres, from the tile's point). Geometry is never touched and
+ * unmatched features and other layers pass through unchanged, so the
+ * drawing is identical until a style layer reads the baked fields.
+ * Returns `{ bytes, baked }`; `bytes` is the input when nothing matched.
+ */
+export function bakePlaces(bytes, key, plan) {
+  if (!plan?.names?.length) return { bytes, baked: 0 };
+  const [z, tx, ty] = key.split('/').map(Number);
+  const tile = new VectorTile(new PbfReader(bytes));
+  const place = tile.layers.place;
+  if (!place?.length) return { bytes, baked: 0 };
+  const byName = new Map();
+  for (const n of plan.names) {
+    const k = `${n.cls}|${n.text}`;
+    byName.set(k, [...(byName.get(k) ?? []), n]);
+  }
+  let baked = 0;
+  const layers = {};
+  for (const name of Object.keys(tile.layers)) {
+    const layer = tile.layers[name];
+    const features = [];
+    for (let i = 0; i < layer.length; i++) {
+      const f = layer.feature(i);
+      const properties = { ...f.properties };
+      if (name === 'place' && properties.name) {
+        const cands = byName.get(`${properties.class}|${String(properties.name).toUpperCase()}`) ?? [];
+        const geom = f.loadGeometry();
+        const p = geom[0]?.[0];
+        if (cands.length && p) {
+          const at = tilePoint([p.x, p.y], z, layer.extent, tx, ty);
+          let best = null, bestD = Infinity;
+          for (const n of cands) {
+            const d = (n.at[0] - at[0]) ** 2 + (n.at[1] - at[1]) ** 2;
+            if (d < bestD) { bestD = d; best = n; }
+          }
+          if (best) {
+            properties.side = best.side ?? 'center';
+            properties.place_lon = Math.round(best.at[0] * 1e6) / 1e6;
+            properties.place_lat = Math.round(best.at[1] * 1e6) / 1e6;
+            baked++;
+          }
+        }
+      }
+      features.push({ type: f.type, id: f.id, properties, loadGeometry: () => f.loadGeometry() });
+    }
+    layers[name] = { name, version: 2, extent: layer.extent, length: features.length, feature: (i) => features[i] };
+  }
+  if (!baked) return { bytes, baked: 0 };
+  return { bytes: Buffer.from(fromVectorTileJs({ layers })), baked };
 }
