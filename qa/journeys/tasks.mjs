@@ -489,10 +489,13 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
     // the station's own 250 m stop cluster -- the same independent ground
     // truth V3 uses for its bus list.
     const station = stationStops(feed, hubStationId.id).find((s) => s.lon != null) ?? stationStops(feed, hubStationId.id)[0];
-    const near = stopsWithin(feed, station.lon, station.lat, 250);
+    // The station's own stops (however far apart its platforms are) plus the
+    // stops a rider would call "at" it within 250 m.
+    const near = new Map(stopsWithin(feed, station.lon, station.lat, 250).map(({ stop }) => [stop.stopId, stop]));
+    for (const stop of stationStops(feed, hubStationId.id)) near.set(stop.stopId, stop);
     const heads = allHeadways(feed, weekdayYmd, [9 * 3600, 15 * 3600]);
     const nearRouteIds = new Set();
-    for (const { stop } of near) {
+    for (const stop of near.values()) {
       for (const r of routesAtStop(feed, stop.stopId, { dateYmd: weekdayYmd })) nearRouteIds.add(r.routeId);
     }
     const lines = [...nearRouteIds]
