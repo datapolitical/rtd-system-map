@@ -64,3 +64,5 @@ Serving note: captures serve this worktree's `public/` on an ephemeral port
 from a child process (the PR781 capture pattern); light and dark ran as
 separate processes because the child server died on the second navigation
 in one process (jobs 1383/1394 logs).
+
+Note (2026-12-15 later): PR781 merged to main meanwhile; this branch merged origin/main and reapplied the emit on the landed code. Verification on that tree (mac-job 1407): bundle check pass, full suite 1971/1971 pass.
