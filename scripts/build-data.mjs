@@ -354,10 +354,14 @@ async function main() {
       wk: f.weekday?.headway ?? null,
       sa: f.saturday?.headway ?? null,
       su: f.sunday?.headway ?? null,
-      // Whether the route runs at all in each other time's window (#11), so the drawings
-      // can fade a line that does not: evening departures in 7-10pm, Saturday and Sunday
-      // departures in the midday hours. Weekday runs by `tier`/`wk` as before.
+      // Whether the route runs at all in each time's window (#11), so the drawings
+      // can fade a line that does not: weekday, Saturday and Sunday departures in the
+      // midday hours, evening departures in 7-10pm. The weekday flag matters when a
+      // line ends while RTD's map still lists it (#437): its tier is then `none`, and
+      // a rail line drawn from the map's geometry alone would show at full strength
+      // on the default view, running or not.
       wk_eve: f.weekday?.windows?.eve?.headway ?? null,
+      runs_wk: (f.weekday?.middayDepartures ?? 0) > 0,
       runs_eve: (f.weekday?.windows?.eve?.departures ?? 0) > 0,
       runs_sat: (f.saturday?.middayDepartures ?? 0) > 0,
       runs_sun: (f.sunday?.middayDepartures ?? 0) > 0,

@@ -649,15 +649,19 @@ export function chained(pieces, reach = 1.5, turned = (p) => [...p].reverse()) {
  * first, so the line is whole; then each point is moved to its slot, and where
  * the slot changes the line slides across over `ease` pixels, not in a step.
  */
-// Whether a rail line runs in each other time's window (#11), from the route's build
-// facts (`runs_eve/sat/sun`): carried to the drawing so a line not running Saturday
-// can fade there. Absent on an older build's routes: the line then runs at every time.
+// Whether a rail line runs in each time's window (#11, weekday #437), from the route's
+// build facts (`runs_wk/eve/sat/sun`): carried to the drawing so a line not running
+// Saturday can fade there, and one with no weekday service (ended while RTD's map
+// still lists it) on the default view. Absent on an older build's routes: the line
+// then runs at every time.
 const runsOf = (q) => ({
+  ...(typeof q?.runs_wk === 'boolean' ? { rw: q.runs_wk } : {}),
   ...(typeof q?.runs_eve === 'boolean' ? { re: q.runs_eve } : {}),
   ...(typeof q?.runs_sat === 'boolean' ? { rs: q.runs_sat } : {}),
   ...(typeof q?.runs_sun === 'boolean' ? { ru: q.runs_sun } : {}),
 });
 const runsProps = (o) => ({
+  ...(typeof o?.rw === 'boolean' ? { rw: o.rw } : {}),
   ...(typeof o?.re === 'boolean' ? { re: o.re } : {}),
   ...(typeof o?.rs === 'boolean' ? { rs: o.rs } : {}),
   ...(typeof o?.ru === 'boolean' ? { ru: o.ru } : {}),
@@ -665,11 +669,11 @@ const runsProps = (o) => ({
 
 export function railLines(routes, sheet) {
   const { joined, tracks, pitch } = railTracks(routes, sheet);
-  return joined.map(({ route, color, railKind, re, rs, ru }, k) => ({
+  return joined.map(({ route, color, railKind, rw, re, rs, ru }, k) => ({
     route,
     color,
     ...(railKind ? { railKind } : {}),
-    ...runsProps({ re, rs, ru }),
+    ...runsProps({ rw, re, rs, ru }),
     paths: tracks[k].map((t) => simplify(rounded(slotted(t, pitch, SIZES.ease), SIZES.round[sheet.id]))),
   }));
 }
@@ -693,11 +697,11 @@ export function railTracks(routes, sheet) {
   }
   // Pieces that meet are joined first. A scrap lying beside the line (a second track in
   // the data) is not part of the drawing; then a short break in the data is bridged.
-  const joined = [...lines.values()].map(({ route, color, railKind, re, rs, ru, pieces }) => ({
+  const joined = [...lines.values()].map(({ route, color, railKind, rw, re, rs, ru, pieces }) => ({
     route,
     color,
     ...(railKind ? { railKind } : {}),
-    ...runsProps({ re, rs, ru }),
+    ...runsProps({ rw, re, rs, ru }),
     runs: whole(chained(apart(chained(pieces, 0.75, turned), 4 * pitch), 4 * pitch, turned), SIZES.busBlip),
   }));
   carriedOn(joined, sheet, pitch);
