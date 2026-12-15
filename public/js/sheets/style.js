@@ -140,10 +140,12 @@ export const BUS_SPINE = { mid: 0.45, top: 0.42 };
 export const EXPRESS_HUE = 355;
 // The dashed line down the express's and the airport buses' spine.
 export const DASH = { light: '#ffffff', dark: '#f1eef3' };
-// That dash's pattern and width (a share of the sheet's rail width), the part-time streets'
+// That dash's pattern and width (a share of the sheet's rail width): wide and long enough
+// to read at the opening sheet, where the express runs beside the rail lines it must not
+// be mistaken for (#114 item 16). The part-time streets'
 // dashes at the overview, and the hall edge's width: exported so the Key (#492) shows the
 // same patterns the layers below draw, from these values.
-export const MARKED_DASH = { dasharray: [3, 2.5], width: (railWidth) => Math.max(0.8, railWidth * 0.16) };
+export const MARKED_DASH = { dasharray: [4, 3], width: (railWidth) => Math.max(0.9, railWidth * 0.24) };
 export const PART_TIME_DASH = [4, 3];
 export const LIMITED_DASH = [0.1, 2.2];
 export const WIDTH_FLOOR = { 0: 1.6, 1: 1.8, 2: 2, 3: 2.2, 4: 2.6 };
@@ -298,6 +300,36 @@ export const busWash = (theme, colors = [], h = busHue(colors), { chroma } = PLA
   const [mid, top] = [c.busWash.mid, c.busWash.top].map(([L, C]) => mix(fromOklch(L, C * chroma, h), c.ground, 1 - c.busWash.strength));
   return Object.fromEntries(Object.entries(BUS_STEP).filter(([, s]) => s > 0).map(([k, s]) => [k, s === 1 ? mid : top]));
 };
+
+/**
+ * Every line colour's ink in a theme, with close pairs told apart (#114 item 12
+ * residual): lifting two colours that sit within 25° of hue in OKLCh to the same
+ * contrast floor can land them at almost the same lightness, where at the whole-
+ * district sheet's narrow widths the pair reads as one colour (the two purples
+ * through downtown at full-system zoom). When two drawn lines are within 25° of
+ * hue and 0.04 of lightness, the lighter of the pair is lifted further from the
+ * ground, keeping its hue: Principle 2, everything can be read, without renaming
+ * a colour RTD owns. No colour is named here; the rule is over the colours given.
+ */
+export function railInks(theme, colors) {
+  const inks = colors.map((color) => ({ color, ...railInk(theme, color) }));
+  if (theme !== 'dark') return inks;
+  const ground = PALETTES[theme].ground;
+  const seen = inks.map((x) => toOklch(x.line));
+  for (let i = 0; i < inks.length; i++) {
+    for (let j = i + 1; j < inks.length; j++) {
+      const [Li, , hi] = seen[i], [Lj, , hj] = seen[j];
+      const turn = 2 * Math.PI;
+      const dh = Math.min(Math.abs(hi - hj), turn - Math.abs(hi - hj));
+      if (dh >= (25 * Math.PI) / 180 || Math.abs(Li - Lj) >= 0.04) continue;
+      const k = Li >= Lj ? i : j;
+      const lifted = liftTo(inks[k].line, ground, contrast(inks[k].line, ground) * 1.45);
+      inks[k] = { ...inks[k], line: lifted, ink: inkOn(lifted) };
+      seen[k] = toOklch(lifted);
+    }
+  }
+  return inks;
+}
 
 /** How each theme inks one of RTD's line colours: `{ line, casing, ink }`. No colour is named here. */
 export function railInk(theme, color) {
@@ -491,7 +523,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
   const named = stations.map((s) => s.toUpperCase());
   const c = PALETTES[theme];
   // Each line's ink in this theme, from the colours the build found in RTD's data (sheets.json).
-  const inks = colors.map((color) => ({ color, ...railInk(theme, color) }));
+  const inks = railInks(theme, colors);
   const byColor = (key, fallback, t = 0) => (inks.length ? ['match', ['get', 'color'], ...inks.flatMap((x) => [x.color, t ? mix(x[key] ?? x.line, c.ground, t) : x[key] ?? x.line]), fallback] : fallback);
   const lineInk = byColor('line', ['get', 'color']);
   const fadeTo = (color, t) => mix(color, c.ground, t);
@@ -879,16 +911,18 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const placePaint = { 'text-color': ['case', major, c.city, c.place], 'text-halo-color': c.ground, 'text-halo-width': 2.2, 'text-halo-blur': 0.4 };
     // A place whose tile carries the basenames plan's baked non-centre side (#331) stands at that one
     // planned side, chosen by the build against every drawing — the hall-anchor pattern (#762). The
-    // baked `center` every planned place carries keeps the fallback below exactly (variable anchors on
-    // the whole district and area drawings, centred closer in), as does a tile with no bake at all, so
-    // nothing moves until the plan records a side. Pushed in every drawing, immediately before the
+    // A moved centre (#331 stage 3) stands centred on its emitted planned point: bakePlaces rewrote
+    // its geometry to `place_lon`/`place_lat` and flagged `place_moved`. An unmoved baked `center`,
+    // and a tile with no bake at all, keep the fallback below exactly. Pushed in every drawing, immediately before the
     // fallback, so smoothLayer's by-index match to the next drawing holds.
+    const plannedPlace = ['any', ['all', ['has', 'side'], ['!=', ['get', 'side'], 'center']],
+      ['all', ['==', ['get', 'place_moved'], true], ['has', 'place_lon'], ['has', 'place_lat'], ['!=', ['get', 'place_lon'], null], ['!=', ['get', 'place_lat'], null]]];
     layers.push({ id: `place-${n}-planned`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
-      filter: [...placeFilter, ['has', 'side'], ['!=', ['get', 'side'], 'center']],
+      filter: [...placeFilter, plannedPlace],
       layout: { ...placeLayout, 'text-anchor': ['get', 'side'], 'text-radial-offset': areaDrawing ? 0.4 : 0.9 },
       paint: placePaint });
     layers.push({ id: `place-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
-      filter: [...placeFilter, ['any', ['!', ['has', 'side']], ['==', ['get', 'side'], 'center']]],
+      filter: [...placeFilter, ['!', plannedPlace]],
       layout: { ...placeLayout,
         // On the whole district Denver and Aurora sit among the lines: there a name may stand to a side of its point.
         // An area name may do the same near a sheet edge, so a spread name is moved rather than cut off.
@@ -899,7 +933,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // airport buses' small plane, pointing along the line. Above keep-off-bus so they are placed first and
     // the labels below keep clear of them; they keep clear of each other.
     const markOpacity = unless(onBus(), 1, 1 - FADE.line);
-    const along = { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 150, 1: 160, 2: 200, 3: 260, 4: 320 }, sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
+    // On the two overview sheets the shield sits on the line itself, where too close a
+    // repeat reads as a knot or a station mark along the express (#114 items 16/39):
+    // there it repeats at twice the closer sheets' spacing, so it names the line
+    // without studding it.
+    const along = { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 300, 1: 320, 2: 200, 3: 260, 4: 320 }, sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
     const planeAt = byKey(rc, Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
       [x, byKey(ac, Object.fromEntries(Object.entries(widths).map(([y, wy]) => [y, ['literal', [0, wx / 2 + gap + wy / 2]]])))])));
     const planePoint = { 'symbol-sort-key': -1000, 'icon-padding': 6, 'icon-allow-overlap': true, 'icon-rotation-alignment': 'map', 'icon-rotate': ['get', 'angle'], 'icon-keep-upright': false };

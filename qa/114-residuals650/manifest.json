@@ -1,0 +1,161 @@
+{
+  "commit": null,
+  "shots": [
+    {
+      "file": "open-402x655-light.png",
+      "hash": null,
+      "status": 200,
+      "measured": {
+        "zoom": 10.25,
+        "centre": [
+          -105.00178,
+          39.74593
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "open-402x655-dark.png",
+      "hash": null,
+      "status": 200,
+      "measured": {
+        "zoom": 10.25,
+        "centre": [
+          -105.00178,
+          39.74593
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "open-390x844-light.png",
+      "hash": null,
+      "status": 200,
+      "measured": {
+        "zoom": 10.25,
+        "centre": [
+          -105.00178,
+          39.74593
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "open-390x844-dark.png",
+      "hash": null,
+      "status": 200,
+      "measured": {
+        "zoom": 10.25,
+        "centre": [
+          -105.00178,
+          39.74593
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z10_25-light.png",
+      "hash": "#10.25/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 10.25,
+        "centre": [
+          -105.00067,
+          39.7536
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "union-z10_25-dark.png",
+      "hash": "#10.25/39.7536/-105.00067",
+      "status": 200,
+      "measured": {
+        "zoom": 10.25,
+        "centre": [
+          -105.00067,
+          39.7536
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "us36-z11-light.png",
+      "hash": "#11/39.88/-105.06",
+      "status": 200,
+      "measured": {
+        "zoom": 11,
+        "centre": [
+          -105.06,
+          39.88
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "us36-z11-dark.png",
+      "hash": "#11/39.88/-105.06",
+      "status": 200,
+      "measured": {
+        "zoom": 11,
+        "centre": [
+          -105.06,
+          39.88
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "boulder-z10-light.png",
+      "hash": "#10/40.01/-105.23",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.23,
+          40.01
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "boulder-z10-dark.png",
+      "hash": "#10/40.01/-105.23",
+      "status": 200,
+      "measured": {
+        "zoom": 10,
+        "centre": [
+          -105.23,
+          40.01
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "whole-z8_75-light.png",
+      "hash": "#8.75/39.85/-105.0",
+      "status": 200,
+      "measured": {
+        "zoom": 8.75,
+        "centre": [
+          -105,
+          39.85
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "file": "whole-z8_75-dark.png",
+      "hash": "#8.75/39.85/-105.0",
+      "status": 200,
+      "measured": {
+        "zoom": 8.75,
+        "centre": [
+          -105,
+          39.85
+        ]
+      },
+      "pageErrors": []
+    }
+  ]
+}

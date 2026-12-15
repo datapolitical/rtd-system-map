@@ -618,3 +618,57 @@ test('a name the drawing itself gave up is recorded and listed as lost, not hand
   assert.deepEqual(carryFaults(plan), []);
   assert.deepEqual(overlapFaults(plan), []);
 });
+
+// #331 stage 3: basenames folded into the one plan's audits.
+import { placeLabels, withPlaceLabels } from '../scripts/lib/lettering-plan.mjs';
+import { sideBox } from '../scripts/lib/basenames.mjs';
+
+const basenamesPlan = (names, frames = [{ zoom: 12, size: 10.5 }, { zoom: 14, size: 10.5 }]) => ({ kind: 'basenames', frames, names });
+const placeName = (over = {}) => ({
+  id: 'place:town:niwot:-105.16,40.1', kind: 'town', cls: 'town', text: 'NIWOT', rank: 5,
+  at: [-105.16, 40.1], side: 'center', from: 12, to: 14, moved: 0, ...over,
+});
+
+test('placeLabels: one label, a stop per frame in range, room is the basenames side box', () => {
+  const [label] = placeLabels(basenamesPlan([placeName({ side: 'left' })]));
+  assert.equal(label.kind, 'place-name');
+  assert.deepEqual(label.stops.map((s) => s.zoom), [12, 14]);
+  for (const s of label.stops) {
+    const box = sideBox('NIWOT', [-105.16, 40.1], s.zoom, 10.5, 'left');
+    assert.deepEqual(s.room.map((v) => Math.round(v * 10) / 10), [Math.round((box[2] - box[0]) * 10) / 10, Math.round((box[3] - box[1]) * 10) / 10]);
+    const [x, y] = toPx(s.at, s.zoom);
+    assert.ok(Math.abs(x - (box[0] + box[2]) / 2) < 1 && Math.abs(y - (box[1] + box[3]) / 2) < 1);
+    assert.equal(s.side, 'left');
+  }
+});
+
+test('placeLabels: a major city is measured at its larger size; out-of-range names drop out', () => {
+  const [city] = placeLabels(basenamesPlan([placeName({ cls: 'city', kind: 'city', rank: 3 })]));
+  assert.equal(city.stops[0].size, 12.5);
+  assert.deepEqual(placeLabels(basenamesPlan([placeName({ from: 13, to: 13 })])), []);
+  assert.deepEqual(placeLabels(null), []);
+});
+
+test('withPlaceLabels: faults, overlaps and side changes now audit place names too', () => {
+  const plan = letteringPlan(sheets([name(7, '0.0', 'Union Station', [0, 0])], [name(7, '0.0', 'Union Station', [0, 0])]));
+  const here = at(0, 0, 12);
+  const merged = withPlaceLabels(plan, basenamesPlan([
+    placeName({ id: 'place:town:here:1,2', at: here, from: 12, to: 12 }),
+  ]));
+  assert.equal(merged.labels.filter((l) => l.kind === 'place-name').length, 1);
+  assert.ok(overlapFaults(merged).some((f) => f.bKind === 'place-name'));
+  assert.ok(carryFaults(merged).some((f) => f.kind === 'gave-way' && f.id.startsWith('place:')));
+  const moved = withPlaceLabels(plan, basenamesPlan([placeName()]));
+  moved.labels.find((l) => l.kind === 'place-name').stops[1].side = 'top';
+  assert.equal(sideFaults(moved).length, 1);
+  assert.equal(withPlaceLabels(plan, null), plan);
+});
+
+test('withPlaceLabels: stops expand to intermediate drawings the basenames plan does not frame', () => {
+  const plan = { drawings: [{ zoom: 12 }, { zoom: 13 }, { zoom: 14 }], labels: [] };
+  const merged = withPlaceLabels(plan, basenamesPlan([placeName()]));
+  const [label] = merged.labels;
+  assert.deepEqual(label.stops.map((s) => s.zoom), [12, 13, 14]);
+  assert.deepEqual(label.stops[1].room, label.stops[0].room);
+  assert.ok(!carryFaults(merged).some((f) => f.kind === 'gap'));
+});
