@@ -25,9 +25,9 @@
 // before the drive.
 //
 // Tasks with no driver — A1-A3 (screen-reader speech is not what this
-// harness can truthfully grade), R1/R2 (no rider surface states
+// harness can truthfully grade), R2 (no rider surface states
 // the answer; reasons in NOT_GRADABLE_REASONS) — return `not-gradable`
-// with a reason. Driven: C1 C2 C3 C4 V1 V2 R3 P1 P2 P3 P4 R4 V3 V4.
+// with a reason. Driven: C1 C2 C3 C4 V1 V2 R3 P1 P2 P3 P4 R1 R4 V3 V4.
 import { chromium } from '@playwright/test';
 import { transitLayerIds, assertTransitDrawn } from './prototype.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -37,17 +37,16 @@ import { checkURL } from '../../scripts/lib/ports.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { alertsForRoute, discoverFacilitiesLayer, fetchFacilities, loadGtfs, loadRtFeed, localParts, nextDateOfKind } from './answer-key.mjs';
 import { generateTasks, gradeJourney, START_SMALL_IDS } from './tasks.mjs';
-import { busRoutesFromCard, clockToHHMM, headlineAsRow, lastTripFromCard, nextDepartureFor, panelHeadwayAt, parseShareHash, railPathFromRows, routeCardLine, spacesFromSearchText, stationAnswer, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
+import { busRoutesFromCard, clockToHHMM, headlineAsRow, lastTripFromCard, nextDepartureFor, panelHeadwayAt, parseShareHash, railPathFromRows, routeCardLine, routeOptionIndex, spacesFromSearchText, stationAnswer, sundayFrequentRoutes, sundayHeadwayFromRows, tierFromPhrase } from './extract.mjs';
 
 export const NOT_GRADABLE_REASONS = {
   A1: 'not-gradable: screen-reader journey. Opening the Key by keyboard can be probed, but a harness cannot hear what a screen reader says about thick vs dashed lines; that needs a real-device VoiceOver pass (plan step 6).',
   A2: 'not-gradable: screen-reader journey. Keyboard reachability of a route panel is not the same as a screen-reader rider arriving at it; VoiceOver on a real device is a follow-up (plan step 6).',
   A3: 'not-gradable: screen-reader journey. Accessible name/order can be probed, but what a rider without sight actually hears (station name, next trains) needs a real-device VoiceOver pass (plan step 6).',
-  R1: 'not-gradable: no rider surface lists the Sunday 30-minutes-or-better network in one place; enumerating it would mean panning the whole map and reading every line chip, which this harness cannot do honestly.',
   R2: 'not-gradable: no rider surface lists every 15-minutes-or-better line within 2 km of downtown in one place; a pan-and-read enumeration cannot be transcribed faithfully here.',
 };
 
-const DRIVER_IDS = ['C1', 'C2', 'C3', 'C4', 'V1', 'V2', 'R3', 'P1', 'P2', 'P3', 'P4', 'R4', 'V3', 'V4'];
+const DRIVER_IDS = ['C1', 'C2', 'C3', 'C4', 'V1', 'V2', 'R3', 'P1', 'P2', 'P3', 'P4', 'R1', 'R4', 'V3', 'V4'];
 
 /** Which driver (if any) runs a task, and why not when none does. Pure; tested. */
 export function planTask(task) {
@@ -780,7 +779,77 @@ async function driveV4(page, trace, task) {
   };
 }
 
-const DRIVERS = { C1: driveC1, C2: driveC2, C3: driveC3, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P1: driveP1, P2: driveP2, P3: driveP3, P4: driveP4, R4: driveR4, V3: driveV3, V4: driveV4 };
+// R1: "Show the Sunday network: which lines run every 30 minutes or better at midday on Sunday?
+// List them."
+// Rider path: a researcher first looks at the Sunday network itself (the Key's time chooser
+// redraws every line for Sunday), then works through the route directory: search each route,
+// open its card, unfold "Times through the week", and read the Sunday midday row. The answer is
+// the routes whose own card states 30 minutes or better. The key computes the same list from
+// RTD's GTFS alone, so a route the map leaves out (or overstates) is a real finding, not a
+// driver guess. Budget: one search + card + panel per route, no screenshot per route.
+async function driveR1(page, trace, task, feed) {
+  // 1. The Sunday network, drawn: the Key's chooser redraws the map for the day in question.
+  await page.locator('#key-toggle').click();
+  await page.waitForSelector('#key-times button[data-time="sunday"]', { timeout: 10_000 });
+  await page.locator('#key-times button[data-time="sunday"]').click();
+  await page.waitForTimeout(1000);
+  const shownTime = await page.locator('#key-time-now').innerText().catch(() => '');
+  await trace.step('open the Key and show the Sunday network', {
+    shot: 'sunday', note: `the Key’s time line now reads “${shownTime}”`,
+    walkthrough: cw('see the network as it runs on Sunday', 'the Key button, then the Sunday pick', 'the time chooser names the day and redraws every line', 'the map is redrawn for Sunday', 'Which lines run often on Sunday?'),
+  });
+  await page.locator('#key-close').click();
+  await page.waitForTimeout(300);
+
+  // 2. Each route's card, one at a time, reading only what the card states.
+  const routes = [...feed.routes.values()].sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true }));
+  const readings = [];
+  for (const r of routes) {
+    const code = String(r.name ?? r.routeId);
+    const options = await searchOptions(page, code);
+    const idx = routeOptionIndex(options, code);
+    if (idx < 0) {
+      readings.push({ route: code, minutes: null, raw: 'no route result', missing: true });
+      continue;
+    }
+    await page.locator('#search-list .opt').nth(idx).click();
+    await waitCard(page);
+    let card = await scrapeCard(page);
+    const more = page.locator('#card button.more').first();
+    await more.waitFor({ state: 'attached', timeout: 5000 }).catch(() => {});
+    if (await more.count()) {
+      // The fold keeps its state between cards: open it only when it is closed.
+      if ((await more.getAttribute('aria-expanded')) !== 'true') {
+        await more.click();
+        await page.waitForTimeout(350);
+      }
+      card = (await scrapeCard(page)) ?? card;
+    }
+    const sunday = sundayHeadwayFromRows(card?.panelRows ?? []);
+    readings.push({
+      route: card?.chips?.[0]?.route ?? code,
+      code, minutes: sunday.minutes, raw: sunday.raw, found: Boolean(card),
+    });
+  }
+  const lines = sundayFrequentRoutes(readings);
+  const stated = readings.filter((r) => r.minutes != null);
+  const missing = readings.filter((r) => r.missing);
+  await trace.step('work through every route card’s Sunday row', {
+    shot: 'result',
+    note: `${readings.length} routes read; ${stated.length} stated a Sunday headway; ${lines.length} are 30 min or better`,
+    walkthrough: cw('list every line that runs every 30 minutes or better on Sunday', 'each route’s card, then “Times through the week”', 'the card’s Sunday row states its own frequency', 'the Sunday list is now complete', 'Which lines are 30 minutes or better on Sunday?'),
+  });
+  return {
+    answer: lines,
+    notes: [
+      `${lines.length} of ${readings.length} routes at 30 min or better on Sunday`,
+      `route cards read: ${readings.map((r) => `${r.route}: ${r.raw || 'no Sunday row'}${r.missing ? ' (not found in search)' : ''}`).join('; ')}`,
+      ...(missing.length ? [`no search result for ${missing.map((r) => r.route).join(', ')}: a rider cannot open these lines at all`] : []),
+    ],
+  };
+}
+
+const DRIVERS = { C1: driveC1, C2: driveC2, C3: driveC3, C4: driveC4, V1: driveV1, V2: driveV2, R3: driveR3, P1: driveP1, P2: driveP2, P3: driveP3, P4: driveP4, R1: driveR1, R4: driveR4, V3: driveV3, V4: driveV4 };
 
 // --- run ----------------------------------------------------------------------
 

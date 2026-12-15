@@ -9,9 +9,10 @@ identity, a dark-theme run, the planted-fault build check, and the
 first step-7 driver (R3); and **Run 3** ([RUN-3.md](RUN-3.md)): C2
 rerun where the relay binds, step-7 drivers P2/P4/R4/V3/V4, and the
 step-5 seeded exploration pass (`explore.mjs`); **Run 4** ([RUN-4.md](RUN-4.md)):
-the P1 driver; and **Run 5** ([RUN-5.md](RUN-5.md)): the P3 driver.
+the P1 driver; **Run 5** ([RUN-5.md](RUN-5.md)): the P3 driver; and
+**Run 6** ([RUN-6.md](RUN-6.md)): the R1 driver.
 Remaining: step 6 (real-rider/VoiceOver calibration) and drivers for
-C3/R1/R2 — see "What comes next" and the "Runbook".
+C3/R2 — see "What comes next" and the "Runbook".
 
 Every answer a simulated rider gives is graded here against RTD's own
 published data, never against the agent's claim and never against the map's
@@ -31,6 +32,7 @@ own build output.
 | `RUN-5.md`, `run-4-p3/` | Run 5: P3 driver (15-min-or-better at noon and 9 pm, read route by route). |
 | `RUN-2.md`, `run-2-light/`, `run-2-dark/`, `run-2-planted/`, `run-2-r3/` | Run 2: V2 by terminal identity, dark theme, planted-fault build check, R3 driver. |
 | `RUN-3.md`, `run-3-light/`, `run-3-dark/`, `run-3-c2-83l/`, `run-3-explore-light/`, `run-3-explore-1-light/` | Run 3: C2 where the relay binds, five more drivers, exploration pass; first draw preserved as adjudication evidence. |
+| `RUN-6.md`, `run-6-r1/` | Run 6: the R1 driver reads every route card's Sunday row; verdict wrong on FF vs FF1 (family naming) and JUMP 35 vs 29. |
 | `../../test/journeys.test.mjs` | Unit tests on a synthetic mini-GTFS and hand-encoded GTFS-RT. Wrong answers must fail. |
 | `../../test/journeys-harness.test.mjs` | Extractor + harness-plan tests (planted wrong clocks/tiers, not-gradable dispatch). |
 
@@ -226,6 +228,7 @@ full feed (headways are recomputed per route; memoised within a run).
 | P4 | search the route; read card ends, open “Times through the week” | card ends (terminal identity) + the Sunday row's minutes |
 | R4 | search the station; open its card | departures shown or absent (`served` true/false) |
 | V3 | search the hub station, expand its card | the card's bus chips (key counts stops within 250 m; see RUN-3 for the FF-grouping discrepancy) |
+| R1 | open the Key and pick Sunday, then search each route, open its card, unfold “Times through the week” | the Sunday midday row of every route card |
 | V4 | search the nearest Park-n-Ride's name, open the matching result | the opened card's name + "N parking spaces" (distinctive-token name match) |
 | P1 | search the stop, read its card's per-route rows | the route with the smallest stated headway + that row's first clock ([RUN-4.md](RUN-4.md); the now-rate stands in for midday, a recorded limitation) |
 | P3 | search the stop, list its routes, then search each route and read its “Times through the week” rows at noon and 9 pm | yes when any route states 15 min or better in that window, no when all state worse, unanswered when a window is not covered ([RUN-5.md](RUN-5.md)) |
@@ -276,6 +279,7 @@ PORT=8788 npm run dev &  LIVE_PORT=8789 npm run dev:live &
 npm run journeys:run -- --seed 333 --theme light --out qa/journeys/run-<n>-light
 npm run journeys:run -- --seed 333 --theme dark  --out qa/journeys/run-<n>-dark
 npm run journeys:run -- --ids R3 --seed 333 --out qa/.scratch/journeys/r3-check
+npm run journeys:run -- --ids R1 --seed 333 --theme light --out qa/journeys/run-6-r1
 node qa/journeys/explore.mjs --seed 3333 --theme light --out qa/journeys/run-<n>-explore-light
 ```
 
@@ -311,11 +315,21 @@ Two real map gaps are filed from this run (texts in RUN-3.md):
 search finds nothing for variant codes 228A/FF1, and the GTFS D line
 is absent from the directory, search and station cards.
 
+## Run 6 ([RUN-6.md](RUN-6.md)): R1, the Sunday network
+
+The R1 driver opens the Key on Sunday, then reads the Sunday row of all 131
+route cards (431 s). Verdict **wrong**: the map draws the FF family as
+“FF” where the key names FF1 (the V3 family-naming difference again), and
+the JUMP card says every 35 min where the key computes 29 (a real
+disagreement at the 30-minute boundary, worth an issue). Routes 131 and D
+have no search result (D is the known missing line). The grader is not
+loosened for any of it.
+
 ## What comes next (#333 plan)
 
 6. **Real-rider calibration** (needs people; A1–A3 need a real-device
    VoiceOver pass — prepared question for Chris in RUN-2's scope note).
-7. Drivers for the remaining tasks (C3, R1, R2) — each keeps a
+7. Drivers for the remaining tasks (C3, R2) — each keeps a
    task-specific `not-gradable` reason in the harness until a rider
    surface exists. P5 remains skipped (needs an independent street
    source). Findings from any run go to issues, confident-wrong
