@@ -1,0 +1,101 @@
+{
+  "label": "after",
+  "results": [
+    {
+      "name": "union-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "civic-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "civic-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "boulder-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "aurora-z15-light.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "boulder-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "aurora-z16-light.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "union-z15-dark.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "civic-z15-dark.png",
+      "zoom": 15,
+      "pick": null,
+      "sources": [
+        "sheet-3.5"
+      ]
+    },
+    {
+      "name": "union-z16-dark.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    },
+    {
+      "name": "civic-z16-dark.png",
+      "zoom": 16,
+      "pick": null,
+      "sources": [
+        "sheet-4"
+      ]
+    }
+  ]
+}

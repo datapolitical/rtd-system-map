@@ -11,6 +11,7 @@ import { buildStreets, busStreets } from '../scripts/lib/streets.mjs';
 import { busStretches } from '../scripts/lib/stretches.mjs';
 import { sheetStyle, STATE } from '../public/js/sheets/style.js';
 import { keySections } from '../public/js/sheets/key.js';
+import { railLines } from '../scripts/lib/sheets.mjs';
 
 const WIN = { midday: ['09:00', '15:00'], eve: ['19:00', '22:00'] };
 
@@ -185,6 +186,33 @@ test('the style switches street classes by the chosen time, and rail by its runn
   assert.ok(JSON.stringify(rail.paint['line-opacity'] ?? null).includes('"rs"'), 'a rail line not running Saturday fades');
   const letter = style.layers.find((l) => l.id === 'letter-2');
   assert.ok(JSON.stringify(letter.filter).includes('"rs"'), 'its letter is not drawn on a line not running Saturday');
+});
+
+test('a rail line with no weekday service fades on the weekday view, letter and all (#437)', () => {
+  // The January 2027 rehearsal (#437): RTD's feed ends the T Line on
+  // 2027-01-02, but its map layer still listed T when the rehearsal build
+  // ran, and the drawing carried T at full strength on the default weekday
+  // view. A line's weekday running is its own fact, like its Saturday,
+  // Sunday and evening running: the build measures it (`runs_wk`), the
+  // sheets carry it (`rw`), and the style fades the line and drops its
+  // letter where it is false. Absent on an older build: the line runs.
+  const routes = {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      geometry: { type: 'LineString', coordinates: [[-104.99, 39.7], [-104.98, 39.71], [-104.97, 39.72]] },
+      properties: { route: 'T', mode: 'rail', color: '#B71318', runs_wk: false, runs_eve: false, runs_sat: true, runs_sun: true, slot: 0 },
+    }],
+  };
+  const [line] = railLines(routes, { id: 1, zoom: 10 });
+  assert.equal(line.rw, false, 'the sheet drawing carries the weekday running flag');
+  assert.equal(line.rs, true);
+
+  const style = sheetStyle('dark', [], ['#57C1E9'], { continuous: true });
+  const rail = style.layers.find((l) => l.id === 'rail-2');
+  assert.ok(JSON.stringify(rail.paint['line-opacity'] ?? null).includes('"rw"'), 'a rail line not running on a weekday fades there too');
+  const letter = style.layers.find((l) => l.id === 'letter-2');
+  assert.ok(JSON.stringify(letter.filter).includes('"rw"'), 'its letter is not drawn on the weekday view either');
 });
 
 test('the Key at another time shows no rush-hour dash that time never draws', () => {

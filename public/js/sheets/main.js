@@ -1,5 +1,5 @@
 // The production drawings on one continuous camera.
-import * as maplibregl from '../../vendor/maplibre-gl.mjs';
+import * as maplibregl from '/vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom, latShift } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
 import { routeEndFeatures, routeEndRoom } from './route-ends.js';

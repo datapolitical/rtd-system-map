@@ -35,7 +35,7 @@ function tangent(points, i) {
 
 export function canonicalTracks(raw, sheet) {
   const tracks = raw.joined.flatMap((line, i) => raw.tracks[i].map((t, run) => ({
-    route: line.route, color: line.color, ...(line.railKind?{railKind:line.railKind}:{}), ...(typeof line.re === 'boolean' ? { re: line.re } : {}), ...(typeof line.rs === 'boolean' ? { rs: line.rs } : {}), ...(typeof line.ru === 'boolean' ? { ru: line.ru } : {}), run, original: t.pts,
+    route: line.route, color: line.color, ...(line.railKind?{railKind:line.railKind}:{}), ...(typeof line.rw === 'boolean' ? { rw: line.rw } : {}), ...(typeof line.re === 'boolean' ? { re: line.re } : {}), ...(typeof line.rs === 'boolean' ? { rs: line.rs } : {}), ...(typeof line.ru === 'boolean' ? { ru: line.ru } : {}), run, original: t.pts,
     center: t.track.map((p) => [...p]), slots: easedSlots(t.pts),
   }))).sort((a, b) => a.route.localeCompare(b.route, 'en', { numeric: true }) || a.run - b.run);
   if (!tracks.length) return [];
@@ -225,8 +225,8 @@ export function railDrawing(raw, sheet, markStations) {
   function positioned(collect) {
     const lines = new Map();
     for (const track of tracks) {
-      const { route, color, railKind, re, rs, ru } = track;
-      const runs = { ...(typeof re === 'boolean' ? { re } : {}), ...(typeof rs === 'boolean' ? { rs } : {}), ...(typeof ru === 'boolean' ? { ru } : {}) };
+      const { route, color, railKind, rw, re, rs, ru } = track;
+      const runs = { ...(typeof rw === 'boolean' ? { rw } : {}), ...(typeof re === 'boolean' ? { re } : {}), ...(typeof rs === 'boolean' ? { rs } : {}), ...(typeof ru === 'boolean' ? { ru } : {}) };
       if (!lines.has(route)) lines.set(route, { route, color, ...(railKind ? { railKind } : {}), ...runs, paths: [] });
       const path = [];
       for (const { slot, points } of slotPieces(track)) {

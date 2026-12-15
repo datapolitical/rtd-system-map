@@ -149,31 +149,20 @@
      paint or the module graph. -->
 <link id="maplibre-css" rel="stylesheet" href="/vendor/maplibre-gl.css" disabled>
 <!-- Everything the opening view needs is asked for here, at once, instead of each file waiting
-     for the one that names it (DESIGN.md, "Quality floor"). Modules the first frame does not
-     need (pick/say/live-phrases/address/key/key-slot/faults/locate/often) are not preloaded:
-     main.js loads them after sheetsready or on first use, so maplibre and main.js do not
-     share the link and 4x-CPU parse with them (load speed, Principle 2). Its tiles are
-     fetched by the script after the placeholder, which knows the view.
-     Priority (#587): on a slow link the browser queues these by priority, and maplibre —
-     the one file main.js cannot run without — arrived last (its first byte waited ~4 s for
-     the font, glyph/tile fetches and css ahead of it). So maplibre, main.js and style.js
-     are high and first; the font, meta/sheets and css are low. Nothing moves later than
-     first use: the low files still start with the page, they only queue behind maplibre. -->
+     for the one that names it (DESIGN.md, "Quality floor"). On a slow link each module request
+     is its own round-trip wave and each unminified byte counts against rtd:main, so our static
+     first-frame graph (main.js and what it imports statically: style, fit, view, drawing-handoff,
+     zoomin, keepout, route-ends, route-stops, startup, color, lang) loads as one minified bundle,
+     js/sheets/first.js (scripts/bundle-first.mjs, rebuilt at build time and checked by
+     scripts/publish-check.mjs): 43 KB gz in one request instead of 92 KB in twelve (#587).
+     Modules the first frame does not need (pick/say/live-phrases/address/key/key-slot/faults/
+     locate/often) are not bundled or preloaded: main.js loads them after sheetsready or on
+     first use. MapLibre stays its own module, preloaded first at fetchpriority="high": it is
+     the one file main.js cannot run without, and it derives its worker URL from its own
+     location, which packing it into js/sheets/ would break. Its tiles are fetched by the
+     script after the placeholder, which knows the view. -->
 <link rel="modulepreload" href="/vendor/maplibre-gl.mjs" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/main.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/style.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/lang.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/route-ends.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/route-stops.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/startup.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/drawing-handoff.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/fit.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/view.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/keepout.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/zoomin.js" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/times.js" fetchpriority="high">
-<!-- Named by style.js and pick.js, so without these they waited for those files to arrive first. -->
-<link rel="modulepreload" href="/js/color.js" fetchpriority="high">
+<link rel="modulepreload" href="/js/sheets/first.js" fetchpriority="high">
 <!-- meta.json/sheets.json are fetched by main.js as it starts (#587): preloading them
      took link share from maplibre for a saving of one round trip after it. -->
 <!-- The UI font is fetched when maplibre has downloaded (the head script adds .fonts-ready,
@@ -855,7 +844,7 @@
   // old; a WebGL failure means it cannot draw the map at all, which a reload will
   // not fix), never a user-agent version. The WebGL probe runs only here, on the
   // failure path, so a good visit draws nothing extra.
-  import('/js/sheets/main.js').catch((error) => {
+  import('/js/sheets/first.js').catch((error) => {
     document.getElementById('poster').classList.add('failed');
     showStartupFailure(document.getElementById('loading'), error, webglSupported());
     console.error(error);

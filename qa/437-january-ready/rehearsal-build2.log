@@ -1,0 +1,62 @@
+Checking counts against 2026-12-15T10:56:35.498Z
+Reading RTD's map and downloading GTFS…
+  web map: System Map v2026 (941d6614b0cf4ece851cad9960e295e7), 11 layers
+Downloading layers…
+  landmarks: 371 from Landmarks
+  stations: 77 from LightrailStations
+  facilities: 104 from Facilities where ((CLASS <> 'STN') AND (CLASS <> 'DWT')) OR (CLASS = 'BUS' OR PID = 14 OR PID = 23 OR PID = 31 OR PID = 38 OR PID = 39 OR PID = 53 OR PID = 57 OR PID = 62 OR PID = 64 OR PID = 88 OR PID = 89 OR PID = 95 OR PID = 118 OR PID = 184 OR PID = 220 OR PID = 221 OR PID = 222 OR PID = 226 OR PID = 228 OR PID = 229 OR PID = 250 OR PID = 256)
+  flexride: 13 from FlexRide
+  boundary: 1 from RTDBoundary where (BND <> 'IN')
+  stops: 7555 from BusStops_Active
+  routes: 131 from BusRoutes
+  landmarks drawn: 245
+  City of Boulder HOP feed: HOPCW (161 trips, 29 stops), HOPCCW (161 trips, 31 stops); window 20261214 to 20270114; drawn: HOP (#347)
+  drawn as separate lines: 83 -> 83D, 83L; AB -> AB1, AB2, AB3
+Measuring frequency…
+  typical weekday: 2027-01-04 (MT_3883, WK_3883)
+  typical saturday: 2027-01-09 (SA_3883)
+  typical sunday: 2027-01-10 (SU_3883)
+  stops no trip calls at on the typical days (not drawn): 52
+  stops with a direction from GTFS: 7278 of 7503
+  extra feed lines drawn: HOP (60 stops)
+  rail drawn from GTFS shapes: A, B, C, E, G, N, R, W
+  rail station shapes: 67 stations (1 with a station building, 10 with a canopy)
+  bus routes in stretches: 29 of 111 split, 162 stretches
+    10 2, 100 2, 11 2, 120L 2, 121 2, 145X 3, 15 4, 169 2, 169L 2, 225 6, 228 2, 23 3, 24 2, 3 2, 31 3, 51 3, 59 2, 65 4, 8 2, 9 4, AL 2, AT 2, FF 8, MetroRide 2, GS 2, JUMP 3, LD1 3, LX2 2, RX 2
+  bus routes mostly not on their GTFS shapes: 28 25%, ART 100%
+  rail line ordering: same-segment 0 -> 0, fork 2 -> 2, separations 1 -> 0, periphery 2 -> 0 (1 moves, 1.7 ms)
+  Denver Airport Station: its lines end under the roof, 15 m short of the platform's end
+  Union Station Transit Center: marks in line with the hall between its platforms (its own moved 74 m)
+  platforms and roofs drawn as far as the mark their lines end at: 10 marks; wholly past a mark, not drawn: 5
+  rail letters left past a line's end, not drawn: 3 (E, B, W)
+  rail letters up against the mark their line ends at, not drawn: 18 (A, B, C, G, N, R, W, E, T)
+  stations marked at more than one platform group: Union Station, Peoria
+  stops only trains call at (platforms, not drawn as stops): 140
+  bus terminals drawn as their halls: Union Station Transit Center (bus_station, below ground, 12 gates), Wade Blank Civic Center Station (bus_station, below ground, 4 gates), Downtown Boulder Station (bus_station, 4 gates)
+  stops by a hall with no line left to stand on, shown with the hall: 3
+  departures: 1615646 at 7590 stops (101 more where trips only end), in 256 files of about 22 KB; 67 stations' platforms
+visual fixes: 0 live pins (resolved only, not yet applied to any drawing), 0 skipped
+joint lettering sides: 18342 route-list/street-name stops, 2 sides chosen
+sheet 0 (zoom 8.75): 317 rail lines, 7 station names (26 placed again for a pick), 38 letters, 904 bus streets
+sheet 1 (zoom 10): 355 rail lines, 22 station names (12 placed again for a pick), 36 letters, 1440 bus streets
+sheet 1.5 (zoom 11): 443 rail lines, 65 station names (49 placed again for a pick), 79 letters, 1800 bus streets
+sheet 2 (zoom 12): 386 rail lines, 67 station names (39 placed again for a pick), 93 letters, 2201 bus streets
+sheet 2.5 (zoom 13): 408 rail lines, 69 station names (29 placed again for a pick), 169 letters, 2547 bus streets
+sheet 3 (zoom 14): 411 rail lines, 69 station names (15 placed again for a pick), 301 letters, 2931 bus streets
+street names into zoom 15: 1074 kept, 149 carried, 30 gave way
+sheet 3.5 (zoom 15): 411 rail lines, 68 station names (16 placed again for a pick), 471 letters, 3432 bus streets
+street names into zoom 16: 1748 kept, 536 carried, 217 gave way
+sheet 4 (zoom 16): 395 rail lines, 68 station names (10 placed again for a pick), 752 letters, 4676 bus streets
+lettering plan: 12736 labels on 24886 drawings (2 hall-label, 1 hall-name, 957 line-letter, 8379 route-list, 54 station-letter, 68 station-name, 3275 street-name), 6800 KB raw and 521 KB gzipped; 0 overlapping label pairs, 1 unrecorded zoom changes, 0 unexplained side changes and 1 street names lost
+
+Wrote qa/.scratch/437/jan-data2 in 0.0 s
+  245 landmarks, 77 stations, 104 facilities, 13 flexride, 1 boundary, 7563 stops, 120 routes, 9 rail, 67 stations_served, 975 busnames, 4571 streets, 1 terminals, 2 terminals_under, 160 structures
+  tiers: frequent 30, infrequent 14, hourly 42, every30 42, limited 5, peak 20, none 5
+  streets by class: c3 13 (5.6 km), c5 64 (30.7 km), c10 293 (149.1 km), c15 1045 (818.7 km), c30 1428 (1384.7 km), c60 1728 (2369.5 km)
+  street graph: 24287 nodes, 25236 edges, 4571 streets; 38 loose ends, 26 within 30 m of their own route's line
+  13 FlexRide outlines in the route layer left to the FlexRide zones
+  stations with no trains this week: 16th Street / California Station, Colfax at Auraria Station, 16th Street / Stout Station, Theatre District / Convention Center, 18th St / California Station, 25th St / Welton Station, 27th St / Welton Station, 30th / Downing Station, 18th St / Stout Station, 20th St / Welton Station
+  not drawn, one-way trains on other lines' track: D
+  shown by their timetable name: BOND as Bound, FMR as MetroRide, FREE as FreeRide, LD as LD1
+  GTFS routes not on RTD's map: 131, AB3
+  realtime route names learned from 840 trips: 101C is C, 101D is D, 101E is E, 101T is T, 103W is W, 107R is R, 113B is B, 113G is G, 117N is N, 225D is 225, BOND is Bound, FF1 is FF, FF4 is FF, FF5 is FF, FMR is MetroRide, FREE is FreeRide, NB1 is NB
