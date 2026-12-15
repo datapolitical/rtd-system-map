@@ -35,6 +35,7 @@ own build output.
 | `RUN-3.md`, `run-3-light/`, `run-3-dark/`, `run-3-c2-83l/`, `run-3-explore-light/`, `run-3-explore-1-light/` | Run 3: C2 where the relay binds, five more drivers, exploration pass; first draw preserved as adjudication evidence. |
 | `RUN-6.md`, `run-6-r1/`, `run-6-r2/` | Run 6: the R1 driver reads every route card's Sunday row (wrong on FF vs FF1 family naming and JUMP 35 vs 29); the R2 downtown-network driver (wrong: 31 missing from the view, 0L outside the radius, FF family name). |
 | `RUN-7.md`, `run-7-r2/`, `run-8-r2/` | Run 7: R2 redefined station-anchored (no 2 km circle); the first pass and the rerun after the key gained the station's own stops. |
+| `RUN-9.md`, `run-9-r1/` | Run 9: R1 rerun on current main after #736 (JUMP average gap) and #741 (family chip name) — **right**, 43 routes on both sides. |
 | `../../test/journeys.test.mjs` | Unit tests on a synthetic mini-GTFS and hand-encoded GTFS-RT. Wrong answers must fail. |
 | `../../test/journeys-harness.test.mjs` | Extractor + harness-plan tests (planted wrong clocks/tiers, not-gradable dispatch). |
 
