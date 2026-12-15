@@ -1,0 +1,61 @@
+{
+ "facts": {
+  "zoom": 9.3583,
+  "center": [
+   39.79534,
+   -105.01159
+  ],
+  "transit": 292,
+  "chipRendered": [
+   {
+    "kind": "letter",
+    "small": true,
+    "route": "N",
+    "color": "#9F26B5",
+    "ink": "#ffffff",
+    "railKind": "commuter",
+    "square": true,
+    "nid": "7.0",
+    "stationId": 256,
+    "under": "|53|LX2|93L|AB|AL|",
+    "held": true,
+    "px": "0,0",
+    "em": "0,0.06",
+    "introduced": true
+   },
+   {
+    "kind": "letter",
+    "small": true,
+    "route": "C",
+    "color": "#F79239",
+    "ink": "#10151d",
+    "railKind": "light",
+    "square": false,
+    "nid": "3.0",
+    "stationId": 64,
+    "under": "|116X|402L|",
+    "held": true,
+    "px": "0,0",
+    "em": "0,0.06",
+    "introduced": true
+   },
+   {
+    "kind": "letter",
+    "small": true,
+    "route": "B",
+    "color": "#4E9D2D",
+    "ink": "#10151d",
+    "railKind": "commuter",
+    "square": true,
+    "nid": "0.0",
+    "stationId": 89,
+    "under": "|0|0L|1|116X|14|16|19|32|4|44|52|9|C|CV|E|EV|FreeRide|MetroRide|PD|RX|T|10|11|20|3|105|12|121|15|15L|24|3L|40|43|46|48|6|65|73|8|83D|83L|ART|FF|153|37|42|45|49|7|88|A|R|28|38|",
+    "held": true,
+    "px": "0,0",
+    "em": "0,0.06",
+    "introduced": true
+   }
+  ]
+ },
+ "errors": []
+}
