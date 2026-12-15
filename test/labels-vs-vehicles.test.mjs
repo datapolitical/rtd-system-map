@@ -8,6 +8,7 @@ import { vehicleFeatures } from '../public/js/live-state.js';
 import { vehicleLayers, goLayers } from '../public/js/live.js';
 import { bubbleData, sizeMarkers } from '../public/js/go.js';
 import { trackIndex } from '../public/js/track.js';
+import { hallLabelAnchor } from '../scripts/lib/sheets.mjs';
 
 const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 // A sheet that draws its line badges as a circle (`letter-disc`) with a smaller letter on it.
@@ -97,6 +98,23 @@ test('a bus hall\'s name can stand at a corner of its hall when the four sides h
   const src = await readFile(new URL('../public/js/sheets/style.js', import.meta.url), 'utf8');
   const at = src.indexOf("layer('hall-label'");
   assert.ok(at > 0, 'the hall label layer exists');
-  const anchors = src.slice(at, at + 900).match(/'text-variable-anchor': \[([^\]]*)\]/)?.[1] ?? '';
+  const slice = src.slice(at, at + 2200);
+  // Baked features read their scored anchor; unbaked ones keep every variable side (#331).
+  assert.ok(slice.includes("'text-anchor': ['coalesce', ['get', 'anchor'], 'left']"), 'baked hall names read the baked anchor');
+  assert.ok(slice.includes("['has', 'anchor']") && slice.includes("['!', ['has', 'anchor']]"), 'the fallback is per feature');
+  const anchors = slice.match(/'text-variable-anchor': \[([^\]]*)\]/)?.[1] ?? '';
   for (const side of ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right']) assert.ok(anchors.includes(`'${side}'`), `hall name may stand ${side}`);
+});
+
+test('hall anchor bake: clear right room bakes left, boxed-in sides bake a corner, all blocked bakes nothing (#331)', () => {
+  const size = 12, mid = [0, 0], r = 30;
+  assert.equal(hallLabelAnchor({ text: 'Civic Center', mid, r, size, ink: [] })?.anchor, 'left', 'unimpeded name stands to the right');
+  // Ink across the right, left, top and bottom boxes, clear at the corners.
+  const wall = (x0, y0, x1, y1) => [[x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2]];
+  const ink = [wall(36, -30, 220, 30), wall(-220, -30, -36, 30), wall(-100, 36, 100, 70), wall(-100, -70, 100, -36)];
+  const corner = hallLabelAnchor({ text: 'Civic Center', mid, r, size, ink });
+  assert.ok(corner && corner.anchor.includes('-'), `four sides blocked: a corner wins, got ${corner?.anchor}`);
+  const ring = [];
+  for (let a = 0; a < 8; a++) { const t = a * Math.PI / 4; ring.push([[Math.cos(t) * 90, Math.sin(t) * 90], [Math.cos(t) * 200, Math.sin(t) * 200]]); }
+  assert.equal(hallLabelAnchor({ text: 'Civic Center', mid, r, size, ink: ring }), null, 'no clear side: no anchor, variable fallback keeps the name');
 });

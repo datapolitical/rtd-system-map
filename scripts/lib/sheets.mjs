@@ -5273,6 +5273,60 @@ function airportPlaneMarks(lines, airport, stops, sheet) {
   return kept;
 }
 
+
+/** The side a hall's name can stand on, chosen once at build time (#331, #158).
+ * Tries the eight anchors around the hall's reach `r` (the page's radial offset is
+ * `r/size + 0.5` ems, so the anchor point sits `r + size/2` out), wraps the name at
+ * nine ems as the page does, and scores each candidate box against the bus/rail ink
+ * already drawn. Returns the clearest anchor (ties keep the reader's order, right
+ * first), or null when no side is clear — then the feature carries no anchor and the
+ * page keeps today's variable choice, so a name is never lost by the bake alone and
+ * a name boxed in on four sides (Civic Center at z16) can still stand at a corner. */
+export function hallLabelAnchor({ text, mid, r, size, ink = [] }) {
+  const rows = [''];
+  for (const word of String(text).split(/\s+/).filter(Boolean)) {
+    const candidate = `${rows.at(-1)} ${word}`.trim();
+    if (rows.at(-1) && textWidth(candidate, 'Overpass SemiBold', size) > 9 * size) rows.push(word);
+    else rows[rows.length - 1] = candidate;
+  }
+  const w = Math.max(...rows.map((row) => textWidth(row, 'Overpass SemiBold', size)));
+  const h = rows.length * size * 1.12;
+  const reach = r + size / 2;
+  const DIRS = {
+    left: [1, 0], right: [-1, 0], top: [0, 1], bottom: [0, -1],
+    'top-left': [Math.SQRT1_2, Math.SQRT1_2], 'top-right': [-Math.SQRT1_2, Math.SQRT1_2],
+    'bottom-left': [Math.SQRT1_2, -Math.SQRT1_2], 'bottom-right': [-Math.SQRT1_2, -Math.SQRT1_2],
+  };
+  // Ink near enough to matter: segments with an endpoint inside the widest reach.
+  const span = reach + Math.max(w, h);
+  const near = [];
+  for (const path of ink) for (let i = 1; i < path.length; i++) {
+    const [a, b] = [path[i - 1], path[i]];
+    if (Math.abs(a[0] - mid[0]) <= span && Math.abs(a[1] - mid[1]) <= span) near.push([a, b]);
+    else if (Math.abs(b[0] - mid[0]) <= span && Math.abs(b[1] - mid[1]) <= span) near.push([a, b]);
+  }
+  const segHitsBox = ([a, b], box) => {
+    const steps = Math.max(1, Math.ceil(dist(a, b) / 3));
+    for (let i = 0; i <= steps; i++) {
+      const x = a[0] + (b[0] - a[0]) * i / steps, y = a[1] + (b[1] - a[1]) * i / steps;
+      if (x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3]) return true;
+    }
+    return false;
+  };
+  let best = null;
+  for (const [anchor, [dx, dy]] of Object.entries(DIRS)) {
+    const px = mid[0] + dx * reach, py = mid[1] + dy * reach;
+    const x0 = anchor.includes('left') && !anchor.includes('top') && !anchor.includes('bottom') ? px
+      : /left$/.test(anchor) ? px : /right$/.test(anchor) ? px - w : px - w / 2;
+    const y0 = /^top/.test(anchor) ? py : /^bottom/.test(anchor) ? py - h : py - h / 2;
+    const box = [x0, y0, x0 + w, y0 + h];
+    const hits = near.filter((seg) => segHitsBox(seg, box)).length;
+    if (!best || hits < best.hits) best = { anchor, hits, box, w, h };
+    if (hits === 0 && anchor === 'left') break;
+  }
+  return best?.hits === 0 ? best : null;
+}
+
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
@@ -5348,7 +5402,10 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       const xs = h.ring.map((p) => p[0]), ys = h.ring.map((p) => p[1]);
       const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
       const r = Math.round(Math.max(...h.ring.map((p) => Math.max(Math.abs(p[0] - mid[0]), Math.abs(p[1] - mid[1])))) * 10) / 10;
-      features.push(feature({ kind: 'hall-label', text: h.name.replace(/ Station$/, ''), r }, { type: 'Point', coordinates: back(mid) }));
+      const hallText = h.name.replace(/ Station$/, '');
+      const baked = hallLabelAnchor({ text: hallText, mid, r, size: SIZES.name[sheet.id] - 2,
+        ink: [...bus.map((st) => st.path), ...lines.flatMap((l) => l.paths ?? [])] });
+      features.push(feature({ kind: 'hall-label', text: hallText, r, ...(baked ? { anchor: baked.anchor } : {}) }, { type: 'Point', coordinates: back(mid) }));
     }
   }
   // RTD's stop groups: where a street's stops carry a letter, a table says which routes stop at
