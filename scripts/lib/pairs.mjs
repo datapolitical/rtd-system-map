@@ -93,7 +93,7 @@ export function sideLines(pieces, alone = []) {
     }
     const [dx, dy] = [path.at(-1)[0] - path[0][0], path.at(-1)[1] - path[0][1]];
     if (dx + dy / 2 < 0) path.reverse();
-    return { path, acls: first.acls, xcls: first.xcls, routes: [...routes] };
+    return { path, acls: first.acls, xcls: first.xcls, ae: first.ae, as: first.as, au: first.au, xe: first.xe, xs: first.xs, xu: first.xu, ne: first.ne, ns: first.ns, nu: first.nu, routes: [...routes] };
   };
   const runs = [];
   // From the open ends first, then whatever is left, which runs in a ring.

@@ -10,6 +10,7 @@ import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../ro
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels, letteringScale } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
+import { MAP_TIMES, isMapTime, timeLabel, timeName } from './times.js';
 
 installLanguage();
 
@@ -111,9 +112,12 @@ const onMap = ([lon, lat]) => {
   const [[w, s], [e, n]] = roomy();
   return lon >= w && lon <= e && lat >= s && lat <= n;
 };
-const { readView, writeView, withMode, drawsRoute, renamedRoutes } = await addressReady;
+const { readView, writeView, withMode, withTime, drawsRoute, renamedRoutes } = await addressReady;
 const view = readView(location.hash);
 const asked = view?.center && !onMap(view.center) ? null : view;
+// The time the lines are drawn for (#11): the address's, or weekday daytime. The reader
+// picks another in the Key; the map never switches to the current time on its own.
+let chosenTime = isMapTime(asked?.time) ? asked.time : 'weekday';
 const clampZoom = (z) => Math.max(LOWEST, Math.min(HIGHEST, z));
 const start = clampZoom(asked?.zoom ?? OPENING_ZOOM);
 const initialDrawing = drawingAt(start);
@@ -296,6 +300,8 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
+// The chosen time (#11) once the style is in: MapLibre will not take global state before it.
+map.once('load', () => map.setGlobalStateProperty('time', chosenTime));
 // A WebGL context lost mid-session is not the no-WebGL startup failure (#548): the
 // browser had WebGL, MapLibre tries to restore the context, and while it is gone
 // the reload advice shows in #map-error (startup.js). Restored, it hides again.
@@ -377,7 +383,7 @@ function changeTheme(next) {
   document.querySelector('meta[name="theme-color"]').content = PALETTES[next].ground;
   themeButtonState();
   reveal();
-  map.once('styledata', () => { setPick(picked); liveView?.styleChanged(); locateView?.styleChanged(); });
+  map.once('styledata', () => { setPick(picked); map.setGlobalStateProperty('time', chosenTime); liveView?.styleChanged(); locateView?.styleChanged(); });
   map.setStyle(mapStyle(next));
 }
 themeButtonState();
@@ -1548,7 +1554,66 @@ function buildKeyPanel() {
     theme: theme(), drawingId: activeDrawing().id, colors, rail: meta.rail ?? [],
     groupLetters: groupList(stopGroups[0]?.rows ?? '').map((r) => r.letter),
     extras: meta.extras ?? [],
+    time: chosenTime,
   }));
+  updateTimeUI();
+  // The measured hours the chooser names come from the directory (readDirectory below);
+  // once they are in, the words gain them.
+  readDirectory().then(() => updateTimeUI()).catch(() => {});
+}
+// --- The Key's time chooser (#11) ---------------------------------------------------
+// Under the panel's title: one time named, four picks. Picking redraws the lines for
+// that time (the style's `time` global state) and writes the choice in the address.
+// Live replaces the chosen time while it is on (the chooser sleeps), and turning Live
+// off brings the chosen time back: its restyle captures and restores these paints.
+const keyTimes = document.querySelector('#key-times');
+const keyTimeNow = document.querySelector('#key-time-now');
+function updateTimeUI() {
+  if (!keyTimes) return;
+  const windows = { midday: timeWindows.midday ?? (meta.window ? [meta.window.from, meta.window.to] : undefined), eve: timeWindows.eve };
+  if (keyTimeNow) keyTimeNow.textContent = mode === 'live' || mode === 'go'
+    ? 'Live, next 90 minutes'
+    : `Showing ${timeLabel(chosenTime, windows)}`;
+  if (!keyTimes.children.length) {
+    for (const t of MAP_TIMES) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.time = t;
+      button.textContent = timeName(t);
+      // Like the Key button above: a touch acts as the finger lifts, and a click it may
+      // still make is not counted again.
+      let tappedAt = -Infinity;
+      button.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'mouse' || !e.isPrimary) return;
+        const box = button.getBoundingClientRect();
+        if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return;
+        tappedAt = performance.now();
+        setChosenTime(t);
+      });
+      button.addEventListener('click', (e) => {
+        if (e.detail && performance.now() - tappedAt < 800) return;
+        setChosenTime(t);
+      });
+      keyTimes.append(button);
+    }
+  }
+  const asleep = mode !== 'network';
+  for (const button of keyTimes.children) {
+    button.setAttribute('aria-pressed', String(button.dataset.time === chosenTime));
+    button.disabled = asleep;
+    button.setAttribute('aria-label', `Show ${timeLabel(button.dataset.time, windows)}`);
+  }
+}
+function setChosenTime(t) {
+  if (!isMapTime(t) || t === chosenTime) { updateTimeUI(); return; }
+  chosenTime = t;
+  map.setGlobalStateProperty('time', t);
+  // The address's time part only (like writeMode below): a time tap never rewrites the centre.
+  const next = withTime(location.hash || opening, t);
+  if (next !== location.hash) history.replaceState(history.state, '', next);
+  updateTimeUI();
+  if (keyOpen) buildKeyPanel();
+  readDirectory().then(() => { updateTimeUI(); say(`Showing ${timeLabel(t, { midday: timeWindows.midday ?? (meta.window ? [meta.window.from, meta.window.to] : undefined), eve: timeWindows.eve })}`); }).catch(() => say(`Showing ${timeName(t)}`));
 }
 function setKeyOpen(on, { focus = true } = {}) {
   if (!keyToggle || !keyPanel) return;
@@ -1665,6 +1730,7 @@ listButton?.addEventListener('click', showList);
 // loading picture is fetched early only for an address without one (index.html).
 const opening = writeView({ zoom: OPENING_ZOOM, center: home });
 let mode = 'network'; // the map's mode (#400): Network, Live or Go; the address carries it, never Go's rider position
+updateTimeUI(); // the Key's time chooser (#11), asleep only while Live or Go is on
 function remember(e) {
   if (e?.locate) return; // S3 privacy: a locate-driven move never reaches the address/share link
   const centreNow = map.getCenter().toArray();
@@ -1673,7 +1739,7 @@ function remember(e) {
   // sits on the blue dot must not write that centre. Pan away and the chosen
   // view is written normally again.
   if (own && Math.abs(centreNow[0] - own[0]) < 1e-4 && Math.abs(centreNow[1] - own[1]) < 1e-4) return;
-  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked, mode });
+  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked, mode, time: chosenTime });
   if (hash === location.hash || (!location.hash && hash === opening)) return;
   history.replaceState(history.state, '', hash);
 }
@@ -1692,6 +1758,7 @@ addEventListener('hashchange', (event) => {
   selectedAt = null;
   map.jumpTo({ zoom: clampZoom(v.zoom), ...(v.center ? { center: v.center } : {}) });
   applyAddressPick(v.pick);
+  if (v.time && v.time !== chosenTime) setChosenTime(v.time);
   if (v.mode !== mode) setMode(v.mode, { ask: false });
 });
 // A picked route in the address opens its card too, as a tap on it would: closing the card
@@ -1759,6 +1826,7 @@ async function setMode(next, { ask = true } = {}) {
     }
   }
   writeMode();
+  updateTimeUI();
   placeKey();
 }
 liveButton.addEventListener('click', () => setMode('live'));

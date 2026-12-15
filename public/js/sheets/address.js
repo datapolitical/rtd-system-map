@@ -1,10 +1,14 @@
 // The page's address is its share link (DESIGN.md, "Five sheets", "The address is the link"):
 // `#zoom/lat/lon`, MapLibre's own form, which the page has always read, and a picked route after
 // it: `#14/39.74230/-104.99210/bus/15L`. Pure, so the tests can read it (test/sheets-address.test.mjs).
+import { MAP_TIMES } from './times.js';
 
 const MODES = ['bus', 'rail'];
 /** The map's modes (#400): the share link carries the mode, `?mode=live` after the view; Network is the plain address. */
 export const MAP_MODES = ['network', 'live', 'go'];
+/** The times the map can show (#11): the share link carries the chosen one after the view,
+ * `?time=sunday` beside any mode; weekday daytime is the plain address, as Network is. */
+export const MAP_TIME_LIST = MAP_TIMES;
 // A route's name as RTD's data gives it: "15L", "FF1", "A". Anything else in an address is ignored.
 const ROUTE = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,15}$/;
 
@@ -16,8 +20,11 @@ const ROUTE = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,15}$/;
 export function readView(hash) {
   const [path, query = ''] = String(hash ?? '').replace(/^#/, '').split('?');
   const parts = path.split('/');
-  const asked = new URLSearchParams(query).get('mode');
-  const mode = MAP_MODES.includes(asked) ? asked : 'network';
+  const asked = new URLSearchParams(query);
+  const modeAsked = asked.get('mode');
+  const mode = MAP_MODES.includes(modeAsked) ? modeAsked : 'network';
+  const timeAsked = asked.get('time');
+  const time = MAP_TIMES.includes(timeAsked) ? timeAsked : 'weekday';
   const num = (s) => (/^-?\d+(\.\d+)?$/.test(s ?? '') ? Number(s) : NaN);
   const zoom = num(parts[0]);
   if (!Number.isFinite(zoom) || zoom < 0 || zoom > 24) return null;
@@ -26,23 +33,52 @@ export function readView(hash) {
   let route = null;
   try { route = parts[4] === undefined ? null : decodeURIComponent(parts[4]); } catch { /* a broken escape: no pick */ }
   const pick = center && MODES.includes(parts[3]) && ROUTE.test(route ?? '') ? { mode: parts[3], route } : null;
-  return { zoom, center, pick, mode };
+  return { zoom, center, pick, mode, time };
 }
 
 /** The address for a view: its zoom, its centre to about half a pixel, and the picked route. */
-export function writeView({ zoom, center: [lon, lat], pick, mode = 'network' }) {
+export function writeView({ zoom, center: [lon, lat], pick, mode = 'network', time = 'weekday' }) {
   // MapLibre's own rule for how many decimals hold a centre to half a pixel at a zoom.
   const places = Math.max(0, Math.ceil((zoom * Math.LN2 + Math.log(512 / 360 / 0.5)) / Math.LN10));
   const z = Math.round(zoom * 100) / 100;
   const at = `#${z}/${lat.toFixed(places)}/${lon.toFixed(places)}`;
   const view = pick && MODES.includes(pick.mode) && ROUTE.test(pick.route) ? `${at}/${pick.mode}/${encodeURIComponent(pick.route)}` : at;
-  return mode === 'live' || mode === 'go' ? `${view}?mode=${mode}` : view;
+  const query = new URLSearchParams();
+  if (mode === 'live' || mode === 'go') query.set('mode', mode);
+  if (MAP_TIMES.includes(time) && time !== 'weekday') query.set('time', time);
+  const q = query.toString();
+  return q ? `${view}?${q}` : view;
 }
 
-/** An address with its mode changed, the view in it left as it is (a mode change never rewrites the centre). */
+/** An address with one query part changed and the other left as it is (a mode or time change
+ * never rewrites the centre): `?mode=live&time=sunday`, either part dropped by asking for the
+ * plain one (Network, weekday daytime). */
+function withQuery(hash, key, value) {
+  const [path, query = ''] = String(hash ?? '').split('?');
+  const asked = new URLSearchParams(query);
+  const modeAsked = asked.get('mode');
+  const timeAsked = asked.get('time');
+  const next = {
+    mode: key === 'mode' ? value : (modeAsked === 'live' || modeAsked === 'go' ? modeAsked : null),
+    time: key === 'time' ? value : (MAP_TIMES.includes(timeAsked) && timeAsked !== 'weekday' ? timeAsked : null),
+  };
+  const params = new URLSearchParams();
+  if (next.mode) params.set('mode', next.mode);
+  if (next.time) params.set('time', next.time);
+  const q = params.toString();
+  return q ? `${path || '#'}?${q}` : path;
+}
+
+/** An address with its mode changed, the view and chosen time in it left as they are. */
 export function withMode(hash, mode) {
-  const [path] = String(hash ?? '').split('?');
-  return mode === 'live' || mode === 'go' ? `${path || '#'}?mode=${mode}` : path;
+  return withQuery(hash, 'mode', mode === 'live' || mode === 'go' ? mode : null);
+}
+
+/** An address with its chosen time changed, the view and mode in it left as they are. An
+ * unknown time changes nothing. */
+export function withTime(hash, time) {
+  if (!MAP_TIMES.includes(time)) return String(hash ?? '');
+  return withQuery(hash, 'time', time === 'weekday' ? null : time);
 }
 
 /**

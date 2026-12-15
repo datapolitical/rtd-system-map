@@ -31,7 +31,7 @@
 //    and each stretch is measured at its most typical cell. Every bit of the
 //    drawn line is in exactly one stretch.
 
-import { clock, daySummary, directionSummary, MIDDAY, readCsv, shapePoints, tierOf } from './gtfs.mjs';
+import { clock, daySummary, directionSummary, headwayIn, MIDDAY, readCsv, shapePoints, tierOf, WINDOWS, windowSummary } from './gtfs.mjs';
 
 // Cell length along the drawn line.
 const STEP = 50;
@@ -386,11 +386,20 @@ function splitRoute(p, parts, routePatterns, { shapes, stops, project, kinds }) 
     // All its numbers come from that one place, so they agree with each
     // other: a junction where the route's other trips pass doesn't count.
     const day = Object.fromEntries(kinds.map((kind) => [kind, ref ? measure(ref, kind) : null]));
+    // Each other time's tier beside its headway (#11): Saturday and Sunday are midday
+    // measures on their own kinds of day; the evening is the weekday eve window. A time
+    // with no departure in its window has no service then, whatever runs earlier.
+    const eve = day.weekday?.eve ?? { headway: null, departures: 0 };
+    const eveTier = eve.departures ? tierOf({ trips: day.weekday.trips, headway: eve.headway, middayDepartures: eve.departures, morning: false, evening: true }) : 'none';
     const values = {
       tier: t,
       wk: day.weekday?.headway ?? null,
       sa: day.saturday?.headway ?? null,
       su: day.sunday?.headway ?? null,
+      wk_eve: eve.headway,
+      eve_tier: eveTier,
+      sa_tier: day.saturday ? tierOf(day.saturday) : 'none',
+      su_tier: day.sunday ? tierOf(day.sunday) : 'none',
       wk_trips: day.weekday?.trips ?? 0,
       sa_trips: day.saturday?.trips ?? 0,
       su_trips: day.sunday?.trips ?? 0,
@@ -402,10 +411,19 @@ function splitRoute(p, parts, routePatterns, { shapes, stops, project, kinds }) 
   stretches.sort((a, b) => b.length - a.length);
   // Each cell as the street map needs it (scripts/lib/streets.mjs): where it
   // is, which way the drawn line runs there, the tier it ended in, and the
-  // weekday departures in the window each way along the line.
+  // departures in each measuring window each way along the line (#11): weekday
+  // midday and evening, Saturday and Sunday midday.
   const loads = cells.map((c) => {
-    const day = c.on.length ? measure(c, 'weekday') : { with: [], against: [] };
-    return { at: c.mid, dir: c.dir, tier: tier[c.id], with: day.with, against: day.against };
+    const day = c.on.length ? measure(c, 'weekday') : null;
+    const sat = c.on.length ? measure(c, 'saturday') : null;
+    const sun = c.on.length ? measure(c, 'sunday') : null;
+    return {
+      at: c.mid, dir: c.dir, tier: tier[c.id],
+      with: day?.with ?? [], against: day?.against ?? [],
+      eveWith: day?.eveWith ?? [], eveAgainst: day?.eveAgainst ?? [],
+      saWith: sat?.with ?? [], saAgainst: sat?.against ?? [],
+      suWith: sun?.with ?? [], suAgainst: sun?.against ?? [],
+    };
   });
   return { stretches, uncovered, loads };
 }
@@ -441,10 +459,14 @@ function cellDay(cell, kind, route) {
   return { ...day, tier, edge };
 }
 
-// The trips that pass a cell's middle on one kind of day, per direction.
+// The trips that pass a cell's middle on one kind of day, per direction. The sense
+// lists are departures in each measuring window (#11): midday (9am-3pm, every kind of
+// day) and, on weekdays, the evening window (7-10pm, WINDOWS.eve) the secondary
+// other-times views measure in, so the street graph can add a street up at each time.
 function measure(cell, kind) {
   const byDir = new Map();
   const bySense = { with: [], against: [] };
+  const byEve = { with: [], against: [] };
   let trips = 0;
   for (const [pattern, s, sense] of cell.on) {
     const { pos } = pattern;
@@ -465,17 +487,25 @@ function measure(cell, kind) {
       if (!Number.isFinite(t)) continue;
       trips++;
       (byDir.get(trip.dir) ?? byDir.set(trip.dir, []).get(trip.dir)).push(t);
-      if (t >= MIDDAY[0] && t < MIDDAY[1]) bySense[sense < 0 ? 'against' : 'with'].push(Math.round(t));
+      const way = sense < 0 ? 'against' : 'with';
+      if (t >= MIDDAY[0] && t < MIDDAY[1]) bySense[way].push(Math.round(t));
+      if (kind === 'weekday' && t >= WINDOWS.eve[0] && t < WINDOWS.eve[1]) byEve[way].push(Math.round(t));
     }
   }
-  if (!trips) return { trips: 0, firstSeconds: null, lastSeconds: null, with: [], against: [] };
+  if (!trips) return { trips: 0, firstSeconds: null, lastSeconds: null, with: [], against: [], eveWith: [], eveAgainst: [], eve: { headway: null, departures: 0 } };
   const dirs = [...byDir.values()].map(directionSummary);
+  // The evening window's service, measured as midday is: the less frequent direction
+  // sets it (windowSummary), each direction at this cell.
+  const eve = windowSummary([...byDir.values()].map((times) => headwayIn(times, WINDOWS.eve)));
   return {
     ...daySummary(dirs, trips),
     // Departure times (seconds) in the window past this cell, each way along
     // the drawn line, for the street map to add up across routes.
     with: bySense.with.sort((a, b) => a - b),
     against: bySense.against.sort((a, b) => a - b),
+    eveWith: byEve.with.sort((a, b) => a - b),
+    eveAgainst: byEve.against.sort((a, b) => a - b),
+    eve,
     firstSeconds: Math.min(...dirs.map((d) => d.first)),
     lastSeconds: Math.max(...dirs.map((d) => d.last)),
   };
