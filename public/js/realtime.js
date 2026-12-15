@@ -156,6 +156,15 @@ export function watchList(text) {
   return [...new Set(asked.filter((id) => typeof id === 'string' && STOP_ID.test(id)))].slice(0, WATCH_MOST);
 }
 
+/** Whether a card's page also asked for alerts (`{"watch": [...], "alerts": true}`, #13): a route card has no stops to watch. */
+export function wantsAlerts(text) {
+  try { return JSON.parse(text)?.alerts === true; } catch { return false; }
+}
+
+// Panel alerts are sent only while the relay fetched the Alerts feed lately (twice the
+// minute cadence): a card-only relay that stops fetching must not keep showing old alerts.
+export const ALERTS_FRESH_MS = ALERTS_EVERY_MS * 2;
+
 /**
  * Every stop's predictions, from a decoded TripUpdate feed: `{ at, byStop }`, `at` the feed's
  * own time (seconds) and `byStop` a Map of stop id -> `{ times: [[trip, time, route]], skipped: [trip] }`.
@@ -185,16 +194,24 @@ export function predictionsByStop(feed) {
 /**
  * What a watching page is sent: its own stops' predictions and nothing else. `index` is
  * predictionsByStop's result, or null when the feed could not be read, which the page is told
- * (`problem`) so it shows the timetable and says so.
+ * (`problem`) so it shows the timetable. `alertsState` (`{ list, alertsAt }`, the relay's stored
+ * alerts and when it fetched them), when given and fresh, rides along for the panels (#13):
+ * alerts are never sent stale, and a page that asked for no stops (a route card) gets no
+ * `problem` for a feed it never wanted.
  */
-export function stopsMessage(index, stops, now) {
-  if (!index) return { v: SCHEMA, kind: 'stops', at: now, problem: true };
+export function stopsMessage(index, stops, now, alertsState = null) {
+  const alerts = alertsState && Array.isArray(alertsState.list) && now - (alertsState.alertsAt ?? 0) <= ALERTS_FRESH_MS
+    ? { alerts: alertsState.list, alertsAt: alertsState.alertsAt } : {};
+  if (!index) {
+    if (!stops?.length) return { v: SCHEMA, kind: 'stops', at: now, stops: {}, ...alerts };
+    return { v: SCHEMA, kind: 'stops', at: now, problem: true, ...alerts };
+  }
   const out = {};
   for (const id of stops) {
     const s = index.byStop.get(id);
     if (s && (s.times.length || s.skipped.length)) out[id] = { times: s.times, ...(s.skipped.length ? { skipped: s.skipped } : {}) };
   }
-  return { v: SCHEMA, kind: 'stops', at: now, feed: index.at, stops: out };
+  return { v: SCHEMA, kind: 'stops', at: now, feed: index.at, stops: out, ...alerts };
 }
 
 /** The full state, sent on connect and periodically (#544). */

@@ -10,7 +10,7 @@
 //   npx wrangler deploy --config live/wrangler.toml
 
 import { DurableObject } from 'cloudflare:workers';
-import { POLL_MS, VEHICLE_POLL_MS, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList } from '../../public/js/realtime.js';
+import { ALERTS_EVERY_MS, POLL_MS, VEHICLE_POLL_MS, alertsFrom, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList, wantsAlerts } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
 import { chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
@@ -104,8 +104,13 @@ export class LiveRoom extends DurableObject {
   }
 
   // The stops each card's page is watching, kept on its socket so it survives hibernation.
+  // A route card watches no stops but asks for alerts (`alerts`, #13): it counts too, so the
+  // alarm keeps running for it and polling does not stop under an open panel.
   watching() {
-    return this.ctx.getWebSockets('card').map((socket) => ({ socket, stops: socket.deserializeAttachment()?.stops ?? [] })).filter((w) => w.stops.length);
+    return this.ctx.getWebSockets('card').map((socket) => {
+      const att = socket.deserializeAttachment() ?? {};
+      return { socket, stops: att.stops ?? [], alerts: att.alerts === true };
+    }).filter((w) => w.stops.length || w.alerts);
   }
 
   // RTD's trip updates, read at most once a poll and only while a card is watching. Null when
@@ -124,15 +129,34 @@ export class LiveRoom extends DurableObject {
 
   async sendPredictions(watchers) {
     if (!watchers.length) return;
-    const index = await this.predictions();
+    // TripUpdate is read only while some card watches a stop: an alerts-only card (a route
+    // panel, #13) must not make the relay fetch a feed nothing there uses.
+    const index = watchers.some((w) => w.stops.length) ? await this.predictions() : null;
+    const state = await this.state();
+    const alertsState = { list: state.alerts?.list ?? null, alertsAt: state.alertsAt ?? 0 };
     const now = Date.now();
     for (const { socket, stops } of watchers) {
       try {
-        socket.send(JSON.stringify(stopsMessage(index, stops, now)));
+        socket.send(JSON.stringify(stopsMessage(index, stops, now, alertsState)));
       } catch {
         /* gone: its close handler tidies up */
       }
     }
+  }
+
+  // Card-only polling (#13): panels show alerts with Live off, so while a card watches the
+  // relay keeps the stored alerts fresh on the same minute cadence as a viewer cycle would.
+  // Vehicles are untouched (they are asked for only while someone has Live on), and a feed
+  // that cannot be read leaves the last fetch in place, which stopsMessage then withholds
+  // as stale. `seq` does not move: viewers pick an alerts-only change up at their next
+  // alerts fetch, a minute-scale lag the map marks already tolerate.
+  async refreshAlertsOnly() {
+    const state = await this.state();
+    if (Date.now() - (state.alertsAt ?? 0) < ALERTS_EVERY_MS) return;
+    try {
+      const alerts = alertsFrom(decodeFeed(await this.fetchFeed('Alerts.pb')), Math.floor(Date.now() / 1000));
+      await this.ctx.storage.put(STATE_KEY, { ...state, alerts, alertsAt: Date.now() });
+    } catch { /* yesterday's alerts stay withheld as stale; panels show none */ }
   }
 
   async alarm() {
@@ -140,6 +164,7 @@ export class LiveRoom extends DurableObject {
     const viewers = this.ctx.getWebSockets('viewer');
     const watchers = this.watching();
     if (!viewers.length && !watchers.length) return;
+    if (!viewers.length) await this.refreshAlertsOnly();
     await this.sendPredictions(watchers);
     if (!viewers.length) {
       await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
@@ -246,15 +271,17 @@ export class LiveRoom extends DurableObject {
     return new Uint8Array(await res.arrayBuffer());
   }
 
-  // A card's page says which stops it is showing; an empty list means its card closed. It is
+  // A card's page says which stops it is showing (and, for a route card, `alerts: true`
+  // with no stops, #13); an empty list with no alerts means its card closed. It is
   // answered at once, and polling is made sure of. Anything else anyone sends is ignored.
   async webSocketMessage(socket, text) {
     if (typeof text !== 'string' || text.length > 2048 || !this.ctx.getTags(socket).includes('card')) return;
     const stops = watchList(text);
     if (!stops) return;
-    socket.serializeAttachment({ stops });
-    if (!stops.length) return;
-    await this.sendPredictions([{ socket, stops }]);
+    const alerts = wantsAlerts(text);
+    socket.serializeAttachment({ stops, ...(alerts ? { alerts: true } : {}) });
+    if (!stops.length && !alerts) return;
+    await this.sendPredictions([{ socket, stops, alerts }]);
     if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
   }
 

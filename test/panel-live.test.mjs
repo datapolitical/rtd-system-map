@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { departureTables } from '../scripts/lib/departures.mjs';
 import { upcoming, chunkOf, departuresHtml, departuresSaid, timeText, departureSource } from '../public/js/panel/departures.js';
-import { received, fresh, liveFor, watcher, QUIET_MS } from '../public/js/panel/live.js';
-import { PREDICTIONS_STALE_S, stopsMessage, predictionsByStop } from '../public/js/realtime.js';
+import { received, fresh, alertsFresh, liveFor, watcher, QUIET_MS, ALERT_FRESH_MS } from '../public/js/panel/live.js';
+import { PREDICTIONS_STALE_S, stopsMessage, predictionsByStop, wantsAlerts, ALERTS_FRESH_MS } from '../public/js/realtime.js';
 
 const csv = (rows) => rows.map((r) => r.join(',')).join('\n');
 // Route 9 leaves A St at 8:00, 8:30 and 9:00 (trips 1001, 1002, 1003), and the 9L at 8:15 (1004).
@@ -210,4 +210,74 @@ test('the live module reads nothing of the sheets', () => {
   assert.doesNotMatch(code, /sheet|step/i);
   assert.doesNotMatch(code, /maplibre|document\.|window\.|\.getLayer/);
   for (const [, from] of code.matchAll(/from\s+['"]([^'"]+)['"]/g)) assert.equal(from, '../realtime.js');
+});
+
+// --- Alerts in panels (#13) ---------------------------------------------------------------
+
+test('a live time keeps its scheduled minutes and its trip, for a vehicle\'s lateness', () => {
+  const u = upcoming([record], index, now, { live: live({ times: [['1001', at(8, 4), '9']] }) });
+  const soon = u.rows[0].times[0];
+  assert.equal(soon.live, true);
+  assert.equal(soon.scheduled, 8 * 60, 'the timetable minutes it replaces');
+  assert.equal(soon.trip, '1001');
+  const sched = upcoming([record], index, now).rows[0].times[0];
+  assert.equal(sched.live, false);
+  assert.equal(sched.scheduled, sched.minutes);
+  assert.equal(sched.trip, null, 'no trips file read, no trip claimed');
+});
+
+test('alerts ride a stops message only while the relay\'s fetch is fresh', () => {
+  const idx = predictionsByStop({ header: { timestamp: 500 }, entities: [] });
+  const list = [{ id: 'a', header: 'H' }];
+  const freshAlerts = { list, alertsAt: 9000 };
+  assert.deepEqual(stopsMessage(idx, [], 9000 + ALERTS_FRESH_MS, freshAlerts).alerts, list);
+  assert.equal(stopsMessage(idx, [], 9000 + ALERTS_FRESH_MS + 1, freshAlerts).alerts, undefined, 'a stale fetch is not sent');
+  assert.equal(stopsMessage(idx, [], 9000).alerts, undefined, 'none given, none sent');
+  assert.equal(stopsMessage(idx, [], ALERTS_FRESH_MS + 1, { list, alertsAt: 0 }).alerts, undefined);
+  const problem = stopsMessage(null, ['100'], 9000, freshAlerts);
+  assert.equal(problem.problem, true, 'predictions still fail honestly');
+  assert.deepEqual(problem.alerts, list, 'alerts are unaffected by the TripUpdate feed');
+  const alertsOnly = stopsMessage(null, [], 9000, freshAlerts);
+  assert.equal(alertsOnly.problem, undefined, 'a route card asked for no predictions to fail');
+  assert.deepEqual(alertsOnly.alerts, list);
+  assert.equal(wantsAlerts('{"watch":[],"alerts":true}'), true);
+  assert.equal(wantsAlerts('{"watch":["100"]}'), false);
+  assert.equal(wantsAlerts('nonsense'), false);
+});
+
+test('received keeps alerts only when the relay sent them, and freshness is by arrival', () => {
+  const sent = JSON.stringify({ v: 2, kind: 'stops', at: 9000, feed: 500, stops: {}, alerts: [{ id: 'a' }], alertsAt: 8000 });
+  const got = received(sent, 9100);
+  assert.deepEqual(got.alerts, [{ id: 'a' }]);
+  assert.equal(got.alertsAt, 8000);
+  assert.equal(received('{"v":2,"kind":"stops","at":1,"problem":true}', 5).alerts, undefined);
+  const state = { alerts: [{ id: 'a' }], alertsGotAt: 9100 };
+  assert.equal(alertsFresh(state, 9100 + ALERT_FRESH_MS), true);
+  assert.equal(alertsFresh(state, 9100 + ALERT_FRESH_MS + 1), false);
+  assert.equal(alertsFresh(null, 9100), false);
+  assert.equal(alertsFresh({ alerts: [] }, 9100), false, 'never arrived, never fresh');
+});
+
+test('the connection can ask for alerts alone, and keeps them across a stop change', () => {
+  const { Socket, made } = sockets();
+  const w = watcher('wss://x.test/live/stream?for=card', { Socket, clock: () => 777 });
+  w.watch([], { alerts: true });
+  assert.equal(made.length, 1, 'alerts alone still opens the connection');
+  made[0].open();
+  assert.deepEqual(made[0].sent, [{ watch: [], alerts: true }]);
+  made[0].say({ v: 2, kind: 'stops', at: 1, stops: {}, alerts: [{ id: 'a', header: 'H' }], alertsAt: 1 });
+  assert.deepEqual(w.state().alerts, [{ id: 'a', header: 'H' }]);
+  assert.equal(w.state().alertsGotAt, 777);
+  // A stop card opens on the same connection: predictions are asked for, alerts kept.
+  w.watch(['100']);
+  assert.deepEqual(made[0].sent.at(-1), { watch: ['100'] });
+  assert.deepEqual(w.state().alerts, [{ id: 'a', header: 'H' }], 'one card\'s alerts are not dropped for the next card');
+  assert.equal(w.state().stops && Object.keys(w.state().stops).length, 0, 'the old predictions are dropped');
+  made[0].say({ v: 2, kind: 'stops', at: 2, feed: 5, stops: { 100: { times: [] } } });
+  assert.deepEqual(w.state().alerts, [{ id: 'a', header: 'H' }], 'kept across prediction-only answers');
+  assert.deepEqual(w.state().stops, { 100: { times: [] } });
+  // Letting go is still watch([]) with no alerts.
+  w.watch([]);
+  assert.deepEqual(made[0].sent.at(-1), { watch: [] });
+  assert.equal(made[0].readyState, 3);
 });

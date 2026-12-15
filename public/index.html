@@ -320,6 +320,8 @@
   #card.route .head .routes { flex: none; margin: 0; padding: 0; max-height: none; }
   #card.route .head b { padding-right: 0; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #card.route span { margin-top: 2px; font-size: 12px; }
+  /* A vehicle's line (#13) is the card's last line: keep it clear of the Key pill that sits over a short card's bottom-right corner. */
+  #card.route span.line { padding-right: 84px; }
   #card.route button.close { top: 5px; }
   /* The route panel (js/panel/route.js), folded under the card's two lines: a quiet row opens it. */
   #card.route button.more { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; width: calc(100% + 20px); min-height: 32px; margin: 6px -10px -7px; padding: 1px 10px 0;
@@ -384,6 +386,25 @@
   /* A hub's collapsed list is one row per line; it scrolls inside the card rather than covering the map. */
   #card.arrival .next { max-height: 42vh; overflow-y: auto; }
   #card.arrival .next span { font-size: 13px; }
+  /* Alerts in a panel (#13, js/panel/alerts.js): RTD's words where they apply, the live amber at the edge, calm text. */
+  #card .card-alerts { margin-top: 8px; }
+  #card .card-alerts ul { margin: 4px 0 0; padding: 0; list-style: none; max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; }
+  #card.route .card-alerts ul { max-height: 30vh; }
+  #card .card-alerts li { border-left: 3px solid var(--live); padding: 2px 0 2px 9px; margin-top: 7px; }
+  #card .card-alerts li:first-child { margin-top: 2px; }
+  #card .card-alerts b { display: block; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--ink); padding-right: 0; }
+  #card .card-alerts p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--note); white-space: pre-wrap; }
+  #card .card-alerts a.link { display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; font-size: 12.5px; color: var(--ink); text-decoration: underline; }
+  #card .card-alerts a.link svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #card .card-alerts a.link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #card .route-alerts[hidden], #card .route-vehicles[hidden] { display: none; }
+  #card .route-alerts { margin-top: 6px; }
+  /* Vehicles now on a route card (#13): one row a vehicle, each opening its card. */
+  #card .route-vehicles { margin-top: 6px; }
+  #card .route-vehicles ul { margin: 2px 0 0; padding: 0; list-style: none; }
+  #card .route-vehicles button.vehicle-row { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 36px; padding: 7px 0; cursor: pointer; touch-action: manipulation; font-size: 13px; line-height: 1.3; color: var(--ink); }
+  #card .route-vehicles button.vehicle-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  #card .route-vehicles .more-row { font-size: 12px; color: var(--note); padding: 2px 0 4px; }
   #card .next button.chip { all: unset; box-sizing: border-box; cursor: pointer; touch-action: manipulation; display: grid; place-items: center;
     min-width: 32px; height: 28px; padding: 0 6px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--rim); font-size: 12.5px; font-weight: 700; color: var(--ink); }
   #card .next button.chip.rail { min-width: 28px; width: 28px; padding: 0; box-shadow: none; }
