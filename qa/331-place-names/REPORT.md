@@ -69,3 +69,14 @@ recorded, bad side caught, style split). Captures: z10/z12 at Denver,
 Aurora and Boulder, light+dark, 390px, own build via mac-job —
 `shots-after/` in this folder, read by the implementer; expected to match
 today's placements exactly, since no tile carries `side` yet.
+
+Stage 2 (this slice, PR #772): real plan from `build:basenames` places 687
+names — 679 `center`, 8 on a side (EDWARDS/HOLCOMB bottom, NIWOT left,
+PARKER bottom-left, SUPERIOR top-right, CLIFTON top-left, MILLS/FORT
+THOMPSON top), 20 with no room dropped. `check:plan` passes. Bake-control
+(own build, mac-job 1338 and rerun 1344): 11/12 captures byte-identical
+bake off vs on in both runs; the one differing capture rotated between
+runs (union-z10-light, then union-z12-light; same 10-byte delta, pixel
+diff spread over the whole frame) — capture nondeterminism, not the bake:
+the renderer does not read baked `side` yet, and none of the 8 side towns
+is in the Denver/Aurora/Boulder views. CI test/recall/workers pass.
