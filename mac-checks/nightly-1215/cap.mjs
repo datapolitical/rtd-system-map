@@ -20,7 +20,13 @@ for (const theme of ['dark', 'light']) {
   await page.goto(`${base}/?theme=${theme}&qa=nightly1215&tiles=loose#9.3583/39.79534/-105.01159`);
   await page.waitForFunction(() => window.sheetsReady && window.sheetsAll && !window.sheetsMap.isMoving() && window.sheetsMap.isStyleLoaded() && window.sheetsMap.areTilesLoaded(), null, { timeout: 90000 });
   await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
-  await page.waitForTimeout(1800);
+  for (const wait of [1800, 5000, 10000]) {
+    await page.waitForTimeout(wait);
+    await page.screenshot({ path: `${out}/chip-wide-${theme}-${label}-w${wait}.png` });
+    const hit = await page.evaluate((st) => { const m = window.sheetsMap; const pt = m.project([st[1], st[0]]);
+      const out = {}; for (const id of ['letter-chip-0','station-0','name-0','letter-0']) { try { out[id] = m.queryRenderedFeatures(pt, { layers: [id], tolerance: 30 }).length; } catch (e) { out[id] = String(e.message); } } return out; }, STATION);
+    console.log(theme, 'after', wait, 'ms hit=', JSON.stringify(hit));
+  }
   await page.screenshot({ path: `${out}/chip-wide-${theme}-${label}.png` });
   const probe = await page.evaluate((st) => {
     const m = window.sheetsMap;

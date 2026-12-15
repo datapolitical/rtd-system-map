@@ -1,0 +1,550 @@
+[
+ {
+  "theme": "dark",
+  "probe": {
+   "zoom": 9.3583,
+   "center": [
+    39.79534,
+    -105.01159
+   ],
+   "pt": [
+    182.31892382414884,
+    593.5057959728033
+   ],
+   "layers": [
+    "station-0",
+    "station-divider-0",
+    "name-0",
+    "letter-0",
+    "letter-chip-0",
+    "station-1",
+    "station-divider-1",
+    "name-1",
+    "letter-1",
+    "letter-chip-1",
+    "station-1.5",
+    "station-divider-1.5",
+    "name-1.5",
+    "letter-1.5",
+    "letter-chip-1.5",
+    "station-2",
+    "station-divider-2",
+    "name-2",
+    "letter-2",
+    "letter-chip-2",
+    "station-2.5",
+    "station-divider-2.5",
+    "name-2.5",
+    "letter-2.5",
+    "letter-chip-2.5",
+    "station-3",
+    "station-divider-3",
+    "name-3",
+    "letter-3",
+    "letter-chip-3",
+    "station-3.5",
+    "station-divider-3.5",
+    "name-3.5",
+    "letter-3.5",
+    "letter-chip-3.5",
+    "stop-letter-4",
+    "pick-letter-4",
+    "station-4",
+    "station-divider-4",
+    "name-4",
+    "letter-4",
+    "letter-chip-4"
+   ],
+   "layerInfo": {
+    "station-0": {
+     "type": "symbol",
+     "minzoom": 0,
+     "maxzoom": 24
+    },
+    "station-divider-0": {
+     "type": "symbol",
+     "minzoom": 0,
+     "maxzoom": 24
+    },
+    "name-0": {
+     "type": "symbol",
+     "minzoom": 0,
+     "maxzoom": 24
+    },
+    "letter-0": {
+     "type": "symbol",
+     "minzoom": 0,
+     "maxzoom": 24
+    },
+    "letter-chip-0": {
+     "type": "symbol",
+     "minzoom": 0,
+     "maxzoom": 24
+    },
+    "station-1": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-1": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-1": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-1": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-1": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-1.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-1.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-1.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-1.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-1.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-2": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-2": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-2": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-2": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-2": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-2.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-2.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-2.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-2.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-2.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-3": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-3": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-3": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-3": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-3": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-3.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-3.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-3.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-3.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-3.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "stop-letter-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "pick-letter-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    }
+   },
+   "rendered": {},
+   "transit": 292,
+   "sourceLetters": []
+  },
+  "errors": []
+ },
+ {
+  "theme": "light",
+  "probe": {
+   "zoom": 9.3583,
+   "center": [
+    39.79534,
+    -105.01159
+   ],
+   "pt": [
+    182.31892382414884,
+    593.5057959728033
+   ],
+   "layers": [
+    "station-0",
+    "station-divider-0",
+    "name-0",
+    "letter-0",
+    "letter-chip-0",
+    "station-1",
+    "station-divider-1",
+    "name-1",
+    "letter-1",
+    "letter-chip-1",
+    "station-1.5",
+    "station-divider-1.5",
+    "name-1.5",
+    "letter-1.5",
+    "letter-chip-1.5",
+    "station-2",
+    "station-divider-2",
+    "name-2",
+    "letter-2",
+    "letter-chip-2",
+    "station-2.5",
+    "station-divider-2.5",
+    "name-2.5",
+    "letter-2.5",
+    "letter-chip-2.5",
+    "station-3",
+    "station-divider-3",
+    "name-3",
+    "letter-3",
+    "letter-chip-3",
+    "station-3.5",
+    "station-divider-3.5",
+    "name-3.5",
+    "letter-3.5",
+    "letter-chip-3.5",
+    "stop-letter-4",
+    "pick-letter-4",
+    "station-4",
+    "station-divider-4",
+    "name-4",
+    "letter-4",
+    "letter-chip-4"
+   ],
+   "layerInfo": {
+    "station-0": {
+     "type": "symbol",
+     "minzoom": 0,
+     "maxzoom": 24
+    },
+    "station-divider-0": {
+     "type": "symbol",
+     "minzoom": 0,
+     "maxzoom": 24
+    },
+    "name-0": {
+     "type": "symbol",
+     "minzoom": 0,
+     "maxzoom": 24
+    },
+    "letter-0": {
+     "type": "symbol",
+     "minzoom": 0,
+     "maxzoom": 24
+    },
+    "letter-chip-0": {
+     "type": "symbol",
+     "minzoom": 0,
+     "maxzoom": 24
+    },
+    "station-1": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-1": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-1": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-1": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-1": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-1.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-1.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-1.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-1.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-1.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-2": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-2": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-2": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-2": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-2": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-2.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-2.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-2.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-2.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-2.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-3": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-3": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-3": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-3": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-3": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-3.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-3.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-3.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-3.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-3.5": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "stop-letter-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "pick-letter-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "station-divider-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "name-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    },
+    "letter-chip-4": {
+     "type": "symbol",
+     "minzoom": 24,
+     "maxzoom": 24
+    }
+   },
+   "rendered": {},
+   "transit": 292,
+   "sourceLetters": []
+  },
+  "errors": []
+ }
+]
