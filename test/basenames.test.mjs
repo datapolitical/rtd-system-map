@@ -184,13 +184,6 @@ test('the common plan records one centre and side per place, cities and towns in
   assert.ok(checkPlan(bad).some((p) => /side sideways/.test(p)), 'a side the page cannot stand is caught');
 });
 
-test('the style consumes a planned side and falls back to variable anchors without one (#331)', () => {
-  const style = readFileSync(new URL('../public/js/sheets/style.js', import.meta.url), 'utf8');
-  assert.match(style, /place-\$\{n\}-planned/, 'a planned place layer exists');
-  assert.match(style, /'text-anchor': \['coalesce', \['get', 'side'\], 'center'\]/, 'it reads the planned side');
-  assert.match(style, /\['has', 'side'\][\s\S]{0,400}text-variable-anchor|text-variable-anchor[\s\S]{0,200}\['!', \['has', 'side'\]\]/, 'places without a side keep the variable anchors');
-});
-
 test('a plan is not checked on a partial set of drawings: a missing sheet is reported', () => {
   const sheets = [{ id: 2, zoom: 12 }, { id: 3, zoom: 14 }, { id: 4, zoom: 16 }];
   const { need, missing } = drawingsNeeded(sheets, 12, (s) => s.id !== 3);

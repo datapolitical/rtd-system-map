@@ -126,12 +126,16 @@ export function readPlaces(pack, { zooms = null, classes = PLACE_CLASSES } = {})
 export function chainPlaces(records) {
   const zooms = [...new Set(records.map((r) => r.zoom))].sort((x, y) => y - x);
   const deepZoom = zooms[0];
+  const classesAtDeep = new Set(records.filter((r) => r.zoom === deepZoom).map((r) => r.cls));
   const names = records.filter((r) => r.zoom === deepZoom).map((r) => ({ ...r, from: deepZoom }));
   // Walk outward one zoom at a time. Each place at a shallower zoom takes the
   // nearest same-name, same-class place one zoom deeper that no other place has
   // taken (one to one), so repeated names stay separate places and a point the
   // tiles moved by more than a pixel is still followed. A place with no match
-  // starts its own chain and is not carried back.
+  // deeper starts its own chain (#331): cities and towns are carried by the
+  // shallower tiles and absent from the deepest, so rooting only at the
+  // deepest zoom would lose them entirely. Its `to` is then its deepest zoom,
+  // and the planner checks it only on the drawings it appears on.
   let deeper = names.map((r) => ({ r, root: r }));
   for (const z of zooms.slice(1)) {
     const here = records.filter((r) => r.zoom === z);
@@ -151,6 +155,16 @@ export function chainPlaces(records) {
       takenDeep.add(j);
       deeper[j].root.from = Math.min(deeper[j].root.from, z);
       next.push({ r: here[i], root: deeper[j].root });
+    }
+    // No deeper match: a place of a class the deepest zoom never carries
+    // (city/town) starts its own chain at this zoom. Classes the deepest
+    // zoom does carry keep the old rule — an unmatched shallower record is
+    // a moved point, not a new place.
+    for (const [i, r] of here.entries()) {
+      if (takenHere.has(i) || classesAtDeep.has(r.cls)) continue;
+      const root = { ...r, from: z };
+      names.push(root);
+      next.push({ r, root });
     }
     deeper = next;
   }

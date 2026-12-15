@@ -31,11 +31,14 @@ tiles. Neighbourhoods already had a joint plan in `scripts/lib/basenames.mjs`
 - `scripts/basenames.mjs`: the build reads all five classes, so cities and
   towns are checked on every drawing from their first zoom inward at one
   centre — the same rule neighbourhoods already had.
-- `public/js/sheets/style.js`: `place-<n>-planned` reads a feature's `side`
-  (`text-anchor: coalesce(get side, center)`); `place-<n>` keeps today's
-  variable anchors for features without one. Ground tiles carry no `side`
-  yet, so the fallback is today's exact behaviour — no visual change in
-  this slice, by design (mirrors the hall-anchor fallback in #762).
+- Renderer consumption is **staged, not in this slice**: CI proved reading
+  `side` from the ground source breaks `test/basemap-names.test.mjs`
+  ("the pack holds place.side") — the committed ground pack carries only
+  fields the style reads, and `side` exists nowhere in the planet tiles.
+  Consuming the plan therefore needs stage 1 below (bake `side` into the
+  pack during the basemap rewrite, joining by name+point), after which
+  `place-<n>` splits into a planned layer reading `side` and today's
+  variable-anchor fallback — the #762 hall pattern. No style change here.
 
 ## Later stages (sized, not in this PR)
 
