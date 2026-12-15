@@ -1,0 +1,286 @@
+TAP version 13
+# Subtest: phase 1: the front door files and templates exist
+ok 1 - phase 1: the front door files and templates exist
+  ---
+  duration_ms: 0.683458
+  type: 'test'
+  ...
+# Subtest: phase 1: templates ask for what a maintainer needs
+ok 2 - phase 1: templates ask for what a maintainer needs
+  ---
+  duration_ms: 1.482459
+  type: 'test'
+  ...
+# Subtest: phase 1: CONTRIBUTING gives the first-change path and the deploy rule
+ok 3 - phase 1: CONTRIBUTING gives the first-change path and the deploy rule
+  ---
+  duration_ms: 0.209125
+  type: 'test'
+  ...
+# Subtest: phase 5: the Node version the docs name is pinned for a fresh clone
+ok 4 - phase 5: the Node version the docs name is pinned for a fresh clone
+  ---
+  duration_ms: 0.190792
+  type: 'test'
+  ...
+# Subtest: phase 3: shared rules are marked as shared, agent setup as the maintainer's
+ok 5 - phase 3: shared rules are marked as shared, agent setup as the maintainer's
+  ---
+  duration_ms: 1.818917
+  type: 'test'
+  ...
+# Subtest: phase 4: DESIGN.md contents anchors resolve and sections carry a summary
+ok 6 - phase 4: DESIGN.md contents anchors resolve and sections carry a summary
+  ---
+  duration_ms: 2.761709
+  type: 'test'
+  ...
+# Subtest: phase 5: architecture, qa/ guide and the classic: prefix are in place
+ok 7 - phase 5: architecture, qa/ guide and the classic: prefix are in place
+  ---
+  duration_ms: 0.629375
+  type: 'test'
+  ...
+# Subtest: phase 5: the starter-issue pack is prepared for the maintainer to label
+ok 8 - phase 5: the starter-issue pack is prepared for the maintainer to label
+  ---
+  duration_ms: 0.1165
+  type: 'test'
+  ...
+# Subtest: stale wording: decisions are one file per change, not a line
+ok 9 - stale wording: decisions are one file per change, not a line
+  ---
+  duration_ms: 6.358333
+  type: 'test'
+  ...
+# Subtest: contributor-facing docs link only to files and anchors that exist
+ok 10 - contributor-facing docs link only to files and anchors that exist
+  ---
+  duration_ms: 1.774958
+  type: 'test'
+  ...
+# Subtest: the catalogue and matrix are internally consistent
+ok 11 - the catalogue and matrix are internally consistent
+  ---
+  duration_ms: 1.035
+  type: 'test'
+  ...
+# Subtest: every registry rule is in exactly one starting category
+ok 12 - every registry rule is in exactly one starting category
+  ---
+  duration_ms: 0.19225
+  type: 'test'
+  ...
+# Subtest: categoryOf is total and stable for every rule
+ok 13 - categoryOf is total and stable for every rule
+  ---
+  duration_ms: 0.117292
+  type: 'test'
+  ...
+# Subtest: every A-K group names real registry rules
+ok 14 - every A-K group names real registry rules
+  ---
+  duration_ms: 0.128833
+  type: 'test'
+  ...
+# Subtest: every named gap carries a rider consequence, a why, and a tracker or its reason
+ok 15 - every named gap carries a rider consequence, a why, and a tracker or its reason
+  ---
+  duration_ms: 0.070625
+  type: 'test'
+  ...
+# Subtest: every catalogued command exists in package.json and matches its text
+ok 16 - every catalogued command exists in package.json and matches its text
+  ---
+  duration_ms: 2.787375
+  type: 'test'
+  ...
+# Subtest: the committed pages are the ones the code renders
+ok 17 - the committed pages are the ones the code renders
+  ---
+  duration_ms: 1.677459
+  type: 'test'
+  ...
+# Subtest: the evidence behind the counts is present
+ok 18 - the evidence behind the counts is present
+  ---
+  duration_ms: 0.07575
+  type: 'test'
+  ...
+# Subtest: nothing changed: no rebuild
+ok 19 - nothing changed: no rebuild
+  ---
+  duration_ms: 1.207667
+  type: 'test'
+  ...
+# Subtest: an edited layer, a new GTFS file or a changed item each call for a rebuild
+ok 20 - an edited layer, a new GTFS file or a changed item each call for a rebuild
+  ---
+  duration_ms: 1.239166
+  type: 'test'
+  ...
+# Subtest: a source that cannot be read is reported, not rebuilt on
+ok 21 - a source that cannot be read is reported, not rebuilt on
+  ---
+  duration_ms: 0.201292
+  type: 'test'
+  ...
+# Subtest: a schedule already in the feed is due only once its start date arrives
+ok 22 - a schedule already in the feed is due only once its start date arrives
+  ---
+  duration_ms: 11.165958
+  type: 'test'
+  ...
+# Subtest: a rebuild in the last days of the old schedule is due on the new start date (\#357)
+ok 23 - a rebuild in the last days of the old schedule is due on the new start date (\#357)
+  ---
+  duration_ms: 0.268916
+  type: 'test'
+  ...
+# Subtest: after a rebuild on the new schedule nothing is due again
+ok 24 - after a rebuild on the new schedule nothing is due again
+  ---
+  duration_ms: 0.103209
+  type: 'test'
+  ...
+# Subtest: a second published schedule taking effect later is not masked by the first (\#357)
+ok 25 - a second published schedule taking effect later is not masked by the first (\#357)
+  ---
+  duration_ms: 0.280292
+  type: 'test'
+  ...
+# Subtest: a feed with a single service period is never due
+ok 26 - a feed with a single service period is never due
+  ---
+  duration_ms: 0.059
+  type: 'test'
+  ...
+# Subtest: a missing departures index or missing dates is not due
+ok 27 - a missing departures index or missing dates is not due
+  ---
+  duration_ms: 0.2955
+  type: 'test'
+  ...
+# Subtest: the schedule date is the feed timezone’s date, not UTC’s
+ok 28 - the schedule date is the feed timezone’s date, not UTC’s
+  ---
+  duration_ms: 0.537084
+  type: 'test'
+  ...
+# Subtest: headways set the tier
+ok 29 - headways set the tier
+  ---
+  duration_ms: 0.5295
+  type: 'test'
+  ...
+# Subtest: no midday trips, but both rush periods, is rush hours only
+ok 30 - no midday trips, but both rush periods, is rush hours only
+  ---
+  duration_ms: 0.100792
+  type: 'test'
+  ...
+# Subtest: no midday trips and only early-morning trips is a few trips, not rush hours
+ok 31 - no midday trips and only early-morning trips is a few trips, not rush hours
+  ---
+  duration_ms: 0.047875
+  type: 'test'
+  ...
+# Subtest: one midday trip is infrequent, and no trips at all is none
+ok 32 - one midday trip is infrequent, and no trips at all is none
+  ---
+  duration_ms: 0.047167
+  type: 'test'
+  ...
+# Subtest: buses bunched in pairs are not frequent
+ok 33 - buses bunched in pairs are not frequent
+  ---
+  duration_ms: 0.342833
+  type: 'test'
+  ...
+# Subtest: a timetable alternating a short and a long gap reads as its average, not the longer gap
+ok 34 - a timetable alternating a short and a long gap reads as its average, not the longer gap
+  ---
+  duration_ms: 0.070125
+  type: 'test'
+  ...
+# Subtest: a timetable drifting a minute or two keeps its headway
+ok 35 - a timetable drifting a minute or two keeps its headway
+  ---
+  duration_ms: 0.1175
+  type: 'test'
+  ...
+# Subtest: a schedule published ahead of time does not become the typical day before it starts
+ok 36 - a schedule published ahead of time does not become the typical day before it starts
+  ---
+  duration_ms: 1.739375
+  type: 'test'
+  ...
+# Subtest: a build in the last days of a schedule never draws the next one early, for any kind of day (\#357)
+ok 37 - a build in the last days of a schedule never draws the next one early, for any kind of day (\#357)
+  ---
+  duration_ms: 1.441375
+  type: 'test'
+  ...
+# Subtest: a weekday-only service ending early does not cut Saturday or Sunday short (\#357 review)
+ok 38 - a weekday-only service ending early does not cut Saturday or Sunday short (\#357 review)
+  ---
+  duration_ms: 0.456667
+  type: 'test'
+  ...
+# Subtest: a same-kind extra service ending early does not steal or abort its kind (\#357 re-review)
+ok 39 - a same-kind extra service ending early does not steal or abort its kind (\#357 re-review)
+  ---
+  duration_ms: 0.321083
+  type: 'test'
+  ...
+# Subtest: a kind whose service has ended is taken from just before the build, never from the next period (\#357 re-review)
+ok 40 - a kind whose service has ended is taken from just before the build, never from the next period (\#357 re-review)
+  ---
+  duration_ms: 0.24025
+  type: 'test'
+  ...
+# Subtest: a kind whose service ended more than eight weeks ago is still found in its period (\#357 confirmatory)
+ok 41 - a kind whose service ended more than eight weeks ago is still found in its period (\#357 confirmatory)
+  ---
+  duration_ms: 0.214458
+  type: 'test'
+  ...
+# Subtest: a sole late-starting extra neither shrinks nor stretches the period (\#357 confirmatory)
+ok 42 - a sole late-starting extra neither shrinks nor stretches the period (\#357 confirmatory)
+  ---
+  duration_ms: 0.225
+  type: 'test'
+  ...
+# Subtest: a spanning service tied with the period cohort does not draw the next Sunday early (\#357 re-review 5)
+ok 43 - a spanning service tied with the period cohort does not draw the next Sunday early (\#357 re-review 5)
+  ---
+  duration_ms: 0.303792
+  type: 'test'
+  ...
+# Subtest: a sole late extra tied with a diminished cohort does not shrink the weekday bound (\#357 re-review 5)
+ok 44 - a sole late extra tied with a diminished cohort does not shrink the weekday bound (\#357 re-review 5)
+  ---
+  duration_ms: 0.216083
+  type: 'test'
+  ...
+# Subtest: staggered period ends with a spanning Sunday abort nothing and draw nothing early (\#357 re-review 6)
+ok 45 - staggered period ends with a spanning Sunday abort nothing and draw nothing early (\#357 re-review 6)
+  ---
+  duration_ms: 0.422334
+  type: 'test'
+  ...
+# Subtest: the backward pick stays in the current period when a carry-over service spans both (\#357 re-review)
+ok 46 - the backward pick stays in the current period when a carry-over service spans both (\#357 re-review)
+  ---
+  duration_ms: 0.137417
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62.74575
