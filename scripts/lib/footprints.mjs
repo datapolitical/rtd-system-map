@@ -46,6 +46,12 @@ export function terminalCandidates(facilities, busEnds) {
   for (const [line, dirs] of busEnds ?? []) for (const d of dirs ?? []) if (d?.at) ends.push({ line, at: d.at });
   const out = [];
   facilities.forEach((f, i) => {
+    // A bus terminal, not a rail station that buses happen to end at:
+    // RTD's bus-station facilities only (class BUS or STN). The line-end
+    // count decides among them; a rail station's own shape is already
+    // drawn as the station, and clipping its platforms out of the bus
+    // lines only leaves stubs (job 1246: Central Park, Federal Center).
+    if (!['BUS', 'STN'].includes(f.properties?.class)) return;
     const p = f.geometry?.coordinates;
     if (!p) return;
     const lines = new Set(ends.filter((e) => metres(e.at, p) <= TERMINAL_END_R).map((e) => e.line));

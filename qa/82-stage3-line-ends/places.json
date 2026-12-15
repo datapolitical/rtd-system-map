@@ -1,0 +1,52 @@
+{
+  "places": [
+    {
+      "name": "40th / Airport - Gateway Park Station",
+      "change": "added",
+      "at": [
+        -104.78648756097562,
+        39.76987731707316
+      ]
+    },
+    {
+      "name": "Aurora Metro Center Station",
+      "change": "added",
+      "at": [
+        -104.81841166666668,
+        39.70841000000001
+      ]
+    },
+    {
+      "name": "Central Park Station",
+      "change": "added",
+      "at": [
+        -104.89129666666666,
+        39.77001
+      ]
+    },
+    {
+      "name": "Commerce City / 72nd Ave",
+      "change": "added",
+      "at": [
+        -104.94285096774195,
+        39.82609161290323
+      ]
+    },
+    {
+      "name": "Federal Center Station",
+      "change": "added",
+      "at": [
+        -105.12899488888887,
+        39.719590000000004
+      ]
+    },
+    {
+      "name": "Nine Mile Station",
+      "change": "added",
+      "at": [
+        -104.84618,
+        39.65758727272728
+      ]
+    }
+  ]
+}

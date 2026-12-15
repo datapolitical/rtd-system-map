@@ -175,7 +175,7 @@ test("when OpenStreetMap doesn't answer, the hall is the last build's, its stops
 });
 
 test('terminals are found from where lines end: three distinct lines within 120 m (#78)', () => {
-  const fac = (name, lon) => ({ type: 'Feature', properties: { name, class: 'LRT' }, geometry: { type: 'Point', coordinates: [lon, 39.74] } });
+  const fac = (name, lon) => ({ type: 'Feature', properties: { name, class: 'BUS' }, geometry: { type: 'Point', coordinates: [lon, 39.74] } });
   const near = 100 * DEG; // 100 m east
   const facilities = [fac('Hub', -105), fac('Quiet', -104.9), fac('OneLine', -104.8)];
   const ends = new Map([
@@ -184,7 +184,11 @@ test('terminals are found from where lines end: three distinct lines within 120 
     ['C', [{ at: [-105, 39.74] }]],
     ['D', [{ at: [-105 + 5 * near, 39.74] }]], // 500 m away: not Hub's end
   ]);
-  // Class is LRT for all: the class no longer decides.
+  // A rail-station facility (LRT) with lines ending there is not a bus
+  // terminal candidate: its shape is the station's, already drawn.
+  const rail = fac('RailHub', -105);
+  rail.properties.class = 'LRT';
+  assert.deepEqual(terminalCandidates([rail], ends), []);
 
   assert.deepEqual(terminalCandidates(facilities, ends), [0]);
   assert.deepEqual(terminalCandidates(facilities, new Map()), []);
