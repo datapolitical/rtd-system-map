@@ -161,7 +161,7 @@ export const DASH = { light: '#ffffff', dark: '#f1eef3' };
 // be mistaken for (#114 item 16). The part-time streets'
 // dashes at the overview, and the hall edge's width: exported so the Key (#492) shows the
 // same patterns the layers below draw, from these values.
-export const MARKED_DASH = { dasharray: [4, 3], width: (railWidth) => Math.max(0.9, railWidth * 0.24) };
+export const MARKED_DASH = { dasharray: [3, 2], width: (railWidth) => Math.max(1.1, railWidth * 0.34), casing: 1.9 };
 export const PART_TIME_DASH = [4, 3];
 export const LIMITED_DASH = [0.1, 2.2];
 export const WIDTH_FLOOR = { 0: 1.6, 1: 1.8, 2: 2, 3: 2.2, 4: 2.6 };
@@ -731,12 +731,22 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': LIMITED_DASH } });
     layer('pair-air-spine', 'line', { filter: kind('bus-pair', airFrequent), layout: ROUND,
       paint: { 'line-color': airWhole(air), 'line-width': byKey(ac, spine), 'line-offset': airOffset, 'line-opacity': idleOpacity } });
-    // The express and the airport buses where they run often: a thin pale dashed line down the spine,
-    // highway style. A quiet one stays a plain line, so neither looks more frequent than it is.
-    layer('marked-dash', 'line', { filter: kind('bus', ['all', ['any', onExpress, onAirport], frequent]), layout: { 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': MARKED_DASH.width(w), 'line-dasharray': MARKED_DASH.dasharray } });
-    layer('pair-air-dash', 'line', { filter: kind('bus-pair', airFrequent), layout: { 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': MARKED_DASH.width(w), 'line-dasharray': MARKED_DASH.dasharray, 'line-offset': airOffset } });
+    // The express and the airport buses where they run often: contrasting dashes ON TOP of the
+    // solid bus line (Chris, 2026-12-15), so both read at once — the solid line says a bus runs
+    // there, the dashes say a frequent express/airport bus runs there. A ground casing under the
+    // dash ink keeps the near-white dash legible where the spine ink is pale, in both themes.
+    // The build stamps this geometry stitched per route through junctions (kind 'bus-dash' /
+    // 'bus-pair-dash', frequency-gated there), so the dash phase runs continuous instead of
+    // restarting — and stubbing — at every street segment. A quiet one stays a plain line.
+    const dashPaint = (extra = {}) => ({ 'line-width': MARKED_DASH.width(w), 'line-dasharray': MARKED_DASH.dasharray, ...extra });
+    layer('marked-dash-casing', 'line', { filter: kind('bus-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': c.ground, ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing }) } });
+    layer('marked-dash', 'line', { filter: kind('bus-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), ...dashPaint() } });
+    layer('pair-air-dash-casing', 'line', { filter: kind('bus-pair-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': c.ground, ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing, 'line-offset': airOffset }) } });
+    layer('pair-air-dash', 'line', { filter: kind('bus-pair-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), ...dashPaint({ 'line-offset': airOffset }) } });
     // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses
     // end on. It is drawn over them, so a street ends flat on the wall, not in a round blob across it.
     layer('hall', 'fill', { filter: kind('hall'), paint: { 'fill-color': c.hall } });

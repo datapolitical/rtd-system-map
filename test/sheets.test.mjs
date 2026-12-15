@@ -1214,9 +1214,12 @@ test('the airport buses are drawn as any bus street of their frequency, in indig
     assert.ok(evaluate(plane.filter, { props: { kind: 'airport-plane' }, state: { bus: '', rail: '' } }), `${theme}: airport-plane takes plain marks`);
     assert.ok(!evaluate(plane.filter, { props: { kind: 'bus', acls: 'c15' }, state: { bus: '', rail: '' } }), `${theme}: no plane is repeated along a bus line`);
     const dash = layers.find((l) => l.id === 'marked-dash-2');
-    const on = (props) => evaluate(dash.filter, { props: { kind: 'bus', ...props }, state: { bus: '', rail: '' } });
-    assert.ok(on({ cls: 'c15', airport: true }) && on({ cls: 'c10', express: true }), `${theme}: frequent airport and express streets get the dash`);
-    assert.ok(!on({ cls: 'c60', airport: true }) && !on({ cls: 'c10' }), `${theme}: a quiet one, or a plain bus street, doesn't`);
+    const on = (props) => evaluate(dash.filter, { props: { kind: 'bus-dash', ...props }, state: { bus: '', rail: '' } });
+    // The build stamps the dash stitched per route from frequent segments only (kind 'bus-dash'),
+    // so it runs continuous through junctions on top of the solid line; plain bus streets never carry it.
+    assert.ok(on({ airport: true }) && on({ express: true }), `${theme}: frequent airport and express routes get the stitched dash`);
+    assert.ok(!evaluate(dash.filter, { props: { kind: 'bus', cls: 'c10', express: true }, state: { bus: '', rail: '' } }), `${theme}: the dash is not stamped per street segment any more`);
+    assert.ok(!evaluate(dash.filter, { props: { kind: 'bus', cls: 'c15', airport: true }, state: { bus: '', rail: '' } }), `${theme}: a plain bus street doesn't get the dash`);
   }
 });
 
