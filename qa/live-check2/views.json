@@ -1,0 +1,68 @@
+[
+ {
+  "name": "opening",
+  "theme": "light",
+  "viewport": [
+   390,
+   844
+  ],
+  "deviceScaleFactor": 2,
+  "url": "https://map.chrisfnicholson.com/?theme=light",
+  "zoom": 10.25,
+  "center": [
+   -105.001777,
+   39.74593199061688
+  ],
+  "hash": "",
+  "themeAttr": "light",
+  "innerWidth": 390,
+  "innerHeight": 844,
+  "ready": true,
+  "file": "opening-light.png",
+  "errors": []
+ },
+ {
+  "name": "opening",
+  "theme": "dark",
+  "viewport": [
+   390,
+   844
+  ],
+  "deviceScaleFactor": 2,
+  "url": "https://map.chrisfnicholson.com/?theme=dark",
+  "zoom": 10.25,
+  "center": [
+   -105.001777,
+   39.74593199061688
+  ],
+  "hash": "",
+  "themeAttr": "dark",
+  "innerWidth": 390,
+  "innerHeight": 844,
+  "ready": true,
+  "file": "opening-dark.png",
+  "errors": []
+ },
+ {
+  "name": "hop-boulder-downtown-12.5",
+  "theme": "light",
+  "viewport": [
+   390,
+   844
+  ],
+  "deviceScaleFactor": 2,
+  "url": "https://map.chrisfnicholson.com/?theme=light#12.5/40.016/-105.268",
+  "zoom": 12.5,
+  "center": [
+   -105.268,
+   40.016
+  ],
+  "hash": "#12.5/40.016/-105.268",
+  "themeAttr": "light",
+  "innerWidth": 390,
+  "innerHeight": 844,
+  "ready": true,
+  "file": "hop-boulder-downtown-12.5-light.png",
+  "errors": []
+ }
+]
