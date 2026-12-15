@@ -56,6 +56,7 @@ export const SQUARED = {
   'relation-position': stands(),
   'bundle-flip': breaks(`Decision ${D.shared}.`, D.shared),
   'bundle-join': stands(D.shared),
+  'bundle-gap': stands(D.shared),
   'transfer-false': stands(),
   'spacing-off': stands(),
   // steady

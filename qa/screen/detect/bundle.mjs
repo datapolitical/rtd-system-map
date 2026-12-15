@@ -1,4 +1,4 @@
-// bundle-flip (fault 19, LRR18 Slip F) and bundle-join (fault 20, LRR18 Slip J).
+// bundle-flip (fault 19, LRR18 Slip F), bundle-join (fault 20, LRR18 Slip J) and bundle-gap (#159).
 //
 // The map draws lines that share track as separate lines on one centre line, each set sideways by its
 // `slot` (the page offsets it by slot x pitch px, to the right of the line's own direction; a line
@@ -9,6 +9,8 @@
 //                then within `flipPx` left of it), at a place where no line joins or leaves the bundle
 //   bundle-join  a line leaves (or enters) a bundle toward one side but sits on the other, so it has to
 //                cross the lines that stay to do it
+//   bundle-gap   two lines run together at a steadier slot difference under one pitch for a long
+//                stretch, so their ink is closer than the designed gap (exact rail-gap geometry, #159)
 import { SegIndex } from '../lib/shape-geo.mjs';
 import { grade, relFinding } from '../lib/relation-common.mjs';
 
@@ -30,7 +32,7 @@ export function detectBundle(ctx, truth) {
         if (prev && prev.d <= r.d) return;
         const sigma = Math.cos(s.dir) * (seg.bx - seg.ax) + Math.sin(s.dir) * (seg.by - seg.ay) >= 0 ? 1 : -1;
         const diff = l.slot - sigma * seg.tag.slot; // > 0: this line is to the right of that one (in this line's own frame)
-        partners.set(seg.tag.route, { d: r.d, rel: Math.abs(diff) < cfg.tie ? 0 : Math.sign(diff) });
+        partners.set(seg.tag.route, { d: r.d, rel: Math.abs(diff) < cfg.tie ? 0 : Math.sign(diff), diff });
       });
       const o = { x: s.x, y: s.y, dir: s.dir, route, partners };
       const k = cellOf(s.x, s.y);
@@ -51,6 +53,16 @@ export function detectBundle(ctx, truth) {
       if (sets.size > 1) return true;
     }
     return false;
+  };
+  // The gap arm asks at every close sample (thousands on a fine drawing's bundles), so it uses a
+  // memoised verdict by junction cell and pair; flips and joins keep the exact question above.
+  const membershipMemo = new Map();
+  const membershipChangedNear = (x, y, routes) => {
+    const key = `${routes.join('|')}@${cellOf(x, y)}`;
+    if (membershipMemo.has(key)) return membershipMemo.get(key);
+    const v = membershipChanges(x, y, routes);
+    membershipMemo.set(key, v);
+    return v;
   };
   const findings = [];
   let judged = 0;
@@ -92,6 +104,63 @@ export function detectBundle(ctx, truth) {
       measure: { pairs: n, rule: 'flip' },
       threshold: g['bundle-flip'],
       evidence: { rule: `flip-${names.join(',')}`, pairs: names },
+    }));
+  }
+
+  // Gaps (#159): partners sit one pitch apart by design (style.js: centre distance is one pitch,
+  // clear gap is GAP). A long stretch at a steadier difference under one pitch draws the ink
+  // touching or overlapping. The run must hold its difference (an easing join slides through every
+  // difference) and stay away from any place a line joins or leaves.
+  const atZoom = (table, zoom) => {
+    const zs = cfg.sheetZooms;
+    if (zoom <= zs[0]) return table[0];
+    if (zoom >= zs.at(-1)) return table[zs.length - 1];
+    const i = zs.findIndex((z, k) => k && zoom < z) - 1;
+    const t = (zoom - zs[i]) / (zs[i + 1] - zs[i]);
+    return table[i] + (table[i + 1] - table[i]) * t;
+  };
+  const widthPx = atZoom(cfg.railPx, ctx.zoom), designGapPx = atZoom(cfg.gapPx, ctx.zoom), pitchPx = widthPx + designGapPx;
+  const gapPlaces = new Map();
+  for (const l of rails) {
+    let run = null;
+    const flush = () => {
+      if (!run) return;
+      let len = 0;
+      for (let i = 1; i < run.samples.length; i++) len += Math.hypot(run.samples[i].x - run.samples[i - 1].x, run.samples[i].y - run.samples[i - 1].y);
+      const runPx = len / ctx.m, spread = Math.max(...run.diffs) - Math.min(...run.diffs);
+      if (runPx >= cfg.gapRunPx && spread <= 0.1) {
+        judged++;
+        const midO = run.samples[Math.floor(run.samples.length / 2)];
+        const pk = `${Math.round(midO.x / (2 * fM))},${Math.round(midO.y / (2 * fM))}`;
+        const place = gapPlaces.get(pk) ?? gapPlaces.set(pk, { mid: [midO.x, midO.y], pairs: new Map() }).get(pk);
+        const key = `${l.routes[0]}|${run.b}`, rec = { diff: Math.min(...run.diffs), runPx }, prev = place.pairs.get(key);
+        if (!prev || rec.diff < prev.diff) place.pairs.set(key, rec);
+      }
+      run = null;
+    };
+    for (const o of l.rs) {
+      let cont = null;
+      for (const [b, pr] of o.partners) {
+        if (b < o.route) continue; // each pair once, from the first route's samples
+        const ad = Math.abs(pr.diff);
+        if (ad < 1 - cfg.gapTie && !membershipChangedNear(o.x, o.y, [o.route, b])) { cont = { b, ad }; break; }
+      }
+      if (cont && run && run.b === cont.b) { run.samples.push(o); run.diffs.push(cont.ad); } else { flush(); if (cont) run = { b: cont.b, samples: [o], diffs: [cont.ad] }; }
+    }
+    flush();
+  }
+  for (const place of gapPlaces.values()) {
+    const n = place.pairs.size;
+    const sev = grade(ctx.cfg, 'bundle-gap', n);
+    if (!sev) continue;
+    const worst = [...place.pairs.entries()].sort((a, b) => a[1].diff - b[1].diff)[0];
+    const gapPx = worst[1].diff * pitchPx - widthPx;
+    findings.push(relFinding({
+      kind: 'bundle-gap', ctx, centre: place.mid, severity: sev,
+      text: `Lines ${worst[0].replace('|', ' and ')} run ${worst[1].diff.toFixed(2)} pitches apart here for ${Math.round(worst[1].runPx)} px, so their ink sits ${gapPx.toFixed(1)} px apart instead of the designed ${designGapPx.toFixed(1)} px.`,
+      measure: { pairs: n, rule: 'gap', gapPx: +gapPx.toFixed(2), designGapPx: +designGapPx.toFixed(2), pitchPx: +pitchPx.toFixed(2) },
+      threshold: g['bundle-gap'],
+      evidence: { rule: `gap-${worst[0]}`, pairs: [...place.pairs.keys()].map((k) => k.replace('|', ' and ')) },
     }));
   }
 

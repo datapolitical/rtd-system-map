@@ -334,6 +334,21 @@
     }
    },
    "note": "A line that leaves a bundle from the wrong side must be found, and not on the clean data."
+  },
+  {
+   "id": "d24-planted-bundle-gap",
+   "found": "2026-12-14",
+   "from": "A planted fault (qa/screen/lib/data-families.mjs, plantRun): one rail line's slot moved half a pitch toward its partner along a shared bundle on the real sheets (#159)",
+   "family": "plants",
+   "plant": "bundle-gap",
+   "match": {
+    "kind": "bundle-gap",
+    "measure": {
+     "path": "pairs",
+     "gt": 0
+    }
+   },
+   "note": "Two lines run closer than one pitch apart, ink touching, must be found, and not on the clean data."
   }
  ]
 }
