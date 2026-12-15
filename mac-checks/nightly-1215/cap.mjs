@@ -29,7 +29,7 @@ for (const theme of ['dark', 'light']) {
     const rendered = {};
     for (const id of layers) {
       try {
-        const fs = m.queryRenderedFeatures(pt, { layers: [id], tolerance: 24 });
+        const fs = m.queryRenderedFeatures([pt.x-30, pt.y-30, pt.x+30, pt.y+30], { layers: [id] });
         if (fs.length) rendered[id] = fs.map((f) => ({ props: f.properties, geom: f.geometry?.type }));
       } catch (e) { rendered[id] = `ERR ${e.message}`; }
     }
@@ -39,7 +39,7 @@ for (const theme of ['dark', 'light']) {
       if (l) layerInfo[id] = { visibility: m.getLayoutProperty(id, 'visibility'), type: l.type, minzoom: l.minzoom, maxzoom: l.maxzoom };
     }
     return { zoom: m.getZoom(), center: [m.getCenter().lat, m.getCenter().lng], pt: [pt.x, pt.y], layers, layerInfo, rendered,
-      transit: m.queryRenderedFeatures({ layers: layers.filter((id) => id.startsWith('rail')) }).length };
+      transit: m.queryRenderedFeatures({ layers: (m.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => /^rail-\d/.test(id) && !id.includes('rim')) }).length, sourceLetters: (() => { try { return m.querySourceFeatures('routes-0').filter((f) => f.properties.kind === 'letter').slice(0,3).map((f) => f.properties); } catch (e) { return String(e.message); } })() };
   }, STATION);
   report.push({ theme, probe, errors: [...new Set(errors)].slice(0, 8) });
   console.log(theme, 'zoom', probe.zoom, 'layers', probe.layers.join(','), 'rendered', Object.keys(probe.rendered).join(',') || 'NONE');
