@@ -25,7 +25,12 @@ September) and edits its map or republishes its feed now and then between.
    (`npm run check:accuracy`) against the last build's, and the sheets at
    phone size in both themes where the change is (new routes, moved stops, a
    new runboard's frequencies). Anything the new data draws badly is fixed as
-   in refining.md before it goes live.
+   in refining.md before it goes live. Also check `meta.json`'s
+   `unmatched.gtfsRoutesNotOnMap`: a route with trips only in the new period
+   (route 131 in January 2027, #437) draws only once RTD's map layers carry
+   it, so if one is listed the layers have not flipped yet and the rebuild
+   should be run again when they do (the hourly check alerts on that too,
+   as it does on the period's start date itself).
 4. Commit `public/index.html`, `public/icons`, `public/manifest.webmanifest`
    and `public/og.png` (the build rewrites them). `public/data` is not committed. Push a branch, run `npm run deploy`
    from it, check the preview at `<branch>.rtd-system-map.pages.dev`, and
