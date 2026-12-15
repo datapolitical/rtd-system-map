@@ -223,7 +223,7 @@ export const PALETTES = {
     // busiest bus street had when bus streets were grey. Rail's own inks were set against it.
     railFloor: '#79818d',
     hall: '#243147', hallEdge: '#6a7a98',
-    mark: '#ffffff', markEdge: '#0e141d', name: '#f3f5f9', place: '#5f6b82', city: '#9ba5b8', streetName: '#5c6780', busStreetName: '#7b869b', number: '#c9d2e4', stop: '#aab6cf',
+    mark: '#ffffff', markEdge: '#0e141d', name: '#f3f5f9', place: '#5f6b82', city: '#9ba5b8', streetName: '#5c6780', busStreetName: '#7b869b', number: '#c9d2e4', stop: '#aab6cf', waterName: '#7388a5',
     // A picked bus route: the brightest ink on the sheet, nearly the station names', and no rail line's hue.
     pick: '#eef1f6',
   },
@@ -234,7 +234,7 @@ export const PALETTES = {
     busWash: { mid: [0.78, 0.07], top: [0.72, 0.09], strength: 0.9 },
     railFloor: '#70757c',
     hall: '#dcd8cf', hallEdge: '#979ba3',
-    mark: '#ffffff', markEdge: '#1b2230', name: '#161c28', place: '#8b8f98', city: '#555a63', streetName: '#8a8d95', busStreetName: '#73777f', number: '#3a4560', stop: '#566179',
+    mark: '#ffffff', markEdge: '#1b2230', name: '#161c28', place: '#8b8f98', city: '#555a63', streetName: '#8a8d95', busStreetName: '#73777f', number: '#3a4560', stop: '#566179', waterName: '#48667c',
     pick: '#1d2433',
   },
 };
@@ -359,6 +359,13 @@ export const PLACE_SIZE = { 0: 10.5, 1: 10.5, 2: 10.5, 3: 10, 4: 10.5 };
 // apart with the sheet; a long name wraps at AREA_MAX_WIDTH instead of running off a phone.
 export const AREA_SPACING = { 0: 0.22, 1: 0.22, 2: 0.22, 3: 0.5, 4: 0.65 };
 export const AREA_MAX_WIDTH = 8;
+
+// River and lake names (#242): set in italic along the water, the way a printed map letters
+// water, with the sheet's size and the letters a little apart. A name repeats along a long
+// river every WATER_SPACING pixels at most.
+export const WATER_SIZE = { 0: 9.5, 1: 9.5, 2: 9.5, 3: 10, 4: 11 };
+export const WATER_SPACING = { 0: 300, 1: 320, 2: 360, 3: 420, 4: 480 };
+export const WATER_LETTER_SPACING = 0.08;
 // A street's name in the short form a map sets it in: "West Colfax Avenue" is "W Colfax Ave".
 const STREET_PREFIX = { 'North ': 'N ', 'South ': 'S ', 'East ': 'E ', 'West ': 'W ' };
 const STREET_SUFFIX = { ' Avenue': ' Ave', ' Street': ' St', ' Boulevard': ' Blvd', ' Parkway': ' Pkwy', ' Road': ' Rd', ' Drive': ' Dr',
@@ -426,7 +433,7 @@ export function mix(color, ground, t) {
 // `faded` are the same expression with each colour mixed toward the ground.
 const unless = (hit, full, faded) => ['case', ['any', ['!', PICKED], hit], full, faded];
 
-const FONT = { regular: ['Overpass Regular'], medium: ['Overpass Medium'], semibold: ['Overpass SemiBold'], bold: ['Overpass ExtraBold'] };
+const FONT = { regular: ['Overpass Regular'], medium: ['Overpass Medium'], semibold: ['Overpass SemiBold'], bold: ['Overpass ExtraBold'], italic: ['Overpass Italic'] };
 const byKey = (key, table) => ['match', key, ...Object.entries(table).flat(), Object.values(table)[0]];
 const kind = (k, ...more) => ['all', ['==', ['get', 'kind'], k], ...more];
 const ROUND = { 'line-cap': 'round', 'line-join': 'round' };
@@ -803,6 +810,24 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         Object.assign(l.layout, loud.layout);
         Object.assign(l.paint, loud.paint);
       }
+    }
+    // Water names (#242): a river's name set along its line, and a lake's along the
+    // centreline OpenMapTiles gives a lake big enough for one. Italic, as a printed map
+    // letters water, and quiet: placed before the place names, so a town's name wins the
+    // room. A small lake's point name is not set yet: nothing in the tiles says which
+    // pond is worth a name (test/water-names.test.mjs records what the tiles hold).
+    if (n >= 2) {
+      const water = { 'text-font': FONT.italic, 'text-size': sample(WATER_SIZE, sizing), 'text-letter-spacing': WATER_LETTER_SPACING,
+        'symbol-placement': 'line', 'symbol-spacing': sample(WATER_SPACING, sizing), 'text-max-angle': 30, 'text-padding': 4, 'text-keep-upright': true };
+      const waterPaint = { 'text-color': c.waterName, 'text-halo-color': c.ground, 'text-halo-width': 1.4, 'text-halo-blur': 0.3 };
+      layers.push({ id: `water-name-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'waterway', ...band,
+        filter: ['all', ['==', ['get', 'class'], 'river'], ['has', 'name']],
+        layout: { ...water, 'text-field': ['get', 'name'] },
+        paint: waterPaint });
+      layers.push({ id: `water-lake-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'water_name', ...band,
+        filter: ['all', ['==', ['geometry-type'], 'LineString'], ['has', 'name'], ['!=', ['get', 'intermittent'], 1]],
+        layout: { ...water, 'text-field': ['get', 'name'] },
+        paint: waterPaint });
     }
     // Route numbers along each bus street, from the second sheet.
     const unseen = { layout: { 'symbol-placement': 'line', 'symbol-spacing': 6, 'text-field': 'o', 'text-font': FONT.medium, 'text-size': 7, 'text-allow-overlap': true, 'text-padding': 0, 'text-rotation-alignment': 'viewport' }, paint: { 'text-opacity': 0 } };

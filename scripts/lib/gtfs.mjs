@@ -262,6 +262,14 @@ export const WINDOWS = { am: [6 * 3600, 9 * 3600], pm: [15 * 3600, 18 * 3600], e
 // 4x or more, while ordinary drift (gaps of 29 to 35 on a 30-minute route)
 // and service stepping up partway through the window stayed under 1.4x.
 const BUNCHED = 1.5;
+// The other half of the same problem (#333, JUMP on Sunday): a timetable that
+// alternates a short and a long gap (25 and 35 minutes, two buses an hour) has
+// a median longer than its average, so the median reads the worst gap as the
+// typical one and can cross a tier's edge. When the middle half of the gaps
+// spans more than this share of the median, the gaps are not evenly spaced and
+// the average is the rider's interval. Ordinary drift's middle half spans a
+// few percent of the median; alternating 25/35 spans about a third.
+const SPREAD = 0.25;
 
 /** A route's frequency tier for one kind of day, per DESIGN.md. */
 export function tierOf(day) {
@@ -377,17 +385,27 @@ export function routeFrequency(text, dates, groupOf = (id) => id, { stopTimes = 
 
 const countIn = (times, window) => times.reduce((n, t) => n + (within(t, window) ? 1 : 0), 0);
 
+const percentile = (sorted, p) => {
+  const i = (sorted.length - 1) * p;
+  const lo = Math.floor(i);
+  const hi = Math.ceil(i);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+};
+
 /**
  * How often one direction comes in a window at one place: `{ departures, headway }`, the headway
  * the median gap between the window's departures in minutes, or the average gap where buses
- * run bunched (see BUNCHED); null with fewer than two departures.
+ * run bunched (see BUNCHED) or unevenly spaced (see SPREAD); null with fewer than two departures.
  */
 export function headwayIn(times, window) {
   const inside = times.filter((t) => within(t, window)).sort((a, b) => a - b);
   const gaps = inside.slice(1).map((t, k) => t - inside[k]);
   const average = gaps.length ? (inside.at(-1) - inside[0]) / gaps.length : null;
   const typical = gaps.length ? median(gaps) : null;
-  return { departures: inside.length, headway: gaps.length ? Math.round((average > BUNCHED * typical ? average : typical) / 60) : null };
+  const sorted = [...gaps].sort((a, b) => a - b);
+  const spread = gaps.length >= 4 ? percentile(sorted, 0.75) - percentile(sorted, 0.25) : 0;
+  const uneven = typical > 0 && spread > typical * SPREAD;
+  return { departures: inside.length, headway: gaps.length ? Math.round((average > BUNCHED * typical || uneven ? average : typical) / 60) : null };
 }
 
 /**

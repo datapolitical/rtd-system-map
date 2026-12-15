@@ -12,7 +12,7 @@
 // with `gradedBy: 'harness'` (or skipped, for P5) rather than faked: the
 // answer key grades data answers only. See README.md for the per-task table.
 import {
-  alertsForRoute, facilitiesNear, gradeAnswer, haversineM,
+  alertsForRoute, coherentRoutePrefixes, facilitiesNear, gradeAnswer,
   lastDeparture, localParts, nextDateOfKind, nextDepartures, railLinesAtStation,
   railPathBetween, routeEnds, routesAtStop, routesWithinWalk, servicesOn,
   stationOfStop, stationServed, stationStops, stopsWithin, tierOfHeadway, windowHeadway,
@@ -136,18 +136,33 @@ function allHeadways(feed, dateYmd, window) {
     }
   }
   const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
-  const perRouteDir = new Map();
-  for (const [key, times] of perRoute) {
-    const [routeId, direction] = key.split('|');
+  // The same measure as the map's headwayIn (scripts/lib/gtfs.mjs): the median
+  // gap, or the average where the gaps are bunched or unevenly spaced (#333).
+  const headway = (times) => {
     const sorted = [...times].sort((a, b) => a - b);
     const gaps = sorted.slice(1).map((t, i) => t - sorted[i]);
-    const hw = gaps.length ? Math.round(median(gaps) / 60) : null;
+    if (!gaps.length) return null;
+    const typical = median(gaps);
+    const average = (sorted.at(-1) - sorted[0]) / gaps.length;
+    const ordered = [...gaps].sort((a, b) => a - b);
+    const q = (p) => { const i = (ordered.length - 1) * p; const lo = Math.floor(i); const hi = Math.ceil(i); return ordered[lo] + (ordered[hi] - ordered[lo]) * (i - lo); };
+    const uneven = gaps.length >= 4 && typical > 0 && q(0.75) - q(0.25) > typical * 0.25;
+    return Math.round((average > 1.5 * typical || uneven ? average : typical) / 60);
+  };
+  const perRouteDir = new Map(); // route|direction -> { departures, hw } at the busiest stop
+  for (const [key, times] of perRoute) {
+    const [routeId, direction] = key.split('|');
+    const hw = headway(times);
+    const candidate = { departures: times.length, hw };
     const mapKey = `${routeId}|${direction}`;
     const cur = perRouteDir.get(mapKey);
-    if (!cur || (hw ?? Infinity) < (cur ?? Infinity)) perRouteDir.set(mapKey, hw);
+    // The busiest stop wins, as in the answer key's windowHeadway: a short-turn
+    // stop that only some trips call at must not set the direction (Run 3).
+    if (!cur || candidate.departures > cur.departures ||
+        (candidate.departures === cur.departures && (candidate.hw ?? Infinity) < (cur.hw ?? Infinity))) perRouteDir.set(mapKey, candidate);
   }
   const out = new Map();
-  for (const [key, hw] of perRouteDir) {
+  for (const [key, { hw }] of perRouteDir) {
     const routeId = key.slice(0, key.lastIndexOf('|'));
     const cur = out.get(routeId);
     if (cur === undefined || (hw ?? Infinity) > (cur ?? Infinity)) out.set(routeId, hw);
@@ -258,7 +273,9 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
   }
 
   if (want('C3')) {
-    const pool = stopsWithTodayService.filter((s) => lastDeparture(feed, s.stopId, { dateYmd: todayYmd }));
+    // A plain stop, not a rail platform: a platform opens its station's card, which has no
+    // single stop's last-trip line. The last trip counts only boardable calls (lastDeparture).
+    const pool = stopsWithTodayService.filter((s) => !s.parent && lastDeparture(feed, s.stopId, { dateYmd: todayYmd }));
     const stop = pickSeeded(rng, pool);
     if (!stop) skip('C3', 'no stop has a last trip on the run date');
     else {
@@ -474,31 +491,40 @@ export function generateTasks(feed, { seed = 1, at = new Date(), tasks: onlyIds 
         'Show the Sunday network: which lines run every 30 minutes or better at midday on Sunday? List them.',
         'List every route with a Sunday midday headway of 30 minutes or better.',
         { kind: 'route-list' },
-        { routes: lines.map((l) => l.routeName), detail: lines },
+        { routes: lines.map((l) => l.routeName), detail: lines, familyPrefixes: coherentRoutePrefixes(feed.routes.values()) },
         { dateYmd: sundayYmd }));
     }
   }
 
   if (want('R2') && hubStationId) {
-    const hubStop = stationStops(feed, hubStationId.id).find((s) => s.lon != null);
+    // Station-anchored (#333, the R2 redefinition): the old 2 km circle
+    // cannot be seen on a 390 px phone at zoom 13 (the view is 2865 m wide,
+    // half 1432 m), and a rectangular view can never be the circle anyway.
+    // The hub station card states every line at the station, so the area is
+    // the station's own 250 m stop cluster -- the same independent ground
+    // truth V3 uses for its bus list.
+    const station = stationStops(feed, hubStationId.id).find((s) => s.lon != null) ?? stationStops(feed, hubStationId.id)[0];
+    // The station's own stops (however far apart its platforms are) plus the
+    // stops a rider would call "at" it within 250 m.
+    const near = new Map(stopsWithin(feed, station.lon, station.lat, 250).map(({ stop }) => [stop.stopId, stop]));
+    for (const stop of stationStops(feed, hubStationId.id)) near.set(stop.stopId, stop);
     const heads = allHeadways(feed, weekdayYmd, [9 * 3600, 15 * 3600]);
     const nearRouteIds = new Set();
-    for (const s of stopList) {
-      if (hubStop && haversineM(hubStop.lon, hubStop.lat, s.lon, s.lat) <= 2000) {
-        for (const r of routesAtStop(feed, s.stopId, { dateYmd: weekdayYmd })) nearRouteIds.add(r.routeId);
-      }
+    for (const stop of near.values()) {
+      for (const r of routesAtStop(feed, stop.stopId, { dateYmd: weekdayYmd })) nearRouteIds.add(r.routeId);
     }
     const lines = [...nearRouteIds]
       .map((routeId) => ({ routeId, routeName: feed.routes.get(routeId)?.name ?? routeId, headwayMinutes: heads.get(routeId) ?? null }))
       .filter((l) => l.headwayMinutes != null && l.headwayMinutes <= 15)
       .sort((a, b) => byId(a.routeName, b.routeName));
+    const stationName = feed.stops.get(hubStationId.id)?.name ?? hubStationId.id;
     add(mk('R2', 'researcher',
-      `Which lines run every 15 minutes or better within about 2 km of ${feed.stops.get(hubStationId.id)?.name} at weekday noon? List them.`,
-      'List routes with a weekday midday headway of 15 minutes or better near downtown.',
-      { kind: 'route-list' },
-      { routes: lines.map((l) => l.routeName), detail: lines },
-      { dateYmd: weekdayYmd, hubStationId: hubStationId.id }));
-  } else if (want('R2')) skip('R2', 'no rail hub station to anchor downtown');
+      `Which lines at ${stationName} run every 15 minutes or better at weekday noon? List them.`,
+      'List routes with a weekday midday headway of 15 minutes or better at the hub station.',
+      { kind: 'route-list', stationId: hubStationId.id, radiusM: 250 },
+      { routes: lines.map((l) => l.routeName), detail: lines, familyPrefixes: coherentRoutePrefixes(feed.routes.values()) },
+      { dateYmd: weekdayYmd, hubStationId: hubStationId.id, radiusM: 250 }));
+  } else if (want('R2')) skip('R2', 'no rail hub station to anchor the task');
 
   if (want('R3') && hubStationId) {
     const hubStop = stationStops(feed, hubStationId.id).find((s) => s.lon != null);
