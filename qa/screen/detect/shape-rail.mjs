@@ -39,12 +39,20 @@ export function detectRail(ctx, truth) {
     if (!w) acc.set(k, (w = { win: [i, j], side: 0, sideMax: 0, bends: 0, worstBend: 0 }));
     return w;
   };
+  const strays = [];
   for (const l of ctx.lines) {
     if (l.kind !== 'rail') continue;
     let inBend = false;
+    // Per-line stray tally (class A): a whole short piece far from any real track never reaches
+    // the window rule's runPx, however far off it sits. Judged separately below, at a much
+    // larger distance (cfg.farPx, beyond the ~10 px smoothing the triage judged fine).
+    let total = 0, far = 0, farMax = 0, farAt = null;
     for (const s of l.samples) {
       const near = truth.railIndex.nearest(s.x, s.y, tol(ctx, cfg.sidewaysPx) * 6);
       const d = near ? near.d : tol(ctx, cfg.sidewaysPx) * 6;
+      total += s.len;
+      if (d > tol(ctx, cfg.farPx) && (farAt === null || d > farMax)) { farAt = s; farMax = d; }
+      if (d > tol(ctx, cfg.farPx)) far += s.len;
       const t = truthTurn(s.x, s.y);
       const excess = t === null ? 0 : Math.abs(s.turn) - t;
       const bend = excess > cfg.bendDeg * DEG;
@@ -54,6 +62,14 @@ export function detectRail(ctx, truth) {
         if (bend) { if (!inBend) w.bends++; w.worstBend = Math.max(w.worstBend, excess); }
       }
       inBend = bend;
+    }
+    if (farAt && total > 0 && far >= cfg.farRunPx * ctx.m && far / total >= cfg.farShare) {
+      strays.push(makeFinding({
+        kind: 'shape-rail', ctx, at, win: at.nearest(farAt.x, farAt.y),
+        text: `A short drawn rail piece sits far from the true track: ${Math.round(far / ctx.m)} px of it (most of the piece) is more than ${Math.round(tol(ctx, cfg.farPx) / ctx.m)} px from any real rail line (up to ${(farMax / ctx.m).toFixed(1)} px).`,
+        measure: { sidewaysPx: Math.round(far / ctx.m), farthestPx: +(farMax / ctx.m).toFixed(1), bends: 0, worstBendDeg: 0, strayPiece: true },
+        threshold: { sidewaysPx: cfg.sidewaysPx, runPx: cfg.runPx, bendDeg: cfg.bendDeg, bends: cfg.bends, farPx: cfg.farPx, farRunPx: cfg.farRunPx, farShare: cfg.farShare },
+      }));
     }
   }
   const out = [];
@@ -71,5 +87,5 @@ export function detectRail(ctx, truth) {
       threshold: { sidewaysPx: cfg.sidewaysPx, runPx: cfg.runPx, bendDeg: cfg.bendDeg, bends: cfg.bends },
     }));
   }
-  return { findings: thin(out, (f) => f.measure.sidewaysPx + 20 * f.measure.bends), windows: [] };
+  return { findings: thin([...out, ...strays], (f) => f.measure.sidewaysPx + 20 * f.measure.bends), windows: [] };
 }
