@@ -1,7 +1,8 @@
 // #82 stage 3, part-time excursions: before/after phone captures at the
 // places the snap changes. Before is main's live map (the rule absent);
 // after is the local build of this branch. Chromium, light and dark.
-// node qa/82-stage3-part-time/capture.mjs <before-url> <after-url> [outdir]
+// node qa/82-stage3-part-time/capture.mjs <before-url> <after-url> [outdir] [routes.geojson]
+// routes.geojson is the unsnapped input (the places come from what the rule changes).
 import { chromium } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -11,12 +12,13 @@ import { snapPartTime } from '../../scripts/lib/parttime.mjs';
 const BEFORE = (process.argv[2] ?? 'https://drawn-map.rtd-system-map.pages.dev').replace(/\/$/, '');
 const AFTER = (process.argv[3] ?? 'http://127.0.0.1:8788').replace(/\/$/, '');
 const OUT = process.argv[4] ?? path.dirname(new URL(import.meta.url).pathname);
+const ROUTES = process.argv[5] ?? new URL('../../public/data/routes.geojson', import.meta.url);
 const VIEWPORT = { width: 390, height: 844 };
 const ALL_DAY = new Set(['frequent', 'every30', 'hourly', 'infrequent']);
 
 // The places the rule changes, from the data: each excursion's farthest
 // point off the all-day line it comes back to, clustered within 800 m.
-const routes = JSON.parse(await readFile(new URL('../../public/data/routes.geojson', import.meta.url), 'utf8'));
+const routes = JSON.parse(await readFile(ROUTES, 'utf8'));
 const bus = routes.features.filter((f) => f.properties.mode === 'bus');
 const snapped = snapPartTime(bus, { precision: 5 });
 const first = bus.find((f) => partsOf(f.geometry).some((p) => p.length >= 2));
