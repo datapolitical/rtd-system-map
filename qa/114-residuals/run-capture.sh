@@ -5,6 +5,14 @@
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
+# Reuse the unpacked live-build data/tiles; build only if absent.
 bash scripts/job-prepare.sh
+# Recut the loose tile folders to this branch's drawing zooms (the copied
+# index.html keeps its old archive stamp, so captures read ?tiles=loose). If the
+# smooth-zoom drawings are absent, redraw the sheets from the data first.
+if [ ! -f public/data/sheet-1.5.geojson ]; then
+  node scripts/sheets.mjs
+fi
+node scripts/tiles.mjs
 export CHECK_COMMIT="$(git rev-parse HEAD)"
 node qa/114-residuals/capture.mjs

@@ -1,9 +1,10 @@
 // Capture job for #114 residuals 19/40/41/46 (viewport-framing class).
-// Real built data in public/ (job-prepare reuses the live-build copy the Mac
-// runner provides), served by the page's own wrangler dev server. Chromium +
-// software GL, Live off. The copied build's packed PMTiles and index.html
-// archive names come from the same build, so the default (packed) transport is
-// used. Writes PNGs here plus manifest.json (measured zoom/centre per shot).
+// Real built data in public/ (job-prepare), served by the page's own wrangler
+// dev server. Chromium + software GL, Live off. The brief recuts the tile
+// folders with scripts/tiles.mjs; because the copied index.html keeps its old
+// archive stamp, every URL carries ?tiles=loose so the recut loose tiles are
+// served. Writes PNGs here plus manifest.json (measured zoom/centre, rendered
+// feature count as a not-blank control, and .pbf response statuses per shot).
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -73,7 +74,12 @@ async function setupPage(browser, { theme, w, h }) {
   });
   const page = await context.newPage();
   const errors = [];
+  const pbf = {};
   page.on('pageerror', (e) => errors.push(e.message));
+  page.on('response', (r) => {
+    const u = r.url();
+    if (/\/tiles\/.*\.pbf(\?|$)/.test(u)) pbf[r.status()] = (pbf[r.status()] || 0) + 1;
+  });
   await page.route(/^https:\/\/static\.cloudflareinsights\.com\//, (route) =>
     route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   await page.route(/^https:\/\/cloudflareinsights\.com\//, (route) =>
@@ -84,7 +90,7 @@ async function setupPage(browser, { theme, w, h }) {
     await route.fulfill({ response: res, body });
   });
   await page.addInitScript(() => localStorage.setItem('live', 'off'));
-  return { context, page, errors };
+  return { context, page, errors, pbf };
 }
 
 const only = process.argv[2] ? new Set(process.argv[2].split(',')) : null;
@@ -96,8 +102,8 @@ try {
   await waitReady();
   browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   for (const v of list) {
-    const { context, page, errors } = await setupPage(browser, v);
-    const url = `${BASE}/${v.hash ?? ''}`;
+    const { context, page, errors, pbf } = await setupPage(browser, v);
+    const url = `${BASE}/?tiles=loose${v.hash ?? ''}`;
     let measured = null;
     let status = null;
     try {
@@ -108,13 +114,14 @@ try {
       await page.waitForTimeout(1800);
       measured = await page.evaluate(() => {
         const m = window.__map;
-        return { zoom: +m.getZoom().toFixed(3), centre: m.getCenter().toArray().map((n) => +n.toFixed(5)), hash: location.hash };
+        return { zoom: +m.getZoom().toFixed(3), centre: m.getCenter().toArray().map((n) => +n.toFixed(5)), hash: location.hash,
+          rendered: m.queryRenderedFeatures().length };
       }).catch(() => null);
       await page.screenshot({ path: path.join(DIR, v.name) });
     } catch (e) {
       errors.push(`capture: ${e.message}`);
     }
-    manifest.push({ file: v.name, url, status, measured, pageErrors: errors });
+    manifest.push({ file: v.name, url, status, measured, pbf, pageErrors: errors });
     console.log(`${v.name} status=${status} zoom=${measured?.zoom ?? '?'} errors=${errors.length}`);
     await context.close();
   }
