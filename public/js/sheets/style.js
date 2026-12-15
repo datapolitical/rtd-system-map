@@ -811,6 +811,31 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // and put straight after the landmark layers (zoomin.js, withLandmarks), so only a landmark gives way to it.
     if (n >= STREET_LEVEL) layer(LANDMARK_KEEP_OFF, 'symbol', { filter: ['all', ['in', ['get', 'kind'], ['literal', ['bus', 'bus-pair']]],
       ['any', ['in', rc, ['literal', ['c15', 'c10', 'c5', 'c3']]], ['==', ['get', 'express'], true], ['==', ['get', 'airport'], true]]], ...unseen });
+    // Place names: on the first two sheets cities and towns, closer in a city's own neighbourhoods. They are
+    // placed by rank (the tiles' importance, cities before towns, a city's statistical neighbourhoods before
+    // OSM's smaller ones), before route numbers and station names but below the marks that keep lettering off
+    // the busiest streets and rail: a town's name gives way to a frequent bus's line rather than the line
+    // running through it (PR709 evidence, residual 41: DENVER, AURORA, EDGEWATER crossed by bus lines), and
+    // it never covers rail or a station. A listing such as "Quality Hill Historic District" is a register
+    // entry, not a name people use for where they are, so it is not set.
+    const classes = n < (continuous ? 2.5 : 3) ? ['city', 'town'] : ['suburb', 'quarter', 'neighbourhood'];
+    // An area's name is set across its ground, not as a point label (#242): sentence case, its
+    // letters spread with the sheet, and a wide wrap so it reads as one line of area lettering.
+    const area = ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]];
+    const areaDrawing = !classes.includes('city');
+    const major = ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'rank'], 99], PLACE_MAJOR_RANK]];
+    layers.push({ id: `place-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
+      filter: ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', ['in', ['upcase', ['get', 'name']], ['literal', named]]],
+        ['!', ['in', 'historic district', ['downcase', ['get', 'name']]]],
+        // The whole district names its own towns, not the next county's (#152): district is from sheets.json.
+        ...(sheet.whole && district ? [['within', district]] : [])],
+      layout: { 'text-field': ['case', area, ['get', 'name'], ['upcase', ['get', 'name']]], 'text-font': ['case', major, ['literal', FONT.semibold], ['literal', FONT.medium]],
+        'text-size': ['case', major, sample(PLACE_SIZE, sizing) + 2, sample(PLACE_SIZE, sizing)], 'text-letter-spacing': ['case', major, 0.26, area, sample(AREA_SPACING, sizing), 0.22], 'text-padding': 4, 'text-max-width': ['case', area, AREA_MAX_WIDTH, 8],
+        // On the whole district Denver and Aurora sit among the lines: there a name may stand to a side of its point.
+        // An area name may do the same near a sheet edge, so a spread name is moved rather than cut off.
+        ...(sheet.whole ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.9 } : areaDrawing ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.4 } : { 'text-anchor': 'center' }),
+        'symbol-sort-key': ['+', ['*', 100, ['index-of', ['get', 'class'], ['literal', classes]]], ['to-number', ['get', 'rank'], 99]] },
+      paint: { 'text-color': ['case', major, c.city, c.place], 'text-halo-color': c.ground, 'text-halo-width': 2.2, 'text-halo-blur': 0.4 } });
     layer('keep-off-bus', 'symbol', { filter: kind('bus', ['in', rc, ['literal', ['c15', 'c10', 'c5', 'c3']]]), ...unseen });
     // Repeated along them: the express's slanted shield with its name from RTD's data (`shield`), and the
     // airport buses' small plane, pointing along the line. Above keep-off-bus so they are placed first and
@@ -888,30 +913,6 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-offset': liftBeside(ROW_HEIGHT / 2) },
       paint: { 'text-color': textInk(c.number, onBus('label')), 'text-halo-color': c.ground, 'text-halo-width': 1.8 } });
     if (n >= 2) layer('bus-stack', 'symbol', busStack(kind('bus-stack', notPicked, ['!', ['has', 'homeless']])));
-    // Place names: on the first two sheets cities and towns, closer in a city's own neighbourhoods. They are
-    // placed by rank (the tiles' importance, cities before towns, a city's statistical neighbourhoods before
-    // OSM's smaller ones), after rail, its letters and station names but before route numbers and the marks
-    // that keep lettering off bus streets: a town's name sits over bus streets on its halo, never over rail
-    // or a station. A listing such as "Quality Hill Historic District" is a register entry, not a name people
-    // use for where they are, so it is not set.
-    const classes = n < (continuous ? 2.5 : 3) ? ['city', 'town'] : ['suburb', 'quarter', 'neighbourhood'];
-    // An area's name is set across its ground, not as a point label (#242): sentence case, its
-    // letters spread with the sheet, and a wide wrap so it reads as one line of area lettering.
-    const area = ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]];
-    const areaDrawing = !classes.includes('city');
-    const major = ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'rank'], 99], PLACE_MAJOR_RANK]];
-    layers.push({ id: `place-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
-      filter: ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', ['in', ['upcase', ['get', 'name']], ['literal', named]]],
-        ['!', ['in', 'historic district', ['downcase', ['get', 'name']]]],
-        // The whole district names its own towns, not the next county's (#152): district is from sheets.json.
-        ...(sheet.whole && district ? [['within', district]] : [])],
-      layout: { 'text-field': ['case', area, ['get', 'name'], ['upcase', ['get', 'name']]], 'text-font': ['case', major, ['literal', FONT.semibold], ['literal', FONT.medium]],
-        'text-size': ['case', major, sample(PLACE_SIZE, sizing) + 2, sample(PLACE_SIZE, sizing)], 'text-letter-spacing': ['case', major, 0.26, area, sample(AREA_SPACING, sizing), 0.22], 'text-padding': 4, 'text-max-width': ['case', area, AREA_MAX_WIDTH, 8],
-        // On the whole district Denver and Aurora sit among the lines: there a name may stand to a side of its point.
-        // An area name may do the same near a sheet edge, so a spread name is moved rather than cut off.
-        ...(sheet.whole ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.9 } : areaDrawing ? { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 0.4 } : { 'text-anchor': 'center' }),
-        'symbol-sort-key': ['+', ['*', 100, ['index-of', ['get', 'class'], ['literal', classes]]], ['to-number', ['get', 'rank'], 99]] },
-      paint: { 'text-color': ['case', major, c.city, c.place], 'text-halo-color': c.ground, 'text-halo-width': 2.2, 'text-halo-blur': 0.4 } });
     // A picked bus route holds its ground like rail: placed before the place names, so a town's
     // name and its halo move off the route instead of cutting it.
     layer('keep-off-pick', 'symbol', { source: routes, filter: pickBus, ...unseen });
