@@ -162,6 +162,7 @@ export const DASH = { light: '#232936', dark: '#f1eef3' };
 // blue and indigo spines and on the pale band alike. In dark the dash is near-white on the dark
 // spine. The casing is the ground in light (it washes the navy dash off the pale band edges)
 // and near-ground dark in dark.
+export const DASH_CASING = { dark: '#10141c' };
 // That dash's pattern and width (a share of the sheet's rail width): wide and long enough
 // to read at the opening sheet, where the express runs beside the rail lines it must not
 // be mistaken for (#114 item 16). The part-time streets'
