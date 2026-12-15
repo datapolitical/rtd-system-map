@@ -46,7 +46,7 @@ async function precompressed(context) {
     'Content-Type': 'application/javascript; charset=utf-8',
     'Content-Encoding': 'br',
     Vary: 'Accept-Encoding',
-    'Cache-Control': 'public, max-age=0, must-revalidate',
+    'Cache-Control': 'public, max-age=0, must-revalidate, no-transform',
   });
   if (etag) headers.set('ETag', etag);
   // A repeat visit revalidates: answer 304 when the browser already has this body,
