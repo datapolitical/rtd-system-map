@@ -22,12 +22,25 @@ import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { textWidth } from '../glyphs.mjs';
 import { SIZES, toPx } from './sheets.mjs';
-import { PLACE_SIZE, ROW_HEIGHT } from '../../public/js/sheets/style.js';
+import { PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT } from '../../public/js/sheets/style.js';
 
 // The classes the page letters from the first sheet that draws neighbourhoods
 // inward, most important first. This is style.js's `classes` at `place-<n>`
 // for n >= 3, and the order of its `symbol-sort-key`.
 export const PLACE_CLASSES = ['suburb', 'quarter', 'neighbourhood'];
+// Cities and towns (#331, after the hall anchors #762): the same one common
+// plan now records them too, centre and side, instead of each drawing's
+// place layer letting MapLibre re-decide per viewport. `ALL_PLACE_CLASSES`
+// is the order the page letters them in (style.js, `place-<n>`).
+export const CITY_CLASSES = ['city', 'town'];
+export const ALL_PLACE_CLASSES = [...CITY_CLASSES, ...PLACE_CLASSES];
+// The sides a planned place may take: its own point, or a named side of it.
+// The renderer reads `side` when a tile carries it and keeps today's
+// variable anchors when it does not (style.js, `place-<n>-planned`).
+export const PLACE_SIDES = ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
+// A major city's name is set larger (style.js, `place-<n>` major case), so
+// its planned box must be measured at that size, not the plain place size.
+const sizeForName = (name, size) => (name.cls === 'city' && Number(name.rank) <= PLACE_MAJOR_RANK ? size + 2 : size);
 // The page's own type for these names: medium weight, uppercase, with the
 // style's letter spacing and padding (style.js, `place-<n>`).
 export const PLACE_FONT = 'Overpass Medium';
@@ -59,7 +72,7 @@ export function tilePoint([x, y], z, extent, tx, ty) {
 
 // A tile's place layer as name records. The ground keeps only the layers and
 // properties the page draws, so anything here is a name the map may show.
-function placesInTile(bytes, key) {
+function placesInTile(bytes, key, classes = PLACE_CLASSES) {
   const [z, tx, ty] = key.split('/').map(Number);
   const layer = new VectorTile(new PbfReader(bytes)).layers.place;
   if (!layer) return [];
@@ -67,7 +80,7 @@ function placesInTile(bytes, key) {
   for (let i = 0; i < layer.length; i++) {
     const f = layer.feature(i);
     const { name, class: cls, rank } = f.properties;
-    if (!name || !PLACE_CLASSES.includes(cls)) continue;
+    if (!name || !classes.includes(cls)) continue;
     // The style does not set a register entry ("… Historic District"): a name
     // people use for where they are, not a listing (style.js, place-<n>).
     if (/historic district/i.test(name)) continue;
@@ -89,12 +102,12 @@ const keyOf = (r) => `${r.cls}|${r.name}|${r.at.map((v) => v.toFixed(5)).join(',
  * per name and point, with `from`: the shallowest zoom its point is drawn at.
  * Returns `{ names, counts }`; `counts` is per zoom and class, for the report.
  */
-export function readPlaces(pack, { zooms = null } = {}) {
+export function readPlaces(pack, { zooms = null, classes = PLACE_CLASSES } = {}) {
   const found = new Map();
   for (const [key, bytes] of pack.tiles()) {
     const z = Number(key.split('/')[0]);
     if (zooms && !zooms.includes(z)) continue;
-    for (const r of placesInTile(bytes, key)) {
+    for (const r of placesInTile(bytes, key, classes)) {
       const k = `${z}|${keyOf(r)}`;
       if (!found.has(k)) found.set(k, r);
     }
@@ -113,12 +126,16 @@ export function readPlaces(pack, { zooms = null } = {}) {
 export function chainPlaces(records) {
   const zooms = [...new Set(records.map((r) => r.zoom))].sort((x, y) => y - x);
   const deepZoom = zooms[0];
+  const classesAtDeep = new Set(records.filter((r) => r.zoom === deepZoom).map((r) => r.cls));
   const names = records.filter((r) => r.zoom === deepZoom).map((r) => ({ ...r, from: deepZoom }));
   // Walk outward one zoom at a time. Each place at a shallower zoom takes the
   // nearest same-name, same-class place one zoom deeper that no other place has
   // taken (one to one), so repeated names stay separate places and a point the
   // tiles moved by more than a pixel is still followed. A place with no match
-  // starts its own chain and is not carried back.
+  // deeper starts its own chain (#331): cities and towns are carried by the
+  // shallower tiles and absent from the deepest, so rooting only at the
+  // deepest zoom would lose them entirely. Its `to` is then its deepest zoom,
+  // and the planner checks it only on the drawings it appears on.
   let deeper = names.map((r) => ({ r, root: r }));
   for (const z of zooms.slice(1)) {
     const here = records.filter((r) => r.zoom === z);
@@ -138,6 +155,16 @@ export function chainPlaces(records) {
       takenDeep.add(j);
       deeper[j].root.from = Math.min(deeper[j].root.from, z);
       next.push({ r: here[i], root: deeper[j].root });
+    }
+    // No deeper match: a place of a class the deepest zoom never carries
+    // (city/town) starts its own chain at this zoom. Classes the deepest
+    // zoom does carry keep the old rule — an unmatched shallower record is
+    // a moved point, not a new place.
+    for (const [i, r] of here.entries()) {
+      if (takenHere.has(i) || classesAtDeep.has(r.cls)) continue;
+      const root = { ...r, from: z };
+      names.push(root);
+      next.push({ r, root });
     }
     deeper = next;
   }
@@ -307,7 +334,7 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
     for (const metres of moves) {
       for (const bearing of metres === 0 ? [[0, 0]] : bearings.slice(1)) {
         const at = metres === 0 ? name.at : movedTo(name.at, bearing, metres);
-        const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, f.size)));
+        const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, sizeForName(name, f.size))));
         if (clear) {
           found = { at, moved: metres };
           break;
@@ -319,8 +346,13 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
       dropped.push({ ...name, reason: 'no room in every drawing from its first zoom' });
       continue;
     }
-    for (const f of range) f.room.add(nameBox(text, found.at, f.zoom, f.size));
-    placed.push({ ...name, at: found.at, moved: found.moved, from: range[0].zoom, to: range.at(-1).zoom });
+    for (const f of range) f.room.add(nameBox(text, found.at, f.zoom, sizeForName(name, f.size)));
+    // One ground centre and one side for the name's whole life (#331): the
+    // plan's `at` is the centre, `side` where the name stands from it. Today
+    // every planned place stands centred on its point; a side is recorded
+    // here so a later stage can move a name to a clear side without the
+    // renderer re-deciding it per viewport.
+    placed.push({ ...name, at: found.at, moved: found.moved, side: 'center', from: range[0].zoom, to: range.at(-1).zoom });
   }
   return { names: placed, dropped };
 }
@@ -338,6 +370,7 @@ export function checkPlan(plan) {
   for (const n of plan.names) {
     if (seen.has(n.id)) problems.push(`${n.id}: id used twice`);
     seen.add(n.id);
+    if (n.side !== undefined && !PLACE_SIDES.includes(n.side)) problems.push(`${n.id}: side ${n.side} is not a place side`);
     if (n.from > n.to) problems.push(`${n.id}: from ${n.from} is closer than to ${n.to}`);
     if (n.to < deepest) problems.push(`${n.id}: goes at ${n.to} while the map zooms on to ${deepest}`);
   }
@@ -345,7 +378,7 @@ export function checkPlan(plan) {
     const room = new Room();
     for (const n of plan.names) {
       if (n.from > f.zoom || n.to < f.zoom) continue;
-      const box = nameBox(n.text, n.at, f.zoom, f.size);
+      const box = nameBox(n.text, n.at, f.zoom, sizeForName(n, f.size));
       if (room.hits(box)) problems.push(`${n.id}: overlaps another name at ${f.zoom}`);
       room.add(box);
     }
@@ -361,11 +394,12 @@ export function planOf({ names, frames, source }) {
     frames: frames.map((f) => ({ zoom: f.zoom, size: f.size })),
     names: names.map((n) => ({
       id: n.id,
-      kind: n.cls === 'suburb' ? 'district' : 'neighbourhood',
+      kind: n.cls === 'city' ? 'city' : n.cls === 'town' ? 'town' : n.cls === 'suburb' ? 'district' : 'neighbourhood',
       cls: n.cls,
       text: n.name.toUpperCase(),
       rank: n.rank,
       at: n.at.map((v) => Math.round(v * 1e6) / 1e6),
+      side: n.side ?? 'center',
       from: n.from,
       to: n.to,
       moved: Math.round(n.moved * 10) / 10,
