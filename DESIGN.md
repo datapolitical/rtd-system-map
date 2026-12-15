@@ -2116,6 +2116,9 @@ streets that no longer met):
   terminal loop of the station or Park-n-Ride within 250 m and becomes a
   short end, the shorter way round to its point nearest that place, so the
   line ends at the place; with no place near, at its stop farthest out. A
+  loop a bus line ends on (the last stop of one of its trips, from GTFS) is
+  a terminal loop too, with no stop or place near: it becomes a short end to
+  that point, because a terminal is where lines end (#78). A
   short end that doubles back on the street it came along within 40 m (a
   barb) stops at the tip. A loop no rider boards on goes, and a stem under
   120 m with it. Not a stretch under 60 m (a street corner), nor a loop

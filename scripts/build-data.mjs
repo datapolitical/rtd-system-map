@@ -758,13 +758,17 @@ async function main() {
   // timetable name here.
   for (const [code, name] of renamed) byCode.set(code, name);
   const busLines = new Set(geo.routes.filter((f) => f.properties.mode === 'bus').map((f) => f.properties.route));
+  // Where each bus line's trips end, from GTFS: a terminal is where lines
+  // end, so the street graph reads them too (DESIGN.md, "Readable geometry":
+  // Loops; #78, #82).
+  const busEnds = new Map([...lineEnds(gtfs.text, (id) => (busLines.has(groupOf.get(id)) ? groupOf.get(id) : null), dates.weekday?.services), ...parsedExtras.flatMap((e) => e.parsed.ends)]);
   const index = directory({
     routes: geo.routes,
     stations: geo.stations,
     stops: geo.stops,
     facilities: geo.facilities,
     service,
-    busEnds: new Map([...lineEnds(gtfs.text, (id) => (busLines.has(groupOf.get(id)) ? groupOf.get(id) : null), dates.weekday?.services), ...parsedExtras.flatMap((e) => e.parsed.ends)]),
+    busEnds,
     lineOf: (code) => (busLines.has(code) ? code : byCode.get(code) ?? null),
     levels,
     otherTimes,
@@ -859,6 +863,9 @@ async function main() {
     precision: PRECISION,
     places: [...geo.stations, ...geo.facilities].map((f) => f.geometry.coordinates),
     stops: geo.stops.map((f) => f.geometry.coordinates),
+    // A loop a line ends on is a terminal loop, even with no stop or place
+    // near: the last stop of each of its trips is where it lays over.
+    ends: [...busEnds].flatMap(([route, list]) => list.filter((e) => e.at).map((e) => ({ route, at: e.at }))),
     // The airport buses (RTD's SkyRide category) keep their own line where they share a street (#346).
     apart: airportRoutes({ features: geo.routes }),
   });

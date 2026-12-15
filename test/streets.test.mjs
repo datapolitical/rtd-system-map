@@ -228,6 +228,23 @@ test('a terminal loop with a place near becomes a short end to it', () => {
   assert.ok(loopKm < 0.25, `a short end, ${loopKm.toFixed(3)} km, not the 0.4 km lap`);
 });
 
+test('a loop a line ends on is a terminal loop, with no stop or place near (#78)', () => {
+  // Route 4 laps a 100 m block off route 2's street and comes back. Nobody
+  // boards on it and no station or Park-n-Ride is near, so it is a turn and
+  // goes. But route 4's trips end at the block's far corner: that is where it
+  // lays over, so the line ends there, the shorter way round.
+  const lap = [route('2', [[0, 0], [1, 0]]), route('4', [[0, 0], [0.5, 0], [0.5, 0.1], [0.6, 0.1], [0.6, 0], [0.5, 0]])];
+  const yMax = (out) => Math.max(...out.filter((f) => f.properties.routes === '4').flatMap((f) => f.geometry.coordinates.map(([, y]) => y / KM)), 0);
+  const turn = buildStreets(lap, new Map(), { precision: 6 }).streets;
+  assert.ok(yMax(turn) < 0.001, `the loop is still drawn, to y = ${yMax(turn).toFixed(3)} km`);
+  const end = buildStreets(lap, new Map(), { precision: 6, ends: [{ route: '4', at: at([0.61, 0.11]) }] }).streets;
+  const four = end.filter((f) => f.properties.routes === '4');
+  const pts = four.flatMap((f) => f.geometry.coordinates.map(([x, y]) => [x / KM, y / KM]));
+  assert.ok(pts.some(([x, y]) => Math.hypot(x - 0.6, y - 0.1) < 0.002), 'the line reaches the corner by the line end');
+  const loopKm = four.reduce((sum, f) => sum + km(f), 0);
+  assert.ok(loopKm < 0.25, `a short end, ${loopKm.toFixed(3)} km, not the 0.4 km lap`);
+});
+
 test('a loop no rider boards on is a turn, even by a station; one with a stop ends at the stop', () => {
   // Route 4 leaves route 2's street up a 50 m stem to a loop (a diamond 100 m
   // across) and comes back to the stem.

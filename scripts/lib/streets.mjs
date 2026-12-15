@@ -137,7 +137,7 @@ class Cells {
  * Returns { nodes: [[x, y]], edges: [{ a, b, stretches: Set }], stretches:
  * [{ route, tier, wk }], parts: [{ stretch, ids }] }, edges with a < b.
  */
-export function streetGraph(features, project, { tolerance = NODE_METERS, close = CLOSE_METERS, merge = true, loops = true, cells = new Map(), places = [], stops = [] } = {}) {
+export function streetGraph(features, project, { tolerance = NODE_METERS, close = CLOSE_METERS, merge = true, loops = true, cells = new Map(), places = [], stops = [], ends = [] } = {}) {
   // A stretch is a route at one tier and headway: runs are cut where one
   // joins or leaves, so a route that runs less often past a short turn is
   // drawn at its own rate there.
@@ -167,7 +167,7 @@ export function streetGraph(features, project, { tolerance = NODE_METERS, close 
   // Civic Center), and a turn there.
   const tidy = (g) => {
     if (close > 0) closeGaps(g, { close, tolerance });
-    if (loops) simplifyLoops(g, places, stops);
+    if (loops) simplifyLoops(g, places, stops, ends);
     // ...and once more for the ends a loop left: a ramp whose circle went
     // stops short of the road it led onto. Only onto a line ahead of it, so
     // a short end to a Park-n-Ride isn't tied back into a loop.
@@ -256,14 +256,19 @@ const PLACE_NEAR = 250;
 const STOP_ON = 30;
 const PLACE_ON = 60;
 const MOUTH = 60;
+// A loop a bus line ends on is a terminal loop even with no stop or place
+// near: the line's last stop is where it lays over (GTFS `lineEnds`, #78).
+const END_ON = 60;
 // A short end that turns back on itself in its last BARB metres (round the
 // loop's tip towards the place) stops at the tip: a barb reads as a hook.
 const BARB = 40;
 const BARB_COS = Math.cos((100 * Math.PI) / 180);
 const STEM_SHORT = 120;
-function simplifyLoops(graph, places = [], stops = []) {
+function simplifyLoops(graph, places = [], stops = [], ends = []) {
   const stopCells = new Cells(STOP_ON * 2);
   for (const q of stops) stopCells.add(q, q);
+  const endCells = new Cells(END_ON * 2);
+  for (const e of ends) endCells.add(e, e.at);
   const { nodes, edges, edgeOf, stretches } = graph;
   const at = new Map();
   edges.forEach((e, i) => {
@@ -352,6 +357,21 @@ function simplifyLoops(graph, places = [], stops = []) {
       for (const q of places) {
         const d = dist(nodes[chain[k]], q);
         if (d <= PLACE_ON && (!best || d < best.d)) best = { k, d };
+      }
+    }
+    return best ? best.k : 0;
+  };
+  // The interior node nearest where one of the chain's own routes ends
+  // (GTFS line ends, #78), when a line end lies within END_ON: the loop is
+  // that line's terminal, whether or not a stop or place is near.
+  const endAt = (chain, set) => {
+    const routes = new Set([...set].map((s) => stretches[s].route));
+    let best = null;
+    for (let k = 1; k < chain.length - 1; k++) {
+      for (const e of endCells.near(nodes[chain[k]])) {
+        if (!routes.has(e.route)) continue;
+        const d = dist(nodes[chain[k]], e.at);
+        if (d <= END_ON && (!best || d < best.d)) best = { k, d };
       }
     }
     return best ? best.k : 0;
@@ -493,7 +513,7 @@ function simplifyLoops(graph, places = [], stops = []) {
       // A loop back to where it left: a turn there, if it hangs off a line.
       if (liveAt(u).length < 3) continue;
       // The place it serves, if one is near: a short end to it.
-      const k = served(chain, false);
+      const k = served(chain, false) || endAt(chain, set);
       if (k) {
         shortEnd(chain, chainEdges, k, len);
         continue;
@@ -517,7 +537,8 @@ function simplifyLoops(graph, places = [], stops = []) {
     // along the street it left) is a short end to the place, too.
     const k = served(chain, true);
     if (k < 0) continue;
-    if (k) shortEnd(chain, chainEdges, k, len);
+    const end = k ? 0 : endAt(chain, set);
+    if (k || end) shortEnd(chain, chainEdges, k || end, len);
     else drop(chainEdges);
     add(u, v, set);
   }
@@ -874,7 +895,7 @@ const evenly = (wk, hours = HOURS, from = MIDDAY[0]) => (wk ? Array.from({ lengt
  * the way its buses go. `loads` is busStretches' cells per route. Returns
  * { streets, report }: report counts the graph and its loose ends.
  */
-export function buildStreets(features, loads = new Map(), { precision = 5, simplify: tolerance = 1, classOf = classOfBph, nodeMeters = NODE_METERS, places = [], stops = [], apart = new Set() } = {}) {
+export function buildStreets(features, loads = new Map(), { precision = 5, simplify: tolerance = 1, classOf = classOfBph, nodeMeters = NODE_METERS, places = [], stops = [], ends = [], apart = new Set() } = {}) {
   const first = features.find((f) => partsOf(f.geometry).some((p) => p.length));
   if (!first) return { streets: [], report: {} };
   const { project, unproject } = projection(partsOf(first.geometry).find((p) => p.length)[0], precision);
@@ -894,7 +915,7 @@ export function buildStreets(features, loads = new Map(), { precision = 5, simpl
     cellsOf.set(String(route), grid);
   }
 
-  const graph = streetGraph(features, project, { tolerance: nodeMeters, cells: cellsOf, places: places.map(project), stops: stops.map(project) });
+  const graph = streetGraph(features, project, { tolerance: nodeMeters, cells: cellsOf, places: places.map(project), stops: stops.map(project), ends: ends.map((e) => ({ route: String(e.route), at: project(e.at) })) });
   // The streets of a graph, each with `moved`: whether it has a node that
   // moved to a divided road's middle line.
   const draw = (graph, isMoved) => {
