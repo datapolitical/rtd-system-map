@@ -28,6 +28,11 @@ for (const theme of ['dark', 'light']) {
     console.log(theme, 'after', wait, 'ms hit=', JSON.stringify(hit));
   }
   await page.screenshot({ path: `${out}/chip-wide-${theme}-${label}.png` });
+  const filt = await page.evaluate(() => { const m = window.sheetsMap;
+    const sels = ['#finder .bar','#steps','#theme-toggle','#locate-toggle','#mode-control','#locate-status','#live-status','#live-button','#go-line','.go-panel','#key','#key-toggle','#key-panel','#credit'];
+    const rects = sels.map((s) => { const el = document.querySelector(s); if (!el) return [s, null]; const r = el.getBoundingClientRect(); const c = getComputedStyle(el); return [s, [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom), c.display, c.visibility, c.opacity, (el.textContent||'').trim().slice(0,30)]]; });
+    return { filterChip: m.getFilter('letter-chip-0'), filterName: m.getFilter('name-0'), rects }; });
+  console.log(theme, 'FILTER', JSON.stringify(filt));
   const probe = await page.evaluate((st) => {
     const m = window.sheetsMap;
     const pt = m.project([st[1], st[0]]);
