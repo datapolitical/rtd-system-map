@@ -809,12 +809,11 @@ map.on('idle', alignFound);
 const townClause = new Map();
 function townsOnScreen() {
   const n = activeDrawing().id;
-  const id = `place-${n}`;
-  if (n >= 2.5 || !map.getLayer(id)) return;
-  let filter = map.getFilter(id);
-  const prev = townClause.get(id);
-  const had = prev && Array.isArray(filter) && JSON.stringify(filter.at(-1)) === JSON.stringify(prev);
-  if (had) filter = filter.slice(0, -1);
+  // The planned place layer (#331) carries the same names at their baked side; the
+  // off-screen clause applies to it too, measured at the point as the variable
+  // anchors above have always been.
+  const ids = [`place-${n}`, `place-${n}-planned`].filter((id) => map.getLayer(id));
+  if (n >= 2.5 || !ids.length) return;
   const { clientWidth: wide, clientHeight: high } = map.getContainer();
   const off = new Set();
   for (const t of map.querySourceFeatures('ground', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]] })) {
@@ -827,9 +826,15 @@ function townsOnScreen() {
     if (p.x - half < 0 || p.x + half > wide || p.y - size < 0 || p.y + size > high) off.add(name);
   }
   const clause = ['!', ['in', ['get', 'name'], ['literal', [...off].sort()]]];
-  if (had && JSON.stringify(clause) === JSON.stringify(prev)) return;
-  townClause.set(id, clause);
-  map.setFilter(id, [...filter, clause]);
+  for (const id of ids) {
+    let filter = map.getFilter(id);
+    const prev = townClause.get(id);
+    const had = prev && Array.isArray(filter) && JSON.stringify(filter.at(-1)) === JSON.stringify(prev);
+    if (had) filter = filter.slice(0, -1);
+    if (had && JSON.stringify(clause) === JSON.stringify(prev)) continue;
+    townClause.set(id, clause);
+    map.setFilter(id, [...filter, clause]);
+  }
 }
 map.on('moveend', townsOnScreen);
 map.on('idle', townsOnScreen);
