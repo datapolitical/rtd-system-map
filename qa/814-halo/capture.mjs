@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 const [label='after', base='http://127.0.0.1:8788'] = process.argv.slice(2);
 const out=`qa/814-halo/${label}`; mkdirSync(out,{recursive:true});
 const phone={...devices['iPhone 14']}; delete phone.defaultBrowserType;
-const views={empower:[14.3,39.7475,-105.0195], union:[14.8,39.758,-104.996]};
+const views={empower:[14,39.742,-105.0215], union:[14.8,39.758,-104.996]};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const theme of ['light','dark']){
  const ctx=await b.newContext({...phone,colorScheme:theme,serviceWorkers:'block'});
