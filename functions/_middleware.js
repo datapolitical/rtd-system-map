@@ -92,6 +92,12 @@ async function precompressed(context) {
     const identityEtag = `W/${base}`;
     const headers = new Headers({
       'Content-Type': 'application/javascript; charset=utf-8',
+      // Explicit identity encoding: without it the runtime/edge recompresses
+      // this body (gzip) and REPLACES our ETag with "<hash>-br" (pinned by
+      // instrumented wrangler pages dev run, mac-job 1508: our headers were
+      // present but ETag came back strong/-br with Content-Encoding: gzip).
+      // Naming the encoding ourselves stops that transform and its rewrite.
+      'Content-Encoding': 'identity',
       Vary: 'Accept-Encoding',
       // private + CDN no-store: a shared/edge cache must not serve a stale
       // variant-tagged copy of this URL to the other variant. The browser

@@ -61,7 +61,7 @@ test('a client without brotli gets the identity body with its original weak ETag
     const { response, nextCalled } = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding });
     assert.equal(nextCalled, false, String(encoding));
     assert.equal(response.status, 200, String(encoding));
-    assert.equal(response.headers.get('content-encoding'), null, String(encoding));
+    assert.equal(response.headers.get('content-encoding'), 'identity', String(encoding));
     assert.equal(response.headers.get('etag'), 'W/"vendor"', String(encoding));
     assert.equal(response.headers.get('vary'), 'Accept-Encoding', String(encoding));
     const original = await readFile(new URL('../public/vendor/maplibre-gl.mjs', import.meta.url));
