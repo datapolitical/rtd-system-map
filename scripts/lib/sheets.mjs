@@ -5275,6 +5275,48 @@ function airportPlaneMarks(lines, airport, stops, sheet) {
 
 // --- One sheet, as GeoJSON -------------------------------------------------------
 
+/**
+ * The anchor a hall's name is baked with (#331, #158): the plan owns the place, so the
+ * side is chosen once here, against the bus and rail ink already drawn, instead of the
+ * page re-picking it per viewport. Candidates are tried in the plan's preferred order
+ * (right of the hall first, as the plan has always assumed); the name's wrapped box is
+ * scored by how many drawn segments pass through it. When every side is held, returns
+ * null: the feature then carries no anchor and the page keeps today's variable-anchor
+ * behaviour for that hall alone, so a bake can never lose a name.
+ */
+export function hallAnchorFor(mid, r, text, size, paths) {
+  const rows = [''];
+  for (const word of String(text).split(/\s+/)) {
+    const cand = `${rows.at(-1)} ${word}`.trim();
+    if (rows.at(-1) && cand.length * size * 0.62 > 9 * size) rows.push(word); else rows[rows.length - 1] = cand;
+  }
+  const w = Math.max(...rows.map((x) => x.length)) * size * 0.62, h = rows.length * size * 1.12;
+  const off = r + size * 0.5;
+  // anchor -> [dx, dy, boxX0 factor, boxY0 factor] in units of the box, from the anchor point.
+  const cand = [
+    ['left', off, 0, 0, -w / 2, -h / 2], ['right', -off, 0, -w, -h / 2],
+    ['bottom-left', off * 0.7071, off * 0.7071, 0, -h], ['top-left', off * 0.7071, -off * 0.7071, 0, 0],
+    ['bottom-right', -off * 0.7071, off * 0.7071, -w, -h], ['top-right', -off * 0.7071, -off * 0.7071, -w, 0],
+    ['bottom', 0, off, -w / 2, -h], ['top', 0, -off, -w / 2, 0],
+  ];
+  const segHits = (a, b, box) => {
+    // distance from segment to box (0 when they meet); sampled ends plus box corners via clamping
+    const close = (p) => Math.hypot(Math.max(box[0] - p[0], 0, p[0] - box[2]), Math.max(box[1] - p[1], 0, p[1] - box[3]));
+    if (close(a) < 1.5 || close(b) < 1.5) return true;
+    for (let t = 0.25; t < 1; t += 0.25) if (close([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) < 1.5) return true;
+    return false;
+  };
+  let best = null;
+  for (const [anchor, dx, dy, fx, fy] of cand) {
+    const box = [mid[0] + dx + fx, mid[1] + dy + fy, mid[0] + dx + fx + w, mid[1] + dy + fy + h];
+    let score = 0;
+    for (const path of paths) for (let i = 1; i < path.length; i++) if (segHits(path[i - 1], path[i], box)) score++;
+    if (!score) return anchor;
+    if (!best || score < best.score) best = { anchor, score };
+  }
+  return null;
+}
+
 /** Everything one sheet draws, as a FeatureCollection the page loads. */
 export function drawSheet(data, sheet, { continuous = false, wider = null, nameSides = null, sidePlan = null, wantLabelOptions = false } = {}) {
   // A zoom draws the sheet between the two it falls between (#155): `drawSheet(data, 13)`.
@@ -5348,7 +5390,9 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       const xs = h.ring.map((p) => p[0]), ys = h.ring.map((p) => p[1]);
       const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
       const r = Math.round(Math.max(...h.ring.map((p) => Math.max(Math.abs(p[0] - mid[0]), Math.abs(p[1] - mid[1])))) * 10) / 10;
-      features.push(feature({ kind: 'hall-label', text: h.name.replace(/ Station$/, ''), r }, { type: 'Point', coordinates: back(mid) }));
+      const hallText = h.name.replace(/ Station$/, '');
+      const anchor = hallAnchorFor(mid, r, hallText, SIZES.name[sheet.id] - 2, [...bus.map((s) => s.path), ...lines.flatMap((l) => l.paths ?? [])]);
+      features.push(feature({ kind: 'hall-label', text: hallText, r, ...(anchor ? { anchor, side: anchor } : {}) }, { type: 'Point', coordinates: back(mid) }));
     }
   }
   // RTD's stop groups: where a street's stops carry a letter, a table says which routes stop at
