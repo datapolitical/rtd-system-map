@@ -47,12 +47,17 @@ tiles. Neighbourhoods already had a joint plan in `scripts/lib/basenames.mjs`
    `place-<n>-planned` starts taking places over. Needs a ground rebuild
    decision and the #235 stage-2 room accounting against the lettering
    plan for city/town at z8.75–z12.
-2. **Non-centre sides**: placeBaseNames tries sides of the point (not only
-   moves of the point) when the centre is blocked, recording why — the
-   hall-anchor scoring pattern. DENVER/AURORA on the whole-district sheet
-   are the cases that need it (principles.md, "A place's name gives way to
-   a line… DENVER and AURORA are not drawn in a phone's Whole network
-   view").
+2. **Non-centre sides** — done in this slice: `placeBaseNames` tries sides
+   of the point (`SIDE_ORDER`, `sideBox`) only after every centre move fails,
+   keeping the place's own point as `at` and recording `side`; bakePlaces
+   (stage 1) already writes that side into the ground pack, and the renderer
+   keeps today's variable-anchor fallback until a planned layer reads it.
+   `checkPlan` audits the side box. Centre placements are unchanged (sides
+   tried only after moves), so bake on/off captures are identical wherever
+   `side` is `center` — and, the renderer not yet reading `side`, everywhere.
+   DENVER/AURORA on the whole-district sheet remain the cases that need it
+   read at draw time (principles.md, "A place's name gives way to a line…
+   DENVER and AURORA are not drawn in a phone's Whole network view").
 3. **Lettering-plan unification**: fold basenames entries into
    `lettering-plan.json` stops so `check:plan` audits places with the
    other kinds, once stage 1 bakes them.
