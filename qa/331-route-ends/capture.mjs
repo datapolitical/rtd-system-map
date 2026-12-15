@@ -19,19 +19,19 @@ const manifest={base:BASE,shots:[]};
 for(const theme of ['light','dark']){
  const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,colorScheme:theme,serviceWorkers:'block'});
  const page=await ctx.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
- await page.goto(`${BASE}/?theme=${theme}`);
- try{ await page.waitForFunction(()=>window.sheetsReady&&window.sheetsAll&&window.sheetsMap,null,{timeout:60000}); }catch(e){ errors.push('ready-timeout:'+e.message); }
  for(const s of (theme==='dark'? shots.slice(0,2): shots)){
+   const hash=`#${s.zoom}/${s.centre[1]}/${s.centre[0]}/${s.pick.mode}/${encodeURIComponent(s.pick.route)}`;
    try{
-     await page.evaluate(({pick,zoom,centre})=>{ const m=window.sheetsMap; m.jumpTo({zoom,center:centre}); window.sheetsPick(pick); },s);
-     await page.waitForTimeout(2500);
+     await page.goto(`${BASE}/?theme=${theme}${hash}`);
+     await page.waitForFunction((pk)=>{ const m=window.sheetsMap; const src=m?.getSource('route-ends'); const n=src?._data?.features?.length??0; return window.sheetsReady&&window.sheetsAll&&m&&!m.isMoving()&&m.loaded()&&window.sheetsPick?.route===pk.route&&n>0; }, s.pick, {timeout:60000});
+     await page.waitForTimeout(1500);
    }catch(e){ errors.push('shot:'+s.name+':'+e.message); }
    const file=`${s.name}-${theme}.png`;
    await page.screenshot({path:path.join(OUT,file)}).catch(()=>{});
    manifest.shots.push({...s,theme,file,errors:[...errors]});
    await writeFile(path.join(OUT,'manifest.json'),JSON.stringify(manifest,null,2));
  }
- await ctx.close();
+await ctx.close();
 }
 await writeFile(path.join(OUT,'manifest.json'),JSON.stringify(manifest,null,2));
 await browser.close();
