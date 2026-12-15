@@ -15,8 +15,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { readPack } from './lib/basemap.mjs';
-import { ALL_PLACE_CLASSES, checkPlan, drawingsNeeded, placeBaseNames, placeId, placeSize, planOf, readPlaces, roomOfPlan, roomOfSheet } from './lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, checkPlan, drawingsNeeded, intermediateFrames, placeBaseNames, placeId, placeSize, planOf, readPlaces, roomOfPlan, roomOfSheet } from './lib/basenames.mjs';
 import { SHEETS } from './lib/sheets.mjs';
+import { DRAWINGS } from '../public/js/sheets/style.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'public', 'data');
@@ -61,6 +62,13 @@ for (const sheet of sheets) {
   if (letteringPlan) roomOfPlan(letteringPlan, sheet.zoom, room);
   frames.push({ zoom: sheet.zoom, size: placeSize(sheet), room });
 }
+// #235 stage 3: the drawings between sheets (11, 13, 15) carry planned ink no
+// sheet frame sees; reserve it from the plan so a place is checked at every
+// drawing the plan audit expands it to, not only at sheet zooms.
+if (letteringPlan) {
+  frames.push(...intermediateFrames(letteringPlan, DRAWINGS.filter((d) => d.zoom >= firstZoom), sheets.map((s) => s.zoom)));
+  frames.sort((a, b) => a.zoom - b.zoom);
+}
 
 const withIds = names.map((r) => ({ ...r, id: placeId(r) }));
 const placed = placeBaseNames(withIds, frames);
@@ -74,7 +82,7 @@ const plan = planOf({
     groundZooms: pack.zooms,
     deepest: deepZoom,
     classes: [...new Set(withIds.map((r) => r.cls))].sort(),
-    drawings: sheets.map((s) => s.zoom),
+    drawings: frames.map((f) => f.zoom),
   },
 });
 
