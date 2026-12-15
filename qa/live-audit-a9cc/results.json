@@ -1,0 +1,2631 @@
+{
+  "base": "https://map.chrisfnicholson.com",
+  "capturedAt": "2026-12-15T19:43:19.804Z",
+  "manifest": {
+    "commit": "a9ccb7d0acfa1501936b7f5d1111b1e4da2c936d",
+    "branch": "main",
+    "dirty": true,
+    "built": "2026-12-15T19:15:28.696Z",
+    "deployed": "2026-12-15T19:35:02.324Z"
+  },
+  "manifestError": null,
+  "captures": [
+    {
+      "capture": "opening-light.png",
+      "frame": "opening-light",
+      "label": "opening light (default view)",
+      "theme": "light",
+      "requestedHash": "(opening/default)",
+      "url": "https://map.chrisfnicholson.com/?theme=light",
+      "transitRendered": 2176,
+      "transitGatePass": true,
+      "transitGateError": null,
+      "camera": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ],
+        "hash": "",
+        "theme": "light",
+        "posterPresent": false
+      },
+      "labels": {
+        "renderedNameFeatureCount": 56,
+        "unique": [
+          {
+            "layer": "station-1",
+            "text": "Eastlake / 124th Ave",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.96230602264404,
+              39.92329730495652
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Oxford-City of Sheridan",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00436305999756,
+              39.64280923466188
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Southmoor",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.91441249847412,
+              39.64879037311317
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Englewood",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00011444091797,
+              39.655464844901616
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Yale",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.92947578430176,
+              39.66758958770191
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Colorado",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.93981838226318,
+              39.67749924136871
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Evans",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.9934196472168,
+              39.67776347934017
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "University of Denver",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.96307849884033,
+              39.68813402117502
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Louisiana / Pearl",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.9763822555542,
+              39.69450749856091
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "I-25 / Broadway",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.98921394348145,
+              39.70263035247979
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Alameda",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.99303340911865,
+              39.70883741748199
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "10th / Osage",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.0032901763916,
+              39.73276900831098
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Sheridan",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.05290031433105,
+              39.735640241105784
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Perry",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.0399398803711,
+              39.735673243086325
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Knox",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.03285884857178,
+              39.736036263829334
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Lamar",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.06701946258545,
+              39.736300277714264
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Lakewood-Wadsworth",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.08152484893799,
+              39.736399282660415
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Garrison",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.09946346282959,
+              39.7364322842775
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Decatur-Federal",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.02397537231445,
+              39.737059312000184
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Auraria West Campus",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.0096845626831,
+              39.7415473438856
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Union Station",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00178813934326,
+              39.75428384235664
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "38th / Blake",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.97299194335938,
+              39.76919509109996
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Central Park",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.89153861999512,
+              39.77124018755015
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "41st / Fox",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.99856948852539,
+              39.773648045813246
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "40th / Colorado",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.94269371032715,
+              39.77486843496081
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.96874332427979,
+              39.785191401715906
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Arvada Ridge",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.11117935180664,
+              39.79241325958304
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Olde Town Arvada",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.08006572723389,
+              39.79834846553436
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "60th/Sheridan-Arvada Gold Strike",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.04903793334961,
+              39.80286547347123
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Pecos Junction",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00710964202881,
+              39.80355783532332
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Clear Creek / Federal",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.02333164215088,
+              39.8045139426103
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Westminster",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.02951145172119,
+              39.8229740967771
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Commerce City / 72nd Ave",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.94531154632568,
+              39.826171155421804
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Original Thornton / 88th Ave",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.95140552520752,
+              39.85826533233538
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Thornton Crossroads / 104th Ave",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.9430799484253,
+              39.88158515388446
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Northglenn / 112th Ave",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.95908737182617,
+              39.90275716166079
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Littleton / Mineral",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.02517700195312,
+              39.579761052399334
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Arapahoe at Village Center",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.88866329193115,
+              39.60029851619129
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Littleton / Downtown",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.01509189605713,
+              39.61200313823528
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Orchard",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.89617347717285,
+              39.613358630456645
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Belleview",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.90432739257812,
+              39.62777149123963
+            ]
+          },
+          {
+            "layer": "station-divider-1",
+            "text": "Union Station",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00178813934326,
+              39.75428384235664
+            ]
+          },
+          {
+            "layer": "place-1",
+            "text": "Wheat Ridge",
+            "side": null,
+            "kind": "town",
+            "geometryType": "Point",
+            "coords": [
+              -105.07719039916992,
+              39.766127332510905
+            ]
+          },
+          {
+            "layer": "place-1",
+            "text": "Lakewood",
+            "side": null,
+            "kind": "city",
+            "geometryType": "Point",
+            "coords": [
+              -105.08465766906738,
+              39.708573298431276
+            ]
+          },
+          {
+            "layer": "place-1",
+            "text": "Thornton",
+            "side": null,
+            "kind": "city",
+            "geometryType": "Point",
+            "coords": [
+              -104.98517990112305,
+              39.869563919482715
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Southmoor",
+            "side": "top-right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.91441249847412,
+              39.64879037311317
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Englewood",
+            "side": "right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00011444091797,
+              39.655464844901616
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Evans",
+            "side": "right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.9934196472168,
+              39.67776347934017
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "I-25 / Broadway",
+            "side": "top-right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.98921394348145,
+              39.70263035247979
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Alameda",
+            "side": "right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.99303340911865,
+              39.70883741748199
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Perry",
+            "side": "top",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.0399398803711,
+              39.735673243086325
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Lamar",
+            "side": "top",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.06701946258545,
+              39.736300277714264
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Garrison",
+            "side": "top",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.09946346282959,
+              39.7364322842775
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Union Station",
+            "side": "left",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00178813934326,
+              39.75428384235664
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Westminster",
+            "side": "right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.02951145172119,
+              39.8229740967771
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Littleton / Downtown",
+            "side": "top-left",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.01509189605713,
+              39.61200313823528
+            ]
+          }
+        ]
+      },
+      "diagnostics": {
+        "styleLoaded": false,
+        "tilesLoaded": false,
+        "moving": false,
+        "canvasCount": 1
+      },
+      "ms": 2996,
+      "errors": []
+    },
+    {
+      "capture": "opening-dark.png",
+      "frame": "opening-dark",
+      "label": "opening dark (default view)",
+      "theme": "dark",
+      "requestedHash": "(opening/default)",
+      "url": "https://map.chrisfnicholson.com/?theme=dark",
+      "transitRendered": 2001,
+      "transitGatePass": true,
+      "transitGateError": null,
+      "camera": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ],
+        "hash": "",
+        "theme": "dark",
+        "posterPresent": false
+      },
+      "labels": {
+        "renderedNameFeatureCount": 56,
+        "unique": [
+          {
+            "layer": "station-1",
+            "text": "Eastlake / 124th Ave",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.96230602264404,
+              39.92329730495652
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Oxford-City of Sheridan",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00436305999756,
+              39.64280923466188
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Southmoor",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.91441249847412,
+              39.64879037311317
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Englewood",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00011444091797,
+              39.655464844901616
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Yale",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.92947578430176,
+              39.66758958770191
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Colorado",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.93981838226318,
+              39.67749924136871
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Evans",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.9934196472168,
+              39.67776347934017
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "University of Denver",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.96307849884033,
+              39.68813402117502
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Louisiana / Pearl",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.9763822555542,
+              39.69450749856091
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "I-25 / Broadway",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.98921394348145,
+              39.70263035247979
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Alameda",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.99303340911865,
+              39.70883741748199
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "10th / Osage",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.0032901763916,
+              39.73276900831098
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Sheridan",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.05290031433105,
+              39.735640241105784
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Perry",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.0399398803711,
+              39.735673243086325
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Knox",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.03285884857178,
+              39.736036263829334
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Lamar",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.06701946258545,
+              39.736300277714264
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Lakewood-Wadsworth",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.08152484893799,
+              39.736399282660415
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Garrison",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.09946346282959,
+              39.7364322842775
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Decatur-Federal",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.02397537231445,
+              39.737059312000184
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Auraria West Campus",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.0096845626831,
+              39.7415473438856
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Union Station",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00178813934326,
+              39.75428384235664
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "38th / Blake",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.97299194335938,
+              39.76919509109996
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Central Park",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.89153861999512,
+              39.77124018755015
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "41st / Fox",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.99856948852539,
+              39.773648045813246
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "40th / Colorado",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.94269371032715,
+              39.77486843496081
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.96874332427979,
+              39.785191401715906
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Arvada Ridge",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.11117935180664,
+              39.79241325958304
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Olde Town Arvada",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.08006572723389,
+              39.79834846553436
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "60th/Sheridan-Arvada Gold Strike",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.04903793334961,
+              39.80286547347123
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Pecos Junction",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00710964202881,
+              39.80355783532332
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Clear Creek / Federal",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.02333164215088,
+              39.8045139426103
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Westminster",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.02951145172119,
+              39.8229740967771
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Commerce City / 72nd Ave",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.94531154632568,
+              39.826171155421804
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Original Thornton / 88th Ave",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.95140552520752,
+              39.85826533233538
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Thornton Crossroads / 104th Ave",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.9430799484253,
+              39.88158515388446
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Northglenn / 112th Ave",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.95908737182617,
+              39.90275716166079
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Littleton / Mineral",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.02517700195312,
+              39.579761052399334
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Arapahoe at Village Center",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.88866329193115,
+              39.60029851619129
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Littleton / Downtown",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.01509189605713,
+              39.61200313823528
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Orchard",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.89617347717285,
+              39.613358630456645
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Belleview",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.90432739257812,
+              39.62777149123963
+            ]
+          },
+          {
+            "layer": "station-divider-1",
+            "text": "Union Station",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00178813934326,
+              39.75428384235664
+            ]
+          },
+          {
+            "layer": "place-1",
+            "text": "Wheat Ridge",
+            "side": null,
+            "kind": "town",
+            "geometryType": "Point",
+            "coords": [
+              -105.07719039916992,
+              39.766127332510905
+            ]
+          },
+          {
+            "layer": "place-1",
+            "text": "Lakewood",
+            "side": null,
+            "kind": "city",
+            "geometryType": "Point",
+            "coords": [
+              -105.08465766906738,
+              39.708573298431276
+            ]
+          },
+          {
+            "layer": "place-1",
+            "text": "Thornton",
+            "side": null,
+            "kind": "city",
+            "geometryType": "Point",
+            "coords": [
+              -104.98517990112305,
+              39.869563919482715
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Southmoor",
+            "side": "top-right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.91441249847412,
+              39.64879037311317
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Englewood",
+            "side": "right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00011444091797,
+              39.655464844901616
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Evans",
+            "side": "right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.9934196472168,
+              39.67776347934017
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "I-25 / Broadway",
+            "side": "top-right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.98921394348145,
+              39.70263035247979
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Alameda",
+            "side": "right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.99303340911865,
+              39.70883741748199
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Perry",
+            "side": "top",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.0399398803711,
+              39.735673243086325
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Lamar",
+            "side": "top",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.06701946258545,
+              39.736300277714264
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Garrison",
+            "side": "top",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.09946346282959,
+              39.7364322842775
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Union Station",
+            "side": "left",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00178813934326,
+              39.75428384235664
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Westminster",
+            "side": "right",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.02951145172119,
+              39.8229740967771
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Littleton / Downtown",
+            "side": "top-left",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.01509189605713,
+              39.61200313823528
+            ]
+          }
+        ]
+      },
+      "diagnostics": {
+        "styleLoaded": false,
+        "tilesLoaded": true,
+        "moving": false,
+        "canvasCount": 1
+      },
+      "ms": 2881,
+      "errors": []
+    },
+    {
+      "capture": "union-hall-z15-light.png",
+      "frame": "union-hall-z15-light",
+      "label": "Union hall z15 light",
+      "theme": "light",
+      "requestedHash": "15/39.7536/-105.00067",
+      "url": "https://map.chrisfnicholson.com/?theme=light#15/39.7536/-105.00067",
+      "transitRendered": 318,
+      "transitGatePass": true,
+      "transitGateError": null,
+      "camera": {
+        "zoom": 15,
+        "center": [
+          -105.00067,
+          39.7536
+        ],
+        "hash": "#15/39.7536/-105.00067",
+        "theme": "light",
+        "posterPresent": false
+      },
+      "labels": {
+        "renderedNameFeatureCount": 11,
+        "unique": [
+          {
+            "layer": "hall-3.5",
+            "text": "Union Station Transit Center",
+            "side": null,
+            "kind": "hall",
+            "geometryType": "Polygon",
+            "coords": [
+              [
+                [
+                  -105.00055968761444,
+                  39.7532507394163
+                ],
+                [
+                  -105.0029307603836,
+                  39.75507979533154
+                ],
+                [
+                  -105.00259011983871,
+                  39.75533961218704
+                ],
+                [
+                  -105.00021904706955,
+                  39.75351056317109
+                ],
+                [
+                  -105.00055968761444,
+                  39.7532507394163
+                ]
+              ]
+            ]
+          },
+          {
+            "layer": "hall-edge-3.5",
+            "text": "Union Station Transit Center",
+            "side": null,
+            "kind": "hall",
+            "geometryType": "Polygon",
+            "coords": [
+              [
+                [
+                  -105.00055968761444,
+                  39.7532507394163
+                ],
+                [
+                  -105.0029307603836,
+                  39.75507979533154
+                ],
+                [
+                  -105.00259011983871,
+                  39.75533961218704
+                ],
+                [
+                  -105.00021904706955,
+                  39.75351056317109
+                ],
+                [
+                  -105.00055968761444,
+                  39.7532507394163
+                ]
+              ]
+            ]
+          },
+          {
+            "layer": "station-3.5",
+            "text": "Union Station",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00057309865952,
+              39.753782758434454
+            ]
+          },
+          {
+            "layer": "street-name-3.5",
+            "text": "North Speer Boulevard",
+            "side": null,
+            "kind": "primary",
+            "geometryType": "MultiLineString",
+            "coords": [
+              [
+                [
+                  -105.00801086425781,
+                  39.752815635536905
+                ],
+                [
+                  -105.00778555870056,
+                  39.752609424207606
+                ],
+                [
+                  -105.00755488872528,
+                  39.75235784554988
+                ],
+                [
+                  -105.0072705745697,
+                  39.751970165163726
+                ],
+                [
+                  -105.00691652297974,
+                  39.75155773682587
+                ],
+                [
+                  -105.00653564929962,
+                  39.75121954374626
+                ],
+                [
+                  -105.00509262084961,
+                  39.750196705791666
+                ],
+                [
+                  -105.00434160232544,
+                  39.74962753938556
+                ],
+                [
+                  -105.00411093235016,
+                  39.74939657196646
+                ],
+                [
+                  -105.00398218631744,
+                  39.74924396806827
+                ],
+                [
+                  -105.00335454940796,
+                  39.74843969869531
+                ],
+                [
+                  -105.00266253948212,
+                  39.74762304634049
+                ],
+                [
+                  -105.0014340877533,
+                  39.74640629886676
+                ],
+                [
+                  -105.00111758708954,
+                  39.74601446036041
+                ],
+                [
+                  -105.00097274780273,
+                  39.74580822867253
+                ],
+                [
+                  -105.00085473060608,
+                  39.745589622409426
+                ],
+                [
+                  -105.00075817108154,
+                  39.74537926478442
+                ],
+                [
+                  -105.00072598457336,
+                  39.745255524705044
+                ],
+                [
+                  -105.00066697597504,
+                  39.74498329574817
+                ],
+                [
+                  -105.00059723854065,
+                  39.74406348389192
+                ],
+                [
+                  -105.00055432319641,
+                  39.74368813113148
+                ],
+                [
+                  -105.0004255771637,
+                  39.74318903253587
+                ],
+                [
+                  -105.00037729740143,
+                  39.74303641488822
+                ],
+                [
+                  -105.00012516975403,
+                  39.74247956384775
+                ],
+                [
+                  -104.99985158443451,
+                  39.74191445856181
+                ],
+                [
+                  -104.99904692173004,
+                  39.740458363004024
+                ]
+              ],
+              [
+                [
+                  -104.99830663204193,
+                  39.740458363004024
+                ],
+                [
+                  -104.99883770942688,
+                  39.74141947202227
+                ],
+                [
+                  -104.9990040063858,
+                  39.74170408971693
+                ],
+                [
+                  -104.99934196472168,
+                  39.74232694462876
+                ],
+                [
+                  -104.99990522861481,
+                  39.74356026324068
+                ],
+                [
+                  -104.99996423721313,
+                  39.74377062641895
+                ],
+                [
+                  -105.00000178813934,
+                  39.74399748795031
+                ],
+                [
+                  -105.00011444091797,
+                  39.74556487448689
+                ],
+                [
+                  -105.00013053417206,
+                  39.745647367527454
+                ],
+                [
+                  -105.00020563602448,
+                  39.74583710114598
+                ],
+                [
+                  -105.00025928020477,
+                  39.74592371849377
+                ],
+                [
+                  -105.00072598457336,
+                  39.74657540742845
+                ],
+                [
+                  -105.00086009502411,
+                  39.74671976806738
+                ],
+                [
+                  -105.00105321407318,
+                  39.7468806267087
+                ],
+                [
+                  -105.00138580799103,
+                  39.74711572712437
+                ],
+                [
+                  -105.00184714794159,
+                  39.747387947655994
+                ],
+                [
+                  -105.00231385231018,
+                  39.74768491428202
+                ],
+                [
+                  -105.00244796276093,
+                  39.747779778351145
+                ],
+                [
+                  -105.00265181064606,
+                  39.74795300805337
+                ],
+                [
+                  -105.0029468536377,
+                  39.74827471920187
+                ],
+                [
+                  -105.00311851501465,
+                  39.74850981486037
+                ],
+                [
+                  -105.00331163406372,
+                  39.748753158644405
+                ],
+                [
+                  -105.00363886356354,
+                  39.74919859927661
+                ],
+                [
+                  -105.00376224517822,
+                  39.74935532770297
+                ],
+                [
+                  -105.00398218631744,
+                  39.74959041967398
+                ],
+                [
+                  -105.00431478023529,
+                  39.74987500361817
+                ],
+                [
+                  -105.00492095947266,
+                  39.75033693447406
+                ],
+                [
+                  -105.00634253025055,
+                  39.75136389465408
+                ],
+                [
+                  -105.00674486160278,
+                  39.751706211311955
+                ],
+                [
+                  -105.0069808959961,
+                  39.751970165163726
+                ],
+                [
+                  -105.00735640525818,
+                  39.752477448632874
+                ],
+                [
+                  -105.00744223594666,
+                  39.75258055457223
+                ],
+                [
+                  -105.00770509243011,
+                  39.75284862929229
+                ],
+                [
+                  -105.00787675380707,
+                  39.752997100996055
+                ],
+                [
+                  -105.00801086425781,
+                  39.7531002061576
+                ]
+              ]
+            ]
+          },
+          {
+            "layer": "street-name-3.5",
+            "text": "Wynkoop Street",
+            "side": null,
+            "kind": "tertiary",
+            "geometryType": "LineString",
+            "coords": [
+              [
+                -105.00212073326111,
+                39.750959711349964
+              ],
+              [
+                -105.0014716386795,
+                39.751462877958886
+              ],
+              [
+                -105.00134289264679,
+                39.7515866068899
+              ],
+              [
+                -105.00080645084381,
+                39.7519784137053
+              ],
+              [
+                -104.99962627887726,
+                39.75292286518419
+              ],
+              [
+                -104.99854266643524,
+                39.7537518272087
+              ],
+              [
+                -104.9977433681488,
+                39.75434570431645
+              ],
+              [
+                -104.99729812145233,
+                39.754688006156556
+              ]
+            ]
+          },
+          {
+            "layer": "place-3.5",
+            "text": "Union Station North",
+            "side": null,
+            "kind": "neighbourhood",
+            "geometryType": "Point",
+            "coords": [
+              -104.99728202819824,
+              39.75932334791102
+            ]
+          },
+          {
+            "layer": "place-3.5",
+            "text": "Riverfront",
+            "side": null,
+            "kind": "neighbourhood",
+            "geometryType": "Point",
+            "coords": [
+              -105.00461518764496,
+              39.75697272426572
+            ]
+          },
+          {
+            "layer": "group-stop-3.5",
+            "text": "15th St & Curtis St",
+            "side": null,
+            "kind": "group-stop",
+            "geometryType": "Point",
+            "coords": [
+              -104.99659538269043,
+              39.74672183036
+            ]
+          },
+          {
+            "layer": "name-3.5",
+            "text": "Union Station",
+            "side": "left",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00057309865952,
+              39.753782758434454
+            ]
+          }
+        ],
+        "union": [
+          {
+            "layer": "hall-3.5",
+            "text": "Union Station Transit Center",
+            "side": null,
+            "kind": "hall",
+            "geometryType": "Polygon",
+            "coords": [
+              [
+                [
+                  -105.00055968761444,
+                  39.7532507394163
+                ],
+                [
+                  -105.0029307603836,
+                  39.75507979533154
+                ],
+                [
+                  -105.00259011983871,
+                  39.75533961218704
+                ],
+                [
+                  -105.00021904706955,
+                  39.75351056317109
+                ],
+                [
+                  -105.00055968761444,
+                  39.7532507394163
+                ]
+              ]
+            ]
+          },
+          {
+            "layer": "hall-edge-3.5",
+            "text": "Union Station Transit Center",
+            "side": null,
+            "kind": "hall",
+            "geometryType": "Polygon",
+            "coords": [
+              [
+                [
+                  -105.00055968761444,
+                  39.7532507394163
+                ],
+                [
+                  -105.0029307603836,
+                  39.75507979533154
+                ],
+                [
+                  -105.00259011983871,
+                  39.75533961218704
+                ],
+                [
+                  -105.00021904706955,
+                  39.75351056317109
+                ],
+                [
+                  -105.00055968761444,
+                  39.7532507394163
+                ]
+              ]
+            ]
+          },
+          {
+            "layer": "station-3.5",
+            "text": "Union Station",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00057309865952,
+              39.753782758434454
+            ]
+          },
+          {
+            "layer": "place-3.5",
+            "text": "Union Station North",
+            "side": null,
+            "kind": "neighbourhood",
+            "geometryType": "Point",
+            "coords": [
+              -104.99728202819824,
+              39.75932334791102
+            ]
+          },
+          {
+            "layer": "name-3.5",
+            "text": "Union Station",
+            "side": "left",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -105.00057309865952,
+              39.753782758434454
+            ]
+          }
+        ]
+      },
+      "diagnostics": {
+        "styleLoaded": true,
+        "tilesLoaded": true,
+        "moving": false,
+        "canvasCount": 1
+      },
+      "ms": 2942,
+      "errors": []
+    },
+    {
+      "capture": "south-platte-river-z15-light.png",
+      "frame": "south-platte-river-z15-light",
+      "label": "South Platte River z15 light",
+      "theme": "light",
+      "requestedHash": "15/39.76253/-104.99691",
+      "url": "https://map.chrisfnicholson.com/?theme=light#15/39.76253/-104.99691",
+      "transitRendered": 440,
+      "transitGatePass": true,
+      "transitGateError": null,
+      "camera": {
+        "zoom": 15,
+        "center": [
+          -104.99691,
+          39.76253
+        ],
+        "hash": "#15/39.76253/-104.99691",
+        "theme": "light",
+        "posterPresent": false
+      },
+      "labels": {
+        "renderedNameFeatureCount": 2,
+        "unique": [
+          {
+            "layer": "water-name-3.5",
+            "text": "South Platte River",
+            "side": null,
+            "kind": "river",
+            "geometryType": "LineString",
+            "coords": [
+              [
+                -105.00585973262787,
+                39.75761606081633
+              ],
+              [
+                -105.00582218170166,
+                39.7577975136287
+              ],
+              [
+                -105.00570952892303,
+                39.758011957245174
+              ],
+              [
+                -105.00555396080017,
+                39.758205780708636
+              ],
+              [
+                -105.00533401966095,
+                39.75839547974044
+              ],
+              [
+                -105.00498533248901,
+                39.75874188531981
+              ],
+              [
+                -105.0047117471695,
+                39.75895632599577
+              ],
+              [
+                -105.00442206859589,
+                39.75928210959114
+              ],
+              [
+                -105.00426113605499,
+                39.759583148758594
+              ],
+              [
+                -105.00410556793213,
+                39.75974397736354
+              ],
+              [
+                -105.00356912612915,
+                39.760160480466425
+              ],
+              [
+                -105.00285565853119,
+                39.76058935231623
+              ],
+              [
+                -105.0018846988678,
+                39.7609687367262
+              ],
+              [
+                -105.001380443573,
+                39.76105121132139
+              ],
+              [
+                -105.00121414661407,
+                39.76105945877546
+              ],
+              [
+                -105.00081717967987,
+                39.7610965723066
+              ],
+              [
+                -105.00058650970459,
+                39.76118729418744
+              ],
+              [
+                -104.99869287014008,
+                39.76202440408474
+              ],
+              [
+                -104.99810814857483,
+                39.76211512474322
+              ],
+              [
+                -104.9976897239685,
+                39.76231306031053
+              ],
+              [
+                -104.99752342700958,
+                39.762424398817075
+              ],
+              [
+                -104.99726593494415,
+                39.76249037710642
+              ],
+              [
+                -104.99690651893616,
+                39.762531613505104
+              ],
+              [
+                -104.995978474617,
+                39.762824391225934
+              ],
+              [
+                -104.99560832977295,
+                39.76296047058793
+              ],
+              [
+                -104.99535083770752,
+                39.76311304409822
+              ],
+              [
+                -104.99427795410156,
+                39.763908895035996
+              ],
+              [
+                -104.99380052089691,
+                39.764317125885555
+              ],
+              [
+                -104.99343574047089,
+                39.76472947782193
+              ],
+              [
+                -104.99303877353668,
+                39.76494389985291
+              ],
+              [
+                -104.99287784099579,
+                39.765088221997786
+              ],
+              [
+                -104.99247550964355,
+                39.76527377859671
+              ],
+              [
+                -104.99237358570099,
+                39.765409853118115
+              ],
+              [
+                -104.99192297458649,
+                39.765587161939436
+              ],
+              [
+                -104.99152600765228,
+                39.76569024825358
+              ],
+              [
+                -104.99065160751343,
+                39.76588817354403
+              ],
+              [
+                -104.98994886875153,
+                39.76600362970075
+              ],
+              [
+                -104.98931050300598,
+                39.76606548113361
+              ],
+              [
+                -104.98860776424408,
+                39.76624691168283
+              ],
+              [
+                -104.98712182044983,
+                39.76666749884453
+              ],
+              [
+                -104.98644590377808,
+                39.76688191484013
+              ],
+              [
+                -104.98596847057343,
+                39.767075713338556
+              ],
+              [
+                -104.98506188392639,
+                39.76734373163964
+              ],
+              [
+                -104.9850082397461,
+                39.76736434838881
+              ]
+            ]
+          },
+          {
+            "layer": "place-3.5",
+            "text": "Union Station North",
+            "side": null,
+            "kind": "neighbourhood",
+            "geometryType": "Point",
+            "coords": [
+              -104.99728202819824,
+              39.75932334791102
+            ]
+          }
+        ],
+        "river": [
+          {
+            "layer": "water-name-3.5",
+            "text": "South Platte River",
+            "side": null,
+            "kind": "river",
+            "geometryType": "LineString",
+            "coords": [
+              [
+                -105.00585973262787,
+                39.75761606081633
+              ],
+              [
+                -105.00582218170166,
+                39.7577975136287
+              ],
+              [
+                -105.00570952892303,
+                39.758011957245174
+              ],
+              [
+                -105.00555396080017,
+                39.758205780708636
+              ],
+              [
+                -105.00533401966095,
+                39.75839547974044
+              ],
+              [
+                -105.00498533248901,
+                39.75874188531981
+              ],
+              [
+                -105.0047117471695,
+                39.75895632599577
+              ],
+              [
+                -105.00442206859589,
+                39.75928210959114
+              ],
+              [
+                -105.00426113605499,
+                39.759583148758594
+              ],
+              [
+                -105.00410556793213,
+                39.75974397736354
+              ],
+              [
+                -105.00356912612915,
+                39.760160480466425
+              ],
+              [
+                -105.00285565853119,
+                39.76058935231623
+              ],
+              [
+                -105.0018846988678,
+                39.7609687367262
+              ],
+              [
+                -105.001380443573,
+                39.76105121132139
+              ],
+              [
+                -105.00121414661407,
+                39.76105945877546
+              ],
+              [
+                -105.00081717967987,
+                39.7610965723066
+              ],
+              [
+                -105.00058650970459,
+                39.76118729418744
+              ],
+              [
+                -104.99869287014008,
+                39.76202440408474
+              ],
+              [
+                -104.99810814857483,
+                39.76211512474322
+              ],
+              [
+                -104.9976897239685,
+                39.76231306031053
+              ],
+              [
+                -104.99752342700958,
+                39.762424398817075
+              ],
+              [
+                -104.99726593494415,
+                39.76249037710642
+              ],
+              [
+                -104.99690651893616,
+                39.762531613505104
+              ],
+              [
+                -104.995978474617,
+                39.762824391225934
+              ],
+              [
+                -104.99560832977295,
+                39.76296047058793
+              ],
+              [
+                -104.99535083770752,
+                39.76311304409822
+              ],
+              [
+                -104.99427795410156,
+                39.763908895035996
+              ],
+              [
+                -104.99380052089691,
+                39.764317125885555
+              ],
+              [
+                -104.99343574047089,
+                39.76472947782193
+              ],
+              [
+                -104.99303877353668,
+                39.76494389985291
+              ],
+              [
+                -104.99287784099579,
+                39.765088221997786
+              ],
+              [
+                -104.99247550964355,
+                39.76527377859671
+              ],
+              [
+                -104.99237358570099,
+                39.765409853118115
+              ],
+              [
+                -104.99192297458649,
+                39.765587161939436
+              ],
+              [
+                -104.99152600765228,
+                39.76569024825358
+              ],
+              [
+                -104.99065160751343,
+                39.76588817354403
+              ],
+              [
+                -104.98994886875153,
+                39.76600362970075
+              ],
+              [
+                -104.98931050300598,
+                39.76606548113361
+              ],
+              [
+                -104.98860776424408,
+                39.76624691168283
+              ],
+              [
+                -104.98712182044983,
+                39.76666749884453
+              ],
+              [
+                -104.98644590377808,
+                39.76688191484013
+              ],
+              [
+                -104.98596847057343,
+                39.767075713338556
+              ],
+              [
+                -104.98506188392639,
+                39.76734373163964
+              ],
+              [
+                -104.9850082397461,
+                39.76736434838881
+              ]
+            ]
+          }
+        ],
+        "waterDrawn": {
+          "water-name-3.5": 1
+        }
+      },
+      "diagnostics": {
+        "styleLoaded": false,
+        "tilesLoaded": false,
+        "moving": false,
+        "canvasCount": 1
+      },
+      "ms": 3641,
+      "errors": []
+    },
+    {
+      "capture": "parker-planned-z10-light.png",
+      "frame": "parker-planned-z10-light",
+      "label": "Parker planned place z10 light",
+      "theme": "light",
+      "requestedHash": "10/39.518443/-104.761269",
+      "url": "https://map.chrisfnicholson.com/?theme=light#10/39.518443/-104.761269",
+      "transitRendered": 462,
+      "transitGatePass": true,
+      "transitGateError": null,
+      "camera": {
+        "zoom": 10,
+        "center": [
+          -104.761269,
+          39.518443
+        ],
+        "hash": "#10/39.518443/-104.761269",
+        "theme": "light",
+        "posterPresent": false
+      },
+      "labels": {
+        "renderedNameFeatureCount": 20,
+        "unique": [
+          {
+            "layer": "station-1",
+            "text": "Dayton",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.87771987915039,
+              39.64317274402953
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Nine Mile",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.84553337097168,
+              39.65804194372586
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Iliff",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.82944011688232,
+              39.673865866749054
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Florida",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.82720851898193,
+              39.68991733320084
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Aurora Metro Center",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.82184410095215,
+              39.70906852082189
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "2nd Ave / Abilene",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.82321739196777,
+              39.719698437594275
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "13th Avenue",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.82536315917969,
+              39.73471617923525
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Colfax",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.8271656036377,
+              39.740425363314756
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "RidgeGate Parkway",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.86411571502686,
+              39.52016467536586
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Lone Tree City Center",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.86875057220459,
+              39.52711636178532
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Sky Ridge",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.86639022827148,
+              39.532809605602154
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Lincoln",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.87003803253174,
+              39.54531986150894
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "County Line",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.87239837646484,
+              39.561798184842445
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Dry Creek",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.8775053024292,
+              39.57886798109527
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Arapahoe at Village Center",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.88866329193115,
+              39.60029851619129
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Orchard",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.89617347717285,
+              39.613358630456645
+            ]
+          },
+          {
+            "layer": "station-1",
+            "text": "Belleview",
+            "side": null,
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.90432739257812,
+              39.62777149123963
+            ]
+          },
+          {
+            "layer": "place-1",
+            "text": "Parker",
+            "side": null,
+            "kind": "city",
+            "geometryType": "Point",
+            "coords": [
+              -104.7612476348877,
+              39.518476303645855
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Iliff",
+            "side": "top-left",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.82944011688232,
+              39.673865866749054
+            ]
+          },
+          {
+            "layer": "name-1",
+            "text": "Lone Tree City Center",
+            "side": "left",
+            "kind": "station",
+            "geometryType": "Point",
+            "coords": [
+              -104.86875057220459,
+              39.52711636178532
+            ]
+          }
+        ],
+        "parker": [
+          {
+            "layer": "place-1",
+            "text": "Parker",
+            "side": null,
+            "kind": "city",
+            "geometryType": "Point",
+            "coords": [
+              -104.7612476348877,
+              39.518476303645855
+            ]
+          }
+        ],
+        "parkerByLayer": {
+          "place-1": [
+            {
+              "props": {
+                "class": "city",
+                "name": "Parker",
+                "rank": 11
+              },
+              "coords": [
+                -104.7612476348877,
+                39.518476303645855
+              ]
+            }
+          ]
+        },
+        "plannedRenderedTotal": 0,
+        "plannedLayers": [
+          "place-0-planned",
+          "place-1-planned",
+          "place-1.5-planned",
+          "place-2-planned",
+          "place-2.5-planned",
+          "place-3-planned",
+          "place-3.5-planned",
+          "place-4-planned"
+        ],
+        "plannedLayout": {
+          "place-0-planned": {
+            "anchor": [
+              "get",
+              "side"
+            ],
+            "radialOffset": 0.9
+          },
+          "place-1-planned": {
+            "anchor": [
+              "get",
+              "side"
+            ],
+            "radialOffset": 0.9
+          },
+          "place-1.5-planned": {
+            "anchor": [
+              "get",
+              "side"
+            ],
+            "radialOffset": 0.9
+          },
+          "place-2-planned": {
+            "anchor": [
+              "get",
+              "side"
+            ],
+            "radialOffset": 0.9
+          },
+          "place-2.5-planned": {
+            "anchor": [
+              "get",
+              "side"
+            ],
+            "radialOffset": 0.4
+          },
+          "place-3-planned": {
+            "anchor": [
+              "get",
+              "side"
+            ],
+            "radialOffset": 0.4
+          },
+          "place-3.5-planned": {
+            "anchor": [
+              "get",
+              "side"
+            ],
+            "radialOffset": 0.4
+          },
+          "place-4-planned": {
+            "anchor": [
+              "get",
+              "side"
+            ],
+            "radialOffset": 0.4
+          }
+        }
+      },
+      "diagnostics": {
+        "styleLoaded": false,
+        "tilesLoaded": false,
+        "moving": false,
+        "canvasCount": 1
+      },
+      "ms": 3630,
+      "errors": []
+    }
+  ]
+}
