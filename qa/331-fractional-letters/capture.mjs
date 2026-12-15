@@ -28,7 +28,8 @@ if (!base) {
   base = `http://127.0.0.1:${server.address().port}/`;
 }
 const VIEWS = [];
-for (const zoom of [11.5, 12.5]) for (const theme of ['light', 'dark']) VIEWS.push({ id: `z${zoom}-${theme}`, zoom, theme });
+for (const zoom of [10.75, 11.25, 12.75, 13.25]) VIEWS.push({ id: `z${zoom}-light`, zoom, theme: 'light' });
+for (const zoom of [11, 13]) VIEWS.push({ id: `z${zoom}-dark`, zoom, theme: 'dark' });
 const browser = await chromium.launch(process.platform === 'darwin' ? { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } : { args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
 const out = [];
 for (const v of VIEWS) {

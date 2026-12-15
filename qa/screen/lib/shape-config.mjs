@@ -81,6 +81,14 @@ export const SHAPE_CONFIG = {
     runPx: 16,
     bendDeg: 20, // the drawn line turns this much more than the real track does over the same stretch
     bends: 2, // this many such bends in a window
+    // Stray piece (class A, #114): a whole short drawn rail piece far from any real track is
+    // missed by the window runPx above (the 10-point plant scored 0/0 twice). Caught per line,
+    // with no change to sidewaysPx/runPx/bends: most of the piece at least farPx from the true
+    // track for at least farRunPx. farPx sits beyond the ~10 px the shape-rail triage judged
+    // fine (notes/shape.md: a real S-bend drawn 10 px off), so smoothing still passes.
+    farPx: 12,
+    farRunPx: 4,
+    farShare: 0.75, // at least this share of the piece's sampled length must be far off
   },
   // Kinds the current checks do not measure, kept here rather than silently dropped (docs/evaluation.md:
   // an unmeasured criterion stays explicit; #604). Each says what a rider loses by the gap. Move a kind

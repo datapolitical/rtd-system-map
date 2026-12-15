@@ -99,6 +99,19 @@ test('a kinked rail line is shape-rail; a straight one is not', () => {
   assert.deepEqual(ok.findings, []);
 });
 
+test('a short rail piece far from any track is shape-rail; short pieces near it are not', () => {
+  const truth = truthOf([['R', 'rail', [[0, 0], [8000, 0]]]]);
+  // 300 m (~10 px at zoom 12, under the window rule's 16 px run) floating 600 m off the track.
+  const stray = detectRail(drawnOf([line('rail', 'R', [[0, 0], [8000, 0]]), line('rail', 'R', [[2000, 600], [2300, 600]])], 12), truth);
+  assert.ok(stray.findings.some((f) => f.measure.strayPiece), 'the stray piece');
+  const home = detectRail(drawnOf([line('rail', 'R', [[0, 0], [8000, 0]]), line('rail', 'R', [[2000, 5], [2300, 5]])], 12), truth);
+  assert.deepEqual(home.findings.filter((f) => f.measure.strayPiece), [], 'a short piece on the track');
+  // 150 m off (~10 px at zoom 12, where a px is ~14.6 m): inside the smoothing range the
+  // triage judged fine, so not a stray.
+  const smoothed = detectRail(drawnOf([line('rail', 'R', [[0, 0], [8000, 0]]), line('rail', 'R', [[2000, 150], [2300, 150]])], 12), truth);
+  assert.deepEqual(smoothed.findings.filter((f) => f.measure.strayPiece), [], 'a short piece at smoothing distance');
+});
+
 test('a frequent street left out while a quiet one is kept is a shape-kept note', () => {
   const truth = truthOf([['F', 'bus', [[0, 0], [6000, 0]], 10], ['Q', 'bus', [[0, 1500], [6000, 1500]], 60]]);
   const drawn = drawnOf([line('bus', 'Q', [[0, 1500], [6000, 1500]])], 12);

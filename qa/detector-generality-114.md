@@ -54,7 +54,7 @@ nothing about the current sheets beyond regression on Classic.
 
 | Class | (a) Pointed pins | (b) Unpointed detectors + proof | (c) Gaps | Verdict |
 |---|---|---|---|---|
-| **A Continuity** (A1–A5) | Recall gap/hook/dangling/step finds (Classic, pointed); screen pin `end-detached` ×3, `line-wobble` ×1 | `shape-*`/`line-gap`/`end-detached` over whole model (1215 shape: 1,701 findings); data plant `rail-gone-from-a-drawing` (d08) caught | Operate taxonomy: 5 rules, 3 proven, 2 unproven; line-gap/wobble note-capped; hook and stray-piece have no current pin/plant | **Partially proven** — break/gap proven unpointed by plant; hook/stray not |
+| **A Continuity** (A1–A5) | Recall gap/hook/dangling/step finds (Classic, pointed); screen pin `end-detached` ×3, `line-wobble` ×1 | `shape-*`/`line-gap`/`end-detached` over whole model (1215 shape: 1,701 findings); data plants `rail-gone-from-a-drawing` (d08), `rail-end-hook` and `rail-stray-piece` caught whole-model (stray after the 2026-12-15 fix, below) | Operate taxonomy: 5 rules, 3 proven, 2 unproven; line-gap/wobble note-capped; hook/stray have no current pin | **Proven for break/gap, hook and stray plants**; severity note-capped |
 | **B Junctions/hubs** (B1–B5) | Recall union/ninemile finds (Classic, pointed); screen `label-under-control` at hub views | `bundle-join` data plant (d23) caught whole-model; `mark-covered`, `relation-*` families run unpointed | 5 rules, 3 proven, 2 unproven; nothing measures hub-mark-out-of-scale (B4) or knot-in-junction (B3) | **Partially proven** — join/cross proven; B3/B4 no detector |
 | **C Shared track** (C1–C4) | Recall `uneven-gap`/`drift` (Lincoln, Alameda — Classic, pointed) | **Strongest unpointed proof**: data plants `bundle-flip`, `bundle-join`, `bundle-gap` (d22–d24) all caught over the whole model; relations family 559 findings | 7 rules, 4 proven, 3 unproven; relations kinds note-capped after triage; Classic pack detectors score Classic only | **Proven for flip/join/gap plants**; note-cap limits severity claims |
 | **D Marks** (D1–D5) | Recall `extra-mark`/`end-unmarked`/`skew` (Classic, pointed); screen `mark-covered` family | Truth family: planted dropped/extra station (d10, d11, d19) caught whole-model | 2 rules mapped, both proven — but no current check measures mark size (D4), parallel marks, askew ticks or uneven ends | **Partially proven** — presence/absence proven; size/parallelism (D4/D2) not measured |
@@ -139,7 +139,7 @@ thing" (4).
 | `station-name-gone-from-a-drawing` (I) | `steady-presence` (name class, lettering plan) | 1 | 0 | **Caught at data level** — a name unstopped on one drawing; page placement (collision, cut, cover) still only pointed/screen-sampled |
 | `rail-colour-set-to-ground` (F2) | `colour-ground` | 1 | 0 | **Caught** — F2 proven unpointed for a rail line at its ground's colour (victim chosen among rails the clean run passes; first try 1/1 was the victim already flagged clean) |
 | `rail-end-hook` (A) | `shape-rail` | 3 | 0 | **Caught** as note-capped findings — detector fires unpointed; severity claim still capped |
-| `rail-stray-piece` (A) | `shape-rail` | 0 | 0 | **Missed**, twice (4-point piece, then a 10-point piece ~1 km off-track): no shape detector required-run catches a short floating rail piece. Genuine remaining gap in A |
+| `rail-stray-piece` (A) | `shape-rail` | 0 → **1** | 0 | **Caught after the fix below** (was missed twice: 4-point piece, then a 10-point piece ~1 km off-track). Run on the fixed code: planted 1 / clean 0, `strayPiece: true`, 14 px of piece up to 118.9 px from any real rail (job 1464) |
 | `bus-middle-removed` (H5) | `shape-kept` | 14 | 14 | **Inconclusive as scored**: `shape-kept` already fires 14× on the clean drawing and the plant changed the count not at all; neither caught nor clean control |
 | `bus-closed-loop` (H6) | `shape-loop` | — | — | **Not scored**: no drawing was clean of `shape-loop` findings, so no honest control existed (the kind is retired as a fault and runs as a note) |
 | G hierarchy | — | — | — | **No detector exists** (0/4 proven stands). Planting a too-strong corridor is possible in the data, but nothing measures it; detector-build is a separate decision |
@@ -149,8 +149,45 @@ thing" (4).
 
 Revised clause accounting: unpointed proof now additionally covers E (dropped
 letter), F2 (rail at ground colour), A-hook, and I at the data level. Still
-unproven unpointed: A-stray (missed by the existing detector), H5/H6
-(inconclusive/not scoreable with current note-capped kinds), I placement on
-the page, J3/J4, G and B3/B4 (no detector), K (by design). Two early job
-failures (1427, 1428) were wiring bugs in the new plants (hex vs RGB arrays;
-missing relations config), fixed without touching any detector.
+unproven unpointed: H5/H6 (inconclusive/not scoreable with current
+note-capped kinds), I placement on the page, J3/J4, G and B3/B4 (no
+detector), K (by design). Two early job failures (1427, 1428) were wiring
+bugs in the new plants (hex vs RGB arrays; missing relations config), fixed
+without touching any detector.
+
+## A-stray fix (2026-12-15, jobs 1459/1460/1464)
+
+Diagnosis: `shape-rail` only judged a piece through its 201 px windows — it
+had to sit >3 px off-track for 16 px inside one window. A short piece ~1 km
+off-track (118.9 px at its drawing's top zoom) never accumulated that run
+before the window edge, so it scored 0/0 twice however far off it floated.
+Principle 1 applies directly: "Nothing a rider acts on is wrong" — a stray
+rail piece is a line a rider can act on that leads nowhere.
+
+Fix, smallest that catches it without touching the other rules
+(`qa/screen/detect/shape-rail.mjs`, `rail.farPx/farRunPx/farShare` in
+`qa/screen/lib/shape-config.mjs`): a per-line stray tally beside the window
+rule — if at least 75% of one drawn rail piece's sampled length sits more
+than 12 px from any real rail line, for at least 4 px of it, the piece is
+`shape-rail` with `strayPiece: true`. 12 px sits beyond the ~10 px the
+shape-rail triage judged fine (a real S-bend drawn 10 px off,
+notes/shape.md), so build smoothing still passes; `sidewaysPx` (3),
+`runPx` (16), `bendDeg` and `bends` are unchanged, and no other class's
+threshold moved. A stray finding outranks a window finding at the same
+place in thinning (both fire on a 14 px piece; without this the window
+finding kept the place and the stray was thinned away — job 1454/1457).
+
+Verification, all on the queue against the fixed code: `check:recall`
+(job 1459) — nothing worse than baseline.json (planted 29/53 default,
+36/53 targeted, unchanged), so the recall rule holds. Unit tests
+(job 1460) — 10/10, including a short far piece caught and short on-track
+and ~10 px smoothing-distance pieces clean. Data checks (job 1464) —
+`rail-stray-piece` planted 1 / clean 0; every other plant's planted/clean
+counts identical to the pre-fix run (hook 3/0, bundles, colour, letters,
+names); data pins 20 found / 0 missed; shape notes 1643 (was 1644: the
+stray replaces its duplicate window finding).
+
+Outcome: A-stray is proven unpointed. The A row above ("hook/stray not
+proven") now reads: break/gap, hook and stray all proven unpointed by
+whole-model plants; severity stays note-capped with the rest of
+`shape-rail`.
