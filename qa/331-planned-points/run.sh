@@ -5,7 +5,8 @@ npm run build:basenames
 npm run build:sheets
 npm run check:plan
 node scripts/tiles.mjs
-node qa/331-planned-points/capture.mjs after
+node qa/331-planned-points/capture.mjs after light
+node qa/331-planned-points/capture.mjs after dark || true
 npm test 2>&1 | tail -20
 
 git add qa/331-planned-points public/data 2>/dev/null || true

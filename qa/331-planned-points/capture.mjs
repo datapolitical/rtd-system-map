@@ -78,7 +78,7 @@ const settled = (page) => page.waitForFunction(() => {
 }, null, { timeout: 90_000 });
 const results = [];
 try {
-  for (const theme of ['light', 'dark']) {
+  for (const theme of (process.argv[3] ? [process.argv[3]] : ['light', 'dark'])) {
     const mine = shots.filter((s) => s.theme === theme);
     if (!mine.length) continue;
     const ctx = await browser.newContext({ ...phone, viewport: { width: 390, height: 844 }, colorScheme: theme });
