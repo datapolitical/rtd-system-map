@@ -39,8 +39,19 @@ export async function writePack(about, tiles, dir = DIR) {
 }
 
 /**
+ * The place fields bakePlaces (#331) writes onto a ground tile's place features
+ * at unpack (scripts/tiles.mjs), from the basenames plan. The style's planned
+ * place layers (place-<n>-planned) read `side`; the baked centre is carried for
+ * the plan's record. No planet tile holds these fields, so the committed pack
+ * can never owe them: groundNeeds exempts them, and a tile unpacked without a
+ * plan simply never matches the planned layer (the fallback draws the place).
+ */
+export const BAKED_PLACE_FIELDS = ['side', 'place_lon', 'place_lat'];
+
+/**
  * What the map reads of the ground, from its style in both themes: each layer of the tiles it draws
- * and the properties it asks of them. The page's own question of the places (main.js, which towns
+ * and the properties it asks of them, apart from the fields the bake supplies (BAKED_PLACE_FIELDS).
+ * The page's own question of the places (main.js, which towns
  * are cut off at the screen's edge) asks for the same ones its place layers do.
  */
 export function groundNeeds() {
@@ -57,6 +68,8 @@ export function groundNeeds() {
       fields([l.filter, l.layout, l.paint], into);
     }
   }
+  // The bake-supplied fields are the bake's to provide, not the pack's (see BAKED_PLACE_FIELDS).
+  for (const f of BAKED_PLACE_FIELDS) needs.place?.delete(f);
   return Object.fromEntries(Object.entries(needs).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, [...v].sort()]));
 }
 
@@ -142,8 +155,9 @@ export const tilePointOf = tilePoint;
  * name+point: class and uppercased text must match, and the nearest plan
  * entry to the feature's own point wins (a plan centre may have moved, up
  * to MOVE_BY metres, from the tile's point). Geometry is never touched and
- * unmatched features and other layers pass through unchanged, so the
- * drawing is identical until a style layer reads the baked fields.
+ * unmatched features and other layers pass through unchanged. The style's
+ * planned place layers read `side` (#331 stage 2); the baked centre is not
+ * read by the anchor — a side is planned from the tile's own point.
  * Returns `{ bytes, baked }`; `bytes` is the input when nothing matched.
  */
 export function bakePlaces(bytes, key, plan) {

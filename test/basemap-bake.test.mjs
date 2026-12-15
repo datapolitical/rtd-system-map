@@ -1,7 +1,8 @@
 // #331 stage 1 (qa/331-place-names/REPORT.md): the basenames plan's centre+side
 // baked into the ground's place features, so a later renderer stage can read
 // `side` from the tile it already draws. Bake only: geometry is untouched, so
-// rendering is unchanged until the style consumes the fields.
+// rendering is unchanged until the style consumes the fields (stage 2:
+// test/place-planned.test.mjs).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { VectorTile } from '@mapbox/vector-tile';
