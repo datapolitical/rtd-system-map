@@ -3,6 +3,7 @@
 // image's hash as ?v=, so link previews that keep old pictures by address fetch the new one.
 // node scripts/og-image.mjs [site] [#zoom/lat/lon]
 import { chromium } from '@playwright/test';
+import { chromiumArgs } from './lib/browser-args.mjs';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,7 @@ if (process.argv[3] === 'classic') throw new Error('Classic image generation is 
 const view = (process.argv[3] === 'sheets' ? process.argv[4] : process.argv[3]) ?? '#12/39.7500/-105.0085';
 const out = fileURLToPath(new URL('../public/og.png', import.meta.url));
 const PAGE = fileURLToPath(new URL('../public/index.html', import.meta.url));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: chromiumArgs() });
 try {
   const page = await browser.newPage({ viewport: { width: 600, height: 315 }, deviceScaleFactor: 2, colorScheme: process.env.OG_THEME ?? 'dark' });
   await page.goto(new URL(view, site).href, { waitUntil: 'domcontentloaded', timeout: 60_000 });

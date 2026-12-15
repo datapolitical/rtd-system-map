@@ -2125,6 +2125,14 @@ streets that no longer met):
   barb) stops at the tip. A loop no rider boards on goes, and a stem under
   120 m with it. Not a stretch under 60 m (a street corner), nor a loop
   that is all of its line (a circulator).
+- *Widths near stations*: a street's class holds into a station's junction,
+  not just along a chain. The `CLASS_MIN` chain stops where more than two
+  streets meet, which is exactly a station's junction, so within 250 m of a
+  station or Park-n-Ride a piece under `CLASS_MIN` that shares a route and an
+  endpoint with a neighbour one class stronger takes that neighbour's class,
+  so the width doesn't step down at the place riders transfer. Only the class
+  changes, and only toward a measured neighbour one step away; a long street
+  keeps the frequency measured on it.
 - Every count of the streets at a junction follows the graph as it is
   tidied (edges are emptied and added as ramps are drawn straight): counted
   from the graph as it first was, a ramp drawn straight was missed where it
