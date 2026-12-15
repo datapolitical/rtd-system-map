@@ -22,7 +22,7 @@ const km = (f) => {
   for (let i = 1; i < c.length; i++) s += Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]) / KM;
   return s;
 };
-const streets = (routes) => busStreets(routes, new Map(), { precision: 6 });
+const streets = (routes, places = []) => busStreets(routes, new Map(), { precision: 6, places });
 const withRoutes = (out, list) => out.filter((f) => f.properties.routes === list);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -316,4 +316,22 @@ test('a width holds for a few blocks: a short run takes its neighbour\'s class (
   const seven = out.filter((f) => f.properties.routes === '7');
   assert.equal(new Set(seven.map((f) => f.properties.cls)).size, 1, `flickers: ${seven.map((f) => f.properties.cls).join(',')}`);
   assert.equal(seven[0].properties.cls, 'c15');
+});
+
+test('a short quiet piece through a station junction takes its stronger neighbour\'s class (#82, widths near stations)', () => {
+  // Route 7 runs 1 km at every 15 (c15), meets route 8 at a three-way junction
+  // (so the CLASS_MIN chain stops there), then 150 m at every 16-30 (c30)
+  // past the junction. With a place at the junction the short piece takes c15;
+  // with no place it keeps its measured c30.
+  const lines = [
+    route('7', [[0, 0], [1, 0]], 15),
+    route('7', [[1, 0], [1.15, 0]], 30),
+    route('8', [[1, 0], [1, 1]], 30),
+  ];
+  const place = at([1, 0]);
+  const near = streets(lines, [place]).filter((f) => f.properties.routes === '7');
+  assert.equal(new Set(near.map((f) => f.properties.cls)).size, 1, `flickers at the station: ${near.map((f) => f.properties.cls).join(',')}`);
+  assert.equal(near[0].properties.cls, 'c15');
+  const far = streets(lines).filter((f) => f.properties.routes === '7');
+  assert.ok(new Set(far.map((f) => f.properties.cls)).size > 1, 'away from a place the measured classes stand');
 });
