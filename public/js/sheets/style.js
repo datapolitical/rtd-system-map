@@ -950,10 +950,15 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // which happens only at the three halls and leaves the list set along the rest of its street.
     if (n >= 3) {
       const size = sample(NAME_SIZE, sizing) - 2;
-      layer('hall-label', 'symbol', { filter: kind('hall-label'),
-        layout: { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
-          'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 },
-        paint: { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 } });
+      const hallPaint = { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 };
+      const hallLayout = { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
+        'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 };
+      // A hall whose side the build baked (#331) is drawn at that one place, from the
+      // common lettering plan; a hall with no clear side keeps the variable anchors.
+      layer('hall-label', 'symbol', { filter: kind('hall-label', ['has', 'anchor']),
+        layout: { ...hallLayout, 'text-anchor': ['get', 'anchor'] }, paint: hallPaint });
+      layer('hall-label-var', 'symbol', { filter: kind('hall-label', ['!', ['has', 'anchor']]),
+        layout: { ...hallLayout, 'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'] }, paint: hallPaint });
     }
     // The picked route's own numbers, and the street's name leading them, placed before the marks
     // above: otherwise those marks, which keep other lettering off the route, keep its own off too.
