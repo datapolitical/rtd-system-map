@@ -31,19 +31,15 @@ const DEFERRED = [
   '/js/often.js',
   '/js/frequency.js',
 ];
-// The opening frame's own set: what mapStyle and the map constructor draw with.
+// The opening frame's own set (#587 bundle): our static graph (main.js and what it
+// imports statically — style, fit, view, drawing-handoff, zoomin, keepout, route-ends,
+// route-stops, startup, color, lang) as one minified bundle, plus MapLibre, which
+// stays external (it derives its worker URL from its own location). The sources stay
+// the tested modules; scripts/bundle-first.mjs packs them and publish-check fails a
+// stale bundle.
 const FIRST_FRAME = [
-  '/js/sheets/main.js',
   '/vendor/maplibre-gl.mjs',
-  '/js/sheets/style.js',
-  '/js/sheets/drawing-handoff.js',
-  '/js/sheets/fit.js',
-  '/js/sheets/view.js',
-  '/js/sheets/keepout.js',
-  '/js/sheets/zoomin.js',
-  '/js/color.js',
-  '/js/route-stops.js',
-  '/js/sheets/route-ends.js',
+  '/js/sheets/first.js',
 ];
 
 test('the preload list holds only what the first frame draws', () => {
@@ -71,7 +67,7 @@ test('maplibre downloads first; the early work that can wait for it starts after
   const mlAt = preloads.indexOf('/vendor/maplibre-gl.mjs');
   assert.ok(mlAt >= 0, 'maplibre is preloaded');
   assert.equal(order[mlAt], Math.min(...order), 'maplibre is the first preload in the page');
-  for (const href of ['/vendor/maplibre-gl.mjs', '/js/sheets/main.js', '/js/sheets/style.js']) {
+  for (const href of ['/vendor/maplibre-gl.mjs', '/js/sheets/first.js']) {
     assert.match(link(href), /fetchpriority="high"/, `${href} preload is high priority (the module graph cannot run without it)`);
   }
   for (const href of ['/data/meta.json', '/data/sheets.json', '/vendor/overpass-latin.woff2']) {
@@ -79,7 +75,7 @@ test('maplibre downloads first; the early work that can wait for it starts after
   }
   assert.match(link('/vendor/maplibre-gl.css'), /disabled/, 'maplibre css starts disabled, enabled when maplibre lands');
   assert.match(html, /window\.maplibreLoaded = new Promise/, 'the gate is defined in the head');
-  assert.match(html, /e\.name\.endsWith\('\/vendor\/maplibre-gl\.mjs'\)/, 'the gate resolves on maplibre downloading');
+  assert.match(html, /e\.name\.endsWith\('\/vendor\/maplibre-gl\.mjs'\)/, 'the gate resolves on maplibre downloading (not on the bundle: first.js lands long before maplibre, and opening the gate then lets glyphs/tiles steal its bandwidth — measured +540 ms, #587)');
   assert.match(html, /window\.maplibreLoaded\.then\(\(\) => \{[^}]*fonts-ready/, 'the UI font class is added when maplibre lands');
   assert.match(html, /html\.fonts-ready body \{ font-family: Overpass/, 'the chrome is in Overpass only after the gate');
   assert(
@@ -187,4 +183,24 @@ test('deferred modules still export what their callers await', async () => {
   assert.equal(typeof slot.chooseSlot, 'function');
   const faults = await import('../public/js/sheets/faults.js');
   assert.equal(faults.faultsOff('?faults=off'), true);
+});
+
+// The first-frame bundle (#587): index.html runs js/sheets/first.js, packed from the
+// sources by scripts/bundle-first.mjs. A stale bundle would ship older code than the
+// sources beside it, so rebuild in memory and demand byte identity (the same check
+// scripts/publish-check.mjs runs at deploy). Dynamic imports must survive as runtime
+// imports of the source files (deferred loading, above), and MapLibre must stay
+// external or its worker URL breaks (the #587 prototype: worker 404, map never settled).
+test('the first-frame bundle is fresh, keeps deferred imports dynamic, and leaves maplibre external (#587)', async () => {
+  const [{ bundleFirst }, committed] = await Promise.all([
+    import('../scripts/bundle-first.mjs'),
+    fs.promises.readFile(path.join(PUBLIC, 'js/sheets/first.js'), 'utf8'),
+  ]);
+  assert.equal(committed, await bundleFirst(), 'first.js is the current bundle of the sources (run node scripts/bundle-first.mjs)');
+  assert.ok(committed.length < 200000, 'the bundle is minified (the unbundled graph is ~230 KB raw)');
+  assert.match(committed, /vendor\/maplibre-gl\.mjs/, 'maplibre stays an external import (its worker URL derives from its own location)');
+  for (const frag of ['"./pick.js"', '"./say.js"', '"../locate.js"', '"./key.js"', '"./key-slot.js"', '"./faults.js"', '"./pmtiles.js"']) {
+    assert.ok(committed.includes(`import(${frag})`), `${frag} is still a dynamic import in the bundle`);
+  }
+  assert.doesNotMatch(committed, /maplibre-gl-worker/, 'maplibre code (and its worker derivation) is not packed in');
 });
