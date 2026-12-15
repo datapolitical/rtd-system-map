@@ -19,8 +19,8 @@
 
 This is the source of truth for what this site is, who it is for, and how it
 should look and behave. Search it before changing the map, the interface, or
-the data pipeline. When a decision changes, update this file and add a line to
-the decision log in [docs/decisions/](docs/decisions/).
+the data pipeline. When a decision changes, update this file and add a file in
+[docs/decisions/](docs/decisions/) (one per change).
 
 The design record is four documents (#68): [the principles](docs/principles.md)
 (six priorities, in order), this file (the specification), the
