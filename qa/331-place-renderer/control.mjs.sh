@@ -13,7 +13,7 @@ serve_capture() {
 }
 serve_capture planned-after
 cp public/js/sheets/style.js /tmp/style-after.js
-git show HEAD~2:public/js/sheets/style.js > public/js/sheets/style.js
+git show 676c1ba2:public/js/sheets/style.js > public/js/sheets/style.js
 serve_capture planned-before
 cp /tmp/style-after.js public/js/sheets/style.js
 python3 - "$ROOT" <<'EOF'
