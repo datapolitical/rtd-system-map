@@ -39,6 +39,22 @@ export const sample = (table, index) => {
   const hi = Math.ceil(index);
   return table[lo] + (table[hi] - table[lo]) * (index - lo);
 };
+/** Express-shield spacing (px) by drawing id, piecewise at its knots (#114 item 39 residual).
+ * The z11 drawing is id 1.5: interpolating straight from sheet 1 (320) to sheet 2 (200)
+ * lands it at 260, which erased most of the sheets 0–1 doubling there — the shield count
+ * in frame at z11 was much as before PR797. Holding the overview spacing flat through
+ * id 1.5 (every drawing before sheet 2 is an overview) keeps z11 as calm as the opening. */
+export const shieldSpacing = (id) => {
+  const knots = [[0, 300], [1, 320], [1.5, 320], [2, 200], [3, 260], [4, 320]];
+  if (id <= knots[0][0]) return knots[0][1];
+  for (let i = 1; i < knots.length; i++) {
+    if (id <= knots[i][0]) {
+      const [x0, y0] = knots[i - 1]; const [x1, y1] = knots[i];
+      return y0 + (y1 - y0) * (id - x0) / (x1 - x0);
+    }
+  }
+  return knots.at(-1)[1];
+};
 const zoomCurve = (stops) => ['interpolate', ['linear'], ['zoom'], ...stops.flat()];
 const pitch = (id) => sample(RAIL, id) + sample(GAP, id);
 
@@ -92,6 +108,27 @@ export const OPENING = SHEETS.findIndex((s) => s.opens);
  * put the first view on a threshold where the sheet below drops the full
  * names and line chips, and phones of different sizes could disagree. */
 export const OPENING_ZOOM = SHEETS[OPENING].zoom + 0.25;
+/** Half-width, in zooms, of the line-letter crossfade at a drawing edge (#331): a copy
+ * that exists in only one drawing fades in/out over this span either side of the edge
+ * instead of popping at it. Copies present in both drawings (snapped by the build,
+ * letterPriors) sit at the same place and crossfade in place. */
+export const LETTER_FADE = 0.5;
+export function fadeLetterLayer(layer, drawing, prev, next) {
+  const base = layer.id.slice(0, layer.id.lastIndexOf('-'));
+  if (base !== 'letter' && base !== 'letter-chip') return layer;
+  if (!prev && !next) return layer;
+  // One zoom interpolate only: MapLibre rejects an expression holding two
+  // zoom-based subexpressions, so the in/out ramps are stops on a single curve
+  // (flat at 1 between them) rather than a product of two curves.
+  const stops = [];
+  if (prev) stops.push([drawing.zoom - LETTER_FADE, 0], [drawing.zoom + LETTER_FADE, 1]);
+  if (next) stops.push([next.zoom - LETTER_FADE, 1], [next.zoom + LETTER_FADE, 0]);
+  const opacity = zoomCurve(stops.filter((s, i) => i === 0 || s[0] !== stops[i - 1][0]));
+  const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': opacity, 'text-opacity': opacity } };
+  if (prev) result.minzoom = Math.max(prev.zoom, drawing.zoom - LETTER_FADE);
+  if (next) result.maxzoom = next.zoom + LETTER_FADE;
+  return result;
+}
 // How far out and in the map goes (main.js); the ground's tiles reach as far (scripts/basemap.mjs).
 export const LOWEST = SHEETS[0].zoom - 0.6;
 export const HIGHEST = SHEETS.at(-1).zoom + 0.6;
@@ -756,11 +793,14 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (n >= 2 && bridge === 'under') expressOverRail();
     // The #519 mockups' `under`: at each bus/rail crossing (the build's `bridge` spans) a
     // ground-colour halo over the bus street, under the rail drawn whole over it, so the bus
-    // reads as passing under with a clean gap either side of the tracks. A span that runs to
+    // reads as passing under. The halo is the bus street's own rim only (1.6, as `bus-rim`):
+    // a wider one (was +5) left a visible margin of ground around the rail wherever a bus
+    // ran under it (Chris, 2026-12-15) — the rail's own rim below already keeps the tracks
+    // apart and legible. A span that runs to
     // the street's own end is not a pass-under: the line arrives at its station there, and the
     // station's mark covers the rail, so the halo would leave a gap before the mark (#586).
     if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge', ['!=', ['get', 'terminal'], true]), layout: ROUND,
-      paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 5], 'line-opacity': ['case', notRunning, 0, 1] } });
+      paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 1.6], 'line-opacity': ['case', notRunning, 0, 1] } });
     // Rail: every line whole, with a rim of ground so lines side by side stay apart.
     layer('rail-rim', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': c.ground, 'line-width': w + 2 * gap, 'line-opacity': railOpacity } });
     // A pale line that can't stand off the ground in its own hue has a thin casing of its own colour, darker.
@@ -937,7 +977,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // repeat reads as a knot or a station mark along the express (#114 items 16/39):
     // there it repeats at twice the closer sheets' spacing, so it names the line
     // without studding it.
-    const along = { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 300, 1: 320, 2: 200, 3: 260, 4: 320 }, sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
+    const along = { 'symbol-placement': 'line', 'symbol-spacing': shieldSpacing(sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
     const planeAt = byKey(rc, Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
       [x, byKey(ac, Object.fromEntries(Object.entries(widths).map(([y, wy]) => [y, ['literal', [0, wx / 2 + gap + wy / 2]]])))])));
     const planePoint = { 'symbol-sort-key': -1000, 'icon-padding': 6, 'icon-allow-overlap': true, 'icon-rotation-alignment': 'map', 'icon-rotate': ['get', 'angle'], 'icon-keep-upright': false };
@@ -1144,7 +1184,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     }
     const next = drawings[i + 1];
     const end = next ? layersFor(drawing, i, next.id) : [];
-    layers.push(...base.map((layer, j) => smoothLayer(layer, end[j], drawing, next)));
+    layers.push(...base.map((layer, j) => fadeLetterLayer(smoothLayer(layer, end[j], drawing, next), drawing, drawings[i - 1], next)));
   }
   // One GL program per kind of layer. MapLibre builds a program for each mix of paint values that
   // are the same for the whole layer and that vary by feature, and building one holds up the
