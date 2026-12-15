@@ -1,0 +1,175 @@
+{"profile":"typical","theme":"light","rep":1,"load":2604,"main":998,"mapMade":1656,"window":948,"tbt":132,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":458.5,"totalKb":763.6,"n":38,"earlyAtMain":10,"errs":[]}
+{"profile":"typical","theme":"light","rep":2,"load":2403,"main":887,"mapMade":1530,"window":873,"tbt":63,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":458.5,"totalKb":763.6,"n":38,"earlyAtMain":10,"errs":[]}
+{"profile":"typical","theme":"light","rep":3,"load":2642,"main":1082,"mapMade":1747,"window":895,"tbt":94,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":458.2,"totalKb":763.3,"n":38,"earlyAtMain":10,"errs":[]}
+{"profile":"typical","theme":"light","rep":4,"load":2614,"main":874,"mapMade":1515,"window":1099,"tbt":110,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":458.2,"totalKb":763.3,"n":38,"earlyAtMain":10,"errs":[]}
+{"profile":"typical","theme":"light","rep":5,"load":2833,"main":959,"mapMade":1659,"window":1174,"tbt":91,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":458.2,"totalKb":763.4,"n":38,"earlyAtMain":10,"errs":[]}
+{"profile":"typical","theme":"dark","rep":1,"load":2953,"main":1419,"mapMade":2065,"window":888,"tbt":84,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":458.4,"totalKb":763.6,"n":38,"earlyAtMain":10,"errs":[]}
+{"profile":"typical","theme":"dark","rep":2,"load":2621,"main":921,"mapMade":1746,"window":875,"tbt":90,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":458.2,"totalKb":763.3,"n":38,"earlyAtMain":10,"errs":[]}
+{"profile":"typical","theme":"dark","rep":3,"load":2458,"main":909,"mapMade":1554,"window":904,"tbt":91,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":458.2,"totalKb":763.4,"n":38,"earlyAtMain":10,"errs":[]}
+{"profile":"typical","theme":"dark","rep":4,"load":2414,"main":873,"mapMade":1525,"window":889,"tbt":88,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":458.3,"totalKb":763.4,"n":38,"earlyAtMain":10,"errs":[]}
+{"profile":"typical","theme":"dark","rep":5,"load":2426,"main":879,"mapMade":1531,"window":895,"tbt":91,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":458.4,"totalKb":763.5,"n":38,"earlyAtMain":10,"errs":[]}
+{"profile":"fast4g","theme":"light","rep":1,"load":5207,"main":2687,"mapMade":3880,"window":1327,"tbt":88,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":467.7,"totalKb":763,"n":37,"earlyAtMain":10,"errs":[]}
+{"profile":"fast4g","theme":"light","rep":2,"load":5205,"main":2665,"mapMade":3858,"window":1347,"tbt":94,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":467.7,"totalKb":763,"n":37,"earlyAtMain":10,"errs":[]}
+{"profile":"fast4g","theme":"light","rep":3,"load":5368,"main":2686,"mapMade":4029,"window":1339,"tbt":86,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":467.7,"totalKb":763.1,"n":37,"earlyAtMain":10,"errs":[]}
+{"profile":"fast4g","theme":"light","rep":4,"load":5315,"main":2762,"mapMade":3954,"window":1361,"tbt":89,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":467.7,"totalKb":763.1,"n":37,"earlyAtMain":10,"errs":[]}
+{"profile":"fast4g","theme":"light","rep":5,"load":5209,"main":2680,"mapMade":3867,"window":1342,"tbt":90,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":467.6,"totalKb":763,"n":37,"earlyAtMain":10,"errs":[]}
+{"profile":"fast4g","theme":"dark","rep":1,"load":5264,"main":2761,"mapMade":3954,"window":1310,"tbt":84,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":467.7,"totalKb":763.1,"n":37,"earlyAtMain":10,"errs":[]}
+{"profile":"fast4g","theme":"dark","rep":2,"load":5280,"main":2727,"mapMade":3927,"window":1353,"tbt":78,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":467.9,"totalKb":763.3,"n":37,"earlyAtMain":10,"errs":[]}
+{"profile":"fast4g","theme":"dark","rep":3,"load":5250,"main":2736,"mapMade":3938,"window":1312,"tbt":89,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":467.6,"totalKb":763,"n":37,"earlyAtMain":10,"errs":[]}
+{"profile":"fast4g","theme":"dark","rep":4,"load":5327,"main":2814,"mapMade":4003,"window":1324,"tbt":88,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":467.8,"totalKb":763.2,"n":37,"earlyAtMain":10,"errs":[]}
+{"profile":"fast4g","theme":"dark","rep":5,"load":5275,"main":2785,"mapMade":3978,"window":1297,"tbt":90,"tilesKb":132,"glyphKb":75.2,"fontKb":39,"modKb":467.7,"totalKb":763.1,"n":37,"earlyAtMain":10,"errs":[]}
+MEDIANS {
+ "typical-light": {
+  "n": 5,
+  "fcp": 376,
+  "ttfb": 241,
+  "main": 959,
+  "mapMade": 1656,
+  "load": 2614,
+  "idle": 2680,
+  "window": 948,
+  "tbt": 94,
+  "totalKb": 763.4,
+  "totalN": 38,
+  "modulesKb": 458.2,
+  "modulesLastEnd": 1837,
+  "tilesKb": 132,
+  "tilesLastEnd": 2439,
+  "glyphsKb": 75.2,
+  "glyphsLastEnd": 1221,
+  "fontKb": 39,
+  "fontLastEnd": 1241,
+  "dataKb": 23.1,
+  "earlyAtMain": 10,
+  "earlyAtMapMade": 6,
+  "loadSpread": [
+   2604,
+   2403,
+   2642,
+   2614,
+   2833
+  ],
+  "mainSpread": [
+   998,
+   887,
+   1082,
+   874,
+   959
+  ]
+ },
+ "typical-dark": {
+  "n": 5,
+  "fcp": 316,
+  "ttfb": 164,
+  "main": 909,
+  "mapMade": 1554,
+  "load": 2458,
+  "idle": 2522,
+  "window": 889,
+  "tbt": 90,
+  "totalKb": 763.4,
+  "totalN": 38,
+  "modulesKb": 458.3,
+  "modulesLastEnd": 1732,
+  "tilesKb": 132,
+  "tilesLastEnd": 2320,
+  "glyphsKb": 75.2,
+  "glyphsLastEnd": 1163,
+  "fontKb": 39,
+  "fontLastEnd": 1185,
+  "dataKb": 23.1,
+  "earlyAtMain": 10,
+  "earlyAtMapMade": 6,
+  "loadSpread": [
+   2953,
+   2621,
+   2458,
+   2414,
+   2426
+  ],
+  "mainSpread": [
+   1419,
+   921,
+   909,
+   873,
+   879
+  ]
+ },
+ "fast4g-light": {
+  "n": 5,
+  "fcp": 344,
+  "ttfb": 178,
+  "main": 2686,
+  "mapMade": 3880,
+  "load": 5209,
+  "idle": 5276,
+  "window": 1342,
+  "tbt": 89,
+  "totalKb": 763,
+  "totalN": 37,
+  "modulesKb": 467.7,
+  "modulesLastEnd": 4039,
+  "tilesKb": 132,
+  "tilesLastEnd": 5084,
+  "glyphsKb": 75.2,
+  "glyphsLastEnd": 3619,
+  "fontKb": 39,
+  "fontLastEnd": 3762,
+  "dataKb": 23.1,
+  "earlyAtMain": 10,
+  "earlyAtMapMade": 6,
+  "loadSpread": [
+   5207,
+   5205,
+   5368,
+   5315,
+   5209
+  ],
+  "mainSpread": [
+   2687,
+   2665,
+   2686,
+   2762,
+   2680
+  ]
+ },
+ "fast4g-dark": {
+  "n": 5,
+  "fcp": 416,
+  "ttfb": 287,
+  "main": 2761,
+  "mapMade": 3954,
+  "load": 5275,
+  "idle": 5341,
+  "window": 1312,
+  "tbt": 88,
+  "totalKb": 763.1,
+  "totalN": 37,
+  "modulesKb": 467.7,
+  "modulesLastEnd": 4114,
+  "tilesKb": 132,
+  "tilesLastEnd": 5151,
+  "glyphsKb": 75.2,
+  "glyphsLastEnd": 3694,
+  "fontKb": 39,
+  "fontLastEnd": 3846,
+  "dataKb": 23.1,
+  "earlyAtMain": 10,
+  "earlyAtMapMade": 6,
+  "loadSpread": [
+   5264,
+   5280,
+   5250,
+   5327,
+   5275
+  ],
+  "mainSpread": [
+   2761,
+   2727,
+   2736,
+   2814,
+   2785
+  ]
+ }
+}
+wrote /Users/myagent/mac-jobs.noindex/1151/wt/qa/589-measure/live-3685/raw.json (20 runs, renderer ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version))
