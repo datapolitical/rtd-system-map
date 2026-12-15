@@ -588,8 +588,14 @@ next one?" and "is anything wrong?" in either view, Live or not:
 Built on today's sheets (2026-11-27, #13): a stop's and a station's card
 show the next departures, live where RTD has a prediction and scheduled
 otherwise (see "Departures", "Live times on a card"). Alerts in panels and
-the vehicle panel are not built; the vehicle panel and alert marks on the
-map wait for Live on the zoomable map (#251).
+the vehicle panel followed with Live on the zoomable map (2026-12-14, #13):
+a stop's, station's and line's card shows every in-effect alert naming its
+stops or routes, while alerts are arriving fresh (see "Alerts on a card"),
+a line's card lists its vehicles now, and tapping a vehicle in Live opens
+its panel — route, where it is headed and its next stop, how late it is
+when a prediction matches its trip, and how full. The words are their own
+code (`public/js/panel/alerts.js`, `public/js/panel/vehicle.js`), like the
+departures panel's.
 
 *Done when:* someone can answer "when's the next bus I can catch from here?"
 in under 20 seconds, and "what's the most frequent bus within a 5-minute walk
@@ -960,6 +966,23 @@ There is no Live button on the sheets: an open card is what asks.
   times aren't loading. These are scheduled."
 - A relay that knows nothing of predictions, or no relay, leaves the
   timetable: the page works with either.
+
+**Alerts on a card (#13, 2026-12-14).** The same card connection carries
+RTD's in-effect alerts, in either view: a stop's or station's card asks for
+its stops' predictions as above, a line's card asks for alerts alone
+(`{"watch": [], "alerts": true}`), and the relay answers with the alerts it
+holds (`public/js/panel/live.js`, `alertsFresh`). An alert belongs on a card
+only where RTD names it: a stop it lists, or a route it lists (resolved
+through the same learned alias table as the map's marks). Nothing stale is
+shown: the relay sends alerts only while its own fetch is under twice the
+minute cadence old, and the page only while they keep arriving; while only
+cards watch, the relay refreshes its stored alerts on that cadence itself
+and never fetches vehicles or TripUpdates for them (`live/src/worker.mjs`,
+`refreshAlertsOnly`). The card caps the alerts in a scrolling list, in the
+departures list's own pattern. A vehicle's lateness on its panel is the
+same match the card makes: the vehicle's trip's prediction at its next
+stop against the timetable there (`scheduled` beside each live time in
+`public/js/panel/departures.js`), said only when matched.
 
 To match by trip the build keeps each departure's trip id beside its time,
 in files of their own (`data/departures/trips-N.json`, about 1.7 MB
