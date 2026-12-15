@@ -8,9 +8,10 @@ Playwright harness**, **step 4, the first end-to-end run**
 identity, a dark-theme run, the planted-fault build check, and the
 first step-7 driver (R3); and **Run 3** ([RUN-3.md](RUN-3.md)): C2
 rerun where the relay binds, step-7 drivers P2/P4/R4/V3/V4, and the
-step-5 seeded exploration pass (`explore.mjs`). Remaining: step 6
-(real-rider/VoiceOver calibration) and drivers for C3/P1/P3/R1/R2 —
-see "What comes next" and the "Runbook".
+step-5 seeded exploration pass (`explore.mjs`); **Run 4** ([RUN-4.md](RUN-4.md)):
+the P1 driver; and **Run 5** ([RUN-5.md](RUN-5.md)): the P3 driver.
+Remaining: step 6 (real-rider/VoiceOver calibration) and drivers for
+C3/R1/R2 — see "What comes next" and the "Runbook".
 
 Every answer a simulated rider gives is graded here against RTD's own
 published data, never against the agent's claim and never against the map's
@@ -23,9 +24,11 @@ own build output.
 | `answer-key.mjs` | Independent reader of RTD's GTFS zip, GTFS-realtime protobufs (`Alerts.pb`, `TripUpdate.pb`, `VehiclePosition.pb`) and ArcGIS facilities layer, plus the per-kind grader. |
 | `tasks.mjs` | Seeded generator: turns a feed into the 20 plan tasks (5 personas), each with a prompt, finish line and expected answer. |
 | `extract.mjs` | Pure transcription of what a rider reads off a card (clocks, frequency phrases, headsigns) into grader answers. |
-| `harness.mjs` | Playwright driver: search, tap, read the card, per-step trace + screenshots, grade. Drivers for C1 C2 C4 V1 V2 R3 P2 P4 R4 V3 V4; everything else `not-gradable` with a task-specific reason. |
+| `harness.mjs` | Playwright driver: search, tap, read the card, per-step trace + screenshots, grade. Drivers for C1 C2 C4 V1 V2 R3 P1 P2 P3 P4 R4 V3 V4; everything else `not-gradable` with a task-specific reason. |
 | `explore.mjs` | Step-5 seeded exploration pass: samples stops/stations/routes beyond the 20 tasks, grades card invariants against GTFS. |
 | `RUN-1.md`, `run-1/` | First end-to-end run (step 4): verdicts, pictures read, findings. |
+| `RUN-4.md`, `run-4-p1/` | Run 4: P1 driver (most frequent bus near a stop + next departure). |
+| `RUN-5.md`, `run-4-p3/` | Run 5: P3 driver (15-min-or-better at noon and 9 pm, read route by route). |
 | `RUN-2.md`, `run-2-light/`, `run-2-dark/`, `run-2-planted/`, `run-2-r3/` | Run 2: V2 by terminal identity, dark theme, planted-fault build check, R3 driver. |
 | `RUN-3.md`, `run-3-light/`, `run-3-dark/`, `run-3-c2-83l/`, `run-3-explore-light/`, `run-3-explore-1-light/` | Run 3: C2 where the relay binds, five more drivers, exploration pass; first draw preserved as adjudication evidence. |
 | `../../test/journeys.test.mjs` | Unit tests on a synthetic mini-GTFS and hand-encoded GTFS-RT. Wrong answers must fail. |
@@ -224,6 +227,8 @@ full feed (headways are recomputed per route; memoised within a run).
 | R4 | search the station; open its card | departures shown or absent (`served` true/false) |
 | V3 | search the hub station, expand its card | the card's bus chips (key counts stops within 250 m; see RUN-3 for the FF-grouping discrepancy) |
 | V4 | search the nearest Park-n-Ride's name, open the matching result | the opened card's name + "N parking spaces" (distinctive-token name match) |
+| P1 | search the stop, read its card's per-route rows | the route with the smallest stated headway + that row's first clock ([RUN-4.md](RUN-4.md); the now-rate stands in for midday, a recorded limitation) |
+| P3 | search the stop, list its routes, then search each route and read its “Times through the week” rows at noon and 9 pm | yes when any route states 15 min or better in that window, no when all state worse, unanswered when a window is not covered ([RUN-5.md](RUN-5.md)) |
 
 C2 is a now-answer: its route is picked by the seeded generation, but
 its expected alerts are recomputed from a fresh `Alerts.pb` at the
@@ -310,7 +315,7 @@ is absent from the directory, search and station cards.
 
 6. **Real-rider calibration** (needs people; A1–A3 need a real-device
    VoiceOver pass — prepared question for Chris in RUN-2's scope note).
-7. Drivers for the remaining tasks (C3, P1, P3, R1, R2) — each keeps a
+7. Drivers for the remaining tasks (C3, R1, R2) — each keeps a
    task-specific `not-gradable` reason in the harness until a rider
    surface exists. P5 remains skipped (needs an independent street
    source). Findings from any run go to issues, confident-wrong
@@ -318,5 +323,5 @@ is absent from the directory, search and station cards.
 
 Estimate spent so far: step 1 (answer key) + step 2 (task spec) ≈ the
 plan's 180 + 60 min; step 3 (harness) + step 4 (first run) ≈ the
-plan's 240 + 180 min; Runs 2–3 on top of that. Step 6 and the five
+plan's 240 + 180 min; Runs 2–5 on top of that. Step 6 and the three
 remaining drivers remain.
