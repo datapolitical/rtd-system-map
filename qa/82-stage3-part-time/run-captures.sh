@@ -14,9 +14,9 @@ cp -a public /tmp/rtd-82-before-public
 [ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
 npm run build:data
 
-serve() { ( cd "$1" && npx wrangler pages dev public --port "$2" --inspector-port 0 > "/tmp/wrangler-82-$2.log" 2>&1 & echo $! > "/tmp/wrangler-82-$2.pid" ); }
+serve() { ( cd "$1" && npx wrangler pages dev . --port "$2" --inspector-port 0 > "/tmp/wrangler-82-$2.log" 2>&1 & echo $! > "/tmp/wrangler-82-$2.pid" ); }
 serve /tmp/rtd-82-before-public 8789
-serve "$ROOT" 8788
+serve "$ROOT/public" 8788
 trap 'for p in /tmp/wrangler-82-8788.pid /tmp/wrangler-82-8789.pid; do [ -f "$p" ] && kill "$(cat "$p")" 2>/dev/null || true; done' EXIT
 for port in 8788 8789; do
   for _ in $(seq 1 60); do curl -fs "http://127.0.0.1:$port/data/meta.json" >/dev/null 2>&1 && break; sleep 2; done
