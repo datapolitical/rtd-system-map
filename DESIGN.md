@@ -2209,8 +2209,16 @@ width plus 30 m. What a sheet may leave off or draw simpler, by design:
 Anything else is a fault and is fixed at its cause, not allowed for here.
 
 *Terminals* (`footprints.mjs`; `scripts/build-data.mjs`, `shortenAtHall`;
-#82): each of RTD's bus-station facilities (class `BUS` or `STN` in RTD's
-facilities layer) is drawn as the hall its bus gates stand in, from
+#82, #78): a terminal is where buses lay over — where RTD's lines end.
+The build counts distinct bus lines whose GTFS last stop (either
+direction, `lineEnds`) falls within 120 m of each bus-station facility
+(class `BUS` or `STN`); at least three lines ending there makes it a
+terminal candidate (`terminalCandidates`, `TERMINAL_MIN_LINES = 3`).
+No name or drawing artefact (a dangling street end) decides it, so the
+set moves with RTD's service, not with the drawing. A rail station
+where buses end is not a bus terminal by this count: its shape is
+already drawn as the station. Each candidate is
+drawn as the hall its bus gates stand in, from
 OpenStreetMap at build time (`terminalShapeOf`): its `amenity=bus_station`
 hall, above or below ground; else the `public_transport=platform` +
 `bus=yes` platforms at its gates; else the station building holding them;
