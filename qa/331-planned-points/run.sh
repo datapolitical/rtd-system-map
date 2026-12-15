@@ -1,0 +1,10 @@
+set -e
+npm ci --no-audit --no-fund
+node scripts/bundle-first.mjs --check
+node --test test/basemap-bake.test.mjs test/place-planned.test.mjs test/basemap-names.test.mjs test/basenames.test.mjs
+npm run build:basenames
+npm run build:sheets
+npm run check:plan
+node scripts/tiles.mjs
+node qa/331-planned-points/capture.mjs after
+npm test 2>&1 | tail -20
