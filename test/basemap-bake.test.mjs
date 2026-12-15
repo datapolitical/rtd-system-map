@@ -1,14 +1,13 @@
 // #331 stage 1 (qa/331-place-names/REPORT.md): the basenames plan's centre+side
 // baked into the ground's place features, so a later renderer stage can read
-// `side` from the tile it already draws. Bake only: geometry is untouched, so
-// rendering is unchanged until the style consumes the fields (stage 2:
-// test/place-planned.test.mjs).
+// `side` from the tile it already draws. Stage 3 emits a moved centre as the geometry (place_moved + place_lon/lat);
+// the style consumes side and moved centres (test/place-planned.test.mjs).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { fromVectorTileJs } from '@maplibre/vt-pbf';
-import { bakePlaces, tilePointOf } from '../scripts/lib/basemap.mjs';
+import { bakePlaces, tileCoordsFor, tilePointOf } from '../scripts/lib/basemap.mjs';
 
 const EXTENT = 4096;
 // z14 tile containing Denver-ish point; build a place feature at a known lon/lat
@@ -48,7 +47,11 @@ const plan = {
   ],
 };
 
-test('bakePlaces writes side+centre onto the matched place, geometry untouched', () => {
+test('tileCoordsFor is tilePointOf inverse (planned point emit)', () => {
+  assert.deepEqual(tileCoordsFor(centre, 14, EXTENT, tx, ty), pt);
+});
+
+test('bakePlaces writes side+centre and emits the planned point as geometry for a moved centre', () => {
   const { bytes, baked } = bakePlaces(tileBytes(), KEY, plan);
   assert.equal(baked, 2);
   const tile = new VectorTile(new PbfReader(bytes));
@@ -60,9 +63,12 @@ test('bakePlaces writes side+centre onto the matched place, geometry untouched',
   assert.equal(feats[1].properties.side, 'left');
   // Unmatched place is left alone.
   assert.equal(feats[2].properties.side, undefined);
-  // Geometry identical to the source tile (no visual change).
+  // Planned point emit: the moved centre's geometry is the planned point;
+  // the side-only place (at = its own point) keeps its geometry.
+  assert.equal(feats[0].properties.place_moved, true);
+  assert.deepEqual(feats[0].loadGeometry(), [[{ x: tileCoordsFor([centre[0] + 0.003, centre[1]], 14, EXTENT, tx, ty)[0], y: pt[1] }]]);
   const src = new VectorTile(new PbfReader(tileBytes())).layers.place;
-  assert.deepEqual(feats[0].loadGeometry(), src.feature(0).loadGeometry());
+  assert.deepEqual(feats[1].loadGeometry(), src.feature(1).loadGeometry());
   // Other layers survive the re-encode.
   assert.equal(tile.layers.waterway.feature(0).properties.class, 'river');
   // Original fields kept.

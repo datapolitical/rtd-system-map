@@ -137,7 +137,7 @@ export async function unpackGround(out = OUT) {
   // #331 stage 1: bake the basenames plan's centre+side into the ground's
   // place features when a plan was built (npm run build:basenames). No plan
   // (a fresh checkout, or before build:basenames) unpacks the pack as-is.
-  // The bake touches properties only; the planned place layers read `side`.
+  // The bake writes side+centre, and emits a moved centre as the geometry; the planned place layers read both.
   let plan = null;
   try { plan = JSON.parse(await readFile(path.join(DATA, 'basenames.json'), 'utf8')); } catch { plan = null; }
   let baked = 0;
