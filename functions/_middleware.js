@@ -33,7 +33,7 @@ function acceptsBrotli(request) {
 function bareEtag(raw) {
   const etag = (raw || '').trim().replace(/^W\//i, '');
   if (!etag.startsWith('"') || !etag.endsWith('"') || etag.length < 2) return null;
-  const inner = etag.slice(1, -1).endsWith('-br') ? etag.slice(1, -3) : etag.slice(1, -1);
+  const inner = etag.slice(1, -1).endsWith('-br') ? etag.slice(1, -4) : etag.slice(1, -1);
   return `"${inner}"`;
 }
 
