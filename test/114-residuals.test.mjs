@@ -61,7 +61,7 @@ test('the express dash reads at the opening sheet and its shields do not stud th
   assert.equal(shieldSpacing(1.5), 320, 'z11 keeps the overview spacing, not the interpolated 260');
   assert.equal(shieldSpacing(1.25), 320);
   assert.equal(shieldSpacing(1.75), 260);
-  const shield11 = style.layers.find((l) => l.id === 'express-shield-1.5');
+  const shield11 = sheetStyle('dark', [], ['#552683'], { continuous: true }).layers.find((l) => l.id === 'express-shield-1.5');
   assert.ok(shield11, 'the z11 drawing has an express-shield layer');
   assert.equal(shield11.layout['symbol-spacing'], 320, 'z11 shield spacing is the overview spacing');
 });
