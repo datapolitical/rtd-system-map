@@ -12,7 +12,7 @@ for (const [name, args] of variants) {
   await stubAnalytics(page);
   await page.goto('http://127.0.0.1:8788/?theme=light#11.5/39.72/-104.98', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForFunction(() => window.sheetsReady && window.sheetsMap && window.sheetsMap.areTilesLoaded(), null, { timeout: 90000 }).catch(() => console.log(name, 'NOT SETTLED'));
-  await page.evaluate(() => window.sheetsMap?.triggerRepaint());
+  await page.evaluate(() => { window.sheetsMap?.triggerRepaint(); });
   await page.waitForTimeout(2000);
   await page.screenshot({ path: `qa/437-january/probe3-${name}.png` });
   console.log('done', name);
