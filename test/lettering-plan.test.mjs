@@ -620,7 +620,7 @@ test('a name the drawing itself gave up is recorded and listed as lost, not hand
 });
 
 // #331 stage 3: basenames folded into the one plan's audits.
-import { placeLabels, withPlaceLabels } from '../scripts/lib/lettering-plan.mjs';
+import { crossKindOverlaps, placeLabels, withPlaceLabels } from '../scripts/lib/lettering-plan.mjs';
 import { sideBox } from '../scripts/lib/basenames.mjs';
 
 const basenamesPlan = (names, frames = [{ zoom: 12, size: 10.5 }, { zoom: 14, size: 10.5 }]) => ({ kind: 'basenames', frames, names });
@@ -671,4 +671,20 @@ test('withPlaceLabels: stops expand to intermediate drawings the basenames plan 
   assert.deepEqual(label.stops.map((s) => s.zoom), [12, 13, 14]);
   assert.deepEqual(label.stops[1].room, label.stops[0].room);
   assert.ok(!carryFaults(merged).some((f) => f.kind === 'gap'));
+});
+
+// #235 stage 2 room accounting: a place name sharing ink with a sheet label is
+// a fault like any other overlap (check:plan no longer exempts cross-kind
+// pairs); crossKindOverlaps names them for the report.
+test('crossKindOverlaps: place-vs-sheet ink is classified cross-kind and stays a fault', () => {
+  const plan = letteringPlan(sheets([name(7, '0.0', 'Union Station', [0, 0])], [name(7, '0.0', 'Union Station', [0, 0])]));
+  const merged = withPlaceLabels(plan, basenamesPlan([
+    placeName({ id: 'place:town:here:1,2', at: at(0, 0, 12), from: 12, to: 12 }),
+    placeName({ id: 'place:town:far:3,4', at: at(1, 1, 12), from: 12, to: 12 }),
+  ]));
+  const cross = crossKindOverlaps(merged);
+  assert.ok(cross.length >= 1, 'the place on the station name is cross-kind');
+  assert.ok(cross.every((f) => (f.aKind === 'place-name') !== (f.bKind === 'place-name')));
+  assert.deepEqual(cross, overlapFaults(merged).filter((f) => (f.aKind === 'place-name') !== (f.bKind === 'place-name')));
+  assert.ok(overlapFaults(merged).length >= cross.length, 'cross-kind pairs are faults in the full overlap audit, not exempted');
 });
