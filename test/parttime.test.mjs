@@ -25,9 +25,11 @@ test('a part-time excursion off the all-day line and back is drawn along it (#82
   const part = route('9', [[0, 0], [1, 0], [1.05, 0.04], [1.1, 0.04], [1.15, 0], [3, 0]], 'peak');
   const [after] = snapPartTime([allDay, part], { precision: 6 }).filter((f) => f.properties.route === '9');
   assert.ok(maxOff(after) <= SNAP + 0.5, `still ${maxOff(after).toFixed(1)} m off the all-day line`);
-  // The part still begins and ends where it did, and is no longer than it was.
-  assert.deepEqual(after.geometry.coordinates[0], part.geometry.coordinates[0]);
-  assert.deepEqual(after.geometry.coordinates.at(-1), part.geometry.coordinates.at(-1));
+  // The part still begins and ends where it did (the snap rounds to the
+  // build's precision), and is no longer than it was.
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) / KM < 1;
+  assert.ok(near(after.geometry.coordinates[0], part.geometry.coordinates[0]), 'the part starts where it did');
+  assert.ok(near(after.geometry.coordinates.at(-1), part.geometry.coordinates.at(-1)), 'the part ends where it did');
   assert.ok(km(after) <= km(part) + 1, `drawn ${km(after).toFixed(0)} m of a ${km(part).toFixed(0)} m part`);
 });
 
