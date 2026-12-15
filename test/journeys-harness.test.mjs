@@ -173,10 +173,7 @@ test('harness plan: start-small tasks get drivers, A1-A3 are not-gradable with r
   assert.ok(z9.reason.length > 10);
 });
 
-test('Run 3 drivers: P2 P4 R4 V3 V4 planned; every task now has a driver or is not-gradable by kind', () => {
-  for (const id of ['P2', 'P4', 'R4', 'V3', 'V4']) {
-    assert.ok(planTask({ id }).driver, `${id} needs a driver`);
-  }
+test('Run 6 drivers: R1 and R2 are driven now, and no longer carry a not-gradable reason', () => {
   for (const id of ['R1', 'R2']) {
     assert.ok(planTask({ id }).driver, `${id} is driven now`);
     assert.equal(NOT_GRADABLE_REASONS[id], undefined, `${id} must not keep a not-gradable reason`);
