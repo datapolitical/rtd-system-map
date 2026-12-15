@@ -7,3 +7,6 @@ npm run check:plan
 node scripts/tiles.mjs
 node qa/331-planned-points/capture.mjs after
 npm test 2>&1 | tail -20
+
+git add qa/331-planned-points public/data 2>/dev/null || true
+git -c user.email=job@local -c user.name=job commit -m "qa(#331): stage-3 captures" --allow-empty || true
