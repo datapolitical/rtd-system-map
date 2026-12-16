@@ -39,7 +39,11 @@ Audited again 2026-12-16 (this job, base `b4ac4f74`): the pinning test still
 passes 10/10, the DESIGN.md options were re-measured and each one was tried
 against the test (below), and the wiki output of each was generated to check
 what a split would remove from the published wiki. `#578`'s mechanism is
-still there (`hallNameFrom: 14` in `scripts/lib/sheets.mjs`).
+still there (`hallNameFrom: 14` in `scripts/lib/sheets.mjs`). Full
+`npm test` on 2026-12-16: 1,999 tests, 1,992 pass, 4 fail, 3 skipped; all
+four failures are real-data carry regressions in
+`test/lettering-plan.test.mjs` (37, FF, Champa St, W Coal Mine Ave) against
+the copied live build data, not this docs-only branch.
 
 ## Where each phase stands
 
