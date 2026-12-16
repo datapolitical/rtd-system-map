@@ -183,7 +183,15 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         if (atEdge) show(active, camera.zoom);
         return;
       }
-      const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom);
+      // The target's band is the default ceiling so a warmed drawing far ahead can never
+      // become active. Inside a fade window the neighbour is legitimately on screen too:
+      // when the target's own tiles are missing, the neighbour (already requested and
+      // gated in by show()) is the best thing to paint, so let the adjacent drawing
+      // through the ceiling there (dump at z10.75: needed [1, 1.5], best null, nothing
+      // shown although 1.5 was ready).
+      const targetIndex = DRAWINGS.indexOf(target);
+      const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom
+        || (atEdge && Math.abs(DRAWINGS.indexOf(drawing) - targetIndex) === 1));
       const best = eligible.sort((a, b) => b.zoom - a.zoom).find(covered);
       debugState.best = best?.id ?? null;
       if (best && (best === target || best.zoom > active.zoom || !covered(active))) show(best, camera.zoom);

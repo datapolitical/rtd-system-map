@@ -52,3 +52,18 @@ Shared-copy place-snapping for bus lists/names (the build-side half of #331,
 drawings still crossfade between those places over ±0.5 zoom. If captures
 show doubled/ghosted lists in the overlap, the fallback is build-side
 snapping or fading only single-drawing copies.
+
+## Follow-up: the handoff's best drawing inside the window
+
+The first own-build dump (job 1583) reached the fade window with
+`{atEdge: true, active: 1, target: 1, zoom: 10.75, needed: [1, 1.5], best: null}`:
+the neighbour was needed and gated, but the handoff's fallback choice only
+considered drawings at or below the target's zoom, so with drawing 1's tiles
+missing it had nothing to show. `best` now also admits the adjacent drawing
+while `atEdge` is true (the fade-window neighbour), keeping the target ceiling
+everywhere else so a warmed drawing far ahead can never become active. The
+same run also rebuilt the committed first-frame bundle, which the page loads.
+
+Principles 4 and 5: the neighbour's fading names belong to their stations and
+show only inside the window; showing them instead of nothing keeps the edge
+calm rather than blank.

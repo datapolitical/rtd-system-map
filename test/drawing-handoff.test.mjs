@@ -114,10 +114,11 @@ test('repairing an inverted pair moves the old anchor below an interleaved outsi
 });
 
 // A MapLibre stand-in with just what drawingHandoff reaches into.
-function fakeMap(zoom, initial, { moving = true } = {}) {
+function fakeMap(zoom, initial, { moving = true, covered = null } = {}) {
   const sets = ['ground', 'sheet', 'routes'];
+  const isCovered = (id) => covered === null || covered.includes(id);
   const managers = Object.fromEntries(DRAWINGS.flatMap(({ id }) => sets.map((set) => [`${set}-${id}`, {
-    used: false, getIds: () => [{}], getTileByID: () => ({ holdingForSymbolFade: () => false, hasData: () => true }), update() {},
+    used: false, getIds: () => isCovered(id) ? [{}] : [], getTileByID: () => ({ holdingForSymbolFade: () => false, hasData: () => true }), update() {},
   }])));
   const fadeGate = ({ id, zoom }, i) => ({
     minzoom: i ? zoom - LETTER_FADE : 0,
@@ -208,4 +209,21 @@ test('#331: inside the fade window the neighbouring drawing\'s fading layers sho
   update(third.zoom + LETTER_FADE / 2);
   assert.equal(byId[`name-${third.id}`].minzoom, 0, 'the next drawing is active past its edge');
   assert.equal(byId[`name-${drawingAt(zoom).id}`].minzoom, third.zoom - LETTER_FADE, 'outgoing names keep their fade-out gate');
+});
+
+test('#331: inside the fade window the needed neighbour resolves as best when the target is not covered', () => {
+  // z10.75: active and target are drawing 1, the shared edge with 1.5 is at z11.
+  // Drawing 1's tiles are missing while 1.5's are ready: best must consider the
+  // needed set, not only the target, or nothing is shown (job 1583: best null).
+  const zoom = second.zoom + 0.75;
+  const { managers, layers, handoff, update } = fakeMap(zoom, second, { covered: [third.id], moving: false });
+  update(zoom);
+  const debug = handoff.debug();
+  assert.equal(debug.atEdge, true);
+  assert.deepEqual(debug.needed, [second.id, third.id]);
+  assert.equal(debug.best, third.id, 'the covered neighbour is the best drawing');
+  assert.equal(managers[`sheet-${third.id}`].used, true, 'its sheet tiles are requested');
+  const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
+  assert.equal(byId[`name-${third.id}`].minzoom, 0, 'the neighbour shows');
+  assert.equal(byId[`name-${second.id}`].minzoom, third.zoom - LETTER_FADE, 'the outgoing names keep their fade-out gate');
 });
