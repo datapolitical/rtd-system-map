@@ -56,7 +56,7 @@
       "stem": "lincoln-z12",
       "theme": "light",
       "file": "lincoln-z12-light.png",
-      "ms": 10092,
+      "ms": 8343,
       "errors": [
         "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
       ],
@@ -92,7 +92,7 @@
       "stem": "lincoln-z12",
       "theme": "dark",
       "file": "lincoln-z12-dark.png",
-      "ms": 12884,
+      "ms": 11355,
       "errors": [
         "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
       ],
@@ -128,7 +128,7 @@
       "stem": "lincoln-z13",
       "theme": "light",
       "file": "lincoln-z13-light.png",
-      "ms": 11764,
+      "ms": 10307,
       "errors": [
         "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
       ],
@@ -138,7 +138,7 @@
         39.545363
       ],
       "moving": false,
-      "loaded": false,
+      "loaded": true,
       "ready": {
         "sheetsReady": true,
         "layers": 409,
@@ -164,7 +164,7 @@
       "stem": "lincoln-z13",
       "theme": "dark",
       "file": "lincoln-z13-dark.png",
-      "ms": 11765,
+      "ms": 9678,
       "errors": [
         "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
       ],
@@ -200,7 +200,7 @@
       "stem": "lincoln-z14",
       "theme": "light",
       "file": "lincoln-z14-light.png",
-      "ms": 12699,
+      "ms": 9628,
       "errors": [
         "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
       ],
@@ -236,7 +236,7 @@
       "stem": "lincoln-z14",
       "theme": "dark",
       "file": "lincoln-z14-dark.png",
-      "ms": 11707,
+      "ms": 9821,
       "errors": [
         "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
       ],
@@ -272,7 +272,7 @@
       "stem": "lincoln-z15",
       "theme": "light",
       "file": "lincoln-z15-light.png",
-      "ms": 11922,
+      "ms": 10012,
       "errors": [
         "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
       ],
@@ -308,7 +308,7 @@
       "stem": "lincoln-z15",
       "theme": "dark",
       "file": "lincoln-z15-dark.png",
-      "ms": 11224,
+      "ms": 9345,
       "errors": [
         "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
       ],
