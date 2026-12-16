@@ -11,7 +11,7 @@ import { onRequest } from '../functions/_middleware.js';
 
 const brAsset = '/vendor/maplibre-gl.mjs.br';
 
-async function run(url, { method = 'GET', encoding = 'gzip, deflate, br', assets = true } = {}) {
+async function run(url, { method = 'GET', encoding = 'gzip, deflate, br', assets = true, cfEncoding, inm } = {}) {
   let nextCalled = false;
   const assetRequests = [];
   const env = assets ? {
@@ -25,12 +25,12 @@ async function run(url, { method = 'GET', encoding = 'gzip, deflate, br', assets
       },
     },
   } : {};
-  const headers = encoding ? { 'accept-encoding': encoding } : {};
-  const response = await onRequest({
-    request: new Request(url, { method, headers }),
-    env,
-    next: async () => { nextCalled = true; return new Response('next'); },
-  });
+  const headers = { ...(encoding ? { 'accept-encoding': encoding } : {}), ...(inm ? { 'if-none-match': inm } : {}) };
+  const request = new Request(url, { method, headers });
+  // Cloudflare sets request.cf on every request and keeps the client's real
+  // Accept-Encoding on it; tests that model production set cfEncoding.
+  if (cfEncoding !== undefined) request.cf = { clientAcceptEncoding: cfEncoding };
+  const response = await onRequest({ request, env, next: async () => { nextCalled = true; return new Response('next'); } });
   return { response, nextCalled, assetRequests };
 }
 
@@ -87,6 +87,34 @@ test('identity revalidation matches only the identity tag, per-variant', async (
   assert.equal((await mk('W/"vendor"')).status, 304, 'identity tag revalidates identity');
   assert.equal((await mk('"vendor-br-br"')).status, 200, 'variant tag must not revalidate identity');
   assert.equal((await mk('"other"')).status, 200, 'unrelated tag gets full body');
+});
+
+test('the client Accept-Encoding on request.cf decides the variant when Cloudflare rewrites the header', async () => {
+  // Cloudflare presents "br, gzip" to the Function for every request and keeps
+  // the client's real value on request.cf.clientAcceptEncoding. Reading only
+  // the header made the identity branch unreachable in production, so an
+  // identity client was handed the brotli variant's ETag (live #820).
+  const identity = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding: 'br, gzip', cfEncoding: 'gzip, deflate' });
+  assert.equal(identity.response.status, 200);
+  assert.equal(identity.response.headers.get('etag'), 'W/"vendor"');
+  assert.notEqual(identity.response.headers.get('content-encoding'), 'br');
+
+  const none = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding: 'br, gzip', cfEncoding: null });
+  assert.equal(none.response.headers.get('etag'), 'W/"vendor"');
+  assert.equal(none.response.headers.get('content-encoding'), 'identity');
+
+  const brotli = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding: 'br, gzip', cfEncoding: 'gzip, deflate, br' });
+  assert.equal(brotli.response.headers.get('content-encoding'), 'br');
+  assert.equal(brotli.response.headers.get('etag'), '"vendor-br"');
+});
+
+test('an identity client revalidating with the brotli variant tag gets 200 when the header is rewritten', async () => {
+  const br = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding: 'br' });
+  const brTag = br.response.headers.get('etag');
+  assert.ok(brTag && !brTag.startsWith('W/'), `variant etag is strong: ${brTag}`);
+  const again = await run('https://map.chrisfnicholson.com/vendor/maplibre-gl.mjs', { encoding: 'br, gzip', cfEncoding: 'identity', inm: brTag });
+  assert.equal(again.response.status, 200, 'the br variant tag must not revalidate the identity body');
+  assert.equal(again.response.headers.get('etag'), 'W/"vendor"');
 });
 
 test('other paths and other methods are not touched', async () => {
