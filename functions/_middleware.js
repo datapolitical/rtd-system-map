@@ -28,13 +28,29 @@ function acceptsBrotli(request) {
   return /\bbr\b/.test(request.headers.get('accept-encoding') || '');
 }
 
-// Strip a weak prefix and a trailing "-br" variant suffix from a quoted
-// ETag, returning the bare strong tag (or null when there is no usable tag).
+// Strip a weak prefix, surrounding quotes (when present) and a trailing
+// "-br" variant suffix from an ETag, returning the bare strong tag (or null
+// when there is no usable tag). Live identity responses carried
+// W/"<hash>-br": the asset server's tag cannot be trusted to arrive in one
+// canonical shape, and when bareEtag used to fail it returned null, the
+// branch set NO ETag header at all, and the runtime/edge supplied the
+// contaminated variant tag for the identity body. So: parse leniently, and
+// (below) never send a response with no explicitly-set ETag.
 function bareEtag(raw) {
-  const etag = (raw || '').trim().replace(/^W\//i, '');
-  if (!etag.startsWith('"') || !etag.endsWith('"') || etag.length < 2) return null;
-  const inner = etag.slice(1, -1).endsWith('-br') ? etag.slice(1, -4) : etag.slice(1, -1);
-  return `"${inner}"`;
+  let etag = (raw || '').trim().replace(/^W\//i, '').trim();
+  if (etag.startsWith('"') && etag.endsWith('"') && etag.length >= 2) etag = etag.slice(1, -1);
+  if (!etag || /["\s,]/.test(etag)) return null;
+  if (etag.endsWith('-br')) etag = etag.slice(0, -3);
+  return etag ? `"${etag}"` : null;
+}
+
+// Last-resort tag when the asset carries no parseable ETag: the SHA-256 of
+// the exact body served. Self-consistent per variant (a client revalidates
+// with the tag we sent, and we recompute over the same asset body).
+async function hashEtag(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `"${hex}"`;
 }
 
 // Exact If-None-Match membership (weak comparison, RFC 9110 §13.1.2):
@@ -64,16 +80,43 @@ async function precompressed(context) {
     // and match If-None-Match against that tag only.
     const asset = await assets.fetch(new URL(PRECOMPRESSED, url.origin));
     if (!asset.ok || (asset.headers.get('content-type') || '').includes('text/html')) return null;
-    const base = bareEtag(asset.headers.get('etag'));
-    const identityEtag = base ? `W/${base}` : null;
+    let base = bareEtag(asset.headers.get('etag'));
+    const bytes = await asset.arrayBuffer();
+    if (!base) base = await hashEtag(bytes);
+    // Explicit, unconditional: the returned response's ETag header is set
+    // here, never inherited from asset.body/the runtime (live defect).
+    const identityEtag = `W/${base}`;
+    // The downstream asset/compression layer post-processes Function
+    // responses for this asset path: left unencoded, it compresses the body
+    // itself, replaces our ETag with "<hash>-br" and even answers 304s
+    // against that tag (pinned in wrangler pages dev, mac-jobs 1508/1513/
+    // 1517 — Content-Encoding: identity and Content-Length were both
+    // overridden). The brotli branch survives because it arrives already
+    // encoded. So: pre-encode with a coding the client accepts (gzip, else
+    // deflate), keeping the identity *tag* W/"<hash>" — the decoded body is
+    // identical, and encodeBody:'manual' stops any second pass. Clients
+    // accepting neither get the plain body.
+    const ae = request.headers.get('accept-encoding') || '';
+    const coding = /\bgzip\b/.test(ae) ? 'gzip' : /\bdeflate\b/.test(ae) ? 'deflate' : null;
+    let body = bytes;
+    if (coding) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream(coding));
+      body = await new Response(stream).arrayBuffer();
+    }
     const headers = new Headers({
       'Content-Type': 'application/javascript; charset=utf-8',
+      'Content-Encoding': coding || 'identity',
+      'Content-Length': String(body.byteLength),
       Vary: 'Accept-Encoding',
-      'Cache-Control': 'public, max-age=0, must-revalidate, no-transform',
+      // private + CDN no-store: a shared/edge cache must not serve a stale
+      // variant-tagged copy of this URL to the other variant. The browser
+      // cache still revalidates (304s above/below) as before.
+      'Cache-Control': 'private, max-age=0, must-revalidate, no-transform',
+      'CDN-Cache-Control': 'no-store',
+      ETag: identityEtag,
     });
-    if (identityEtag) headers.set('ETag', identityEtag);
     if (ifNoneMatchIncludes(request, identityEtag)) return new Response(null, { status: 304, headers });
-    return new Response(request.method === 'HEAD' ? null : asset.body, { status: 200, headers, encodeBody: 'manual' });
+    return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers, encodeBody: 'manual' });
   }
   // The .br file is a static asset; the asset server answers it like any file.
   const asset = await assets.fetch(new URL(PRECOMPRESSED_BR, url.origin));
@@ -88,15 +131,22 @@ async function precompressed(context) {
   // does not have, so it kept the 1.1 MB identity copy (live, #587 follow-up).
   // bareEtag also strips a pre-existing "-br" suffix, so a stale/contaminated
   // asset tag ("<hash>-br") never double-suffixes to "<hash>-br-br".
-  const etag = bareEtag(asset.headers.get('etag'));
-  const variantEtag = etag ? `${etag.slice(0, -1)}-br"` : null;
+  let etag = bareEtag(asset.headers.get('etag'));
+  let body = asset.body;
+  if (!etag) {
+    const bytes = await asset.arrayBuffer();
+    etag = await hashEtag(bytes);
+    body = bytes;
+  }
+  const variantEtag = `${etag.slice(0, -1)}-br"`;
   const headers = new Headers({
     'Content-Type': 'application/javascript; charset=utf-8',
     'Content-Encoding': 'br',
     Vary: 'Accept-Encoding',
-    'Cache-Control': 'public, max-age=0, must-revalidate, no-transform',
+    'Cache-Control': 'private, max-age=0, must-revalidate, no-transform',
+    'CDN-Cache-Control': 'no-store',
+    ETag: variantEtag,
   });
-  if (variantEtag) headers.set('ETag', variantEtag);
   // A repeat visit revalidates: answer 304 when the browser already has this body,
   // so it costs no bytes, as the static asset's own 304 did. Match a listed
   // ETag exactly (weak comparison, per RFC 9110 §13.1.2) — never a substring,
@@ -106,7 +156,7 @@ async function precompressed(context) {
   // encodeBody: 'manual' is required for a body that is already compressed: by
   // default the runtime compresses it again to match Content-Encoding, which
   // would hand the browser brotli inside brotli (Cloudflare Workers Response docs).
-  return new Response(request.method === 'HEAD' ? null : asset.body, { status: 200, headers, encodeBody: 'manual' });
+  return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers, encodeBody: 'manual' });
 }
 
 export async function onRequest(context) {
