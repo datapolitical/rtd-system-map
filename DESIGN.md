@@ -2662,18 +2662,19 @@ shape endpoint alone does not establish that every trip terminates there.
 
 The selected bus route is checked against its own RTD source guide after
 street generalization, bridging and smoothing. Its path stays inside a
-one-pixel source envelope at the drawing's zoom, except at the end of a
-drawn part, where the street may run on to its stop past the source's end.
-Where it leaves the envelope, the build draws the source paths there,
-simplified by at most a quarter pixel, and the street drawing everywhere
-else. A middle stretch that leaves the envelope with no source near it draws
-the nearest source path, since the source is the fact there. A stretch at a
-drawn part's end with no source near it keeps the street drawing and is
-counted in the build's report (`sourceGap`): a stop is a fact too, and a
-route's shape can stop short of it or loop past it. A narrow out-and-back
-retrace in the result is cut: it runs along ground the line already covers
-and names no place the line does not reach, while a loop that encloses
-ground stays. This applies to every route from the data. Visual review
+one-pixel source envelope at the drawing's zoom, except where the route
+serves one of its stops. Where it leaves the envelope, the build draws the
+source paths there, simplified by at most a quarter pixel, and the street
+drawing everywhere else. A stretch that leaves the envelope with no source
+near it is left out, so the line breaks there rather than running off the
+source; where the route serves a stop there, the street drawing stands and
+the stretch is counted in the build's report (`sourceGap`), because a stop
+is a fact too and a route's shape can stop short of it or loop past it. A
+part wholly off its source draws the nearest source path. A narrow
+out-and-back retrace in the result is cut: it runs along ground the line
+already covers and names no place the line does not reach, while a loop that
+encloses ground stays. This applies to every route from the data. Visual
+review remains required on the Mac.Visual review
 remains required on the Mac.
 
 **The whole district** (#152, #158). The page still opens at 10. The

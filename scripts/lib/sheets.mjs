@@ -5549,7 +5549,9 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   const pickLines = new Map();
   for (const [r, paths] of byRoute) {
     const made = routeLine(paths, { snap: SIZES.pickSnap, stub: SIZES.pickStub[sheet.id], apart: SIZES.pickApart[sheet.id], bridge: SIZES.pickBridge[sheet.id], sigma: SIZES.pickSmooth[sheet.id],
-      guide: guides.get(r) ?? [], far: SIZES.pickFar[sheet.id], maxDrift: 1 });
+      guide: guides.get(r) ?? [], far: SIZES.pickFar[sheet.id], maxDrift: 1,
+      stops: endStops.flatMap((st) => (st.routes.includes(r) ? [st.at] : [])),
+      stopReach: SIZES.busEndMetres / metresPerPixel(lat0, sheet.zoom) });
     pickLines.set(r, made);
     for (const path of made.paths) features.push(feature({ kind: 'route-line', routes: r }, { type: 'LineString', coordinates: path.map(back) }));
   }

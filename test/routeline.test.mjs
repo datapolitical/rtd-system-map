@@ -83,19 +83,22 @@ test('a terminal loop in the source does not curl the picked line; its street en
   // RTD's shape turns round at the terminal: a closed loop back to where it started.
   const guide = [[[0, 0], [100, 0]], [[100, 0], [100, 10], [110, 10], [110, 0], [100, 0]]];
   const pieces = [[[0, 0], [100, 0], [100, -20]]]; // the street runs on to the station past the loop
-  const { paths, sourceFallback } = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2 });
+  const { paths, sourceFallback } = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2, stops: [[100, -20]], stopReach: 5 });
   const all = paths.flat();
   assert.equal(sourceFallback, true);
   assert.ok(all.some((p) => Math.hypot(p[0] - 100, p[1] + 20) < 0.01), 'the street end is drawn');
   assert.ok(all.every((p) => Math.hypot(p[0] - 110, p[1] - 10) > 3), 'the source loop is not drawn');
 });
 
-test('a street stretch with no source near it is kept and counted, not silently lost', () => {
+test('a street stretch with no source near it is kept at a stop and counted, else left out', () => {
   const guide = [[[0, 0], [10, 0]]];
   const pieces = [[[0, 0], [10, 0], [100, 0]]];
-  const { paths, sourceGap } = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2 });
-  assert.equal(sourceGap, 1);
-  assert.ok(paths.flat().some((p) => Math.hypot(p[0] - 100, p[1]) < 0.01));
+  const at = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2, stops: [[100, 0]], stopReach: 5 });
+  assert.equal(at.sourceGap, 1);
+  assert.ok(at.paths.flat().some((p) => Math.hypot(p[0] - 100, p[1]) < 0.01), 'the street to the stop is drawn');
+  const cut = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2 });
+  assert.equal(cut.sourceGap, undefined);
+  assert.ok(cut.paths.flat().every((p) => p[0] <= 11.01), 'with no stop, the unsourced stretch is left out');
 });
 
 test('a picked line wholly off its source draws the nearest source path, not the street', () => {
