@@ -9,7 +9,12 @@
 //   (a second street of a one-way pair a sheet can't tell apart is dropped; an end loop is kept);
 // - dead-end stubs shorter than `stub` px are dropped;
 // - every path is smoothed over `sigma` px, so a jog between streets that close is a bend,
-//   not a stair step. Its ends stay where they are.
+//   not a stair step. Its ends stay where they are;
+// - with a source `guide` and a finite `maxDrift`, the line is kept only where it stays within
+//   `maxDrift` of the guide: the guide is drawn where it leaves it, except at a terminal, where
+//   a stretch with no guide near it is kept and counted (`sourceGap`), since the street runs on
+//   to its stop. A middle stretch with no guide near it draws the nearest guide path, and a
+//   path wholly off its guide does the same.
 //
 // Pure: paths in, paths out (sheet pixels). `parts` reports what it did, for the checks.
 import { length, resample, simplify, nearest, chained } from './sheets.mjs';
@@ -292,19 +297,64 @@ export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, 
   report.stubs += all.length - kept.length;
   // Generalized street memberships and bridges can put a selected route on
   // another street. The source guide is a fact; the simplified path is only
-  // a drawing. Keep it only while every segment stays within its envelope.
+  // a drawing. Keep the drawing only where it stays within the guide's
+  // envelope, and draw the guide where it does not.
   if (guide.length && Number.isFinite(maxDrift) && maxDrift > 0) {
     const ground = new Grid(maxDrift);
     for (const path of guide) for (const p of resample(path, maxDrift / 2)) ground.add(p, p);
-    const supported = kept.every((path) => resample(path, maxDrift / 2).every((p) => ground.near(p, maxDrift).some((q) => dist(p, q) <= maxDrift / 2)));
-    if (!supported) {
-      const seen = new Set(), paths = [];
-      for (const path of guide) {
-        if (path.length < 2) continue;
-        const key = JSON.stringify(path), reverse = JSON.stringify([...path].reverse());
-        if (seen.has(key) || seen.has(reverse)) continue;
-        seen.add(key);
-        paths.push(simplify(path, maxDrift / 4));
+    const nearGuide = (p) => ground.near(p, maxDrift).some((q) => dist(p, q) <= maxDrift / 2);
+    if (kept.some((path) => resample(path, maxDrift / 2).some((p) => !nearGuide(p)))) {
+      // Draw the source only where the drawing leaves its envelope, and the
+      // drawing everywhere else: replacing the whole route drew guide pieces
+      // (a terminal's turnaround loop among them) where the street drawing
+      // was already on the source, curling the picked line back on itself.
+      // A stretch with no source near it is a gap in RTD's guide, not a
+      // wrong street: the drawing stands there and is counted.
+      const paths = [];
+      for (const path of kept) {
+        const pts = resample(path, maxDrift / 2);
+        const sup = pts.map(nearGuide);
+        if (sup.every(Boolean)) { paths.push(path); continue; }
+        if (!sup.some(Boolean)) {
+          // Wholly off the source: the drawing is not trusted here, so the
+          // nearest source path is drawn (as the whole-route fallback did).
+          const mid = pts[Math.floor(pts.length / 2)];
+          let best = null;
+          for (const g of guide) { const h = nearest(g, mid); if (!best || h.d < best.d) best = { d: h.d, g }; }
+          if (best) paths.push(simplify(best.g, maxDrift / 4));
+          continue;
+        }
+        // One line per part: its supported runs, and the source between them.
+        const out = [];
+        const add = (list) => { for (const p of list) if (!out.length || dist(out.at(-1), p) > 1e-9) out.push(p); };
+        const nearestGuide = (p) => {
+          let best = null;
+          for (const g of guide) { const h = nearest(g, p); if (!best || h.d < best.d) best = { d: h.d, g }; }
+          return best;
+        };
+        for (let i = 0; i < pts.length; ) {
+          let j = i;
+          while (j + 1 < pts.length && sup[j + 1] === sup[i]) j++;
+          if (sup[i]) add(pts.slice(i, j + 1));
+          else {
+            const [a, b] = [pts[Math.max(i - 1, 0)], pts[Math.min(j + 1, pts.length - 1)]];
+            const link = guided(guide, a, b, maxDrift) ?? throughGuides(guide, a, b, maxDrift);
+            if (link) add(link);
+            else if (i === 0 || j === pts.length - 1) {
+              // At a terminal the street may run on to its stop past the source's
+              // end (a loop, or a shape that stops short): the stop is a fact, so
+              // the street stands and is counted, not replaced by a far guide.
+              add(pts.slice(i, j + 1)); report.sourceGap = (report.sourceGap ?? 0) + 1;
+            } else {
+              // In the middle the source is the fact: draw its nearest path.
+              const best = nearestGuide(pts[Math.floor((i + j) / 2)]);
+              if (best) add(simplify(best.g, maxDrift / 4));
+            }
+          }
+          i = j + 1;
+        }
+        const one = simplify(out, 0.15);
+        if (one.length > 1 && length(one) > 1e-6) paths.push(one);
       }
       return { paths, ...report, sourceFallback: true };
     }

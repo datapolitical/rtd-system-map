@@ -29,4 +29,4 @@ done
 if ! curl -sf "http://127.0.0.1:${PORT}/" >/dev/null; then
   echo "dev server never answered on $PORT; log:"; tail -40 "$LOG"; exit 1
 fi
-node qa/100-483-lincoln/capture.mjs "${1:-before}"
+node qa/100-483-lincoln/capture.mjs "${CAPTURE:-${1:-before}}"

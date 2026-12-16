@@ -60,3 +60,49 @@ test('a gap can follow a route guide split across several features', () => {
   assert.equal(routeLine(pieces, { bridge: 5, far: 100, guide: [guide[0], guide[2]] }).gaps, 1,
     'a missing guide section is not invented');
 });
+
+test('a picked line that stays on its source is kept whole', () => {
+  const pieces = [[[0, 0], [50, 0], [100, 0]]];
+  const guide = [[[0, 0], [100, 0]]];
+  const { paths, sourceFallback } = routeLine(pieces, { sigma: 0, guide, maxDrift: 2 });
+  assert.equal(sourceFallback, false);
+  assert.equal(paths.length, 1);
+});
+
+test('a picked line follows its street where it agrees with the source and the source where it does not', () => {
+  const guide = [[[0, 0], [60, 0]]];
+  const pieces = [[[0, 0], [20, 0], [20, 20], [40, 0], [60, 0]]];
+  const { paths } = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2 });
+  const all = paths.flat();
+  assert.ok(paths.some((p) => nearest(p, [30, 0]).d < 2), 'the source is drawn across the gap');
+  assert.ok(all.every((p) => Math.hypot(p[0] - 20, p[1] - 20) > 4), 'the detour off the source is not drawn');
+  assert.ok(all.some((p) => Math.hypot(p[0], p[1]) < 0.01) && all.some((p) => Math.hypot(p[0] - 60, p[1]) < 0.01), 'the ends stay');
+});
+
+test('a terminal loop in the source does not curl the picked line; its street end is kept', () => {
+  // RTD's shape turns round at the terminal: a closed loop back to where it started.
+  const guide = [[[0, 0], [100, 0]], [[100, 0], [100, 10], [110, 10], [110, 0], [100, 0]]];
+  const pieces = [[[0, 0], [100, 0], [100, -20]]]; // the street runs on to the station past the loop
+  const { paths, sourceFallback } = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2 });
+  const all = paths.flat();
+  assert.equal(sourceFallback, true);
+  assert.ok(all.some((p) => Math.hypot(p[0] - 100, p[1] + 20) < 0.01), 'the street end is drawn');
+  assert.ok(all.every((p) => Math.hypot(p[0] - 110, p[1] - 10) > 3), 'the source loop is not drawn');
+});
+
+test('a street stretch with no source near it is kept and counted, not silently lost', () => {
+  const guide = [[[0, 0], [10, 0]]];
+  const pieces = [[[0, 0], [10, 0], [100, 0]]];
+  const { paths, sourceGap } = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2 });
+  assert.equal(sourceGap, 1);
+  assert.ok(paths.flat().some((p) => Math.hypot(p[0] - 100, p[1]) < 0.01));
+});
+
+test('a picked line wholly off its source draws the nearest source path, not the street', () => {
+  const guide = [[[0, 0], [10, 0]]];
+  const pieces = [[[50, 0], [60, 0]]];
+  const { paths } = routeLine(pieces, { sigma: 0, guide, maxDrift: 2 });
+  const all = paths.flat();
+  assert.ok(all.every((p) => p[0] <= 10), 'the street 50 px off the source is not drawn');
+  assert.ok(all.some((p) => Math.hypot(p[0], p[1]) < 0.01), 'the source is');
+});
