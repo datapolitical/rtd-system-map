@@ -23,6 +23,18 @@ live build's data). GitHub could not be re-queried from that runner
 (`gh` returned 401), so label counts below are the 2026-12-14 figures,
 unchanged in-repo since.
 
+Re-audited once more 2026-12-15 (this job, branch `mac/229-auto-...`,
+base `5d0bdcb6`, which includes #755): `test/contributor-docs.test.mjs`
+passes 10/10 under `node --test`, and every in-repo phase below still
+holds. The three 390x844 Chromium captures in this folder were read
+again: the sheet map renders in light and dark, with the opening view and
+Downtown at z14 legible. Full `npm test`: 1989 tests, 1984 pass, 2 fail,
+3 skipped; both failures are real-data carry regressions in
+`test/lettering-plan.test.mjs` (texts 37 and 38, zoom 14 to 16) against
+the copied live build data, not anything this docs-only branch changed.
+`gh` is still blocked here (401), so GitHub-side facts (label counts,
+private reporting) remain the 2026-12-14 query.
+
 ## Where each phase stands
 
 | Phase | State | Evidence |
@@ -30,7 +42,7 @@ unchanged in-repo since.
 | 1 Front door | Done (#231) | CONTRIBUTING.md, `.github/ISSUE_TEMPLATE/` (bug, data question, config linking the live site), `.github/PULL_REQUEST_TEMPLATE.md`, SECURITY.md, CODE_OF_CONDUCT.md. The issue's comment records Community Standards at 100% after #231. Private vulnerability reporting, flagged there as needing turning on, now reads `enabled: true`. |
 | 2 Stale wording | Done (#246), one residual fixed here | Five sheets everywhere outside the decision log; `.gitignore` no longer calls `public/data.next/` committed. Residual found in this pass: README.md and DESIGN.md still said "add a line to docs/decisions/" though decisions are now one file per change — fixed, and pinned by test. |
 | 3 Separate contributor from agent | Done (#660) | CLAUDE.md and DESIGN.md both open with a note to outside contributors naming what is the maintainer's agent setup; README.md has an "Automation (maintainer setup)" section grouping `agent.yml`, `.github/daily/`, `.claude/agents/`, `opencode.json`, `review/`, `status/`, `refresh/` and the `needs Chris` / `made by:` labels; docs/refining.md, docs/verification.md and docs/evaluation.md each lead with the contributor's path. |
-| 4 Split DESIGN.md (#68) | Done as #68 defines it | Four documents exist: docs/principles.md, DESIGN.md (specification), docs/decisions/ (decision log, built by `npm run decisions`), docs/measurements.md, plus docs/red-team-reviews.md. DESIGN.md has a contents list and an **In short:** summary at the top of every non-stub section; both are pinned by test. Honest caveat: the specification alone is still 4,431 lines / 279 KB, so "short enough to skim in one sitting" holds only via the contents and summaries, not by length. Moving more spec detail out is a quiet-window decision for Chris, as the issue itself warns. |
+| 4 Split DESIGN.md (#68) | Done as #68 defines it | Four documents exist: docs/principles.md, DESIGN.md (specification), docs/decisions/ (decision log, built by `npm run decisions`), docs/measurements.md, plus docs/red-team-reviews.md. DESIGN.md has a contents list and an **In short:** summary at the top of every non-stub section; both are pinned by test. Honest caveat: the specification alone is still 4,503 lines / 284.6 KB, so "short enough to skim in one sitting" holds only via the contents and summaries, not by length. Moving more spec detail out is a quiet-window decision for Chris, as the issue itself warns; the options and sizes are in "DESIGN.md length" below. |
 | 5 Orientation and onramp | Done except labelling | docs/architecture.md shows the pipeline stages; qa/README.md maps current, historical and agent-tooling folders; Classic/historical npm scripts carry a `classic:` prefix (pinned by test); releases v1.0, v1.1 and v2.0 each list their closed issues, so the optional CHANGELOG is not needed. Labelling starter issues is the one item left (below). One gap found 2026-12-15 and fixed: README.md and CONTRIBUTING.md said "You need Node 22" but a fresh clone carried no `.nvmrc` and no `engines` field to say so; both are now pinned and tested (CI already pinned `node-version: 22` itself). |
 
 Clone-to-check path: every command CONTRIBUTING.md names (`npm install`,
@@ -44,15 +56,58 @@ this job did not start or touch, so its own Live relay was not started;
 the sheet-map checks need none), then `npm run check` (66 passed /
 16 failed as above), plus the captures in this folder.
 
+## DESIGN.md length: options for Chris
+
+The one part of phase 4 the issue leaves open is whether the specification
+itself should get shorter. It is 4,503 lines / 284.6 KB today, across 24 H2
+sections and 75 headings. The contents list and the **In short:** summary
+at the top of every section make it skimmable, which is how #68 defined the
+split; by raw length it is still not a one-sitting read. A future move is
+mechanical but broad, so the issue asks for Chris's quiet window rather
+than a runner's judgment. The largest sections, as of `5d0bdcb6`:
+
+| Section | Lines | Bytes | Share of DESIGN.md |
+|---|---:|---:|---:|
+| `## Five sheets` | 663 | 46,937 | 16.5% |
+| `### Bus routes` | 367 | 24,759 | 8.7% |
+| `## Quality floor` | 208 | 14,590 | 5.1% |
+| `### Stations` | 201 | 14,071 | 4.9% |
+| `### Frequency and schedules: RTD's GTFS feed` | 201 | 11,880 | 4.2% |
+| `### Symbols` | 170 | 11,492 | 4.0% |
+| `### 2. Live: what's running now` | 173 | 11,368 | 4.0% |
+| `### Shared track` | 141 | 9,154 | 3.2% |
+| `### Live data: RTD's GTFS-realtime feeds` | 101 | 7,104 | 2.5% |
+
+Options, with the resulting size if DESIGN.md keeps a summary and a link:
+
+- **A — leave it.** Zero risk, no work; the current contents plus summaries
+  stand. The length caveat stays.
+- **B — move the per-sheet detail.** `## Five sheets` to a new
+  `docs/sheets.md`, leaving its summary and pointer in DESIGN.md: about
+  3,840 lines / 232 KB.
+- **C — move the drawing rules.** `### Bus routes`, `### Stations`,
+  `### Symbols` and `### Shared track` to a new `docs/drawing.md`: about
+  3,624 lines / 220 KB. This is the most cohesive single move.
+- **D — move the feed detail.** `### Frequency and schedules`,
+  `### Live data`, `### Departures` and `### Trains that aren't a line` to
+  a new `docs/data.md`: about 4,039 lines / 250 KB.
+- **E — B and C together:** about 2,961 lines / 174 KB.
+
+Every option needs the same safeguards: keep the `**In short:**` line (or a
+`Moved ...` pointer, which the pinning test accepts) and update the contents
+anchors. The test then catches a broken anchor or a missing summary.
+Nothing here should be done until Chris picks an option and a quiet window.
+
 ## Starter issues: prepared for Chris to label
 
-Both labels exist in the repository; zero open issues carry either today.
-The #660 comment's candidates, #596 and #188, are closed, so this is a
-fresh list from the 25 open issues. Labelling needs Chris's own GitHub
-session (a runner must not post to GitHub), so the exact commands are at
-the end. Only one issue is honestly ready today; padding the list to 3–5
-with the rest of the open list would mislabel multi-week or
-agent-harness work as a newcomer's first change.
+Both labels exist in the repository; as of the 2026-12-14 GitHub query,
+zero open issues carried either. This runner cannot re-query (`gh` is
+blocked), so that is still the last count. The #660 comment's candidates,
+#596 and #188, are closed, so this is a fresh list from the 25 open issues
+then. Labelling needs Chris's own GitHub session (a runner must not post to
+GitHub), so the exact commands are at the end. Only one issue is honestly
+ready today; padding the list to 3–5 with the rest of the open list would
+mislabel multi-week or agent-harness work as a newcomer's first change.
 
 ### Ready now: `good first issue`
 
@@ -63,8 +118,8 @@ agent-harness work as a newcomer's first change.
   already named, 60-minute estimate, milestone "Easy to read". One check
   first: its done-when offers Chris the alternative branch ("Or Chris
   confirms zoom 14 is a deliberate calm-map choice"). Label it only if
-  the implementation branch is the wanted outcome. Unchanged on
-  2026-12-15: `hallNameFrom` is still 14 in `scripts/lib/sheets.mjs`.
+  the implementation branch is the wanted outcome. Re-checked on
+  `5d0bdcb6`: `hallNameFrom` is still 14 in `scripts/lib/sheets.mjs`.
 
 ### Ready after one decision from Chris: `good first issue`
 
@@ -74,10 +129,10 @@ agent-harness work as a newcomer's first change.
   Update 2026-12-15: an unlanded branch commit (`034a628a`, "Refs #185:
   put the corrections email in the README") already chose
   `map@chrisfnicholson.com` and added it to that branch's README; it is
-  not on `main`, and its own message says the routing rule and a delivered
-  test message are still needed before the issue closes. Once Chris has
-  set the rule and a test message arrives, it is a true first change:
-  land the README line.
+  not on `main` (re-checked on `5d0bdcb6`), and its own message says the
+  routing rule and a delivered test message are still needed before the
+  issue closes. Once Chris has set the rule and a test message arrives, it
+  is a true first change: land the README line.
 
 ### `help wanted`, not `good first issue`
 
@@ -85,8 +140,10 @@ agent-harness work as a newcomer's first change.
   Beginner-readable research against RTD's published sources, but it is
   tracking over time with an explicit "do not change the map yet", so it
   suits `help wanted`, not a first code change. Update 2026-12-15: the
-  first verification landed (#664, in `main`); the issue stays open for a
-  later service change, and the label is still Chris's to apply.
+  first verification landed (#664) and the 2026-12-15 refresh (#752,
+  `97a2101a`) is in `main`, both reading the R line ending at Peoria with
+  no rail in the loop; the issue stays open for a later service change,
+  and the label is still Chris's to apply.
 
 ### Considered and rejected, with reasons
 
@@ -128,7 +185,11 @@ gh issue list --label "good first issue" --state open
 2. #185: pick the corrections address and forwarding target, create the
    routing rule, then it can be labelled and picked up as a first change.
 3. #313: label `help wanted`, or leave unlabelled as a tracking issue.
+4. DESIGN.md length: pick option A–E above (or another cut) and name the
+   quiet window; the move is then one mechanical change that keeps the
+   summaries and anchors and re-runs `test/contributor-docs.test.mjs`.
 
 Until at least #578 is labelled, CONTRIBUTING.md's sentence "Small,
 self-contained issues are labelled `good first issue`" describes the
-intent, not the current list — which is why this pack exists.
+intent, not the current list — which is why this pack exists. Softening
+that sentence would hide the gap rather than close it.
