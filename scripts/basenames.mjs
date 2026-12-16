@@ -17,7 +17,7 @@ import { gzipSync } from 'node:zlib';
 import { readPack } from './lib/basemap.mjs';
 import { ALL_PLACE_CLASSES, checkPlan, drawingsNeeded, intermediateFrames, placeBaseNames, placeId, placeSize, planOf, readPlaces, roomOfPlan, roomOfSheet } from './lib/basenames.mjs';
 import { SHEETS } from './lib/sheets.mjs';
-import { DRAWINGS } from '../public/js/sheets/style.js';
+import { DRAWINGS, placeClassesAt } from '../public/js/sheets/style.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'public', 'data');
@@ -60,7 +60,7 @@ for (const sheet of sheets) {
   const drawn = JSON.parse(readFileSync(path.join(DATA, `sheet-${sheet.id}.geojson`), 'utf8'));
   const room = roomOfSheet(drawn, sheet);
   if (letteringPlan) roomOfPlan(letteringPlan, sheet.zoom, room);
-  frames.push({ zoom: sheet.zoom, size: placeSize(sheet), room });
+  frames.push({ zoom: sheet.zoom, size: placeSize(sheet), classes: placeClassesAt(sheet.id, true), room });
 }
 // #235 stage 3: the drawings between sheets (11, 13, 15) carry planned ink no
 // sheet frame sees; reserve it from the plan so a place is checked at every
@@ -103,6 +103,22 @@ const countsOf = (list) => Object.entries(byClass(list)).sort(([a], [b]) => a.lo
 const inventory = Object.entries(counts).sort(([a], [b]) => a - b).map(([z, c]) => `${z}: ${c.names} (${Object.entries(c.classes).sort().map(([k, v]) => `${v} ${k}`).join(', ')})`).join('; ');
 console.log(`basenames: ground holds ${inventory}`);
 console.log(`basenames: ${placed.names.length} names placed (${countsOf(placed.names)}), ${placed.names.filter((n) => n.moved).length} moved, ${placed.dropped.length} with no room`);
+// The placement table: per class, what the plan kept and what it could not fit.
+// A class is checked only on the drawings that letter it (style.js
+// placeClassesAt), so a dropped name means no room on its own drawings.
+const allClasses = Object.keys(byClass([...names, ...placed.names]));
+console.log(`basenames: class           placed  moved  side  dropped`);
+for (const cls of allClasses) {
+  const kept = placed.names.filter((n) => n.cls === cls);
+  console.log(`basenames: ${cls.padEnd(15)} ${String(kept.length).padStart(6)} ${String(kept.filter((n) => n.moved).length).padStart(6)} ${String(kept.filter((n) => n.side !== 'center').length).padStart(5)} ${String(placed.dropped.filter((n) => n.cls === cls).length).padStart(8)}`);
+}
+const droppedNames = placed.dropped.map((n) => `${n.name} (${n.cls})`);
+if (droppedNames.length) console.log(`basenames: dropped ${droppedNames.join(', ')}`);
+const bands = [...new Map(frames.map((f) => [f.classes.join('+'), []])).keys()];
+for (const band of bands) {
+  const zooms = frames.filter((f) => f.classes.join('+') === band).map((f) => f.zoom);
+  console.log(`basenames: ${band} lettered at ${zooms.join(', ')}`);
+}
 console.log(`basenames: drawings ${frames.map((f) => f.zoom).join(', ')}; read ${readMs} ms, placed in ${Date.now() - at - readMs} ms`);
 console.log(`basenames: ${(size / 1024).toFixed(1)} KB (${(gzipSync(body).length / 1024).toFixed(1)} KB gzipped), total ${Date.now() - started} ms`);
 console.log(`Wrote ${path.relative(ROOT, file)}`);

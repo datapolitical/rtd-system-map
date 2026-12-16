@@ -123,6 +123,52 @@ test('the plan check catches an overlap and a name that goes while zooming in', 
   assert.ok(twice.some((p) => p.includes('id used twice')), twice.join('; '));
 });
 
+test('a name is checked only on the drawings that letter its class (#235)', () => {
+  const area = ['suburb', 'quarter', 'neighbourhood'];
+  const city = { name: 'Denver', cls: 'city', rank: 1, at: [-104.99, 39.74], from: 8 };
+  const hood = { name: 'Baker', cls: 'neighbourhood', rank: 1, at: [-104.98, 39.72], from: 14 };
+  const blocked = (at, zoom) => {
+    const [x, y] = toPx(at, zoom);
+    const room = new Room();
+    room.add([x - 500, y - 500, x + 500, y + 500]);
+    return room;
+  };
+  // The close drawing is fully blocked: a city never reaches it, so it places.
+  const cityOut = placeBaseNames([city], [
+    { zoom: 12, size: 10, classes: ['city', 'town'], room: new Room() },
+    { zoom: 13, size: 10, classes: area, room: blocked(city.at, 13) },
+  ]);
+  assert.equal(cityOut.names.length, 1);
+  assert.equal(cityOut.names[0].to, 12, 'a city stops at the last drawing that letters it');
+  // The wide drawing is fully blocked: a neighbourhood arrives after it.
+  const hoodOut = placeBaseNames([hood], [
+    { zoom: 12, size: 10, classes: ['city', 'town'], room: blocked(hood.at, 12) },
+    { zoom: 14, size: 10, classes: area, room: new Room() },
+  ]);
+  assert.equal(hoodOut.names.length, 1);
+  assert.equal(hoodOut.names[0].from, 14);
+});
+
+test('the plan check holds a name only to the closest drawing that letters its class', () => {
+  const area = ['suburb', 'quarter', 'neighbourhood'];
+  const frames = [
+    { zoom: 12, size: 10, classes: ['city', 'town'] },
+    { zoom: 13, size: 10, classes: area },
+  ];
+  const city = { id: 'c', cls: 'city', text: 'DENVER', at: [-104.99, 39.74], from: 8, to: 12 };
+  assert.deepEqual(checkPlan({ frames, names: [city] }), []);
+  const short = checkPlan({ frames, names: [{ ...city, to: 11 }] });
+  assert.ok(short.some((p) => p.includes('lettered on to 12')), short.join('; '));
+  const hood = { id: 'h', cls: 'neighbourhood', text: 'BAKER', at: [-104.98, 39.72], from: 13, to: 13 };
+  assert.deepEqual(checkPlan({ frames, names: [hood] }), []);
+});
+
+test('the plan records which classes each drawing letters', () => {
+  const frames = [{ zoom: 12, size: 10, classes: ['city', 'town'] }, { zoom: 13, size: 10, classes: ['suburb', 'quarter', 'neighbourhood'] }];
+  const plan = planOf({ names: [], frames, source: {} });
+  assert.deepEqual(plan.frames.map((f) => f.classes), [['city', 'town'], ['suburb', 'quarter', 'neighbourhood']]);
+});
+
 test('the drawing\'s own route lists, street names and station names are the room', { skip: noGround || !hasData(sheetAt(14)) }, () => {
   const sheet = sheetAt(14);
   const drawn = drawnAt(sheet);
@@ -262,6 +308,7 @@ test('intermediateFrames: plan ink at a between-sheet zoom (15) is reserved in p
   const plan = { labels: [{ id: 'route-list:here', kind: 'route-list', partOf: null, stops: [{ zoom: 15, at: name.at, angle: 0, room: [240, 30] }] }] };
   const frames = intermediateFrames(plan, [{ id: 3.5, zoom: 15 }, { id: 3, zoom: 14 }, { id: 1.5, zoom: 11 }], [14, 16]);
   assert.deepEqual(frames.map((f) => f.zoom), [11, 15]);
+  assert.deepEqual(frames.map((f) => f.classes), [['city', 'town'], ['suburb', 'quarter', 'neighbourhood']], 'each frame letters its drawing\'s band');
   assert.ok(Math.abs(frames[1].size - 10.25) < 1e-9, `interpolated place size at 15, got ${frames[1].size}`);
   const sheetFrames = [
     { zoom: 14, size: PLACE_SIZE[3], room: new Room() },
