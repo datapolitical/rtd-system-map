@@ -347,6 +347,7 @@ const handoff = drawingHandoff(map, initialDrawing, {
   routesVisible: () => routeLines,
 });
 const activeDrawing = handoff.active;
+window.__handoffDebug = () => handoff.debug();
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // Locate (#386): opt-in only; nothing is asked of the browser until its button is tapped.

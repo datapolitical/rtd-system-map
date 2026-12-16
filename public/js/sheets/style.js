@@ -115,23 +115,31 @@ export const OPENING = SHEETS.findIndex((s) => s.opens);
  * put the first view on a threshold where the sheet below drops the full
  * names and line chips, and phones of different sizes could disagree. */
 export const OPENING_ZOOM = SHEETS[OPENING].zoom + 0.25;
-/** Half-width, in zooms, of the line-letter crossfade at a drawing edge (#331): a copy
+/** Half-width, in zooms, of the crossfade at a drawing edge (#331): a copy
  * that exists in only one drawing fades in/out over this span either side of the edge
  * instead of popping at it. Copies present in both drawings (snapped by the build,
  * letterPriors) sit at the same place and crossfade in place. */
 export const LETTER_FADE = 0.5;
+/** Layer bases that crossfade at a drawing edge (#331: line letters in PR #806; bus route
+ * lists and station names likewise) instead of popping at full size in the new band. */
+const FADE_BASES = new Set(['letter', 'letter-chip', 'bus-number', 'bus-stack', 'picked-number', 'picked-stack',
+  'bus-number-homeless', 'bus-stack-homeless', 'name', 'hall-label', 'hall-label-var']);
+/** Whether a layer crossfades at a drawing edge (#331), by its id before the drawing number.
+ * The drawing handoff (drawing-handoff.js) uses this to let a neighbouring drawing's fading
+ * layers show during the fade window; every other layer stays gated to its own drawing. */
+export const fadesAtEdge = (id) => FADE_BASES.has(id.slice(0, id.lastIndexOf('-')));
 export function fadeLetterLayer(layer, drawing, prev, next) {
-  const base = layer.id.slice(0, layer.id.lastIndexOf('-'));
-  if (base !== 'letter' && base !== 'letter-chip') return layer;
-  if (!prev && !next) return layer;
-  // One zoom interpolate only: MapLibre rejects an expression holding two
-  // zoom-based subexpressions, so the in/out ramps are stops on a single curve
-  // (flat at 1 between them) rather than a product of two curves.
+  if (!fadesAtEdge(layer.id)) return layer;
+  // One zoom interpolate only: MapLibre rejects an expression holding two zoom-based
+  // subexpressions, so the in/out ramps are stops on a single curve (flat at 1 between
+  // them) rather than a product of two curves.
   const stops = [];
   if (prev) stops.push([drawing.zoom - LETTER_FADE, 0], [drawing.zoom + LETTER_FADE, 1]);
   if (next) stops.push([next.zoom - LETTER_FADE, 1], [next.zoom + LETTER_FADE, 0]);
-  const opacity = zoomCurve(stops.filter((s, i) => i === 0 || s[0] !== stops[i - 1][0]));
-  const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': opacity, 'text-opacity': opacity } };
+  if (!stops.length) return layer;
+  const fade = zoomCurve(stops.filter((s, i) => i === 0 || s[0] !== stops[i - 1][0]));
+  const withFade = (prior) => prior === undefined ? fade : ['*', prior, fade];
+  const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': withFade(layer.paint?.['icon-opacity']), 'text-opacity': withFade(layer.paint?.['text-opacity']) } };
   if (prev) result.minzoom = Math.max(prev.zoom, drawing.zoom - LETTER_FADE);
   if (next) result.maxzoom = next.zoom + LETTER_FADE;
   return result;
