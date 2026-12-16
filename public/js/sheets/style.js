@@ -22,6 +22,13 @@ export const DRAWINGS = [
   ...[11, 13, 15].map((zoom) => ({ id: (zoom - 8) / 2, zoom })),
 ].sort((a, b) => a.zoom - b.zoom);
 export const drawingAt = (zoom) => DRAWINGS.findLast((drawing) => drawing.zoom <= zoom) ?? DRAWINGS[0];
+// The place classes each drawing letters (#235, #331): cities and towns on the
+// wide drawings, a city's own districts and neighbourhoods closer in. The
+// build's basenames plan uses this same split, so a name is checked only on
+// the drawings that letter it.
+export const CITY_PLACE_CLASSES = ['city', 'town'];
+export const AREA_PLACE_CLASSES = ['suburb', 'quarter', 'neighbourhood'];
+export const placeClassesAt = (n, continuous = true) => (n < (continuous ? 2.5 : 3) ? CITY_PLACE_CLASSES : AREA_PLACE_CLASSES);
 export const drawingTileZooms = (drawing) => {
   // Tiles a level finer for the wide drawings (zoom 12 and out): cut one under
   // their own zoom and the browser overzooms them up to two levels between
@@ -961,7 +968,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // running through it (PR709 evidence, residual 41: DENVER, AURORA, EDGEWATER crossed by bus lines), and
     // it never covers rail or a station. A listing such as "Quality Hill Historic District" is a register
     // entry, not a name people use for where they are, so it is not set.
-    const classes = n < (continuous ? 2.5 : 3) ? ['city', 'town'] : ['suburb', 'quarter', 'neighbourhood'];
+    const classes = placeClassesAt(n, continuous);
     // An area's name is set across its ground, not as a point label (#242): sentence case, its
     // letters spread with the sheet, and a wide wrap so it reads as one line of area lettering.
     const area = ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]];
@@ -976,14 +983,14 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       'text-size': ['case', major, sample(PLACE_SIZE, sizing) + 2, sample(PLACE_SIZE, sizing)], 'text-letter-spacing': ['case', major, 0.26, area, sample(AREA_SPACING, sizing), 0.22], 'text-padding': 4, 'text-max-width': ['case', area, AREA_MAX_WIDTH, 8],
       'symbol-sort-key': ['+', ['*', 100, ['index-of', ['get', 'class'], ['literal', classes]]], ['to-number', ['get', 'rank'], 99]] };
     const placePaint = { 'text-color': ['case', major, c.city, c.place], 'text-halo-color': c.ground, 'text-halo-width': 2.2, 'text-halo-blur': 0.4 };
-    // A place whose tile carries the basenames plan's baked non-centre side (#331) stands at that one
-    // planned side, chosen by the build against every drawing — the hall-anchor pattern (#762). The
-    // A moved centre (#331 stage 3) stands centred on its emitted planned point: bakePlaces rewrote
-    // its geometry to `place_lon`/`place_lat` and flagged `place_moved`. An unmoved baked `center`,
-    // and a tile with no bake at all, keep the fallback below exactly. Pushed in every drawing, immediately before the
-    // fallback, so smoothLayer's by-index match to the next drawing holds.
-    const plannedPlace = ['any', ['all', ['has', 'side'], ['!=', ['get', 'side'], 'center']],
-      ['all', ['==', ['get', 'place_moved'], true], ['has', 'place_lon'], ['has', 'place_lat'], ['!=', ['get', 'place_lon'], null], ['!=', ['get', 'place_lat'], null]]];
+    // A place whose tile carries the basenames plan's bake (#331) stands where the plan put it:
+    // its recorded side (centre included), and for a moved centre (#331 stage 3) on the
+    // emitted planned point, since bakePlaces rewrote its geometry to `place_lon`/`place_lat`.
+    // The plan checked it against every drawing that letters its class, so MapLibre no longer
+    // re-decides it per viewport. A tile with no bake at all keeps the fallback below exactly.
+    // Pushed in every drawing, immediately before the fallback, so smoothLayer's by-index match
+    // to the next drawing holds.
+    const plannedPlace = ['has', 'side'];
     layers.push({ id: `place-${n}-planned`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
       filter: [...placeFilter, plannedPlace],
       layout: { ...placeLayout, 'text-anchor': ['get', 'side'], 'text-radial-offset': areaDrawing ? 0.4 : 0.9 },
