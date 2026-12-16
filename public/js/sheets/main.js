@@ -608,7 +608,7 @@ function showRouteEnds(p) {
     // (jobs 1500-1572: Union duplicate back). Retry on idle and on timers until the
     // request is superseded; applyEnds is idempotent over the same end features.
     map.once('idle', applyEnds);
-    for (const ms of [600, 1800, 3500, 8000, 15000, 30000]) setTimeout(applyEnds, ms);
+    for (const ms of [600, 1800, 3500, 8000, 15000, 30000, 45000, 60000]) setTimeout(applyEnds, ms);
   }).catch(() => {});
 }
 function setPick(p) {

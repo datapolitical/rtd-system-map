@@ -106,3 +106,11 @@ loaded within 3.5 s in this harness (debug dumps at ~60 s see them).
 V8 retries to 30 s and measures nearness in metres (150 m): debug data
 puts Union's station feature ~45 m from the directory end point and
 Colfax's ~330 m from its end, so the threshold separates them at any zoom.
+
+## Addendum 8: debug3 measurements; retries extended to 60 s
+
+In-page replication (diag17): Union end to station feature 44 px at z16
+(~80 m); Colfax end to its station feature 363 px (~660 m) — the 150 m
+rule separates them cleanly. The same queries succeed at ~60 s in the
+harness but not by 30 s, so retries now run to 60 s (idempotent; on the
+real server tiles arrive in well under a second).

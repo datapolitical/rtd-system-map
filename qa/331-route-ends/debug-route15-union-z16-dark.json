@@ -1,34 +1,57 @@
 {
-  "matches": [
+  "zoom": 16,
+  "ends": [
     {
-      "src": "sheet-4",
-      "text": "Union Station",
-      "bx": "-32.6,-7.4,163.2,31.6",
+      "name": "Union Station",
       "at": [
-        -105.00054359436035,
-        39.75376007553692
-      ]
-    },
-    {
-      "src": "sheet-4",
-      "text": "Union Station",
-      "under": "|FreeRide|",
-      "bx": "-24.2,-47.6,104,7.4",
-      "at": [
-        -105.00343635678291,
-        39.754885963070876
-      ]
-    },
-    {
-      "src": "sheet-4",
-      "text": "Union Station",
-      "alt": "|FreeRide|",
-      "bx": "-24.2,-54.1,110.5,7.4",
-      "at": [
-        -105.00343635678291,
-        39.754885963070876
+        -105.00055767595768,
+        39.75339405502129
       ]
     }
   ],
-  "ends": []
+  "rows": [
+    {
+      "end": "Union Station",
+      "endAt": [
+        -105.00055767595768,
+        39.75339405502129
+      ],
+      "stationText": "Union Station",
+      "stationAt": [
+        -105.00054359436035,
+        39.75376007553692
+      ],
+      "edge": null,
+      "distPx": 44
+    },
+    {
+      "end": "Union Station",
+      "endAt": [
+        -105.00055767595768,
+        39.75339405502129
+      ],
+      "stationText": "Union Station",
+      "stationAt": [
+        -105.00343635678291,
+        39.754885963070876
+      ],
+      "edge": null,
+      "distPx": 324
+    },
+    {
+      "end": "Union Station",
+      "endAt": [
+        -105.00055767595768,
+        39.75339405502129
+      ],
+      "stationText": "Union Station",
+      "stationAt": [
+        -105.00343635678291,
+        39.754885963070876
+      ],
+      "edge": null,
+      "distPx": 324
+    }
+  ],
+  "stationCount": 4
 }
