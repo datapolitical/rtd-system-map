@@ -12,7 +12,7 @@ import {
   RAIL, GAP, sample, BUS_WIDTH, BUS_STEP, BUS_SPINE, busInk, busWash,
   expressInk, expressWash, airportInk, airportWash, railInk,
   PALETTES, GROUP, GROUP_INK, STOP_RING, NUMBER_SIZE, DASH,
-  MARKED_DASH, PART_TIME_DASH, LIMITED_DASH, WIDTH_FLOOR, HALL_EDGE,
+  MARKED_DASH, DASH_CASING, PART_TIME_DASH, LIMITED_DASH, WIDTH_FLOOR, HALL_EDGE,
   LETTER_DISC, LETTER_CHIP, LETTER_TEXT, BADGE_RIM, BADGE_CASING_RIM,
   STATION_DOT_OVER, STATION_TICK, STATION_FAT, STATION_FAT_OVER,
   EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH,
@@ -124,11 +124,11 @@ export function keySections({ theme = 'dark', drawingId = 3, colors = [], rail =
   sections.push({
     id: 'buses', title: 'More bus marks', rows: [
       {
-        id: 'marked-dash', label: 'Pale dashes down a bus line',
-        sub: 'an express or airport bus that runs often — the dashes end where that bus thins out',
+        id: 'marked-dash', label: 'Bright dashes down a bus line',
+        sub: 'an express or airport bus that runs often, over its solid line — the dashes end where that bus thins out',
         swatch: {
           ...bandSwatch('dashband', ink, wash),
-          dashColor: DASH[theme], dashWidth: MARKED_DASH.width(w), dasharray: MARKED_DASH.dasharray,
+          dashColor: DASH[theme], dashWidth: MARKED_DASH.width(w), dasharray: MARKED_DASH.dasharray, dashCasingWidth: MARKED_DASH.width(w) * MARKED_DASH.casing, dashCasingColor: theme === 'light' ? c.ground : DASH_CASING[theme],
         },
       },
       {
@@ -248,6 +248,7 @@ function swatchHtml(s) {
     case 'dashband':
       return lineBox(`<span style="position:relative;display:flex;align-items:center;justify-content:center;width:66px;height:${px(s.width)};border-radius:${px(s.width / 2)};background:${s.wash ?? 'transparent'}">`
         + `${s.wash ? hLine(66, s.spine, s.ink) : hLine(66, s.width, s.ink)}`
+        + (s.dashCasingWidth ? `<span style="position:absolute;display:block;width:66px;height:${px(s.dashCasingWidth)};background:${dashBackground(s.dashCasingColor, s.dashCasingWidth, s.dasharray)}"></span>` : '')
         + `<span style="position:absolute;display:block;width:66px;height:${px(s.dashWidth)};background:${dashBackground(s.dashColor, s.dashWidth, s.dasharray)}"></span></span>`);
     case 'rail':
       return lineBox(`<span style="position:relative;display:flex;align-items:center;justify-content:center;width:66px;height:${px(s.width + 2 * s.rim)};border-radius:${px((s.width + 2 * s.rim) / 2)}">${hLine(66, s.width, s.color)}</span>`);

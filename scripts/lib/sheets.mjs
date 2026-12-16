@@ -146,6 +146,9 @@ export const SIZES = {
   // Width of a rail line, and the gap between two lines that share track.
   rail: { 0: 3, 1: 3.6, 2: 4.4, 3: 5.6, 4: 8 },
   gap: { 0: 1.2, 1: 1.4, 2: 1.6, 3: 2, 4: 2.5 },
+  // The bridge casing each side of a bus street at a crossing (style.js CASING, kept in step):
+  // the tick mockup's end caps run exactly to the casing's edge, no farther (audit F3).
+  bridgeCasing: { 0: 0.5, 1: 0.6, 2: 0.7, 3: 0.8, 4: 1 },
   // A line's path is rounded over this far, so it reads as drawn by hand.
   round: { 0: 2.5, 1: 2.5, 2: 3, 3: 3, 4: 3 },
   // Where a line changes its place beside others, it slides across over about this far each side.
@@ -5070,12 +5073,19 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
     }
   }
   return kept.map((s) => {
-    const tickHalf = wideOf(s) / 2 + 3.5;
-    const ticks = [true, false].map((atStart) => {
+    // A tick caps a true bridge end only: the casing edge, not past it. The old
+    // wide/2 + 3.5 overshot the casing by ~2.5px each side, and where the span ends
+    // sit just outside a rail pack (the I-25 E/T/R pack) the overshoot stabbed past
+    // the bus street as a transverse mark parallel to — and slicing — the pack lines
+    // (audit F3, #541). And where the span runs to the street's own end there is no
+    // bridge end to cap: the street arrives at its station there, so no tick.
+    const tickHalf = wideOf(s) / 2 + (SIZES.bridgeCasing[sheet.id] ?? 0.8);
+    const ticks = [true, false].flatMap((atStart) => {
+      if (atStart ? s.freeStart : s.freeEnd) return [];
       const p = atStart ? s.path[0] : s.path.at(-1);
       const dir = inward(s.path, atStart).map((v) => -v);
       const perp = [-dir[1], dir[0]];
-      return [[p[0] - perp[0] * tickHalf, p[1] - perp[1] * tickHalf], [p[0] + perp[0] * tickHalf, p[1] + perp[1] * tickHalf]];
+      return [[[p[0] - perp[0] * tickHalf, p[1] - perp[1] * tickHalf], [p[0] + perp[0] * tickHalf, p[1] + perp[1] * tickHalf]]];
     });
     return { bus: s.bus, path: s.path, ticks, at: pointAlong(s.path, length(s.path) / 2), terminal: s.freeStart || s.freeEnd };
   });
@@ -5482,6 +5492,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     if (mine.length && !pair.pair) planeLines.push({ path: s.path, routes: mine });
   }
   // The airport buses' own line beside the express, composed into long runs (pairs.mjs).
+  const pairRuns = [];
   {
     const shared = [];
     const alone = [];
@@ -5492,6 +5503,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       else if (mine.length) alone.push(s.path);
     }
     for (const run of sideLines(shared, alone)) {
+      pairRuns.push(run);
       features.push(feature({ kind: 'bus-pair', routes: listed(run.routes.join(' ')), acls: run.acls, xcls: run.xcls, ...pairTimesOf(run) }, { type: 'LineString', coordinates: run.path.map(back) }));
       const mine = run.routes.filter((r) => airport.has(r));
       if (mine.length) planeLines.push({ path: run.path, routes: mine, acls: run.acls, xcls: run.xcls, ...pairTimesOf(run) });
@@ -5515,6 +5527,36 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       guide: guides.get(r) ?? [], far: SIZES.pickFar[sheet.id], maxDrift: 1 });
     pickLines.set(r, made);
     for (const path of made.paths) features.push(feature({ kind: 'route-line', routes: r }, { type: 'LineString', coordinates: path.map(back) }));
+  }
+  // The marked dash on top of the solid line (2026-12-15): stamp it stitched per route through
+  // junctions, from frequent segments only, so its phase runs continuous instead of restarting
+  // (and stubbing at connectors) on every street segment. routeLine joins the route's own
+  // frequent pieces along its guide shape and drops stubs shorter than it drops for the pick.
+  {
+    const FREQUENT = new Set(['c15', 'c10', 'c5', 'c3']);
+    const dashByRoute = new Map();
+    for (const s of bus) {
+      if (!FREQUENT.has(s.cls)) continue;
+      for (const r of String(s.routes).split(/[ ,]+/).filter((x) => x && (express.has(x) || airport.has(x))))
+        (dashByRoute.get(r) ?? dashByRoute.set(r, []).get(r)).push(s.path);
+    }
+    const dashOpts = (r) => ({ snap: SIZES.pickSnap, stub: SIZES.pickStub[sheet.id], apart: SIZES.pickApart[sheet.id], bridge: SIZES.pickBridge[sheet.id], sigma: SIZES.pickSmooth[sheet.id], guide: guides.get(r) ?? [], far: SIZES.pickFar[sheet.id], maxDrift: 1 });
+    for (const [r, paths] of dashByRoute) {
+      const made = routeLine(paths, dashOpts(r));
+      for (const path of made.paths) features.push(feature({ kind: 'bus-dash', routes: r, cls: 'c15', ...(express.has(r) ? { express: true } : { airport: true }) }, { type: 'LineString', coordinates: path.map(back) }));
+    }
+    // Paired airport line: stitch its frequent runs per airport route the same way, so the
+    // offset dash does not restart where the frequency step changes along the shared street.
+    const pairDashByRoute = new Map();
+    for (const run of pairRuns) {
+      if (!FREQUENT.has(run.acls)) continue;
+      for (const r of run.routes.filter((x) => airport.has(x)))
+        (pairDashByRoute.get(r) ?? pairDashByRoute.set(r, []).get(r)).push(run);
+    }
+    for (const [r, runs] of pairDashByRoute) {
+      const made = routeLine(runs.map((x) => x.path), dashOpts(r));
+      for (const path of made.paths) features.push(feature({ kind: 'bus-pair-dash', routes: r, cls: 'c15', acls: 'c15', airport: true }, { type: 'LineString', coordinates: path.map(back) }));
+    }
   }
   // What is labelled along the streets: on a table's streets, only the routes it doesn't name.
   const common = commonNames(routes.features);
