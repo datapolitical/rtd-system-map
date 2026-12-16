@@ -599,9 +599,12 @@ function showRouteEnds(p) {
       map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: withoutStationEnds(ends, nearNames) });
     };
     applyEnds();
-    // Rendered features exist only once the names are placed; the first pass runs at pick
-    // time, often before placement, so re-apply on idle (job 1500: Union duplicate back).
+    // The first pass runs at pick time, often before the sheet tiles carrying the station
+    // names have loaded, and map idle may already have fired before this listener exists
+    // (jobs 1500-1572: Union duplicate back). Retry on idle and on timers until the
+    // request is superseded; applyEnds is idempotent over the same end features.
     map.once('idle', applyEnds);
+    for (const ms of [600, 1800, 3500]) setTimeout(applyEnds, ms);
   }).catch(() => {});
 }
 function setPick(p) {

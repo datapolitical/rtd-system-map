@@ -90,3 +90,11 @@ excludes Union's name feature because the picked 15 runs under it, even
 though the name still draws. V6 keeps only the edge exclusion; the capture
 now also dumps matching station-name source features (debug-*.json) so the
 discriminator is read from data, not guessed.
+
+## Addendum 6: root cause was timing, not the filter predicates
+
+Bundle inspection (diag12 first.js) shows the v6 filter present and
+correct. The failure is sequencing: the pick-time source query runs before
+the sheet tiles load, and `map.once('idle')` registered afterwards never
+fires because idle already happened. V7 retries applyEnds on timers
+(600/1800/3500 ms) plus idle; each pass is idempotent.
