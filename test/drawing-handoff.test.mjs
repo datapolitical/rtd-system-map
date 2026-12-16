@@ -182,16 +182,15 @@ test('a query naming a layer not in the style (rail-0 race) reaches MapLibre wit
 
 test('a layer that joins its drawing later keeps its own first zoom inside the band (#578)', () => {
   // The handoff shows one drawing at a time by rewriting minzoom (0 for the active drawing's
-  // layers, 24 for the rest). A layer whose metadata says it starts at 12.5 within the zoom-12
-  // band (a bus hall's name) must not be shown from 12 just because its drawing is.
-  const { map, update } = fakeMap(12.25, second, { moving: false, from: 12.5 });
-  const label = map.getLayer(`rail-${second.id}`);
-  assert.equal(label.minzoom, 12.5, 'the hall name waits for 12.5');
-  assert.equal(map.getLayer(`rail-${first.id}`).minzoom, 24, 'another drawing stays hidden');
-  // At 12.5 the same layer is at its zoom and shows; a drawing that is not active stays hidden.
-  const at125 = fakeMap(12.5, second, { moving: false, from: 12.5 });
-  assert.equal(at125.map.getLayer(`rail-${second.id}`).minzoom, 12.5);
-  const later = fakeMap(13, third, { moving: false });
-  assert.equal(later.map.getLayer(`rail-${second.id}`).minzoom, 24, 'the drawing below leaves');
-  assert.equal(later.map.getLayer(`rail-${third.id}`).minzoom, 0, 'and the next drawing shows');
+  // layers, 24 for the rest). A layer whose metadata says it starts at 13 within the zoom-12
+  // drawing's band (a bus hall's name) must not be shown from 12.5 just because its drawing is.
+  const zoom12 = DRAWINGS.find((d) => d.id === 2);
+  const zoom13 = DRAWINGS.find((d) => d.id === 2.5);
+  const { map } = fakeMap(12.75, zoom12, { moving: false, from: 13 });
+  assert.equal(map.getLayer(`rail-${zoom12.id}`).minzoom, 13, 'the hall name waits for 13');
+  assert.equal(map.getLayer(`rail-${zoom13.id}`).minzoom, 24, 'another drawing stays hidden');
+  // At 13 the zoom-13 drawing is the active one; the drawing below leaves.
+  const at13 = fakeMap(13, zoom13, { moving: false });
+  assert.equal(at13.map.getLayer(`rail-${zoom12.id}`).minzoom, 24, 'the drawing below leaves');
+  assert.equal(at13.map.getLayer(`rail-${zoom13.id}`).minzoom, 0, 'and the next drawing shows');
 });

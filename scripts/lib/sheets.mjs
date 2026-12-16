@@ -319,11 +319,11 @@ export const SIZES = {
   // stop; farther, the run is the bus's way round to turn, drawn to its tip (termini).
   busBarbMetres: 40,
   // A bus station's name beside its hall, from this drawing (drawSheet, 'hall-label'): the
-  // zoom-12 drawing is the first that serves 12.5, where a transit center's hall appears
-  // (DESIGN.md, "By zoom level"), and the page shows the name from 12.5
-  // (public/js/sheets/style.js, HALL_NAME_FROM). A hall that is a rail station's keeps none:
-  // that station's name already names it.
-  hallNameFrom: 12,
+  // zoom-13 drawing is the earliest that can carry it, since the map redraws at whole zooms
+  // (12, 13, 14) and a threshold of 12.5 or 13 gives the same picture. The page shows the name
+  // from 13 (public/js/sheets/style.js, HALL_NAME_FROM, #578). A hall that is a rail station's
+  // keeps none: that station's name already names it.
+  hallNameFrom: 13,
   // The zoom from which bus stops are drawn, each a ring.
   stopFrom: 16,
   // From this zoom bus streets are named, from their stops (drawSheet, runStreet).
