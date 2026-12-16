@@ -35,15 +35,18 @@ async function geometry() {
     const parts = d.features.filter((f) => String(f.properties.routes).split(' ').includes('483'))
       .flatMap((f) => (f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : [f.geometry.coordinates]));
     const near = parts.filter((p) => Math.min(...p.map((c) => metres(c, LINCOLN))) < 800);
-    let station = Infinity, gate = Infinity, loops = 0;
+    let station = Infinity, gate = Infinity, endStation = Infinity, endGate = Infinity, loops = 0;
     for (const p of near) {
       station = Math.min(station, ...p.map((c) => metres(c, LINCOLN)));
       gate = Math.min(gate, ...p.map((c) => metres(c, GATE_B)));
+      for (const e of [p[0], p.at(-1)]) { endStation = Math.min(endStation, metres(e, LINCOLN)); endGate = Math.min(endGate, metres(e, GATE_B)); }
       if (p.length > 2 && metres(p[0], p.at(-1)) < 15) loops++;
     }
     rows.push({ sheet: id, zoom, pathsNearLincoln: near.length, closedLoops: loops,
       stationMetres: +station.toFixed(1), gateBMetres: +gate.toFixed(1),
-      atZoom: { stationPx: +(station / mpp(zoom)).toFixed(1), gateBPx: +(gate / mpp(zoom)).toFixed(1) } });
+      endStationMetres: +endStation.toFixed(1), endGateBMetres: +endGate.toFixed(1),
+      atZoom: { stationPx: +(station / mpp(zoom)).toFixed(1), gateBPx: +(gate / mpp(zoom)).toFixed(1),
+        endStationPx: +(endStation / mpp(zoom)).toFixed(1), endGateBPx: +(endGate / mpp(zoom)).toFixed(1) } });
   }
   return rows;
 }
@@ -61,35 +64,41 @@ try {
     });
     const page = await ctx.newPage();
     const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
+    page.on('pageerror', (e) => { errors.push(e.message); console.log('page error:', e.message.slice(0, 300)); });
+    page.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text().slice(0, 300)); console.log('page console error:', m.text().slice(0, 300)); } });
     await page.addInitScript(() => localStorage.setItem('live', 'off'));
-    await page.goto(`${BASE}/?theme=${theme}#${s.z}/${LINCOLN[1]}/${LINCOLN[0]}/bus/483`, { waitUntil: 'domcontentloaded' });
+    // Loose tiles: the job has just cut them from this build, and the packed archive
+    // is not what a fresh drawing should be read through.
+    await page.goto(`${BASE}/?theme=${theme}&tiles=loose#${s.z}/${LINCOLN[1]}/${LINCOLN[0]}/bus/483`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => !!window.sheetsMap, null, { timeout: 90000 });
-    await page.waitForFunction(() => window.sheetsReady && !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded(), null, { timeout: 120000 }).catch(() => {});
+    await page.waitForFunction(() => window.sheetsReady && !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded(), null, { timeout: 180000 }).catch(() => {});
     await page.waitForTimeout(1500);
     await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
     const info = await page.evaluate(() => {
       const m = window.sheetsMap;
       const drawn = m.queryRenderedFeatures().filter((f) => ['bus', 'route-line'].includes(f.properties?.kind));
       const transit = drawn.length;
-      if (transit <= 0) throw new Error('transit>0 gate: no bus or route-line feature drawn');
       const rings = drawn.filter((f) => f.properties.kind === 'route-line' && String(f.properties.routes).split(' ').includes('483'));
       const station = m.project([-104.869546, 39.545363]);
       const gate = m.project([-104.86965, 39.54494]);
+      const style = m.getStyle();
       return { zoom: m.getZoom(), center: m.getCenter().toArray(), moving: m.isMoving(), loaded: m.areTilesLoaded(),
+        ready: { sheetsReady: !!window.sheetsReady, layers: style?.layers?.length ?? 0, sources: Object.keys(style?.sources ?? {}).length },
         transit, rings483: rings.length,
         stationScreenPx: [station.x.toFixed(1), station.y.toFixed(1)],
         gateScreenPx: [gate.x.toFixed(1), gate.y.toFixed(1)], pick: window.sheetsPick ?? null };
     });
     const file = `${s.stem}-${theme}.png`;
     await page.screenshot({ path: path.join(OUT, file) });
+    // The transit>0 gate: a blank map is a failed capture, never evidence.
+    if (info.transit <= 0) manifest.failed = true;
     manifest.shots.push({ ...s, theme, file, ms: Date.now() - t0, errors: errors.slice(0, 5), ...info });
-    console.log(`${file} zoom=${info.zoom} transit=${info.transit} rings483=${info.rings483} err=${errors.length} ${Date.now() - t0}ms`);
+    console.log(`${file} zoom=${info.zoom} transit=${info.transit} rings483=${info.rings483} ready=${JSON.stringify(info.ready)} err=${errors.length} ${Date.now() - t0}ms`);
     await ctx.close();
   }
 } finally {
   await browser.close();
   await writeFile(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2));
   console.log(JSON.stringify(manifest.geometry, null, 2));
+  if (manifest.failed) { console.error('transit>0 gate failed: a capture drew no transit'); process.exitCode = 1; }
 }

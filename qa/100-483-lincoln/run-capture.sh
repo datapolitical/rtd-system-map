@@ -11,6 +11,10 @@ else
   npm run sheets || exit 1
 fi
 node scripts/tiles.mjs || exit 1
+# The picked-line unit tests for this change, when the branch has them.
+if [ -f test/routeline.test.mjs ]; then node --test test/routeline.test.mjs || exit 1; fi
+# The picked-line fault counts for this route, kept in the job log.
+node qa/pickcheck.mjs --route 483 2>&1 | tee /tmp/pickcheck-483.log || true
 # The headless browser the capture needs (already installed where it is cached).
 if ! node -e "require('@playwright/test')" 2>/dev/null; then npm ci || exit 1; fi
 npx playwright install chromium --with-deps > /tmp/pw-install.log 2>&1 || { tail -30 /tmp/pw-install.log; exit 1; }
