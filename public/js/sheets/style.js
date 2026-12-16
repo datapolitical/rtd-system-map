@@ -635,6 +635,16 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       filter: ['>=', ['to-number', ['get', 'render_height'], 0], MAJOR_BUILDING_HEIGHT], paint: { 'fill-color': c.building } });
 
 
+    // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses
+    // end on. Drawn UNDER every transit line (audit F2): over the bus streets its fill and edge
+    // sliced each converging street flat at the wall, so the pack read as chopped pieces ending
+    // mid-air at the slab, and an express street passing a hall corner picked up a false ground
+    // gap. Under them, a street clipped at the wall by the build still ends on the wall, but
+    // nothing draws a ground-coloured cut across it there (P6: lines that end together; P2:
+    // readable in light and dark).
+    layer('hall', 'fill', { filter: kind('hall'), paint: { 'fill-color': c.hall } });
+    layer('hall-edge', 'line', { filter: kind('hall'), layout: ROUND, paint: { 'line-color': ['case', PICKED, fadeTo(c.hallEdge, FADE.text), c.hallEdge], 'line-width': sample(HALL_EDGE, sizing) } });
+
     // Bus streets, quietest first so the busiest are on top; the frequent steps get a rim of ground to sit clear.
     const order = ['c60', 'c30', 'c15', 'c10', 'c5', 'c3'];
     // Where an airport bus shares a street with the express (`pair`), the two are drawn side by side (#346):
@@ -775,10 +785,6 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       paint: { 'line-color': unless(onBus(), theme === 'light' ? c.ground : DASH_CASING[theme], fadeTo(theme === 'light' ? c.ground : DASH_CASING[theme], FADE.line)), ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing, 'line-offset': airOffset }) } });
     layer('pair-air-dash', 'line', { filter: kind('bus-pair-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
       paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), ...dashPaint({ 'line-offset': airOffset }) } });
-    // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses
-    // end on. It is drawn over them, so a street ends flat on the wall, not in a round blob across it.
-    layer('hall', 'fill', { filter: kind('hall'), paint: { 'fill-color': c.hall } });
-    layer('hall-edge', 'line', { filter: kind('hall'), layout: ROUND, paint: { 'line-color': ['case', PICKED, fadeTo(c.hallEdge, FADE.text), c.hallEdge], 'line-width': sample(HALL_EDGE, sizing) } });
 
     // Bus stops: each one a ring, on the closest sheet.
     if (n >= 4) layers.push({ id: `stop-${n}`, type: 'circle', source: `sheet-${n}`, filter: ['all', ['==', ['get', 'kind'], 'stop'], ['!', ['has', 'letter']]], ...band,
