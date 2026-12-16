@@ -184,13 +184,20 @@ export const BUS_SPINE = { mid: 0.45, top: 0.42 };
 // the purple lines and the red one, and never red.
 export const EXPRESS_HUE = 355;
 // The dashed line down the express's and the airport buses' spine.
-export const DASH = { light: '#ffffff', dark: '#f1eef3' };
+export const DASH = { light: '#232936', dark: '#f1eef3' };
+// The casing under that dash ink, and why the ink flips by theme: in light the dash is dark
+// navy — at the overview the spine can be thinner than the dash, so a white dash spills onto
+// pale ground and vanishes (seen on I-25 at z11.75, 2026-12-15), while navy reads on the rose,
+// blue and indigo spines and on the pale band alike. In dark the dash is near-white on the dark
+// spine. The casing is the ground in light (it washes the navy dash off the pale band edges)
+// and near-ground dark in dark.
+export const DASH_CASING = { dark: '#10141c' };
 // That dash's pattern and width (a share of the sheet's rail width): wide and long enough
 // to read at the opening sheet, where the express runs beside the rail lines it must not
 // be mistaken for (#114 item 16). The part-time streets'
 // dashes at the overview, and the hall edge's width: exported so the Key (#492) shows the
 // same patterns the layers below draw, from these values.
-export const MARKED_DASH = { dasharray: [4, 3], width: (railWidth) => Math.max(0.9, railWidth * 0.24) };
+export const MARKED_DASH = { dasharray: [3, 2], width: (railWidth) => Math.max(1.1, railWidth * 0.34), casing: 1.5 };
 export const PART_TIME_DASH = [4, 3];
 export const LIMITED_DASH = [0.1, 2.2];
 export const WIDTH_FLOOR = { 0: 1.6, 1: 1.8, 2: 2, 3: 2.2, 4: 2.6 };
@@ -636,6 +643,16 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       filter: ['>=', ['to-number', ['get', 'render_height'], 0], MAJOR_BUILDING_HEIGHT], paint: { 'fill-color': c.building } });
 
 
+    // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses
+    // end on. Drawn UNDER every transit line (audit F2): over the bus streets its fill and edge
+    // sliced each converging street flat at the wall, so the pack read as chopped pieces ending
+    // mid-air at the slab, and an express street passing a hall corner picked up a false ground
+    // gap. Under them, a street clipped at the wall by the build still ends on the wall, but
+    // nothing draws a ground-coloured cut across it there (P6: lines that end together; P2:
+    // readable in light and dark).
+    layer('hall', 'fill', { filter: kind('hall'), paint: { 'fill-color': c.hall } });
+    layer('hall-edge', 'line', { filter: kind('hall'), layout: ROUND, paint: { 'line-color': ['case', PICKED, fadeTo(c.hallEdge, FADE.text), c.hallEdge], 'line-width': sample(HALL_EDGE, sizing) } });
+
     // Bus streets, quietest first so the busiest are on top; the frequent steps get a rim of ground to sit clear.
     const order = ['c60', 'c30', 'c15', 'c10', 'c5', 'c3'];
     // Where an airport bus shares a street with the express (`pair`), the two are drawn side by side (#346):
@@ -760,16 +777,22 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       paint: { 'line-color': ptBody(ink, rose, air), 'line-width': ptWidth, 'line-dasharray': LIMITED_DASH } });
     layer('pair-air-spine', 'line', { filter: kind('bus-pair', airFrequent), layout: ROUND,
       paint: { 'line-color': airWhole(air), 'line-width': byKey(ac, spine), 'line-offset': airOffset, 'line-opacity': idleOpacity } });
-    // The express and the airport buses where they run often: a thin pale dashed line down the spine,
-    // highway style. A quiet one stays a plain line, so neither looks more frequent than it is.
-    layer('marked-dash', 'line', { filter: kind('bus', ['all', ['any', onExpress, onAirport], frequent]), layout: { 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': MARKED_DASH.width(w), 'line-dasharray': MARKED_DASH.dasharray } });
-    layer('pair-air-dash', 'line', { filter: kind('bus-pair', airFrequent), layout: { 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), 'line-width': MARKED_DASH.width(w), 'line-dasharray': MARKED_DASH.dasharray, 'line-offset': airOffset } });
-    // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses
-    // end on. It is drawn over them, so a street ends flat on the wall, not in a round blob across it.
-    layer('hall', 'fill', { filter: kind('hall'), paint: { 'fill-color': c.hall } });
-    layer('hall-edge', 'line', { filter: kind('hall'), layout: ROUND, paint: { 'line-color': ['case', PICKED, fadeTo(c.hallEdge, FADE.text), c.hallEdge], 'line-width': sample(HALL_EDGE, sizing) } });
+    // The express and the airport buses where they run often: contrasting dashes ON TOP of the
+    // solid bus line (Chris, 2026-12-15), so both read at once — the solid line says a bus runs
+    // there, the dashes say a frequent express/airport bus runs there. A ground casing under the
+    // dash ink keeps the near-white dash legible where the spine ink is pale, in both themes.
+    // The build stamps this geometry stitched per route through junctions (kind 'bus-dash' /
+    // 'bus-pair-dash', frequency-gated there), so the dash phase runs continuous instead of
+    // restarting — and stubbing — at every street segment. A quiet one stays a plain line.
+    const dashPaint = (extra = {}) => ({ 'line-width': MARKED_DASH.width(w), 'line-dasharray': MARKED_DASH.dasharray, ...extra });
+    layer('marked-dash-casing', 'line', { filter: kind('bus-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': unless(onBus(), theme === 'light' ? c.ground : DASH_CASING[theme], fadeTo(theme === 'light' ? c.ground : DASH_CASING[theme], FADE.line)), ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing }) } });
+    layer('marked-dash', 'line', { filter: kind('bus-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), ...dashPaint() } });
+    layer('pair-air-dash-casing', 'line', { filter: kind('bus-pair-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': unless(onBus(), theme === 'light' ? c.ground : DASH_CASING[theme], fadeTo(theme === 'light' ? c.ground : DASH_CASING[theme], FADE.line)), ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing, 'line-offset': airOffset }) } });
+    layer('pair-air-dash', 'line', { filter: kind('bus-pair-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), ...dashPaint({ 'line-offset': airOffset }) } });
 
     // Bus stops: each one a ring, on the closest sheet.
     if (n >= 4) layers.push({ id: `stop-${n}`, type: 'circle', source: `sheet-${n}`, filter: ['all', ['==', ['get', 'kind'], 'stop'], ['!', ['has', 'letter']]], ...band,
@@ -801,11 +824,18 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     if (n >= 2 && bridge === 'under') expressOverRail();
     // The #519 mockups' `under`: at each bus/rail crossing (the build's `bridge` spans) a
     // ground-colour halo over the bus street, under the rail drawn whole over it, so the bus
-    // reads as passing under with a clean gap either side of the tracks. A span that runs to
+    // reads as passing under. The halo is the bus street's own rim only (1.6, as `bus-rim`):
+    // a wider one (was +5) left a visible margin of ground around the rail wherever a bus
+    // ran under it (Chris, 2026-12-15) — the rail's own rim below already keeps the tracks
+    // apart and legible. The halo ends square (FLAT, not ROUND): a round cap would run half
+    // the halo's width past the span end along the street, stacking a second ground band on
+    // the rail rim at every crossing (audit F4, measured 2026-12-15: ~8.7 CSS px of ground
+    // between bus ink and rail ink at Decatur–Federal, wider than the rail line itself).
+    // A span that runs to
     // the street's own end is not a pass-under: the line arrives at its station there, and the
     // station's mark covers the rail, so the halo would leave a gap before the mark (#586).
-    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge', ['!=', ['get', 'terminal'], true]), layout: ROUND,
-      paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 5], 'line-opacity': ['case', notRunning, 0, 1] } });
+    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge', ['!=', ['get', 'terminal'], true]), layout: FLAT,
+      paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 1.6], 'line-opacity': ['case', notRunning, 0, 1] } });
     // Rail: every line whole, with a rim of ground so lines side by side stay apart.
     layer('rail-rim', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': c.ground, 'line-width': w + 2 * gap, 'line-opacity': railOpacity } });
     // A pale line that can't stand off the ground in its own hue has a thin casing of its own colour, darker.

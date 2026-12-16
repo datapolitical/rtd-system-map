@@ -1,0 +1,994 @@
+[
+  {
+    "id": "6db5d5b0f961-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#15.9/39.76690/-104.85168",
+    "zoom": 15.9,
+    "centre": {
+      "lng": -104.85168,
+      "lat": 39.7669
+    },
+    "transitLayers": 126,
+    "transitFeats": 16,
+    "names": [
+      {
+        "layer": "station-3.5",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": false,
+          "fat": false,
+          "angle": -84.82498093930252,
+          "markOffset": "0,0",
+          "mark": "station-bar-43-20"
+        }
+      },
+      {
+        "layer": "name-3.5",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "minor": false,
+          "text": "Peoria",
+          "anchor": "bottom",
+          "side": "bottom",
+          "offset": "0,-2.7755945969034324",
+          "justify": "center",
+          "nid": "4.0",
+          "sideWhy": "the side chosen across zooms (left) is not clear here; placed bottom",
+          "bx": "-20.6,-53.6,20.6,7"
+        }
+      }
+    ]
+  },
+  {
+    "id": "6db5d5b0f961-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#15.9/39.76690/-104.85168",
+    "zoom": 15.9,
+    "centre": {
+      "lng": -104.85168,
+      "lat": 39.7669
+    },
+    "transitLayers": 134,
+    "transitFeats": 19,
+    "names": [
+      {
+        "layer": "station-3.5",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": false,
+          "fat": false,
+          "angle": -84.82498093930252,
+          "markOffset": "0,0",
+          "mark": "station-bar-43-20"
+        }
+      },
+      {
+        "layer": "name-3.5",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "minor": false,
+          "text": "Peoria",
+          "anchor": "bottom",
+          "side": "bottom",
+          "offset": "0,-2.7755945969034324",
+          "justify": "center",
+          "nid": "4.0",
+          "sideWhy": "the side chosen across zooms (left) is not clear here; placed bottom",
+          "bx": "-20.6,-53.6,20.6,7"
+        }
+      }
+    ]
+  },
+  {
+    "id": "763811ea23df-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#16.6/39.76699/-104.85101",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -104.85101,
+      "lat": 39.76699
+    },
+    "transitLayers": 126,
+    "transitFeats": 14,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "Peoria Station Gate D",
+        "props": {
+          "kind": "stop",
+          "id": "34497",
+          "name": "Peoria Station Gate D",
+          "heading": "Northbound",
+          "bearing": 90,
+          "routes": "121"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Peoria Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "34496",
+          "name": "Peoria Station Gate C",
+          "heading": "",
+          "routes": "45, 121"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Peoria Station Gate H",
+        "props": {
+          "kind": "stop",
+          "id": "34739",
+          "name": "Peoria Station Gate H",
+          "heading": "Southbound",
+          "bearing": 195,
+          "routes": "37"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Peoria Station Gate G",
+        "props": {
+          "kind": "stop",
+          "id": "34738",
+          "name": "Peoria Station Gate G",
+          "heading": "",
+          "routes": "37, 153"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Peoria Station Gate D",
+        "props": {
+          "kind": "stop",
+          "id": "34497",
+          "name": "Peoria Station Gate D",
+          "heading": "Northbound",
+          "bearing": 90,
+          "routes": "121"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Peoria Station Gate H",
+        "props": {
+          "kind": "stop",
+          "id": "34739",
+          "name": "Peoria Station Gate H",
+          "heading": "Southbound",
+          "bearing": 195,
+          "routes": "37"
+        }
+      },
+      {
+        "layer": "station-4",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": false,
+          "fat": false,
+          "angle": -85.18351883734067,
+          "markOffset": "0,0",
+          "mark": "station-bar-69-23"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "East 37th Avenue",
+        "props": {
+          "class": "minor",
+          "name": "East 37th Avenue"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Peoria Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "34496",
+          "name": "Peoria Station Gate C",
+          "heading": "",
+          "routes": "45, 121"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Peoria Station Gate D",
+        "props": {
+          "kind": "stop",
+          "id": "34497",
+          "name": "Peoria Station Gate D",
+          "heading": "Northbound",
+          "bearing": 90,
+          "routes": "121"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Peoria Station Gate H",
+        "props": {
+          "kind": "stop",
+          "id": "34739",
+          "name": "Peoria Station Gate H",
+          "heading": "Southbound",
+          "bearing": 195,
+          "routes": "37"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Peoria Station Gate G",
+        "props": {
+          "kind": "stop",
+          "id": "34738",
+          "name": "Peoria Station Gate G",
+          "heading": "",
+          "routes": "37, 153"
+        }
+      },
+      {
+        "layer": "name-4",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "minor": false,
+          "text": "Peoria",
+          "anchor": "bottom",
+          "side": "bottom",
+          "offset": "0,-1.8026656107655887",
+          "justify": "center",
+          "nid": "4.0",
+          "sideWhy": "the side chosen across zooms (left) is not clear here; placed bottom",
+          "bx": "-21.7,-42.4,21.8,-26.1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "763811ea23df-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#16.6/39.76699/-104.85101",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -104.85101,
+      "lat": 39.76699
+    },
+    "transitLayers": 134,
+    "transitFeats": 17,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "Peoria Station Gate D",
+        "props": {
+          "kind": "stop",
+          "id": "34497",
+          "name": "Peoria Station Gate D",
+          "heading": "Northbound",
+          "bearing": 90,
+          "routes": "121"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Peoria Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "34496",
+          "name": "Peoria Station Gate C",
+          "heading": "",
+          "routes": "45, 121"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Peoria Station Gate H",
+        "props": {
+          "kind": "stop",
+          "id": "34739",
+          "name": "Peoria Station Gate H",
+          "heading": "Southbound",
+          "bearing": 195,
+          "routes": "37"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Peoria Station Gate G",
+        "props": {
+          "kind": "stop",
+          "id": "34738",
+          "name": "Peoria Station Gate G",
+          "heading": "",
+          "routes": "37, 153"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Peoria Station Gate D",
+        "props": {
+          "kind": "stop",
+          "id": "34497",
+          "name": "Peoria Station Gate D",
+          "heading": "Northbound",
+          "bearing": 90,
+          "routes": "121"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Peoria Station Gate H",
+        "props": {
+          "kind": "stop",
+          "id": "34739",
+          "name": "Peoria Station Gate H",
+          "heading": "Southbound",
+          "bearing": 195,
+          "routes": "37"
+        }
+      },
+      {
+        "layer": "station-4",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": false,
+          "fat": false,
+          "angle": -85.18351883734067,
+          "markOffset": "0,0",
+          "mark": "station-bar-69-23"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "East 37th Avenue",
+        "props": {
+          "class": "minor",
+          "name": "East 37th Avenue"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Peoria Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "34496",
+          "name": "Peoria Station Gate C",
+          "heading": "",
+          "routes": "45, 121"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Peoria Station Gate D",
+        "props": {
+          "kind": "stop",
+          "id": "34497",
+          "name": "Peoria Station Gate D",
+          "heading": "Northbound",
+          "bearing": 90,
+          "routes": "121"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Peoria Station Gate H",
+        "props": {
+          "kind": "stop",
+          "id": "34739",
+          "name": "Peoria Station Gate H",
+          "heading": "Southbound",
+          "bearing": 195,
+          "routes": "37"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Peoria Station Gate G",
+        "props": {
+          "kind": "stop",
+          "id": "34738",
+          "name": "Peoria Station Gate G",
+          "heading": "",
+          "routes": "37, 153"
+        }
+      },
+      {
+        "layer": "name-4",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "minor": false,
+          "text": "Peoria",
+          "anchor": "bottom",
+          "side": "bottom",
+          "offset": "0,-1.8026656107655887",
+          "justify": "center",
+          "nid": "4.0",
+          "sideWhy": "the side chosen across zooms (left) is not clear here; placed bottom",
+          "bx": "-21.7,-42.4,21.8,-26.1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "08bb0c762e41-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#16.6/39.79160/-105.11066",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -105.11066,
+      "lat": 39.7916
+    },
+    "transitLayers": 126,
+    "transitFeats": 18,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "Arvada Ridge Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "34523",
+          "name": "Arvada Ridge Station Gate C",
+          "heading": "Westbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Arvada Ridge Station Gate D",
+        "props": {
+          "kind": "stop",
+          "id": "34524",
+          "name": "Arvada Ridge Station Gate D",
+          "heading": "Westbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "21282",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Southbound",
+          "bearing": 90,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "14828",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Northbound",
+          "bearing": 270,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Kipling Ct & W 52nd Pl",
+        "props": {
+          "kind": "stop",
+          "id": "34926",
+          "name": "Kipling Ct & W 52nd Pl",
+          "heading": "Eastbound",
+          "bearing": 75,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Kipling Ct & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "34925",
+          "name": "Kipling Ct & W 51st Pl",
+          "heading": "Northbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "21282",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Southbound",
+          "bearing": 90,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Kipling Ct & W 52nd Pl",
+        "props": {
+          "kind": "stop",
+          "id": "34926",
+          "name": "Kipling Ct & W 52nd Pl",
+          "heading": "Eastbound",
+          "bearing": 75,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "14828",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Northbound",
+          "bearing": 270,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "station-4",
+        "text": "Arvada Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 223,
+          "name": "Arvada Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-38"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Kipling Parkway",
+        "props": {
+          "class": "primary",
+          "name": "Kipling Parkway"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Ridge Road",
+        "props": {
+          "class": "tertiary",
+          "name": "Ridge Road"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "West 53rd Avenue",
+        "props": {
+          "class": "minor",
+          "name": "West 53rd Avenue"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Kipling Parkway",
+        "props": {
+          "class": "primary",
+          "name": "Kipling Parkway"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "West 52nd Place",
+        "props": {
+          "class": "minor",
+          "name": "West 52nd Place"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Arvada Ridge Station Gate D",
+        "props": {
+          "kind": "stop",
+          "id": "34524",
+          "name": "Arvada Ridge Station Gate D",
+          "heading": "Westbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Arvada Ridge Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "34523",
+          "name": "Arvada Ridge Station Gate C",
+          "heading": "Westbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "21282",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Southbound",
+          "bearing": 90,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Kipling Ct & W 52nd Pl",
+        "props": {
+          "kind": "stop",
+          "id": "34926",
+          "name": "Kipling Ct & W 52nd Pl",
+          "heading": "Eastbound",
+          "bearing": 75,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "14828",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Northbound",
+          "bearing": 270,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Kipling Ct & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "34925",
+          "name": "Kipling Ct & W 51st Pl",
+          "heading": "Northbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "name-4",
+        "text": "Arvada Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 223,
+          "name": "Arvada Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "minor": false,
+          "text": "Arvada Ridge",
+          "anchor": "bottom-right",
+          "side": "bottom-right",
+          "offset": "-0.43889386418821486,-0.4388938641239857",
+          "justify": "right",
+          "nid": "51.0",
+          "bx": "-97,-22.6,-6.4,-6.4"
+        }
+      }
+    ]
+  },
+  {
+    "id": "08bb0c762e41-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#16.6/39.79160/-105.11066",
+    "zoom": 16.6,
+    "centre": {
+      "lng": -105.11066,
+      "lat": 39.7916
+    },
+    "transitLayers": 134,
+    "transitFeats": 20,
+    "names": [
+      {
+        "layer": "stop-4",
+        "text": "Arvada Ridge Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "34523",
+          "name": "Arvada Ridge Station Gate C",
+          "heading": "Westbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Arvada Ridge Station Gate D",
+        "props": {
+          "kind": "stop",
+          "id": "34524",
+          "name": "Arvada Ridge Station Gate D",
+          "heading": "Westbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "21282",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Southbound",
+          "bearing": 90,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "14828",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Northbound",
+          "bearing": 270,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Kipling Ct & W 52nd Pl",
+        "props": {
+          "kind": "stop",
+          "id": "34926",
+          "name": "Kipling Ct & W 52nd Pl",
+          "heading": "Eastbound",
+          "bearing": 75,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-4",
+        "text": "Kipling Ct & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "34925",
+          "name": "Kipling Ct & W 51st Pl",
+          "heading": "Northbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "21282",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Southbound",
+          "bearing": 90,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Kipling Ct & W 52nd Pl",
+        "props": {
+          "kind": "stop",
+          "id": "34926",
+          "name": "Kipling Ct & W 52nd Pl",
+          "heading": "Eastbound",
+          "bearing": 75,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "stop-direction-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "14828",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Northbound",
+          "bearing": 270,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "station-4",
+        "text": "Arvada Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 223,
+          "name": "Arvada Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-38"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Kipling Parkway",
+        "props": {
+          "class": "primary",
+          "name": "Kipling Parkway"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Ridge Road",
+        "props": {
+          "class": "tertiary",
+          "name": "Ridge Road"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "West 53rd Avenue",
+        "props": {
+          "class": "minor",
+          "name": "West 53rd Avenue"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "Kipling Parkway",
+        "props": {
+          "class": "primary",
+          "name": "Kipling Parkway"
+        }
+      },
+      {
+        "layer": "street-name-4",
+        "text": "West 52nd Place",
+        "props": {
+          "class": "minor",
+          "name": "West 52nd Place"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Arvada Ridge Station Gate D",
+        "props": {
+          "kind": "stop",
+          "id": "34524",
+          "name": "Arvada Ridge Station Gate D",
+          "heading": "Westbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Arvada Ridge Station Gate C",
+        "props": {
+          "kind": "stop",
+          "id": "34523",
+          "name": "Arvada Ridge Station Gate C",
+          "heading": "Westbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "21282",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Southbound",
+          "bearing": 90,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Kipling Ct & W 52nd Pl",
+        "props": {
+          "kind": "stop",
+          "id": "34926",
+          "name": "Kipling Ct & W 52nd Pl",
+          "heading": "Eastbound",
+          "bearing": 75,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Kipling St & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "14828",
+          "name": "Kipling St & W 51st Pl",
+          "heading": "Northbound",
+          "bearing": 270,
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "keep-off-stop-4",
+        "text": "Kipling Ct & W 51st Pl",
+        "props": {
+          "kind": "stop",
+          "id": "34925",
+          "name": "Kipling Ct & W 51st Pl",
+          "heading": "Northbound",
+          "routes": "100"
+        }
+      },
+      {
+        "layer": "name-4",
+        "text": "Arvada Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 223,
+          "name": "Arvada Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "G",
+          "minor": false,
+          "text": "Arvada Ridge",
+          "anchor": "bottom-right",
+          "side": "bottom-right",
+          "offset": "-0.43889386418821486,-0.4388938641239857",
+          "justify": "right",
+          "nid": "51.0",
+          "bx": "-97,-22.6,-6.4,-6.4"
+        }
+      }
+    ]
+  }
+]

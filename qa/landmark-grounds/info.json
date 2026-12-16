@@ -1,0 +1,1662 @@
+[
+  {
+    "theme": "light",
+    "id": "empower",
+    "name": "Empower Field at Mile High",
+    "lat": 39.7439,
+    "lon": -105.0201,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/empower-z14-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0201,
+      39.7439
+    ],
+    "hash": "#14/39.7439/-105.0201",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      }
+    ],
+    "landmarkCount": 2,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 25,
+      "atOrAbove": 25,
+      "below": 0,
+      "max": 129
+    },
+    "transitDrawn": 204,
+    "groundDrawn": {
+      "water": 20,
+      "park": 4,
+      "roads": 492
+    },
+    "sourceCounts": {
+      "water": 39,
+      "park": 13,
+      "landuse": 4,
+      "aeroway": 0,
+      "building": 25,
+      "transportation": 813
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 6
+    }
+  },
+  {
+    "theme": "light",
+    "id": "empower",
+    "name": "Empower Field at Mile High",
+    "lat": 39.7439,
+    "lon": -105.0201,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/empower-z16-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0201,
+      39.7439
+    ],
+    "hash": "#16/39.7439/-105.0201",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      }
+    ],
+    "landmarkCount": 1,
+    "buildingsDrawn": 12,
+    "buildingHeights": {
+      "source": 25,
+      "atOrAbove": 25,
+      "below": 0,
+      "max": 129
+    },
+    "transitDrawn": 11,
+    "groundDrawn": {
+      "water": 1,
+      "park": 0,
+      "roads": 28
+    },
+    "sourceCounts": {
+      "water": 39,
+      "park": 13,
+      "landuse": 4,
+      "aeroway": 0,
+      "building": 25,
+      "transportation": 813
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": false
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 8
+    }
+  },
+  {
+    "theme": "light",
+    "id": "elitch",
+    "name": "Elitch Gardens",
+    "lat": 39.7517,
+    "lon": -105.0102,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/elitch-z14-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0102,
+      39.7517
+    ],
+    "hash": "#14/39.7517/-105.0102",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      },
+      {
+        "layer": "landmark",
+        "class": "college"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      }
+    ],
+    "landmarkCount": 7,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 742,
+      "atOrAbove": 742,
+      "below": 0,
+      "max": 220
+    },
+    "transitDrawn": 241,
+    "groundDrawn": {
+      "water": 49,
+      "park": 8,
+      "roads": 680
+    },
+    "sourceCounts": {
+      "water": 120,
+      "park": 41,
+      "landuse": 10,
+      "aeroway": 0,
+      "building": 742,
+      "transportation": 2644
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 14
+    }
+  },
+  {
+    "theme": "light",
+    "id": "elitch",
+    "name": "Elitch Gardens",
+    "lat": 39.7517,
+    "lon": -105.0102,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/elitch-z16-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0102,
+      39.7517
+    ],
+    "hash": "#16/39.7517/-105.0102",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      }
+    ],
+    "landmarkCount": 1,
+    "buildingsDrawn": 4,
+    "buildingHeights": {
+      "source": 21,
+      "atOrAbove": 21,
+      "below": 0,
+      "max": 129
+    },
+    "transitDrawn": 19,
+    "groundDrawn": {
+      "water": 10,
+      "park": 0,
+      "roads": 46
+    },
+    "sourceCounts": {
+      "water": 29,
+      "park": 9,
+      "landuse": 3,
+      "aeroway": 0,
+      "building": 21,
+      "transportation": 367
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 4
+    }
+  },
+  {
+    "theme": "light",
+    "id": "sloans",
+    "name": "Sloan's Lake",
+    "lat": 39.7493,
+    "lon": -105.0424,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/sloans-z14-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0424,
+      39.7493
+    ],
+    "hash": "#14/39.7493/-105.0424",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      }
+    ],
+    "landmarkCount": 1,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 21,
+      "atOrAbove": 21,
+      "below": 0,
+      "max": 66
+    },
+    "transitDrawn": 16,
+    "groundDrawn": {
+      "water": 10,
+      "park": 0,
+      "roads": 121
+    },
+    "sourceCounts": {
+      "water": 21,
+      "park": 11,
+      "landuse": 1,
+      "aeroway": 0,
+      "building": 21,
+      "transportation": 264
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 8
+    }
+  },
+  {
+    "theme": "light",
+    "id": "sloans",
+    "name": "Sloan's Lake",
+    "lat": 39.7493,
+    "lon": -105.0424,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/sloans-z16-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0424,
+      39.7493
+    ],
+    "hash": "#16/39.7493/-105.0424",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [],
+    "landmarkCount": 0,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 11,
+      "atOrAbove": 11,
+      "below": 0,
+      "max": 66
+    },
+    "transitDrawn": 0,
+    "groundDrawn": {
+      "water": 3,
+      "park": 0,
+      "roads": 13
+    },
+    "sourceCounts": {
+      "water": 8,
+      "park": 5,
+      "landuse": 1,
+      "aeroway": 0,
+      "building": 11,
+      "transportation": 52
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 4
+    }
+  },
+  {
+    "theme": "light",
+    "id": "downtown",
+    "name": "Downtown / Union Station",
+    "lat": 39.753,
+    "lon": -105,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/downtown-z14-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105,
+      39.753
+    ],
+    "hash": "#14/39.753/-105",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      },
+      {
+        "layer": "landmark",
+        "class": "college"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      }
+    ],
+    "landmarkCount": 8,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 742,
+      "atOrAbove": 742,
+      "below": 0,
+      "max": 220
+    },
+    "transitDrawn": 654,
+    "groundDrawn": {
+      "water": 43,
+      "park": 5,
+      "roads": 835
+    },
+    "sourceCounts": {
+      "water": 120,
+      "park": 41,
+      "landuse": 10,
+      "aeroway": 0,
+      "building": 742,
+      "transportation": 2644
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 14
+    }
+  },
+  {
+    "theme": "light",
+    "id": "downtown",
+    "name": "Downtown / Union Station",
+    "lat": 39.753,
+    "lon": -105,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/downtown-z16-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105,
+      39.753
+    ],
+    "hash": "#16/39.753/-105",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [],
+    "landmarkCount": 0,
+    "buildingsDrawn": 62,
+    "buildingHeights": {
+      "source": 587,
+      "atOrAbove": 587,
+      "below": 0,
+      "max": 220
+    },
+    "transitDrawn": 131,
+    "groundDrawn": {
+      "water": 1,
+      "park": 0,
+      "roads": 66
+    },
+    "sourceCounts": {
+      "water": 30,
+      "park": 9,
+      "landuse": 4,
+      "aeroway": 0,
+      "building": 587,
+      "transportation": 798
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": false
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 3
+    }
+  },
+  {
+    "theme": "light",
+    "id": "anschutz",
+    "name": "Anschutz Medical Campus",
+    "lat": 39.7467,
+    "lon": -104.8385,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/anschutz-z14-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -104.8385,
+      39.7467
+    ],
+    "hash": "#14/39.7467/-104.8385",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      }
+    ],
+    "landmarkCount": 11,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 3,
+      "atOrAbove": 3,
+      "below": 0,
+      "max": 41
+    },
+    "transitDrawn": 64,
+    "groundDrawn": {
+      "water": 23,
+      "park": 0,
+      "roads": 336
+    },
+    "sourceCounts": {
+      "water": 63,
+      "park": 7,
+      "landuse": 15,
+      "aeroway": 0,
+      "building": 3,
+      "transportation": 1282
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 14
+    }
+  },
+  {
+    "theme": "light",
+    "id": "anschutz",
+    "name": "Anschutz Medical Campus",
+    "lat": 39.7467,
+    "lon": -104.8385,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/anschutz-z16-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -104.8385,
+      39.7467
+    ],
+    "hash": "#16/39.7467/-104.8385",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "university"
+      }
+    ],
+    "landmarkCount": 1,
+    "buildingsDrawn": 2,
+    "buildingHeights": {
+      "source": 3,
+      "atOrAbove": 3,
+      "below": 0,
+      "max": 41
+    },
+    "transitDrawn": 5,
+    "groundDrawn": {
+      "water": 3,
+      "park": 0,
+      "roads": 29
+    },
+    "sourceCounts": {
+      "water": 19,
+      "park": 1,
+      "landuse": 7,
+      "aeroway": 0,
+      "building": 3,
+      "transportation": 212
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": false
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 4
+    }
+  },
+  {
+    "theme": "light",
+    "id": "airport",
+    "name": "Denver International Airport",
+    "lat": 39.8561,
+    "lon": -104.6737,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/airport-z14-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -104.6737,
+      39.8561
+    ],
+    "hash": "#14/39.8561/-104.6737",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      }
+    ],
+    "landmarkCount": 6,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 2,
+      "atOrAbove": 2,
+      "below": 0,
+      "max": 99
+    },
+    "transitDrawn": 42,
+    "groundDrawn": {
+      "water": 6,
+      "park": 0,
+      "roads": 275
+    },
+    "sourceCounts": {
+      "water": 34,
+      "park": 0,
+      "landuse": 0,
+      "aeroway": 6,
+      "building": 2,
+      "transportation": 587
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 16
+    }
+  },
+  {
+    "theme": "light",
+    "id": "airport",
+    "name": "Denver International Airport",
+    "lat": 39.8561,
+    "lon": -104.6737,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/airport-z16-light.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -104.6737,
+      39.8561
+    ],
+    "hash": "#16/39.8561/-104.6737",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      }
+    ],
+    "landmarkCount": 2,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 2,
+      "atOrAbove": 2,
+      "below": 0,
+      "max": 99
+    },
+    "transitDrawn": 0,
+    "groundDrawn": {
+      "water": 0,
+      "park": 0,
+      "roads": 5
+    },
+    "sourceCounts": {
+      "water": 5,
+      "park": 0,
+      "landuse": 0,
+      "aeroway": 2,
+      "building": 2,
+      "transportation": 241
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": false
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 6
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "empower",
+    "name": "Empower Field at Mile High",
+    "lat": 39.7439,
+    "lon": -105.0201,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/empower-z14-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0201,
+      39.7439
+    ],
+    "hash": "#14/39.7439/-105.0201",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      }
+    ],
+    "landmarkCount": 2,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 25,
+      "atOrAbove": 25,
+      "below": 0,
+      "max": 129
+    },
+    "transitDrawn": 202,
+    "groundDrawn": {
+      "water": 20,
+      "park": 4,
+      "roads": 492
+    },
+    "sourceCounts": {
+      "water": 39,
+      "park": 13,
+      "landuse": 4,
+      "aeroway": 0,
+      "building": 25,
+      "transportation": 813
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 6
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "empower",
+    "name": "Empower Field at Mile High",
+    "lat": 39.7439,
+    "lon": -105.0201,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/empower-z16-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0201,
+      39.7439
+    ],
+    "hash": "#16/39.7439/-105.0201",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      }
+    ],
+    "landmarkCount": 1,
+    "buildingsDrawn": 12,
+    "buildingHeights": {
+      "source": 25,
+      "atOrAbove": 25,
+      "below": 0,
+      "max": 129
+    },
+    "transitDrawn": 11,
+    "groundDrawn": {
+      "water": 1,
+      "park": 0,
+      "roads": 28
+    },
+    "sourceCounts": {
+      "water": 39,
+      "park": 13,
+      "landuse": 4,
+      "aeroway": 0,
+      "building": 25,
+      "transportation": 813
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": false
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 8
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "elitch",
+    "name": "Elitch Gardens",
+    "lat": 39.7517,
+    "lon": -105.0102,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/elitch-z14-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0102,
+      39.7517
+    ],
+    "hash": "#14/39.7517/-105.0102",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      },
+      {
+        "layer": "landmark",
+        "class": "college"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      }
+    ],
+    "landmarkCount": 7,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 742,
+      "atOrAbove": 742,
+      "below": 0,
+      "max": 220
+    },
+    "transitDrawn": 230,
+    "groundDrawn": {
+      "water": 49,
+      "park": 8,
+      "roads": 680
+    },
+    "sourceCounts": {
+      "water": 120,
+      "park": 41,
+      "landuse": 10,
+      "aeroway": 0,
+      "building": 742,
+      "transportation": 2644
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 14
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "elitch",
+    "name": "Elitch Gardens",
+    "lat": 39.7517,
+    "lon": -105.0102,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/elitch-z16-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0102,
+      39.7517
+    ],
+    "hash": "#16/39.7517/-105.0102",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      }
+    ],
+    "landmarkCount": 1,
+    "buildingsDrawn": 4,
+    "buildingHeights": {
+      "source": 21,
+      "atOrAbove": 21,
+      "below": 0,
+      "max": 129
+    },
+    "transitDrawn": 17,
+    "groundDrawn": {
+      "water": 10,
+      "park": 0,
+      "roads": 46
+    },
+    "sourceCounts": {
+      "water": 29,
+      "park": 9,
+      "landuse": 3,
+      "aeroway": 0,
+      "building": 21,
+      "transportation": 367
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": false
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 4
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "sloans",
+    "name": "Sloan's Lake",
+    "lat": 39.7493,
+    "lon": -105.0424,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/sloans-z14-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0424,
+      39.7493
+    ],
+    "hash": "#14/39.7493/-105.0424",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      }
+    ],
+    "landmarkCount": 1,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 21,
+      "atOrAbove": 21,
+      "below": 0,
+      "max": 66
+    },
+    "transitDrawn": 16,
+    "groundDrawn": {
+      "water": 10,
+      "park": 0,
+      "roads": 121
+    },
+    "sourceCounts": {
+      "water": 21,
+      "park": 11,
+      "landuse": 1,
+      "aeroway": 0,
+      "building": 21,
+      "transportation": 264
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 8
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "sloans",
+    "name": "Sloan's Lake",
+    "lat": 39.7493,
+    "lon": -105.0424,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/sloans-z16-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105.0424,
+      39.7493
+    ],
+    "hash": "#16/39.7493/-105.0424",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [],
+    "landmarkCount": 0,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 11,
+      "atOrAbove": 11,
+      "below": 0,
+      "max": 66
+    },
+    "transitDrawn": 0,
+    "groundDrawn": {
+      "water": 3,
+      "park": 0,
+      "roads": 13
+    },
+    "sourceCounts": {
+      "water": 8,
+      "park": 5,
+      "landuse": 1,
+      "aeroway": 0,
+      "building": 11,
+      "transportation": 52
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 4
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "downtown",
+    "name": "Downtown / Union Station",
+    "lat": 39.753,
+    "lon": -105,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/downtown-z14-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105,
+      39.753
+    ],
+    "hash": "#14/39.753/-105",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      },
+      {
+        "layer": "landmark",
+        "class": "college"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      },
+      {
+        "layer": "landmark",
+        "class": "stadium"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      }
+    ],
+    "landmarkCount": 8,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 742,
+      "atOrAbove": 742,
+      "below": 0,
+      "max": 220
+    },
+    "transitDrawn": 615,
+    "groundDrawn": {
+      "water": 43,
+      "park": 5,
+      "roads": 835
+    },
+    "sourceCounts": {
+      "water": 120,
+      "park": 41,
+      "landuse": 10,
+      "aeroway": 0,
+      "building": 742,
+      "transportation": 2644
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 14
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "downtown",
+    "name": "Downtown / Union Station",
+    "lat": 39.753,
+    "lon": -105,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/downtown-z16-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -105,
+      39.753
+    ],
+    "hash": "#16/39.753/-105",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [],
+    "landmarkCount": 0,
+    "buildingsDrawn": 62,
+    "buildingHeights": {
+      "source": 587,
+      "atOrAbove": 587,
+      "below": 0,
+      "max": 220
+    },
+    "transitDrawn": 129,
+    "groundDrawn": {
+      "water": 1,
+      "park": 0,
+      "roads": 66
+    },
+    "sourceCounts": {
+      "water": 30,
+      "park": 9,
+      "landuse": 4,
+      "aeroway": 0,
+      "building": 587,
+      "transportation": 798
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": false
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 3
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "anschutz",
+    "name": "Anschutz Medical Campus",
+    "lat": 39.7467,
+    "lon": -104.8385,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/anschutz-z14-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -104.8385,
+      39.7467
+    ],
+    "hash": "#14/39.7467/-104.8385",
+    "moving": false,
+    "tilesLoaded": false,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      },
+      {
+        "layer": "landmark",
+        "class": "hospital"
+      },
+      {
+        "layer": "landmark",
+        "class": "university"
+      }
+    ],
+    "landmarkCount": 11,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 3,
+      "atOrAbove": 3,
+      "below": 0,
+      "max": 41
+    },
+    "transitDrawn": 62,
+    "groundDrawn": {
+      "water": 23,
+      "park": 0,
+      "roads": 336
+    },
+    "sourceCounts": {
+      "water": 63,
+      "park": 7,
+      "landuse": 15,
+      "aeroway": 0,
+      "building": 3,
+      "transportation": 1282
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 14
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "anschutz",
+    "name": "Anschutz Medical Campus",
+    "lat": 39.7467,
+    "lon": -104.8385,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/anschutz-z16-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -104.8385,
+      39.7467
+    ],
+    "hash": "#16/39.7467/-104.8385",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark",
+        "class": "university"
+      }
+    ],
+    "landmarkCount": 1,
+    "buildingsDrawn": 2,
+    "buildingHeights": {
+      "source": 3,
+      "atOrAbove": 3,
+      "below": 0,
+      "max": 41
+    },
+    "transitDrawn": 5,
+    "groundDrawn": {
+      "water": 3,
+      "park": 0,
+      "roads": 29
+    },
+    "sourceCounts": {
+      "water": 19,
+      "park": 1,
+      "landuse": 7,
+      "aeroway": 0,
+      "building": 3,
+      "transportation": 212
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 4
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "airport",
+    "name": "Denver International Airport",
+    "lat": 39.8561,
+    "lon": -104.6737,
+    "zoom": 14,
+    "file": "qa/landmark-grounds/png/airport-z14-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -104.6737,
+      39.8561
+    ],
+    "hash": "#14/39.8561/-104.6737",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": true,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      }
+    ],
+    "landmarkCount": 6,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 2,
+      "atOrAbove": 2,
+      "below": 0,
+      "max": 99
+    },
+    "transitDrawn": 38,
+    "groundDrawn": {
+      "water": 6,
+      "park": 0,
+      "roads": 275
+    },
+    "sourceCounts": {
+      "water": 34,
+      "park": 0,
+      "landuse": 0,
+      "aeroway": 6,
+      "building": 2,
+      "transportation": 587
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 16
+    }
+  },
+  {
+    "theme": "dark",
+    "id": "airport",
+    "name": "Denver International Airport",
+    "lat": 39.8561,
+    "lon": -104.6737,
+    "zoom": 16,
+    "file": "qa/landmark-grounds/png/airport-z16-dark.png",
+    "errors": [],
+    "failed": [],
+    "center": [
+      -104.6737,
+      39.8561
+    ],
+    "hash": "#16/39.8561/-104.6737",
+    "moving": false,
+    "tilesLoaded": true,
+    "styleLoaded": false,
+    "canvas": [
+      780,
+      1688
+    ],
+    "landmark": [
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      },
+      {
+        "layer": "landmark-airport",
+        "class": "aerodrome"
+      }
+    ],
+    "landmarkCount": 2,
+    "buildingsDrawn": 0,
+    "buildingHeights": {
+      "source": 2,
+      "atOrAbove": 2,
+      "below": 0,
+      "max": 99
+    },
+    "transitDrawn": 0,
+    "groundDrawn": {
+      "water": 0,
+      "park": 0,
+      "roads": 5
+    },
+    "sourceCounts": {
+      "water": 5,
+      "park": 0,
+      "landuse": 0,
+      "aeroway": 2,
+      "building": 2,
+      "transportation": 241
+    },
+    "sources": {
+      "ground": true,
+      "sheet-0": true,
+      "sheet-4": true
+    },
+    "queryErrors": [],
+    "tileResponses": {
+      "200": 6
+    }
+  }
+]
