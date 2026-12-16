@@ -143,7 +143,9 @@ export function fadeLetterLayer(layer, drawing, prev, next) {
   const fade = zoomCurve(stops.filter((s, i) => i === 0 || s[0] !== stops[i - 1][0]));
   const withFade = (prior) => prior === undefined ? fade : ['*', prior, fade];
   const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': withFade(layer.paint?.['icon-opacity']), 'text-opacity': withFade(layer.paint?.['text-opacity']) } };
-  if (prev) result.minzoom = Math.max(prev.zoom, drawing.zoom - LETTER_FADE);
+  // An explicit floor (a hall name's HALL_NAME_FROM, #578) still holds the fade window open no
+  // earlier than the layer's own first zoom.
+  if (prev) result.minzoom = Math.max(result.minzoom ?? 0, prev.zoom, drawing.zoom - LETTER_FADE);
   if (next) result.maxzoom = next.zoom + LETTER_FADE;
   return result;
 }

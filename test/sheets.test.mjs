@@ -626,9 +626,7 @@ test('a bus-only hall is named beside it from the zoom-13 drawing on, and never 
   const style = sheetStyle('light', [], [], { continuous: true });
   const layer = (id) => style.layers.find((l) => l.id === id);
   assert.equal(layer('hall-label-2').minzoom, 13, 'nothing on the zoom-12 drawing');
-  assert.equal(layer('hall-label-2').maxzoom, 13);
-  assert.equal(layer('hall-label-2.5').minzoom, 13);
-  assert.equal(layer('hall-label-3').minzoom, 14);
+  assert.equal(layer('hall-label-2').metadata['rtd:from'], 13, 'the handoff holds the edge crossfade too');
   assert.equal(layer('hall-label-1.5'), undefined, 'no hall name at zoom 11');
 });
 

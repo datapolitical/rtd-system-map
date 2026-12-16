@@ -126,7 +126,7 @@ function fakeMap(zoom, initial, { moving = true, covered = null, from = null } =
   });
   const layers = DRAWINGS.flatMap((d, i) => [
     { id: `rail-${d.id}`, minzoom: 0, serialize: () => ({}), spec: { id: `rail-${d.id}`, metadata: { 'rtd:drawing': d.id, ...(from && d.id === initial.id ? { 'rtd:from': from } : {}) } } },
-    { id: `name-${d.id}`, ...fadeGate(d, i), serialize: () => ({}), spec: { id: `name-${d.id}`, ...fadeGate(d, i), metadata: { 'rtd:drawing': d.id } } },
+    { id: `name-${d.id}`, ...fadeGate(d, i), serialize: () => ({}), spec: { id: `name-${d.id}`, ...fadeGate(d, i), metadata: { 'rtd:drawing': d.id, ...(from && d.id === initial.id ? { 'rtd:from': from } : {}) } } },
   ]);
   const handlers = {};
   const queried = { layers: null };
