@@ -322,7 +322,7 @@ test('namePriors keeps a rail pick\'s platform name and the ordinary name apart 
   assert.equal(namePriors({ zoom: 11, features: [name('left', { railAlt: '|A|' })] }, 12)({ id: 7 }, mid), null);
 });
 
-test('the side chosen across zooms is a strong bias, not an absolute (#331)', () => {
+test('the side chosen across zooms holds while hard-clear, and soft ink alone cannot flip it (#331, lettering audit F1)', () => {
   const marks = [handMark(1, 'Mill Station', [[0, 0]], { end: true })];
   const preferred = (side) => () => side;
   const raw = (n, anchor) => n.options.find((o) => o.anchor === anchor)?.score;
@@ -332,13 +332,24 @@ test('the side chosen across zooms is a strong bias, not an absolute (#331)', ()
   assert.ok(raw(mild, 'left') - raw(mild, 'right') < 60, `mild obstruction gap ${raw(mild, 'left') - raw(mild, 'right')} is under the side cost`);
   assert.equal(mild.anchor, 'left', 'a lightly obstructed chosen side is kept');
   assert.equal(mild.sideWhy, undefined);
-  // Streets through every place on the chosen side: the gap beats the cost, so the
-  // clear opposite side wins and records why.
+  // Streets through every place on the chosen side: the raw ink gap now far beats any
+  // score cost, but bus-street ink is soft — it does not hard-block the side. Before this
+  // rule the gap flipped Union Station's name across its mark at z12-14 (audit F1). The
+  // chosen side is kept, however obstructed softly.
   const streets = Array.from({ length: 13 }, (_, i) => streetAlong(-18 + i * 3, 5, 250));
   const [heavy] = names(marks, [], [], sheet, streets, null, undefined, [], preferred('left'));
   assert.ok(raw(heavy, 'left') - raw(heavy, 'right') > 60, `heavy obstruction gap ${raw(heavy, 'left') - raw(heavy, 'right')} beats the side cost`);
-  assert.notEqual(heavy.anchor, 'left', 'a clear opposite side wins where the chosen one is heavily obstructed');
-  assert.match(heavy.sideWhy, /the side chosen across zooms \(left\) is not clear here; placed \S+/, 'leaving the chosen side records its reason');
+  assert.equal(heavy.anchor, 'left', 'soft ink alone no longer flips the chosen side');
+  assert.equal(heavy.sideWhy, undefined);
+  // Hard-blocked still flips, with its reason: a second station hard against Mill on the
+  // chosen side, named first (hub outranks end), so every 'left' place of Mill's collides
+  // with its name while the far side stays clear.
+  const blocker = handMark(2, 'Blocker', [[55, 0]], { hub: true });
+  const pair = names([handMark(1, 'Mill Station', [[0, 0]], { end: true }), blocker], [], [], sheet, [], null, undefined, [], (m) => (m.id === 1 ? 'left' : null));
+  const mill = pair.find((n) => n.mark.id === 1);
+  assert.ok(mill, 'Mill Station is named beside the blocker');
+  assert.notEqual(mill.anchor, 'left', 'a hard collision on the chosen side lets the clear side win');
+  assert.match(mill.sideWhy, /the side chosen across zooms \(left\) is not clear here; placed \S+/, 'leaving the chosen side records its reason');
 });
 
 test('a picked route\'s second place can leave the chosen side, and records why (#331, #117)', () => {
@@ -427,6 +438,16 @@ test('a stretch of line between dense station bars still carries its letter (#44
   assert.ok(set.some((p) => p.at[0] < 200), 'and one near its start (#445)');
   const discClear = SIZES.letterDisc[sheet.id] + 1;
   for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= discClear, 'the disc edge still clears every bar end');
+});
+
+test('a line letter keeps the wider drawing place across the fractional gap (#331)', () => {
+  const lines = [{ route: 'W', color: '#009daa', paths: [[[0, 0], [1200, 0]]] }];
+  const prior = new Map([['W', [[320, 0], [900, 40]]]]);
+  const kept = letters(lines, [], sheet, prior).filter((p) => p.route === 'W').sort((a, b) => a.at[0] - b.at[0]);
+  assert.ok(kept[0].at[0] <= 100 && kept.at(-1).at[0] >= 1100, 'coverage still reaches both ends of the line');
+  for (let i = 1; i < kept.length; i++) assert.ok(kept[i].at[0] - kept[i - 1].at[0] <= 390, 'no gap wider than one and a half spacings opens up');
+  assert.ok(kept.some((p) => Math.abs(p.at[0] - 320) <= 2), 'the disc near the prior place keeps it');
+  assert.ok(!kept.some((p) => Math.abs(p.at[1] - 40) <= 2 && Math.abs(p.at[0] - 900) <= 2), 'a prior off the line is never used');
 });
 
 test('a station bar is square across its line, and a line that ends at a station ends on its bar', () => {
@@ -703,6 +724,21 @@ test('a street is labelled with its whole list, only where the list fits, and la
   const [lo, hi] = ends([slid])[0];
   assert.ok(lo >= stopAt + 8 || hi <= stopAt - 8, `slid off the stop (${lo}-${hi})`);
   assert.deepEqual(inOrder(['FreeRide', '15L', '120X', '9', '15', 'FF']), ['9', '15', '15L', '120X', 'FF', 'FreeRide']);
+});
+
+test('a route list does not repeat its numbers within a screen (lettering audit F6)', () => {
+  const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
+  // Two long blocks side by side: two labels each, 200 apart.
+  assert.equal(labelRuns([st(0, 420), st(0, 420, '2', 50)], 200, () => 60).length, 4);
+  // Within a screen the next label repeats the numbers already set: one is left off each block.
+  const apart = labelRuns([st(0, 420), st(0, 420, '2', 50)], 200, () => 60, () => true, { repeats: { apart: 390, share: 1 } });
+  assert.equal(apart.length, 2);
+  // A list that adds a route not named nearby still sets; its repeat, with nothing new, does not.
+  const mixed = labelRuns([st(0, 420), st(0, 420, '1 2', 50)], 200, () => 60, () => true, { repeats: { apart: 390, share: 1 } });
+  assert.deepEqual(mixed.map((r) => r.routes).sort(), ['1', '1 2']);
+  // With half its routes already named, a list is kept when share is one and left off at a half.
+  const half = labelRuns([st(0, 420), st(0, 420, '1 2', 50)], 200, () => 60, () => true, { repeats: { apart: 390, share: 0.5 } });
+  assert.deepEqual(half.map((r) => r.routes), ['1']);
 });
 
 test('a homeless list is set grown only where its glyph carries every route it names (#321)', () => {
@@ -1233,9 +1269,12 @@ test('the airport buses are drawn as any bus street of their frequency, in indig
     assert.ok(evaluate(plane.filter, { props: { kind: 'airport-plane' }, state: { bus: '', rail: '' } }), `${theme}: airport-plane takes plain marks`);
     assert.ok(!evaluate(plane.filter, { props: { kind: 'bus', acls: 'c15' }, state: { bus: '', rail: '' } }), `${theme}: no plane is repeated along a bus line`);
     const dash = layers.find((l) => l.id === 'marked-dash-2');
-    const on = (props) => evaluate(dash.filter, { props: { kind: 'bus', ...props }, state: { bus: '', rail: '' } });
-    assert.ok(on({ cls: 'c15', airport: true }) && on({ cls: 'c10', express: true }), `${theme}: frequent airport and express streets get the dash`);
-    assert.ok(!on({ cls: 'c60', airport: true }) && !on({ cls: 'c10' }), `${theme}: a quiet one, or a plain bus street, doesn't`);
+    const on = (props) => evaluate(dash.filter, { props: { kind: 'bus-dash', ...props }, state: { bus: '', rail: '' } });
+    // The build stamps the dash stitched per route from frequent segments only (kind 'bus-dash'),
+    // so it runs continuous through junctions on top of the solid line; plain bus streets never carry it.
+    assert.ok(on({ airport: true }) && on({ express: true }), `${theme}: frequent airport and express routes get the stitched dash`);
+    assert.ok(!evaluate(dash.filter, { props: { kind: 'bus', cls: 'c10', express: true }, state: { bus: '', rail: '' } }), `${theme}: the dash is not stamped per street segment any more`);
+    assert.ok(!evaluate(dash.filter, { props: { kind: 'bus', cls: 'c15', airport: true }, state: { bus: '', rail: '' } }), `${theme}: a plain bus street doesn't get the dash`);
   }
 });
 

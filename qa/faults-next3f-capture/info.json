@@ -1,0 +1,1164 @@
+[
+  {
+    "id": "af751246baed-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#15.90/39.70207/-104.98920",
+    "zoom": 15.9,
+    "centre": {
+      "lng": -104.9892,
+      "lat": 39.70207
+    },
+    "transitLayers": 126,
+    "transitFeats": 91,
+    "names": [
+      {
+        "layer": "station-3.5",
+        "text": "I-25 / Broadway",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 62,
+          "name": "I-25 / Broadway",
+          "hub": false,
+          "end": false,
+          "lines": "C E T",
+          "single": false,
+          "fat": false,
+          "angle": -8.653353129810723,
+          "markOffset": "0,0",
+          "mark": "station-bar-54-20"
+        }
+      },
+      {
+        "layer": "name-3.5",
+        "text": "I-25 / Broadway",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 62,
+          "name": "I-25 / Broadway",
+          "hub": false,
+          "end": false,
+          "lines": "C E T",
+          "minor": false,
+          "text": "I-25 /\nBroadway",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-0.9942679385569962,0.9942679385569962",
+          "justify": "right",
+          "nid": "14.0",
+          "bx": "-77.3,13.7,-13.7,63.5"
+        }
+      }
+    ]
+  },
+  {
+    "id": "af751246baed-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#15.90/39.70207/-104.98920",
+    "zoom": 15.9,
+    "centre": {
+      "lng": -104.9892,
+      "lat": 39.70207
+    },
+    "transitLayers": 134,
+    "transitFeats": 95,
+    "names": [
+      {
+        "layer": "station-3.5",
+        "text": "I-25 / Broadway",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 62,
+          "name": "I-25 / Broadway",
+          "hub": false,
+          "end": false,
+          "lines": "C E T",
+          "single": false,
+          "fat": false,
+          "angle": -8.653353129810723,
+          "markOffset": "0,0",
+          "mark": "station-bar-54-20"
+        }
+      },
+      {
+        "layer": "name-3.5",
+        "text": "I-25 / Broadway",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 62,
+          "name": "I-25 / Broadway",
+          "hub": false,
+          "end": false,
+          "lines": "C E T",
+          "minor": false,
+          "text": "I-25 /\nBroadway",
+          "anchor": "top-right",
+          "side": "top-right",
+          "offset": "-0.9942679385569962,0.9942679385569962",
+          "justify": "right",
+          "nid": "14.0",
+          "bx": "-77.3,13.7,-13.7,63.5"
+        }
+      }
+    ]
+  },
+  {
+    "id": "66d7ce699e62-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#9.90/40.01558/-105.31971",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -105.31971,
+      "lat": 40.01558
+    },
+    "transitLayers": 126,
+    "transitFeats": 130,
+    "names": [
+      {
+        "layer": "place-0",
+        "text": "Boulder",
+        "props": {
+          "class": "city",
+          "name": "Boulder",
+          "rank": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "66d7ce699e62-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#9.90/40.01558/-105.31971",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -105.31971,
+      "lat": 40.01558
+    },
+    "transitLayers": 134,
+    "transitFeats": 130,
+    "names": [
+      {
+        "layer": "place-0",
+        "text": "Boulder",
+        "props": {
+          "class": "city",
+          "name": "Boulder",
+          "rank": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "29b51c307edd-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#9.90/39.56085/-104.80198",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -104.80198,
+      "lat": 39.56085
+    },
+    "transitLayers": 126,
+    "transitFeats": 700,
+    "names": [
+      {
+        "layer": "station-0",
+        "text": "RidgeGate Parkway",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 250,
+          "name": "RidgeGate Parkway",
+          "hub": false,
+          "end": true,
+          "lines": "E R",
+          "single": false,
+          "fat": false,
+          "angle": -7.767166384683529,
+          "markOffset": "0,0",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Sky Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 248,
+          "name": "Sky Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "E R",
+          "single": false,
+          "fat": false,
+          "angle": -8.105208589172788,
+          "markOffset": "0,0",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lincoln",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 121,
+          "name": "Lincoln",
+          "hub": false,
+          "end": true,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -5.305732552186492,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "County Line",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 119,
+          "name": "County Line",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -8.704331780213147,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Dry Creek",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 122,
+          "name": "Dry Creek",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -17.901455412053977,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Arapahoe at Village Center",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 2,
+          "name": "Arapahoe at Village Center",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -23.707043596216337,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Orchard",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 124,
+          "name": "Orchard",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -23.554012743127508,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Belleview",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 125,
+          "name": "Belleview",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -20.966912580569343,
+          "markOffset": "0.26,-0.01",
+          "mark": "station-bar-23-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Dayton",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 130,
+          "name": "Dayton",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.06,0.12",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Southmoor",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 43,
+          "name": "Southmoor",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -18.298818913639305,
+          "markOffset": "-2.62,0.22",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Nine Mile",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 32,
+          "name": "Nine Mile",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Yale",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 126,
+          "name": "Yale",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -30.20099797711107,
+          "markOffset": "2.1,0.01",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Iliff",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 233,
+          "name": "Iliff",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 127,
+          "name": "Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -50.970576162992394,
+          "markOffset": "2.1,0",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Florida",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 229,
+          "name": "Florida",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "2nd Ave / Abilene",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 230,
+          "name": "2nd Ave / Abilene",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "13th Avenue",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 231,
+          "name": "13th Avenue",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Fitzsimons",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 235,
+          "name": "Fitzsimons",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": false,
+          "fat": false,
+          "angle": -80.29823345416743,
+          "markOffset": "0,0",
+          "mark": "station-bar-10-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "40th / Airport - Gateway Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 7,
+          "name": "40th / Airport - Gateway Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Central Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 219,
+          "name": "Central Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "40th / Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 218,
+          "name": "40th / Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "61st / Pena",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 237,
+          "name": "61st / Pena",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Parker",
+        "props": {
+          "class": "city",
+          "name": "Parker",
+          "rank": 11
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "RidgeGate Parkway",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 250,
+          "name": "RidgeGate Parkway",
+          "hub": false,
+          "end": true,
+          "lines": "E R",
+          "minor": false,
+          "text": "RidgeGate\nParkway",
+          "anchor": "bottom-left",
+          "side": "bottom-left",
+          "offset": "0.6970767890095224,-2.097076789008993",
+          "justify": "left",
+          "nid": "2.0",
+          "sideWhy": "the side chosen across zooms (top-right) is not clear here; placed bottom-left",
+          "bx": "-11.4,-47.7,60.4,5.2",
+          "under": "|135|139|153|169|483|PD|E|R|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Lincoln",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 121,
+          "name": "Lincoln",
+          "hub": false,
+          "end": true,
+          "lines": "E R T",
+          "minor": false,
+          "text": "Lincoln",
+          "anchor": "right",
+          "side": "right",
+          "offset": "-1.2520436017948668,0",
+          "justify": "right",
+          "nid": "1.0",
+          "sideWhy": "the side chosen across zooms (bottom) is not clear here; placed right",
+          "bx": "-51.8,-6.2,5.2,21.6",
+          "under": "|0B|24|402L|",
+          "introduced": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "29b51c307edd-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#9.90/39.56085/-104.80198",
+    "zoom": 9.9,
+    "centre": {
+      "lng": -104.80198,
+      "lat": 39.56085
+    },
+    "transitLayers": 134,
+    "transitFeats": 721,
+    "names": [
+      {
+        "layer": "station-0",
+        "text": "RidgeGate Parkway",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 250,
+          "name": "RidgeGate Parkway",
+          "hub": false,
+          "end": true,
+          "lines": "E R",
+          "single": false,
+          "fat": false,
+          "angle": -7.767166384683529,
+          "markOffset": "0,0",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Sky Ridge",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 248,
+          "name": "Sky Ridge",
+          "hub": false,
+          "end": false,
+          "lines": "E R",
+          "single": false,
+          "fat": false,
+          "angle": -8.105208589172788,
+          "markOffset": "0,0",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Lincoln",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 121,
+          "name": "Lincoln",
+          "hub": false,
+          "end": true,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -5.305732552186492,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "County Line",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 119,
+          "name": "County Line",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -8.704331780213147,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Dry Creek",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 122,
+          "name": "Dry Creek",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -17.901455412053977,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Arapahoe at Village Center",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 2,
+          "name": "Arapahoe at Village Center",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -23.707043596216337,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Orchard",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 124,
+          "name": "Orchard",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -23.554012743127508,
+          "markOffset": "0,0",
+          "mark": "station-bar-25-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Belleview",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 125,
+          "name": "Belleview",
+          "hub": false,
+          "end": false,
+          "lines": "E R T",
+          "single": false,
+          "fat": false,
+          "angle": -20.966912580569343,
+          "markOffset": "0.26,-0.01",
+          "mark": "station-bar-23-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Dayton",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 130,
+          "name": "Dayton",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0.06,0.12",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Southmoor",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 43,
+          "name": "Southmoor",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -18.298818913639305,
+          "markOffset": "-2.62,0.22",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Nine Mile",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 32,
+          "name": "Nine Mile",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Yale",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 126,
+          "name": "Yale",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -30.20099797711107,
+          "markOffset": "2.1,0.01",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Iliff",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 233,
+          "name": "Iliff",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 127,
+          "name": "Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "E T",
+          "single": false,
+          "fat": false,
+          "angle": -50.970576162992394,
+          "markOffset": "2.1,0",
+          "mark": "station-bar-17-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Florida",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 229,
+          "name": "Florida",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "2nd Ave / Abilene",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 230,
+          "name": "2nd Ave / Abilene",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "13th Avenue",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 231,
+          "name": "13th Avenue",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Fitzsimons",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 235,
+          "name": "Fitzsimons",
+          "hub": false,
+          "end": false,
+          "lines": "R",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Peoria",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 220,
+          "name": "Peoria",
+          "hub": false,
+          "end": true,
+          "lines": "A R",
+          "single": false,
+          "fat": false,
+          "angle": -80.29823345416743,
+          "markOffset": "0,0",
+          "mark": "station-bar-10-9",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "40th / Airport - Gateway Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 7,
+          "name": "40th / Airport - Gateway Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "Central Park",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 219,
+          "name": "Central Park",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "40th / Colorado",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 218,
+          "name": "40th / Colorado",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "station-0",
+        "text": "61st / Pena",
+        "props": {
+          "kind": "station",
+          "shape": "bar",
+          "id": 237,
+          "name": "61st / Pena",
+          "hub": false,
+          "end": false,
+          "lines": "A",
+          "single": true,
+          "fat": false,
+          "angle": 0,
+          "markOffset": "0,0",
+          "mark": "station-bar-0-18",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "place-0",
+        "text": "Parker",
+        "props": {
+          "class": "city",
+          "name": "Parker",
+          "rank": 11
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "RidgeGate Parkway",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 250,
+          "name": "RidgeGate Parkway",
+          "hub": false,
+          "end": true,
+          "lines": "E R",
+          "minor": false,
+          "text": "RidgeGate\nParkway",
+          "anchor": "bottom-left",
+          "side": "bottom-left",
+          "offset": "0.6970767890095224,-2.097076789008993",
+          "justify": "left",
+          "nid": "2.0",
+          "sideWhy": "the side chosen across zooms (top-right) is not clear here; placed bottom-left",
+          "bx": "-11.4,-47.7,60.4,5.2",
+          "under": "|135|139|153|169|483|PD|E|R|",
+          "introduced": true
+        }
+      },
+      {
+        "layer": "name-0",
+        "text": "Lincoln",
+        "props": {
+          "kind": "station",
+          "shape": "name",
+          "id": 121,
+          "name": "Lincoln",
+          "hub": false,
+          "end": true,
+          "lines": "E R T",
+          "minor": false,
+          "text": "Lincoln",
+          "anchor": "right",
+          "side": "right",
+          "offset": "-1.2520436017948668,0",
+          "justify": "right",
+          "nid": "1.0",
+          "sideWhy": "the side chosen across zooms (bottom) is not clear here; placed right",
+          "bx": "-51.8,-6.2,5.2,21.6",
+          "under": "|0B|24|402L|",
+          "introduced": true
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,88 @@
+{
+  "zoom": 9.3583,
+  "centre": {
+    "lng": -105.01159,
+    "lat": 39.79534
+  },
+  "sheetsAll": "true",
+  "stationPx": {
+    "x": 182.3189238241475,
+    "y": 683.5057959727955
+  },
+  "letterLayers": [
+    "letter-0",
+    "letter-chip-0",
+    "letter-1",
+    "letter-chip-1",
+    "letter-1.5",
+    "letter-chip-1.5",
+    "letter-2",
+    "letter-chip-2",
+    "letter-2.5",
+    "letter-chip-2.5",
+    "letter-3",
+    "letter-chip-3",
+    "letter-3.5",
+    "letter-chip-3.5",
+    "stop-letter-4",
+    "pick-letter-4",
+    "letter-4",
+    "letter-chip-4"
+  ],
+  "hits": [
+    {
+      "layer": "letter-chip-0",
+      "props": {
+        "kind": "letter",
+        "small": true,
+        "route": "C",
+        "color": "#F79239",
+        "ink": "#10151d",
+        "railKind": "light",
+        "square": false,
+        "nid": "3.0",
+        "stationId": 64,
+        "under": "|116X|402L|",
+        "held": true,
+        "px": "0,0",
+        "em": "0,0.06",
+        "introduced": true
+      },
+      "geom": {
+        "type": "Point",
+        "coordinates": [
+          -105.02517700195312,
+          39.579761052399334
+        ]
+      }
+    }
+  ],
+  "near": [
+    {
+      "layer": "letter-chip-0",
+      "props": {
+        "kind": "letter",
+        "small": true,
+        "route": "C",
+        "color": "#F79239",
+        "ink": "#10151d",
+        "railKind": "light",
+        "square": false,
+        "nid": "3.0",
+        "stationId": 64,
+        "under": "|116X|402L|",
+        "held": true,
+        "px": "0,0",
+        "em": "0,0.06",
+        "introduced": true
+      },
+      "geom": {
+        "type": "Point",
+        "coordinates": [
+          -105.02517700195312,
+          39.579761052399334
+        ]
+      }
+    }
+  ]
+}

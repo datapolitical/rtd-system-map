@@ -90,6 +90,10 @@ export function withLandmarks(style, c, theme, deepestZoom) {
   };
   const bands = [...new Set(style.layers.map(bandOf).filter(Boolean))];
   for (const band of bands) {
+    // A band with no line layers is a fade-extended letter sub-band (#331): the
+    // drawing band it overlaps already carries a copy, and a copy here would sit
+    // before that band's lines in layer order.
+    if (!style.layers.some((l) => bandOf(l) === band && l.type === 'line')) continue;
     const [min, max] = band.split('|').map(Number);
     const copies = base.flatMap((copy) => {
       const lo = Math.max(copy.minzoom, min);

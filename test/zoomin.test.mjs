@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
-import { sheetStyle, SHEETS, HIGHEST } from '../public/js/sheets/style.js';
+import { sheetStyle, SHEETS, HIGHEST, fadesAtEdge } from '../public/js/sheets/style.js';
 import { withLandmarks, landmarkLayers, landmarkSource, directionLayer, DIRECTION_MARK } from '../public/js/sheets/zoomin.js';
 
 const C = { ground: '#000000' };
@@ -60,7 +60,11 @@ test('#581: a landmark copy in every drawing band, after that band\'s lines and 
   // Placed symbols collide (MapLibre places last layer first); overlap-forced, placement-ignored
   // symbols (stop letters, direction arrows) sit early in the deepest drawing by design and
   // never displace a landmark, so only placed symbols must follow the copy.
-  const placed = (l) => l.layout?.['text-ignore-placement'] !== true && l.layout?.['icon-ignore-placement'] !== true;
+  // Fading labels are exempt: their #331 crossfade extends their band half a zoom
+  // into the next drawing by design, so an earlier drawing's faded copy overlaps the
+  // next band's landmark copy while sitting before that band's lines in layer order;
+  // no single insertion point can be both after those lines and before the faded copy.
+  const placed = (l) => l.layout?.['text-ignore-placement'] !== true && l.layout?.['icon-ignore-placement'] !== true && !fadesAtEdge(l.id);
   for (const copy of copies) {
     const i = at(copy.id);
     for (const l of style.layers) {

@@ -14,10 +14,11 @@
 // every size and offset comes from SIZES and the page's own style constants.
 import { SIZES, toPx, toLonLat, busWide } from './sheets.mjs';
 import { textWidth } from '../glyphs.mjs';
-import { NUMBER_SIZE, ROW_HEIGHT, numberOffset, sample } from '../../public/js/sheets/style.js';
+import { NUMBER_SIZE, PLACE_MAJOR_RANK, ROW_HEIGHT, numberOffset, sample } from '../../public/js/sheets/style.js';
 
-/** Every kind of our own lettering on the sheets. The base map's names follow in #235. */
-export const KINDS = ['station-name', 'station-letter', 'line-letter', 'hall-label', 'route-list', 'hall-name', 'street-name'];
+/** Every kind of lettering the one plan audits: our own on the sheets, and the base
+ * map's place names folded in from the basenames plan (#331 stage 3). */
+export const KINDS = ['station-name', 'station-letter', 'line-letter', 'hall-label', 'route-list', 'hall-name', 'street-name', 'place-name'];
 
 /** The zoom whose pixels compare places across drawings. Sheet 2 draws at it. */
 export const REFERENCE_ZOOM = 12;
@@ -977,7 +978,75 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
 
 // --- the checks the plan makes possible ----------------------------------------
 
-const RANK = { 'station-name': 0, 'station-letter': 0, 'line-letter': 1, 'hall-label': 2, 'route-list': 3, 'hall-name': 4, 'street-name': 5 };
+const RANK = { 'station-name': 0, 'station-letter': 0, 'line-letter': 1, 'hall-label': 2, 'route-list': 3, 'hall-name': 4, 'street-name': 5, 'place-name': 6 };
+
+/**
+ * The basenames plan as lettering-plan labels (#331 stage 3, unification): one
+ * `place-name` label per planned name, a stop on every basenames frame from its
+ * first zoom to its last, at the ink centre its `side` gives it. The room is the
+ * same box `basenames.mjs` reserves (`nameBox`/`sideBox` there: the page's type,
+ * letter spacing and padding, a major city at its larger size), so the audits
+ * below hold a place name to the same ink, carry and side rules as every other
+ * kind — including against the sheet labels it shares a drawing with. Placement
+ * stays basenames' own; this only folds its record into the one plan's audits.
+ */
+const PLACE_FONT = 'Overpass Medium';
+const PLACE_SPACING = 0.22;
+const PLACE_PAD = 4;
+const SIDE_GAP = 6;
+export function placeLabels(basenames) {
+  const frames = basenames?.frames ?? [];
+  return (basenames?.names ?? []).flatMap((n) => {
+    const stops = frames.filter((f) => f.zoom >= n.from && f.zoom <= n.to).map((f) => {
+      const size = n.cls === 'city' && Number(n.rank) <= PLACE_MAJOR_RANK ? f.size + 2 : f.size;
+      const w = textWidth(n.text, PLACE_FONT, size, PLACE_SPACING) + 2 * PLACE_PAD;
+      const h = size * 1.12 + 2 * PLACE_PAD;
+      const side = n.side ?? 'center';
+      const east = side.includes('right') ? -(w / 2 + SIDE_GAP) : side.includes('left') ? w / 2 + SIDE_GAP : 0;
+      const north = side.includes('bottom') ? -(h / 2 + SIDE_GAP) : side.includes('top') ? h / 2 + SIDE_GAP : 0;
+      const [x, y] = toPx(n.at, f.zoom);
+      return {
+        zoom: f.zoom, at: toLonLat([x + east, y + north], f.zoom).map((v) => Math.round(v * 1e6) / 1e6),
+        side, text: n.text, angle: 0, size, room: [w, h],
+      };
+    });
+    if (!stops.length) return [];
+    // A place ends where its class band ends (#235): the closer drawings letter
+    // neighbourhoods, not cities and towns. That is a known end, not a fault.
+    const after = frames.find((f) => f.zoom > stops.at(-1).zoom);
+    const bandEnd = !!after?.classes && !after.classes.includes(n.cls);
+    return [{
+      id: n.id, kind: 'place-name', key: n.id, text: n.text, partOf: null,
+      from: stops[0].zoom, to: stops.at(-1).zoom, parent: null, bandEnd, stops,
+    }];
+  });
+}
+
+/** The lettering plan with the basenames plan's place names folded in (#331 stage 3).
+ * The basenames plan frames only the drawings its placement was checked on
+ * (8.75, 10, 12, 14, 16), while the lettering plan also carries the drawings
+ * between them; a place checked at one centre and side stands there on those
+ * too, so its stops are expanded to every drawing in its range, carrying the
+ * nearest framed stop's room (label room is in drawing pixels, which do not
+ * change with zoom). Without this the carry audit would (correctly) call every
+ * intermediate drawing a gap. */
+export function withPlaceLabels(plan, basenames) {
+  const places = placeLabels(basenames);
+  if (!places.length) return plan;
+  const zooms = plan.drawings.map((d) => d.zoom);
+  for (const label of places) {
+    const have = new Set(label.stops.map((s) => s.zoom));
+    for (const zoom of zooms) {
+      if (zoom < label.from || zoom > label.to || have.has(zoom)) continue;
+      const near = [...label.stops].reverse().find((s) => s.zoom < zoom) ?? label.stops[0];
+      label.stops.push({ ...near, zoom, room: [...near.room] });
+    }
+    label.stops.sort((a, b) => a.zoom - b.zoom);
+    label.from = label.stops[0].zoom;
+    label.to = label.stops.at(-1).zoom;
+  }
+  return { ...plan, labels: [...plan.labels, ...places].sort((a, b) => a.id.localeCompare(b.id)) };
+}
 
 /** The plan's own arithmetic: every stop has ink, stops run in zoom order, and a
  * label's first and last zooms are those of its first and last stop. */
@@ -1021,6 +1090,13 @@ export function overlapFaults(plan) {
   return faults;
 }
 
+/** The place-vs-sheet subset of `overlapFaults` (#235 stage 2 room accounting):
+ * place boxes are accounted in the same shared room as every sheet label, so
+ * these are faults like any other overlap — named here for the report only. */
+export function crossKindOverlaps(plan) {
+  return overlapFaults(plan).filter((f) => (f.aKind === 'place-name') !== (f.bKind === 'place-name'));
+}
+
 // A child counts only if it starts on the next drawing and records why it took over.
 function handoverParents(plan) {
   const nextZoom = new Map(plan.drawings.slice(1).map((d, i) => [plan.drawings[i].zoom, d.zoom]));
@@ -1052,7 +1128,8 @@ export function carryFaults(plan) {
       if (now.length < was.length) faults.push({ kind: 'shorter', id: l.id, zoom: s.zoom, was, now });
     });
     const lost = l.kind === 'street-name' && l.loss?.reason && l.loss.zoom === zooms[zooms.indexOf(l.to) + 1];
-    if (l.to < last && !handedOver.has(l.id) && !lost) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
+    const bandEnd = l.kind === 'place-name' && l.bandEnd;
+    if (l.to < last && !handedOver.has(l.id) && !lost && !bandEnd) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
   }
   return faults;
 }
@@ -1061,12 +1138,12 @@ export function carryFaults(plan) {
  * A label's side may change between drawings only with its own recorded reason.
  * A movement reason is not enough: the fault is the reader's landmark crossing the track
  * or the street, and it must name the side and why it could not stay there. Checked
- * for every side-bearing kind: station names, route lists and street names (#331).
+ * for every side-bearing kind: station names, route lists, street names and place names (#331).
  */
 export function sideFaults(plan) {
   const faults = [];
   for (const l of plan.labels) {
-    if (!['station-name', 'route-list', 'street-name', 'hall-label'].includes(l.kind)) continue;
+    if (!['station-name', 'route-list', 'street-name', 'hall-label', 'place-name'].includes(l.kind)) continue;
     for (let i = 1; i < l.stops.length; i++) {
       const [was, now] = [l.stops[i - 1], l.stops[i]];
       if (was.side && now.side && was.side !== now.side && !now.sideWhy)

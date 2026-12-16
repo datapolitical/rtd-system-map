@@ -1,0 +1,57 @@
+January 2027 rehearsal build, 2026-12-15 (#437)
+Command: RTD_DATA_OUT=qa/.scratch/437/jan-data RTD_GTFS_ZIP=<cached feed>
+  node --import ./qa/437-january-ready/fake-date.mjs scripts/build-data.mjs
+Clock faked to 2027-01-04T18:00Z (11:00 Denver, first January weekday).
+Everything else is live: RTD ArcGIS layers as of 2026-12-15 (December
+runboard geometry), the GTFS feed recorded in meta.json (SHA-256 matches),
+OSM structures. Full log: rehearsal-build.log. Build succeeded.
+
+January meta (qa/.scratch/437/jan-data/meta.json, not committed as data):
+  built 2027-01-04T18:00:00.000Z (the faked clock)
+  dates weekday 2027-01-04 (MT_3883+WK_3883), saturday 2027-01-09
+        (SA_3883), sunday 2027-01-10 (SU_3883)
+  counts: 120 routes (Dec 119), 7563 stops (7579), 9 rail, 67 stations
+        served (67), 77 stations. No Rule-3 count check tripped.
+  tiers: frequent 30 (27), every30 42 (43), hourly 42 (45), limited 5 (6),
+        peak 20 (21), none 5 (4), infrequent 14 (13)
+  rail drawn from GTFS shapes: A, B, C, E, G, N, R, W (T has no January
+        trips, so nothing to draw its shape from)
+  T: tier none, wk null, 0 trips (Dec: frequent, 15 min, 121 trips).
+        Its ArcGIS geometry still draws at tier none (21 features).
+  ART: tier none, 0 trips (Dec: every30, 70 trips). Build log warns
+        "bus routes mostly not on their GTFS shapes: ART 100%".
+  D: still positioningOnly (Dec: 5 weekday trips; Jan: 0).
+  AB: family splits as AB1 (every30, wk 29 stretch) + AB2 (hourly, 60).
+        AB3 has trips only on the December Saturday service (9 trips), so
+        in January it is a GTFS route not on the map. Directory gains
+        AB1/AB2 entries (Dec had one AB entry, wk 41).
+  131: still a GTFS route not on RTD's map. It has January trips only
+        (63 weekday), but RTD's December ArcGIS runboard layer carries no
+        131 line, and the build draws the map's routes joined to GTFS.
+        It appears automatically only when RTD flips its Current_Runboard
+        layers, which the hourly watcher also checks (layer edit dates).
+  Stations: same 10 unserved, 67 served. Every T station is also served
+        by C, E or R, so no station goes unserved when T ends.
+  HOP (extra feed): status current on the faked 2027-01-04 (window
+        2026-12-14..2027-01-14).
+  scheduleDue(January meta, January departures index) = null on
+        2027-01-03 and 2027-01-20: a January rebuild silences the watcher.
+
+What the real 2027-01-03 rebuild adds beyond this rehearsal: RTD's
+January ArcGIS layers (route 131's line, T's removal from the runboard,
+any moved stops). Until that flip, the watcher still alerts on 2027-01-03
+via scheduleDue, and again if the layers change afterwards (different
+change hash). Runbook note: after the January rebuild, check
+meta.unmatched.gtfsRoutesNotOnMap; a January-only GTFS route there means
+RTD's map layers have not flipped yet -- rebuild again when they do.
+
+Addendum (same day, after the first captures): the rehearsal pixels
+(jan-*.png) showed a defect -- with RTD's December layer still listing
+T, the January drawing carried T at full strength with T letters on the
+default weekday view, although its tier is `none`. Rail lines carried
+running flags only for evening/Saturday/Sunday, never weekday. Fixed by
+measuring `runs_wk` in the build and carrying `rw` to the drawings and
+style, like the other times (test/other-times.test.mjs, fails without
+the fix). A second rehearsal build (rehearsal-build2.log) and captures
+(jan2-*.png) show T faded with no T letter in light and dark, E
+unchanged; downtown captures are byte-identical to the first rehearsal.

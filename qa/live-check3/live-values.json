@@ -1,0 +1,601 @@
+{
+ "fetched_at_utc": "2026-12-15T15:18:12.903405Z",
+ "base": "https://map.chrisfnicholson.com",
+ "job": 1319,
+ "branch_worktree": "mac/live-check3",
+ "deploy_manifest": {
+  "status": 200,
+  "bytes": 180,
+  "etag": "\"c4480aae6c0dbe278dd661334ae268eb\"",
+  "data": {
+   "commit": "a0bbd35522dc2dec271af7ddedd80aa1d791f389",
+   "branch": "main",
+   "dirty": true,
+   "built": "2026-12-15T13:56:38.111Z",
+   "deployed": "2026-12-15T14:18:52.277795Z"
+  }
+ },
+ "index_slash": {
+  "status": 200,
+  "bytes": 96747,
+  "sha256": "9cd922cc5a0cc107ffedb535792cec1c940c09411b778553f06377152b04c066",
+  "etag": null,
+  "content_encoding": null,
+  "stamps": {
+   "data-view": {
+    "raw_len": 31,
+    "decoded_len": 31,
+    "decoded": "10.25/39.74593199/-105.00177700"
+   },
+   "data-drawing": {
+    "raw_len": 64,
+    "decoded_len": 64,
+    "decoded": "4ec0c242a25300df60058d5ae42c6decd830b68872f4804a0c57a88f1762f0af"
+   },
+   "data-ground": {
+    "raw_len": 18,
+    "decoded_len": 18,
+    "decoded": "20261122_124456_pt"
+   },
+   "data-early": {
+    "raw_len": 46,
+    "decoded_len": 26,
+    "decoded": "{\"ground\":10,\"sheet-1\":10}",
+    "parsed_type": "dict",
+    "count": 2,
+    "parsed": {
+     "ground": 10,
+     "sheet-1": 10
+    }
+   },
+   "data-archives": {
+    "raw_len": 4798,
+    "decoded_len": 2798,
+    "decoded": "[{\"file\":\"ground-overview-5bf22d7553b4.pmtiles\",\"family\":\"ground\",\"band\":\"overview\",\"minZoom\":8,\"maxZoom\":11},{\"file\":\"ground-mid-9c255b0c843c.pmtiles\",\"family\":\"ground\",\"band\":\"mid\",\"minZoom\":12,\"maxZoom\":13},{\"file\":\"ground-street-nw-0b0de4cf58ab.pmtiles\",\"family\":\"ground\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14,\"refZoom\":14,\"bounds\":[3373,6172,3414,6211]},{\"file\":\"ground-street-sw-3de5bb453f04.pmtiles\",\"family\":\"ground\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14,\"refZoom\":14,\"bounds\":[3373,6211,3414,6253]},{\"file\":\"ground-street-ne-6287f4c17792.pmtiles\",\"family\":\"ground\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14,\"refZoom\":14,\"bounds\":[3414,6172,3443,6220]},{\"file\":\"ground-street-se-092086413965.pmtiles\",\"family\":\"ground\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14,\"refZoom\":14,\"bounds\":[3414,6220,3443,6253]},{\"file\":\"routes-0-overview-853f56decac6.pmtiles\",\"family\":\"routes-0\",\"band\":\"overview\",\"minZoom\":0,\"maxZoom\":9},{\"file\":\"routes-1-overview-17b52678d581.pmtiles\",\"family\":\"routes-1\",\"band\":\"overview\",\"minZoom\":9,\"maxZoom\":10},{\"file\":\"routes-1.5-overview-3cb7f0133593.pmtiles\",\"family\":\"routes-1.5\",\"band\":\"overview\",\"minZoom\":10,\"maxZoom\":11},{\"file\":\"routes-2-overview-6247899910f3.pmtiles\",\"family\":\"routes-2\",\"band\":\"overview\",\"minZoom\":11,\"maxZoom\":11},{\"file\":\"routes-2-mid-b12e07e53e6f.pmtiles\",\"family\":\"routes-2\",\"band\":\"mid\",\"minZoom\":12,\"maxZoom\":12},{\"file\":\"routes-2.5-mid-d7909a2ef0c1.pmtiles\",\"family\":\"routes-2.5\",\"band\":\"mid\",\"minZoom\":12,\"maxZoom\":12},{\"file\":\"routes-3-mid-3feffc96b41e.pmtiles\",\"family\":\"routes-3\",\"band\":\"mid\",\"minZoom\":13,\"maxZoom\":13},{\"file\":\"routes-3.5-street-2f1e959860ee.pmtiles\",\"family\":\"routes-3.5\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14},{\"file\":\"routes-4-street-ce0ca56dd996.pmtiles\",\"family\":\"routes-4\",\"band\":\"street\",\"minZoom\":15,\"maxZoom\":15},{\"file\":\"sheet-0-overview-8b3bfbec9344.pmtiles\",\"family\":\"sheet-0\",\"band\":\"overview\",\"minZoom\":0,\"maxZoom\":9},{\"file\":\"sheet-1-overview-a0cab914173f.pmtiles\",\"family\":\"sheet-1\",\"band\":\"overview\",\"minZoom\":9,\"maxZoom\":10},{\"file\":\"sheet-1.5-overview-992915d00a84.pmtiles\",\"family\":\"sheet-1.5\",\"band\":\"overview\",\"minZoom\":10,\"maxZoom\":11},{\"file\":\"sheet-2-overview-6ed6c07fc26e.pmtiles\",\"family\":\"sheet-2\",\"band\":\"overview\",\"minZoom\":11,\"maxZoom\":11},{\"file\":\"sheet-2-mid-6efc27bbcbc8.pmtiles\",\"family\":\"sheet-2\",\"band\":\"mid\",\"minZoom\":12,\"maxZoom\":12},{\"file\":\"sheet-2.5-mid-688c184a2f34.pmtiles\",\"family\":\"sheet-2.5\",\"band\":\"mid\",\"minZoom\":12,\"maxZoom\":12},{\"file\":\"sheet-3-mid-6c1d8fa2928c.pmtiles\",\"family\":\"sheet-3\",\"band\":\"mid\",\"minZoom\":13,\"maxZoom\":13},{\"file\":\"sheet-3.5-street-50420c9c8cc5.pmtiles\",\"family\":\"sheet-3.5\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14},{\"file\":\"sheet-4-street-0ca02d3185e1.pmtiles\",\"family\":\"sheet-4\",\"band\":\"street\",\"minZoom\":15,\"maxZoom\":15}]",
+    "parsed_type": "list",
+    "count": 24,
+    "parsed": [
+     {
+      "file": "ground-overview-5bf22d7553b4.pmtiles",
+      "family": "ground",
+      "band": "overview",
+      "minZoom": 8,
+      "maxZoom": 11
+     },
+     {
+      "file": "ground-mid-9c255b0c843c.pmtiles",
+      "family": "ground",
+      "band": "mid",
+      "minZoom": 12,
+      "maxZoom": 13
+     },
+     {
+      "file": "ground-street-nw-0b0de4cf58ab.pmtiles",
+      "family": "ground",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14,
+      "refZoom": 14,
+      "bounds": [
+       3373,
+       6172,
+       3414,
+       6211
+      ]
+     },
+     {
+      "file": "ground-street-sw-3de5bb453f04.pmtiles",
+      "family": "ground",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14,
+      "refZoom": 14,
+      "bounds": [
+       3373,
+       6211,
+       3414,
+       6253
+      ]
+     },
+     {
+      "file": "ground-street-ne-6287f4c17792.pmtiles",
+      "family": "ground",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14,
+      "refZoom": 14,
+      "bounds": [
+       3414,
+       6172,
+       3443,
+       6220
+      ]
+     },
+     {
+      "file": "ground-street-se-092086413965.pmtiles",
+      "family": "ground",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14,
+      "refZoom": 14,
+      "bounds": [
+       3414,
+       6220,
+       3443,
+       6253
+      ]
+     },
+     {
+      "file": "routes-0-overview-853f56decac6.pmtiles",
+      "family": "routes-0",
+      "band": "overview",
+      "minZoom": 0,
+      "maxZoom": 9
+     },
+     {
+      "file": "routes-1-overview-17b52678d581.pmtiles",
+      "family": "routes-1",
+      "band": "overview",
+      "minZoom": 9,
+      "maxZoom": 10
+     },
+     {
+      "file": "routes-1.5-overview-3cb7f0133593.pmtiles",
+      "family": "routes-1.5",
+      "band": "overview",
+      "minZoom": 10,
+      "maxZoom": 11
+     },
+     {
+      "file": "routes-2-overview-6247899910f3.pmtiles",
+      "family": "routes-2",
+      "band": "overview",
+      "minZoom": 11,
+      "maxZoom": 11
+     },
+     {
+      "file": "routes-2-mid-b12e07e53e6f.pmtiles",
+      "family": "routes-2",
+      "band": "mid",
+      "minZoom": 12,
+      "maxZoom": 12
+     },
+     {
+      "file": "routes-2.5-mid-d7909a2ef0c1.pmtiles",
+      "family": "routes-2.5",
+      "band": "mid",
+      "minZoom": 12,
+      "maxZoom": 12
+     },
+     {
+      "file": "routes-3-mid-3feffc96b41e.pmtiles",
+      "family": "routes-3",
+      "band": "mid",
+      "minZoom": 13,
+      "maxZoom": 13
+     },
+     {
+      "file": "routes-3.5-street-2f1e959860ee.pmtiles",
+      "family": "routes-3.5",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14
+     },
+     {
+      "file": "routes-4-street-ce0ca56dd996.pmtiles",
+      "family": "routes-4",
+      "band": "street",
+      "minZoom": 15,
+      "maxZoom": 15
+     },
+     {
+      "file": "sheet-0-overview-8b3bfbec9344.pmtiles",
+      "family": "sheet-0",
+      "band": "overview",
+      "minZoom": 0,
+      "maxZoom": 9
+     },
+     {
+      "file": "sheet-1-overview-a0cab914173f.pmtiles",
+      "family": "sheet-1",
+      "band": "overview",
+      "minZoom": 9,
+      "maxZoom": 10
+     },
+     {
+      "file": "sheet-1.5-overview-992915d00a84.pmtiles",
+      "family": "sheet-1.5",
+      "band": "overview",
+      "minZoom": 10,
+      "maxZoom": 11
+     },
+     {
+      "file": "sheet-2-overview-6ed6c07fc26e.pmtiles",
+      "family": "sheet-2",
+      "band": "overview",
+      "minZoom": 11,
+      "maxZoom": 11
+     },
+     {
+      "file": "sheet-2-mid-6efc27bbcbc8.pmtiles",
+      "family": "sheet-2",
+      "band": "mid",
+      "minZoom": 12,
+      "maxZoom": 12
+     },
+     {
+      "file": "sheet-2.5-mid-688c184a2f34.pmtiles",
+      "family": "sheet-2.5",
+      "band": "mid",
+      "minZoom": 12,
+      "maxZoom": 12
+     },
+     {
+      "file": "sheet-3-mid-6c1d8fa2928c.pmtiles",
+      "family": "sheet-3",
+      "band": "mid",
+      "minZoom": 13,
+      "maxZoom": 13
+     },
+     {
+      "file": "sheet-3.5-street-50420c9c8cc5.pmtiles",
+      "family": "sheet-3.5",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14
+     },
+     {
+      "file": "sheet-4-street-0ca02d3185e1.pmtiles",
+      "family": "sheet-4",
+      "band": "street",
+      "minZoom": 15,
+      "maxZoom": 15
+     }
+    ]
+   },
+   "data-ranges": {
+    "raw_len": 2641,
+    "decoded_len": 2161,
+    "decoded": "{\"/tiles/ground/10/212/387.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1299017,1309926,2],\"/tiles/ground/10/212/388.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1213304,1226004,2],\"/tiles/ground/10/212/389.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1252812,1258717,2],\"/tiles/ground/10/213/387.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1285058,1299016,2],\"/tiles/ground/10/213/388.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1226005,1242559,2],\"/tiles/ground/10/213/389.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1242560,1252811,2],\"/tiles/ground/10/211/387.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1173653,1180973,2],\"/tiles/ground/10/211/388.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1207628,1213303,2],\"/tiles/ground/10/211/389.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1192565,1196250,2],\"/tiles/ground/10/214/387.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1282322,1285057,2],\"/tiles/ground/10/214/388.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1268549,1272167,2],\"/tiles/ground/10/214/389.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1266318,1268548,2],\"/tiles/sheet-1/10/212/387.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",351248,366640,2],\"/tiles/sheet-1/10/212/388.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",177789,207423,2],\"/tiles/sheet-1/10/212/389.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",278795,296578,2],\"/tiles/sheet-1/10/213/387.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",332667,351247,2],\"/tiles/sheet-1/10/213/388.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",207424,250736,2],\"/tiles/sheet-1/10/213/389.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",250737,278794,2],\"/tiles/sheet-1/10/211/387.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",175603,176134,2],\"/tiles/sheet-1/10/211/388.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",176979,177788,2],\"/tiles/sheet-1/10/211/389.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",176453,176978,2],\"/tiles/sheet-1/10/214/387.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",327734,332666,2],\"/tiles/sheet-1/10/214/388.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",310541,327733,2],\"/tiles/sheet-1/10/214/389.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",297335,310540,2]}",
+    "parsed_type": "dict",
+    "count": 24,
+    "by_family": {
+     "ground": 12,
+     "sheet-1": 12
+    },
+    "sheet1_count": 12,
+    "sheet1_keys": [
+     "/tiles/sheet-1/10/211/387.pbf",
+     "/tiles/sheet-1/10/211/388.pbf",
+     "/tiles/sheet-1/10/211/389.pbf",
+     "/tiles/sheet-1/10/212/387.pbf",
+     "/tiles/sheet-1/10/212/388.pbf",
+     "/tiles/sheet-1/10/212/389.pbf",
+     "/tiles/sheet-1/10/213/387.pbf",
+     "/tiles/sheet-1/10/213/388.pbf",
+     "/tiles/sheet-1/10/213/389.pbf",
+     "/tiles/sheet-1/10/214/387.pbf",
+     "/tiles/sheet-1/10/214/388.pbf",
+     "/tiles/sheet-1/10/214/389.pbf"
+    ],
+    "parsed": null
+   }
+  }
+ },
+ "index_html": {
+  "status": 200,
+  "bytes": 96747,
+  "sha256": "9cd922cc5a0cc107ffedb535792cec1c940c09411b778553f06377152b04c066",
+  "etag": null,
+  "content_encoding": null,
+  "stamps": {
+   "data-view": {
+    "raw_len": 31,
+    "decoded_len": 31,
+    "decoded": "10.25/39.74593199/-105.00177700"
+   },
+   "data-drawing": {
+    "raw_len": 64,
+    "decoded_len": 64,
+    "decoded": "4ec0c242a25300df60058d5ae42c6decd830b68872f4804a0c57a88f1762f0af"
+   },
+   "data-ground": {
+    "raw_len": 18,
+    "decoded_len": 18,
+    "decoded": "20261122_124456_pt"
+   },
+   "data-early": {
+    "raw_len": 46,
+    "decoded_len": 26,
+    "decoded": "{\"ground\":10,\"sheet-1\":10}",
+    "parsed_type": "dict",
+    "count": 2,
+    "parsed": {
+     "ground": 10,
+     "sheet-1": 10
+    }
+   },
+   "data-archives": {
+    "raw_len": 4798,
+    "decoded_len": 2798,
+    "decoded": "[{\"file\":\"ground-overview-5bf22d7553b4.pmtiles\",\"family\":\"ground\",\"band\":\"overview\",\"minZoom\":8,\"maxZoom\":11},{\"file\":\"ground-mid-9c255b0c843c.pmtiles\",\"family\":\"ground\",\"band\":\"mid\",\"minZoom\":12,\"maxZoom\":13},{\"file\":\"ground-street-nw-0b0de4cf58ab.pmtiles\",\"family\":\"ground\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14,\"refZoom\":14,\"bounds\":[3373,6172,3414,6211]},{\"file\":\"ground-street-sw-3de5bb453f04.pmtiles\",\"family\":\"ground\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14,\"refZoom\":14,\"bounds\":[3373,6211,3414,6253]},{\"file\":\"ground-street-ne-6287f4c17792.pmtiles\",\"family\":\"ground\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14,\"refZoom\":14,\"bounds\":[3414,6172,3443,6220]},{\"file\":\"ground-street-se-092086413965.pmtiles\",\"family\":\"ground\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14,\"refZoom\":14,\"bounds\":[3414,6220,3443,6253]},{\"file\":\"routes-0-overview-853f56decac6.pmtiles\",\"family\":\"routes-0\",\"band\":\"overview\",\"minZoom\":0,\"maxZoom\":9},{\"file\":\"routes-1-overview-17b52678d581.pmtiles\",\"family\":\"routes-1\",\"band\":\"overview\",\"minZoom\":9,\"maxZoom\":10},{\"file\":\"routes-1.5-overview-3cb7f0133593.pmtiles\",\"family\":\"routes-1.5\",\"band\":\"overview\",\"minZoom\":10,\"maxZoom\":11},{\"file\":\"routes-2-overview-6247899910f3.pmtiles\",\"family\":\"routes-2\",\"band\":\"overview\",\"minZoom\":11,\"maxZoom\":11},{\"file\":\"routes-2-mid-b12e07e53e6f.pmtiles\",\"family\":\"routes-2\",\"band\":\"mid\",\"minZoom\":12,\"maxZoom\":12},{\"file\":\"routes-2.5-mid-d7909a2ef0c1.pmtiles\",\"family\":\"routes-2.5\",\"band\":\"mid\",\"minZoom\":12,\"maxZoom\":12},{\"file\":\"routes-3-mid-3feffc96b41e.pmtiles\",\"family\":\"routes-3\",\"band\":\"mid\",\"minZoom\":13,\"maxZoom\":13},{\"file\":\"routes-3.5-street-2f1e959860ee.pmtiles\",\"family\":\"routes-3.5\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14},{\"file\":\"routes-4-street-ce0ca56dd996.pmtiles\",\"family\":\"routes-4\",\"band\":\"street\",\"minZoom\":15,\"maxZoom\":15},{\"file\":\"sheet-0-overview-8b3bfbec9344.pmtiles\",\"family\":\"sheet-0\",\"band\":\"overview\",\"minZoom\":0,\"maxZoom\":9},{\"file\":\"sheet-1-overview-a0cab914173f.pmtiles\",\"family\":\"sheet-1\",\"band\":\"overview\",\"minZoom\":9,\"maxZoom\":10},{\"file\":\"sheet-1.5-overview-992915d00a84.pmtiles\",\"family\":\"sheet-1.5\",\"band\":\"overview\",\"minZoom\":10,\"maxZoom\":11},{\"file\":\"sheet-2-overview-6ed6c07fc26e.pmtiles\",\"family\":\"sheet-2\",\"band\":\"overview\",\"minZoom\":11,\"maxZoom\":11},{\"file\":\"sheet-2-mid-6efc27bbcbc8.pmtiles\",\"family\":\"sheet-2\",\"band\":\"mid\",\"minZoom\":12,\"maxZoom\":12},{\"file\":\"sheet-2.5-mid-688c184a2f34.pmtiles\",\"family\":\"sheet-2.5\",\"band\":\"mid\",\"minZoom\":12,\"maxZoom\":12},{\"file\":\"sheet-3-mid-6c1d8fa2928c.pmtiles\",\"family\":\"sheet-3\",\"band\":\"mid\",\"minZoom\":13,\"maxZoom\":13},{\"file\":\"sheet-3.5-street-50420c9c8cc5.pmtiles\",\"family\":\"sheet-3.5\",\"band\":\"street\",\"minZoom\":14,\"maxZoom\":14},{\"file\":\"sheet-4-street-0ca02d3185e1.pmtiles\",\"family\":\"sheet-4\",\"band\":\"street\",\"minZoom\":15,\"maxZoom\":15}]",
+    "parsed_type": "list",
+    "count": 24,
+    "parsed": [
+     {
+      "file": "ground-overview-5bf22d7553b4.pmtiles",
+      "family": "ground",
+      "band": "overview",
+      "minZoom": 8,
+      "maxZoom": 11
+     },
+     {
+      "file": "ground-mid-9c255b0c843c.pmtiles",
+      "family": "ground",
+      "band": "mid",
+      "minZoom": 12,
+      "maxZoom": 13
+     },
+     {
+      "file": "ground-street-nw-0b0de4cf58ab.pmtiles",
+      "family": "ground",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14,
+      "refZoom": 14,
+      "bounds": [
+       3373,
+       6172,
+       3414,
+       6211
+      ]
+     },
+     {
+      "file": "ground-street-sw-3de5bb453f04.pmtiles",
+      "family": "ground",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14,
+      "refZoom": 14,
+      "bounds": [
+       3373,
+       6211,
+       3414,
+       6253
+      ]
+     },
+     {
+      "file": "ground-street-ne-6287f4c17792.pmtiles",
+      "family": "ground",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14,
+      "refZoom": 14,
+      "bounds": [
+       3414,
+       6172,
+       3443,
+       6220
+      ]
+     },
+     {
+      "file": "ground-street-se-092086413965.pmtiles",
+      "family": "ground",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14,
+      "refZoom": 14,
+      "bounds": [
+       3414,
+       6220,
+       3443,
+       6253
+      ]
+     },
+     {
+      "file": "routes-0-overview-853f56decac6.pmtiles",
+      "family": "routes-0",
+      "band": "overview",
+      "minZoom": 0,
+      "maxZoom": 9
+     },
+     {
+      "file": "routes-1-overview-17b52678d581.pmtiles",
+      "family": "routes-1",
+      "band": "overview",
+      "minZoom": 9,
+      "maxZoom": 10
+     },
+     {
+      "file": "routes-1.5-overview-3cb7f0133593.pmtiles",
+      "family": "routes-1.5",
+      "band": "overview",
+      "minZoom": 10,
+      "maxZoom": 11
+     },
+     {
+      "file": "routes-2-overview-6247899910f3.pmtiles",
+      "family": "routes-2",
+      "band": "overview",
+      "minZoom": 11,
+      "maxZoom": 11
+     },
+     {
+      "file": "routes-2-mid-b12e07e53e6f.pmtiles",
+      "family": "routes-2",
+      "band": "mid",
+      "minZoom": 12,
+      "maxZoom": 12
+     },
+     {
+      "file": "routes-2.5-mid-d7909a2ef0c1.pmtiles",
+      "family": "routes-2.5",
+      "band": "mid",
+      "minZoom": 12,
+      "maxZoom": 12
+     },
+     {
+      "file": "routes-3-mid-3feffc96b41e.pmtiles",
+      "family": "routes-3",
+      "band": "mid",
+      "minZoom": 13,
+      "maxZoom": 13
+     },
+     {
+      "file": "routes-3.5-street-2f1e959860ee.pmtiles",
+      "family": "routes-3.5",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14
+     },
+     {
+      "file": "routes-4-street-ce0ca56dd996.pmtiles",
+      "family": "routes-4",
+      "band": "street",
+      "minZoom": 15,
+      "maxZoom": 15
+     },
+     {
+      "file": "sheet-0-overview-8b3bfbec9344.pmtiles",
+      "family": "sheet-0",
+      "band": "overview",
+      "minZoom": 0,
+      "maxZoom": 9
+     },
+     {
+      "file": "sheet-1-overview-a0cab914173f.pmtiles",
+      "family": "sheet-1",
+      "band": "overview",
+      "minZoom": 9,
+      "maxZoom": 10
+     },
+     {
+      "file": "sheet-1.5-overview-992915d00a84.pmtiles",
+      "family": "sheet-1.5",
+      "band": "overview",
+      "minZoom": 10,
+      "maxZoom": 11
+     },
+     {
+      "file": "sheet-2-overview-6ed6c07fc26e.pmtiles",
+      "family": "sheet-2",
+      "band": "overview",
+      "minZoom": 11,
+      "maxZoom": 11
+     },
+     {
+      "file": "sheet-2-mid-6efc27bbcbc8.pmtiles",
+      "family": "sheet-2",
+      "band": "mid",
+      "minZoom": 12,
+      "maxZoom": 12
+     },
+     {
+      "file": "sheet-2.5-mid-688c184a2f34.pmtiles",
+      "family": "sheet-2.5",
+      "band": "mid",
+      "minZoom": 12,
+      "maxZoom": 12
+     },
+     {
+      "file": "sheet-3-mid-6c1d8fa2928c.pmtiles",
+      "family": "sheet-3",
+      "band": "mid",
+      "minZoom": 13,
+      "maxZoom": 13
+     },
+     {
+      "file": "sheet-3.5-street-50420c9c8cc5.pmtiles",
+      "family": "sheet-3.5",
+      "band": "street",
+      "minZoom": 14,
+      "maxZoom": 14
+     },
+     {
+      "file": "sheet-4-street-0ca02d3185e1.pmtiles",
+      "family": "sheet-4",
+      "band": "street",
+      "minZoom": 15,
+      "maxZoom": 15
+     }
+    ]
+   },
+   "data-ranges": {
+    "raw_len": 2641,
+    "decoded_len": 2161,
+    "decoded": "{\"/tiles/ground/10/212/387.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1299017,1309926,2],\"/tiles/ground/10/212/388.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1213304,1226004,2],\"/tiles/ground/10/212/389.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1252812,1258717,2],\"/tiles/ground/10/213/387.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1285058,1299016,2],\"/tiles/ground/10/213/388.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1226005,1242559,2],\"/tiles/ground/10/213/389.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1242560,1252811,2],\"/tiles/ground/10/211/387.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1173653,1180973,2],\"/tiles/ground/10/211/388.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1207628,1213303,2],\"/tiles/ground/10/211/389.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1192565,1196250,2],\"/tiles/ground/10/214/387.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1282322,1285057,2],\"/tiles/ground/10/214/388.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1268549,1272167,2],\"/tiles/ground/10/214/389.pbf\":[\"ground-overview-5bf22d7553b4.pmtiles\",1266318,1268548,2],\"/tiles/sheet-1/10/212/387.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",351248,366640,2],\"/tiles/sheet-1/10/212/388.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",177789,207423,2],\"/tiles/sheet-1/10/212/389.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",278795,296578,2],\"/tiles/sheet-1/10/213/387.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",332667,351247,2],\"/tiles/sheet-1/10/213/388.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",207424,250736,2],\"/tiles/sheet-1/10/213/389.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",250737,278794,2],\"/tiles/sheet-1/10/211/387.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",175603,176134,2],\"/tiles/sheet-1/10/211/388.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",176979,177788,2],\"/tiles/sheet-1/10/211/389.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",176453,176978,2],\"/tiles/sheet-1/10/214/387.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",327734,332666,2],\"/tiles/sheet-1/10/214/388.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",310541,327733,2],\"/tiles/sheet-1/10/214/389.pbf\":[\"sheet-1-overview-a0cab914173f.pmtiles\",297335,310540,2]}",
+    "parsed_type": "dict",
+    "count": 24,
+    "by_family": {
+     "ground": 12,
+     "sheet-1": 12
+    },
+    "sheet1_count": 12,
+    "sheet1_keys": [
+     "/tiles/sheet-1/10/211/387.pbf",
+     "/tiles/sheet-1/10/211/388.pbf",
+     "/tiles/sheet-1/10/211/389.pbf",
+     "/tiles/sheet-1/10/212/387.pbf",
+     "/tiles/sheet-1/10/212/388.pbf",
+     "/tiles/sheet-1/10/212/389.pbf",
+     "/tiles/sheet-1/10/213/387.pbf",
+     "/tiles/sheet-1/10/213/388.pbf",
+     "/tiles/sheet-1/10/213/389.pbf",
+     "/tiles/sheet-1/10/214/387.pbf",
+     "/tiles/sheet-1/10/214/388.pbf",
+     "/tiles/sheet-1/10/214/389.pbf"
+    ],
+    "parsed": null
+   }
+  }
+ },
+ "vendor_br_asset": {
+  "url_path": "/vendor/maplibre-gl.mjs.br",
+  "status": 200,
+  "bytes": 245431,
+  "sha256": "76fe8331f0c0922717f13c4ec6e1c7c0163abe7dbbba67f271c8f816156d040a",
+  "content_encoding": null,
+  "content_length": "245431",
+  "etag": "\"3bf4ba2190e40c25d3248ddc4b996dbd\"",
+  "cf_cache_status": "REVALIDATED",
+  "cache_control": "public, max-age=0, must-revalidate",
+  "vary": null
+ },
+ "vendor_mjs_br_cachebusted": {
+  "url_path": "/vendor/maplibre-gl.mjs?cb=live-check-1319",
+  "status": 200,
+  "bytes": 245431,
+  "sha256": "76fe8331f0c0922717f13c4ec6e1c7c0163abe7dbbba67f271c8f816156d040a",
+  "content_encoding": "br",
+  "content_length": "245431",
+  "etag": "\"3bf4ba2190e40c25d3248ddc4b996dbd\"",
+  "cf_cache_status": "MISS",
+  "cache_control": "public, max-age=0, must-revalidate, no-transform",
+  "vary": "Accept-Encoding"
+ },
+ "vendor_mjs_br_plain_url": {
+  "url_path": "/vendor/maplibre-gl.mjs",
+  "status": 200,
+  "bytes": 1106041,
+  "sha256": "01590c9875ea5bb0e8cdc534479f607f7d1695ca5debbccaf730edf5fa5f39e5",
+  "content_encoding": null,
+  "content_length": null,
+  "etag": "\"3bf4ba2190e40c25d3248ddc4b996dbd\"",
+  "cf_cache_status": "REVALIDATED",
+  "cache_control": "public, max-age=0, must-revalidate, no-transform",
+  "vary": "Accept-Encoding"
+ },
+ "vendor_mjs_identity": {
+  "url_path": "/vendor/maplibre-gl.mjs",
+  "status": 200,
+  "bytes": 1106041,
+  "sha256": "01590c9875ea5bb0e8cdc534479f607f7d1695ca5debbccaf730edf5fa5f39e5",
+  "content_encoding": null,
+  "content_length": null,
+  "etag": "W/\"3bf4ba2190e40c25d3248ddc4b996dbd\"",
+  "cf_cache_status": "REVALIDATED",
+  "cache_control": "public, max-age=0, must-revalidate, no-transform",
+  "vary": "Accept-Encoding"
+ },
+ "index_identical": true
+}

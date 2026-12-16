@@ -10,8 +10,9 @@
 // see the brotli note in scripts/vendor.mjs. Pages compresses too, but at its own
 // setting; the q11 body here is 61 KB smaller, and on Fast 4G that is ~300 ms of
 // the wait before rtd:main (rtd:main lands ~50 ms after this file finishes).
-// Any other request, or one that does not accept brotli, goes through
-// context.next() exactly as before.
+// A client that does not accept brotli gets the identity body from the same
+// middleware, with the original weak ETag (see the identity branch below):
+// leaving it to fall through let the edge serve it the variant tag.
 
 const CANONICAL_HOST = 'map.chrisfnicholson.com';
 const BARE_PAGES_HOST = 'rtd-system-map.pages.dev';
@@ -23,8 +24,57 @@ const BARE_PAGES_HOST = 'rtd-system-map.pages.dev';
 const PRECOMPRESSED = '/vendor/maplibre-gl.mjs';
 const PRECOMPRESSED_BR = '/vendor/maplibre-gl.mjs.br';
 
+// The client's own Accept-Encoding list. Cloudflare rewrites the header a
+// Function sees to "br, gzip" for every request and keeps the client's real
+// value on request.cf.clientAcceptEncoding (Cloudflare HTTP headers docs).
+// Reading only the header made the identity branch unreachable in production:
+// an identity client was handed the brotli variant's ETag and got a 304
+// against it (live #820 follow-up). Without a cf object (unit tests,
+// non-Cloudflare runtimes) the header is already the client's own value.
+function clientEncoding(request) {
+  const cf = request.cf;
+  if (cf && typeof cf === 'object') return cf.clientAcceptEncoding || '';
+  return request.headers.get('accept-encoding') || '';
+}
+
 function acceptsBrotli(request) {
-  return /\bbr\b/.test(request.headers.get('accept-encoding') || '');
+  return /\bbr\b/.test(clientEncoding(request));
+}
+
+// Strip a weak prefix, surrounding quotes (when present) and a trailing
+// "-br" variant suffix from an ETag, returning the bare strong tag (or null
+// when there is no usable tag). Live identity responses carried
+// W/"<hash>-br": the asset server's tag cannot be trusted to arrive in one
+// canonical shape, and when bareEtag used to fail it returned null, the
+// branch set NO ETag header at all, and the runtime/edge supplied the
+// contaminated variant tag for the identity body. So: parse leniently, and
+// (below) never send a response with no explicitly-set ETag.
+function bareEtag(raw) {
+  let etag = (raw || '').trim().replace(/^W\//i, '').trim();
+  if (etag.startsWith('"') && etag.endsWith('"') && etag.length >= 2) etag = etag.slice(1, -1);
+  if (!etag || /["\s,]/.test(etag)) return null;
+  if (etag.endsWith('-br')) etag = etag.slice(0, -3);
+  return etag ? `"${etag}"` : null;
+}
+
+// Last-resort tag when the asset carries no parseable ETag: the SHA-256 of
+// the exact body served. Self-consistent per variant (a client revalidates
+// with the tag we sent, and we recompute over the same asset body).
+async function hashEtag(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `"${hex}"`;
+}
+
+// Exact If-None-Match membership (weak comparison, RFC 9110 §13.1.2):
+// candidates have any W/ prefix stripped; callers compare against the
+// per-variant tag, never a substring.
+function ifNoneMatchIncludes(request, tag) {
+  const header = (request.headers.get('if-none-match') || '').trim();
+  if (!header || !tag) return false;
+  if (header === '*') return true;
+  const bare = tag.replace(/^W\//i, '');
+  return header.split(',').map((t) => t.trim().replace(/^W\//i, '')).includes(bare);
 }
 
 async function precompressed(context) {
@@ -32,31 +82,90 @@ async function precompressed(context) {
   const url = new URL(request.url);
   if (url.pathname !== PRECOMPRESSED) return null;
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
-  if (!acceptsBrotli(request)) return null;
   const assets = context.env?.ASSETS;
   if (!assets) return null;
+  if (!acceptsBrotli(request)) {
+    // Identity variant: own it here too. Falling through to context.next()
+    // let Pages/the edge hand back an identity body carrying the *variant*
+    // tag (W/"<hash>-br", live #587 follow-up), so a plain client could
+    // revalidate against a tag belonging to the brotli body. Serve the plain
+    // asset with its original weak ETag ("<hash>" without the -br suffix)
+    // and match If-None-Match against that tag only.
+    const asset = await assets.fetch(new URL(PRECOMPRESSED, url.origin));
+    if (!asset.ok || (asset.headers.get('content-type') || '').includes('text/html')) return null;
+    let base = bareEtag(asset.headers.get('etag'));
+    const bytes = await asset.arrayBuffer();
+    if (!base) base = await hashEtag(bytes);
+    // Explicit, unconditional: the returned response's ETag header is set
+    // here, never inherited from asset.body/the runtime (live defect).
+    const identityEtag = `W/${base}`;
+    // Pre-encode with a coding the client accepts (gzip, else deflate) so
+    // the body is already in its final coding with an exact Content-Length,
+    // and encodeBody:'manual' stops any second pass; the edge passes an
+    // accepted coding through. The identity *tag* stays W/"<hash>" for every
+    // coding, since the decoded body is identical. Clients accepting neither
+    // get the plain body.
+    const ae = clientEncoding(request);
+    const coding = /\bgzip\b/.test(ae) ? 'gzip' : /\bdeflate\b/.test(ae) ? 'deflate' : null;
+    let body = bytes;
+    if (coding) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream(coding));
+      body = await new Response(stream).arrayBuffer();
+    }
+    const headers = new Headers({
+      'Content-Type': 'application/javascript; charset=utf-8',
+      'Content-Encoding': coding || 'identity',
+      'Content-Length': String(body.byteLength),
+      Vary: 'Accept-Encoding',
+      // private + CDN no-store: a shared/edge cache must not serve a stale
+      // variant-tagged copy of this URL to the other variant. The browser
+      // cache still revalidates (304s above/below) as before.
+      'Cache-Control': 'private, max-age=0, must-revalidate, no-transform',
+      'CDN-Cache-Control': 'no-store',
+      ETag: identityEtag,
+    });
+    if (ifNoneMatchIncludes(request, identityEtag)) return new Response(null, { status: 304, headers });
+    return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers, encodeBody: 'manual' });
+  }
   // The .br file is a static asset; the asset server answers it like any file.
   const asset = await assets.fetch(new URL(PRECOMPRESSED_BR, url.origin));
   // A missing asset can come back as the site's HTML (the SPA fallback answers
   // 200 with index.html), which would be served as brotli garbage. Only take a
   // real, non-HTML body.
   if (!asset.ok || (asset.headers.get('content-type') || '').includes('text/html')) return null;
-  const etag = asset.headers.get('etag');
+  // This variant gets its own strong ETag, derived from the asset's. Pages
+  // gives the plain module a weak ETag over the same hash (W/"<hash>" for the
+  // identity body, "<hash>" for the .br file): reusing it made a brotli client
+  // holding the identity body match here and be handed a 304 for a body it
+  // does not have, so it kept the 1.1 MB identity copy (live, #587 follow-up).
+  // bareEtag also strips a pre-existing "-br" suffix, so a stale/contaminated
+  // asset tag ("<hash>-br") never double-suffixes to "<hash>-br-br".
+  let etag = bareEtag(asset.headers.get('etag'));
+  let body = asset.body;
+  if (!etag) {
+    const bytes = await asset.arrayBuffer();
+    etag = await hashEtag(bytes);
+    body = bytes;
+  }
+  const variantEtag = `${etag.slice(0, -1)}-br"`;
   const headers = new Headers({
     'Content-Type': 'application/javascript; charset=utf-8',
     'Content-Encoding': 'br',
     Vary: 'Accept-Encoding',
-    'Cache-Control': 'public, max-age=0, must-revalidate, no-transform',
+    'Cache-Control': 'private, max-age=0, must-revalidate, no-transform',
+    'CDN-Cache-Control': 'no-store',
+    ETag: variantEtag,
   });
-  if (etag) headers.set('ETag', etag);
   // A repeat visit revalidates: answer 304 when the browser already has this body,
-  // so it costs no bytes, as the static asset's own 304 did.
-  if (etag && (request.headers.get('if-none-match') || '').includes(etag)) return new Response(null, { status: 304, headers });
+  // so it costs no bytes, as the static asset's own 304 did. Match a listed
+  // ETag exactly (weak comparison, per RFC 9110 §13.1.2) — never a substring,
+  // which is how the identity body's W/"<hash>" used to match the .br "<hash>".
+  if (ifNoneMatchIncludes(request, variantEtag)) return new Response(null, { status: 304, headers });
   // A HEAD keeps the headers and drops the body, as the asset server does.
   // encodeBody: 'manual' is required for a body that is already compressed: by
   // default the runtime compresses it again to match Content-Encoding, which
   // would hand the browser brotli inside brotli (Cloudflare Workers Response docs).
-  return new Response(request.method === 'HEAD' ? null : asset.body, { status: 200, headers, encodeBody: 'manual' });
+  return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers, encodeBody: 'manual' });
 }
 
 export async function onRequest(context) {

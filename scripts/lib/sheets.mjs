@@ -17,7 +17,10 @@ import { stopBearing } from './stops.mjs';
 import { routeStopRadius, ROUTE_STOP_STROKE } from '../../public/js/route-stops.js';
 
 /** A small cost for a station name on a side other than the one chosen across zooms (#331).
- * It is below one collision, so a clear side still wins where the chosen one cannot be set. */
+ * It is below one collision, so a clear side still wins where the chosen one cannot be set.
+ * An ordinary placement no longer relies on this cost alone: the chosen side holds while
+ * it is hard-clear (see betterPlacement in names); the cost still steers picked-route
+ * second places and the score thresholds that decide shortening and crowding. */
 const SIDE_COST = 60;
 
 /** The sheets: the zoom each is drawn for and which set of bus streets it uses. Sheet 0 is the
@@ -146,6 +149,9 @@ export const SIZES = {
   // Width of a rail line, and the gap between two lines that share track.
   rail: { 0: 3, 1: 3.6, 2: 4.4, 3: 5.6, 4: 8 },
   gap: { 0: 1.2, 1: 1.4, 2: 1.6, 3: 2, 4: 2.5 },
+  // The bridge casing each side of a bus street at a crossing (style.js CASING, kept in step):
+  // the tick mockup's end caps run exactly to the casing's edge, no farther (audit F3).
+  bridgeCasing: { 0: 0.5, 1: 0.6, 2: 0.7, 3: 0.8, 4: 1 },
   // A line's path is rounded over this far, so it reads as drawn by hand.
   round: { 0: 2.5, 1: 2.5, 2: 3, 3: 3, 4: 3 },
   // Where a line changes its place beside others, it slides across over about this far each side.
@@ -653,15 +659,19 @@ export function chained(pieces, reach = 1.5, turned = (p) => [...p].reverse()) {
  * first, so the line is whole; then each point is moved to its slot, and where
  * the slot changes the line slides across over `ease` pixels, not in a step.
  */
-// Whether a rail line runs in each other time's window (#11), from the route's build
-// facts (`runs_eve/sat/sun`): carried to the drawing so a line not running Saturday
-// can fade there. Absent on an older build's routes: the line then runs at every time.
+// Whether a rail line runs in each time's window (#11, weekday #437), from the route's
+// build facts (`runs_wk/eve/sat/sun`): carried to the drawing so a line not running
+// Saturday can fade there, and one with no weekday service (ended while RTD's map
+// still lists it) on the default view. Absent on an older build's routes: the line
+// then runs at every time.
 const runsOf = (q) => ({
+  ...(typeof q?.runs_wk === 'boolean' ? { rw: q.runs_wk } : {}),
   ...(typeof q?.runs_eve === 'boolean' ? { re: q.runs_eve } : {}),
   ...(typeof q?.runs_sat === 'boolean' ? { rs: q.runs_sat } : {}),
   ...(typeof q?.runs_sun === 'boolean' ? { ru: q.runs_sun } : {}),
 });
 const runsProps = (o) => ({
+  ...(typeof o?.rw === 'boolean' ? { rw: o.rw } : {}),
   ...(typeof o?.re === 'boolean' ? { re: o.re } : {}),
   ...(typeof o?.rs === 'boolean' ? { rs: o.rs } : {}),
   ...(typeof o?.ru === 'boolean' ? { ru: o.ru } : {}),
@@ -669,11 +679,11 @@ const runsProps = (o) => ({
 
 export function railLines(routes, sheet) {
   const { joined, tracks, pitch } = railTracks(routes, sheet);
-  return joined.map(({ route, color, railKind, re, rs, ru }, k) => ({
+  return joined.map(({ route, color, railKind, rw, re, rs, ru }, k) => ({
     route,
     color,
     ...(railKind ? { railKind } : {}),
-    ...runsProps({ re, rs, ru }),
+    ...runsProps({ rw, re, rs, ru }),
     paths: tracks[k].map((t) => simplify(rounded(slotted(t, pitch, SIZES.ease), SIZES.round[sheet.id]))),
   }));
 }
@@ -697,11 +707,11 @@ export function railTracks(routes, sheet) {
   }
   // Pieces that meet are joined first. A scrap lying beside the line (a second track in
   // the data) is not part of the drawing; then a short break in the data is bridged.
-  const joined = [...lines.values()].map(({ route, color, railKind, re, rs, ru, pieces }) => ({
+  const joined = [...lines.values()].map(({ route, color, railKind, rw, re, rs, ru, pieces }) => ({
     route,
     color,
     ...(railKind ? { railKind } : {}),
-    ...runsProps({ re, rs, ru }),
+    ...runsProps({ rw, re, rs, ru }),
     runs: whole(chained(apart(chained(pieces, 0.75, turned), 4 * pitch), 4 * pitch, turned), SIZES.busBlip),
   }));
   carriedOn(joined, sheet, pitch);
@@ -1245,7 +1255,7 @@ function segmentGrid(lines, within) {
  * it, clear of station marks and other letters, near each end and then every
  * so often, so any phone screen with a line on it has its letter.
  */
-export function letters(lines, marks, sheet) {
+export function letters(lines, marks, sheet, prior = null) {
   const placed = [];
   const bars = marks.flatMap((m) => [m.ends, ...m.more]);
   const stops = bars.flat();
@@ -1283,15 +1293,30 @@ export function letters(lines, marks, sheet) {
         mine.push(letter);
         letterGrid.add(letter);
       };
+      // The wider drawing's disc places for this route (#331): a free choice within half a
+      // spacing of one keeps that place across the fractional gap between drawings, when it
+      // still fits here. The snap never moves a letter further than the free choice would
+      // have strayed from its spacing, so coverage is unchanged.
+      const anchors = (prior?.get(line.route) ?? []).map((p) => {
+        let best = -1, bestD = Infinity;
+        pts.forEach((q, i) => { const d = dist(p, q); if (d < bestD) { bestD = d; best = i; } });
+        return best;
+      }).filter((i) => i >= 0);
+      const snap = (i) => {
+        let best = i, bestD = Infinity;
+        for (const a of anchors) if (Math.abs(a - i) * 2 <= every / 2 && Math.abs(a - i) < bestD && fits(a)) { best = a; bestD = Math.abs(a - i); }
+        return best;
+      };
       // The first clear spot from each end, so the letter is as near the line's ends (and
       // the hub, where lines are told apart) as it can be; then one every so often between.
-      const first = pts.findIndex((_, i) => fits(i));
+      const firstFree = pts.findIndex((_, i) => fits(i));
+      const first = firstFree >= 0 ? snap(firstFree) : -1;
       if (first >= 0) {
         put(first);
-        for (let i = pts.length - 1; i > first; i--) if (fits(i)) { put(i); break; }
+        for (let i = pts.length - 1; i > first; i--) if (fits(i)) { put(snap(i)); break; }
         const last = Math.max(...mine.map((m) => m.i));
         for (let i = first, from = first; i < last; i++) {
-          if ((i - from) * 2 >= every && (last - i) * 2 >= every / 2 && fits(i)) { put(i); from = i; }
+          if ((i - from) * 2 >= every && (last - i) * 2 >= every / 2 && fits(i)) { const at = snap(i); put(at); from = at; i = at; }
         }
       }
       // A line that shares its track for a long way would go unlettered there: where it has
@@ -1344,6 +1369,30 @@ export function letters(lines, marks, sheet) {
     }
   }
   return placed;
+}
+
+/**
+ * Drop the opening sheet's letter discs that the opening phone view would clip (#114
+ * 21/33). `hubAt` is the hub mark's middle in this sheet's pixels. The opening view
+ * (main.js): zoom `sheet.zoom + 0.25`, centred on the hub's longitude at its latitude
+ * minus 0.035°, lifted north by the search bar (its 44px bar under a 12px top inset,
+ * plus 4px: 60px) at that zoom. The phone is 402x655 (qa/screen's phone viewport).
+ * A disc is dropped when its centre is within its radius, its rim and 2px of the
+ * view's edge, inside or outside it: half a disc at the edge reads as a scrap, and a
+ * disc just outside it is offscreen on a slightly narrower phone anyway.
+ */
+export function dropOpeningEdgeDiscs(discs, hubAt, sheet) {
+  const [hubLon, hubLat] = toLonLat(hubAt, sheet.zoom);
+  const openZoom = sheet.zoom + 0.25;
+  const lift = (60 * 360 * Math.cos((hubLat * Math.PI) / 180)) / (512 * 2 ** openZoom);
+  const home = toPx([hubLon, hubLat - 0.035 + lift], sheet.zoom);
+  const scale = 2 ** (openZoom - sheet.zoom);
+  const halfW = 402 / 2 / scale, halfH = 655 / 2 / scale;
+  const reach = SIZES.letterDisc[sheet.id] + 2.75 + 2;
+  return discs.filter((d) => {
+    const dx = Math.abs(d.at[0] - home[0]), dy = Math.abs(d.at[1] - home[1]);
+    return !(((dx > halfW - reach && dx < halfW + reach) || (dy > halfH - reach && dy < halfH + reach)) && dx < halfW + reach && dy < halfH + reach);
+  });
 }
 
 /**
@@ -1813,16 +1862,21 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     const betterOption = (a, b) => !b || a.railHits < b.railHits
       || (a.railHits === b.railHits && (a.hits < b.hits || (a.hits === b.hits && ((a.chipHits ?? 0) < (b.chipHits ?? 0) || ((a.chipHits ?? 0) === (b.chipHits ?? 0) && a.score < b.score)))));
     // Hard constraints first: no rail ink, then no name collision. The side chosen across
-    // zooms is then a strong bias carried in the score (SIDE_COST on any other side), not
-    // an absolute: a clear opposite side wins where the chosen one is heavily obstructed
-    // (the score gap beats the cost), and a picked-route second place can leave it the
-    // same way. Within one side (or with no chosen side), a kept wider side still settles
-    // the place before the drawing's own cost.
+    // zooms then holds wherever it is itself hard-clear (no rail ink, no collision, no
+    // covered chip): a name flipping sides mid-zoom reads as a different place (lettering
+    // audit F1, Union Station right at z10-11, far left at z12-14, right again at z15),
+    // and soft ink alone was enough to flip it because the bias was only a score cost
+    // (SIDE_COST) that a busy drawing's ink gap routinely beats. Only a hard block on the
+    // chosen side lets the opposite side win, and then the reason is recorded. A
+    // picked-route second place (scored with `extra`) may still leave the chosen side to
+    // clear the pick, as before. Within one side (or with no chosen side), a kept wider
+    // side still settles the place before the drawing's own cost.
     const betterPlacement = (a, b) => {
       if (a.railHits !== b.railHits) return a.railHits < b.railHits;
       if (a.hits !== b.hits) return a.hits < b.hits;
       if ((a.chipHits ?? 0) !== (b.chipHits ?? 0)) return (a.chipHits ?? 0) < (b.chipHits ?? 0);
       if (a.pref !== b.pref) {
+        if (!a.scored && !b.scored) return a.pref;
         if (a.score !== b.score) return a.score < b.score;
         return a.pref;
       }
@@ -1921,7 +1975,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
             const link = barLink(bar.ends, box);
             keep = link.gap <= SIZES.nameBarNear && !across(link);
           }
-          const candidate = { text, score, rawScore, railHits, hits, chipHits, box, textBox: [x0, y0, x0 + w, y0 + tall], anchor, tall, extraScore, arrow, keep, pref: Boolean(pref && anchor === pref), reach, dist: Math.hypot(at[0] - c[0], at[1] - c[1]), offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
+          const candidate = { text, score, rawScore, railHits, hits, chipHits, box, textBox: [x0, y0, x0 + w, y0 + tall], anchor, tall, extraScore, arrow, keep, pref: Boolean(pref && anchor === pref), scored: Boolean(extra), reach, dist: Math.hypot(at[0] - c[0], at[1] - c[1]), offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
           if (!extra && !self) {
             const option = { anchor, railHits, hits, chipHits, score: rawScore, reach, dist: candidate.dist };
             if (betterOption(option, options.get(anchor))) options.set(anchor, option);
@@ -4311,10 +4365,14 @@ export function through(streets) {
  * `width(street, rows)` is the room a list needs in one row or stacked in two, and
  * `ok(path, rows)` can turn a stretch down (no room beside it). With `slide`, a label turned
  * down where it would sit is moved along its run, a few pixels at a time, nearest first and
- * within a block before across one, to the first place `ok` takes.
+ * within a block before across one, to the first place `ok` takes. With `repeats: { apart,
+ * share }`, a label is left off where at least `share` of its routes are already named by
+ * labels within `apart` pixels of it (route lists: the same numbers do not repeat block after
+ * block); labels are weighed as they are set, so the first to claim a number keeps it.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true, repeats = null } = {}) {
   const out = [];
+  const named = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
   for (const { chain, paths } of through(streets)) {
     // Runs of one list, each with where it starts along the street.
@@ -4376,6 +4434,16 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           if (rows > 1 && path.some((q) => toSegment(q, path[0], path.at(-1)).d > 2)) continue;
           if (!ok(path, rows)) continue;
           if (coverage && !clear(path, rows)) continue;
+          // The same numbers do not repeat within sight of each other: where every route
+          // this list names is already named by a label nearby, it is left off (repeats).
+          if (repeats) {
+            const here = pointAlong(run.path, mid);
+            const tokens = run.list.split(' ').filter(Boolean);
+            const near = new Set();
+            for (const o of named) if (dist(o.at, here) <= repeats.apart) for (const t of o.tokens) near.add(t);
+            if (tokens.length && tokens.filter((t) => near.has(t)).length / tokens.length >= (repeats.share ?? 1)) continue;
+            named.push({ at: here, tokens });
+          }
           set.push(at);
           glyphs.push([at - span / 2, at + span / 2]);
           out.push({ path, rows, routes: run.list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), run: { path: run.path, pieces: run.pieces, mid } });
@@ -4976,9 +5044,12 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
     clusters.forEach(splitLong);
     for (const cluster of spans) {
       const sin = Math.max(sinMin, Math.min(1, cluster.reduce((sum, h) => sum + h.sin, 0) / cluster.length));
-      // Past the outer rail's rim (rail half width and its ground gap) by a little air,
-      // measured along the bus street, so the span ends clear of the tracks it crosses.
-      const margin = (railW / 2 + gap + 2.5) / sin;
+      // Past the outer rail's rim (rail half width and its ground gap) by half a pixel of
+      // air, measured along the bus street, so the span ends just clear of the tracks it
+      // crosses. Was +2.5: with the halo's old round cap that stacked ~8.7 CSS px of ground
+      // between bus ink and rail ink at a crossing (audit F4, measured at Decatur–Federal
+      // 2026-12-15) — more than the rail rim alone, which is all that should show there.
+      const margin = (railW / 2 + gap + 0.5) / sin;
       const from = Math.max(0, cluster[0].along - margin);
       const to = Math.min(total, cluster.at(-1).along + margin);
       if (to - from < 2) continue;
@@ -5031,12 +5102,19 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
     }
   }
   return kept.map((s) => {
-    const tickHalf = wideOf(s) / 2 + 3.5;
-    const ticks = [true, false].map((atStart) => {
+    // A tick caps a true bridge end only: the casing edge, not past it. The old
+    // wide/2 + 3.5 overshot the casing by ~2.5px each side, and where the span ends
+    // sit just outside a rail pack (the I-25 E/T/R pack) the overshoot stabbed past
+    // the bus street as a transverse mark parallel to — and slicing — the pack lines
+    // (audit F3, #541). And where the span runs to the street's own end there is no
+    // bridge end to cap: the street arrives at its station there, so no tick.
+    const tickHalf = wideOf(s) / 2 + (SIZES.bridgeCasing[sheet.id] ?? 0.8);
+    const ticks = [true, false].flatMap((atStart) => {
+      if (atStart ? s.freeStart : s.freeEnd) return [];
       const p = atStart ? s.path[0] : s.path.at(-1);
       const dir = inward(s.path, atStart).map((v) => -v);
       const perp = [-dir[1], dir[0]];
-      return [[p[0] - perp[0] * tickHalf, p[1] - perp[1] * tickHalf], [p[0] + perp[0] * tickHalf, p[1] + perp[1] * tickHalf]];
+      return [[[p[0] - perp[0] * tickHalf, p[1] - perp[1] * tickHalf], [p[0] + perp[0] * tickHalf, p[1] + perp[1] * tickHalf]]];
     });
     return { bus: s.bus, path: s.path, ticks, at: pointAlong(s.path, length(s.path) / 2), terminal: s.freeStart || s.freeEnd };
   });
@@ -5340,7 +5418,20 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   const bus = [...tidy, ...turnsIn.map(({ station, ...street }) => street)];
   // On the whole district a line's letter is under its far end's name, not on the line (names).
   const lettered = sheet.zoom < SIZES.nameFarUntil ? new Set([...farEnds(marks)].filter(([, x]) => x.named).map(([route]) => route)) : new Set();
-  const discs = letters(lines, marks, sheet).filter((d) => !lettered.has(d.route));
+  let discs = letters(lines, marks, sheet, wider ? letterPriors(wider, sheet.zoom) : null).filter((d) => !lettered.has(d.route));
+  // The opening sheet's discs must not sit half off the opening phone's edge (#114 items
+  // 21/33: the W and R discs clipped by the 402px-wide opening view). Principle 4: a label
+  // that can't be tied to its line at a glance is dropped, not nudged. The opening view is
+  // defined in main.js (centre: the hub, 0.035° south, lifted by the search bar's height;
+  // zoom: this sheet's + 0.25) on the 402x655 phone the screen checks use (qa/screen):
+  // a disc whose centre falls within its radius + rim + 2px of that view's edge would be
+  // drawn clipped there, so it is dropped here; the line keeps its other discs.
+  if (sheet.opens) {
+    const hubMark = marks.find((m) => m.hub);
+    if (hubMark) {
+      discs = dropOpeningEdgeDiscs(discs, lerp(hubMark.ends[0], hubMark.ends[1], 0.5), sheet);
+    }
+  }
   const express = expressRoutes(routes);
   const airport = airportRoutes(routes);
   const back = (p) => toLonLat(p, sheet.zoom);
@@ -5430,6 +5521,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     if (mine.length && !pair.pair) planeLines.push({ path: s.path, routes: mine });
   }
   // The airport buses' own line beside the express, composed into long runs (pairs.mjs).
+  const pairRuns = [];
   {
     const shared = [];
     const alone = [];
@@ -5440,6 +5532,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       else if (mine.length) alone.push(s.path);
     }
     for (const run of sideLines(shared, alone)) {
+      pairRuns.push(run);
       features.push(feature({ kind: 'bus-pair', routes: listed(run.routes.join(' ')), acls: run.acls, xcls: run.xcls, ...pairTimesOf(run) }, { type: 'LineString', coordinates: run.path.map(back) }));
       const mine = run.routes.filter((r) => airport.has(r));
       if (mine.length) planeLines.push({ path: run.path, routes: mine, acls: run.acls, xcls: run.xcls, ...pairTimesOf(run) });
@@ -5463,6 +5556,36 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       guide: guides.get(r) ?? [], far: SIZES.pickFar[sheet.id], maxDrift: 1 });
     pickLines.set(r, made);
     for (const path of made.paths) features.push(feature({ kind: 'route-line', routes: r }, { type: 'LineString', coordinates: path.map(back) }));
+  }
+  // The marked dash on top of the solid line (2026-12-15): stamp it stitched per route through
+  // junctions, from frequent segments only, so its phase runs continuous instead of restarting
+  // (and stubbing at connectors) on every street segment. routeLine joins the route's own
+  // frequent pieces along its guide shape and drops stubs shorter than it drops for the pick.
+  {
+    const FREQUENT = new Set(['c15', 'c10', 'c5', 'c3']);
+    const dashByRoute = new Map();
+    for (const s of bus) {
+      if (!FREQUENT.has(s.cls)) continue;
+      for (const r of String(s.routes).split(/[ ,]+/).filter((x) => x && (express.has(x) || airport.has(x))))
+        (dashByRoute.get(r) ?? dashByRoute.set(r, []).get(r)).push(s.path);
+    }
+    const dashOpts = (r) => ({ snap: SIZES.pickSnap, stub: SIZES.pickStub[sheet.id], apart: SIZES.pickApart[sheet.id], bridge: SIZES.pickBridge[sheet.id], sigma: SIZES.pickSmooth[sheet.id], guide: guides.get(r) ?? [], far: SIZES.pickFar[sheet.id], maxDrift: 1 });
+    for (const [r, paths] of dashByRoute) {
+      const made = routeLine(paths, dashOpts(r));
+      for (const path of made.paths) features.push(feature({ kind: 'bus-dash', routes: r, cls: 'c15', ...(express.has(r) ? { express: true } : { airport: true }) }, { type: 'LineString', coordinates: path.map(back) }));
+    }
+    // Paired airport line: stitch its frequent runs per airport route the same way, so the
+    // offset dash does not restart where the frequency step changes along the shared street.
+    const pairDashByRoute = new Map();
+    for (const run of pairRuns) {
+      if (!FREQUENT.has(run.acls)) continue;
+      for (const r of run.routes.filter((x) => airport.has(x)))
+        (pairDashByRoute.get(r) ?? pairDashByRoute.set(r, []).get(r)).push(run);
+    }
+    for (const [r, runs] of pairDashByRoute) {
+      const made = routeLine(runs.map((x) => x.path), dashOpts(r));
+      for (const path of made.paths) features.push(feature({ kind: 'bus-pair-dash', routes: r, cls: 'c15', acls: 'c15', airport: true }, { type: 'LineString', coordinates: path.map(back) }));
+    }
   }
   // What is labelled along the streets: on a table's streets, only the routes it doesn't name.
   const common = commonNames(routes.features);
@@ -5641,7 +5764,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
     return stationNames.every((n) => !pts.some((p) => p[0] > n.box[0] && p[0] < n.box[2] && p[1] > n.box[1] && p[1] < n.box[3]));
   };
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 } })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);
@@ -6138,6 +6261,19 @@ export function namePriors(wider, zoom) {
     }
     return best && best.d < 60 ? best.anchor : null;
   };
+}
+
+/** The wider drawing's line-letter disc places, per route, in the pixels of `zoom` (#331):
+ * the places `letters` prefers within half a spacing, so a disc keeps its place across the
+ * fractional gap instead of jumping to a fresh chainage at the band edge. */
+export function letterPriors(wider, zoom) {
+  const byRoute = new Map();
+  for (const { properties: p, geometry } of wider.features) {
+    if (p.kind !== 'letter' || p.small || geometry.type !== 'Point') continue;
+    if (!byRoute.has(p.route)) byRoute.set(p.route, []);
+    byRoute.get(p.route).push(toPx(geometry.coordinates, zoom));
+  }
+  return byRoute;
 }
 
 /** The street names a drawing shows, alone or leading a route list, each at its stretch's

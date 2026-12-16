@@ -96,7 +96,12 @@ export function belowLabels(base, layer, bands = null) {
   if (out.length) return out.filter((x) => x.layer.minzoom < x.layer.maxzoom);
   const places = base.filter((l) => l.id.startsWith('place-'));
   if (!places.length) return [{ before: alertBefore(base), layer }];
-  return places.map((p) => ({ before: p.id, layer: copy(`${layer.id}-${p.id}`, p, p.minzoom, p.maxzoom) })).filter((x) => x.layer.minzoom < x.layer.maxzoom);
+  // A drawing's planned place layer (#331) sits immediately before its fallback place
+  // layer, in the same band: one mark copy per drawing, before the planned layer, so
+  // the mark stays under every place name instead of stacking in the same band.
+  const hasPlanned = (id) => places.some((p) => p.id === `${id}-planned`);
+  const anchors = places.filter((p) => p.id.endsWith('-planned') || !hasPlanned(p.id));
+  return anchors.map((p) => ({ before: p.id, layer: copy(`${layer.id}-${p.id}`, p, p.minzoom, p.maxzoom) })).filter((x) => x.layer.minzoom < x.layer.maxzoom);
 }
 
 /**

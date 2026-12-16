@@ -1,0 +1,55 @@
+== built data on disk ==
+meta.built        2026-12-15T10:56:35.498Z
+meta.dates        {"weekday":"2026-12-15","saturday":"2026-12-19","sunday":"2026-12-20"}
+gtfs.version      Sep26-37484-25-26-20261211-135420
+gtfs.start..end   20260927..20270327
+index.tz          America/Denver
+RTD service periods 20260927..20270102, 20270103..20270327
+  FR 20260927..20270102 days=0000100
+  FR_3883 20270103..20270327 days=0000100
+  MT 20260927..20270102 days=1111000
+  MT_3883 20270103..20270327 days=1111000
+  SA 20260927..20270102 days=0000010
+  SA_3883 20270103..20270327 days=0000010
+  SU 20260927..20270102 days=0000001
+  SU_3883 20270103..20270327 days=0000001
+  WK 20260927..20270102 days=1111100
+  WK_3883 20270103..20270327 days=1111100
+extra-feed services in index: 8 (hop:..., excluded from the RTD reconstruction)
+PASS sampled dates are all in the period in effect at build time (Dec 2026) -- {"weekday":"2026-12-15","saturday":"2026-12-19","sunday":"2026-12-20"}
+PASS index already carries an RTD period starting 2027-01-03 -- 20260927..20270102, 20270103..20270327
+PASS gtfs feed spans both periods -- 20260927..20270327
+
+== scheduleDue(current meta, full index) ==
+  2026-12-15T12:00:00Z -> null
+PASS scheduleDue at 2026-12-15T12:00:00Z
+  2026-12-31T12:00:00Z -> null
+PASS scheduleDue at 2026-12-31T12:00:00Z
+  2027-01-02T12:00:00Z -> null
+PASS scheduleDue at 2027-01-02T12:00:00Z
+  2027-01-03T06:59:00Z -> null
+PASS scheduleDue at 2027-01-03T06:59:00Z
+  2027-01-03T07:00:00Z -> a service period starting 2027-01-03 is now in effect (map built 2026-12-15)
+PASS scheduleDue at 2027-01-03T07:00:00Z
+  2027-01-03T12:00:00Z -> a service period starting 2027-01-03 is now in effect (map built 2026-12-15)
+PASS scheduleDue at 2027-01-03T12:00:00Z
+  2027-01-10T12:00:00Z -> a service period starting 2027-01-03 is now in effect (map built 2026-12-15)
+PASS scheduleDue at 2027-01-10T12:00:00Z
+PASS due string is stable (watcher alerts once, dedup by hash of changes) -- a service period starting 2027-01-03 is now in effect (map built 2026-12-15)
+
+== representativeDates(reconstructed RTD calendar) ==
+build day -> picked dates/services; due@build, due@Jan3DenverMidnight
+  2026-12-15 weekday:2026-12-15(MT+WK) saturday:2026-12-19(SA) sunday:2026-12-20(SU) | due@build=null due@Jan3=a service period starting 2027-01-03 is now in effect (map built 2026-12-15) 
+  2026-12-27 weekday:2026-12-28(MT+WK) saturday:2027-01-02(SA) sunday:2026-12-27(SU) | due@build=null due@Jan3=a service period starting 2027-01-03 is now in effect (map built 2026-12-27) 
+  2026-12-30 weekday:2026-12-30(MT+WK) saturday:2027-01-02(SA) sunday:2026-12-27(SU) | due@build=null due@Jan3=a service period starting 2027-01-03 is now in effect (map built 2026-12-27) 
+  2026-12-31 weekday:2026-12-31(MT+WK) saturday:2027-01-02(SA) sunday:2026-12-27(SU) | due@build=null due@Jan3=a service period starting 2027-01-03 is now in effect (map built 2026-12-27) 
+  2027-01-01 weekday:2026-12-31(MT+WK) saturday:2027-01-02(SA) sunday:2026-12-27(SU) | due@build=null due@Jan3=a service period starting 2027-01-03 is now in effect (map built 2026-12-27) 
+  2027-01-02 weekday:2026-12-31(MT+WK) saturday:2027-01-02(SA) sunday:2026-12-27(SU) | due@build=null due@Jan3=a service period starting 2027-01-03 is now in effect (map built 2026-12-27) 
+  2027-01-03 weekday:2027-01-04(MT_3883+WK_3883) saturday:2027-01-09(SA_3883) sunday:2027-01-03(SU_3883) | due@build=null due@Jan3=null 
+  2027-01-04 weekday:2027-01-04(MT_3883+WK_3883) saturday:2027-01-09(SA_3883) sunday:2027-01-10(SU_3883) | due@build=null due@Jan3=null 
+  2027-01-10 weekday:2027-01-11(MT_3883+WK_3883) saturday:2027-01-16(SA_3883) sunday:2027-01-10(SU_3883) | due@build=null due@Jan3=null 
+PASS every build day 2026-12-01..2027-01-31 picks services from its own period -- 62/62 days
+PASS a rebuilt-on-January meta is never due again (spot: build 2027-01-04)
+PASS simulated build on the real sampled weekday reproduces meta.dates services period -- weekday:2026-12-15 saturday:2026-12-19 sunday:2026-12-20
+
+ALL CHECKS PASS

@@ -22,12 +22,25 @@ import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { textWidth } from '../glyphs.mjs';
 import { SIZES, toPx } from './sheets.mjs';
-import { PLACE_SIZE, ROW_HEIGHT } from '../../public/js/sheets/style.js';
+import { PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT, placeClassesAt, sample } from '../../public/js/sheets/style.js';
 
 // The classes the page letters from the first sheet that draws neighbourhoods
 // inward, most important first. This is style.js's `classes` at `place-<n>`
 // for n >= 3, and the order of its `symbol-sort-key`.
 export const PLACE_CLASSES = ['suburb', 'quarter', 'neighbourhood'];
+// Cities and towns (#331, after the hall anchors #762): the same one common
+// plan now records them too, centre and side, instead of each drawing's
+// place layer letting MapLibre re-decide per viewport. `ALL_PLACE_CLASSES`
+// is the order the page letters them in (style.js, `place-<n>`).
+export const CITY_CLASSES = ['city', 'town'];
+export const ALL_PLACE_CLASSES = [...CITY_CLASSES, ...PLACE_CLASSES];
+// The sides a planned place may take: its own point, or a named side of it.
+// The renderer reads `side` when a tile carries it and keeps today's
+// variable anchors when it does not (style.js, `place-<n>-planned`).
+export const PLACE_SIDES = ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
+// A major city's name is set larger (style.js, `place-<n>` major case), so
+// its planned box must be measured at that size, not the plain place size.
+const sizeForName = (name, size) => (name.cls === 'city' && Number(name.rank) <= PLACE_MAJOR_RANK ? size + 2 : size);
 // The page's own type for these names: medium weight, uppercase, with the
 // style's letter spacing and padding (style.js, `place-<n>`).
 export const PLACE_FONT = 'Overpass Medium';
@@ -59,7 +72,7 @@ export function tilePoint([x, y], z, extent, tx, ty) {
 
 // A tile's place layer as name records. The ground keeps only the layers and
 // properties the page draws, so anything here is a name the map may show.
-function placesInTile(bytes, key) {
+function placesInTile(bytes, key, classes = PLACE_CLASSES) {
   const [z, tx, ty] = key.split('/').map(Number);
   const layer = new VectorTile(new PbfReader(bytes)).layers.place;
   if (!layer) return [];
@@ -67,7 +80,7 @@ function placesInTile(bytes, key) {
   for (let i = 0; i < layer.length; i++) {
     const f = layer.feature(i);
     const { name, class: cls, rank } = f.properties;
-    if (!name || !PLACE_CLASSES.includes(cls)) continue;
+    if (!name || !classes.includes(cls)) continue;
     // The style does not set a register entry ("… Historic District"): a name
     // people use for where they are, not a listing (style.js, place-<n>).
     if (/historic district/i.test(name)) continue;
@@ -89,12 +102,12 @@ const keyOf = (r) => `${r.cls}|${r.name}|${r.at.map((v) => v.toFixed(5)).join(',
  * per name and point, with `from`: the shallowest zoom its point is drawn at.
  * Returns `{ names, counts }`; `counts` is per zoom and class, for the report.
  */
-export function readPlaces(pack, { zooms = null } = {}) {
+export function readPlaces(pack, { zooms = null, classes = PLACE_CLASSES } = {}) {
   const found = new Map();
   for (const [key, bytes] of pack.tiles()) {
     const z = Number(key.split('/')[0]);
     if (zooms && !zooms.includes(z)) continue;
-    for (const r of placesInTile(bytes, key)) {
+    for (const r of placesInTile(bytes, key, classes)) {
       const k = `${z}|${keyOf(r)}`;
       if (!found.has(k)) found.set(k, r);
     }
@@ -113,12 +126,16 @@ export function readPlaces(pack, { zooms = null } = {}) {
 export function chainPlaces(records) {
   const zooms = [...new Set(records.map((r) => r.zoom))].sort((x, y) => y - x);
   const deepZoom = zooms[0];
+  const classesAtDeep = new Set(records.filter((r) => r.zoom === deepZoom).map((r) => r.cls));
   const names = records.filter((r) => r.zoom === deepZoom).map((r) => ({ ...r, from: deepZoom }));
   // Walk outward one zoom at a time. Each place at a shallower zoom takes the
   // nearest same-name, same-class place one zoom deeper that no other place has
   // taken (one to one), so repeated names stay separate places and a point the
   // tiles moved by more than a pixel is still followed. A place with no match
-  // starts its own chain and is not carried back.
+  // deeper starts its own chain (#331): cities and towns are carried by the
+  // shallower tiles and absent from the deepest, so rooting only at the
+  // deepest zoom would lose them entirely. Its `to` is then its deepest zoom,
+  // and the planner checks it only on the drawings it appears on.
   let deeper = names.map((r) => ({ r, root: r }));
   for (const z of zooms.slice(1)) {
     const here = records.filter((r) => r.zoom === z);
@@ -138,6 +155,16 @@ export function chainPlaces(records) {
       takenDeep.add(j);
       deeper[j].root.from = Math.min(deeper[j].root.from, z);
       next.push({ r: here[i], root: deeper[j].root });
+    }
+    // No deeper match: a place of a class the deepest zoom never carries
+    // (city/town) starts its own chain at this zoom. Classes the deepest
+    // zoom does carry keep the old rule — an unmatched shallower record is
+    // a moved point, not a new place.
+    for (const [i, r] of here.entries()) {
+      if (takenHere.has(i) || classesAtDeep.has(r.cls)) continue;
+      const root = { ...r, from: z };
+      names.push(root);
+      next.push({ r, root });
     }
     deeper = next;
   }
@@ -166,6 +193,22 @@ export function nameBox(text, at, zoom, size) {
   const h = size * 1.12 + 2 * PLACE_PAD;
   return [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
 }
+
+// #331 stage 2: the box a name takes standing on a `side` of its point, as the
+// renderer's variable anchor sets it (the point at that edge of the text, a
+// small gap clear). `center` is nameBox. Shared by placement and checkPlan so
+// a planned side reserves exactly the room the plan check audits.
+export const SIDE_GAP = 6;
+export function sideBox(text, at, zoom, size, side = 'center') {
+  const box = nameBox(text, at, zoom, size);
+  if (side === 'center') return box;
+  const w = box[2] - box[0], h = box[3] - box[1];
+  const east = side.includes('right') ? -(w / 2 + SIDE_GAP) : side.includes('left') ? w / 2 + SIDE_GAP : 0;
+  const north = side.includes('bottom') ? -(h / 2 + SIDE_GAP) : side.includes('top') ? h / 2 + SIDE_GAP : 0;
+  return [box[0] + east, box[1] + north, box[2] + east, box[3] + north];
+}
+// Sides tried, most readable first, when no centre move clears (#331 stage 2).
+export const SIDE_ORDER = ['top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 /** The room labels take in one drawing, as boxes on a grid. */
 export class Room {
@@ -270,6 +313,29 @@ export function roomOfSheet(drawn, sheet) {
   return room;
 }
 
+/**
+ * Reserve a lettering plan's carried ink in `room` at `zoom` (#235 stage 2):
+ * every non-place label's stop becomes its rotated box, as the upright box
+ * around the turned text (the bus-stack precedent in roomOfSheet). The drawn
+ * room approximates sheet ink from geometry; the plan owns the exact ink a
+ * carried placement takes on every drawing, so new place placements avoid
+ * planned boxes, not just drawn ones. Place-name stops are skipped: they are
+ * what this placement is deciding. Returns the room.
+ */
+export function roomOfPlan(plan, zoom, room = new Room()) {
+  for (const label of plan?.labels ?? []) {
+    if (label.kind === 'place-name' || label.partOf) continue;
+    const s = (label.stops ?? []).find((x) => x.zoom === zoom);
+    if (!s?.at || !s.room) continue;
+    const [x, y] = toPx(s.at, zoom);
+    const a = ((Number(s.angle) || 0) * Math.PI) / 180;
+    const hx = (Math.abs(Math.cos(a)) * s.room[0] + Math.abs(Math.sin(a)) * s.room[1]) / 2;
+    const hy = (Math.abs(Math.sin(a)) * s.room[0] + Math.abs(Math.cos(a)) * s.room[1]) / 2;
+    room.add([x - hx, y - hy, x + hx, y + hy]);
+  }
+  return room;
+}
+
 // A point `metres` from `at`, along a bearing given as [east, north].
 const movedTo = ([lon, lat], [east, north], metres) => [
   lon + metres * east / (111320 * Math.cos((lat * Math.PI) / 180)),
@@ -282,15 +348,22 @@ for (let i = 0; i < 16; i++) {
   bearings.push([Math.cos(a), Math.sin(a)]);
 }
 
-const sortKey = (r) => `${String(PLACE_CLASSES.indexOf(r.cls)).padStart(2, '0')}|${String(r.rank).padStart(3, '0')}|${r.name}|${r.at.join(',')}`;
+const sortKey = (r) => `${String(ALL_PLACE_CLASSES.indexOf(r.cls)).padStart(2, '0')}|${String(r.rank).padStart(3, '0')}|${r.name}|${r.at.join(',')}`;
+
+// The classes a frame letters. A frame from a drawing carries them (#235);
+// a test frame without them letters every class, as placement did before.
+const classesOf = (frame) => frame.classes ?? ALL_PLACE_CLASSES;
+const letters = (frame, cls) => classesOf(frame).includes(cls);
+
 
 /**
- * Places `names` against the room in `frames` (`[{ zoom, size, room }]`), each
- * drawing from the name's `from` zoom inward, at one ground position for its
- * whole life. A name takes its own point when it can, then the least move in
- * MOVE_BY that clears every drawing. A name with no room anywhere does not
- * show at all: showing at a wider zoom and not at a closer one breaks the
- * rule that zooming in only adds.
+ * Places `names` against the room in `frames` (`[{ zoom, size, room, classes }]`), each
+ * name on the drawings from its `from` zoom inward that letter its class (a city and a
+ * neighbourhood are never lettered on the same drawing, style.js `placeClassesAt`), at
+ * one ground position for its whole life. A name takes its own point when it can, then
+ * the least move in MOVE_BY that clears every drawing. A name with no room anywhere does
+ * not show at all: showing at a wider zoom and not at a closer one breaks the rule that
+ * zooming in only adds.
  *
  * Returns `{ names, dropped }`: the placed names carry `at` (their ground
  * point), `moved` (metres) and `to` (the closest drawing's zoom).
@@ -301,13 +374,13 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
   const placed = [];
   const dropped = [];
   for (const name of [...names].sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1))) {
-    const range = ordered.filter((f) => f.zoom >= name.from);
+    const range = ordered.filter((f) => f.zoom >= name.from && letters(f, name.cls));
     const text = name.name.toUpperCase();
     let found = null;
     for (const metres of moves) {
       for (const bearing of metres === 0 ? [[0, 0]] : bearings.slice(1)) {
         const at = metres === 0 ? name.at : movedTo(name.at, bearing, metres);
-        const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, f.size)));
+        const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, sizeForName(name, f.size))));
         if (clear) {
           found = { at, moved: metres };
           break;
@@ -315,37 +388,59 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
       }
       if (found) break;
     }
+    // #331 stage 2: no centre move clears — try standing on a side of the
+    // unchanged point, in SIDE_ORDER. The plan keeps the place's own point as
+    // `at` (bakePlaces joins on it) and records the side; the planned place
+    // layer reads baked `side` when a tile carries it. Tried only after every
+    // centre move, so a place that centred before still centres.
+    if (!found) {
+      for (const side of SIDE_ORDER) {
+        const clear = range.every((f) => !f.room.hits(sideBox(text, name.at, f.zoom, sizeForName(name, f.size), side)));
+        if (clear) { found = { at: name.at, moved: 0, side }; break; }
+      }
+    }
     if (!found) {
       dropped.push({ ...name, reason: 'no room in every drawing from its first zoom' });
       continue;
     }
-    for (const f of range) f.room.add(nameBox(text, found.at, f.zoom, f.size));
-    placed.push({ ...name, at: found.at, moved: found.moved, from: range[0].zoom, to: range.at(-1).zoom });
+    const side = found.side ?? 'center';
+    for (const f of range) f.room.add(sideBox(text, found.at, f.zoom, sizeForName(name, f.size), side));
+    // One ground centre and one side for the name's whole life (#331): the
+    // plan's `at` is the centre, `side` where the name stands from it.
+    placed.push({ ...name, at: found.at, moved: found.moved, side, from: range[0].zoom, to: range.at(-1).zoom });
   }
   return { names: placed, dropped };
 }
 
 /**
  * What is wrong with a plan, as a list of messages. It reads the plan alone:
- * ids are unique, no two names at a zoom overlap, and no name goes while the
- * map zooms in. The build must fail on a non-empty list (the proposal's plan
- * check, #234).
+ * ids are unique, each name is lettered on some drawing and holds to the closest
+ * drawing that letters its class, and no two names at a zoom overlap. The build
+ * must fail on a non-empty list (the proposal's plan check, #234).
  */
 export function checkPlan(plan) {
   const problems = [];
   const seen = new Set();
-  const deepest = Math.max(...plan.frames.map((f) => f.zoom));
   for (const n of plan.names) {
     if (seen.has(n.id)) problems.push(`${n.id}: id used twice`);
     seen.add(n.id);
+    if (n.side !== undefined && !PLACE_SIDES.includes(n.side)) problems.push(`${n.id}: side ${n.side} is not a place side`);
     if (n.from > n.to) problems.push(`${n.id}: from ${n.from} is closer than to ${n.to}`);
-    if (n.to < deepest) problems.push(`${n.id}: goes at ${n.to} while the map zooms on to ${deepest}`);
+    // A name lives only where its class is lettered (#235): a city need not hold
+    // room on the neighbourhood drawings it never shows on, and a neighbourhood
+    // is not checked at the wide zooms it arrives after.
+    const mine = plan.frames.filter((f) => !n.cls || letters(f, n.cls));
+    if (!mine.length) problems.push(`${n.id}: ${n.cls} is lettered on no drawing`);
+    else {
+      const deepest = Math.max(...mine.map((f) => f.zoom));
+      if (n.to < deepest) problems.push(n.cls ? `${n.id}: goes at ${n.to} while ${n.cls} is lettered on to ${deepest}` : `${n.id}: goes at ${n.to} while the map zooms on to ${deepest}`);
+    }
   }
   for (const f of plan.frames) {
     const room = new Room();
     for (const n of plan.names) {
-      if (n.from > f.zoom || n.to < f.zoom) continue;
-      const box = nameBox(n.text, n.at, f.zoom, f.size);
+      if ((n.cls && !letters(f, n.cls)) || n.from > f.zoom || n.to < f.zoom) continue;
+      const box = sideBox(n.text, n.at, f.zoom, sizeForName(n, f.size), n.side ?? 'center');
       if (room.hits(box)) problems.push(`${n.id}: overlaps another name at ${f.zoom}`);
       room.add(box);
     }
@@ -358,14 +453,15 @@ export function planOf({ names, frames, source }) {
   return {
     kind: 'basenames',
     source,
-    frames: frames.map((f) => ({ zoom: f.zoom, size: f.size })),
+    frames: frames.map((f) => ({ zoom: f.zoom, size: f.size, ...(f.classes ? { classes: f.classes } : {}) })),
     names: names.map((n) => ({
       id: n.id,
-      kind: n.cls === 'suburb' ? 'district' : 'neighbourhood',
+      kind: n.cls === 'city' ? 'city' : n.cls === 'town' ? 'town' : n.cls === 'suburb' ? 'district' : 'neighbourhood',
       cls: n.cls,
       text: n.name.toUpperCase(),
       rank: n.rank,
       at: n.at.map((v) => Math.round(v * 1e6) / 1e6),
+      side: n.side ?? 'center',
       from: n.from,
       to: n.to,
       moved: Math.round(n.moved * 10) / 10,
@@ -377,4 +473,22 @@ export function planOf({ names, frames, source }) {
 export const placeId = (r) => `place:${r.cls}:${r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}:${r.at[0].toFixed(4)},${r.at[1].toFixed(4)}`;
 
 /** The size the page letters these names at, on a drawing of `sheet`. */
-export const placeSize = (sheet) => PLACE_SIZE[sheet.id];
+export const placeSize = (sheet) => sample(PLACE_SIZE, sheet.id);
+
+/**
+ * Placement frames for the drawings between sheets (11, 13, 15; style.js
+ * DRAWINGS), reserved from the lettering plan alone (#235 stage 3). The plan
+ * expands a carried stop to every drawing in its range, so ink that only
+ * exists between two sheets (a route list at 15 that neither 14 nor 16
+ * draws) was invisible to placement checked only on sheets: the remaining
+ * cross-kind overlaps after reserving sheet-zoom plan ink all sat at zoom 15.
+ * The plan owns that ink exactly, so no drawn sheet is needed for these
+ * frames; `sheetZooms` are excluded (already framed from their drawings).
+ */
+export function intermediateFrames(plan, drawings, sheetZooms) {
+  const framed = new Set(sheetZooms);
+  return drawings
+    .filter((d) => !framed.has(d.zoom))
+    .sort((a, b) => a.zoom - b.zoom)
+    .map((d) => ({ zoom: d.zoom, size: placeSize(d), classes: placeClassesAt(d.id, true), room: roomOfPlan(plan, d.zoom) }));
+}

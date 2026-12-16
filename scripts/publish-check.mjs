@@ -84,6 +84,16 @@ if (sheets && poster !== sheets.drawing) {
   problems.push('the opening view in public/index.html was recorded from another drawing: run `node scripts/poster-build.mjs`, commit public/index.html, then `npm run deploy`');
 }
 
+// The first-frame bundle the page preloads (#587): a stale committed bundle would ship
+// code older than the sources beside it, silently. Rebuild in memory and compare bytes.
+try {
+  const { bundleFirst } = await import('./bundle-first.mjs');
+  const committed = await readFile(path.join(ROOT, 'public/js/sheets/first.js'), 'utf8').catch(() => null);
+  if (committed !== (await bundleFirst().catch(() => null))) {
+    problems.push('public/js/sheets/first.js is not the bundle of the current first-frame sources: run `node scripts/bundle-first.mjs`, commit public/js/sheets/first.js, then `npm run deploy`');
+  }
+} catch { problems.push('the first-frame bundle check could not run: run `node scripts/bundle-first.mjs --check`'); }
+
 // The loading sketch is of these rail lines and this opening view (scripts/sketch.mjs).
 const drawnSketch = html.match(/<svg id="sketch"[\s\S]*?<\/svg>/)?.[0];
 const wantSketch = await sketch(path.join(ROOT, 'public') + path.sep).catch(() => null);

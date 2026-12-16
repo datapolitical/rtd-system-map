@@ -6,6 +6,10 @@ import path from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import { sheetStyle } from '../../public/js/sheets/style.js';
+import { VectorTile } from '@mapbox/vector-tile';
+import { PbfReader } from 'pbf';
+import { fromVectorTileJs } from '@maplibre/vt-pbf';
+import { tilePoint } from './basenames.mjs';
 
 export const DIR = path.resolve(import.meta.dirname, '../../basemap');
 
@@ -35,8 +39,19 @@ export async function writePack(about, tiles, dir = DIR) {
 }
 
 /**
+ * The place fields bakePlaces (#331) writes onto a ground tile's place features
+ * at unpack (scripts/tiles.mjs), from the basenames plan. The style's planned
+ * place layers (place-<n>-planned) read `side`; the baked centre is carried for
+ * the plan's record. No planet tile holds these fields, so the committed pack
+ * can never owe them: groundNeeds exempts them, and a tile unpacked without a
+ * plan simply never matches the planned layer (the fallback draws the place).
+ */
+export const BAKED_PLACE_FIELDS = ['side', 'place_lon', 'place_lat', 'place_moved'];
+
+/**
  * What the map reads of the ground, from its style in both themes: each layer of the tiles it draws
- * and the properties it asks of them. The page's own question of the places (main.js, which towns
+ * and the properties it asks of them, apart from the fields the bake supplies (BAKED_PLACE_FIELDS).
+ * The page's own question of the places (main.js, which towns
  * are cut off at the screen's edge) asks for the same ones its place layers do.
  */
 export function groundNeeds() {
@@ -53,6 +68,8 @@ export function groundNeeds() {
       fields([l.filter, l.layout, l.paint], into);
     }
   }
+  // The bake-supplied fields are the bake's to provide, not the pack's (see BAKED_PLACE_FIELDS).
+  for (const f of BAKED_PLACE_FIELDS) needs.place?.delete(f);
   return Object.fromEntries(Object.entries(needs).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, [...v].sort()]));
 }
 
@@ -125,4 +142,83 @@ export function mergeNeeds(...maps) {
     }
   }
   return out;
+}
+
+
+/** A tile point's longitude/latitude (see basenames.mjs, tilePoint). */
+export const tilePointOf = tilePoint;
+
+/** Tile coordinates for a lon/lat point — tilePoint's inverse. */
+export function tileCoordsFor([lon, lat], z, extent, tx, ty) {
+  const world = 2 ** z;
+  const gx = ((lon + 180) / 360) * world;
+  const rad = (lat * Math.PI) / 180;
+  const gy = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * world;
+  return [Math.round((gx - tx) * extent), Math.round((gy - ty) * extent)];
+}
+
+/**
+ * Bakes the basenames plan (#331 stage 1) into one ground tile's place
+ * features: each matched place gains `side` and its planned centre
+ * (`place_lon`/`place_lat`, 6dp as the plan writes them). Joining is by
+ * name+point: class and uppercased text must match, and the nearest plan
+ * entry to the feature's own point wins (a plan centre may have moved, up
+ * to MOVE_BY metres, from the tile's point). Geometry is never touched and
+ * unmatched features and other layers pass through unchanged. For a moved
+ * centre the feature geometry is emitted at the planned point
+ * (`place_lon`/`place_lat`, with `place_moved` set) — the planned point emit
+ * (#331 stage 3): MapLibre anchors a symbol at its geometry, so the planned
+ * centre must become the geometry. Side-only places keep their own point.
+ * Returns `{ bytes, baked }`; `bytes` is the input when nothing matched.
+ */
+export function bakePlaces(bytes, key, plan) {
+  if (!plan?.names?.length) return { bytes, baked: 0 };
+  const [z, tx, ty] = key.split('/').map(Number);
+  const tile = new VectorTile(new PbfReader(bytes));
+  const place = tile.layers.place;
+  if (!place?.length) return { bytes, baked: 0 };
+  const byName = new Map();
+  for (const n of plan.names) {
+    const k = `${n.cls}|${n.text}`;
+    byName.set(k, [...(byName.get(k) ?? []), n]);
+  }
+  let baked = 0;
+  const layers = {};
+  for (const name of Object.keys(tile.layers)) {
+    const layer = tile.layers[name];
+    const features = [];
+    for (let i = 0; i < layer.length; i++) {
+      const f = layer.feature(i);
+      const properties = { ...f.properties };
+      let geometry = null;
+      if (name === 'place' && properties.name) {
+        const cands = byName.get(`${properties.class}|${String(properties.name).toUpperCase()}`) ?? [];
+        const geom = f.loadGeometry();
+        const p = geom[0]?.[0];
+        if (cands.length && p) {
+          const at = tilePoint([p.x, p.y], z, layer.extent, tx, ty);
+          let best = null, bestD = Infinity;
+          for (const n of cands) {
+            const d = (n.at[0] - at[0]) ** 2 + (n.at[1] - at[1]) ** 2;
+            if (d < bestD) { bestD = d; best = n; }
+          }
+          if (best) {
+            properties.side = best.side ?? 'center';
+            properties.place_lon = Math.round(best.at[0] * 1e6) / 1e6;
+            properties.place_lat = Math.round(best.at[1] * 1e6) / 1e6;
+            const [mx, my] = tileCoordsFor(best.at, z, layer.extent, tx, ty);
+            if (mx !== p.x || my !== p.y) {
+              properties.place_moved = true;
+              geometry = geom.map((ring, ri) => ri === 0 ? ring.map((q, qi) => qi === 0 ? { x: mx, y: my } : q) : ring);
+            }
+            baked++;
+          }
+        }
+      }
+      features.push({ type: f.type, id: f.id, properties, loadGeometry: () => geometry ?? f.loadGeometry() });
+    }
+    layers[name] = { name, version: 2, extent: layer.extent, length: features.length, feature: (i) => features[i] };
+  }
+  if (!baked) return { bytes, baked: 0 };
+  return { bytes: Buffer.from(fromVectorTileJs({ layers })), baked };
 }

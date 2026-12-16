@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readPack } from '../scripts/lib/basemap.mjs';
-import { PLACE_CLASSES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, roomOfSheet } from '../scripts/lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, intermediateFrames, roomOfPlan, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 import { PLACE_SIZE } from '../public/js/sheets/style.js';
 
@@ -123,6 +123,52 @@ test('the plan check catches an overlap and a name that goes while zooming in', 
   assert.ok(twice.some((p) => p.includes('id used twice')), twice.join('; '));
 });
 
+test('a name is checked only on the drawings that letter its class (#235)', () => {
+  const area = ['suburb', 'quarter', 'neighbourhood'];
+  const city = { name: 'Denver', cls: 'city', rank: 1, at: [-104.99, 39.74], from: 8 };
+  const hood = { name: 'Baker', cls: 'neighbourhood', rank: 1, at: [-104.98, 39.72], from: 14 };
+  const blocked = (at, zoom) => {
+    const [x, y] = toPx(at, zoom);
+    const room = new Room();
+    room.add([x - 500, y - 500, x + 500, y + 500]);
+    return room;
+  };
+  // The close drawing is fully blocked: a city never reaches it, so it places.
+  const cityOut = placeBaseNames([city], [
+    { zoom: 12, size: 10, classes: ['city', 'town'], room: new Room() },
+    { zoom: 13, size: 10, classes: area, room: blocked(city.at, 13) },
+  ]);
+  assert.equal(cityOut.names.length, 1);
+  assert.equal(cityOut.names[0].to, 12, 'a city stops at the last drawing that letters it');
+  // The wide drawing is fully blocked: a neighbourhood arrives after it.
+  const hoodOut = placeBaseNames([hood], [
+    { zoom: 12, size: 10, classes: ['city', 'town'], room: blocked(hood.at, 12) },
+    { zoom: 14, size: 10, classes: area, room: new Room() },
+  ]);
+  assert.equal(hoodOut.names.length, 1);
+  assert.equal(hoodOut.names[0].from, 14);
+});
+
+test('the plan check holds a name only to the closest drawing that letters its class', () => {
+  const area = ['suburb', 'quarter', 'neighbourhood'];
+  const frames = [
+    { zoom: 12, size: 10, classes: ['city', 'town'] },
+    { zoom: 13, size: 10, classes: area },
+  ];
+  const city = { id: 'c', cls: 'city', text: 'DENVER', at: [-104.99, 39.74], from: 8, to: 12 };
+  assert.deepEqual(checkPlan({ frames, names: [city] }), []);
+  const short = checkPlan({ frames, names: [{ ...city, to: 11 }] });
+  assert.ok(short.some((p) => p.includes('lettered on to 12')), short.join('; '));
+  const hood = { id: 'h', cls: 'neighbourhood', text: 'BAKER', at: [-104.98, 39.72], from: 13, to: 13 };
+  assert.deepEqual(checkPlan({ frames, names: [hood] }), []);
+});
+
+test('the plan records which classes each drawing letters', () => {
+  const frames = [{ zoom: 12, size: 10, classes: ['city', 'town'] }, { zoom: 13, size: 10, classes: ['suburb', 'quarter', 'neighbourhood'] }];
+  const plan = planOf({ names: [], frames, source: {} });
+  assert.deepEqual(plan.frames.map((f) => f.classes), [['city', 'town'], ['suburb', 'quarter', 'neighbourhood']]);
+});
+
 test('the drawing\'s own route lists, street names and station names are the room', { skip: noGround || !hasData(sheetAt(14)) }, () => {
   const sheet = sheetAt(14);
   const drawn = drawnAt(sheet);
@@ -163,6 +209,115 @@ test('two places with one name and one point-pair stay two, each with its own fi
   const { names } = chainPlaces([rec(12, [0, 0]), rec(12, [2, 0]), rec(11, [1, 0])]);
   assert.equal(names.length, 2);
   assert.deepEqual(names.map((n) => n.from).sort(), [11, 12], 'one place is not claimed by both');
+});
+
+test('the common plan records one centre and side per place, cities and towns included (#331)', { skip: noGround }, () => {
+  const all = readPlaces(pack, { classes: ALL_PLACE_CLASSES });
+  const city = all.names.find((n) => n.cls === 'city');
+  const town = all.names.find((n) => n.cls === 'town');
+  assert.ok(city && town, 'the ground holds cities and towns the wider drawings letter');
+  const sheet = sheetAt(10);
+  const frames = [{ zoom: sheet.zoom, size: PLACE_SIZE[sheet.id], room: new Room() }];
+  const out = placeBaseNames([{ ...city, id: placeId(city) }], frames);
+  assert.equal(out.names.length, 1);
+  assert.equal(out.names[0].side, 'center', 'the planned side is recorded, not re-decided at draw time');
+  const plan = planOf({ ...out, frames, source: {} });
+  assert.equal(plan.names[0].kind, 'city');
+  assert.equal(plan.names[0].side, 'center');
+  assert.deepEqual(plan.names[0].at, out.names[0].at.map((v) => Math.round(v * 1e6) / 1e6), 'the centre is the planned ground point');
+  assert.deepEqual(checkPlan(plan), []);
+  const bad = { ...plan, names: [{ ...plan.names[0], side: 'sideways' }] };
+  assert.ok(checkPlan(bad).some((p) => /side sideways/.test(p)), 'a side the page cannot stand is caught');
+});
+
+test('no centre room: a name stands on a clear side of its unchanged point (#331 stage 2)', { skip: noGround }, () => {
+  const sheet = sheetAt(14);
+  const size = PLACE_SIZE[sheet.id];
+  const name = names[0];
+  const text = name.name.toUpperCase();
+  // Block a strip through the centre (no moves allowed): the centred box
+  // hits it, a side box standing clear of the point does not. A side must be
+  // taken, the point unchanged, and the reserved/checked box is the side's.
+  const room = new Room();
+  const by = toPx(name.at, sheet.zoom)[1];
+  const bb = nameBox(text, name.at, sheet.zoom, size);
+  room.add([bb[0], by - 2, bb[2], by + 2]);
+  const out = placeBaseNames([name], [{ zoom: sheet.zoom, size, room }], { moves: [0] });
+  assert.equal(out.names.length, 1);
+  assert.notEqual(out.names[0].side, 'center');
+  assert.deepEqual(out.names[0].at, name.at, 'a side keeps the place point bakePlaces joins on');
+  assert.equal(out.names[0].moved, 0);
+  const plan = planOf({ names: out.names, frames: [{ zoom: sheet.zoom, size }], source: {} });
+  assert.equal(plan.names[0].side, out.names[0].side);
+  assert.deepEqual(checkPlan(plan), [], 'checkPlan audits the side box, not the centre');
+  // The side placement reserves its own box in the room it was placed against.
+  assert.ok(room.hits(sideBox(text, name.at, sheet.zoom, size, out.names[0].side)), 'the placed side box is taken');
+});
+
+test('centre room anywhere keeps centre: sides never displace a centre placement', { skip: noGround }, () => {
+  const sheet = sheetAt(14);
+  const size = PLACE_SIZE[sheet.id];
+  const out = placeBaseNames(names.slice(0, 20), [{ zoom: sheet.zoom, size, room: new Room() }]);
+  assert.ok(out.names.every((n) => n.side === 'center'), 'empty room: every side fallback-preserving name stays centre');
+  assert.deepEqual(sideBox('BAKER', names[0].at, sheet.zoom, size, 'center'), nameBox('BAKER', names[0].at, sheet.zoom, size));
+});
+
+test('room taken on every side too: still dropped, not nudged onto a line (#331 stage 2)', { skip: noGround }, () => {
+  const sheet = sheetAt(14);
+  const size = PLACE_SIZE[sheet.id];
+  const room = new Room();
+  const [x, y] = toPx(names[0].at, sheet.zoom);
+  room.add([x - 500, y - 500, x + 500, y + 500]);
+  const out = placeBaseNames([names[0]], [{ zoom: sheet.zoom, size, room }], { moves: [0] });
+  assert.equal(out.names.length, 0);
+  assert.equal(out.dropped.length, 1);
+});
+
+// #235 stage 2 room accounting: basenames placement reserves the lettering
+// plan's carried ink (roomOfPlan), not only the drawn room's approximation of
+// it, so a new place placement avoids planned place-adjacent boxes. Principles
+// 4/5: "Every label clearly belongs to one thing"; "The map is calm, not crowded."
+test('roomOfPlan: planned ink is reserved, so a place on it moves or takes a side', { skip: noGround }, () => {
+  const sheet = sheetAt(14);
+  const size = PLACE_SIZE[sheet.id];
+  const name = names[0];
+  const [x, y] = toPx(name.at, sheet.zoom);
+  // A planned route-list stop exactly where the place would centre, wide ink.
+  const plan = { drawings: [{ zoom: 14 }], labels: [
+    { id: 'route-list:here', kind: 'route-list', partOf: null, stops: [{ zoom: 14, at: name.at, angle: 0, room: [240, 30] }] },
+    { id: 'place-name:elsewhere', kind: 'place-name', partOf: null, stops: [{ zoom: 14, at: name.at, angle: 0, room: [240, 30] }] },
+  ] };
+  const room = new Room();
+  roomOfPlan(plan, sheet.zoom, room);
+  assert.ok(room.hits(nameBox(name.name.toUpperCase(), name.at, sheet.zoom, size)), 'the planned sheet box is taken');
+  const out = placeBaseNames([name], [{ zoom: sheet.zoom, size, room }], { moves: [0] });
+  // No centre move allowed: the name must not centre on the planned ink; it
+  // takes a clear side or is dropped with a reason, never silently centred.
+  if (out.names.length) assert.notEqual(out.names[0].side, 'center');
+  else assert.match(out.dropped[0].reason, /no room/);
+});
+
+
+// #235 stage 3: ink that exists only between sheets (zoom 15, between the 14
+// and 16 drawings) must be reserved too. All 8 cross-kind overlaps left after
+// sheet-zoom plan reservation sat at zoom 15. Principles 4/5: "Every label
+// clearly belongs to one thing"; "The map is calm, not crowded."
+test('intermediateFrames: plan ink at a between-sheet zoom (15) is reserved in placement', { skip: noGround }, () => {
+  const name = names[0];
+  // Ink only at 15: clear at 14, blocked at 15.
+  const plan = { labels: [{ id: 'route-list:here', kind: 'route-list', partOf: null, stops: [{ zoom: 15, at: name.at, angle: 0, room: [240, 30] }] }] };
+  const frames = intermediateFrames(plan, [{ id: 3.5, zoom: 15 }, { id: 3, zoom: 14 }, { id: 1.5, zoom: 11 }], [14, 16]);
+  assert.deepEqual(frames.map((f) => f.zoom), [11, 15]);
+  assert.deepEqual(frames.map((f) => f.classes), [['city', 'town'], ['suburb', 'quarter', 'neighbourhood']], 'each frame letters its drawing\'s band');
+  assert.ok(Math.abs(frames[1].size - 10.25) < 1e-9, `interpolated place size at 15, got ${frames[1].size}`);
+  const sheetFrames = [
+    { zoom: 14, size: PLACE_SIZE[3], room: new Room() },
+    ...frames.filter((f) => f.zoom === 15),
+  ];
+  assert.ok(!sheetFrames[0].room.hits(nameBox(name.name.toUpperCase(), name.at, 14, PLACE_SIZE[3])), 'clear at 14 alone');
+  const out = placeBaseNames([name], sheetFrames, { moves: [0] });
+  if (out.names.length) assert.notEqual(out.names[0].side, 'center');
+  else assert.match(out.dropped[0].reason, /no room/);
 });
 
 test('a plan is not checked on a partial set of drawings: a missing sheet is reported', () => {

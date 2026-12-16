@@ -1,8 +1,8 @@
 // The production drawings on one continuous camera.
-import * as maplibregl from '../../vendor/maplibre-gl.mjs';
+import * as maplibregl from '/vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom, latShift } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
-import { routeEndFeatures, routeEndRoom } from './route-ends.js';
+import { nearStationNames, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
@@ -347,6 +347,7 @@ const handoff = drawingHandoff(map, initialDrawing, {
   routesVisible: () => routeLines,
 });
 const activeDrawing = handoff.active;
+window.__handoffDebug = () => handoff.debug();
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // Locate (#386): opt-in only; nothing is asked of the browser until its button is tapped.
@@ -567,7 +568,44 @@ function showRouteEnds(p) {
   if (!p) return;
   routeEntry(p).then((r) => {
     if (request !== endsRequest || !r) return;
-    map.getSource('route-ends')?.setData(routeEndFeatures(r));
+    const ends = routeEndFeatures(r).features;
+    // A terminus a nearby station in the current drawing already names keeps that one
+    // name (#331): the end label would only repeat it a few pixels away. Nearness is
+    // checked on the source station names, because rendered-feature queries proved
+    // unreliable while the tiles are still arriving.
+    let attempts = 0;
+    let lastSignature = null;
+    let stable = 0;
+    const applyEnds = () => {
+      if (request !== endsRequest) return true;
+      let nearNames = [];
+      let stations = [];
+      try {
+        const source = `sheet-${activeDrawing().id}`;
+        // Only the edge tag excludes: a name this pick steps aside for still draws
+        // elsewhere, but an edge-tagged name is cut by the drawing's boundary.
+        const shown = (props) => String(props?.edge ?? '') === '';
+        stations = (map.getSource(source)
+          ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+          : []).filter((f) => shown(f.properties ?? {}));
+        const metresPerPx = 156543.03 * Math.cos((ends[0]?.geometry.coordinates[1] ?? 39.75) * Math.PI / 180) / 2 ** map.getZoom();
+        nearNames = nearStationNames(ends, stations, (at) => { const q = map.project(at); return [q.x, q.y]; }, metresPerPx);
+      } catch { nearNames = []; }
+      const kept = withoutStationEnds(ends, nearNames);
+      map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: kept });
+      // Keep polling until the station set is stable across two polls (a tile can
+      // arrive late and add the near name) or every end has been dropped. The first
+      // pass usually runs before the sheet tiles carrying the names have loaded.
+      const signature = JSON.stringify([stations.length, nearNames.slice().sort()]);
+      if (signature === lastSignature) stable++; else { stable = 0; lastSignature = signature; }
+      return kept.length === 0 || (stations.length > 0 && stable >= 1);
+    };
+    const retry = () => {
+      if (request !== endsRequest) return;
+      if (!applyEnds() && attempts++ < 90) setTimeout(retry, 1000);
+    };
+    retry();
+    map.once('idle', retry);
   }).catch(() => {});
 }
 function setPick(p) {
@@ -809,12 +847,11 @@ map.on('idle', alignFound);
 const townClause = new Map();
 function townsOnScreen() {
   const n = activeDrawing().id;
-  const id = `place-${n}`;
-  if (n >= 2.5 || !map.getLayer(id)) return;
-  let filter = map.getFilter(id);
-  const prev = townClause.get(id);
-  const had = prev && Array.isArray(filter) && JSON.stringify(filter.at(-1)) === JSON.stringify(prev);
-  if (had) filter = filter.slice(0, -1);
+  // The planned place layer (#331) carries the same names at their baked side; the
+  // off-screen clause applies to it too, measured at the point as the variable
+  // anchors above have always been.
+  const ids = [`place-${n}`, `place-${n}-planned`].filter((id) => map.getLayer(id));
+  if (n >= 2.5 || !ids.length) return;
   const { clientWidth: wide, clientHeight: high } = map.getContainer();
   const off = new Set();
   for (const t of map.querySourceFeatures('ground', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]] })) {
@@ -827,9 +864,15 @@ function townsOnScreen() {
     if (p.x - half < 0 || p.x + half > wide || p.y - size < 0 || p.y + size > high) off.add(name);
   }
   const clause = ['!', ['in', ['get', 'name'], ['literal', [...off].sort()]]];
-  if (had && JSON.stringify(clause) === JSON.stringify(prev)) return;
-  townClause.set(id, clause);
-  map.setFilter(id, [...filter, clause]);
+  for (const id of ids) {
+    let filter = map.getFilter(id);
+    const prev = townClause.get(id);
+    const had = prev && Array.isArray(filter) && JSON.stringify(filter.at(-1)) === JSON.stringify(prev);
+    if (had) filter = filter.slice(0, -1);
+    if (had && JSON.stringify(clause) === JSON.stringify(prev)) continue;
+    townClause.set(id, clause);
+    map.setFilter(id, [...filter, clause]);
+  }
 }
 map.on('moveend', townsOnScreen);
 map.on('idle', townsOnScreen);
