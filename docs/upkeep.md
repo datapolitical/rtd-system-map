@@ -16,8 +16,10 @@ September) and edits its map or republishes its feed now and then between.
    naming what changed. It also alerts when a schedule the feed already
    carried takes effect: the feed's next schedule is often published weeks
    before its start date, and the bytes do not change on that date, so the
-   check reads the live site's departures index for the earliest service
-   period that starts after the build. It rebuilds nothing.
+   check reads the live site's departures index for the latest service
+   start that has taken effect since the build's sampled days, so each
+   schedule that takes effect alerts once even when a second published
+   start follows the first. It rebuilds nothing.
    `node refresh/watch.mjs --dry-run` shows what it would say.
 2. In a worktree from main, run `npm run build:data`. It downloads RTD's
    layers and GTFS, draws the five sheets and takes the loading pictures.

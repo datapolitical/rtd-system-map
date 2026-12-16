@@ -1,0 +1,7 @@
+current-light-opening.png: 422825 bytes sha256:b93afa207847 errors=[]
+light downtown zoom=14
+current-light-downtown.png: 567562 bytes sha256:0b06b620cad2 errors=[]
+current-dark-opening.png: 387893 bytes sha256:3c05d9dfff56 errors=[]
+dark downtown zoom=14
+current-dark-downtown.png: 523556 bytes sha256:d1e5931c5d8c errors=[]
+captures distinct: b93afa207847,0b06b620cad2,3c05d9dfff56,d1e5931c5d8c
