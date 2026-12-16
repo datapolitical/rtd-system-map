@@ -75,3 +75,10 @@ in this harness. V4 uses source station-name features (timing-independent)
 with the same 240 px screen-proximity rule; Colfax's protection now comes
 from distance (its station is ~200 m from the directory end point), not
 from rendered visibility.
+
+## Addendum 4: v4 proximity radius missed Union
+
+Job 1543 (source features, 240 px): Union duplicate back — the station-name
+feature geometry sits at the label anchor, >240 px from the directory end
+point at z16. V5 keeps source features, adds key-slot.js's shown-under-pick
+test (inlined) and a 600 px radius.

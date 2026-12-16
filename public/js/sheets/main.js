@@ -576,20 +576,29 @@ function showRouteEnds(p) {
       if (request !== endsRequest) return;
       let nearNames = [];
       try {
-        // Source station names near the end: rendered-feature queries proved unreliable
-        // here (jobs 1500/1538: Union duplicate survived both the pick-time and idle
-        // passes). Proximity does the Colfax protection instead: its station sits
-        // ~200 m from the directory end point, beyond the 240 px radius at z16, while
-        // Union's end point is at its station.
+        // Source station names the drawing shows under the current pick, near the end.
+        // Rendered-feature queries proved unreliable here (jobs 1500/1538), and a 240 px
+        // radius missed Union (job 1543): its name feature sits at the label anchor, not
+        // the station point. The shown test is key-slot.js's, inlined: edge-tagged names
+        // and names this pick steps aside for do not count (Colfax at z16, job 1490).
         const source = `sheet-${activeDrawing().id}`;
-        const stations = map.getSource(source)
+        const shown = (p) => {
+          const tagged = (k) => String(p?.[k] ?? '');
+          if (tagged('edge') !== '') return false;
+          const state = map.getGlobalState() ?? {};
+          const picks = (k, v) => !!v && tagged(k).includes(`|${v}|`);
+          const busPart = tagged('alt') !== '' ? picks('alt', state.bus) : !picks('under', state.bus);
+          const railPart = tagged('railAlt') !== '' ? picks('railAlt', state.rail) : !picks('railUnder', state.rail);
+          return busPart && railPart;
+        };
+        const stations = (map.getSource(source)
           ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
-          : [];
+          : []).filter((f) => shown(f.properties ?? {}));
         const named = (f) => routeEnd(f.properties.name).trim().toLowerCase();
         nearNames = [...new Set(ends.flatMap((end) => {
           const at = map.project(end.geometry.coordinates);
           return stations.filter((f) => f.properties.text && routeEnd(f.properties.text).trim().toLowerCase() === named(end)
-            && f.geometry.coordinates && Math.hypot(...map.project(f.geometry.coordinates).toArray().map((v, i) => v - at.toArray()[i])) < 240)
+            && f.geometry.coordinates && Math.hypot(...map.project(f.geometry.coordinates).toArray().map((v, i) => v - at.toArray()[i])) < 600)
             .map((f) => f.properties.text);
         }))];
       } catch { nearNames = []; }
