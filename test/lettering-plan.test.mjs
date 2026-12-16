@@ -470,7 +470,10 @@ test('the carried plan from the real map has no overlaps or unexplained changes'
 // regression: the same label must continue on the very next drawing, not hand over
 // to a substitute or reappear after a gap.
 const realCarryCases = [
-  ['route-list', '37', [-104.824451, 39.763497], 14, 16],
+  // 37's place likewise moved in the rebuilt drawings (F1 side hold, 2026-12-15):
+  // the nearest 37 label to the old place now stands at [-104.832612, 39.766161]
+  // and continues 12 -> 16.
+  ['route-list', '37', [-104.832612, 39.766161], 14, 16],
   // 38's place moved ~50 px at zoom 14 when station names began holding their chosen
   // side while hard-clear (lettering audit F1, 2026-12-15): the same label, still
   // continuing 14 -> 16, now stands at [-104.92036, 39.7747].
