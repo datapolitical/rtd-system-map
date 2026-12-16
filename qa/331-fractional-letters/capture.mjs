@@ -7,6 +7,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
 const OUT = 'qa/331-fractional-letters/captures';
+const PREFIX = process.argv[3] ?? ''; // e.g. 'before-'
 await mkdir(OUT, { recursive: true });
 let server, base = process.argv[2];
 if (!base) {
@@ -40,8 +41,8 @@ for (const v of VIEWS) {
   try {
     await page.waitForFunction(() => window.sheetsReady && window.sheetsMap, null, { timeout: 120000 });
   } catch (e) {
-    await page.screenshot({ path: `${OUT}/${v.id}-failed.png` }).catch(() => {});
-    await writeFile(`${OUT}/${v.id}-failed.json`, JSON.stringify({ errors, state: await page.evaluate(() => ({ ready: window.sheetsReady, all: window.sheetsAll, hasMap: !!window.sheetsMap, title: document.title })).catch(() => null) }, null, 2));
+    await page.screenshot({ path: `${OUT}/${PREFIX}${v.id}-failed.png` }).catch(() => {});
+    await writeFile(`${OUT}/${PREFIX}${v.id}-failed.json`, JSON.stringify({ errors, state: await page.evaluate(() => ({ ready: window.sheetsReady, all: window.sheetsAll, hasMap: !!window.sheetsMap, title: document.title })).catch(() => null) }, null, 2));
     throw e;
   }
   await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.areTilesLoaded(); }, null, { timeout: 120000 });
@@ -49,19 +50,21 @@ for (const v of VIEWS) {
   const info = await page.evaluate(() => {
     const m = window.sheetsMap;
     const layers = m.getStyle().layers.map((l) => l.id).filter((id) => /^letter-\d/.test(id) || /^letter-chip-\d/.test(id));
+    const counts = {};
+    for (const id of m.getStyle().layers.map((l) => l.id).filter((id) => /^(bus-number|bus-stack|picked-number|picked-stack|name)-?\d/.test(id) || /^(bus-number|bus-stack)-homeless-\d/.test(id))) { try { counts[id] = m.queryRenderedFeatures({ layers: [id] }).length; } catch {} }
     const letters = [];
     for (const id of layers) { try { for (const f of m.queryRenderedFeatures({ layers: [id] })) {
       const c = f.geometry.type === 'Point' ? m.project(f.geometry.coordinates) : null;
       letters.push({ layer: id, route: f.properties.route, small: f.properties.small, held: f.properties.held, px: f.properties.px, em: f.properties.em, square: f.properties.square, x: c && Math.round(c.x), y: c && Math.round(c.y), lonlat: f.geometry.coordinates });
     } } catch {} }
-    return { zoom: m.getZoom(), centre: m.getCenter(), letters };
+    return { zoom: m.getZoom(), centre: m.getCenter(), letters, counts };
   });
   if (!info.letters.length) throw new Error(`${v.id}: no line letters rendered transit gate`);
-  await page.screenshot({ path: `${OUT}/${v.id}.png` });
+  await page.screenshot({ path: `${OUT}/${PREFIX}${v.id}.png` });
   out.push({ ...v, errors, ...info });
-  console.log(v.id, 'letters', info.letters.length, info.letters.map((l) => `${l.route}@${l.x},${l.y}`).join(' '));
+  console.log(v.id, 'letters', info.letters.length, 'counts', JSON.stringify(info.counts));
   await ctx.close();
 }
-await writeFile(`${OUT}/info.json`, JSON.stringify(out, null, 2));
+await writeFile(`${OUT}/${PREFIX}info.json`, JSON.stringify(out, null, 2));
 await browser.close(); server?.close();
 console.log('done', out.length);

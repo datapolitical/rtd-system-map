@@ -2244,29 +2244,44 @@ answering never passes for a change in the place. A tap on a gate or a
 stop over a hall opens that stop; elsewhere on the hall, its station. On 2026-11-11: Union Station Transit Center and Civic Center
 (below ground) and Downtown Boulder.
 
-As drawn on the land (`#F4F5F6`), widths at zoom 9, 11, 13 and 16; dark
-mode uses the periwinkles under "Dark mode":
+Widths at zoom 9, 11, 13 and 16 in px, on the light ground (`#f5f3ef`,
+`PALETTES.light.ground` in `public/js/sheets/style.js`); dark mode uses the
+same steps from `PALETTES.dark`. A street's width is `busStreetWidth` from
+`BUS_WIDTH` (style.js), and the build places lines at the same widths
+(`busWide` in `scripts/lib/sheets.mjs`; `test/sheets.test.mjs` checks that the
+two agree on the five sheets). Sizes run straight between the five sheets
+(#155), so the columns are fractional sheet ids: z9 is 0.2 (a fifth of the way
+from 8.75 to 10), z11 is 1.5, z13 is 2.5 and z16 is 4.
 
-| Key row | Buses an hour | Color | Width | From zoom |
+| Key row | Buses an hour | Ink | Width z9 / z11 / z13 / z16 | From zoom |
 |---|---|---|---|---|
-| Every 3 min or better | 20 or more | `#1D3044` | 2.8 / 4.4 / 7 / 14 | 0 |
-| Every 4 to 5 min | 12 to 20 | `#1D3044` | 2.1 / 3.3 / 5 / 10 | 0 |
-| Every 6 to 10 min | 6 to 12 | `#1D3044` | 1.6 / 2.5 / 3.6 / 7.2 | 0 |
-| Every 11 to 15 min | 4 to 6 | `#2A3D52` | 1.2 / 1.8 / 2.6 / 5.2 | 0 |
-| Every 16 to 30 min | 2 to 4 | `#3F5266` | 0.8 / 1.2 / 1.7 / 3.4 | 9 |
-| Every 31 min or more | under 2 | `#78848F` | 0.45 / 0.6 / 1 / 2 | 10.5 |
-| Rush hours only (a route) | | `#78848F` | 0.5 / 0.7 / 1.1 / 2.1 | dashed, 11 |
-| A few trips (a route) | | `#78848F` | 0.6 / 0.9 / 1.4 / 2.5 | dotted, 11 |
+| Every 3 min or better | 20 or more | top | 4.06 / 5.2 / 6.5 / 8 | 0 |
+| Every 4 to 5 min | 12 to 20 | top | 4.06 / 5.2 / 6.5 / 8 | 0 |
+| Every 6 to 10 min | 6 to 12 | top | 3.12 / 4 / 5 / 8 | 0 |
+| Every 11 to 15 min | 4 to 6 | mid | 2.23 / 2.86 / 3.57 / 5.71 | 0 |
+| Every 16 to 30 min | 2 to 4 | quiet | 1 / 1.36 / 1.96 / 3.12 | 9 |
+| Every 31 min or more | under 2 | quiet | 1 / 1.36 / 1.96 / 3.12 | 10.5 |
+| Rush hours only (a route) | | mid, dashed | at least 1.64 / 1.9 / 2.1 / 2.6 | 11 |
+| A few trips (a route) | | mid, dotted | at least 1.64 / 1.9 / 2.1 / 2.6 | 11 |
 
-Hierarchy against rail: a street with a bus every three minutes moves more
-buses than a line with a train every fifteen, and close in it is drawn
-wider than the rail line (14 px against 9 at zoom 16; 7 against 5.6 at 13).
-Rail still leads, by what width can't give: its saturated hue against the
-buses' one navy, its white casing, and its place above every bus layer. At
-the overview the busiest streets and rail are about the same width (2.8–4.4
-against 3–4), and the squint test holds: color first, then the heavy navy
-grid, then everything else. Only about 16 km of street (classes 3 and 5,
-downtown and the station approaches) is wider than rail at all.
+The Ink column is `busInk` (style.js): the `top`, `mid` and `quiet` OKLCh
+tones in `PALETTES.busTone`, at `busHue`, the middle of the widest gap between
+RTD's rail colours (so the hue follows RTD's palette, not a fixed hex). The
+quiet step is a hairline on sheets 0 and 1; at the overview (sheet ids under
+2, z9 and z11 here) it is drawn solid in the mid ink. An express street takes
+the same width in the rose `expressInk`, an airport bus in the indigo
+`airportInk`. A part-time-only street keeps its own dashed or dotted line in
+the mid ink, at its class width but never under `WIDTH_FLOOR`.
+
+Hierarchy against rail: rail is `RAIL` = 3 / 3.6 / 4.4 / 5.6 / 8 px on the
+five sheets, which at these columns is 3.12 / 4 / 5 / 8. A street with a bus
+every 10 minutes or better is exactly rail's width, and the busiest few
+streets (a bus every 5 minutes or better) are 1.3 times rail on sheets 0 to 3
+(4.06 / 5.2 / 6.5 against 3.12 / 4 / 5) and rail's width on sheet 4 (8 against
+8). Rail still leads, by what width can't give: its saturated hue against the
+buses' one hue, its white casing, and its place above every bus layer. The
+middle step is rail over 1.4, and the quiet step is 1 px at sheets 0 and 1 and
+rail over 1.6 twice from sheet 2.
 
 The route tiers in the table above (frequent, every 30, hourly...) remain
 what a route *is*, for its panel, its tag, its part-time line and the Lines
@@ -2335,7 +2350,7 @@ Each bus tier fades in over about a zoom level rather than popping on.
 | Below 9 (the overview: a phone's "Whole network") | Relief. Rail, with each line's letter at both ends and nothing else on it. Bus streets with a bus every 15 minutes or better, with no numbers. City names where they clear the lines. Main Interstate shields. No station marks, no FlexRide zones. | Alert marks on rail |
 | 9–11.5 (phones open at about 10, laptops at about 9.4) | Station ticks from 9. The letter at each rail line's end stays until 9.75. Every-16-to-30 streets from 9, fading in. From 9.75: rail letters along the lines, in place of the ones at the ends, and the names of the stations where lines end. Streets with a bus every 31 minutes or more from 10.5. Stations are small ticks (or dots, where lines part) to 10.25, one per cluster; capsules from 11. The hub's ring from 9.75 to 11. From 11: every station's name, town names, FlexRide zones, Interstate spur and US highway shields, and part-time buses. | Train positions from 9.75, closed stations |
 | 11.5–13 | Names keep off every bus line, not only the frequent ones. Main street names from 12, beside the street, where no line crosses them. Park-n-Rides and transit centers from 12.5. Bus route numbers along bus streets from 12 (see "Numbers"). | |
-| 13–14.5 | Most main streets named from about 13.5. Closed stations, ring and name together, from 13. Landmarks from 14. From 14, bus streets are named beside the street, and a street's name may lead its route list. City names are gone by 13.5, towns by 14.5. | Bus positions, alert marks on bus routes |
+| 13–14.5 | Most main streets named from about 13.5. Closed stations, ring and name together, from 13. Bus-only halls are named beside them from 13 (#578). Landmarks from 14. From 14, bus streets are named beside the street, and a street's name may lead its route list. City names are gone by 13.5, towns by 14.5. | Bus positions, alert marks on bus routes |
 | 14.5 and up | Smaller streets. Bus stops are loaded from zoom 14, when first needed, and drawn from 15. | Buses' route numbers, closed stops crossed out |
 | 16 and up | Stop names, with the routes that serve each stop | |
 
@@ -2522,9 +2537,9 @@ draws it at its zoom (see "The key"). Nothing in the key is a second drawing.
 | Focus | `#1F6FEB` | keyboard focus ring |
 | Live | `#E89A00` | the Live button when on, and the mark beside live times only (amber, like an LED departure sign) |
 
-Basemap tints (light theme; `PALETTES` in `public/js/palette.js`): land
-`#F4F5F6`, water `#BCD5E4`, parks `#E0EADB`, roads white with a `#DFE4E8`
-casing, main street names `#4F5B67`.
+Basemap tints (light theme; `PALETTES.light` in `public/js/sheets/style.js`):
+land `#f5f3ef`, water `#d3e1ec`, parks `#e7ecdf`, roads `#e9e6e0` (streets
+`#ebe8e3`, freeways `#e0dcd4`), main street names `#8a8d95`.
 
 **Type:** Overpass, a descendant of Highway Gothic, the US road-sign face.
 Weights 400, 600 and 800, tabular numerals. Scale: 13, 15, 17, 22, 28 px.
@@ -2794,15 +2809,11 @@ How it is built:
   its own lines, and a near one puts its letters on the first name. A hall
   long enough is lettered down its length with what it is ("Bus concourse"
   where the data says underground, "Bus station" otherwise), and street
-  names give way to it. From the zoom-12 drawing — the first that draws a
-  hall that is a real room on the ground, however few pixels wide it is
-  there (#568) — a bus station that is not a rail station's (Civic Center,
-  Downtown Boulder) is named beside its hall, as a station is, on whichever
-  side has room once the route numbers are placed. Before #578 the name
-  waited for sheet 3, so the two halls drew unnamed from zoom 12 to 14: a
-  drawn room whose streets end on it is the place a rider is choosing, and
-  Principle 2 keeps it readable there. A place the ground map names the
-  same as a station
+  names give way to it. From zoom 13 (the zoom-13 drawing, the earliest the
+  whole-zoom redraw allows) a bus station that is not a rail
+  station's (Civic Center, Downtown Boulder) is named beside its hall, as a
+  station is, on whichever side has room once the route numbers are
+  placed (#578; below 13 the hall stays unnamed). A place the ground map names the same as a station
   is not lettered twice. Places are named by rank: cities and towns on
   sheets 1 and 2, a city's neighbourhoods on 3 and 4 (its own statistical
   neighbourhoods before smaller ones), the most important first. A place's
@@ -3144,7 +3155,11 @@ How it is built:
   a count of the rest. A run long enough for its list is labelled, the
   longest first, none closer than a sheet's spacing (170, 240 and 320
   pixels on sheets 2 to 4); the label sits within one block where a block
-  holds it and runs on across cross streets only where none does. A run too
+  holds it and runs on across cross streets only where none does. Nor is a
+  number said twice within a phone's screen (390 px): a list is left off
+  where every route it names is already named by a list that near it, so
+  downtown's one-way pairs and parallel streets do not each repeat the same
+  numbers (2026-12-15, lettering audit F6). A run too
   short for its list in one row has it in two, stacked beside the street
   and turned the way it runs, where the street is straight for their
   length. Where routes join and leave a street block by block and no run

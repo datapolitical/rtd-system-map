@@ -266,13 +266,7 @@ test('a bus hall keeps its name when a route through it is picked (issue #160, B
   // route's own numbers still come first, so a list keeps its room before the name.
   const style = sheetStyle('light', [], ['#57C1E9']);
   const at = (id) => style.layers.findIndex((l) => l.id === id);
-  // #578: the hall name stands from the zoom-12 drawing too, where the hall first draws.
-  for (const n of [2, 3, 4]) {
-    assert.ok(at(`hall-label-${n}`) >= 0, `sheet ${n}: a hall-label layer exists at this drawing`);
-  }
-  const continuous = sheetStyle('light', [], ['#57C1E9'], { continuous: true });
-  assert.ok(continuous.layers.some((l) => l.id === 'hall-label-2.5'), 'the zoom-13 drawing has a hall-label layer too');
-  for (const n of [2, 3, 4]) {
+  for (const n of [3, 4]) {
     assert.ok(at(`hall-label-${n}`) > at(`keep-off-pick-${n}`), `sheet ${n}: the hall name is set after keep-off-pick`);
     assert.ok(at(`hall-label-${n}`) < at(`picked-number-${n}`), `sheet ${n}: the hall name still gives way to the picked numbers`);
   }

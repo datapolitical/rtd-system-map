@@ -22,6 +22,13 @@ export const DRAWINGS = [
   ...[11, 13, 15].map((zoom) => ({ id: (zoom - 8) / 2, zoom })),
 ].sort((a, b) => a.zoom - b.zoom);
 export const drawingAt = (zoom) => DRAWINGS.findLast((drawing) => drawing.zoom <= zoom) ?? DRAWINGS[0];
+// The place classes each drawing letters (#235, #331): cities and towns on the
+// wide drawings, a city's own districts and neighbourhoods closer in. The
+// build's basenames plan uses this same split, so a name is checked only on
+// the drawings that letter it.
+export const CITY_PLACE_CLASSES = ['city', 'town'];
+export const AREA_PLACE_CLASSES = ['suburb', 'quarter', 'neighbourhood'];
+export const placeClassesAt = (n, continuous = true) => (n < (continuous ? 2.5 : 3) ? CITY_PLACE_CLASSES : AREA_PLACE_CLASSES);
 export const drawingTileZooms = (drawing) => {
   // Tiles a level finer for the wide drawings (zoom 12 and out): cut one under
   // their own zoom and the browser overzooms them up to two levels between
@@ -66,8 +73,10 @@ const SIZE_PROPERTIES = {
 };
 const growsAt = (id) => {
   if (/^(stop|stop-letter|pick-stop|pick-letter|keep-off-stop)$/.test(id)) return 16;
-  if (id === 'hall-label') return 12;
   if (/^(street-name|bus-street|picked-street|group-stop)$/.test(id)) return 14;
+  // A hall's name is gated to the zoom-13 drawing (HALL_NAME_FROM, #578); 12 is the band
+  // before it, so the name appears at full size rather than fading in over 13 to 14.
+  if (id === 'hall-label' || id === 'hall-label-var') return 12;
   if (/^(bus-number|bus-stack|picked-number|picked-stack)$/.test(id)) return 12;
 };
 function smoothLayer(layer, nextLayer, drawing, next) {
@@ -109,24 +118,34 @@ export const OPENING = SHEETS.findIndex((s) => s.opens);
  * put the first view on a threshold where the sheet below drops the full
  * names and line chips, and phones of different sizes could disagree. */
 export const OPENING_ZOOM = SHEETS[OPENING].zoom + 0.25;
-/** Half-width, in zooms, of the line-letter crossfade at a drawing edge (#331): a copy
+/** Half-width, in zooms, of the crossfade at a drawing edge (#331): a copy
  * that exists in only one drawing fades in/out over this span either side of the edge
  * instead of popping at it. Copies present in both drawings (snapped by the build,
  * letterPriors) sit at the same place and crossfade in place. */
 export const LETTER_FADE = 0.5;
+/** Layer bases that crossfade at a drawing edge (#331: line letters in PR #806; bus route
+ * lists and station names likewise) instead of popping at full size in the new band. */
+const FADE_BASES = new Set(['letter', 'letter-chip', 'bus-number', 'bus-stack', 'picked-number', 'picked-stack',
+  'bus-number-homeless', 'bus-stack-homeless', 'name', 'hall-label', 'hall-label-var']);
+/** Whether a layer crossfades at a drawing edge (#331), by its id before the drawing number.
+ * The drawing handoff (drawing-handoff.js) uses this to let a neighbouring drawing's fading
+ * layers show during the fade window; every other layer stays gated to its own drawing. */
+export const fadesAtEdge = (id) => FADE_BASES.has(id.slice(0, id.lastIndexOf('-')));
 export function fadeLetterLayer(layer, drawing, prev, next) {
-  const base = layer.id.slice(0, layer.id.lastIndexOf('-'));
-  if (base !== 'letter' && base !== 'letter-chip') return layer;
-  if (!prev && !next) return layer;
-  // One zoom interpolate only: MapLibre rejects an expression holding two
-  // zoom-based subexpressions, so the in/out ramps are stops on a single curve
-  // (flat at 1 between them) rather than a product of two curves.
+  if (!fadesAtEdge(layer.id)) return layer;
+  // One zoom interpolate only: MapLibre rejects an expression holding two zoom-based
+  // subexpressions, so the in/out ramps are stops on a single curve (flat at 1 between
+  // them) rather than a product of two curves.
   const stops = [];
   if (prev) stops.push([drawing.zoom - LETTER_FADE, 0], [drawing.zoom + LETTER_FADE, 1]);
   if (next) stops.push([next.zoom - LETTER_FADE, 1], [next.zoom + LETTER_FADE, 0]);
-  const opacity = zoomCurve(stops.filter((s, i) => i === 0 || s[0] !== stops[i - 1][0]));
-  const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': opacity, 'text-opacity': opacity } };
-  if (prev) result.minzoom = Math.max(prev.zoom, drawing.zoom - LETTER_FADE);
+  if (!stops.length) return layer;
+  const fade = zoomCurve(stops.filter((s, i) => i === 0 || s[0] !== stops[i - 1][0]));
+  const withFade = (prior) => prior === undefined ? fade : ['*', prior, fade];
+  const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': withFade(layer.paint?.['icon-opacity']), 'text-opacity': withFade(layer.paint?.['text-opacity']) } };
+  // An explicit floor (a hall name's HALL_NAME_FROM, #578) still holds the fade window open no
+  // earlier than the layer's own first zoom.
+  if (prev) result.minzoom = Math.max(result.minzoom ?? 0, prev.zoom, drawing.zoom - LETTER_FADE);
   if (next) result.maxzoom = next.zoom + LETTER_FADE;
   return result;
 }
@@ -195,6 +214,10 @@ export const PART_TIME_DASH = [4, 3];
 export const LIMITED_DASH = [0.1, 2.2];
 export const WIDTH_FLOOR = { 0: 1.6, 1: 1.8, 2: 2, 3: 2.2, 4: 2.6 };
 export const HALL_EDGE = { 0: 0, 1: 0, 2: 1, 3: 1.2, 4: 1.6 };
+// From this zoom a bus station's name stands beside its hall: the zoom-13 drawing is the
+// earliest that can carry it, because the map redraws at whole zooms and 12.5 and 13 give the
+// same picture (scripts/lib/sheets.mjs, SIZES.hallNameFrom is 13; #578).
+export const HALL_NAME_FROM = 13;
 // A station mark's sizes, as shares of the rail width: a one-line station's dot is wider than
 // its line by this much, a tick across lines is this share as thick, a hub's tick is this much
 // more, and lines meeting back to back get a fat mark (this share, plus this much).
@@ -636,6 +659,16 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       filter: ['>=', ['to-number', ['get', 'render_height'], 0], MAJOR_BUILDING_HEIGHT], paint: { 'fill-color': c.building } });
 
 
+    // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses
+    // end on. Drawn UNDER every transit line (audit F2): over the bus streets its fill and edge
+    // sliced each converging street flat at the wall, so the pack read as chopped pieces ending
+    // mid-air at the slab, and an express street passing a hall corner picked up a false ground
+    // gap. Under them, a street clipped at the wall by the build still ends on the wall, but
+    // nothing draws a ground-coloured cut across it there (P6: lines that end together; P2:
+    // readable in light and dark).
+    layer('hall', 'fill', { filter: kind('hall'), paint: { 'fill-color': c.hall } });
+    layer('hall-edge', 'line', { filter: kind('hall'), layout: ROUND, paint: { 'line-color': ['case', PICKED, fadeTo(c.hallEdge, FADE.text), c.hallEdge], 'line-width': sample(HALL_EDGE, sizing) } });
+
     // Bus streets, quietest first so the busiest are on top; the frequent steps get a rim of ground to sit clear.
     const order = ['c60', 'c30', 'c15', 'c10', 'c5', 'c3'];
     // Where an airport bus shares a street with the express (`pair`), the two are drawn side by side (#346):
@@ -776,10 +809,6 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       paint: { 'line-color': unless(onBus(), theme === 'light' ? c.ground : DASH_CASING[theme], fadeTo(theme === 'light' ? c.ground : DASH_CASING[theme], FADE.line)), ...dashPaint({ 'line-width': MARKED_DASH.width(w) * MARKED_DASH.casing, 'line-offset': airOffset }) } });
     layer('pair-air-dash', 'line', { filter: kind('bus-pair-dash'), layout: { 'line-cap': 'butt', 'line-join': 'round' },
       paint: { 'line-color': unless(onBus(), DASH[theme], fadeTo(DASH[theme], FADE.line)), ...dashPaint({ 'line-offset': airOffset }) } });
-    // A bus station's hall: a quiet room edged like a quiet street, which the streets of its buses
-    // end on. It is drawn over them, so a street ends flat on the wall, not in a round blob across it.
-    layer('hall', 'fill', { filter: kind('hall'), paint: { 'fill-color': c.hall } });
-    layer('hall-edge', 'line', { filter: kind('hall'), layout: ROUND, paint: { 'line-color': ['case', PICKED, fadeTo(c.hallEdge, FADE.text), c.hallEdge], 'line-width': sample(HALL_EDGE, sizing) } });
 
     // Bus stops: each one a ring, on the closest sheet.
     if (n >= 4) layers.push({ id: `stop-${n}`, type: 'circle', source: `sheet-${n}`, filter: ['all', ['==', ['get', 'kind'], 'stop'], ['!', ['has', 'letter']]], ...band,
@@ -814,10 +843,14 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // reads as passing under. The halo is the bus street's own rim only (1.6, as `bus-rim`):
     // a wider one (was +5) left a visible margin of ground around the rail wherever a bus
     // ran under it (Chris, 2026-12-15) — the rail's own rim below already keeps the tracks
-    // apart and legible. A span that runs to
+    // apart and legible. The halo ends square (FLAT, not ROUND): a round cap would run half
+    // the halo's width past the span end along the street, stacking a second ground band on
+    // the rail rim at every crossing (audit F4, measured 2026-12-15: ~8.7 CSS px of ground
+    // between bus ink and rail ink at Decatur–Federal, wider than the rail line itself).
+    // A span that runs to
     // the street's own end is not a pass-under: the line arrives at its station there, and the
     // station's mark covers the rail, so the halo would leave a gap before the mark (#586).
-    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge', ['!=', ['get', 'terminal'], true]), layout: ROUND,
+    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge', ['!=', ['get', 'terminal'], true]), layout: FLAT,
       paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 1.6], 'line-opacity': ['case', notRunning, 0, 1] } });
     // Rail: every line whole, with a rim of ground so lines side by side stay apart.
     layer('rail-rim', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': c.ground, 'line-width': w + 2 * gap, 'line-opacity': railOpacity } });
@@ -952,7 +985,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // running through it (PR709 evidence, residual 41: DENVER, AURORA, EDGEWATER crossed by bus lines), and
     // it never covers rail or a station. A listing such as "Quality Hill Historic District" is a register
     // entry, not a name people use for where they are, so it is not set.
-    const classes = n < (continuous ? 2.5 : 3) ? ['city', 'town'] : ['suburb', 'quarter', 'neighbourhood'];
+    const classes = placeClassesAt(n, continuous);
     // An area's name is set across its ground, not as a point label (#242): sentence case, its
     // letters spread with the sheet, and a wide wrap so it reads as one line of area lettering.
     const area = ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]];
@@ -967,14 +1000,14 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       'text-size': ['case', major, sample(PLACE_SIZE, sizing) + 2, sample(PLACE_SIZE, sizing)], 'text-letter-spacing': ['case', major, 0.26, area, sample(AREA_SPACING, sizing), 0.22], 'text-padding': 4, 'text-max-width': ['case', area, AREA_MAX_WIDTH, 8],
       'symbol-sort-key': ['+', ['*', 100, ['index-of', ['get', 'class'], ['literal', classes]]], ['to-number', ['get', 'rank'], 99]] };
     const placePaint = { 'text-color': ['case', major, c.city, c.place], 'text-halo-color': c.ground, 'text-halo-width': 2.2, 'text-halo-blur': 0.4 };
-    // A place whose tile carries the basenames plan's baked non-centre side (#331) stands at that one
-    // planned side, chosen by the build against every drawing — the hall-anchor pattern (#762). The
-    // A moved centre (#331 stage 3) stands centred on its emitted planned point: bakePlaces rewrote
-    // its geometry to `place_lon`/`place_lat` and flagged `place_moved`. An unmoved baked `center`,
-    // and a tile with no bake at all, keep the fallback below exactly. Pushed in every drawing, immediately before the
-    // fallback, so smoothLayer's by-index match to the next drawing holds.
-    const plannedPlace = ['any', ['all', ['has', 'side'], ['!=', ['get', 'side'], 'center']],
-      ['all', ['==', ['get', 'place_moved'], true], ['has', 'place_lon'], ['has', 'place_lat'], ['!=', ['get', 'place_lon'], null], ['!=', ['get', 'place_lat'], null]]];
+    // A place whose tile carries the basenames plan's bake (#331) stands where the plan put it:
+    // its recorded side (centre included), and for a moved centre (#331 stage 3) on the
+    // emitted planned point, since bakePlaces rewrote its geometry to `place_lon`/`place_lat`.
+    // The plan checked it against every drawing that letters its class, so MapLibre no longer
+    // re-decides it per viewport. A tile with no bake at all keeps the fallback below exactly.
+    // Pushed in every drawing, immediately before the fallback, so smoothLayer's by-index match
+    // to the next drawing holds.
+    const plannedPlace = ['has', 'side'];
     layers.push({ id: `place-${n}-planned`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
       filter: [...placeFilter, plannedPlace],
       layout: { ...placeLayout, 'text-anchor': ['get', 'side'], 'text-radial-offset': areaDrawing ? 0.4 : 0.9 },
@@ -1076,19 +1109,21 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // otherwise keep the name off every side, and the station would lose its name while its own
     // bus is picked. The picked route's numbers below still come first, so its lists keep their
     // room before the name; a plain route list at the hall mouth may give way to the name instead,
-    // which happens only at the three halls and leaves the list set along the rest of its street.
-    // From sheet 2 (zoom 12), the first drawing that draws a hall that is a real room
-    // on the ground (#568), so a drawn hall is named there (#578).
+    // which happens only at the halls and leaves the list set along the rest of its street.
+    // The zoom-13 drawing is the first that carries the name (#578): at 12.5 to 13 the hall is
+    // drawn but stays unnamed. The handoff rewrites every band layer's minzoom, so the zoom is
+    // also in the layer's metadata (rtd:from).
     if (n >= 2) {
       const size = sample(NAME_SIZE, sizing) - 2;
       const hallPaint = { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 };
       const hallLayout = { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
         'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 };
+      const hallGate = sheet.zoom < HALL_NAME_FROM ? { minzoom: HALL_NAME_FROM, metadata: { ...(band.metadata ?? {}), 'rtd:from': HALL_NAME_FROM } } : {};
       // A hall whose side the build baked (#331) is drawn at that one place, from the
       // common lettering plan; a hall with no clear side keeps the variable anchors.
-      layer('hall-label', 'symbol', { filter: kind('hall-label', ['has', 'anchor']),
+      layer('hall-label', 'symbol', { ...hallGate, filter: kind('hall-label', ['has', 'anchor']),
         layout: { ...hallLayout, 'text-anchor': ['get', 'anchor'] }, paint: hallPaint });
-      layer('hall-label-var', 'symbol', { filter: kind('hall-label', ['!', ['has', 'anchor']]),
+      layer('hall-label-var', 'symbol', { ...hallGate, filter: kind('hall-label', ['!', ['has', 'anchor']]),
         layout: { ...hallLayout, 'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'] }, paint: hallPaint });
     }
     // The picked route's own numbers, and the street's name leading them, placed before the marks

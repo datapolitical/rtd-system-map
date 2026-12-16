@@ -322,7 +322,7 @@ test('namePriors keeps a rail pick\'s platform name and the ordinary name apart 
   assert.equal(namePriors({ zoom: 11, features: [name('left', { railAlt: '|A|' })] }, 12)({ id: 7 }, mid), null);
 });
 
-test('the side chosen across zooms is a strong bias, not an absolute (#331)', () => {
+test('the side chosen across zooms holds while hard-clear, and soft ink alone cannot flip it (#331, lettering audit F1)', () => {
   const marks = [handMark(1, 'Mill Station', [[0, 0]], { end: true })];
   const preferred = (side) => () => side;
   const raw = (n, anchor) => n.options.find((o) => o.anchor === anchor)?.score;
@@ -332,13 +332,24 @@ test('the side chosen across zooms is a strong bias, not an absolute (#331)', ()
   assert.ok(raw(mild, 'left') - raw(mild, 'right') < 60, `mild obstruction gap ${raw(mild, 'left') - raw(mild, 'right')} is under the side cost`);
   assert.equal(mild.anchor, 'left', 'a lightly obstructed chosen side is kept');
   assert.equal(mild.sideWhy, undefined);
-  // Streets through every place on the chosen side: the gap beats the cost, so the
-  // clear opposite side wins and records why.
+  // Streets through every place on the chosen side: the raw ink gap now far beats any
+  // score cost, but bus-street ink is soft — it does not hard-block the side. Before this
+  // rule the gap flipped Union Station's name across its mark at z12-14 (audit F1). The
+  // chosen side is kept, however obstructed softly.
   const streets = Array.from({ length: 13 }, (_, i) => streetAlong(-18 + i * 3, 5, 250));
   const [heavy] = names(marks, [], [], sheet, streets, null, undefined, [], preferred('left'));
   assert.ok(raw(heavy, 'left') - raw(heavy, 'right') > 60, `heavy obstruction gap ${raw(heavy, 'left') - raw(heavy, 'right')} beats the side cost`);
-  assert.notEqual(heavy.anchor, 'left', 'a clear opposite side wins where the chosen one is heavily obstructed');
-  assert.match(heavy.sideWhy, /the side chosen across zooms \(left\) is not clear here; placed \S+/, 'leaving the chosen side records its reason');
+  assert.equal(heavy.anchor, 'left', 'soft ink alone no longer flips the chosen side');
+  assert.equal(heavy.sideWhy, undefined);
+  // Hard-blocked still flips, with its reason: a second station hard against Mill on the
+  // chosen side, named first (hub outranks end), so every 'left' place of Mill's collides
+  // with its name while the far side stays clear.
+  const blocker = handMark(2, 'Blocker', [[55, 0]], { hub: true });
+  const pair = names([handMark(1, 'Mill Station', [[0, 0]], { end: true }), blocker], [], [], sheet, [], null, undefined, [], (m) => (m.id === 1 ? 'left' : null));
+  const mill = pair.find((n) => n.mark.id === 1);
+  assert.ok(mill, 'Mill Station is named beside the blocker');
+  assert.notEqual(mill.anchor, 'left', 'a hard collision on the chosen side lets the clear side win');
+  assert.match(mill.sideWhy, /the side chosen across zooms \(left\) is not clear here; placed \S+/, 'leaving the chosen side records its reason');
 });
 
 test('a picked route\'s second place can leave the chosen side, and records why (#331, #117)', () => {
@@ -586,17 +597,37 @@ test('a hall that is a real room on the ground is marked from the zoom-12 drawin
   assert.deepEqual(halls(terminals, sheetAt(13.5)).map((w) => w.id), [1]);
   const drawn = drawSheet({ routes: all([]), stations: all([]), streets: all([]), terminals }, sheet);
   assert.deepEqual(drawn.features.filter((f) => f.properties.kind === 'hall').map((f) => f.properties.id), [1], 'and drawn on the sheet');
-  // From #578: a hall drawn from the zoom-12 drawing is named there too, not left
-  // unnamed until zoom 14 (Civic Center, Downtown Boulder drew as bare rooms at 12-13).
-  assert.deepEqual(drawn.features.filter((f) => f.properties.kind === 'hall-label').map((f) => f.properties.text), ['Hall 1'], 'and named on the zoom-12 drawing');
-  const at13 = drawSheet({ routes: all([]), stations: all([]), streets: all([]), terminals }, sheetAt(13));
-  assert.deepEqual(at13.features.filter((f) => f.properties.kind === 'hall-label').map((f) => f.properties.text), ['Hall 1'], 'and named at zoom 13');
-  const at11 = drawSheet({ routes: all([]), stations: all([]), streets: all([]), terminals }, sheetAt(11));
-  assert.deepEqual(at11.features.filter((f) => f.properties.kind === 'hall-label'), [], 'but not before the hall is drawn');
   // Before the zoom-12 drawing the room stays unmarked, however wide it is in metres.
   assert.deepEqual(halls(terminals, sheetAt(11)).map((w) => w.id), [], 'nothing at zoom 11');
   // The lane is still only drawn where it is hallWide px wide, on the closest sheet.
   assert.deepEqual(halls(terminals, SHEETS.find((s) => s.id === 4)).map((w) => w.id), [1, 2]);
+});
+
+test('a bus-only hall is named beside it from the zoom-13 drawing on, and never below 13 (#578)', async () => {
+  // A room 200x40 px on sheet 3, so 50x10 px on the zoom-12 drawing: a real hall there.
+  const terminals = all([hall(1, [at3(100, -20), at3(300, -20), at3(300, 20), at3(100, 20)])]);
+  const data = { routes: all([]), stations: all([]), streets: all([]), terminals };
+  const names = (z) => drawSheet(data, sheetAt(z)).features.filter((f) => f.properties.kind === 'hall-label').map((f) => f.properties.text);
+  // The zoom-13 drawing is the earliest that can carry the name: the map redraws at whole
+  // zooms, so 12.5 (the zoom-12 drawing) still has none.
+  assert.deepEqual(names(12), [], 'the zoom-12 drawing carries no hall name');
+  assert.deepEqual(names(12.5), []);
+  assert.deepEqual(names(13), ['Hall 1']);
+  assert.deepEqual(names(13.5), ['Hall 1']);
+  assert.deepEqual(names(14), ['Hall 1']);
+  assert.deepEqual(names(11), []);
+  assert.deepEqual(names(10), []);
+  // A hall that is a rail station's is not named again: that station's name is its name (Union Station).
+  const station = point({ id: 1, name: 'Union Station', served: true, lines: 'A' }, at3(200, 0));
+  assert.deepEqual(drawSheet({ ...data, stations: all([station]) }, sheetAt(13)).features.filter((f) => f.properties.kind === 'hall-label'), []);
+  // The page keeps the name off below 13, though the hall itself is drawn from 12.
+  const { sheetStyle, HALL_NAME_FROM } = await import('../public/js/sheets/style.js');
+  assert.equal(HALL_NAME_FROM, 13);
+  const style = sheetStyle('light', [], [], { continuous: true });
+  const layer = (id) => style.layers.find((l) => l.id === id);
+  assert.equal(layer('hall-label-2').minzoom, 13, 'nothing on the zoom-12 drawing');
+  assert.equal(layer('hall-label-2').metadata['rtd:from'], 13, 'the handoff holds the edge crossfade too');
+  assert.equal(layer('hall-label-1.5'), undefined, 'no hall name at zoom 11');
 });
 
 test('a turnaround whose data stops short of the street it leaves from is drawn closed', () => {
@@ -691,6 +722,21 @@ test('a street is labelled with its whole list, only where the list fits, and la
   const [lo, hi] = ends([slid])[0];
   assert.ok(lo >= stopAt + 8 || hi <= stopAt - 8, `slid off the stop (${lo}-${hi})`);
   assert.deepEqual(inOrder(['FreeRide', '15L', '120X', '9', '15', 'FF']), ['9', '15', '15L', '120X', 'FF', 'FreeRide']);
+});
+
+test('a route list does not repeat its numbers within a screen (lettering audit F6)', () => {
+  const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
+  // Two long blocks side by side: two labels each, 200 apart.
+  assert.equal(labelRuns([st(0, 420), st(0, 420, '2', 50)], 200, () => 60).length, 4);
+  // Within a screen the next label repeats the numbers already set: one is left off each block.
+  const apart = labelRuns([st(0, 420), st(0, 420, '2', 50)], 200, () => 60, () => true, { repeats: { apart: 390, share: 1 } });
+  assert.equal(apart.length, 2);
+  // A list that adds a route not named nearby still sets; its repeat, with nothing new, does not.
+  const mixed = labelRuns([st(0, 420), st(0, 420, '1 2', 50)], 200, () => 60, () => true, { repeats: { apart: 390, share: 1 } });
+  assert.deepEqual(mixed.map((r) => r.routes).sort(), ['1', '1 2']);
+  // With half its routes already named, a list is kept when share is one and left off at a half.
+  const half = labelRuns([st(0, 420), st(0, 420, '1 2', 50)], 200, () => 60, () => true, { repeats: { apart: 390, share: 0.5 } });
+  assert.deepEqual(half.map((r) => r.routes), ['1']);
 });
 
 test('a homeless list is set grown only where its glyph carries every route it names (#321)', () => {
