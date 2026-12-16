@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { evaluate } from '../public/js/evaluate.js';
 import { contrast } from '../public/js/color.js';
 import { BADGE_CASING_RIM, BADGE_RIM, FADE, LETTER_FADE, PALETTES, fadeLetterLayer, mix, railInk, sheetStyle } from '../public/js/sheets/style.js';
@@ -14,6 +15,18 @@ import { BADGE_CASING_RIM, BADGE_RIM, FADE, LETTER_FADE, PALETTES, fadeLetterLay
 const PALE = '#C4D600';
 const DARK = '#552683';
 const NONE = { bus: '', rail: '', busFallbackSheet: -1 };
+/** MapLibre's own rule (the browser's, not our evaluator's): an expression may hold
+ * only one zoom-based "step"/"interpolate" subexpression. A product of two zoom curves
+ * passes our evaluator but makes MapLibre drop the layer. */
+function zoomFaults(expr, prop, label) {
+  const style = {
+    version: 8,
+    sources: { probe: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+    layers: [{ id: 'probe', type: 'symbol', source: 'probe', paint: { [prop]: expr } }],
+  };
+  return validateStyleMin(style).filter((e) => /zoom-based/.test(e.message)).map((e) => `${label}: ${e.message}`);
+}
+
 
 /** The icon-halo-color (the disc's rim) each line's letter disc is painted with, per layer. */
 function badgeRims(theme, color, route, state = NONE) {
@@ -132,6 +145,7 @@ test('#331: a single-drawing line letter crossfades at the band edge instead of 
   assert.equal(at(next.zoom - LETTER_FADE), 1);
   assert.equal(at(next.zoom), 0.5, 'half-way at the next edge');
   assert.equal(at(next.zoom + LETTER_FADE), 0);
+  assert.deepEqual(zoomFaults(faded.paint['icon-opacity'], 'icon-opacity', 'letter-2'), [], 'one zoom curve, as MapLibre requires');
   // Non-letter layers, and the end drawings with one neighbour, are untouched / single-sided.
   assert.equal(fadeLetterLayer({ id: 'street-2', paint: {} }, drawing, prev, next).paint['icon-opacity'], undefined);
   const first = fadeLetterLayer(layer, { zoom: 8.75 }, null, { zoom: 10 });
@@ -156,10 +170,12 @@ test('#331: bus lists and station names crossfade at band edges the same way', (
     assert.equal(at(drawing.zoom), 0.5, base);
     assert.equal(at(next.zoom), 0.5, base);
     assert.equal(at(next.zoom + LETTER_FADE), 0, base);
+    assert.deepEqual(zoomFaults(faded.paint['text-opacity'], 'text-opacity', base), [], 'one zoom curve, as MapLibre requires');
   }
   // A pre-existing opacity (e.g. a picked-state fade) is multiplied, not replaced.
   const layered = fadeLetterLayer({ id: 'name-2', paint: { 'text-opacity': 0.4 } }, drawing, prev, next);
   assert.equal(evaluate(layered.paint['text-opacity'], { zoom: drawing.zoom, props: {}, state: NONE }), 0.2);
+  assert.deepEqual(zoomFaults(layered.paint['text-opacity'], 'text-opacity', 'layered'), [], 'a constant prior stays one zoom curve');
   // The continuous style carries the fade on exactly these layers, overlapping at each edge.
   const style = sheetStyle('light', [], [], { continuous: true });
   const fadeRe = /^(letter|letter-chip|bus-number|bus-stack|picked-number|picked-stack|bus-number-homeless|bus-stack-homeless|name|hall-label|hall-label-var)-\d/;
@@ -168,6 +184,9 @@ test('#331: bus lists and station names crossfade at band edges the same way', (
   assert.ok(fadedLayers.every((l) => JSON.stringify(l.paint?.['text-opacity'] ?? '').includes('zoom')), 'every bus/name layer fades with zoom');
   const busNames = fadedLayers.filter((l) => /^(bus-number|bus-stack|picked-number|picked-stack|name|hall-label)/.test(l.id));
   assert.ok(busNames.some((l) => l.maxzoom !== undefined) || busNames.some((l) => l.minzoom !== undefined), 'bands overlap into the fade');
+  for (const l of fadedLayers) for (const prop of ['icon-opacity', 'text-opacity']) {
+    if (l.paint?.[prop] !== undefined) assert.deepEqual(zoomFaults(l.paint[prop], prop, l.id), [], 'every built fade is one zoom curve');
+  }
   // Non-continuous style is untouched: no zoom-driven opacity on these layers.
   const still = sheetStyle('light', [], [], {});
   assert.ok(still.layers.filter((l) => fadeRe.test(l.id)).every((l) => !JSON.stringify(l.paint?.['text-opacity'] ?? '').includes('interpolate')), 'discrete sheets keep hard band edges');
