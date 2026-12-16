@@ -51,9 +51,9 @@ const SIZE_PROPERTIES = {
 const growsAt = (id) => {
   if (/^(stop|stop-letter|pick-stop|pick-letter|keep-off-stop)$/.test(id)) return 16;
   if (/^(street-name|bus-street|picked-street|group-stop)$/.test(id)) return 14;
-  // A hall's name first appears in the zoom-13 drawing, the earliest the whole-zoom redraw
-  // allows (HALL_NAME_FROM, #578).
-  if (id === 'hall-label' || id === 'hall-label-var') return 13;
+  // A hall's name is gated to the zoom-13 drawing (HALL_NAME_FROM, #578); 12 is the band
+  // before it, so the name appears at full size rather than fading in over 13 to 14.
+  if (id === 'hall-label' || id === 'hall-label-var') return 12;
   if (/^(bus-number|bus-stack|picked-number|picked-stack)$/.test(id)) return 12;
 };
 function smoothLayer(layer, nextLayer, drawing, next) {
