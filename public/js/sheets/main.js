@@ -575,6 +575,7 @@ function showRouteEnds(p) {
     const applyEnds = () => {
       if (request !== endsRequest) return;
       let nearNames = [];
+      let stations = [];
       try {
         // Source station names the drawing shows under the current pick, near the end.
         // Rendered-feature queries proved unreliable here (jobs 1500/1538), and a 240 px
@@ -585,7 +586,7 @@ function showRouteEnds(p) {
         // Only the edge tag excludes: key-slot's under/alt test would exclude Union
         // itself (its name runs under the picked 15 yet still draws; job 1551).
         const shown = (p) => String(p?.edge ?? '') === '';
-        const stations = (map.getSource(source)
+        stations = (map.getSource(source)
           ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
           : []).filter((f) => shown(f.properties ?? {}));
         const named = (f) => routeEnd(f.properties.name).trim().toLowerCase();
@@ -601,14 +602,19 @@ function showRouteEnds(p) {
         }))];
       } catch { nearNames = []; }
       map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: withoutStationEnds(ends, nearNames) });
+      return stations.length > 0;
     };
-    applyEnds();
     // The first pass runs at pick time, often before the sheet tiles carrying the station
-    // names have loaded, and map idle may already have fired before this listener exists
-    // (jobs 1500-1572: Union duplicate back). Retry on idle and on timers until the
-    // request is superseded; applyEnds is idempotent over the same end features.
-    map.once('idle', applyEnds);
-    for (const ms of [600, 1800, 3500, 8000, 15000, 30000, 45000, 60000]) setTimeout(applyEnds, ms);
+    // names have loaded; map idle may already have fired before a listener exists, and
+    // fixed timers race slow tile loads (jobs 1500-1590: Union duplicate back, while the
+    // same queries succeed ~60 s in). Poll until the station data is actually there.
+    let attempts = 0;
+    const retry = () => {
+      if (request !== endsRequest) return;
+      if (!applyEnds() && attempts++ < 90) setTimeout(retry, 1000);
+    };
+    retry();
+    map.once('idle', retry);
   }).catch(() => {});
 }
 function setPick(p) {

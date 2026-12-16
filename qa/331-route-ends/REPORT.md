@@ -114,3 +114,11 @@ In-page replication (diag17): Union end to station feature 44 px at z16
 rule separates them cleanly. The same queries succeed at ~60 s in the
 harness but not by 30 s, so retries now run to 60 s (idempotent; on the
 real server tiles arrive in well under a second).
+
+## Addendum 9: polling until station data arrives
+
+Diag18/v9 (fixed timers to 60 s from pick resolution): still missed —
+the timers start at directory resolution, and in this harness the sheet
+tiles arrive after them. V10 polls applyEnds every second (max 90) until
+the station query returns features, request-token guarded. Debug3
+measurements stand: Union 44 px/~80 m, Colfax 363 px/~660 m.
