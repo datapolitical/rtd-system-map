@@ -3,7 +3,8 @@
 # idempotent and installs nothing when public/data is already there), serve the
 # site, then take the light+dark captures at each view.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+# The job runs from the checked-out worktree root.
+pwd
 bash scripts/job-prepare.sh
 npm run dev > /tmp/landmark-dev.log 2>&1 &
 DEV=$!
