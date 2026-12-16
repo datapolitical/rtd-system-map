@@ -1,14 +1,13 @@
-// #331 stage 2 (qa/331-place-names/REPORT.md; qa/331-planned-places/REPORT.md):
-// the renderer consumes the basenames plan's baked non-centre side. A place
-// whose ground tile carries a baked side other than `center` stands at that
-// one planned side (`place-<n>-planned`, text-anchor from the baked side —
-// the hall-anchor pattern of #762, pushed immediately before the fallback
-// `place-<n>` in every drawing so smoothLayer's by-index matching holds).
-// Places with no baked side, or the baked `center` every planned place
-// carries, keep the fallback exactly: variable anchors on the whole-district
-// and area drawings, centred closer in. The baked centre is not read: a side
-// is planned from the tile's own point. BAKED_PLACE_FIELDS declares the
-// bake-supplied fields the committed pack can never hold.
+// #331/#235 (qa/331-place-names/REPORT.md; qa/331-planned-places/REPORT.md):
+// the renderer consumes the basenames plan's bake. A place whose ground tile
+// carries a baked `side` stands where the plan put it (`place-<n>-planned`,
+// text-anchor from the baked side, centre included; a moved centre stands on
+// the emitted planned point). The planned layer is pushed immediately before
+// the fallback `place-<n>` in every drawing so smoothLayer's by-index matching
+// holds. Places with no baked side at all keep the fallback exactly: variable
+// anchors on the whole-district and area drawings, centred closer in.
+// BAKED_PLACE_FIELDS declares the bake-supplied fields the committed pack can
+// never hold.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
@@ -47,10 +46,10 @@ test('planned and fallback filters are disjoint and together cover today\'s plac
   const town = { class: 'town', name: 'Parker', rank: 11 };
   const cases = [
     [{}, false, true, 'no baked side (an unbaked tile) keeps the fallback'],
-    [{ side: 'center' }, false, true, 'a centred planned place keeps the fallback exactly'],
+    [{ side: 'center' }, true, false, 'a centred planned place stands at the plan\'s centre, once'],
     [{ side: 'bottom-left' }, true, false, 'a planned side stands at that side, once'],
     [{ side: 'center', place_moved: true, place_lon: -104.9, place_lat: 39.7 }, true, false, 'a moved centre stands on its emitted planned point (place_lon/place_lat), once'],
-    [{ side: 'center', place_lon: -104.9, place_lat: 39.7 }, false, true, 'place_lon/lat without the moved flag is not consumed'],
+    [{ side: 'center', place_lon: -104.9, place_lat: 39.7 }, true, false, 'a baked centre is consumed; place_lon/lat without the moved flag changes nothing'],
     [{ side: 'top' }, true, false, 'a planned side stands at that side, once'],
   ];
   for (const [extra, inPlanned, inFallback, why] of cases) {

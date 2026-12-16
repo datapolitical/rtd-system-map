@@ -1011,9 +1011,13 @@ export function placeLabels(basenames) {
       };
     });
     if (!stops.length) return [];
+    // A place ends where its class band ends (#235): the closer drawings letter
+    // neighbourhoods, not cities and towns. That is a known end, not a fault.
+    const after = frames.find((f) => f.zoom > stops.at(-1).zoom);
+    const bandEnd = !!after?.classes && !after.classes.includes(n.cls);
     return [{
       id: n.id, kind: 'place-name', key: n.id, text: n.text, partOf: null,
-      from: stops[0].zoom, to: stops.at(-1).zoom, parent: null, stops,
+      from: stops[0].zoom, to: stops.at(-1).zoom, parent: null, bandEnd, stops,
     }];
   });
 }
@@ -1124,7 +1128,8 @@ export function carryFaults(plan) {
       if (now.length < was.length) faults.push({ kind: 'shorter', id: l.id, zoom: s.zoom, was, now });
     });
     const lost = l.kind === 'street-name' && l.loss?.reason && l.loss.zoom === zooms[zooms.indexOf(l.to) + 1];
-    if (l.to < last && !handedOver.has(l.id) && !lost) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
+    const bandEnd = l.kind === 'place-name' && l.bandEnd;
+    if (l.to < last && !handedOver.has(l.id) && !lost && !bandEnd) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
   }
   return faults;
 }

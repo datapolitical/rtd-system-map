@@ -675,6 +675,21 @@ test('withPlaceLabels: faults, overlaps and side changes now audit place names t
   assert.equal(withPlaceLabels(plan, null), plan);
 });
 
+test('withPlaceLabels: a place ending where its class band ends is a known end, not a carry fault', () => {
+  const plan = { drawings: [{ zoom: 12 }, { zoom: 13 }], labels: [] };
+  const frames = [
+    { zoom: 12, size: 10.5, classes: ['city', 'town'] },
+    { zoom: 13, size: 10.5, classes: ['suburb', 'quarter', 'neighbourhood'] },
+  ];
+  const merged = withPlaceLabels(plan, basenamesPlan([placeName({ from: 12, to: 12 })], frames));
+  assert.equal(merged.labels[0].bandEnd, true, 'the next drawing letters another band');
+  assert.deepEqual(carryFaults(merged), []);
+  // Without the class record, the same end is still an unexplained gave-way.
+  const plain = withPlaceLabels(plan, basenamesPlan([placeName({ from: 12, to: 12 })]));
+  assert.equal(plain.labels[0].bandEnd, false);
+  assert.ok(carryFaults(plain).some((f) => f.kind === 'gave-way'));
+});
+
 test('withPlaceLabels: stops expand to intermediate drawings the basenames plan does not frame', () => {
   const plan = { drawings: [{ zoom: 12 }, { zoom: 13 }, { zoom: 14 }], labels: [] };
   const merged = withPlaceLabels(plan, basenamesPlan([placeName()]));
