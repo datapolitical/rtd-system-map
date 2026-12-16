@@ -73,7 +73,10 @@ const SIZE_PROPERTIES = {
 };
 const growsAt = (id) => {
   if (/^(stop|stop-letter|pick-stop|pick-letter|keep-off-stop)$/.test(id)) return 16;
-  if (/^(street-name|bus-street|picked-street|hall-label|group-stop)$/.test(id)) return 14;
+  if (/^(street-name|bus-street|picked-street|group-stop)$/.test(id)) return 14;
+  // A hall's name is gated to the zoom-13 drawing (HALL_NAME_FROM, #578); 12 is the band
+  // before it, so the name appears at full size rather than fading in over 13 to 14.
+  if (id === 'hall-label' || id === 'hall-label-var') return 12;
   if (/^(bus-number|bus-stack|picked-number|picked-stack)$/.test(id)) return 12;
 };
 function smoothLayer(layer, nextLayer, drawing, next) {
@@ -140,7 +143,9 @@ export function fadeLetterLayer(layer, drawing, prev, next) {
   const fade = zoomCurve(stops.filter((s, i) => i === 0 || s[0] !== stops[i - 1][0]));
   const withFade = (prior) => prior === undefined ? fade : ['*', prior, fade];
   const result = { ...layer, paint: { ...layer.paint, 'icon-opacity': withFade(layer.paint?.['icon-opacity']), 'text-opacity': withFade(layer.paint?.['text-opacity']) } };
-  if (prev) result.minzoom = Math.max(prev.zoom, drawing.zoom - LETTER_FADE);
+  // An explicit floor (a hall name's HALL_NAME_FROM, #578) still holds the fade window open no
+  // earlier than the layer's own first zoom.
+  if (prev) result.minzoom = Math.max(result.minzoom ?? 0, prev.zoom, drawing.zoom - LETTER_FADE);
   if (next) result.maxzoom = next.zoom + LETTER_FADE;
   return result;
 }
@@ -209,6 +214,10 @@ export const PART_TIME_DASH = [4, 3];
 export const LIMITED_DASH = [0.1, 2.2];
 export const WIDTH_FLOOR = { 0: 1.6, 1: 1.8, 2: 2, 3: 2.2, 4: 2.6 };
 export const HALL_EDGE = { 0: 0, 1: 0, 2: 1, 3: 1.2, 4: 1.6 };
+// From this zoom a bus station's name stands beside its hall: the zoom-13 drawing is the
+// earliest that can carry it, because the map redraws at whole zooms and 12.5 and 13 give the
+// same picture (scripts/lib/sheets.mjs, SIZES.hallNameFrom is 13; #578).
+export const HALL_NAME_FROM = 13;
 // A station mark's sizes, as shares of the rail width: a one-line station's dot is wider than
 // its line by this much, a tick across lines is this share as thick, a hub's tick is this much
 // more, and lines meeting back to back get a fat mark (this share, plus this much).
@@ -1100,17 +1109,21 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // otherwise keep the name off every side, and the station would lose its name while its own
     // bus is picked. The picked route's numbers below still come first, so its lists keep their
     // room before the name; a plain route list at the hall mouth may give way to the name instead,
-    // which happens only at the three halls and leaves the list set along the rest of its street.
-    if (n >= 3) {
+    // which happens only at the halls and leaves the list set along the rest of its street.
+    // The zoom-13 drawing is the first that carries the name (#578): at 12.5 to 13 the hall is
+    // drawn but stays unnamed. The handoff rewrites every band layer's minzoom, so the zoom is
+    // also in the layer's metadata (rtd:from).
+    if (n >= 2) {
       const size = sample(NAME_SIZE, sizing) - 2;
       const hallPaint = { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 };
       const hallLayout = { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,
         'text-radial-offset': ['+', ['/', ['coalesce', ['get', 'r'], 0], size], 0.5], 'text-justify': 'auto', 'text-padding': 3 };
+      const hallGate = sheet.zoom < HALL_NAME_FROM ? { minzoom: HALL_NAME_FROM, metadata: { ...(band.metadata ?? {}), 'rtd:from': HALL_NAME_FROM } } : {};
       // A hall whose side the build baked (#331) is drawn at that one place, from the
       // common lettering plan; a hall with no clear side keeps the variable anchors.
-      layer('hall-label', 'symbol', { filter: kind('hall-label', ['has', 'anchor']),
+      layer('hall-label', 'symbol', { ...hallGate, filter: kind('hall-label', ['has', 'anchor']),
         layout: { ...hallLayout, 'text-anchor': ['get', 'anchor'] }, paint: hallPaint });
-      layer('hall-label-var', 'symbol', { filter: kind('hall-label', ['!', ['has', 'anchor']]),
+      layer('hall-label-var', 'symbol', { ...hallGate, filter: kind('hall-label', ['!', ['has', 'anchor']]),
         layout: { ...hallLayout, 'text-variable-anchor': ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'] }, paint: hallPaint });
     }
     // The picked route's own numbers, and the street's name leading them, placed before the marks

@@ -114,7 +114,7 @@ test('repairing an inverted pair moves the old anchor below an interleaved outsi
 });
 
 // A MapLibre stand-in with just what drawingHandoff reaches into.
-function fakeMap(zoom, initial, { moving = true, covered = null } = {}) {
+function fakeMap(zoom, initial, { moving = true, covered = null, from = null } = {}) {
   const sets = ['ground', 'sheet', 'routes'];
   const isCovered = (id) => covered === null || covered.includes(id);
   const managers = Object.fromEntries(DRAWINGS.flatMap(({ id }) => sets.map((set) => [`${set}-${id}`, {
@@ -125,8 +125,8 @@ function fakeMap(zoom, initial, { moving = true, covered = null } = {}) {
     maxzoom: DRAWINGS[i + 1] ? DRAWINGS[i + 1].zoom + LETTER_FADE : 24,
   });
   const layers = DRAWINGS.flatMap((d, i) => [
-    { id: `rail-${d.id}`, minzoom: 0, serialize: () => ({}), spec: { id: `rail-${d.id}`, metadata: { 'rtd:drawing': d.id } } },
-    { id: `name-${d.id}`, ...fadeGate(d, i), serialize: () => ({}), spec: { id: `name-${d.id}`, ...fadeGate(d, i), metadata: { 'rtd:drawing': d.id } } },
+    { id: `rail-${d.id}`, minzoom: 0, serialize: () => ({}), spec: { id: `rail-${d.id}`, metadata: { 'rtd:drawing': d.id, ...(from && d.id === initial.id ? { 'rtd:from': from } : {}) } } },
+    { id: `name-${d.id}`, ...fadeGate(d, i), serialize: () => ({}), spec: { id: `name-${d.id}`, ...fadeGate(d, i), metadata: { 'rtd:drawing': d.id, ...(from && d.id === initial.id ? { 'rtd:from': from } : {}) } } },
   ]);
   const handlers = {};
   const queried = { layers: null };
@@ -138,7 +138,7 @@ function fakeMap(zoom, initial, { moving = true, covered = null } = {}) {
   };
   const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false });
   handlers['style.load']();
-  return { managers, style, handoff, queried, layers, update: (z) => style._updateSources({ zoom: z }, []) };
+  return { map, managers, style, handoff, queried, layers, update: (z) => style._updateSources({ zoom: z }, []) };
 }
 
 const sheetUsed = (managers) => DRAWINGS.filter(({ id }) => managers[`sheet-${id}`].used);
@@ -186,6 +186,25 @@ test('a query naming a layer not in the style (rail-0 race) reaches MapLibre wit
   const { style, queried } = fakeMap(first.zoom, first, { moving: false });
   style.queryRenderedFeatures(null, { layers: [`rail-${first.id}`, 'rail-0-missing', 'gone'] });
   assert.deepEqual(queried.layers, [`rail-${first.id}`]);
+});
+
+test('a layer that joins its drawing later keeps its own first zoom inside the band (#578)', () => {
+  // The handoff shows one drawing at a time by rewriting minzoom (0 for the active drawing's
+  // layers, 24 for the rest). A layer whose metadata says it starts at 13 within the zoom-12
+  // drawing's band (a bus hall's name) must not be shown from 12.5 just because its drawing is.
+  const zoom12 = DRAWINGS.find((d) => d.id === 2);
+  const zoom13 = DRAWINGS.find((d) => d.id === 2.5);
+  const { map, update } = fakeMap(12.75, zoom12, { moving: false, from: 13 });
+  assert.equal(map.getLayer(`rail-${zoom12.id}`).minzoom, 13, 'the hall name waits for 13');
+  assert.equal(map.getLayer(`rail-${zoom13.id}`).minzoom, 24, 'another drawing stays hidden');
+  // 12.75 is inside the edge crossfade window (#331), so the neighbour's hall-label layer would
+  // normally fade in from 12.5; its first zoom holds it back to 13 (#578).
+  update(12.75);
+  assert.equal(map.getLayer(`name-${zoom13.id}`).minzoom, 13, 'the fading neighbour is held to 13 too');
+  // At 13 the zoom-13 drawing is the active one; the drawing below leaves.
+  const at13 = fakeMap(13, zoom13, { moving: false });
+  assert.equal(at13.map.getLayer(`rail-${zoom12.id}`).minzoom, 24, 'the drawing below leaves');
+  assert.equal(at13.map.getLayer(`rail-${zoom13.id}`).minzoom, 0, 'and the next drawing shows');
 });
 
 test('#331: inside the fade window the neighbouring drawing\'s fading layers show, others stay gated', () => {

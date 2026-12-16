@@ -46,6 +46,19 @@ test('a station name on two drawings is one label with a stop on each, in zoom o
   assert.equal(planFaults(plan).length, 0);
 });
 
+test('a hall name drawn from the zoom-13 drawing on is one label, not a second one at 14 (#578)', () => {
+  const hallName = (text) => point({ kind: 'hall-label', text, r: 6 }, at(0, 0, 13));
+  const plan = letteringPlan([
+    drawing(2.5, 13, [hallName('Wade Blank Civic Center')]),
+    drawing(3, 14, [hallName('Wade Blank Civic Center')]),
+    drawing(4, 16, [hallName('Wade Blank Civic Center')]),
+  ], { carry: true });
+  const one = plan.labels.filter((l) => l.kind === 'hall-label');
+  assert.equal(one.length, 1, 'one label for the hall, carried');
+  assert.deepEqual(one[0].stops.map((s) => s.zoom), [13, 14, 16]);
+  assert.equal(planFaults(plan).length, 0);
+});
+
 test('an intermediate drawing measures station symbols and route lists', () => {
   const symbol = point({ kind: 'station', shape: 'bar', id: 7, angle: 90, markOffset: [2, 0] }, at(0, 0, 13));
   const routeStack = point({ kind: 'bus-stack', cls: 'c15', label: '0,\n1', angle: 0 }, at(0, 200, 13));
