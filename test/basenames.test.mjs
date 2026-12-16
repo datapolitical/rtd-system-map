@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readPack } from '../scripts/lib/basemap.mjs';
-import { ALL_PLACE_CLASSES, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, roomOfPlan, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 import { PLACE_SIZE } from '../public/js/sheets/style.js';
 
@@ -225,6 +225,30 @@ test('room taken on every side too: still dropped, not nudged onto a line (#331 
   const out = placeBaseNames([names[0]], [{ zoom: sheet.zoom, size, room }], { moves: [0] });
   assert.equal(out.names.length, 0);
   assert.equal(out.dropped.length, 1);
+});
+
+// #235 stage 2 room accounting: basenames placement reserves the lettering
+// plan's carried ink (roomOfPlan), not only the drawn room's approximation of
+// it, so a new place placement avoids planned place-adjacent boxes. Principles
+// 4/5: "Every label clearly belongs to one thing"; "The map is calm, not crowded."
+test('roomOfPlan: planned ink is reserved, so a place on it moves or takes a side', { skip: noGround }, () => {
+  const sheet = sheetAt(14);
+  const size = PLACE_SIZE[sheet.id];
+  const name = names[0];
+  const [x, y] = toPx(name.at, sheet.zoom);
+  // A planned route-list stop exactly where the place would centre, wide ink.
+  const plan = { drawings: [{ zoom: 14 }], labels: [
+    { id: 'route-list:here', kind: 'route-list', partOf: null, stops: [{ zoom: 14, at: name.at, angle: 0, room: [240, 30] }] },
+    { id: 'place-name:elsewhere', kind: 'place-name', partOf: null, stops: [{ zoom: 14, at: name.at, angle: 0, room: [240, 30] }] },
+  ] };
+  const room = new Room();
+  roomOfPlan(plan, sheet.zoom, room);
+  assert.ok(room.hits(nameBox(name.name.toUpperCase(), name.at, sheet.zoom, size)), 'the planned sheet box is taken');
+  const out = placeBaseNames([name], [{ zoom: sheet.zoom, size, room }], { moves: [0] });
+  // No centre move allowed: the name must not centre on the planned ink; it
+  // takes a clear side or is dropped with a reason, never silently centred.
+  if (out.names.length) assert.notEqual(out.names[0].side, 'center');
+  else assert.match(out.dropped[0].reason, /no room/);
 });
 
 test('a plan is not checked on a partial set of drawings: a missing sheet is reported', () => {

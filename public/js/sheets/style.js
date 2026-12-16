@@ -39,6 +39,22 @@ export const sample = (table, index) => {
   const hi = Math.ceil(index);
   return table[lo] + (table[hi] - table[lo]) * (index - lo);
 };
+/** Express-shield spacing (px) by drawing id, piecewise at its knots (#114 item 39 residual).
+ * The z11 drawing is id 1.5: interpolating straight from sheet 1 (320) to sheet 2 (200)
+ * lands it at 260, which erased most of the sheets 0–1 doubling there — the shield count
+ * in frame at z11 was much as before PR797. Holding the overview spacing flat through
+ * id 1.5 (every drawing before sheet 2 is an overview) keeps z11 as calm as the opening. */
+export const shieldSpacing = (id) => {
+  const knots = [[0, 300], [1, 320], [1.5, 320], [2, 200], [3, 260], [4, 320]];
+  if (id <= knots[0][0]) return knots[0][1];
+  for (let i = 1; i < knots.length; i++) {
+    if (id <= knots[i][0]) {
+      const [x0, y0] = knots[i - 1]; const [x1, y1] = knots[i];
+      return y0 + (y1 - y0) * (id - x0) / (x1 - x0);
+    }
+  }
+  return knots.at(-1)[1];
+};
 const zoomCurve = (stops) => ['interpolate', ['linear'], ['zoom'], ...stops.flat()];
 const pitch = (id) => sample(RAIL, id) + sample(GAP, id);
 
@@ -966,7 +982,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // repeat reads as a knot or a station mark along the express (#114 items 16/39):
     // there it repeats at twice the closer sheets' spacing, so it names the line
     // without studding it.
-    const along = { 'symbol-placement': 'line', 'symbol-spacing': sample({ 0: 300, 1: 320, 2: 200, 3: 260, 4: 320 }, sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
+    const along = { 'symbol-placement': 'line', 'symbol-spacing': shieldSpacing(sizing), 'symbol-sort-key': -1000, 'icon-padding': 6 };
     const planeAt = byKey(rc, Object.fromEntries(Object.entries(widths).map(([x, wx]) =>
       [x, byKey(ac, Object.fromEntries(Object.entries(widths).map(([y, wy]) => [y, ['literal', [0, wx / 2 + gap + wy / 2]]])))])));
     const planePoint = { 'symbol-sort-key': -1000, 'icon-padding': 6, 'icon-allow-overlap': true, 'icon-rotation-alignment': 'map', 'icon-rotate': ['get', 'angle'], 'icon-keep-upright': false };

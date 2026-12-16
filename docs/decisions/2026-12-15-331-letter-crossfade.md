@@ -40,3 +40,5 @@ Bus route-number crossfades, station-name handover, and the rest of PR #781's
 unmet list. If captures show double-disc ghosting of shared copies, the fallback
 is to fade only copies flagged single-drawing by the build; captures at
 10.75/11.25/12.75/13.25 (light) and 11/13 (dark) adjudicate.
+
+Note (merge fix): the fade runs as stops on a single zoom interpolate (MapLibre allows one zoom subexpression per expression), and landmark copies skip line-less fade sub-bands.
