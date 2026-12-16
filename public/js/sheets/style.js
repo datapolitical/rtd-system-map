@@ -66,7 +66,8 @@ const SIZE_PROPERTIES = {
 };
 const growsAt = (id) => {
   if (/^(stop|stop-letter|pick-stop|pick-letter|keep-off-stop)$/.test(id)) return 16;
-  if (/^(street-name|bus-street|picked-street|hall-label|group-stop)$/.test(id)) return 14;
+  if (id === 'hall-label') return 12;
+  if (/^(street-name|bus-street|picked-street|group-stop)$/.test(id)) return 14;
   if (/^(bus-number|bus-stack|picked-number|picked-stack)$/.test(id)) return 12;
 };
 function smoothLayer(layer, nextLayer, drawing, next) {
@@ -1076,7 +1077,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // bus is picked. The picked route's numbers below still come first, so its lists keep their
     // room before the name; a plain route list at the hall mouth may give way to the name instead,
     // which happens only at the three halls and leaves the list set along the rest of its street.
-    if (n >= 3) {
+    // From sheet 2 (zoom 12), the first drawing that draws a hall that is a real room
+    // on the ground (#568), so a drawn hall is named there (#578).
+    if (n >= 2) {
       const size = sample(NAME_SIZE, sizing) - 2;
       const hallPaint = { 'text-color': ['case', PICKED, fadeTo(c.name, FADE.text), c.name], 'text-halo-color': c.ground, 'text-halo-width': 2 };
       const hallLayout = { 'text-field': ['get', 'text'], 'text-font': FONT.semibold, 'text-size': size, 'text-max-width': 9, 'text-line-height': 1.12,

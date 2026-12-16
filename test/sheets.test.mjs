@@ -586,6 +586,13 @@ test('a hall that is a real room on the ground is marked from the zoom-12 drawin
   assert.deepEqual(halls(terminals, sheetAt(13.5)).map((w) => w.id), [1]);
   const drawn = drawSheet({ routes: all([]), stations: all([]), streets: all([]), terminals }, sheet);
   assert.deepEqual(drawn.features.filter((f) => f.properties.kind === 'hall').map((f) => f.properties.id), [1], 'and drawn on the sheet');
+  // From #578: a hall drawn from the zoom-12 drawing is named there too, not left
+  // unnamed until zoom 14 (Civic Center, Downtown Boulder drew as bare rooms at 12-13).
+  assert.deepEqual(drawn.features.filter((f) => f.properties.kind === 'hall-label').map((f) => f.properties.text), ['Hall 1'], 'and named on the zoom-12 drawing');
+  const at13 = drawSheet({ routes: all([]), stations: all([]), streets: all([]), terminals }, sheetAt(13));
+  assert.deepEqual(at13.features.filter((f) => f.properties.kind === 'hall-label').map((f) => f.properties.text), ['Hall 1'], 'and named at zoom 13');
+  const at11 = drawSheet({ routes: all([]), stations: all([]), streets: all([]), terminals }, sheetAt(11));
+  assert.deepEqual(at11.features.filter((f) => f.properties.kind === 'hall-label'), [], 'but not before the hall is drawn');
   // Before the zoom-12 drawing the room stays unmarked, however wide it is in metres.
   assert.deepEqual(halls(terminals, sheetAt(11)).map((w) => w.id), [], 'nothing at zoom 11');
   // The lane is still only drawn where it is hallWide px wide, on the closest sheet.

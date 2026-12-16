@@ -318,8 +318,11 @@ export const SIZES = {
   // A line runs on past a last stop behind it no farther than this (metres) to be cut level with the
   // stop; farther, the run is the bus's way round to turn, drawn to its tip (termini).
   busBarbMetres: 40,
-  // A bus station's name beside its hall, from this zoom (drawSheet, 'hall-label').
-  hallNameFrom: 14,
+  // A bus station's name beside its hall, from this zoom (drawSheet, 'hall-label'):
+  // the zoom-12 drawing, the first that draws a real room however few pixels wide
+  // it is there (hallFrom, #568). Naming it only from 14 left Civic Center and
+  // Downtown Boulder drawn but unnamed at zooms 12 to 14 (#578).
+  hallNameFrom: 12,
   // The zoom from which bus stops are drawn, each a ring.
   stopFrom: 16,
   // From this zoom bus streets are named, from their stops (drawSheet, runStreet).
