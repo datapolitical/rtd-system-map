@@ -45,7 +45,9 @@ try {
         page.on('requestfailed', (r) => failed.push(`${r.failure()?.errorText} ${r.url()}`));
         page.on('response', (r) => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`); });
         await page.addInitScript(() => localStorage.setItem('live', 'off'));
-        await page.goto(`${BASE}/?theme=${theme}#${zoom}/${v.lat}/${v.lon}`, { waitUntil: 'domcontentloaded' });
+        // ?tiles=loose: the dev server answers static files but ignores Range, which the
+        // PMTiles loader needs; loose tiles need no range reads.
+        await page.goto(`${BASE}/?theme=${theme}&tiles=loose#${zoom}/${v.lat}/${v.lon}`, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => !!window.sheetsMap, null, { timeout: 90000 });
         await page.waitForFunction(() => window.sheetsReady && !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded(), null, { timeout: 120000 }).catch(() => {});
         await page.waitForTimeout(1500);
@@ -90,6 +92,7 @@ try {
             transitDrawn: transit, groundDrawn: ground, sourceCounts,
             sources: Object.fromEntries(['ground', 'sheet-0', 'sheet-4'].map((id) => { try { return [id, m.getSource(id) ? m.isSourceLoaded(id) : 'missing']; } catch { return [id, 'error']; } })),
             queryErrors: [...new Set(queryErrors)].slice(0, 5),
+            tileResponses: (() => { const c = {}; for (const e of performance.getEntriesByType('resource')) if (e.name.includes('/tiles/')) { const k = String(e.responseStatus ?? 'n/a'); c[k] = (c[k] || 0) + 1; } return c; })(),
           };
         }, MAJOR);
         const file = `${OUT}/png/${v.id}-z${zoom}-${theme}.png`;
