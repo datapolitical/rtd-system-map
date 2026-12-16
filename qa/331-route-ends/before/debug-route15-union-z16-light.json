@@ -1,0 +1,57 @@
+{
+  "zoom": 16,
+  "ends": [
+    {
+      "name": "Union Station",
+      "at": [
+        -105.00055767595768,
+        39.75339405502129
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "end": "Union Station",
+      "endAt": [
+        -105.00055767595768,
+        39.75339405502129
+      ],
+      "stationText": "Union Station",
+      "stationAt": [
+        -105.00054359436035,
+        39.75376007553692
+      ],
+      "edge": null,
+      "distPx": 44
+    },
+    {
+      "end": "Union Station",
+      "endAt": [
+        -105.00055767595768,
+        39.75339405502129
+      ],
+      "stationText": "Union Station",
+      "stationAt": [
+        -105.00343635678291,
+        39.754885963070876
+      ],
+      "edge": null,
+      "distPx": 324
+    },
+    {
+      "end": "Union Station",
+      "endAt": [
+        -105.00055767595768,
+        39.75339405502129
+      ],
+      "stationText": "Union Station",
+      "stationAt": [
+        -105.00343635678291,
+        39.754885963070876
+      ],
+      "edge": null,
+      "distPx": 324
+    }
+  ],
+  "stationCount": 4
+}
