@@ -1,0 +1,34 @@
+{
+  "task": "One full qa/screen/data-checks.mjs run on current origin/main, compared with the 72-key baseline (after #776)",
+  "date": "2026-12-16",
+  "commit": "8b497f754d77a604b541f153803b4a3e32b9a171",
+  "commitNote": "Current origin/main: git ls-remote origin refs/heads/main returned 8b497f754 (the local origin/main ref at 5d0bdcb67 was stale). Branch mac/screen-1216 is at this commit.",
+  "command": "node qa/screen/data-checks.mjs --against baseline --out qa/screen-1216",
+  "started": "2026-12-16T19:42:30Z",
+  "seconds": 370.7,
+  "node": "v22.23.5",
+  "pid": 75797,
+  "servers": "none: data-checks needs no browser or dev server (PORT/LIVE_PORT unused)",
+  "jobPrepare": "npm run job:prepare: built data present, reused (no npm ci/install)",
+  "baseline": {
+    "file": "qa/screen/baseline-data.json",
+    "count": 72,
+    "made": "2026-12-15T15:17:54.233Z"
+  },
+  "result": {
+    "families": {
+      "truth": "ok",
+      "colour": "ok",
+      "shape": "ok",
+      "relations": "ok",
+      "steady": "ok",
+      "plants": "ok"
+    },
+    "faults": 89,
+    "notes": 2666,
+    "pins": "20 found, 4 clean of 24; 0 missed, 0 raised, 0 not run",
+    "new": 23,
+    "gone": 6,
+    "notCompared": 0
+  }
+}
