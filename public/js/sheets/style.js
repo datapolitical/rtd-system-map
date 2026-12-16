@@ -819,10 +819,14 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // reads as passing under. The halo is the bus street's own rim only (1.6, as `bus-rim`):
     // a wider one (was +5) left a visible margin of ground around the rail wherever a bus
     // ran under it (Chris, 2026-12-15) — the rail's own rim below already keeps the tracks
-    // apart and legible. A span that runs to
+    // apart and legible. The halo ends square (FLAT, not ROUND): a round cap would run half
+    // the halo's width past the span end along the street, stacking a second ground band on
+    // the rail rim at every crossing (audit F4, measured 2026-12-15: ~8.7 CSS px of ground
+    // between bus ink and rail ink at Decatur–Federal, wider than the rail line itself).
+    // A span that runs to
     // the street's own end is not a pass-under: the line arrives at its station there, and the
     // station's mark covers the rail, so the halo would leave a gap before the mark (#586).
-    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge', ['!=', ['get', 'terminal'], true]), layout: ROUND,
+    if (bridge === 'under' && n >= 2) layer('bridge-under', 'line', { filter: kind('bridge', ['!=', ['get', 'terminal'], true]), layout: FLAT,
       paint: { 'line-color': c.ground, 'line-width': ['+', byKey(rc, widths), 1.6], 'line-opacity': ['case', notRunning, 0, 1] } });
     // Rail: every line whole, with a rim of ground so lines side by side stay apart.
     layer('rail-rim', 'line', { filter: kind('rail'), layout: FLAT, paint: { 'line-color': c.ground, 'line-width': w + 2 * gap, 'line-opacity': railOpacity } });

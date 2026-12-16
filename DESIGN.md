@@ -3139,7 +3139,11 @@ How it is built:
   a count of the rest. A run long enough for its list is labelled, the
   longest first, none closer than a sheet's spacing (170, 240 and 320
   pixels on sheets 2 to 4); the label sits within one block where a block
-  holds it and runs on across cross streets only where none does. A run too
+  holds it and runs on across cross streets only where none does. Nor is a
+  number said twice within a phone's screen (390 px): a list is left off
+  where every route it names is already named by a list that near it, so
+  downtown's one-way pairs and parallel streets do not each repeat the same
+  numbers (2026-12-15, lettering audit F6). A run too
   short for its list in one row has it in two, stacked beside the street
   and turned the way it runs, where the street is straight for their
   length. Where routes join and leave a street block by block and no run

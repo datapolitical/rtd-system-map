@@ -17,7 +17,10 @@ import { stopBearing } from './stops.mjs';
 import { routeStopRadius, ROUTE_STOP_STROKE } from '../../public/js/route-stops.js';
 
 /** A small cost for a station name on a side other than the one chosen across zooms (#331).
- * It is below one collision, so a clear side still wins where the chosen one cannot be set. */
+ * It is below one collision, so a clear side still wins where the chosen one cannot be set.
+ * An ordinary placement no longer relies on this cost alone: the chosen side holds while
+ * it is hard-clear (see betterPlacement in names); the cost still steers picked-route
+ * second places and the score thresholds that decide shortening and crowding. */
 const SIDE_COST = 60;
 
 /** The sheets: the zoom each is drawn for and which set of bus streets it uses. Sheet 0 is the
@@ -146,6 +149,9 @@ export const SIZES = {
   // Width of a rail line, and the gap between two lines that share track.
   rail: { 0: 3, 1: 3.6, 2: 4.4, 3: 5.6, 4: 8 },
   gap: { 0: 1.2, 1: 1.4, 2: 1.6, 3: 2, 4: 2.5 },
+  // The bridge casing each side of a bus street at a crossing (style.js CASING, kept in step):
+  // the tick mockup's end caps run exactly to the casing's edge, no farther (audit F3).
+  bridgeCasing: { 0: 0.5, 1: 0.6, 2: 0.7, 3: 0.8, 4: 1 },
   // A line's path is rounded over this far, so it reads as drawn by hand.
   round: { 0: 2.5, 1: 2.5, 2: 3, 3: 3, 4: 3 },
   // Where a line changes its place beside others, it slides across over about this far each side.
@@ -1852,16 +1858,21 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     const betterOption = (a, b) => !b || a.railHits < b.railHits
       || (a.railHits === b.railHits && (a.hits < b.hits || (a.hits === b.hits && ((a.chipHits ?? 0) < (b.chipHits ?? 0) || ((a.chipHits ?? 0) === (b.chipHits ?? 0) && a.score < b.score)))));
     // Hard constraints first: no rail ink, then no name collision. The side chosen across
-    // zooms is then a strong bias carried in the score (SIDE_COST on any other side), not
-    // an absolute: a clear opposite side wins where the chosen one is heavily obstructed
-    // (the score gap beats the cost), and a picked-route second place can leave it the
-    // same way. Within one side (or with no chosen side), a kept wider side still settles
-    // the place before the drawing's own cost.
+    // zooms then holds wherever it is itself hard-clear (no rail ink, no collision, no
+    // covered chip): a name flipping sides mid-zoom reads as a different place (lettering
+    // audit F1, Union Station right at z10-11, far left at z12-14, right again at z15),
+    // and soft ink alone was enough to flip it because the bias was only a score cost
+    // (SIDE_COST) that a busy drawing's ink gap routinely beats. Only a hard block on the
+    // chosen side lets the opposite side win, and then the reason is recorded. A
+    // picked-route second place (scored with `extra`) may still leave the chosen side to
+    // clear the pick, as before. Within one side (or with no chosen side), a kept wider
+    // side still settles the place before the drawing's own cost.
     const betterPlacement = (a, b) => {
       if (a.railHits !== b.railHits) return a.railHits < b.railHits;
       if (a.hits !== b.hits) return a.hits < b.hits;
       if ((a.chipHits ?? 0) !== (b.chipHits ?? 0)) return (a.chipHits ?? 0) < (b.chipHits ?? 0);
       if (a.pref !== b.pref) {
+        if (!a.scored && !b.scored) return a.pref;
         if (a.score !== b.score) return a.score < b.score;
         return a.pref;
       }
@@ -1960,7 +1971,7 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
             const link = barLink(bar.ends, box);
             keep = link.gap <= SIZES.nameBarNear && !across(link);
           }
-          const candidate = { text, score, rawScore, railHits, hits, chipHits, box, textBox: [x0, y0, x0 + w, y0 + tall], anchor, tall, extraScore, arrow, keep, pref: Boolean(pref && anchor === pref), reach, dist: Math.hypot(at[0] - c[0], at[1] - c[1]), offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
+          const candidate = { text, score, rawScore, railHits, hits, chipHits, box, textBox: [x0, y0, x0 + w, y0 + tall], anchor, tall, extraScore, arrow, keep, pref: Boolean(pref && anchor === pref), scored: Boolean(extra), reach, dist: Math.hypot(at[0] - c[0], at[1] - c[1]), offset: [(tx - c[0]) / size, (ty - c[1]) / size] };
           if (!extra && !self) {
             const option = { anchor, railHits, hits, chipHits, score: rawScore, reach, dist: candidate.dist };
             if (betterOption(option, options.get(anchor))) options.set(anchor, option);
@@ -4350,10 +4361,14 @@ export function through(streets) {
  * `width(street, rows)` is the room a list needs in one row or stacked in two, and
  * `ok(path, rows)` can turn a stretch down (no room beside it). With `slide`, a label turned
  * down where it would sit is moved along its run, a few pixels at a time, nearest first and
- * within a block before across one, to the first place `ok` takes.
+ * within a block before across one, to the first place `ok` takes. With `repeats: { apart,
+ * share }`, a label is left off where at least `share` of its routes are already named by
+ * labels within `apart` pixels of it (route lists: the same numbers do not repeat block after
+ * block); labels are weighed as they are set, so the first to claim a number keeps it.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true, repeats = null } = {}) {
   const out = [];
+  const named = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
   for (const { chain, paths } of through(streets)) {
     // Runs of one list, each with where it starts along the street.
@@ -4415,6 +4430,16 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           if (rows > 1 && path.some((q) => toSegment(q, path[0], path.at(-1)).d > 2)) continue;
           if (!ok(path, rows)) continue;
           if (coverage && !clear(path, rows)) continue;
+          // The same numbers do not repeat within sight of each other: where every route
+          // this list names is already named by a label nearby, it is left off (repeats).
+          if (repeats) {
+            const here = pointAlong(run.path, mid);
+            const tokens = run.list.split(' ').filter(Boolean);
+            const near = new Set();
+            for (const o of named) if (dist(o.at, here) <= repeats.apart) for (const t of o.tokens) near.add(t);
+            if (tokens.length && tokens.filter((t) => near.has(t)).length / tokens.length >= (repeats.share ?? 1)) continue;
+            named.push({ at: here, tokens });
+          }
           set.push(at);
           glyphs.push([at - span / 2, at + span / 2]);
           out.push({ path, rows, routes: run.list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), run: { path: run.path, pieces: run.pieces, mid } });
@@ -5015,9 +5040,12 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
     clusters.forEach(splitLong);
     for (const cluster of spans) {
       const sin = Math.max(sinMin, Math.min(1, cluster.reduce((sum, h) => sum + h.sin, 0) / cluster.length));
-      // Past the outer rail's rim (rail half width and its ground gap) by a little air,
-      // measured along the bus street, so the span ends clear of the tracks it crosses.
-      const margin = (railW / 2 + gap + 2.5) / sin;
+      // Past the outer rail's rim (rail half width and its ground gap) by half a pixel of
+      // air, measured along the bus street, so the span ends just clear of the tracks it
+      // crosses. Was +2.5: with the halo's old round cap that stacked ~8.7 CSS px of ground
+      // between bus ink and rail ink at a crossing (audit F4, measured at Decatur–Federal
+      // 2026-12-15) — more than the rail rim alone, which is all that should show there.
+      const margin = (railW / 2 + gap + 0.5) / sin;
       const from = Math.max(0, cluster[0].along - margin);
       const to = Math.min(total, cluster.at(-1).along + margin);
       if (to - from < 2) continue;
@@ -5070,12 +5098,19 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
     }
   }
   return kept.map((s) => {
-    const tickHalf = wideOf(s) / 2 + 3.5;
-    const ticks = [true, false].map((atStart) => {
+    // A tick caps a true bridge end only: the casing edge, not past it. The old
+    // wide/2 + 3.5 overshot the casing by ~2.5px each side, and where the span ends
+    // sit just outside a rail pack (the I-25 E/T/R pack) the overshoot stabbed past
+    // the bus street as a transverse mark parallel to — and slicing — the pack lines
+    // (audit F3, #541). And where the span runs to the street's own end there is no
+    // bridge end to cap: the street arrives at its station there, so no tick.
+    const tickHalf = wideOf(s) / 2 + (SIZES.bridgeCasing[sheet.id] ?? 0.8);
+    const ticks = [true, false].flatMap((atStart) => {
+      if (atStart ? s.freeStart : s.freeEnd) return [];
       const p = atStart ? s.path[0] : s.path.at(-1);
       const dir = inward(s.path, atStart).map((v) => -v);
       const perp = [-dir[1], dir[0]];
-      return [[p[0] - perp[0] * tickHalf, p[1] - perp[1] * tickHalf], [p[0] + perp[0] * tickHalf, p[1] + perp[1] * tickHalf]];
+      return [[[p[0] - perp[0] * tickHalf, p[1] - perp[1] * tickHalf], [p[0] + perp[0] * tickHalf, p[1] + perp[1] * tickHalf]]];
     });
     return { bus: s.bus, path: s.path, ticks, at: pointAlong(s.path, length(s.path) / 2), terminal: s.freeStart || s.freeEnd };
   });
@@ -5725,7 +5760,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
     return stationNames.every((n) => !pts.some((p) => p[0] > n.box[0] && p[0] < n.box[2] && p[1] > n.box[1] && p[1] < n.box[3]));
   };
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 } })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);
