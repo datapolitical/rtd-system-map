@@ -47,6 +47,27 @@ function cutAt(path, cuts) {
   return out.filter((p) => length(p) > 1e-6);
 }
 
+/** The path with narrow out-and-back retraces cut. A picked line that runs out along a street and back on it names no place the line does not already reach; a wide loop (a real end loop) encloses ground and stays. */
+export function unretraced(path, { close = 2.5, ratio = 1.5, narrow = 0.5, minExtent = 12 } = {}) {
+  const out = [];
+  for (const p of path) {
+    let hit = -1;
+    for (let j = out.length - 2; j >= 0; j--) if (dist(out[j], p) <= close) { hit = j; break; }
+    if (hit >= 0) {
+      const loop = [...out.slice(hit), p];
+      const xs = loop.map((q) => q[0]), ys = loop.map((q) => q[1]);
+      const [ex, ey] = [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+      const extent = Math.hypot(ex, ey);
+      let run = 0;
+      for (let i = 1; i < loop.length; i++) run += dist(loop[i - 1], loop[i]);
+      // Out and back: much longer than the ground it covers, and thin.
+      if (extent >= minExtent && run > ratio * extent && Math.min(ex, ey) < narrow * extent) { out.length = hit + 1; continue; }
+    }
+    out.push(p);
+  }
+  return out;
+}
+
 /** A path smoothed with a Gaussian of `sigma` px, its ends held. */
 export function smoothed(path, sigma) {
   if (sigma <= 0 || path.length < 3) return path;
@@ -353,7 +374,7 @@ export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, 
           }
           i = j + 1;
         }
-        const one = simplify(out, 0.15);
+        const one = simplify(unretraced(out), 0.15);
         if (one.length > 1 && length(one) > 1e-6) paths.push(one);
       }
       return { paths, ...report, sourceFallback: true };

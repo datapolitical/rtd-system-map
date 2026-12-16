@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { routeLine } from '../scripts/lib/routeline.mjs';
+import { routeLine, unretraced } from '../scripts/lib/routeline.mjs';
 import { length, nearest } from '../scripts/lib/sheets.mjs';
 
 const turn = (a, b, c) => {
@@ -105,4 +105,14 @@ test('a picked line wholly off its source draws the nearest source path, not the
   const all = paths.flat();
   assert.ok(all.every((p) => p[0] <= 10), 'the street 50 px off the source is not drawn');
   assert.ok(all.some((p) => Math.hypot(p[0], p[1]) < 0.01), 'the source is');
+});
+
+test('a narrow out-and-back retrace is cut, a wide loop stays', () => {
+  // Out along a street and back on it: no place the line does not already reach.
+  assert.deepEqual(unretraced([[0, 0], [0, 100], [2, 100], [2, 0], [100, 0]]), [[0, 0], [100, 0]]);
+  // A real end loop encloses ground: it is kept.
+  const wide = [[0, 0], [0, 100], [100, 100], [100, 0], [0, 0], [200, 0]];
+  assert.equal(unretraced(wide).length, wide.length);
+  // A short wiggle is not a retrace worth cutting.
+  assert.equal(unretraced([[0, 0], [0, 4], [1, 4], [1, 0], [9, 0]]).length, 5);
 });

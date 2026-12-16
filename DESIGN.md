@@ -2670,8 +2670,11 @@ else. A middle stretch that leaves the envelope with no source near it draws
 the nearest source path, since the source is the fact there. A stretch at a
 drawn part's end with no source near it keeps the street drawing and is
 counted in the build's report (`sourceGap`): a stop is a fact too, and a
-route's shape can stop short of it or loop past it. This applies to every
-route from the data. Visual review remains required on the Mac.
+route's shape can stop short of it or loop past it. A narrow out-and-back
+retrace in the result is cut: it runs along ground the line already covers
+and names no place the line does not reach, while a loop that encloses
+ground stays. This applies to every route from the data. Visual review
+remains required on the Mac.
 
 **The whole district** (#152, #158). The page still opens at 10. The
 whole-district button fits the network into the available view above the
