@@ -2663,15 +2663,15 @@ shape endpoint alone does not establish that every trip terminates there.
 The selected bus route is checked against its own RTD source guide after
 street generalization, bridging and smoothing. Its path stays inside a
 one-pixel source envelope at the drawing's zoom, except at the end of a
-drawn part, where the street may run on to its stop past the source's end. Where it leaves the
-envelope, the build draws the source paths there, simplified by at most a
-quarter pixel, and the street drawing everywhere else. A middle stretch that
-leaves the envelope with no source near it draws the nearest source path,
-since the source is the fact there. A stretch at a drawn part's end with no source near it
-keeps the street drawing and is counted in the build's report (`sourceGap`):
-a stop is a fact too, and a route's shape can stop short of it or loop past
-it. This applies to every route from the data. Visual review remains required
-on the Mac.
+drawn part, where the street may run on to its stop past the source's end.
+Where it leaves the envelope, the build draws the source paths there,
+simplified by at most a quarter pixel, and the street drawing everywhere
+else. A middle stretch that leaves the envelope with no source near it draws
+the nearest source path, since the source is the fact there. A stretch at a
+drawn part's end with no source near it keeps the street drawing and is
+counted in the build's report (`sourceGap`): a stop is a fact too, and a
+route's shape can stop short of it or loop past it. This applies to every
+route from the data. Visual review remains required on the Mac.
 
 **The whole district** (#152, #158). The page still opens at 10. The
 whole-district button fits the network into the available view above the
