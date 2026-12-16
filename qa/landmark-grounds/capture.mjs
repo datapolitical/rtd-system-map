@@ -37,8 +37,11 @@ try {
         });
         const page = await ctx.newPage();
         const errors = [];
-        page.on('pageerror', (e) => errors.push(e.message));
-        page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
+        const failed = [];
+        page.on('pageerror', (e) => errors.push(`${e.message} ${e.stack ?? ''}`.trim().slice(0, 500)));
+        page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 500)); });
+        page.on('requestfailed', (r) => failed.push(`${r.failure()?.errorText} ${r.url()}`));
+        page.on('response', (r) => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`); });
         await page.addInitScript(() => localStorage.setItem('live', 'off'));
         await page.goto(`${BASE}/?theme=${theme}#${zoom}/${v.lat}/${v.lon}`, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => !!window.sheetsMap, null, { timeout: 90000 });
@@ -51,8 +54,13 @@ try {
           const query = (ids) => { try { return ids.length ? m.queryRenderedFeatures({ layers: ids.filter((id) => layers.includes(id)) }) : []; } catch { return []; } };
           const landmark = query(['landmark', 'landmark-airport']).map((f) => ({ layer: f.layer.id, class: f.properties?.class }));
           const buildings = query(['buildings-4']);
-          const transitIds = layers.filter((id) => /^(rail|bus)-/.test(id));
+          const transitIds = layers.filter((id) => /^(rail|bus|pair|stop|station|letter|hall)/.test(id));
           const transit = query(transitIds).length;
+          const ground = { water: query(['water']).length, park: query(['park']).length, roads: query(layers.filter((id) => /^roads-/.test(id))).length };
+          const sources = {};
+          try {
+            for (const id of ['ground', 'sheet-0', 'sheet-4']) sources[id] = m.getSource(id) ? m.isSourceLoaded(id) : 'missing';
+          } catch (e) { sources.error = String(e).slice(0, 200); }
           const srcBuildings = (() => {
             try {
               return m.querySourceFeatures('ground', { sourceLayer: 'building' })
@@ -72,11 +80,13 @@ try {
               max: srcBuildings.length ? Math.max(...srcBuildings) : null,
             },
             transitDrawn: transit,
+            groundDrawn: ground,
+            sources,
           };
         }, MAJOR);
         const file = `${OUT}/png/${v.id}-z${zoom}-${theme}.png`;
         await page.screenshot({ path: file });
-        results.push({ theme, ...v, zoom, file, errors, ...info });
+        results.push({ theme, ...v, zoom, file, errors, failed, ...info });
         console.log(theme, v.id, `z${zoom}`, 'landmark', info.landmarkCount, 'buildings', info.buildingsDrawn, 'transit', info.transitDrawn);
         await ctx.close();
       }

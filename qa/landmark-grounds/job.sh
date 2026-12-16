@@ -6,6 +6,11 @@ set -euo pipefail
 # The job runs from the checked-out worktree root.
 pwd
 bash scripts/job-prepare.sh
+# Own build: the runner's live build can be older than this code (530 commits
+# behind on the first try, and the tile loader drew nothing). Recut the tiles
+# from the data on disk and the committed basemap with this checkout's code.
+# No install: the runner already ran npm ci.
+node scripts/tiles.mjs
 npm run dev > /tmp/landmark-dev.log 2>&1 &
 DEV=$!
 trap 'kill "$DEV" 2>/dev/null || true' EXIT
