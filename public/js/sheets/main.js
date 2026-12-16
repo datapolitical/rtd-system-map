@@ -582,15 +582,9 @@ function showRouteEnds(p) {
         // the station point. The shown test is key-slot.js's, inlined: edge-tagged names
         // and names this pick steps aside for do not count (Colfax at z16, job 1490).
         const source = `sheet-${activeDrawing().id}`;
-        const shown = (p) => {
-          const tagged = (k) => String(p?.[k] ?? '');
-          if (tagged('edge') !== '') return false;
-          const state = map.getGlobalState() ?? {};
-          const picks = (k, v) => !!v && tagged(k).includes(`|${v}|`);
-          const busPart = tagged('alt') !== '' ? picks('alt', state.bus) : !picks('under', state.bus);
-          const railPart = tagged('railAlt') !== '' ? picks('railAlt', state.rail) : !picks('railUnder', state.rail);
-          return busPart && railPart;
-        };
+        // Only the edge tag excludes: key-slot's under/alt test would exclude Union
+        // itself (its name runs under the picked 15 yet still draws; job 1551).
+        const shown = (p) => String(p?.edge ?? '') === '';
         const stations = (map.getSource(source)
           ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
           : []).filter((f) => shown(f.properties ?? {}));

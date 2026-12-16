@@ -2,31 +2,31 @@ TAP version 13
 # Subtest: a route's directory entry gives one end label at each end, in RTD's own name
 ok 1 - a route's directory entry gives one end label at each end, in RTD's own name
   ---
-  duration_ms: 1.172042
+  duration_ms: 0.862125
   type: 'test'
   ...
 # Subtest: ends without a place or a name are left out, and a loop's one end is one label
 ok 2 - ends without a place or a name are left out, and a loop's one end is one label
   ---
-  duration_ms: 0.241083
+  duration_ms: 0.143334
   type: 'test'
   ...
 # Subtest: the end labels claim their space in both themes, over the map's other names
 ok 3 - the end labels claim their space in both themes, over the map's other names
   ---
-  duration_ms: 0.206708
+  duration_ms: 0.144541
   type: 'test'
   ...
 # Subtest: the fit leaves room for the longest end label, and none for a route with no ends
 ok 4 - the fit leaves room for the longest end label, and none for a route with no ends
   ---
-  duration_ms: 0.247125
+  duration_ms: 0.157792
   type: 'test'
   ...
 # Subtest: an end a drawn station already names is dropped; other ends keep their label (\#331)
 ok 5 - an end a drawn station already names is dropped; other ends keep their label (\#331)
   ---
-  duration_ms: 0.26975
+  duration_ms: 0.200125
   type: 'test'
   ...
 1..5
@@ -37,4 +37,4 @@ ok 5 - an end a drawn station already names is dropped; other ends keep their la
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 57.92825
+# duration_ms 49.797833

@@ -82,3 +82,11 @@ Job 1543 (source features, 240 px): Union duplicate back — the station-name
 feature geometry sits at the label anchor, >240 px from the directory end
 point at z16. V5 keeps source features, adds key-slot.js's shown-under-pick
 test (inlined) and a 600 px radius.
+
+## Addendum 5: v5 shown test excluded Union itself
+
+Job 1551: Union duplicate back. Hypothesis: key-slot's under/alt test
+excludes Union's name feature because the picked 15 runs under it, even
+though the name still draws. V6 keeps only the edge exclusion; the capture
+now also dumps matching station-name source features (debug-*.json) so the
+discriminator is read from data, not guessed.
