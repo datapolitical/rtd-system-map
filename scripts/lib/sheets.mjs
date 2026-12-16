@@ -4361,10 +4361,14 @@ export function through(streets) {
  * `width(street, rows)` is the room a list needs in one row or stacked in two, and
  * `ok(path, rows)` can turn a stretch down (no room beside it). With `slide`, a label turned
  * down where it would sit is moved along its run, a few pixels at a time, nearest first and
- * within a block before across one, to the first place `ok` takes.
+ * within a block before across one, to the first place `ok` takes. With `repeats: { apart,
+ * share }`, a label is left off where at least `share` of its routes are already named by
+ * labels within `apart` pixels of it (route lists: the same numbers do not repeat block after
+ * block); labels are weighed as they are set, so the first to claim a number keeps it.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true, repeats = null } = {}) {
   const out = [];
+  const named = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
   for (const { chain, paths } of through(streets)) {
     // Runs of one list, each with where it starts along the street.
@@ -4426,6 +4430,16 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           if (rows > 1 && path.some((q) => toSegment(q, path[0], path.at(-1)).d > 2)) continue;
           if (!ok(path, rows)) continue;
           if (coverage && !clear(path, rows)) continue;
+          // The same numbers do not repeat within sight of each other: where every route
+          // this list names is already named by a label nearby, it is left off (repeats).
+          if (repeats) {
+            const here = pointAlong(run.path, mid);
+            const tokens = run.list.split(' ').filter(Boolean);
+            const near = new Set();
+            for (const o of named) if (dist(o.at, here) <= repeats.apart) for (const t of o.tokens) near.add(t);
+            if (tokens.length && tokens.filter((t) => near.has(t)).length / tokens.length >= (repeats.share ?? 1)) continue;
+            named.push({ at: here, tokens });
+          }
           set.push(at);
           glyphs.push([at - span / 2, at + span / 2]);
           out.push({ path, rows, routes: run.list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), run: { path: run.path, pieces: run.pieces, mid } });
@@ -5743,7 +5757,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
     return stationNames.every((n) => !pts.some((p) => p[0] > n.box[0] && p[0] < n.box[2] && p[1] > n.box[1] && p[1] < n.box[3]));
   };
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 } })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);

@@ -697,6 +697,21 @@ test('a street is labelled with its whole list, only where the list fits, and la
   assert.deepEqual(inOrder(['FreeRide', '15L', '120X', '9', '15', 'FF']), ['9', '15', '15L', '120X', 'FF', 'FreeRide']);
 });
 
+test('a route list does not repeat its numbers within a screen (lettering audit F6)', () => {
+  const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
+  // Two long blocks side by side: two labels each, 200 apart.
+  assert.equal(labelRuns([st(0, 420), st(0, 420, '2', 50)], 200, () => 60).length, 4);
+  // Within a screen the next label repeats the numbers already set: one is left off each block.
+  const apart = labelRuns([st(0, 420), st(0, 420, '2', 50)], 200, () => 60, () => true, { repeats: { apart: 390, share: 1 } });
+  assert.equal(apart.length, 2);
+  // A list that adds a route not named nearby still sets; its repeat, with nothing new, does not.
+  const mixed = labelRuns([st(0, 420), st(0, 420, '1 2', 50)], 200, () => 60, () => true, { repeats: { apart: 390, share: 1 } });
+  assert.deepEqual(mixed.map((r) => r.routes).sort(), ['1', '1 2']);
+  // With half its routes already named, a list is kept when share is one and left off at a half.
+  const half = labelRuns([st(0, 420), st(0, 420, '1 2', 50)], 200, () => 60, () => true, { repeats: { apart: 390, share: 0.5 } });
+  assert.deepEqual(half.map((r) => r.routes), ['1']);
+});
+
 test('a homeless list is set grown only where its glyph carries every route it names (#321)', () => {
   const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
   const wide = (s, rows = 1) => (rows > 1 ? 46 : String(s.routes).split(' ').join(', ').length * 4.25 + 8);
