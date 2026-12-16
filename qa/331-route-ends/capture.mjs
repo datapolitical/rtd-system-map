@@ -27,11 +27,10 @@ for(const theme of ['light','dark']){
    await page.screenshot({path:path.join(OUT,file)}).catch(()=>{});
    manifest.shots.push({...s,theme,file,errors:[...errors]});
    await writeFile(path.join(OUT,'manifest.json'),JSON.stringify(manifest,null,2));
-   await writeFile(path.join(OUT,`debug-${s.name}-${theme}.json`),JSON.stringify(dbg,null,2)); }catch(e){}
- }
-await ctx.close();
+    try{ const dbg=await page.evaluate(()=>{ const m=window.sheetsMap; const out={matches:[]}; for(const src of Object.keys(m.getStyle().sources).filter(k=>k.startsWith('sheet-'))){ try{ for(const f of m.querySourceFeatures(src,{sourceLayer:'_geojsonTileLayer',filter:['all',['==',['get','kind'],'station'],['==',['get','shape'],'name']]})){ if(/union|colfax/i.test(f.properties.text||'')) out.matches.push({src,text:f.properties.text,edge:f.properties.edge,under:f.properties.under,alt:f.properties.alt,railUnder:f.properties.railUnder,bx:f.properties.bx,at:f.geometry.coordinates}); } }catch(e){ out.matches.push({src,err:String(e)}); } } return out; }); await writeFile(path.join(OUT,`debug-${s.name}-${theme}.json`),JSON.stringify(dbg,null,2)); }catch(e){}
+  }
+  await ctx.close();
 }
 await writeFile(path.join(OUT,'manifest.json'),JSON.stringify(manifest,null,2));
-   try{ const dbg=await page.evaluate(()=>{ const m=window.sheetsMap; const layers=m.getStyle().layers.map(l=>l.id).filter(id=>id.startsWith('sheet-')); const out={layers, sources:Object.keys(m.getStyle().sources), matches:[]}; for(const src of Object.keys(m.getStyle().sources).filter(k=>k.startsWith('sheet-'))){ try{ for(const f of m.querySourceFeatures(src,{sourceLayer:'_geojsonTileLayer',filter:['all',['==',['get','kind'],'station'],['==',['get','shape'],'name']]})){ if(/union|colfax/i.test(f.properties.text||'')) out.matches.push({src,text:f.properties.text,edge:f.properties.edge,under:f.properties.under,alt:f.properties.alt,railUnder:f.properties.railUnder,bx:f.properties.bx,at:f.geometry.coordinates}); } }catch(e){ out.matches.push({src,err:String(e)}); } } return out; }); await writeFile(path.join(OUT,`debug-${s.name}-${theme}.json`),JSON.stringify(dbg,null,2)); }catch(e){}
 await browser.close();
 console.log('shots',manifest.shots.length);
