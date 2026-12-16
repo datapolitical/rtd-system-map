@@ -35,6 +35,16 @@ the copied live build data, not anything this docs-only branch changed.
 `gh` is still blocked here (401), so GitHub-side facts (label counts,
 private reporting) remain the 2026-12-14 query.
 
+Audited again 2026-12-16 (this job, base `b4ac4f74`): the pinning test still
+passes 10/10, the DESIGN.md options were re-measured and each one was tried
+against the test (below), and the wiki output of each was generated to check
+what a split would remove from the published wiki. `#578`'s mechanism is
+still there (`hallNameFrom: 14` in `scripts/lib/sheets.mjs`). Full
+`npm test` on 2026-12-16: 1,999 tests, 1,992 pass, 4 fail, 3 skipped; all
+four failures are real-data carry regressions in
+`test/lettering-plan.test.mjs` (37, FF, Champa St, W Coal Mine Ave) against
+the copied live build data, not this docs-only branch.
+
 ## Where each phase stands
 
 | Phase | State | Evidence |
@@ -42,7 +52,7 @@ private reporting) remain the 2026-12-14 query.
 | 1 Front door | Done (#231) | CONTRIBUTING.md, `.github/ISSUE_TEMPLATE/` (bug, data question, config linking the live site), `.github/PULL_REQUEST_TEMPLATE.md`, SECURITY.md, CODE_OF_CONDUCT.md. The issue's comment records Community Standards at 100% after #231. Private vulnerability reporting, flagged there as needing turning on, now reads `enabled: true`. |
 | 2 Stale wording | Done (#246), one residual fixed here | Five sheets everywhere outside the decision log; `.gitignore` no longer calls `public/data.next/` committed. Residual found in this pass: README.md and DESIGN.md still said "add a line to docs/decisions/" though decisions are now one file per change — fixed, and pinned by test. |
 | 3 Separate contributor from agent | Done (#660) | CLAUDE.md and DESIGN.md both open with a note to outside contributors naming what is the maintainer's agent setup; README.md has an "Automation (maintainer setup)" section grouping `agent.yml`, `.github/daily/`, `.claude/agents/`, `opencode.json`, `review/`, `status/`, `refresh/` and the `needs Chris` / `made by:` labels; docs/refining.md, docs/verification.md and docs/evaluation.md each lead with the contributor's path. |
-| 4 Split DESIGN.md (#68) | Done as #68 defines it | Four documents exist: docs/principles.md, DESIGN.md (specification), docs/decisions/ (decision log, built by `npm run decisions`), docs/measurements.md, plus docs/red-team-reviews.md. DESIGN.md has a contents list and an **In short:** summary at the top of every non-stub section; both are pinned by test. Honest caveat: the specification alone is still 4,503 lines / 284.6 KB, so "short enough to skim in one sitting" holds only via the contents and summaries, not by length. Moving more spec detail out is a quiet-window decision for Chris, as the issue itself warns; the options and sizes are in "DESIGN.md length" below. |
+| 4 Split DESIGN.md (#68) | Done as #68 defines it | Four documents exist: docs/principles.md, DESIGN.md (specification), docs/decisions/ (decision log, built by `npm run decisions`), docs/measurements.md, plus docs/red-team-reviews.md. DESIGN.md has a contents list and an **In short:** summary at the top of every non-stub section; both are pinned by test. Honest caveat: the specification alone is still 4,521 lines / 285,942 bytes, so "short enough to skim in one sitting" holds only via the contents and summaries, not by length. Moving more spec detail out is a quiet-window decision for Chris, as the issue itself warns; the options and sizes are in "DESIGN.md length" below. |
 | 5 Orientation and onramp | Done except labelling | docs/architecture.md shows the pipeline stages; qa/README.md maps current, historical and agent-tooling folders; Classic/historical npm scripts carry a `classic:` prefix (pinned by test); releases v1.0, v1.1 and v2.0 each list their closed issues, so the optional CHANGELOG is not needed. Labelling starter issues is the one item left (below). One gap found 2026-12-15 and fixed: README.md and CONTRIBUTING.md said "You need Node 22" but a fresh clone carried no `.nvmrc` and no `engines` field to say so; both are now pinned and tested (CI already pinned `node-version: 22` itself). |
 
 Clone-to-check path: every command CONTRIBUTING.md names (`npm install`,
@@ -59,43 +69,47 @@ the sheet-map checks need none), then `npm run check` (66 passed /
 ## DESIGN.md length: options for Chris
 
 The one part of phase 4 the issue leaves open is whether the specification
-itself should get shorter. It is 4,503 lines / 284.6 KB today, across 24 H2
-sections and 75 headings. The contents list and the **In short:** summary
-at the top of every section make it skimmable, which is how #68 defined the
-split; by raw length it is still not a one-sitting read. A future move is
-mechanical but broad, so the issue asks for Chris's quiet window rather
-than a runner's judgment. The largest sections, as of `5d0bdcb6`:
+itself should get shorter. It is 4,521 lines / 285,942 bytes today, across
+24 H2 sections and 75 headings. The contents list and the **In short:**
+summary at the top of every section make it skimmable, which is how #68
+defined the split; by raw length it is still not a one-sitting read. A future
+move is mechanical but broad, so the issue asks for Chris's quiet window
+rather than a runner's judgment.
 
-| Section | Lines | Bytes | Share of DESIGN.md |
-|---|---:|---:|---:|
-| `## Five sheets` | 663 | 46,937 | 16.5% |
-| `### Bus routes` | 367 | 24,759 | 8.7% |
-| `## Quality floor` | 208 | 14,590 | 5.1% |
-| `### Stations` | 201 | 14,071 | 4.9% |
-| `### Frequency and schedules: RTD's GTFS feed` | 201 | 11,880 | 4.2% |
-| `### Symbols` | 170 | 11,492 | 4.0% |
-| `### 2. Live: what's running now` | 173 | 11,368 | 4.0% |
-| `### Shared track` | 141 | 9,154 | 3.2% |
-| `### Live data: RTD's GTFS-realtime feeds` | 101 | 7,104 | 2.5% |
+Numbers below are measured on `b4ac4f74`. Each option was also tried in a
+scratch copy: its sections were moved out, the headings were left with a
+summary and a pointer, and `test/contributor-docs.test.mjs` was run against
+the result. All four pass.
 
-Options, with the resulting size if DESIGN.md keeps a summary and a link:
+| Option | What moves | Lines / bytes moved | DESIGN.md left |
+|---|---|---:|---:|
+| A | leave it | 0 | 4,521 / 285,942 |
+| B | `## Five sheets` to a new docs/sheets.md | 667 / 47,186 (16.5%) | 3,854 / 238,756 |
+| C | `### Bus routes`, `### Stations`, `### Symbols`, `### Shared track` to a new docs/drawing.md | 894 / 60,506 (21.2%) | 3,627 / 225,436 |
+| D | `### Frequency and schedules`, `### Live data`, `### Departures`, `### Trains that aren't a line` to a new docs/data.md | 464 / 28,662 (10.0%) | 4,057 / 257,280 |
+| E | B and C together | 1,561 / 107,692 (37.7%) | 2,960 / 178,250 |
 
-- **A — leave it.** Zero risk, no work; the current contents plus summaries
-  stand. The length caveat stays.
-- **B — move the per-sheet detail.** `## Five sheets` to a new
-  `docs/sheets.md`, leaving its summary and pointer in DESIGN.md: about
-  3,840 lines / 232 KB.
-- **C — move the drawing rules.** `### Bus routes`, `### Stations`,
-  `### Symbols` and `### Shared track` to a new `docs/drawing.md`: about
-  3,624 lines / 220 KB. This is the most cohesive single move.
-- **D — move the feed detail.** `### Frequency and schedules`,
-  `### Live data`, `### Departures` and `### Trains that aren't a line` to
-  a new `docs/data.md`: about 4,039 lines / 250 KB.
-- **E — B and C together:** about 2,961 lines / 174 KB.
+Safeguards, checked per option:
 
-Every option needs the same safeguards: keep the `**In short:**` line (or a
-`Moved ...` pointer, which the pinning test accepts) and update the contents
-anchors. The test then catches a broken anchor or a missing summary.
+- Contents anchors: only B and E touch a listed H2. Keeping the heading with
+  its summary leaves the `#five-sheets` entry resolving.
+- Relative links: D moves the one `[docs/hop-source.md](docs/hop-source.md)`
+  reference (line 732), which must become `hop-source.md`; B, C and E move
+  none.
+- Internal anchors: no moved text links to an anchor outside itself, and
+  nothing outside links to a moved H3 anchor.
+- Stub summaries: `## Five sheets` already has its **In short:** line. The
+  moved H3s have none, so C and D each need four hand-written one-line
+  summaries; that part is editorial, not mechanical.
+- The wiki: `.github/workflows/wiki.yml` publishes DESIGN.md as one wiki page
+  per H2 (`scripts/wiki.mjs`). Run on each candidate, the Five sheets page
+  falls from 668 lines to 7 after B or E, the Map design page from 1,332 to
+  454 after C or E, and the Data page from 635 to 187 after D. Keeping the
+  wiki complete adds the new document(s) to the wiki script's sources (and
+  to the workflow's paths). It also keeps the quoted cross-references (10
+  "Bus routes", 3 "Stations", 2 "Live data", 1 each "Symbols", "Departures"
+  and "Five sheets") pointing at a page rather than plain text.
+
 Nothing here should be done until Chris picks an option and a quiet window.
 
 ## Starter issues: prepared for Chris to label
@@ -187,7 +201,8 @@ gh issue list --label "good first issue" --state open
 3. #313: label `help wanted`, or leave unlabelled as a tracking issue.
 4. DESIGN.md length: pick option A–E above (or another cut) and name the
    quiet window; the move is then one mechanical change that keeps the
-   summaries and anchors and re-runs `test/contributor-docs.test.mjs`.
+   summaries and anchors, adds the new doc to the wiki sources, and re-runs
+   `test/contributor-docs.test.mjs`.
 
 Until at least #578 is labelled, CONTRIBUTING.md's sentence "Small,
 self-contained issues are labelled `good first issue`" describes the
