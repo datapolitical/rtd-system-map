@@ -194,9 +194,13 @@ test('a layer that joins its drawing later keeps its own first zoom inside the b
   // drawing's band (a bus hall's name) must not be shown from 12.5 just because its drawing is.
   const zoom12 = DRAWINGS.find((d) => d.id === 2);
   const zoom13 = DRAWINGS.find((d) => d.id === 2.5);
-  const { map } = fakeMap(12.75, zoom12, { moving: false, from: 13 });
+  const { map, update } = fakeMap(12.75, zoom12, { moving: false, from: 13 });
   assert.equal(map.getLayer(`rail-${zoom12.id}`).minzoom, 13, 'the hall name waits for 13');
   assert.equal(map.getLayer(`rail-${zoom13.id}`).minzoom, 24, 'another drawing stays hidden');
+  // 12.75 is inside the edge crossfade window (#331), so the neighbour's hall-label layer would
+  // normally fade in from 12.5; its first zoom holds it back to 13 (#578).
+  update(12.75);
+  assert.equal(map.getLayer(`name-${zoom13.id}`).minzoom, 13, 'the fading neighbour is held to 13 too');
   // At 13 the zoom-13 drawing is the active one; the drawing below leaves.
   const at13 = fakeMap(13, zoom13, { moving: false });
   assert.equal(at13.map.getLayer(`rail-${zoom12.id}`).minzoom, 24, 'the drawing below leaves');

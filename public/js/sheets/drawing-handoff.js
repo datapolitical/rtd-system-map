@@ -4,6 +4,8 @@
 import { DRAWINGS, LETTER_FADE, drawingAt, fadesAtEdge } from './style.js';
 
 export const drawingId = ({ metadata }) => metadata?.['rtd:drawing'];
+// A layer's id without its drawing suffix: `hall-label-2.5` is the hall-label of drawing 2.5.
+const baseId = (id) => id.slice(0, id.lastIndexOf('-'));
 
 // Shared layers can sit at a different anchor in the opening-only style (landmarks go
 // before its first symbol). Restore the full style's relative order as drawings arrive:
@@ -54,9 +56,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   let active = initial;
   let layers = new Map();
   let hidden = new Set();
-  // A layer's own first zoom inside its band (`rtd:from` in its metadata, style.js): the band's
-  // drawing is shown from its zoom, but a layer may join it later, as a bus hall's name does at
-  // 13 on the zoom-12 drawing (#578).
+  // A layer's own first zoom inside its band (`rtd:from` in its metadata, style.js), by layer
+  // base so a neighbour's crossfade of the same label is held back too: the band's drawing is
+  // shown from its zoom, but a layer may join it later, as a bus hall's name does at 13 on the
+  // zoom-12 drawing (#578).
   const from = new Map();
   // The last camera zoom _updateSources saw. attachLayers re-gates with show(active) and no
   // zoom; without this it would hide a neighbour's fading layers again after the window had
@@ -81,8 +84,13 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       for (const layer of group) {
         const fading = !visible && boundary !== null && zoom !== null && fadesAtEdge(layer.id)
           && zoom >= boundary - LETTER_FADE && zoom < boundary + LETTER_FADE;
-        if (visible) { layer.minzoom = from.get(layer.id) ?? 0; layer.maxzoom = 24; }
-        else if (fading) { layer.minzoom = boundary - LETTER_FADE; layer.maxzoom = boundary + LETTER_FADE; }
+        // A layer's own first zoom also holds back a neighbour's crossfade of it (#578): the
+        // hall name must not fade in from 12.5 just because the drawing above is fading.
+        const first = from.get(baseId(layer.id)) ?? 0;
+        if (visible) { layer.minzoom = first; layer.maxzoom = 24; }
+        else if (fading && Math.max(boundary - LETTER_FADE, first) < boundary + LETTER_FADE) {
+          layer.minzoom = Math.max(boundary - LETTER_FADE, first); layer.maxzoom = boundary + LETTER_FADE;
+        }
         else { layer.minzoom = 24; layer.maxzoom = 24; hidden.add(layer.id); }
       }
     }
@@ -95,7 +103,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       const layer = map.getLayer(spec.id);
       if (!layer) continue;
       const first = Number(spec.metadata?.['rtd:from']);
-      if (Number.isFinite(first) && first > 0) from.set(spec.id, first);
+      if (Number.isFinite(first) && first > 0) from.set(baseId(spec.id), first);
       if (!layers.has(drawing)) layers.set(drawing, []);
       const group = layers.get(drawing);
       if (group.includes(layer)) continue;
