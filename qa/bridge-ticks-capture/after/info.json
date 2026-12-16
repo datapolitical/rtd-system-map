@@ -1,0 +1,122 @@
+[
+  {
+    "theme": "light",
+    "id": "alameda",
+    "lat": 39.7225,
+    "lon": -104.9895,
+    "zoom": 13,
+    "centre": {
+      "lng": -104.9895,
+      "lat": 39.7225
+    },
+    "transitFeats": 824,
+    "tickFeats": 0,
+    "file": "qa/bridge-ticks-after/alameda-light.png",
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "id": "colorado",
+    "lat": 39.6905,
+    "lon": -104.8903,
+    "zoom": 13,
+    "centre": {
+      "lng": -104.8903,
+      "lat": 39.6905
+    },
+    "transitFeats": 107,
+    "tickFeats": 0,
+    "file": "qa/bridge-ticks-after/colorado-light.png",
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "id": "yale",
+    "lat": 39.6633,
+    "lon": -104.9727,
+    "zoom": 13,
+    "centre": {
+      "lng": -104.9727,
+      "lat": 39.6633
+    },
+    "transitFeats": 75,
+    "tickFeats": 0,
+    "file": "qa/bridge-ticks-after/yale-light.png",
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "id": "orchard",
+    "lat": 39.6147,
+    "lon": -104.9613,
+    "zoom": 13,
+    "centre": {
+      "lng": -104.9613,
+      "lat": 39.6147
+    },
+    "transitFeats": 9,
+    "tickFeats": 0,
+    "file": "qa/bridge-ticks-after/orchard-light.png",
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "id": "alameda",
+    "lat": 39.7225,
+    "lon": -104.9895,
+    "zoom": 13,
+    "centre": {
+      "lng": -104.9895,
+      "lat": 39.7225
+    },
+    "transitFeats": 789,
+    "tickFeats": 0,
+    "file": "qa/bridge-ticks-after/alameda-dark.png",
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "id": "colorado",
+    "lat": 39.6905,
+    "lon": -104.8903,
+    "zoom": 13,
+    "centre": {
+      "lng": -104.8903,
+      "lat": 39.6905
+    },
+    "transitFeats": 107,
+    "tickFeats": 0,
+    "file": "qa/bridge-ticks-after/colorado-dark.png",
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "id": "yale",
+    "lat": 39.6633,
+    "lon": -104.9727,
+    "zoom": 13,
+    "centre": {
+      "lng": -104.9727,
+      "lat": 39.6633
+    },
+    "transitFeats": 74,
+    "tickFeats": 0,
+    "file": "qa/bridge-ticks-after/yale-dark.png",
+    "errors": []
+  },
+  {
+    "theme": "dark",
+    "id": "orchard",
+    "lat": 39.6147,
+    "lon": -104.9613,
+    "zoom": 13,
+    "centre": {
+      "lng": -104.9613,
+      "lat": 39.6147
+    },
+    "transitFeats": 9,
+    "tickFeats": 0,
+    "file": "qa/bridge-ticks-after/orchard-dark.png",
+    "errors": []
+  }
+]
