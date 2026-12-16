@@ -1,0 +1,94 @@
+// #243 landmark-grounds captures: 390x844@2x Chromium, light+dark, Live off,
+// tiles settled. Reads the map's own rendered features so the pictures come
+// with numbers: landmark `landuse`/`aeroway` areas drawn, buildings drawn, and
+// the building source features they were picked from (render_height >= 24 m
+// kept, the rest dropped). Own-build: after job-prepare and a dev server on
+// PORT (default 8788).
+// Run: PORT=8788 node qa/landmark-grounds/capture.mjs [outdir]
+import { chromium } from '@playwright/test';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const BASE = (process.env.BASE || `http://127.0.0.1:${process.env.PORT || 8788}`).replace(/\/$/, '');
+const OUT = process.argv[2] ?? 'qa/landmark-grounds';
+await mkdir(path.join(OUT, 'png'), { recursive: true });
+
+// Named places from OpenStreetMap coordinates, not from RTD data: a stadium
+// (landmark), the amusement park (not a landmark ground), a lake-side suburb
+// (ordinary buildings) and downtown (major buildings kept).
+const VIEWS = [
+  { id: 'empower', name: 'Empower Field at Mile High', lat: 39.7439, lon: -105.0201 },
+  { id: 'elitch', name: 'Elitch Gardens', lat: 39.7517, lon: -105.0102 },
+  { id: 'sloans', name: "Sloan's Lake", lat: 39.7493, lon: -105.0424 },
+  { id: 'downtown', name: 'Downtown / Union Station', lat: 39.7530, lon: -105.0000 },
+];
+const ZOOMS = [14, 16];
+const MAJOR = 24;
+
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const results = [];
+try {
+  for (const theme of ['light', 'dark']) {
+    for (const v of VIEWS) {
+      for (const zoom of ZOOMS) {
+        const ctx = await browser.newContext({
+          viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+          deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block', browserName: 'chromium',
+        });
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
+        await page.addInitScript(() => localStorage.setItem('live', 'off'));
+        await page.goto(`${BASE}/?theme=${theme}#${zoom}/${v.lat}/${v.lon}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => !!window.sheetsMap, null, { timeout: 90000 });
+        await page.waitForFunction(() => window.sheetsReady && !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded(), null, { timeout: 120000 }).catch(() => {});
+        await page.waitForTimeout(1500);
+        await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+        const info = await page.evaluate((major) => {
+          const m = window.sheetsMap;
+          const layers = m.getStyle().layers.map((l) => l.id);
+          const query = (ids) => { try { return ids.length ? m.queryRenderedFeatures({ layers: ids.filter((id) => layers.includes(id)) }) : []; } catch { return []; } };
+          const landmark = query(['landmark', 'landmark-airport']).map((f) => ({ layer: f.layer.id, class: f.properties?.class }));
+          const buildings = query(['buildings-4']);
+          const transitIds = layers.filter((id) => /^(rail|bus)-/.test(id));
+          const transit = query(transitIds).length;
+          const srcBuildings = (() => {
+            try {
+              return m.querySourceFeatures('ground', { sourceLayer: 'building' })
+                .map((f) => Number(f.properties?.render_height) || 0);
+            } catch { return []; }
+          })();
+          return {
+            zoom: m.getZoom(), center: m.getCenter().toArray(), hash: location.hash,
+            moving: m.isMoving(), tilesLoaded: m.areTilesLoaded(), styleLoaded: m.isStyleLoaded(),
+            theme: document.documentElement.dataset.theme,
+            landmark, landmarkCount: landmark.length,
+            buildingsDrawn: buildings.length,
+            buildingHeights: {
+              source: srcBuildings.length,
+              atOrAbove: srcBuildings.filter((h) => h >= major).length,
+              below: srcBuildings.filter((h) => h < major).length,
+              max: srcBuildings.length ? Math.max(...srcBuildings) : null,
+            },
+            transitDrawn: transit,
+          };
+        }, MAJOR);
+        const file = `${OUT}/png/${v.id}-z${zoom}-${theme}.png`;
+        await page.screenshot({ path: file });
+        results.push({ theme, ...v, zoom, file, errors, ...info });
+        console.log(theme, v.id, `z${zoom}`, 'landmark', info.landmarkCount, 'buildings', info.buildingsDrawn, 'transit', info.transitDrawn);
+        await ctx.close();
+      }
+    }
+  }
+} finally {
+  await browser.close();
+}
+await writeFile(`${OUT}/info.json`, JSON.stringify(results, null, 2));
+const bad = results.filter((r) => r.errors.length || !r.tilesLoaded || !r.transitDrawn);
+if (bad.length) {
+  console.error('captures with errors or no transit:', bad.map((r) => `${r.theme}-${r.id}-z${r.zoom}`));
+  process.exitCode = 1;
+}
+console.log('done', results.length, 'captures');
