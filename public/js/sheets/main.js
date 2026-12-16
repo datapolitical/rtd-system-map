@@ -589,10 +589,14 @@ function showRouteEnds(p) {
           ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
           : []).filter((f) => shown(f.properties ?? {}));
         const named = (f) => routeEnd(f.properties.name).trim().toLowerCase();
+        // Nearness in metres, not pixels: the same station pair must match at every zoom.
+        // Union's station feature sits ~45 m from the 15's directory end point; Colfax's
+        // station sits ~330 m from its end (debug dumps, qa/331-route-ends/).
+        const metresPerPx = 156543.03 * Math.cos((ends[0]?.geometry.coordinates[1] ?? 39.75) * Math.PI / 180) / 2 ** map.getZoom();
         nearNames = [...new Set(ends.flatMap((end) => {
           const at = map.project(end.geometry.coordinates);
           return stations.filter((f) => f.properties.text && routeEnd(f.properties.text).trim().toLowerCase() === named(end)
-            && f.geometry.coordinates && Math.hypot(...map.project(f.geometry.coordinates).toArray().map((v, i) => v - at.toArray()[i])) < 600)
+            && f.geometry.coordinates && Math.hypot(...map.project(f.geometry.coordinates).toArray().map((v, i) => v - at.toArray()[i])) * metresPerPx < 150)
             .map((f) => f.properties.text);
         }))];
       } catch { nearNames = []; }
@@ -604,7 +608,7 @@ function showRouteEnds(p) {
     // (jobs 1500-1572: Union duplicate back). Retry on idle and on timers until the
     // request is superseded; applyEnds is idempotent over the same end features.
     map.once('idle', applyEnds);
-    for (const ms of [600, 1800, 3500]) setTimeout(applyEnds, ms);
+    for (const ms of [600, 1800, 3500, 8000, 15000, 30000]) setTimeout(applyEnds, ms);
   }).catch(() => {});
 }
 function setPick(p) {

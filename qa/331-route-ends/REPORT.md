@@ -98,3 +98,11 @@ correct. The failure is sequencing: the pick-time source query runs before
 the sheet tiles load, and `map.once('idle')` registered afterwards never
 fires because idle already happened. V7 retries applyEnds on timers
 (600/1800/3500 ms) plus idle; each pass is idempotent.
+
+## Addendum 7: v7 retries too short; proximity now in metres
+
+Diag15 (v7, retries to 3.5 s): Union duplicate back — sheet tiles had not
+loaded within 3.5 s in this harness (debug dumps at ~60 s see them).
+V8 retries to 30 s and measures nearness in metres (150 m): debug data
+puts Union's station feature ~45 m from the directory end point and
+Colfax's ~330 m from its end, so the threshold separates them at any zoom.
