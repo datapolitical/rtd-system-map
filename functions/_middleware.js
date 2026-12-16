@@ -24,8 +24,21 @@ const BARE_PAGES_HOST = 'rtd-system-map.pages.dev';
 const PRECOMPRESSED = '/vendor/maplibre-gl.mjs';
 const PRECOMPRESSED_BR = '/vendor/maplibre-gl.mjs.br';
 
+// The client's own Accept-Encoding list. Cloudflare rewrites the header a
+// Function sees to "br, gzip" for every request and keeps the client's real
+// value on request.cf.clientAcceptEncoding (Cloudflare HTTP headers docs).
+// Reading only the header made the identity branch unreachable in production:
+// an identity client was handed the brotli variant's ETag and got a 304
+// against it (live #820 follow-up). Without a cf object (unit tests,
+// non-Cloudflare runtimes) the header is already the client's own value.
+function clientEncoding(request) {
+  const cf = request.cf;
+  if (cf && typeof cf === 'object') return cf.clientAcceptEncoding || '';
+  return request.headers.get('accept-encoding') || '';
+}
+
 function acceptsBrotli(request) {
-  return /\bbr\b/.test(request.headers.get('accept-encoding') || '');
+  return /\bbr\b/.test(clientEncoding(request));
 }
 
 // Strip a weak prefix, surrounding quotes (when present) and a trailing
@@ -86,17 +99,13 @@ async function precompressed(context) {
     // Explicit, unconditional: the returned response's ETag header is set
     // here, never inherited from asset.body/the runtime (live defect).
     const identityEtag = `W/${base}`;
-    // The downstream asset/compression layer post-processes Function
-    // responses for this asset path: left unencoded, it compresses the body
-    // itself, replaces our ETag with "<hash>-br" and even answers 304s
-    // against that tag (pinned in wrangler pages dev, mac-jobs 1508/1513/
-    // 1517 — Content-Encoding: identity and Content-Length were both
-    // overridden). The brotli branch survives because it arrives already
-    // encoded. So: pre-encode with a coding the client accepts (gzip, else
-    // deflate), keeping the identity *tag* W/"<hash>" — the decoded body is
-    // identical, and encodeBody:'manual' stops any second pass. Clients
-    // accepting neither get the plain body.
-    const ae = request.headers.get('accept-encoding') || '';
+    // Pre-encode with a coding the client accepts (gzip, else deflate) so
+    // the body is already in its final coding with an exact Content-Length,
+    // and encodeBody:'manual' stops any second pass; the edge passes an
+    // accepted coding through. The identity *tag* stays W/"<hash>" for every
+    // coding, since the decoded body is identical. Clients accepting neither
+    // get the plain body.
+    const ae = clientEncoding(request);
     const coding = /\bgzip\b/.test(ae) ? 'gzip' : /\bdeflate\b/.test(ae) ? 'deflate' : null;
     let body = bytes;
     if (coding) {
