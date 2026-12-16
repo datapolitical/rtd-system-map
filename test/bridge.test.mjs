@@ -15,6 +15,11 @@ test('a bus street crossing rail gets one span across the tracks, with end ticks
   assert.ok(crossing);
   // Across the rail's rim each way, and clear of it: wider than the rail line, narrower than the street.
   assert.ok(crossing.path[0][0] < 45 && crossing.path.at(-1)[0] > 55);
+  // Audit F4: the span ends just past the rail rim (half width + gap + 0.5 air), so the
+  // ground between bus ink and rail ink at a crossing is the rail rim alone, not rim + margin.
+  const rimReach = 50 - (5.6 / 2 + 2 + 0.5); // sheet 3: rail 5.6, gap 2 (SIZES in sheets.mjs)
+  assert.ok(Math.abs(crossing.path[0][0] - rimReach) < 0.6, `span starts at the rim reach, got ${crossing.path[0][0]}`);
+  assert.ok(Math.abs(crossing.path.at(-1)[0] - (100 - rimReach)) < 0.6, `span ends at the rim reach, got ${crossing.path.at(-1)[0]}`);
   assert.ok(crossing.path[0][0] > 25 && crossing.path.at(-1)[0] < 75);
   assert.equal(crossing.ticks.length, 2);
   // Each tick runs square across the bus street (here vertical) at a span end.
@@ -89,6 +94,9 @@ test('the default under halo skips terminal spans but the over/tick mockups stil
   // bus street's own 1.6 rim, not a wide ground margin (was +5) around the tracks.
   const halo = sheetStyle('light', [], [], { continuous: true, only: [3], bridge: 'under' }).layers.find((l) => l.id === 'bridge-under-3');
   assert.ok(JSON.stringify(halo.paint['line-width']).includes('1.6'), 'the under halo adds only the bus rim, no extra margin');
+  // Audit F4: a round cap ran half the halo width past the span end, stacking a second
+  // ground band on the rail rim (~8.7 CSS px between bus ink and rail ink at Decatur–Federal).
+  assert.equal(halo.layout['line-cap'], 'butt', 'the under halo ends square at the span end, not round past it');
   assert.ok(!JSON.stringify(halo.paint['line-width']).includes(',5]'), 'the old +5 margin is gone');
   // Over and tick are reference mockups: there the street is drawn over the rail, on to its
   // station's mark, so a terminal span is exactly what they need.

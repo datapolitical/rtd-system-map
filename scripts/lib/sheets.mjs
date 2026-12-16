@@ -5040,9 +5040,12 @@ export function bridgeCrossings(busStreets, railLineList, sheet) {
     clusters.forEach(splitLong);
     for (const cluster of spans) {
       const sin = Math.max(sinMin, Math.min(1, cluster.reduce((sum, h) => sum + h.sin, 0) / cluster.length));
-      // Past the outer rail's rim (rail half width and its ground gap) by a little air,
-      // measured along the bus street, so the span ends clear of the tracks it crosses.
-      const margin = (railW / 2 + gap + 2.5) / sin;
+      // Past the outer rail's rim (rail half width and its ground gap) by half a pixel of
+      // air, measured along the bus street, so the span ends just clear of the tracks it
+      // crosses. Was +2.5: with the halo's old round cap that stacked ~8.7 CSS px of ground
+      // between bus ink and rail ink at a crossing (audit F4, measured at Decatur–Federal
+      // 2026-12-15) — more than the rail rim alone, which is all that should show there.
+      const margin = (railW / 2 + gap + 0.5) / sin;
       const from = Math.max(0, cluster[0].along - margin);
       const to = Math.min(total, cluster.at(-1).along + margin);
       if (to - from < 2) continue;
