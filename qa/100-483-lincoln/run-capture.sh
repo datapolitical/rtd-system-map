@@ -1,10 +1,19 @@
 #!/bin/bash
-# #100 own-build capture: redraw the sheets from the job's built data with this
-# branch's code, recut the loose tiles, serve, and capture route 483 at Lincoln.
-# The mac job exports PORT; public/ (data, tiles) is set up for the job.
+# #100 own-build capture: route 483 at Lincoln Station, z12-15, light and dark.
+# Runs as a mac-job command job. On a fresh checkout (GitHub) it installs and
+# builds RTD's data itself; where public/data is already there (the Mac) it
+# only redraws the sheets with this branch's code.
 set -uo pipefail
-npm run sheets || exit 1
+if [ ! -f public/data/directory.json ]; then
+  npm ci || exit 1
+  npm run build:data || exit 1
+else
+  npm run sheets || exit 1
+fi
 node scripts/tiles.mjs || exit 1
+# The headless browser the capture needs (already installed where it is cached).
+if ! node -e "require('@playwright/test')" 2>/dev/null; then npm ci || exit 1; fi
+npx playwright install chromium --with-deps > /tmp/pw-install.log 2>&1 || { tail -30 /tmp/pw-install.log; exit 1; }
 LOG="/tmp/rtd-483-dev-$$.log"
 npm run dev > "$LOG" 2>&1 &
 DEV=$!
