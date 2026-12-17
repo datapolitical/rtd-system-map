@@ -1,0 +1,419 @@
+{
+  "drawings": [
+    {
+      "id": 0,
+      "zoom": 8.75,
+      "labels": 17
+    },
+    {
+      "id": 1,
+      "zoom": 10,
+      "labels": 58
+    },
+    {
+      "id": 1.5,
+      "zoom": 11,
+      "labels": 125
+    },
+    {
+      "id": 2,
+      "zoom": 12,
+      "labels": 375
+    },
+    {
+      "id": 2.5,
+      "zoom": 13,
+      "labels": 642
+    },
+    {
+      "id": 3,
+      "zoom": 14,
+      "labels": 2016
+    },
+    {
+      "id": 3.5,
+      "zoom": 15,
+      "labels": 3843
+    },
+    {
+      "id": 4,
+      "zoom": 16,
+      "labels": 7938
+    }
+  ],
+  "movePx": 2,
+  "kinds": {
+    "route-list": {
+      "pairs": 4079,
+      "held": 4070,
+      "moved": 9,
+      "heldShare": 99.8,
+      "max": 53,
+      "examples": [
+        {
+          "id": "route-list:6,15,15L,16#1",
+          "text": "6, 15,\n15L, 16",
+          "from": 12,
+          "to": 13,
+          "moved": 53,
+          "why": "no longer fits at zoom 13: overlaps hall-label:Wade Blank Civic Center#1; the fresh place also overlaps hall-label:Wade Blank Civic Center#1; moved along its alignment to clear the overlap",
+          "at": [
+            -104.976158,
+            39.741019
+          ]
+        },
+        {
+          "id": "route-list:38#9",
+          "text": "38",
+          "from": 14,
+          "to": 15,
+          "moved": 40.3,
+          "why": "no longer fits at zoom 15: overlaps line-letter:A#65",
+          "at": [
+            -104.901945,
+            39.771672
+          ]
+        },
+        {
+          "id": "route-list:11,21,130#1",
+          "text": "11, 21, 130",
+          "from": 13,
+          "to": 14,
+          "moved": 34.2,
+          "why": "no longer fits at zoom 14: overlaps line-letter:R#37; moved along its alignment to clear the overlap",
+          "at": [
+            -104.819572,
+            39.706997
+          ]
+        },
+        {
+          "id": "route-list:80#1",
+          "text": "80",
+          "from": 13,
+          "to": 14,
+          "moved": 29.4,
+          "why": "no longer fits at zoom 14: overlaps route-list:19#3",
+          "at": [
+            -105.00397,
+            39.849195
+          ]
+        },
+        {
+          "id": "route-list:20,28,32,44#1",
+          "text": "20, 28, 32, 44",
+          "from": 13,
+          "to": 14,
+          "moved": 23,
+          "why": "no longer fits at zoom 14: overlaps line-letter:W#17; the fresh place also overlaps line-letter:W#17; moved along its alignment to clear the overlap",
+          "at": [
+            -105.006495,
+            39.754862
+          ]
+        },
+        {
+          "id": "route-list:37#1",
+          "text": "37",
+          "from": 12,
+          "to": 13,
+          "moved": 21.2,
+          "why": "no longer fits at zoom 13: overlaps line-letter:A#25; the fresh place also overlaps line-letter:A#25; moved along its alignment to clear the overlap",
+          "at": [
+            -104.858971,
+            39.768721
+          ]
+        }
+      ],
+      "heldExamples": []
+    },
+    "street-name": {
+      "pairs": 2364,
+      "held": 2224,
+      "moved": 140,
+      "heldShare": 94.1,
+      "max": 281.6,
+      "examples": [
+        {
+          "id": "street-name:W 8th Ave#1",
+          "text": "W 8th Ave",
+          "from": 14,
+          "to": 15,
+          "moved": 281.6,
+          "why": "no longer fits at zoom 15: overlaps route-list:17,100#1",
+          "at": [
+            -105.120246,
+            39.729234
+          ]
+        },
+        {
+          "id": "street-name:Washington Ave#1",
+          "text": "Washington Ave",
+          "from": 14,
+          "to": 15,
+          "moved": 239.9,
+          "why": "no longer fits at zoom 15: overlaps route-list:17,GS#10",
+          "at": [
+            -105.217946,
+            39.751964
+          ]
+        },
+        {
+          "id": "street-name:S Boston St#1",
+          "text": "S Boston St",
+          "from": 14,
+          "to": 15,
+          "moved": 153.8,
+          "why": "no longer fits at zoom 15: overlaps route-list:153,169#5",
+          "at": [
+            -104.881011,
+            39.600073
+          ]
+        },
+        {
+          "id": "street-name:Hwy 74#9",
+          "text": "Hwy 74",
+          "from": 15,
+          "to": 16,
+          "moved": 123.3,
+          "why": "no longer fits at zoom 16: overlaps route-list:EV#51",
+          "at": [
+            -105.355453,
+            39.664246
+          ]
+        },
+        {
+          "id": "street-name:104th Ave#1",
+          "text": "104th Ave",
+          "from": 15,
+          "to": 16,
+          "moved": 123.1,
+          "why": "no longer fits at zoom 16: overlaps route-list:104L#26",
+          "at": [
+            -104.790434,
+            39.885615
+          ]
+        },
+        {
+          "id": "street-name:Main St#1",
+          "text": "Main St",
+          "from": 15,
+          "to": 16,
+          "moved": 118.5,
+          "why": "no longer fits at zoom 16: overlaps route-list:287,324,AL,BOLT,LD1#4",
+          "at": [
+            -105.102311,
+            40.196118
+          ]
+        }
+      ],
+      "heldExamples": []
+    },
+    "station-name": {
+      "pairs": 368,
+      "held": 2,
+      "moved": 366,
+      "heldShare": 0.5,
+      "max": 185.6,
+      "examples": [
+        {
+          "id": "station-name:251:0#1",
+          "text": "48th Ave / Brighton Blvd\nNat'l Western Ctr",
+          "from": 11,
+          "to": 12,
+          "moved": 185.6,
+          "why": "tracks its station's bar at zoom 12",
+          "at": [
+            -104.980659,
+            39.787234
+          ]
+        },
+        {
+          "id": "station-name:128:0#1",
+          "text": "Louisiana /\nPearl",
+          "from": 11,
+          "to": 12,
+          "moved": 177.3,
+          "why": "returns to the side chosen across zooms (top-right) at zoom 12",
+          "at": [
+            -104.988609,
+            39.689939
+          ]
+        },
+        {
+          "id": "station-name:89:0#1",
+          "text": "Union Station",
+          "from": 14,
+          "to": 15,
+          "moved": 176.3,
+          "why": "handover: the closer drawing changes the wording at zoom 15",
+          "at": [
+            -104.999774,
+            39.753593
+          ]
+        },
+        {
+          "id": "station-name:221:0#1",
+          "text": "Denver Airport",
+          "from": 8.75,
+          "to": 10,
+          "moved": 155.6,
+          "why": "tracks its station's bar at zoom 10",
+          "at": [
+            -104.714407,
+            39.847176
+          ]
+        },
+        {
+          "id": "station-name:224:0#1",
+          "text": "60th / Sheridan-Arvada Gold Strike",
+          "from": 15,
+          "to": 16,
+          "moved": 135.6,
+          "why": "tracks its station's bar at zoom 16",
+          "at": [
+            -105.050564,
+            39.803833
+          ]
+        },
+        {
+          "id": "station-name:87:0#1",
+          "text": "Ball Arena /\nElitch Gardens",
+          "from": 11,
+          "to": 12,
+          "moved": 132.8,
+          "why": "tracks its station's bar at zoom 12",
+          "at": [
+            -105.024148,
+            39.750949
+          ]
+        }
+      ],
+      "heldExamples": [
+        {
+          "id": "station-name:121:0#1",
+          "text": "Lincoln",
+          "from": 11,
+          "to": 12,
+          "moved": 1.1,
+          "why": null,
+          "at": [
+            -104.869937,
+            39.548891
+          ]
+        },
+        {
+          "id": "station-name:182:0#1",
+          "text": "Federal Center",
+          "from": 10,
+          "to": 11,
+          "moved": 1.8,
+          "why": null,
+          "at": [
+            -105.128858,
+            39.714523
+          ]
+        }
+      ]
+    },
+    "line-letter": {
+      "pairs": 1095,
+      "held": 1095,
+      "moved": 0,
+      "heldShare": 100,
+      "max": 0,
+      "examples": [],
+      "heldExamples": []
+    }
+  },
+  "pairs": {
+    "15->16": {
+      "route-list": {
+        "pairs": 2257,
+        "held": 2256
+      },
+      "street-name": {
+        "pairs": 1619,
+        "held": 1534
+      },
+      "station-name": {
+        "pairs": 68,
+        "held": 0
+      },
+      "line-letter": {
+        "pairs": 519,
+        "held": 519
+      }
+    },
+    "13->14": {
+      "route-list": {
+        "pairs": 508,
+        "held": 505
+      },
+      "station-name": {
+        "pairs": 67,
+        "held": 0
+      },
+      "line-letter": {
+        "pairs": 152,
+        "held": 152
+      }
+    },
+    "14->15": {
+      "route-list": {
+        "pairs": 1112,
+        "held": 1110
+      },
+      "street-name": {
+        "pairs": 745,
+        "held": 690
+      },
+      "station-name": {
+        "pairs": 67,
+        "held": 0
+      },
+      "line-letter": {
+        "pairs": 284,
+        "held": 284
+      }
+    },
+    "12->13": {
+      "route-list": {
+        "pairs": 202,
+        "held": 199
+      },
+      "station-name": {
+        "pairs": 67,
+        "held": 0
+      },
+      "line-letter": {
+        "pairs": 80,
+        "held": 80
+      }
+    },
+    "10->11": {
+      "station-name": {
+        "pairs": 26,
+        "held": 1
+      },
+      "line-letter": {
+        "pairs": 19,
+        "held": 19
+      }
+    },
+    "11->12": {
+      "station-name": {
+        "pairs": 65,
+        "held": 1
+      },
+      "line-letter": {
+        "pairs": 41,
+        "held": 41
+      }
+    },
+    "8.75->10": {
+      "station-name": {
+        "pairs": 8,
+        "held": 0
+      }
+    }
+  }
+}
