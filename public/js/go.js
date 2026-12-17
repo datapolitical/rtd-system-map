@@ -275,7 +275,7 @@ export function goList({ order, from, alerts = 0, why = '', stop = null, rows = 
   const title = !order.length ? 'Nothing is heading this way right now' : from === 'rider' ? 'Coming toward you' : 'Coming toward the map centre';
   const foot = [more > 0 ? `+${more} more heading this way` : stop ? `Nearest stop: ${stop.name} · ${distanceText(stop.dist)}` : '',
     alerts ? `${alerts} alert${alerts === 1 ? '' : 's'} nearby` : '', why].filter(Boolean).join(' · ');
-  return { title, rows: each.map(arrival), foot };
+  return { title, rows: each.map(arrival), foot, from };
 }
 
 /** The words for Go's top line. `from` is 'rider' (location on) or 'map' (From here). */

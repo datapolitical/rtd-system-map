@@ -49,6 +49,17 @@ const keyBottomAnchor = ({ tipVisible = false, locateTop = null, statusTop = nul
   if (tipVisible && Number.isFinite(tipTop)) tops.push(tipTop);
   return Math.min(...tops);
 };
+
+// Build a Directions link to Google Maps (or Apple Maps on Apple devices) for a place.
+function directionsLink(lat, lon, name) {
+  const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const encodedName = encodeURIComponent(name);
+  if (isApple) {
+    return `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=r&t=m`;
+  }
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=transit`;
+}
+
 // address.js is needed before the camera is set, so it loads now in parallel
 // with meta/sheets (below), still off the modulepreload list: parse overlaps
 // the data fetches instead of queuing behind them.
@@ -748,7 +759,10 @@ function tell(what, { pick = null, announce = true } = {}) {
   const list = !arrivals && what.routes?.length ? `${what.also ? `<span>${esc(what.also)}</span>` : ''}<div class="routes">${what.routes.map(chip).join('')}</div>` : '';
   // A plain card says what it is before its routes; a stop-group card leads with its letters.
   const said = note ? `<span>${detail(note)}</span>` : '';
+  // Directions link for stations and stops (DESIGN.md: "place, stop, and 'From here' panels have a Directions link")
+  const directions = what.place?.geometry?.coordinates ? `<a class="link" href="${directionsLink(what.place.geometry.coordinates[1], what.place.geometry.coordinates[0], what.place.properties.name)}" target="_blank" rel="noopener">Directions<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11"/></svg><span class="sr"> (opens in a new tab)</span></a>` : '';
   card.innerHTML = `<b id="card-title" role="heading" aria-level="2">${title}</b>${lead ? `<span>${esc(lead)}</span>` : ''}${groups.length ? '' : said}${arrivals ? '' : rows}${list}${groups.length ? said : ''}${arrivals ? '' : `<span class="hint">${hint}</span>`}`
+    + (directions ? `<div class="directions">${directions}</div>` : '')
     + '<div class="departures" hidden></div>'
     + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
   showDepartures(what);
@@ -1282,11 +1296,11 @@ function placeCard({ station, lettered, stop, feature, departureRoute }, { focus
   if (lettered) {
     if (!pickCode) { loadPick().then(() => placeCard({ station, lettered, stop, feature, departureRoute }, { focus })); return; }
     tell({ title: esc(lettered.name), note: `Bus stop ${lettered.letter}${lettered.heading ? ` · ${lettered.heading}` : ''}`,
-      groups: groupList(`${lettered.letter} ${routeList(lettered.routes).join(' ')}`), ...leaves({ stop: lettered }) });
+      groups: groupList(`${lettered.letter} ${routeList(lettered.routes).join(' ')}`), ...leaves({ stop: lettered }), place: lettered });
   } else {
     if (!pickCode) { loadPick().then(() => placeCard({ station, lettered, stop, feature, departureRoute }, { focus })); return; }
     const what = pickCode.pickFrom({ station, stop });
-    tell({ title: what.title, note: what.note, departureRoute, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')], ...leaves({ station, stop }) });
+    tell({ title: what.title, note: what.note, departureRoute, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')], ...leaves({ station, stop }), place: station ?? stop });
   }
   // Opened from the list, the card takes the focus its button had: the button is gone.
   if (focus) (card.querySelector('button:not(.close)') ?? card.querySelector('button.close')).focus();
