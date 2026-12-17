@@ -39,6 +39,10 @@ export function labelCovered(records, config) {
     if (!settled(rec, config)) continue;
     for (const lab of rec.labels) {
       if (!lab.stable || lab.px < config.covered.minPx) continue;
+      // Skip labels where the label layer painted nothing (text is null/empty).
+      // Base-map text attached as 'name' is not a label the map drew; it has no
+      // glyph pixels of its own, so coveredPx measures the base map, not a map fault.
+      if (!lab.text) continue;
       const lv = level(lab, config.covered);
       if (!lv) continue;
       // Mostly under a control: the control hides it; that is label-under-control's finding, and A (controls hidden) says nothing about what a rider sees.

@@ -1,0 +1,272 @@
+[
+ {
+  "group": "ee0078f53071",
+  "kind": "shape-direction",
+  "drawing": "0",
+  "zoom": 9.9,
+  "lat": 39.56083,
+  "lon": -104.94991,
+  "size": "half"
+ },
+ {
+  "group": "e4d88d0d2871",
+  "kind": "shape-direction",
+  "drawing": "0",
+  "zoom": 9.9,
+  "lat": 39.61767,
+  "lon": -105.17179,
+  "size": "half"
+ },
+ {
+  "group": "3731a6b7e56d",
+  "kind": "shape-direction",
+  "drawing": "0",
+  "zoom": 9.9,
+  "lat": 39.61852,
+  "lon": -104.86932,
+  "size": "quarter"
+ },
+ {
+  "group": "314802f18333",
+  "kind": "shape-direction",
+  "drawing": "0",
+  "zoom": 9.9,
+  "lat": 39.78819,
+  "lon": -104.94991,
+  "size": "half"
+ },
+ {
+  "group": "274f34e11d6f",
+  "kind": "shape-direction",
+  "drawing": "0",
+  "zoom": 9.9,
+  "lat": 39.78819,
+  "lon": -104.86932,
+  "size": "quarter"
+ },
+ {
+  "group": "0c817fc9f138",
+  "kind": "shape-direction",
+  "drawing": "0",
+  "zoom": 9.9,
+  "lat": 39.78819,
+  "lon": -104.75893,
+  "size": "quarter"
+ },
+ {
+  "group": "a2e58d5edca9",
+  "kind": "shape-direction",
+  "drawing": "0",
+  "zoom": 9.9,
+  "lat": 39.84475,
+  "lon": -105.0901,
+  "size": "quarter"
+ },
+ {
+  "group": "1ca716f90d84",
+  "kind": "shape-direction",
+  "drawing": "0",
+  "zoom": 9.9,
+  "lat": 39.95786,
+  "lon": -105.1269,
+  "size": "quarter"
+ },
+ {
+  "group": "9d38c1f63fa8",
+  "kind": "shape-direction",
+  "drawing": "0",
+  "zoom": 9.9,
+  "lat": 40.12923,
+  "lon": -105.09783,
+  "size": "half"
+ },
+ {
+  "group": "b774a669f10c",
+  "kind": "shape-direction",
+  "drawing": "1",
+  "zoom": 10.9,
+  "lat": 39.61767,
+  "lon": -104.765,
+  "size": "half"
+ },
+ {
+  "group": "f89337c73970",
+  "kind": "shape-direction",
+  "drawing": "1",
+  "zoom": 10.9,
+  "lat": 39.74577,
+  "lon": -104.99811,
+  "size": "quarter"
+ },
+ {
+  "group": "7b8b847e516e",
+  "kind": "shape-direction",
+  "drawing": "1",
+  "zoom": 10.9,
+  "lat": 39.75977,
+  "lon": -104.765,
+  "size": "half"
+ },
+ {
+  "group": "f7e94b448e8d",
+  "kind": "shape-direction",
+  "drawing": "1",
+  "zoom": 10.9,
+  "lat": 39.78819,
+  "lon": -104.83253,
+  "size": "quarter"
+ },
+ {
+  "group": "8a27cb6cc5e5",
+  "kind": "shape-direction",
+  "drawing": "1",
+  "zoom": 10.9,
+  "lat": 39.80233,
+  "lon": -104.92452,
+  "size": "quarter"
+ },
+ {
+  "group": "d73d065a80f5",
+  "kind": "shape-direction",
+  "drawing": "1",
+  "zoom": 10.9,
+  "lat": 39.95871,
+  "lon": -105.13481,
+  "size": "half"
+ },
+ {
+  "group": "0d25055ba4a0",
+  "kind": "shape-direction",
+  "drawing": "1",
+  "zoom": 10.9,
+  "lat": 39.972,
+  "lon": -105.23728,
+  "size": "quarter"
+ },
+ {
+  "group": "234e15992f1b",
+  "kind": "shape-direction",
+  "drawing": "1",
+  "zoom": 10.9,
+  "lat": 39.98713,
+  "lon": -105.28273,
+  "size": "half"
+ },
+ {
+  "group": "aa6b8973dae2",
+  "kind": "shape-direction",
+  "drawing": "1",
+  "zoom": 10.9,
+  "lat": 40.14167,
+  "lon": -105.1269,
+  "size": "quarter"
+ },
+ {
+  "group": "cf50c928c7bf",
+  "kind": "shape-direction",
+  "drawing": "1.5",
+  "zoom": 11.9,
+  "lat": 39.74556,
+  "lon": -105.00538,
+  "size": "half"
+ },
+ {
+  "group": "745ee023190e",
+  "kind": "shape-direction",
+  "drawing": "1.5",
+  "zoom": 11.9,
+  "lat": 39.75991,
+  "lon": -104.99811,
+  "size": "quarter"
+ },
+ {
+  "group": "6102ab356681",
+  "kind": "shape-direction",
+  "drawing": "1.5",
+  "zoom": 11.9,
+  "lat": 39.79526,
+  "lon": -105.0809,
+  "size": "quarter"
+ },
+ {
+  "group": "074a263ef110",
+  "kind": "shape-direction",
+  "drawing": "2",
+  "zoom": 12.9,
+  "lat": 39.75977,
+  "lon": -105.00538,
+  "size": "half"
+ },
+ {
+  "group": "ac070a8eddb2",
+  "kind": "shape-direction",
+  "drawing": "2",
+  "zoom": 12.9,
+  "lat": 39.93312,
+  "lon": -105.1269,
+  "size": "quarter"
+ },
+ {
+  "group": "2831d3163504",
+  "kind": "shape-direction",
+  "drawing": "3.5",
+  "zoom": 15.9,
+  "lat": 39.70204,
+  "lon": -104.9892,
+  "size": "half"
+ },
+ {
+  "group": "b8b101aea747",
+  "kind": "shape-off",
+  "drawing": "3.5",
+  "zoom": 15.9,
+  "lat": 39.80595,
+  "lon": -105.00538,
+  "size": "half"
+ },
+ {
+  "group": "94d5791cccf2",
+  "kind": "shape-off",
+  "drawing": "4",
+  "zoom": 16.6,
+  "lat": 39.56195,
+  "lon": -104.96056,
+  "size": "half"
+ },
+ {
+  "group": "9d5560b09857",
+  "kind": "shape-off",
+  "drawing": "4",
+  "zoom": 16.6,
+  "lat": 39.76697,
+  "lon": -104.85101,
+  "size": "half"
+ },
+ {
+  "group": "c8bff9e67018",
+  "kind": "shape-off",
+  "drawing": "4",
+  "zoom": 16.6,
+  "lat": 39.80524,
+  "lon": -105.00537,
+  "size": "half"
+ },
+ {
+  "group": "afbda051d2a2",
+  "kind": "shape-off",
+  "drawing": "4",
+  "zoom": 16.6,
+  "lat": 39.83367,
+  "lon": -104.68597,
+  "size": "half"
+ },
+ {
+  "group": "8476579727f2",
+  "kind": "shape-off",
+  "drawing": "4",
+  "zoom": 16.6,
+  "lat": 39.90255,
+  "lon": -104.95985,
+  "size": "half"
+ }
+]

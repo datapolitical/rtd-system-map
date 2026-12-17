@@ -12,6 +12,11 @@ export const routeEnd = (name) => (/union/i.test(name) ? String(name) : String(n
 // with margin while Colfax's 363 px stays out).
 export const NEAR_END_METRES = 150;
 export const NEAR_END_PX = 60;
+/** The metres-per-pixel scale both radii were tuned with (#841): the page and the build's
+ * lettering plan use this one formula, so they agree on which station pair is near. */
+export const endMetresPerPx = (lat, zoom) => 156543.03 * Math.cos((lat * Math.PI) / 180) / 2 ** zoom;
+/** The sides an end label may take, as MapLibre text anchors, in the order the plan tries them. */
+export const END_SIDES = ['top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 /**
  * Station label texts within both radii of an end they name: these are the ends whose
@@ -81,4 +86,24 @@ export function routeEndRoom(entry) {
   if (!names.length) return 16;
   const widest = Math.max(...names.map((name) => Math.min(name.length * END_CHAR, END_WRAP)));
   return Math.ceil(widest + END_GAP);
+}
+
+/** The key an end's plan is filed under in route-ends.json: a rail line and a bus route can share a name. */
+export const endsKey = (p) => `${p.mode}:${p.route}`;
+
+/**
+ * The picked route's end labels on one drawing, as the build's lettering plan placed
+ * them (#331): the plan has already dropped an end a station name beside it carries and
+ * chosen each end's side, so the page decides nothing. `plan` is route-ends.json; an end
+ * with no side on this drawing is not drawn there. Returns null when the plan has no
+ * entry for the route, so the caller can fall back to the directory's ends.
+ */
+export function plannedEnds(plan, p, drawingId) {
+  const ends = p && plan?.routes?.[endsKey(p)];
+  if (!Array.isArray(ends)) return null;
+  return { type: 'FeatureCollection', features: ends.flatMap((e) => {
+    const side = e?.sides?.[drawingId];
+    if (!side || !e.name || !Array.isArray(e.at)) return [];
+    return [{ type: 'Feature', properties: { kind: 'end', name: String(e.name), side }, geometry: { type: 'Point', coordinates: [e.at[0], e.at[1]] } }];
+  }) };
 }
