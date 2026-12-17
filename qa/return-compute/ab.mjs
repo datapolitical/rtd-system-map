@@ -26,6 +26,10 @@ const A_DIR = path.resolve(arg('a', ''));
 const B_DIR = path.resolve(arg('b', ''));
 const RUNS = Number(arg('runs', 5));
 const THEMES = arg('themes', 'light,dark').split(',');
+// Fast 4G, the loadspeed-1214 profile (DevTools/Lighthouse preset): 1.6 Mbps down,
+// 750 Kbps up, 150 ms RTT. --net off runs the bare local server instead.
+const NET_ON = arg('net', 'fast4g') !== 'off';
+const NET = { latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 };
 const CPU = Number(arg('cpu', 4));
 const OUT = path.resolve(arg('out', path.join(ROOT, 'qa/.scratch/return-compute/ab.json')));
 const SHOTS = path.resolve(arg('shots', path.join(ROOT, 'qa/.scratch/return-compute/shots')));
@@ -81,6 +85,10 @@ async function measure(ctx, base, label, theme, rep) {
   await page.addInitScript(OBSERVER);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+  if (NET_ON) {
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, ...NET });
+  }
   await page.goto(base + '/', { waitUntil: 'commit', timeout: 120000 });
   await page.waitForFunction(() => performance.getEntriesByName('rtd:load')[0], null, { timeout: 120000, polling: 25 });
   const atLoad = await page.screenshot();
@@ -138,6 +146,11 @@ try {
     const mk = async (base) => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, browserName: 'chromium', colorScheme: theme });
       const warm = await ctx.newPage();
+      if (NET_ON) {
+        const wcdp = await ctx.newCDPSession(warm);
+        await wcdp.send('Network.enable');
+        await wcdp.send('Network.emulateNetworkConditions', { offline: false, ...NET });
+      }
       await warm.goto(base + '/', { waitUntil: 'commit', timeout: 120000 });
       await warm.waitForFunction(() => window.sheetsReady === true, null, { timeout: 120000, polling: 50 });
       await warm.waitForFunction(() => window.sheetsAll === true, null, { timeout: 60000, polling: 50 }).catch(() => {});
