@@ -13,7 +13,7 @@ import path from 'node:path';
 import { NEAR_END_METRES, NEAR_END_PX } from '../../public/js/sheets/route-ends.js';
 
 const BASE = (process.argv[2] ?? 'http://127.0.0.1:8788').replace(/\/$/, '');
-const OUT = path.dirname(new URL(import.meta.url).pathname);
+const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), 'after');
 const TIMEOUT = 120000; // the product polls up to 90 s; give the harness room
 const METAL = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
 
