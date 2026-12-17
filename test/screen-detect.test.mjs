@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../qa/screen/config.mjs';
+import { DRAWINGS, LETTER_FADE, fadeLetterLayer } from '../public/js/sheets/style.js';
 import { detectAll } from '../qa/screen/detect/index.mjs';
 import { labelCovered, level } from '../qa/screen/detect/label-covered.mjs';
 import { labelFaint } from '../qa/screen/detect/label-faint.mjs';
@@ -34,6 +35,34 @@ test('label-covered: clean name raises nothing; struck and lost levels; short na
   const f = labelCovered([rec([lab({ cls: 'place', coveredPx: 0.3, covered: 1 })])], cfg)[0];
   assert.equal(f.severity, 'note', 'basemap names are notes');
   assert.match(f.key, /^label-covered\|1\|/);
+});
+
+// The page crossfades lettering at a drawing edge (#331), so a picture taken in that window blends two
+// drawings: the text is partly transparent and the pixel measure reads "covered" whether or not anything
+// paints over it. This pins the sample to a settled zoom (#846's rule for the steady checks): the control
+// shows z12.85 is mid-fade (letter chip 0.65) while z12.5 is settled (1), and the detector must judge only
+// the settled one. It is the pin-p06-12.85 light groups of the -819 adjudication: N/W/E read coveredPx
+// 0.66-0.70 at 12.85 and covered 0, ink 1 at 12.5.
+const opacityAt = (expr, z) => {
+  const stops = expr.slice(3); // ['interpolate', ['linear'], ['zoom'], z0, v0, z1, v1, ...]
+  if (z <= stops[0]) return stops[1];
+  for (let i = 2; i < stops.length; i += 2) {
+    if (z <= stops[i]) return stops[i - 1] + ((stops[i + 1] - stops[i - 1]) * (z - stops[i - 2])) / (stops[i] - stops[i - 2]);
+  }
+  return stops.at(-1);
+};
+const chipOpacity = (i, z) => opacityAt(fadeLetterLayer({ id: `letter-chip-${DRAWINGS[i].id}`, paint: {} }, DRAWINGS[i], DRAWINGS[i - 1], DRAWINGS[i + 1]).paint['icon-opacity'], z);
+
+test('label-covered: a name is judged at a settled zoom, never inside a drawing crossfade', () => {
+  const drawings = DRAWINGS.map((d) => d.zoom);
+  const crossfade = { drawings, fade: LETTER_FADE };
+  const d2 = DRAWINGS.findIndex((d) => d.zoom === 12); // drawing 2, whose band the pin's z12.85 sits in
+  // The control: the raw z12.85 sample is inside drawing 2's crossfade, so this is not a test that can only pass.
+  assert.ok(Math.abs(chipOpacity(d2, 12.85) - 0.65) < 1e-9, `z12.85 is mid-fade (chip ${chipOpacity(d2, 12.85)})`);
+  assert.equal(chipOpacity(d2, 12.5), 1, 'z12.5 is the settled edge');
+  const at = (z) => rec([lab({ cls: 'letter', text: 'N', coveredPx: 0.66, covered: 1, coveredBy: { rail: 0.9, other: 0.1 } })], { camera: { requested: { zoom: z, lat: 39.7, lon: -105 }, actual: { zoom: z, lat: 39.7, lon: -105 } } });
+  assert.equal(labelCovered([at(12.85)], { ...cfg, crossfade }).length, 0, 'the blended sample is not evidence');
+  assert.equal(labelCovered([at(12.5)], { ...cfg, crossfade }).length, 1, 'the settled sample still judges the same name');
 });
 
 test('#581 pixel control: a road struck through a landmark name is caught; a clean landmark passes', () => {

@@ -26,6 +26,21 @@ export function bandAt(bs, zoom) {
   return found;
 }
 
+/**
+ * Is the drawing a zoom shows fully settled there? At a drawing edge the page crossfades the
+ * lettering of the two drawings (#331, style.js LETTER_FADE): a copy fades in over
+ * [own - fade, own + fade] when a coarser drawing is below it, and out over
+ * [next - fade, next + fade] when a finer one exists. Inside either window a picture holds a
+ * blend of two drawings, so it is not a sample of the map a rider settles on. `drawings` is the
+ * drawing zoom list, lowest first (style.js DRAWINGS).
+ */
+export function settledAt(zoom, drawings, fade) {
+  const i = drawings.findLastIndex((d) => d <= zoom + 1e-9);
+  if (i < 0) return true;
+  const d = drawings[i], prev = drawings[i - 1], next = drawings[i + 1];
+  return (!prev || zoom >= d + fade - 1e-9) && (!next || zoom <= next - fade + 1e-9);
+}
+
 const viewKey = (v) => [v.theme, v.viewport, v.camera.zoom, v.camera.lat, v.camera.lon].join('|');
 
 /** A pin's view as a grid view. */
