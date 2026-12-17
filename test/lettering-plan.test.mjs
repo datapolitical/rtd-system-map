@@ -483,20 +483,29 @@ test('the carried plan from the real map has no overlaps or unexplained changes'
 // regression: the same label must continue on the very next drawing, not hand over
 // to a substitute or reappear after a gap.
 const realCarryCases = [
-  // 37's place likewise moved in the rebuilt drawings (F1 side hold, 2026-12-15):
-  // the nearest 37 label to the old place now stands at [-104.832612, 39.766161]
-  // and continues 12 -> 16.
-  ['route-list', '37', [-104.832612, 39.766161], 14, 16],
+  // 37's list moved along its alignment to [-104.859307, 39.768760] at zoom 14:
+  // audit F4 (#833) tightened the bridge-under gap and moved the nearby A line-letter
+  // disc from 116 px to 35 px away, so the plan slid the list clear of the collision
+  // (its recorded `why` names line-letter:A#36). It still continues 12 -> 14 -> 16.
+  ['route-list', '37', [-104.859307, 39.76876], 14, 16],
   // 38's place moved ~50 px at zoom 14 when station names began holding their chosen
   // side while hard-clear (lettering audit F1, 2026-12-15): the same label, still
   // continuing 14 -> 16, now stands at [-104.92036, 39.7747].
   ['route-list', '38', [-104.92036, 39.7747], 14, 16],
-  ['route-list', 'FF', [-104.831573, 39.752535], 12, 14],
-  ['street-name', 'Champa St', [-104.996795, 39.744517], 14, 16],
+  // Audit F6 (#834) leaves a route number off where every route it lists is already
+  // named within a screen (390 px), so 11 of 12 FF lists at zoom 12 were dropped and
+  // the old pin named one of them. The surviving list stands at [-104.918381, 39.795022]
+  // and still carries 12 -> 14 -> 16.
+  ['route-list', 'FF', [-104.918381, 39.795022], 12, 14],
+  // #834 removed the repeated ART list beside Champa St, letting the street name move
+  // ~176 px along its own street; it still carries 14 -> 16.
+  ['street-name', 'Champa St', [-104.991509, 39.748665], 14, 16],
   // W 53rd Ave's anchor moved 4.5 px along its street when turnaround
   // sweeps were bounded in metres (#516); the label still carries 14 -> 16.
   ['street-name', 'W 53rd Ave', [-105.078374, 39.79254], 14, 16],
-  ['street-name', 'W Coal Mine Ave', [-105.114464, 39.598160], 14, 16],
+  // #834 also removed a repeated 59 list beside W Coal Mine Ave, moving the street
+  // name 26 px along its street; it still carries 14 -> 16.
+  ['street-name', 'W Coal Mine Ave', [-105.113349, 39.598029], 14, 16],
 ];
 for (const [kind, text, place, zoom, nextZoom] of realCarryCases) {
   test(`real-data carry regression: ${text} continues from ${zoom} to ${nextZoom}`, { skip: NO_DATA }, () => {
@@ -506,9 +515,9 @@ for (const [kind, text, place, zoom, nextZoom] of realCarryCases) {
       const [sx, sy] = toPx(stop.at, zoom);
       // A street name may slide along its own line (carryNames moves it up to half its
       // repeat spacing), so its reported place is checked loosely. A route list was
-      // pinned within the plan's own 2 px move rule, but a rebuild on refreshed RTD
-      // data (and, at 37/38, the F1 side hold moving the names round them) shifts a
-      // list by a street length or more between data vintages, so the pin now names
+      // pinned within the plan's own 2 px move rule, but a rebuilt drawing shifts a
+      // list by a street length or more when the sheet rules move the labels it must
+      // clear (F1 at 38, F4 at 37), so the pin now names
       // its neighbourhood: some label of this text stands within 256 px, and the
       // regression this case guards — the label vanishing at the next zoom with no
       // handover — is still asserted strictly below.
