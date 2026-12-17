@@ -11,6 +11,7 @@ import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NEAR_END_METRES, NEAR_END_PX } from '../../public/js/sheets/route-ends.js';
+import { judgeAfterRows } from './verdict.mjs';
 
 const BASE = (process.argv[2] ?? 'http://127.0.0.1:8788').replace(/\/$/, '');
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), 'after');
@@ -69,19 +70,6 @@ const glRenderer = (page) => page.evaluate(() => {
   return d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : (g ? g.getParameter(g.RENDERER) : null);
 });
 
-function judge(shot, state) {
-  const ends = state.renderedEnds ?? [];
-  if (shot.expect.kind === 'dropped') {
-    const left = ends.filter((e) => new RegExp(shot.expect.end, 'i').test(String(e)));
-    return { pass: left.length === 0, expected: `${shot.expect.end} end dropped`, renderedEnds: ends, endStillRendered: left, near: state.near };
-  }
-  const kept = ends.some((e) => new RegExp(shot.expect.end, 'i').test(String(e)));
-  const rows = (state.rows ?? []).filter((r) => new RegExp(shot.expect.station, 'i').test(String(r.stationText)));
-  const nearest = rows.slice().sort((a, b) => a.distPx - b.distPx)[0] ?? null;
-  const pxOk = nearest ? Math.abs(nearest.distPx - shot.expect.distPx) <= 2 : false;
-  return { pass: kept && pxOk, expected: `${shot.expect.end} end kept, station ${shot.expect.station} about ${shot.expect.distPx}px`, renderedEnds: ends, kept, nearestStation: nearest, pxOk };
-}
-
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch({ args: METAL }).catch(() => chromium.launch());
 const manifest = { base: BASE, timeoutMs: TIMEOUT, nearMetres: NEAR_END_METRES, nearPx: NEAR_END_PX, gpu: null, shots: [] };
@@ -122,16 +110,20 @@ for (const theme of ['light', 'dark']) {
     if (!state.settled) errors.push('shot:' + s.name + ':' + theme + ':unsettled:' + JSON.stringify({ renderedEnds: state.renderedEnds, stations: state.stations, near: state.near, sources: state.sources, activeDrawing: state.activeDrawing }));
     const file = `${s.name}-${theme}.png`;
     await page.screenshot({ path: path.join(OUT, file) }).catch(() => {});
-    const verdict = judge(s, state);
+    // The verdict needs the station rows, which the settle poll never asked
+    // for: read them first, then judge the same state.
+    let verdict, dbg;
+    try {
+      ({ verdict, rowsState: dbg } = await judgeAfterRows(s, state, read));
+      await writeFile(path.join(OUT, `debug-${s.name}-${theme}.json`), JSON.stringify({ ...dbg, elapsedMs: state.elapsedMs, settled: state.settled, verdict }, null, 2));
+    } catch (e) {
+      verdict = { pass: false, err: String(e) };
+      dbg = { outerErr: String(e) };
+      await writeFile(path.join(OUT, `debug-${s.name}-${theme}.json`), JSON.stringify({ ...dbg, state, verdict }, null, 2));
+    }
     const entry = { ...s, theme, file, gpu: gl, activeDrawing: state.activeDrawing, sources: state.sources, stations: state.stations, renderedEnds: state.renderedEnds, near: state.near, elapsedMs: state.elapsedMs, settled: state.settled, verdict, errors: [...errors] };
     manifest.shots.push(entry);
     await writeFile(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2));
-    try {
-      const dbg = await read(true);
-      await writeFile(path.join(OUT, `debug-${s.name}-${theme}.json`), JSON.stringify({ ...dbg, elapsedMs: state.elapsedMs, settled: state.settled, verdict }, null, 2));
-    } catch (e) {
-      await writeFile(path.join(OUT, `debug-${s.name}-${theme}.json`), JSON.stringify({ outerErr: String(e), state, verdict }, null, 2));
-    }
   }
   await ctx.close();
 }
