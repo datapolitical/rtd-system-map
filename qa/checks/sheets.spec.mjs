@@ -6,7 +6,9 @@ test('the current map loads without requesting the Classic application', async (
   sheetPage.page.on('request', (request) => asked.push(new URL(request.url()).pathname));
   await sheetPage.goto();
   await expect(sheetPage.page.locator('#theme-toggle')).toBeEnabled();
-  expect(asked).toContain('/js/sheets/main.js');
+  // #587 bundles main.js and its static first-frame imports into first.js, the one
+  // module index.html loads, so main.js is never requested by name.
+  expect(asked).toContain('/js/sheets/first.js');
   expect(asked.filter((path) => /^\/(?:classic(?:\/|$)|qa\/|css\/app\.css|js\/(?:main|network|select|legend)\.js)/.test(path))).toEqual([]);
 });
 
@@ -39,7 +41,10 @@ test.describe('bus selection on Alameda Avenue', () => {
 
   test('draws the selected street if the route tile fails and the composed line when it loads', async ({ sheetPage }) => {
     const { page, goto } = sheetPage;
-    const routeTiles = '**/tiles/routes-2/**';
+    // Tiles are packed archives (#297): the page asks for /tiles/routes-2/<z>/<x>/<y>.pbf
+    // through a protocol handler, and the network request is a range read of the
+    // archive file, so the route must be on the archive, not the logical tile path.
+    const routeTiles = '**/tiles/routes-2-*.pmtiles';
     await page.route(routeTiles, (request) => request.fulfill({ status: 503, body: 'Route tile unavailable' }));
     await goto('#12/39.73090/-104.98619');
     const alameda = await page.evaluate(() => {
@@ -64,6 +69,9 @@ test.describe('bus selection on Alameda Avenue', () => {
   });
 });
 
+// This reads public/_redirects (/classic -> / 302), which Cloudflare Pages serves.
+// A plain static file server answers /classic/ with 404, so run the checks against
+// `npm run dev` (wrangler pages dev), as qa/checks/README.md says.
 test('an old Classic link redirects to the current map and keeps its view', async ({ sheetPage }) => {
   const { page } = sheetPage;
   const response = await page.request.get('/data/sheets.json');
