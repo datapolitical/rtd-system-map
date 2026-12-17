@@ -1,0 +1,170 @@
+{
+  "base": "https://map.chrisfnicholson.com",
+  "capturedAt": "2026-12-17T03:41:13.375Z",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "zooms": [
+    10,
+    8.75
+  ],
+  "manifest": {
+    "commit": "c666612d2a1d73b10c0457d8b50ddaaa0c8285ea",
+    "branch": "main",
+    "dirty": true,
+    "built": "2026-12-17T02:41:52.609Z",
+    "deployed": "2026-12-17T03:07:22.753Z"
+  },
+  "manifestError": null,
+  "themes": [
+    {
+      "theme": "light",
+      "url": "https://map.chrisfnicholson.com/?theme=light",
+      "opening": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ],
+        "hash": ""
+      },
+      "transitAtOpening": 2176,
+      "ms": 17392,
+      "errors": [],
+      "captures": [
+        {
+          "capture": "z10-light.png",
+          "theme": "light",
+          "zoom": 10,
+          "transitRendered": 2377,
+          "camera": {
+            "zoom": 10,
+            "center": [
+              -105.001777,
+              39.74593199061688
+            ],
+            "hash": "#10/39.7459/-105.0018",
+            "theme": "light"
+          },
+          "placesDrawn": [],
+          "placesMissing": [
+            "Boulder",
+            "Arvada",
+            "Englewood",
+            "Northglenn",
+            "Sheridan"
+          ],
+          "placeNamesRendered": 3,
+          "placeNames": [
+            "Lakewood",
+            "Thornton",
+            "Wheat Ridge"
+          ]
+        },
+        {
+          "capture": "z8_75-light.png",
+          "theme": "light",
+          "zoom": 8.75,
+          "transitRendered": 2214,
+          "camera": {
+            "zoom": 8.75,
+            "center": [
+              -105.001777,
+              39.74593199061688
+            ],
+            "hash": "#8.75/39.7459/-105.0018",
+            "theme": "light"
+          },
+          "placesDrawn": [],
+          "placesMissing": [
+            "Boulder",
+            "Arvada",
+            "Englewood",
+            "Northglenn",
+            "Sheridan"
+          ],
+          "placeNamesRendered": 2,
+          "placeNames": [
+            "Lakewood",
+            "Parker"
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "url": "https://map.chrisfnicholson.com/?theme=dark",
+      "opening": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ],
+        "hash": ""
+      },
+      "transitAtOpening": 2001,
+      "ms": 16835,
+      "errors": [],
+      "captures": [
+        {
+          "capture": "z10-dark.png",
+          "theme": "dark",
+          "zoom": 10,
+          "transitRendered": 2197,
+          "camera": {
+            "zoom": 10,
+            "center": [
+              -105.001777,
+              39.74593199061688
+            ],
+            "hash": "#10/39.7459/-105.0018",
+            "theme": "dark"
+          },
+          "placesDrawn": [],
+          "placesMissing": [
+            "Boulder",
+            "Arvada",
+            "Englewood",
+            "Northglenn",
+            "Sheridan"
+          ],
+          "placeNamesRendered": 3,
+          "placeNames": [
+            "Lakewood",
+            "Thornton",
+            "Wheat Ridge"
+          ]
+        },
+        {
+          "capture": "z8_75-dark.png",
+          "theme": "dark",
+          "zoom": 8.75,
+          "transitRendered": 2076,
+          "camera": {
+            "zoom": 8.75,
+            "center": [
+              -105.001777,
+              39.74593199061688
+            ],
+            "hash": "#8.75/39.7459/-105.0018",
+            "theme": "dark"
+          },
+          "placesDrawn": [],
+          "placesMissing": [
+            "Boulder",
+            "Arvada",
+            "Englewood",
+            "Northglenn",
+            "Sheridan"
+          ],
+          "placeNamesRendered": 2,
+          "placeNames": [
+            "Lakewood",
+            "Parker"
+          ]
+        }
+      ]
+    }
+  ]
+}
