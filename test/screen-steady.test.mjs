@@ -1,9 +1,10 @@
 // The steady checks on made-up data (qa/screen/steady.mjs): for each kind one planted fault that is found
 // and its clean twin that raises nothing. No RTD names or numbers.
-import { railInk } from '../public/js/sheets/style.js';
+import { railInk, DRAWINGS, HIGHEST, LETTER_FADE, fadeLetterLayer } from '../public/js/sheets/style.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STEADY_CONFIG } from '../qa/screen/lib/steady-config.mjs';
+import { sampleZoom } from '../qa/screen/lib/steady-style.mjs';
 import { capped, steadyFinding } from '../qa/screen/lib/steady-finding.mjs';
 import { thingsOf } from '../qa/screen/lib/steady-things.mjs';
 import { steadyPresence } from '../qa/screen/detect/steady-presence.mjs';
@@ -131,6 +132,31 @@ test('steady-style: two lines that stand out in one order in one theme and the o
   };
   assert.deepEqual(kinds(steadyStyle({ order, themes: rails, cfg }), 'theme'), []);
   assert.deepEqual(steadyStyle({ order, themes: clean, cfg }).findings, []);
+});
+
+// The style crossfades a letter chip at a drawing edge (style.js LETTER_FADE), so a sample taken in that window
+// measures the fade, not the settled map. This pins the sample to the settled zoom: at the finest drawing's
+// midpoint (16.3) the chip is at 0.8 and a 3:1 badge reads 2.85-2.99:1; at 16.5 it is 1 and reads 3.77-4.13:1.
+const opacityAt = (expr, z) => {
+  const stops = expr.slice(3); // ['interpolate', ['linear'], ['zoom'], z0, v0, z1, v1, ...]
+  if (z <= stops[0]) return stops[1];
+  for (let i = 2; i < stops.length; i += 2) {
+    if (z <= stops[i]) return stops[i - 1] + ((stops[i + 1] - stops[i - 1]) * (z - stops[i - 2])) / (stops[i] - stops[i - 2]);
+  }
+  return stops.at(-1);
+};
+const chipOpacity = (i, z) => opacityAt(fadeLetterLayer({ id: `letter-chip-${DRAWINGS[i].id}`, paint: {} }, DRAWINGS[i], DRAWINGS[i - 1], DRAWINGS[i + 1]).paint['icon-opacity'], z);
+const close = (got, want) => Math.abs(got - want) < 1e-9;
+
+test('steady sample: a drawing is read where its letter-chip crossfade has settled, not inside it', () => {
+  const finest = DRAWINGS.length - 1;
+  const middle = (i) => (DRAWINGS[i].zoom + (DRAWINGS[i + 1]?.zoom ?? HIGHEST)) / 2;
+  // The control: the plain midpoint of the finest drawing lands in the fade, so this is not a test that can only pass.
+  assert.ok(close(chipOpacity(finest, middle(finest)), 0.8), `the midpoint z${middle(finest)} is inside the crossfade (opacity ${chipOpacity(finest, middle(finest))})`);
+  for (let i = 0; i < DRAWINGS.length; i++) {
+    const z = sampleZoom(DRAWINGS[i], DRAWINGS[i + 1], { highest: HIGHEST, fade: LETTER_FADE });
+    assert.ok(close(chipOpacity(i, z), 1), `drawing ${DRAWINGS[i].id} is sampled at z${z}, where its letter chip is ${chipOpacity(i, z).toFixed(2)}, not settled`);
+  }
 });
 
 test('colour-ground: a pale line on a pale ground is under 3:1 and found; a dark line, and a mark whose outline passes, are not', () => {
