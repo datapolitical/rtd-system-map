@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 BASE_REF="${BASE_REF:-origin/main}"
 RUNS="${RUNS:-5}"
 THEMES="${THEMES:-light,dark}"
-OUT="${OUT:-qa/.scratch/return-compute/ab.json}"
+OUT="${OUT:-qa/return-compute/ab-result.json}"
 SHOTS="${SHOTS:-qa/.scratch/return-compute/shots}"
 [ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
 bash scripts/job-prepare.sh
