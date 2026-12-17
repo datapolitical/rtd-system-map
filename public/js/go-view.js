@@ -9,6 +9,16 @@
 // same thing the map's tile requests already show.
 import { bubbles, restVehicles, sizeMarkers, bubbleData, markerOrder, stopGrid, nearestStopsIn, watchedStops, alertsNear, distanceM, goList, goLine, riderStop } from './go.js';
 
+// Build a Directions link to Google Maps (or Apple Maps on Apple devices) for a place.
+function directionsLink(lat, lon, name) {
+  const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const encodedName = encodeURIComponent(name);
+  if (isApple) {
+    return `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=r&t=m`;
+  }
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=transit`;
+}
+
 const ZOOM = 14.5;
 const MIN_ZOOM = 13; // the furthest out Go zooms on its own to bring the vehicles into view
 const MOVE_M = 25;   // the rider (or the map centre) has to move this far before the nearest stops and the main markers are worked out again
@@ -118,6 +128,17 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
       panel.append(ul);
     }
     if (view.foot) { const foot = document.createElement('p'); foot.className = 'go-foot'; foot.textContent = view.foot; panel.append(foot); }
+    // Directions link for "From here" (map centre) panel (DESIGN.md: place, stop, and "From here" panels have a Directions link)
+    if (view.from === 'map') {
+      const centre = map.getCenter().toArray();
+      const directions = document.createElement('a');
+      directions.className = 'link';
+      directions.href = directionsLink(centre[1], centre[0], 'Map centre');
+      directions.target = '_blank';
+      directions.rel = 'noopener';
+      directions.innerHTML = 'Directions<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11"/></svg><span class="sr"> (opens in a new tab)</span>';
+      panel.append(directions);
+    }
     strip.replaceChildren(panel);
     strip.hidden = false;
     line.classList.add('sr'); // the list says it now; the line stays for screen readers

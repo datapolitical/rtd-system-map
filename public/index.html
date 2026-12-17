@@ -390,6 +390,11 @@
   #card .card-alerts a.link { display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; font-size: 12.5px; color: var(--ink); text-decoration: underline; }
   #card .card-alerts a.link svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #card .card-alerts a.link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  /* Directions link for stations and stops (DESIGN.md: place, stop, and "From here" panels) */
+  #card .directions { margin-top: 6px; }
+  #card .directions a.link { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: underline; }
+  #card .directions a.link svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #card .directions a.link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
   #card .route-alerts[hidden], #card .route-vehicles[hidden] { display: none; }
   #card .route-alerts { margin-top: 6px; }
   /* Vehicles now on a route card (#13): one row a vehicle, each opening its card. */
