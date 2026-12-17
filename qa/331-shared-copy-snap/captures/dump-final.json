@@ -18,35 +18,35 @@
     {
       "id": 2,
       "zoom": 12,
-      "labels": 375
+      "labels": 378
     },
     {
       "id": 2.5,
       "zoom": 13,
-      "labels": 642
+      "labels": 646
     },
     {
       "id": 3,
       "zoom": 14,
-      "labels": 2016
+      "labels": 2017
     },
     {
       "id": 3.5,
       "zoom": 15,
-      "labels": 3843
+      "labels": 3828
     },
     {
       "id": 4,
       "zoom": 16,
-      "labels": 7938
+      "labels": 7940
     }
   ],
   "movePx": 2,
   "kinds": {
     "route-list": {
-      "pairs": 4079,
-      "held": 4070,
-      "moved": 9,
+      "pairs": 4122,
+      "held": 4112,
+      "moved": 10,
       "heldShare": 99.8,
       "max": 53,
       "examples": [
@@ -63,7 +63,7 @@
           ]
         },
         {
-          "id": "route-list:38#9",
+          "id": "route-list:38#10",
           "text": "38",
           "from": 14,
           "to": 15,
@@ -126,12 +126,24 @@
       "heldExamples": []
     },
     "street-name": {
-      "pairs": 2364,
-      "held": 2224,
-      "moved": 140,
-      "heldShare": 94.1,
-      "max": 281.6,
+      "pairs": 2362,
+      "held": 2214,
+      "moved": 148,
+      "heldShare": 93.7,
+      "max": 20619.8,
       "examples": [
+        {
+          "id": "street-name:Walnut St#1",
+          "text": "Walnut St",
+          "from": 14,
+          "to": 15,
+          "moved": 20619.8,
+          "why": "no longer fits at zoom 15: overlaps route-list:204#6",
+          "at": [
+            -104.97274,
+            39.769852
+          ]
+        },
         {
           "id": "street-name:W 8th Ave#1",
           "text": "W 8th Ave",
@@ -186,22 +198,10 @@
           "from": 15,
           "to": 16,
           "moved": 123.1,
-          "why": "no longer fits at zoom 16: overlaps route-list:104L#26",
+          "why": "no longer fits at zoom 16: overlaps route-list:104L#25",
           "at": [
             -104.790434,
             39.885615
-          ]
-        },
-        {
-          "id": "street-name:Main St#1",
-          "text": "Main St",
-          "from": 15,
-          "to": 16,
-          "moved": 118.5,
-          "why": "no longer fits at zoom 16: overlaps route-list:287,324,AL,BOLT,LD1#4",
-          "at": [
-            -105.102311,
-            40.196118
           ]
         }
       ],
@@ -327,12 +327,12 @@
   "pairs": {
     "15->16": {
       "route-list": {
-        "pairs": 2257,
-        "held": 2256
+        "pairs": 2270,
+        "held": 2268
       },
       "street-name": {
-        "pairs": 1619,
-        "held": 1534
+        "pairs": 1617,
+        "held": 1531
       },
       "station-name": {
         "pairs": 68,
@@ -345,8 +345,8 @@
     },
     "13->14": {
       "route-list": {
-        "pairs": 508,
-        "held": 505
+        "pairs": 520,
+        "held": 517
       },
       "station-name": {
         "pairs": 67,
@@ -359,12 +359,12 @@
     },
     "14->15": {
       "route-list": {
-        "pairs": 1112,
-        "held": 1110
+        "pairs": 1126,
+        "held": 1124
       },
       "street-name": {
         "pairs": 745,
-        "held": 690
+        "held": 683
       },
       "station-name": {
         "pairs": 67,
@@ -377,8 +377,8 @@
     },
     "12->13": {
       "route-list": {
-        "pairs": 202,
-        "held": 199
+        "pairs": 206,
+        "held": 203
       },
       "station-name": {
         "pairs": 67,
