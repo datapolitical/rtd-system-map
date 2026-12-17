@@ -14,11 +14,13 @@
 // every size and offset comes from SIZES and the page's own style constants.
 import { SIZES, toPx, toLonLat, busWide } from './sheets.mjs';
 import { textWidth } from '../glyphs.mjs';
-import { NUMBER_SIZE, PLACE_MAJOR_RANK, ROW_HEIGHT, numberOffset, sample } from '../../public/js/sheets/style.js';
+import { NUMBER_SIZE, PLACE_MAJOR_RANK, ROUTE_END, ROW_HEIGHT, numberOffset, sample } from '../../public/js/sheets/style.js';
+import { END_SIDES, NEAR_END_METRES, NEAR_END_PX, endMetresPerPx, endsKey, routeEnd, routeEndFeatures } from '../../public/js/sheets/route-ends.js';
 
-/** Every kind of lettering the one plan audits: our own on the sheets, and the base
- * map's place names folded in from the basenames plan (#331 stage 3). */
-export const KINDS = ['station-name', 'station-letter', 'line-letter', 'hall-label', 'route-list', 'hall-name', 'street-name', 'place-name'];
+/** Every kind of lettering the one plan audits: our own on the sheets, the base
+ * map's place names folded in from the basenames plan (#331 stage 3), and a picked
+ * route's end names (#331). */
+export const KINDS = ['station-name', 'station-letter', 'line-letter', 'hall-label', 'route-list', 'hall-name', 'street-name', 'place-name', 'route-end'];
 
 /** The zoom whose pixels compare places across drawings. Sheet 2 draws at it. */
 export const REFERENCE_ZOOM = 12;
@@ -983,7 +985,7 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
 
 // --- the checks the plan makes possible ----------------------------------------
 
-const RANK = { 'station-name': 0, 'station-letter': 0, 'line-letter': 1, 'hall-label': 2, 'route-list': 3, 'hall-name': 4, 'street-name': 5, 'place-name': 6 };
+const RANK = { 'station-name': 0, 'station-letter': 0, 'line-letter': 1, 'hall-label': 2, 'route-list': 3, 'hall-name': 4, 'street-name': 5, 'place-name': 6, 'route-end': 7 };
 
 /**
  * The basenames plan as lettering-plan labels (#331 stage 3, unification): one
@@ -1082,7 +1084,7 @@ export function overlapFaults(plan) {
   for (const drawing of plan.drawings) {
     const stops = plan.labels.flatMap((l) => {
       const s = l.stops.find((x) => x.zoom === drawing.zoom);
-      return s && !l.partOf ? [{ id: l.id, kind: l.kind, from: l.from, s }] : [];
+      return s && !l.partOf && l.kind !== 'route-end' ? [{ id: l.id, kind: l.kind, from: l.from, s }] : [];
     }).sort((a, b) => RANK[a.kind] - RANK[b.kind] || a.from - b.from || (a.id < b.id ? -1 : 1));
     const room = new Room();
     for (const { id, kind, s } of stops) {
@@ -1134,7 +1136,8 @@ export function carryFaults(plan) {
     });
     const lost = l.kind === 'street-name' && l.loss?.reason && l.loss.zoom === zooms[zooms.indexOf(l.to) + 1];
     const bandEnd = l.kind === 'place-name' && l.bandEnd;
-    if (l.to < last && !handedOver.has(l.id) && !lost && !bandEnd) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
+    const carried = l.kind === 'route-end' && l.yields?.zoom === zooms[zooms.indexOf(l.to) + 1];
+    if (l.to < last && !handedOver.has(l.id) && !lost && !bandEnd && !carried) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
   }
   return faults;
 }
@@ -1143,12 +1146,12 @@ export function carryFaults(plan) {
  * A label's side may change between drawings only with its own recorded reason.
  * A movement reason is not enough: the fault is the reader's landmark crossing the track
  * or the street, and it must name the side and why it could not stay there. Checked
- * for every side-bearing kind: station names, route lists, street names and place names (#331).
+ * for every side-bearing kind: station names, route lists, street names, place names and route ends (#331).
  */
 export function sideFaults(plan) {
   const faults = [];
   for (const l of plan.labels) {
-    if (!['station-name', 'route-list', 'street-name', 'hall-label', 'place-name'].includes(l.kind)) continue;
+    if (!['station-name', 'route-list', 'street-name', 'hall-label', 'place-name', 'route-end'].includes(l.kind)) continue;
     for (let i = 1; i < l.stops.length; i++) {
       const [was, now] = [l.stops[i - 1], l.stops[i]];
       if (was.side && now.side && was.side !== now.side && !now.sideWhy)
@@ -1215,8 +1218,199 @@ export function planReport(plan) {
     transitions: transitionReport(plan),
     bytes,
     losses: plan.labels.filter((l) => l.loss).map((l) => ({ id: l.id, text: l.stops.at(-1).text, from: l.to, zoom: l.loss.zoom, at: l.stops.at(-1).at, reason: l.loss.reason })),
+    routeEnds: routeEndReport(plan),
     overlap: { count: overlap.length, byPair: tally(overlap, (f) => [f.aKind, f.bKind].sort().join(' / ')), byZoom: tally(overlap, (f) => `z${f.zoom}`) },
     carry: { count: carry.length, byKind: tally(carry, (f) => f.kind), byZoom: tally(carry, (f) => `z${f.zoom}`) },
     sides: { count: sides.length, bySide: tally(sides, (f) => `${f.from} -> ${f.to}`), byZoom: tally(sides, (f) => `z${f.zoom}`) },
   };
+}
+
+// --- a picked route's end names (#331) -------------------------------------------
+
+/** Whether a station name feature shows while route `pick` ({ mode, route }) is picked:
+ * the build's own tags, read the way the page's `namePlace` and `fixedName` read them
+ * (public/js/sheets/style.js). A name placed again for a pick shows only for that pick,
+ * the name it replaces gives way for it, and an edge-tagged name never shows. */
+export function namedWhilePicked(props, pick) {
+  if (String(props?.edge ?? '') !== '') return false;
+  const listed = (prop, on) => on && String(props?.[prop] ?? '').includes(`|${on}|`);
+  const bus = pick?.mode === 'bus' ? pick.route : '';
+  const rail = pick?.mode === 'rail' ? pick.route : '';
+  const busOk = props?.alt ? listed('alt', bus) : !listed('under', bus);
+  const railOk = props?.railAlt ? listed('railAlt', rail) : !listed('railUnder', rail);
+  return busOk && railOk;
+}
+
+/** An end label's box as the page sets it (style.js, routeEndLayers): 12px semibold,
+ * wrapped at 9em, 1.12 line height, its padding all round. */
+export function endBox(name) {
+  const { size, padding } = ROUTE_END;
+  const font = 'Overpass SemiBold';
+  const wrap = 9 * size;
+  const rows = [];
+  for (const word of String(name).split(/\s+/).filter(Boolean)) {
+    const line = rows.length ? `${rows.at(-1)} ${word}` : word;
+    if (rows.length && textWidth(line, font, size) <= wrap) rows[rows.length - 1] = line;
+    else rows.push(word);
+  }
+  const w = Math.max(...rows.map((r) => textWidth(r, font, size)), 1);
+  return [ROUND(w + 2 * padding), ROUND(rows.length * size * 1.12 + 2 * padding)];
+}
+
+/** The centre of an end label's ink on side `side` (a MapLibre text anchor: 'top' puts
+ * the text below the point), `radial` px from the end, in drawing pixels. */
+function endCentre([x, y], side, [w, h], radial) {
+  const sx = side.includes('left') ? 1 : side.includes('right') ? -1 : 0;
+  const sy = side.startsWith('top') ? 1 : side.startsWith('bottom') ? -1 : 0;
+  // A corner anchor's radial offset runs along the diagonal (MapLibre, evaluateVariableOffset).
+  const r = sx && sy ? radial * Math.SQRT1_2 : radial;
+  return [x + sx * (r + w / 2), y + sy * (r + h / 2)];
+}
+
+/**
+ * Every picked route's end names as plan labels (#331). One track per end of a route:
+ * a stop on each drawing where the end is named, at the side the plan chose for it.
+ *
+ * - **Station name carries the end.** On a drawing where a station name that shows
+ *   while this route is picked says the same place within both radii of the end
+ *   (NEAR_END_PX on the drawing, NEAR_END_METRES on the ground; route-ends.js), the end
+ *   has no stop: its label would only repeat that name a few pixels away
+ *   (Principle 4). The track ends with `yields` naming the station that carries it;
+ *   if the end is named again on a closer drawing, a new track starts there with the
+ *   old one as its parent and the reason it came back.
+ * - **Side.** The end keeps the side it had on the drawing before when that side's box
+ *   is clear of every sheet label's ink on this drawing and of the route's other end;
+ *   otherwise the first clear side in END_SIDES, with its own reason. When no side is
+ *   clear the end keeps its side and its stop is marked `crowded` (reported by
+ *   routeEndReport; the page draws it with cooperative collision as before).
+ *
+ * `drawings` are the plan's drawings with their features (scripts/sheets.mjs);
+ * `directory` is directory.json; `plan` is the sheet labels' plan, whose ink the
+ * ends keep clear of.
+ */
+export function routeEndLabels(drawings, directory, plan) {
+  const sorted = [...drawings].sort((a, b) => a.zoom - b.zoom);
+  // The sheet labels' ink on each drawing, in one room per drawing.
+  const rooms = new Map(sorted.map((d) => {
+    const room = new Room();
+    for (const l of plan?.labels ?? []) {
+      if (l.partOf || l.kind === 'route-end') continue;
+      const s = l.stops.find((x) => x.zoom === d.zoom);
+      if (!s) continue;
+      const [x, y] = toPx(s.at, d.zoom);
+      room.take({ x, y, w: s.room[0], h: s.room[1], angle: (s.angle * Math.PI) / 180 }, { id: l.id, kind: l.kind });
+    }
+    return [d.zoom, room];
+  }));
+  const names = new Map(sorted.map((d) => [d.zoom, d.features.filter((f) => f.properties.kind === 'station' && f.properties.shape === 'name')]));
+  const out = [];
+  for (const entry of directory?.routes ?? []) {
+    const pick = { mode: entry.mode, route: entry.route };
+    const ends = routeEndFeatures(entry).features;
+    if (!ends.length) continue;
+    const tracks = ends.map(() => ({ label: null, side: null, gone: null, n: 0 }));
+    for (const d of sorted) {
+      const placed = []; // this route's ends already placed on this drawing
+      ends.forEach((end, k) => {
+        const t = tracks[k];
+        const name = end.properties.name;
+        const at = end.geometry.coordinates;
+        const p = toPx(at, d.zoom);
+        const card = routeEnd(name).trim().toLowerCase();
+        const scale = endMetresPerPx(at[1], d.zoom);
+        const carrier = names.get(d.zoom).find((f) => {
+          if (!namedWhilePicked(f.properties, pick) || routeEnd(f.properties.text ?? '').trim().toLowerCase() !== card) return false;
+          const q = toPx(f.geometry.coordinates, d.zoom);
+          const px = Math.hypot(q[0] - p[0], q[1] - p[1]);
+          return px <= NEAR_END_PX && px * scale < NEAR_END_METRES;
+        });
+        if (carrier) {
+          if (t.label) { t.label.yields = { zoom: d.zoom, station: carrier.properties.text }; t.gone = { id: t.label.id, station: carrier.properties.text }; t.label = null; }
+          else if (!t.gone) t.gone = { id: null, station: carrier.properties.text };
+          return;
+        }
+        const room = [...endBox(name)];
+        const box = (side) => {
+          const [x, y] = endCentre(p, side, room, ROUTE_END.offset * ROUTE_END.size);
+          return { x, y, w: room[0], h: room[1], angle: 0 };
+        };
+        const clear = (side) => !rooms.get(d.zoom).hits(box(side)).length && !placed.some((b) => boxesOverlap(b, box(side)));
+        const was = t.side;
+        const side = was && clear(was) ? was : (END_SIDES.find(clear) ?? was ?? END_SIDES[0]);
+        const crowded = !clear(side);
+        const [cx, cy] = [box(side).x, box(side).y];
+        const blocker = was && side !== was ? rooms.get(d.zoom).hits(box(was))[0]?.id ?? 'the route’s other end' : null;
+        const stop = {
+          sheet: d.id, zoom: d.zoom, at: lonlat([cx, cy], d.zoom), anchor: [at[0], at[1]], angle: 0, size: ROUTE_END.size, room, text: name, side,
+          ...(blocker ? { sideWhy: `${was} would cover ${blocker} here` } : {}), ...(crowded ? { crowded: true } : {}),
+        };
+        placed.push(box(side));
+        t.side = side;
+        if (t.label) { t.label.stops.push(stop); t.label.to = d.zoom; return; }
+        t.n += 1;
+        const key = `route-end:${endsKey(pick)}:${k}`;
+        const back = t.gone;
+        t.label = {
+          id: `${key}#${t.n}`, kind: 'route-end', key, text: name, partOf: null, route: entry.route, mode: entry.mode,
+          from: d.zoom, to: d.zoom, parent: back?.id ?? null,
+          ...(back ? { why: `${back.station}'s name no longer sits within ${NEAR_END_PX} px and ${NEAR_END_METRES} m of this end` } : {}),
+          stops: [stop],
+        };
+        t.gone = null;
+        out.push(t.label);
+      });
+    }
+  }
+  return out.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** The plan with every route's end names folded in (#331). */
+export function withRouteEnds(plan, drawings, directory) {
+  const ends = routeEndLabels(drawings, directory, plan);
+  if (!ends.length) return plan;
+  return { ...plan, labels: [...plan.labels, ...ends].sort((a, b) => a.id.localeCompare(b.id)) };
+}
+
+/** The page's copy of the end plan (public/data/route-ends.json): for each route, each
+ * end's name, point and the side it takes on each drawing that names it. */
+export function routeEndsFile(plan) {
+  const routes = {};
+  for (const l of plan.labels) {
+    if (l.kind !== 'route-end') continue;
+    const k = Number(l.key.split(':').at(-1));
+    const ends = (routes[`${l.mode}:${l.route}`] ??= []);
+    const end = (ends[k] ??= { name: l.text, at: l.stops[0].anchor, sides: {} });
+    for (const s of l.stops) end.sides[s.sheet] = s.side;
+  }
+  for (const ends of Object.values(routes)) for (let i = 0; i < ends.length; i++) ends[i] ??= { name: null, at: null, sides: {} };
+  return { version: 1, routes };
+}
+
+/**
+ * The end-name audit (#331). Ends are drawn one route at a time, so they are held
+ * against the sheet labels and against their own route's other end, never against
+ * another route's ends. `overlaps` (the route's two ends on one another) are faults;
+ * `crowded` ends had no side clear of the sheet labels and are listed; `carried`
+ * counts the drawings where a station name says the end instead.
+ */
+export function routeEndReport(plan) {
+  const ends = plan.labels.filter((l) => l.kind === 'route-end');
+  const overlaps = [];
+  const byRoute = new Map();
+  for (const l of ends) byRoute.set(`${l.mode}:${l.route}`, [...(byRoute.get(`${l.mode}:${l.route}`) ?? []), l]);
+  for (const [route, labels] of byRoute) {
+    for (const d of plan.drawings) {
+      const boxes = labels.flatMap((l) => {
+        const s = l.stops.find((x) => x.zoom === d.zoom);
+        if (!s) return [];
+        const [x, y] = toPx(s.at, d.zoom);
+        return [{ id: l.id, box: { x, y, w: s.room[0], h: s.room[1], angle: 0 } }];
+      });
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++)
+        if (boxesOverlap(boxes[i].box, boxes[j].box)) overlaps.push({ zoom: d.zoom, route, a: boxes[i].id, b: boxes[j].id });
+    }
+  }
+  const crowded = ends.flatMap((l) => l.stops.filter((s) => s.crowded).map((s) => ({ id: l.id, zoom: s.zoom })));
+  const carried = ends.filter((l) => l.yields).map((l) => ({ id: l.id, zoom: l.yields.zoom, station: l.yields.station }));
+  return { labels: ends.length, stops: ends.reduce((n, l) => n + l.stops.length, 0), overlaps, crowded, carried };
 }

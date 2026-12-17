@@ -34,8 +34,8 @@ test('the end labels claim their space in both themes, over the map\'s other nam
     assert.deepEqual(layer.filter, ['==', ['get', 'kind'], 'end']);
     assert.deepEqual(layer.layout['text-field'], ['get', 'name']);
     assert.equal(layer.layout['text-overlap'], 'cooperative', 'it claims space, so a name beneath gives way');
-    assert.ok(layer.layout['text-variable-anchor'].length > 1, 'it sits where there is room around the end');
-    assert.ok(!layer.layout['text-variable-anchor'].includes('center'), 'not over the line\'s own end');
+    assert.deepEqual(layer.layout['text-anchor'], ['coalesce', ['get', 'side'], 'top'], 'it sits on the side the lettering plan chose (#331)');
+    assert.ok(!('text-variable-anchor' in layer.layout), 'the page does not pick the side itself');
     assert.equal(layer.paint['text-color'], PALETTES[theme].name);
     assert.equal(layer.paint['text-halo-color'], PALETTES[theme].ground);
   }
