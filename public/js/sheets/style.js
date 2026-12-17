@@ -1285,33 +1285,10 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
 /** The one layer each sheet tile holds (vt-pbf's name for a cut GeoJSON's). */
 export const TILE_LAYER = '_geojsonTileLayer';
 // ['get', 'offset'] for a list the tiles hold as its text: the list, from the build's table.
-// The same property appears in many layers, so each list's match expression is built once per
-// build table and shared. A branch with nothing to rewrite is returned as it was (same object),
-// so walking a layer copies only the parts that actually hold a list.
-const listExprs = new WeakMap();
 function withLists(x, lists) {
   if (Array.isArray(x)) {
-    if (x[0] === 'get' && x.length === 2 && lists[x[1]]) {
-      let byProp = listExprs.get(lists);
-      if (!byProp) listExprs.set(lists, (byProp = new Map()));
-      let expr = byProp.get(x[1]);
-      if (!expr) byProp.set(x[1], (expr = ['match', ['get', x[1]], ...lists[x[1]].flatMap((v) => [listKey(v), ['literal', v]]), ['literal', [0, 0]]]));
-      return expr;
-    }
-    let out = null;
-    for (let i = 0; i < x.length; i++) {
-      const y = withLists(x[i], lists);
-      if (y !== x[i] && !out) out = x.slice(0, i);
-      if (out) out.push(y);
-    }
-    return out ?? x;
+    if (x[0] === 'get' && x.length === 2 && lists[x[1]]) return ['match', ['get', x[1]], ...lists[x[1]].flatMap((v) => [listKey(v), ['literal', v]]), ['literal', [0, 0]]];
+    return x.map((y) => withLists(y, lists));
   }
-  if (!x || typeof x !== 'object') return x;
-  let out = null;
-  for (const k of Object.keys(x)) {
-    const y = withLists(x[k], lists);
-    if (y !== x[k] && !out) out = { ...x };
-    if (out) out[k] = y;
-  }
-  return out ?? x;
+  return x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, withLists(v, lists)])) : x;
 }
