@@ -71,7 +71,10 @@ const readMap = ({ nearM, nearPx }) => {
       if (px <= nearPx && px * metres < nearM) near.push({ end: e.properties.name, station: f.text, src: f.src, distPx: Math.round(px), distM: Math.round(px * metres) });
     }
   }
-  return { activeDrawing: window.sheetsDrawing?.id ?? null, zoom: m.getZoom(), metresPerPx: metres,
+  // The drawing the handoff actually has active (sheetsDrawing is the build's
+  // opening drawing, not the one on screen).
+  const activeDrawing = window.__handoffDebug?.()?.active?.id ?? window.sheetsDrawing?.id ?? null;
+  return { activeDrawing, zoom: m.getZoom(), metresPerPx: metres,
     sources, stations: stations.length, renderedEnds: ends.map((e) => e.properties?.name), near };
 };
 
