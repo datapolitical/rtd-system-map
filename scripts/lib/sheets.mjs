@@ -4355,6 +4355,11 @@ export function through(streets) {
   return out;
 }
 
+/** A list's identity for a wider drawing's prior: one token order however the rows, commas
+ * or non-breaking spaces spell it. Routes are already in `inOrder`, and a street name is
+ * keyed the same way `labelRuns` keys its run (`inOrder` of its words), so a copy matches. */
+const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[\s,]+/).filter(Boolean)).join(' ');
+
 /**
  * Where streets carry their label, each a stretch of street for the label to run along. A
  * label is the street's whole list of routes, never part of one. Pieces that carry straight on
@@ -4370,11 +4375,6 @@ export function through(streets) {
  * labels within `apart` pixels of it (route lists: the same numbers do not repeat block after
  * block); labels are weighed as they are set, so the first to claim a number keeps it.
  */
-/** A list's identity for a wider drawing's prior: one token order however the rows, commas
- * or non-breaking spaces spell it. Routes are already in `inOrder`, and a street name is
- * keyed the same way `labelRuns` keys its run (`inOrder` of its words), so a copy matches. */
-const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[\s,]+/).filter(Boolean)).join(' ');
-
 export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true, repeats = null, prior = null } = {}) {
   const out = [];
   const named = [];
