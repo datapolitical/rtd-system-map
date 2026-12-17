@@ -553,7 +553,8 @@ export function routeEndLayers(c) {
       'text-field': ['get', 'name'], 'text-font': FONT.semibold, 'text-size': ROUTE_END.size,
       'text-max-width': 9, 'text-line-height': 1.12, 'text-justify': 'auto',
       // Around the end, never over the line's own tip: the label says where the route stops.
-      'text-variable-anchor': ['top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'],
+      // The build's lettering plan chose the side clear of the sheet's lettering (#331).
+      'text-anchor': ['coalesce', ['get', 'side'], 'top'],
       'text-radial-offset': ROUTE_END.offset, 'text-padding': ROUTE_END.padding,
       'text-overlap': 'cooperative', 'symbol-sort-key': -2000,
     },

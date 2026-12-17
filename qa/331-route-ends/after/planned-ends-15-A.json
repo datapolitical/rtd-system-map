@@ -1,0 +1,514 @@
+{
+ "bus:15": [
+  {
+   "name": "Union Station",
+   "at": [
+    -105.000558,
+    39.753394
+   ],
+   "sides": {
+    "0": "bottom",
+    "1": "bottom",
+    "2": "right",
+    "1.5": "bottom"
+   }
+  },
+  {
+   "name": "Colfax Station",
+   "at": [
+    -104.82309,
+    39.740066
+   ],
+   "sides": {
+    "0": "top",
+    "1": "top",
+    "2": "top",
+    "3": "top",
+    "4": "top",
+    "1.5": "left",
+    "2.5": "top",
+    "3.5": "top"
+   }
+  }
+ ],
+ "rail:A": [
+  {
+   "name": "Union Station",
+   "at": [
+    -105.00067,
+    39.7536
+   ],
+   "sides": {
+    "0": "bottom",
+    "1": "bottom",
+    "2": "right",
+    "1.5": "bottom",
+    "3.5": "right"
+   }
+  },
+  {
+   "name": "Denver Airport",
+   "at": [
+    -104.673861,
+    39.847176
+   ],
+   "sides": {
+    "0": "top"
+   }
+  }
+ ],
+ "labels": [
+  {
+   "id": "route-end:bus:15:0#1",
+   "kind": "route-end",
+   "key": "route-end:bus:15:0",
+   "text": "Union Station",
+   "partOf": null,
+   "route": "15",
+   "mode": "bus",
+   "from": 8.75,
+   "to": 12,
+   "parent": null,
+   "stops": [
+    {
+     "sheet": 0,
+     "zoom": 8.75,
+     "at": [
+      -105.000558,
+      39.779128
+     ],
+     "anchor": [
+      -105.000558,
+      39.753394
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      82.5,
+      19.4
+     ],
+     "text": "Union Station",
+     "side": "bottom"
+    },
+    {
+     "sheet": 1,
+     "zoom": 10,
+     "at": [
+      -105.000558,
+      39.764215
+     ],
+     "anchor": [
+      -105.000558,
+      39.753394
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      82.5,
+      19.4
+     ],
+     "text": "Union Station",
+     "side": "bottom"
+    },
+    {
+     "sheet": 1.5,
+     "zoom": 11,
+     "at": [
+      -105.000558,
+      39.758805
+     ],
+     "anchor": [
+      -105.000558,
+      39.753394
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      82.5,
+      19.4
+     ],
+     "text": "Union Station",
+     "side": "bottom"
+    },
+    {
+     "sheet": 2,
+     "zoom": 12,
+     "at": [
+      -105.009493,
+      39.753394
+     ],
+     "anchor": [
+      -105.000558,
+      39.753394
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      82.5,
+      19.4
+     ],
+     "text": "Union Station",
+     "side": "right",
+     "sideWhy": "bottom would cover line-letter:A#16 here"
+    }
+   ],
+   "yields": {
+    "zoom": 13,
+    "station": "Union Station"
+   }
+  },
+  {
+   "id": "route-end:bus:15:1#1",
+   "kind": "route-end",
+   "key": "route-end:bus:15:1",
+   "text": "Colfax Station",
+   "partOf": null,
+   "route": "15",
+   "mode": "bus",
+   "from": 8.75,
+   "to": 16,
+   "parent": null,
+   "stops": [
+    {
+     "sheet": 0,
+     "zoom": 8.75,
+     "at": [
+      -104.82309,
+      39.714317
+     ],
+     "anchor": [
+      -104.82309,
+      39.740066
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      84.5,
+      19.4
+     ],
+     "text": "Colfax Station",
+     "side": "top"
+    },
+    {
+     "sheet": 1,
+     "zoom": 10,
+     "at": [
+      -104.82309,
+      39.729241
+     ],
+     "anchor": [
+      -104.82309,
+      39.740066
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      84.5,
+      19.4
+     ],
+     "text": "Colfax Station",
+     "side": "top"
+    },
+    {
+     "sheet": 1.5,
+     "zoom": 11,
+     "at": [
+      -104.804877,
+      39.740066
+     ],
+     "anchor": [
+      -104.82309,
+      39.740066
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      84.5,
+      19.4
+     ],
+     "text": "Colfax Station",
+     "side": "left",
+     "sideWhy": "top would cover station-name:231:0#1 here"
+    },
+    {
+     "sheet": 2,
+     "zoom": 12,
+     "at": [
+      -104.82309,
+      39.73736
+     ],
+     "anchor": [
+      -104.82309,
+      39.740066
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      84.5,
+      19.4
+     ],
+     "text": "Colfax Station",
+     "side": "top",
+     "sideWhy": "left would cover station-name:232:0#1 here"
+    },
+    {
+     "sheet": 2.5,
+     "zoom": 13,
+     "at": [
+      -104.82309,
+      39.738713
+     ],
+     "anchor": [
+      -104.82309,
+      39.740066
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      84.5,
+      19.4
+     ],
+     "text": "Colfax Station",
+     "side": "top"
+    },
+    {
+     "sheet": 3,
+     "zoom": 14,
+     "at": [
+      -104.82309,
+      39.739389
+     ],
+     "anchor": [
+      -104.82309,
+      39.740066
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      84.5,
+      19.4
+     ],
+     "text": "Colfax Station",
+     "side": "top"
+    },
+    {
+     "sheet": 3.5,
+     "zoom": 15,
+     "at": [
+      -104.82309,
+      39.739728
+     ],
+     "anchor": [
+      -104.82309,
+      39.740066
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      84.5,
+      19.4
+     ],
+     "text": "Colfax Station",
+     "side": "top"
+    },
+    {
+     "sheet": 4,
+     "zoom": 16,
+     "at": [
+      -104.82309,
+      39.739897
+     ],
+     "anchor": [
+      -104.82309,
+      39.740066
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      84.5,
+      19.4
+     ],
+     "text": "Colfax Station",
+     "side": "top"
+    }
+   ]
+  },
+  {
+   "id": "route-end:rail:A:0#1",
+   "kind": "route-end",
+   "key": "route-end:rail:A:0",
+   "text": "Union Station",
+   "partOf": null,
+   "route": "A",
+   "mode": "rail",
+   "from": 8.75,
+   "to": 12,
+   "parent": null,
+   "stops": [
+    {
+     "sheet": 0,
+     "zoom": 8.75,
+     "at": [
+      -105.00067,
+      39.779334
+     ],
+     "anchor": [
+      -105.00067,
+      39.7536
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      82.5,
+      19.4
+     ],
+     "text": "Union Station",
+     "side": "bottom"
+    },
+    {
+     "sheet": 1,
+     "zoom": 10,
+     "at": [
+      -105.00067,
+      39.764421
+     ],
+     "anchor": [
+      -105.00067,
+      39.7536
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      82.5,
+      19.4
+     ],
+     "text": "Union Station",
+     "side": "bottom"
+    },
+    {
+     "sheet": 1.5,
+     "zoom": 11,
+     "at": [
+      -105.00067,
+      39.759011
+     ],
+     "anchor": [
+      -105.00067,
+      39.7536
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      82.5,
+      19.4
+     ],
+     "text": "Union Station",
+     "side": "bottom"
+    },
+    {
+     "sheet": 2,
+     "zoom": 12,
+     "at": [
+      -105.009605,
+      39.7536
+     ],
+     "anchor": [
+      -105.00067,
+      39.7536
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      82.5,
+      19.4
+     ],
+     "text": "Union Station",
+     "side": "right",
+     "sideWhy": "bottom would cover line-letter:A#16 here"
+    }
+   ],
+   "yields": {
+    "zoom": 13,
+    "station": "Union Station"
+   }
+  },
+  {
+   "id": "route-end:rail:A:0#2",
+   "kind": "route-end",
+   "key": "route-end:rail:A:0",
+   "text": "Union Station",
+   "partOf": null,
+   "route": "A",
+   "mode": "rail",
+   "from": 15,
+   "to": 15,
+   "parent": "route-end:rail:A:0#1",
+   "why": "Union Station's name no longer sits within 60 px and 150 m of this end",
+   "stops": [
+    {
+     "sheet": 3.5,
+     "zoom": 15,
+     "at": [
+      -105.001787,
+      39.7536
+     ],
+     "anchor": [
+      -105.00067,
+      39.7536
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      82.5,
+      19.4
+     ],
+     "text": "Union Station",
+     "side": "right",
+     "crowded": true
+    }
+   ],
+   "yields": {
+    "zoom": 16,
+    "station": "Union Station"
+   }
+  },
+  {
+   "id": "route-end:rail:A:1#1",
+   "kind": "route-end",
+   "key": "route-end:rail:A:1",
+   "text": "Denver Airport",
+   "partOf": null,
+   "route": "A",
+   "mode": "rail",
+   "from": 8.75,
+   "to": 8.75,
+   "parent": null,
+   "stops": [
+    {
+     "sheet": 0,
+     "zoom": 8.75,
+     "at": [
+      -104.673861,
+      39.821467
+     ],
+     "anchor": [
+      -104.673861,
+      39.847176
+     ],
+     "angle": 0,
+     "size": 12,
+     "room": [
+      89.5,
+      19.4
+     ],
+     "text": "Denver Airport",
+     "side": "top"
+    }
+   ],
+   "yields": {
+    "zoom": 10,
+    "station": "Denver Airport"
+   }
+  }
+ ]
+}

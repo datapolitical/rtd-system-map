@@ -54,14 +54,22 @@ if (crossOverlaps.length) {
   console.log(`Place-name overlaps with sheet labels (faults; #235 stage-2 room accounting): ${crossOverlaps.length}`);
   for (const f of crossOverlaps) console.log(`  zoom ${f.zoom}: ${f.a} (${f.aKind}) x ${f.b} (${f.bKind})`);
 }
+// A picked route's end names (#331): drawn one route at a time, so they are held to the
+// sheet labels' ink and to their own route's other end. Two ends of one route on top of
+// each other fail; an end with no side clear of the sheet labels is listed.
+const ends = report.routeEnds;
+if (ends.labels) {
+  console.log(`Route ends: ${ends.labels} tracks, ${ends.stops} placements; ${ends.carried.length} handed to a station name beside them; ${ends.crowded.length} placements with no side clear of the sheet labels; ${ends.overlaps.length} on their own route's other end (must be none)`);
+  for (const f of ends.overlaps.slice(0, 20)) console.log(`  zoom ${f.zoom}: ${f.a} x ${f.b}`);
+} else console.log('No route ends in this plan (no directory.json at build time)');
 const faults = planFaults(plan);
 if (faults.length) {
   console.error(`The plan is broken: ${faults.length} structural faults`);
   for (const f of faults.slice(0, 20)) console.error(`  ${JSON.stringify(f)}`);
   process.exit(1);
 }
-if (report.overlap.count || report.carry.count || report.sides.count) {
-  console.error(`The carried plan is inconsistent: ${report.overlap.count} overlaps (${crossOverlaps.length} of them place-vs-sheet), ${report.carry.count} unrecorded changes and ${report.sides.count} unexplained side changes`);
+if (report.overlap.count || report.carry.count || report.sides.count || ends.overlaps.length) {
+  console.error(`The carried plan is inconsistent: ${report.overlap.count} overlaps (${crossOverlaps.length} of them place-vs-sheet), ${report.carry.count} unrecorded changes and ${report.sides.count} unexplained side changes and ${ends.overlaps.length} route ends on their own route's other end`);
   process.exit(1);
 }
 console.log('The plan is whole and consistent: unique ids, ink on every stop, no overlaps, every zoom change explained, and every side change has its own reason (lost street names are listed above).');

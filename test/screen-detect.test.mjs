@@ -65,6 +65,19 @@ test('label-covered: a name is judged at a settled zoom, never inside a drawing 
   assert.equal(labelCovered([at(12.5)], { ...cfg, crossfade }).length, 1, 'the settled sample still judges the same name');
 });
 
+test('label-covered: false positive when label layer painted nothing (text is null)', () => {
+  // Base-map text attached as 'name' but label layer painted nothing -> no finding
+  const baseMapText = rec([lab({ cls: 'name', text: null, coveredPx: 0.8, covered: 1, coveredBy: { street: 0.9, other: 0.1 } })]);
+  assert.equal(labelCovered([baseMapText], cfg).length, 0, 'no finding when label layer painted nothing');
+  // Same with empty string
+  const emptyText = rec([lab({ cls: 'name', text: '', coveredPx: 0.8, covered: 1, coveredBy: { street: 0.9, other: 0.1 } })]);
+  assert.equal(labelCovered([emptyText], cfg).length, 0, 'no finding when label text is empty string');
+  // But a real label with text should still be caught
+  const realLabel = rec([lab({ cls: 'name', text: 'Somewhere', coveredPx: 0.8, covered: 1, coveredBy: { street: 0.9, other: 0.1 } })]);
+  assert.equal(labelCovered([realLabel], cfg).length, 1, 'real label with text is caught');
+  assert.equal(labelCovered([realLabel], cfg)[0].level, 'lost');
+});
+
 test('#581 pixel control: a road struck through a landmark name is caught; a clean landmark passes', () => {
   const clean = labelCovered([rec([lab({ cls: 'landmark', text: 'Elitch Gardens', coveredPx: 0, covered: 0, coveredBy: {} })])], cfg);
   assert.equal(clean.length, 0, 'clean control passes');
