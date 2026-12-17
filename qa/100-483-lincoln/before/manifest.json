@@ -1,0 +1,343 @@
+{
+  "base": "http://127.0.0.1:8788",
+  "geometry": [
+    {
+      "sheet": 2,
+      "zoom": 12,
+      "pathsNearLincoln": 4,
+      "closedLoops": 1,
+      "stationMetres": 23.3,
+      "gateBMetres": 22.7,
+      "endStationMetres": 70,
+      "endGateBMetres": 22.7,
+      "atZoom": {
+        "stationPx": 1.6,
+        "gateBPx": 1.5,
+        "endStationPx": 4.7,
+        "endGateBPx": 1.5
+      }
+    },
+    {
+      "sheet": 3,
+      "zoom": 14,
+      "pathsNearLincoln": 4,
+      "closedLoops": 1,
+      "stationMetres": 23.3,
+      "gateBMetres": 21.6,
+      "endStationMetres": 70,
+      "endGateBMetres": 22.7,
+      "atZoom": {
+        "stationPx": 6.3,
+        "gateBPx": 5.9,
+        "endStationPx": 19,
+        "endGateBPx": 6.2
+      }
+    },
+    {
+      "sheet": 4,
+      "zoom": 16,
+      "pathsNearLincoln": 4,
+      "closedLoops": 1,
+      "stationMetres": 23.3,
+      "gateBMetres": 21.6,
+      "endStationMetres": 70,
+      "endGateBMetres": 22.7,
+      "atZoom": {
+        "stationPx": 25.3,
+        "gateBPx": 23.5,
+        "endStationPx": 76,
+        "endGateBPx": 24.6
+      }
+    }
+  ],
+  "shots": [
+    {
+      "z": 12,
+      "stem": "lincoln-z12",
+      "theme": "light",
+      "file": "lincoln-z12-light.png",
+      "ms": 8918,
+      "errors": [
+        "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+      ],
+      "zoom": 12,
+      "center": [
+        -104.869546,
+        39.545363
+      ],
+      "moving": false,
+      "loaded": false,
+      "ready": {
+        "sheetsReady": true,
+        "layers": 409,
+        "sources": 29
+      },
+      "transit": 80,
+      "rings483": 23,
+      "stationScreenPx": [
+        "195.0",
+        "422.0"
+      ],
+      "gateScreenPx": [
+        "194.4",
+        "425.2"
+      ],
+      "pick": {
+        "mode": "bus",
+        "route": "483"
+      }
+    },
+    {
+      "z": 12,
+      "stem": "lincoln-z12",
+      "theme": "dark",
+      "file": "lincoln-z12-dark.png",
+      "ms": 11113,
+      "errors": [
+        "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+      ],
+      "zoom": 12,
+      "center": [
+        -104.869546,
+        39.545363
+      ],
+      "moving": false,
+      "loaded": false,
+      "ready": {
+        "sheetsReady": true,
+        "layers": 401,
+        "sources": 29
+      },
+      "transit": 80,
+      "rings483": 23,
+      "stationScreenPx": [
+        "195.0",
+        "422.0"
+      ],
+      "gateScreenPx": [
+        "194.4",
+        "425.2"
+      ],
+      "pick": {
+        "mode": "bus",
+        "route": "483"
+      }
+    },
+    {
+      "z": 13,
+      "stem": "lincoln-z13",
+      "theme": "light",
+      "file": "lincoln-z13-light.png",
+      "ms": 10737,
+      "errors": [
+        "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+      ],
+      "zoom": 13,
+      "center": [
+        -104.869546,
+        39.545363
+      ],
+      "moving": false,
+      "loaded": false,
+      "ready": {
+        "sheetsReady": true,
+        "layers": 409,
+        "sources": 29
+      },
+      "transit": 40,
+      "rings483": 22,
+      "stationScreenPx": [
+        "195.0",
+        "422.0"
+      ],
+      "gateScreenPx": [
+        "193.8",
+        "428.4"
+      ],
+      "pick": {
+        "mode": "bus",
+        "route": "483"
+      }
+    },
+    {
+      "z": 13,
+      "stem": "lincoln-z13",
+      "theme": "dark",
+      "file": "lincoln-z13-dark.png",
+      "ms": 10256,
+      "errors": [
+        "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+      ],
+      "zoom": 13,
+      "center": [
+        -104.869546,
+        39.545363
+      ],
+      "moving": false,
+      "loaded": false,
+      "ready": {
+        "sheetsReady": true,
+        "layers": 401,
+        "sources": 29
+      },
+      "transit": 40,
+      "rings483": 22,
+      "stationScreenPx": [
+        "195.0",
+        "422.0"
+      ],
+      "gateScreenPx": [
+        "193.8",
+        "428.4"
+      ],
+      "pick": {
+        "mode": "bus",
+        "route": "483"
+      }
+    },
+    {
+      "z": 14,
+      "stem": "lincoln-z14",
+      "theme": "light",
+      "file": "lincoln-z14-light.png",
+      "ms": 10210,
+      "errors": [
+        "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+      ],
+      "zoom": 14,
+      "center": [
+        -104.869546,
+        39.545363
+      ],
+      "moving": false,
+      "loaded": false,
+      "ready": {
+        "sheetsReady": true,
+        "layers": 409,
+        "sources": 29
+      },
+      "transit": 33,
+      "rings483": 24,
+      "stationScreenPx": [
+        "195.0",
+        "422.0"
+      ],
+      "gateScreenPx": [
+        "192.6",
+        "434.8"
+      ],
+      "pick": {
+        "mode": "bus",
+        "route": "483"
+      }
+    },
+    {
+      "z": 14,
+      "stem": "lincoln-z14",
+      "theme": "dark",
+      "file": "lincoln-z14-dark.png",
+      "ms": 10113,
+      "errors": [
+        "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+      ],
+      "zoom": 14,
+      "center": [
+        -104.869546,
+        39.545363
+      ],
+      "moving": false,
+      "loaded": false,
+      "ready": {
+        "sheetsReady": true,
+        "layers": 401,
+        "sources": 29
+      },
+      "transit": 33,
+      "rings483": 24,
+      "stationScreenPx": [
+        "195.0",
+        "422.0"
+      ],
+      "gateScreenPx": [
+        "192.6",
+        "434.8"
+      ],
+      "pick": {
+        "mode": "bus",
+        "route": "483"
+      }
+    },
+    {
+      "z": 15,
+      "stem": "lincoln-z15",
+      "theme": "light",
+      "file": "lincoln-z15-light.png",
+      "ms": 9747,
+      "errors": [
+        "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+      ],
+      "zoom": 15,
+      "center": [
+        -104.869546,
+        39.545363
+      ],
+      "moving": false,
+      "loaded": false,
+      "ready": {
+        "sheetsReady": true,
+        "layers": 409,
+        "sources": 29
+      },
+      "transit": 11,
+      "rings483": 10,
+      "stationScreenPx": [
+        "195.0",
+        "422.0"
+      ],
+      "gateScreenPx": [
+        "190.2",
+        "447.6"
+      ],
+      "pick": {
+        "mode": "bus",
+        "route": "483"
+      }
+    },
+    {
+      "z": 15,
+      "stem": "lincoln-z15",
+      "theme": "dark",
+      "file": "lincoln-z15-dark.png",
+      "ms": 9326,
+      "errors": [
+        "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+      ],
+      "zoom": 15,
+      "center": [
+        -104.869546,
+        39.545363
+      ],
+      "moving": false,
+      "loaded": false,
+      "ready": {
+        "sheetsReady": true,
+        "layers": 401,
+        "sources": 29
+      },
+      "transit": 11,
+      "rings483": 10,
+      "stationScreenPx": [
+        "195.0",
+        "422.0"
+      ],
+      "gateScreenPx": [
+        "190.2",
+        "447.6"
+      ],
+      "pick": {
+        "mode": "bus",
+        "route": "483"
+      }
+    }
+  ]
+}

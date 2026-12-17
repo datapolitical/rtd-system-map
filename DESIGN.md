@@ -2661,11 +2661,27 @@ geometric crossing alone does not establish a transfer or a junction, and a
 shape endpoint alone does not establish that every trip terminates there.
 
 The selected bus route is checked against its own RTD source guide after
-street generalization, bridging and smoothing. Its whole path must stay
-inside a one-pixel source envelope at the drawing's zoom. Where it leaves
-that envelope, the build draws the source paths, simplified by at most a
-quarter pixel, with duplicate paths removed. This applies to every route
-from the data. Visual review of those source paths remains required on the Mac.
+street generalization, bridging and smoothing. Its path stays inside a
+one-pixel source envelope at the drawing's zoom. Where the street drawing
+leaves the envelope, the build draws the route's own source there, following
+it only where one source path fits locally (source pieces are not joined
+across unrelated parts), and keeps the street drawing everywhere else. Runs
+and source links are emitted as separate touching pieces so a spliced line
+cannot cross itself. A source link is taken only where its whole length
+stays by that source. Where the source has no line near a stretch and the
+route's stops are known, the street drawing stands and the stretch is
+counted in the build's report (`sourceGap`), because RTD's guide has gaps
+and a route's shape can stop short of a stop or loop past it; without stop
+data the stretch is left out and the line breaks. With stop data, a short
+tip at an end of a path also joins its neighbor so it is not a stub, and any
+part left apart is tied along the route's own source. A secondary street
+part wholly off the source is dropped; a route wholly off its source draws
+its source paths, simplified by at most a quarter pixel, with duplicate
+paths removed. A narrow out-and-back
+retrace in the result is cut: it runs along ground the line already covers
+and names no place the line does not reach, while a loop that encloses
+ground stays. This applies to every route from the data. Visual review
+remains required on the Mac.
 
 **The whole district** (#152, #158). The page still opens at 10. The
 whole-district button fits the network into the available view above the

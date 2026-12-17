@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { routeLine } from '../scripts/lib/routeline.mjs';
+import { routeLine, unretraced } from '../scripts/lib/routeline.mjs';
 import { length, nearest } from '../scripts/lib/sheets.mjs';
 
 const turn = (a, b, c) => {
@@ -59,4 +59,73 @@ test('a gap can follow a route guide split across several features', () => {
   assert.equal(length(paths[0]), 100);
   assert.equal(routeLine(pieces, { bridge: 5, far: 100, guide: [guide[0], guide[2]] }).gaps, 1,
     'a missing guide section is not invented');
+});
+
+test('a picked line that stays on its source is kept whole', () => {
+  const pieces = [[[0, 0], [50, 0], [100, 0]]];
+  const guide = [[[0, 0], [100, 0]]];
+  const { paths, sourceFallback } = routeLine(pieces, { sigma: 0, guide, maxDrift: 2 });
+  assert.equal(sourceFallback, false);
+  assert.equal(paths.length, 1);
+});
+
+test('a picked line follows its street where it agrees with the source and the source where it does not', () => {
+  const guide = [[[0, 0], [60, 0]]];
+  const pieces = [[[0, 0], [20, 0], [20, 20], [40, 0], [60, 0]]];
+  const { paths } = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2 });
+  const all = paths.flat();
+  assert.ok(paths.some((p) => nearest(p, [30, 0]).d < 2), 'the source is drawn across the gap');
+  assert.ok(all.every((p) => Math.hypot(p[0] - 20, p[1] - 20) > 4), 'the detour off the source is not drawn');
+  assert.ok(all.some((p) => Math.hypot(p[0], p[1]) < 0.01) && all.some((p) => Math.hypot(p[0] - 60, p[1]) < 0.01), 'the ends stay');
+});
+
+test('a terminal loop in the source does not curl the picked line; its street end is kept', () => {
+  // RTD's shape turns round at the terminal: a closed loop back to where it started.
+  const guide = [[[0, 0], [100, 0]], [[100, 0], [100, 10], [110, 10], [110, 0], [100, 0]]];
+  const pieces = [[[0, 0], [100, 0], [100, -20]]]; // the street runs on to the station past the loop
+  const { paths, sourceFallback } = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2, stops: [[100, -20]], stopReach: 5 });
+  const all = paths.flat();
+  assert.equal(sourceFallback, true);
+  assert.ok(all.some((p) => Math.hypot(p[0] - 100, p[1] + 20) < 0.01), 'the street end is drawn');
+  assert.ok(all.every((p) => Math.hypot(p[0] - 110, p[1] - 10) > 3), 'the source loop is not drawn');
+});
+
+test('a street stretch with no source near it is kept when the route stops are known and counted, else left out', () => {
+  const guide = [[[0, 0], [10, 0]]];
+  const pieces = [[[0, 0], [10, 0], [100, 0]]];
+  const at = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2, stops: [[100, 0]], stopReach: 5 });
+  assert.equal(at.sourceGap, 1);
+  assert.ok(at.paths.flat().some((p) => Math.hypot(p[0] - 100, p[1]) < 0.01), 'the street to the stop is drawn');
+  const cut = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2 });
+  assert.equal(cut.sourceGap, undefined);
+  assert.ok(cut.paths.flat().every((p) => p[0] <= 11.01), 'with no stop data, the unsourced stretch is left out');
+});
+
+test('a secondary street part wholly off the source is dropped, not redrawn from a distant guide', () => {
+  const guide = [[[0, 0], [100, 0]]];
+  // One supported street path, plus a branch wholly off the guide.
+  const pieces = [[[0, 0], [50, 0], [100, 0]], [[100, 200], [140, 200]]];
+  const { paths } = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2 });
+  const all = paths.flat();
+  assert.ok(all.every((p) => Math.hypot(p[0] - 100, p[1] - 200) > 20), 'the off-source branch is not drawn');
+  assert.ok(all.some((p) => Math.hypot(p[0] - 50, p[1]) < 0.01), 'the on-source street stays');
+});
+
+test('a picked line wholly off its source draws the nearest source path, not the street', () => {
+  const guide = [[[0, 0], [10, 0]]];
+  const pieces = [[[50, 0], [60, 0]]];
+  const { paths } = routeLine(pieces, { sigma: 0, guide, maxDrift: 2 });
+  const all = paths.flat();
+  assert.ok(all.every((p) => p[0] <= 10), 'the street 50 px off the source is not drawn');
+  assert.ok(all.some((p) => Math.hypot(p[0], p[1]) < 0.01), 'the source is');
+});
+
+test('a narrow out-and-back retrace is cut, a wide loop stays', () => {
+  // Out along a street and back on it: no place the line does not already reach.
+  assert.deepEqual(unretraced([[0, 0], [0, 100], [2, 100], [2, 0], [100, 0]]), [[0, 0], [100, 0]]);
+  // A real end loop encloses ground: it is kept.
+  const wide = [[0, 0], [0, 100], [100, 100], [100, 0], [0, 0], [200, 0]];
+  assert.equal(unretraced(wide).length, wide.length);
+  // A short wiggle is not a retrace worth cutting.
+  assert.equal(unretraced([[0, 0], [0, 4], [1, 4], [1, 0], [9, 0]]).length, 5);
 });

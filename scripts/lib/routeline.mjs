@@ -9,7 +9,19 @@
 //   (a second street of a one-way pair a sheet can't tell apart is dropped; an end loop is kept);
 // - dead-end stubs shorter than `stub` px are dropped;
 // - every path is smoothed over `sigma` px, so a jog between streets that close is a bend,
-//   not a stair step. Its ends stay where they are.
+//   not a stair step. Its ends stay where they are;
+// - with a source `guide` and a finite `maxDrift`, the line is kept only where it stays within
+//   `maxDrift` of the guide and the guide is drawn wherever the street leaves it, following only
+//   the route's own guide where it locally fits (never hopping between unrelated guide pieces).
+//   The runs and guide links are emitted as separate touching pieces so a spliced path cannot
+//   cross itself, and a link is taken only where its whole length stays by its guide. A stretch
+//   with no guide near it keeps the street, counted (`sourceGap`), when the route's `stops` are
+//   known (RTD's guide has gaps); without them it is left out. A part wholly off its guide is
+//   dropped, and a route wholly off its guide draws its source paths (duplicate paths removed).
+//   With stops known, short tips join their neighbor and parts left apart are tied along the
+//   route's own guide;
+// - narrow out-and-back retraces are cut (`unretraced`), while a loop that encloses ground
+//   stays.
 //
 // Pure: paths in, paths out (sheet pixels). `parts` reports what it did, for the checks.
 import { length, resample, simplify, nearest, chained } from './sheets.mjs';
@@ -42,6 +54,27 @@ function cutAt(path, cuts) {
   return out.filter((p) => length(p) > 1e-6);
 }
 
+/** The path with narrow out-and-back retraces cut. A picked line that runs out along a street and back on it names no place the line does not already reach; a wide loop (a real end loop) encloses ground and stays. */
+export function unretraced(path, { close = 2.5, ratio = 1.5, narrow = 0.5, minExtent = 12 } = {}) {
+  const out = [];
+  for (const p of path) {
+    let hit = -1;
+    for (let j = out.length - 2; j >= 0; j--) if (dist(out[j], p) <= close) { hit = j; break; }
+    if (hit >= 0) {
+      const loop = [...out.slice(hit), p];
+      const xs = loop.map((q) => q[0]), ys = loop.map((q) => q[1]);
+      const [ex, ey] = [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+      const extent = Math.hypot(ex, ey);
+      let run = 0;
+      for (let i = 1; i < loop.length; i++) run += dist(loop[i - 1], loop[i]);
+      // Out and back: much longer than the ground it covers, and thin.
+      if (extent >= minExtent && run > ratio * extent && Math.min(ex, ey) < narrow * extent) { out.length = hit + 1; continue; }
+    }
+    out.push(p);
+  }
+  return out;
+}
+
 /** A path smoothed with a Gaussian of `sigma` px, its ends held. */
 export function smoothed(path, sigma) {
   if (sigma <= 0 || path.length < 3) return path;
@@ -63,7 +96,7 @@ export function smoothed(path, sigma) {
   return simplify(out, 0.15);
 }
 
-export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, sigma = 3, guide = [], far = 0, maxDrift = Infinity } = {}) {
+export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, sigma = 3, guide = [], far = 0, maxDrift = Infinity, stops = [], stopReach = 0 } = {}) {
   const raw = pieces.filter((p) => p.length > 1 && length(p) > 1e-6).map((p) => p.map((q) => [...q]));
   const report = { pieces: raw.length, bridged: 0, gaps: 0, dropped: 0, stubs: 0 };
   if (!raw.length) return { paths: [], ...report };
@@ -292,19 +325,100 @@ export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, 
   report.stubs += all.length - kept.length;
   // Generalized street memberships and bridges can put a selected route on
   // another street. The source guide is a fact; the simplified path is only
-  // a drawing. Keep it only while every segment stays within its envelope.
+  // a drawing. Keep the drawing only where it stays within the guide's
+  // envelope, and draw the guide where it does not.
   if (guide.length && Number.isFinite(maxDrift) && maxDrift > 0) {
     const ground = new Grid(maxDrift);
     for (const path of guide) for (const p of resample(path, maxDrift / 2)) ground.add(p, p);
-    const supported = kept.every((path) => resample(path, maxDrift / 2).every((p) => ground.near(p, maxDrift).some((q) => dist(p, q) <= maxDrift / 2)));
-    if (!supported) {
-      const seen = new Set(), paths = [];
-      for (const path of guide) {
-        if (path.length < 2) continue;
-        const key = JSON.stringify(path), reverse = JSON.stringify([...path].reverse());
-        if (seen.has(key) || seen.has(reverse)) continue;
-        seen.add(key);
-        paths.push(simplify(path, maxDrift / 4));
+    const nearGuide = (p) => ground.near(p, maxDrift).some((q) => dist(p, q) <= maxDrift / 2);
+    if (kept.some((path) => resample(path, maxDrift / 2).some((p) => !nearGuide(p)))) {
+      if (!kept.some((path) => resample(path, maxDrift / 2).some(nearGuide))) {
+        // Wholly off the source: draw the source paths (as the whole-route
+        // fallback did), duplicate paths removed.
+        const seen = new Set(), source = [];
+        for (const path of guide) {
+          if (path.length < 2) continue;
+          const key = JSON.stringify(path), reverse = JSON.stringify([...path].reverse());
+          if (seen.has(key) || seen.has(reverse)) continue;
+          seen.add(key);
+          source.push(simplify(path, maxDrift / 4));
+        }
+        return { paths: source, ...report, sourceFallback: true };
+      }
+      const paths = [];
+      for (const path of kept) {
+        const pts = resample(path, maxDrift / 2);
+        const sup = pts.map(nearGuide);
+        if (sup.every(Boolean)) { paths.push(path); continue; }
+        // A secondary part wholly off the source is a stray street the route
+        // does not take; drop it rather than duplicating a distant guide.
+        if (!sup.some(Boolean)) continue;
+        // Supported runs of the street, with the route's own guide filling the
+        // runs that leave the envelope. Each run and guide link is emitted as
+        // its own piece (their ends coincide), so a spliced line cannot turn
+        // back and cross itself. A guide link is used only when one guide path
+        // passes both ends; distant guide pieces are not joined.
+        const queue = [];
+        const pushPiece = (list) => {
+          const clean = [];
+          for (const p of list) if (!clean.length || dist(clean.at(-1), p) > 1e-9) clean.push(p);
+          if (clean.length > 1 && length(clean) > 1e-6) queue.push(clean);
+        };
+        for (let i = 0; i < pts.length; ) {
+          let j = i;
+          while (j + 1 < pts.length && sup[j + 1] === sup[i]) j++;
+          if (sup[i]) pushPiece(pts.slice(i, j + 1));
+          else {
+            const [a, b] = [pts[Math.max(i - 1, 0)], pts[Math.min(j + 1, pts.length - 1)]];
+            const link = guided(guide, a, b, maxDrift);
+            if (link) pushPiece(link);
+            else if (stops.length) {
+              // The caller knows the route's stops, so a missing source line is
+              // a gap in RTD's guide, not evidence the street is wrong: keep the
+              // street and count it.
+              pushPiece(pts.slice(i, j + 1));
+              report.sourceGap = (report.sourceGap ?? 0) + 1;
+            }
+          }
+          i = j + 1;
+        }
+        // A short tip at either end of this kept path shares its end with the
+        // next piece along it; join them so the tip is not a stub.
+
+        if (stops.length && queue.length > 1 && length(queue[0]) < stub) queue.splice(0, 2, [...queue[0], ...queue[1].slice(1)]);
+        if (stops.length && queue.length > 1 && length(queue.at(-1)) < stub) { const a = queue.at(-2), b = queue.at(-1); queue.splice(-2, 2, [...a, ...b.slice(1)]); }
+        for (const piece of queue) {
+          const one = simplify(unretraced(piece), 0.15);
+          if (one.length > 1 && length(one) > 1e-6) paths.push(one);
+        }
+      }
+      // Tie any part still apart from the main one along the route's own
+      // guide, emitted as its own piece (its ends meet the parts it joins), so
+      // the picked line stays one stroke without splicing the source into the
+      // middle of a street path.
+      for (let again = stops.length > 0; again; ) {
+        again = false;
+        const group = paths.map((_, i) => i);
+        const root = (i) => (group[i] === i ? i : (group[i] = root(group[i])));
+        paths.forEach((p, i) => paths.forEach((q, j) => { if (i < j && ([p[0], p.at(-1)].some((e) => nearest(q, e).d <= 2) || [q[0], q.at(-1)].some((e) => nearest(p, e).d <= 2))) group[root(i)] = root(j); }));
+        const mainRoot = root(0);
+        const cands = [];
+        for (const [i, p] of paths.entries()) {
+          if (root(i) === mainRoot) continue;
+          for (const e of [p[0], p.at(-1)]) for (const [j, q] of paths.entries()) {
+            if (root(j) !== mainRoot) continue;
+            const h = nearest(q, e);
+            if (h.d <= 100) cands.push({ d: h.d, from: e, to: h.at });
+          }
+        }
+        let link = null;
+        for (const c of cands.sort((a, b) => a.d - b.d)) {
+          link = guided(guide, c.from, c.to, 60) ?? (c.d <= 2 * bridge ? [c.from, c.to] : null);
+          if (link) break;
+        }
+        if (!link) break;
+        paths.push(smoothed(link, sigma));
+        again = true;
       }
       return { paths, ...report, sourceFallback: true };
     }
@@ -323,6 +437,10 @@ function guided(guide, a, b, reach) {
     let run = 0;
     for (let i = 1; i < g.length; i++) { run += dist(g[i - 1], g[i]); if (run > lo && run < hi) mid.push(g[i]); }
     const path = ha.along <= hb.along ? [a, ...mid, b] : [a, ...mid.reverse(), b];
+    // The ends are set on a and b, within `reach` of the guide, but a straight
+    // piece between two guide points can cut a corner off it; take the link
+    // only where its whole length stays by the guide.
+    if (resample(path, reach).some((p) => nearest(g, p).d > reach + 0.5)) continue;
     return path;
   }
   return null;
