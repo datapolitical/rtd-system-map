@@ -5787,8 +5787,8 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
     return stationNames.every((n) => !pts.some((p) => p[0] > n.box[0] && p[0] < n.box[2] && p[1] > n.box[1] && p[1] < n.box[3]));
   };
-  // The wider drawing's anchors for route lists and street names (#331), so a shared copy
-  // keeps its place across the band edge. Null on the widest drawing, which has none.
+  // The wider drawing's route-list anchors (#331), so a shared bus list keeps its place
+  // across the band edge. Null on the widest drawing, which has none.
   const listPrior = wider ? listPriors(wider, sheet.zoom) : null;
   for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
     listedRuns.push(run.path);
@@ -5902,7 +5902,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     // Use the repeat spacing separately for each name on that alignment.
     for (const [name, streets] of Map.groupBy(namedStreets, (st) => st.routes)) {
       const label = name.replace(/\u00a0/g, ' ');
-      for (const run of labelRuns(streets, SIZES.streetEvery[sheet.id], wide, fits, { slide: true, prior: listPrior })) {
+      for (const run of labelRuns(streets, SIZES.streetEvery[sheet.id], wide, fits, { slide: true })) {
         if (!again(label, run.path)) nameStreet(run, label);
       }
     }
@@ -6302,9 +6302,10 @@ export function letterPriors(wider, zoom) {
   return byRoute;
 }
 
-/** The wider drawing's route-list and street-name anchors, per list identity, in the pixels of
- * `zoom` (#331): where each shared copy stood, so `labelRuns` can try the same place first within
- * half a spacing. A bus list's anchor is its stretch's middle; a stack's is its point. */
+/** The wider drawing's route-list anchors, per list identity, in the pixels of `zoom` (#331):
+ * where each shared bus list stood, so `labelRuns` can try the same place first within half a
+ * spacing. A list's anchor is its stretch's middle; a stack's is its point. Street names are
+ * left out: `carryNames` already carries them from the wider drawing. */
 export function listPriors(wider, zoom) {
   const out = new Map();
   const add = (text, at) => {
@@ -6317,9 +6318,6 @@ export function listPriors(wider, zoom) {
       add(p.label, pointAlong(path, length(path) / 2));
     } else if (p.kind === 'bus-stack' && geometry.type === 'Point') {
       add(p.label, toPx(geometry.coordinates, zoom));
-    } else if (p.kind === 'bus-street' && geometry.type === 'LineString') {
-      const path = geometry.coordinates.map((c) => toPx(c, zoom));
-      add(p.label, pointAlong(path, length(path) / 2));
     }
   }
   return out;

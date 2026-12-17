@@ -1,7 +1,7 @@
-# #331: shared bus-list and street-name copies keep the wider drawing's place
+# #331: shared bus-list copies keep the wider drawing's place
 
 Refs #331. Next slice from the 2026-12-17 inventory (comment 7800388133): shared-copy
-place-snapping for bus lists/names, after the line-letter prior (#792) and the
+place-snapping for bus lists, after the line-letter prior (#792) and the
 station-name side prior (#156 `namePriors`).
 
 ## Diagnosis
@@ -13,25 +13,26 @@ edge can therefore be set at a fresh chainage in the closer drawing and jump dur
 the pinch. Line letters already solve this with `letterPriors()`: the wider
 drawing's disc places are read per route and a free choice within half a spacing
 snaps back to one when it still fits. Station names already have `namePriors()` for
-their side. Bus lists had no equivalent.
+their side, and street names are carried by `carryNames()`. Bus route lists had no
+equivalent.
 
 ## Chosen slice
 
 Build-side only:
 
-- `listPriors(wider, zoom)` collects the wider drawing's `bus-label`, `bus-stack`
-  and `bus-street` anchors in the pixels of `zoom`, keyed by list identity (tokens
-  in `inOrder`, so "0, 1" and "0,\n1" are one list and a street name matches the run
-  `labelRuns` makes of it).
+- `listPriors(wider, zoom)` collects the wider drawing's `bus-label` and
+  `bus-stack` anchors in the pixels of `zoom`, keyed by list identity (tokens in
+  `inOrder`, so "0, 1" and "0,\n1" are one list).
 - `labelRuns()` takes an optional `prior` map. For each copy it computes the free
   choice as before, then, if a wider anchor projects onto that run within 2 px and
   lies within half the drawing's spacing, it tries that place first. The snapped
   try goes through every existing check (clearance, tile edge, stop rings, repeats,
   spacing); where any fails, the free choice is the fallback. Coverage is unchanged
   by construction because the snap never reaches beyond half a spacing.
-- `drawSheet()` passes `listPriors(wider, sheet.zoom)` to both the bus-list and the
-  street-name `labelRuns()` calls. The widest drawing has no `wider`, so its output
-  is unchanged.
+- `drawSheet()` passes `listPriors(wider, sheet.zoom)` to the bus-list
+  `labelRuns()` call. The widest drawing has no `wider`, so its output is
+  unchanged. Street names are left to `carryNames()`, which already keeps them near
+  their wider place.
 
 ## Principles
 
@@ -47,5 +48,6 @@ Build-side only:
 
 ## Not in this slice
 
-Renderer changes, station names beyond their existing side prior, the rest of the
-joint all-lettering plan, and any change to RTD network facts.
+Renderer changes, station names beyond their existing side prior, street names
+beyond `carryNames`, the rest of the joint all-lettering plan, and any change to
+RTD network facts.

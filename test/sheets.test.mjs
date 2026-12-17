@@ -322,18 +322,16 @@ test('namePriors keeps a rail pick\'s platform name and the ordinary name apart 
   assert.equal(namePriors({ zoom: 11, features: [name('left', { railAlt: '|A|' })] }, 12)({ id: 7 }, mid), null);
 });
 
-test('listPriors reads the wider drawing\'s route-list and street-name anchors at this zoom (#331)', () => {
+test('listPriors reads the wider drawing\'s route-list anchors at this zoom (#331)', () => {
   const wider = { zoom: 11, features: [
     line({ kind: 'bus-label', label: '0, 1' }, [toLonLat([100, 100], 11), toLonLat([140, 100], 11)]),
     point({ kind: 'bus-stack', label: '0,\n1' }, toLonLat([200, 100], 11)),
-    line({ kind: 'bus-street', label: 'Colfax Ave' }, [toLonLat([300, 100], 11), toLonLat([340, 100], 11)]),
   ] };
   const prior = listPriors(wider, 12);
   const at = (x) => toPx(toLonLat([x, 100], 11), 12);
   const near = (got, want) => got.length === want.length && got.every((p, i) => dist(p, want[i]) < 0.05);
-  // A bus list's anchor is its stretch's middle; a stack's is its point; a street's its stretch's middle.
+  // A list's anchor is its stretch's middle; a stack's is its point; rows and commas are one identity.
   assert.ok(near(prior.get('0 1'), [at(120), at(200)]), 'the label and the stack are one identity, both anchors kept');
-  assert.ok(near(prior.get('Ave Colfax'), [at(320)]), 'a street name is keyed as labelRuns keys its run');
 });
 
 test('a shared route list keeps the wider drawing\'s place within half its spacing, and falls back where it does not fit (#331)', () => {
