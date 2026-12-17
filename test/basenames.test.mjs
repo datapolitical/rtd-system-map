@@ -320,6 +320,41 @@ test('intermediateFrames: plan ink at a between-sheet zoom (15) is reserved in p
   else assert.match(out.dropped[0].reason, /no room/);
 });
 
+// #235 follow-up: MOVE_BY is in metres calibrated on the zoom-14 drawing, so
+// at the wide drawings a town or city could only move a few pixels and kept
+// the fallback. The move reach now scales with metresPerPixel on the closest
+// drawing a name is lettered on: it still prefers the least move, keeps off
+// every label already placed, and never takes room on a closer drawing for
+// nothing. Principles 4 and 5: a label stands tied to the place it names, and
+// the map stays calm rather than crowded.
+test('a wide-zoom city moves enough pixels by scaling with metresPerPixel (#235)', () => {
+  const city = { id: 'city:boulder', name: 'Boulder', cls: 'city', rank: 5, at: [-105.2705, 40.015], from: 8 };
+  const size = 10.5;
+  const classes = ['city', 'town'];
+  const blocked = (zoom) => {
+    const room = new Room();
+    if (zoom === 8.75) {
+      const [x, y] = toPx(city.at, zoom);
+      // A 20 px square on the point: wider than the side gap, so neither a
+      // side placement nor the old 850 m (6.1 px at 8.75) clears it.
+      room.add([x - 10, y - 10, x + 10, y + 10]);
+    }
+    return room;
+  };
+  const frames = [8.75, 10, 12].map((zoom) => ({ zoom, size, classes, room: blocked(zoom) }));
+  const out = placeBaseNames([city], frames);
+  assert.equal(out.dropped.length, 0, 'the wide city finds room by a zoom-scaled move');
+  assert.equal(out.names.length, 1);
+  const placed = out.names[0];
+  assert.equal(placed.side, 'center', 'it clears by moving its centre, not a side');
+  const text = 'BOULDER';
+  const [x, y] = toPx(city.at, 8.75);
+  const blocker = [x - 10, y - 10, x + 10, y + 10];
+  const box = nameBox(text, placed.at, 8.75, size + 2);
+  assert.ok(!(box[0] < blocker[2] && blocker[0] < box[2] && box[1] < blocker[3] && blocker[1] < box[3]), 'clear of the blocker at 8.75');
+  const plan = planOf({ ...out, frames, source: {} });
+  assert.deepEqual(checkPlan(plan), [], 'no overlap at any drawing');
+});
 test('a plan is not checked on a partial set of drawings: a missing sheet is reported', () => {
   const sheets = [{ id: 2, zoom: 12 }, { id: 3, zoom: 14 }, { id: 4, zoom: 16 }];
   const { need, missing } = drawingsNeeded(sheets, 12, (s) => s.id !== 3);
