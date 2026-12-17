@@ -313,16 +313,67 @@ export function roomOfSheet(drawn, sheet) {
   return room;
 }
 
+// --- the ground-name adapter (#235 <-> the common planner, #331) -------------
+//
+// The common lettering planner (#234/#331) needs ground names on the same
+// footing as the labels it places: which names may be lettered, where their
+// ink falls on each drawing, and which ink is already reserved for transit.
+// This is that one contract, and nothing more: it converts records and places
+// nothing (inventory row 7800388133: "adapter contract only ... no placement
+// change").
+//
+// - candidates: one per ground name the basenames plan placed, lowest
+//   priority, with its stable id, class, text, one ground point, side, active
+//   range and the box its ink takes on each drawing it lives on.
+// - obstacles: one per stop of a non-place label in the common plan, with the
+//   label that owns it and its rotated ink box. Place names are not obstacles:
+//   they are the candidates.
+//
+// A planner places a candidate only where its box meets no obstacle, so
+// ground lettering cannot later steal reserved transit-label room (Principle 4:
+// every label clearly belongs to one thing; Principle 5: the map is calm, not
+// crowded).
+
+/** The adapter record shape. Bump when a field changes meaning. */
+export const GROUND_NAME_CONTRACT = 1;
+/** Ground names come after every transit kind (lettering-plan.mjs RANK). */
+export const GROUND_NAME_PRIORITY = 100;
+
 /**
- * Reserve a lettering plan's carried ink in `room` at `zoom` (#235 stage 2):
- * every non-place label's stop becomes its rotated box, as the upright box
- * around the turned text (the bus-stack precedent in roomOfSheet). The drawn
- * room approximates sheet ink from geometry; the plan owns the exact ink a
- * carried placement takes on every drawing, so new place placements avoid
- * planned boxes, not just drawn ones. Place-name stops are skipped: they are
- * what this placement is deciding. Returns the room.
+ * The ground names a common planner may letter, from the basenames plan
+ * (#235). Each candidate carries the drawings between its `from` and `to`
+ * zoom that letter its class, and the exact ink box `placeBaseNames` reserved
+ * (`sideBox`: the page's type, spacing and padding, a major city at its
+ * larger size). A name with no such drawing keeps an empty list: the plan
+ * itself is inconsistent there (checkPlan reports it), and this adapter does
+ * not invent a drawing.
  */
-export function roomOfPlan(plan, zoom, room = new Room()) {
+export function groundNameCandidates(basenames, { priority = GROUND_NAME_PRIORITY } = {}) {
+  const frames = [...(basenames?.frames ?? [])].sort((a, b) => a.zoom - b.zoom);
+  return (basenames?.names ?? []).map((n) => {
+    const side = n.side ?? 'center';
+    const drawings = [];
+    for (const f of frames) {
+      if (f.zoom < n.from || f.zoom > n.to) continue;
+      if (f.classes && !f.classes.includes(n.cls)) continue;
+      drawings.push({ zoom: f.zoom, box: sideBox(n.text, n.at, f.zoom, sizeForName(n, f.size), side) });
+    }
+    return {
+      id: n.id, kind: 'place-name', cls: n.cls, text: n.text,
+      at: [...n.at], side, from: n.from, to: n.to, priority, drawings,
+    };
+  });
+}
+
+/**
+ * The ink a common planner has reserved at `zoom`, as obstacle records: every
+ * non-place, non-`partOf` label's stop becomes its rotated box, as the upright
+ * box around the turned text (the bus-stack precedent in roomOfSheet). The
+ * plan owns the exact ink a carried placement takes; a drawn drawing only
+ * approximates it from geometry.
+ */
+export function groundNameObstacles(plan, zoom) {
+  const out = [];
   for (const label of plan?.labels ?? []) {
     if (label.kind === 'place-name' || label.partOf) continue;
     const s = (label.stops ?? []).find((x) => x.zoom === zoom);
@@ -331,8 +382,38 @@ export function roomOfPlan(plan, zoom, room = new Room()) {
     const a = ((Number(s.angle) || 0) * Math.PI) / 180;
     const hx = (Math.abs(Math.cos(a)) * s.room[0] + Math.abs(Math.sin(a)) * s.room[1]) / 2;
     const hy = (Math.abs(Math.sin(a)) * s.room[0] + Math.abs(Math.cos(a)) * s.room[1]) / 2;
-    room.add([x - hx, y - hy, x + hx, y + hy]);
+    out.push({ id: label.id, kind: label.kind, zoom, box: [x - hx, y - hy, x + hx, y + hy] });
   }
+  return out;
+}
+
+/**
+ * Both sides of the contract for the planner: ground-name candidates and the
+ * reserved transit ink, on `zooms` (default: every drawing either plan names).
+ * Read-only: the records are copies and neither plan is changed.
+ */
+export function groundNameAdapter(basenames, plan, zooms = null) {
+  const drawings = zooms ?? [...new Set([
+    ...(basenames?.frames ?? []).map((f) => f.zoom),
+    ...(plan?.drawings ?? []).map((d) => (typeof d === 'number' ? d : d.zoom)),
+  ])].sort((a, b) => a - b);
+  return {
+    contract: GROUND_NAME_CONTRACT,
+    priority: GROUND_NAME_PRIORITY,
+    candidates: groundNameCandidates(basenames),
+    obstacles: drawings.flatMap((zoom) => groundNameObstacles(plan, zoom)),
+  };
+}
+
+/**
+ * Reserve a lettering plan's carried ink in `room` at `zoom` (#235 stage 2).
+ * The drawn room approximates sheet ink from geometry; the plan owns the exact
+ * ink a carried placement takes on every drawing, so new place placements
+ * avoid planned boxes, not just drawn ones. Place-name stops are skipped: they
+ * are what this placement is deciding. Returns the room.
+ */
+export function roomOfPlan(plan, zoom, room = new Room()) {
+  for (const o of groundNameObstacles(plan, zoom)) room.add(o.box);
   return room;
 }
 

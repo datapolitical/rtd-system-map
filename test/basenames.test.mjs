@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readPack } from '../scripts/lib/basemap.mjs';
-import { ALL_PLACE_CLASSES, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, nameBox, placeBaseNames, placeId, planOf, readPlaces, intermediateFrames, roomOfPlan, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, GROUND_NAME_CONTRACT, GROUND_NAME_PRIORITY, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, groundNameAdapter, groundNameCandidates, groundNameObstacles, nameBox, placeBaseNames, placeId, planOf, readPlaces, intermediateFrames, roomOfPlan, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 import { PLACE_SIZE } from '../public/js/sheets/style.js';
 
@@ -361,4 +361,67 @@ test('a plan is not checked on a partial set of drawings: a missing sheet is rep
   assert.equal(need.length, 3);
   assert.deepEqual(missing.map((s) => s.zoom), [14]);
   assert.deepEqual(drawingsNeeded(sheets, 12, () => true).missing, []);
+});
+
+// #235 <-> #331 ground-name adapter contract (inventory row 7800388133):
+// expose ground-name candidates and reserved transit ink to the common
+// planner, with no placement change. Principles 4 and 5: every label belongs
+// to one thing, and the map stays calm rather than crowded.
+test('groundNameCandidates: each placed name is a lowest-priority candidate on the drawings that letter it', () => {
+  const frames = [
+    { zoom: 12, size: 10, classes: ['city', 'town'] },
+    { zoom: 14, size: 10.5, classes: ['suburb', 'quarter', 'neighbourhood'] },
+  ];
+  const town = { id: 'p:town', cls: 'town', text: 'PARKER', rank: 99, at: [-104.76, 39.52], side: 'bottom-left', from: 8, to: 12 };
+  const hood = { id: 'p:hood', cls: 'neighbourhood', text: 'BAKER', rank: 1, at: [-104.98, 39.72], side: 'left', from: 14, to: 14 };
+  const out = groundNameCandidates({ frames, names: [town, hood] });
+  assert.equal(out.length, 2);
+  const [t, h] = out;
+  assert.equal(t.id, town.id);
+  assert.equal(t.priority, GROUND_NAME_PRIORITY);
+  assert.deepEqual(t.drawings.map((d) => d.zoom), [12], 'a town is not a candidate on the neighbourhood drawing');
+  assert.deepEqual(h.drawings.map((d) => d.zoom), [14], 'a neighbourhood arrives after the wide drawing');
+  assert.deepEqual(t.drawings[0].box, sideBox(town.text, town.at, 12, 10, 'bottom-left'), 'the box is the ink basenames reserved');
+  assert.deepEqual(h.drawings[0].box, sideBox(hood.text, hood.at, 14, 10.5, 'left'));
+  assert.deepEqual(h.at, hood.at, 'the ground point is a copy');
+  assert.equal(GROUND_NAME_CONTRACT, 1);
+});
+
+test('groundNameObstacles: reserved transit ink only, and roomOfPlan reserves exactly it', () => {
+  const at = [-104.98, 39.72];
+  const plan = { drawings: [{ zoom: 12 }], labels: [
+    { id: 'route-list:here', kind: 'route-list', partOf: null, stops: [{ zoom: 12, at, angle: 30, room: [100, 20] }] },
+    { id: 'place-name:elsewhere', kind: 'place-name', partOf: null, stops: [{ zoom: 12, at, angle: 0, room: [80, 20] }] },
+    { id: 'station-letter:part', kind: 'station-letter', partOf: 'station-name:owner', stops: [{ zoom: 12, at, angle: 0, room: [10, 10] }] },
+    { id: 'line-letter:later', kind: 'line-letter', partOf: null, stops: [{ zoom: 14, at, angle: 0, room: [10, 10] }] },
+  ] };
+  const obstacles = groundNameObstacles(plan, 12);
+  assert.deepEqual(obstacles.map((o) => o.id), ['route-list:here'], 'place names, compound parts and other drawings are not obstacles');
+  assert.equal(obstacles[0].kind, 'route-list');
+  assert.equal(obstacles[0].zoom, 12);
+  const room = roomOfPlan(plan, 12);
+  assert.deepEqual(room.all, obstacles.map((o) => o.box), 'roomOfPlan is the same reservation, not a second rule');
+});
+
+test('groundNameAdapter: both sides of the contract, read-only, and no placement change', () => {
+  const frames = [
+    { zoom: 12, size: 10, classes: ['city', 'town'] },
+    { zoom: 14, size: 10.5, classes: ['suburb', 'quarter', 'neighbourhood'] },
+  ];
+  const names = [{ id: 'p:town', cls: 'town', text: 'PARKER', rank: 99, at: [-104.76, 39.52], side: 'center', from: 12, to: 12 }];
+  const plan = { drawings: [{ zoom: 12 }, { zoom: 14 }], labels: [
+    { id: 'route-list:here', kind: 'route-list', partOf: null, stops: [{ zoom: 12, at: names[0].at, angle: 0, room: [100, 20] }] },
+  ] };
+  const before = JSON.stringify([frames, names, plan]);
+  const adapted = groundNameAdapter({ frames, names }, plan);
+  assert.equal(adapted.contract, GROUND_NAME_CONTRACT);
+  assert.equal(adapted.priority, GROUND_NAME_PRIORITY);
+  assert.equal(adapted.candidates.length, 1);
+  assert.deepEqual(adapted.obstacles.map((o) => o.zoom), [12], 'one obstacle at the drawing that holds the ink');
+  assert.equal(JSON.stringify([frames, names, plan]), before, 'the adapter changes neither plan');
+  // Placement against the same room is identical whether or not the adapter ran.
+  const place = () => placeBaseNames([{ ...names[0], name: names[0].text, at: names[0].at }], [{ zoom: 12, size: 10, classes: ['city', 'town'], room: new Room() }]).names.map((n) => `${n.side}@${n.at.join(',')}`);
+  const first = place();
+  groundNameAdapter({ frames, names }, plan);
+  assert.deepEqual(place(), first);
 });
