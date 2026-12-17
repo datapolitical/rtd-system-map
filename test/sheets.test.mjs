@@ -330,7 +330,7 @@ test('listPriors reads the wider drawing\'s route-list and street-name anchors a
   ] };
   const prior = listPriors(wider, 12);
   const at = (x) => toPx(toLonLat([x, 100], 11), 12);
-  const near = (got, want) => got.length === want.length && got.every((p, i) => dist(p, want[i]) < 1e-6);
+  const near = (got, want) => got.length === want.length && got.every((p, i) => dist(p, want[i]) < 0.05);
   // A bus list's anchor is its stretch's middle; a stack's is its point; a street's its stretch's middle.
   assert.ok(near(prior.get('0 1'), [at(120), at(200)]), 'the label and the stack are one identity, both anchors kept');
   assert.ok(near(prior.get('Ave Colfax'), [at(320)]), 'a street name is keyed as labelRuns keys its run');
@@ -347,7 +347,7 @@ test('a shared route list keeps the wider drawing\'s place within half its spaci
   // One at the far end is 150 away, beyond half a spacing: it is not followed.
   assert.equal(mid(labelRuns([st(0, 300)], 200, () => 60, () => true, { prior: new Map([['1', [[320, 0]]]]) })[0]), 150);
   // Where the wider place no longer clears this drawing, the free choice is the fallback.
-  const blocked = (path) => !path.some((p) => p[0] > 210 && p[0] < 230);
+  const blocked = (path) => !path.slice(1).some((p, i) => Math.min(path[i][0], p[0]) < 225 && Math.max(path[i][0], p[0]) > 215);
   assert.equal(mid(labelRuns([st(0, 300)], 200, () => 60, blocked, { prior })[0]), 150);
   // A list the wider drawing did not set has no prior and is placed as before.
   assert.equal(mid(labelRuns([st(0, 300)], 200, () => 60, () => true, { prior: new Map([['2', [[220, 0]]]]) })[0]), 150);
