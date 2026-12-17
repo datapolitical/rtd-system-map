@@ -89,6 +89,19 @@ test('a route\'s two ends never sit on each other', () => {
   assert.equal(routeEndReport(two).overlaps.length, 0);
 });
 
+test('when sheet lettering covers every side, a route\'s two ends still keep off each other (check:plan, z8.75 routes 1 and 14)', () => {
+  const ds = drawings([]);
+  // One wide label's ink over all the ground around both ends, on every drawing.
+  const cover = { id: 'route-list:x#1', kind: 'route-list', partOf: null, from: 12, to: 16,
+    stops: ZOOMS.map(({ zoom }) => ({ zoom, at: UNION, angle: 0, room: [2000, 2000] })) };
+  const plan = { ...empty(ds), labels: [cover] };
+  const dir = { routes: [{ mode: 'bus', route: '1', goes: [{ name: 'Alpha Park', at: UNION }, { name: 'Beta Park', at: off(UNION, 4, 0, 12) }] }] };
+  const ends = routeEndLabels(ds, dir, plan);
+  assert.ok(ends.every((l) => l.stops.every((s) => s.crowded)), 'no side is clear of the sheet lettering');
+  assert.deepEqual(routeEndReport({ ...plan, labels: [...plan.labels, ...ends] }).overlaps, []);
+  assert.deepEqual(sideFaults({ ...plan, labels: ends }), []);
+});
+
 test('an end a station name carries on one drawing yields there, and comes back as a new track with its reason', () => {
   // The station name is beside the end on the z14 drawing only.
   const ds = drawings((d) => (d.zoom === 14 ? [name('Union Station', off(UNION, 10, 0, 14))] : [name('Union Station', off(UNION, 0, 500, d.zoom))]));

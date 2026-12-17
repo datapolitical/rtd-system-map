@@ -1334,9 +1334,13 @@ export function routeEndLabels(drawings, directory, plan) {
           const [x, y] = endCentre(p, side, room, ROUTE_END.offset * ROUTE_END.size);
           return { x, y, w: room[0], h: room[1], angle: 0 };
         };
-        const clear = (side) => !rooms.get(d.zoom).hits(box(side)).length && !placed.some((b) => boxesOverlap(b, box(side)));
+        // The route's other end is a hard limit (both show together); the sheet lettering is
+        // a preference, since the page's cooperative collision still sorts a crowded end.
+        const apart = (side) => !placed.some((b) => boxesOverlap(b, box(side)));
+        const clear = (side) => apart(side) && !rooms.get(d.zoom).hits(box(side)).length;
         const was = t.side;
-        const side = was && clear(was) ? was : (END_SIDES.find(clear) ?? was ?? END_SIDES[0]);
+        const side = was && clear(was) ? was
+          : (END_SIDES.find(clear) ?? (was && apart(was) ? was : END_SIDES.find(apart)) ?? was ?? END_SIDES[0]);
         const crowded = !clear(side);
         const [cx, cy] = [box(side).x, box(side).y];
         const blocker = was && side !== was ? rooms.get(d.zoom).hits(box(was))[0]?.id ?? 'the route’s other end' : null;
