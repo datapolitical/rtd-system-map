@@ -4423,7 +4423,10 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
             const d = Math.abs(near.along - first);
             if (d * 2 <= every && (!best || d < best.d)) best = { d, mid: near.along };
           }
-          if (best) snap = Math.min(run.len - span / 2, Math.max(span / 2, best.mid));
+          // Keep it inside the block this drawing already chose: the prior may adjust the
+          // chainage along that block, never relocate the list to another one and take
+          // room a street name there needed (a lost name is worse than a moved list).
+          if (best && best.mid >= lo + span / 2 && best.mid <= hi - span / 2) snap = best.mid;
         }
         // Where it may go: its place, then (sliding) every few pixels of each block that holds it,
         // nearest first, then anywhere along the run.
