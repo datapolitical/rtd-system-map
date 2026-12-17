@@ -1233,7 +1233,7 @@ export function planReport(plan) {
  * the name it replaces gives way for it, and an edge-tagged name never shows. */
 export function namedWhilePicked(props, pick) {
   if (String(props?.edge ?? '') !== '') return false;
-  const listed = (prop, on) => on && String(props?.[prop] ?? '').includes(`|${on}|`);
+  const listed = (prop, on) => !!on && String(props?.[prop] ?? '').includes(`|${on}|`);
   const bus = pick?.mode === 'bus' ? pick.route : '';
   const rail = pick?.mode === 'rail' ? pick.route : '';
   const busOk = props?.alt ? listed('alt', bus) : !listed('under', bus);
