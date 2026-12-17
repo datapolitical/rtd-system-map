@@ -1,0 +1,401 @@
+[
+  {
+    "group": "f0a096915878",
+    "kind": "shape-direction",
+    "drawing": 3.5,
+    "zoom": 15.9,
+    "lat": 39.85569,
+    "lon": -104.98689,
+    "theme": "dark",
+    "id": "f0a096915878-dark-z15.9-39.85569,-104.98689",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#15.9/39.85569/-104.98689",
+    "centre": {
+      "lat": 39.85569,
+      "lng": -104.98689
+    },
+    "transitLayers": 126,
+    "transitFeats": 29,
+    "nearCentre": [
+      {
+        "layer": "bus-3.5",
+        "route": "?",
+        "minPx": 16
+      },
+      {
+        "layer": "bus-number-3.5",
+        "route": "?",
+        "minPx": 16
+      },
+      {
+        "layer": "bus-part-time-rim-3.5",
+        "route": "?",
+        "minPx": 70
+      },
+      {
+        "layer": "bus-part-time-3.5",
+        "route": "?",
+        "minPx": 70
+      },
+      {
+        "layer": "bus-number-4",
+        "route": "?",
+        "minPx": 114
+      }
+    ]
+  },
+  {
+    "group": "f0a096915878",
+    "kind": "shape-direction",
+    "drawing": 3.5,
+    "zoom": 15.9,
+    "lat": 39.85569,
+    "lon": -104.98689,
+    "theme": "light",
+    "id": "f0a096915878-light-z15.9-39.85569,-104.98689",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#15.9/39.85569/-104.98689",
+    "centre": {
+      "lat": 39.85569,
+      "lng": -104.98689
+    },
+    "transitLayers": 134,
+    "transitFeats": 29,
+    "nearCentre": [
+      {
+        "layer": "bus-3.5",
+        "route": "?",
+        "minPx": 16
+      },
+      {
+        "layer": "bus-number-3.5",
+        "route": "?",
+        "minPx": 16
+      },
+      {
+        "layer": "bus-part-time-rim-3.5",
+        "route": "?",
+        "minPx": 70
+      },
+      {
+        "layer": "bus-part-time-3.5",
+        "route": "?",
+        "minPx": 70
+      },
+      {
+        "layer": "bus-number-4",
+        "route": "?",
+        "minPx": 114
+      }
+    ]
+  },
+  {
+    "group": "96d2c2de589a",
+    "kind": "shape-off",
+    "drawing": 3.5,
+    "zoom": 15.9,
+    "lat": 39.76688,
+    "lon": -104.85168,
+    "theme": "dark",
+    "id": "96d2c2de589a-dark-z15.9-39.76688,-104.85168",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#15.9/39.76688/-104.85168",
+    "centre": {
+      "lat": 39.76688,
+      "lng": -104.85168
+    },
+    "transitLayers": 126,
+    "transitFeats": 18,
+    "nearCentre": [
+      {
+        "layer": "bus-rim-3.5",
+        "route": "?",
+        "minPx": 78
+      },
+      {
+        "layer": "bus-3.5",
+        "route": "?",
+        "minPx": 78
+      },
+      {
+        "layer": "bus-spine-3.5",
+        "route": "?",
+        "minPx": 78
+      },
+      {
+        "layer": "keep-off-bus-3.5",
+        "route": "?",
+        "minPx": 78
+      },
+      {
+        "layer": "rail-rim-3.5",
+        "route": "R",
+        "minPx": 80
+      },
+      {
+        "layer": "rail-3.5",
+        "route": "R",
+        "minPx": 80
+      },
+      {
+        "layer": "rail-rim-3.5",
+        "route": "A",
+        "minPx": 90
+      },
+      {
+        "layer": "rail-3.5",
+        "route": "A",
+        "minPx": 90
+      },
+      {
+        "layer": "bus-number-4",
+        "route": "?",
+        "minPx": 172
+      }
+    ]
+  },
+  {
+    "group": "96d2c2de589a",
+    "kind": "shape-off",
+    "drawing": 3.5,
+    "zoom": 15.9,
+    "lat": 39.76688,
+    "lon": -104.85168,
+    "theme": "light",
+    "id": "96d2c2de589a-light-z15.9-39.76688,-104.85168",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#15.9/39.76688/-104.85168",
+    "centre": {
+      "lat": 39.76688,
+      "lng": -104.85168
+    },
+    "transitLayers": 134,
+    "transitFeats": 21,
+    "nearCentre": [
+      {
+        "layer": "bus-rim-3.5",
+        "route": "?",
+        "minPx": 78
+      },
+      {
+        "layer": "bus-3.5",
+        "route": "?",
+        "minPx": 78
+      },
+      {
+        "layer": "bus-spine-3.5",
+        "route": "?",
+        "minPx": 78
+      },
+      {
+        "layer": "keep-off-bus-3.5",
+        "route": "?",
+        "minPx": 78
+      },
+      {
+        "layer": "rail-rim-3.5",
+        "route": "R",
+        "minPx": 80
+      },
+      {
+        "layer": "rail-casing-3.5",
+        "route": "R",
+        "minPx": 80
+      },
+      {
+        "layer": "rail-3.5",
+        "route": "R",
+        "minPx": 80
+      },
+      {
+        "layer": "rail-rim-3.5",
+        "route": "A",
+        "minPx": 90
+      },
+      {
+        "layer": "rail-casing-3.5",
+        "route": "A",
+        "minPx": 90
+      },
+      {
+        "layer": "rail-3.5",
+        "route": "A",
+        "minPx": 90
+      },
+      {
+        "layer": "bus-number-4",
+        "route": "?",
+        "minPx": 172
+      }
+    ]
+  },
+  {
+    "group": "5b45e0c327ba",
+    "kind": "shape-off",
+    "drawing": 4,
+    "zoom": 16.6,
+    "lat": 39.70137,
+    "lon": -104.98972,
+    "theme": "dark",
+    "id": "5b45e0c327ba-dark-z16.6-39.70137,-104.98972",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#16.6/39.70137/-104.98972",
+    "centre": {
+      "lat": 39.70137,
+      "lng": -104.98972
+    },
+    "transitLayers": 126,
+    "transitFeats": 63,
+    "nearCentre": [
+      {
+        "layer": "bus-rim-4",
+        "route": "?",
+        "minPx": 1
+      },
+      {
+        "layer": "bus-4",
+        "route": "?",
+        "minPx": 1
+      },
+      {
+        "layer": "bus-spine-4",
+        "route": "?",
+        "minPx": 1
+      },
+      {
+        "layer": "bus-street-4",
+        "route": "?",
+        "minPx": 1
+      },
+      {
+        "layer": "rail-rim-4",
+        "route": "T",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-rim-4",
+        "route": "E",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-rim-4",
+        "route": "C",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-4",
+        "route": "T",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-4",
+        "route": "E",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-4",
+        "route": "C",
+        "minPx": 59
+      },
+      {
+        "layer": "keep-off-bus-4",
+        "route": "?",
+        "minPx": 66
+      },
+      {
+        "layer": "bus-number-homeless-4",
+        "route": "?",
+        "minPx": 104
+      },
+      {
+        "layer": "bus-number-4",
+        "route": "?",
+        "minPx": 153
+      }
+    ]
+  },
+  {
+    "group": "5b45e0c327ba",
+    "kind": "shape-off",
+    "drawing": 4,
+    "zoom": 16.6,
+    "lat": 39.70137,
+    "lon": -104.98972,
+    "theme": "light",
+    "id": "5b45e0c327ba-light-z16.6-39.70137,-104.98972",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#16.6/39.70137/-104.98972",
+    "centre": {
+      "lat": 39.70137,
+      "lng": -104.98972
+    },
+    "transitLayers": 134,
+    "transitFeats": 65,
+    "nearCentre": [
+      {
+        "layer": "bus-rim-4",
+        "route": "?",
+        "minPx": 1
+      },
+      {
+        "layer": "bus-4",
+        "route": "?",
+        "minPx": 1
+      },
+      {
+        "layer": "bus-spine-4",
+        "route": "?",
+        "minPx": 1
+      },
+      {
+        "layer": "bus-street-4",
+        "route": "?",
+        "minPx": 1
+      },
+      {
+        "layer": "rail-rim-4",
+        "route": "T",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-rim-4",
+        "route": "E",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-rim-4",
+        "route": "C",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-casing-4",
+        "route": "C",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-4",
+        "route": "T",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-4",
+        "route": "E",
+        "minPx": 59
+      },
+      {
+        "layer": "rail-4",
+        "route": "C",
+        "minPx": 59
+      },
+      {
+        "layer": "keep-off-bus-4",
+        "route": "?",
+        "minPx": 66
+      },
+      {
+        "layer": "bus-number-homeless-4",
+        "route": "?",
+        "minPx": 104
+      },
+      {
+        "layer": "bus-number-4",
+        "route": "?",
+        "minPx": 153
+      }
+    ]
+  }
+]
