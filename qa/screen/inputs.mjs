@@ -19,9 +19,10 @@ export async function loadRecords(dir) {
   return out;
 }
 
-/** CONFIG plus the lettering plan and the stations, read from the build (never written here). */
+/** CONFIG plus the lettering plan, the stations and the drawing crossfades, read from the build (never written here). */
 export async function loadConfig(overrides = {}) {
   const plan = JSON.parse(await readFile(new URL('lettering-plan.json', DATA), 'utf8'));
   const stations = JSON.parse(await readFile(new URL('stations.geojson', DATA), 'utf8')).features;
-  return { ...CONFIG, plan: planIndex(plan), stations: stationIndex(stations), ...overrides };
+  const { DRAWINGS, LETTER_FADE } = await import('../../public/js/sheets/style.js');
+  return { ...CONFIG, plan: planIndex(plan), stations: stationIndex(stations), crossfade: { drawings: DRAWINGS.map((d) => d.zoom), fade: LETTER_FADE }, ...overrides };
 }

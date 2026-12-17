@@ -44,12 +44,25 @@ export function classOf(p) {
 }
 
 /**
+ * The zoom one drawing is read at: the middle of its band, kept out of the crossfade at a drawing edge
+ * (style.js LETTER_FADE) so a fading mark is measured at its settled opacity, never partway through.
+ * The finest drawing is where the middle misses: its band runs to HIGHEST (16.6), past its fade-in (16.5),
+ * so the middle, 16.3, reads a letter chip at 0.8 and a 3:1 badge as 2.85-2.99:1 instead of 3.77-4.13:1.
+ */
+export function sampleZoom(drawing, next, { highest, fade }) {
+  const middle = (drawing.zoom + (next?.zoom ?? highest)) / 2;
+  const settledFrom = drawing.zoom + fade;
+  const settledTo = next ? next.zoom - fade : highest;
+  return Math.min(Math.max(middle, settledFrom), settledTo);
+}
+
+/**
  * For one theme: [{ drawing, zoom, grounds: [{role, hex}], lines: [{id, cls, rail, color, alpha, width, layer}],
  * marks: [{id, kind, color, alpha, over?}] }] for every drawing. `colorOfRoute` is returned per rail line
  * (the feature's own `color` property is read too, to compare it with what the style paints).
  */
 export async function steadyStyle({ root = ROOT, theme, only = null } = {}) {
-  const { sheetStyle, DRAWINGS, HIGHEST } = await import(path.join(root, 'public/js/sheets/style.js'));
+  const { sheetStyle, DRAWINGS, HIGHEST, LETTER_FADE } = await import(path.join(root, 'public/js/sheets/style.js'));
   const sheets = read(path.join(root, 'public/data/sheets.json'));
   const style = sheetStyle(theme, sheets.stations, sheets.colors, { district: sheets.district, lists: sheets.lists ?? {}, drawingLists: sheets.drawingLists, continuous: true });
   const state = Object.fromEntries(Object.entries(style.state ?? {}).map(([k, v]) => [k, v.default]));
@@ -57,7 +70,7 @@ export async function steadyStyle({ root = ROOT, theme, only = null } = {}) {
   for (let i = 0; i < DRAWINGS.length; i++) {
     const drawing = DRAWINGS[i];
     if (only && !only.map(String).includes(String(drawing.id))) continue;
-    const zoom = (drawing.zoom + (DRAWINGS[i + 1]?.zoom ?? HIGHEST)) / 2;
+    const zoom = sampleZoom(drawing, DRAWINGS[i + 1], { highest: HIGHEST, fade: LETTER_FADE });
     const sfx = `-${drawing.id}`;
     const features = read(path.join(root, `public/data/sheet-${drawing.id}.geojson`)).features;
     const mine = (l) => l.source === `sheet-${drawing.id}` && l.id.endsWith(sfx);

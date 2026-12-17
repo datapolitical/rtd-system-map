@@ -603,6 +603,33 @@ test('a hall that is a real room on the ground is marked from the zoom-12 drawin
   assert.deepEqual(halls(terminals, SHEETS.find((s) => s.id === 4)).map((w) => w.id), [1, 2]);
 });
 
+test('a bus-only hall is named beside it from the zoom-13 drawing on, and never below 13 (#578)', async () => {
+  // A room 200x40 px on sheet 3, so 50x10 px on the zoom-12 drawing: a real hall there.
+  const terminals = all([hall(1, [at3(100, -20), at3(300, -20), at3(300, 20), at3(100, 20)])]);
+  const data = { routes: all([]), stations: all([]), streets: all([]), terminals };
+  const names = (z) => drawSheet(data, sheetAt(z)).features.filter((f) => f.properties.kind === 'hall-label').map((f) => f.properties.text);
+  // The zoom-13 drawing is the earliest that can carry the name: the map redraws at whole
+  // zooms, so 12.5 (the zoom-12 drawing) still has none.
+  assert.deepEqual(names(12), [], 'the zoom-12 drawing carries no hall name');
+  assert.deepEqual(names(12.5), []);
+  assert.deepEqual(names(13), ['Hall 1']);
+  assert.deepEqual(names(13.5), ['Hall 1']);
+  assert.deepEqual(names(14), ['Hall 1']);
+  assert.deepEqual(names(11), []);
+  assert.deepEqual(names(10), []);
+  // A hall that is a rail station's is not named again: that station's name is its name (Union Station).
+  const station = point({ id: 1, name: 'Union Station', served: true, lines: 'A' }, at3(200, 0));
+  assert.deepEqual(drawSheet({ ...data, stations: all([station]) }, sheetAt(13)).features.filter((f) => f.properties.kind === 'hall-label'), []);
+  // The page keeps the name off below 13, though the hall itself is drawn from 12.
+  const { sheetStyle, HALL_NAME_FROM } = await import('../public/js/sheets/style.js');
+  assert.equal(HALL_NAME_FROM, 13);
+  const style = sheetStyle('light', [], [], { continuous: true });
+  const layer = (id) => style.layers.find((l) => l.id === id);
+  assert.equal(layer('hall-label-2').minzoom, 13, 'nothing on the zoom-12 drawing');
+  assert.equal(layer('hall-label-2').metadata['rtd:from'], 13, 'the handoff holds the edge crossfade too');
+  assert.equal(layer('hall-label-1.5'), undefined, 'no hall name at zoom 11');
+});
+
 test('a turnaround whose data stops short of the street it leaves from is drawn closed', () => {
   const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: 1, hw: 15, zoom: 'near' }, coords);
   const drawn = busStreets(all([

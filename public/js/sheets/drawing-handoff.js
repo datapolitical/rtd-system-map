@@ -1,9 +1,11 @@
 // Stage the incoming drawing in MapLibre's own tile managers. The worker can
 // prepare its lines and labels early. The renderer and symbol placement use
 // one drawing at a time, even when the camera has crossed its nominal band.
-import { DRAWINGS, drawingAt } from './style.js';
+import { DRAWINGS, LETTER_FADE, drawingAt, fadesAtEdge } from './style.js';
 
 export const drawingId = ({ metadata }) => metadata?.['rtd:drawing'];
+// A layer's id without its drawing suffix: `hall-label-2.5` is the hall-label of drawing 2.5.
+const baseId = (id) => id.slice(0, id.lastIndexOf('-'));
 
 // Shared layers can sit at a different anchor in the opening-only style (landmarks go
 // before its first symbol). Restore the full style's relative order as drawings arrive:
@@ -54,15 +56,42 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   let active = initial;
   let layers = new Map();
   let hidden = new Set();
+  // A layer's own first zoom inside its band (`rtd:from` in its metadata, style.js), by layer
+  // base so a neighbour's crossfade of the same label is held back too: the band's drawing is
+  // shown from its zoom, but a layer may join it later, as a bus hall's name does at 13 on the
+  // zoom-12 drawing (#578).
+  const from = new Map();
+  // The last camera zoom _updateSources saw. attachLayers re-gates with show(active) and no
+  // zoom; without this it would hide a neighbour's fading layers again after the window had
+  // unhidden them, and a map left idle inside the window (a deep link at z10.75) never
+  // gets another _updateSources to undo it (dump2: name-1.5 back at minzoom 24, idle).
+  let lastZoom = null;
+  let debugState = {};
 
-  function show(drawing) {
+  // A neighbouring drawing's fading layers (#331) show only inside the ±LETTER_FADE window
+  // around the edge the two drawings share, gated to that window so MapLibre hides them
+  // outside it without another show(). (The live layers' own gates are all 0/24 — mapStyle
+  // widens them so the worker prepares buckets either side of this gate — so the window is
+  // computed from the drawings, not captured from the layers.)
+  function show(drawing, zoom = lastZoom) {
     active = drawing;
     hidden = new Set();
+    const index = DRAWINGS.indexOf(drawing);
     for (const [id, group] of layers) {
+      const other = DRAWINGS.findIndex((d) => d.id === id);
       const visible = id === active.id;
+      const boundary = Math.abs(other - index) === 1 ? DRAWINGS[Math.max(other, index)].zoom : null;
       for (const layer of group) {
-        layer.minzoom = visible ? 0 : 24;
-        if (!visible) hidden.add(layer.id);
+        const fading = !visible && boundary !== null && zoom !== null && fadesAtEdge(layer.id)
+          && zoom >= boundary - LETTER_FADE && zoom < boundary + LETTER_FADE;
+        // A layer's own first zoom also holds back a neighbour's crossfade of it (#578): the
+        // hall name must not fade in from 12.5 just because the drawing above is fading.
+        const first = from.get(baseId(layer.id)) ?? 0;
+        if (visible) { layer.minzoom = first; layer.maxzoom = 24; }
+        else if (fading && Math.max(boundary - LETTER_FADE, first) < boundary + LETTER_FADE) {
+          layer.minzoom = Math.max(boundary - LETTER_FADE, first); layer.maxzoom = boundary + LETTER_FADE;
+        }
+        else { layer.minzoom = 24; layer.maxzoom = 24; hidden.add(layer.id); }
       }
     }
   }
@@ -73,6 +102,8 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       if (drawing === undefined) continue;
       const layer = map.getLayer(spec.id);
       if (!layer) continue;
+      const first = Number(spec.metadata?.['rtd:from']);
+      if (Number.isFinite(first) && first > 0) from.set(baseId(spec.id), first);
       if (!layers.has(drawing)) layers.set(drawing, []);
       const group = layers.get(drawing);
       if (group.includes(layer)) continue;
@@ -120,8 +151,20 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     // the staged sources before tile selection, then choose the drawing
     // before the same frame's symbol placement and paint.
     style._updateSources = (camera, coordinates) => {
+      lastZoom = camera.zoom;
       const target = drawingAt(camera.zoom);
       const needed = new Set([active, target]);
+      // Inside a drawing edge's fade window (#331) the neighbouring drawing's fading layers
+      // show beside the active drawing's, so its tiles must load too, on both sides of the edge.
+      const atEdge = DRAWINGS.some((d) => Math.abs(camera.zoom - d.zoom) < LETTER_FADE
+        && (needed.has(d) || needed.has(DRAWINGS[DRAWINGS.indexOf(d) - 1])));
+      if (atEdge) {
+        for (const d of DRAWINGS) if (Math.abs(camera.zoom - d.zoom) < LETTER_FADE) {
+          needed.add(d);
+          const prev = DRAWINGS[DRAWINGS.indexOf(d) - 1];
+          if (prev) needed.add(prev);
+        }
+      }
       // The district's names can leave the viewport on a fast cold zoom.
       // Its first local drawing is required fallback coverage, not speculation.
       if (active.whole) needed.add(DRAWINGS[1]);
@@ -137,16 +180,38 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         managers[`sheet-${id}`].used = used;
         managers[`routes-${id}`].used = used && routes;
       }
+      // Unhide the neighbour's fading layers before MapLibre updates its tile managers:
+      // it marks a manager used only when a layer of its drawing is visible at this zoom,
+      // so unhiding afterwards (the dump at z10.75: sheet-1.5 unused, nothing rendered)
+      // leaves the incoming drawing's tiles unloaded for the whole window.
+      if (atEdge) show(target, camera.zoom);
       updateSources(camera, coordinates);
+      debugState = { atEdge, active: active.id, target: target.id, zoom: camera.zoom, needed: [...needed].map((d) => d.id) };
 
       const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
         coversViewport(managers[`sheet-${id}`]) && (!routes || coversViewport(managers[`routes-${id}`]));
-      if (target === active && covered(active)) return;
-      const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom);
+      if (target === active && covered(active)) {
+        // No switch to make, but entering the fade window must unhide the neighbour's
+        // fading layers (and leaving it must hide them again); their own gates then
+        // track the exact zoom. Outside the window this is a no-op re-gate.
+        if (atEdge) show(active, camera.zoom);
+        return;
+      }
+      // The target's band is the default ceiling so a warmed drawing far ahead can never
+      // become active. Inside a fade window the neighbour is legitimately on screen too:
+      // when the target's own tiles are missing, the neighbour (already requested and
+      // gated in by show()) is the best thing to paint, so let the adjacent drawing
+      // through the ceiling there (dump at z10.75: needed [1, 1.5], best null, nothing
+      // shown although 1.5 was ready).
+      const targetIndex = DRAWINGS.indexOf(target);
+      const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom
+        || (atEdge && Math.abs(DRAWINGS.indexOf(drawing) - targetIndex) === 1));
       const best = eligible.sort((a, b) => b.zoom - a.zoom).find(covered);
-      if (best && (best === target || best.zoom > active.zoom || !covered(active))) show(best);
+      debugState.best = best?.id ?? null;
+      if (best && (best === target || best.zoom > active.zoom || !covered(active))) show(best, camera.zoom);
+      debugState.activeAfter = active.id;
     };
   });
 
-  return { active: () => active, attachLayers };
+  return { active: () => active, attachLayers, debug: () => debugState };
 }

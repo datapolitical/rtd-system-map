@@ -1,0 +1,43 @@
+{
+  "zoom": 16,
+  "ends": [
+    {
+      "name": "Colfax Station",
+      "at": [
+        -104.82308998703957,
+        39.74006597505047
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "end": "Colfax Station",
+      "endAt": [
+        -104.82308998703957,
+        39.74006597505047
+      ],
+      "stationText": "Colfax",
+      "stationAt": [
+        -104.82694566249847,
+        39.74046661292388
+      ],
+      "edge": null,
+      "distPx": 363
+    },
+    {
+      "end": "Colfax Station",
+      "endAt": [
+        -104.82308998703957,
+        39.74006597505047
+      ],
+      "stationText": "Colfax",
+      "stationAt": [
+        -104.82694566249847,
+        39.74046661292388
+      ],
+      "edge": null,
+      "distPx": 363
+    }
+  ],
+  "stationCount": 3
+}

@@ -21,8 +21,8 @@
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { textWidth } from '../glyphs.mjs';
-import { SIZES, toPx } from './sheets.mjs';
-import { PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT, sample } from '../../public/js/sheets/style.js';
+import { SIZES, metresPerPixel, toPx } from './sheets.mjs';
+import { PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT, placeClassesAt, sample } from '../../public/js/sheets/style.js';
 
 // The classes the page letters from the first sheet that draws neighbourhoods
 // inward, most important first. This is style.js's `classes` at `place-<n>`
@@ -348,15 +348,44 @@ for (let i = 0; i < 16; i++) {
   bearings.push([Math.cos(a), Math.sin(a)]);
 }
 
-const sortKey = (r) => `${String(PLACE_CLASSES.indexOf(r.cls)).padStart(2, '0')}|${String(r.rank).padStart(3, '0')}|${r.name}|${r.at.join(',')}`;
+const sortKey = (r) => `${String(ALL_PLACE_CLASSES.indexOf(r.cls)).padStart(2, '0')}|${String(r.rank).padStart(3, '0')}|${r.name}|${r.at.join(',')}`;
+
+// MOVE_BY was tuned on the zoom-14 drawing (stage 1). At a name's closest
+// lettered drawing a move is the most pixels it will ever be; on the wider
+// drawings the same ground move is fewer pixels. Scale the furthest step so
+// the pixel reach stays MOVE_BY's reach at zoom 14: the original metre steps
+// go first (so a close drawing and every existing placement are unchanged),
+// then one-pixel-scaled steps up to that reach, least move first.
+const MOVE_REF_ZOOM = 14;
+function scaledMoves(name, range, moves) {
+  if (!range.length) return moves;
+  const lat = name.at[1];
+  const here = metresPerPixel(lat, range.at(-1).zoom);
+  const ref = metresPerPixel(lat, MOVE_REF_ZOOM);
+  const furthest = moves.at(-1);
+  const maxMetres = furthest * (here / ref);
+  if (!(maxMetres > furthest)) return moves;
+  const out = [...moves];
+  for (let px = Math.floor(furthest / here) + 1; px * here <= maxMetres; px++) out.push(px * here);
+  return out;
+}
+
+// The classes a frame letters. A frame from a drawing carries them (#235);
+// a test frame without them letters every class, as placement did before.
+const classesOf = (frame) => frame.classes ?? ALL_PLACE_CLASSES;
+const letters = (frame, cls) => classesOf(frame).includes(cls);
+
 
 /**
- * Places `names` against the room in `frames` (`[{ zoom, size, room }]`), each
- * drawing from the name's `from` zoom inward, at one ground position for its
- * whole life. A name takes its own point when it can, then the least move in
- * MOVE_BY that clears every drawing. A name with no room anywhere does not
- * show at all: showing at a wider zoom and not at a closer one breaks the
- * rule that zooming in only adds.
+ * Places `names` against the room in `frames` (`[{ zoom, size, room, classes }]`), each
+ * name on the drawings from its `from` zoom inward that letter its class (a city and a
+ * neighbourhood are never lettered on the same drawing, style.js `placeClassesAt`), at
+ * one ground position for its whole life. A name takes its own point when it can, then
+ * the least move in MOVE_BY that clears every drawing; on the wider drawings that
+ * reach is scaled with metresPerPixel at the name's closest lettered drawing so it
+ * can move enough pixels there (scaledMoves). A name with no room anywhere does not
+ * show at all: showing at a wider zoom and not at a closer one breaks the rule that
+ * zooming in only adds.
  *
  * Returns `{ names, dropped }`: the placed names carry `at` (their ground
  * point), `moved` (metres) and `to` (the closest drawing's zoom).
@@ -367,10 +396,16 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
   const placed = [];
   const dropped = [];
   for (const name of [...names].sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1))) {
-    const range = ordered.filter((f) => f.zoom >= name.from);
+    const range = ordered.filter((f) => f.zoom >= name.from && letters(f, name.cls));
     const text = name.name.toUpperCase();
+    // The default MOVE_BY is in metres calibrated on the zoom-14 drawing. A
+    // name lettered on wider drawings keeps the same pixel reach there by
+    // scaling its furthest move with metresPerPixel at its closest drawing
+    // (where one ground move shows as the most pixels). A caller's own moves
+    // list is used exactly as given.
+    const steps = moves === MOVE_BY ? scaledMoves(name, range, moves) : moves;
     let found = null;
-    for (const metres of moves) {
+    for (const metres of steps) {
       for (const bearing of metres === 0 ? [[0, 0]] : bearings.slice(1)) {
         const at = metres === 0 ? name.at : movedTo(name.at, bearing, metres);
         const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, sizeForName(name, f.size))));
@@ -407,25 +442,32 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
 
 /**
  * What is wrong with a plan, as a list of messages. It reads the plan alone:
- * ids are unique, no two names at a zoom overlap, and no name goes while the
- * map zooms in. The build must fail on a non-empty list (the proposal's plan
- * check, #234).
+ * ids are unique, each name is lettered on some drawing and holds to the closest
+ * drawing that letters its class, and no two names at a zoom overlap. The build
+ * must fail on a non-empty list (the proposal's plan check, #234).
  */
 export function checkPlan(plan) {
   const problems = [];
   const seen = new Set();
-  const deepest = Math.max(...plan.frames.map((f) => f.zoom));
   for (const n of plan.names) {
     if (seen.has(n.id)) problems.push(`${n.id}: id used twice`);
     seen.add(n.id);
     if (n.side !== undefined && !PLACE_SIDES.includes(n.side)) problems.push(`${n.id}: side ${n.side} is not a place side`);
     if (n.from > n.to) problems.push(`${n.id}: from ${n.from} is closer than to ${n.to}`);
-    if (n.to < deepest) problems.push(`${n.id}: goes at ${n.to} while the map zooms on to ${deepest}`);
+    // A name lives only where its class is lettered (#235): a city need not hold
+    // room on the neighbourhood drawings it never shows on, and a neighbourhood
+    // is not checked at the wide zooms it arrives after.
+    const mine = plan.frames.filter((f) => !n.cls || letters(f, n.cls));
+    if (!mine.length) problems.push(`${n.id}: ${n.cls} is lettered on no drawing`);
+    else {
+      const deepest = Math.max(...mine.map((f) => f.zoom));
+      if (n.to < deepest) problems.push(n.cls ? `${n.id}: goes at ${n.to} while ${n.cls} is lettered on to ${deepest}` : `${n.id}: goes at ${n.to} while the map zooms on to ${deepest}`);
+    }
   }
   for (const f of plan.frames) {
     const room = new Room();
     for (const n of plan.names) {
-      if (n.from > f.zoom || n.to < f.zoom) continue;
+      if ((n.cls && !letters(f, n.cls)) || n.from > f.zoom || n.to < f.zoom) continue;
       const box = sideBox(n.text, n.at, f.zoom, sizeForName(n, f.size), n.side ?? 'center');
       if (room.hits(box)) problems.push(`${n.id}: overlaps another name at ${f.zoom}`);
       room.add(box);
@@ -439,7 +481,7 @@ export function planOf({ names, frames, source }) {
   return {
     kind: 'basenames',
     source,
-    frames: frames.map((f) => ({ zoom: f.zoom, size: f.size })),
+    frames: frames.map((f) => ({ zoom: f.zoom, size: f.size, ...(f.classes ? { classes: f.classes } : {}) })),
     names: names.map((n) => ({
       id: n.id,
       kind: n.cls === 'city' ? 'city' : n.cls === 'town' ? 'town' : n.cls === 'suburb' ? 'district' : 'neighbourhood',
@@ -476,5 +518,5 @@ export function intermediateFrames(plan, drawings, sheetZooms) {
   return drawings
     .filter((d) => !framed.has(d.zoom))
     .sort((a, b) => a.zoom - b.zoom)
-    .map((d) => ({ zoom: d.zoom, size: placeSize(d), room: roomOfPlan(plan, d.zoom) }));
+    .map((d) => ({ zoom: d.zoom, size: placeSize(d), classes: placeClassesAt(d.id, true), room: roomOfPlan(plan, d.zoom) }));
 }

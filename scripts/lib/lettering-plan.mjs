@@ -900,7 +900,12 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
   // at each zoom, take a minimum-cost matching of the most pairs within 300 px.
   const repeated = new Set(['line-letter', 'route-list', 'street-name']);
   const nextZoom = new Map(freshPlan.drawings.slice(1).map((d, i) => [freshPlan.drawings[i].zoom, d.zoom]));
-  const hasChild = new Set(out.filter((c) => c.parent).map((c) => c.parent));
+  // A child on the next drawing already records this copy's continuation; a later
+  // interval (a copy that comes back after a gap) is not a handover for this end.
+  const endZoom = new Map(out.map((l) => [l.id, l.to]));
+  const hasNextChild = new Set(out
+    .filter((c) => c.parent && c.from === nextZoom.get(endZoom.get(c.parent)))
+    .map((c) => c.parent));
   const groups = new Map();
   const groupOf = (kind, key, zoom) => {
     const k = `${kind}\0${key}\0${zoom}`;
@@ -909,7 +914,7 @@ export function carryLettering(freshPlan, { streetNames = [] } = {}) {
     return g;
   };
   for (const l of out) {
-    if (!repeated.has(l.kind) || l.to === lastZoom || hasChild.has(l.id)) continue;
+    if (!repeated.has(l.kind) || l.to === lastZoom || hasNextChild.has(l.id)) continue;
     const zoom = nextZoom.get(l.to);
     if (zoom == null) continue;
     groupOf(l.kind, l.key, zoom).ends.push(l);
@@ -1011,9 +1016,13 @@ export function placeLabels(basenames) {
       };
     });
     if (!stops.length) return [];
+    // A place ends where its class band ends (#235): the closer drawings letter
+    // neighbourhoods, not cities and towns. That is a known end, not a fault.
+    const after = frames.find((f) => f.zoom > stops.at(-1).zoom);
+    const bandEnd = !!after?.classes && !after.classes.includes(n.cls);
     return [{
       id: n.id, kind: 'place-name', key: n.id, text: n.text, partOf: null,
-      from: stops[0].zoom, to: stops.at(-1).zoom, parent: null, stops,
+      from: stops[0].zoom, to: stops.at(-1).zoom, parent: null, bandEnd, stops,
     }];
   });
 }
@@ -1124,7 +1133,8 @@ export function carryFaults(plan) {
       if (now.length < was.length) faults.push({ kind: 'shorter', id: l.id, zoom: s.zoom, was, now });
     });
     const lost = l.kind === 'street-name' && l.loss?.reason && l.loss.zoom === zooms[zooms.indexOf(l.to) + 1];
-    if (l.to < last && !handedOver.has(l.id) && !lost) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
+    const bandEnd = l.kind === 'place-name' && l.bandEnd;
+    if (l.to < last && !handedOver.has(l.id) && !lost && !bandEnd) faults.push({ kind: 'gave-way', id: l.id, zoom: l.to });
   }
   return faults;
 }
