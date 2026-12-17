@@ -132,6 +132,7 @@ const results = { when: new Date().toISOString(), a: A_DIR, b: B_DIR, cpu: CPU, 
 const contexts = [];
 const stop = async (code) => { await browser.close().catch(() => {}); for (const s of servers) s.kill(); process.exit(code); };
 
+let failed = false;
 try {
   for (const theme of THEMES) {
     const mk = async (base) => {
@@ -156,11 +157,14 @@ try {
     }
     for (const ctx of [ctxA, ctxB]) await ctx.close();
   }
+} catch (e) {
+  failed = true;
+  console.error('AB FAILED', e);
 } finally {
   // summary and pixel comparison
   const summary = {};
   for (const theme of THEMES) {
-    const rs = results.runs.filter((r) => r.A.theme === theme);
+    const rs = results.runs.filter((r) => r.A && r.B && r.A.theme === theme);
     const winA = rs.map((r) => r.A.window), winB = rs.map((r) => r.B.window);
     const diffs = rs.map((r) => r.A.window - r.B.window);
     summary[theme] = {
@@ -175,7 +179,7 @@ try {
   // A/A noise floor: rep1 vs rep2 of the same arm, same theme.
   const aa = {};
   for (const theme of THEMES) {
-    const rs = results.runs.filter((r) => r.A.theme === theme);
+    const rs = results.runs.filter((r) => r.A && r.B && r.A.theme === theme);
     aa[theme] = {
       aWindows: rs.map((r) => r.A.window),
       bWindows: rs.map((r) => r.B.window),
@@ -185,7 +189,7 @@ try {
   const pixels = {};
   for (const theme of THEMES) {
     for (const at of ['load', 'idle']) {
-      const pairs = results.runs.filter((r) => r.A.theme === theme).map((r) => [path.join(SHOTS, `${r.A.shot}-${at}.png`), path.join(SHOTS, `${r.B.shot}-${at}.png`)]);
+      const pairs = results.runs.filter((r) => r.A && r.B && r.A.theme === theme).map((r) => [path.join(SHOTS, `${r.A.shot}-${at}.png`), path.join(SHOTS, `${r.B.shot}-${at}.png`)]);
       const ds = [];
       for (const [p, q] of pairs) ds.push(await diffPng(p, q));
       pixels[`${theme}-${at}`] = {
@@ -198,5 +202,5 @@ try {
   fs.writeFileSync(OUT, JSON.stringify(results, null, 1));
   console.log('SUMMARY', JSON.stringify(summary));
   console.log('PIXELS', JSON.stringify(pixels));
-  await stop(0);
+  await stop(failed ? 1 : 0);
 }
