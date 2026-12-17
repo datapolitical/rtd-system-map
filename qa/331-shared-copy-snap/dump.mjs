@@ -46,4 +46,5 @@ for (const kind of ['route-list', 'street-name']) {
   for (const e of out.kinds[kind].examples) console.log(`    ${e.id} ${JSON.stringify(e.text)} ${e.from}->${e.to}: ${e.moved.toFixed(1)}px${e.why ? ` (${e.why})` : ''}`);
 }
 await mkdir('qa/331-shared-copy-snap/captures', { recursive: true });
-await writeFile('qa/331-shared-copy-snap/captures/dump.json', JSON.stringify(out, null, 2));
+const outFile = process.argv[2] ?? 'qa/331-shared-copy-snap/captures/dump.json';
+await writeFile(outFile, JSON.stringify(out, null, 2));
