@@ -1,0 +1,22 @@
+{
+  "activeDrawing": null,
+  "zoom": 16,
+  "metresPerPx": 1.8364088399464333,
+  "sources": {
+    "sheet-3.5": 9,
+    "sheet-4": 4
+  },
+  "stations": 13,
+  "renderedEnds": [],
+  "near": [],
+  "rows": [],
+  "elapsedMs": 3626,
+  "settled": true,
+  "verdict": {
+    "pass": true,
+    "expected": "Union end dropped",
+    "renderedEnds": [],
+    "endStillRendered": [],
+    "near": []
+  }
+}
