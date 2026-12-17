@@ -4,6 +4,12 @@
 with phone viewports in light and dark. Start `npm run dev` first and install
 Chromium with `npx playwright install chromium`.
 
+The server must be the wrangler dev server (`npm run dev`), not a plain static
+file server: the retired-Classic link check reads `public/_redirects`
+(`/classic -> / 302`), which only Cloudflare Pages (and wrangler's Pages dev)
+serves. A static server answers `/classic/` with 404 and that check fails for
+the server, not the map.
+
 The agent also inspects actual captures and fixes visual defects; passing
 scripts do not transfer routine QA to the user. See
 [verification ownership](../../docs/verification.md) for evidence and the
