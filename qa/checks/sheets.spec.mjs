@@ -39,13 +39,8 @@ test('a selected route survives theme changes and reload; Escape clears it', asy
 test.describe('bus selection on Alameda Avenue', () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('draws the selected street if the route tile fails and the composed line when it loads', async ({ sheetPage }) => {
+  test('draws the selected street when the route line is not drawn, and the composed line when it is', async ({ sheetPage }) => {
     const { page, goto } = sheetPage;
-    // Tiles are packed archives (#297): the page asks for /tiles/routes-2/<z>/<x>/<y>.pbf
-    // through a protocol handler, and the network request is a range read of the
-    // archive file, so the route must be on the archive, not the logical tile path.
-    const routeTiles = '**/tiles/routes-2-*.pmtiles';
-    await page.route(routeTiles, (request) => request.fulfill({ status: 503, body: 'Route tile unavailable' }));
     await goto('#12/39.73090/-104.98619');
     const alameda = await page.evaluate(() => {
       const { x, y } = window.sheetsMap.project([-104.98207, 39.71228]);
@@ -55,12 +50,22 @@ test.describe('bus selection on Alameda Avenue', () => {
     await expect(page.locator('#card button[data-route="3"]')).toHaveAttribute('aria-pressed', 'true');
     const features = (id) => page.evaluate((layer) => window.sheetsMap.queryRenderedFeatures({ layers: [layer] })
       .map(({ properties }) => properties.routes), id);
+    // "The route line is not drawn" is set directly, not by breaking a tile archive.
+    // A routes-2 archive outage makes the continuous-zoom handoff move the active
+    // drawing to sheet 1.5, which still has the route line, so busFallback never
+    // triggers (probed on job 1696): the outage tests the handoff, not this fallback.
+    // Hiding the picked line's layers leaves sheet 2 active with no line to show,
+    // the state the street fallback exists for (#288).
+    await page.evaluate(() => {
+      for (const l of window.sheetsMap.getStyle().layers) {
+        if (l.id.startsWith('pick-bus')) window.sheetsMap.setLayoutProperty(l.id, 'visibility', 'none');
+      }
+    });
     await expect.poll(() => features('pick-street-2')).toContain('3');
     expect(await features('pick-bus-2')).toEqual([]);
     await page.keyboard.press('Escape');
     await expect.poll(() => features('pick-street-2')).toEqual([]);
 
-    await page.unroute(routeTiles);
     await goto('#12/39.73090/-104.98619/bus/3');
     await page.reload({ waitUntil: 'domcontentloaded' });
     await sheetPage.settled();
