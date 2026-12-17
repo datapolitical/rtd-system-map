@@ -78,7 +78,7 @@ async function runTheme(browser, theme) {
   });
   const captures = [];
   for (const zoom of ZOOMS) {
-    await page.evaluate(({ center, zoom }) => window.sheetsMap.jumpTo({ center, zoom }), { center: opening.center, zoom });
+    await page.evaluate(({ center, zoom }) => { window.sheetsMap.jumpTo({ center, zoom }); }, { center: opening.center, zoom });
     await waitHeld(page);
     await settled(page);
     await page.waitForTimeout(1200);
