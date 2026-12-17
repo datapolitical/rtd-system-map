@@ -237,7 +237,11 @@ function mapStyle(t, only = null) {
   }
   // Land cover uses the continuous base source. Each drawing's roads and
   // labels also read the ground tiles, at a stable zoom for that drawing.
-  for (const { id } of DRAWINGS) style.sources[`ground-${id}`] = { ...style.sources.ground };
+  // Load speed: only the drawings installed now (the opening view's) get their
+  // sources; the rest are added with their layers after the first sheet is drawn
+  // (addOtherSheets), so the opening visit pays for what it draws.
+  const installed = only ?? DRAWINGS.map(({ id }) => id);
+  for (const { id } of DRAWINGS) if (installed.includes(id)) style.sources[`ground-${id}`] = { ...style.sources.ground };
   for (const layer of style.layers) {
     const id = drawingId(layer);
     if (id === undefined) continue;
@@ -245,15 +249,23 @@ function mapStyle(t, only = null) {
     Object.assign(layer, { minzoom: 0, maxzoom: 24 });
     if (layer.source === 'ground') layer.source = `ground-${id}`;
   }
+  if (only) for (const key of Object.keys(style.sources)) {
+    const m = /^(?:sheet|routes|ground)-([\d.]+)$/.exec(key);
+    if (m && !installed.includes(Number(m[1]))) delete style.sources[key];
+  }
   for (const source of Object.values(style.sources)) if (source.tiles) source.tiles = source.tiles.map((u) => `early://${u}`);
   return { ...style, glyphs: `early://${style.glyphs}` };
 }
 // Install the remaining drawing bands after MapLibre has drawn the opening view.
 // test/pages.test.mjs validates the style with MapLibre's style spec.
 function addOtherSheets() {
-  const all = mapStyle(theme()).layers;
-  installDrawingLayers(map, all);
-  handoff.attachLayers(all);
+  const full = mapStyle(theme());
+  // The sources the opening style left out (mapStyle, "installed") join the map
+  // now, before their layers; handoff.attachManagers wraps their tile managers.
+  for (const [id, spec] of Object.entries(full.sources)) if (!map.getSource(id)) map.addSource(id, spec);
+  handoff.attachManagers();
+  installDrawingLayers(map, full.layers);
+  handoff.attachLayers(full.layers);
   // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
   // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
   // in replaces them with the wide-band copies the button path gets. No-op until Live's route
@@ -2201,13 +2213,15 @@ function discImage(id) {
   for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
     const px = Math.abs(x + 0.5 - side / 2), py = Math.abs(y + 0.5 - side / 2);
     let d;
-    if (!square) d = Math.hypot(px, py);
+    if (!square) d = Math.sqrt(px * px + py * py);
     else {
       const qx = px - (r - corner), qy = py - (r - corner);
-      d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) + (r - corner);
+      const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+      d = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(qx, qy), 0) + (r - corner);
     }
     const i = (y * side + x) * 4;
-    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (r - d) * 16))], i);
+    data[i] = data[i + 1] = data[i + 2] = 255;
+    data[i + 3] = Math.max(0, Math.min(255, 192 + (r - d) * 16));
   }
   return { width: side, height: side, data };
 }
@@ -2218,16 +2232,22 @@ function arrowImage(id) {
   const [len, head, half, pad] = [24, 9, 1.8, 6];
   const [w, h] = [len + 2 * pad, 2 * head + 2 * pad];
   const [x0, x1, y] = [pad, pad + len, h / 2];
-  const segs = [[[x0, y], [x1, y]], [[x1, y], [x1 - head, y - head]], [[x1, y], [x1 - head, y + head]]];
-  const toSeg = (px, py, [[ax, ay], [bx, by]]) => {
-    const [dx, dy] = [bx - ax, by - ay];
-    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
-    return Math.hypot(ax + t * dx - px, ay + t * dy - py);
-  };
+  const segs = [[[x0, y], [x1, y]], [[x1, y], [x1 - head, y - head]], [[x1, y], [x1 - head, y + head]]]
+    .map(([[ax, ay], [bx, by]]) => ({ ax, ay, dx: bx - ax, dy: by - ay, len2: (bx - ax) ** 2 + (by - ay) ** 2 }));
   const data = new Uint8ClampedArray(w * h * 4);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const d = Math.min(...segs.map((sg) => toSeg(i + 0.5, j + 0.5, sg))) - half;
-    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 - d * 16))], (j * w + i) * 4);
+    const px = i + 0.5, py = j + 0.5;
+    let d = Infinity;
+    for (const { ax, ay, dx, dy, len2 } of segs) {
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+      const ex = ax + t * dx - px, ey = ay + t * dy - py;
+      const dd = ex * ex + ey * ey;
+      if (dd < d) d = dd;
+    }
+    d = Math.sqrt(d) - half;
+    const at = (j * w + i) * 4;
+    data[at] = data[at + 1] = data[at + 2] = 255;
+    data[at + 3] = Math.max(0, Math.min(255, 192 - d * 16));
   }
   return { width: w, height: h, data };
 }
@@ -2242,8 +2262,10 @@ function stationImage(id) {
   const data = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const dx = Math.max(0, Math.abs(x + 0.5 - width / 2) - span / 2);
-    const d = Math.hypot(dx, y + 0.5 - height / 2);
-    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (radius - d) * 16))], (y * width + x) * 4);
+    const d = Math.sqrt(dx * dx + (y + 0.5 - height / 2) ** 2);
+    const at = (y * width + x) * 4;
+    data[at] = data[at + 1] = data[at + 2] = 255;
+    data[at + 3] = Math.max(0, Math.min(255, 192 + (radius - d) * 16));
   }
   return { width, height, data };
 }

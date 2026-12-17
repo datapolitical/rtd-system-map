@@ -46,7 +46,7 @@ function warm(needed, target, active, moving) {
 const canCover = (drawing, zoom) => drawing.whole || zoom >= drawing.zoom - 1.75;
 
 function coversViewport(manager) {
-  if (!manager.used) return false;
+  if (!manager || !manager.used) return false;
   // MapLibre can hold tiles for symbol fade after they leave the viewport.
   const tiles = manager.getIds().map((id) => manager.getTileByID(id)).filter((tile) => !tile.holdingForSymbolFade());
   return tiles.length > 0 && tiles.every((tile) => tile.hasData());
@@ -116,13 +116,17 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     show(active);
   }
 
-  map.on('style.load', () => {
-    const style = map.style;
-    const updateSources = style._updateSources.bind(style);
-    const managers = style.tileManagers;
+  // Wrap each drawing's tile managers once. The opening style installs only its own
+  // drawing's sources; the rest arrive after the first sheet is drawn (main.js,
+  // addOtherSheets) and are wrapped there by calling this again.
+  const wrapped = new WeakSet();
+  function wrapManagers() {
+    const managers = map.style.tileManagers;
     for (const drawing of DRAWINGS) {
       for (const set of ['ground', 'sheet', 'routes']) {
         const manager = managers[`${set}-${drawing.id}`];
+        if (!manager || wrapped.has(manager)) continue;
+        wrapped.add(manager);
         const update = manager.update.bind(manager);
         manager.update = (camera, ...args) => {
           if (!manager.used) return update(camera, ...args);
@@ -134,6 +138,13 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         };
       }
     }
+  }
+
+  map.on('style.load', () => {
+    const style = map.style;
+    const updateSources = style._updateSources.bind(style);
+    const managers = style.tileManagers;
+    wrapManagers();
     layers = new Map();
     attachLayers(map.getStyle().layers);
     // Buckets for staged layers coexist in the feature index. Apply the same
@@ -176,9 +187,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       for (const drawing of DRAWINGS) {
         const { id } = drawing;
         const used = needed.has(drawing) && layers.has(id) && canCover(drawing, camera.zoom);
-        managers[`ground-${id}`].used = used;
-        managers[`sheet-${id}`].used = used;
-        managers[`routes-${id}`].used = used && routes;
+        const ground = managers[`ground-${id}`], sheet = managers[`sheet-${id}`], routeSet = managers[`routes-${id}`];
+        if (ground) ground.used = used;
+        if (sheet) sheet.used = used;
+        if (routeSet) routeSet.used = used && routes;
       }
       // Unhide the neighbour's fading layers before MapLibre updates its tile managers:
       // it marks a manager used only when a layer of its drawing is visible at this zoom,
@@ -213,5 +225,5 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     };
   });
 
-  return { active: () => active, attachLayers, debug: () => debugState };
+  return { active: () => active, attachLayers, attachManagers: wrapManagers, debug: () => debugState };
 }
