@@ -162,8 +162,9 @@ export function tileCoordsFor([lon, lat], z, extent, tx, ty) {
  * features: each matched place gains `side` and its planned centre
  * (`place_lon`/`place_lat`, 6dp as the plan writes them). Joining is by
  * name+point: class and uppercased text must match, and the nearest plan
- * entry to the feature's own point wins (a plan centre may have moved, up
- * to MOVE_BY metres, from the tile's point). Geometry is never touched and
+ * entry to the feature's own point wins (a plan centre may have moved by the
+ * plan's move reach, MOVE_BY metres scaled on the wider drawings, from the
+ * tile's point). Geometry is never touched and
  * unmatched features and other layers pass through unchanged. For a moved
  * centre the feature geometry is emitted at the planned point
  * (`place_lon`/`place_lat`, with `place_moved` set) — the planned point emit
