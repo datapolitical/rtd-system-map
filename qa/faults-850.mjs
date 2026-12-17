@@ -51,7 +51,7 @@ try {
         }, null, { timeout: 120000 });
         await page.waitForTimeout(2500);
 
-        const info = await page.evaluate(async (p, gtfsArg) => {
+        const info = await page.evaluate(async ({ p, gtfs: gtfsArg }) => {
           const DEG = Math.PI / 180;
           const m = window.sheetsMap;
           const c = m.getCenter();
@@ -219,7 +219,7 @@ try {
             offPx: offSamples.length * 2,
             offRuns,
           };
-        }, p, gtfs);
+        }, { p, gtfs });
 
         if (!(info.transitFeats > 0)) throw new Error(`transitFeats=${info.transitFeats} not >0`);
         if (Math.abs(info.zoom - p.zoom) > 0.05) throw new Error(`camera zoom ${info.zoom} != ${p.zoom}`);
