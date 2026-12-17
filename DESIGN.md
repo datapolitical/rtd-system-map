@@ -2667,14 +2667,17 @@ leaves the envelope, the build draws the route's own source there, following
 it only where one source path fits locally (source pieces are not joined
 across unrelated parts), and keeps the street drawing everywhere else. Runs
 and source links are emitted as separate touching pieces so a spliced line
-cannot cross itself, and a short tip at an end of a path joins its neighbor
-so it is not a stub. Where the source has no line near a stretch, the street
-drawing stands and the stretch is counted in the build's report
-(`sourceGap`), because RTD's guide has gaps and a route's shape can stop
-short of a stop or loop past it. A secondary street part wholly off the
-source is dropped; a route wholly off its source draws its source paths,
-simplified by at most a quarter pixel, with duplicate paths removed. Any
-part left apart is tied along the route's own source. A narrow out-and-back
+cannot cross itself. A source link is taken only where its whole length
+stays by that source. Where the source has no line near a stretch and the
+route's stops are known, the street drawing stands and the stretch is
+counted in the build's report (`sourceGap`), because RTD's guide has gaps
+and a route's shape can stop short of a stop or loop past it; without stop
+data the stretch is left out and the line breaks. With stop data, a short
+tip at an end of a path also joins its neighbor so it is not a stub, and any
+part left apart is tied along the route's own source. A secondary street
+part wholly off the source is dropped; a route wholly off its source draws
+its source paths, simplified by at most a quarter pixel, with duplicate
+paths removed. A narrow out-and-back
 retrace in the result is cut: it runs along ground the line already covers
 and names no place the line does not reach, while a loop that encloses
 ground stays. This applies to every route from the data. Visual review

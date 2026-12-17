@@ -14,10 +14,12 @@
 //   `maxDrift` of the guide and the guide is drawn wherever the street leaves it, following only
 //   the route's own guide where it locally fits (never hopping between unrelated guide pieces).
 //   The runs and guide links are emitted as separate touching pieces so a spliced path cannot
-//   cross itself. A stretch with no guide near it keeps the street and is counted (`sourceGap`),
-//   since RTD's guide has gaps and a stop is a fact; a part wholly off its guide is dropped,
-//   and a route wholly off its guide draws its source paths (duplicate paths removed). Parts
-//   left apart are tied along the route's own guide;
+//   cross itself, and a link is taken only where its whole length stays by its guide. A stretch
+//   with no guide near it keeps the street, counted (`sourceGap`), when the route's `stops` are
+//   known (RTD's guide has gaps); without them it is left out. A part wholly off its guide is
+//   dropped, and a route wholly off its guide draws its source paths (duplicate paths removed).
+//   With stops known, short tips join their neighbor and parts left apart are tied along the
+//   route's own guide;
 // - narrow out-and-back retraces are cut (`unretraced`), while a loop that encloses ground
 //   stays.
 //
@@ -370,9 +372,10 @@ export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, 
             const [a, b] = [pts[Math.max(i - 1, 0)], pts[Math.min(j + 1, pts.length - 1)]];
             const link = guided(guide, a, b, maxDrift);
             if (link) pushPiece(link);
-            else {
-              // No guide locally: the street stands (a gap in RTD's guide, or
-              // the street running on past it near a stop) and is counted.
+            else if (stops.length) {
+              // The caller knows the route's stops, so a missing source line is
+              // a gap in RTD's guide, not evidence the street is wrong: keep the
+              // street and count it.
               pushPiece(pts.slice(i, j + 1));
               report.sourceGap = (report.sourceGap ?? 0) + 1;
             }
@@ -381,8 +384,9 @@ export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, 
         }
         // A short tip at either end of this kept path shares its end with the
         // next piece along it; join them so the tip is not a stub.
-        if (queue.length > 1 && length(queue[0]) < stub) queue.splice(0, 2, [...queue[0], ...queue[1].slice(1)]);
-        if (queue.length > 1 && length(queue.at(-1)) < stub) { const a = queue.at(-2), b = queue.at(-1); queue.splice(-2, 2, [...a, ...b.slice(1)]); }
+
+        if (stops.length && queue.length > 1 && length(queue[0]) < stub) queue.splice(0, 2, [...queue[0], ...queue[1].slice(1)]);
+        if (stops.length && queue.length > 1 && length(queue.at(-1)) < stub) { const a = queue.at(-2), b = queue.at(-1); queue.splice(-2, 2, [...a, ...b.slice(1)]); }
         for (const piece of queue) {
           const one = simplify(unretraced(piece), 0.15);
           if (one.length > 1 && length(one) > 1e-6) paths.push(one);
@@ -392,7 +396,7 @@ export function routeLine(pieces, { snap = 2, stub = 6, apart = 4, bridge = 10, 
       // guide, emitted as its own piece (its ends meet the parts it joins), so
       // the picked line stays one stroke without splicing the source into the
       // middle of a street path.
-      for (let again = true; again; ) {
+      for (let again = stops.length > 0; again; ) {
         again = false;
         const group = paths.map((_, i) => i);
         const root = (i) => (group[i] === i ? i : (group[i] = root(group[i])));
@@ -433,6 +437,10 @@ function guided(guide, a, b, reach) {
     let run = 0;
     for (let i = 1; i < g.length; i++) { run += dist(g[i - 1], g[i]); if (run > lo && run < hi) mid.push(g[i]); }
     const path = ha.along <= hb.along ? [a, ...mid, b] : [a, ...mid.reverse(), b];
+    // The ends are set on a and b, within `reach` of the guide, but a straight
+    // piece between two guide points can cut a corner off it; take the link
+    // only where its whole length stays by the guide.
+    if (resample(path, reach).some((p) => nearest(g, p).d > reach + 0.5)) continue;
     return path;
   }
   return null;

@@ -90,17 +90,15 @@ test('a terminal loop in the source does not curl the picked line; its street en
   assert.ok(all.every((p) => Math.hypot(p[0] - 110, p[1] - 10) > 3), 'the source loop is not drawn');
 });
 
-test('a street stretch with no source near it keeps the street and is counted', () => {
-  // RTD's guide has gaps; the street is right there, so it stands and the
-  // stretch is counted rather than breaking the line.
+test('a street stretch with no source near it is kept when the route stops are known and counted, else left out', () => {
   const guide = [[[0, 0], [10, 0]]];
   const pieces = [[[0, 0], [10, 0], [100, 0]]];
   const at = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2, stops: [[100, 0]], stopReach: 5 });
   assert.equal(at.sourceGap, 1);
   assert.ok(at.paths.flat().some((p) => Math.hypot(p[0] - 100, p[1]) < 0.01), 'the street to the stop is drawn');
   const cut = routeLine(pieces, { snap: 2, stub: 6, apart: 4, bridge: 10, sigma: 0, guide, maxDrift: 2 });
-  assert.equal(cut.sourceGap, 1);
-  assert.ok(cut.paths.flat().some((p) => Math.hypot(p[0] - 100, p[1]) < 0.01), 'the unsourced street is kept and counted');
+  assert.equal(cut.sourceGap, undefined);
+  assert.ok(cut.paths.flat().every((p) => p[0] <= 11.01), 'with no stop data, the unsourced stretch is left out');
 });
 
 test('a secondary street part wholly off the source is dropped, not redrawn from a distant guide', () => {
