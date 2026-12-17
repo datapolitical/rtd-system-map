@@ -301,6 +301,24 @@ test('a repeated label that loses its copy hands over to the same label on the n
   assert.equal(carryFaults(plan).length, 0);
 });
 
+test('a returning interval does not hide a repeated label\'s handover on the next drawing', () => {
+  const letter = (x, zoom) => point({ kind: 'letter', route: 'A', color: '#f00', ink: '#000' }, at(x, 0, zoom));
+  const plan = letteringPlan([
+    drawing(2, 12, [letter(0, 12), letter(500, 12)]),
+    drawing(3, 14, [name(9, '9.0', 'Depot', [0, 0]), letter(0, 14), letter(200, 14), letter(500, 14)]),
+    drawing(4, 16, [name(9, '9.0', 'Depot', [300, 0]), letter(0, 16), letter(500, 16)]),
+  ], { carry: true });
+  const letters = plan.labels.filter((l) => l.kind === 'line-letter');
+  const old = letters.find((l) => l.stops[0].zoom === 12 && l.to === 12);
+  assert.ok(old, 'the copy at the reported place ends when the station name takes its room');
+  assert.ok(letters.some((l) => l.parent === old.id && l.from === 16), 'the copy comes back at 16 as a later interval');
+  const next = letters.find((l) => l.parent === old.id && l.from === 14);
+  assert.ok(next, 'the nearer copy on the next drawing still takes the handover');
+  assert.match(next.stops[0].why, /another copy.*continues at zoom 14/);
+  assert.match(old.why, /^handover: another copy/);
+  assert.equal(carryFaults(plan).length, 0);
+});
+
 test('repeat copies are matched together, so the first ending copy cannot steal the only reachable successor', () => {
   // Distances at zoom 14: A1-B1 150, A1-B2 290, A2-B1 250, A2-B2 690 (out of reach).
   // Greedy in label order gives A1 its nearest, B1, and leaves A2 with no successor
