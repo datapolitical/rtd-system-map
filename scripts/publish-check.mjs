@@ -36,6 +36,7 @@ const sheets = await json('sheets.json');
 await json('directory.json');
 await json('live-groups.json');
 await json('route-stops.geojson');
+await json('route-ends.json');
 // What a stop's or a station's card loads for its next departures (scripts/lib/departures.mjs).
 await json('departures/index.json');
 const drawn = {};

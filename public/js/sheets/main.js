@@ -2,7 +2,7 @@
 import * as maplibregl from '/vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom, latShift } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
-import { nearStationNames, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
+import { endMetresPerPx, nearStationNames, plannedEnds, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
@@ -558,55 +558,68 @@ let panelCode = null;
 const loadPanel = () => import('../panel/route.js').then((m) => { panelCode = m; });
 whenSettled(() => loadPanel().catch(() => {}));
 let timeWindows = {}; // the hours the build measured each frequency in (directory.json, windows)
-// The picked route's two ends, named on the map (#251). The names and points are RTD's,
-// from the route's directory entry; a later pick's answer replaces an earlier one.
+// The picked route's two ends, named on the map (#251). The build's lettering plan says which
+// ends each drawing names and on which side (#331, route-ends.json); the page only draws them,
+// and changes them when the drawing does. A later pick's answer replaces an earlier one.
 let endsRequest = 0;
+let endPlan = null;
+const readEndPlan = () => (endPlan ??= fetch(new URL('../../data/route-ends.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+let endsDrawn = null; // { p, drawing } the ends on screen were planned for
+function drawPlannedEnds(p, plan) {
+  const drawing = activeDrawing().id;
+  const planned = plannedEnds(plan, p, drawing);
+  if (!planned) return false;
+  map.getSource('route-ends')?.setData(planned);
+  endsDrawn = { p, plan, drawing };
+  return true;
+}
+// One comparison per zoom frame; the source changes only when the drawing hands over.
+map.on('zoom', () => {
+  if (endsDrawn && endsDrawn.p === picked && endsDrawn.drawing !== activeDrawing().id) drawPlannedEnds(endsDrawn.p, endsDrawn.plan);
+});
 function showRouteEnds(p) {
   const request = ++endsRequest;
-  const empty = routeEndFeatures(null);
-  map.getSource('route-ends')?.setData(empty);
+  endsDrawn = null;
+  map.getSource('route-ends')?.setData(routeEndFeatures(null));
   if (!p) return;
-  routeEntry(p).then((r) => {
-    if (request !== endsRequest || !r) return;
-    const ends = routeEndFeatures(r).features;
-    // A terminus a nearby station in the current drawing already names keeps that one
-    // name (#331): the end label would only repeat it a few pixels away. Nearness is
-    // checked on the source station names, because rendered-feature queries proved
-    // unreliable while the tiles are still arriving.
-    let attempts = 0;
-    let lastSignature = null;
-    let stable = 0;
-    const applyEnds = () => {
-      if (request !== endsRequest) return true;
-      let nearNames = [];
-      let stations = [];
-      try {
-        const source = `sheet-${activeDrawing().id}`;
-        // Only the edge tag excludes: a name this pick steps aside for still draws
-        // elsewhere, but an edge-tagged name is cut by the drawing's boundary.
-        const shown = (props) => String(props?.edge ?? '') === '';
-        stations = (map.getSource(source)
-          ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
-          : []).filter((f) => shown(f.properties ?? {}));
-        const metresPerPx = 156543.03 * Math.cos((ends[0]?.geometry.coordinates[1] ?? 39.75) * Math.PI / 180) / 2 ** map.getZoom();
-        nearNames = nearStationNames(ends, stations, (at) => { const q = map.project(at); return [q.x, q.y]; }, metresPerPx);
-      } catch { nearNames = []; }
-      const kept = withoutStationEnds(ends, nearNames);
-      map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: kept });
-      // Keep polling until the station set is stable across two polls (a tile can
-      // arrive late and add the near name) or every end has been dropped. The first
-      // pass usually runs before the sheet tiles carrying the names have loaded.
-      const signature = JSON.stringify([stations.length, nearNames.slice().sort()]);
-      if (signature === lastSignature) stable++; else { stable = 0; lastSignature = signature; }
-      return kept.length === 0 || (stations.length > 0 && stable >= 1);
-    };
-    const retry = () => {
-      if (request !== endsRequest) return;
-      if (!applyEnds() && attempts++ < 90) setTimeout(retry, 1000);
-    };
-    retry();
-    map.once('idle', retry);
-  }).catch(() => {});
+  readEndPlan().then((plan) => {
+    if (request !== endsRequest) return;
+    if (drawPlannedEnds(p, plan)) return;
+    routeEntry(p).then((r) => { if (request === endsRequest && r) checkedEnds(r, request); });
+  });
+}
+// A build whose plan has no entry for the route: name its ends from the directory, and drop
+// one a nearby station name in the current drawing already says (#331, #841).
+function checkedEnds(r, request) {
+  const ends = routeEndFeatures(r).features;
+  let attempts = 0;
+  let lastSignature = null;
+  let stable = 0;
+  const applyEnds = () => {
+    if (request !== endsRequest) return true;
+    let nearNames = [];
+    let stations = [];
+    try {
+      const source = `sheet-${activeDrawing().id}`;
+      const shown = (props) => String(props?.edge ?? '') === '';
+      stations = (map.getSource(source)
+        ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+        : []).filter((f) => shown(f.properties ?? {}));
+      const metresPerPx = endMetresPerPx(ends[0]?.geometry.coordinates[1] ?? 39.75, map.getZoom());
+      nearNames = nearStationNames(ends, stations, (at) => { const q = map.project(at); return [q.x, q.y]; }, metresPerPx);
+    } catch { nearNames = []; }
+    const kept = withoutStationEnds(ends, nearNames);
+    map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: kept });
+    const signature = JSON.stringify([stations.length, nearNames.slice().sort()]);
+    if (signature === lastSignature) stable++; else { stable = 0; lastSignature = signature; }
+    return kept.length === 0 || (stations.length > 0 && stable >= 1);
+  };
+  const retry = () => {
+    if (request !== endsRequest) return;
+    if (!applyEnds() && attempts++ < 90) setTimeout(retry, 1000);
+  };
+  retry();
+  map.once('idle', retry);
 }
 function setPick(p) {
   picked = p;

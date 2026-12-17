@@ -1,0 +1,273 @@
+{
+  "base": "http://127.0.0.1:8790",
+  "timeoutMs": 120000,
+  "nearMetres": 150,
+  "nearPx": 60,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "shots": [
+    {
+      "name": "route15-union-z16",
+      "pick": {
+        "mode": "bus",
+        "route": "15"
+      },
+      "zoom": 16,
+      "centre": [
+        -105.0006,
+        39.7534
+      ],
+      "expect": {
+        "kind": "dropped",
+        "end": "Union"
+      },
+      "theme": "light",
+      "file": "route15-union-z16-light.png",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+      "activeDrawing": null,
+      "sources": {
+        "sheet-3.5": 9,
+        "sheet-4": 4
+      },
+      "stations": 13,
+      "renderedEnds": [],
+      "near": [],
+      "elapsedMs": 3082,
+      "settled": true,
+      "verdict": {
+        "pass": true,
+        "expected": "Union end dropped",
+        "renderedEnds": [],
+        "endStillRendered": [],
+        "near": []
+      },
+      "errors": []
+    },
+    {
+      "name": "route15-otherend-z16",
+      "pick": {
+        "mode": "bus",
+        "route": "15"
+      },
+      "zoom": 16,
+      "centre": [
+        -104.8231,
+        39.7401
+      ],
+      "expect": {
+        "kind": "kept",
+        "end": "Colfax",
+        "station": "Colfax",
+        "distPx": 363
+      },
+      "theme": "light",
+      "file": "route15-otherend-z16-light.png",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+      "activeDrawing": null,
+      "sources": {
+        "sheet-3.5": 6,
+        "sheet-4": 3
+      },
+      "stations": 9,
+      "renderedEnds": [
+        "Colfax Station"
+      ],
+      "near": [],
+      "elapsedMs": 2615,
+      "settled": true,
+      "verdict": {
+        "pass": true,
+        "expected": "Colfax end kept, station Colfax about 363px",
+        "renderedEnds": [
+          "Colfax Station"
+        ],
+        "kept": true,
+        "nearestStation": {
+          "end": "Colfax Station",
+          "endAt": [
+            -104.82308998703957,
+            39.74006597505047
+          ],
+          "stationText": "Colfax",
+          "stationAt": [
+            -104.82694566249847,
+            39.74046661292388
+          ],
+          "src": "sheet-4",
+          "edge": null,
+          "distPx": 363
+        },
+        "pxOk": true
+      },
+      "errors": []
+    },
+    {
+      "name": "routeA-union-z16",
+      "pick": {
+        "mode": "rail",
+        "route": "A"
+      },
+      "zoom": 16,
+      "centre": [
+        -105.0006,
+        39.7534
+      ],
+      "expect": {
+        "kind": "dropped",
+        "end": "Union"
+      },
+      "theme": "light",
+      "file": "routeA-union-z16-light.png",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+      "activeDrawing": null,
+      "sources": {
+        "sheet-3.5": 9,
+        "sheet-4": 4
+      },
+      "stations": 13,
+      "renderedEnds": [],
+      "near": [],
+      "elapsedMs": 3775,
+      "settled": true,
+      "verdict": {
+        "pass": true,
+        "expected": "Union end dropped",
+        "renderedEnds": [],
+        "endStillRendered": [],
+        "near": []
+      },
+      "errors": []
+    },
+    {
+      "name": "route15-union-z16",
+      "pick": {
+        "mode": "bus",
+        "route": "15"
+      },
+      "zoom": 16,
+      "centre": [
+        -105.0006,
+        39.7534
+      ],
+      "expect": {
+        "kind": "dropped",
+        "end": "Union"
+      },
+      "theme": "dark",
+      "file": "route15-union-z16-dark.png",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+      "activeDrawing": null,
+      "sources": {
+        "sheet-3.5": 9,
+        "sheet-4": 4
+      },
+      "stations": 13,
+      "renderedEnds": [],
+      "near": [],
+      "elapsedMs": 3055,
+      "settled": true,
+      "verdict": {
+        "pass": true,
+        "expected": "Union end dropped",
+        "renderedEnds": [],
+        "endStillRendered": [],
+        "near": []
+      },
+      "errors": []
+    },
+    {
+      "name": "route15-otherend-z16",
+      "pick": {
+        "mode": "bus",
+        "route": "15"
+      },
+      "zoom": 16,
+      "centre": [
+        -104.8231,
+        39.7401
+      ],
+      "expect": {
+        "kind": "kept",
+        "end": "Colfax",
+        "station": "Colfax",
+        "distPx": 363
+      },
+      "theme": "dark",
+      "file": "route15-otherend-z16-dark.png",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+      "activeDrawing": null,
+      "sources": {
+        "sheet-3.5": 6,
+        "sheet-4": 3
+      },
+      "stations": 9,
+      "renderedEnds": [
+        "Colfax Station"
+      ],
+      "near": [],
+      "elapsedMs": 2548,
+      "settled": true,
+      "verdict": {
+        "pass": true,
+        "expected": "Colfax end kept, station Colfax about 363px",
+        "renderedEnds": [
+          "Colfax Station"
+        ],
+        "kept": true,
+        "nearestStation": {
+          "end": "Colfax Station",
+          "endAt": [
+            -104.82308998703957,
+            39.74006597505047
+          ],
+          "stationText": "Colfax",
+          "stationAt": [
+            -104.82694566249847,
+            39.74046661292388
+          ],
+          "src": "sheet-4",
+          "edge": null,
+          "distPx": 363
+        },
+        "pxOk": true
+      },
+      "errors": []
+    },
+    {
+      "name": "routeA-union-z16",
+      "pick": {
+        "mode": "rail",
+        "route": "A"
+      },
+      "zoom": 16,
+      "centre": [
+        -105.0006,
+        39.7534
+      ],
+      "expect": {
+        "kind": "dropped",
+        "end": "Union"
+      },
+      "theme": "dark",
+      "file": "routeA-union-z16-dark.png",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+      "activeDrawing": null,
+      "sources": {
+        "sheet-3.5": 9,
+        "sheet-4": 4
+      },
+      "stations": 13,
+      "renderedEnds": [],
+      "near": [],
+      "elapsedMs": 3626,
+      "settled": true,
+      "verdict": {
+        "pass": true,
+        "expected": "Union end dropped",
+        "renderedEnds": [],
+        "endStillRendered": [],
+        "near": []
+      },
+      "errors": []
+    }
+  ]
+}
