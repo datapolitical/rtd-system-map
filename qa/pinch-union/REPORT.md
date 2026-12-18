@@ -45,7 +45,7 @@ reads as blank instead of as a fast handoff.
 
 ## The corrected script
 
-`qa/pinch-union-test.mjs` now samples every animation frame continuously
+`qa/pinch-union.mjs` now samples every animation frame continuously
 (`requestAnimationFrame`, not `render`), counts a gap only between two frames
 while the map is moving, records each data event's `sourceDataType` and the
 active drawing, stops at the map's own 16.6, and keeps a capture at the deepest
