@@ -173,7 +173,7 @@ export const SIZES = {
   // Another line within this many pitches means the line isn't running alone.
   alone: 1.6,
   // Station names: lettering size, and whether the sheet names every station or only the hub and line ends.
-  name: { 0: 10.5, 1: 11.5, 2: 11.5, 3: 13, 4: 14.5 },
+  name: { 0: 11, 1: 11.5, 2: 11.5, 3: 13, 4: 14.5 },
   // Every station is named from this zoom; before it, only the hub and each line's far end.
   nameAllFrom: 11,
   // The whole district (#152) names only the hub and each line's far end: of the stations a line
