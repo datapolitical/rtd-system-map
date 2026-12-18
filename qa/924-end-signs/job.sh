@@ -3,6 +3,9 @@
 # BEFORE (mini's public build, made from main) and AFTER rebuilding the sheets
 # with the fix, so the two can be compared picture by picture.
 set -uo pipefail
+# The queue runs this with `bash -e`: keep going after a failing step so the
+# captures and the build still run, and each step's code is printed.
+set +e
 # mac-job runs this script from the checkout root (it sends its text, not the path).
 cd "${GITHUB_WORKSPACE:-$PWD}"
 export PORT=18788

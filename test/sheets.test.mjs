@@ -2463,14 +2463,15 @@ test('chips of lines ending together at one station are spaced, not stacked on t
 
 test('a line-end sign sets its chips off the line on its chosen side, spaced by their rim (#924)', () => {
   // RidgeGate: E and R end together. Before, the row was centred on the station, so one
-  // chip sat on the line and its tick, and neighbours overlapped once the casing rim is
-  // drawn. The build now chooses a side (labels.mjs), and the sign is laid out there.
+  // chip sat on the line and its tick (the T at Lincoln did). The build now chooses a side
+  // (labels.mjs) and the sign is laid out there, clear of the line, spaced by the disc as
+  // drawn (casing rim included) so no two chips overlap.
   const r = 6;
   const R = r + SIZES.nameLetterRim;
   const p = [100, 100];
   const centred = signChips(p, 3, null, r);
   assert.ok(Math.abs(centred[1][0] - p[0]) < 1e-9 && centred[1][1] === p[1], 'no side: the middle chip sits on the line and its tick');
-  assert.ok(Math.hypot(centred[0][0] - centred[1][0], centred[0][1] - centred[1][1]) < 2 * R, 'no side: neighbours overlap once the rim is drawn');
+  assert.ok(Math.hypot(centred[0][0] - centred[1][0], centred[0][1] - centred[1][1]) >= 2 * R, 'chips are spaced by the disc as drawn, rim included, so they do not overlap');
   for (const anchor of ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right']) {
     const row = signChips(p, 3, anchor, r);
     for (let i = 0; i < row.length; i++) {
