@@ -619,7 +619,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
   const cased = inks.filter((x) => x.casing);
   // A pale line the light theme cases keeps RTD's colour; its letter disc takes the same
   // casing as a rim, so the disc stands off the ground beside it (the line's own outline,
-  // railInk), fading with the line off a pick. A line with no casing keeps a adjusted ground
+  // railInk), fading with the line off a pick. A line with no casing keeps an adjusted ground
   // colour as its rim (badgeRim), so the disc clears 3:1 against water and hall in both themes
   // (WCAG 1.4.11). The rim the eye actually sees is the pure-casing band left after the SDF's
   // antialiased edges eat into the halo (about a pixel at each edge), so a cased disc's halo
