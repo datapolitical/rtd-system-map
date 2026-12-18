@@ -94,7 +94,7 @@ function parseArgs(argv) {
 
 const safe = (s) => String(s).replace(/[^A-Za-z0-9._-]+/g, '_');
 
-async function serve(root, port) {
+export async function serve(root, port) {
   const child = spawn(process.execPath, [`${ROOT}qa/perf/serve-range.mjs`, root, String(port)], { stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
   child.stdout.on('data', (d) => { log += d; });
@@ -109,7 +109,7 @@ async function serve(root, port) {
   throw new Error(`server did not start on ${port}: ${log.slice(-400)}`);
 }
 
-async function openPage(browser, { url, theme, viewport, reducedMotion = 'no-preference' }) {
+export async function openPage(browser, { url, theme, viewport, reducedMotion = 'no-preference' }) {
   const vp = VIEWPORTS[viewport];
   const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.deviceScaleFactor, colorScheme: theme, reducedMotion, serviceWorkers: 'block' });
   const page = await context.newPage();
@@ -126,7 +126,7 @@ async function openPage(browser, { url, theme, viewport, reducedMotion = 'no-pre
   return { context, page, errors, zooms, theme, viewport, reducedMotion };
 }
 
-async function goTo(page, { zoom, lat, lon }) {
+export async function goTo(page, { zoom, lat, lon }) {
   await page.evaluate(async (z) => {
     const m = window.sheetsMap;
     window.__at = false;
