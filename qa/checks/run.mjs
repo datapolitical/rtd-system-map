@@ -18,7 +18,7 @@ import { lineFaults } from '../drawn/lines.mjs';
 import { PLACE_SOURCES, routeFaults } from '../drawn/routes.mjs';
 import { labelFaults } from '../drawn/labels.mjs';
 import { toLonLat, toWorld } from '../drawn/mercator.mjs';
-import { markFaults } from '../drawn/marks.mjs';
+import { consistentStops, markFaults } from '../drawn/marks.mjs';
 import { streetFaults } from '../drawn/streets.mjs';
 import { seededViews } from '../lib/views.mjs';
 
@@ -77,8 +77,11 @@ export async function runChecks({ data, meta, root, theme, zooms = ZOOMS, views 
     && l.layout?.['symbol-placement'] !== 'line' && model.data[l.source]).map((l) => l.id);
 
   const covered = [];
+  // The whole-district stop pass reads z16 and z17 together (marks.mjs).
+  const stopLayers = [];
   for (const zoom of zooms) {
     const at = model.zoom(zoom);
+    if (zoom === 16 || zoom === 17) stopLayers.push({ z: zoom, frame: at });
     // Where a line end can be at, as the page draws those marks and halls
     // once their layers are on, so the answer is the same at every zoom.
     const places = model.places(zoom, PLACE_SOURCES);
@@ -99,6 +102,13 @@ export async function runChecks({ data, meta, root, theme, zooms = ZOOMS, views 
     // Bus lines and stops under rail (covered.mjs), kept with their zoom to
     // be merged below: a stretch is not the same length at every zoom.
     for (const fault of coveredFaults(at, { places })) covered.push({ ...fault, zoom });
+  }
+  // The whole-district stop pass: a stop far from every line of its routes,
+  // reported at z17 only when it is far at z16 too. The place-driven mark check
+  // above sees a stop only when a default place happens to frame it.
+  for (const fault of consistentStops(stopLayers)) {
+    const [lon, lat] = toLonLat(fault.px, fault.zoom);
+    findings.push({ theme, check: 'marks', kind: fault.kind, layer: fault.layer, route: null, zoom: fault.zoom, lat, lon, msg: fault.msg, link: linkTo(site, fault.zoom, lat, lon), where: 'district' });
   }
   // One row per stretch or stop, at the point the merge gives it, once for
   // each zoom it was seen at (mergeFindings then makes it one finding).
