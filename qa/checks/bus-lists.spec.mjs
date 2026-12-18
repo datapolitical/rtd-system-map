@@ -117,6 +117,11 @@ test('planted drop is caught: hiding bus-stack-4 reports the dropped stack', asy
   const lonlat = await hubAt(page, hubs[0]);
   await openHub(page, theme, lonlat, 16);
   const before = await lists(page, 4);
+  console.log('DIAG-BUS-BEFORE', JSON.stringify(before));
+  if (!before.stacksInFrame.length) {
+    await page.waitForTimeout(5000);
+    console.log('DIAG-BUS-AFTER5', JSON.stringify(await lists(page, 4)));
+  }
   expect(before.stacksInFrame.length, 'Aurora z16: a stack is placed in frame').toBeGreaterThan(0);
   expect(before.droppedStacks).toEqual([]);
   await page.evaluate(() => {

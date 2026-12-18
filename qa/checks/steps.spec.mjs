@@ -135,12 +135,14 @@ test('a continuous zoom sweep keeps a transit drawing visible through the handof
     const map = window.sheetsMap;
     const { zooms, ids } = window.sheetsZooms;
     const frames = [];
+    const allLayers = map.getLayersOrder().filter((id) => /^(rail|bus)-/.test(id) && map.getLayer(id));
     const measure = () => {
       if (!map.isZooming()) return;
       const at = map.getZoom();
       const id = ids[Math.max(0, zooms.findLastIndex((z) => z <= at))];
       const ink = map.queryRenderedFeatures({ layers: [`rail-${id}`, `bus-${id}`] }).length;
-      frames.push({ zoom: at, ink });
+      const anyInk = ink ? null : map.queryRenderedFeatures({ layers: allLayers }).length;
+      frames.push({ zoom: at, ink, anyInk, band: id, active: window.__handoffDebug?.().active });
     };
     map.on('render', measure);
     const ended = map.once('moveend');
@@ -149,6 +151,7 @@ test('a continuous zoom sweep keeps a transit drawing visible through the handof
     map.off('render', measure);
     return frames;
   });
+  console.log('DIAG-STEPS', JSON.stringify(frames.filter(({ ink }) => !ink)));
   expect(frames.length).toBeGreaterThan(DRAWINGS.length);
   expect(frames.filter(({ ink }) => !ink)).toEqual([]);
 });

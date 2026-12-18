@@ -42,6 +42,18 @@ for (const { viewport, view } of cases) {
         obscured = railTextOcclusion(painted, noText, rails, capture.routeColours, inks);
         expect(obscured.routes.some((route) => route.visible > 0), 'rail cores must be measured, not absent').toBe(true);
         await testInfo.attach('rail-core-visibility', { body: JSON.stringify(obscured.routes, null, 2), contentType: 'application/json' });
+        console.log('DIAG-OCCLUDED', view.id, viewport, theme, JSON.stringify(obscured.routes.filter((r) => r.obscured)));
+        const diagRecord = await measureView(dir);
+        for (const label of diagRecord.labels) {
+          const [x, y, w, h] = label.box, dpr = capture.size.dpr;
+          const left = Math.max(0, Math.floor((x - 2) * dpr));
+          const top = Math.max(0, Math.floor((y - 2) * dpr));
+          const right = Math.min(obscured.w, Math.ceil((x + w + 2) * dpr));
+          const bottom = Math.min(obscured.h, Math.ceil((y + h + 2) * dpr));
+          let underName = 0;
+          for (let row = top; row < bottom; row++) for (let col = left; col < right; col++) underName += obscured.mask[row * obscured.w + col];
+          if (underName) console.log('DIAG-COVER', view.id, viewport, theme, label.cls, JSON.stringify(label.text), underName);
+        }
         expect(obscured.routes.reduce((sum, route) => sum + route.obscured, 0), 'every name and halo must leave rail cores visible').toBe(0);
       } else {
         expect(await session.page.evaluate(() => window.sheetsMap.getGlobalState().bus)).toBe(view.selectedRoute.route);
