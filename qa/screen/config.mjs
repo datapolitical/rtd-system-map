@@ -90,11 +90,11 @@ export const CONFIG = {
   },
   // Screen-look model steps (look/model.mjs): one model for every picture question, named once here.
   // The nightly run never loads the model code. A premium model runs only when listed in `premium`.
-  // Ember (free) for now. Opus 5.5 is the fallback: model: 'claude-opus-5-5' runs through Claude Code with the token file (weekly-job.md). `effort` is Codex's reasoning level, kept for a Codex model measured later (look/models.md). `prices` would turn token counts into a cost.
+  // DeepSeek V4.1 Flash (free) since 2026-12-18: the owner's earlier Ember route was retired by its provider, not overruled (look/models.md). Opus 5.5 is the fallback: model: 'claude-opus-5-5' runs through Claude Code with the token file (weekly-job.md). `effort` is Codex's reasoning level, kept for a Codex model measured later (look/models.md). `prices` would turn token counts into a cost.
   look: {
     premium: ['claude-opus-5-5'], // the fallback if the free model drifts (look/drift.mjs); switching to it is one line, `model: 'claude-opus-5-5'`
     prices: {},
-    model: 'opencode-go/muse-ember-1.1-free',
+    model: 'opencode/deepseek-v4.1-flash-free',
     effort: 'xhigh',
     batch: 10, // findings or labels read per call, at most
     // The weekly drift check (look/drift.mjs): the frozen 40-item answer key on look.model when it is free. Below either floor, the coordinator hears once.

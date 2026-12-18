@@ -28,7 +28,7 @@ day="$(date +%Y%m%d)"
 branch="mac/screen-weekly-$day"
 out="$(mac-job submit --branch "$branch" --base "$(git rev-parse HEAD)" --title "Screen checks: weekly model run $day" \
   --brief-file qa/screen/weekly-job.md --session none --timeout-min "$limit" \
-  --engine opencode --model opencode-go/muse-ember-1.1-free 2>&1)" || { tell "Screen checks, weekly: the Mac job could not be submitted: $(printf '%s' "$out" | head -c 300)"; exit 1; }
+  --engine opencode 2>&1)" || { tell "Screen checks, weekly: the Mac job could not be submitted: $(printf '%s' "$out" | head -c 300)"; exit 1; }
 job="$(printf '%s\n' "$out" | sed -n 's/^Mac job \([0-9][0-9]*\) .*/\1/p' | head -1)"
 [ -n "$job" ] || { tell "Screen checks, weekly: the Mac job was submitted but its number could not be read."; exit 1; }
 
