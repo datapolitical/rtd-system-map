@@ -307,7 +307,7 @@ async function pageDiagnostics(page) {
     // Fetch the first 16 bytes of every archive the page knows about: a bad one shows a
     // wrong magic, a status other than 200/206, or a content-type that is not the archive.
     let archives = [];
-    try { archives = JSON.parse(document.getElementById('poster')?.dataset.archives || '[]').map((a) => a.file); } catch { archives = []; }
+    try { archives = (await (await fetch('/tiles/archives.json')).json()).archives.map((a) => a.file); } catch { archives = []; }
     out.archiveProbe = Object.fromEntries(await Promise.all(archives.map(async (file) => {
       try {
         const res = await fetch('/tiles/' + file, { headers: { range: 'bytes=0-15' } });

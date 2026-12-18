@@ -33,8 +33,23 @@ grep -q "c.badgeRim" "$AFTER" || { echo "after style does not mention c.badgeRim
 rm -f qa/badge-contrast/results.json qa/badge-contrast/before-*.png qa/badge-contrast/after-*.png
 
 DEV=
-cleanup() { if [ -n "$DEV" ]; then kill "$DEV" 2>/dev/null || true; fi; }
+PAGE=public/index.html
+ORIGINAL_PAGE=/tmp/badge-index-original.html
+cleanup() {
+  if [ -n "$DEV" ]; then kill "$DEV" 2>/dev/null || true; fi
+  # Never leave the stripped stamps or the swapped style behind for the job's commit.
+  [ -f "$ORIGINAL_PAGE" ] && cp "$ORIGINAL_PAGE" "$PAGE"
+}
 trap cleanup EXIT
+
+# public/index.html is tracked with the archive list and opening ranges stamped by an old
+# build (scripts/poster.mjs rewrites it at deploy time), and the live build unpacked here
+# carries only data/poster/tiles/vendor, not the page. The head script trusts the stamp and
+# asks for archives this build no longer has ("Wrong magic number for PMTiles archive").
+# Strip the stamp for the run: the page then falls back to this build's archives.json.
+cp "$PAGE" "$ORIGINAL_PAGE"
+node -e "const fs=require('fs'); const p='$PAGE'; const h=fs.readFileSync(p,'utf8'); const out=h.replace(/ data-(archives|ranges|early)=\"[^\"]*\"/g,''); if (out===h) throw new Error('no stamped attributes found in '+p); fs.writeFileSync(p,out);"
+grep -c 'data-archives' "$PAGE" || true
 
 run_phase() {
   local phase="$1" src="$2"
@@ -64,8 +79,9 @@ run_phase after "$AFTER"
 
 # The branch's style.js and its committed first-frame bundle must be back and identical to the checkout.
 cp "$AFTER" public/js/sheets/style.js
+cp "$ORIGINAL_PAGE" "$PAGE"
 node scripts/bundle-first.mjs
-for f in public/js/sheets/style.js public/js/sheets/first.js; do
+for f in public/js/sheets/style.js public/js/sheets/first.js public/index.html; do
   git diff --quiet -- "$f" || { echo "$f changed by the capture run" >&2; git diff --stat -- "$f"; exit 1; }
 done
 
