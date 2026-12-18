@@ -24,7 +24,10 @@ const routesOf = (v) => String(v ?? '').split(/\s+/).filter(Boolean);
 export function markFaults(frame, { maxStray = 50 } = {}) {
   const faults = [];
 
-  // One mark per station: two station marks for the same id at one place.
+  // One mark per station: two station marks for the same id. They are a fault
+  // when they are drawn from two different source features (a station feature
+  // repeated in the data, which at z16/z17 can sit tens of px apart), and also
+  // when one feature is drawn twice at the same place by two layers.
   const byId = new Map();
   for (const m of frame.marks) {
     if (!/^stations/.test(m.layer)) continue;
@@ -34,10 +37,14 @@ export function markFaults(frame, { maxStray = 50 } = {}) {
     byId.get(id).push(m);
   }
   for (const [id, list] of byId) {
-    for (let i = 1; i < list.length; i++) {
-      const a = list[i - 1], b = list[i];
-      if (Math.hypot(b.at[0] - a.at[0], b.at[1] - a.at[1]) < 3) {
-        faults.push({ kind: 'duplicate', layer: b.layer, id, px: b.at, msg: `station ${id} is drawn twice (${a.layer} and ${b.layer})` });
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i], b = list[j];
+        const apart = Math.hypot(b.at[0] - a.at[0], b.at[1] - a.at[1]);
+        const sameFeature = a.source === b.source && a.index === b.index;
+        if (apart < 3 || !sameFeature) {
+          faults.push({ kind: 'duplicate', layer: b.layer, id, px: b.at, msg: `station ${id} is drawn twice (${a.layer} and ${b.layer}${sameFeature ? '' : ', from two source features'})` });
+        }
       }
     }
   }
