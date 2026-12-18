@@ -1,53 +1,94 @@
-// Probe the line-end signs at RidgeGate Parkway and Lincoln on the local build
-// (#924): where each letter is drawn, and pixel captures of the two ends.
-// Run: node qa/924-end-signs/probe.mjs [--base http://localhost:8788]
-import { mkdir } from 'node:fs/promises';
+// Probe the line-end signs at every rail end (#924): where each letter chip is
+// drawn, and pixel captures of the ends and the whole district.
+// Run: node qa/924-end-signs/probe.mjs --tag before|after [--base http://localhost:8788]
+// Writes shots/<tag>-* summaries and <tag>-summary.json.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium, devices } from '@playwright/test';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const BASE = opt('--base') ?? 'http://localhost:8788/';
+const BASE = opt('--base') ?? 'http://localhost:8788';
+const TAG = opt('--tag') ?? 'run';
 const OUT = new URL('./', import.meta.url);
-const PLACES = [
-  { id: 'ridgegate', at: [-104.865803, 39.520012] },
-  { id: 'lincoln', at: [-104.869547, 39.545363] },
-];
-const phone = { ...devices['iPhone 14'] };
+const ZOOMS = [9, 10];
+const CENTRE = [39.74, -104.99];
+
+const labels = JSON.parse(await readFile(new URL('../../public/data/labels.geojson', import.meta.url), 'utf8'));
+const ends = labels.features
+  .filter((f) => f.properties?.kind === 'end' && f.properties.anchor)
+  .map((f) => ({ name: f.properties.name, at: f.geometry.coordinates, anchor: f.properties.anchor }));
+
+const phone = { ...devices['iPhone 14'], browserName: 'chromium' };
 delete phone.defaultBrowserType;
 
 await mkdir(new URL('./shots/', OUT), { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const summary = {};
 for (const theme of ['light', 'dark']) {
-  const context = await browser.newContext({ ...phone, colorScheme: theme });
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${BASE}#9/39.74/-104.99`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => Boolean(window.sheetsMap), null, { timeout: 90_000 });
-  await page.waitForFunction(() => window.sheetsMap.loaded(), null, { timeout: 90_000 }).catch(() => {});
-  await page.waitForTimeout(2500);
-  const found = await page.evaluate((places) => {
-    const map = window.sheetsMap;
-    const style = map.getStyle();
-    const letterLayers = style.layers.filter((l) => /^letter/.test(l.id)).map((l) => l.id);
-    const all = map.queryRenderedFeatures({ layers: letterLayers.filter((id) => map.getLayer(id)) });
-    const out = {};
-    for (const p of places) {
-      const s = map.project(p.at);
-      const near = all.filter((f) => {
-        const q = map.project(f.geometry.coordinates);
-        return Math.hypot(q.x - s.x, q.y - s.y) < 120;
-      });
-      out[p.id] = {
-        station: [Math.round(s.x * 10) / 10, Math.round(s.y * 10) / 10],
-        letters: near.map((f) => ({ layer: f.layer.id, route: f.properties.route, nid: f.properties.nid, px: f.properties.px, em: f.properties.em, held: f.properties.held, at: [Math.round(f.geometry.coordinates[0] * 1e5) / 1e5, Math.round(f.geometry.coordinates[1] * 1e5) / 1e5], screen: (() => { const q = map.project(f.geometry.coordinates); return [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]; })() })),
+  for (const zoom of ZOOMS) {
+    const context = await browser.newContext({ ...phone, colorScheme: theme });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${BASE}/#${zoom}/${CENTRE[0]}/${CENTRE[1]}`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => Boolean(window.sheetsMap), null, { timeout: 120_000 });
+    await page.waitForFunction(() => window.sheetsMap.loaded(), null, { timeout: 120_000 }).catch(() => {});
+    await page.waitForTimeout(3000);
+    const found = await page.evaluate(({ ends }) => {
+      const map = window.sheetsMap;
+      const style = map.getStyle();
+      const ids = (re) => style.layers.filter((l) => re.test(l.id)).map((l) => l.id).filter((id) => map.getLayer(id));
+      const transitLayers = ids(/^(rail|route-line|station)$/);
+      const letterLayers = ids(/^letter/);
+      const transit = map.queryRenderedFeatures({ layers: transitLayers });
+      const all = map.queryRenderedFeatures({ layers: letterLayers });
+      const out = {};
+      for (const e of ends) {
+        const s = map.project(e.at);
+        const near = all.filter((f) => {
+          const q = f.geometry.type === 'Point' ? map.project(f.geometry.coordinates) : s;
+          const px = f.properties.px ?? [0, 0];
+          return Math.hypot(q.x + px[0] - s.x, q.y + px[1] - s.y) < 130;
+        });
+        const chips = near.map((f) => {
+          const q = f.geometry.type === 'Point' ? map.project(f.geometry.coordinates) : s;
+          const px = f.properties.px ?? [0, 0];
+          return { route: f.properties.route, held: f.properties.held ?? false, screen: [Math.round((q.x + px[0]) * 10) / 10, Math.round((q.y + px[1]) * 10) / 10] };
+        });
+        let minPair = Infinity;
+        for (let i = 0; i < chips.length; i++) for (let j = i + 1; j < chips.length; j++) {
+          minPair = Math.min(minPair, Math.hypot(chips[i].screen[0] - chips[j].screen[0], chips[i].screen[1] - chips[j].screen[1]));
+        }
+        const minStation = chips.length ? Math.min(...chips.map((c) => Math.hypot(c.screen[0] - s.x, c.screen[1] - s.y))) : null;
+        out[e.name] = {
+          station: [Math.round(s.x * 10) / 10, Math.round(s.y * 10) / 10], anchor: e.anchor,
+          routes: chips.map((c) => c.route).join(''),
+          chips: chips.map((c) => c.screen),
+          minPair: chips.length > 1 ? Math.round(minPair * 10) / 10 : null,
+          minStation: minStation === null ? null : Math.round(minStation * 10) / 10,
+        };
+      }
+      return { transit: transit.length, letters: all.length, out };
+    }, { ends });
+    if (!found.transit) throw new Error(`no transit rendered at z${zoom} ${theme}: the capture would be blank`);
+    await page.screenshot({ path: new URL(`shots/${TAG}-regional-z${zoom}-${theme}.png`, OUT).pathname });
+    // Close crops of the two ends the issue names, both themes and zooms.
+    for (const e of ends.filter((x) => /RidgeGate|Lincoln/.test(x.name))) {
+      const s = await page.evaluate((at) => { const p = window.sheetsMap.project(at); return [p.x, p.y]; }, e.at);
+      const clip = {
+        x: Math.max(0, Math.min(390 - 240, s[0] - 120)), y: Math.max(0, Math.min(844 - 190, s[1] - 95)),
+        width: 240, height: 190,
       };
+      await page.screenshot({ path: new URL(`shots/${TAG}-${e.name.replace(/\W+/g, '-')}-z${zoom}-${theme}.png`, OUT).pathname, clip });
     }
-    return { zoom: map.getZoom(), out };
-  }, PLACES);
-  await page.screenshot({ path: new URL(`shots/regional-${theme}.png`, OUT).pathname });
-  console.log(theme, JSON.stringify(found.out, null, 1));
-  console.log('errors', errors);
-  await context.close();
+    summary[`z${zoom}-${theme}`] = { transit: found.transit, letters: found.letters, errors, ends: found.out };
+    console.log(`z${zoom} ${theme}: transit=${found.transit} letters=${found.letters} errors=${errors.length}`);
+    for (const [name, v] of Object.entries(found.out)) {
+      console.log(`  ${name.padEnd(18)} ${v.routes.padEnd(4)} anchor=${String(v.anchor).padEnd(12)} minPair=${String(v.minPair).padEnd(6)} minStation=${String(v.minStation).padEnd(6)} chips=${JSON.stringify(v.chips)}`);
+    }
+    await context.close();
+  }
 }
 await browser.close();
+await writeFile(new URL(`./${TAG}-summary.json`, OUT), JSON.stringify(summary, null, 2) + '\n');
+console.log(`wrote ${TAG}-summary.json`);

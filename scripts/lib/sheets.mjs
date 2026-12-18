@@ -1491,7 +1491,7 @@ export function farEnds(marks) {
  * the sign (labels.mjs, ANCHORS) - or centred on the point when it has no side.
  * Reading order stays left to right whichever side the sign is on.
  */
-function signChips(point, count, anchor, r) {
+export function signChips(point, count, anchor, r) {
   if (!count) return [];
   const R = r + SIZES.nameLetterRim;
   const step = 2 * R + 2;
