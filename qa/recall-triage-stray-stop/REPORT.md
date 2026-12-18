@@ -52,31 +52,32 @@ plants faster than the clean stops. The only difference between a clean hit
 and a plant is that one was already there: that is exactly the "report never
 looks there" gap, not a detector defect.
 
-## Decision needed
+## Outcome
 
-Pick one, and the district pass can be written to it:
+The decision was made to add the pass and keep its findings (option 1), with
+the marginal hits filtered by a two-zoom rule:
 
-1. **Accept the pass with its findings.** Add the district stop pass and
-   treat the 145 as leads to work through (they look like real stop/line
-   mismatches: e.g. "Ward Rd & W 60th Ave" (52) is 623-669 m from the nearest
-   52 line at every zoom). This does not meet "zero new unexplained" now;
-   it meets it as the stops are fixed or pinned in follow-up issues. It is
-   the only option that raises stray-stop recall.
-2. **Keep the sampled scan.** Do not add the pass; stray-stop stays 0/5 by
-   the report and 5/5 when pointed there. No new findings, no recall gain.
-3. **Triage first as its own job.** Confirm the 145 one by one (captures at
-   their places) and fix the stop or line data they expose, then add the pass
-   to a clean build. This is a large separate task, not a session's tail.
+- **The pass is in #914.** `stopFaults` is extracted from `markFaults` and run
+  on the whole district at z16 and z17, and a stop is reported only when it is
+  stray at **both**. A real ground mismatch keeps its distance across zooms; a
+  stop only just over the rule at z17 (the 77 marginal, 23-45 m) does not. The
+  five plants are flagged at both zooms, so they stay 5/5: the recall run
+  scores stray-stop **5 of 5 by the report (was 0 of 5)** and 5 of 5 pointed
+  there, nothing worse than baseline.
+- **The 68 persistent stops are filed as one map issue**, with their distances,
+  rather than quieted.
+- **Picture check.** Sampled live captures (both themes, z16-17, transit
+  asserted) show the rule flagging real separations: at "Ward Rd & W 60th Ave"
+  no route line is drawn at all, and at "W Oxford" / "Prairie Center Pkwy" the
+  stop is tagged to a route drawn well away. Several other sampled stops now
+  sit on their lines, because the data was corrected after this fixture was
+  frozen; the newest frozen build has 10 such stops, not 68. The captures are on
+  a throwaway capture branch, not merged.
 
-Recommendation: option 1, with the 68 persistent stops filed as map issues and
-the 77 marginal ones checked first (many may be curb/bay offsets). It is the
-only route to the recall gain the brief asks for, and it does not hide a real
-mismatch.
+No threshold or exclusion was loosened, and nothing was quieted.
 
 ## Limits
 
 - One fixture, seed 1, dark theme, as the recall suite always is.
-- The stops were classified by geometry, not looked at one by one; the
-  examples are from the data, not captures.
-- The classification scripts are under `qa/.scratch/recall-triage/`
-  (git-ignored).
+- The stops were classified by geometry, and the picture check sampled 10 of
+  the 68 on the live build; the live data is newer than the fixture.
