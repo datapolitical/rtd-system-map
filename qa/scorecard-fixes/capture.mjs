@@ -40,6 +40,9 @@ for (const theme of THEMES) {
     await page.waitForFunction(() => Boolean(window.sheetsMap), null, { timeout: 120_000 });
     await page.waitForFunction(() => Boolean(window.sheetsReady), null, { timeout: 120_000 }).catch(() => {});
     await page.waitForFunction(() => window.sheetsMap.loaded(), null, { timeout: 120_000 }).catch(() => {});
+    // The drawing's own features must be in the loaded tiles before counts mean anything.
+    await page.waitForFunction(() => ['sheet-0', 'sheet-1', 'sheet-2', 'sheet-3', 'sheet-4']
+      .some((id) => (window.sheetsMap?.querySourceFeatures(id)?.length ?? 0) > 0), null, { timeout: 120_000 }).catch(() => {});
     if (v.mode === 'live') {
       await page.waitForFunction(() => document.querySelector('#live-button')?.getAttribute('aria-pressed') === 'true', null, { timeout: 60_000 }).catch(() => {});
       await page.waitForFunction(() => (window.sheetsMap?.querySourceFeatures('live-vehicles')?.length ?? 0) > 0, null, { timeout: 60_000 }).catch(() => {});
