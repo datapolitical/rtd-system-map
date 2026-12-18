@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { markFaults } from '../qa/drawn/marks.mjs';
 
 const stop = (id, at, lines, name = `Stop ${id}`) => ({ layer: 'stops', at, properties: { id, name, lines } });
-const station = (id, at, layer = 'stations') => ({ layer, at, properties: { id } });
+const station = (id, at, layer = 'stations', index = 0) => ({ layer, source: 'stations', index, at, properties: { id } });
 
 test('one station mark is not a fault', () => {
   const frame = { marks: [station(1, [100, 100])], lines: [], areas: [] };
@@ -16,6 +16,29 @@ test('two station marks for one station are a fault', () => {
   const frame = { marks: [station(1, [100, 100]), station(1, [101, 100])], lines: [], areas: [] };
   const faults = markFaults(frame);
   assert.equal(faults.filter((f) => f.kind === 'duplicate').length, 1);
+});
+
+test('a station drawn a second time 15 m away is a fault at z16/z17, where it is >3 px', () => {
+  // 15 m is 16.3 px at z16 and 32.7 at z17; the plant copies the feature, so
+  // the two marks share an id but come from different source features.
+  for (const px of [16.3, 32.7]) {
+    const frame = { marks: [station(1, [100, 100]), station(1, [100 + px, 100], 'stations-dot', 1)], lines: [], areas: [] };
+    const faults = markFaults(frame);
+    assert.equal(faults.filter((f) => f.kind === 'duplicate').length, 1, `at ${px} px`);
+    assert.match(faults[0].msg, /from two source features/);
+  }
+});
+
+test('one station feature drawn by two layers is not a duplicate', () => {
+  // Same source feature index: the layers are two styles of one station, not
+  // a second copy of it, however far apart the two boxes land.
+  const frame = { marks: [station(1, [100, 100], 'stations-dot', 3), station(1, [120, 100], 'stations-hub', 3)], lines: [], areas: [] };
+  assert.deepEqual(markFaults(frame).filter((f) => f.kind === 'duplicate'), []);
+});
+
+test('two stations with different ids are never duplicates', () => {
+  const frame = { marks: [station(1, [100, 100], 'stations', 0), station(2, [100, 100], 'stations', 1)], lines: [], areas: [] };
+  assert.deepEqual(markFaults(frame).filter((f) => f.kind === 'duplicate'), []);
 });
 
 test('a stop far from every line of its route is a fault', () => {
