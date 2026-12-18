@@ -726,25 +726,31 @@
     // straight out with no header->directory chain. Unrealised tiles fall back below.
     let stampedRanges = {};
     try { stampedRanges = JSON.parse(poster.dataset.ranges || '{}'); } catch { stampedRanges = {}; }
-    const direct = new Set();
-    for (const [path, [file, start, end, tc]] of Object.entries(stampedRanges)) {
-      if (!paths.includes(path)) continue;
-      direct.add(path);
-      // High priority: these are the opening sheet's own bytes, and at 'default' they
-      // queued behind the map loader's later header reads for ~2 s (post-main profile).
-      window.__pmtilesEarly[path] = rangeFetch(`/tiles/${file}`, `bytes=${start}-${end}`, 'high').then(async (buf) => {
-        if (!buf) return new ArrayBuffer(0);
-        return infl(buf, tc ?? 0); // decompress exactly as the discovery chain below does
-      });
-    }
-    // Warm each opening archive's index (16 KiB header, then root directory) in parallel
-    // with the direct tile ranges above, so tiles MapLibre asks for beyond the stamped
+    // Started by main.js at rtd:map-made (window.__startEarlyTiles), not here: at
+    // 'default' these queued behind the map loader's later header reads for ~2 s,
+    // and at 'high' this early they took the pipe from the modules main.js still
+    // needs before the map exists (+0.9 s to map-made for a 1.2 s shorter sheet
+    // chain). At map-made every module has run, so they go first for free.
+    const startDirect = () => {
+      for (const [path, [file, start, end, tc]] of Object.entries(stampedRanges)) {
+        if (!paths.includes(path)) continue;
+        window.__pmtilesEarly[path] = rangeFetch(`/tiles/${file}`, `bytes=${start}-${end}`, 'high').then(async (buf) => {
+          if (!buf) return new ArrayBuffer(0);
+          return infl(buf, tc ?? 0); // decompress exactly as the discovery chain below does
+        });
+      }
+    };
+    window.__startEarlyTiles = startDirect;
+    // Warm each opening archive's index (16 KiB header, then root directory) beside the
+    // direct tile ranges, so tiles MapLibre asks for beyond the stamped
     // set (overscan, a nearby zoom) resolve in the loader with no serial discovery
     // after map-made (#510 prototype). Same ranges the loader asks for, so they are reused.
     // Only when some opening tile has no exact range: with every tile stamped, the
     // header and root are bytes nothing on the first view reads (measured: two 16 KiB
     // headers plus both directories before ready).
-    if (paths.some((path) => !direct.has(path))) (async () => {
+    // The stamped set, not `direct` (which fills at rtd:map-made): a path with an exact
+    // range never needs the header and root.
+    if (paths.some((path) => !stampedRanges[path])) (async () => {
       const files = new Set(Object.values(stampedRanges).map(([file]) => file));
       await Promise.all([...files].map(async (file) => {
         const headBuf = await rangeFetch(`/tiles/${file}`, 'bytes=0-16383');
@@ -773,7 +779,7 @@
           const [minX, minY, maxX, maxY] = e.bounds;
           return rx >= minX && rx < maxX && ry >= minY && ry < maxY;
         })()));
-        if (!a || direct.has(path)) continue;
+        if (!a || stampedRanges[path]) continue;
         byFile.set(a.file, a);
         if (!need.has(a.file)) need.set(a.file, []);
         need.get(a.file).push({ path, z: tz, x: tx, y: ty });
