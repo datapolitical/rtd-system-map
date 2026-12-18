@@ -40,6 +40,23 @@ const RECORD_PROGRAMS = () => {
 };
 const programs = new Map();
 let deep = false;
+// A view is recorded only once it is fully drawn: MapLibre idle, every source's
+// tiles loaded, transit features actually on screen, and three frames in a row
+// like that. A partial draw links only some programs (a CI run once recorded 3
+// instead of 18), and a silently partial recording is worse than a failed build.
+const DRAWN = () => {
+  const m = window.sheetsMap;
+  if (!m || !m.loaded() || m.isMoving() || !m.areTilesLoaded()) { window.__stable = 0; return false; }
+  const layers = m.getStyle().layers
+    .filter((l) => /^(rail|bus|pair|station|stop-letter|letter|group-stop|name|route)-/.test(l.id) && m.getLayer(l.id))
+    .map((l) => l.id);
+  let n = 0;
+  try { n = m.queryRenderedFeatures({ layers }).length; } catch { n = 0; }
+  window.__stable = n > 0 ? (window.__stable || 0) + 1 : 0;
+  return window.__stable >= 3;
+};
+const waitDrawn = (page, what) => page.waitForFunction(DRAWN, null, { timeout: 90_000, polling: 'raf' })
+  .catch(() => { throw new Error(`poster: ${what} never finished drawing (idle, tiles loaded, transit drawn) within 90 s`); });
 
 const browser = await chromium.launch({ args: chromiumArgs() });
 const views = new Set();
@@ -57,6 +74,7 @@ try {
           try {
             await page.goto(site, { timeout: 120_000, waitUntil: 'domcontentloaded' });
             await page.waitForFunction(() => window.sheetsReady && window.sheetsMap.loaded(), null, { timeout: 180_000 });
+            await waitDrawn(page, `${theme}/${size.name}x${scale}`);
             break;
           } catch (e) {
             if (attempt >= 2) throw e;
@@ -122,11 +140,7 @@ try {
             const map = window.sheetsMap;
             map.jumpTo({ center: map.getCenter(), zoom: map.getMaxZoom() });
           });
-          await page.waitForFunction(() => {
-            const map = window.sheetsMap;
-            return !map.isMoving() && map.areTilesLoaded();
-          }, null, { timeout: 180_000, polling: 250 }).catch(() => {});
-          await page.waitForTimeout(500);
+          await waitDrawn(page, 'the deepest drawing');
           const linked = await page.evaluate(() => window.linkedPrograms);
           for (const p of linked) if (p.vertex && p.fragment) programs.set(`${p.vertex}\0${p.fragment}`, p);
           console.log(`poster: deepest drawing recorded (${linked.length} programs linked on that page, ${programs.size - before} new)`);
