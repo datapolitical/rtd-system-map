@@ -26,6 +26,7 @@
 // Env: CAPTURE_URL (default http://127.0.0.1:8788), PORT used by the runner.
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -361,12 +362,13 @@ function pixelReader(img) {
  * ground outside the badge, find the rim band just inside it (pixels matching the expected rim
  * colour), and compare those two sets of real pixels.
  */
-function measurePoint(img, cssX, cssY, groundHex, rimHex, dpr) {
+export function measurePoint(img, cssX, cssY, groundHex, rimHex, dpr, imgBefore = null) {
   const get = pixelReader(img);
+  const getB = imgBefore ? pixelReader(imgBefore) : null;
   const cx = cssX * dpr, cy = cssY * dpr;
   const g = hexToRgb(groundHex), r = hexToRgb(rimHex);
   const near = (c, t, tol) => c && maxDiff(c, t) <= tol;
-  const base = { cx: cssX, cy: cssY, groundHex, rimHex };
+  const base = { cx: cssX, cy: cssY, groundHex, rimHex, nominalContrast: +contrastRatio(r, g).toFixed(2) };
 
   // The old non-cased rim was the ground colour itself: a 1:1 edge by construction, but confirm
   // the pixels around the badge really are that ground.
@@ -382,10 +384,18 @@ function measurePoint(img, cssX, cssY, groundHex, rimHex, dpr) {
     }
     return { ...base, equalsGround: true, contrast: 1, minContrast: 1, maxContrast: 1, anglesMatched: 0, groundPixelsMatch: +(hits / total).toFixed(2), rimRgb: groundHex, groundRgb: groundHex };
   }
+  if (!getB) return { ...base, error: 'no before image for a paired measurement', contrast: null };
 
+  // The rim as drawn. The halo is antialiased (about a pixel at each edge) and the chip is
+  // translucent, so no pixel is the pure rim colour. Isolate it instead: everything but the
+  // rim is identical between the before and after captures, so in each ray the rim pixel is
+  // where the two images differ most. Measure that pixel's contrast against the ground just
+  // outside the badge. The shape is a rounded square, so the edge distance varies by angle;
+  // each ray finds its own ground edge.
   const maxR = 34; // CSS px
   const angles = 32;
   const rims = [], grounds = [], contrasts = [];
+  let edges = 0;
   for (let k = 0; k < angles; k++) {
     const a = (k / angles) * 2 * Math.PI;
     const cos = Math.cos(a), sin = Math.sin(a);
@@ -397,37 +407,41 @@ function measurePoint(img, cssX, cssY, groundHex, rimHex, dpr) {
       if (near(c1, g, 22) && near(c2, g, 22) && near(c3, g, 22)) { edge = rr; break; }
     }
     if (edge === null) continue;
+    edges++;
+    let best = null, bestD = -1;
+    for (let rr = edge - 0.25; rr >= Math.max(1, edge - 2.75); rr -= 0.25) {
+      const ca = get(cx + cos * rr * dpr, cy + sin * rr * dpr);
+      const cb = getB(cx + cos * rr * dpr, cy + sin * rr * dpr);
+      if (!ca || !cb) continue;
+      const d = maxDiff(ca, cb);
+      if (d > bestD) { bestD = d; best = ca; }
+    }
+    if (!best || bestD < 6) continue; // no rim here: the phases are the same
     const gc = get(cx + cos * (edge + 1.5) * dpr, cy + sin * (edge + 1.5) * dpr)
       ?? get(cx + cos * (edge + 2.5) * dpr, cy + sin * (edge + 2.5) * dpr);
-    const groundC = near(gc, g, 26) ? gc : g;
-    let best = null, bestD = Infinity;
-    for (let rr = edge - 0.5; rr >= Math.max(1, edge - 8); rr -= 0.5) {
-      const c = get(cx + cos * rr * dpr, cy + sin * rr * dpr);
-      if (!c) continue;
-      const d = maxDiff(c, r);
-      if (d < bestD) { bestD = d; best = c; }
-    }
-    if (!best || bestD > 22) continue;
     rims.push(best);
-    grounds.push(groundC);
-    contrasts.push(contrastRatio(best, groundC));
+    grounds.push(near(gc, g, 26) ? gc : g);
+    contrasts.push(contrastRatio(best, grounds[grounds.length - 1]));
   }
-  if (!contrasts.length) return { ...base, error: 'rim band not found in pixels', anglesMatched: 0, contrast: null };
+  if (!contrasts.length) return { ...base, error: 'no rim pixel changed between the phases', anglesMatched: 0, edges, contrast: null };
   const rimMed = medianRgb(rims), groundMed = medianRgb(grounds);
   return {
     ...base,
     equalsGround: false,
+    method: 'before-after-difference',
     contrast: +contrastRatio(rimMed, groundMed).toFixed(2),
     minContrast: +Math.min(...contrasts).toFixed(2),
     maxContrast: +Math.max(...contrasts).toFixed(2),
     anglesMatched: contrasts.length,
+    anglesAtLeast3: contrasts.filter((x) => x >= 3).length,
     anglesTotal: angles,
+    edges,
     rimRgb: hexOf(rimMed),
     groundRgb: hexOf(groundMed),
   };
 }
 
-async function decodePng(file) {
+export async function decodePng(file) {
   const img = await loadImage(file);
   const canvas = createCanvas(img.width, img.height);
   const ctx = canvas.getContext('2d');
@@ -581,13 +595,16 @@ async function main() {
 
   // Real-pixel measurement over every captured PNG and each badge point.
   const measured = [];
+  const beforeImages = new Map();
   for (const th of themes) {
     for (const rec of th.records) {
       const img = await decodePng(path.join(HERE, rec.file));
       const points = [];
       for (const p of rec.points) {
         if (!p.measure) continue;
-        const m = measurePoint(img, p.screen.x, p.screen.y, p.groundHex, p.rimHex, DPR);
+        const beforeFile = path.join(HERE, `before-${rec.theme}-${rec.target}.png`);
+        if (!beforeImages.has(beforeFile)) beforeImages.set(beforeFile, PHASE === 'after' && existsSync(beforeFile) ? await decodePng(beforeFile) : null);
+        const m = measurePoint(img, p.screen.x, p.screen.y, p.groundHex, p.rimHex, DPR, beforeImages.get(beforeFile));
         points.push({ route: p.route, groundRole: p.groundRole, ...m });
       }
       const pts = rec.points.filter((p) => p.measure);
