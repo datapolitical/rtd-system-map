@@ -27,7 +27,10 @@ const page = await context.newPage();
 const reps = [];
 try {
   const stations = await (await page.request.get(`${BASE}/data/stations.geojson`)).json();
-  const union = stations.features.find(({ properties }) => properties.name === 'Union Station');
+  // The station's full name is "Union Station Transit Center"; its label is "Union Station".
+  const union = stations.features.find(({ properties }) =>
+    properties.label === 'Union Station' || /^Union Station\b/.test(properties.name ?? ''));
+  if (!union) throw new Error('Union Station is not in the built stations');
   const [lon, lat] = union.geometry.coordinates;
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (let rep = 1; rep <= opts.reps; rep++) {
