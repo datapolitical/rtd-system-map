@@ -19,7 +19,8 @@ drawing above it.
   light and dark, 2 reps each: **0 zero-ink frames** in all four runs.
 - Handoff captures (`capture.mjs`, 16 pictures: z11 and z13, in and out, both
   engines, both themes): every one draws transit (band ink 453 to 1192).
-  `*-z11-*.png`, `*-z13-*.png`, `*-{light,dark}.json`.
+  `*-z11-*.png`, `*-z13-*.png`, `capture-*.json`. Inspected by eye: chromium-light z11 in,
+  chromium-dark z13 in, webkit-light z11 out, webkit-dark z13 out.
 - Paired strict-4G first visit (`first-*.txt`, 3 reps each, median):
   main 3199 ms ready (3199 / 3169 / 3261), this build 3214 ms
   (3214 / 3153 / 3247); same 833 KB and 34 requests. +15 ms is inside the
