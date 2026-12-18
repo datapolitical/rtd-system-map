@@ -56,13 +56,14 @@ const DRAWN = () => {
   const layers = m.getStyle().layers.filter((l) => l.source && l.source.startsWith('sheet-') && m.getLayer(l.id)).map((l) => l.id);
   let n = 0;
   try { n = m.queryRenderedFeatures({ layers }).length; } catch { n = 0; }
-  const ok = m.loaded() && !m.isMoving() && n > 0;
+  // loaded() itself flickers in this environment, so it is reported, not required.
+  const ok = !m.isMoving() && n > 0;
   // Tile readiness flickers while a source keeps loading, so it is required on the
   // passing frame rather than on every one of the stable frames.
   window.__drawnWhy = { map: true, loaded: m.loaded(), moving: m.isMoving(), tiles, transit: n, stable: window.__stable };
   window.__stable = ok ? (window.__stable || 0) + 1 : 0;
   window.__drawnWhy.stable = window.__stable;
-  return window.__stable >= 3 && tiles;
+  return window.__stable >= 2 && tiles;
 };
 const waitDrawn = async (page, what) => {
   try { await page.waitForFunction(DRAWN, null, { timeout: 90_000, polling: 'raf' }); }
