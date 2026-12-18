@@ -103,6 +103,15 @@ const OBSERVER = () => {
   let last = now();
   const tick = (t) => { q.raf.push({ s: Math.round(t), gap: Math.round(t - last) }); last = t; requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
+  // index.html creates window.maplibreLoaded; note when it is set and when it resolves.
+  try {
+    let v;
+    Object.defineProperty(window, 'maplibreLoaded', {
+      configurable: true,
+      get: () => v,
+      set: (x) => { v = x; q.maplibreSet = Math.round(now()); Promise.resolve(x).then(() => { q.maplibreDone = Math.round(now()); }); },
+    });
+  } catch {}
 
   // WebGL compile/link on the page's own context.
   const shaderLength = new WeakMap(), programOf = new WeakMap();
@@ -397,6 +406,13 @@ async function once(browser, { rep }) {
       patch: q.patch ?? null, warmed: window.warmed ?? null,
       nav: nav ? { responseStart: Math.round(nav.responseStart), responseEnd: Math.round(nav.responseEnd), domInteractive: Math.round(nav.domInteractive) } : null,
       fcp: Math.round(performance.getEntriesByType('paint').find((p) => p.name === 'first-contentful-paint')?.startTime ?? 0) || null,
+      // Did the head script's early tile warm-up run? (Its fetches are the stamped ranges.)
+      early: {
+        pmtilesEarly: Object.keys(window.__pmtilesEarly ?? {}).length,
+        poster: ['view', 'early', 'ranges', 'archives'].map((k) => [k, document.getElementById('poster')?.dataset?.[k]?.length ?? null]),
+        tiles: performance.getEntriesByType('resource').filter((e) => e.name.includes('/tiles/')).map((e) => ({ n: e.name.replace(location.origin, ''), s: Math.round(e.startTime), e: Math.round(e.responseEnd), kb: Math.round((e.transferSize || 0) / 1024) })),
+        maplibreSet: window.__pmp?.maplibreSet ?? null, maplibreDone: window.__pmp?.maplibreDone ?? null,
+      },
     };
   });
   await ctx.close();
@@ -428,7 +444,7 @@ async function once(browser, { rep }) {
   return {
     rep, theme: THEME, profile: PROFILE, cpu: CPU,
     marks: m, windowMs: round(winEnd - winStart), fcp: data.fcp, nav: data.nav,
-    drawn, errors,
+    drawn, errors, early: data.early,
     shot: shot ? path.relative(ROOT, shot) : null,
     profiler: prof,
     loaf: { count: loafWin.length, scriptMs: Math.round(loafScript), renderMs: Math.round(loafRender), styleLayoutMs: Math.round(loafStyleLayout), top: Object.entries(loafTop).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => ({ k, ms: v })) },
