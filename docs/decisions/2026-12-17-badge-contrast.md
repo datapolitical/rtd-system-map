@@ -26,7 +26,22 @@ Give non-cased line letter badges a thin outline/halo in an adjusted ground colo
 - **Principle 1 (Accurate first)**: Meets WCAG 1.4.11 non-text contrast requirement
 
 ## Verification
-- All 2042 tests pass
-- Contrast ratios measured: light badgeRim 3.02–3.22:1, dark badgeRim 3.06–3.83:1 against water/hall
-- Before/after screenshots captured in `qa/badge-contrast/`
-- `npm test` passes
+- All tests pass (`npm test`), including `test/letter-badges.test.mjs`
+- Nominal contrast: light badgeRim 3.02 (hall) to 3.22 (water), 3.88 on ground;
+  dark 3.06 (hall) to 3.83 (water), 4.32 on ground. Before, the rim was the
+  ground colour: 1.20 / 1.28 light and 1.13 / 1.41 dark against water / hall.
+- Real captures in `qa/badge-contrast/` (`REPORT.md`, `results.json`): before
+  and after at the same camera on sheet 4, transit drawn, ground confirmed in
+  the page. The water badges in this build are A/G/N and B's one hall
+  placement is in the Union Station group, not the detector's exact B/R/T
+  pairs.
+
+## Limit found by the captures
+The halo is antialiased and the chip translucent, so the rim as drawn is a
+blend: measured by isolating the before/after difference, the median edge is
+1.69–2.16:1 over water, 1.76 over hall and 1.81–2.47 over plain land, though
+the rim colour itself is 3.02–4.32:1. The 1.5 px non-cased halo at DPR 2
+leaves a half-covered pixel; the cased discs already use 2.75 px for this
+reason (`test/letter-badges.test.mjs`). This change fixes the palette
+contrast the `colour-ground` check measures; widening the non-cased halo is
+the follow-up if the drawn edge must clear 3:1 too.
