@@ -35,6 +35,7 @@ for (const theme of THEMES) {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
     const url = `${base}#${v.zoom}/${v.lat}/${v.lon}${v.mode ? `?mode=${v.mode}` : ''}`;
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => Boolean(window.sheetsMap), null, { timeout: 120_000 });
@@ -71,9 +72,9 @@ for (const theme of THEMES) {
       return { camera: { zoom: m.getZoom(), center: m.getCenter().toArray() }, counts, names: [...new Set(names)], letters: [...new Set(letters)] };
     });
     const transit = Object.entries(facts.counts).filter(([k]) => /^(rail|bus|station|letter|name)/.test(k)).reduce((n, [, v]) => n + v, 0);
-    if (!(transit > 0)) throw new Error(`${v.id} ${theme}: no transit drawn (${JSON.stringify(facts.counts)})`);
     const file = `${v.id}-${theme}.png`;
     await page.screenshot({ path: new URL(file, out).pathname });
+    if (!(transit > 0)) throw new Error(`${v.id} ${theme}: no transit drawn (${JSON.stringify(facts.counts)}) errors=${JSON.stringify(errors)}`);
     manifest.push({ id: v.id, theme, url, ...facts, transit, errors, file });
     console.log(`${v.id} ${theme}: z${facts.camera.zoom.toFixed(2)} transit=${transit} names=${facts.names.join('|')} letters=${facts.letters.join('')} errors=${errors.length}`);
     await context.close();
