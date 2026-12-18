@@ -1,0 +1,102 @@
+{
+  "activeDrawing": null,
+  "zoom": 16,
+  "metresPerPx": 1.8367633693933594,
+  "sources": {
+    "sheet-3.5": 6,
+    "sheet-4": 3
+  },
+  "stations": 9,
+  "renderedEnds": [
+    "Colfax Station"
+  ],
+  "near": [],
+  "rows": [
+    {
+      "end": "Colfax Station",
+      "endAt": [
+        -104.82308998703957,
+        39.74006597505047
+      ],
+      "stationText": "Colfax",
+      "stationAt": [
+        -104.82695907354355,
+        39.74046455044402
+      ],
+      "src": "sheet-3.5",
+      "edge": null,
+      "distPx": 364
+    },
+    {
+      "end": "Colfax Station",
+      "endAt": [
+        -104.82308998703957,
+        39.74006597505047
+      ],
+      "stationText": "Colfax",
+      "stationAt": [
+        -104.82695907354355,
+        39.74046455044402
+      ],
+      "src": "sheet-3.5",
+      "edge": null,
+      "distPx": 364
+    },
+    {
+      "end": "Colfax Station",
+      "endAt": [
+        -104.82308998703957,
+        39.74006597505047
+      ],
+      "stationText": "Colfax",
+      "stationAt": [
+        -104.82694566249847,
+        39.74046661292388
+      ],
+      "src": "sheet-4",
+      "edge": null,
+      "distPx": 363
+    },
+    {
+      "end": "Colfax Station",
+      "endAt": [
+        -104.82308998703957,
+        39.74006597505047
+      ],
+      "stationText": "Colfax",
+      "stationAt": [
+        -104.82694566249847,
+        39.74046661292388
+      ],
+      "src": "sheet-4",
+      "edge": null,
+      "distPx": 363
+    }
+  ],
+  "elapsedMs": 2548,
+  "settled": true,
+  "verdict": {
+    "pass": true,
+    "expected": "Colfax end kept, station Colfax about 363px",
+    "renderedEnds": [
+      "Colfax Station"
+    ],
+    "kept": true,
+    "nearestStation": {
+      "end": "Colfax Station",
+      "endAt": [
+        -104.82308998703957,
+        39.74006597505047
+      ],
+      "stationText": "Colfax",
+      "stationAt": [
+        -104.82694566249847,
+        39.74046661292388
+      ],
+      "src": "sheet-4",
+      "edge": null,
+      "distPx": 363
+    },
+    "pxOk": true
+  }
+}

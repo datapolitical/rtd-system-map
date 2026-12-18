@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, labelFeasibleSides, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, labelFeasibleSides, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, listPriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -320,6 +320,37 @@ test('namePriors keeps a rail pick\'s platform name and the ordinary name apart 
   assert.equal(both({ id: 7 }, mid, true), 'left');
   assert.equal(namePriors({ zoom: 11, features: [name('right')] }, 12)({ id: 7 }, mid, true), null, 'no platform name on the wider drawing to take a side from');
   assert.equal(namePriors({ zoom: 11, features: [name('left', { railAlt: '|A|' })] }, 12)({ id: 7 }, mid), null);
+});
+
+test('listPriors reads the wider drawing\'s route-list and street-name anchors at this zoom (#331)', () => {
+  const wider = { zoom: 11, features: [
+    line({ kind: 'bus-label', label: '0, 1' }, [toLonLat([100, 100], 11), toLonLat([140, 100], 11)]),
+    point({ kind: 'bus-stack', label: '0,\n1' }, toLonLat([200, 100], 11)),
+    line({ kind: 'bus-street', label: 'Colfax Ave' }, [toLonLat([300, 100], 11), toLonLat([340, 100], 11)]),
+  ] };
+  const prior = listPriors(wider, 12);
+  const at = (x) => toPx(toLonLat([x, 100], 11), 12);
+  const near = (got, want) => got.length === want.length && got.every((p, i) => dist(p, want[i]) < 0.05);
+  // A bus list's anchor is its stretch's middle; a stack's is its point; a street's its stretch's middle.
+  assert.ok(near(prior.get('0 1'), [at(120), at(200)]), 'the label and the stack are one identity, both anchors kept');
+  assert.ok(near(prior.get('Ave Colfax'), [at(320)]), 'a street name is keyed as labelRuns keys its run');
+});
+
+test('a shared route list keeps the wider drawing\'s place within half its spacing, and falls back where it does not fit (#331)', () => {
+  const st = (x0, x1) => ({ routes: '1', cls: 'c15', n: 1, path: [[x0, 0], [x1, 0]] });
+  const mid = (run) => Math.round((run.path[0][0] + run.path.at(-1)[0]) / 2);
+  // One 300 px run at 200 px spacing: a single copy at its middle, 150.
+  assert.equal(mid(labelRuns([st(0, 300)], 200, () => 60)[0]), 150);
+  // A wider copy at 220 is within half a spacing (100): the copy snaps to it.
+  const prior = new Map([['1', [[220, 0]]]]);
+  assert.equal(mid(labelRuns([st(0, 300)], 200, () => 60, () => true, { prior })[0]), 220);
+  // One at the far end is 150 away, beyond half a spacing: it is not followed.
+  assert.equal(mid(labelRuns([st(0, 300)], 200, () => 60, () => true, { prior: new Map([['1', [[320, 0]]]]) })[0]), 150);
+  // Where the wider place no longer clears this drawing, the free choice is the fallback.
+  const blocked = (path) => !path.slice(1).some((p, i) => Math.min(path[i][0], p[0]) < 225 && Math.max(path[i][0], p[0]) > 215);
+  assert.equal(mid(labelRuns([st(0, 300)], 200, () => 60, blocked, { prior })[0]), 150);
+  // A list the wider drawing did not set has no prior and is placed as before.
+  assert.equal(mid(labelRuns([st(0, 300)], 200, () => 60, () => true, { prior: new Map([['2', [[220, 0]]]]) })[0]), 150);
 });
 
 test('the side chosen across zooms holds while hard-clear, and soft ink alone cannot flip it (#331, lettering audit F1)', () => {

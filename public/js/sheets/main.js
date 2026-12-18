@@ -2,7 +2,7 @@
 import * as maplibregl from '/vendor/maplibre-gl.mjs';
 import { wholeFit, roomFrom, latShift } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
-import { nearStationNames, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
+import { endMetresPerPx, nearStationNames, plannedEnds, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
 import { withLandmarks } from './zoomin.js';
@@ -49,6 +49,17 @@ const keyBottomAnchor = ({ tipVisible = false, locateTop = null, statusTop = nul
   if (tipVisible && Number.isFinite(tipTop)) tops.push(tipTop);
   return Math.min(...tops);
 };
+
+// Build a Directions link to Google Maps (or Apple Maps on Apple devices) for a place.
+function directionsLink(lat, lon, name) {
+  const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const encodedName = encodeURIComponent(name);
+  if (isApple) {
+    return `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=r&t=m`;
+  }
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=transit`;
+}
+
 // address.js is needed before the camera is set, so it loads now in parallel
 // with meta/sheets (below), still off the modulepreload list: parse overlaps
 // the data fetches instead of queuing behind them.
@@ -237,11 +248,7 @@ function mapStyle(t, only = null) {
   }
   // Land cover uses the continuous base source. Each drawing's roads and
   // labels also read the ground tiles, at a stable zoom for that drawing.
-  // Load speed: only the drawings installed now (the opening view's) get their
-  // sources; the rest are added with their layers after the first sheet is drawn
-  // (addOtherSheets), so the opening visit pays for what it draws.
-  const installed = only ?? DRAWINGS.map(({ id }) => id);
-  for (const { id } of DRAWINGS) if (installed.includes(id)) style.sources[`ground-${id}`] = { ...style.sources.ground };
+  for (const { id } of DRAWINGS) style.sources[`ground-${id}`] = { ...style.sources.ground };
   for (const layer of style.layers) {
     const id = drawingId(layer);
     if (id === undefined) continue;
@@ -249,23 +256,15 @@ function mapStyle(t, only = null) {
     Object.assign(layer, { minzoom: 0, maxzoom: 24 });
     if (layer.source === 'ground') layer.source = `ground-${id}`;
   }
-  if (only) for (const key of Object.keys(style.sources)) {
-    const m = /^(?:sheet|routes|ground)-([\d.]+)$/.exec(key);
-    if (m && !installed.includes(Number(m[1]))) delete style.sources[key];
-  }
   for (const source of Object.values(style.sources)) if (source.tiles) source.tiles = source.tiles.map((u) => `early://${u}`);
   return { ...style, glyphs: `early://${style.glyphs}` };
 }
 // Install the remaining drawing bands after MapLibre has drawn the opening view.
 // test/pages.test.mjs validates the style with MapLibre's style spec.
 function addOtherSheets() {
-  const full = mapStyle(theme());
-  // The sources the opening style left out (mapStyle, "installed") join the map
-  // now, before their layers; handoff.attachManagers wraps their tile managers.
-  for (const [id, spec] of Object.entries(full.sources)) if (!map.getSource(id)) map.addSource(id, spec);
-  handoff.attachManagers();
-  installDrawingLayers(map, full.layers);
-  handoff.attachLayers(full.layers);
+  const all = mapStyle(theme()).layers;
+  installDrawingLayers(map, all);
+  handoff.attachLayers(all);
   // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
   // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
   // in replaces them with the wide-band copies the button path gets. No-op until Live's route
@@ -570,55 +569,68 @@ let panelCode = null;
 const loadPanel = () => import('../panel/route.js').then((m) => { panelCode = m; });
 whenSettled(() => loadPanel().catch(() => {}));
 let timeWindows = {}; // the hours the build measured each frequency in (directory.json, windows)
-// The picked route's two ends, named on the map (#251). The names and points are RTD's,
-// from the route's directory entry; a later pick's answer replaces an earlier one.
+// The picked route's two ends, named on the map (#251). The build's lettering plan says which
+// ends each drawing names and on which side (#331, route-ends.json); the page only draws them,
+// and changes them when the drawing does. A later pick's answer replaces an earlier one.
 let endsRequest = 0;
+let endPlan = null;
+const readEndPlan = () => (endPlan ??= fetch(new URL('../../data/route-ends.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+let endsDrawn = null; // { p, drawing } the ends on screen were planned for
+function drawPlannedEnds(p, plan) {
+  const drawing = activeDrawing().id;
+  const planned = plannedEnds(plan, p, drawing);
+  if (!planned) return false;
+  map.getSource('route-ends')?.setData(planned);
+  endsDrawn = { p, plan, drawing };
+  return true;
+}
+// One comparison per zoom frame; the source changes only when the drawing hands over.
+map.on('zoom', () => {
+  if (endsDrawn && endsDrawn.p === picked && endsDrawn.drawing !== activeDrawing().id) drawPlannedEnds(endsDrawn.p, endsDrawn.plan);
+});
 function showRouteEnds(p) {
   const request = ++endsRequest;
-  const empty = routeEndFeatures(null);
-  map.getSource('route-ends')?.setData(empty);
+  endsDrawn = null;
+  map.getSource('route-ends')?.setData(routeEndFeatures(null));
   if (!p) return;
-  routeEntry(p).then((r) => {
-    if (request !== endsRequest || !r) return;
-    const ends = routeEndFeatures(r).features;
-    // A terminus a nearby station in the current drawing already names keeps that one
-    // name (#331): the end label would only repeat it a few pixels away. Nearness is
-    // checked on the source station names, because rendered-feature queries proved
-    // unreliable while the tiles are still arriving.
-    let attempts = 0;
-    let lastSignature = null;
-    let stable = 0;
-    const applyEnds = () => {
-      if (request !== endsRequest) return true;
-      let nearNames = [];
-      let stations = [];
-      try {
-        const source = `sheet-${activeDrawing().id}`;
-        // Only the edge tag excludes: a name this pick steps aside for still draws
-        // elsewhere, but an edge-tagged name is cut by the drawing's boundary.
-        const shown = (props) => String(props?.edge ?? '') === '';
-        stations = (map.getSource(source)
-          ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
-          : []).filter((f) => shown(f.properties ?? {}));
-        const metresPerPx = 156543.03 * Math.cos((ends[0]?.geometry.coordinates[1] ?? 39.75) * Math.PI / 180) / 2 ** map.getZoom();
-        nearNames = nearStationNames(ends, stations, (at) => { const q = map.project(at); return [q.x, q.y]; }, metresPerPx);
-      } catch { nearNames = []; }
-      const kept = withoutStationEnds(ends, nearNames);
-      map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: kept });
-      // Keep polling until the station set is stable across two polls (a tile can
-      // arrive late and add the near name) or every end has been dropped. The first
-      // pass usually runs before the sheet tiles carrying the names have loaded.
-      const signature = JSON.stringify([stations.length, nearNames.slice().sort()]);
-      if (signature === lastSignature) stable++; else { stable = 0; lastSignature = signature; }
-      return kept.length === 0 || (stations.length > 0 && stable >= 1);
-    };
-    const retry = () => {
-      if (request !== endsRequest) return;
-      if (!applyEnds() && attempts++ < 90) setTimeout(retry, 1000);
-    };
-    retry();
-    map.once('idle', retry);
-  }).catch(() => {});
+  readEndPlan().then((plan) => {
+    if (request !== endsRequest) return;
+    if (drawPlannedEnds(p, plan)) return;
+    routeEntry(p).then((r) => { if (request === endsRequest && r) checkedEnds(r, request); });
+  });
+}
+// A build whose plan has no entry for the route: name its ends from the directory, and drop
+// one a nearby station name in the current drawing already says (#331, #841).
+function checkedEnds(r, request) {
+  const ends = routeEndFeatures(r).features;
+  let attempts = 0;
+  let lastSignature = null;
+  let stable = 0;
+  const applyEnds = () => {
+    if (request !== endsRequest) return true;
+    let nearNames = [];
+    let stations = [];
+    try {
+      const source = `sheet-${activeDrawing().id}`;
+      const shown = (props) => String(props?.edge ?? '') === '';
+      stations = (map.getSource(source)
+        ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+        : []).filter((f) => shown(f.properties ?? {}));
+      const metresPerPx = endMetresPerPx(ends[0]?.geometry.coordinates[1] ?? 39.75, map.getZoom());
+      nearNames = nearStationNames(ends, stations, (at) => { const q = map.project(at); return [q.x, q.y]; }, metresPerPx);
+    } catch { nearNames = []; }
+    const kept = withoutStationEnds(ends, nearNames);
+    map.getSource('route-ends')?.setData({ type: 'FeatureCollection', features: kept });
+    const signature = JSON.stringify([stations.length, nearNames.slice().sort()]);
+    if (signature === lastSignature) stable++; else { stable = 0; lastSignature = signature; }
+    return kept.length === 0 || (stations.length > 0 && stable >= 1);
+  };
+  const retry = () => {
+    if (request !== endsRequest) return;
+    if (!applyEnds() && attempts++ < 90) setTimeout(retry, 1000);
+  };
+  retry();
+  map.once('idle', retry);
 }
 function setPick(p) {
   picked = p;
@@ -747,7 +759,10 @@ function tell(what, { pick = null, announce = true } = {}) {
   const list = !arrivals && what.routes?.length ? `${what.also ? `<span>${esc(what.also)}</span>` : ''}<div class="routes">${what.routes.map(chip).join('')}</div>` : '';
   // A plain card says what it is before its routes; a stop-group card leads with its letters.
   const said = note ? `<span>${detail(note)}</span>` : '';
+  // Directions link for stations and stops (DESIGN.md: "place, stop, and 'From here' panels have a Directions link")
+  const directions = what.place?.geometry?.coordinates ? `<a class="link" href="${directionsLink(what.place.geometry.coordinates[1], what.place.geometry.coordinates[0], what.place.properties.name)}" target="_blank" rel="noopener">Directions<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11"/></svg><span class="sr"> (opens in a new tab)</span></a>` : '';
   card.innerHTML = `<b id="card-title" role="heading" aria-level="2">${title}</b>${lead ? `<span>${esc(lead)}</span>` : ''}${groups.length ? '' : said}${arrivals ? '' : rows}${list}${groups.length ? said : ''}${arrivals ? '' : `<span class="hint">${hint}</span>`}`
+    + (directions ? `<div class="directions">${directions}</div>` : '')
     + '<div class="departures" hidden></div>'
     + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
   showDepartures(what);
@@ -1281,11 +1296,11 @@ function placeCard({ station, lettered, stop, feature, departureRoute }, { focus
   if (lettered) {
     if (!pickCode) { loadPick().then(() => placeCard({ station, lettered, stop, feature, departureRoute }, { focus })); return; }
     tell({ title: esc(lettered.name), note: `Bus stop ${lettered.letter}${lettered.heading ? ` · ${lettered.heading}` : ''}`,
-      groups: groupList(`${lettered.letter} ${routeList(lettered.routes).join(' ')}`), ...leaves({ stop: lettered }) });
+      groups: groupList(`${lettered.letter} ${routeList(lettered.routes).join(' ')}`), ...leaves({ stop: lettered }), place: lettered });
   } else {
     if (!pickCode) { loadPick().then(() => placeCard({ station, lettered, stop, feature, departureRoute }, { focus })); return; }
     const what = pickCode.pickFrom({ station, stop });
-    tell({ title: what.title, note: what.note, departureRoute, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')], ...leaves({ station, stop }) });
+    tell({ title: what.title, note: what.note, departureRoute, routes: [...rails(what.rail ?? []), ...buses(what.bus ?? '')], ...leaves({ station, stop }), place: station ?? stop });
   }
   // Opened from the list, the card takes the focus its button had: the button is gone.
   if (focus) (card.querySelector('button:not(.close)') ?? card.querySelector('button.close')).focus();
@@ -2200,15 +2215,13 @@ function discImage(id) {
   for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
     const px = Math.abs(x + 0.5 - side / 2), py = Math.abs(y + 0.5 - side / 2);
     let d;
-    if (!square) d = Math.sqrt(px * px + py * py);
+    if (!square) d = Math.hypot(px, py);
     else {
       const qx = px - (r - corner), qy = py - (r - corner);
-      const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
-      d = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(qx, qy), 0) + (r - corner);
+      d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) + (r - corner);
     }
     const i = (y * side + x) * 4;
-    data[i] = data[i + 1] = data[i + 2] = 255;
-    data[i + 3] = Math.max(0, Math.min(255, 192 + (r - d) * 16));
+    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (r - d) * 16))], i);
   }
   return { width: side, height: side, data };
 }
@@ -2219,22 +2232,16 @@ function arrowImage(id) {
   const [len, head, half, pad] = [24, 9, 1.8, 6];
   const [w, h] = [len + 2 * pad, 2 * head + 2 * pad];
   const [x0, x1, y] = [pad, pad + len, h / 2];
-  const segs = [[[x0, y], [x1, y]], [[x1, y], [x1 - head, y - head]], [[x1, y], [x1 - head, y + head]]]
-    .map(([[ax, ay], [bx, by]]) => ({ ax, ay, dx: bx - ax, dy: by - ay, len2: (bx - ax) ** 2 + (by - ay) ** 2 }));
+  const segs = [[[x0, y], [x1, y]], [[x1, y], [x1 - head, y - head]], [[x1, y], [x1 - head, y + head]]];
+  const toSeg = (px, py, [[ax, ay], [bx, by]]) => {
+    const [dx, dy] = [bx - ax, by - ay];
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(ax + t * dx - px, ay + t * dy - py);
+  };
   const data = new Uint8ClampedArray(w * h * 4);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const px = i + 0.5, py = j + 0.5;
-    let d = Infinity;
-    for (const { ax, ay, dx, dy, len2 } of segs) {
-      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
-      const ex = ax + t * dx - px, ey = ay + t * dy - py;
-      const dd = ex * ex + ey * ey;
-      if (dd < d) d = dd;
-    }
-    d = Math.sqrt(d) - half;
-    const at = (j * w + i) * 4;
-    data[at] = data[at + 1] = data[at + 2] = 255;
-    data[at + 3] = Math.max(0, Math.min(255, 192 - d * 16));
+    const d = Math.min(...segs.map((sg) => toSeg(i + 0.5, j + 0.5, sg))) - half;
+    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 - d * 16))], (j * w + i) * 4);
   }
   return { width: w, height: h, data };
 }
@@ -2249,10 +2256,8 @@ function stationImage(id) {
   const data = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const dx = Math.max(0, Math.abs(x + 0.5 - width / 2) - span / 2);
-    const d = Math.sqrt(dx * dx + (y + 0.5 - height / 2) ** 2);
-    const at = (y * width + x) * 4;
-    data[at] = data[at + 1] = data[at + 2] = 255;
-    data[at + 3] = Math.max(0, Math.min(255, 192 + (radius - d) * 16));
+    const d = Math.hypot(dx, y + 0.5 - height / 2);
+    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (radius - d) * 16))], (y * width + x) * 4);
   }
   return { width, height, data };
 }

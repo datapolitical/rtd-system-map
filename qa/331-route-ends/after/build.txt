@@ -1,0 +1,13 @@
+captured from: 981a8888df78003c73993b5a7b93cf7878dadbfc
+branch: mac/331-route-end-plan-after2
+date: 2026-12-17T09:47:12Z
+port: 8790
+node: v22.23.5
+build:data exit: 0
+check:plan exit: 1
+tiles exit: 0
+capture exit: 0
+fe48e9aa2 Refs #331: post-PR841 route-end after-captures (Union/Colfax/route A z16)
+981a8888d build(#331): re-bundle first.js for the planned route ends
+50c521a03 docs(decisions): route ends in the one lettering plan (#331)
+tests on built data exit: 1
