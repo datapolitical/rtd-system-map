@@ -246,3 +246,25 @@ test('#331: inside the fade window the needed neighbour resolves as best when th
   assert.equal(byId[`name-${third.id}`].minzoom, 0, 'the neighbour shows');
   assert.equal(byId[`name-${second.id}`].minzoom, third.zoom - LETTER_FADE, 'the outgoing names keep their fade-out gate');
 });
+
+test('show() writes a layer gate only when it changes, so a move does not keep the style dirty', () => {
+  // _updateSources runs show() every frame of a move. Assigning an unchanged
+  // minzoom/maxzoom still marks the style changed, keeps isStyleLoaded() false and
+  // forces symbol re-placement; the gates are constant inside a fade window, so a
+  // repeated show() must write nothing.
+  const zoom = third.zoom - LETTER_FADE / 2;
+  const { layers, update } = fakeMap(zoom, drawingAt(zoom));
+  let writes = 0;
+  for (const layer of layers) {
+    for (const key of ['minzoom', 'maxzoom']) {
+      let value = layer[key];
+      Object.defineProperty(layer, key, { configurable: true, get: () => value, set: (next) => { writes++; value = next; } });
+    }
+  }
+  update(zoom);
+  const first = writes;
+  assert.ok(first > 0, 'the first update establishes the gates');
+  update(zoom);
+  update(zoom);
+  assert.equal(writes, first, 'showing the same drawing at the same zoom writes no gate again');
+});

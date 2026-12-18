@@ -87,11 +87,20 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         // A layer's own first zoom also holds back a neighbour's crossfade of it (#578): the
         // hall name must not fade in from 12.5 just because the drawing above is fading.
         const first = from.get(baseId(layer.id)) ?? 0;
-        if (visible) { layer.minzoom = first; layer.maxzoom = 24; }
+        // show() runs from _updateSources on every frame of a move, but the gates it
+        // computes change only when the drawing does (the fade window is a fixed span
+        // around an edge). Assigning an unchanged minzoom/maxzoom still marks the style
+        // changed and keeps isStyleLoaded() false through the whole sweep, so write only
+        // what differs: an idempotent show() leaves the style settled.
+        const gate = (minzoom, maxzoom) => {
+          if (layer.minzoom !== minzoom) layer.minzoom = minzoom;
+          if (layer.maxzoom !== maxzoom) layer.maxzoom = maxzoom;
+        };
+        if (visible) gate(first, 24);
         else if (fading && Math.max(boundary - LETTER_FADE, first) < boundary + LETTER_FADE) {
-          layer.minzoom = Math.max(boundary - LETTER_FADE, first); layer.maxzoom = boundary + LETTER_FADE;
+          gate(Math.max(boundary - LETTER_FADE, first), boundary + LETTER_FADE);
         }
-        else { layer.minzoom = 24; layer.maxzoom = 24; hidden.add(layer.id); }
+        else { gate(24, 24); hidden.add(layer.id); }
       }
     }
   }
